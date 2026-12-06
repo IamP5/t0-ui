@@ -2,9 +2,9 @@ import '../../testing/jsdom';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { queryAllByRole, screen } from '@testing-library/angular';
+import { queryAllByRole, screen, within } from '@testing-library/angular';
 import { routes } from '../app.routes';
-import { exampleNames, examples } from './index';
+import { componentNames, exampleNames, examples } from './index';
 
 const CONTROL_ROLES = [
   'button',
@@ -42,6 +42,33 @@ describe('component demos', () => {
   });
 });
 
+describe('component labs', () => {
+  const withLab = exampleNames.filter((name) => 'lab' in examples[name]);
+
+  it('has a lab for every component', () => {
+    expect(withLab).toEqual([...componentNames]);
+  });
+
+  it.each(withLab)('%s lab renders', async (name) => {
+    const fixture = TestBed.createComponent(await examples[name].lab!());
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.childElementCount, `${name} lab rendered nothing`).toBeGreaterThan(0);
+  });
+});
+
+describe('/components', () => {
+  it('links every component and no variant demo', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const harness = await RouterTestingHarness.create('/components');
+    await harness.fixture.whenStable();
+
+    const links = within(screen.getByRole('list', { name: 'Components' })).getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(componentNames.map((name) => `/components/${name}`));
+  });
+});
+
 describe('/components/:name', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
@@ -55,6 +82,14 @@ describe('/components/:name', () => {
     expect(screen.getByLabelText('Install').textContent).toBe('npx shadcn@4.24.1 add @t0/dialog');
     expect(screen.getByRole('button', { name: 'Edit profile' })).toBeTruthy();
     expect(screen.getByLabelText('Source').textContent).toContain('docs-dialog-demo');
+  });
+
+  it('shows the lab under the demo', async () => {
+    const harness = await RouterTestingHarness.create('/components/button');
+    await harness.fixture.whenStable();
+
+    const lab = screen.getByRole('region', { name: 'Every variant' });
+    expect(within(lab).getByRole('button', { name: 'destructive lg' })).toBeTruthy();
   });
 
   it('says so when no component has the name', async () => {

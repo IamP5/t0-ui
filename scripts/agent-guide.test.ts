@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import { componentParts, demoTemplate, renderAgentGuide, renderSkill } from './agent-guide';
+import { componentParts, demoTemplate, guideExtras, renderAgentGuide, renderSkill } from './agent-guide';
 import { DEMOS_DIR, UI_DIR, agentGuide, buildRegistry, generatedFiles, type SourceTree } from './registry-manifest';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,7 +48,26 @@ describe('demoTemplate', () => {
 });
 
 describe('renderAgentGuide', () => {
-  const input = { url: 'https://t0.example', shadcnVersion: '1.2.3', components: [], items: [] };
+  const extras = { popups: [], forms: [], shadcnNames: [], prose: {} };
+  const input = { url: 'https://t0.example', shadcnVersion: '1.2.3', components: [], items: [], extras };
+
+  it('writes the popup and form names as the start of a sentence', () => {
+    const lists = { ...extras, popups: ['alert-dialog', 'menu', 'popover'], forms: ['input', 'switch'] };
+    const guide = renderAgentGuide({ ...input, template: '{{popups}} content stays.\n{{forms}} work.', extras: lists });
+    expect(guide).toBe('Alert dialog, menu, and popover content stays.\nInput and switch work.\n');
+  });
+
+  it('adds a row to the name table for each shadcnNames entry', () => {
+    const shadcnNames = [{ shadcn: '`TabsTrigger`', t0: '`t0TabsTab`' }];
+    const guide = renderAgentGuide({ ...input, template: '{{names}}', extras: { ...extras, shadcnNames } });
+    expect(guide).toBe('| `TabsTrigger` | `t0TabsTab` |\n');
+  });
+
+  it('puts the prose of a component at the end of its section', () => {
+    const components = [{ name: 'dialog', description: 'A dialog.', parts: [{ selector: '[t0Dialog]', className: 'Dialog' }], example: '<p></p>' }];
+    const guide = renderAgentGuide({ ...input, template: '{{components}}', components, extras: { ...extras, prose: { dialog: 'Give it a title.' } } });
+    expect(guide.endsWith('```html\n<p></p>\n```\n\nGive it a title.\n')).toBe(true);
+  });
 
   it('fails on a placeholder it cannot fill', () => {
     expect(() => renderAgentGuide({ ...input, template: 'See {{nope}}.' })).toThrow(/unknown placeholder \{\{nope\}\}/);
@@ -71,7 +90,7 @@ describe('the guide for this repo', () => {
 
   it('fills every placeholder and pins the registry URL and CLI version', () => {
     // Demo templates hold Angular's own {{ }} bindings, so look for the prose placeholders by name.
-    expect(guide).not.toMatch(/\{\{(url|shadcn|components|items)\}\}/);
+    expect(guide).not.toMatch(/\{\{(url|shadcn|components|items|popups|forms|names)\}\}/);
     expect(guide).toContain('https://t0.example/r/init.json');
     expect(guide).toMatch(/npx shadcn@\d+\.\d+\.\d+ add @t0\/<name>/);
   });
@@ -93,6 +112,20 @@ describe('the guide for this repo', () => {
       expect(template.length, name).toBeGreaterThan(0);
       expect(guide).toContain(`\`\`\`html\n${template}\n\`\`\``);
     }
+  });
+
+  it('names the popup and form components that the code marks as such', () => {
+    const { popups, forms, shadcnNames, prose } = guideExtras(ROOT);
+    // No full list here: a new component must not have to edit this file.
+    expect(popups).toContain('dialog');
+    expect(forms).toContain('input');
+    const sentence = (heading: string) => guide.split(`## ${heading}\n\n`)[1].split('. ')[0].toLowerCase();
+    expect(sentence('Popups')).toMatch(/ content stays in the page/);
+    for (const name of popups) expect(sentence('Popups')).toContain(name.replace(/-/g, ' '));
+    expect(sentence('Forms')).toMatch(/ work with angular signal forms/);
+    for (const name of forms) expect(sentence('Forms')).toContain(name.replace(/-/g, ' '));
+    for (const row of shadcnNames) expect(guide).toContain(`| ${row.shadcn} | ${row.t0} |`);
+    for (const text of Object.values(prose)) expect(guide).toContain(`\`\`\`\n\n${text}\n`);
   });
 
   it('names every registry item', () => {

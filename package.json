@@ -3,16 +3,17 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve docs",
-    "build": "ng build docs",
+    "gen": "tsx scripts/gen-examples.ts",
+    "start": "pnpm gen && ng serve docs",
+    "build": "pnpm gen && ng build docs",
     "test": "pnpm test:packages && pnpm test:registry && pnpm test:docs",
     "test:packages": "vitest run --config vitest.packages.config.ts",
     "test:registry": "ng test registry --watch=false",
-    "test:docs": "ng test docs --watch=false",
+    "test:docs": "pnpm gen && ng test docs --watch=false",
     "tokens": "tsx packages/theme/scripts/generate.ts",
     "registry:build": "tsx scripts/build-registry.ts",
     "registry:check": "tsx scripts/check-install.ts",
-    "typecheck": "tsc -p projects/docs/tsconfig.app.json --noEmit && tsc -p projects/docs/tsconfig.spec.json --noEmit && tsc -p projects/registry/tsconfig.spec.json --noEmit"
+    "typecheck": "pnpm gen && tsc -p projects/docs/tsconfig.app.json --noEmit && tsc -p projects/docs/tsconfig.spec.json --noEmit && tsc -p projects/registry/tsconfig.spec.json --noEmit"
   },
   "private": true,
   "packageManager": "pnpm@10.30.0",

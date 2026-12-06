@@ -1,4 +1,10 @@
 {
   "title": "Dialog",
-  "description": "A modal window over the page, with backdrop, title, description and close button."
+  "description": "A modal window over the page, with backdrop, title, description and close button.",
+  "shadcnNames": [
+    {
+      "shadcn": "`DialogOverlay`, which `DialogContent` renders for you",
+      "t0": "`t0DialogBackdrop`. You write it next to `t0DialogContent`"
+    }
+  ]
 }

@@ -1,0 +1,95 @@
+import { Component } from '@angular/core';
+import { PopupLazy } from '@/lib/popup';
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuGroup,
+  MenuItem,
+  MenuLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuShortcut,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+  MenuTrigger,
+} from '@/components/ui/menu/menu';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip/tooltip';
+
+@Component({
+  selector: 'docs-menu-lab',
+  imports: [
+    Menu,
+    MenuCheckboxItem,
+    MenuContent,
+    MenuGroup,
+    MenuItem,
+    MenuLabel,
+    MenuRadioGroup,
+    MenuRadioItem,
+    MenuSeparator,
+    MenuShortcut,
+    MenuSub,
+    MenuSubContent,
+    MenuSubTrigger,
+    MenuTrigger,
+    PopupLazy,
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+  ],
+  template: `
+    <div class="flex flex-col gap-4">
+      <div class="flex items-start justify-between gap-2">
+        <ng-container t0Menu (action)="last = $event.value">
+          <ng-container t0Tooltip>
+            <button t0MenuTrigger t0TooltipTrigger variant="outline" class="w-fit">Edit</button>
+            <div t0TooltipContent>Edit actions</div>
+          </ng-container>
+          <div t0MenuContent class="w-56">
+            <div t0MenuGroup>
+              <div t0MenuLabel>History</div>
+              <div t0MenuItem value="undo" shortcut="mod+z">Undo <span t0MenuShortcut></span></div>
+              <div t0MenuItem value="redo" shortcut="mod+shift+z">Redo <span t0MenuShortcut></span></div>
+            </div>
+            <div t0MenuSeparator></div>
+            <div t0MenuCheckboxItem value="wrap" defaultChecked>Word wrap</div>
+            <div t0MenuCheckboxItem value="minimap">Minimap</div>
+            <div t0MenuSeparator></div>
+            <div t0MenuRadioGroup defaultValue="spaces">
+              <div t0MenuLabel>Indent</div>
+              <div t0MenuRadioItem value="spaces">Spaces</div>
+              <div t0MenuRadioItem value="tabs">Tabs</div>
+            </div>
+            <div t0MenuSeparator></div>
+            <ng-container t0MenuSub>
+              <div t0MenuSubTrigger>Find</div>
+              <div t0MenuSubContent>
+                <div t0MenuItem value="find">Find in file</div>
+                <div t0MenuItem value="replace">Replace</div>
+              </div>
+            </ng-container>
+            <div t0MenuItem value="delete" destructive>Delete line</div>
+          </div>
+        </ng-container>
+        <ng-container t0Menu>
+          <button t0MenuTrigger variant="outline">Right edge menu</button>
+          <div t0MenuContent align="end">
+            <ng-container *t0PopupLazy>
+              @for (item of items; track item) {
+                <div t0MenuItem [value]="item">{{ item }}</div>
+              }
+            </ng-container>
+          </div>
+        </ng-container>
+      </div>
+      <output class="text-sm text-muted-foreground">Last action: {{ last }}</output>
+    </div>
+  `,
+})
+export class MenuLab {
+  protected readonly items = ['Edit', 'Duplicate', 'Archive', 'Move', 'Share', 'Delete'];
+  protected last = '';
+}

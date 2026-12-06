@@ -31,17 +31,5 @@ export const routes: Routes = [
     title: (route) => `${route.paramMap.get('name')} · t0-ui`,
     loadComponent: () => import('./examples/example-page').then((m) => m.ExamplePage),
   },
-  {
-    path: 'lab/components',
-    loadComponent: () => import('./lab/components-lab').then((m) => m.ComponentsLab),
-  },
-  {
-    path: 'lab/popups',
-    loadComponent: () => import('./lab/popups-lab').then((m) => m.PopupsLab),
-  },
-  {
-    path: 'lab/forms',
-    loadComponent: () => import('./lab/forms-lab').then((m) => m.FormsLab),
-  },
   { path: '**', redirectTo: '' },
 ];

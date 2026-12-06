@@ -1,7 +1,17 @@
 // Renders the guide that agents read: served as /llms.txt and installed as a skill by `@t0/skill`.
-// The prose is projects/registry/src/agent/guide.md. The component tables, the examples and the
-// item list come from the source tree, so they cannot drift from the code.
+// The prose is projects/registry/src/agent/guide.md. The component tables, the examples, the item
+// list, the Popups and Forms name lists and the shadcn name table come from the source tree, so
+// they cannot drift from the code. What is true of one component only is written in
+// projects/registry/src/agent/components/<name>.md and lands in that component's section.
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+
+import { componentTraits } from './conventions';
+
+const UI_DIR = 'projects/registry/src/ui';
+const PROSE_DIR = 'projects/registry/src/agent/components';
 
 export interface ComponentPart {
   readonly selector: string;
@@ -22,12 +32,71 @@ export interface GuideItem {
   readonly description: string;
 }
 
+/** One row of the "Names that differ from shadcn/ui" table, from `shadcnNames` in a meta.json. */
+export interface ShadcnName {
+  readonly shadcn: string;
+  readonly t0: string;
+}
+
+/** What the guide says about single components, read from files named after each component. */
+export interface GuideExtras {
+  /** Components whose content provides POPUP_CONTENT, so `*t0PopupLazy` works inside it. */
+  readonly popups: readonly string[];
+  /** Components that compose FormTouch, so `[formField]` binds them. */
+  readonly forms: readonly string[];
+  readonly shadcnNames: readonly ShadcnName[];
+  /** The text of `agent/components/<name>.md`, by component name. */
+  readonly prose: Readonly<Record<string, string>>;
+}
+
 export interface GuideInput {
   readonly template: string;
   readonly url: string;
   readonly shadcnVersion: string;
   readonly components: readonly GuideComponent[];
   readonly items: readonly GuideItem[];
+  /** Left out, it is read from the repo this script is in. */
+  readonly extras?: GuideExtras;
+}
+
+export function guideExtras(root: string): GuideExtras {
+  const popups: string[] = [];
+  const forms: string[] = [];
+  const shadcnNames: ShadcnName[] = [];
+  const prose: Record<string, string> = {};
+  const names = readdirSync(join(root, UI_DIR), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+  for (const name of names) {
+    const path = `${UI_DIR}/${name}/${name}.ts`;
+    if (existsSync(join(root, path))) {
+      const traits = componentTraits({ path, text: readFileSync(join(root, path), 'utf8') });
+      if (traits.popup) popups.push(name);
+      if (traits.form) forms.push(name);
+    }
+    const meta = join(root, UI_DIR, name, `${name}.meta.json`);
+    if (existsSync(meta)) {
+      const rows = (JSON.parse(readFileSync(meta, 'utf8')) as { shadcnNames?: ShadcnName[] }).shadcnNames ?? [];
+      for (const row of rows) {
+        if (typeof row.shadcn !== 'string' || typeof row.t0 !== 'string') {
+          throw new Error(`${UI_DIR}/${name}/${name}.meta.json: each shadcnNames entry needs a string "shadcn" and a string "t0".`);
+        }
+        shadcnNames.push(row);
+      }
+    }
+    const text = join(root, PROSE_DIR, `${name}.md`);
+    if (existsSync(text)) prose[name] = readFileSync(text, 'utf8').trim();
+  }
+  return { popups, forms, shadcnNames, prose };
+}
+
+/** "Dialog, menu, and popover", to start a sentence. */
+function nameList(names: readonly string[]): string {
+  const words = names.map((name) => name.replace(/-/g, ' '));
+  const list =
+    words.length < 3 ? words.join(' and ') : `${words.slice(0, -1).join(', ')}, and ${words[words.length - 1]}`;
+  return list.charAt(0).toUpperCase() + list.slice(1);
 }
 
 const PART = /selector:\s*(['"`])([^'"`]+)\1[\s\S]*?export class (\w+)/g;
@@ -65,7 +134,7 @@ function dedent(text: string): string {
   return lines.map((l) => l.slice(indent)).join('\n');
 }
 
-function componentSection({ name, description, parts, example }: GuideComponent): string {
+function componentSection({ name, description, parts, example }: GuideComponent, prose: string | undefined): string {
   return [
     `### ${name}`,
     '',
@@ -78,6 +147,7 @@ function componentSection({ name, description, parts, example }: GuideComponent)
     '```html',
     example,
     '```',
+    ...(prose ? ['', prose] : []),
   ].join('\n');
 }
 
@@ -106,11 +176,15 @@ export function renderAgentGuide(input: GuideInput): string {
       throw new Error(`The agent guide found no selector in the ${component.name} component.`);
     }
   }
+  const extras = input.extras ?? guideExtras(resolve(dirname(fileURLToPath(import.meta.url)), '..'));
   const values: Readonly<Record<string, string>> = {
     url: input.url,
     shadcn: input.shadcnVersion,
-    components: input.components.map(componentSection).join('\n\n'),
+    components: input.components.map((c) => componentSection(c, extras.prose[c.name])).join('\n\n'),
     items: itemList(input.items),
+    popups: nameList(extras.popups),
+    forms: nameList(extras.forms),
+    names: extras.shadcnNames.map((row) => `| ${row.shadcn} | ${row.t0} |`).join('\n'),
   };
   const guide = input.template.replace(/\{\{(\w+)\}\}/g, (placeholder, key: string) => {
     if (!(key in values)) throw new Error(`The agent guide template uses unknown placeholder ${placeholder}.`);

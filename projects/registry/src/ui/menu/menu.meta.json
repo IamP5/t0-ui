@@ -1,4 +1,13 @@
 {
   "title": "Menu",
-  "description": "A list of actions or options that opens from a trigger."
+  "description": "A list of actions or options that opens from a trigger.",
+  "legacyPartNames": [
+    "MenuLabel"
+  ],
+  "shadcnNames": [
+    {
+      "shadcn": "`dropdown-menu`, `DropdownMenu`, `DropdownMenuItem`",
+      "t0": "`menu`, `t0Menu`, `t0MenuItem`"
+    }
+  ]
 }

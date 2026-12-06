@@ -30,7 +30,7 @@ export const RULES = {
   'component-files':
     'A component is projects/registry/src/ui/<name>/<name>.ts with <name>.spec.ts beside it, and no `.component` suffix.',
   'demo-registered':
-    'Add projects/docs/src/app/examples/<name>-demo.ts and its entry in examples/index.ts. The docs page and the agent guide render it.',
+    "Add projects/docs/src/app/examples/<name>-demo.ts with a component whose selector is 'docs-<name>-demo'. scripts/gen-examples.ts lists it, and the docs page and the agent guide render it.",
   selector:
     'Selectors are attribute selectors with the t0 prefix, such as `button[t0Button]`, and the attribute is `t0` plus the class name. Class names carry no prefix.',
   'part-name':
@@ -68,9 +68,7 @@ export const RULES = {
   'needless-component':
     'A part with no markup of its own is a @Directive with hostDirectives. Use @Component only when the template adds an element, such as an icon, an indicator or an inner wrapper.',
   'lab-coverage':
-    'Show the variants of a component on a page in projects/docs/src/app/lab/. The demo keeps the one usage to copy.',
-  'guide-covers':
-    'projects/registry/src/agent/guide.md tells agents in user apps how to write templates. Name the component in its Popups section (content stays mounted, `*t0PopupLazy`) or its Forms section (`[formField]`) in the same change. Its tables are generated, its rules are not.',
+    'Show every variant and state of a component in projects/docs/src/app/examples/<name>-lab.ts, which imports the component. The docs page renders it under the demo, and the demo keeps the one usage to copy.',
   'agent-test':
     "The spec of an interactive component proves an agent can use it: build the agent from '@ui-sdk/angular/agent' and assert the control is in its snapshot and its action works, as switch.spec.ts does.",
   'css-namespace':
@@ -79,14 +77,9 @@ export const RULES = {
 
 export type RuleId = keyof typeof RULES;
 
-/** Parts named before the part-name rule. Renaming one changes a selector users already write. */
-const LEGACY_PART_NAMES: ReadonlySet<string> = new Set(['MenuLabel']);
-
 const UI_DIR = 'projects/registry/src/ui';
 const LIB_DIR = 'projects/registry/src/lib';
-const EXAMPLES_INDEX = 'projects/docs/src/app/examples/index.ts';
-const LAB_DIR = 'projects/docs/src/app/lab';
-const GUIDE = 'projects/registry/src/agent/guide.md';
+const EXAMPLES_DIR = 'projects/docs/src/app/examples';
 const UI_SDK = '@ui-sdk/angular/';
 
 interface ImportRef {
@@ -334,8 +327,16 @@ const BANNED_FORMS = ['ControlValueAccessor', 'NG_VALUE_ACCESSOR'];
 const KEY_EVENT = /^\((window:|document:)?key(down|up|press)/;
 const TEMPLATE_BEHAVIOR = /\srole=|\[attr\.role\]|\(key(down|up|press)/;
 
-/** Checks one non-spec file under `projects/registry/src`. */
-export function checkRegistrySource(file: SourceText, primitives: PrimitiveLookup): Violation[] {
+/**
+ * Checks one non-spec file under `projects/registry/src`. `legacyPartNames` are the parts named
+ * before the part-name rule, from `legacyPartNames` in the component's meta.json. Renaming one
+ * changes a selector users already write.
+ */
+export function checkRegistrySource(
+  file: SourceText,
+  primitives: PrimitiveLookup,
+  legacyPartNames: readonly string[] = [],
+): Violation[] {
   const violations: Violation[] = [];
   const report = (rule: RuleId, detail: string) =>
     violations.push({ file: file.path, rule, message: `${detail}. ${RULES[rule]}` });
@@ -405,7 +406,7 @@ export function checkRegistrySource(file: SourceText, primitives: PrimitiveLooku
         continue;
       }
       // A second t0 part over one ui-sdk part (MenuSubContent over MenuContent) picks its own name.
-      const named = part.name === ref.imported || LEGACY_PART_NAMES.has(part.name);
+      const named = part.name === ref.imported || legacyPartNames.includes(part.name);
       if (!named && !parts.some((other) => other.name === ref.imported)) {
         report('part-name', `${part.name} wraps ${ref.imported}`);
       }
@@ -581,44 +582,49 @@ export function componentTraits(file: SourceText) {
   };
 }
 
-function guideSection(guide: string, heading: string): string {
-  const start = guide.indexOf(`## ${heading}\n`);
-  const end = guide.indexOf('\n## ', start + 1);
-  return start === -1 ? '' : guide.slice(start, end === -1 ? undefined : end).toLowerCase();
-}
-
-/** Every check, over the source tree at `root`. */
-export function checkRepo(root: string): Violation[] {
+/** Every check, over the source tree at `root`. With `only`, the checks of that one component. */
+export function checkRepo(root: string, only?: string): Violation[] {
   const read = (path: string): SourceText => ({ path, text: readFileSync(join(root, path), 'utf8') });
+  const readIfThere = (path: string) => (existsSync(join(root, path)) ? read(path).text : undefined);
   const primitives = primitiveLookup(root);
   const violations: Violation[] = [];
-  const examples = read(EXAMPLES_INDEX).text;
-  const labs = existsSync(join(root, LAB_DIR)) ? walk(root, LAB_DIR).map((path) => read(path).text).join('\n') : '';
-  const guide = existsSync(join(root, GUIDE)) ? read(GUIDE).text : '';
   const flag = (file: string, rule: RuleId, detail: string) =>
     violations.push({ file, rule, message: `${detail}. ${RULES[rule]}` });
+  const isSource = (path: string) => path.endsWith('.ts') && !path.endsWith('.spec.ts') && !path.endsWith('.test.ts');
 
-  for (const entry of readdirSync(join(root, UI_DIR), { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const name = entry.name;
+  const names = readdirSync(join(root, UI_DIR), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+  if (only !== undefined && !names.includes(only)) {
+    throw new Error(`T0_ONLY names "${only}", and ${UI_DIR}/${only} does not exist.`);
+  }
+
+  for (const name of only === undefined ? names : [only]) {
     const files = readdirSync(join(root, UI_DIR, name));
     const stray = files.filter((file) => file.includes('.component.'));
     if (!files.includes(`${name}.ts`) || !files.includes(`${name}.spec.ts`) || stray.length > 0) {
       violations.push({ file: `${UI_DIR}/${name}`, rule: 'component-files', message: `has ${files.join(', ')}. ${RULES['component-files']}` });
     }
-    if (!examples.includes(`'./${name}-demo'`)) flag(EXAMPLES_INDEX, 'demo-registered', `has no entry for ${name}`);
-    if (!files.includes(`${name}.ts`)) continue;
-    if (!labs.includes(`@/components/ui/${name}/${name}'`)) flag(LAB_DIR, 'lab-coverage', `no lab page imports ${name}`);
-    const traits = componentTraits(read(`${UI_DIR}/${name}/${name}.ts`));
-    const words = name.replace(/-/g, ' ');
-    if (traits.popup && !guideSection(guide, 'Popups').includes(words)) flag(GUIDE, 'guide-covers', `the Popups section does not name ${words}`);
-    if (traits.form && !guideSection(guide, 'Forms').includes(words)) flag(GUIDE, 'guide-covers', `the Forms section does not name ${words}`);
-    const spec = files.includes(`${name}.spec.ts`) ? read(`${UI_DIR}/${name}/${name}.spec.ts`).text : '';
-    if (traits.interactive && !spec.includes('@ui-sdk/angular/agent')) flag(`${UI_DIR}/${name}/${name}.spec.ts`, 'agent-test', `${name} has no agent test`);
+    const demo = `${EXAMPLES_DIR}/${name}-demo.ts`;
+    if (!readIfThere(demo)?.includes(`selector: 'docs-${name}-demo'`)) {
+      flag(demo, 'demo-registered', `there is no demo with the selector docs-${name}-demo`);
+    }
+    if (files.includes(`${name}.ts`)) {
+      const lab = `${EXAMPLES_DIR}/${name}-lab.ts`;
+      if (!readIfThere(lab)?.includes(`@/components/ui/${name}/${name}'`)) flag(lab, 'lab-coverage', `no lab imports ${name}`);
+      const traits = componentTraits(read(`${UI_DIR}/${name}/${name}.ts`));
+      const spec = files.includes(`${name}.spec.ts`) ? read(`${UI_DIR}/${name}/${name}.spec.ts`).text : '';
+      if (traits.interactive && !spec.includes('@ui-sdk/angular/agent')) flag(`${UI_DIR}/${name}/${name}.spec.ts`, 'agent-test', `${name} has no agent test`);
+    }
+    const meta = readIfThere(`${UI_DIR}/${name}/${name}.meta.json`);
+    const legacy = meta ? ((JSON.parse(meta) as { legacyPartNames?: string[] }).legacyPartNames ?? []) : [];
+    for (const path of walk(root, `${UI_DIR}/${name}`).filter(isSource)) {
+      violations.push(...checkRegistrySource(read(path), primitives, legacy));
+    }
   }
+  if (only !== undefined) return violations;
 
-  const isSource = (path: string) => path.endsWith('.ts') && !path.endsWith('.spec.ts') && !path.endsWith('.test.ts');
-  for (const path of [...walk(root, UI_DIR), ...walk(root, LIB_DIR)].filter(isSource)) {
+  for (const path of walk(root, LIB_DIR).filter(isSource)) {
     violations.push(...checkRegistrySource(read(path), primitives));
   }
   for (const path of walk(root, 'packages/theme').filter((file) => file.endsWith('.ts'))) {

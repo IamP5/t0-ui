@@ -1,4 +1,10 @@
 {
   "title": "Tabs",
-  "description": "Layered panels shown one at a time, with a sliding indicator under the active tab."
+  "description": "Layered panels shown one at a time, with a sliding indicator under the active tab.",
+  "shadcnNames": [
+    {
+      "shadcn": "`TabsTrigger`, `TabsContent`",
+      "t0": "`t0TabsTab`, `t0TabsPanel`"
+    }
+  ]
 }

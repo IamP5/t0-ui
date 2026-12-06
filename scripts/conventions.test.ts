@@ -17,8 +17,11 @@ import {
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('this repo', () => {
-  it('follows every convention', () => {
-    expect(checkRepo(ROOT).map((violation) => `${violation.file}: ${violation.message}`)).toEqual([]);
+  // T0_ONLY=<name> checks one component, so a half-done neighbor does not fail this worker's gate.
+  const only = process.env['T0_ONLY'] || undefined;
+
+  it(only ? `follows every convention in ${only}` : 'follows every convention', () => {
+    expect(checkRepo(ROOT, only).map((violation) => `${violation.file}: ${violation.message}`)).toEqual([]);
   });
 
   it('reads the inputs and outputs ui-sdk declares, which forward-all compares against', () => {
@@ -151,6 +154,14 @@ describe('checkRegistrySource', () => {
     expect(violation.message).toBe(`DialogContent does not forward container of DialogContent. ${RULES['forward-all']}`);
   });
 
+  it('excuses a part name only when the component meta lists it as legacy', () => {
+    const renamed = VALID.replace(/DialogTrigger(\]'|\s\{\})/g, 'DialogOpener$1');
+    const check = (legacy: string[]) =>
+      checkRegistrySource({ path: 'projects/registry/src/ui/dialog/dialog.ts', text: renamed }, lookup, legacy).map((v) => v.rule);
+    expect(check([])).toContain('part-name');
+    expect(check(['DialogOpener'])).not.toContain('part-name');
+  });
+
   it('allows text-destructive where a more specific variant swaps it on the tint', () => {
     const item = `cn('data-destructive:text-destructive data-destructive:data-highlighted:bg-destructive/10 data-destructive:data-highlighted:${SOFT}')`;
     expect(rulesFor(item)).toEqual([]);
@@ -189,28 +200,34 @@ describe('checkRepo', () => {
       `import { Switch as SwitchPrimitive } from '@ui-sdk/angular/switch';\n@Directive({ selector: '[t0Sheet]', ${popup}, ${outputs} })\nexport class Sheet {}`,
     );
     write('projects/registry/src/ui/sheet/sheet.spec.ts', `it('renders', () => {});`);
-    write('projects/registry/src/agent/guide.md', '## Popups\n\nDialog content stays mounted.\n\n## Forms\n\nSwitch works with forms.\n');
-    write('projects/docs/src/app/lab/forms-lab.ts', `import { Switch } from '@/components/ui/switch/switch';`);
+    write('projects/docs/src/app/examples/sheet-demo.ts', `@Component({ selector: 'docs-drawer-demo' }) export class SheetDemo {}`);
+    write('projects/docs/src/app/examples/sheet-lab.ts', `import { Switch } from '@/components/ui/switch/switch';`);
     write('projects/registry/src/lib/utils.ts', '');
     write('projects/registry/src/styles/motion.css', ':root { --motion-speed: 1; --speed: 2; }');
     write('projects/registry/src/styles/typeset.css', '.typeset { --typeset-size: 1rem; }');
-    write('projects/docs/src/app/examples/index.ts', 'export const examples = {};');
     write('packages/theme/src/index.ts', `import { signal } from '@angular/core';`);
 
     const found = checkRepo(root)
       .map((violation) => `${violation.rule} ${violation.file}`)
       .filter((line) => !line.endsWith('sheet/sheet.ts'));
     expect(found).toEqual([
-      'demo-registered projects/docs/src/app/examples/index.ts',
-      'lab-coverage projects/docs/src/app/lab',
-      'guide-covers projects/registry/src/agent/guide.md',
-      'guide-covers projects/registry/src/agent/guide.md',
+      'demo-registered projects/docs/src/app/examples/sheet-demo.ts',
+      'lab-coverage projects/docs/src/app/examples/sheet-lab.ts',
       'agent-test projects/registry/src/ui/sheet/sheet.spec.ts',
       'component-files projects/registry/src/ui/widget',
-      'demo-registered projects/docs/src/app/examples/index.ts',
+      'demo-registered projects/docs/src/app/examples/widget-demo.ts',
       'theme-framework-free packages/theme/src/index.ts',
       'css-namespace projects/registry/src/styles/motion.css',
     ]);
+  });
+
+  it('checks one component when given its name', () => {
+    const found = checkRepo(root, 'widget').map((violation) => `${violation.rule} ${violation.file}`);
+    expect(found).toEqual([
+      'component-files projects/registry/src/ui/widget',
+      'demo-registered projects/docs/src/app/examples/widget-demo.ts',
+    ]);
+    expect(() => checkRepo(root, 'nope')).toThrow(/T0_ONLY names "nope"/);
   });
 });
 
@@ -220,7 +237,6 @@ describe('RULES', () => {
       'component-files',
       'demo-registered',
       'lab-coverage',
-      'guide-covers',
       'agent-test',
       'theme-framework-free',
       'css-namespace',

@@ -1,4 +1,10 @@
 {
   "title": "Accordion",
-  "description": "Stacked headings that expand and collapse their panels, with animated height."
+  "description": "Stacked headings that expand and collapse their panels, with animated height.",
+  "shadcnNames": [
+    {
+      "shadcn": "`AccordionContent`",
+      "t0": "`t0AccordionPanel`. The `t0AccordionTrigger` button goes inside a heading that has `t0AccordionHeader`"
+    }
+  ]
 }

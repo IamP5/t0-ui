@@ -30,6 +30,14 @@ import { findExample } from './index';
         @if (source.value(); as code) {
           <docs-code-block label="Source" [code]="code" />
         }
+        @if (lab.value(); as component) {
+          <section aria-labelledby="lab-heading" class="grid gap-4">
+            <h2 id="lab-heading" class="text-lg font-semibold">Every variant</h2>
+            <div class="rounded-xl border p-6 sm:p-10">
+              <ng-container *ngComponentOutlet="component" />
+            </div>
+          </section>
+        }
       </div>
     } @else {
       <div class="grid max-w-2xl gap-2">
@@ -57,5 +65,9 @@ export class ExamplePage {
   protected readonly source = resource({
     params: () => this.example(),
     loader: ({ params }) => params.source(),
+  });
+  protected readonly lab = resource({
+    params: () => this.example()?.lab,
+    loader: ({ params }) => params(),
   });
 }

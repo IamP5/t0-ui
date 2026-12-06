@@ -1,7 +1,5 @@
 import '../testing/jsdom';
 import { provideRouter } from '@angular/router';
-import { RouterTestingHarness } from '@angular/router/testing';
-import { TestBed } from '@angular/core/testing';
 import { render, screen, within } from '@testing-library/angular';
 import { App, NAV } from './app';
 import { routes } from './app.routes';
@@ -22,15 +20,5 @@ describe('App shell', () => {
         .getAllByRole('radio')
         .map((r) => r.getAttribute('aria-label')),
     ).toEqual(['Light', 'Dark', 'System']);
-  });
-});
-
-describe('App routes', () => {
-  it('serves the components lab at /lab/components', async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
-    const harness = await RouterTestingHarness.create('/lab/components');
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(
-      'Components lab',
-    );
   });
 });

@@ -43,7 +43,7 @@ Every part is an attribute on an element that you write. A selector that names a
 
 ## Popups
 
-Dialog, popover, menu, and tooltip content stays in the page while it is closed, hidden. Wrap what is inside the content in `<ng-container *t0PopupLazy>` so that Angular renders it on the first open. `PopupLazy` comes from `@/app/lib/popup`. Tooltip content does not need the wrapper.
+{{popups}} content stays in the page while it is closed, hidden. Wrap what is inside the content in `<ng-container *t0PopupLazy>` so that Angular renders it on the first open. `PopupLazy` comes from `@/app/lib/popup`.
 
 To control a popup from code, bind `[open]` and `(openChange)` on the root. To stop a change, call `$event.cancel()` in `(beforeOpenChange)`.
 
@@ -55,17 +55,9 @@ An open popup renders in place, in the top layer of the browser. It is not moved
 
 `data-side` on popup content is always `top`, `bottom`, `left`, or `right`, also when you set `side` to `start` or `end`. Style a side with `data-[side=left]:`, not with a logical name.
 
-Give every dialog a `t0DialogTitle`. Add the `sr-only` class when the title must not show.
-
 ## Forms
 
-Input, textarea, switch, and checkbox work with Angular Signal Forms. Bind a field with `[formField]`. No adapter is needed. The field example above shows the binding and the error message.
-
-Switch and checkbox do not support `[formControl]` or `ngModel`. Use Signal Forms, or bind `[checked]` and `(checkedChange)`.
-
-A checkbox has no `indeterminate` input. Pass `"indeterminate"` as `checked`.
-
-An accordion value is always an array of strings, also when one item can open. Add `multiple` to let several items stay open.
+{{forms}} work with Angular Signal Forms. Bind a field with `[formField]`. No adapter is needed. The field example above shows the binding and the error message.
 
 ## Theme
 
@@ -110,10 +102,7 @@ t0-ui uses the part names of ui-sdk, so each part matches its page in the ui-sdk
 
 | shadcn/ui | t0-ui |
 | --- | --- |
-| `dropdown-menu`, `DropdownMenu`, `DropdownMenuItem` | `menu`, `t0Menu`, `t0MenuItem` |
-| `TabsTrigger`, `TabsContent` | `t0TabsTab`, `t0TabsPanel` |
-| `AccordionContent` | `t0AccordionPanel`. The `t0AccordionTrigger` button goes inside a heading that has `t0AccordionHeader` |
-| `DialogOverlay`, which `DialogContent` renders for you | `t0DialogBackdrop`. You write it next to `t0DialogContent` |
+{{names}}
 | `render={<Button variant="outline" />}` or `asChild` on a trigger | `variant="outline"` on the trigger element |
 | `DialogPortal`, `TooltipProvider`, and other portal and provider parts | None. Leave them out |
 | `className` | `class` |
