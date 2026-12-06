@@ -2,28 +2,24 @@
 // under it, for every built-in palette in light and dark, in every state its classes describe.
 // How to read and maintain it: .claude/skills/verify-text-contrast/SKILL.md.
 //
-//   pnpm exec tsx verification/text-contrast/check.ts            compare with findings.json
-//   pnpm exec tsx verification/text-contrast/check.ts --pairs    also list every pair measured
-//   pnpm exec tsx verification/text-contrast/check.ts --record   rewrite findings.json
+//   pnpm exec tsx verification/text-contrast/check.ts                  compare with findings/*.json
+//   pnpm exec tsx verification/text-contrast/check.ts --only <name>    one component's fragment
+//   pnpm exec tsx verification/text-contrast/check.ts --pairs          also list every pair measured
+//   pnpm exec tsx verification/text-contrast/check.ts --record         rewrite findings/*.json
+//   pnpm exec tsx verification/text-contrast/check.ts --record --only <name>
+//                                                                      rewrite findings/<name>.json
+//   pnpm exec tsx verification/text-contrast/check.ts --prove          apply every recorded mutation
+//                                                                      in memory; each must be caught
 //
-// Exit 0: the pairs below 4.5:1 are exactly the ones in findings.json. Exit 1: they differ.
-// Exit 2: the check no longer describes the component sources.
+// Exit 0: the pairs below 4.5:1 are exactly the recorded ones. Exit 1: they differ, or `--prove`
+// met a mutation the check did not catch. Exit 2: the check no longer describes the sources.
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import {
-  ACCENTS,
-  BASE_COLORS,
-  COLOR_TOKENS,
-  CONTRAST_PAIRS,
-  DEFAULT_PRESET,
-  compileTheme,
-  contrastRatio,
-  type ColorToken,
-  type ThemeMode,
-} from '../../packages/theme/src';
+import * as importedEngine from '../../packages/theme/src';
+import type { ColorToken, ThemeMode } from '../../packages/theme/src';
 import {
   BLACK,
   WHITE,
@@ -37,71 +33,47 @@ import {
   type Lab,
   type Rgb,
 } from './color';
+import { loadEngine, type Engine } from './engine';
 import {
-  IMPOSSIBLE,
-  NO_TEXT,
-  ROOTS,
-  TEMPLATE_NO_TEXT,
+  ENGINE_CONFIRMED,
+  ENGINE_FILES,
+  ENGINE_MUTATIONS,
+  FINDINGS_DIR,
+  loadFragments,
   type Container,
+  type Fragment,
+  type Mutation,
   type Part,
-  type Root,
 } from './model';
 import {
   alternatives,
   colorClasses,
   mentions,
   readComponentFile,
+  readFromDisk,
   splitVariants,
   type ColorClass,
   type ComponentFile,
   type Paint,
+  type SourceReader,
 } from './source';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
 const UI_DIR = join(REPO, 'projects/registry/src/ui');
-const FINDINGS = join(HERE, 'findings.json');
+const THEME_DIR = join(REPO, 'packages/theme/src');
 const MODES: readonly ThemeMode[] = ['light', 'dark'];
 /** WCAG AA for text. The check's own number: the engine's MIN_TEXT_CONTRAST is code under test. */
 const AA = 4.5;
 
-const problems: string[] = [];
-
-// ---- Sources -----------------------------------------------------------------------------
-
-const files = new Map<string, ComponentFile>();
-const lookup = (path: string): ComponentFile => {
-  let file = files.get(path);
-  if (!file) files.set(path, (file = readComponentFile(path, UI_DIR)));
-  return file;
-};
 const short = (path: string) => relative(UI_DIR, path);
-
-/** Top-level consts and cva calls that a modeled or excused member reads. */
-const used = new Set<string>();
+const fragmentPath = (name: string) => `verification/text-contrast/model/${name}.ts`;
+const findingsPath = (name: string) => join(FINDINGS_DIR, `${name}.json`);
 
 interface Choice {
   readonly label: string;
   readonly raw: string;
   readonly colors: readonly ColorClass[];
-}
-
-function choices(file: string, cls: string, member: string): Choice[] {
-  const source = lookup(join(UI_DIR, file));
-  const expr = source.classes.get(cls)?.members.get(member);
-  if (!expr) {
-    problems.push(
-      `model: ${file} has no ${cls}.${member}. Update verification/text-contrast/model.ts.`,
-    );
-    return [];
-  }
-  const seen = new Set<string>();
-  return alternatives(expr, source, lookup, used)
-    .filter(
-      (alt) =>
-        !seen.has(`${alt.label}\n${alt.classes}`) && seen.add(`${alt.label}\n${alt.classes}`),
-    )
-    .map((alt) => ({ label: alt.label, raw: alt.classes, colors: colorClasses(alt.classes) }));
 }
 
 // ---- Tailwind variants -------------------------------------------------------------------
@@ -184,14 +156,15 @@ interface Theme {
   readonly surface: (container: Container) => Rgb;
 }
 
-function themes(): Theme[] {
+function themes(engine: Engine): Theme[] {
   const all: Theme[] = [];
-  for (const baseColor of BASE_COLORS) {
-    for (const accent of ACCENTS) {
-      const compiled = compileTheme({ ...DEFAULT_PRESET, baseColor, accent });
+  for (const baseColor of engine.BASE_COLORS) {
+    for (const accent of engine.ACCENTS) {
+      const compiled = engine.compileTheme({ ...engine.DEFAULT_PRESET, baseColor, accent });
       for (const mode of MODES) {
         const parsed = new Map<ColorToken, Lab>();
-        for (const token of COLOR_TOKENS) parsed.set(token, parseOklch(compiled[mode][token]));
+        for (const token of engine.COLOR_TOKENS)
+          parsed.set(token, parseOklch(compiled[mode][token]));
         const color = (token: ColorToken) => parsed.get(token)!;
         // Same stacking as surfaceColor() in contrast.ts: page over the canvas, the rest over the page.
         const page = over(color('background'), toRgb(mode === 'light' ? WHITE : BLACK));
@@ -225,6 +198,8 @@ function resolvePaint(paint: Paint, theme: Theme): Lab | undefined {
 }
 
 interface Pair {
+  /** The fragment whose root reaches this pair. */
+  readonly owner: string;
   readonly where: string;
   readonly text: string;
   readonly on: string;
@@ -234,186 +209,38 @@ interface Pair {
   readonly failing: string[];
 }
 
-const pairs = new Map<string, Pair>();
-const ALL_THEMES = themes();
-let measurements = 0;
-const skippedIcons = new Set<string>();
-
-function measure(
-  where: string,
-  textDesc: string,
-  text: Paint | ColorToken,
-  layers: readonly ColorClass[],
-  container: Container,
-  mode: ThemeMode,
-): void {
-  const on = [...[...layers].reverse().map((l) => l.raw), container.name].join(' over ');
-  const id = `${where} | ${textDesc} | ${on} | ${mode}`;
-  if (pairs.has(id)) return;
-  const pair: Pair = {
-    where,
-    text: textDesc,
-    on,
-    mode,
-    min: Infinity,
-    minPalette: '',
-    failing: [],
-  };
-  pairs.set(id, pair);
-  for (const theme of ALL_THEMES) {
-    if (theme.mode !== mode) continue;
-    let surface = theme.surface(container);
-    for (const layer of layers) {
-      const color = resolvePaint(layer.paint, theme);
-      if (color) surface = over(color, surface);
-    }
-    const ink = typeof text === 'string' ? theme.color(text) : resolvePaint(text, theme);
-    if (!ink) throw new Error(`${where}: text cannot be transparent (${textDesc})`);
-    const ratio = contrast(over(ink, surface), surface);
-    measurements++;
-    if (ratio < pair.min) {
-      pair.min = ratio;
-      pair.minPalette = theme.palette;
-    }
-    if (ratio < AA) pair.failing.push(theme.palette);
-  }
+/** One pair below 4.5:1, as findings/<name>.json stores it. */
+interface Finding {
+  readonly where: string;
+  readonly text: string;
+  readonly on: string;
+  readonly mode: ThemeMode;
+  /** Palettes below 4.5:1. */
+  readonly palettes: number;
+  readonly worst: number;
+  readonly worstPalette: string;
 }
 
-const describe = (c: Chosen) => {
-  const member = c.part.member && c.part.member !== 'classes' ? `.${c.part.member}` : '';
-  return `${c.part.file} ${c.part.cls}${member}${c.choice.label ? ` [${c.choice.label}]` : ''}`;
-};
-
-/** Measures the last part of `chain` in every state of the chain, in every container. */
-function measureChain(chain: readonly Chosen[], containers: readonly Container[]): void {
-  const leafIndex = chain.length - 1;
-  const leaf = chain[leafIndex]!;
-  const where = describe(leaf);
-
-  const own = chain.map((c, i) => {
-    const plain = c.choice.colors.filter((cls) => !exempt(cls) && !cls.variants.some(targets));
-    const candidate = (cls: ColorClass): Candidate => ({
-      cls,
-      atoms: atomsOf(cls, cls.variants, i, chain),
-      dark: cls.variants.includes('dark'),
-    });
-    return {
-      bg: plain.filter((cls) => cls.property === 'bg').map(candidate),
-      text: plain.filter((cls) => cls.property === 'text').map(candidate),
-      under: c.under.map((u) => ({
-        when: `${i}:${u.when}`,
-        bg: u.choice.colors.filter((cls) => cls.property === 'bg' && !exempt(cls)).map(candidate),
-      })),
-    };
-  });
-
-  // Classes the leaf puts on a descendant or pseudo-element: links, placeholder, file button.
-  const inner = new Map<string, Candidate[]>();
-  for (const cls of leaf.choice.colors) {
-    const at = cls.variants.findIndex(targets);
-    if (at === -1 || exempt(cls)) continue;
-    const target = cls.variants.slice(at).join(':');
-    if (isIcon(target)) {
-      skippedIcons.add(`${where}: ${cls.raw}`);
-      continue;
-    }
-    if (cls.property === 'bg') {
-      if (cls.paint.kind !== 'transparent')
-        problems.push(
-          `${where}: ${cls.raw} puts a background on an inner element, which the check does not model.`,
-        );
-      continue;
-    }
-    const host = cls.variants.slice(0, at);
-    const list = inner.get(target) ?? [];
-    list.push({ cls, atoms: atomsOf(cls, host, leafIndex, chain), dark: host.includes('dark') });
-    inner.set(target, list);
-  }
-
-  const atoms = new Set<Atom>();
-  for (const part of own) {
-    for (const c of [...part.bg, ...part.text]) c.atoms.forEach((a) => atoms.add(a));
-    for (const u of part.under) {
-      atoms.add(u.when);
-      for (const c of u.bg) c.atoms.forEach((a) => atoms.add(a));
-    }
-  }
-  for (const list of inner.values()) for (const c of list) c.atoms.forEach((a) => atoms.add(a));
-  const atomList = [...atoms];
-  if (atomList.length > 16) throw new Error(`${where}: too many states to enumerate`);
-
-  for (const mode of MODES) {
-    for (let bits = 0; bits < 1 << atomList.length; bits++) {
-      const state = new Set(atomList.filter((_, i) => bits & (1 << i)));
-      if (chain.some((_, i) => IMPOSSIBLE.some((set) => set.every((v) => state.has(`${i}:${v}`)))))
-        continue;
-
-      // Every stack of layers the cascade can produce, bottom first.
-      let stacks: ColorClass[][] = [[]];
-      const push = (candidates: readonly Candidate[]) => {
-        const won = winners(candidates, state, mode);
-        if (won.length > 0) stacks = stacks.flatMap((s) => won.map((w) => [...s, w]));
-      };
-      for (const part of own) {
-        for (const u of part.under) if (state.has(u.when)) push(u.bg);
-        push(part.bg);
-      }
-
-      // The leaf's text color, or the nearest one above it.
-      let inks: { desc: string; paint: Paint | undefined }[] = [];
-      for (let i = leafIndex; i >= 0 && inks.length === 0; i--) {
-        inks = winners(own[i]!.text, state, mode).map((cls) => ({
-          desc: i === leafIndex ? cls.raw : `${cls.raw} from ${chain[i]!.part.cls}`,
-          paint: cls.paint,
-        }));
-      }
-
-      for (const container of containers) {
-        for (const stack of stacks) {
-          if (inks.length === 0)
-            measure(
-              where,
-              `text-${container.text} from the ${container.name}`,
-              container.text,
-              stack,
-              container,
-              mode,
-            );
-          for (const ink of inks) measure(where, ink.desc, ink.paint!, stack, container, mode);
-          for (const [, candidates] of inner) {
-            for (const cls of winners(candidates, state, mode))
-              measure(where, cls.raw, cls.paint, stack, container, mode);
-          }
-        }
-      }
-    }
-  }
+interface Owned extends Finding {
+  readonly owner: string;
 }
 
-function walk(part: Part, above: readonly Chosen[], containers: readonly Container[]): void {
-  const labelOf = (cls: string) =>
-    above.find((c) => c.part.file === part.file && c.part.cls === cls)?.choice.label;
-  for (const choice of choices(part.file, part.cls, part.member ?? 'classes')) {
-    const sameClass = labelOf(part.cls);
-    if (sameClass !== undefined && sameClass !== choice.label) continue;
-    const under = (part.under ?? []).flatMap((u) =>
-      choices(part.file, u.cls, u.member)
-        .filter(
-          (c) =>
-            (labelOf(u.cls) ?? c.label) === c.label && (u.only === undefined || u.only === c.label),
-        )
-        .map((c) => ({ when: u.when, choice: c })),
-    );
-    const chain = [...above, { part, choice, under }];
-    measureChain(chain, containers);
-    for (const child of part.children ?? []) walk(child, chain, containers);
-  }
+/** A way the check fails to describe the code. `owner` is the component it belongs to, if any. */
+interface Problem {
+  readonly owner: string | undefined;
+  readonly text: string;
 }
 
-// ---- Checks ------------------------------------------------------------------------------
+const pairId = (f: Pick<Finding, 'where' | 'text' | 'on' | 'mode'>) =>
+  `${f.where} | ${f.text} | ${f.on} | ${f.mode}`;
+const idOf = (f: Owned) => `${f.owner} | ${pairId(f)}`;
+const utility = (raw: string) => splitVariants(raw.split(' ')[0]!).pop()!;
+
+// ---- The theme engine --------------------------------------------------------------------
 
 /** The check's color math against the engine's, and against two known values. */
-function checkColorMath(): void {
+function checkColorMath(engine: Engine): string[] {
+  const problems: string[] = [];
   const white = toRgb(WHITE);
   const black = toRgb(BLACK);
   if (Math.abs(contrast(white, black) - 21) > 1e-6)
@@ -421,146 +248,531 @@ function checkColorMath(): void {
   const red = toRgb(parseOklch('oklch(0.627955 0.257683 29.2339)'));
   if (Math.abs(contrast(red, black) - (0.2126 + 0.05) / 0.05) > 0.01)
     problems.push('color math: sRGB red on black is not 5.25:1.');
-  for (const baseColor of BASE_COLORS) {
-    for (const accent of ACCENTS) {
-      const compiled = compileTheme({ ...DEFAULT_PRESET, baseColor, accent });
+  for (const baseColor of engine.BASE_COLORS) {
+    for (const accent of engine.ACCENTS) {
+      const compiled = engine.compileTheme({ ...engine.DEFAULT_PRESET, baseColor, accent });
       for (const mode of MODES) {
-        for (const [text, surface] of CONTRAST_PAIRS) {
-          const theirs = contrastRatio(compiled[mode][text], compiled[mode][surface]);
+        for (const [text, surface] of engine.CONTRAST_PAIRS) {
+          const theirs = engine.contrastRatio(compiled[mode][text], compiled[mode][surface]);
           const under = toRgb(parseOklch(compiled[mode][surface]));
           const ours = contrast(over(parseOklch(compiled[mode][text]), under), under);
           if (Math.abs(theirs - ours) > 1e-6) {
             problems.push(
               `color math: ${baseColor}/${accent} ${mode} ${text} on ${surface} reads ${ours.toFixed(4)} here and ${theirs.toFixed(4)} in contrast.ts.`,
             );
-            return;
+            return problems;
           }
         }
       }
     }
   }
+  return problems;
 }
 
-/** Every color class in the component sources is modeled or excused. */
-function checkCoverage(): void {
-  const modeled = new Set<string>();
-  const add = (p: Part) => {
-    modeled.add(`${p.file}#${p.cls}.${p.member ?? 'classes'}`);
-    for (const u of p.under ?? []) modeled.add(`${p.file}#${u.cls}.${u.member}`);
-    (p.children ?? []).forEach(add);
-  };
-  ROOTS.forEach(add);
-  const excused = new Set(NO_TEXT.map((n) => `${n.file}#${n.cls}.${n.member}`));
-  for (const n of NO_TEXT) {
-    if (choices(n.file, n.cls, n.member).every((c) => c.colors.length === 0))
-      problems.push(
-        `model: NO_TEXT lists ${n.file} ${n.cls}.${n.member}, which sets no color. Remove the entry.`,
-      );
-  }
-  const templateExcused = new Set(TEMPLATE_NO_TEXT.map((t) => `${t.file}#${t.cls} ${t.raw}`));
-  const templateSeen = new Set<string>();
+interface Compiled {
+  readonly themes: readonly Theme[];
+  readonly mathProblems: readonly string[];
+}
 
-  for (const dir of readdirSync(UI_DIR).sort()) {
-    for (const name of readdirSync(join(UI_DIR, dir)).sort()) {
-      if (!name.endsWith('.ts') || name.endsWith('.spec.ts')) continue;
-      const source = lookup(join(UI_DIR, dir, name));
-      const file = short(source.path);
-      for (const cls of source.classes.values()) {
-        for (const [member, expr] of cls.members) {
-          const read = new Set<string>();
-          const followed = new Set(
-            alternatives(expr, source, lookup, read).flatMap((a) =>
-              colorClasses(a.classes).map((c) => c.raw),
-            ),
+const compiledBy = new Map<Engine, Compiled>();
+function compiledFor(engine: Engine): Compiled {
+  let compiled = compiledBy.get(engine);
+  if (!compiled)
+    compiledBy.set(
+      engine,
+      (compiled = { themes: themes(engine), mathProblems: checkColorMath(engine) }),
+    );
+  return compiled;
+}
+
+function fingerprintOf(paths: Iterable<string>): string {
+  const hash = createHash('sha256');
+  for (const path of [...new Set(paths)].map((p) => relative(REPO, p)).sort())
+    hash.update(`${path}\0${readFileSync(join(REPO, path), 'utf8')}\0`);
+  return hash.digest('hex').slice(0, 12);
+}
+
+// ---- One run -----------------------------------------------------------------------------
+
+interface RunOptions {
+  /** Check this fragment and the sources in ui/<only>/ and nothing else. */
+  readonly only?: string;
+  /** Reads component sources. `--prove` passes one that returns a broken copy of one file. */
+  readonly read?: SourceReader;
+  readonly engine?: Engine;
+}
+
+type Outcome = 'PASS' | 'UNCHANGED' | 'FAIL' | 'OUT OF STEP';
+
+interface Result {
+  readonly outcome: Outcome;
+  readonly palettes: number;
+  readonly pairs: readonly Pair[];
+  readonly measurements: number;
+  readonly skippedIcons: readonly string[];
+  readonly problems: readonly string[];
+  readonly found: readonly Owned[];
+  readonly recorded: readonly Owned[];
+  /** Fragment name to the hash of every source file its model reads. */
+  readonly fingerprints: ReadonlyMap<string, string>;
+}
+
+const EXIT: Record<Outcome, number> = { PASS: 0, UNCHANGED: 0, FAIL: 1, 'OUT OF STEP': 2 };
+
+function readRecorded(name: string): Owned[] {
+  const path = findingsPath(name);
+  if (!existsSync(path)) return [];
+  return (JSON.parse(readFileSync(path, 'utf8')) as Finding[]).map((f) => ({ ...f, owner: name }));
+}
+
+function diff(found: readonly Owned[], recorded: readonly Owned[]) {
+  const recordedById = new Map(recorded.map((f) => [idOf(f), f]));
+  const foundIds = new Set(found.map(idOf));
+  return {
+    recordedById,
+    open: found.filter((f) => recordedById.has(idOf(f))),
+    fresh: found.filter((f) => !recordedById.has(idOf(f))),
+    gone: recorded.filter((f) => !foundIds.has(idOf(f))),
+    moved: found.filter((f) => {
+      const before = recordedById.get(idOf(f));
+      return (
+        before &&
+        (before.palettes !== f.palettes ||
+          before.worst !== f.worst ||
+          before.worstPalette !== f.worstPalette)
+      );
+    }),
+  };
+}
+
+function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
+  const { only, read = readFromDisk, engine = importedEngine } = options;
+  const { themes: allThemes, mathProblems } = compiledFor(engine);
+  const scope = only === undefined ? fragments : fragments.filter((f) => f.name === only);
+
+  const problems: Problem[] = mathProblems.map((text) => ({ owner: undefined, text }));
+  const pairs = new Map<string, Pair>();
+  const skippedIcons = new Set<string>();
+  let measurements = 0;
+
+  /** The component the work in hand belongs to: a fragment, or a folder under ui/. */
+  let owner = '';
+  const problem = (text: string) => problems.push({ owner, text });
+  /** Runs `work` for one component. source.ts throws on a class or a shape it cannot read. */
+  const forOwner = (name: string, work: () => void): void => {
+    owner = name;
+    try {
+      work();
+    } catch (error) {
+      problem((error as Error).message);
+    }
+  };
+
+  // ---- Sources ---------------------------------------------------------------------------
+
+  const files = new Map<string, ComponentFile>();
+  const touched = new Map<string, Set<string>>();
+  const lookup = (path: string): ComponentFile => {
+    touched.set(owner, (touched.get(owner) ?? new Set()).add(path));
+    let file = files.get(path);
+    if (!file) files.set(path, (file = readComponentFile(path, UI_DIR, read)));
+    return file;
+  };
+
+  /** Top-level consts and cva calls that a modeled or excused member reads. */
+  const used = new Set<string>();
+
+  function choices(file: string, cls: string, member: string): Choice[] {
+    const path = join(UI_DIR, file);
+    if (!existsSync(path)) {
+      problem(`model: ${fragmentPath(owner)} names ${file}, which does not exist.`);
+      return [];
+    }
+    const source = lookup(path);
+    const expr = source.classes.get(cls)?.members.get(member);
+    if (!expr) {
+      problem(`model: ${file} has no ${cls}.${member}. Update ${fragmentPath(owner)}.`);
+      return [];
+    }
+    const seen = new Set<string>();
+    return alternatives(expr, source, lookup, used)
+      .filter(
+        (alt) =>
+          !seen.has(`${alt.label}\n${alt.classes}`) && seen.add(`${alt.label}\n${alt.classes}`),
+      )
+      .map((alt) => ({ label: alt.label, raw: alt.classes, colors: colorClasses(alt.classes) }));
+  }
+
+  // ---- Measuring -------------------------------------------------------------------------
+
+  function measure(
+    where: string,
+    textDesc: string,
+    text: Paint | ColorToken,
+    layers: readonly ColorClass[],
+    container: Container,
+    mode: ThemeMode,
+  ): void {
+    const on = [...[...layers].reverse().map((l) => l.raw), container.name].join(' over ');
+    const id = `${owner} | ${where} | ${textDesc} | ${on} | ${mode}`;
+    if (pairs.has(id)) return;
+    const pair: Pair = {
+      owner,
+      where,
+      text: textDesc,
+      on,
+      mode,
+      min: Infinity,
+      minPalette: '',
+      failing: [],
+    };
+    pairs.set(id, pair);
+    for (const theme of allThemes) {
+      if (theme.mode !== mode) continue;
+      let surface = theme.surface(container);
+      for (const layer of layers) {
+        const color = resolvePaint(layer.paint, theme);
+        if (color) surface = over(color, surface);
+      }
+      const ink = typeof text === 'string' ? theme.color(text) : resolvePaint(text, theme);
+      if (!ink) throw new Error(`${where}: text cannot be transparent (${textDesc})`);
+      const ratio = contrast(over(ink, surface), surface);
+      measurements++;
+      if (ratio < pair.min) {
+        pair.min = ratio;
+        pair.minPalette = theme.palette;
+      }
+      if (ratio < AA) pair.failing.push(theme.palette);
+    }
+  }
+
+  const describe = (c: Chosen) => {
+    const member = c.part.member && c.part.member !== 'classes' ? `.${c.part.member}` : '';
+    return `${c.part.file} ${c.part.cls}${member}${c.choice.label ? ` [${c.choice.label}]` : ''}`;
+  };
+
+  /** Measures the last part of `chain` in every state of the chain, in every container. */
+  function measureChain(
+    chain: readonly Chosen[],
+    containers: readonly Container[],
+    impossible: Fragment['impossible'],
+  ): void {
+    const leafIndex = chain.length - 1;
+    const leaf = chain[leafIndex]!;
+    const where = describe(leaf);
+
+    const own = chain.map((c, i) => {
+      const plain = c.choice.colors.filter((cls) => !exempt(cls) && !cls.variants.some(targets));
+      const candidate = (cls: ColorClass): Candidate => ({
+        cls,
+        atoms: atomsOf(cls, cls.variants, i, chain),
+        dark: cls.variants.includes('dark'),
+      });
+      return {
+        bg: plain.filter((cls) => cls.property === 'bg').map(candidate),
+        text: plain.filter((cls) => cls.property === 'text').map(candidate),
+        under: c.under.map((u) => ({
+          when: `${i}:${u.when}`,
+          bg: u.choice.colors.filter((cls) => cls.property === 'bg' && !exempt(cls)).map(candidate),
+        })),
+      };
+    });
+
+    // Classes the leaf puts on a descendant or pseudo-element: links, placeholder, file button.
+    const inner = new Map<string, Candidate[]>();
+    for (const cls of leaf.choice.colors) {
+      const at = cls.variants.findIndex(targets);
+      if (at === -1 || exempt(cls)) continue;
+      const target = cls.variants.slice(at).join(':');
+      if (isIcon(target)) {
+        skippedIcons.add(`${where}: ${cls.raw}`);
+        continue;
+      }
+      if (cls.property === 'bg') {
+        if (cls.paint.kind !== 'transparent')
+          problem(
+            `${where}: ${cls.raw} puts a background on an inner element, which the check does not model.`,
           );
-          const mentioned = mentions(expr, source, lookup);
-          const lost = [
-            ...[...mentioned.colors].filter((raw) => !followed.has(raw)),
-            ...[...mentioned.names]
-              .filter((name) => !read.has(name))
-              .map((name) => name.split('#')[1]!),
-          ];
-          if (lost.length > 0)
-            problems.push(
-              `coverage: the check cannot follow how ${file} ${cls.name}.${member} builds its classes (lost: ${lost.join(', ')}). Teach alternatives() in verification/text-contrast/source.ts the new shape.`,
-            );
-          const sets = followed.size > 0 || mentioned.colors.size > 0 || mentioned.names.size > 0;
-          const id = `${file}#${cls.name}.${member}`;
-          if (sets && !modeled.has(id) && !excused.has(id))
-            problems.push(
-              `coverage: ${file} ${cls.name}.${member} sets a text or background color and is not in the model. Add it to ROOTS in verification/text-contrast/model.ts, or to NO_TEXT if it never has text on it.`,
+        continue;
+      }
+      const host = cls.variants.slice(0, at);
+      const list = inner.get(target) ?? [];
+      list.push({ cls, atoms: atomsOf(cls, host, leafIndex, chain), dark: host.includes('dark') });
+      inner.set(target, list);
+    }
+
+    const atoms = new Set<Atom>();
+    for (const part of own) {
+      for (const c of [...part.bg, ...part.text]) c.atoms.forEach((a) => atoms.add(a));
+      for (const u of part.under) {
+        atoms.add(u.when);
+        for (const c of u.bg) c.atoms.forEach((a) => atoms.add(a));
+      }
+    }
+    for (const list of inner.values()) for (const c of list) c.atoms.forEach((a) => atoms.add(a));
+    const atomList = [...atoms];
+    if (atomList.length > 16) throw new Error(`${where}: too many states to enumerate`);
+
+    for (const mode of MODES) {
+      for (let bits = 0; bits < 1 << atomList.length; bits++) {
+        const state = new Set(atomList.filter((_, i) => bits & (1 << i)));
+        if (
+          chain.some((_, i) => impossible.some((set) => set.every((v) => state.has(`${i}:${v}`))))
+        )
+          continue;
+
+        // Every stack of layers the cascade can produce, bottom first.
+        let stacks: ColorClass[][] = [[]];
+        const push = (candidates: readonly Candidate[]) => {
+          const won = winners(candidates, state, mode);
+          if (won.length > 0) stacks = stacks.flatMap((s) => won.map((w) => [...s, w]));
+        };
+        for (const part of own) {
+          for (const u of part.under) if (state.has(u.when)) push(u.bg);
+          push(part.bg);
+        }
+
+        // The leaf's text color, or the nearest one above it.
+        let inks: { desc: string; paint: Paint | undefined }[] = [];
+        for (let i = leafIndex; i >= 0 && inks.length === 0; i--) {
+          inks = winners(own[i]!.text, state, mode).map((cls) => ({
+            desc: i === leafIndex ? cls.raw : `${cls.raw} from ${chain[i]!.part.cls}`,
+            paint: cls.paint,
+          }));
+        }
+
+        for (const container of containers) {
+          for (const stack of stacks) {
+            if (inks.length === 0)
+              measure(
+                where,
+                `text-${container.text} from the ${container.name}`,
+                container.text,
+                stack,
+                container,
+                mode,
+              );
+            for (const ink of inks) measure(where, ink.desc, ink.paint!, stack, container, mode);
+            for (const [, candidates] of inner) {
+              for (const cls of winners(candidates, state, mode))
+                measure(where, cls.raw, cls.paint, stack, container, mode);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  function walk(
+    part: Part,
+    above: readonly Chosen[],
+    containers: readonly Container[],
+    impossible: Fragment['impossible'],
+  ): void {
+    const labelOf = (cls: string) =>
+      above.find((c) => c.part.file === part.file && c.part.cls === cls)?.choice.label;
+    for (const choice of choices(part.file, part.cls, part.member ?? 'classes')) {
+      const sameClass = labelOf(part.cls);
+      if (sameClass !== undefined && sameClass !== choice.label) continue;
+      const under = (part.under ?? []).flatMap((u) =>
+        choices(part.file, u.cls, u.member)
+          .filter(
+            (c) =>
+              (labelOf(u.cls) ?? c.label) === c.label &&
+              (u.only === undefined || u.only === c.label),
+          )
+          .map((c) => ({ when: u.when, choice: c })),
+      );
+      const chain = [...above, { part, choice, under }];
+      measureChain(chain, containers, impossible);
+      for (const child of part.children ?? []) walk(child, chain, containers, impossible);
+    }
+  }
+
+  // ---- Coverage --------------------------------------------------------------------------
+
+  /** Every color class in the component sources is modeled or excused. */
+  function checkCoverage(): void {
+    // What every fragment models, not only the ones in scope: a part of this component may be
+    // modeled by the fragment of the component that contains it.
+    const modeled = new Set<string>();
+    const excused = new Set<string>();
+    const templateExcused = new Map<string, string>();
+    for (const fragment of fragments) {
+      forOwner(fragment.name, () => {
+        const add = (p: Part) => {
+          modeled.add(`${p.file}#${p.cls}.${p.member ?? 'classes'}`);
+          choices(p.file, p.cls, p.member ?? 'classes');
+          for (const u of p.under ?? []) {
+            modeled.add(`${p.file}#${u.cls}.${u.member}`);
+            choices(p.file, u.cls, u.member);
+          }
+          (p.children ?? []).forEach(add);
+        };
+        fragment.roots.forEach(add);
+        for (const n of fragment.noText) {
+          excused.add(`${n.file}#${n.cls}.${n.member}`);
+          if (choices(n.file, n.cls, n.member).every((c) => c.colors.length === 0))
+            problem(
+              `model: noText in ${fragmentPath(owner)} lists ${n.file} ${n.cls}.${n.member}, which sets no color. Remove the entry.`,
             );
         }
-        for (const text of cls.decoratorStrings) {
-          for (const color of colorClasses(text.replace(/[<>="'`]/g, ' '))) {
-            const id = `${file}#${cls.name} ${color.raw}`;
-            templateSeen.add(id);
-            if (!templateExcused.has(id))
-              problems.push(
-                `coverage: the template of ${file} ${cls.name} sets ${color.raw}, which the check cannot place. Move the classes into a class member, or add it to TEMPLATE_NO_TEXT in verification/text-contrast/model.ts if the element holds no text.`,
+        for (const t of fragment.templateNoText)
+          templateExcused.set(`${t.file}#${t.cls} ${t.raw}`, fragment.name);
+      });
+    }
+
+    const templateSeen = new Set<string>();
+    const folders =
+      only === undefined
+        ? readdirSync(UI_DIR).sort()
+        : existsSync(join(UI_DIR, only))
+          ? [only]
+          : [];
+    for (const dir of folders) {
+      forOwner(dir, () => {
+        for (const name of readdirSync(join(UI_DIR, dir)).sort()) {
+          if (!name.endsWith('.ts') || name.endsWith('.spec.ts')) continue;
+          const source = lookup(join(UI_DIR, dir, name));
+          const file = short(source.path);
+          for (const cls of source.classes.values()) {
+            for (const [member, expr] of cls.members) {
+              const readNames = new Set<string>();
+              const followed = new Set(
+                alternatives(expr, source, lookup, readNames).flatMap((a) =>
+                  colorClasses(a.classes).map((c) => c.raw),
+                ),
+              );
+              const mentioned = mentions(expr, source, lookup);
+              const lost = [
+                ...[...mentioned.colors].filter((raw) => !followed.has(raw)),
+                ...[...mentioned.names]
+                  .filter((name) => !readNames.has(name))
+                  .map((name) => name.split('#')[1]!),
+              ];
+              if (lost.length > 0)
+                problem(
+                  `coverage: the check cannot follow how ${file} ${cls.name}.${member} builds its classes (lost: ${lost.join(', ')}). Teach alternatives() in verification/text-contrast/source.ts the new shape.`,
+                );
+              const sets =
+                followed.size > 0 || mentioned.colors.size > 0 || mentioned.names.size > 0;
+              const id = `${file}#${cls.name}.${member}`;
+              if (sets && !modeled.has(id) && !excused.has(id))
+                problem(
+                  `coverage: ${file} ${cls.name}.${member} sets a text or background color and is not in the model. Add it to roots in ${fragmentPath(dir)}, inside the part it is used in, or to noText if it never has text on it.`,
+                );
+            }
+            for (const text of cls.decoratorStrings) {
+              for (const color of colorClasses(text.replace(/[<>="'`]/g, ' '))) {
+                const id = `${file}#${cls.name} ${color.raw}`;
+                templateSeen.add(id);
+                if (!templateExcused.has(id))
+                  problem(
+                    `coverage: the template of ${file} ${cls.name} sets ${color.raw}, which the check cannot place. Move the classes into a class member, or add it to templateNoText in ${fragmentPath(dir)} if the element holds no text.`,
+                  );
+              }
+            }
+          }
+          for (const [constant, value] of [
+            ...source.consts,
+            ...[...source.cvas].map(
+              ([n, c]) =>
+                [
+                  n,
+                  [c.base, ...Object.values(c.variants).flatMap((v) => Object.values(v))].join(' '),
+                ] as const,
+            ),
+          ]) {
+            if (colorClasses(value).length > 0 && !used.has(`${source.path}#${constant}`))
+              problem(
+                `coverage: ${file} ${constant} sets a text or background color, and no modeled part reads it.`,
               );
           }
         }
-      }
-      for (const [constant, value] of [
-        ...source.consts,
-        ...[...source.cvas].map(
-          ([n, c]) =>
-            [
-              n,
-              [c.base, ...Object.values(c.variants).flatMap((v) => Object.values(v))].join(' '),
-            ] as const,
-        ),
-      ]) {
-        if (colorClasses(value).length > 0 && !used.has(`${source.path}#${constant}`))
-          problems.push(
-            `coverage: ${file} ${constant} sets a text or background color, and no modeled part reads it.`,
-          );
-      }
+      });
+    }
+    for (const [id, fragment] of templateExcused) {
+      if (!folders.includes(id.split('/')[0]!) || templateSeen.has(id)) continue;
+      owner = fragment;
+      problem(
+        `model: templateNoText in ${fragmentPath(fragment)} lists ${id}, which is no longer in the source. Remove the entry.`,
+      );
     }
   }
-  for (const id of templateExcused) {
-    if (!templateSeen.has(id))
-      problems.push(
-        `model: TEMPLATE_NO_TEXT lists ${id}, which is no longer in the source. Remove the entry.`,
-      );
-  }
-}
 
-/** Files whose content the check depends on. The skill records this hash when it is confirmed. */
-function fingerprint(): string {
-  const covered = [
-    ...[...files.keys()].map((path) => relative(REPO, path)),
-    'packages/theme/src/theme/compile.ts',
-    'packages/theme/src/theme/contrast.ts',
-    'packages/theme/src/theme/palette-data.ts',
-    'packages/theme/src/theme/preset.ts',
-    'projects/registry/src/lib/utils.ts',
-  ].sort();
-  const hash = createHash('sha256');
-  for (const path of covered) hash.update(`${path}\0${readFileSync(join(REPO, path), 'utf8')}\0`);
-  return hash.digest('hex').slice(0, 12);
+  // ---- The run ---------------------------------------------------------------------------
+
+  for (const fragment of scope) {
+    forOwner(fragment.name, () => {
+      for (const root of fragment.roots) walk(root, [], root.on, fragment.impossible);
+    });
+  }
+  checkCoverage();
+
+  const names = new Set(fragments.map((f) => f.name));
+  if (only === undefined) {
+    for (const entry of existsSync(FINDINGS_DIR) ? readdirSync(FINDINGS_DIR).sort() : []) {
+      const name = entry.replace(/\.json$/, '');
+      if (names.has(name)) continue;
+      owner = name;
+      problem(
+        `model: verification/text-contrast/findings/${entry} has no ${fragmentPath(name)}. Delete it, or add the fragment.`,
+      );
+    }
+  } else if (!names.has(only) && !existsSync(join(UI_DIR, only))) {
+    problems.push({
+      owner: undefined,
+      text: `--only ${only}: there is no ${fragmentPath(only)} and no projects/registry/src/ui/${only}/.`,
+    });
+  }
+
+  const found: Owned[] = [...pairs.values()]
+    .filter((p) => p.failing.length > 0)
+    .map((p) => ({
+      owner: p.owner,
+      where: p.where,
+      text: p.text,
+      on: p.on,
+      mode: p.mode,
+      palettes: p.failing.length,
+      worst: Math.round(p.min * 100) / 100,
+      worstPalette: p.minPalette,
+    }))
+    .sort((x, y) => pairId(x).localeCompare(pairId(y)));
+  const recorded = scope.flatMap((f) => readRecorded(f.name));
+  const inScope = [
+    ...new Set(
+      problems
+        .filter((p) => only === undefined || p.owner === undefined || p.owner === only)
+        .map((p) => p.text),
+    ),
+  ];
+  const { fresh, gone, moved } = diff(found, recorded);
+
+  return {
+    outcome:
+      inScope.length > 0
+        ? 'OUT OF STEP'
+        : fresh.length + gone.length + moved.length > 0
+          ? 'FAIL'
+          : found.length > 0
+            ? 'UNCHANGED'
+            : 'PASS',
+    palettes: allThemes.length / MODES.length,
+    pairs: [...pairs.values()],
+    measurements,
+    skippedIcons: [...skippedIcons].sort(),
+    problems: inScope,
+    found,
+    recorded,
+    fingerprints: new Map(scope.map((f) => [f.name, fingerprintOf(touched.get(f.name) ?? [])])),
+  };
 }
 
 // ---- Report ------------------------------------------------------------------------------
 
-interface Finding {
-  readonly where: string;
-  readonly text: string;
-  readonly on: string;
-  readonly mode: ThemeMode;
-  /** Palettes below 4.5:1, out of 126. */
-  readonly palettes: number;
-  readonly worst: number;
-  readonly worstPalette: string;
-}
-
-const idOf = (f: Pick<Finding, 'where' | 'text' | 'on' | 'mode'>) =>
-  `${f.where} | ${f.text} | ${f.on} | ${f.mode}`;
-const utility = (raw: string) => splitVariants(raw.split(' ')[0]!).pop()!;
-
 /** Prints findings grouped by text color and the layer right under it, worst first. */
-function print(list: readonly Finding[]): void {
+function print(list: readonly Finding[], palettes: number): void {
   const groups = new Map<string, Finding[]>();
   for (const f of list) {
     const top = f.on.split(' over ')[0]!;
@@ -576,7 +788,7 @@ function print(list: readonly Finding[]): void {
       const worst = worstOf(inMode);
       const most = Math.max(...inMode.map((f) => f.palettes));
       console.log(
-        `    ${mode}: worst ${worst.worst.toFixed(2)}:1 in ${worst.worstPalette}, up to ${most} of ${ALL_THEMES.length / 2} palettes below ${AA}:1`,
+        `    ${mode}: worst ${worst.worst.toFixed(2)}:1 in ${worst.worstPalette}, up to ${most} of ${palettes} palettes below ${AA}:1`,
       );
     }
     for (const where of [
@@ -591,76 +803,84 @@ function print(list: readonly Finding[]): void {
   }
 }
 
-function main(): number {
-  const args = new Set(process.argv.slice(2));
-  checkColorMath();
-  for (const root of ROOTS) walk(root, [], (root as Root).on);
-  checkCoverage();
+/** Says which fragments describe sources that changed since someone last read them. */
+function printSync(result: Result, fragments: readonly Fragment[], only: string | undefined): void {
+  const drifted: string[] = [];
+  for (const fragment of fragments) {
+    const now = result.fingerprints.get(fragment.name);
+    if (now === undefined) continue;
+    if (only !== undefined) console.log(`Covered sources fingerprint: ${now}`);
+    if (now !== fragment.confirmed.fingerprint)
+      drifted.push(
+        `  ${fragmentPath(fragment.name)}: now ${now}, confirmed ${fragment.confirmed.fingerprint} at ${fragment.confirmed.commit}`,
+      );
+  }
+  const engine = fingerprintOf(ENGINE_FILES.map((path) => join(REPO, path)));
+  if (engine !== ENGINE_CONFIRMED.fingerprint)
+    drifted.push(
+      `  ENGINE_CONFIRMED in verification/text-contrast/model.ts: now ${engine}, confirmed ${ENGINE_CONFIRMED.fingerprint} at ${ENGINE_CONFIRMED.commit}`,
+    );
+  if (drifted.length === 0) {
+    console.log('Every covered source matches the fingerprint its model was confirmed against.');
+    return;
+  }
+  console.log(`SOURCES CHANGED since these models were last confirmed (${drifted.length}):`);
+  for (const line of drifted) console.log(line);
+}
 
-  const found: Finding[] = [...pairs.values()]
-    .filter((p) => p.failing.length > 0)
-    .map((p) => ({
-      where: p.where,
-      text: p.text,
-      on: p.on,
-      mode: p.mode,
-      palettes: p.failing.length,
-      worst: Math.round(p.min * 100) / 100,
-      worstPalette: p.minPalette,
-    }))
-    .sort((x, y) => idOf(x).localeCompare(idOf(y)));
-
-  if (args.has('--pairs')) {
-    for (const p of [...pairs.values()].sort((x, y) => x.min - y.min))
+function report(
+  result: Result,
+  fragments: readonly Fragment[],
+  only: string | undefined,
+  flags: ReadonlySet<string>,
+): number {
+  const { palettes, found, recorded } = result;
+  if (flags.has('--pairs')) {
+    for (const p of [...result.pairs].sort((x, y) => x.min - y.min))
       console.log(
         `${p.min.toFixed(2).padStart(6)}  ${p.mode.padEnd(5)}  ${p.where} | ${p.text} | ${p.on}  (worst: ${p.minPalette})`,
       );
-    for (const icon of [...skippedIcons].sort()) console.log(`  icon, not measured: ${icon}`);
+    for (const icon of result.skippedIcons) console.log(`  icon, not measured: ${icon}`);
     console.log('');
   }
 
   console.log(
-    `text-contrast: ${pairs.size} text-on-surface pairs, ${measurements} measurements over ${ALL_THEMES.length / 2} palettes in light and dark.`,
+    `text-contrast${only === undefined ? '' : ` (${only} only)`}: ${result.pairs.length} text-on-surface pairs, ${result.measurements} measurements over ${palettes} palettes in light and dark.`,
   );
-  console.log(`Covered sources fingerprint: ${fingerprint()}`);
+  printSync(result, fragments, only);
 
-  if (problems.length > 0) {
-    console.log(`\nOUT OF STEP: the check does not describe the code (${new Set(problems).size}):`);
-    for (const p of new Set(problems)) console.log(`  ${p}`);
-    return 2;
+  if (result.outcome === 'OUT OF STEP') {
+    console.log(`\nOUT OF STEP: the check does not describe the code (${result.problems.length}):`);
+    for (const p of result.problems) console.log(`  ${p}`);
+    return EXIT[result.outcome];
   }
 
-  if (args.has('--record')) {
-    writeFileSync(FINDINGS, `${JSON.stringify(found, null, 2)}\n`);
-    console.log(`\nRecorded ${found.length} findings in ${relative(REPO, FINDINGS)}.`);
+  const where =
+    only === undefined
+      ? 'verification/text-contrast/findings/'
+      : `verification/text-contrast/findings/${only}.json`;
+  if (flags.has('--record')) {
+    const names = only === undefined ? fragments.map((f) => f.name) : [only];
+    for (const name of names) {
+      const mine = found
+        .filter((f) => f.owner === name)
+        .map(({ owner: _owner, ...finding }) => finding);
+      mkdirSync(FINDINGS_DIR, { recursive: true });
+      if (mine.length > 0) writeFileSync(findingsPath(name), `${JSON.stringify(mine, null, 2)}\n`);
+      else rmSync(findingsPath(name), { force: true });
+    }
+    console.log(`\nRecorded ${found.length} findings in ${where}.`);
     return 0;
   }
 
-  const recorded: Finding[] = existsSync(FINDINGS)
-    ? JSON.parse(readFileSync(FINDINGS, 'utf8'))
-    : [];
-  const recordedById = new Map(recorded.map((f) => [idOf(f), f]));
-  const foundById = new Map(found.map((f) => [idOf(f), f]));
-  const fresh = found.filter((f) => !recordedById.has(idOf(f)));
-  const gone = recorded.filter((f) => !foundById.has(idOf(f)));
-  const moved = found.filter((f) => {
-    const before = recordedById.get(idOf(f));
-    return (
-      before &&
-      (before.palettes !== f.palettes ||
-        before.worst !== f.worst ||
-        before.worstPalette !== f.worstPalette)
-    );
-  });
-  const open = found.filter((f) => recordedById.has(idOf(f)));
-
+  const { recordedById, open, fresh, gone, moved } = diff(found, recorded);
   if (open.length > 0) {
-    console.log(`\nOPEN: ${open.length} pairs below ${AA}:1 that findings.json already records:`);
-    print(open);
+    console.log(`\nOPEN: ${open.length} pairs below ${AA}:1 that ${where} already records:`);
+    print(open, palettes);
   }
   if (fresh.length > 0) {
-    console.log(`\nNEW: ${fresh.length} pairs below ${AA}:1 that findings.json does not record:`);
-    print(fresh);
+    console.log(`\nNEW: ${fresh.length} pairs below ${AA}:1 that ${where} does not record:`);
+    print(fresh, palettes);
   }
   if (moved.length > 0) {
     console.log(`\nCHANGED: ${moved.length} recorded findings now measure differently:`);
@@ -673,29 +893,173 @@ function main(): number {
   }
   if (gone.length > 0) {
     console.log(`\nGONE: ${gone.length} recorded findings no longer occur:`);
-    print(gone);
+    print(gone, palettes);
   }
 
-  if (fresh.length + moved.length + gone.length > 0) {
-    console.log('\nFAIL: the pairs below 4.5:1 differ from findings.json.');
+  console.log(
+    result.outcome === 'FAIL'
+      ? '\nFAIL: the pairs below 4.5:1 differ from the recorded findings.'
+      : result.outcome === 'PASS'
+        ? '\nPASS: every pair reaches 4.5:1.'
+        : `\nUNCHANGED: nothing below 4.5:1 beyond the ${found.length} open findings.`,
+  );
+  return EXIT[result.outcome];
+}
+
+// ---- Prove -------------------------------------------------------------------------------
+
+/** `text` with the mutation applied, or why it cannot be. */
+function mutate(text: string, mutation: Mutation): { text: string } | { refused: string } {
+  const count = mutation.find === '' ? 0 : text.split(mutation.find).length - 1;
+  if (count !== 1)
+    return { refused: `its find text occurs ${count} times in ${mutation.file}, not once` };
+  return { text: text.replace(mutation.find, () => mutation.replace) };
+}
+
+/** What the mutation made the check say that it did not say before, or why that is not enough. */
+function verdict(mutation: Mutation, base: Result, broken: Result): { caught: string } | string {
+  if (mutation.expect === 'NEW') {
+    const before = new Set(diff(base.found, base.recorded).fresh.map(idOf));
+    const added = diff(broken.found, broken.recorded).fresh.filter((f) => !before.has(idOf(f)));
+    if (broken.outcome !== 'FAIL' || added.length === 0)
+      return `expected NEW, and the check ended ${broken.outcome} with no new pair`;
+    const worst = added.reduce((x, y) => (y.worst < x.worst ? y : x));
+    return {
+      caught: `NEW, ${added.length} pairs, worst ${worst.worst.toFixed(2)}:1: ${worst.where}: ${worst.text} on ${worst.on}`,
+    };
+  }
+  const before = new Set(base.problems);
+  const added = broken.problems.filter((p) => !before.has(p));
+  if (broken.outcome !== 'OUT OF STEP' || added.length === 0)
+    return `expected OUT OF STEP, and the check ended ${broken.outcome}`;
+  return { caught: `OUT OF STEP: ${added[0]}` };
+}
+
+function prove(fragments: readonly Fragment[], only: string | undefined): number {
+  const scope = only === undefined ? fragments : fragments.filter((f) => f.name === only);
+  if (scope.length === 0) {
+    console.log(`NOT PROVED: there is no ${fragmentPath(only!)}.`);
     return 1;
   }
+  let caught = 0;
+  let total = 0;
+  const missed: string[] = [];
+  const record = (label: string, result: { caught: string } | string) => {
+    total++;
+    if (typeof result === 'string') {
+      missed.push(`${label}: ${result}`);
+      console.log(`  NOT CAUGHT  ${label}: ${result}`);
+    } else {
+      caught++;
+      console.log(`  caught      ${label} -> ${result.caught}`);
+    }
+  };
+
   console.log(
-    found.length === 0
-      ? '\nPASS: every pair reaches 4.5:1.'
-      : `\nUNCHANGED: nothing below 4.5:1 beyond the ${found.length} open findings.`,
+    'text-contrast --prove: each mutation breaks a copy of the source in memory. No file changes.',
   );
-  return 0;
+  for (const fragment of scope) {
+    if (fragment.mutations.length === 0) {
+      record(
+        fragment.name,
+        `${fragmentPath(fragment.name)} lists no mutation, so nothing shows its model can fail`,
+      );
+      continue;
+    }
+    const named = new Set<string>();
+    const add = (p: Part) => {
+      named.add(p.file);
+      (p.children ?? []).forEach(add);
+    };
+    fragment.roots.forEach(add);
+    for (const entry of [...fragment.noText, ...fragment.templateNoText]) named.add(entry.file);
+
+    const base = run(fragments, { only: fragment.name });
+    for (const mutation of fragment.mutations) {
+      const label = `${fragment.name}: ${mutation.name}`;
+      const path = join(UI_DIR, mutation.file);
+      if (!named.has(mutation.file)) {
+        record(label, `${mutation.file} is not a file a part of this fragment names`);
+        continue;
+      }
+      const broken = mutate(readFromDisk(path), mutation);
+      if ('refused' in broken) {
+        record(label, broken.refused);
+        continue;
+      }
+      const read: SourceReader = (p) => (p === path ? broken.text : readFromDisk(p));
+      record(label, verdict(mutation, base, run(fragments, { only: fragment.name, read })));
+    }
+  }
+
+  if (only === undefined) {
+    const entry = join(THEME_DIR, 'index.ts');
+    const imported = run(fragments);
+    const base = run(fragments, { engine: loadEngine(entry, readFromDisk) });
+    const same =
+      JSON.stringify([imported.found, imported.problems, imported.measurements]) ===
+      JSON.stringify([base.found, base.problems, base.measurements]);
+    if (same)
+      console.log('  same        engine: the copy held in memory measures as the imported one');
+    else {
+      total++;
+      missed.push(
+        'engine: the copy held in memory and the imported one give different results. Fix loadEngine() in verification/text-contrast/engine.ts',
+      );
+    }
+    for (const mutation of ENGINE_MUTATIONS) {
+      const label = `engine: ${mutation.name}`;
+      const path = join(THEME_DIR, mutation.file);
+      const broken = mutate(readFromDisk(path), mutation);
+      if ('refused' in broken) {
+        record(label, broken.refused);
+        continue;
+      }
+      const read: SourceReader = (p) => (p === path ? broken.text : readFromDisk(p));
+      record(label, verdict(mutation, base, run(fragments, { engine: loadEngine(entry, read) })));
+    }
+  }
+
+  if (caught === total) {
+    console.log(`\nPROVED ${caught}/${total}`);
+    return 0;
+  }
+  console.log(`\nNOT PROVED: ${caught}/${total} caught. Not caught:`);
+  for (const line of missed) console.log(`  ${line}`);
+  return 1;
 }
 
-let exitCode: number;
-try {
-  exitCode = main();
-} catch (error) {
-  // source.ts throws when it meets a class or a shape it cannot read.
-  console.log(
-    `\nOUT OF STEP: the check does not describe the code (1):\n  ${(error as Error).message}`,
-  );
-  exitCode = 2;
+// ---- Command line ------------------------------------------------------------------------
+
+function usage(wrong: string): number {
+  console.log(`${wrong}\nSee the commands at the top of verification/text-contrast/check.ts.`);
+  return 2;
 }
-process.exit(exitCode);
+
+async function main(): Promise<number> {
+  const args = process.argv.slice(2);
+  const flags = new Set<string>();
+  let only: string | undefined;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!;
+    if (arg === '--only') only = args[++i];
+    else if (['--pairs', '--record', '--prove'].includes(arg)) flags.add(arg);
+    else return usage(`unknown argument ${arg}`);
+  }
+  if (args.includes('--only') && (only === undefined || only.startsWith('--')))
+    return usage('--only needs a component name, such as --only badge');
+  if (flags.has('--prove') && flags.size > 1)
+    return usage('--prove runs on its own, or with --only <name>');
+
+  const fragments = await loadFragments();
+  if (flags.has('--prove')) return prove(fragments, only);
+  return report(run(fragments, { only }), fragments, only, flags);
+}
+
+main().then(
+  (code) => process.exit(code),
+  (error: Error) => {
+    console.log(`\nOUT OF STEP: the check does not describe the code (1):\n  ${error.message}`);
+    process.exit(2);
+  },
+);

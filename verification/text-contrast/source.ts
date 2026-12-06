@@ -179,13 +179,17 @@ function collectStrings(node: ts.Node, into: string[]): void {
   node.forEachChild((child) => collectStrings(child, into));
 }
 
-export function readComponentFile(path: string, uiDir: string): ComponentFile {
-  const source = ts.createSourceFile(
-    path,
-    readFileSync(path, 'utf8'),
-    ts.ScriptTarget.Latest,
-    true,
-  );
+/** Returns the text of a source file. `--prove` passes one that swaps in a broken copy of one file. */
+export type SourceReader = (path: string) => string;
+
+export const readFromDisk: SourceReader = (path) => readFileSync(path, 'utf8');
+
+export function readComponentFile(
+  path: string,
+  uiDir: string,
+  read: SourceReader = readFromDisk,
+): ComponentFile {
+  const source = ts.createSourceFile(path, read(path), ts.ScriptTarget.Latest, true);
   const consts = new Map<string, string>();
   const cvas = new Map<string, Cva>();
   const classes = new Map<string, ComponentClass>();

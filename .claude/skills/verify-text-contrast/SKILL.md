@@ -1,53 +1,70 @@
 ---
 name: verify-text-contrast
-description: Checks that every text color a t0-ui registry component draws reaches WCAG AA 4.5:1 on the surface under it, for all 126 built-in palettes in light and dark. Use after any change to a `text-*` or `bg-*` class in projects/registry/src/ui, after adding a component or part there, after a change to the theme engine or palettes in packages/theme/src/theme, and when asked whether a color pair is readable.
+description: Checks that every text color a t0-ui registry component draws reaches WCAG AA 4.5:1 on the surface under it, for every built-in palette in light and dark. Use after any change to a `text-*` or `bg-*` class in projects/registry/src/ui, after adding a component or part there, after a change to the theme engine or palettes in packages/theme/src/theme, and when asked whether a color pair is readable.
 ---
 
 # Verify text contrast
 
-**Property.** For each of the 126 built-in palettes (7 base colors × 18 accents), in light and in dark mode, every text color a registry component sets or inherits has a contrast ratio of 4.5:1 or more against the surface the component draws under it, in every state the component's classes describe.
+**Property.** For each built-in palette (every base color with every accent), in light and in dark mode, every text color a registry component sets or inherits has a contrast ratio of 4.5:1 or more against the surface the component draws under it, in every state the component's classes describe.
 
 **Harm when it breaks.** People cannot read the text, and the README's promise of 4.5:1 for every built-in palette is false for that component.
 
 The check is exhaustive over a finite space: every palette, mode, cva variant, combination of state variants, and container. It is not a model checker or a proof, because nothing here depends on the order of events (ui-sdk owns behavior) and no verifier runs on these TypeScript sources. It runs the real `compileTheme()` and reads the real class strings.
 
+## Where things live
+
+Everything is under `verification/text-contrast/`.
+
+| Path                                             | Holds                                                                                                                                                                    | Who edits it                                     |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| `model/<name>.ts`                                | One component's fragment: which of its parts hold text and what they sit inside, the breaks the check must catch, and when the fragment was last read against the source | Whoever adds or changes component `<name>`       |
+| `findings/<name>.json`                           | The pairs below 4.5:1 that the roots in `model/<name>.ts` reach. No file means none                                                                                      | `check.ts --record --only <name>`, never by hand |
+| `model.ts`                                       | The shapes a fragment is written in, the containers `PAGE`, `CARD`, `POPOVER`, the loader, and the breaks of the theme engine                                            | Only a change to the check itself                |
+| `check.ts`, `source.ts`, `color.ts`, `engine.ts` | The check                                                                                                                                                                | Only a change to the check itself                |
+
+`<name>` is the component's folder under `projects/registry/src/ui/`. The loader reads every file in `model/`, so a new fragment registers by existing. Adding a component touches `model/<name>.ts` and `findings/<name>.json` and no other file here, this skill included.
+
+A finding belongs to the fragment whose root reaches it, not to the file the class is written in. A Button inside `CardFooter` is measured by `model/card.ts`, so its finding is in `findings/card.json`.
+
 ## Does my change need it
 
 Run it when the change touches any of these.
 
-| Area | Files | What matters in them |
-| --- | --- | --- |
-| Component classes | `projects/registry/src/ui/<name>/<name>.ts` | Any `text-*` or `bg-*` class, a new exported class, a new `cva` variant, a new class-string const |
-| Theme engine | `packages/theme/src/theme/contrast.ts` | `CONTRAST_PAIRS`, `MIN_TEXT_CONTRAST`, `guardContrast()`, `ensureContrast()` |
-| Theme compile | `packages/theme/src/theme/compile.ts` | `compileTheme()`, `COLOR_TOKENS`, the `body` rule in `themeToCss()` |
-| Palettes | `packages/theme/src/theme/palette-data.ts`, `preset.ts` | `PALETTES`, `BASE_COLORS`, `ACCENTS` |
+| Area              | Files                                                     | What matters in them                                                                              |
+| ----------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Component classes | `projects/registry/src/ui/<name>/*.ts` except `*.spec.ts` | Any `text-*` or `bg-*` class, a new exported class, a new `cva` variant, a new class-string const |
+| Theme engine      | `packages/theme/src/theme/contrast.ts`                    | `CONTRAST_PAIRS`, `MIN_TEXT_CONTRAST`, `guardContrast()`, `ensureContrast()`                      |
+| Theme compile     | `packages/theme/src/theme/compile.ts`                     | `compileTheme()`, `COLOR_TOKENS`, the `body` rule in `themeToCss()`                               |
+| Palettes          | `packages/theme/src/theme/palette-data.ts`, `preset.ts`   | `PALETTES`, `BASE_COLORS`, `ACCENTS`                                                              |
 
 Spec files, the docs app, motion and typeset do not affect it.
 
 ## Run it
 
 ```bash
-pnpm exec tsx verification/text-contrast/check.ts
+pnpm exec tsx verification/text-contrast/check.ts                  # every component
+pnpm exec tsx verification/text-contrast/check.ts --only <name>    # one component
+pnpm exec tsx verification/text-contrast/check.ts --prove          # show that the check can fail
 ```
 
-It takes about two seconds. Tool versions come from `pnpm-lock.yaml` (`tsx`, `typescript`), so `pnpm install --frozen-lockfile` reproduces them.
+Each takes about a second. Tool versions come from `pnpm-lock.yaml` (`tsx`, `typescript`), so `pnpm install --frozen-lockfile` reproduces them.
 
-To list every pair the check measures, lowest ratio first:
+`--only <name>` walks the roots in `model/<name>.ts`, checks that every color class in `projects/registry/src/ui/<name>/` is modeled, and compares with `findings/<name>.json`. Use it while you work on one component. Run the plain check before you hand off, because a part of yours can also sit inside another component's fragment.
 
-```bash
-pnpm exec tsx verification/text-contrast/check.ts --pairs
-```
+Add `--pairs` to either form to list every pair it measures, lowest ratio first.
 
 ## Read the result
 
 The last line and the exit code say which case you are in.
 
-| Last line | Exit | Meaning |
-| --- | --- | --- |
-| `PASS: every pair reaches 4.5:1.` | 0 | Nothing is below 4.5:1. |
-| `UNCHANGED: nothing below 4.5:1 beyond the N open findings.` | 0 | Your change added no failing pair. The `OPEN` block lists pairs that already fail and are recorded in `verification/text-contrast/findings.json`. They are real, known defects, not noise. |
-| `FAIL: the pairs below 4.5:1 differ from findings.json.` | 1 | See the `NEW`, `CHANGED` and `GONE` blocks. |
-| `OUT OF STEP: the check does not describe the code` | 2 | The check lost track of the sources. No contrast result is valid until this is fixed. |
+| Last line                                                        | Exit | Meaning                                                                                                                                                        |
+| ---------------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PASS: every pair reaches 4.5:1.`                                | 0    | Nothing is below 4.5:1.                                                                                                                                        |
+| `UNCHANGED: nothing below 4.5:1 beyond the N open findings.`     | 0    | Your change added no failing pair. The `OPEN` block lists pairs that already fail and are recorded under `findings/`. They are real, known defects, not noise. |
+| `FAIL: the pairs below 4.5:1 differ from the recorded findings.` | 1    | See the `NEW`, `CHANGED` and `GONE` blocks.                                                                                                                    |
+| `OUT OF STEP: the check does not describe the code`              | 2    | The check lost track of the sources. No contrast result is valid until this is fixed.                                                                          |
+| `PROVED k/k` (`--prove`)                                         | 0    | Every recorded break was caught.                                                                                                                               |
+| `NOT PROVED: j/k caught.` (`--prove`)                            | 1    | The lines under it name each break the check missed, and why.                                                                                                  |
 
 A finding reads like this:
 
@@ -66,34 +83,82 @@ In words: a default Button under the pointer keeps its label in `--primary-foreg
 
 To see one finding with your eyes, run `pnpm start`, open `/create`, pick the base color and accent the finding names, and put the component in the state the classes name.
 
+The line under the summary is about sync, not contrast. `Every covered source matches…` means no source changed since its fragment was last read against it. `SOURCES CHANGED since these models were last confirmed` lists fragments to re-read. It does not change the exit code. See the sync point at the end.
+
 ## Real bug or modeling error
 
-**`OUT OF STEP` is never a product bug.** The message says what to do. The usual cases:
+**`OUT OF STEP` is never a product bug.** The message names the file to edit. The usual cases:
 
-- A new part sets a color: add it to `ROOTS` in `verification/text-contrast/model.ts`, inside the part it is used in, or to `NO_TEXT` if it never has text on or in it.
-- A template in a decorator sets a color: move the classes to a class member so the check can read them, or add the class to `TEMPLATE_NO_TEXT` if the element holds no text.
-- `cannot follow how … builds its classes`: the member uses a shape `alternatives()` in `verification/text-contrast/source.ts` does not know. It knows string literals, `cn(...)`, `computed(() => ...)`, block bodies with `return`, `a && b`, `a ? b : c`, top-level string consts and `cva` calls. Teach it the new shape.
-- `cannot tell whether … sets a color`: a `text-*` or `bg-*` utility that is neither a color token nor on the non-color lists at the top of `source.ts`. Add it to the right list, or teach `paintOf()` the color.
+- A part sets a color and is not in the model: add it to `roots` in `model/<name>.ts`, inside the part it is used in, or to `noText` if it never has text on or in it.
+- A template in a decorator sets a color: move the classes to a class member so the check can read them, or add the class to `templateNoText` in `model/<name>.ts` if the element holds no text.
+- `model: … has no …` or `names …, which does not exist`: the fragment names a class, member or file the source no longer has. Fix the fragment.
+- `cannot follow how … builds its classes`: the member uses a shape `alternatives()` in `source.ts` does not know. It knows string literals, `cn(...)`, `computed(() => ...)`, block bodies with `return`, `a && b`, `a ? b : c`, top-level string consts and `cva` calls. Teach it the new shape. This edits the shared check, so say so in your reply.
+- `cannot tell whether … sets a color`: a `text-*` or `bg-*` utility that is neither a color token nor on the non-color lists at the top of `source.ts`. If it is a typo in the component, that is a product bug to report. If it is a real utility, add it to the right list or teach `paintOf()` the color.
+- `findings/<name>.json has no model/<name>.ts`: a findings file was left behind. Delete it or restore the fragment.
 
 **`NEW` is a real bug unless one of these holds.** Check them in order.
 
-1. The states cannot hold together. The check tries every combination of the variants on a part and its parents. When two active classes have variants that are not nested, such as `hover:` and `aria-expanded:`, it checks both as the winner. If the reported pair needs states that never coincide, add the combination to `IMPOSSIBLE` in `model.ts` with a comment that says why.
-2. The text is not on that surface. `ROOTS` in `model.ts` says which part sits inside which. Compare it with the component's template and its demo in `projects/docs/src/app/examples/<name>-demo.ts`. If the nesting is wrong, fix `ROOTS`.
-3. It is not text. Icons and other graphics need 3:1, not 4.5:1. Classes that target `svg` or a `data-slot` containing `icon` are skipped already. A part that only ever holds an icon can go in `NO_TEXT` with the reason.
+1. The states cannot hold together. The check tries every combination of the variants on a part and its parents. When two active classes have variants that are not nested, such as `hover:` and `aria-expanded:`, it checks both as the winner. If the reported pair needs states that never coincide, add the combination to `impossible` in `model/<name>.ts` with a comment that says why.
+2. The text is not on that surface. `roots` in the fragment says which part sits inside which. Compare it with the component's template and its demo in `projects/docs/src/app/examples/<name>-demo.ts`. If the nesting is wrong, fix `roots`.
+3. It is not text. Icons and other graphics need 3:1, not 4.5:1. Classes that target `svg` or a `data-slot` containing `icon` are skipped already. A part that only ever holds an icon can go in `noText` with the reason.
 
-If none holds, it is real. Tell the user, with the finding in words as above. Do not lower `AA` in `check.ts`, do not add the pair to `IMPOSSIBLE`, and do not run `--record` to make the failure go away. Fix the component or the palette guard only if the user asked you to change product code.
+If none holds, it is real. Tell the user, with the finding in words as above. Do not lower `AA` in `check.ts`, do not add the pair to `impossible`, do not move the part to `noText`, and do not run `--record` to make the failure go away. Fix the component or the palette guard only if the user asked you to change product code.
 
 **`CHANGED` and `GONE`** mean a recorded finding moved. After a fix this is the goal: confirm that every `GONE` entry is one you meant to fix and that `CHANGED` entries got better, not worse, then record the new list.
 
+**`NOT PROVED`** is about the fragment, not the product. `its find text occurs N times` means the source moved under a mutation: rewrite `find` so it matches the real class string once. `expected NEW, and the check ended …` means the break no longer breaks anything the model measures: either the model lost the part (fix the model) or the mutation was never a break (replace it with one that is). Never delete a mutation to get to `PROVED`.
+
+## Add a component
+
+1. Write `verification/text-contrast/model/<name>.ts`. Copy the nearest existing fragment: `model/badge.ts` for one part, `model/card.ts` for nested parts with a Button inside, `model/menu.ts` for parts shared by two roots, `model/switch.ts` for a component with no text.
+
+   ```ts
+   import { ANYWHERE, part, type Confirmed, type Mutation, type Root } from '../model';
+
+   export const roots: readonly Root[] = [{ ...part('badge/badge.ts', 'Badge'), on: ANYWHERE }];
+
+   export const mutations: readonly Mutation[] = [
+     {
+       name: 'the default Badge names a text color that is not a theme token',
+       file: 'badge/badge.ts',
+       find: "default: 'bg-primary text-primary-foreground ",
+       replace: "default: 'bg-primary text-brand ",
+       expect: 'OUT OF STEP',
+     },
+   ];
+
+   export const confirmed: Confirmed = { fingerprint: '…', commit: '…' };
+   ```
+
+   - A part an app can place anywhere takes `on: ANYWHERE`. A part that draws its own surface, such as a popup, takes `on: [PAGE]`. A part that lives inside another goes in that part's `children`.
+   - A part that holds buttons lists `BUTTON` from `./button` in its `children`.
+   - Optional exports: `noText`, `templateNoText`, `impossible`. Their shapes are in `model.ts`.
+   - A component that sets no `text-*` or `bg-*` color needs no fragment.
+
+2. Run `check.ts --only <name>` until it is not `OUT OF STEP`. Judge each `NEW` pair as above.
+3. Write at least one mutation. It replaces `find`, which must occur exactly once, with `replace` in a real source file one of your parts names. Break the real class string of a real part the way the property guards against: lower an opacity, swap a text token, drop a state class. Use `expect: 'NEW'` when a pair must drop below 4.5:1 and `expect: 'OUT OF STEP'` when the check must lose track.
+4. Run `check.ts --prove --only <name>`. It must print `PROVED`.
+5. Set `confirmed.fingerprint` to the `Covered sources fingerprint:` that `--only <name>` prints, and `confirmed.commit` to `git rev-parse --short HEAD`.
+6. Run the plain check and the plain `--prove`.
+
 ## When the change is intended
 
-- **You fixed a finding.** Run the check, confirm the list only shrank, then run `pnpm exec tsx verification/text-contrast/check.ts --record` and commit `findings.json` with the fix.
-- **The user accepts a new failing pair as a known defect.** Only then run `--record`. Say in your reply which pairs you recorded.
-- **You added a component or part.** Add it to `ROOTS`. A part that an app can place anywhere takes `on: ANYWHERE`. A part that lives inside another goes in that part's `children`.
+- **You fixed a finding.** Run the check, confirm the list only shrank, then run `check.ts --record --only <name>` for the fragment that owned it and commit the findings file with the fix. The file is removed when no finding is left.
+- **A new failing pair is accepted as a known defect.** Only when the user, or the plan you work under, accepts it: run `check.ts --record --only <name>`. Say in your reply which pairs you recorded. Plain `--record` rewrites every findings file, so use it only for a change to the check itself.
+- **You changed a part's classes.** If a mutation's `find` no longer matches, update it. Re-read the fragment against the source, then move `confirmed` forward.
 - **You added a palette, base color or accent.** Nothing to update. The check reads `BASE_COLORS`, `ACCENTS` and `PALETTES` on every run.
-- **You changed `CONTRAST_PAIRS` or the guard.** Nothing to update. The check measures what the components draw, whatever the guard does.
+- **You changed `CONTRAST_PAIRS` or the guard.** No fragment changes. The check measures what the components draw, whatever the guard does. If `--prove` no longer catches an engine break, update `ENGINE_MUTATIONS` in `model.ts`.
 
-After any of these, update the sync point at the end of this file.
+## Show that the check can fail
+
+A check that has never failed proves nothing. Every break the check must catch is data, and `--prove` replays all of them on every run.
+
+- Each fragment's `mutations` break that component's source. `--prove` reads the file, replaces `find` with `replace` in memory, and reruns `--only <name>` on the copy. No file on disk changes, so it is safe while other work is in progress.
+- `ENGINE_MUTATIONS` in `model.ts` break the palette guard in `packages/theme/src/theme/contrast.ts`. For these, `engine.ts` evaluates the theme package from source text in memory, and `--prove` first confirms that an unbroken copy measures exactly as the imported package does.
+- A mutation counts as caught only if the broken copy gives a `NEW` pair, or an `OUT OF STEP` message, that the unbroken source does not give.
+- `--prove` fails for a fragment with no mutation, for a `find` that does not occur exactly once, for a file none of the fragment's parts names, and for a break that changes nothing.
+
+The breaks cover: a lowered text opacity, a text token swapped for the accent, a dropped state class, a new part missing from the model, a class that is not a color token, a `noText` entry that excuses nothing, and a weakened or narrowed palette guard.
 
 ## What the check assumes and leaves out
 
@@ -101,59 +166,48 @@ Assumed:
 
 - Tailwind v4 semantics. `bg-x/N` is the color at N% alpha. A class with a superset of another's variants wins over it. Among classes with the same variants the later one wins, as `cn()` in `projects/registry/src/lib/utils.ts` (tailwind-merge) has it.
 - Layers blend in gamma-encoded sRGB and out-of-gamut colors clip to sRGB, as `contrast.ts` assumes. On 2026-12-06 five pairs were compared with headless Chrome's canvas: each ratio matched within 0.05, the size of 8-bit rounding. A pair within 0.05 of 4.5:1 is marginal either way.
-- The check's color math in `verification/text-contrast/color.ts` is separate from `contrast.ts`. Every run compares the two on all `CONTRAST_PAIRS` and fails as `OUT OF STEP` if they disagree.
-- A root part sits on the page, in a card, or in a popover, dialog or menu. Buttons are also measured inside `CardFooter` and `DialogFooter`.
+- The check's color math in `color.ts` is separate from `contrast.ts`. Every run compares the two on all `CONTRAST_PAIRS` and fails as `OUT OF STEP` if they disagree.
+- A root part sits in the containers its fragment lists in `on`: the page, a card, or a popover, dialog or menu. Buttons are also measured inside `CardFooter` and `DialogFooter`.
 - Everything is held to 4.5:1, including the checkbox mark and the dialog close icon, which WCAG holds to 3:1 only. The number is `AA` in `check.ts`. It is not the engine's `MIN_TEXT_CONTRAST`, which is code under test.
 
 Left out:
 
 - Disabled states. WCAG exempts them, so classes behind a `disabled` variant never apply in the check.
-- Non-text contrast: borders, focus rings, the switch track and thumb, the two icon classes that `--pairs` lists as `icon, not measured`.
+- Non-text contrast: borders, focus rings, the parts listed in `noText`, and the icon classes that `--pairs` lists as `icon, not measured`.
 - Custom colors: the `primary` picker on `/create`, `ThemeOverrides`, and any `class` an app passes to a part.
-- Parts placed on other surfaces, such as a `bg-muted` box or a sidebar. No registry component uses the sidebar or chart tokens.
+- Parts placed on other surfaces, such as a `bg-muted` box or a sidebar. The containers are `PAGE`, `CARD` and `POPOVER` in `model.ts`. A component that brings its own surface, such as a sidebar, declares a `Container` in its own fragment.
+- Nesting no fragment lists. A part is measured only where some fragment's `roots` place it.
 - Colors in the middle of a transition.
 - The docs app and `typeset.css`.
 
-## Breaks it has caught
-
-Each of these was applied to the real code on 2026-12-06, caught, and reverted.
-
-| Scratch change | Result |
-| --- | --- |
-| `MIN_TEXT_CONTRAST` 4.5 → 3 in `contrast.ts` | `NEW`: 46 pairs, such as `text-muted-foreground` on `bg-muted` at 3.86:1 |
-| The three `muted-foreground` pairs removed from `CONTRAST_PAIRS` | `NEW`: 26 pairs |
-| `text-muted-foreground` → `text-muted-foreground/80` on `CardDescription` | `NEW`: 3.32:1 on `bg-card` in all 126 palettes |
-| `text-foreground/60` → `/50` on `TabsTab` | `NEW`: 3.59:1 on `bg-muted` |
-| `group-data-highlighted/menu-item:text-accent-foreground` removed from `MenuShortcut` | `NEW`: 4.11:1 on a highlighted destructive item |
-| A new class `CardEyebrow` with `text-primary`, not in the model | `OUT OF STEP` |
-| `text-primary` → `text-brand` on a Badge variant | `OUT OF STEP`: cannot tell whether it sets a color |
-
 ## Findings fixed
 
-The first run on 2026-12-06 recorded 60 pairs with four causes. Three were fixed the same day. The user chose to keep the fourth as it is in shadcn/ui, so its 16 pairs stay in `findings.json` as a known defect and the check ends in `UNCHANGED`.
+The first run on 2026-12-06 found four causes. Three were fixed the same day. The user chose to keep the fourth as it is in shadcn/ui, so its pairs stay under `findings/` as a known defect and the check ends in `UNCHANGED`.
 
-| Cause | Worst ratio | Fix |
-| --- | --- | --- |
-| Text in `--primary`: Button and Badge `variant="link"`, a hovered link in `FieldDescription` | 1.54:1 | The link variants mix `--primary` with `--foreground` at 50%. The description link turns `text-foreground` on hover. |
-| `dark:hover:bg-destructive/30` under the destructive Button's label | 4.18:1 | `/25` |
-| The checked choice-card tint (`has-data-checked:bg-primary/5`) under `text-destructive` and `text-muted-foreground` | 4.31:1 | Inside a checked card those texts mix 20% of `--foreground` in. |
-| `hover:bg-primary/80` under `text-primary-foreground`: default Button, linked default Badge | 2.98:1 | Open, kept on purpose to match shadcn/ui. No opacity is safe, because solid `--primary` already sits at 4.52:1 in some palettes. Do not change or remove this hover unless the user asks. |
+| Cause                                                                                                               | Worst ratio | Fix                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Text in `--primary`: Button and Badge `variant="link"`, a hovered link in `FieldDescription`                        | 1.54:1      | The link variants mix `--primary` with `--foreground` at 50%. The description link turns `text-foreground` on hover.                                                                      |
+| `dark:hover:bg-destructive/30` under the destructive Button's label                                                 | 4.18:1      | `/25`                                                                                                                                                                                     |
+| The checked choice-card tint (`has-data-checked:bg-primary/5`) under `text-destructive` and `text-muted-foreground` | 4.31:1      | Inside a checked card those texts mix 20% of `--foreground` in.                                                                                                                           |
+| `hover:bg-primary/80` under `text-primary-foreground`: default Button, linked default Badge                         | 2.98:1      | Open, kept on purpose to match shadcn/ui. No opacity is safe, because solid `--primary` already sits at 4.52:1 in some palettes. Do not change or remove this hover unless the user asks. |
 
 ## Coverage record and sync point
 
-| The check's part | Describes | In |
-| --- | --- | --- |
-| `colorClasses()`, `paintOf()` in `source.ts` | Tailwind color utilities and variants | every class string in `projects/registry/src/ui/*/*.ts` except specs |
-| `alternatives()`, `readComponentFile()` in `source.ts` | How a class member builds its string | the same 16 files: exported classes, their members, top-level consts, `cva` calls |
-| `ROOTS`, `NO_TEXT`, `TEMPLATE_NO_TEXT` in `model.ts` | Which part holds text and sits in which | component templates and `projects/docs/src/app/examples/*-demo.ts` |
-| `PAGE`, `CARD`, `POPOVER` in `model.ts` | The surface and inherited text of a container | the `body` rule in `themeToCss()` in `packages/theme/src/theme/compile.ts`; `Card`, `PopoverContent`, `DialogContent`, `MenuContent` |
-| `winners()` in `check.ts` | The cascade between classes on one element | Tailwind v4 variant order; `cn()` in `projects/registry/src/lib/utils.ts` |
-| `themes()` in `check.ts` | The compiled colors | `compileTheme()` in `compile.ts`, `guardContrast()` in `contrast.ts`, `PALETTES`, `BASE_COLORS`, `ACCENTS`, all called as real code |
-| `color.ts` | Compositing and WCAG luminance | `contrast.ts` (compared on every run) and the browser |
+| The check's part                                                       | Describes                                                   | In                                                                                                                                   |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `colorClasses()`, `paintOf()` in `source.ts`                           | Tailwind color utilities and variants                       | every class string in `projects/registry/src/ui/*/*.ts` except `*.spec.ts`                                                           |
+| `alternatives()`, `readComponentFile()` in `source.ts`                 | How a class member builds its string                        | the same files: exported classes, their members, top-level consts, `cva` calls                                                       |
+| `roots`, `noText`, `templateNoText`, `impossible` in `model/<name>.ts` | Which part holds text and sits in which                     | the templates in `projects/registry/src/ui/<name>/` and `projects/docs/src/app/examples/<name>-demo.ts`                              |
+| `PAGE`, `CARD`, `POPOVER` in `model.ts`                                | The surface and inherited text of a container               | the `body` rule in `themeToCss()` in `packages/theme/src/theme/compile.ts`; `Card`, `PopoverContent`, `DialogContent`, `MenuContent` |
+| `winners()` in `check.ts`                                              | The cascade between classes on one element                  | Tailwind v4 variant order; `cn()` in `projects/registry/src/lib/utils.ts`                                                            |
+| `themes()` in `check.ts`                                               | The compiled colors                                         | `compileTheme()` in `compile.ts`, `guardContrast()` in `contrast.ts`, `PALETTES`, `BASE_COLORS`, `ACCENTS`, all called as real code  |
+| `color.ts`                                                             | Compositing and WCAG luminance                              | `contrast.ts` (compared on every run) and the browser                                                                                |
+| `loadEngine()` in `engine.ts`                                          | The theme package, evaluated from source text for `--prove` | `packages/theme/src/**/*.ts` (compared with the imported package on every `--prove`)                                                 |
 
-**Sync point.** Last confirmed on 2026-12-06. The repository had no commits on that day, so there is no commit to name. The check prints `Covered sources fingerprint:` on every run, a hash of the 16 component files, `compile.ts`, `contrast.ts`, `palette-data.ts`, `preset.ts` and `lib/utils.ts`.
+**Sync point.** There is one per fragment, and no hash or commit in this file.
 
-- Fingerprint at last confirmation: `3f988aa77725`
-- Commit at last confirmation: none yet
+- `confirmed` in `model/<name>.ts` holds the fingerprint and the checked-out commit from the last time someone read that fragment against the source. The fingerprint is a hash of every source file the fragment's parts name, every file their classes import a const or `cva` from, and every non-spec `.ts` file in `projects/registry/src/ui/<name>/`.
+- `ENGINE_CONFIRMED` in `model.ts` does the same for the files in `ENGINE_FILES`.
+- Every run recomputes the fingerprints and lists the ones that differ under `SOURCES CHANGED`.
 
-If the fingerprint the check prints differs from this one, covered code changed since the check was last confirmed. The class strings and palettes are re-read on every run, so what needs a look is the hand-written part: read `ROOTS` in `model.ts` against the changed components and confirm each part still sits where the model says. Move the fingerprint here forward, and write the commit hash once the repository has commits, only after you have done that and the check ends in `PASS` or `UNCHANGED`. Use `/pstack:maintain-formal-verification-skill` for a full re-sync.
+When a fragment is listed there, the class strings and palettes are still read fresh, so what needs a look is the hand-written part. Run `git diff <confirmed.commit> -- projects/registry/src/ui/<name>/`, read `roots` against the changed templates, and confirm each part still sits where the fragment says and each mutation still breaks a real class string. Move `confirmed` forward only after that, and only when `--only <name>` ends in `PASS` or `UNCHANGED` and `--prove --only <name>` prints `PROVED`. A fragment can be listed because a file it borrows changed, such as `button/button.ts` for `model/card.ts`. Use `/pstack:maintain-formal-verification-skill` for a full re-sync.

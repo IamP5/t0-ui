@@ -1,0 +1,20 @@
+[
+  {
+    "where": "button/button.ts ButtonStyle [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-muted/50 over bg-card over page",
+    "mode": "dark",
+    "palettes": 14,
+    "worst": 3.12,
+    "worstPalette": "mauve/lime"
+  },
+  {
+    "where": "button/button.ts ButtonStyle [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-muted/50 over bg-card over page",
+    "mode": "light",
+    "palettes": 70,
+    "worst": 3.39,
+    "worstPalette": "stone/green"
+  }
+]
