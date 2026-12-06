@@ -1,5 +1,5 @@
 // Builds the shadcn registry manifest from the source tree. Nothing in it is written by hand
-// except the titles and descriptions in ITEM_META.
+// except the title and description in each item's `<name>.meta.json`.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import postcss, { type AtRule, type Rule } from 'postcss';
@@ -68,86 +68,6 @@ interface Meta {
   readonly description: string;
 }
 
-/** One entry per folder in `projects/registry/src/ui/` and per file in `projects/registry/src/lib/`. */
-export const ITEM_META: Readonly<Record<string, Meta>> = {
-  accordion: {
-    title: 'Accordion',
-    description: 'Stacked headings that expand and collapse their panels, with animated height.',
-  },
-  button: {
-    title: 'Button',
-    description: 'A button with variants and sizes, and press feedback from the motion foundation.',
-  },
-  dialog: {
-    title: 'Dialog',
-    description: 'A modal window over the page, with backdrop, title, description and close button.',
-  },
-  badge: {
-    title: 'Badge',
-    description: 'A small label for a status, count or category.',
-  },
-  card: {
-    title: 'Card',
-    description: 'A surface that groups a header, content and footer.',
-  },
-  checkbox: {
-    title: 'Checkbox',
-    description: 'A control that toggles between checked, unchecked and mixed.',
-  },
-  field: {
-    title: 'Field',
-    description: 'Wraps a form control with its label, description and error message.',
-  },
-  'form-touch': {
-    title: 'Form touch',
-    description: 'Gives a ui-sdk control the touch output Angular forms use to mark a field touched.',
-  },
-  label: {
-    title: 'Label',
-    description: 'An accessible label for a form control.',
-  },
-  menu: {
-    title: 'Menu',
-    description: 'A list of actions or options that opens from a trigger.',
-  },
-  popup: {
-    title: 'Popup',
-    description: 'Shared helpers for popup content parts: open state and lazy content.',
-  },
-  separator: {
-    title: 'Separator',
-    description: 'A line that divides content, horizontally or vertically.',
-  },
-  textarea: {
-    title: 'Textarea',
-    description: 'A multi-line text field.',
-  },
-  input: {
-    title: 'Input',
-    description: 'A single-line text field.',
-  },
-  popover: {
-    title: 'Popover',
-    description: 'Floating content anchored to a trigger, for rich content that is not a menu.',
-  },
-  switch: {
-    title: 'Switch',
-    description: 'A control that toggles a setting on or off.',
-  },
-  tabs: {
-    title: 'Tabs',
-    description: 'Layered panels shown one at a time, with a sliding indicator under the active tab.',
-  },
-  tooltip: {
-    title: 'Tooltip',
-    description: 'A short label that appears when a control is hovered or focused.',
-  },
-  utils: {
-    title: 'Utils',
-    description: 'The cn helper that merges Tailwind classes.',
-  },
-};
-
 export interface SourceTree {
   /** Repo root. Paths in the manifest are relative to it. */
   readonly root: string;
@@ -155,7 +75,6 @@ export interface SourceTree {
   readonly url: string;
   /** Exact versions or ranges of every npm package registry code may import. */
   readonly versions: Readonly<Record<string, string>>;
-  readonly meta?: Readonly<Record<string, Meta>>;
 }
 
 export const UI_DIR = 'projects/registry/src/ui';
@@ -263,17 +182,22 @@ export function deriveDependencies(
 
 export const itemUrl = (url: string, name: string) => `${url}/r/${name}.json`;
 
-function metaFor(name: string, meta: Readonly<Record<string, Meta>>, where: string): Meta {
-  const entry = meta[name];
-  if (!entry) {
-    throw new Error(
-      `${where}/${name} has no entry in ITEM_META (scripts/registry-manifest.ts). Add its title and description.`,
-    );
+const META_SUFFIX = '.meta.json';
+
+/** `path` is `<folder>/<name>.meta.json`, next to the code it describes. It is never shipped. */
+function readMeta(root: string, path: string): Meta {
+  if (!existsSync(join(root, path))) {
+    throw new Error(`${path} is missing. Create it with {"title": "...", "description": "..."}.`);
   }
-  return entry;
+  const { title, description } = JSON.parse(readFileSync(join(root, path), 'utf8')) as Partial<Meta>;
+  if (typeof title !== 'string' || typeof description !== 'string') {
+    throw new Error(`${path} needs a string "title" and a string "description".`);
+  }
+  return { title, description };
 }
 
 const isSpec = (file: string) => file.endsWith('.spec.ts');
+const isShipped = (file: string) => !isSpec(file) && !file.endsWith(META_SUFFIX);
 
 const listDir = (dir: string) => (existsSync(dir) ? readdirSync(dir).sort() : []);
 
@@ -292,12 +216,11 @@ function read(root: string, path: string) {
 }
 
 export function componentItems(tree: SourceTree, known: ReadonlySet<string>): RegistryItem[] {
-  const meta = tree.meta ?? ITEM_META;
   return componentNames(tree.root).map((name) => {
-    const { title, description } = metaFor(name, meta, UI_DIR);
+    const { title, description } = readMeta(tree.root, `${UI_DIR}/${name}/${name}${META_SUFFIX}`);
     const dir = join(tree.root, UI_DIR, name);
     const files = readdirSync(dir)
-      .filter((f) => !isSpec(f) && statSync(join(dir, f)).isFile())
+      .filter((f) => isShipped(f) && statSync(join(dir, f)).isFile())
       .sort()
       .map((f) => read(tree.root, `${UI_DIR}/${name}/${f}`));
     if (files.length === 0) throw new Error(`${UI_DIR}/${name} has no files.`);
@@ -317,9 +240,8 @@ export function componentItems(tree: SourceTree, known: ReadonlySet<string>): Re
 }
 
 export function libItems(tree: SourceTree, known: ReadonlySet<string>): RegistryItem[] {
-  const meta = tree.meta ?? ITEM_META;
   return libNames(tree.root).map((name) => {
-    const { title, description } = metaFor(name, meta, LIB_DIR);
+    const { title, description } = readMeta(tree.root, `${LIB_DIR}/${name}${META_SUFFIX}`);
     const file = read(tree.root, `${LIB_DIR}/${name}.ts`);
     return {
       name,

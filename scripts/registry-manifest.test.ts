@@ -23,16 +23,13 @@ const VERSIONS = {
   clsx: '^2.1.1',
   'tailwind-merge': '^3.0.0',
 };
-const META = {
-  button: { title: 'Button', description: 'b' },
-  dialog: { title: 'Dialog', description: 'd' },
-  utils: { title: 'Utils', description: 'u' },
-};
+const meta = (title: string) => JSON.stringify({ title, description: title[0].toLowerCase() });
 
 function sourceTree(files: Record<string, string>): string {
   const root = mkdtempSync(join(tmpdir(), 't0-registry-'));
   const all = {
     [`${LIB_DIR}/utils.ts`]: `import { clsx } from 'clsx';\nimport { twMerge } from 'tailwind-merge';\n`,
+    [`${LIB_DIR}/utils.meta.json`]: meta('Utils'),
     'projects/registry/src/styles/motion.css': '',
     'projects/registry/src/styles/typeset.css': '',
     ...files,
@@ -112,14 +109,16 @@ describe('buildRegistry', () => {
   const button = `import { cva } from 'class-variance-authority';\nimport { cn } from '@/lib/utils';\n`;
   const dialog = `import { Dialog } from '@ui-sdk/angular/dialog';\nimport { buttonVariants } from '@/components/ui/button/button';\n`;
 
-  it('makes one item per component folder, without specs, targeting the ui alias', () => {
+  it('makes one item per component folder, without specs or meta files, targeting the ui alias', () => {
     const root = sourceTree({
       [`${UI_DIR}/button/button.ts`]: button,
+      [`${UI_DIR}/button/button.meta.json`]: meta('Button'),
       [`${UI_DIR}/button/button.spec.ts`]: `import { render } from '@testing-library/angular';`,
       [`${UI_DIR}/dialog/dialog.ts`]: dialog,
+      [`${UI_DIR}/dialog/dialog.meta.json`]: meta('Dialog'),
       [`${UI_DIR}/dialog/dialog.html`]: '<ng-content />',
     });
-    const { items } = buildRegistry({ root, url: URL, versions: VERSIONS, meta: META });
+    const { items } = buildRegistry({ root, url: URL, versions: VERSIONS });
     expect(item(items, 'dialog')).toMatchObject({
       type: 'registry:ui',
       title: 'Dialog',
@@ -135,15 +134,19 @@ describe('buildRegistry', () => {
   });
 
   it('fails loudly for a component folder with no title and description', () => {
-    const root = sourceTree({ [`${UI_DIR}/button/button.ts`]: button, [`${UI_DIR}/slider/slider.ts`]: button });
-    expect(() => buildRegistry({ root, url: URL, versions: VERSIONS, meta: META })).toThrow(
-      /ui\/slider has no entry in ITEM_META/,
+    const root = sourceTree({
+      [`${UI_DIR}/button/button.ts`]: button,
+      [`${UI_DIR}/button/button.meta.json`]: meta('Button'),
+      [`${UI_DIR}/slider/slider.ts`]: button,
+    });
+    expect(() => buildRegistry({ root, url: URL, versions: VERSIONS })).toThrow(
+      `${UI_DIR}/slider/slider.meta.json is missing. Create it`,
     );
   });
 
   it('ships init as a universal item that writes components.json and the stylesheet', () => {
-    const root = sourceTree({ [`${UI_DIR}/button/button.ts`]: button });
-    const init = item(buildRegistry({ root, url: URL, versions: VERSIONS, meta: META }).items, 'init');
+    const root = sourceTree({ [`${UI_DIR}/button/button.ts`]: button, [`${UI_DIR}/button/button.meta.json`]: meta('Button') });
+    const init = item(buildRegistry({ root, url: URL, versions: VERSIONS }).items, 'init');
     expect(init.type).toBe('registry:item');
     expect(init.files?.every((f) => f.type === 'registry:file' && f.target.startsWith('~/'))).toBe(true);
     expect(init.files?.map((f) => f.target)).toContain('~/components.json');
