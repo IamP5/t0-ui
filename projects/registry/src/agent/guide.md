@@ -1,0 +1,125 @@
+# t0-ui
+
+t0-ui is a set of Angular components that the shadcn CLI copies into an app. After the copy, the files belong to the app and you can edit them. ui-sdk (`@ui-sdk/angular`) supplies the behavior, the keyboard support, and the ARIA attributes. The copied files add Tailwind classes, theme tokens, and motion.
+
+The registry is served from {{url}}.
+
+## Set up an app
+
+The app needs Angular 21 or later and Tailwind CSS 4.
+
+1. Add the path alias to `compilerOptions` in `tsconfig.json`: `"paths": { "@/*": ["./src/*"] }`.
+2. Run `npx shadcn@{{shadcn}} add {{url}}/r/init.json --overwrite`.
+
+The second step replaces `src/styles.css`. Move any styles you need to keep into another file first. The step also writes `components.json`, `src/styles/motion.css`, `src/styles/typeset.css`, and `src/app/lib/utils.ts`.
+
+## Add a component
+
+Run `npx shadcn@{{shadcn}} add @t0/<name>`. The CLI writes `src/app/components/ui/<name>/<name>.ts` and installs the npm packages and the other items that the file imports.
+
+Import the classes from the copied file and list them in the `imports` of your component:
+
+```ts
+import { Button } from '@/app/components/ui/button/button';
+```
+
+To learn the inputs and outputs of a part, read the copied file. For behavior, read `node_modules/@ui-sdk/angular/docs/llms.txt`, then the page for that component in `docs/components/`. Read the page before you use an input that the example below does not show. Do not read `node_modules/@ui-sdk/*/dist`.
+
+## Components
+
+Every part is an attribute on an element that you write. A selector that names an element, such as `button[t0Button]`, works only on that element. The example under each table is the template of a demo that the docs app compiles, so you can copy it.
+
+{{components}}
+
+## Rules for templates
+
+- Put a root that has no element of its own on `<ng-container>`, for example `<ng-container t0Dialog>`. The child parts find the root through injection.
+- Put one t0 part on each element. The exception is `t0TooltipTrigger`, which can share an element with `t0Button` or another trigger.
+- Pass your classes with `class`. They win over the classes of the component, because the component merges both lists with `tailwind-merge`.
+- Give a trigger or a close part the look of a button with `variant` and `size`, for example `<button t0DialogTrigger variant="outline">`. Without `variant` the element has no button styles.
+- Give every control an accessible name: visible text, a `<label>`, or `aria-label` on an icon button.
+- Do not add `role`, `aria-*` state, or keyboard handlers that ui-sdk already sets.
+- Style a state with the attributes that ui-sdk sets, such as `data-open:`, `data-pressed:`, and `aria-invalid:`. Do not toggle state classes from TypeScript.
+
+## Popups
+
+Dialog, popover, menu, and tooltip content stays in the page while it is closed, hidden. Wrap what is inside the content in `<ng-container *t0PopupLazy>` so that Angular renders it on the first open. `PopupLazy` comes from `@/app/lib/popup`. Tooltip content does not need the wrapper.
+
+To control a popup from code, bind `[open]` and `(openChange)` on the root. To stop a change, call `$event.cancel()` in `(beforeOpenChange)`.
+
+An open popup renders in place, in the top layer of the browser. It is not moved to the end of `<body>`. Three rules follow:
+
+- Do not add a `z-index` class to fix stacking. The top layer is above every `z-index`.
+- A rule that a parent sets on its children also matches an open popup among those children. `*:w-full` on the parent stretches the popup. Write `*:not-[[popover]]:w-full`, or put the class on each child.
+- Keep a popup outside a clickable card or a link. A click inside the popup bubbles to the element around it.
+
+`data-side` on popup content is always `top`, `bottom`, `left`, or `right`, also when you set `side` to `start` or `end`. Style a side with `data-[side=left]:`, not with a logical name.
+
+Give every dialog a `t0DialogTitle`. Add the `sr-only` class when the title must not show.
+
+## Forms
+
+Input, textarea, switch, and checkbox work with Angular Signal Forms. Bind a field with `[formField]`. No adapter is needed. The field example above shows the binding and the error message.
+
+Switch and checkbox do not support `[formControl]` or `ngModel`. Use Signal Forms, or bind `[checked]` and `(checkedChange)`.
+
+A checkbox has no `indeterminate` input. Pass `"indeterminate"` as `checked`.
+
+An accordion value is always an array of strings, also when one item can open. Add `multiple` to let several items stay open.
+
+## Theme
+
+Colors are CSS variables with the shadcn names, such as `--background`, `--primary`, and `--ring`. `:root` holds the light values and `.dark` holds the dark values. Use the Tailwind utilities that read them, such as `bg-primary` and `text-muted-foreground`. Do not write a color value in a component.
+
+- To switch to dark mode, add the `dark` class to `<html>`.
+- To install a ready theme, run `npx shadcn@{{shadcn}} add @t0/theme-<name>`. The names are in the item list below.
+- To build a theme, open {{url}}/create. Pick the values, then copy the CSS into `src/styles.css`.
+- A theme made for shadcn works here, because the variable names are the same.
+
+## Motion
+
+Components animate with the `motion-*` utilities from `src/styles/motion.css`. Every utility reads CSS variables that start with `--motion-`.
+
+- To change all motion in a subtree, set `data-motion` to `none`, `subtle`, `default`, or `expressive` on an ancestor.
+- To scale all motion, set `--motion-speed` or `--motion-intensity` on an ancestor. A speed of 2 doubles every duration. An intensity of 0.5 halves every distance, scale change, and blur.
+- To change one element, set a variable on that element, for example `class="[--motion-duration:400ms]"`.
+- Do not write a duration or an easing value in a component. Use a token, such as `var(--motion-duration-fast)`.
+- Do not add a `transition-*` utility next to `motion-presence`, `motion-effects`, or `motion-press`. These utilities set `transition` themselves.
+- Do not handle reduced motion in a component. `motion.css` turns movement into a fade when the system asks for reduced motion.
+
+| Utility | Use |
+| --- | --- |
+| `motion-presence` | Enter and exit for a part that ui-sdk shows and hides. Add `motion-fade`, `motion-zoom`, `motion-slide`, or `motion-blur` to choose what changes |
+| `motion-slide-from-{top,bottom,left,right,start,end}` | A slide with a fixed direction |
+| `motion-effects` | Opacity and color changes, with no movement |
+| `motion-collapse` | Height of an accordion panel or a collapsible panel |
+| `motion-press` | Press feedback on a control |
+| `motion-indicator` | The sliding indicator of tabs |
+| `motion-stagger` | A delay that grows for each child |
+| `motion-enter`, `motion-leave` | For `animate.enter` and `animate.leave` on an element that Angular control flow adds and removes |
+
+Do not put `animate.leave` on a t0 part. ui-sdk keeps the element until its CSS transition ends.
+
+## Typeset
+
+To style rendered markdown or long text, add `class="typeset typeset-docs"` to the container. The presets are `typeset-docs`, `typeset-article`, and `typeset-chat`. To adjust one container, set `--typeset-size`, `--typeset-leading`, or `--typeset-flow` on that container. A t0 component inside the text keeps its own styles.
+
+## Names that differ from shadcn/ui
+
+t0-ui uses the part names of ui-sdk, so each part matches its page in the ui-sdk docs and its `data-slot` value in the page. If you know the React components of shadcn/ui, map the names with this table.
+
+| shadcn/ui | t0-ui |
+| --- | --- |
+| `dropdown-menu`, `DropdownMenu`, `DropdownMenuItem` | `menu`, `t0Menu`, `t0MenuItem` |
+| `TabsTrigger`, `TabsContent` | `t0TabsTab`, `t0TabsPanel` |
+| `AccordionContent` | `t0AccordionPanel`. The `t0AccordionTrigger` button goes inside a heading that has `t0AccordionHeader` |
+| `DialogOverlay`, which `DialogContent` renders for you | `t0DialogBackdrop`. You write it next to `t0DialogContent` |
+| `render={<Button variant="outline" />}` or `asChild` on a trigger | `variant="outline"` on the trigger element |
+| `DialogPortal`, `TooltipProvider`, and other portal and provider parts | None. Leave them out |
+| `className` | `class` |
+
+## Registry items
+
+Add an item with `npx shadcn@{{shadcn}} add @t0/<name>`.
+
+{{items}}

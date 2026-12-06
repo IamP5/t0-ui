@@ -1,0 +1,85 @@
+import { render, screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
+import { createAgent } from '@ui-sdk/angular/agent';
+import { settle } from '@ui-sdk/core/testing';
+import { Button } from '@/components/ui/button/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip';
+
+const imports = [Button, Tooltip, TooltipContent, TooltipTrigger];
+
+const toolbar = (contentAttrs = '') => `
+  <ng-container t0Tooltip>
+    <button t0Button t0TooltipTrigger variant="outline" size="icon">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+    </button>
+    <div t0TooltipContent ${contentAttrs}>Add to library</div>
+  </ng-container>
+  <ng-container t0Tooltip>
+    <button t0Button t0TooltipTrigger>Share</button>
+    <div t0TooltipContent>Anyone with the link can view</div>
+  </ng-container>`;
+
+// `more` and `closed` summarize components the snapshot left out; they are not controls.
+const summaries = ['more', 'closed'];
+const agent = createAgent();
+
+describe('Tooltip', () => {
+  it('names an icon-only trigger and describes a trigger with text', async () => {
+    await render(toolbar(), { imports });
+    await settle();
+    const add = await screen.findByRole('button', { name: 'Add to library' });
+    expect(add).toHaveAttribute('data-variant', 'outline');
+    expect(screen.getByRole('button', { name: 'Share' })).toHaveAccessibleDescription(
+      'Anyone with the link can view',
+    );
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  });
+
+  it('opens on keyboard focus, and Escape closes it while focus stays', async () => {
+    const user = userEvent.setup();
+    await render(toolbar(), { imports });
+    await user.tab();
+    const add = screen.getByRole('button', { name: 'Add to library' });
+    expect(add).toHaveFocus();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Add to library');
+
+    await user.tab();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Anyone with the link can view');
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Share' })).toHaveFocus();
+  });
+
+  it('animates with effects timing, carries an arrow, and lets a user class win', async () => {
+    const user = userEvent.setup();
+    await render(toolbar('class="px-2 text-sm"'), { imports });
+    await user.tab();
+    const tooltip = await screen.findByRole('tooltip');
+    expect(tooltip).toHaveClass('motion-effects', 'motion-zoom', 'px-2', 'text-sm');
+    expect(tooltip).not.toHaveClass('px-3');
+    expect(tooltip).not.toHaveClass('text-xs');
+    expect(tooltip.querySelector('[data-slot="tooltip-arrow"]')).toBeInTheDocument();
+  });
+
+  it('lets an agent find an icon button by its tooltip and press it', async () => {
+    const add = vi.fn();
+    await render(toolbar().replace('size="icon"', 'size="icon" (action)="add($event.source)"'), {
+      imports,
+      componentProperties: { add },
+    });
+    await settle();
+    const entries = agent
+      .snapshot()
+      .filter((entry) => !entry.offPage && !summaries.includes(entry.component));
+    for (const entry of entries) {
+      expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy();
+    }
+    expect(entries.map((entry) => entry.label)).toEqual(
+      expect.arrayContaining(['Add to library', 'Share']),
+    );
+    const result = await agent.act({ steps: [{ ref: 'Add to library', action: 'press' }] });
+    expect(result.ok, result.error?.message).toBe(true);
+    expect(add).toHaveBeenCalledWith('agent');
+  });
+});

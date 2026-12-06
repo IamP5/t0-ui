@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>t0-ui</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Angular components in the shadcn style, built on ui-sdk." />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <script>
+      // Apply the saved color scheme before first paint. The key matches shell/color-scheme.ts.
+      (function () {
+        var value = null;
+        try {
+          value = localStorage.getItem('t0-color-scheme');
+        } catch (e) {}
+        if (value !== 'light' && value !== 'dark') value = 'system';
+        var dark =
+          value === 'dark' ||
+          (value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var root = document.documentElement;
+        root.setAttribute('data-color-scheme', value);
+        if (dark) root.classList.add('dark');
+      })();
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

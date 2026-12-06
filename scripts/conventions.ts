@@ -1,0 +1,631 @@
+// The rules a registry component must follow, as checks. Each message says what to do instead,
+// so the rule is read when it is broken and not before. `pnpm test:packages` runs them.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import ts from 'typescript';
+
+export interface Violation {
+  readonly file: string;
+  readonly rule: RuleId;
+  readonly message: string;
+}
+
+export interface SourceText {
+  /** Path from the repo root, with forward slashes. */
+  readonly path: string;
+  readonly text: string;
+}
+
+/** The public input and output names a ui-sdk directive declares. */
+export interface PrimitiveApi {
+  readonly inputs: readonly string[];
+  readonly outputs: readonly string[];
+}
+
+export type PrimitiveLookup = (module: string, name: string) => PrimitiveApi | undefined;
+
+export const RULES = {
+  'theme-framework-free':
+    'packages/theme is framework-free TypeScript, so the theme engine runs in any build. Move Angular code to projects/.',
+  'component-files':
+    'A component is projects/registry/src/ui/<name>/<name>.ts with <name>.spec.ts beside it, and no `.component` suffix.',
+  'demo-registered':
+    'Add projects/docs/src/app/examples/<name>-demo.ts and its entry in examples/index.ts. The docs page and the agent guide render it.',
+  selector:
+    'Selectors are attribute selectors with the t0 prefix, such as `button[t0Button]`, and the attribute is `t0` plus the class name. Class names carry no prefix.',
+  'part-name':
+    'Name a part after the ui-sdk part it wraps (TabsTab, AccordionPanel, Menu), not after shadcn (TabsTrigger, AccordionContent, DropdownMenu). The names then match the ui-sdk docs and the data-slot in the page. Decided by the project owner on 2026-12-06.',
+  'primitive-alias':
+    "Import a ui-sdk class under an alias, `import { Button as ButtonPrimitive } from '@ui-sdk/angular/button'`, so the t0 class can take the plain name.",
+  'one-primitive':
+    'One ui-sdk part per element. The second one loses its data-slot and agents then see duplicate entries. To give a trigger the button look, compose ButtonStyle, not Button.',
+  'forward-all':
+    'Forward every input and output the ui-sdk directive declares, so nothing ui-sdk documents is lost on the t0 part.',
+  'class-binding':
+    "Classes go through one host binding: `readonly userClass = input<ClassValue>('', { alias: 'class' })`, `cn(base, this.userClass())`, and `host: { '[class]': 'classes()' }`. Style from the data-* and aria-* attributes ui-sdk sets, never from a `[class.x]` binding or a MutationObserver.",
+  'signal-api':
+    'Use signal inputs and outputs. Forward the `value` or `checked` input and its `Change` output from ui-sdk; do not add model(), a decorator input, or a ControlValueAccessor. `[formField]` binds the forwarded pair with no adapter.',
+  'behavior-is-ui-sdk':
+    'Roles and keyboard handling come from the ui-sdk directive. Compose it with hostDirectives or use it in the template.',
+  'popup-content':
+    "A popup content part exposes `state` and provides POPUP_CONTENT from '@/lib/popup' with useExisting, so `*t0PopupLazy` inside it can render on first open. Tooltip content is the exception: it names its trigger, so it is always mounted.",
+  'trigger-style':
+    "A trigger or close part with no classes of its own adds `{ directive: ButtonStyle, inputs: ['variant', 'size', 'class'] }` to hostDirectives, so `<button t0DialogTrigger variant=\"outline\">` works. A tooltip trigger shares its element with another part and must not.",
+  'form-touch':
+    "A form control adds `{ directive: FormTouch, outputs: ['touch'] }` from '@/lib/form-touch' to hostDirectives, so a `[formField]` marks its field touched on blur.",
+  variants:
+    'Variants use class-variance-authority. Export the variants function and a `VariantProps<typeof xVariants>` type next to the component.',
+  'soft-destructive':
+    'text-destructive on a bg-destructive tint measures 3.97 to 1 in light mode. Use `text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]`, which measures 4.74 or more in both modes.',
+  'motion-transition':
+    'motion-presence, motion-effects and motion-press set `transition` themselves, colors included. Remove the transition utility beside them.',
+  'motion-timing':
+    'Durations, delays and easings come from motion tokens (`duration-motion-*`, `ease-motion-*`, or a motion-* utility), so --motion-speed and the motion level scale them. Reduced motion is handled once in motion.css.',
+  'motion-indicator':
+    'motion-indicator positions and sizes itself from the ui-sdk indicator variables. Override with --motion-indicator-{left,top,width,height} instead of left, top, width or height utilities.',
+  'motion-leave':
+    'ui-sdk holds an element until its CSS transition ends. Use motion-presence on a ui-sdk part; animate.leave is for elements Angular control flow owns, outside the registry.',
+  'needless-component':
+    'A part with no markup of its own is a @Directive with hostDirectives. Use @Component only when the template adds an element, such as an icon, an indicator or an inner wrapper.',
+  'lab-coverage':
+    'Show the variants of a component on a page in projects/docs/src/app/lab/. The demo keeps the one usage to copy.',
+  'guide-covers':
+    'projects/registry/src/agent/guide.md tells agents in user apps how to write templates. Name the component in its Popups section (content stays mounted, `*t0PopupLazy`) or its Forms section (`[formField]`) in the same change. Its tables are generated, its rules are not.',
+  'agent-test':
+    "The spec of an interactive component proves an agent can use it: build the agent from '@ui-sdk/angular/agent' and assert the control is in its snapshot and its action works, as switch.spec.ts does.",
+  'css-namespace':
+    'Everything this project adds to CSS is namespaced --motion-* or --typeset-*. Color tokens keep the shadcn names so third-party themes still apply.',
+} as const;
+
+export type RuleId = keyof typeof RULES;
+
+/** Parts named before the part-name rule. Renaming one changes a selector users already write. */
+const LEGACY_PART_NAMES: ReadonlySet<string> = new Set(['MenuLabel']);
+
+const UI_DIR = 'projects/registry/src/ui';
+const LIB_DIR = 'projects/registry/src/lib';
+const EXAMPLES_INDEX = 'projects/docs/src/app/examples/index.ts';
+const LAB_DIR = 'projects/docs/src/app/lab';
+const GUIDE = 'projects/registry/src/agent/guide.md';
+const UI_SDK = '@ui-sdk/angular/';
+
+interface ImportRef {
+  readonly module: string;
+  readonly imported: string;
+  readonly typeOnly: boolean;
+}
+
+interface HostDirective {
+  readonly local: string;
+  readonly inputs: readonly string[];
+  readonly outputs: readonly string[];
+}
+
+interface Part {
+  readonly name: string;
+  readonly kind: 'Directive' | 'Component';
+  readonly selector: string | undefined;
+  readonly hostDirectives: readonly HostDirective[];
+  readonly host: ReadonlyMap<string, string>;
+  readonly providers: string;
+  readonly template: string | undefined;
+  readonly members: ReadonlySet<string>;
+  readonly takesClass: boolean;
+}
+
+function text(node: ts.Node | undefined): string | undefined {
+  return node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) ? node.text : undefined;
+}
+
+function property(object: ts.ObjectLiteralExpression, name: string): ts.Expression | undefined {
+  for (const member of object.properties) {
+    if (ts.isPropertyAssignment(member) && (text(member.name) ?? member.name.getText()) === name) {
+      return member.initializer;
+    }
+  }
+  return undefined;
+}
+
+function parse(file: SourceText) {
+  const source = ts.createSourceFile(file.path, file.text, ts.ScriptTarget.ES2022, true);
+  const imports = new Map<string, ImportRef>();
+  const constants = new Map<string, ts.Expression>();
+  const exported = new Set<string>();
+  const exportedTypes: string[] = [];
+  const parts: Part[] = [];
+
+  const resolve = (node: ts.Expression | undefined): ts.Expression | undefined =>
+    node && ts.isIdentifier(node) ? (constants.get(node.text) ?? node) : node;
+  const names = (node: ts.Expression | undefined): string[] => {
+    const array = resolve(node);
+    if (!array || !ts.isArrayLiteralExpression(array)) return [];
+    return array.elements.map((element) => (text(element) ?? '').split(':')[0].trim()).filter(Boolean);
+  };
+
+  for (const statement of source.statements) {
+    if (ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier)) {
+      const clause = statement.importClause;
+      const bindings = clause?.namedBindings;
+      if (clause && bindings && ts.isNamedImports(bindings)) {
+        for (const element of bindings.elements) {
+          imports.set(element.name.text, {
+            module: statement.moduleSpecifier.text,
+            imported: (element.propertyName ?? element.name).text,
+            typeOnly: clause.isTypeOnly || element.isTypeOnly,
+          });
+        }
+      }
+    }
+    const isExported = ts.canHaveModifiers(statement)
+      ? (ts.getModifiers(statement) ?? []).some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
+      : false;
+    if (ts.isVariableStatement(statement)) {
+      for (const declaration of statement.declarationList.declarations) {
+        if (!ts.isIdentifier(declaration.name) || !declaration.initializer) continue;
+        constants.set(declaration.name.text, declaration.initializer);
+        if (isExported) exported.add(declaration.name.text);
+      }
+    }
+    if (ts.isTypeAliasDeclaration(statement) && isExported) exportedTypes.push(statement.type.getText());
+  }
+
+  for (const statement of source.statements) {
+    if (!ts.isClassDeclaration(statement) || !statement.name) continue;
+    for (const decorator of ts.getDecorators(statement) ?? []) {
+      const call = decorator.expression;
+      if (!ts.isCallExpression(call) || !['Directive', 'Component'].includes(call.expression.getText())) continue;
+      const config = call.arguments[0];
+      if (!config || !ts.isObjectLiteralExpression(config)) continue;
+
+      const hostDirectives: HostDirective[] = [];
+      const list = resolve(property(config, 'hostDirectives'));
+      if (list && ts.isArrayLiteralExpression(list)) {
+        for (const element of list.elements) {
+          if (ts.isIdentifier(element)) hostDirectives.push({ local: element.text, inputs: [], outputs: [] });
+          if (ts.isObjectLiteralExpression(element)) {
+            hostDirectives.push({
+              local: property(element, 'directive')?.getText() ?? '',
+              inputs: names(property(element, 'inputs')),
+              outputs: names(property(element, 'outputs')),
+            });
+          }
+        }
+      }
+
+      const host = new Map<string, string>();
+      const hostNode = property(config, 'host');
+      if (hostNode && ts.isObjectLiteralExpression(hostNode)) {
+        for (const member of hostNode.properties) {
+          if (ts.isPropertyAssignment(member)) {
+            host.set(text(member.name) ?? member.name.getText(), member.initializer.getText());
+          }
+        }
+      }
+
+      const members = new Set<string>();
+      let takesClass = false;
+      for (const member of statement.members) {
+        if (member.name) members.add(member.name.getText());
+        if (ts.isPropertyDeclaration(member) && /alias:\s*['"]class['"]/.test(member.initializer?.getText() ?? '')) {
+          takesClass = true;
+        }
+      }
+
+      parts.push({
+        name: statement.name.text,
+        kind: call.expression.getText() as Part['kind'],
+        selector: text(property(config, 'selector')),
+        hostDirectives,
+        host,
+        providers: property(config, 'providers')?.getText() ?? '',
+        template: text(resolve(property(config, 'template'))),
+        members,
+        takesClass,
+      });
+    }
+  }
+
+  return { source, imports, constants, exported, exportedTypes, parts };
+}
+
+/**
+ * Class strings, grouped by the element they style: every string inside one `cn()` or `cva()`
+ * call is one group, and so is each `class="..."` in an inline template.
+ */
+function classGroups(source: ts.SourceFile): string[][] {
+  const groups: string[][] = [];
+  const strings = (node: ts.Node, into: string[]) => {
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) into.push(node.text);
+    else if (ts.isTemplateExpression(node)) {
+      into.push(node.head.text, ...node.templateSpans.map((span) => span.literal.text));
+    }
+    node.forEachChild((child) => strings(child, into));
+  };
+  const visit = (node: ts.Node) => {
+    if (ts.isImportDeclaration(node)) return;
+    if (ts.isCallExpression(node) && ['cn', 'cva'].includes(node.expression.getText())) {
+      const group: string[] = [];
+      strings(node, group);
+      groups.push(group);
+      return;
+    }
+    const value = text(node);
+    if (value !== undefined) {
+      if (value.includes('<')) {
+        for (const match of value.matchAll(/\bclass="([^"]*)"/g)) groups.push([match[1]]);
+      } else {
+        groups.push([value]);
+      }
+    }
+    node.forEachChild(visit);
+  };
+  visit(source);
+  return groups;
+}
+
+interface Token {
+  readonly variants: readonly string[];
+  readonly utility: string;
+}
+
+/** Splits `dark:hover:bg-x/10` into its variants and utility. Colons inside brackets stay. */
+export function tailwindToken(token: string): Token {
+  const pieces: string[] = [];
+  let depth = 0;
+  let current = '';
+  for (const char of token) {
+    if (char === '[' || char === '(') depth += 1;
+    if (char === ']' || char === ')') depth -= 1;
+    if (char === ':' && depth === 0) {
+      pieces.push(current);
+      current = '';
+    } else {
+      current += char;
+    }
+  }
+  return { variants: pieces, utility: current };
+}
+
+const tokens = (group: readonly string[]) => group.flatMap((value) => value.split(/\s+/).filter(Boolean)).map(tailwindToken);
+const within = (inner: readonly string[], outer: readonly string[]) => inner.every((variant) => outer.includes(variant));
+
+const SOFT_TEXT = /^text-\[color:color-mix\(/;
+const TINT = /^bg-destructive\/\d+$/;
+const SELF_TRANSITIONING = ['motion-presence', 'motion-effects', 'motion-press'];
+const LITERAL_TIMING = /^(duration|delay)-(\d|\[)|^ease-(linear|in|out|in-out|\[)/;
+const INDICATOR_GEOMETRY = /^(left|top|w|h|size|inset(-[xy])?)-[[(].*--(?!motion-indicator-)/;
+
+function classViolations(group: readonly string[]): Array<[RuleId, string]> {
+  const found: Array<[RuleId, string]> = [];
+  const all = tokens(group);
+  const utilities = new Set(all.map((token) => token.utility));
+
+  for (const tint of all.filter((token) => TINT.test(token.utility))) {
+    const colors = all.filter(
+      (token) =>
+        (token.utility === 'text-destructive' || SOFT_TEXT.test(token.utility)) && within(token.variants, tint.variants),
+    );
+    const depth = Math.max(...colors.map((token) => token.variants.length));
+    const winning = colors.filter((token) => token.variants.length === depth);
+    if (winning.length > 0 && winning.every((token) => token.utility === 'text-destructive')) {
+      found.push(['soft-destructive', [...tint.variants, tint.utility].join(':')]);
+    }
+  }
+
+  const driver = SELF_TRANSITIONING.find((utility) => utilities.has(utility));
+  const transition = all.find((token) => /^transition(-|$)/.test(token.utility));
+  if (driver && transition) found.push(['motion-transition', `${transition.utility} beside ${driver}`]);
+
+  for (const token of all) {
+    if (LITERAL_TIMING.test(token.utility)) found.push(['motion-timing', token.utility]);
+    if (token.variants.some((variant) => variant === 'motion-reduce' || variant === 'motion-safe')) {
+      found.push(['motion-timing', [...token.variants, token.utility].join(':')]);
+    }
+    if (utilities.has('motion-indicator') && INDICATOR_GEOMETRY.test(token.utility)) {
+      found.push(['motion-indicator', token.utility]);
+    }
+  }
+  return found;
+}
+
+const SELECTOR = /^[a-z0-9-]*\[(t0[A-Z][A-Za-z0-9]*)\]$/;
+const BANNED_CORE = ['Input', 'Output', 'EventEmitter', 'HostBinding', 'HostListener', 'model'];
+const BANNED_FORMS = ['ControlValueAccessor', 'NG_VALUE_ACCESSOR'];
+const KEY_EVENT = /^\((window:|document:)?key(down|up|press)/;
+const TEMPLATE_BEHAVIOR = /\srole=|\[attr\.role\]|\(key(down|up|press)/;
+
+/** Checks one non-spec file under `projects/registry/src`. */
+export function checkRegistrySource(file: SourceText, primitives: PrimitiveLookup): Violation[] {
+  const violations: Violation[] = [];
+  const report = (rule: RuleId, detail: string) =>
+    violations.push({ file: file.path, rule, message: `${detail}. ${RULES[rule]}` });
+  const { source, imports, constants, exported, exportedTypes, parts } = parse(file);
+  const isComponentFile = file.path.startsWith(`${UI_DIR}/`);
+
+  const primitiveOf = (local: string) => {
+    const ref = imports.get(local);
+    if (!ref || !ref.module.startsWith(UI_SDK)) return undefined;
+    return { ref, api: primitives(ref.module, ref.imported) };
+  };
+
+  for (const [local, ref] of imports) {
+    if (ref.module === '@angular/core' && BANNED_CORE.includes(ref.imported)) {
+      report('signal-api', `imports ${ref.imported} from @angular/core`);
+    }
+    if (ref.module === '@angular/forms' && BANNED_FORMS.includes(ref.imported)) {
+      report('signal-api', `imports ${ref.imported} from @angular/forms`);
+    }
+    if (ref.module === '@angular/common' && ref.imported === 'NgClass') report('class-binding', 'imports NgClass');
+    if (ref.module.startsWith(UI_SDK) && !ref.typeOnly && primitives(ref.module, ref.imported)) {
+      if (local !== `${ref.imported}Primitive`) {
+        report('primitive-alias', `${ref.imported} is imported as ${local}, expected ${ref.imported}Primitive`);
+      }
+    }
+  }
+  if (/\bMutationObserver\b/.test(file.text)) report('class-binding', 'uses MutationObserver');
+  if (/animate\.leave/.test(file.text)) report('motion-leave', 'uses animate.leave');
+
+  for (const part of parts) {
+    const hosted = part.hostDirectives.flatMap((directive) => {
+      const primitive = primitiveOf(directive.local);
+      return primitive ? [{ directive, ...primitive }] : [];
+    });
+    const composes = (local: string) => part.hostDirectives.find((directive) => directive.local === local);
+
+    if (/^T0/.test(part.name)) report('selector', `class ${part.name} carries the prefix`);
+    if (part.selector === undefined) {
+      if (isComponentFile && !part.hostDirectives.length && !part.host.size) {
+        report('selector', `${part.name} has no selector`);
+      }
+    } else {
+      for (const piece of part.selector.split(',').map((value) => value.trim())) {
+        const attribute = SELECTOR.exec(piece)?.[1];
+        if (!attribute) report('selector', `${part.name} has selector "${piece}"`);
+        else if (attribute !== `t0${part.name}`) {
+          report('selector', `${part.name} has selector "${piece}", expected the attribute t0${part.name}`);
+        }
+      }
+    }
+
+    if (part.kind === 'Component' && /^(<ng-content\s*(\/>|><\/ng-content>)\s*)+$/.test(part.template?.trim() ?? '')) {
+      report('needless-component', `${part.name} renders only <ng-content />`);
+    }
+
+    if (hosted.length > 1) {
+      report('one-primitive', `${part.name} hosts ${hosted.map((entry) => entry.ref.imported).join(' and ')}`);
+    }
+    for (const tag of part.template?.match(/<[a-z][^>]*>/g) ?? []) {
+      const sdkParts = tag.match(/\sui[A-Z]\w*/g) ?? [];
+      if (sdkParts.length > 1) report('one-primitive', `${part.name} template has ${sdkParts.join(' and').trim()} on one element`);
+    }
+
+    for (const { directive, ref, api } of hosted) {
+      if (!api) {
+        report('forward-all', `${ref.imported} from ${ref.module} has no directive declaration to check ${part.name} against`);
+        continue;
+      }
+      // A second t0 part over one ui-sdk part (MenuSubContent over MenuContent) picks its own name.
+      const named = part.name === ref.imported || LEGACY_PART_NAMES.has(part.name);
+      if (!named && !parts.some((other) => other.name === ref.imported)) {
+        report('part-name', `${part.name} wraps ${ref.imported}`);
+      }
+      // An input named like the directive is the argument of its `*` form, which t0 parts do not use.
+      const missing = [
+        ...api.inputs.filter((name) => !/^ui[A-Z]/.test(name) && !directive.inputs.includes(name)),
+        ...api.outputs.filter((name) => !directive.outputs.includes(name)),
+      ];
+      if (missing.length) report('forward-all', `${part.name} does not forward ${missing.join(', ')} of ${ref.imported}`);
+
+      const isFormControl =
+        directive.outputs.some((name) => name === 'valueChange' || name === 'checkedChange') &&
+        api.inputs.some((name) => name === 'required' || name === 'readOnly');
+      if (isFormControl && !composes('FormTouch')?.outputs.includes('touch')) {
+        report('form-touch', `${part.name} forwards ${ref.imported} without FormTouch`);
+      }
+
+      const isTooltip = ref.module === `${UI_SDK}tooltip`;
+      if (/Content$/.test(ref.imported)) {
+        if (!part.members.has('state')) report('popup-content', `${part.name} has no \`state\``);
+        if (!isTooltip && !/POPUP_CONTENT[\s\S]*useExisting/.test(part.providers)) {
+          report('popup-content', `${part.name} does not provide POPUP_CONTENT`);
+        }
+      }
+      if (/(Trigger|Close)$/.test(ref.imported)) {
+        const style = composes('ButtonStyle');
+        if (isTooltip && style) report('trigger-style', `${part.name} composes ButtonStyle`);
+        const styled = ['variant', 'size', 'class'].every((name) => style?.inputs.includes(name));
+        if (!isTooltip && !styled && !part.host.has('[class]')) {
+          report('trigger-style', `${part.name} has no classes and no ButtonStyle`);
+        }
+      }
+    }
+
+    if (part.host.has('[class]') !== part.takesClass) {
+      report('class-binding', `${part.name} has ${part.takesClass ? 'a class input but no' : 'no class input for its'} [class] host binding`);
+    }
+    for (const key of part.host.keys()) {
+      if (key === 'class' || key.startsWith('[class.')) report('class-binding', `${part.name} binds host "${key}"`);
+      if (key === 'role' || key === '[attr.role]' || KEY_EVENT.test(key)) {
+        report('behavior-is-ui-sdk', `${part.name} binds host "${key}"`);
+      }
+    }
+    if (part.template && TEMPLATE_BEHAVIOR.test(part.template)) {
+      report('behavior-is-ui-sdk', `${part.name} template sets a role or a key handler`);
+    }
+  }
+
+  const variantFunctions = [...constants].filter(
+    ([, initializer]) => ts.isCallExpression(initializer) && initializer.expression.getText() === 'cva',
+  );
+  if (isComponentFile && variantFunctions.length > 0) {
+    const publicOnes = variantFunctions.filter(([name]) => exported.has(name));
+    if (publicOnes.length === 0) report('variants', 'no cva() result is exported');
+    for (const [name] of publicOnes) {
+      if (!exportedTypes.some((type) => type.includes(`VariantProps<typeof ${name}>`))) {
+        report('variants', `${name} has no exported VariantProps type`);
+      }
+    }
+  }
+
+  for (const group of classGroups(source)) {
+    for (const [rule, detail] of classViolations(group)) report(rule, detail);
+  }
+  return violations;
+}
+
+export function checkThemeSource(file: SourceText): Violation[] {
+  const { imports } = parse(file);
+  const angular = /from\s+['"]@angular\//.test(file.text) || [...imports.values()].some((ref) => ref.module.startsWith('@angular/'));
+  return angular
+    ? [{ file: file.path, rule: 'theme-framework-free', message: `imports Angular. ${RULES['theme-framework-free']}` }]
+    : [];
+}
+
+const CSS_NAMESPACES: Readonly<Record<string, RegExp>> = {
+  // Tailwind reads --transition-*, --ease-* and --default-* from @theme to build its utilities.
+  'motion.css': /^--(motion|_motion|transition|ease|default)-/,
+  'typeset.css': /^--typeset-/,
+};
+
+export function checkStylesheet(file: SourceText): Violation[] {
+  const allowed = CSS_NAMESPACES[file.path.split('/').pop() ?? ''];
+  if (!allowed) return [];
+  const declared = new Set([...file.text.matchAll(/(?:^|[;{\s])(--[A-Za-z0-9_-]+)\s*:/g)].map((match) => match[1]));
+  return [...declared]
+    .filter((name) => !allowed.test(name))
+    .map((name) => ({ file: file.path, rule: 'css-namespace' as const, message: `declares ${name}. ${RULES['css-namespace']}` }));
+}
+
+/** Reads the input and output names from the `ɵdir` or `ɵcmp` declaration in a ui-sdk `.d.ts`. */
+export function primitiveLookup(root: string): PrimitiveLookup {
+  const cache = new Map<string, Map<string, PrimitiveApi>>();
+  const keys = (node: ts.TypeNode | undefined, pick: (member: ts.PropertySignature) => string | undefined) =>
+    node && ts.isTypeLiteralNode(node)
+      ? node.members.flatMap((member) => (ts.isPropertySignature(member) ? [pick(member) ?? ''] : [])).filter(Boolean)
+      : [];
+  const literal = (node: ts.TypeNode | undefined) =>
+    node && ts.isLiteralTypeNode(node) && ts.isStringLiteral(node.literal) ? node.literal.text : undefined;
+
+  const load = (path: string): Map<string, PrimitiveApi> => {
+    const known = cache.get(path);
+    if (known) return known;
+    const declared = new Map<string, PrimitiveApi>();
+    cache.set(path, declared);
+    if (!existsSync(path)) return declared;
+    const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.ES2022, true);
+    const local = new Map<string, PrimitiveApi>();
+    for (const statement of source.statements) {
+      if (ts.isClassDeclaration(statement) && statement.name) {
+        for (const member of statement.members) {
+          if (!ts.isPropertyDeclaration(member) || !/^ɵ(dir|cmp)$/.test(member.name.getText())) continue;
+          const type = member.type;
+          if (!type || !ts.isTypeReferenceNode(type) || !type.typeArguments) continue;
+          local.set(statement.name.text, {
+            inputs: keys(type.typeArguments[3], (input) =>
+              ts.isTypeLiteralNode(input.type!) ? literal((input.type.members.find((m) => m.name?.getText().includes('alias')) as ts.PropertySignature | undefined)?.type) : undefined,
+            ),
+            outputs: keys(type.typeArguments[4], (output) => literal(output.type)),
+          });
+        }
+      }
+    }
+    const sibling = (specifier: ts.Expression) =>
+      load(join(dirname(path), (specifier as ts.StringLiteral).text.replace(/\.(ts|js)$/, '') + '.d.ts'));
+    for (const statement of source.statements) {
+      const bindings = ts.isImportDeclaration(statement) ? statement.importClause?.namedBindings : undefined;
+      if (!bindings || !ts.isNamedImports(bindings)) continue;
+      const from = sibling((statement as ts.ImportDeclaration).moduleSpecifier);
+      for (const element of bindings.elements) {
+        const api = from.get((element.propertyName ?? element.name).text);
+        if (api) local.set(element.name.text, api);
+      }
+    }
+    for (const statement of source.statements) {
+      if (!ts.isExportDeclaration(statement)) continue;
+      const from = statement.moduleSpecifier ? sibling(statement.moduleSpecifier) : local;
+      if (!statement.exportClause) for (const [name, api] of from) declared.set(name, api);
+      else if (ts.isNamedExports(statement.exportClause)) {
+        for (const element of statement.exportClause.elements) {
+          const api = from.get((element.propertyName ?? element.name).text);
+          if (api) declared.set(element.name.text, api);
+        }
+      }
+    }
+    for (const statement of source.statements) {
+      const isExported = ts.isClassDeclaration(statement) && (ts.getModifiers(statement) ?? []).some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+      if (isExported && statement.name && local.has(statement.name.text)) declared.set(statement.name.text, local.get(statement.name.text)!);
+    }
+    return declared;
+  };
+
+  return (module, name) =>
+    module.startsWith(UI_SDK)
+      ? load(join(root, 'node_modules/@ui-sdk/angular/dist', `${module.slice(UI_SDK.length)}.d.ts`)).get(name)
+      : undefined;
+}
+
+function walk(root: string, dir: string): string[] {
+  return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? walk(root, `${dir}/${entry.name}`) : [`${dir}/${entry.name}`],
+  );
+}
+
+/** What the repo-level checks need to know about one component file. */
+export function componentTraits(file: SourceText) {
+  const { imports, parts } = parse(file);
+  const sdk = (local: string) => imports.get(local)?.module.startsWith(UI_SDK) ?? false;
+  return {
+    popup: parts.some((part) => /POPUP_CONTENT/.test(part.providers)),
+    form: parts.some((part) => part.hostDirectives.some((directive) => directive.local === 'FormTouch')),
+    interactive: parts.some((part) => part.hostDirectives.some((directive) => sdk(directive.local) && directive.outputs.length > 0)),
+  };
+}
+
+function guideSection(guide: string, heading: string): string {
+  const start = guide.indexOf(`## ${heading}\n`);
+  const end = guide.indexOf('\n## ', start + 1);
+  return start === -1 ? '' : guide.slice(start, end === -1 ? undefined : end).toLowerCase();
+}
+
+/** Every check, over the source tree at `root`. */
+export function checkRepo(root: string): Violation[] {
+  const read = (path: string): SourceText => ({ path, text: readFileSync(join(root, path), 'utf8') });
+  const primitives = primitiveLookup(root);
+  const violations: Violation[] = [];
+  const examples = read(EXAMPLES_INDEX).text;
+  const labs = existsSync(join(root, LAB_DIR)) ? walk(root, LAB_DIR).map((path) => read(path).text).join('\n') : '';
+  const guide = existsSync(join(root, GUIDE)) ? read(GUIDE).text : '';
+  const flag = (file: string, rule: RuleId, detail: string) =>
+    violations.push({ file, rule, message: `${detail}. ${RULES[rule]}` });
+
+  for (const entry of readdirSync(join(root, UI_DIR), { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const name = entry.name;
+    const files = readdirSync(join(root, UI_DIR, name));
+    const stray = files.filter((file) => file.includes('.component.'));
+    if (!files.includes(`${name}.ts`) || !files.includes(`${name}.spec.ts`) || stray.length > 0) {
+      violations.push({ file: `${UI_DIR}/${name}`, rule: 'component-files', message: `has ${files.join(', ')}. ${RULES['component-files']}` });
+    }
+    if (!examples.includes(`'./${name}-demo'`)) flag(EXAMPLES_INDEX, 'demo-registered', `has no entry for ${name}`);
+    if (!files.includes(`${name}.ts`)) continue;
+    if (!labs.includes(`@/components/ui/${name}/${name}'`)) flag(LAB_DIR, 'lab-coverage', `no lab page imports ${name}`);
+    const traits = componentTraits(read(`${UI_DIR}/${name}/${name}.ts`));
+    const words = name.replace(/-/g, ' ');
+    if (traits.popup && !guideSection(guide, 'Popups').includes(words)) flag(GUIDE, 'guide-covers', `the Popups section does not name ${words}`);
+    if (traits.form && !guideSection(guide, 'Forms').includes(words)) flag(GUIDE, 'guide-covers', `the Forms section does not name ${words}`);
+    const spec = files.includes(`${name}.spec.ts`) ? read(`${UI_DIR}/${name}/${name}.spec.ts`).text : '';
+    if (traits.interactive && !spec.includes('@ui-sdk/angular/agent')) flag(`${UI_DIR}/${name}/${name}.spec.ts`, 'agent-test', `${name} has no agent test`);
+  }
+
+  const isSource = (path: string) => path.endsWith('.ts') && !path.endsWith('.spec.ts') && !path.endsWith('.test.ts');
+  for (const path of [...walk(root, UI_DIR), ...walk(root, LIB_DIR)].filter(isSource)) {
+    violations.push(...checkRegistrySource(read(path), primitives));
+  }
+  for (const path of walk(root, 'packages/theme').filter((file) => file.endsWith('.ts'))) {
+    violations.push(...checkThemeSource(read(path)));
+  }
+  for (const path of walk(root, 'projects/registry/src/styles').filter((file) => file.endsWith('.css'))) {
+    violations.push(...checkStylesheet(read(path)));
+  }
+  return violations;
+}

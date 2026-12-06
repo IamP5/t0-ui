@@ -1,0 +1,164 @@
+import { Directive, computed, input } from '@angular/core';
+import {
+  Field as FieldPrimitive,
+  FieldControl as FieldControlPrimitive,
+  FieldDescription as FieldDescriptionPrimitive,
+  FieldError as FieldErrorPrimitive,
+  FieldGroup as FieldGroupPrimitive,
+  FieldLabel as FieldLabelPrimitive,
+  FieldLegend as FieldLegendPrimitive,
+  FieldSet as FieldSetPrimitive,
+} from '@ui-sdk/angular/field';
+import { cva, type VariantProps } from 'class-variance-authority';
+import type { ClassValue } from 'clsx';
+import { cn } from '@/lib/utils';
+
+export const fieldVariants = cva(
+  'group/field flex w-full gap-2 data-invalid:text-destructive group-has-data-checked/field-label:data-invalid:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]',
+  {
+    variants: {
+      orientation: {
+        vertical: 'flex-col *:not-[[popover]]:w-full [&>.sr-only]:w-auto',
+        horizontal:
+          'flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=switch]]:mt-px',
+        responsive:
+          'flex-col *:not-[[popover]]:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:not-[[popover]]:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=switch]]:mt-px',
+      },
+    },
+    defaultVariants: { orientation: 'vertical' },
+  },
+);
+
+export type FieldVariants = VariantProps<typeof fieldVariants>;
+
+@Directive({
+  selector: '[t0Field]',
+  exportAs: 't0Field',
+  hostDirectives: [
+    { directive: FieldPrimitive, inputs: ['name', 'disabled', 'invalid', 'debug'] },
+  ],
+  host: { '[class]': 'classes()', '[attr.data-orientation]': 'orientation()' },
+})
+export class Field {
+  readonly orientation = input<NonNullable<FieldVariants['orientation']>>('vertical');
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() =>
+    cn(fieldVariants({ orientation: this.orientation() }), this.userClass()),
+  );
+}
+
+@Directive({
+  selector: 'label[t0FieldLabel]',
+  hostDirectives: [FieldLabelPrimitive],
+  host: { '[class]': 'classes()' },
+})
+export class FieldLabel {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() =>
+    cn(
+      'group/field-label peer/field-label flex w-fit items-center gap-2 text-sm leading-snug font-medium select-none group-data-disabled/field:opacity-50 has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:has-[:focus-visible]:border-ring has-[>[data-slot=field]]:has-[:focus-visible]:ring-3 has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50 *:data-[slot=field]:p-2.5 group-data-invalid/field:has-data-checked:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10',
+      this.userClass(),
+    ),
+  );
+}
+
+@Directive({
+  selector: '[t0FieldDescription]',
+  hostDirectives: [FieldDescriptionPrimitive],
+  host: { '[class]': 'classes()' },
+})
+export class FieldDescription {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() =>
+    cn(
+      'text-left text-sm leading-normal font-normal text-muted-foreground group-has-data-[orientation=horizontal]/field:text-balance [[data-variant=legend]+&]:-mt-1.5 group-has-data-checked/field-label:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)] [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
+      this.userClass(),
+    ),
+  );
+}
+
+@Directive({
+  selector: '[t0FieldError]',
+  hostDirectives: [{ directive: FieldErrorPrimitive, inputs: ['match'] }],
+  host: { '[class]': 'classes()' },
+})
+export class FieldError {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() =>
+    cn(
+      'text-sm font-normal text-destructive group-has-data-checked/field-label:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]',
+      this.userClass(),
+    ),
+  );
+}
+
+@Directive({
+  selector: '[t0FieldControl]',
+  hostDirectives: [FieldControlPrimitive],
+})
+export class FieldControl {}
+
+@Directive({
+  selector: '[t0FieldContent]',
+  host: { 'data-slot': 'field-content', '[class]': 'classes()' },
+})
+export class FieldContent {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() =>
+    cn('group/field-content flex flex-1 flex-col gap-0.5 leading-snug', this.userClass()),
+  );
+}
+
+@Directive({
+  selector: '[t0FieldGroup]',
+  hostDirectives: [FieldGroupPrimitive],
+  host: { '[class]': 'classes()' },
+})
+export class FieldGroup {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() =>
+    cn(
+      'group/field-group @container/field-group flex w-full flex-col gap-5 *:data-[slot=field-group]:gap-4',
+      this.userClass(),
+    ),
+  );
+}
+
+@Directive({
+  selector: 'fieldset[t0FieldSet]',
+  hostDirectives: [{ directive: FieldSetPrimitive, inputs: ['disabled', 'debug'] }],
+  host: { '[class]': 'classes()' },
+})
+export class FieldSet {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() =>
+    cn(
+      'flex flex-col gap-4 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3',
+      this.userClass(),
+    ),
+  );
+}
+
+@Directive({
+  selector: 'legend[t0FieldLegend]',
+  hostDirectives: [FieldLegendPrimitive],
+  host: { '[class]': 'classes()', '[attr.data-variant]': 'variant()' },
+})
+export class FieldLegend {
+  readonly variant = input<'legend' | 'label'>('legend');
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() =>
+    cn(
+      'mb-1.5 font-medium data-[variant=label]:text-sm data-[variant=legend]:text-base',
+      this.userClass(),
+    ),
+  );
+}

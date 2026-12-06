@@ -1,0 +1,162 @@
+<div class="motion-enter grid gap-12">
+  <header class="grid max-w-2xl gap-2">
+    <h1 class="text-3xl font-semibold tracking-tight">Motion</h1>
+    <p class="text-muted-foreground">
+      Every animation in t0-ui reads its timing from CSS variables. Two global knobs scale all of
+      them, a level sets both at once, and any element can override its own timing. The settings
+      below drive this whole site, so open another page to see them at work.
+    </p>
+  </header>
+
+  <section aria-labelledby="site-motion" class="grid gap-4">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h2 id="site-motion" class="text-xl font-semibold">Motion on this site</h2>
+      @if (motion.tuned() || motion.state().reduced) {
+        <button t0Button variant="ghost" size="sm" type="button" (click)="motion.reset()">
+          Reset to {{ level() }}
+        </button>
+      }
+    </div>
+    <div
+      class="grid gap-6 rounded-xl border bg-card p-4 text-card-foreground sm:p-6 md:grid-cols-2"
+    >
+      <div class="grid content-start gap-2">
+        <span class="text-sm font-medium" id="motion-level-label">Level</span>
+        <docs-segmented
+          labelledBy="motion-level-label"
+          [options]="levels"
+          [value]="level()"
+          (valueChange)="setLevel($event)"
+        />
+        <p class="text-xs text-muted-foreground">
+          Sets <code class="font-mono">data-motion="{{ level() }}"</code> on
+          <code class="font-mono">&lt;html&gt;</code>. Picking a level resets speed and intensity.
+        </p>
+      </div>
+      <docs-switch
+        label="Preview reduced motion"
+        [checked]="motion.state().reduced"
+        (checkedChange)="motion.setReduced($event)"
+        description="Movement becomes a fade, as when the system asks for reduced motion."
+      />
+      <docs-slider
+        label="Speed"
+        [value]="motion.state().speed"
+        (valueChange)="motion.setSpeed($event)"
+        [min]="0"
+        [max]="2"
+        [step]="0.05"
+        description="--motion-speed multiplies every duration. 0 is instant."
+      />
+      <docs-slider
+        label="Intensity"
+        [value]="motion.state().intensity"
+        (valueChange)="motion.setIntensity($event)"
+        [min]="0"
+        [max]="2"
+        [step]="0.05"
+        description="--motion-intensity multiplies every distance, scale change and blur."
+      />
+    </div>
+  </section>
+
+  <section aria-labelledby="motion-rules" class="grid max-w-2xl gap-4">
+    <h2 id="motion-rules" class="text-xl font-semibold">How timing is chosen</h2>
+    <div
+      class="grid gap-3 text-pretty text-muted-foreground [&_strong]:font-medium [&_strong]:text-foreground"
+    >
+      <p>
+        <strong>Spatial timing moves things:</strong> enters, slides, the tab indicator, a press
+        releasing. The level decides it: a spring at default and expressive, a short tween at
+        subtle. Springs suit movement because they read as physical, and an interrupted spring turns
+        around without a jump.
+      </p>
+      <p>
+        <strong>Effects timing changes how things look without moving them:</strong> opacity, color,
+        backdrops, tooltips. It is a {{ facts.effects }} tween at every level, because a fade that
+        bounces looks broken.
+      </p>
+      <p>
+        <strong>Exits are shorter than enters.</strong> An exit lasts at most
+        {{ facts.exitPercent }} of its enter and never longer than {{ facts.exit }}. The person has
+        already decided to dismiss it, so it gets out of the way. An enter has to be noticed; an
+        exit only has to be understood.
+      </p>
+      <p>
+        <strong>Reduced motion keeps feedback.</strong> When the system asks for it,
+        <code class="font-mono text-sm">--motion-movement</code> drops to 0. Travel, zoom and blur
+        go to zero, heights jump, and opacity and color still change, so nothing appears without a
+        cue.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="playground" class="grid gap-4">
+    <div class="grid max-w-2xl gap-2">
+      <h2 id="playground" class="text-xl font-semibold">Utilities</h2>
+      <p class="text-muted-foreground">
+        Each card replays one utility. Open Variables to set its per-instance variables; leave a
+        field empty to use the token.
+      </p>
+    </div>
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      @for (utility of utilities; track utility) {
+        <docs-motion-demo [utility]="utility" />
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="springs" class="grid gap-4">
+    <div class="grid max-w-2xl gap-2">
+      <h2 id="springs" class="text-xl font-semibold">Springs</h2>
+      <p class="text-muted-foreground">
+        A spring is a duration and a bounce. The engine turns it into a CSS
+        <code class="font-mono text-sm">linear()</code> easing and the time it takes to settle, at
+        build time, so no JavaScript runs while it animates.
+      </p>
+    </div>
+    <docs-spring-editor />
+  </section>
+
+  <section aria-labelledby="customize" class="grid gap-4">
+    <h2 id="customize" class="text-xl font-semibold">Overriding motion</h2>
+    <div class="grid gap-6 lg:grid-cols-3">
+      <div class="grid min-w-0 content-start gap-2">
+        <h3 class="font-medium">Globally</h3>
+        <p class="text-sm text-muted-foreground">
+          Set the knobs or any token on <code class="font-mono text-xs">:root</code> after importing
+          <code class="font-mono text-xs">motion.css</code>.
+        </p>
+        <docs-code-block label="styles.css" [code]="globalCss" />
+      </div>
+      <div class="grid min-w-0 content-start gap-2">
+        <h3 class="font-medium">Per theme or section</h3>
+        <p class="text-sm text-muted-foreground">
+          A level applies to everything inside the element that carries it. A theme preset can carry
+          a level too; it applies while <code class="font-mono text-xs">&lt;html&gt;</code> has no
+          <code class="font-mono text-xs">data-motion</code>.
+        </p>
+        <docs-code-block label="HTML" [code]="levelHtml" />
+      </div>
+      <div class="grid min-w-0 content-start gap-2">
+        <h3 class="font-medium">Per instance</h3>
+        <p class="text-sm text-muted-foreground">
+          Set the utility's variables on the element itself. They do not inherit, so a child keeps
+          its own timing.
+        </p>
+        <docs-code-block label="HTML" [code]="instanceHtml" />
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="tokens" class="grid gap-4">
+    <div class="grid max-w-2xl gap-2">
+      <h2 id="tokens" class="text-xl font-semibold">Tokens</h2>
+      <p class="text-muted-foreground">
+        The defaults <code class="font-mono text-sm">motion.css</code> declares, read from the same
+        generator that writes it.
+      </p>
+    </div>
+    <docs-motion-tokens />
+  </section>
+</div>

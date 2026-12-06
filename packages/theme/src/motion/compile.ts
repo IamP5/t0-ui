@@ -1,0 +1,378 @@
+import { springToCss } from './spring';
+import {
+  defaultMotionTokens,
+  durationVar,
+  easingVar,
+  motionLevelVars,
+  motionLevels,
+  springDurationVar,
+  springEasingVar,
+  timingVars,
+  type DurationName,
+  type EasingName,
+  type MotionLevel,
+  type MotionLevelSpec,
+  type MotionTokens,
+  type MotionVar,
+  type RoleName,
+  type SpringName,
+} from './tokens';
+
+type Block = readonly (string | Block)[];
+
+function render(selector: string, body: Block, depth = 0): string {
+  const pad = '  '.repeat(depth);
+  const inner = body.map((item) =>
+    typeof item === 'string' ? `${pad}  ${item}` : render(item[0] as string, item.slice(1), depth + 1),
+  );
+  return `${pad}${selector} {\n${inner.join('\n')}\n${pad}}`;
+}
+
+const nest = (selector: string, ...body: string[]): Block => [selector, ...body];
+const decls = (vars: Record<string, string>) => Object.entries(vars).map(([k, v]) => `${k}: ${v};`);
+
+/** Movement multiplier: the level's intensity, zeroed under reduced motion. */
+const K = 'var(--motion-intensity) * var(--motion-movement)';
+const speed = (t: string) => `calc(${t} * var(--motion-speed))`;
+const exitOf = (enter: string) =>
+  `var(--motion-exit-duration, min(var(--motion-duration-exit), calc(${enter} * var(--motion-exit-ratio))))`;
+const exitEase = 'var(--motion-exit-ease, var(--motion-ease-exit))';
+
+const spatialEnter = 'var(--motion-duration, var(--_motion-role-duration, var(--motion-duration-spatial)))';
+const effectsEnter = 'var(--motion-duration, var(--motion-duration-effects))';
+
+const fromOpacity = 'var(--_motion-opacity, calc(1 - var(--_motion-moves, 0) * (1 - var(--motion-movement))))';
+const fromTransform =
+  `translate(calc(var(--_motion-x, 0px) * ${K}), calc(var(--_motion-y, 0px) * ${K})) ` +
+  `scale(calc(1 - (1 - var(--_motion-scale, 1)) * ${K}))`;
+const fromBlur = `blur(calc(var(--_motion-blur, 0px) * ${K}))`;
+
+const enterTiming = [
+  `--_motion-sp-t: ${spatialEnter};`,
+  '--_motion-sp-e: var(--motion-ease, var(--_motion-role-ease, var(--motion-ease-spatial)));',
+  `--_motion-fx-t: ${effectsEnter};`,
+  '--_motion-fx-e: var(--motion-ease, var(--motion-ease-effects));',
+];
+const exitTiming = [
+  `--_motion-sp-t: ${exitOf(spatialEnter)};`,
+  `--_motion-sp-e: ${exitEase};`,
+  `--_motion-fx-t: ${exitOf(effectsEnter)};`,
+  `--_motion-fx-e: ${exitEase};`,
+];
+
+/** Which timing each transitioned property uses. Movement is spatial, everything else is effects. */
+const driverProps: readonly [property: string, timing: 'sp' | 'fx', delayed: boolean][] = [
+  ['opacity', 'fx', true],
+  ['transform', 'sp', true],
+  ['filter', 'sp', true],
+  ...['color', 'background-color', 'border-color', 'outline-color', 'text-decoration-color', 'fill', 'stroke', 'box-shadow'].map(
+    (p) => [p, 'fx', false] as [string, 'fx', boolean],
+  ),
+];
+
+/**
+ * The transition shared by motion-presence, motion-effects and motion-press. All three emit the
+ * same text, so their order in the stylesheet never matters. They differ only in variables.
+ */
+const driver: Block = [
+  ...enterTiming,
+  '--_motion-in-delay: var(--motion-delay, 0s);',
+  `transition-property: ${driverProps.map(([p]) => p).join(', ')};`,
+  `transition-duration: ${driverProps.map(([, t]) => speed(`var(--_motion-${t}-t)`)).join(', ')};`,
+  `transition-timing-function: ${driverProps.map(([, t]) => `var(--_motion-${t}-e)`).join(', ')};`,
+  `transition-delay: ${driverProps.map(([, , d]) => (d ? 'var(--_motion-in-delay)' : '0s')).join(', ')};`,
+  nest('&:is([data-starting-style], [data-ending-style])', `opacity: ${fromOpacity};`, `transform: ${fromTransform};`),
+  nest('&[data-ending-style]', ...exitTiming, '--_motion-in-delay: 0s;'),
+  nest('&[data-instant]', 'transition-duration: 0s;'),
+];
+
+const slideAxes = (sx: number, sy: number) => [`--_motion-sx: ${sx};`, `--_motion-sy: ${sy};`];
+
+export type MotionUtility =
+  | 'motion-presence'
+  | 'motion-fade'
+  | 'motion-zoom'
+  | 'motion-slide'
+  | 'motion-slide-from-top'
+  | 'motion-slide-from-bottom'
+  | 'motion-slide-from-left'
+  | 'motion-slide-from-right'
+  | 'motion-slide-from-start'
+  | 'motion-slide-from-end'
+  | 'motion-blur'
+  | 'motion-effects'
+  | 'motion-collapse'
+  | 'motion-press'
+  | 'motion-indicator'
+  | 'motion-stagger'
+  | 'motion-enter'
+  | 'motion-leave';
+
+export interface MotionUtilityDef {
+  /** Per-instance variables this utility reads. Set them on the same element. */
+  readonly knobs: readonly MotionVar[];
+  readonly body: Block;
+}
+
+const timingKnobs: MotionVar[] = ['--motion-duration', '--motion-ease', '--motion-exit-duration', '--motion-exit-ease'];
+
+export const motionUtilities: Readonly<Record<MotionUtility, MotionUtilityDef>> = {
+  'motion-presence': { knobs: [...timingKnobs, '--motion-delay'], body: driver },
+  'motion-fade': { knobs: ['--motion-fade-from'], body: ['--_motion-opacity: var(--motion-fade-from, 0);'] },
+  'motion-zoom': {
+    knobs: ['--motion-zoom-from'],
+    body: [
+      '--_motion-moves: 1;',
+      '--_motion-scale: var(--motion-zoom-from, var(--motion-scale-from));',
+      'transform-origin: var(--transform-origin, center);',
+    ],
+  },
+  'motion-slide': {
+    knobs: ['--motion-slide-distance'],
+    body: [
+      '--_motion-moves: 1;',
+      '--_motion-d: var(--motion-slide-distance, var(--motion-distance-md));',
+      '--_motion-x: calc(var(--_motion-d) * var(--_motion-sx, 0));',
+      '--_motion-y: calc(var(--_motion-d) * var(--_motion-sy, 1));',
+      // data-side and data-activation-direction are physical, so they need no right-to-left flip.
+      nest('&[data-side="top"]', ...slideAxes(0, 1)),
+      nest('&[data-side="bottom"]', ...slideAxes(0, -1)),
+      nest('&[data-side="left"]', ...slideAxes(1, 0)),
+      nest('&[data-side="right"]', ...slideAxes(-1, 0)),
+      nest('&[data-activation-direction="right"]', ...slideAxes(1, 0)),
+      nest('&[data-activation-direction="right"][data-ending-style]', ...slideAxes(-1, 0)),
+      nest('&[data-activation-direction="left"]', ...slideAxes(-1, 0)),
+      nest('&[data-activation-direction="left"][data-ending-style]', ...slideAxes(1, 0)),
+      nest('&[data-activation-direction="down"]', ...slideAxes(0, 1)),
+      nest('&[data-activation-direction="down"][data-ending-style]', ...slideAxes(0, -1)),
+      nest('&[data-activation-direction="up"]', ...slideAxes(0, -1)),
+      nest('&[data-activation-direction="up"][data-ending-style]', ...slideAxes(0, 1)),
+    ],
+  },
+  'motion-slide-from-top': { knobs: [], body: slideAxes(0, -1) },
+  'motion-slide-from-bottom': { knobs: [], body: slideAxes(0, 1) },
+  'motion-slide-from-left': { knobs: [], body: slideAxes(-1, 0) },
+  'motion-slide-from-right': { knobs: [], body: slideAxes(1, 0) },
+  'motion-slide-from-start': { knobs: [], body: [...slideAxes(-1, 0), nest('&:dir(rtl)', '--_motion-sx: 1;')] },
+  'motion-slide-from-end': { knobs: [], body: [...slideAxes(1, 0), nest('&:dir(rtl)', '--_motion-sx: -1;')] },
+  'motion-blur': {
+    knobs: ['--motion-blur-from'],
+    body: [
+      '--_motion-moves: 1;',
+      '--_motion-blur: var(--motion-blur-from, var(--motion-blur-sm));',
+      nest('&:is([data-starting-style], [data-ending-style])', `filter: ${fromBlur};`),
+    ],
+  },
+  'motion-effects': {
+    knobs: [...timingKnobs, '--motion-delay', '--motion-fade-from'],
+    body: [
+      '--_motion-opacity: var(--motion-fade-from, 0);',
+      '--_motion-role-duration: var(--motion-duration-effects);',
+      '--_motion-role-ease: var(--motion-ease-effects);',
+      ...driver,
+    ],
+  },
+  'motion-collapse': {
+    knobs: [...timingKnobs, '--motion-collapse-height'],
+    body: [
+      '--_motion-c-t: var(--motion-duration, var(--motion-duration-collapse));',
+      '--_motion-c-e: var(--motion-ease, var(--motion-ease-collapse));',
+      '--_motion-panel-height: var(--collapsible-panel-height, auto);',
+      nest('&[data-slot="accordion-panel"]', '--_motion-panel-height: var(--accordion-panel-height, auto);'),
+      'overflow: clip;',
+      'height: var(--motion-collapse-height, var(--_motion-panel-height));',
+      'transition-property: height, opacity;',
+      `transition-duration: calc(var(--_motion-c-t) * var(--motion-speed) * var(--motion-movement)), ${speed('var(--motion-duration-effects)')};`,
+      'transition-timing-function: var(--_motion-c-e), var(--motion-ease-effects);',
+      // Under reduced motion the height jumps and the panel fades instead.
+      nest('&:is([data-starting-style], [data-ending-style])', 'height: 0;', 'opacity: var(--motion-movement);'),
+      nest(
+        '&[data-ending-style]',
+        `--_motion-c-t: ${exitOf('var(--motion-duration, var(--motion-duration-collapse))')};`,
+        `--_motion-c-e: ${exitEase};`,
+      ),
+    ],
+  },
+  'motion-press': {
+    knobs: ['--motion-duration', '--motion-ease', '--motion-press-scale'],
+    body: [
+      ...driver,
+      nest(
+        '&:active:not(:disabled, [data-disabled], [aria-disabled="true"])',
+        '--_motion-role-duration: var(--motion-duration-press);',
+        '--_motion-role-ease: var(--motion-ease-press);',
+        `transform: scale(calc(1 - (1 - var(--motion-press-scale, var(--motion-scale-press))) * ${K}));`,
+      ),
+    ],
+  },
+  'motion-indicator': {
+    knobs: [
+      '--motion-duration',
+      '--motion-ease',
+      '--motion-indicator-left',
+      '--motion-indicator-top',
+      '--motion-indicator-width',
+      '--motion-indicator-height',
+    ],
+    body: [
+      '--_motion-sp-t: var(--motion-duration, var(--motion-duration-spatial));',
+      '--_motion-sp-e: var(--motion-ease, var(--motion-ease-spatial));',
+      ...decls(Object.fromEntries(['left', 'top', 'width', 'height'].map((p) => [`--_motion-ind-${p}`, `var(--active-tab-${p})`]))),
+      nest(
+        '&[data-slot="segmented-control-indicator"]',
+        ...decls(
+          Object.fromEntries(
+            ['left', 'top', 'width', 'height'].map((p) => [`--_motion-ind-${p}`, `var(--segmented-control-indicator-${p})`]),
+          ),
+        ),
+      ),
+      'position: absolute;',
+      'left: 0;',
+      'top: 0;',
+      'width: var(--motion-indicator-width, var(--_motion-ind-width));',
+      'height: var(--motion-indicator-height, var(--_motion-ind-height));',
+      'transform: translate(var(--motion-indicator-left, var(--_motion-ind-left)), var(--motion-indicator-top, var(--_motion-ind-top)));',
+      'transition-property: transform, width, height;',
+      'transition-duration: calc(var(--_motion-sp-t) * var(--motion-speed) * var(--motion-movement));',
+      'transition-timing-function: var(--_motion-sp-e);',
+      nest('&:not([data-visible])', 'visibility: hidden;'),
+      nest('&[data-activation-direction="none"]', 'transition-duration: 0s;'),
+    ],
+  },
+  'motion-stagger': {
+    knobs: ['--motion-stagger', '--motion-stagger-max'],
+    body: [
+      nest(
+        '& > *',
+        '--motion-delay: min(calc((sibling-index() - 1) * var(--motion-stagger) * var(--motion-speed) * var(--motion-movement)), calc(var(--motion-stagger-max) * var(--motion-speed)));',
+      ),
+    ],
+  },
+  'motion-enter': {
+    knobs: [...timingKnobs.slice(0, 2), '--motion-delay'],
+    body: [
+      ...enterTiming,
+      `animation: motion-enter-fade ${speed('var(--_motion-fx-t)')} var(--_motion-fx-e) var(--motion-delay, 0s) both, ` +
+        `motion-enter-move ${speed('var(--_motion-sp-t)')} var(--_motion-sp-e) var(--motion-delay, 0s) both;`,
+    ],
+  },
+  'motion-leave': {
+    knobs: timingKnobs,
+    body: [
+      ...exitTiming,
+      `animation: motion-leave-fade ${speed('var(--_motion-fx-t)')} var(--_motion-fx-e) both, ` +
+        `motion-leave-move ${speed('var(--_motion-sp-t)')} var(--_motion-sp-e) both;`,
+    ],
+  },
+};
+
+const keyframes = [
+  render('@keyframes motion-enter-fade', [nest('from', `opacity: ${fromOpacity};`)]),
+  render('@keyframes motion-enter-move', [nest('from', `transform: ${fromTransform};`, `filter: ${fromBlur};`)]),
+  render('@keyframes motion-leave-fade', [nest('to', `opacity: ${fromOpacity};`)]),
+  render('@keyframes motion-leave-move', [nest('to', `transform: ${fromTransform};`, `filter: ${fromBlur};`)]),
+];
+
+const globalKnobs = ['--motion-speed', '--motion-intensity', '--motion-movement'];
+
+/** Every variable a utility sets or reads per element. None of them inherit. */
+function localVars(): string[] {
+  const names = new Set<string>();
+  for (const def of Object.values(motionUtilities)) {
+    def.knobs.forEach((k) => names.add(k));
+    JSON.stringify(def.body).replace(/--_motion-[a-z-]+/g, (m) => (names.add(m), m));
+  }
+  ['--motion-stagger', '--motion-stagger-max'].forEach((k) => names.delete(k));
+  return [...names].sort();
+}
+
+const ms = (n: number) => `${+n.toFixed(2)}ms`;
+const px = (n: number) => `${n}px`;
+const bezier = ([a, b, c, d]: readonly number[]) => `cubic-bezier(${a}, ${b}, ${c}, ${d})`;
+
+function checkTokens(t: MotionTokens): void {
+  const fail = (path: string, v: unknown) => {
+    throw new RangeError(`motion token ${path} is out of range: ${String(v)}`);
+  };
+  const positive = (path: string, v: number) => (Number.isFinite(v) && v > 0) || fail(path, v);
+  Object.entries(t.duration).forEach(([k, v]) => positive(`duration.${k}`, v));
+  Object.entries(t.spring).forEach(([k, s]) => {
+    positive(`spring.${k}.duration`, s.duration);
+    if (!(s.bounce >= -1 && s.bounce < 1)) fail(`spring.${k}.bounce`, s.bounce);
+  });
+  Object.entries(t.easing).forEach(([k, [x1, , x2]]) => {
+    if (!(x1 >= 0 && x1 <= 1 && x2 >= 0 && x2 <= 1)) fail(`easing.${k}`, [x1, x2]);
+  });
+  if (!(t.springRest > 0 && t.springRest < 0.1)) fail('springRest', t.springRest);
+  if (!(t.exitRatio > 0 && t.exitRatio <= 1)) fail('exitRatio', t.exitRatio);
+  if (!(t.scale.from > 0 && t.scale.from <= 1)) fail('scale.from', t.scale.from);
+  if (!(t.scale.press > 0 && t.scale.press <= 1)) fail('scale.press', t.scale.press);
+}
+
+/** Render motion.css: tokens, levels, reduced motion, the Tailwind theme mapping, and every utility. */
+export function compileMotion(
+  tokens: MotionTokens = defaultMotionTokens,
+  levels: Readonly<Record<MotionLevel, MotionLevelSpec>> = motionLevels,
+): string {
+  checkTokens(tokens);
+  const springs = Object.keys(tokens.spring) as SpringName[];
+  const compiled = Object.fromEntries(
+    springs.map((name) => [name, springToCss(tokens.spring[name], { rest: tokens.springRest })]),
+  );
+  const roles = Object.keys(tokens.role) as RoleName[];
+
+  const rootVars: Record<string, string> = {
+    '--motion-movement': '1',
+    ...motionLevelVars('default', levels),
+    ...Object.fromEntries((Object.keys(tokens.duration) as DurationName[]).map((n) => [durationVar(n), ms(tokens.duration[n])])),
+    ...Object.fromEntries((Object.keys(tokens.easing) as EasingName[]).map((n) => [easingVar(n), bezier(tokens.easing[n])])),
+    ...Object.fromEntries(springs.flatMap((n) => [
+      [springDurationVar(n), ms(compiled[n]!.durationMs)],
+      [springEasingVar(n), compiled[n]!.easing],
+    ])),
+    ...Object.fromEntries(roles.flatMap((r) => {
+      const t = timingVars(tokens.role[r]);
+      return [[`--motion-duration-${r}`, t.duration], [`--motion-ease-${r}`, t.easing]];
+    })),
+    ...Object.fromEntries(Object.entries(tokens.distance).map(([k, v]) => [`--motion-distance-${k}`, px(v)])),
+    '--motion-scale-from': String(tokens.scale.from),
+    '--motion-scale-press': String(tokens.scale.press),
+    ...Object.fromEntries(Object.entries(tokens.blur).map(([k, v]) => [`--motion-blur-${k}`, px(v)])),
+    '--motion-stagger': ms(tokens.stagger.step),
+    '--motion-stagger-max': ms(tokens.stagger.max),
+    '--motion-exit-ratio': String(tokens.exitRatio),
+  };
+
+  const timeVars = Object.keys(rootVars).filter((k) => k.startsWith('--motion-duration-'));
+  const easeVars = Object.keys(rootVars).filter((k) => k.startsWith('--motion-ease-'));
+  const themeVars: Record<string, string> = {
+    ...Object.fromEntries(easeVars.map((k) => [`--ease-motion-${k.slice('--motion-ease-'.length)}`, `var(${k})`])),
+    ...Object.fromEntries(timeVars.map((k) => [`--transition-duration-motion-${k.slice('--motion-duration-'.length)}`, speed(`var(${k})`)])),
+    '--default-transition-duration': speed('var(--motion-duration-effects)'),
+    '--default-transition-timing-function': 'var(--motion-ease-effects)',
+  };
+
+  const property = (name: string, syntax: string, inherits: boolean, initial?: string) =>
+    render(`@property ${name}`, [`syntax: "${syntax}";`, `inherits: ${inherits};`, ...(initial ? [`initial-value: ${initial};`] : [])]);
+
+  const levelNames = Object.keys(levels) as MotionLevel[];
+  // In the base layer, so app CSS and utilities on the same element override tokens and levels.
+  const base: Block = [
+    [':root', ...decls(rootVars)],
+    ['@supports not (transition-timing-function: linear(0, 1))', nest(':root', ...springs.map((n) => `${springEasingVar(n)}: var(${easingVar('decelerate')});`))],
+    ['@media (prefers-reduced-motion: reduce)', nest(':root', '--motion-movement: 0;')],
+    ...levelNames.map((level) => [`[data-motion="${level}"]`, ...decls(motionLevelVars(level, levels))]),
+    nest('[data-motion="reduced"]', '--motion-movement: 0;'),
+    nest('[data-motion="full"]', '--motion-movement: 1;'),
+  ];
+  const sections = [
+    '/* Generated by packages/theme/scripts/generate-motion.ts from packages/theme/src/motion. Do not edit by hand. */',
+    ...globalKnobs.map((k) => property(k, '<number>', true, '1')),
+    ...localVars().map((k) => property(k, '*', false)),
+    render('@layer base', base),
+    render('@theme inline', decls(themeVars)),
+    ...keyframes,
+    ...Object.entries(motionUtilities).map(([name, def]) => render(`@utility ${name}`, def.body)),
+  ];
+  return `${sections.join('\n\n')}\n`;
+}

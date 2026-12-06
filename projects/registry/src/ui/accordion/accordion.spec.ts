@@ -1,0 +1,117 @@
+import { render, screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
+import { createAgent } from '@ui-sdk/angular/agent';
+import { checkPattern } from '@ui-sdk/core/testing';
+import {
+  Accordion,
+  AccordionHeader,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from './accordion';
+
+const imports = [Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger];
+
+const faq = (rootAttrs = '') => `
+  <div t0Accordion aria-label="FAQ" ${rootAttrs}>
+    <div t0AccordionItem value="shipping">
+      <h3 t0AccordionHeader><button t0AccordionTrigger>Shipping</button></h3>
+      <div t0AccordionPanel>Orders arrive in five days.</div>
+    </div>
+    <div t0AccordionItem value="returns">
+      <h3 t0AccordionHeader><button t0AccordionTrigger>Returns</button></h3>
+      <div t0AccordionPanel>Return within 30 days.</div>
+    </div>
+    <div t0AccordionItem value="support" disabled>
+      <h3 t0AccordionHeader><button t0AccordionTrigger>Support</button></h3>
+      <div t0AccordionPanel>Write to us.</div>
+    </div>
+  </div>`;
+
+// `more` and `closed` summarize components the snapshot left out; they are not controls.
+const summaries = ['more', 'closed'];
+const agent = createAgent();
+
+describe('Accordion', () => {
+  it('renders headings whose triggers report their state', async () => {
+    await render(faq(), { imports });
+    expect(screen.getByRole('heading', { level: 3, name: 'Shipping' })).toBeInTheDocument();
+    const shipping = screen.getByRole('button', { name: 'Shipping' });
+    expect(shipping).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('button', { name: 'Support' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByText('Orders arrive in five days.')).not.toBeVisible();
+  });
+
+  it('opens one item at a time with click, Enter and Space', async () => {
+    const user = userEvent.setup();
+    await render(faq(), { imports });
+    const shipping = screen.getByRole('button', { name: 'Shipping' });
+    const returns = screen.getByRole('button', { name: 'Returns' });
+
+    await user.click(shipping);
+    expect(shipping).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('region', { name: 'Shipping' })).toHaveTextContent('Orders arrive');
+
+    returns.focus();
+    await user.keyboard('{Enter}');
+    expect(returns).toHaveAttribute('aria-expanded', 'true');
+    expect(shipping).toHaveAttribute('aria-expanded', 'false');
+
+    await user.keyboard(' ');
+    expect(returns).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('opens several items with multiple and reports the value', async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    await render(faq('multiple (valueChange)="change($event)"'), {
+      imports,
+      componentProperties: { change },
+    });
+    await user.click(screen.getByRole('button', { name: 'Shipping' }));
+    await user.click(screen.getByRole('button', { name: 'Returns' }));
+    expect(change).toHaveBeenLastCalledWith(['shipping', 'returns']);
+    expect(screen.getByRole('button', { name: 'Shipping' })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('styles the panel for collapse and lets a user class win', async () => {
+    await render(
+      `<div t0Accordion [defaultValue]="['a']">
+        <div t0AccordionItem value="a" class="border-b-2">
+          <h3 t0AccordionHeader><button t0AccordionTrigger class="py-4">A</button></h3>
+          <div t0AccordionPanel class="text-base">Panel A</div>
+        </div>
+      </div>`,
+      { imports },
+    );
+    const trigger = screen.getByRole('button', { name: 'A' });
+    expect(trigger).toHaveClass('py-4');
+    expect(trigger).not.toHaveClass('py-2.5');
+    expect(trigger).toHaveAttribute('data-open');
+    const panel = screen.getByRole('region', { name: 'A' });
+    expect(panel).toHaveClass('motion-collapse', 'overflow-hidden', 'text-base');
+    expect(panel).not.toHaveClass('text-sm');
+    expect(panel.closest('[data-slot="accordion-item"]')).toHaveClass('border-b-2');
+  });
+
+  it('passes the accordion pattern check', async () => {
+    const { container } = await render(faq(), { imports });
+    await checkPattern(container.querySelector('[data-slot="accordion"]') as HTMLElement, 'accordion');
+  });
+
+  it('lets an agent open an item by name', async () => {
+    await render(faq(), { imports });
+    const entries = agent
+      .snapshot()
+      .filter((entry) => !entry.offPage && !summaries.includes(entry.component));
+    for (const entry of entries) {
+      expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy();
+    }
+    expect(entries.map((entry) => entry.label)).toContain('FAQ');
+    const result = await agent.act({
+      steps: [{ ref: 'FAQ', action: 'open', args: ['returns'] }],
+    });
+    expect(result.ok, result.error?.message).toBe(true);
+    expect(screen.getByRole('button', { name: 'Returns' })).toHaveAttribute('aria-expanded', 'true');
+  });
+});

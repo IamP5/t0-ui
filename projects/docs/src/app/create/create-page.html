@@ -1,0 +1,186 @@
+<div class="motion-enter grid gap-8">
+  <header class="grid gap-4">
+    <div class="grid gap-2">
+      <h1 class="text-3xl font-semibold tracking-tight">Create a theme</h1>
+      <p class="max-w-2xl text-muted-foreground">
+        Pick a value for each setting and the components below restyle as you go. The preset code
+        holds every setting, so the link in the address bar recreates this theme.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-sm text-muted-foreground" id="preset-code-label">Preset code</span>
+      <code
+        class="rounded-md border bg-muted/50 px-2 py-1 font-mono text-sm"
+        aria-labelledby="preset-code-label"
+        data-testid="preset-code"
+        >{{ code() }}</code
+      >
+      @if (state().primary) {
+        <span class="text-xs text-muted-foreground">plus a custom primary</span>
+      }
+      <button t0Button variant="outline" size="sm" type="button" (click)="copyLink()">
+        {{ copiedLink() ? 'Link copied' : 'Copy link' }}
+      </button>
+      <button t0Button variant="ghost" size="sm" type="button" (click)="reset()">Reset</button>
+      <span class="sr-only" aria-live="polite">{{ copiedLink() ? 'Link copied' : '' }}</span>
+    </div>
+    @if (errorMessage(); as message) {
+      <div
+        role="alert"
+        class="motion-enter rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+      >
+        <p class="font-medium">This link's preset could not be read.</p>
+        <p>{{ message }} The default theme is shown instead.</p>
+      </div>
+    }
+  </header>
+
+  <div class="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
+    <section
+      aria-labelledby="settings-heading"
+      class="grid content-start gap-5 self-start lg:sticky lg:top-24"
+    >
+      <h2 id="settings-heading" class="sr-only">Settings</h2>
+      @for (control of controls(); track control.key) {
+        @if (control.segmented) {
+          <div class="grid gap-2">
+            <span class="text-sm font-medium" [id]="control.id">{{ control.label }}</span>
+            <docs-segmented
+              [labelledBy]="control.id"
+              [options]="control.options"
+              [value]="control.value"
+              (valueChange)="setAxis(control.key, $event)"
+            />
+          </div>
+        } @else {
+          <docs-select
+            [label]="control.label"
+            [options]="control.options"
+            [value]="control.value"
+            (valueChange)="setAxis(control.key, $event)"
+          />
+        }
+        @if (control.key === 'accent' && state().primary) {
+          <p class="-mt-3 text-xs text-muted-foreground">
+            A custom primary is set below and takes precedence.
+          </p>
+        }
+      }
+
+      <div class="grid gap-3 border-t pt-5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-sm font-medium" id="custom-primary-label">Custom primary</span>
+          @if (state().primary) {
+            <button t0Button variant="ghost" size="xs" type="button" (click)="clearPrimary()">
+              Clear
+            </button>
+          }
+        </div>
+        <p class="text-xs text-muted-foreground">
+          Any color. Its text color is picked for contrast in light and dark.
+        </p>
+        <div
+          uiColorPicker
+          space="oklch"
+          aria-labelledby="custom-primary-label"
+          [value]="pickerValue()"
+          (valueChange)="setPrimary($event, false)"
+          (valueCommit)="setPrimary($event.value, true)"
+          class="grid gap-3"
+        >
+          <div uiColorPickerArea class="relative h-32 rounded-lg ring-1 ring-foreground/10">
+            <canvas uiColorPickerAreaCanvas class="absolute inset-0 size-full rounded-lg"></canvas>
+            <div
+              uiColorPickerAreaThumb
+              class="size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-(--color-picker-color) shadow-sm ring-1 ring-black/30 outline-none has-focus-visible:ring-3 has-focus-visible:ring-ring focus-visible:ring-3 focus-visible:ring-ring"
+            ></div>
+          </div>
+          <div
+            uiColorPickerSlider
+            channel="hue"
+            aria-label="Hue"
+            class="relative h-3 rounded-full bg-(image:--color-slider-background) ring-1 ring-foreground/10"
+          >
+            <div
+              uiColorPickerSliderThumb
+              class="top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-(--color-picker-color) shadow-sm ring-1 ring-black/30 outline-none has-focus-visible:ring-3 has-focus-visible:ring-ring focus-visible:ring-3 focus-visible:ring-ring"
+            ></div>
+          </div>
+          <input
+            uiColorPickerInput
+            aria-label="Custom primary as a CSS color"
+            class="h-8 rounded-lg border border-input bg-transparent px-2.5 font-mono text-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+          />
+        </div>
+      </div>
+    </section>
+
+    <div class="grid min-w-0 content-start gap-8">
+      <section aria-labelledby="preview-heading" class="grid gap-3">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 id="preview-heading" class="text-lg font-semibold">Preview</h2>
+          <span class="text-xs text-muted-foreground"
+            >{{ mode() === 'dark' ? 'Dark' : 'Light' }} mode, from the switch in the header</span
+          >
+        </div>
+        <docs-theme-preview [vars]="previewVars()" />
+      </section>
+
+      <section aria-labelledby="contrast-heading" class="grid gap-3">
+        <h2 id="contrast-heading" class="text-lg font-semibold">Contrast</h2>
+        @if (issues().length === 0) {
+          <p class="text-sm text-muted-foreground" data-testid="contrast-ok">
+            All {{ pairCount }} text and surface pairs reach 4.5:1 in light and dark mode.
+          </p>
+        } @else {
+          <p class="text-sm text-muted-foreground">
+            {{ issues().length }} of {{ pairCount }} text and surface pairs fall below 4.5:1.
+          </p>
+          <ul class="divide-y rounded-lg border text-sm" aria-label="Contrast issues">
+            @for (issue of issues(); track issue.mode + issue.text + issue.surface) {
+              <li class="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                <span>
+                  <code class="font-mono text-xs">{{ issue.text }}</code> on
+                  <code class="font-mono text-xs">{{ issue.surface }}</code>
+                  <span class="text-muted-foreground">, {{ issue.mode }} mode</span>
+                </span>
+                <span class="font-mono text-xs tabular-nums text-destructive">
+                  {{ issue.ratio.toFixed(2) }}:1, needs {{ issue.min }}:1
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section aria-labelledby="export-heading" class="grid gap-3">
+        <h2 id="export-heading" class="text-lg font-semibold">Export</h2>
+        <div t0Tabs defaultValue="css">
+          <div t0TabsList aria-label="Export format">
+            <button t0TabsTab value="css">CSS</button>
+            <button t0TabsTab value="cli">CLI</button>
+          </div>
+          <div t0TabsPanel value="css" class="grid gap-2 pt-2">
+            <p class="text-muted-foreground">
+              Replace your <code class="font-mono text-xs">theme.css</code> with this file. It sets
+              the color tokens for light and dark, fonts, shadows and letter spacing.
+            </p>
+            <docs-code-block label="theme.css" [code]="css()" />
+          </div>
+          <div t0TabsPanel value="cli" class="grid gap-3 pt-2">
+            @if (addCommand(); as command) {
+              <p class="text-muted-foreground">This preset is published as a registry item.</p>
+              <docs-code-block label="Install command" [code]="command" [wrap]="true" />
+            } @else {
+              <p class="text-muted-foreground">
+                This combination is not published as a registry item. Copy the CSS instead.
+              </p>
+            }
+            <p class="text-muted-foreground">The fonts this theme uses:</p>
+            <docs-code-block label="Font install command" [code]="fontInstall()" [wrap]="true" />
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

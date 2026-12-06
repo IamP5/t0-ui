@@ -1,0 +1,230 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterAll, describe, expect, it } from 'vitest';
+
+import {
+  RULES,
+  checkRegistrySource,
+  checkRepo,
+  primitiveLookup,
+  tailwindToken,
+  type PrimitiveApi,
+  type RuleId,
+} from './conventions';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+describe('this repo', () => {
+  it('follows every convention', () => {
+    expect(checkRepo(ROOT).map((violation) => `${violation.file}: ${violation.message}`)).toEqual([]);
+  });
+
+  it('reads the inputs and outputs ui-sdk declares, which forward-all compares against', () => {
+    const api = primitiveLookup(ROOT)('@ui-sdk/angular/switch', 'Switch');
+    expect(api?.inputs).toEqual(expect.arrayContaining(['checked', 'disabled', 'name']));
+    expect(api?.outputs).toEqual(['checkedChange', 'beforeCheckedChange']);
+    expect(primitiveLookup(ROOT)('@ui-sdk/angular/switch', 'createSwitchController')).toBeUndefined();
+  });
+});
+
+const PRIMITIVES: Readonly<Record<string, PrimitiveApi>> = {
+  DialogTrigger: { inputs: ['disabled'], outputs: [] },
+  DialogContent: { inputs: ['container', 'uiDialogContent'], outputs: [] },
+  Switch: { inputs: ['checked', 'required'], outputs: ['checkedChange'] },
+  TooltipTrigger: { inputs: [], outputs: [] },
+};
+const lookup = (_module: string, name: string) => PRIMITIVES[name];
+
+const SOFT = 'text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]';
+const VALID = `
+import { Component, Directive, computed, forwardRef, inject, input } from '@angular/core';
+import {
+  DialogContent as DialogContentPrimitive,
+  DialogTrigger as DialogTriggerPrimitive,
+} from '@ui-sdk/angular/dialog';
+import { Switch as SwitchPrimitive } from '@ui-sdk/angular/switch';
+import { TooltipTrigger as TooltipTriggerPrimitive } from '@ui-sdk/angular/tooltip';
+import { cva, type VariantProps } from 'class-variance-authority';
+import type { ClassValue } from 'clsx';
+import { ButtonStyle } from '@/components/ui/button/button';
+import { FormTouch } from '@/lib/form-touch';
+import { POPUP_CONTENT } from '@/lib/popup';
+import { cn } from '@/lib/utils';
+
+export const dialogVariants = cva('motion-presence motion-fade', {
+  variants: { tone: { soft: 'bg-destructive/10 ${SOFT} hover:bg-destructive/20' } },
+});
+export type DialogVariants = VariantProps<typeof dialogVariants>;
+
+@Directive({
+  selector: '[t0DialogTrigger]',
+  hostDirectives: [
+    { directive: DialogTriggerPrimitive, inputs: ['disabled'] },
+    { directive: ButtonStyle, inputs: ['variant', 'size', 'class'] },
+  ],
+})
+export class DialogTrigger {}
+
+@Directive({ selector: '[t0TooltipTrigger]', hostDirectives: [TooltipTriggerPrimitive] })
+export class TooltipTrigger {}
+
+@Component({
+  selector: '[t0DialogContent]',
+  providers: [{ provide: POPUP_CONTENT, useExisting: forwardRef(() => DialogContent) }],
+  hostDirectives: [{ directive: DialogContentPrimitive, inputs: ['container'] }],
+  host: { '[class]': 'classes()' },
+  template: \`<ng-content /><span uiTabsIndicator class="motion-indicator"></span>\`,
+})
+export class DialogContent {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+  readonly state = inject(DialogContentPrimitive).state;
+  protected readonly classes = computed(() => cn(dialogVariants(), this.userClass()));
+}
+
+@Directive({
+  selector: 'button[t0Switch]',
+  hostDirectives: [
+    { directive: SwitchPrimitive, inputs: ['checked', 'required'], outputs: ['checkedChange'] },
+    { directive: FormTouch, outputs: ['touch'] },
+  ],
+})
+export class Switch {}
+`;
+
+const rulesFor = (text: string, path = 'projects/registry/src/ui/dialog/dialog.ts') =>
+  checkRegistrySource({ path, text }, lookup).map((violation) => violation.rule);
+
+type Break = readonly [rule: RuleId, what: string, from: string | RegExp, to: string];
+
+const BREAKS: readonly Break[] = [
+  ['selector', 'an element selector', `'[t0DialogTrigger]'`, `'t0-dialog-trigger'`],
+  ['selector', 'an attribute that is not the class name', `'button[t0Switch]'`, `'button[t0Toggle]'`],
+  ['part-name', 'a shadcn name over a ui-sdk part', /DialogTrigger(\]'|\s\{\})/g, 'DialogOpener$1'],
+  ['primitive-alias', 'a ui-sdk class under another alias', /SwitchPrimitive/g, 'UiSwitch'],
+  ['one-primitive', 'two ui-sdk parts in hostDirectives', `{ directive: FormTouch, outputs: ['touch'] },`, `{ directive: FormTouch, outputs: ['touch'] }, DialogTriggerPrimitive,`],
+  ['one-primitive', 'two ui-sdk parts on a template element', '<span uiTabsIndicator', '<span uiTabsIndicator uiTabsTab'],
+  ['forward-all', 'an input left out', `inputs: ['container']`, 'inputs: []'],
+  ['forward-all', 'an output left out', `, outputs: ['checkedChange'] }`, `, outputs: [] }`],
+  ['class-binding', 'a class input with no host binding', `host: { '[class]': 'classes()' },`, ''],
+  ['class-binding', 'a host binding with no class input', `readonly userClass = input<ClassValue>('', { alias: 'class' });`, ''],
+  ['class-binding', 'a state class set from TypeScript', `'[class]': 'classes()'`, `'[class]': 'classes()', '[class.open]': 'state().open'`],
+  ['class-binding', 'a MutationObserver', 'export class Switch {}', 'export class Switch { o = new MutationObserver(() => {}); }'],
+  ['signal-api', 'model()', 'computed, forwardRef', 'computed, model, forwardRef'],
+  ['signal-api', 'a ControlValueAccessor', `import { cn }`, `import { NG_VALUE_ACCESSOR } from '@angular/forms';\nimport { cn }`],
+  ['behavior-is-ui-sdk', 'a role on the host', `'[class]': 'classes()'`, `'[class]': 'classes()', role: 'dialog'`],
+  ['behavior-is-ui-sdk', 'a key handler in the template', '<ng-content />', '<button (keydown.enter)="go()"></button>'],
+  ['popup-content', 'content that does not provide POPUP_CONTENT', /providers: \[.*\],/, ''],
+  ['popup-content', 'content with no state', /readonly state = .*;/, ''],
+  ['trigger-style', 'a trigger with no ButtonStyle', `{ directive: ButtonStyle, inputs: ['variant', 'size', 'class'] },`, ''],
+  ['trigger-style', 'a tooltip trigger with ButtonStyle', 'hostDirectives: [TooltipTriggerPrimitive]', 'hostDirectives: [TooltipTriggerPrimitive, ButtonStyle]'],
+  ['form-touch', 'a form control with no FormTouch', `{ directive: FormTouch, outputs: ['touch'] },`, ''],
+  ['needless-component', 'a component that renders only its content', /template: `.*`,/, 'template: `<ng-content />`,'],
+  ['variants', 'variants with no exported type', /export type DialogVariants.*;/, ''],
+  ['variants', 'variants that are not exported', 'export const dialogVariants', 'const dialogVariants'],
+  ['soft-destructive', 'text-destructive on a tint', SOFT, 'text-destructive'],
+  ['motion-transition', 'a transition beside motion-presence', 'motion-presence motion-fade', 'motion-presence motion-fade transition-opacity'],
+  ['motion-timing', 'a literal duration', 'motion-presence motion-fade', 'motion-presence duration-200'],
+  ['motion-timing', 'a literal easing', 'motion-presence motion-fade', 'motion-presence ease-in-out'],
+  ['motion-timing', 'its own reduced-motion variant', 'motion-presence motion-fade', 'motion-presence motion-reduce:hidden'],
+  ['motion-indicator', 'geometry read from the ui-sdk variables', 'class="motion-indicator"', 'class="motion-indicator left-[var(--active-tab-left)]"'],
+  ['motion-leave', 'animate.leave', '<ng-content />', '<ng-content /><i animate.leave="motion-leave"></i>'],
+];
+
+describe('checkRegistrySource', () => {
+  it('accepts a file that follows every rule', () => {
+    expect(rulesFor(VALID)).toEqual([]);
+  });
+
+  it.each(BREAKS)('%s: flags %s', (rule, _what, from, to) => {
+    const broken = VALID.replace(from, to);
+    expect(broken, 'the fixture did not change').not.toBe(VALID);
+    expect(rulesFor(broken)).toContain(rule);
+  });
+
+  it('says what to do in the message', () => {
+    const [violation] = checkRegistrySource(
+      { path: 'projects/registry/src/ui/dialog/dialog.ts', text: VALID.replace(`inputs: ['container']`, 'inputs: []') },
+      lookup,
+    );
+    expect(violation.message).toBe(`DialogContent does not forward container of DialogContent. ${RULES['forward-all']}`);
+  });
+
+  it('allows text-destructive where a more specific variant swaps it on the tint', () => {
+    const item = `cn('data-destructive:text-destructive data-destructive:data-highlighted:bg-destructive/10 data-destructive:data-highlighted:${SOFT}')`;
+    expect(rulesFor(item)).toEqual([]);
+    expect(rulesFor(`cn('text-destructive hover:bg-destructive/10')`)).toEqual(['soft-destructive']);
+  });
+
+  it('allows motion tokens and overrides of the indicator variables', () => {
+    const classes = `cn('transition-colors duration-motion-effects ease-motion-effects', 'motion-indicator top-auto [--motion-indicator-top:0px]')`;
+    expect(rulesFor(classes)).toEqual([]);
+  });
+});
+
+describe('tailwindToken', () => {
+  it('keeps colons inside brackets', () => {
+    expect(tailwindToken('dark:data-[state=a:b]:text-[color:red]')).toEqual({
+      variants: ['dark', 'data-[state=a:b]'],
+      utility: 'text-[color:red]',
+    });
+  });
+});
+
+describe('checkRepo', () => {
+  const root = mkdtempSync(join(tmpdir(), 't0-conventions-'));
+  afterAll(() => rmSync(root, { recursive: true, force: true }));
+  const write = (path: string, text: string) => {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), text);
+  };
+
+  it('flags a tree that breaks the layout rules', () => {
+    write('projects/registry/src/ui/widget/widget.component.ts', '');
+    const outputs = `hostDirectives: [{ directive: SwitchPrimitive, outputs: ['checkedChange'] }, FormTouch]`;
+    const popup = `providers: [{ provide: POPUP_CONTENT, useExisting: Sheet }]`;
+    write(
+      'projects/registry/src/ui/sheet/sheet.ts',
+      `import { Switch as SwitchPrimitive } from '@ui-sdk/angular/switch';\n@Directive({ selector: '[t0Sheet]', ${popup}, ${outputs} })\nexport class Sheet {}`,
+    );
+    write('projects/registry/src/ui/sheet/sheet.spec.ts', `it('renders', () => {});`);
+    write('projects/registry/src/agent/guide.md', '## Popups\n\nDialog content stays mounted.\n\n## Forms\n\nSwitch works with forms.\n');
+    write('projects/docs/src/app/lab/forms-lab.ts', `import { Switch } from '@/components/ui/switch/switch';`);
+    write('projects/registry/src/lib/utils.ts', '');
+    write('projects/registry/src/styles/motion.css', ':root { --motion-speed: 1; --speed: 2; }');
+    write('projects/registry/src/styles/typeset.css', '.typeset { --typeset-size: 1rem; }');
+    write('projects/docs/src/app/examples/index.ts', 'export const examples = {};');
+    write('packages/theme/src/index.ts', `import { signal } from '@angular/core';`);
+
+    const found = checkRepo(root)
+      .map((violation) => `${violation.rule} ${violation.file}`)
+      .filter((line) => !line.endsWith('sheet/sheet.ts'));
+    expect(found).toEqual([
+      'demo-registered projects/docs/src/app/examples/index.ts',
+      'lab-coverage projects/docs/src/app/lab',
+      'guide-covers projects/registry/src/agent/guide.md',
+      'guide-covers projects/registry/src/agent/guide.md',
+      'agent-test projects/registry/src/ui/sheet/sheet.spec.ts',
+      'component-files projects/registry/src/ui/widget',
+      'demo-registered projects/docs/src/app/examples/index.ts',
+      'theme-framework-free packages/theme/src/index.ts',
+      'css-namespace projects/registry/src/styles/motion.css',
+    ]);
+  });
+});
+
+describe('RULES', () => {
+  it('has a failing fixture for every rule, so no check passes by never running', () => {
+    const layout: RuleId[] = [
+      'component-files',
+      'demo-registered',
+      'lab-coverage',
+      'guide-covers',
+      'agent-test',
+      'theme-framework-free',
+      'css-namespace',
+    ];
+    expect([...new Set([...BREAKS.map(([rule]) => rule), ...layout])].sort()).toEqual(Object.keys(RULES).sort());
+  });
+});
