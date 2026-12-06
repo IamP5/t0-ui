@@ -1,0 +1,640 @@
+// The one gate for a registry component. How to use it and how to read it:
+// .claude/skills/verify-component/SKILL.md.
+//
+//   pnpm exec tsx scripts/verify.ts <name>            every rule of one component
+//   pnpm exec tsx scripts/verify.ts <name> --prove    also break it on purpose: each rule kind must catch a break
+//   pnpm exec tsx scripts/verify.ts --paths <files, folders or globs>
+//                                                     K2 and the specs under those paths, for code outside src/ui
+//   pnpm exec tsx scripts/verify.ts                   everything, and which shadcn names are still missing
+//   pnpm exec tsx scripts/verify.ts --expect-all      the same, and fail while one of the names is missing
+//
+// T0_SHARED=1 skips the steps that compile other components' files (the demo render and the
+// registry dry build), for a worker whose neighbors are half done.
+//
+// Exit 0: every step passed. Exit 1: a rule found a defect. Exit 2: a rule or the harness no
+// longer describes the code (OUT OF STEP), which is not a defect of the component.
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { pathFiles } from '../verification/class-tokens/check';
+import { checkRepo } from './conventions';
+import { MAP_PATH, readModule, type Kind, type ShadcnComponent, type ShadcnMap } from './gen-shadcn-map';
+import { dryBuild } from './registry-dry';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const UI_DIR = 'projects/registry/src/ui';
+const EXAMPLES_DIR = 'projects/docs/src/app/examples';
+const K1_CHECK = 'verification/text-contrast/check.ts';
+const K2_CHECK = 'verification/class-tokens/check.ts';
+const PROOF_TITLE = /^catches a broken/;
+
+export type Outcome = 'PASS' | 'FAIL' | 'OUT OF STEP' | 'SKIP';
+const EXIT: Readonly<Record<Outcome, number>> = { PASS: 0, SKIP: 0, FAIL: 1, 'OUT OF STEP': 2 };
+
+// ---- Part coverage -----------------------------------------------------------------------
+
+/** One row of `shadcnNames` in a component's meta.json. */
+export interface ShadcnName {
+  readonly shadcn: string;
+  readonly t0: string;
+}
+
+/** What one folder under src/ui exports, and the name rows its meta.json records. */
+export interface LocalComponent {
+  readonly folder: string;
+  readonly exports: readonly string[];
+  /** cva function name to axis to values. */
+  readonly variants: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
+  readonly names: readonly ShadcnName[];
+}
+
+export function readLocal(root: string, folder: string): LocalComponent {
+  const dir = join(root, UI_DIR, folder);
+  const exports: string[] = [];
+  const variants: Record<string, Record<string, readonly string[]>> = {};
+  for (const file of readdirSync(dir).sort()) {
+    if (!file.endsWith('.ts') || file.endsWith('.spec.ts') || file.endsWith('.d.ts')) continue;
+    const module = readModule(file, readFileSync(join(dir, file), 'utf8'));
+    exports.push(...module.exports);
+    Object.assign(variants, module.variants);
+  }
+  const meta = join(dir, `${folder}.meta.json`);
+  const names = existsSync(meta) ? ((JSON.parse(readFileSync(meta, 'utf8')) as { shadcnNames?: ShadcnName[] }).shadcnNames ?? []) : [];
+  return { folder, exports, variants, names };
+}
+
+export function readLocals(root: string): LocalComponent[] {
+  return readdirSync(join(root, UI_DIR), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => readLocal(root, entry.name))
+    .sort((a, b) => a.folder.localeCompare(b.folder));
+}
+
+/** The names a text puts in backticks. */
+export const backticked = (text: string): string[] => [...text.matchAll(/`([^`]+)`/g)].map((match) => match[1]!);
+
+/** A t0 selector is its class name with a `t0` prefix: `t0DialogBackdrop` is `DialogBackdrop`. */
+const className = (name: string) => name.replace(/^t0(?=[A-Z])/, '');
+
+/** shadcn name to t0 name, from the rows that list the same number of names on both sides. */
+function pairs(local: LocalComponent): [string, string][] {
+  return local.names.flatMap((row) => {
+    const from = backticked(row.shadcn);
+    const to = backticked(row.t0);
+    return from.length === to.length ? from.map((name, index): [string, string] => [name, className(to[index]!)]) : [];
+  });
+}
+
+/**
+ * The folder that ports the shadcn item `name`: the folder of that name, or else the one folder
+ * whose meta.json names `name` in a `shadcnNames` row. `menu` ports `dropdown-menu` this way, as
+ * data. Throws when two folders claim one name.
+ */
+export function folderFor(name: string, locals: readonly LocalComponent[]): string | undefined {
+  if (locals.some((local) => local.folder === name)) return name;
+  const claims = locals.filter((local) => local.names.some((row) => backticked(row.shadcn).includes(name)));
+  if (claims.length > 1)
+    throw new Error(`the shadcn name ${name} is claimed by the shadcnNames of ${claims.map((local) => local.folder).join(' and ')}. Keep one.`);
+  return claims[0]?.folder;
+}
+
+export interface Coverage {
+  readonly shadcn: string;
+  readonly folder: string;
+  readonly same: readonly string[];
+  /** `shadcn name -> local name`. */
+  readonly mapped: readonly string[];
+  /** Names with no local part, which a `shadcnNames` row explains. */
+  readonly explained: readonly string[];
+  /** Names with neither a local part, nor a mapping, nor a reason. Each is a failure. */
+  readonly missing: readonly string[];
+}
+
+/**
+ * Says how each export and each variant value of one shadcn component is covered by a folder.
+ * Covered means: a local export of the same name; or a mapping recorded in `shadcnNames`, either
+ * the name itself or its prefix (`DropdownMenu` -> `Menu` also maps `DropdownMenuItem` ->
+ * `MenuItem`); or the name in backticks in the `shadcn` text of a row, which is a recorded reason.
+ */
+export function cover(shadcn: string, component: ShadcnComponent, local: LocalComponent): Coverage {
+  const has = new Set(local.exports);
+  const named = pairs(local);
+  const reasons = new Set(local.names.flatMap((row) => backticked(row.shadcn)));
+  const same: string[] = [];
+  const mapped: string[] = [];
+  const explained: string[] = [];
+  const missing: string[] = [];
+
+  const localName = (name: string): string | undefined => {
+    if (has.has(name)) return name;
+    for (const [from, to] of named) if (from === name && has.has(to)) return to;
+    // The longest prefix first, so `DropdownMenuSub` wins over `DropdownMenu` when both are recorded.
+    for (const [from, to] of [...named].sort((a, b) => b[0].length - a[0].length)) {
+      if (/^[A-Za-z]/.test(from) && name.startsWith(from) && has.has(to + name.slice(from.length))) return to + name.slice(from.length);
+    }
+    return undefined;
+  };
+
+  for (const name of component.exports) {
+    const found = localName(name);
+    if (found === name) same.push(name);
+    else if (found !== undefined) mapped.push(`${name} -> ${found}`);
+    else if (reasons.has(name)) explained.push(name);
+    else missing.push(name);
+  }
+  for (const [fn, axes] of Object.entries(component.variants)) {
+    const localFn = localName(fn);
+    // A cva function with no local stand-in is already listed above, explained or missing.
+    if (localFn === undefined) continue;
+    for (const [axis, values] of Object.entries(axes)) {
+      for (const value of values) {
+        const label = `${fn} ${axis}=${value}`;
+        if (local.variants[localFn]?.[axis]?.includes(value)) same.push(label);
+        else if (reasons.has(`${axis}=${value}`) || reasons.has(axis)) explained.push(label);
+        else missing.push(label);
+      }
+    }
+  }
+  return { shadcn, folder: local.folder, same, mapped, explained, missing };
+}
+
+export const coverLine = (c: Coverage): string => {
+  const total = c.same.length + c.mapped.length + c.explained.length + c.missing.length;
+  const parts = [
+    `${c.same.length} by the same name`,
+    ...(c.mapped.length ? [`${c.mapped.length} mapped (${c.mapped.join(', ')})`] : []),
+    ...(c.explained.length ? [`${c.explained.length} explained in shadcnNames (${c.explained.join(', ')})`] : []),
+  ];
+  const head = `${c.folder} covers ${total - c.missing.length} of the ${total} exports and variant values of shadcn ${c.shadcn}: ${parts.join(', ')}.`;
+  return c.missing.length
+    ? `${head}\n  NOT COVERED: ${c.missing.join(', ')}.\n  Add the part, or record in ${UI_DIR}/${c.folder}/${c.folder}.meta.json under shadcnNames which local part stands in for it, or why there is none.`
+    : head;
+};
+
+export function readMap(root: string): ShadcnMap {
+  return JSON.parse(readFileSync(join(root, MAP_PATH), 'utf8')) as ShadcnMap;
+}
+
+/** The shadcn names a folder ports. */
+export function portedBy(folder: string, map: ShadcnMap, locals: readonly LocalComponent[]): string[] {
+  return Object.keys(map.components).filter((name) => folderFor(name, locals) === folder);
+}
+
+// ---- The K3 and K4 rules, as the JSON report of a test run tells them -----------------------
+
+export interface RuleMeta {
+  readonly kind: 'K3' | 'K4';
+  readonly proof: boolean;
+  readonly summary: string;
+}
+
+export interface Reported {
+  readonly file: string;
+  readonly title: string;
+  readonly status: string;
+  readonly failure: string;
+  readonly rule?: RuleMeta;
+}
+
+interface JsonReport {
+  testResults: {
+    name: string;
+    message?: string;
+    assertionResults: { title: string; status: string; failureMessages?: string[]; meta?: { t0?: RuleMeta } }[];
+  }[];
+}
+
+export function readReport(text: string): Reported[] {
+  return (JSON.parse(text) as JsonReport).testResults.flatMap((file) => [
+    // A file that fails before any test runs has no assertion to carry the error.
+    ...(file.assertionResults.length === 0
+      ? [{ file: file.name, title: '(the file did not load)', status: 'failed', failure: file.message ?? '' }]
+      : []),
+    ...file.assertionResults.map((test) => ({
+      file: file.name,
+      title: test.title,
+      status: test.status,
+      failure: (test.failureMessages ?? []).join('\n'),
+      rule: test.meta?.t0,
+    })),
+  ]);
+}
+
+export interface Judgement {
+  /** One line per rule that passed: its scope and bound. */
+  readonly lines: readonly string[];
+  /** A rule kind the component must carry and does not, or a proof that is not one. */
+  readonly problems: readonly string[];
+}
+
+/**
+ * Checks that the tests of one component carry the rule kinds it needs. `required` comes from the
+ * shadcn map. With `prove`, each kind that is required or present also needs a passing fail proof.
+ */
+export function judge(tests: readonly Reported[], required: readonly Kind[], prove: boolean): Judgement {
+  const lines: string[] = [];
+  const problems: string[] = [];
+  const passed = tests.filter((test) => test.status === 'passed');
+
+  for (const test of passed) {
+    if (PROOF_TITLE.test(test.title) && !test.rule?.proof)
+      problems.push(`"${test.title}" is named as a fail proof and does not end in catches(). A proof runs the rule on a forkPart copy and passes the result to catches().`);
+    if (test.rule?.proof && !PROOF_TITLE.test(test.title))
+      problems.push(`"${test.title}" is a fail proof. Start its title with "catches a broken" so a reader and --prove can find it.`);
+  }
+  for (const kind of ['K3', 'K4'] as const) {
+    const rules = passed.filter((test) => test.rule?.kind === kind && !test.rule.proof);
+    const proofs = passed.filter((test) => test.rule?.kind === kind && test.rule.proof && PROOF_TITLE.test(test.title));
+    for (const test of rules) lines.push(test.rule!.summary);
+    if (required.includes(kind) && rules.length === 0)
+      problems.push(`no ${kind} rule: no passing test gives a ${kind} result to holds(). The shadcn map asks this component for ${required.join(', ')}.`);
+    if (!prove) continue;
+    for (const test of proofs) lines.push(`${kind} proof, "${test.title}": ${test.rule!.summary}`);
+    if ((required.includes(kind) || rules.length > 0) && proofs.length === 0)
+      problems.push(`no ${kind} fail proof: no passing test titled "catches a broken ..." gives a ${kind} result to catches(). A rule nobody has seen fail proves nothing.`);
+  }
+  return { lines, problems };
+}
+
+// ---- Steps -----------------------------------------------------------------------------------
+
+interface StepResult {
+  readonly name: string;
+  readonly outcome: Outcome;
+  readonly seconds: number;
+  /** What the step covered, or what it found. */
+  readonly lines: readonly string[];
+}
+
+const bin = (name: string) => join(ROOT, 'node_modules/.bin', name);
+
+function exec(command: string, args: readonly string[], env: Readonly<Record<string, string>> = {}): { code: number; out: string } {
+  const result = spawnSync(bin(command), args, {
+    cwd: ROOT,
+    encoding: 'utf8',
+    env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0', CI: '1', ...env },
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (result.error) return { code: 2, out: `could not run ${command}: ${result.error.message}` };
+  return { code: result.status ?? 2, out: `${result.stdout}${result.stderr}` };
+}
+
+const tail = (text: string, count = 60): string[] => {
+  const lines = text.split('\n').filter((line) => line.trim() !== '');
+  return lines.length > count ? [`… ${lines.length - count} lines above`, ...lines.slice(-count)] : lines;
+};
+
+async function step(name: string, body: () => Omit<StepResult, 'name' | 'seconds'> | Promise<Omit<StepResult, 'name' | 'seconds'>>): Promise<StepResult> {
+  const start = performance.now();
+  let result: Omit<StepResult, 'name' | 'seconds'>;
+  try {
+    result = await body();
+  } catch (error) {
+    result = { outcome: 'OUT OF STEP', lines: [(error as Error).message] };
+  }
+  const done: StepResult = { name, seconds: (performance.now() - start) / 1000, ...result };
+  console.log(`${done.outcome.padEnd(11)} ${name}  (${done.seconds.toFixed(1)}s)`);
+  for (const line of done.lines) console.log(line.split('\n').map((part) => `    ${part}`).join('\n'));
+  return done;
+}
+
+const skip = (name: string, why: string) => step(name, () => ({ outcome: 'SKIP', lines: [why] }));
+
+/** A check that prints its own verdict and exits 0, 1 or 2: K1 and K2. */
+function check(script: string, args: readonly string[], keep: RegExp, needsProof: boolean): Omit<StepResult, 'name' | 'seconds'> {
+  const { code, out } = exec('tsx', [script, ...args]);
+  if (code !== 0) return { outcome: code === 1 ? 'FAIL' : 'OUT OF STEP', lines: tail(out) };
+  const proved = /PROVED (\d+)\/(\d+)/.exec(out);
+  if (needsProof && (!proved || proved[2] === '0'))
+    return { outcome: 'FAIL', lines: [...tail(out, 5), 'No break was tried, so this rule kind has no fail proof for the component.'] };
+  return { outcome: 'PASS', lines: out.split('\n').filter((line) => keep.test(line)).map((line) => line.trim()) };
+}
+
+const K1_LINES = /^(text-contrast|UNCHANGED|PROVED|Every covered source)/;
+const K2_LINES = /^\s*(PASS|Scope|Not covered|PROVED)/;
+
+interface TestRun {
+  readonly code: number;
+  readonly out: string;
+  readonly tests: Reported[] | undefined;
+}
+
+/** Runs `ng test <project>` or vitest on the packages, and reads the JSON report. */
+function runTests(runner: 'registry' | 'docs' | 'packages', args: readonly string[], env: Readonly<Record<string, string>> = {}): TestRun {
+  const dir = mkdtempSync(join(tmpdir(), 't0-verify-'));
+  const report = join(dir, 'report.json');
+  try {
+    const { code, out } =
+      runner === 'packages'
+        ? exec('vitest', ['run', '--config', 'vitest.packages.config.ts', '--reporter', 'default', '--reporter', 'json', '--outputFile', report, ...args], env)
+        : exec('ng', ['test', runner, '--watch=false', '--reporters', 'default', '--reporters', 'json', '--output-file', report, ...args], env);
+    return { code, out, tests: existsSync(report) ? readReport(readFileSync(report, 'utf8')) : undefined };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** The verdict of a test run: a harness fault is OUT OF STEP, a failed test is FAIL. */
+function testVerdict(run: TestRun, what: string): Omit<StepResult, 'name' | 'seconds'> | undefined {
+  if (run.tests === undefined)
+    return { outcome: 'OUT OF STEP', lines: [`${what} did not build or did not run, so nothing was checked:`, ...tail(run.out, 40)] };
+  const failed = run.tests.filter((test) => test.status === 'failed');
+  if (failed.length === 0 && run.code === 0) return undefined;
+  if (failed.length === 0) return { outcome: 'OUT OF STEP', lines: [`${what} exited ${run.code} with no failed test:`, ...tail(run.out, 40)] };
+  const harness = failed.every((test) => /HARNESS:|NONDETERMINISTIC/.test(test.failure));
+  return {
+    outcome: harness ? 'OUT OF STEP' : 'FAIL',
+    lines: failed.flatMap((test) => [`${test.file.slice(ROOT.length + 1)} > ${test.title}`, ...tail(withoutStack(test.failure), 30).map((line) => `  ${line}`)]),
+  };
+}
+
+/** A failure message without the stack frames under it. */
+const withoutStack = (text: string) =>
+  text
+    .split('\n')
+    .filter((line) => !/^\s+at .*(node_modules|node:|<anonymous>|:\d+:\d+\)?$)/.test(line))
+    .join('\n');
+
+const count = (tests: readonly Reported[]) => `${tests.filter((test) => test.status === 'passed').length} tests passed`;
+
+function coverageStep(folders: readonly string[], map: ShadcnMap, locals: readonly LocalComponent[]): Omit<StepResult, 'name' | 'seconds'> {
+  const lines: string[] = [];
+  let missing = 0;
+  for (const folder of folders) {
+    const local = locals.find((entry) => entry.folder === folder)!;
+    const ported = portedBy(folder, map, locals);
+    if (ported.length === 0) lines.push(`${folder} is not one of the ${Object.keys(map.components).length} shadcn names in ${MAP_PATH}, so there is no part list to cover.`);
+    for (const name of ported) {
+      const coverage = cover(name, map.components[name]!, local);
+      missing += coverage.missing.length;
+      lines.push(coverLine(coverage));
+    }
+  }
+  return { outcome: missing ? 'FAIL' : 'PASS', lines };
+}
+
+function dryStep(name?: string): Omit<StepResult, 'name' | 'seconds'> {
+  try {
+    const registry = dryBuild(ROOT);
+    if (name !== undefined && !registry.items.some((item) => item.name === name))
+      return { outcome: 'FAIL', lines: [`the registry builds, and it has no item named "${name}".`] };
+    return { outcome: 'PASS', lines: [`the registry builds in memory with ${registry.items.length} items${name ? `, ${name} among them` : ''}. Nothing was written.`] };
+  } catch (error) {
+    return { outcome: 'FAIL', lines: [`the registry does not build: ${(error as Error).message}`] };
+  }
+}
+
+function conclude(label: string, results: readonly StepResult[], start: number): number {
+  const code = Math.max(...results.map((result) => EXIT[result.outcome]));
+  const bad = results.filter((result) => EXIT[result.outcome] !== 0).map((result) => `${result.name} (${result.outcome})`);
+  const skipped = results.filter((result) => result.outcome === 'SKIP').map((result) => result.name);
+  const seconds = ((performance.now() - start) / 1000).toFixed(1);
+  console.log('');
+  if (code === 0)
+    console.log(`VERIFIED ${label} in ${seconds}s: ${results.length - skipped.length} steps passed${skipped.length ? `, ${skipped.length} skipped (${skipped.join(', ')})` : ''}.`);
+  else console.log(`${code === 1 ? 'FAILED' : 'OUT OF STEP'} ${label} in ${seconds}s: ${bad.join(', ')}.`);
+  return code;
+}
+
+// ---- verify <name> ---------------------------------------------------------------------------
+
+async function verifyOne(asked: string, prove: boolean): Promise<number> {
+  const start = performance.now();
+  const map = readMap(ROOT);
+  const locals = readLocals(ROOT);
+  const folder = folderFor(asked, locals);
+  if (folder === undefined) {
+    console.log(`OUT OF STEP: there is no ${UI_DIR}/${asked}/, and no meta.json there names ${asked} under shadcnNames.`);
+    return 2;
+  }
+  const shared = process.env['T0_SHARED'] === '1';
+  const ported = portedBy(folder, map, locals);
+  const hasModel = existsSync(join(ROOT, 'verification/text-contrast/model', `${folder}.ts`));
+  // A component outside the map still needs its classes to compile and its contract to hold.
+  const required: Kind[] = ported.length ? [...new Set(ported.flatMap((name) => map.components[name]!.rules))].sort() : ['K2', 'K3'];
+  console.log(
+    `verify ${folder}${folder === asked ? '' : ` (asked as ${asked})`}${prove ? ' --prove' : ''}: ` +
+      (ported.length ? `the port of shadcn ${ported.join(', ')}` : 'not a shadcn name') +
+      `, rule kinds ${required.join(' ')}${shared ? ', T0_SHARED=1' : ''}\n`,
+  );
+  const results: StepResult[] = [];
+  const only = ['--only', folder];
+
+  if (required.includes('K1') || hasModel) {
+    results.push(await step('K1 text contrast', () => check(K1_CHECK, only, K1_LINES, false)));
+    if (prove) results.push(await step('K1 fail proofs', () => check(K1_CHECK, ['--prove', ...only], K1_LINES, true)));
+  } else results.push(await skip('K1 text contrast', `the shadcn map asks ${folder} for ${required.join(', ')} only, and it has no model.`));
+
+  results.push(await step('K2 class tokens', () => check(K2_CHECK, only, K2_LINES, false)));
+  if (prove) results.push(await step('K2 fail proofs', () => check(K2_CHECK, ['--prove', ...only], K2_LINES, true)));
+
+  results.push(
+    await step(`K3 and K4 rules, and the specs of ${folder}`, () => {
+      if (!readdirSync(join(ROOT, UI_DIR, folder)).some((file) => file.endsWith('.spec.ts')))
+        return { outcome: 'FAIL', lines: [`${UI_DIR}/${folder}/ has no .spec.ts file. The rules go in ${folder}.verify.spec.ts.`] };
+      const run = runTests('registry', ['--include', `${UI_DIR}/${folder}/**/*.spec.ts`]);
+      const verdict = testVerdict(run, `the specs under ${UI_DIR}/${folder}/`);
+      if (verdict) return verdict;
+      const judgement = judge(run.tests!, required, prove);
+      return {
+        outcome: judgement.problems.length ? 'FAIL' : 'PASS',
+        lines: [`${count(run.tests!)} in ${new Set(run.tests!.map((test) => test.file)).size} spec files.`, ...judgement.lines, ...judgement.problems],
+      };
+    }),
+  );
+
+  if (shared) results.push(await skip('demo render', 'T0_SHARED=1: the docs test build compiles every component.'));
+  else
+    results.push(
+      await step('demo render', () => {
+        if (!existsSync(join(ROOT, EXAMPLES_DIR, `${folder}-demo.ts`)))
+          return { outcome: 'FAIL', lines: [`there is no ${EXAMPLES_DIR}/${folder}-demo.ts.`] };
+        const gen = exec('tsx', ['scripts/gen-examples.ts']);
+        if (gen.code !== 0) return { outcome: 'OUT OF STEP', lines: tail(gen.out) };
+        const run = runTests('docs', ['--include', `${EXAMPLES_DIR}/examples.spec.ts`, '--filter', ` ${folder} demo `]);
+        const verdict = testVerdict(run, 'the demo test');
+        if (verdict) return verdict;
+        const ran = run.tests!.filter((test) => test.status === 'passed' && test.title.startsWith(`${folder} demo `));
+        return ran.some((test) => test.title.startsWith(`${folder} demo renders`))
+          ? { outcome: 'PASS', lines: [`${ran.length} tests passed: the demo renders, every control has a name, and its source follows the file contract.`] }
+          : { outcome: 'OUT OF STEP', lines: [`no test named "${folder} demo renders ..." ran in ${EXAMPLES_DIR}/examples.spec.ts.`] };
+      }),
+    );
+
+  results.push(
+    await step('conventions', () => {
+      // The same call scripts/conventions.test.ts makes under T0_ONLY, in process so each violation prints whole.
+      const violations = checkRepo(ROOT, folder);
+      return violations.length
+        ? { outcome: 'FAIL', lines: violations.map((violation) => `${violation.file}: ${violation.message}`) }
+        : { outcome: 'PASS', lines: [`every convention of scripts/conventions.ts holds in ${folder}.`] };
+    }),
+  );
+
+  if (shared) results.push(await skip('registry dry build', 'T0_SHARED=1: the registry build reads every component.'));
+  else results.push(await step('registry dry build', () => dryStep(folder)));
+
+  results.push(await step('part coverage', () => coverageStep([folder], map, locals)));
+  return conclude(`${folder}${prove ? ' --prove' : ''}`, results, start);
+}
+
+// ---- verify --paths --------------------------------------------------------------------------
+
+async function verifyPaths(paths: readonly string[], prove: boolean): Promise<number> {
+  const start = performance.now();
+  console.log(`verify --paths ${paths.join(' ')}${prove ? ' --prove' : ''}\n`);
+  const results: StepResult[] = [];
+  results.push(await step('K2 class tokens', () => check(K2_CHECK, ['--paths', ...paths], K2_LINES, false)));
+  if (prove) results.push(await step('K2 fail proofs', () => check(K2_CHECK, ['--prove', '--paths', ...paths], K2_LINES, false)));
+
+  const specs = pathFiles(paths, (path) => path.endsWith('.spec.ts') || path.endsWith('.test.ts'));
+  const groups: [string, 'registry' | 'docs' | 'packages', string[]][] = [
+    ['registry', 'registry', specs.filter((path) => path.startsWith('projects/registry/'))],
+    ['docs', 'docs', specs.filter((path) => path.startsWith('projects/docs/'))],
+    ['packages and scripts', 'packages', specs.filter((path) => !path.startsWith('projects/'))],
+  ];
+  if (specs.length === 0) results.push(await skip('specs', 'no .spec.ts or .test.ts file is under these paths.'));
+  for (const [label, runner, files] of groups) {
+    if (files.length === 0) continue;
+    results.push(
+      await step(`specs (${label})`, () => {
+        if (runner === 'docs') {
+          const gen = exec('tsx', ['scripts/gen-examples.ts']);
+          if (gen.code !== 0) return { outcome: 'OUT OF STEP', lines: tail(gen.out) };
+        }
+        const run = runTests(runner, runner === 'packages' ? files : files.flatMap((file) => ['--include', file]));
+        const verdict = testVerdict(run, `the specs (${label})`);
+        if (verdict) return verdict;
+        const judgement = judge(run.tests!, [], prove);
+        return {
+          outcome: judgement.problems.length ? 'FAIL' : 'PASS',
+          lines: [`${count(run.tests!)} in ${files.length} files: ${files.join(', ')}.`, ...judgement.lines, ...judgement.problems],
+        };
+      }),
+    );
+  }
+  return conclude(`--paths ${paths.join(' ')}`, results, start);
+}
+
+// ---- verify (everything) ----------------------------------------------------------------------
+
+async function verifyAll(prove: boolean, expectAll: boolean): Promise<number> {
+  const start = performance.now();
+  const map = readMap(ROOT);
+  const locals = readLocals(ROOT);
+  const shared = process.env['T0_SHARED'] === '1';
+  const names = Object.keys(map.components);
+  console.log(`verify everything${prove ? ' --prove' : ''}${expectAll ? ' --expect-all' : ''}: ${locals.length} components under ${UI_DIR}, ${names.length} shadcn names\n`);
+  const results: StepResult[] = [];
+
+  results.push(await step('K1 text contrast', () => check(K1_CHECK, [], K1_LINES, false)));
+  if (prove) results.push(await step('K1 fail proofs', () => check(K1_CHECK, ['--prove'], K1_LINES, true)));
+  results.push(await step('K2 class tokens', () => check(K2_CHECK, [], K2_LINES, false)));
+  if (prove) results.push(await step('K2 fail proofs', () => check(K2_CHECK, ['--prove'], K2_LINES, true)));
+
+  results.push(
+    await step('K3 and K4 rules, and every registry spec', () => {
+      const run = runTests('registry', []);
+      const verdict = testVerdict(run, 'ng test registry');
+      if (verdict) return verdict;
+      const lines = [`${count(run.tests!)}.`];
+      let problems = 0;
+      for (const local of locals) {
+        const ported = portedBy(local.folder, map, locals);
+        const required: Kind[] = ported.length ? [...new Set(ported.flatMap((name) => map.components[name]!.rules))] : ['K2', 'K3'];
+        const judgement = judge(
+          run.tests!.filter((test) => test.file.split('\\').join('/').includes(`/${UI_DIR}/${local.folder}/`)),
+          required,
+          prove,
+        );
+        problems += judgement.problems.length;
+        lines.push(...judgement.lines, ...judgement.problems.map((problem) => `${local.folder}: ${problem}`));
+      }
+      return { outcome: problems ? 'FAIL' : 'PASS', lines };
+    }),
+  );
+
+  results.push(
+    await step('packages and scripts tests, conventions among them', () => {
+      const run = runTests('packages', []);
+      return testVerdict(run, 'the packages tests') ?? { outcome: 'PASS', lines: [`${count(run.tests!)}.`] };
+    }),
+  );
+
+  if (shared) {
+    results.push(await skip('docs tests, every demo render among them', 'T0_SHARED=1.'));
+    results.push(await skip('registry dry build', 'T0_SHARED=1.'));
+  } else {
+    results.push(
+      await step('docs tests, every demo render among them', () => {
+        const gen = exec('tsx', ['scripts/gen-examples.ts']);
+        if (gen.code !== 0) return { outcome: 'OUT OF STEP', lines: tail(gen.out) };
+        const run = runTests('docs', []);
+        return testVerdict(run, 'ng test docs') ?? { outcome: 'PASS', lines: [`${count(run.tests!)}.`] };
+      }),
+    );
+    results.push(await step('registry dry build', () => dryStep()));
+  }
+
+  results.push(await step('part coverage', () => coverageStep(locals.map((local) => local.folder), map, locals)));
+  results.push(
+    await step('shadcn names', () => {
+      const missing = names.filter((name) => folderFor(name, locals) === undefined);
+      const line = `${names.length - missing.length} of the ${names.length} shadcn names have a folder under ${UI_DIR}.`;
+      if (missing.length === 0) return { outcome: 'PASS', lines: [line] };
+      return {
+        outcome: expectAll ? 'FAIL' : 'PASS',
+        lines: [line, `${missing.length} missing: ${missing.join(', ')}.`, ...(expectAll ? [] : ['Not a failure without --expect-all.'])],
+      };
+    }),
+  );
+  return conclude('everything', results, start);
+}
+
+// ---- Command line -----------------------------------------------------------------------------
+
+function usage(wrong: string): number {
+  console.log(`${wrong}\nSee the commands at the top of scripts/verify.ts.`);
+  return 2;
+}
+
+async function main(): Promise<number> {
+  const args = process.argv.slice(2);
+  const flags = new Set<string>();
+  const names: string[] = [];
+  let paths: string[] | undefined;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!;
+    if (arg === '--paths') {
+      paths = [];
+      while (args[i + 1] !== undefined && !args[i + 1]!.startsWith('--')) paths.push(args[++i]!);
+    } else if (arg === '--prove' || arg === '--expect-all') flags.add(arg);
+    else if (arg.startsWith('--')) return usage(`unknown argument ${arg}`);
+    else names.push(arg);
+  }
+  const prove = flags.has('--prove');
+  if (paths !== undefined) {
+    if (paths.length === 0) return usage('--paths needs one or more files, folders or globs');
+    if (names.length > 0 || flags.has('--expect-all')) return usage('--paths takes no component name and no --expect-all');
+    return verifyPaths(paths, prove);
+  }
+  if (names.length > 1) return usage(`one component at a time: got ${names.join(', ')}`);
+  if (names.length === 1) {
+    if (flags.has('--expect-all')) return usage('--expect-all goes with no component name');
+    return verifyOne(names[0]!, prove);
+  }
+  return verifyAll(prove, flags.has('--expect-all'));
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().then(
+    (code) => process.exit(code),
+    (error: Error) => {
+      console.log(`OUT OF STEP: scripts/verify.ts could not run:\n  ${error.message}`);
+      process.exit(2);
+    },
+  );
+}

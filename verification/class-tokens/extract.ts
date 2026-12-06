@@ -1,0 +1,578 @@
+// Reads every class token out of a TypeScript or HTML source, with the TypeScript parser and
+// Angular's own template parser. Nothing here knows a component by name.
+//
+// A class position is a place whose value ends up in an element's class list:
+//   - every argument of cn(), clsx(), twMerge() and cva(), the cva variants and compoundVariants;
+//   - `class` and `[class]` and `[class.x]` in a decorator's `host`;
+//   - `class`, `[class]`, `[class.x]`, `[ngClass]` and any attribute or input whose name ends in
+//     `class` or `className`, in an inline template or a `templateUrl` file;
+//   - every const, member, function and lookup table that such a place names.
+// An expression in a class position that this file cannot follow is reported, never skipped.
+import * as ng from '@angular/compiler';
+import { dirname, join } from 'node:path';
+import ts from 'typescript';
+
+export interface Token {
+  /** The file the token is written in, from the repo root. A `templateUrl` file differs from the owner. */
+  readonly file: string;
+  readonly token: string;
+  /** Offset of the token in `file`, or -1 when the string has escapes and the offset is not known. */
+  readonly start: number;
+  readonly line: number;
+  /** The const, member or template the token belongs to. */
+  readonly where: string;
+}
+
+export interface Unread {
+  readonly file: string;
+  readonly line: number;
+  /** The expression text. */
+  readonly text: string;
+  readonly why: string;
+}
+
+/** A string literal outside every class position. The check tests whether it reads as classes. */
+export interface Loose {
+  readonly file: string;
+  readonly line: number;
+  readonly text: string;
+}
+
+export interface Extracted {
+  readonly tokens: readonly Token[];
+  /** How many strings and attributes in class positions were read. */
+  readonly positions: number;
+  readonly unread: readonly Unread[];
+  readonly loose: readonly Loose[];
+}
+
+/** Reads a file by its path from the repo root. `undefined` when it does not exist. */
+export type Read = (path: string) => string | undefined;
+
+const CLASS_FUNCTIONS = new Set(['cn', 'clsx', 'twMerge', 'cx']);
+// Their value arrives at run time, from the app or from Angular. No source token to read.
+const RUNTIME = new Set(['input', 'input.required', 'model', 'model.required', 'inject']);
+const CLASS_ATTRIBUTE = /class(Name)?$/i;
+const HOST_PREFIX = '<i [class]="';
+
+const isString = (node: ts.Node): node is ts.StringLiteral | ts.NoSubstitutionTemplateLiteral =>
+  ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
+
+const lineIn = (text: string, offset: number) => text.slice(0, Math.max(0, offset)).split('\n').length;
+
+class Reader {
+  readonly tokens: Token[] = [];
+  readonly unread: Unread[] = [];
+  positions = 0;
+  readonly #seen = new Set<string>();
+  readonly #walking = new Set<ts.Node>();
+
+  constructor(
+    readonly file: string,
+    readonly text: string,
+    readonly read: Read,
+  ) {}
+
+  /** Splits `value` into tokens. `base` is the offset of `value` in `file`, when `raw` is its source text. */
+  add(file: string, fileText: string, value: string, base: number, where: string, at: number): void {
+    const key = `${file}:${base >= 0 ? base : `${at}:${value}`}`;
+    if (this.#seen.has(key)) return;
+    this.#seen.add(key);
+    this.positions++;
+    const raw = base >= 0 ? fileText.slice(base, base + value.length) : '';
+    let cursor = 0;
+    for (const match of value.matchAll(/\S+/g)) {
+      let start = -1;
+      if (base >= 0) {
+        const found = raw === value ? match.index : fileText.indexOf(match[0], base + cursor) - base;
+        if (found >= 0 && found <= cursor + 2 * value.length && fileText.startsWith(match[0], base + found)) {
+          start = base + found;
+          cursor = found + match[0].length;
+        }
+      }
+      this.tokens.push({ file, token: match[0], start, line: lineIn(fileText, start >= 0 ? start : at), where });
+    }
+  }
+
+  miss(file: string, fileText: string, at: number, text: string, why: string): void {
+    this.unread.push({ file, line: lineIn(fileText, at), text: text.replace(/\s+/g, ' ').slice(0, 120), why });
+  }
+
+  // ---- TypeScript ------------------------------------------------------------------------
+
+  literal(node: ts.StringLiteral | ts.NoSubstitutionTemplateLiteral, where: string): void {
+    this.add(this.file, this.text, node.text, node.getStart() + 1, where, node.getStart());
+  }
+
+  /** The name a reader would use for where `node` is written. */
+  whereOf(node: ts.Node): string {
+    for (let at: ts.Node | undefined = node; at; at = at.parent) {
+      if (ts.isPropertyDeclaration(at) || ts.isMethodDeclaration(at) || ts.isGetAccessor(at)) {
+        const owner = ts.isClassDeclaration(at.parent) ? (at.parent.name?.text ?? 'class') : 'class';
+        return `${owner}.${at.name.getText()}`;
+      }
+      if (ts.isDecorator(at) && ts.isClassDeclaration(at.parent)) return `the decorator of ${at.parent.name?.text}`;
+      if (ts.isVariableDeclaration(at) && ts.isSourceFile(at.parent.parent.parent)) return at.name.getText();
+      if (ts.isFunctionDeclaration(at) && at.name) return `${at.name.text}()`;
+    }
+    return 'the file';
+  }
+
+  /** What a name means where it is used: a local or top-level declaration, a parameter, or an import. */
+  resolve(name: string, from: ts.Node): ts.Node | 'runtime' | 'import' | undefined {
+    for (let scope: ts.Node | undefined = from; scope; scope = scope.parent) {
+      if (ts.isFunctionLike(scope)) {
+        for (const parameter of scope.parameters) {
+          if (parameter.name.getText().split(/\W+/).includes(name)) return 'runtime';
+        }
+      }
+      if (!ts.isBlock(scope) && !ts.isSourceFile(scope)) continue;
+      for (const statement of scope.statements) {
+        if (ts.isVariableStatement(statement)) {
+          for (const declaration of statement.declarationList.declarations) {
+            if (ts.isIdentifier(declaration.name) && declaration.name.text === name) return declaration;
+            if (!ts.isIdentifier(declaration.name) && declaration.name.getText().split(/\W+/).includes(name))
+              return 'runtime';
+          }
+        }
+        if (ts.isFunctionDeclaration(statement) && statement.name?.text === name) return statement;
+        if (ts.isImportDeclaration(statement)) {
+          const clause = statement.importClause;
+          const bindings = clause?.namedBindings;
+          if (clause?.name?.text === name) return 'import';
+          if (bindings && ts.isNamespaceImport(bindings) && bindings.name.text === name) return 'import';
+          if (bindings && ts.isNamedImports(bindings) && bindings.elements.some((e) => e.name.text === name))
+            return 'import';
+        }
+      }
+    }
+    return undefined;
+  }
+
+  member(owner: ts.ClassLikeDeclaration | undefined, name: string): ts.ClassElement | undefined {
+    return owner?.members.find((member) => member.name?.getText() === name);
+  }
+
+  /** Follows a declaration a class position names. */
+  declaration(target: ts.Node, origin: ts.Node): void {
+    if (this.#walking.has(target)) return;
+    this.#walking.add(target);
+    try {
+      if (ts.isVariableDeclaration(target) || ts.isPropertyDeclaration(target)) {
+        if (target.initializer) this.collect(target.initializer);
+      } else if (ts.isFunctionLike(target)) {
+        this.returns(target);
+      } else {
+        this.miss(this.file, this.text, origin.getStart(), origin.getText(), 'names a declaration that is not a const, a member or a function');
+      }
+    } finally {
+      this.#walking.delete(target);
+    }
+  }
+
+  returns(fn: ts.SignatureDeclaration): void {
+    const body = (fn as ts.FunctionLikeDeclaration).body;
+    if (!body) return;
+    if (!ts.isBlock(body)) return this.collect(body);
+    const visit = (node: ts.Node): void => {
+      if (ts.isFunctionLike(node)) return;
+      if (ts.isReturnStatement(node) && node.expression) this.collect(node.expression);
+      node.forEachChild(visit);
+    };
+    body.forEachChild(visit);
+  }
+
+  /** Reads `this.x`, `x` or `TABLE` and walks what it is declared as. A lookup table gives every value. */
+  named(node: ts.Expression, called: boolean): void {
+    if (ts.isPropertyAccessExpression(node) && node.expression.kind === ts.SyntaxKind.ThisKeyword) {
+      let owner: ts.Node | undefined = node;
+      while (owner && !ts.isClassLike(owner)) owner = owner.parent;
+      const found = this.member(owner as ts.ClassLikeDeclaration | undefined, node.name.text);
+      if (found) return this.declaration(found, node);
+      return this.miss(this.file, this.text, node.getStart(), node.getText(), 'names a member this class does not declare');
+    }
+    if (ts.isIdentifier(node)) {
+      if (node.text === 'undefined') return;
+      const found = this.resolve(node.text, node);
+      if (found === 'runtime' || found === 'import') return;
+      if (found === undefined)
+        return this.miss(this.file, this.text, node.getStart(), node.getText(), 'names something this file does not declare');
+      // A call of a local cva() result picks among the strings read where cva() is called.
+      const init = ts.isVariableDeclaration(found) ? found.initializer : undefined;
+      if (called && init && ts.isCallExpression(init) && init.expression.getText() === 'cva') return;
+      return this.declaration(found, node);
+    }
+    this.miss(this.file, this.text, node.getStart(), node.getText(), 'is an expression the check cannot follow');
+  }
+
+  /** Walks an expression whose value is a class list. */
+  collect(node: ts.Expression): void {
+    if (isString(node)) return this.literal(node, this.whereOf(node));
+    if (ts.isTemplateExpression(node)) {
+      const chunks = [node.head, ...node.templateSpans.map((span) => span.literal)];
+      chunks.forEach((chunk, index) => {
+        const glued = (index > 0 && /^\S/.test(chunk.text)) || (index < chunks.length - 1 && /\S$/.test(chunk.text));
+        if (glued) this.miss(this.file, this.text, chunk.getStart(), node.getText(), 'builds a class name from pieces, so no whole token can be read');
+        else this.add(this.file, this.text, chunk.text, chunk.getStart() + 1, this.whereOf(node), chunk.getStart());
+      });
+      for (const span of node.templateSpans) this.collect(span.expression);
+      return;
+    }
+    if (
+      ts.isParenthesizedExpression(node) ||
+      ts.isAsExpression(node) ||
+      ts.isNonNullExpression(node) ||
+      ts.isSatisfiesExpression(node)
+    )
+      return this.collect(node.expression);
+    if (ts.isConditionalExpression(node)) {
+      this.collect(node.whenTrue);
+      return this.collect(node.whenFalse);
+    }
+    if (ts.isBinaryExpression(node)) {
+      const operator = node.operatorToken.kind;
+      if (operator === ts.SyntaxKind.AmpersandAmpersandToken) return this.collect(node.right);
+      if (operator === ts.SyntaxKind.BarBarToken || operator === ts.SyntaxKind.QuestionQuestionToken) {
+        this.collect(node.left);
+        return this.collect(node.right);
+      }
+      if (operator === ts.SyntaxKind.PlusToken)
+        return this.miss(this.file, this.text, node.getStart(), node.getText(), 'joins strings with +, so no whole token can be read. Pass the pieces to cn()');
+      return; // A comparison gives a boolean, which cn() drops.
+    }
+    if (ts.isPrefixUnaryExpression(node) || ts.isNumericLiteral(node)) return;
+    if (
+      node.kind === ts.SyntaxKind.NullKeyword ||
+      node.kind === ts.SyntaxKind.TrueKeyword ||
+      node.kind === ts.SyntaxKind.FalseKeyword
+    )
+      return;
+    if (ts.isArrayLiteralExpression(node)) {
+      for (const element of node.elements) this.collect(ts.isSpreadElement(element) ? element.expression : element);
+      return;
+    }
+    if (ts.isObjectLiteralExpression(node)) {
+      // clsx reads an object's keys as class names and its values as conditions.
+      for (const member of node.properties) {
+        if (!member.name) continue;
+        if (isString(member.name)) this.literal(member.name, this.whereOf(node));
+        else if (ts.isIdentifier(member.name))
+          this.add(this.file, this.text, member.name.text, member.name.getStart(), this.whereOf(node), member.name.getStart());
+        else this.miss(this.file, this.text, member.name.getStart(), member.name.getText(), 'is a computed class name');
+      }
+      return;
+    }
+    if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) return this.returns(node);
+    if (ts.isElementAccessExpression(node)) return this.table(node.expression, node);
+    if (ts.isCallExpression(node)) {
+      const callee = node.expression.getText();
+      if (CLASS_FUNCTIONS.has(callee)) {
+        for (const argument of node.arguments) this.collect(argument);
+        return;
+      }
+      if (callee === 'cva') return this.cva(node);
+      if (callee === 'computed' || callee === 'signal') {
+        if (node.arguments[0]) this.collect(node.arguments[0]);
+        return;
+      }
+      if (RUNTIME.has(callee)) return;
+      return this.named(node.expression, true);
+    }
+    if (ts.isPropertyAccessExpression(node) && node.expression.kind !== ts.SyntaxKind.ThisKeyword)
+      return this.table(node.expression, node);
+    this.named(node, false);
+  }
+
+  /** `SIZES[size]` and `SIZES.sm`: every value of the table can be the class list. */
+  table(target: ts.Expression, origin: ts.Expression): void {
+    const found = ts.isIdentifier(target) ? this.resolve(target.text, target) : undefined;
+    if (found === 'import' || found === 'runtime') return;
+    const init = found && ts.isVariableDeclaration(found) ? found.initializer : undefined;
+    const object = init && (ts.isAsExpression(init) || ts.isSatisfiesExpression(init)) ? init.expression : init;
+    if (!object || !ts.isObjectLiteralExpression(object))
+      return this.miss(this.file, this.text, origin.getStart(), origin.getText(), 'reads a property of something that is not a top-level object of class strings');
+    for (const member of object.properties) {
+      if (ts.isPropertyAssignment(member)) this.collect(member.initializer);
+      else this.miss(this.file, this.text, member.getStart(), member.getText(), 'is not a plain property of a class table');
+    }
+  }
+
+  cva(call: ts.CallExpression): void {
+    const [base, config] = call.arguments;
+    if (base) this.collect(base);
+    if (!config) return;
+    if (!ts.isObjectLiteralExpression(config))
+      return this.miss(this.file, this.text, config.getStart(), config.getText(), 'is a cva config that is not an object literal');
+    for (const member of config.properties) {
+      if (!ts.isPropertyAssignment(member)) continue;
+      const key = member.name.getText();
+      if (key === 'variants' && ts.isObjectLiteralExpression(member.initializer)) {
+        for (const axis of member.initializer.properties) {
+          if (!ts.isPropertyAssignment(axis) || !ts.isObjectLiteralExpression(axis.initializer)) {
+            this.miss(this.file, this.text, axis.getStart(), axis.getText(), 'is a cva variant axis that is not an object literal');
+            continue;
+          }
+          for (const value of axis.initializer.properties) {
+            if (ts.isPropertyAssignment(value)) this.collect(value.initializer);
+            else this.miss(this.file, this.text, value.getStart(), value.getText(), 'is not a plain cva variant value');
+          }
+        }
+      } else if (key === 'compoundVariants' && ts.isArrayLiteralExpression(member.initializer)) {
+        for (const entry of member.initializer.elements) {
+          if (!ts.isObjectLiteralExpression(entry)) continue;
+          for (const field of entry.properties) {
+            if (ts.isPropertyAssignment(field) && /^(class|className)$/.test(field.name.getText()))
+              this.collect(field.initializer);
+          }
+        }
+      }
+    }
+  }
+
+  /** Every string literal no class position reached, for the check to test. */
+  loose(source: ts.SourceFile, skip: ReadonlySet<ts.Node>): Loose[] {
+    const found: Loose[] = [];
+    const visit = (node: ts.Node): void => {
+      if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isTypeNode(node)) return;
+      if (isString(node) && !skip.has(node) && !this.#seen.has(`${this.file}:${node.getStart() + 1}`))
+        found.push({ file: this.file, line: lineIn(this.text, node.getStart()), text: node.text });
+      node.forEachChild(visit);
+    };
+    visit(source);
+    return found;
+  }
+
+  // ---- Angular templates -----------------------------------------------------------------
+
+  /**
+   * Walks an Angular expression in a class position. `base` is the offset in `file` of the
+   * template the expression's spans count from, or -1 when that is not known.
+   */
+  expression(
+    ast: ng.AST,
+    file: string,
+    fileText: string,
+    base: number,
+    owner: ts.ClassLikeDeclaration | undefined,
+    where: string,
+    at: number,
+  ): void {
+    const walk = (node: ng.AST): void => this.expression(node, file, fileText, base, owner, where, at);
+    const spanStart = base >= 0 ? base + ast.sourceSpan.start : -1;
+    const source = () => (spanStart >= 0 ? fileText.slice(spanStart, base + ast.sourceSpan.end) : where);
+    const miss = (why: string) => this.miss(file, fileText, spanStart >= 0 ? spanStart : at, source(), why);
+    const member = (name: string) => {
+      const found = this.member(owner, name);
+      if (!found) return miss(`names ${name}, which the component class does not declare`);
+      if (ts.isPropertyDeclaration(found) || ts.isFunctionLike(found)) return this.declaration(found, found);
+      miss(`names ${name}, which is not a property or a method`);
+    };
+    const own = (receiver: ng.AST) => receiver instanceof ng.ImplicitReceiver;
+
+    if (ast instanceof ng.ASTWithSource) return walk(ast.ast);
+    if (ast instanceof ng.EmptyExpr || ast instanceof ng.PrefixNot) return;
+    if (ast instanceof ng.LiteralPrimitive) {
+      if (typeof ast.value === 'string')
+        this.add(file, fileText, ast.value, spanStart >= 0 ? spanStart + 1 : -1, where, at);
+      return;
+    }
+    if (ast instanceof ng.ParenthesizedExpression) return walk(ast.expression);
+    if (ast instanceof ng.Conditional) {
+      walk(ast.trueExp);
+      return walk(ast.falseExp);
+    }
+    if (ast instanceof ng.Binary) {
+      if (ast.operation === '&&') return walk(ast.right);
+      if (ast.operation === '||' || ast.operation === '??') {
+        walk(ast.left);
+        return walk(ast.right);
+      }
+      if (ast.operation === '+') return miss('joins strings with +, so no whole token can be read');
+      return;
+    }
+    if (ast instanceof ng.LiteralArray) return ast.expressions.forEach(walk);
+    if (ast instanceof ng.LiteralMap) {
+      for (const entry of ast.keys) {
+        if ('key' in entry) this.add(file, fileText, entry.key, -1, where, spanStart >= 0 ? spanStart : at);
+        else miss('spreads an object into a class map');
+      }
+      return;
+    }
+    if (ast instanceof ng.Interpolation) {
+      ast.strings.forEach((chunk, index) => {
+        const glued = (index > 0 && /^\S/.test(chunk)) || (index < ast.strings.length - 1 && /\S$/.test(chunk));
+        if (glued) miss('builds a class name from pieces, so no whole token can be read');
+        else this.add(file, fileText, chunk, -1, where, (spanStart >= 0 ? spanStart : at) + index);
+      });
+      return ast.expressions.forEach(walk);
+    }
+    if (ast instanceof ng.Call && ast.receiver instanceof ng.PropertyRead && own(ast.receiver.receiver))
+      return member(ast.receiver.name);
+    if (ast instanceof ng.PropertyRead && own(ast.receiver)) return member(ast.name);
+    miss('is an expression the check cannot follow');
+  }
+
+  /** Reads every class position of a template. `base` is the template's offset in `file`, or -1. */
+  template(
+    template: string,
+    file: string,
+    fileText: string,
+    base: number,
+    owner: ts.ClassLikeDeclaration | undefined,
+    where: string,
+    at: number,
+  ): void {
+    const parsed = ng.parseTemplate(template, file, { preserveWhitespaces: true });
+    if (parsed.errors?.length) {
+      this.miss(file, fileText, at, where, `does not parse as an Angular template: ${parsed.errors[0]!.msg}`);
+      return;
+    }
+    const reader = this;
+    const offset = (span: ng.ParseSourceSpan | undefined) => (base >= 0 && span ? base + span.start.offset : -1);
+    const attributes = (list: readonly ng.TmplAstTextAttribute[]) => {
+      for (const attribute of list) {
+        if (!CLASS_ATTRIBUTE.test(attribute.name) || !attribute.valueSpan) continue;
+        reader.add(file, fileText, attribute.value, offset(attribute.valueSpan), where, offset(attribute.sourceSpan));
+      }
+    };
+    const inputs = (list: readonly ng.TmplAstBoundAttribute[]) => {
+      for (const input of list) {
+        const start = offset(input.sourceSpan);
+        if (input.type === ng.BindingType.Class) {
+          const key = offset(input.keySpan);
+          const found = key >= 0 ? fileText.indexOf(input.name, key) : -1;
+          const inKey = found >= 0 && input.keySpan && found < key + input.keySpan.toString().length;
+          reader.add(file, fileText, input.name, inKey ? found : -1, where, start >= 0 ? start : at);
+        } else if (CLASS_ATTRIBUTE.test(input.name) && input.type !== ng.BindingType.Style) {
+          reader.expression(input.value, file, fileText, base, owner, where, start >= 0 ? start : at);
+        }
+      }
+    };
+    class Visitor extends ng.TmplAstRecursiveVisitor {
+      override visitElement(element: ng.TmplAstElement): void {
+        attributes(element.attributes);
+        inputs(element.inputs);
+        super.visitElement(element);
+      }
+      override visitTemplate(node: ng.TmplAstTemplate): void {
+        attributes(node.attributes);
+        inputs(node.inputs);
+        super.visitTemplate(node);
+      }
+      override visitContent(content: ng.TmplAstContent): void {
+        attributes(content.attributes);
+        super.visitContent(content);
+      }
+    }
+    ng.tmplAstVisitAll(new Visitor(), parsed.nodes);
+  }
+
+  /** A `@Component` or `@Directive` config: its host bindings and its template. */
+  decorator(config: ts.ObjectLiteralExpression, owner: ts.ClassDeclaration, skip: Set<ts.Node>): void {
+    const name = owner.name?.text ?? 'class';
+    const literalBase = (node: ts.StringLiteral | ts.NoSubstitutionTemplateLiteral) =>
+      this.text.slice(node.getStart() + 1, node.end - 1) === node.text ? node.getStart() + 1 : -1;
+    for (const member of config.properties) {
+      if (!ts.isPropertyAssignment(member)) continue;
+      const key = isString(member.name) ? member.name.text : member.name.getText();
+      // `template: SHARED` names a top-level const that two parts render.
+      const named = ts.isIdentifier(member.initializer) ? this.resolve(member.initializer.text, member) : undefined;
+      const shared = named && typeof named !== 'string' && ts.isVariableDeclaration(named) ? named.initializer : undefined;
+      const value = key === 'template' && shared ? shared : member.initializer;
+      if (key === 'host' && ts.isObjectLiteralExpression(value)) {
+        for (const binding of value.properties) {
+          if (!ts.isPropertyAssignment(binding)) continue;
+          const bound = isString(binding.name) ? binding.name.text : binding.name.getText();
+          const toggled = /^\[class\.(.+)\]$/.exec(bound);
+          if (toggled && isString(binding.name)) {
+            skip.add(binding.name);
+            this.add(this.file, this.text, toggled[1]!, binding.name.getStart() + 1 + '[class.'.length, `host of ${name}`, binding.name.getStart());
+          }
+          if (bound !== 'class' && bound !== '[class]' && bound !== '[attr.class]') {
+            if (isString(binding.initializer)) skip.add(binding.initializer);
+            continue;
+          }
+          if (!isString(binding.initializer)) {
+            this.miss(this.file, this.text, binding.getStart(), binding.getText(), 'is a host class binding that is not one string');
+            continue;
+          }
+          skip.add(binding.initializer);
+          if (bound === 'class') {
+            this.literal(binding.initializer, `host of ${name}`);
+            continue;
+          }
+          const base = literalBase(binding.initializer);
+          const wrapped = `${HOST_PREFIX}${binding.initializer.text.replaceAll('"', "'")}"></i>`;
+          const parsed = ng.parseTemplate(wrapped, this.file);
+          const input = (parsed.nodes[0] as ng.TmplAstElement | undefined)?.inputs?.[0];
+          if (parsed.errors?.length || !input) {
+            this.miss(this.file, this.text, binding.getStart(), binding.getText(), 'is a host class binding that does not parse');
+            continue;
+          }
+          this.expression(input.value, this.file, this.text, base >= 0 ? base - HOST_PREFIX.length : -1, owner, `host of ${name}`, binding.getStart());
+        }
+      } else if (key === 'template') {
+        if (!isString(value)) {
+          this.miss(this.file, this.text, value.getStart(), 'template', `of ${name} is not one string, so its classes cannot be read`);
+          continue;
+        }
+        skip.add(value);
+        this.template(value.text, this.file, this.text, literalBase(value), owner, `the template of ${name}`, value.getStart());
+      } else if (key === 'templateUrl' && isString(value)) {
+        skip.add(value);
+        const path = join(dirname(this.file), value.text);
+        const html = this.read(path);
+        if (html === undefined) this.miss(this.file, this.text, value.getStart(), value.text, 'is a templateUrl that does not exist');
+        else this.template(html, path, html, 0, owner, `the template of ${name}`, 0);
+      } else if (isString(value)) {
+        skip.add(value); // selector, exportAs and the like
+      }
+    }
+  }
+}
+
+/** The `.ts` file that owns an `.html` template through `templateUrl`, when it sits beside it. */
+export function ownerOf(path: string, read: Read): string | undefined {
+  if (!path.endsWith('.html')) return undefined;
+  const beside = path.replace(/\.html$/, '.ts');
+  const name = path.split('/').pop()!;
+  return read(beside)?.includes(name) ? beside : undefined;
+}
+
+/** Every class token of one source file. `path` is from the repo root. */
+export function extract(path: string, read: Read): Extracted {
+  const text = read(path);
+  if (text === undefined) throw new Error(`${path} does not exist.`);
+  const reader = new Reader(path, text, read);
+
+  if (path.endsWith('.html')) {
+    reader.template(text, path, text, 0, undefined, 'the template', 0);
+    return { tokens: reader.tokens, positions: reader.positions, unread: reader.unread, loose: [] };
+  }
+
+  const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+  const skip = new Set<ts.Node>();
+  const visit = (node: ts.Node): void => {
+    if (ts.isImportDeclaration(node)) return;
+    if (ts.isCallExpression(node)) {
+      const callee = node.expression.getText();
+      if (CLASS_FUNCTIONS.has(callee) || callee === 'cva') return reader.collect(node);
+    }
+    if (ts.isClassDeclaration(node)) {
+      for (const decorator of ts.getDecorators(node) ?? []) {
+        const call = decorator.expression;
+        if (!ts.isCallExpression(call) || !['Component', 'Directive'].includes(call.expression.getText())) continue;
+        const config = call.arguments[0];
+        if (config && ts.isObjectLiteralExpression(config)) reader.decorator(config, node, skip);
+      }
+    }
+    node.forEachChild(visit);
+  };
+  visit(source);
+  return {
+    tokens: reader.tokens,
+    positions: reader.positions,
+    unread: reader.unread,
+    loose: reader.loose(source, skip),
+  };
+}

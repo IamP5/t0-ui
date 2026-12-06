@@ -1,0 +1,189 @@
+---
+name: verify-component
+description: Verifies one t0-ui registry component with one command, `pnpm exec tsx scripts/verify.ts <name>`, and explains how to write the rules it runs. Covers four rule kinds - text contrast (K1), class tokens that compile (K2), the contract of every part under every combination of inputs (K3), and every reachable keyboard and pointer state of the composed component (K4) - plus part coverage against shadcn. Use when adding or changing anything under projects/registry/src/ui, when porting a shadcn component, when a `*.verify.spec.ts` fails, and before handing off a component.
+---
+
+# Verify a component
+
+One command checks one component. It passes only when every rule kind the component needs is present, holds, and (with `--prove`) has been seen to fail on a broken copy of the real part.
+
+```bash
+pnpm exec tsx scripts/verify.ts <name>            # every rule of one component, 5 to 10 seconds
+pnpm exec tsx scripts/verify.ts <name> --prove    # also break it on purpose, about a second more
+```
+
+`<name>` is the folder under `projects/registry/src/ui/`. A shadcn name whose port lives in another folder works too: `dropdown-menu` resolves to `menu` through `menu.meta.json`.
+
+"Formal" here means each rule checks every case in a stated scope, and its pass line says the scope and the bound. None of this is a proof or a model checker run on the TypeScript: no verifier runs on these sources, so the rules run the real parts.
+
+## The four rule kinds
+
+| Kind | Property | Harm when it breaks | Where the rule lives | Scope of a pass |
+| ---- | -------- | ------------------- | -------------------- | --------------- |
+| K1 text contrast | Every text color a part draws reaches 4.5:1 on the surface under it | People cannot read the text | `verification/text-contrast/model/<name>.ts`. Its own skill: `verify-text-contrast` | Every built-in palette, light and dark, every variant and state combination |
+| K2 class tokens | Every class token the component writes compiles to CSS under the real stylesheet | A typo such as `itmes-center` or `text-brand` draws nothing and no test fails | Nothing to write. `verification/class-tokens/check.ts` reads the sources | Every token in every class position of the folder, its demo and its lab. No bound |
+| K3 contract | For every combination of the finite inputs, each part has its role, accessible name, `data-slot`, attributes and classes | A variant draws as another, an input is not forwarded, a control has no name | `projects/registry/src/ui/<name>/<name>.verify.spec.ts` | The full product of the axes you list. No bound. First render in jsdom |
+| K4 states | In every state the composed component can reach by keys and clicks, focus and ARIA invariants hold and the page agrees with a small reference model | Focus lost or trapped, a popup that does not close, `aria-expanded` that lies | The same spec file | Every state reachable with the steps you list from your fixture, to depth 8 and 400 states unless you say otherwise. jsdom |
+
+**Which kinds apply.** `projects/registry/shadcn-map.json` lists them per shadcn name under `rules`. The first line of `verify <name>` prints them. K4 is asked of every component that opens, closes, selects, or moves focus. A folder that is not a shadcn name needs K2 and K3. K1 also runs whenever `verification/text-contrast/model/<name>.ts` exists.
+
+## Add the rules for a component
+
+`verify <name>` also runs the steps every component needs, so have these in place first: `<name>.ts` and `<name>.spec.ts` in the folder, `<name>.meta.json`, `projects/docs/src/app/examples/<name>-demo.ts` and `<name>-lab.ts`, and for K1 `verification/text-contrast/model/<name>.ts`. Run `verify <name>` early: each missing piece is one line that says what to add.
+
+Create `projects/registry/src/ui/<name>/<name>.verify.spec.ts`. Copy `button/button.verify.spec.ts` for K3 alone, `dialog/dialog.verify.spec.ts` for K3 and K4. The helpers are in `projects/registry/testing/`. Start the file with the property and the harm, one sentence each.
+
+### K3
+
+```ts
+import { attrs, forkPart, withHost } from '../../../testing/mount';
+import { catches, holds } from '../../../testing/rule';
+import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
+
+const axes = {
+  variant: [undefined, ...allOf<BadgeVariant>()(['default', 'secondary', 'outline'])],
+  userClass: [undefined, 'px-9'],
+} as const;
+type Inputs = Combination<typeof axes>;
+const template = (inputs: Inputs) => `<span t0Badge ${attrs({ variant: inputs.variant, class: inputs.userClass })}>New</span>`;
+const parts = ({ variant = 'default', userClass }: Inputs): PartContract[] => [
+  { part: 'Badge', selector: '[data-slot="badge"]', slot: 'badge', attributes: { 'data-variant': variant },
+    classes: cn(badgeVariants({ variant }), userClass).split(' ') },
+];
+
+it('K3: holds its contract for every combination of inputs', async ({ task }) => {
+  holds(task, await checkVariants({ component: 'badge', axes, imports: [Badge], template, parts }));
+});
+```
+
+- List every finite input as an axis, with `undefined` for "not set". `allOf<Union>()([...])` stops compiling when the cva gains or loses a value, so the product cannot go stale.
+- `parts` says what each part must look like in that combination. Give `role` and `name` for every part that has a role: a plain `span` has none, a link or button does. Fields are in `PartContract` in `testing/variants.ts`: `role`, `name`, `slot`, `attributes` (`null` means absent), `classes`, `absent`, `count`.
+- Give one `checkVariants` call per group of parts whose inputs vary together. The product of all axes is rendered, so keep unrelated axes in separate calls: 7 x 9 x 2 x 2 x 2 = 504 renders take half a second.
+- `pattern: 'dialog'` (or another name ui-sdk's `checkPattern` knows) adds the WAI-ARIA pattern check to each combination.
+- `prepare` runs after the render, for a part that shows only once opened.
+
+### K4
+
+```ts
+import { COMMON } from '../../../testing/invariants';
+import { click, explore, press, type Model } from '../../../testing/explore';
+import { mount } from '../../../testing/mount';
+
+const result = await explore({
+  component: 'dialog',
+  mount: () => mount(fixture, imports),
+  start: [press('Tab'), press('Tab')],          // put focus on the trigger
+  steps: [press('Enter'), press('Escape'), press('Tab'), click('Cancel', control('Cancel'))],
+  invariants: [...COMMON, openDialogIsNamed],
+  model,
+});
+holds(task, result);
+```
+
+- The explorer mounts the fixture fresh for every (state, step) pair and replays the shortest path, on a fake clock. Two states are the same when `ariaSnapshot` prints the same text: roles, state attributes, what ARIA references point to, values, and where focus is.
+- **Steps** are the alphabet: `press`, `click`, `hover`, `unhover`, `clickOutside`, `wait(ms)`. List every key the WAI-ARIA pattern names for the component, and every control a pointer can reach. A `wait` step makes a delay (a tooltip, a typeahead reset) a state.
+- **Invariants.** `COMMON` in `testing/invariants.ts` holds for any component. Add the component's own in the spec, in the same shape (`openDialogIsNamed` in the dialog spec).
+- **Model.** A few lines that say what the component should do, written from the WAI-ARIA pattern and the ui-sdk docs, not from the DOM: `initial`, `next(state, stepName)`, and `view(body)` that reads the same shape from the page. The explorer compares them after every step. Without a model the rule checks invariants only, and its pass line says so by leaving out "agreement with the reference model".
+- **Keep the state space finite.** A text input that accepts typing makes unbounded states: make it `readonly` in the fixture, or leave character keys out of the steps. If the search reaches the bound, `holds` fails with `did not finish`. Shrink the fixture or the steps. Raise `bound` only with a comment that says why.
+- jsdom has no layout. A click on an element a backdrop would cover is possible there, so guard such a step with a `find` that returns `null` while the popup is open, as the dialog spec does.
+
+### Fail proofs
+
+Each kind needs one test or more whose title starts with `catches a broken`. It runs the same rule on a fork of a real part and ends in `catches(task, result, /the failure you expect/)`.
+
+```ts
+it('catches a broken class binding: a Badge that does not bind its classes to the host', async ({ task }) => {
+  const Broken = forkPart(Badge, withHost('[class]', undefined));
+  catches(task, await checkVariants({ component: 'badge', axes, imports: [Broken], template, parts }),
+    /variant=secondary, .*lacks the class bg-secondary/);
+});
+```
+
+`forkPart(part, change)` copies the real part: same constructor, members, selector and decorator config, with one thing changed. Changes in `testing/mount.ts`: `withoutInput`, `withoutOutput`, `withoutHostDirective`, `withHost`, `withTemplate`. Use `swap(imports, Real, Broken)` when the imports are a list. Break the part the way the property guards against: an input not forwarded, a ui-sdk directive not composed, a host binding dropped. Never break the fixture, the contract, the model or an invariant: `catches` refuses a run that rendered no fork, and `holds` refuses one that did.
+
+K1 proofs are the `mutations` in `verification/text-contrast/model/<name>.ts` (see `verify-text-contrast`). K2 needs none written: `--prove` breaks every token of the component in turn, in memory, and requires each to be reported.
+
+## Read the result
+
+Each step prints `PASS`, `FAIL`, `OUT OF STEP` or `SKIP`, then what it covered or found. The last line and the exit code give the verdict.
+
+| Last line | Exit | Meaning |
+| --------- | ---- | ------- |
+| `VERIFIED <name> in Ns: …` | 0 | Every step passed. The lines above say what each covered |
+| `FAILED <name> …` | 1 | A rule found a defect, a required rule kind is missing, or a part is not covered |
+| `OUT OF STEP <name> …` | 2 | A rule or the harness lost track of the code. No result of that step is valid |
+
+A K3 failure names the part, the combination and the difference: `Button [variant=outline, size=sm, …]: data-variant is "default", expected "outline"`. A K4 failure names the invariant or `reference model`, what the page shows, and the steps from a fresh mount: `steps: press Enter -> click Cancel`. Replay those steps by hand in `pnpm start` on the component's docs page to see it.
+
+## Real defect or harness error
+
+**Harness errors. Fix the rule or report the harness, never the component.**
+
+- `OUT OF STEP` on any step.
+- A message that starts with `HARNESS:`. It says what the helper could not do: a break that changes nothing, a part with no decorator config, a contract with a name and no role.
+- `NONDETERMINISTIC`: replaying the same steps gave two different pages. Something in the fixture is not on the fake clock or keeps state between mounts. Report it with the trace. It is not a pass and not a component defect.
+- `did not finish`: the K4 search hit its bound. The fixture or the steps make too many states.
+- `does not render: NG0…` in a K3 failure of a fork: the break removed something Angular needs to build the part. Pick a smaller break.
+- `the broken fork was NOT caught`: the rule cannot see that break. Strengthen the rule (add the attribute, the invariant or the model transition), or pick a break the property is about. Do not delete the proof.
+- K2 `OUT OF STEP: cannot follow …`: a class position holds an expression the reader cannot follow. Write the classes as a literal, a `cn()` call, a const or a lookup table. Only if that is not possible, excuse it with the reason in `verification/class-tokens/allow/<name>.ts` (shapes in `verification/class-tokens/model.ts`).
+
+**Real defects. Report them. Fix the component only if that is your task.**
+
+- K1 `NEW`: a text color below 4.5:1. Judge and record it as the `verify-text-contrast` skill says. Never record it to get a pass.
+- K2 `DEAD`: the token compiles to nothing. A marker class with no CSS on purpose goes in `allow/<name>.ts` with why.
+- A K3 failure on the real part where the contract is what shadcn and the ui-sdk docs say.
+- A K4 violation on the real parts. First check the model against the WAI-ARIA pattern: if the model is wrong, fix the model and say so. If the page is wrong, it is a defect. A defect in ui-sdk behavior is still a finding: report it with the trace, and do not weaken the invariant or the model to pass.
+- `NOT COVERED` in part coverage.
+- `no K3 rule` / `no K4 fail proof`: the work is not done.
+
+Do not make a failure pass by removing an axis value, a step, an invariant or a model transition. If a property truly does not apply, say why in the spec next to where it is left out.
+
+## Part coverage
+
+`projects/registry/shadcn-map.json` lists, for each of the 62 shadcn names, the names its React file exports and its cva variant values. It is a coverage map, not a naming authority: parts keep ui-sdk names (`TabsTab`, `DialogBackdrop`, `MenuItem`). Each shadcn export must have one of:
+
+1. a local export of the same name;
+2. a mapping in `shadcnNames` in `<name>.meta.json`. A row that lists the same number of backticked names on both sides pairs them in order, and a pair also maps by prefix: `` `DropdownMenu` `` to `` `t0Menu` `` covers `DropdownMenuItem` by `MenuItem`;
+3. a recorded reason: a row whose `shadcn` text names the export in backticks, and whose `t0` text says what to use, or why there is none. For a variant value, name `` `axis=value` ``.
+
+```json
+"shadcnNames": [{ "shadcn": "`TabsTrigger`, `TabsContent`", "t0": "`t0TabsTab`, `t0TabsPanel`" }]
+```
+
+These rows also become the "names that differ from shadcn/ui" table in the agent guide, so write them for a reader.
+
+## Other commands
+
+```bash
+pnpm exec tsx scripts/verify.ts --paths <files, folders or globs>   # K2 and the specs there, for code outside src/ui
+pnpm exec tsx scripts/verify.ts                                     # every component, every test, coverage
+pnpm exec tsx scripts/verify.ts --expect-all                        # the same, and fail while a shadcn name has no folder
+T0_SHARED=1 pnpm exec tsx scripts/verify.ts <name>                  # skip the demo render and the registry dry build
+pnpm exec tsx verification/class-tokens/check.ts --only <name> --tokens   # list every class token K2 read
+```
+
+Use `T0_SHARED=1` when another worker's half-done component breaks the docs build or the registry build: those two steps compile every component. Run without it before you hand off.
+
+Tool versions come from `pnpm-lock.yaml`. Nothing here needs a browser or the network.
+
+## What a pass does not cover
+
+- Painted style, layout, positioning, collision, the top layer, scroll lock, real focus rings, CSS that hides, and frames inside an animation. jsdom has none of these. "Hidden" means the `hidden` attribute, `inert` or `aria-hidden="true"`.
+- K3: the first render only, and only the axes and attributes the contract lists.
+- K4: only states reachable with the listed steps from the one fixture. Pointer steps are clicks and hovers on listed elements, not drags or touch. Screen reader announcements are not read, only roles, names and states.
+- K2: classes an app passes in at run time, and whether a token's CSS is the CSS meant.
+- Right to left, server rendering and hydration.
+
+## Coverage record and sync point
+
+| Part of the harness | Describes | In |
+| ------------------- | --------- | -- |
+| `verification/class-tokens/extract.ts` | Where class tokens are written: `cn`, `clsx`, `twMerge`, `cva`, host and template `class` bindings, the consts and tables they name | `projects/registry/src/ui/*/*.ts`, `projects/registry/src/lib`, `projects/docs/src/app/examples/*-demo.ts` and `*-lab.ts` |
+| `verification/class-tokens/stylesheet.ts` | The stylesheet a registry file and a docs file compile under | `projects/registry/src/styles/{theme,motion,typeset}.css`, `projects/docs/src/styles.css`, Tailwind 4.3.5 |
+| `forkPart` in `projects/registry/testing/mount.ts` | The decorator config the JIT test build keeps on a class (`decorators`, `propDecorators`) | Angular 22.3 under `ng test registry` |
+| `ariaSnapshot`, `SETTLE_MS` in `testing/explore.ts` | The state attributes ui-sdk sets and the timers it schedules after an event | `@ui-sdk/angular` 0.1.0-beta.24 |
+| `COMMON` in `testing/invariants.ts` | Focus and ARIA rules of the WAI-ARIA patterns | every composed component |
+| `<name>.verify.spec.ts` | One component's contract, fixture, steps and model | `projects/registry/src/ui/<name>/*.ts` |
+| `judge`, `cover` in `scripts/verify.ts` | Which kinds a component needs and which shadcn parts it covers | `projects/registry/shadcn-map.json`, `<name>.meta.json` |
+
+Last confirmed against the code at commit `12e8a16`, with the harness files added on top of it, on 2026-12-06. When Angular, `@ui-sdk/angular` or Tailwind changes version, or a row's files change shape, rerun `pnpm exec tsx scripts/verify.ts --prove` and `pnpm exec tsx verification/class-tokens/check.ts --prove`, re-read the row against the code, and only then move this commit forward. A `<name>.verify.spec.ts` is kept in step by its own component: change the part, rerun `verify <name> --prove`, and update the contract or the model in the same change.

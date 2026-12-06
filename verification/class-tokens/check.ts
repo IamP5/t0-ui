@@ -1,0 +1,388 @@
+// Checks that every class token a source file writes produces CSS under the real stylesheet.
+// A token that compiles to nothing, such as a typo `text-brand` or `itmes-center`, draws nothing
+// and no test fails.
+//
+//   pnpm exec tsx verification/class-tokens/check.ts                    every component, and lib
+//   pnpm exec tsx verification/class-tokens/check.ts --only <name>      one component, its demo and lab
+//   pnpm exec tsx verification/class-tokens/check.ts --paths <glob>...  any .ts and .html files
+//   pnpm exec tsx verification/class-tokens/check.ts --tokens           also list every token read
+//   pnpm exec tsx verification/class-tokens/check.ts --prove            break every token in turn, in
+//                                                                       memory, and require each to be caught
+//
+// Exit 0: every token compiles. Exit 1: a token compiles to nothing, or `--prove` missed a break.
+// Exit 2: the check does not describe the code, so no result is valid.
+import { existsSync, globSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { extract, ownerOf, type Read, type Token } from './extract';
+import type { Allow, AllowFile, Mutation, NotClasses, Unfollowed } from './model';
+import { docsSheet, registrySheet, sheetFor, type Sheet } from './stylesheet';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, '../..');
+const ALLOW_DIR = join(HERE, 'allow');
+const UI_DIR = 'projects/registry/src/ui';
+const LIB_DIR = 'projects/registry/src/lib';
+const EXAMPLES_DIR = 'projects/docs/src/app/examples';
+
+export type Outcome = 'PASS' | 'FAIL' | 'OUT OF STEP';
+export const EXIT: Readonly<Record<Outcome, number>> = { PASS: 0, FAIL: 1, 'OUT OF STEP': 2 };
+
+export interface Dead {
+  readonly file: string;
+  readonly line: number;
+  readonly token: string;
+  readonly start: number;
+  readonly where: string;
+}
+
+export interface Result {
+  readonly outcome: Outcome;
+  readonly files: readonly string[];
+  readonly tokens: readonly Token[];
+  readonly positions: number;
+  readonly dead: readonly Dead[];
+  readonly problems: readonly string[];
+}
+
+interface Sheets {
+  readonly registry: Sheet;
+  readonly docs: Sheet;
+}
+
+const fromDisk: Read = (path) => {
+  const full = join(ROOT, path);
+  return existsSync(full) && statSync(full).isFile() ? readFileSync(full, 'utf8') : undefined;
+};
+
+const isSource = (path: string) =>
+  (path.endsWith('.ts') && !path.endsWith('.spec.ts') && !path.endsWith('.test.ts') && !path.endsWith('.d.ts')) ||
+  path.endsWith('.html');
+
+function walk(dir: string): string[] {
+  if (!existsSync(join(ROOT, dir))) return [];
+  return readdirSync(join(ROOT, dir), { withFileTypes: true })
+    .flatMap((entry) => (entry.isDirectory() ? walk(`${dir}/${entry.name}`) : [`${dir}/${entry.name}`]))
+    .sort();
+}
+
+const componentNames = () =>
+  readdirSync(join(ROOT, UI_DIR), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+
+/** One component: its folder, and the demo and lab the same unit writes. */
+function componentFiles(name: string): string[] {
+  const docs = [`${EXAMPLES_DIR}/${name}-demo.ts`, `${EXAMPLES_DIR}/${name}-lab.ts`];
+  return [...walk(`${UI_DIR}/${name}`), ...docs.filter((path) => existsSync(join(ROOT, path)))].filter(isSource);
+}
+
+/** The files that paths, folders and globs name, kept when `keep` says so. Paths are relative to the repo root. */
+export function pathFiles(patterns: readonly string[], keep: (path: string) => boolean = isSource): string[] {
+  const found = new Set<string>();
+  for (const pattern of patterns) {
+    const relative = resolve(ROOT, pattern).slice(ROOT.length + 1);
+    const full = join(ROOT, relative);
+    const hits =
+      existsSync(full) && statSync(full).isDirectory()
+        ? walk(relative)
+        : existsSync(full)
+          ? [relative]
+          : globSync(relative, { cwd: ROOT }).flatMap((hit) =>
+              statSync(join(ROOT, hit)).isDirectory() ? walk(hit) : [hit],
+            );
+    for (const hit of hits) if (keep(hit)) found.add(hit.split('\\').join('/'));
+  }
+  return [...found].sort();
+}
+
+export async function loadAllowFiles(): Promise<AllowFile[]> {
+  if (!existsSync(ALLOW_DIR)) return [];
+  const files: AllowFile[] = [];
+  for (const entry of readdirSync(ALLOW_DIR).sort()) {
+    if (!entry.endsWith('.ts')) continue;
+    const at = `verification/class-tokens/allow/${entry}`;
+    const exported: Record<string, unknown> = await import(pathToFileURL(join(ALLOW_DIR, entry)).href);
+    const list = <T>(key: string, fields: readonly string[]): readonly T[] => {
+      const value = exported[key];
+      if (value === undefined) return [];
+      const shaped =
+        Array.isArray(value) &&
+        value.every((item) => fields.every((field) => typeof (item as Record<string, unknown>)[field] === 'string'));
+      if (!shaped) throw new Error(`${at}: ${key} must be an array of { ${fields.join(', ')} }, all strings.`);
+      return value as readonly T[];
+    };
+    files.push({
+      name: entry.slice(0, -'.ts'.length),
+      allow: list<Allow>('allow', ['file', 'token', 'why']),
+      notClasses: list<NotClasses>('notClasses', ['file', 'text', 'why']),
+      unfollowed: list<Unfollowed>('unfollowed', ['file', 'text', 'why']),
+      mutations: list<Mutation>('mutations', ['name', 'file', 'find', 'replace']),
+    });
+  }
+  return files;
+}
+
+/** Whether a string no class position reached reads as a class list: two or more tokens, all compiling. */
+function readsAsClasses(text: string, sheet: Sheet): boolean {
+  const tokens = text.split(/\s+/).filter(Boolean);
+  return tokens.length >= 2 && tokens.every((token) => sheet.kind(token) !== undefined);
+}
+
+export function run(files: readonly string[], sheets: Sheets, allowFiles: readonly AllowFile[], read: Read = fromDisk): Result {
+  const scope = new Set(files);
+  const tokens: Token[] = [];
+  const dead: Dead[] = [];
+  const problems: string[] = [];
+  let positions = 0;
+  const used = new Set<object>();
+  const excuse = <T extends { file: string }>(list: readonly T[], match: (entry: T) => boolean) => {
+    const found = list.find(match);
+    if (found) used.add(found);
+    return found !== undefined;
+  };
+  const allow = allowFiles.flatMap((file) => file.allow);
+  const notClasses = allowFiles.flatMap((file) => file.notClasses);
+  const unfollowed = allowFiles.flatMap((file) => file.unfollowed);
+
+  for (const path of files) {
+    // An .html template is read through the .ts that names it, where its bindings can be followed.
+    const owner = ownerOf(path, read);
+    if (owner && scope.has(owner)) continue;
+    const found = extract(owner ?? path, read);
+    positions += found.positions;
+    for (const token of found.tokens) {
+      tokens.push(token);
+      if (sheets[sheetFor(token.file)].kind(token.token) !== undefined) continue;
+      if (excuse(allow, (entry) => entry.file === token.file && entry.token === token.token)) continue;
+      dead.push({ file: token.file, line: token.line, token: token.token, start: token.start, where: token.where });
+    }
+    for (const miss of found.unread) {
+      if (excuse(unfollowed, (entry) => entry.file === miss.file && entry.text === miss.text)) continue;
+      problems.push(
+        `${miss.file}:${miss.line}: \`${miss.text}\` ${miss.why}. Write it in a shape the check reads, or excuse it in verification/class-tokens/allow/<name>.ts under \`unfollowed\` with this exact text.`,
+      );
+    }
+    for (const loose of found.loose) {
+      if (!readsAsClasses(loose.text, sheets[sheetFor(loose.file)])) continue;
+      if (excuse(notClasses, (entry) => entry.file === loose.file && entry.text === loose.text)) continue;
+      problems.push(
+        `${loose.file}:${loose.line}: the string '${loose.text}' reads as a list of classes and is in no place the check reads. Pass it through cn(), or excuse it in verification/class-tokens/allow/<name>.ts under \`notClasses\`.`,
+      );
+    }
+  }
+
+  for (const file of allowFiles) {
+    for (const entry of [...file.allow, ...file.notClasses, ...file.unfollowed]) {
+      if (!scope.has(entry.file) || used.has(entry)) continue;
+      const what = 'token' in entry ? `the token ${entry.token}` : `'${entry.text}'`;
+      problems.push(
+        `verification/class-tokens/allow/${file.name}.ts excuses ${what} in ${entry.file}, and the check no longer reports it. Delete the entry.`,
+      );
+    }
+  }
+
+  const outcome: Outcome = problems.length > 0 ? 'OUT OF STEP' : dead.length > 0 ? 'FAIL' : 'PASS';
+  return { outcome, files, tokens, positions, dead, problems };
+}
+
+const SCOPE =
+  'Scope: every string in cn(), clsx(), twMerge() and cva(), every class, [class], [class.x] and [ngClass] in a host binding or template, and every const, member and table they name. Bound: none, every token is compiled.';
+const LEFT_OUT =
+  'Not covered: classes an app passes in at run time, whether the CSS a token compiles to is the CSS meant, and a single class token written outside those places.';
+
+function report(result: Result, label: string, sheets: Sheets, listTokens: boolean): number {
+  if (listTokens) {
+    for (const token of result.tokens) {
+      const kind = sheets[sheetFor(token.file)].kind(token.token) ?? 'DEAD';
+      console.log(`  ${kind.padEnd(8)} ${token.file}:${token.line}  ${token.token}  (${token.where})`);
+    }
+    console.log('');
+  }
+  if (result.problems.length > 0) {
+    console.log(`OUT OF STEP: the check does not describe the code (${result.problems.length}):`);
+    for (const problem of result.problems) console.log(`  ${problem}`);
+    console.log('');
+  }
+  if (result.dead.length > 0) {
+    console.log(`DEAD (${result.dead.length}): these class tokens compile to no CSS.`);
+    for (const dead of result.dead) {
+      console.log(`  ${dead.file}:${dead.line}  ${dead.token}`);
+      console.log(`    in ${dead.where}, under ${sheets[sheetFor(dead.file)].describe}`);
+    }
+    console.log('');
+  }
+  const used = [...new Set(result.files.map(sheetFor))].map((kind) => sheets[kind].describe);
+  const count = `${result.tokens.length} class tokens in ${result.positions} class positions of ${result.files.length} files (${label})`;
+  if (result.outcome === 'PASS') {
+    console.log(`PASS: ${count} all compile under ${used.join(' and ')}.`);
+    console.log(`  ${SCOPE}`);
+    console.log(`  ${LEFT_OUT}`);
+  } else if (result.outcome === 'FAIL') {
+    console.log(`FAIL: ${result.dead.length} of ${count} compile to nothing.`);
+  } else {
+    console.log('OUT OF STEP: no result is valid until the lines above are fixed.');
+  }
+  return EXIT[result.outcome];
+}
+
+// ---- Prove -------------------------------------------------------------------------------
+
+const BREAK = 'zz-';
+
+function prove(files: readonly string[], label: string, sheets: Sheets, allowFiles: readonly AllowFile[]): number {
+  console.log(
+    `class-tokens --prove: each break is made in a copy of the source in memory. No file changes.\n` +
+      `Every token the check reads is broken in turn by writing ${BREAK} before it, and the check must report that token.`,
+  );
+  const base = run(files, sheets, allowFiles);
+  if (base.outcome === 'OUT OF STEP') {
+    console.log(`NOT PROVED: the check is OUT OF STEP on the unbroken source. Run it without --prove.`);
+    return 2;
+  }
+  const baseDead = new Set(base.dead.map((dead) => `${dead.file}:${dead.start}:${dead.token}`));
+  const baseProblems = new Set(base.problems);
+  let caught = 0;
+  let total = 0;
+  let unplaced = 0;
+  const missed: string[] = [];
+  const texts = new Map<string, string>();
+  const textOf = (path: string) => {
+    if (!texts.has(path)) texts.set(path, fromDisk(path) ?? '');
+    return texts.get(path)!;
+  };
+
+  const perFile = new Map<string, { caught: number; total: number }>();
+  for (const token of base.tokens) {
+    if (token.start < 0) {
+      unplaced++;
+      continue;
+    }
+    total++;
+    const tally = perFile.get(token.file) ?? { caught: 0, total: 0 };
+    perFile.set(token.file, tally);
+    tally.total++;
+    const text = textOf(token.file);
+    const broken = text.slice(0, token.start) + BREAK + text.slice(token.start);
+    const read: Read = (path) => (path === token.file ? broken : fromDisk(path));
+    const owner = ownerOf(token.file, fromDisk);
+    const scope = owner && files.includes(owner) ? [owner] : [token.file];
+    const result = run(scope, sheets, [], read);
+    const hit = result.dead.some((dead) => dead.file === token.file && dead.start === token.start && dead.token === BREAK + token.token);
+    if (hit) {
+      caught++;
+      tally.caught++;
+    } else {
+      missed.push(`${token.file}:${token.line}: ${BREAK}${token.token} in ${token.where} was not reported`);
+    }
+  }
+  for (const [file, tally] of [...perFile].sort()) {
+    console.log(`  ${tally.caught === tally.total ? 'caught    ' : 'NOT CAUGHT'}  ${file}: ${tally.caught}/${tally.total} broken tokens reported`);
+  }
+  if (unplaced > 0)
+    console.log(`  ${unplaced} tokens sit in strings with escapes or in class maps, where the break cannot be placed. They are checked, not broken.`);
+
+  const scope = new Set(files);
+  for (const file of allowFiles) {
+    for (const mutation of file.mutations) {
+      if (!scope.has(mutation.file)) continue;
+      total++;
+      const label = `${file.name}: ${mutation.name}`;
+      const text = textOf(mutation.file);
+      const count = mutation.find === '' ? 0 : text.split(mutation.find).length - 1;
+      if (count !== 1) {
+        missed.push(`${label}: its find text occurs ${count} times in ${mutation.file}, not once`);
+        console.log(`  NOT CAUGHT  ${label}`);
+        continue;
+      }
+      const broken = text.replace(mutation.find, () => mutation.replace);
+      const result = run(files, sheets, allowFiles, (path) => (path === mutation.file ? broken : fromDisk(path)));
+      const dead = result.dead.find((entry) => !baseDead.has(`${entry.file}:${entry.start}:${entry.token}`));
+      const problem = result.problems.find((entry) => !baseProblems.has(entry));
+      if (dead || problem) {
+        caught++;
+        console.log(`  caught      ${label} -> ${dead ? `DEAD ${dead.token} at ${dead.file}:${dead.line}` : `OUT OF STEP: ${problem}`}`);
+      } else {
+        missed.push(`${label}: the broken copy has no dead token and no problem the source does not have`);
+        console.log(`  NOT CAUGHT  ${label}`);
+      }
+    }
+  }
+
+  if (total === 0) {
+    console.log(`\nPROVED 0/0: ${label} writes no class token, so there is nothing to break.`);
+    return 0;
+  }
+  if (caught === total) {
+    console.log(`\nPROVED ${caught}/${total} (${label})`);
+    return 0;
+  }
+  console.log(`\nNOT PROVED: ${caught}/${total} caught. Not caught:`);
+  for (const line of missed) console.log(`  ${line}`);
+  return 1;
+}
+
+// ---- Command line ------------------------------------------------------------------------
+
+function usage(wrong: string): number {
+  console.log(`${wrong}\nSee the commands at the top of verification/class-tokens/check.ts.`);
+  return 2;
+}
+
+async function main(): Promise<number> {
+  const args = process.argv.slice(2);
+  const flags = new Set<string>();
+  let only: string | undefined;
+  let paths: string[] | undefined;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!;
+    if (arg === '--only') only = args[++i];
+    else if (arg === '--paths') {
+      paths = [];
+      while (args[i + 1] !== undefined && !args[i + 1]!.startsWith('--')) paths.push(args[++i]!);
+    } else if (['--tokens', '--prove'].includes(arg)) flags.add(arg);
+    else return usage(`unknown argument ${arg}`);
+  }
+  if (args.includes('--only') && (only === undefined || only.startsWith('--')))
+    return usage('--only needs a component name, such as --only badge');
+  if (paths !== undefined && paths.length === 0) return usage('--paths needs one or more files, folders or globs');
+  if (only !== undefined && paths !== undefined) return usage('--only and --paths do not combine');
+
+  let files: string[];
+  let label: string;
+  if (only !== undefined) {
+    if (!existsSync(join(ROOT, UI_DIR, only))) {
+      console.log(`OUT OF STEP: --only ${only}: there is no ${UI_DIR}/${only}/.`);
+      return 2;
+    }
+    files = componentFiles(only);
+    label = only;
+  } else if (paths !== undefined) {
+    files = pathFiles(paths);
+    label = paths.join(' ');
+    if (files.length === 0) {
+      console.log(`OUT OF STEP: --paths ${label} matches no .ts or .html source file.`);
+      return 2;
+    }
+  } else {
+    files = [...componentNames().flatMap(componentFiles), ...walk(LIB_DIR).filter(isSource)];
+    label = `every component and ${LIB_DIR}`;
+  }
+
+  const sheets: Sheets = { registry: await registrySheet(ROOT), docs: await docsSheet(ROOT) };
+  const allowFiles = await loadAllowFiles();
+  if (flags.has('--prove')) return prove(files, label, sheets, allowFiles);
+  return report(run(files, sheets, allowFiles), label, sheets, flags.has('--tokens'));
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().then(
+    (code) => process.exit(code),
+    (error: Error) => {
+      console.log(`OUT OF STEP: the check does not describe the code (1):\n  ${error.message}`);
+      process.exit(2);
+    },
+  );
+}

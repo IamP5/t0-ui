@@ -8,6 +8,7 @@
   "include": [
     "**/*.d.ts",
     "**/*.spec.ts",
+    "testing/**/*.ts",
     "test-setup.ts"
   ]
 }

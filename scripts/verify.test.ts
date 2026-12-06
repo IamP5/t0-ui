@@ -1,0 +1,187 @@
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+
+import type { ShadcnComponent } from './gen-shadcn-map';
+import {
+  backticked,
+  cover,
+  coverLine,
+  folderFor,
+  judge,
+  portedBy,
+  readLocals,
+  readMap,
+  readReport,
+  type LocalComponent,
+  type Reported,
+} from './verify';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+const local = (folder: string, exports: string[], names: LocalComponent['names'] = [], variants: LocalComponent['variants'] = {}): LocalComponent => ({
+  folder,
+  exports,
+  names,
+  variants,
+});
+const shadcn = (exports: string[], variants: ShadcnComponent['variants'] = {}): ShadcnComponent => ({ exports, variants, rules: ['K2', 'K3'] });
+
+describe('part coverage', () => {
+  it('reads the names a text puts in backticks', () => {
+    expect(backticked('`TabsTrigger`, `TabsContent` and plain words')).toEqual(['TabsTrigger', 'TabsContent']);
+  });
+
+  it('covers an export by a local export of the same name', () => {
+    const coverage = cover('card', shadcn(['Card', 'CardTitle']), local('card', ['Card', 'CardTitle', 'CardExtra']));
+    expect(coverage.same).toEqual(['Card', 'CardTitle']);
+    expect(coverage.missing).toEqual([]);
+  });
+
+  it('fails an export with no local part, no mapping and no reason, and says where to record one', () => {
+    const coverage = cover('card', shadcn(['Card', 'CardAction']), local('card', ['Card']));
+    expect(coverage.missing).toEqual(['CardAction']);
+    expect(coverLine(coverage)).toContain('NOT COVERED: CardAction');
+    expect(coverLine(coverage)).toContain('card.meta.json');
+  });
+
+  it('covers a renamed part through a shadcnNames row that pairs the names', () => {
+    const tabs = local('tabs', ['Tabs', 'TabsTab', 'TabsPanel'], [{ shadcn: '`TabsTrigger`, `TabsContent`', t0: '`t0TabsTab`, `t0TabsPanel`' }]);
+    const coverage = cover('tabs', shadcn(['Tabs', 'TabsTrigger', 'TabsContent']), tabs);
+    expect(coverage.mapped).toEqual(['TabsTrigger -> TabsTab', 'TabsContent -> TabsPanel']);
+    expect(coverage.missing).toEqual([]);
+  });
+
+  it('covers a part with no local stand-in when a row names it: that is a recorded reason', () => {
+    const accordion = local('accordion', ['Accordion'], [{ shadcn: '`AccordionContent`', t0: '`t0AccordionPanel`. Goes inside `t0AccordionHeader`' }]);
+    const coverage = cover('accordion', shadcn(['Accordion', 'AccordionContent']), accordion);
+    expect(coverage.explained).toEqual(['AccordionContent']);
+    expect(coverage.missing).toEqual([]);
+  });
+
+  it('maps by prefix, so one row renames a whole family, and still fails a part the family lacks', () => {
+    const menu = local('menu', ['Menu', 'MenuItem', 'MenuSub'], [{ shadcn: '`dropdown-menu`, `DropdownMenu`', t0: '`menu`, `t0Menu`' }]);
+    const coverage = cover('dropdown-menu', shadcn(['DropdownMenu', 'DropdownMenuItem', 'DropdownMenuSub', 'DropdownMenuPortal']), menu);
+    expect(coverage.mapped).toEqual(['DropdownMenu -> Menu', 'DropdownMenuItem -> MenuItem', 'DropdownMenuSub -> MenuSub']);
+    expect(coverage.missing).toEqual(['DropdownMenuPortal']);
+  });
+
+  it('covers each variant value by the local cva, and fails a value the local cva lacks', () => {
+    const button = local('button', ['buttonVariants'], [], { buttonVariants: { variant: ['default', 'ghost'] } });
+    const coverage = cover('button', shadcn(['buttonVariants'], { buttonVariants: { variant: ['default', 'ghost', 'link'] } }), button);
+    expect(coverage.same).toEqual(['buttonVariants', 'buttonVariants variant=default', 'buttonVariants variant=ghost']);
+    expect(coverage.missing).toEqual(['buttonVariants variant=link']);
+  });
+
+  it('lets a row explain a variant value that is left out', () => {
+    const button = local('button', ['buttonVariants'], [{ shadcn: '`variant=link`', t0: 'Use a plain link' }], { buttonVariants: { variant: ['default'] } });
+    const coverage = cover('button', shadcn(['buttonVariants'], { buttonVariants: { variant: ['default', 'link'] } }), button);
+    expect(coverage.explained).toEqual(['buttonVariants variant=link']);
+    expect(coverage.missing).toEqual([]);
+  });
+
+  it('finds the folder of a shadcn name by the folder name first, then by a shadcnNames row', () => {
+    const locals = [local('button', ['Button']), local('menu', ['Menu'], [{ shadcn: '`dropdown-menu`, `DropdownMenu`', t0: '`menu`, `t0Menu`' }])];
+    expect(folderFor('button', locals)).toBe('button');
+    expect(folderFor('dropdown-menu', locals)).toBe('menu');
+    expect(folderFor('carousel', locals)).toBeUndefined();
+    // Once a later unit renames the folder, the folder name wins and the row can go.
+    expect(folderFor('dropdown-menu', [...locals, local('dropdown-menu', ['DropdownMenu'])])).toBe('dropdown-menu');
+  });
+
+  it('refuses two folders that claim one shadcn name', () => {
+    const row = [{ shadcn: '`dropdown-menu`', t0: '`menu`' }];
+    expect(() => folderFor('dropdown-menu', [local('menu', [], row), local('menu-two', [], row)])).toThrow(/claimed by/);
+  });
+});
+
+describe('part coverage of this repo', () => {
+  const map = readMap(ROOT);
+  const locals = readLocals(ROOT);
+
+  it('holds 62 shadcn names', () => {
+    expect(Object.keys(map.components)).toHaveLength(62);
+  });
+
+  it('covers every part of button and dialog', () => {
+    for (const name of ['button', 'dialog']) {
+      const coverage = cover(name, map.components[name]!, locals.find((entry) => entry.folder === name)!);
+      expect(coverage.missing, name).toEqual([]);
+    }
+  });
+
+  it('fails dialog when the row that explains DialogOverlay is gone', () => {
+    const dialog = locals.find((entry) => entry.folder === 'dialog')!;
+    expect(cover('dialog', map.components['dialog']!, { ...dialog, names: [] }).missing).toEqual(['DialogOverlay']);
+  });
+
+  it('resolves every shadcn name to at most one folder', () => {
+    for (const name of Object.keys(map.components)) expect(() => folderFor(name, locals)).not.toThrow();
+  });
+
+  // Operator ruling: until a later unit renames the folder, `menu` ports `dropdown-menu`, and the
+  // pair is resolved by menu.meta.json, not by a special case here. Whichever folder holds the
+  // port, every part of dropdown-menu is covered.
+  it('resolves dropdown-menu to its port through data, and covers every part', () => {
+    const folder = folderFor('dropdown-menu', locals);
+    expect(folder).toBeDefined();
+    expect(portedBy(folder!, map, locals)).toContain('dropdown-menu');
+    expect(cover('dropdown-menu', map.components['dropdown-menu']!, locals.find((entry) => entry.folder === folder)!).missing).toEqual([]);
+  });
+});
+
+describe('rule kinds', () => {
+  const test = (title: string, rule?: Reported['rule'], status = 'passed'): Reported => ({ file: 'x.verify.spec.ts', title, status, failure: '', rule });
+  const k3 = test('K3: holds', { kind: 'K3', proof: false, summary: 'K3 x: 4 combinations. Bound: none.' });
+  const k4 = test('K4: holds', { kind: 'K4', proof: false, summary: 'K4 x: 8 states.' });
+  const proof3 = test('catches a broken input', { kind: 'K3', proof: true, summary: 'caught: a' });
+  const proof4 = test('catches a broken close', { kind: 'K4', proof: true, summary: 'caught: b' });
+
+  it('passes a component that carries each required kind, and prints each scope line', () => {
+    expect(judge([k3, k4], ['K1', 'K2', 'K3', 'K4'], false)).toEqual({ lines: [k3.rule!.summary, k4.rule!.summary], problems: [] });
+  });
+
+  it('fails a component that lacks a required kind', () => {
+    expect(judge([k3], ['K3', 'K4'], false).problems).toEqual([expect.stringContaining('no K4 rule')]);
+  });
+
+  it('does not count a rule whose test failed', () => {
+    expect(judge([{ ...k3, status: 'failed' }], ['K3'], false).problems).toEqual([expect.stringContaining('no K3 rule')]);
+  });
+
+  it('with --prove, fails a kind that has a rule and no fail proof', () => {
+    expect(judge([k3, k4, proof3], ['K3', 'K4'], true).problems).toEqual([expect.stringContaining('no K4 fail proof')]);
+    expect(judge([k3, k4, proof3, proof4], ['K3', 'K4'], true).problems).toEqual([]);
+    // K4 is not required here, but the rule is present, so it must be proven too.
+    expect(judge([k3, k4, proof3], ['K3'], true).problems).toEqual([expect.stringContaining('no K4 fail proof')]);
+  });
+
+  it('refuses a test named as a proof that never called catches()', () => {
+    expect(judge([k3, test('catches a broken thing')], ['K3'], true).problems).toEqual([
+      expect.stringContaining('does not end in catches()'),
+      expect.stringContaining('no K3 fail proof'),
+    ]);
+  });
+
+  it('refuses a proof under a title --prove cannot find', () => {
+    const hidden = test('breaks the input', { kind: 'K3', proof: true, summary: 'caught: a' });
+    expect(judge([k3, hidden], ['K3'], true).problems).toEqual([
+      expect.stringContaining('Start its title with "catches a broken"'),
+      expect.stringContaining('no K3 fail proof'),
+    ]);
+  });
+
+  it('reads rule meta from a vitest JSON report, and reports a file that did not load', () => {
+    const report = {
+      testResults: [
+        { name: '/a.spec.ts', assertionResults: [{ title: 'K3: holds', status: 'passed', meta: { t0: k3.rule } }, { title: 'plain', status: 'failed', failureMessages: ['boom'] }] },
+        { name: '/b.spec.ts', message: 'SyntaxError', assertionResults: [] },
+      ],
+    };
+    expect(readReport(JSON.stringify(report))).toEqual([
+      { file: '/a.spec.ts', title: 'K3: holds', status: 'passed', failure: '', rule: k3.rule },
+      { file: '/a.spec.ts', title: 'plain', status: 'failed', failure: 'boom', rule: undefined },
+      { file: '/b.spec.ts', title: '(the file did not load)', status: 'failed', failure: 'SyntaxError' },
+    ]);
+  });
+});

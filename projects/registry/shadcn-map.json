@@ -1,0 +1,1099 @@
+{
+  "source": "shadcn-ui/ui at e4734c7, apps/v4/registry/bases/ui-sdk/ui",
+  "components": {
+    "accordion": {
+      "exports": [
+        "Accordion",
+        "AccordionItem",
+        "AccordionTrigger",
+        "AccordionContent"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "alert-dialog": {
+      "exports": [
+        "AlertDialog",
+        "AlertDialogAction",
+        "AlertDialogCancel",
+        "AlertDialogContent",
+        "AlertDialogDescription",
+        "AlertDialogFooter",
+        "AlertDialogHeader",
+        "AlertDialogMedia",
+        "AlertDialogOverlay",
+        "AlertDialogTitle",
+        "AlertDialogTrigger"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "alert": {
+      "exports": [
+        "Alert",
+        "AlertTitle",
+        "AlertDescription",
+        "AlertAction"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "aspect-ratio": {
+      "exports": [
+        "AspectRatio"
+      ],
+      "variants": {},
+      "rules": [
+        "K2",
+        "K3"
+      ]
+    },
+    "attachment": {
+      "exports": [
+        "Attachment",
+        "AttachmentGroup",
+        "AttachmentMedia",
+        "AttachmentContent",
+        "AttachmentTitle",
+        "AttachmentDescription",
+        "AttachmentActions",
+        "AttachmentAction",
+        "AttachmentTrigger"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "avatar": {
+      "exports": [
+        "Avatar",
+        "AvatarImage",
+        "AvatarFallback",
+        "AvatarGroup",
+        "AvatarGroupCount",
+        "AvatarBadge"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "badge": {
+      "exports": [
+        "Badge",
+        "badgeVariants"
+      ],
+      "variants": {
+        "badgeVariants": {
+          "variant": [
+            "default",
+            "secondary",
+            "destructive",
+            "outline",
+            "ghost",
+            "link"
+          ]
+        }
+      },
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "breadcrumb": {
+      "exports": [
+        "Breadcrumb",
+        "BreadcrumbList",
+        "BreadcrumbItem",
+        "BreadcrumbLink",
+        "BreadcrumbPage",
+        "BreadcrumbSeparator",
+        "BreadcrumbEllipsis"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "bubble": {
+      "exports": [
+        "BubbleGroup",
+        "Bubble",
+        "BubbleContent",
+        "BubbleReactions"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "button-group": {
+      "exports": [
+        "ButtonGroup",
+        "ButtonGroupSeparator",
+        "ButtonGroupText",
+        "buttonGroupVariants"
+      ],
+      "variants": {
+        "buttonGroupVariants": {
+          "orientation": [
+            "horizontal",
+            "vertical"
+          ]
+        }
+      },
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "button": {
+      "exports": [
+        "Button",
+        "buttonVariants"
+      ],
+      "variants": {
+        "buttonVariants": {
+          "variant": [
+            "default",
+            "outline",
+            "secondary",
+            "ghost",
+            "destructive",
+            "link"
+          ],
+          "size": [
+            "default",
+            "xs",
+            "sm",
+            "lg",
+            "icon",
+            "icon-xs",
+            "icon-sm",
+            "icon-lg"
+          ]
+        }
+      },
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "calendar": {
+      "exports": [
+        "Calendar",
+        "CalendarDay"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "card": {
+      "exports": [
+        "Card",
+        "CardHeader",
+        "CardFooter",
+        "CardTitle",
+        "CardAction",
+        "CardDescription",
+        "CardContent"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "carousel": {
+      "exports": [
+        "Carousel",
+        "CarouselContent",
+        "CarouselItem",
+        "CarouselPrevious",
+        "CarouselNext",
+        "createCarouselController"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "chart": {
+      "exports": [
+        "ChartContainer",
+        "ChartTooltip",
+        "ChartTooltipContent",
+        "ChartLegend",
+        "ChartLegendContent",
+        "ChartStyle"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "checkbox": {
+      "exports": [
+        "Checkbox"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "code-block": {
+      "exports": [
+        "CodeBlock",
+        "CodeBlockHeader",
+        "CodeBlockTitle",
+        "CodeBlockActions",
+        "CodeBlockCopyButton",
+        "CodeBlockContent",
+        "CodeBlockLine",
+        "CodeBlockFooter"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "collapsible": {
+      "exports": [
+        "Collapsible",
+        "CollapsibleTrigger",
+        "CollapsibleContent"
+      ],
+      "variants": {},
+      "rules": [
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "combobox": {
+      "exports": [
+        "Combobox",
+        "ComboboxInput",
+        "ComboboxContent",
+        "ComboboxList",
+        "ComboboxItem",
+        "ComboboxGroup",
+        "ComboboxLabel",
+        "ComboboxEmpty",
+        "ComboboxSeparator",
+        "ComboboxChips",
+        "ComboboxChip",
+        "ComboboxChipsInput",
+        "ComboboxTrigger",
+        "ComboboxValue",
+        "useComboboxAnchor"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "command": {
+      "exports": [
+        "Command",
+        "CommandDialog",
+        "CommandInput",
+        "CommandList",
+        "CommandEmpty",
+        "CommandGroup",
+        "CommandItem",
+        "CommandShortcut",
+        "CommandSeparator"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "context-menu": {
+      "exports": [
+        "ContextMenu",
+        "ContextMenuTrigger",
+        "ContextMenuContent",
+        "ContextMenuGroup",
+        "ContextMenuLabel",
+        "ContextMenuItem",
+        "ContextMenuCheckboxItem",
+        "ContextMenuRadioGroup",
+        "ContextMenuRadioItem",
+        "ContextMenuSeparator",
+        "ContextMenuShortcut",
+        "ContextMenuSub",
+        "ContextMenuSubTrigger",
+        "ContextMenuSubContent"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "dialog": {
+      "exports": [
+        "Dialog",
+        "DialogClose",
+        "DialogContent",
+        "DialogDescription",
+        "DialogFooter",
+        "DialogHeader",
+        "DialogOverlay",
+        "DialogTitle",
+        "DialogTrigger"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "drawer": {
+      "exports": [
+        "Drawer",
+        "DrawerOverlay",
+        "DrawerSwipeHandle",
+        "DrawerTrigger",
+        "DrawerClose",
+        "DrawerContent",
+        "DrawerHeader",
+        "DrawerFooter",
+        "DrawerTitle",
+        "DrawerDescription"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "dropdown-menu": {
+      "exports": [
+        "DropdownMenu",
+        "DropdownMenuTrigger",
+        "DropdownMenuContent",
+        "DropdownMenuGroup",
+        "DropdownMenuLabel",
+        "DropdownMenuItem",
+        "DropdownMenuCheckboxItem",
+        "DropdownMenuRadioGroup",
+        "DropdownMenuRadioItem",
+        "DropdownMenuSeparator",
+        "DropdownMenuShortcut",
+        "DropdownMenuSub",
+        "DropdownMenuSubTrigger",
+        "DropdownMenuSubContent"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "empty": {
+      "exports": [
+        "Empty",
+        "EmptyHeader",
+        "EmptyTitle",
+        "EmptyDescription",
+        "EmptyContent",
+        "EmptyMedia"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "field": {
+      "exports": [
+        "Field",
+        "FieldLabel",
+        "FieldDescription",
+        "FieldError",
+        "FieldGroup",
+        "FieldLegend",
+        "FieldSeparator",
+        "FieldSet",
+        "FieldContent",
+        "FieldTitle"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "hover-card": {
+      "exports": [
+        "HoverCard",
+        "HoverCardTrigger",
+        "HoverCardContent"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "input-group": {
+      "exports": [
+        "InputGroup",
+        "InputGroupAddon",
+        "InputGroupButton",
+        "InputGroupText",
+        "InputGroupInput",
+        "InputGroupTextarea"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "input-otp": {
+      "exports": [
+        "InputOTP",
+        "InputOTPGroup",
+        "InputOTPSlot",
+        "InputOTPSeparator",
+        "REGEXP_ONLY_CHARS",
+        "REGEXP_ONLY_DIGITS",
+        "REGEXP_ONLY_DIGITS_AND_CHARS"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "input": {
+      "exports": [
+        "Input"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "item": {
+      "exports": [
+        "Item",
+        "ItemMedia",
+        "ItemContent",
+        "ItemActions",
+        "ItemGroup",
+        "ItemSeparator",
+        "ItemTitle",
+        "ItemDescription",
+        "ItemHeader",
+        "ItemFooter"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "kbd": {
+      "exports": [
+        "Kbd",
+        "KbdGroup"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "label": {
+      "exports": [
+        "Label"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "marker": {
+      "exports": [
+        "Marker",
+        "MarkerIcon",
+        "MarkerContent",
+        "markerVariants"
+      ],
+      "variants": {
+        "markerVariants": {
+          "variant": [
+            "default",
+            "separator",
+            "border"
+          ]
+        }
+      },
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "menubar": {
+      "exports": [
+        "Menubar",
+        "MenubarMenu",
+        "MenubarTrigger",
+        "MenubarContent",
+        "MenubarGroup",
+        "MenubarSeparator",
+        "MenubarLabel",
+        "MenubarItem",
+        "MenubarShortcut",
+        "MenubarCheckboxItem",
+        "MenubarRadioGroup",
+        "MenubarRadioItem",
+        "MenubarSub",
+        "MenubarSubTrigger",
+        "MenubarSubContent"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "message-scroller": {
+      "exports": [
+        "MessageScrollerProvider",
+        "MessageScroller",
+        "MessageScrollerViewport",
+        "MessageScrollerContent",
+        "MessageScrollerItem",
+        "MessageScrollerButton",
+        "useMessageScroller",
+        "useMessageScrollerScrollable",
+        "useMessageScrollerVisibility"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "message": {
+      "exports": [
+        "MessageGroup",
+        "Message",
+        "MessageAvatar",
+        "MessageContent",
+        "MessageFooter",
+        "MessageHeader"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "native-select": {
+      "exports": [
+        "NativeSelect",
+        "NativeSelectOptGroup",
+        "NativeSelectOption"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "navigation-menu": {
+      "exports": [
+        "NavigationMenu",
+        "NavigationMenuContent",
+        "NavigationMenuIndicator",
+        "NavigationMenuItem",
+        "NavigationMenuLink",
+        "NavigationMenuList",
+        "NavigationMenuTrigger",
+        "navigationMenuTriggerStyle",
+        "NavigationMenuPositioner"
+      ],
+      "variants": {
+        "navigationMenuTriggerStyle": {}
+      },
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "pagination": {
+      "exports": [
+        "Pagination",
+        "PaginationContent",
+        "PaginationEllipsis",
+        "PaginationItem",
+        "PaginationLink",
+        "PaginationNext",
+        "PaginationPrevious"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "popover": {
+      "exports": [
+        "Popover",
+        "PopoverContent",
+        "PopoverDescription",
+        "PopoverHeader",
+        "PopoverTitle",
+        "PopoverTrigger"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "progress": {
+      "exports": [
+        "Progress",
+        "ProgressTrack",
+        "ProgressIndicator",
+        "ProgressLabel",
+        "ProgressValue"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "questionnaire": {
+      "exports": [
+        "Questionnaire",
+        "QuestionnaireActions",
+        "QuestionnaireChoice",
+        "QuestionnaireChoiceDescription",
+        "QuestionnaireChoices",
+        "QuestionnaireDescription",
+        "QuestionnaireError",
+        "QuestionnaireInput",
+        "QuestionnaireItem",
+        "QuestionnaireNext",
+        "QuestionnairePrevious",
+        "QuestionnaireProgress",
+        "QuestionnaireSkip",
+        "QuestionnaireSubmit",
+        "QuestionnaireTitle"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "radio-group": {
+      "exports": [
+        "RadioGroup",
+        "RadioGroupItem"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "resizable": {
+      "exports": [
+        "ResizableHandle",
+        "ResizablePanel",
+        "ResizablePanelGroup"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "scroll-area": {
+      "exports": [
+        "ScrollArea",
+        "ScrollBar"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "select": {
+      "exports": [
+        "Select",
+        "SelectContent",
+        "SelectGroup",
+        "SelectItem",
+        "SelectLabel",
+        "SelectSeparator",
+        "SelectTrigger",
+        "SelectValue"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "separator": {
+      "exports": [
+        "Separator"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "sheet": {
+      "exports": [
+        "Sheet",
+        "SheetTrigger",
+        "SheetClose",
+        "SheetContent",
+        "SheetHeader",
+        "SheetFooter",
+        "SheetTitle",
+        "SheetDescription"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "sidebar": {
+      "exports": [
+        "Sidebar",
+        "SidebarContent",
+        "SidebarFooter",
+        "SidebarGroup",
+        "SidebarGroupAction",
+        "SidebarGroupContent",
+        "SidebarGroupLabel",
+        "SidebarHeader",
+        "SidebarInput",
+        "SidebarInset",
+        "SidebarMenu",
+        "SidebarMenuAction",
+        "SidebarMenuBadge",
+        "SidebarMenuButton",
+        "SidebarMenuItem",
+        "SidebarMenuSkeleton",
+        "SidebarMenuSub",
+        "SidebarMenuSubButton",
+        "SidebarMenuSubItem",
+        "SidebarProvider",
+        "SidebarRail",
+        "SidebarSeparator",
+        "SidebarTrigger",
+        "useSidebar"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "skeleton": {
+      "exports": [
+        "Skeleton"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "slider": {
+      "exports": [
+        "Slider"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "spinner": {
+      "exports": [
+        "Spinner"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "switch": {
+      "exports": [
+        "Switch"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "table": {
+      "exports": [
+        "Table",
+        "TableHeader",
+        "TableBody",
+        "TableFooter",
+        "TableHead",
+        "TableRow",
+        "TableCell",
+        "TableCaption"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "tabs": {
+      "exports": [
+        "Tabs",
+        "TabsList",
+        "TabsTrigger",
+        "TabsContent",
+        "tabsListVariants"
+      ],
+      "variants": {
+        "tabsListVariants": {
+          "variant": [
+            "default",
+            "line"
+          ]
+        }
+      },
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "textarea": {
+      "exports": [
+        "Textarea"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ]
+    },
+    "toast": {
+      "exports": [
+        "Toaster",
+        "Toast",
+        "ToastAction",
+        "ToastClose",
+        "ToastContent",
+        "ToastDescription",
+        "ToastRegion",
+        "ToastTitle",
+        "createToaster",
+        "toast"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "toggle-group": {
+      "exports": [
+        "ToggleGroup",
+        "ToggleGroupItem"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "toggle": {
+      "exports": [
+        "Toggle",
+        "toggleVariants"
+      ],
+      "variants": {
+        "toggleVariants": {
+          "variant": [
+            "default",
+            "outline"
+          ],
+          "size": [
+            "default",
+            "sm",
+            "lg"
+          ]
+        }
+      },
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "tooltip": {
+      "exports": [
+        "Tooltip",
+        "TooltipContent",
+        "TooltipTrigger"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    },
+    "trace": {
+      "exports": [
+        "Trace",
+        "TraceLine",
+        "TraceIcon",
+        "TraceTitle",
+        "TraceDescription",
+        "TraceCollapsible",
+        "TraceCollapsibleTrigger",
+        "TraceCollapsibleContent"
+      ],
+      "variants": {},
+      "rules": [
+        "K1",
+        "K2",
+        "K3",
+        "K4"
+      ]
+    }
+  }
+}
