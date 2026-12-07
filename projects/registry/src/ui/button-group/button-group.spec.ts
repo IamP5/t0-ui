@@ -33,14 +33,16 @@ describe('ButtonGroup', () => {
     expect(screen.getByTestId('group')).toHaveClass('flex-col');
   });
 
-  it('writes no role, so a group a screen reader should announce takes one where it is used', async () => {
+  it('is a group to a screen reader, named by its aria-label, and keeps a role the author writes', async () => {
     await render(
       `<div t0ButtonGroup data-testid="plain"></div>
-       <div t0ButtonGroup role="group" aria-label="Mail actions"><button t0Button>Archive</button></div>`,
+       <div t0ButtonGroup aria-label="Mail actions"><button t0Button>Archive</button></div>
+       <div t0ButtonGroup role="toolbar" aria-label="Formatting"><button t0Button>Bold</button></div>`,
       { imports: [Button, ButtonGroup] },
     );
-    expect(screen.getByTestId('plain')).not.toHaveAttribute('role');
+    expect(screen.getByTestId('plain')).toHaveAttribute('role', 'group');
     expect(screen.getByRole('group', { name: 'Mail actions' })).toHaveAttribute('data-slot', 'button-group');
+    expect(screen.getByRole('toolbar', { name: 'Formatting' })).toHaveAttribute('data-slot', 'button-group');
   });
 
   it('nests, and gives each nested group its own slot for the gap between groups', async () => {

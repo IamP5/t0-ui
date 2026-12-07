@@ -6,10 +6,13 @@ import { afterAll, describe, expect, it } from 'vitest';
 
 import {
   RULES,
+  STATIC_ROLES,
   agentTestGaps,
+  checkPrimitiveSource,
   checkRegistrySource,
   checkRepo,
   namedPrimitives,
+  patternCheckUses,
   primitiveLookup,
   tailwindToken,
   type PrimitiveApi,
@@ -219,13 +222,55 @@ import { DialogTrigger as DialogTriggerPrimitive } from '@ui-sdk/angular/dialog'
 export class DialogTrigger {}
 `;
 
-    it.each(['alert', 'status', 'presentation', 'none'])('allows a static %s', (role) => {
-      expect(rulesFor(plain(`role: '${role}'`))).toEqual([]);
-      expect(rulesFor(plain(`'role': "${role}"`))).toEqual([]);
+    it.each([
+      ['a live region role', ['alert', 'status', 'log', 'timer']],
+      ['a role that removes semantics', ['presentation', 'none']],
+      ['a document structure role', ['group', 'list', 'listitem', 'img', 'figure', 'term', 'definition', 'heading', 'table', 'rowgroup', 'cell', 'meter']],
+      ['a landmark role', ['region', 'navigation', 'banner', 'main', 'search', 'form', 'complementary', 'contentinfo']],
+    ])('allows %s when it is static', (_class, roles) => {
+      for (const role of roles) {
+        expect(rulesFor(plain(`role: '${role}'`)), role).toEqual([]);
+        expect(rulesFor(plain(`'role': "${role}"`)), role).toEqual([]);
+      }
+    });
+
+    it.each([
+      ['a widget role', ['button', 'checkbox', 'switch', 'tab', 'option', 'menuitem', 'slider', 'textbox', 'progressbar', 'scrollbar', 'treeitem']],
+      ['a structure role with a widget above it', ['row', 'gridcell', 'columnheader', 'rowheader']],
+      ['a composite role', ['grid', 'listbox', 'menu', 'menubar', 'radiogroup', 'tablist', 'tree', 'treegrid', 'combobox', 'spinbutton']],
+      ['a window role', ['dialog', 'alertdialog']],
+      ['a structure role that owes keys or focus', ['application', 'feed', 'toolbar', 'tooltip', 'tabpanel', 'directory']],
+      ['an abstract role', ['structure', 'landmark', 'section', 'widget', 'composite', 'window', 'range', 'select']],
+      ['a role WAI-ARIA does not define', ['card', 'Group', 'group list', '']],
+    ])('flags %s', (_class, roles) => {
+      for (const role of roles) {
+        expect(rulesFor(plain(`role: '${role}'`)), role).toEqual(['behavior-is-ui-sdk']);
+      }
+    });
+
+    it('allows exactly the roles whose WAI-ARIA superclass chain is structure with no widget or window', () => {
+      expect(STATIC_ROLES).toEqual([
+        'alert', 'article', 'banner', 'blockquote', 'caption', 'cell', 'code', 'complementary', 'contentinfo', 'definition',
+        'deletion', 'document', 'emphasis', 'figure', 'form', 'generic', 'group', 'heading', 'img', 'insertion', 'list',
+        'listitem', 'log', 'main', 'marquee', 'math', 'meter', 'navigation', 'none', 'note', 'paragraph', 'presentation',
+        'region', 'rowgroup', 'search', 'status', 'strong', 'subscript', 'superscript', 'table', 'term', 'time', 'timer',
+      ]);
+    });
+
+    it('allows a static separator only in its form that takes no focus', () => {
+      expect(rulesFor(plain(`role: 'separator'`))).toEqual([]);
+      expect(rulesFor(plain(`role: 'separator', 'aria-orientation': 'vertical'`))).toEqual([]);
+      for (const tabindex of [`tabindex: '0'`, `'tabIndex': '-1'`, `'[attr.tabindex]': 'index()'`, `'[tabIndex]': 'index()'`]) {
+        expect(rulesFor(plain(`role: 'separator', ${tabindex}`)), tabindex).toEqual(['behavior-is-ui-sdk']);
+      }
     });
 
     it.each([
       ['any other role', `role: 'dialog'`],
+      ['a bound structural role', `'[attr.role]': "'group'"`],
+      ['a structural role read from a const', `role: GROUP`],
+      ['a structural role built from a template string', 'role: `${kind}`'],
+      ['a key handler beside a structural role', `role: 'list', '(keydown.arrowdown)': 'next()'`],
       ['a role that holds alert or status in a longer name', `role: 'alertdialog'`],
       ['a bound role', `'[attr.role]': "'status'"`],
       ['a role read from a const', `role: STATUS`],
@@ -250,6 +295,7 @@ export class DialogTrigger {}
 
     it.each([
       ['a role', `<span role="presentation"><ng-content /></span>`],
+      ['a structural role', `<span role="group"><ng-content /></span>`],
       ['a disabled link', `<span role="link" aria-disabled="true"><ng-content /></span>`],
       ['a bound role', `<span [attr.role]="'none'"><ng-content /></span>`],
       ['a key handler', `<span (keydown.enter)="go()"><ng-content /></span>`],
@@ -263,7 +309,8 @@ export class DialogTrigger {}
 
     it('flags an allowed role on a part that hosts a ui-sdk directive', () => {
       const hosting = `hostDirectives: [{ directive: DialogTriggerPrimitive, inputs: ['disabled'] }], `;
-      for (const host of [`role: 'presentation'`, `role: 'none'`, `role: 'link', 'aria-disabled': 'true'`]) {
+      const allowedAlone = [`role: 'presentation'`, `role: 'none'`, `role: 'link', 'aria-disabled': 'true'`, `role: 'group'`, `role: 'list'`, `role: 'region'`, `role: 'separator'`];
+      for (const host of allowedAlone) {
         expect(rulesFor(plain(`${host}, '[class]': 'classes()'`, hosting))).toContain('behavior-is-ui-sdk');
       }
       expect(rulesFor(plain(`role: 'status', '[class]': 'classes()'`, hosting))).toContain('behavior-is-ui-sdk');
@@ -280,6 +327,56 @@ export class DialogTrigger {}
   it('allows motion tokens and overrides of the indicator variables', () => {
     const classes = `cn('transition-colors duration-motion-effects ease-motion-effects', 'motion-indicator top-auto [--motion-indicator-top:0px]')`;
     expect(rulesFor(classes)).toEqual([]);
+  });
+});
+
+describe('checkPrimitiveSource', () => {
+  const path = 'projects/registry/src/ui/rating/rating.ts';
+  const found = (text: string) => checkPrimitiveSource({ path, text }).map((violation) => violation.message.replace(` ${RULES['primitive-has-agent-key']}`, ''));
+  const define = (keys: string, call = 'definePrimitive') =>
+    `import { definePrimitive } from '@ui-sdk/core';\nexport const rating = ${call}({ name: 'rating', api: () => ({ rate() {} }), slots: (slot) => ({ root: slot({}) }), ${keys} });`;
+
+  it('passes a definition that ends with an agent key', () => {
+    expect(found(define(`agent: { actions: ['rate'] }`))).toEqual([]);
+    expect(found(define(`'agent': { actions: ['rate'], closed: true }`))).toEqual([]);
+    // A spread before the key cannot take it away.
+    expect(found(define(`...shared, agent: { actions: ['rate'] }`))).toEqual([]);
+  });
+
+  it('flags a definition with no agent key', () => {
+    expect(found(define(''))).toEqual(['the definePrimitive definition of rating has no `agent` key.']);
+    // A method named like a change gives the bridge an action to guess, which is what K5 cannot see.
+    expect(found(define('live: []').replace('rate() {}', 'setValue() {}'))).toEqual(['the definePrimitive definition of rating has no `agent` key.']);
+    // `agent` inside a slot or the api is not the key of the definition.
+    expect(found(define('live: []').replace('root: slot({})', 'root: slot({}), agent: slot({})'))).toHaveLength(1);
+  });
+
+  it('flags an agent key that is not the last key', () => {
+    expect(found(define(`agent: { actions: ['rate'] }, live: []`))).toEqual([
+      'the definePrimitive definition of rating has an `agent` key that is not its last key.',
+    ]);
+  });
+
+  it('reports a definition whose agent key is a spread or computed as unreadable, and does not pass it', () => {
+    const unreadable = ['the definePrimitive definition of rating has a spread or a computed key, so whether it has an `agent` key cannot be read.'];
+    expect(found(define(`...withAgent`))).toEqual(unreadable);
+    expect(found(define(`...{ agent: { actions: ['rate'] } }`))).toEqual(unreadable);
+    expect(found(define(`[AGENT]: { actions: ['rate'] }`))).toEqual(unreadable);
+    expect(found(`export const rating = definePrimitive(definition);`)).toEqual([
+      'the definePrimitive definition of a primitive is not an object literal, so its keys cannot be read.',
+    ]);
+  });
+
+  it('finds the call under an import alias and on a namespace, and checks every call in the file', () => {
+    const aliased = define('', 'define').replace('{ definePrimitive }', '{ definePrimitive as define }');
+    expect(found(aliased)).toHaveLength(1);
+    expect(found(define('', 'core.definePrimitive'))).toHaveLength(1);
+    expect(found(`${define(`agent: { actions: [] }`)}\n${define('')}`)).toHaveLength(1);
+    expect(found(`// definePrimitive({ name: 'x' })\nconst text = "definePrimitive({})";`)).toEqual([]);
+  });
+
+  it('passes the one primitive this repo defines', () => {
+    expect(checkRepo(ROOT, 'native-select').filter((violation) => violation.rule === 'primitive-has-agent-key')).toEqual([]);
   });
 });
 
@@ -317,6 +414,9 @@ describe('checkRepo', () => {
     write('projects/docs/src/app/examples/sheet-demo.ts', `@Component({ selector: 'docs-drawer-demo' }) export class SheetDemo {}`);
     write('projects/docs/src/app/examples/sheet-lab.ts', `import { Switch } from '@/components/ui/switch/switch';`);
     write('projects/registry/src/lib/utils.ts', '');
+    // Outside ui and lib, and with a spec beside it that the rule leaves alone.
+    write('projects/registry/src/blocks/rating.ts', `export const rating = definePrimitive({ name: 'rating', slots: () => ({}) });`);
+    write('projects/registry/src/blocks/rating.spec.ts', `const mute = definePrimitive({ name: 'mute', slots: () => ({}) });`);
     write('projects/registry/src/styles/motion.css', ':root { --motion-speed: 1; --speed: 2; }');
     write('projects/registry/src/styles/typeset.css', '.typeset { --typeset-size: 1rem; }');
     write('packages/theme/src/index.ts', `import { signal } from '@angular/core';`);
@@ -331,6 +431,7 @@ describe('checkRepo', () => {
       'pattern-check projects/registry/src/ui/sheet/sheet.verify.spec.ts',
       'component-files projects/registry/src/ui/widget',
       'demo-registered projects/docs/src/app/examples/widget-demo.ts',
+      'primitive-has-agent-key projects/registry/src/blocks/rating.ts',
       'theme-framework-free packages/theme/src/index.ts',
       'css-namespace projects/registry/src/styles/motion.css',
     ]);
@@ -355,6 +456,58 @@ describe('checkRepo', () => {
     rmSync(join(root, 'projects/registry/src/ui/stepper'), { recursive: true });
   });
 
+  it('does not take a K3 axis named `pattern` for the option that runs checkPattern', () => {
+    write('projects/registry/src/ui/otp/otp.ts', '');
+    write('projects/registry/src/ui/otp/otp.spec.ts', '');
+    write(
+      'projects/registry/src/ui/otp/otp.verify.spec.ts',
+      `// The \`pattern\` input: checkPattern( is not called here.
+const fieldAxes = {
+  pattern: [undefined, 'digits'],
+  name: [undefined, 'code'],
+} as const;
+const template = ({ pattern, name }) => \`<div t0Otp \${attrs({ pattern, name })}></div>\`;
+const parts = ({ pattern = 'digits' }) => [{ part: 'the input', attributes: { pattern: pattern } }];
+it('K3', async () => {
+  await checkVariants({ component: 'otp', axes: fieldAxes, template, parts });
+  await checkVariants({ component: 'otp', axes: { pattern: ['digits'] }, template, parts });
+});`,
+    );
+    expect(checkRepo(root, 'otp').map((violation) => violation.rule)).not.toContain('pattern-check');
+    rmSync(join(root, 'projects/registry/src/ui/otp'), { recursive: true });
+  });
+
+  it('finds a checkPattern call and the `pattern` option of checkVariants, however the spec writes them', () => {
+    const uses = (text: string) => patternCheckUses({ path: 'x.verify.spec.ts', text });
+    expect(uses(`await checkPattern(root, 'dialog');`)).toEqual(['calls checkPattern']);
+    expect(uses(`await testing.checkPattern(root, 'dialog');`)).toEqual(['calls checkPattern']);
+    expect(uses(`await checkVariants({ component: 'x', axes, pattern: 'dialog' });`)).toEqual(['passes the `pattern` option']);
+    expect(uses(`const pattern = 'dialog';\nawait checkVariants({ component: 'x', axes, pattern });`)).toEqual(['passes the `pattern` option']);
+    expect(uses(`await checkVariants({ component: 'x', 'pattern': 'dialog' });`)).toEqual(['passes the `pattern` option']);
+    expect(uses(`const config = { component: 'x', pattern: 'dialog' };\nawait checkVariants(config);`)).toEqual(['passes the `pattern` option']);
+    expect(uses(`const base = { pattern: 'dialog' };\nawait checkVariants({ ...base, axes });`)).toEqual(['passes the `pattern` option']);
+    expect(uses(`await checkVariants({ component: 'x', pattern: 'dialog' });\nawait checkPattern(root, 'dialog');`)).toEqual([
+      'calls checkPattern',
+      'passes the `pattern` option',
+    ]);
+  });
+
+  it('finds no pattern check in a name, a comment, a string or another call', () => {
+    const uses = (text: string) => patternCheckUses({ path: 'x.verify.spec.ts', text });
+    expect(uses(`// checkPattern(root) and pattern: 'dialog'\nit('checkPattern( is not run', () => {});`)).toEqual([]);
+    expect(uses(`const axes = { pattern: ['digits'] };\nawait checkVariants({ component: 'x', axes });`)).toEqual([]);
+    expect(uses(`await explore({ component: 'x', pattern: 'dialog' });`)).toEqual([]);
+    expect(uses(`const base = { axes };\nawait checkVariants({ ...base, component: 'x' });`)).toEqual([]);
+  });
+
+  it('reports a checkVariants argument it cannot read, so a hidden `pattern` option does not pass', () => {
+    const uses = (text: string) => patternCheckUses({ path: 'x.verify.spec.ts', text });
+    const unreadable = ['passes checkVariants an argument this rule cannot read for a `pattern` option'];
+    expect(uses(`await checkVariants(config());`)).toEqual(unreadable);
+    expect(uses(`await checkVariants({ ...config(), axes });`)).toEqual(unreadable);
+    expect(uses(`await checkVariants({ component: 'x', [key]: 'dialog' });`)).toEqual(unreadable);
+  });
+
   it('checks one component when given its name', () => {
     const found = checkRepo(root, 'widget').map((violation) => `${violation.rule} ${violation.file}`);
     expect(found).toEqual([
@@ -373,6 +526,7 @@ describe('RULES', () => {
       'lab-coverage',
       'agent-test',
       'pattern-check',
+      'primitive-has-agent-key',
       'theme-framework-free',
       'css-namespace',
     ];

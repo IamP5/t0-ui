@@ -32,6 +32,7 @@ export type ButtonGroupOrientation = NonNullable<ButtonGroupVariants['orientatio
 @Directive({
   selector: '[t0ButtonGroup]',
   host: {
+    role: 'group',
     'data-slot': 'button-group',
     '[attr.data-orientation]': 'orientation()',
     '[class]': 'classes()',

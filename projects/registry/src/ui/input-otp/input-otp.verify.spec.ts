@@ -153,19 +153,17 @@ const parts = ({ maxLength, defaultValue, value, disabled, readOnly, required, u
 
 // What reaches the textbox. A first value of a letter and a digit shows which characters the
 // pattern keeps: the ui-sdk OTP Input page says a value is filtered by the pattern like typing is.
-// The `pattern` input is the axis `characters`: the pattern-check convention reads an axis named
-// `pattern` as the option that runs ui-sdk's checkPattern, which this spec must not pass.
 const fieldAxes = {
-  characters: [undefined, 'digits', 'letters', 'alphanumeric'],
+  pattern: [undefined, 'digits', 'letters', 'alphanumeric'],
   inputMode: [undefined, 'text', 'tel'],
   autoComplete: [undefined, 'off'],
   name: [undefined, 'code'],
   form: [undefined, 'sign-in'],
 } as const;
 type FieldInputs = Combination<typeof fieldAxes>;
-const fieldTemplate = ({ characters: pattern, ...rest }: FieldInputs) =>
-  `<div t0OTPInput aria-label="Code" [maxLength]="4" defaultValue="a1" ${attrs({ ...rest, pattern })}>${layout()}</div>`;
-const fieldParts = ({ characters: pattern = 'digits', inputMode, autoComplete, name, form }: FieldInputs): PartContract[] => {
+const fieldTemplate = (inputs: FieldInputs) =>
+  `<div t0OTPInput aria-label="Code" [maxLength]="4" defaultValue="a1" ${attrs(inputs)}>${layout()}</div>`;
+const fieldParts = ({ pattern = 'digits', inputMode, autoComplete, name, form }: FieldInputs): PartContract[] => {
   const kept = pattern === 'alphanumeric' ? 2 : 1;
   return [
     {
