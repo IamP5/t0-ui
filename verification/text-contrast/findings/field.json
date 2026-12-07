@@ -1,0 +1,110 @@
+[
+  {
+    "where": "field/field.ts Field",
+    "text": "data-invalid:text-destructive",
+    "on": "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 over card",
+    "mode": "light",
+    "palettes": 36,
+    "worst": 4.5,
+    "worstPalette": "mauve/base"
+  },
+  {
+    "where": "field/field.ts Field",
+    "text": "data-invalid:text-destructive",
+    "on": "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 over page",
+    "mode": "light",
+    "palettes": 36,
+    "worst": 4.5,
+    "worstPalette": "mauve/base"
+  },
+  {
+    "where": "field/field.ts Field",
+    "text": "data-invalid:text-destructive",
+    "on": "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 over popover",
+    "mode": "light",
+    "palettes": 36,
+    "worst": 4.5,
+    "worstPalette": "mauve/base"
+  },
+  {
+    "where": "field/field.ts FieldError",
+    "text": "text-destructive",
+    "on": "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 over card",
+    "mode": "light",
+    "palettes": 36,
+    "worst": 4.5,
+    "worstPalette": "mauve/base"
+  },
+  {
+    "where": "field/field.ts FieldError",
+    "text": "text-destructive",
+    "on": "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 over page",
+    "mode": "light",
+    "palettes": 36,
+    "worst": 4.5,
+    "worstPalette": "mauve/base"
+  },
+  {
+    "where": "field/field.ts FieldError",
+    "text": "text-destructive",
+    "on": "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 over popover",
+    "mode": "light",
+    "palettes": 36,
+    "worst": 4.5,
+    "worstPalette": "mauve/base"
+  },
+  {
+    "where": "field/field.ts FieldLabel",
+    "text": "data-invalid:text-destructive from Field",
+    "on": "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 over card",
+    "mode": "light",
+    "palettes": 36,
+    "worst": 4.5,
+    "worstPalette": "mauve/base"
+  },
+  {
+    "where": "field/field.ts FieldLabel",
+    "text": "data-invalid:text-destructive from Field",
+    "on": "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 over page",
+    "mode": "light",
+    "palettes": 36,
+    "worst": 4.5,
+    "worstPalette": "mauve/base"
+  },
+  {
+    "where": "field/field.ts FieldLabel",
+    "text": "data-invalid:text-destructive from Field",
+    "on": "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 over popover",
+    "mode": "light",
+    "palettes": 36,
+    "worst": 4.5,
+    "worstPalette": "mauve/base"
+  },
+  {
+    "where": "field/field.ts FieldTitle",
+    "text": "data-invalid:text-destructive from Field",
+    "on": "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 over card",
+    "mode": "light",
+    "palettes": 36,
+    "worst": 4.5,
+    "worstPalette": "mauve/base"
+  },
+  {
+    "where": "field/field.ts FieldTitle",
+    "text": "data-invalid:text-destructive from Field",
+    "on": "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 over page",
+    "mode": "light",
+    "palettes": 36,
+    "worst": 4.5,
+    "worstPalette": "mauve/base"
+  },
+  {
+    "where": "field/field.ts FieldTitle",
+    "text": "data-invalid:text-destructive from Field",
+    "on": "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 over popover",
+    "mode": "light",
+    "palettes": 36,
+    "worst": 4.5,
+    "worstPalette": "mauve/base"
+  }
+]

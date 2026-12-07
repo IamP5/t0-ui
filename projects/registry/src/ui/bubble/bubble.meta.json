@@ -9,19 +9,9 @@
   ],
   "classDifferences": [
     {
-      "shadcn": "*:data-[slot=bubble-content]:<class> on the Bubble, one set per variant",
-      "t0": "group-data-[variant=<variant>]/bubble:<class> on the BubbleContent",
-      "reason": "K1: the contrast check does not model a background that a part puts on an inner element, so each variant's colors sit on the content and read the Bubble's data-variant. A content that is also a ui-sdk Button has data-slot=\"button\" and keeps its colors this way"
-    },
-    {
-      "shadcn": "[&>[data-slot=bubble-content]:is(button,a):hover]:<class> on the Bubble",
-      "t0": "group-data-[variant=<variant>]/bubble:[button,a]:hover:<class> on the BubbleContent",
-      "reason": "K1: the same move as the row above, for the hover colors of a content that is a button or a link"
-    },
-    {
-      "shadcn": "bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)] dark:bg-[oklch(from_var(--primary)_0.3_calc(c*0.4)_h)], and 0.88 and 0.35 with calc(c*0.5) on hover",
-      "t0": "bg-[color-mix(in_oklab,var(--primary)_12%,var(--background))] dark:bg-[color-mix(in_oklab,var(--primary)_25%,var(--background))], and 20% and 32% on hover",
-      "reason": "K1: the contrast check cannot read a relative color, so it cannot measure the tinted variant. A mix of --primary into --background is a tint it measures. The tint is paler than shadcn's"
+      "shadcn": "No class of its own: a content rendered as a button keeps data-slot=\"bubble-content\"",
+      "t0": "group-data-[variant=<variant>]/bubble:data-[slot=button]:<class> on the BubbleContent, one set per variant",
+      "reason": "A content that is also a ui-sdk Button has data-slot=\"button\", so the Bubble's *:data-[slot=bubble-content]: classes miss it. The content repeats the colors of each variant for that case"
     },
     {
       "shadcn": "text-destructive",

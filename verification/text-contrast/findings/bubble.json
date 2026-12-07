@@ -1,53 +1,107 @@
 [
   {
-    "where": "bubble/bubble.ts BubbleContent",
-    "text": "group-data-[variant=default]/bubble:text-primary-foreground",
-    "on": "group-data-[variant=default]/bubble:[button,a]:hover:bg-primary/80 over card",
+    "where": "bubble/bubble.ts BubbleContent in Bubble [variant=default]",
+    "text": "*:data-[slot=bubble-content]:text-primary-foreground",
+    "on": "[&>[data-slot=bubble-content]:is(button,a):hover]:bg-primary/80 over card",
     "mode": "dark",
     "palettes": 14,
     "worst": 3.08,
     "worstPalette": "mauve/lime"
   },
   {
-    "where": "bubble/bubble.ts BubbleContent",
-    "text": "group-data-[variant=default]/bubble:text-primary-foreground",
-    "on": "group-data-[variant=default]/bubble:[button,a]:hover:bg-primary/80 over card",
+    "where": "bubble/bubble.ts BubbleContent in Bubble [variant=default]",
+    "text": "*:data-[slot=bubble-content]:text-primary-foreground",
+    "on": "[&>[data-slot=bubble-content]:is(button,a):hover]:bg-primary/80 over card",
     "mode": "light",
     "palettes": 77,
     "worst": 3.35,
     "worstPalette": "neutral/green"
   },
   {
-    "where": "bubble/bubble.ts BubbleContent",
-    "text": "group-data-[variant=default]/bubble:text-primary-foreground",
-    "on": "group-data-[variant=default]/bubble:[button,a]:hover:bg-primary/80 over page",
+    "where": "bubble/bubble.ts BubbleContent in Bubble [variant=default]",
+    "text": "*:data-[slot=bubble-content]:text-primary-foreground",
+    "on": "[&>[data-slot=bubble-content]:is(button,a):hover]:bg-primary/80 over page",
     "mode": "dark",
     "palettes": 14,
     "worst": 2.98,
     "worstPalette": "zinc/lime"
   },
   {
-    "where": "bubble/bubble.ts BubbleContent",
-    "text": "group-data-[variant=default]/bubble:text-primary-foreground",
-    "on": "group-data-[variant=default]/bubble:[button,a]:hover:bg-primary/80 over page",
+    "where": "bubble/bubble.ts BubbleContent in Bubble [variant=default]",
+    "text": "*:data-[slot=bubble-content]:text-primary-foreground",
+    "on": "[&>[data-slot=bubble-content]:is(button,a):hover]:bg-primary/80 over page",
     "mode": "light",
     "palettes": 77,
     "worst": 3.35,
     "worstPalette": "neutral/green"
   },
   {
-    "where": "bubble/bubble.ts BubbleContent",
-    "text": "group-data-[variant=default]/bubble:text-primary-foreground",
-    "on": "group-data-[variant=default]/bubble:[button,a]:hover:bg-primary/80 over popover",
+    "where": "bubble/bubble.ts BubbleContent in Bubble [variant=default]",
+    "text": "*:data-[slot=bubble-content]:text-primary-foreground",
+    "on": "[&>[data-slot=bubble-content]:is(button,a):hover]:bg-primary/80 over popover",
     "mode": "dark",
     "palettes": 14,
     "worst": 3.08,
     "worstPalette": "mauve/lime"
   },
   {
-    "where": "bubble/bubble.ts BubbleContent",
-    "text": "group-data-[variant=default]/bubble:text-primary-foreground",
-    "on": "group-data-[variant=default]/bubble:[button,a]:hover:bg-primary/80 over popover",
+    "where": "bubble/bubble.ts BubbleContent in Bubble [variant=default]",
+    "text": "*:data-[slot=bubble-content]:text-primary-foreground",
+    "on": "[&>[data-slot=bubble-content]:is(button,a):hover]:bg-primary/80 over popover",
+    "mode": "light",
+    "palettes": 77,
+    "worst": 3.35,
+    "worstPalette": "neutral/green"
+  },
+  {
+    "where": "bubble/bubble.ts BubbleContent in Bubble [variant=default]",
+    "text": "group-data-[variant=default]/bubble:data-[slot=button]:text-primary-foreground",
+    "on": "group-data-[variant=default]/bubble:data-[slot=button]:hover:bg-primary/80 over card",
+    "mode": "dark",
+    "palettes": 14,
+    "worst": 3.08,
+    "worstPalette": "mauve/lime"
+  },
+  {
+    "where": "bubble/bubble.ts BubbleContent in Bubble [variant=default]",
+    "text": "group-data-[variant=default]/bubble:data-[slot=button]:text-primary-foreground",
+    "on": "group-data-[variant=default]/bubble:data-[slot=button]:hover:bg-primary/80 over card",
+    "mode": "light",
+    "palettes": 77,
+    "worst": 3.35,
+    "worstPalette": "neutral/green"
+  },
+  {
+    "where": "bubble/bubble.ts BubbleContent in Bubble [variant=default]",
+    "text": "group-data-[variant=default]/bubble:data-[slot=button]:text-primary-foreground",
+    "on": "group-data-[variant=default]/bubble:data-[slot=button]:hover:bg-primary/80 over page",
+    "mode": "dark",
+    "palettes": 14,
+    "worst": 2.98,
+    "worstPalette": "zinc/lime"
+  },
+  {
+    "where": "bubble/bubble.ts BubbleContent in Bubble [variant=default]",
+    "text": "group-data-[variant=default]/bubble:data-[slot=button]:text-primary-foreground",
+    "on": "group-data-[variant=default]/bubble:data-[slot=button]:hover:bg-primary/80 over page",
+    "mode": "light",
+    "palettes": 77,
+    "worst": 3.35,
+    "worstPalette": "neutral/green"
+  },
+  {
+    "where": "bubble/bubble.ts BubbleContent in Bubble [variant=default]",
+    "text": "group-data-[variant=default]/bubble:data-[slot=button]:text-primary-foreground",
+    "on": "group-data-[variant=default]/bubble:data-[slot=button]:hover:bg-primary/80 over popover",
+    "mode": "dark",
+    "palettes": 14,
+    "worst": 3.08,
+    "worstPalette": "mauve/lime"
+  },
+  {
+    "where": "bubble/bubble.ts BubbleContent in Bubble [variant=default]",
+    "text": "group-data-[variant=default]/bubble:data-[slot=button]:text-primary-foreground",
+    "on": "group-data-[variant=default]/bubble:data-[slot=button]:hover:bg-primary/80 over popover",
     "mode": "light",
     "palettes": 77,
     "worst": 3.35,

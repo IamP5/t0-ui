@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import ts from 'typescript';
 
 import { COLOR_TOKENS, type ColorToken } from '../../packages/theme/src';
+import { parseChannel, type RelativeOklch } from './color';
 
 // ---- Tailwind color utilities ------------------------------------------------------------
 
@@ -19,6 +20,12 @@ export type Paint =
       readonly second: ColorToken;
       /** Share of `second`, 0..1. */
       readonly share: number;
+    }
+  | {
+      /** `oklch(from var(--origin) L C H)`: a color computed from a token's channels. */
+      readonly kind: 'relative';
+      readonly origin: ColorToken;
+      readonly to: RelativeOklch;
     };
 
 export interface ColorClass {
@@ -59,6 +66,55 @@ export function splitVariants(cls: string): string[] {
   return parts;
 }
 
+/** `text` split on spaces outside parentheses. */
+function words(text: string): string[] {
+  const found: string[] = [];
+  let depth = 0;
+  let word = '';
+  for (const ch of text) {
+    if (ch === '(') depth++;
+    else if (ch === ')') depth--;
+    if (ch === ' ' && depth === 0) {
+      if (word) found.push(word);
+      word = '';
+    } else word += ch;
+  }
+  if (word) found.push(word);
+  return found;
+}
+
+const RELATIVE = /^oklch\(from\s+var\(--([a-z0-9-]+)\)\s+(.+)\)$/;
+
+/**
+ * A relative color. Only `oklch(from var(--token) L C H)` and the same with `/ A` are computed.
+ * Any other origin, color function or channel expression throws, so none is measured by guess.
+ */
+function relativePaint(inner: string, raw: string): Paint {
+  const match = RELATIVE.exec(inner);
+  const parts = match ? words(match[2]!) : [];
+  const alpha = parts.length === 5 && parts[3] === '/' ? parts[4] : undefined;
+  if (!match || !(parts.length === 3 || alpha !== undefined))
+    throw new Error(
+      `cannot compute the relative color in ${raw}. The check reads oklch(from var(--token) L C H) and nothing else.`,
+    );
+  if (!isColorToken(match[1]!))
+    throw new Error(`${raw} takes a relative color from a variable that is not a color token`);
+  try {
+    return {
+      kind: 'relative',
+      origin: match[1],
+      to: {
+        l: parseChannel(parts[0]!, 'l'),
+        c: parseChannel(parts[1]!, 'c'),
+        h: parseChannel(parts[2]!, 'h'),
+        alpha: alpha === undefined ? undefined : parseChannel(alpha, 'alpha'),
+      },
+    };
+  } catch (error) {
+    throw new Error(`cannot compute the relative color in ${raw}: ${(error as Error).message}`);
+  }
+}
+
 function paintOf(property: 'bg' | 'text', value: string, raw: string): Paint | undefined {
   // `text-sm/relaxed` and `text-[13px]/6` set a font size and a line height, not a color.
   if (property === 'text' && FONT_SIZE.test(value.replace(/\/[^/\]]+$/, ''))) return undefined;
@@ -68,6 +124,7 @@ function paintOf(property: 'bg' | 'text', value: string, raw: string): Paint | u
       .slice(1, -1)
       .replace(/^color:/, '')
       .replaceAll('_', ' ');
+    if (/\(from\s/.test(inner)) return relativePaint(inner, raw);
     const mix = MIX.exec(inner);
     if (!mix) throw new Error(`cannot read the color in ${raw}`);
     const [, space, first, firstPct, second, secondPct] = mix;
@@ -135,6 +192,8 @@ export interface ComponentClass {
   readonly decoratorStrings: readonly string[];
   /** The `data-slot` the class's own `host` sets, when it is a plain string there. */
   readonly slot: string | undefined;
+  /** Every entry of the class's own `host` whose value is a plain string. */
+  readonly host: ReadonlyMap<string, string>;
 }
 
 /** A name another project file exports, as an import statement brings it in. */
@@ -231,9 +290,9 @@ function collectStrings(node: ts.Node, into: string[]): void {
   node.forEachChild((child) => collectStrings(child, into));
 }
 
-/** The `data-slot` a decorator's `host` sets as a plain string. */
-function hostSlot(decorators: readonly ts.Decorator[]): string | undefined {
-  let slot: string | undefined;
+/** The entries of a decorator's `host` that are plain strings. */
+function hostOf(decorators: readonly ts.Decorator[]): Map<string, string> {
+  const host = new Map<string, string>();
   const visit = (node: ts.Node): void => {
     if (
       ts.isPropertyAssignment(node) &&
@@ -241,15 +300,35 @@ function hostSlot(decorators: readonly ts.Decorator[]): string | undefined {
       ts.isObjectLiteralExpression(node.initializer)
     ) {
       for (const prop of node.initializer.properties) {
-        if (ts.isPropertyAssignment(prop) && propertyName(prop.name) === 'data-slot')
-          slot = stringOf(prop.initializer);
+        const text = ts.isPropertyAssignment(prop) ? stringOf(prop.initializer) : undefined;
+        if (text !== undefined) host.set(propertyName((prop as ts.PropertyAssignment).name), text);
       }
       return;
     }
     node.forEachChild(visit);
   };
   decorators.forEach(visit);
-  return slot;
+  return host;
+}
+
+/**
+ * The cva axes of `member` that the class also writes on its host: `[attr.data-<axis>]` is bound
+ * to the same expression the cva call takes for `<axis>`. For such an axis the variant picked and
+ * the element's `data-<axis>` are one value, so a `data-[<axis>=…]:` class is decided by it.
+ */
+export function hostAxes(cls: ComponentClass, member: ts.Expression): Set<string> {
+  const plain = (text: string) => text.replace(/\bthis\./g, '').replace(/\s+/g, '');
+  const axes = new Set<string>();
+  const visit = (node: ts.Node): void => {
+    if (ts.isPropertyAssignment(node)) {
+      const axis = propertyName(node.name);
+      const bound = cls.host.get(`[attr.data-${axis}]`);
+      if (bound !== undefined && plain(bound) === plain(node.initializer.getText())) axes.add(axis);
+    }
+    node.forEachChild(visit);
+  };
+  visit(member);
+  return axes;
 }
 
 /**
@@ -317,11 +396,13 @@ export function readComponentFile(
         collectStrings(decorator, decoratorStrings);
         checkedByMember.add(decorator);
       }
+      const host = hostOf(decorators);
       classes.set(statement.name.text, {
         name: statement.name.text,
         members,
         decoratorStrings,
-        slot: hostSlot(decorators),
+        slot: host.get('data-slot'),
+        host,
       });
     }
   }

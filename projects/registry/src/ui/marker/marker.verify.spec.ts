@@ -30,15 +30,13 @@ const template = ({ variant, icon, markerClass, iconClass, contentClass }: Input
 // Written from the .cn-marker* rules of shadcn's style-nova.css, not read from the component.
 const MARKER =
   "group/marker relative flex w-full items-center text-sm text-muted-foreground [a]:hover:text-foreground [a]:underline-offset-3 [a]:underline [&_svg:not([class*='size-'])]:size-4 min-h-4 text-left";
-// shadcn draws each rule as `h-px bg-border`. K1 cannot model a background on a pseudo-element, so
-// the rule is a top border in the same color: marker.meta.json records the difference.
 const SEPARATOR =
-  'before:border-t before:min-w-0 before:flex-1 before:border-border after:border-t after:min-w-0 after:flex-1 after:border-border before:mr-1 after:ml-1';
+  'before:h-px before:min-w-0 before:flex-1 before:bg-border after:h-px after:min-w-0 after:flex-1 after:bg-border before:mr-1 after:ml-1';
 const BORDER = 'border-b border-border pb-2';
 const VARIANT: Record<MarkerVariant, { has: string[]; lacks: string[] }> = {
-  default: { has: [], lacks: ['before:border-t', 'border-b'] },
+  default: { has: [], lacks: ['before:h-px', 'border-b'] },
   separator: { has: SEPARATOR.split(' '), lacks: ['border-b', 'pb-2'] },
-  border: { has: BORDER.split(' '), lacks: ['before:border-t', 'after:border-t'] },
+  border: { has: BORDER.split(' '), lacks: ['before:h-px', 'after:h-px'] },
 };
 
 const parts = ({ variant = 'default', icon, markerClass, iconClass, contentClass }: Inputs): PartContract[] => [
@@ -91,7 +89,7 @@ describe('Marker rules', () => {
   it('catches a broken class binding: a Marker that does not bind its classes to the host', async ({ task }) => {
     const Broken = forkPart(Marker, withHost('[class]', undefined));
     const result = await checkVariants({ component: 'marker', axes, imports: swap(imports, Marker, Broken), template, parts });
-    catches(task, result, /Marker \[variant=separator, .*lacks the class before:border-border/);
+    catches(task, result, /Marker \[variant=separator, .*lacks the class before:bg-border/);
   });
 
   it('catches a broken icon: a MarkerIcon that a screen reader reads', async ({ task }) => {

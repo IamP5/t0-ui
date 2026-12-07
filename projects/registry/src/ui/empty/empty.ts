@@ -80,7 +80,7 @@ export class EmptyDescription {
 
   protected readonly classes = computed(() =>
     cn(
-      'text-sm leading-relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
+      'text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
       this.userClass(),
     ),
   );

@@ -6,8 +6,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the rule before a separator Marker is a token that compiles to nothing',
     file: FILE,
-    find: 'before:flex-1 before:border-t before:border-border',
-    replace: 'before:flex-1 before:border-tt before:border-border',
+    find: 'before:flex-1 before:bg-border',
+    replace: 'before:flex-1 before:bg-bordr',
   },
   {
     name: 'the Marker text names a color the theme does not have',

@@ -229,6 +229,15 @@ const kbdReads = (
   expect,
 });
 
+/** Replaces the class the destructive Alert writes for its description with `cls`. */
+const alertChild = (name: string, cls: string, expect: Mutation['expect']): ReaderMutation => ({
+  name,
+  file: 'alert/alert.ts',
+  find: '*:data-[slot=alert-description]:text-destructive/90',
+  replace: cls,
+  expect,
+});
+
 export const READER_MUTATIONS: readonly ReaderMutation[] = [
   // Forms the reader follows. The class is measured, so the pair shows up as NEW.
   kbdReads('a top-level const built by cn()', `const probe = cn('${FAILS}');`, 'NEW'),
@@ -349,4 +358,101 @@ export const READER_MUTATIONS: readonly ReaderMutation[] = [
     replace: `  host: { 'data-slot': 'tip', '[class]': 'classes()' },\n  template:`,
     expect: 'OUT OF STEP',
   },
+
+  // A background on `::before` or `::after`. A hairline that is a flex item of the part sits
+  // beside the text and is accepted, so the text color beside it is still measured. Anything
+  // that can lie under the text, or that the classes do not decide, stops the check.
+  kbdReads('a background on a ::before hairline that is a flex item of the part', '', 'NEW', {
+    use: `'before:h-px before:flex-1 before:bg-border ${FAILS}'`,
+  }),
+  kbdReads('a background on a ::before that covers the part', '', 'OUT OF STEP', {
+    use: `'relative before:absolute before:inset-0 before:bg-border'`,
+  }),
+  kbdReads('a ::after hairline that a negative margin pulls over the text', '', 'OUT OF STEP', {
+    use: `'after:-ml-4 after:h-px after:flex-1 after:bg-border'`,
+  }),
+  kbdReads('a background on a ::before that is not one pixel thick', '', 'OUT OF STEP', {
+    use: `'before:h-4 before:flex-1 before:bg-border'`,
+  }),
+
+  // A class a parent writes for a child it names by `data-slot` is measured on that child.
+  alertChild(
+    'a text color on a child named by *:data-[slot=…]:',
+    '*:data-[slot=alert-description]:text-card',
+    'NEW',
+  ),
+  alertChild(
+    'a text color on a hovered child named by [&>[data-slot=…]:hover]:',
+    '[&>[data-slot=alert-description]:hover]:text-card',
+    'NEW',
+  ),
+  alertChild(
+    'a background on a child named by *:data-[slot=…]:',
+    '*:data-[slot=alert-description]:bg-destructive',
+    'NEW',
+  ),
+  alertChild(
+    'a class for a child slot that the model places no part for',
+    '*:data-[slot=alert-footer]:text-card',
+    'OUT OF STEP',
+  ),
+  alertChild(
+    'a class that names a slot at any depth with **:',
+    '**:data-[slot=alert-description]:text-card',
+    'OUT OF STEP',
+  ),
+  alertChild(
+    'a class that names a slot at any depth with [&_[data-slot=…]]:',
+    '[&_[data-slot=alert-description]]:text-card',
+    'OUT OF STEP',
+  ),
+
+  // A relative color is computed from the palette's value of its origin token. Only
+  // `oklch(from var(--token) L C H)` is, and every other relative color stops the check.
+  kbdReads('a relative color that keeps every channel of its origin', '', 'NEW', {
+    use: `'bg-[oklch(from_var(--muted-foreground)_l_c_h)]'`,
+  }),
+  kbdReads('a relative color with calc() on its channels', '', 'NEW', {
+    use: `'text-[color:oklch(from_var(--muted)_calc(l_-_0.01)_calc(c*0.5)_h)]'`,
+  }),
+  kbdReads('a relative color in rgb()', '', 'OUT OF STEP', {
+    use: `'bg-[rgb(from_var(--primary)_r_g_b)]'`,
+  }),
+  kbdReads('a relative color from a variable that is not a color token', '', 'OUT OF STEP', {
+    use: `'bg-[oklch(from_var(--brand)_l_c_h)]'`,
+  }),
+  kbdReads(
+    'a relative color whose calc() CSS drops for a minus with no spaces',
+    '',
+    'OUT OF STEP',
+    {
+      use: `'bg-[oklch(from_var(--primary)_calc(l-0.1)_c_h)]'`,
+    },
+  ),
+  kbdReads('a relative color with a function inside calc()', '', 'OUT OF STEP', {
+    use: `'bg-[oklch(from_var(--primary)_l_calc(c*sin(h))_h)]'`,
+  }),
+
+  // `data-[variant=x]:` is decided by the cva variant picked only while the host writes
+  // `data-variant` from the same input. Without that the check tries every variant's classes.
+  {
+    name: 'a host that no longer writes data-variant from the cva variant it picks',
+    file: 'bubble/bubble.ts',
+    find: `    '[attr.data-variant]': 'variant()',\n`,
+    replace: '',
+    expect: 'NEW',
+  },
+
+  // A variant that negates a disabled condition holds while the part is enabled, so its class
+  // is measured. Only a variant that holds while the part is disabled is exempt.
+  kbdReads('a class behind not-disabled:', '', 'NEW', { use: `'not-disabled:${FAILS}'` }),
+  kbdReads('a class behind not-has-[:disabled,[data-disabled]]:', '', 'NEW', {
+    use: `'not-has-[:disabled,[data-disabled]]:${FAILS}'`,
+  }),
+  kbdReads('a class behind [&:not(:disabled)]:', '', 'NEW', {
+    use: `'[&:not(:disabled)]:${FAILS}'`,
+  }),
+  kbdReads('a class behind aria-[disabled=false]:', '', 'NEW', {
+    use: `'aria-[disabled=false]:${FAILS}'`,
+  }),
 ];

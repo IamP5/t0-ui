@@ -34,8 +34,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'EmptyDescription text at 70% opacity',
     file: FILE,
-    find: "'text-sm leading-relaxed text-muted-foreground ",
-    replace: "'text-sm leading-relaxed text-muted-foreground/70 ",
+    find: "'text-sm/relaxed text-muted-foreground ",
+    replace: "'text-sm/relaxed text-muted-foreground/70 ",
     expect: 'NEW',
   },
   {
@@ -47,4 +47,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: 'eae2d510231a', commit: 'c69aa1a' };
+export const confirmed: Confirmed = { fingerprint: 'f5dd4dff43b6', commit: 'e6d3488' };

@@ -41,7 +41,7 @@ const template = ({ variant, userClass }: Inputs) => {
 };
 
 // The classes of shadcn's empty.tsx with the .cn-empty* rules of style-nova.css written inline,
-// and the two differences empty.meta.json records on the description.
+// and the difference empty.meta.json records on the description.
 const BASE = {
   empty:
     'flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-xl border-dashed p-6 text-center text-balance',
@@ -49,7 +49,7 @@ const BASE = {
   media: 'mb-2 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0',
   title: 'font-heading text-sm font-medium tracking-tight',
   description:
-    'text-sm leading-relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
+    'text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
   content: 'flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-sm text-balance',
 } as const;
 type Key = keyof typeof BASE;
@@ -68,8 +68,7 @@ const REPLACED: Record<Key, readonly string[]> = {
   header: ['max-w-sm', 'gap-2'],
   media: ['mb-2', 'bg-transparent', 'bg-muted'],
   title: ['text-sm', 'tracking-tight'],
-  // A font size sets its own line height, so tailwind-merge drops an earlier `leading-*` with it.
-  description: ['text-sm', 'leading-relaxed'],
+  description: ['text-sm/relaxed'],
   content: ['max-w-sm', 'gap-2.5', 'text-sm'],
 };
 
