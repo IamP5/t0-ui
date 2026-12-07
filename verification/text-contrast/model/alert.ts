@@ -41,4 +41,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '520a637398a0', commit: '9cb09ba' };
+export const confirmed: Confirmed = { fingerprint: 'e65824e84ba0', commit: '537c222' };
