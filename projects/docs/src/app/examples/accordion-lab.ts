@@ -20,6 +20,7 @@ import {
             </h3>
             <div t0AccordionPanel>
               <p>{{ item.answer }}</p>
+              <p>Read the <a href="#">full policy</a> for details.</p>
             </div>
           </div>
         }
@@ -27,6 +28,30 @@ import {
       <div t0Accordion aria-label="Questions, several open" multiple [defaultValue]="['shipping', 'returns']" class="max-w-lg">
         @for (item of faq; track item.value) {
           <div t0AccordionItem [value]="item.value" [disabled]="item.value === 'support'">
+            <h3 t0AccordionHeader>
+              <button t0AccordionTrigger>{{ item.question }}</button>
+            </h3>
+            <div t0AccordionPanel>
+              <p>{{ item.answer }}</p>
+            </div>
+          </div>
+        }
+      </div>
+      <div t0Accordion aria-label="Questions, one always open" [collapsible]="false" [defaultValue]="['shipping']" class="max-w-lg">
+        @for (item of faq; track item.value) {
+          <div t0AccordionItem [value]="item.value">
+            <h3 t0AccordionHeader>
+              <button t0AccordionTrigger>{{ item.question }}</button>
+            </h3>
+            <div t0AccordionPanel>
+              <p>{{ item.answer }}</p>
+            </div>
+          </div>
+        }
+      </div>
+      <div t0Accordion aria-label="Questions, disabled" disabled keepMounted [defaultValue]="['shipping']" class="max-w-lg">
+        @for (item of faq; track item.value) {
+          <div t0AccordionItem [value]="item.value">
             <h3 t0AccordionHeader>
               <button t0AccordionTrigger>{{ item.question }}</button>
             </h3>

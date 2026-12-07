@@ -1,4 +1,5 @@
 import { Component, Directive, computed, input } from '@angular/core';
+import { LucideChevronDown, LucideChevronUp } from '@lucide/angular';
 import {
   Accordion as AccordionPrimitive,
   AccordionHeader as AccordionHeaderPrimitive,
@@ -65,13 +66,13 @@ export class AccordionHeader {
 
 @Component({
   selector: '[t0AccordionTrigger]',
+  imports: [LucideChevronDown, LucideChevronUp],
   hostDirectives: [{ directive: AccordionTriggerPrimitive, inputs: ['disabled'] }],
   host: { '[class]': 'classes()' },
   template: `
     <ng-content />
-    <svg data-slot="accordion-trigger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="m6 9 6 6 6-6" />
-    </svg>
+    <svg lucideChevronDown data-slot="accordion-trigger-icon" class="pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden" />
+    <svg lucideChevronUp data-slot="accordion-trigger-icon" class="pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline" />
   `,
 })
 export class AccordionTrigger {
@@ -79,7 +80,7 @@ export class AccordionTrigger {
 
   protected readonly classes = computed(() =>
     cn(
-      'relative flex flex-1 items-start justify-between gap-4 rounded-lg border border-transparent py-2.5 text-start text-sm font-medium outline-none hover:underline focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-disabled:pointer-events-none aria-disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:pointer-events-none **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:shrink-0 **:data-[slot=accordion-trigger-icon]:text-muted-foreground data-open:**:data-[slot=accordion-trigger-icon]:rotate-180',
+      'group/accordion-trigger relative flex flex-1 items-start justify-between rounded-lg border border-transparent py-2.5 text-left text-sm font-medium transition-all outline-none hover:underline focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:after:border-ring aria-disabled:pointer-events-none aria-disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground',
       this.userClass(),
     ),
   );
