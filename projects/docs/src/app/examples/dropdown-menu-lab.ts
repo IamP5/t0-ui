@@ -6,7 +6,7 @@ import {
   MenuContent,
   MenuGroup,
   MenuItem,
-  MenuLabel,
+  MenuGroupLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
@@ -26,7 +26,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
     MenuContent,
     MenuGroup,
     MenuItem,
-    MenuLabel,
+    MenuGroupLabel,
     MenuRadioGroup,
     MenuRadioItem,
     MenuSeparator,
@@ -50,7 +50,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
           </ng-container>
           <div t0MenuContent class="w-56">
             <div t0MenuGroup>
-              <div t0MenuLabel>History</div>
+              <div t0MenuGroupLabel>History</div>
               <div t0MenuItem value="undo" shortcut="mod+z">Undo <span t0MenuShortcut></span></div>
               <div t0MenuItem value="redo" shortcut="mod+shift+z">Redo <span t0MenuShortcut></span></div>
             </div>
@@ -59,7 +59,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
             <div t0MenuCheckboxItem value="minimap">Minimap</div>
             <div t0MenuSeparator></div>
             <div t0MenuRadioGroup defaultValue="spaces">
-              <div t0MenuLabel>Indent</div>
+              <div t0MenuGroupLabel>Indent</div>
               <div t0MenuRadioItem value="spaces">Spaces</div>
               <div t0MenuRadioItem value="tabs">Tabs</div>
             </div>
@@ -78,14 +78,14 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
           <button t0MenuTrigger variant="outline">Inset</button>
           <div t0MenuContent class="w-52">
             <div t0MenuGroup>
-              <div t0MenuLabel inset>View</div>
+              <div t0MenuGroupLabel inset>View</div>
               <div t0MenuCheckboxItem value="sidebar" inset defaultChecked>Sidebar</div>
               <div t0MenuItem value="zoom-in" inset>Zoom in</div>
               <div t0MenuItem value="zoom-out" inset disabled>Zoom out</div>
             </div>
             <div t0MenuSeparator></div>
             <div t0MenuRadioGroup defaultValue="comfortable">
-              <div t0MenuLabel inset>Density</div>
+              <div t0MenuGroupLabel inset>Density</div>
               <div t0MenuRadioItem value="comfortable" inset>Comfortable</div>
               <div t0MenuRadioItem value="compact" inset>Compact</div>
             </div>

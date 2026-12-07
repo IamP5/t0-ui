@@ -44,14 +44,14 @@ const contentInputs = [
 // Menu content keeps the browser's popover border, padding and background (ui-sdk's layer
 // resets them only for dialog-like popups), so these classes set all three.
 const contentClasses =
-  'motion-presence motion-fade motion-zoom motion-slide max-h-(--available-height) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg border-0 bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none data-closed:overflow-hidden';
+  'motion-presence motion-fade motion-zoom motion-slide max-h-(--available-height) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg border-0 bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none';
 
 const rowClasses =
-  "flex cursor-default items-center gap-1.5 rounded-md py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:ps-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "flex cursor-default items-center gap-1.5 rounded-md py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:pl-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 
 const disabledClasses = 'data-disabled:pointer-events-none data-disabled:opacity-50';
 
-const checkableClasses = 'relative ps-1.5 pe-8';
+const checkableClasses = 'relative pr-8 pl-1.5';
 
 export type ContextMenuItemVariant = 'default' | 'destructive';
 
@@ -160,7 +160,7 @@ export class ContextMenuItem {
 }
 
 const indicator = `
-  <span class="pointer-events-none absolute end-2">
+  <span class="pointer-events-none absolute right-2">
     <svg *uiMenuItemIndicator lucideCheck />
   </span>
   <ng-content />
@@ -228,17 +228,17 @@ export class ContextMenuRadioItem {
 export class ContextMenuGroup {}
 
 @Directive({
-  selector: '[t0MenuGroupLabel]',
+  selector: '[t0ContextMenuLabel]',
   hostDirectives: [MenuGroupLabelPrimitive],
   host: { '[attr.data-inset]': 'inset() ? "" : null', '[class]': 'classes()' },
 })
-export class MenuGroupLabel {
+export class ContextMenuLabel {
   readonly inset = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
     cn(
-      'px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:ps-7',
+      'px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:pl-7',
       this.userClass(),
     ),
   );
@@ -265,7 +265,7 @@ export class ContextMenuShortcut {
 
   protected readonly classes = computed(() =>
     cn(
-      'ms-auto text-xs tracking-widest text-muted-foreground group-focus/context-menu-item:text-accent-foreground',
+      'ml-auto text-xs tracking-widest text-muted-foreground group-focus/context-menu-item:text-accent-foreground',
       this.userClass(),
     ),
   );
@@ -290,7 +290,7 @@ export class ContextMenuSub {}
   host: { '[attr.data-inset]': 'inset() ? "" : null', '[class]': 'classes()' },
   template: `
     <ng-content />
-    <svg lucideChevronRight class="ms-auto rtl:-scale-x-100" />
+    <svg lucideChevronRight class="ml-auto" />
   `,
 })
 export class ContextMenuSubTrigger {

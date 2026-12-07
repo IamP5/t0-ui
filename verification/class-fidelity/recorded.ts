@@ -19,22 +19,6 @@ export const RECORDED: Readonly<Record<string, readonly string[]>> = {
   'button-group': [
     "ButtonGroupSeparator: t0 writes, shadcn does not: bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:self-stretch data-[orientation=vertical]:w-px shrink-0",
   ],
-  'dropdown-menu': [
-    "DropdownMenuContent: t0 writes, shadcn does not: border-0",
-    "DropdownMenuItem: shadcn writes, t0 does not: data-[variant=destructive]:focus:text-destructive data-inset:pl-7",
-    "DropdownMenuItem: t0 writes, shadcn does not: data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] data-inset:ps-7",
-    "DropdownMenuCheckboxItem: shadcn writes, t0 does not: data-inset:pl-7 pl-1.5 pr-8 right-2",
-    "DropdownMenuCheckboxItem: t0 writes, shadcn does not: data-inset:ps-7 end-2 pe-8 ps-1.5",
-    "DropdownMenuRadioItem: shadcn writes, t0 does not: data-inset:pl-7 pl-1.5 pr-8 right-2",
-    "DropdownMenuRadioItem: t0 writes, shadcn does not: data-inset:ps-7 end-2 pe-8 ps-1.5",
-    "DropdownMenuLabel: shadcn writes, t0 does not: data-inset:pl-7",
-    "DropdownMenuLabel: t0 writes, shadcn does not: data-inset:ps-7",
-    "DropdownMenuShortcut: shadcn writes, t0 does not: ml-auto",
-    "DropdownMenuShortcut: t0 writes, shadcn does not: ms-auto",
-    "DropdownMenuSubTrigger: shadcn writes, t0 does not: data-inset:pl-7 ml-auto",
-    "DropdownMenuSubTrigger: t0 writes, shadcn does not: data-inset:ps-7 ms-auto rtl:-scale-x-100",
-    "DropdownMenuSubContent: t0 writes, shadcn does not: border-0 w-(--anchor-width)",
-  ],
   empty: [
     "emptyMediaVariants variant=icon: shadcn writes, t0 does not: flex items-center justify-center shrink-0",
   ],
@@ -55,15 +39,6 @@ export const RECORDED: Readonly<Record<string, readonly string[]>> = {
   ],
   'navigation-menu': [
     "NavigationMenuViewport: t0 writes, shadcn does not: bg-popover data-ending-style:opacity-0 data-ending-style:scale-90 data-starting-style:opacity-0 data-starting-style:scale-90 h-(--viewport-height) max-w-(--available-width) origin-(--transform-origin) outline-none overflow-hidden relative ring-1 ring-foreground/10 rounded-lg shadow text-popover-foreground transition-[opacity,transform,width,height,scale,translate] w-(--viewport-width)",
-  ],
-  popover: [
-    "PopoverContent: shadcn writes, t0 does not: origin-(--transform-origin)",
-    "PopoverArrow: t0 writes, shadcn does not: bg-popover border-foreground/10 data-[side=bottom]:-top-[5px] data-[side=bottom]:border-l data-[side=bottom]:border-t data-[side=left]:-right-[5px] data-[side=left]:border-r data-[side=left]:border-t data-[side=right]:-left-[5px] data-[side=right]:border-b data-[side=right]:border-l data-[side=top]:-bottom-[5px] data-[side=top]:border-b data-[side=top]:border-r rotate-45 rounded-[2px] size-2.5",
-  ],
-  select: [
-    "SelectTrigger: t0 writes, shadcn does not: duration-motion-effects ease-motion-effects",
-    "SelectContent: shadcn writes, t0 does not: data-[align-trigger=true]:animate-none",
-    "SelectContent: t0 writes, shadcn does not: border-0 data-[align-trigger=true]:[--motion-duration:0s] data-[align-trigger=true]:[--motion-exit-duration:0s] p-0",
   ],
   switch: [
     "Switch: shadcn writes, t0 does not: group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-unchecked:translate-x-0",

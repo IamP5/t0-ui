@@ -14,7 +14,7 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger,
   MenuContextTrigger,
-  MenuGroupLabel,
+  ContextMenuLabel,
 } from '@/components/ui/context-menu/context-menu';
 
 @Component({
@@ -33,7 +33,7 @@ import {
     ContextMenuSubContent,
     ContextMenuSubTrigger,
     MenuContextTrigger,
-    MenuGroupLabel,
+    ContextMenuLabel,
     PopupLazy,
   ],
   template: `
@@ -43,7 +43,7 @@ import {
           <div t0MenuContextTrigger tabindex="0" aria-label="Editor" [class]="area">Editor</div>
           <div t0ContextMenuContent class="w-56">
             <div t0ContextMenuGroup>
-              <div t0MenuGroupLabel>History</div>
+              <div t0ContextMenuLabel>History</div>
               <div t0ContextMenuItem value="undo" shortcut="mod+z">Undo <span t0ContextMenuShortcut></span></div>
               <div t0ContextMenuItem value="redo" shortcut="mod+shift+z">Redo <span t0ContextMenuShortcut></span></div>
             </div>
@@ -52,7 +52,7 @@ import {
             <div t0ContextMenuCheckboxItem value="minimap">Minimap</div>
             <div t0ContextMenuSeparator></div>
             <div t0ContextMenuRadioGroup defaultValue="spaces">
-              <div t0MenuGroupLabel>Indent</div>
+              <div t0ContextMenuLabel>Indent</div>
               <div t0ContextMenuRadioItem value="spaces">Spaces</div>
               <div t0ContextMenuRadioItem value="tabs">Tabs</div>
             </div>
@@ -71,14 +71,14 @@ import {
           <div t0MenuContextTrigger tabindex="0" aria-label="Viewport" [class]="area">Viewport, with inset rows</div>
           <div t0ContextMenuContent class="w-52">
             <div t0ContextMenuGroup>
-              <div t0MenuGroupLabel inset>View</div>
+              <div t0ContextMenuLabel inset>View</div>
               <div t0ContextMenuCheckboxItem value="sidebar" inset defaultChecked>Sidebar</div>
               <div t0ContextMenuItem value="zoom-in" inset>Zoom in</div>
               <div t0ContextMenuItem value="zoom-out" inset disabled>Zoom out</div>
             </div>
             <div t0ContextMenuSeparator></div>
             <div t0ContextMenuRadioGroup defaultValue="comfortable">
-              <div t0MenuGroupLabel inset>Density</div>
+              <div t0ContextMenuLabel inset>Density</div>
               <div t0ContextMenuRadioItem value="comfortable" inset>Comfortable</div>
               <div t0ContextMenuRadioItem value="compact" inset>Compact</div>
             </div>

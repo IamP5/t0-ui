@@ -1,4 +1,30 @@
 {
   "title": "Popover",
-  "description": "Floating content anchored to a trigger, for rich content that is not a menu."
+  "description": "Floating content anchored to a trigger, for rich content that is not a menu.",
+  "classDifferences": [
+    {
+      "part": "PopoverArrow",
+      "shadcn": [],
+      "t0": [
+        "bg-popover",
+        "border-foreground/10",
+        "data-[side=bottom]:-top-[5px]",
+        "data-[side=bottom]:border-l",
+        "data-[side=bottom]:border-t",
+        "data-[side=left]:-right-[5px]",
+        "data-[side=left]:border-r",
+        "data-[side=left]:border-t",
+        "data-[side=right]:-left-[5px]",
+        "data-[side=right]:border-b",
+        "data-[side=right]:border-l",
+        "data-[side=top]:-bottom-[5px]",
+        "data-[side=top]:border-b",
+        "data-[side=top]:border-r",
+        "rotate-45",
+        "rounded-[2px]",
+        "size-2.5"
+      ],
+      "reason": "shadcn's popover has no arrow. ui-sdk draws the arrow as a part of its own, `uiPopoverArrow`, which its popover page documents, and it ships no style for it. These classes give that part the popover's background and edge on the side it lands on."
+    }
+  ]
 }

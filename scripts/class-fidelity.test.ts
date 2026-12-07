@@ -279,14 +279,14 @@ describe('K6 on this repo', () => {
       folder: 'dropdown-menu',
       find: 'select-none focus:bg-accent focus:text-accent-foreground data-inset',
       replace: 'select-none data-inset',
-      reports: 'DropdownMenuItem: shadcn writes, t0 does not: data-[variant=destructive]:focus:text-destructive data-inset:pl-7 focus:bg-accent focus:text-accent-foreground',
+      reports: 'DropdownMenuItem: shadcn writes, t0 does not: focus:bg-accent focus:text-accent-foreground',
     },
     {
       name: 'dropdown-menu: disabledClasses is emptied',
       folder: 'dropdown-menu',
       find: "const disabledClasses = 'data-disabled:pointer-events-none data-disabled:opacity-50';",
       replace: "const disabledClasses = '';",
-      reports: 'DropdownMenuCheckboxItem: shadcn writes, t0 does not: data-disabled:opacity-50 data-disabled:pointer-events-none data-inset:pl-7 pl-1.5 pr-8 right-2',
+      reports: 'DropdownMenuCheckboxItem: shadcn writes, t0 does not: data-disabled:opacity-50 data-disabled:pointer-events-none',
     },
     {
       name: "accordion: the trigger's focus ring is removed",
