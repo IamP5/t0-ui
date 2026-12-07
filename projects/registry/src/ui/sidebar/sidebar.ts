@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, Directive, booleanAttribute, computed, inject, input, output } from '@angular/core';
+import { Component, Directive, booleanAttribute, computed, contentChildren, forwardRef, inject, input, output } from '@angular/core';
 import { LucidePanelLeft } from '@lucide/angular';
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { Input as InputPrimitive } from '@ui-sdk/angular/input';
@@ -39,6 +39,7 @@ interface SidebarOptions {
   expanded?: boolean;
   defaultExpanded?: boolean;
   mobile?: boolean;
+  fixed?: boolean;
   onExpandedChange?: (expanded: boolean, details: ChangeDetails<SidebarOpenChangeReason>) => void;
   onOpenMobileChange?: (open: boolean, details: ChangeDetails<string>) => void;
 }
@@ -79,13 +80,15 @@ function shareShortcut(toggle: (event: KeyboardEvent) => void): () => void {
 // ui-sdk ships no sidebar. This primitive holds the two states, one for the desktop panel and one
 // for the mobile sheet, writes the cookie and owns the shortcut. The panel's state is `expanded` and
 // not `open`: the agent bridge reads a component with `open` as a popup, and offers it a press on
-// every button inside it.
+// every button inside it. `fixed` is set while every sidebar of the provider has
+// `collapsible="none"`: nothing can collapse, so `toggle` does nothing and an agent sees no entry.
 export const sidebar = definePrimitive({
   name: 'sidebar',
   options: {
     expanded: 'boolean',
     defaultExpanded: 'boolean',
     mobile: 'boolean',
+    fixed: 'boolean',
     onExpandedChange: 'callback',
     onOpenMobileChange: 'callback',
   },
@@ -94,10 +97,12 @@ export const sidebar = definePrimitive({
     expanded: options.expanded ?? options.defaultExpanded ?? true,
     openMobile: false,
     mobile: options.mobile ?? false,
+    fixed: options.fixed ?? false,
   }),
   sync: (options) => ({
     ...(options.expanded === undefined ? {} : { expanded: options.expanded }),
     mobile: options.mobile ?? false,
+    fixed: options.fixed ?? false,
   }),
   api: (context) => {
     const change = createChange(context);
@@ -117,6 +122,7 @@ export const sidebar = definePrimitive({
       setOpenMobile,
       toggle(event?: Event, reason: SidebarOpenChangeReason = 'imperative') {
         const state = context.store.get();
+        if (state.fixed) return undefined;
         return state.mobile
           ? setOpenMobile(!state.openMobile, { reason, event })
           : setExpanded(!state.expanded, event, reason);
@@ -147,7 +153,7 @@ export const sidebar = definePrimitive({
       },
     }),
   }),
-  agent: { actions: ['setExpanded', 'toggle'], shown: (state) => !state.mobile },
+  agent: { actions: ['setExpanded', 'toggle'], shown: (state) => !state.mobile && !state.fixed },
 });
 
 @Directive({
@@ -168,11 +174,13 @@ export class SidebarProvider {
   readonly openMobileChange = output<boolean>();
 
   readonly isMobile = injectIsMobile();
+  private readonly sidebars = contentChildren(forwardRef(() => Sidebar), { descendants: true });
 
   readonly handle = usePrimitive(sidebar, () => ({
     expanded: this.open(),
     defaultExpanded: this.defaultOpen(),
     mobile: this.isMobile(),
+    fixed: this.sidebars().length > 0 && this.sidebars().every((each) => each.collapsible() === 'none'),
     onExpandedChange: (open, details) => {
       this.beforeOpenChange.emit({ ...details, value: open });
       if (!details.canceled) this.openChange.emit(open);

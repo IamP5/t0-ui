@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
+import { agentEntries } from '../../../testing/agent';
 import {
   SIDEBAR_COOKIE_NAME,
   Sidebar,
@@ -405,6 +406,26 @@ describe('Sidebar', () => {
     expect(root()).toHaveAttribute('data-state', 'collapsed');
 
     expect(changes).toEqual(['false imperative agent', 'true trigger-press agent', 'false imperative agent']);
+  });
+
+  it('offers an agent nothing to collapse with `collapsible="none"`, and leaves its state to Control+B and the trigger', async () => {
+    const user = userEvent.setup();
+    const changes: string[] = [];
+    await render(page('(beforeOpenChange)="log($event)"', 'collapsible="none"'), {
+      imports,
+      componentProperties: { log: (change: SidebarOpenChange) => changes.push(`${change.value} ${change.reason}`) },
+    });
+    expect(agentEntries(agent).map((entry) => [entry.component, entry.label, entry.actions])).toEqual([
+      ['button', 'Inbox', ['press']],
+      ['button', 'Toggle Sidebar', ['press']],
+    ]);
+    const toggled = await agent.act({ steps: [{ ref: 'Main navigation', action: 'toggle' }] });
+    expect(toggled.ok).toBe(false);
+    await user.keyboard('{Control>}b{/Control}');
+    await user.click(trigger());
+    expect(screen.getByRole('status')).toHaveTextContent('expanded');
+    expect(cookie()).toBeUndefined();
+    expect(changes).toEqual([]);
   });
 
   it('shows an agent the sheet in place of the sidebar on a narrow viewport', async () => {
