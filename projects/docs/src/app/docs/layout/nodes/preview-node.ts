@@ -9,7 +9,7 @@ import type { PreviewNode } from '../../content/types';
   host: { class: 'contents' },
   template: `
     <div
-      class="not-typeset my-6 flex min-h-56 justify-center rounded-xl border p-6 data-[align=center]:items-center data-[align=end]:items-end data-[align=start]:items-start sm:p-10"
+      class="not-typeset my-6 flex min-h-56 justify-center-safe overflow-x-auto rounded-xl border p-6 data-[align=center]:items-center-safe data-[align=end]:items-end data-[align=start]:items-start sm:p-10"
       [attr.data-align]="node().align"
     >
       @if (example.hasValue()) {
