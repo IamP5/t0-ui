@@ -30,24 +30,53 @@ import { Input } from '@/components/ui/input/input';
     Input,
   ],
   template: `
-    <ng-container t0Dialog>
-      <button t0DialogTrigger variant="outline" class="w-fit">Rename project</button>
-      <div t0DialogBackdrop></div>
-      <div t0DialogContent class="sm:max-w-md">
-        <div t0DialogHeader>
-          <h2 t0DialogTitle>Rename project</h2>
-          <p t0DialogDescription>The new name shows everywhere at once.</p>
+    <div class="flex flex-wrap items-center gap-2">
+      <ng-container t0Dialog>
+        <button t0DialogTrigger variant="outline">Rename project</button>
+        <div t0DialogBackdrop></div>
+        <div t0DialogContent class="sm:max-w-md">
+          <div t0DialogHeader>
+            <h2 t0DialogTitle>Rename this project</h2>
+            <p t0DialogDescription>The new name shows everywhere at once.</p>
+          </div>
+          <div t0Field>
+            <label t0FieldLabel>Project name</label>
+            <input t0Input defaultValue="Apollo" />
+          </div>
+          <div t0DialogFooter>
+            <button t0DialogClose variant="outline">Cancel</button>
+            <button t0DialogClose value="save" variant="default">Save changes</button>
+          </div>
         </div>
-        <div t0Field>
-          <label t0FieldLabel>Name</label>
-          <input t0Input value="Ada Lovelace" />
+      </ng-container>
+
+      <ng-container t0Dialog>
+        <button t0DialogTrigger variant="outline">Share link</button>
+        <div t0DialogBackdrop></div>
+        <div t0DialogContent [showCloseButton]="false">
+          <div t0DialogHeader>
+            <h2 t0DialogTitle>Share this page</h2>
+            <p t0DialogDescription>The content draws no close button. The footer draws its own.</p>
+          </div>
+          <div t0Field>
+            <label t0FieldLabel>Page address</label>
+            <input t0Input defaultValue="https://example.com/project" readonly />
+          </div>
+          <div t0DialogFooter showCloseButton></div>
         </div>
-        <div t0DialogFooter>
-          <button t0DialogClose variant="outline">Cancel</button>
-          <button t0DialogClose value="save" variant="default">Save changes</button>
+      </ng-container>
+
+      <ng-container t0Dialog>
+        <button t0DialogTrigger class="text-sm underline underline-offset-4">Keyboard shortcuts</button>
+        <div t0DialogBackdrop></div>
+        <div t0DialogContent>
+          <div t0DialogHeader>
+            <h2 t0DialogTitle>Shortcuts</h2>
+            <p t0DialogDescription>A trigger with no variant keeps the look of its element. This dialog has no footer.</p>
+          </div>
         </div>
-      </div>
-    </ng-container>
+      </ng-container>
+    </div>
   `,
 })
 export class DialogLab {}

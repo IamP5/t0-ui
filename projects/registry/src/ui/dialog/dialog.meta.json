@@ -6,5 +6,27 @@
       "shadcn": "`DialogOverlay`, which `DialogContent` renders for you",
       "t0": "`t0DialogBackdrop`. You write it next to `t0DialogContent`"
     }
+  ],
+  "classDifferences": [
+    {
+      "shadcn": "`data-open:animate-in data-open:fade-in-0`, `data-closed:animate-out data-closed:fade-out-0` on the overlay",
+      "t0": "`motion-effects data-starting-style:opacity-0 data-ending-style:opacity-0`",
+      "reason": "The motion foundation fades the backdrop with a transition between the states ui-sdk sets. tw-animate-css is not installed."
+    },
+    {
+      "shadcn": "`data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95`, `data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95` on the content",
+      "t0": "`motion-presence motion-fade motion-zoom`",
+      "reason": "The motion foundation draws the fade and the zoom. tw-animate-css is not installed."
+    },
+    {
+      "shadcn": "`duration-100` on the overlay and the content",
+      "t0": "none",
+      "reason": "`motion-effects` and `motion-presence` take their duration from the theme's motion tokens, and a component writes no duration of its own."
+    },
+    {
+      "shadcn": "`data-closed:fill-mode-forwards` on the overlay and the content",
+      "t0": "none",
+      "reason": "It holds the last frame of a keyframe animation. The motion utilities use transitions, which have no fill mode."
+    }
   ]
 }

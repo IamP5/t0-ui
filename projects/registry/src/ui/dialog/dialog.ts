@@ -7,6 +7,7 @@ import {
   inject,
   input,
 } from '@angular/core';
+import { LucideX } from '@lucide/angular';
 import {
   Dialog as DialogPrimitive,
   DialogBackdrop as DialogBackdropPrimitive,
@@ -95,7 +96,7 @@ export class DialogBackdrop {
   selector: '[t0DialogContent]',
   exportAs: 't0DialogContent',
   providers: [{ provide: POPUP_CONTENT, useExisting: forwardRef(() => DialogContent) }],
-  imports: [DialogClosePrimitive],
+  imports: [DialogClosePrimitive, LucideX],
   hostDirectives: [
     {
       directive: DialogContentPrimitive,
@@ -106,10 +107,9 @@ export class DialogBackdrop {
   template: `
     <ng-content />
     @if (showCloseButton()) {
-      <button uiDialogClose aria-label="Close" [class]="closeClasses">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M18 6 6 18M6 6l12 12" />
-        </svg>
+      <button uiDialogClose [class]="closeClasses">
+        <svg lucideX />
+        <span class="sr-only">Close</span>
       </button>
     }
   `,
@@ -122,7 +122,7 @@ export class DialogContent {
 
   protected readonly closeClasses = cn(
     buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
-    'absolute end-2 top-2',
+    'absolute top-2 right-2',
   );
   protected readonly classes = computed(() =>
     cn(
@@ -142,12 +142,22 @@ export class DialogHeader {
   protected readonly classes = computed(() => cn('flex flex-col gap-2', this.userClass()));
 }
 
-@Directive({
+@Component({
   selector: '[t0DialogFooter]',
+  imports: [DialogClosePrimitive],
   host: { 'data-slot': 'dialog-footer', '[class]': 'classes()' },
+  template: `
+    <ng-content />
+    @if (showCloseButton()) {
+      <button uiDialogClose [class]="closeClasses">Close</button>
+    }
+  `,
 })
 export class DialogFooter {
+  readonly showCloseButton = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly closeClasses = buttonVariants({ variant: 'outline' });
 
   protected readonly classes = computed(() =>
     cn(
@@ -166,7 +176,7 @@ export class DialogTitle {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('text-base leading-none font-medium', this.userClass()),
+    cn('font-heading text-base leading-none font-medium', this.userClass()),
   );
 }
 
