@@ -1,0 +1,1181 @@
+$ pnpm parity --all
+local site: http://127.0.0.1:63200
+
+FAIL        home 390-light  shot 9.478% FAIL, header FAIL, hero FAIL, cards, footer FAIL, tokens FAIL
+  shot: 13274 of 140056 unmasked pixels differ, 9.478%. The limit is 1.000%. 57.450% of the shot is masked.
+    upstream parity/baseline/home/390-light.png
+    local    parity/out/home/390-light.local.png
+    diff     parity/out/home/390-light.diff.png
+  header rect.height: 56 upstream, 97 local, off by 41px (limit 2px)
+  header pixels: 15004 of 33456 unmasked pixels differ, 44.847%. The limit is 1.000%. The sizes differ: 390x56 upstream, 390x97 local.
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(90.952 0 -0.0000119209) upstream, oklch(0.922 0 0) local
+    hint: background-color: lab(100 0 0) upstream, oklab(1 0 0 / 0.7) local
+    hint: color: rgb(0, 0, 0) upstream, oklch(0.145 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/home/390-light.header.png
+    local    parity/out/home/390-light.header.local.png
+    diff     parity/out/home/390-light.header.diff.png
+  hero was not found locally: nothing matches main section.border-grid
+  footer rect.y: 967.5 upstream, 981 local, off by 13.5px (limit 2px)
+  footer rect.height: 56 upstream, 65 local, off by 9px (limit 2px)
+  footer pixels: 3120 of 7418 unmasked pixels differ, 42.060%. The limit is 1.000%. The sizes differ: 390x57 upstream, 390x65 local.
+    hint: border-top-width: 0px upstream, 1px local
+    hint: border-top-color: lab(90.952 0 -0.0000119209) upstream, oklch(0.922 0 0) local
+    hint: color: rgb(0, 0, 0) upstream, oklch(0.145 0 0) local
+    upstream parity/baseline/home/390-light.footer.png
+    local    parity/out/home/390-light.footer.local.png
+    diff     parity/out/home/390-light.footer.diff.png
+  token --foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --card-foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --popover-foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --primary: rgba(0, 0, 0, 1) upstream, rgba(23, 23, 23, 1) local
+  token --muted-foreground: rgba(115, 115, 115, 1) upstream, rgba(113, 113, 113, 1) local
+  token --surface: rgba(248, 248, 248, 1) upstream, not set local
+  token --surface-foreground: rgba(0, 0, 0, 1) upstream, not set local
+  token --code: rgba(248, 248, 248, 1) upstream, not set local
+  token --code-foreground: rgba(0, 0, 0, 1) upstream, not set local
+  token --code-highlight: rgba(242, 242, 242, 1) upstream, not set local
+  token --code-number: rgba(116, 116, 116, 1) upstream, not set local
+  token --selection: rgba(0, 0, 0, 1) upstream, not set local
+  token --selection-foreground: rgba(255, 255, 255, 1) upstream, not set local
+  token --sidebar-foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --chart-1: rgba(142, 197, 255, 1) upstream, rgba(212, 212, 212, 1) local
+  token --chart-2: rgba(43, 127, 255, 1) upstream, rgba(115, 115, 115, 1) local
+  token --chart-3: rgba(21, 93, 252, 1) upstream, rgba(82, 82, 82, 1) local
+  token --chart-4: rgba(20, 71, 230, 1) upstream, rgba(64, 64, 64, 1) local
+  token --chart-5: rgba(25, 60, 184, 1) upstream, rgba(38, 38, 38, 1) local
+  token --header-height: 56px upstream, not set local
+  token body background-color: rgba(0, 0, 0, 0) upstream, rgba(255, 255, 255, 1) local
+  token body color: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+FAIL        home 390-dark  shot 9.576% FAIL, header FAIL, hero FAIL, cards, footer FAIL, tokens FAIL
+  shot: 13412 of 140056 unmasked pixels differ, 9.576%. The limit is 1.000%. 57.450% of the shot is masked.
+    upstream parity/baseline/home/390-dark.png
+    local    parity/out/home/390-dark.local.png
+    diff     parity/out/home/390-dark.diff.png
+  header rect.height: 56 upstream, 97 local, off by 41px (limit 2px)
+  header pixels: 14979 of 33456 unmasked pixels differ, 44.772%. The limit is 1.000%. The sizes differ: 390x56 upstream, 390x97 local.
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(100 0 0 / 0.1) upstream, oklch(1 0 0 / 0.1) local
+    hint: background-color: lab(2.75381 0 0) upstream, oklab(0.145 0 0 / 0.7) local
+    hint: color: rgb(255, 255, 255) upstream, oklch(0.985 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/home/390-dark.header.png
+    local    parity/out/home/390-dark.header.local.png
+    diff     parity/out/home/390-dark.header.diff.png
+  hero was not found locally: nothing matches main section.border-grid
+  footer rect.y: 967.5 upstream, 981 local, off by 13.5px (limit 2px)
+  footer rect.height: 56 upstream, 65 local, off by 9px (limit 2px)
+  footer pixels: 3120 of 7418 unmasked pixels differ, 42.060%. The limit is 1.000%. The sizes differ: 390x57 upstream, 390x65 local.
+    hint: border-top-width: 0px upstream, 1px local
+    hint: border-top-color: lab(100 0 0 / 0.1) upstream, oklch(1 0 0 / 0.1) local
+    hint: color: rgb(255, 255, 255) upstream, oklch(0.985 0 0) local
+    upstream parity/baseline/home/390-dark.footer.png
+    local    parity/out/home/390-dark.footer.local.png
+    diff     parity/out/home/390-dark.footer.diff.png
+  token --accent: rgba(64, 64, 64, 1) upstream, rgba(38, 38, 38, 1) local
+  token --surface: rgba(22, 22, 22, 1) upstream, not set local
+  token --surface-foreground: rgba(161, 161, 161, 1) upstream, not set local
+  token --code: rgba(22, 22, 22, 1) upstream, not set local
+  token --code-foreground: rgba(161, 161, 161, 1) upstream, not set local
+  token --code-highlight: rgba(38, 38, 38, 1) upstream, not set local
+  token --code-number: rgba(164, 164, 164, 1) upstream, not set local
+  token --selection: rgba(229, 229, 229, 1) upstream, not set local
+  token --selection-foreground: rgba(23, 23, 23, 1) upstream, not set local
+  token --sidebar-ring: rgba(82, 82, 82, 1) upstream, rgba(115, 115, 115, 1) local
+  token --chart-1: rgba(142, 197, 255, 1) upstream, rgba(212, 212, 212, 1) local
+  token --chart-2: rgba(43, 127, 255, 1) upstream, rgba(115, 115, 115, 1) local
+  token --chart-3: rgba(21, 93, 252, 1) upstream, rgba(82, 82, 82, 1) local
+  token --chart-4: rgba(20, 71, 230, 1) upstream, rgba(64, 64, 64, 1) local
+  token --chart-5: rgba(25, 60, 184, 1) upstream, rgba(38, 38, 38, 1) local
+  token --header-height: 56px upstream, not set local
+  token body background-color: rgba(0, 0, 0, 0) upstream, rgba(10, 10, 10, 1) local
+  token body color: rgba(255, 255, 255, 1) upstream, rgba(250, 250, 250, 1) local
+FAIL        home 768-light  shot 4.793% FAIL, header FAIL, hero FAIL, cards FAIL, footer FAIL, tokens FAIL
+  shot: 37337 of 779068 unmasked pixels differ, 4.793%. The limit is 1.000%. 0.936% of the shot is masked.
+    upstream parity/baseline/home/768-light.png
+    local    parity/out/home/768-light.local.png
+    diff     parity/out/home/768-light.diff.png
+  header pixels: 3290 of 41472 unmasked pixels differ, 7.933%. The limit is 1.000%. The sizes differ: 768x56 upstream, 768x57 local.
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(90.952 0 -0.0000119209) upstream, oklch(0.922 0 0) local
+    hint: background-color: lab(100 0 0) upstream, oklab(1 0 0 / 0.7) local
+    hint: color: rgb(0, 0, 0) upstream, oklch(0.145 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/home/768-light.header.png
+    local    parity/out/home/768-light.header.local.png
+    diff     parity/out/home/768-light.header.diff.png
+  hero was not found locally: nothing matches main section.border-grid
+  cards was not found locally: nothing matches main .theme-neutral
+  footer rect.y: 1753.75 upstream, 959 local, off by 794.75px (limit 2px)
+  footer rect.height: 56 upstream, 65 local, off by 9px (limit 2px)
+  footer pixels: 6144 of 28576 unmasked pixels differ, 21.501%. The limit is 1.000%. The sizes differ: 768x57 upstream, 768x65 local.
+    hint: border-top-width: 0px upstream, 1px local
+    hint: border-top-color: lab(90.952 0 -0.0000119209) upstream, oklch(0.922 0 0) local
+    hint: color: rgb(0, 0, 0) upstream, oklch(0.145 0 0) local
+    upstream parity/baseline/home/768-light.footer.png
+    local    parity/out/home/768-light.footer.local.png
+    diff     parity/out/home/768-light.footer.diff.png
+  token --foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --card-foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --popover-foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --primary: rgba(0, 0, 0, 1) upstream, rgba(23, 23, 23, 1) local
+  token --muted-foreground: rgba(115, 115, 115, 1) upstream, rgba(113, 113, 113, 1) local
+  token --surface: rgba(248, 248, 248, 1) upstream, not set local
+  token --surface-foreground: rgba(0, 0, 0, 1) upstream, not set local
+  token --code: rgba(248, 248, 248, 1) upstream, not set local
+  token --code-foreground: rgba(0, 0, 0, 1) upstream, not set local
+  token --code-highlight: rgba(242, 242, 242, 1) upstream, not set local
+  token --code-number: rgba(116, 116, 116, 1) upstream, not set local
+  token --selection: rgba(0, 0, 0, 1) upstream, not set local
+  token --selection-foreground: rgba(255, 255, 255, 1) upstream, not set local
+  token --sidebar-foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --chart-1: rgba(142, 197, 255, 1) upstream, rgba(212, 212, 212, 1) local
+  token --chart-2: rgba(43, 127, 255, 1) upstream, rgba(115, 115, 115, 1) local
+  token --chart-3: rgba(21, 93, 252, 1) upstream, rgba(82, 82, 82, 1) local
+  token --chart-4: rgba(20, 71, 230, 1) upstream, rgba(64, 64, 64, 1) local
+  token --chart-5: rgba(25, 60, 184, 1) upstream, rgba(38, 38, 38, 1) local
+  token --header-height: 56px upstream, not set local
+  token body background-color: rgba(0, 0, 0, 0) upstream, rgba(255, 255, 255, 1) local
+  token body color: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+FAIL        home 768-dark  shot 6.025% FAIL, header FAIL, hero FAIL, cards FAIL, footer FAIL, tokens FAIL
+  shot: 46937 of 779068 unmasked pixels differ, 6.025%. The limit is 1.000%. 0.936% of the shot is masked.
+    upstream parity/baseline/home/768-dark.png
+    local    parity/out/home/768-dark.local.png
+    diff     parity/out/home/768-dark.diff.png
+  header pixels: 3251 of 41472 unmasked pixels differ, 7.839%. The limit is 1.000%. The sizes differ: 768x56 upstream, 768x57 local.
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(100 0 0 / 0.1) upstream, oklch(1 0 0 / 0.1) local
+    hint: background-color: lab(2.75381 0 0) upstream, oklab(0.145 0 0 / 0.7) local
+    hint: color: rgb(255, 255, 255) upstream, oklch(0.985 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/home/768-dark.header.png
+    local    parity/out/home/768-dark.header.local.png
+    diff     parity/out/home/768-dark.header.diff.png
+  hero was not found locally: nothing matches main section.border-grid
+  cards was not found locally: nothing matches main .theme-neutral
+  footer rect.y: 1753.75 upstream, 959 local, off by 794.75px (limit 2px)
+  footer rect.height: 56 upstream, 65 local, off by 9px (limit 2px)
+  footer pixels: 6144 of 28576 unmasked pixels differ, 21.501%. The limit is 1.000%. The sizes differ: 768x57 upstream, 768x65 local.
+    hint: border-top-width: 0px upstream, 1px local
+    hint: border-top-color: lab(100 0 0 / 0.1) upstream, oklch(1 0 0 / 0.1) local
+    hint: color: rgb(255, 255, 255) upstream, oklch(0.985 0 0) local
+    upstream parity/baseline/home/768-dark.footer.png
+    local    parity/out/home/768-dark.footer.local.png
+    diff     parity/out/home/768-dark.footer.diff.png
+  token --accent: rgba(64, 64, 64, 1) upstream, rgba(38, 38, 38, 1) local
+  token --surface: rgba(22, 22, 22, 1) upstream, not set local
+  token --surface-foreground: rgba(161, 161, 161, 1) upstream, not set local
+  token --code: rgba(22, 22, 22, 1) upstream, not set local
+  token --code-foreground: rgba(161, 161, 161, 1) upstream, not set local
+  token --code-highlight: rgba(38, 38, 38, 1) upstream, not set local
+  token --code-number: rgba(164, 164, 164, 1) upstream, not set local
+  token --selection: rgba(229, 229, 229, 1) upstream, not set local
+  token --selection-foreground: rgba(23, 23, 23, 1) upstream, not set local
+  token --sidebar-ring: rgba(82, 82, 82, 1) upstream, rgba(115, 115, 115, 1) local
+  token --chart-1: rgba(142, 197, 255, 1) upstream, rgba(212, 212, 212, 1) local
+  token --chart-2: rgba(43, 127, 255, 1) upstream, rgba(115, 115, 115, 1) local
+  token --chart-3: rgba(21, 93, 252, 1) upstream, rgba(82, 82, 82, 1) local
+  token --chart-4: rgba(20, 71, 230, 1) upstream, rgba(64, 64, 64, 1) local
+  token --chart-5: rgba(25, 60, 184, 1) upstream, rgba(38, 38, 38, 1) local
+  token --header-height: 56px upstream, not set local
+  token body background-color: rgba(0, 0, 0, 0) upstream, rgba(10, 10, 10, 1) local
+  token body color: rgba(255, 255, 255, 1) upstream, rgba(250, 250, 250, 1) local
+FAIL        home 1024-light  shot 7.976% FAIL, header FAIL, hero FAIL, cards FAIL, footer FAIL, tokens FAIL
+  shot: 62141 of 779068 unmasked pixels differ, 7.976%. The limit is 1.000%. 0.936% of the shot is masked.
+    upstream parity/baseline/home/1024-light.png
+    local    parity/out/home/1024-light.local.png
+    diff     parity/out/home/1024-light.diff.png
+  header rect.height: 64 upstream, 57 local, off by 7px (limit 2px)
+  header pixels: 10476 of 63232 unmasked pixels differ, 16.568%. The limit is 1.000%. The sizes differ: 1024x64 upstream, 1024x57 local.
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(90.952 0 -0.0000119209) upstream, oklch(0.922 0 0) local
+    hint: background-color: lab(100 0 0) upstream, oklab(1 0 0 / 0.7) local
+    hint: color: rgb(0, 0, 0) upstream, oklch(0.145 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/home/1024-light.header.png
+    local    parity/out/home/1024-light.header.local.png
+    diff     parity/out/home/1024-light.header.diff.png
+  hero was not found locally: nothing matches main section.border-grid
+  cards was not found locally: nothing matches main .theme-neutral
+  footer rect.y: 1773 upstream, 703 local, off by 1070px (limit 2px)
+  footer rect.height: 56 upstream, 65 local, off by 9px (limit 2px)
+  footer pixels: 9216 of 38784 unmasked pixels differ, 23.762%. The limit is 1.000%. The sizes differ: 1024x56 upstream, 1024x65 local.
+    hint: border-top-width: 0px upstream, 1px local
+    hint: border-top-color: lab(90.952 0 -0.0000119209) upstream, oklch(0.922 0 0) local
+    hint: color: rgb(0, 0, 0) upstream, oklch(0.145 0 0) local
+    upstream parity/baseline/home/1024-light.footer.png
+    local    parity/out/home/1024-light.footer.local.png
+    diff     parity/out/home/1024-light.footer.diff.png
+  token --foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --card-foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --popover-foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --primary: rgba(0, 0, 0, 1) upstream, rgba(23, 23, 23, 1) local
+  token --muted-foreground: rgba(115, 115, 115, 1) upstream, rgba(113, 113, 113, 1) local
+  token --surface: rgba(248, 248, 248, 1) upstream, not set local
+  token --surface-foreground: rgba(0, 0, 0, 1) upstream, not set local
+  token --code: rgba(248, 248, 248, 1) upstream, not set local
+  token --code-foreground: rgba(0, 0, 0, 1) upstream, not set local
+  token --code-highlight: rgba(242, 242, 242, 1) upstream, not set local
+  token --code-number: rgba(116, 116, 116, 1) upstream, not set local
+  token --selection: rgba(0, 0, 0, 1) upstream, not set local
+  token --selection-foreground: rgba(255, 255, 255, 1) upstream, not set local
+  token --sidebar-foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --chart-1: rgba(142, 197, 255, 1) upstream, rgba(212, 212, 212, 1) local
+  token --chart-2: rgba(43, 127, 255, 1) upstream, rgba(115, 115, 115, 1) local
+  token --chart-3: rgba(21, 93, 252, 1) upstream, rgba(82, 82, 82, 1) local
+  token --chart-4: rgba(20, 71, 230, 1) upstream, rgba(64, 64, 64, 1) local
+  token --chart-5: rgba(25, 60, 184, 1) upstream, rgba(38, 38, 38, 1) local
+  token --header-height: 64px upstream, not set local
+  token body background-color: rgba(0, 0, 0, 0) upstream, rgba(255, 255, 255, 1) local
+  token body color: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+FAIL        home 1024-dark  shot 8.683% FAIL, header FAIL, hero FAIL, cards FAIL, footer FAIL, tokens FAIL
+  shot: 67647 of 779068 unmasked pixels differ, 8.683%. The limit is 1.000%. 0.936% of the shot is masked.
+    upstream parity/baseline/home/1024-dark.png
+    local    parity/out/home/1024-dark.local.png
+    diff     parity/out/home/1024-dark.diff.png
+  header rect.height: 64 upstream, 57 local, off by 7px (limit 2px)
+  header pixels: 10457 of 63232 unmasked pixels differ, 16.538%. The limit is 1.000%. The sizes differ: 1024x64 upstream, 1024x57 local.
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(100 0 0 / 0.1) upstream, oklch(1 0 0 / 0.1) local
+    hint: background-color: lab(2.75381 0 0) upstream, oklab(0.145 0 0 / 0.7) local
+    hint: color: rgb(255, 255, 255) upstream, oklch(0.985 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/home/1024-dark.header.png
+    local    parity/out/home/1024-dark.header.local.png
+    diff     parity/out/home/1024-dark.header.diff.png
+  hero was not found locally: nothing matches main section.border-grid
+  cards was not found locally: nothing matches main .theme-neutral
+  footer rect.y: 1773 upstream, 703 local, off by 1070px (limit 2px)
+  footer rect.height: 56 upstream, 65 local, off by 9px (limit 2px)
+  footer pixels: 9216 of 38784 unmasked pixels differ, 23.762%. The limit is 1.000%. The sizes differ: 1024x56 upstream, 1024x65 local.
+    hint: border-top-width: 0px upstream, 1px local
+    hint: border-top-color: lab(100 0 0 / 0.1) upstream, oklch(1 0 0 / 0.1) local
+    hint: color: rgb(255, 255, 255) upstream, oklch(0.985 0 0) local
+    upstream parity/baseline/home/1024-dark.footer.png
+    local    parity/out/home/1024-dark.footer.local.png
+    diff     parity/out/home/1024-dark.footer.diff.png
+  token --accent: rgba(64, 64, 64, 1) upstream, rgba(38, 38, 38, 1) local
+  token --surface: rgba(22, 22, 22, 1) upstream, not set local
+  token --surface-foreground: rgba(161, 161, 161, 1) upstream, not set local
+  token --code: rgba(22, 22, 22, 1) upstream, not set local
+  token --code-foreground: rgba(161, 161, 161, 1) upstream, not set local
+  token --code-highlight: rgba(38, 38, 38, 1) upstream, not set local
+  token --code-number: rgba(164, 164, 164, 1) upstream, not set local
+  token --selection: rgba(229, 229, 229, 1) upstream, not set local
+  token --selection-foreground: rgba(23, 23, 23, 1) upstream, not set local
+  token --sidebar-ring: rgba(82, 82, 82, 1) upstream, rgba(115, 115, 115, 1) local
+  token --chart-1: rgba(142, 197, 255, 1) upstream, rgba(212, 212, 212, 1) local
+  token --chart-2: rgba(43, 127, 255, 1) upstream, rgba(115, 115, 115, 1) local
+  token --chart-3: rgba(21, 93, 252, 1) upstream, rgba(82, 82, 82, 1) local
+  token --chart-4: rgba(20, 71, 230, 1) upstream, rgba(64, 64, 64, 1) local
+  token --chart-5: rgba(25, 60, 184, 1) upstream, rgba(38, 38, 38, 1) local
+  token --header-height: 64px upstream, not set local
+  token body background-color: rgba(0, 0, 0, 0) upstream, rgba(10, 10, 10, 1) local
+  token body color: rgba(255, 255, 255, 1) upstream, rgba(250, 250, 250, 1) local
+FAIL        home 1440-light  shot 7.250% FAIL, header FAIL, hero FAIL, cards FAIL, footer FAIL, tokens FAIL
+  shot: 93425 of 1288636 unmasked pixels differ, 7.250%. The limit is 1.000%. 0.568% of the shot is masked.
+    upstream parity/baseline/home/1440-light.png
+    local    parity/out/home/1440-light.local.png
+    diff     parity/out/home/1440-light.diff.png
+  header rect.height: 64 upstream, 57 local, off by 7px (limit 2px)
+  header pixels: 13693 of 89856 unmasked pixels differ, 15.239%. The limit is 1.000%. The sizes differ: 1440x64 upstream, 1440x57 local.
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(90.952 0 -0.0000119209) upstream, oklch(0.922 0 0) local
+    hint: background-color: lab(100 0 0) upstream, oklab(1 0 0 / 0.7) local
+    hint: color: rgb(0, 0, 0) upstream, oklch(0.145 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/home/1440-light.header.png
+    local    parity/out/home/1440-light.header.local.png
+    diff     parity/out/home/1440-light.header.diff.png
+  hero was not found locally: nothing matches main section.border-grid
+  cards was not found locally: nothing matches main .theme-neutral
+  footer rect.y: 1796.8 upstream, 835 local, off by 961.8px (limit 2px)
+  footer rect.height: 96 upstream, 65 local, off by 31px (limit 2px)
+  footer pixels: 46135 of 99312 unmasked pixels differ, 46.455%. The limit is 1.000%. The sizes differ: 1440x97 upstream, 1440x65 local.
+    hint: border-top-width: 0px upstream, 1px local
+    hint: border-top-color: lab(90.952 0 -0.0000119209) upstream, oklch(0.922 0 0) local
+    hint: color: rgb(0, 0, 0) upstream, oklch(0.145 0 0) local
+    upstream parity/baseline/home/1440-light.footer.png
+    local    parity/out/home/1440-light.footer.local.png
+    diff     parity/out/home/1440-light.footer.diff.png
+  token --foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --card-foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --popover-foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --primary: rgba(0, 0, 0, 1) upstream, rgba(23, 23, 23, 1) local
+  token --muted-foreground: rgba(115, 115, 115, 1) upstream, rgba(113, 113, 113, 1) local
+  token --surface: rgba(248, 248, 248, 1) upstream, not set local
+  token --surface-foreground: rgba(0, 0, 0, 1) upstream, not set local
+  token --code: rgba(248, 248, 248, 1) upstream, not set local
+  token --code-foreground: rgba(0, 0, 0, 1) upstream, not set local
+  token --code-highlight: rgba(242, 242, 242, 1) upstream, not set local
+  token --code-number: rgba(116, 116, 116, 1) upstream, not set local
+  token --selection: rgba(0, 0, 0, 1) upstream, not set local
+  token --selection-foreground: rgba(255, 255, 255, 1) upstream, not set local
+  token --sidebar-foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --chart-1: rgba(142, 197, 255, 1) upstream, rgba(212, 212, 212, 1) local
+  token --chart-2: rgba(43, 127, 255, 1) upstream, rgba(115, 115, 115, 1) local
+  token --chart-3: rgba(21, 93, 252, 1) upstream, rgba(82, 82, 82, 1) local
+  token --chart-4: rgba(20, 71, 230, 1) upstream, rgba(64, 64, 64, 1) local
+  token --chart-5: rgba(25, 60, 184, 1) upstream, rgba(38, 38, 38, 1) local
+  token --header-height: 64px upstream, not set local
+  token body background-color: rgba(0, 0, 0, 0) upstream, rgba(255, 255, 255, 1) local
+  token body color: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+FAIL        home 1440-dark  shot 7.793% FAIL, header FAIL, hero FAIL, cards FAIL, footer FAIL, tokens FAIL
+  shot: 100417 of 1288636 unmasked pixels differ, 7.793%. The limit is 1.000%. 0.568% of the shot is masked.
+    upstream parity/baseline/home/1440-dark.png
+    local    parity/out/home/1440-dark.local.png
+    diff     parity/out/home/1440-dark.diff.png
+  header rect.height: 64 upstream, 57 local, off by 7px (limit 2px)
+  header pixels: 13699 of 89856 unmasked pixels differ, 15.246%. The limit is 1.000%. The sizes differ: 1440x64 upstream, 1440x57 local.
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(100 0 0 / 0.1) upstream, oklch(1 0 0 / 0.1) local
+    hint: background-color: lab(2.75381 0 0) upstream, oklab(0.145 0 0 / 0.7) local
+    hint: color: rgb(255, 255, 255) upstream, oklch(0.985 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/home/1440-dark.header.png
+    local    parity/out/home/1440-dark.header.local.png
+    diff     parity/out/home/1440-dark.header.diff.png
+  hero was not found locally: nothing matches main section.border-grid
+  cards was not found locally: nothing matches main .theme-neutral
+  footer rect.y: 1796.8 upstream, 835 local, off by 961.8px (limit 2px)
+  footer rect.height: 96 upstream, 65 local, off by 31px (limit 2px)
+  footer pixels: 46168 of 99312 unmasked pixels differ, 46.488%. The limit is 1.000%. The sizes differ: 1440x97 upstream, 1440x65 local.
+    hint: border-top-width: 0px upstream, 1px local
+    hint: border-top-color: lab(100 0 0 / 0.1) upstream, oklch(1 0 0 / 0.1) local
+    hint: color: rgb(255, 255, 255) upstream, oklch(0.985 0 0) local
+    upstream parity/baseline/home/1440-dark.footer.png
+    local    parity/out/home/1440-dark.footer.local.png
+    diff     parity/out/home/1440-dark.footer.diff.png
+  token --accent: rgba(64, 64, 64, 1) upstream, rgba(38, 38, 38, 1) local
+  token --surface: rgba(22, 22, 22, 1) upstream, not set local
+  token --surface-foreground: rgba(161, 161, 161, 1) upstream, not set local
+  token --code: rgba(22, 22, 22, 1) upstream, not set local
+  token --code-foreground: rgba(161, 161, 161, 1) upstream, not set local
+  token --code-highlight: rgba(38, 38, 38, 1) upstream, not set local
+  token --code-number: rgba(164, 164, 164, 1) upstream, not set local
+  token --selection: rgba(229, 229, 229, 1) upstream, not set local
+  token --selection-foreground: rgba(23, 23, 23, 1) upstream, not set local
+  token --sidebar-ring: rgba(82, 82, 82, 1) upstream, rgba(115, 115, 115, 1) local
+  token --chart-1: rgba(142, 197, 255, 1) upstream, rgba(212, 212, 212, 1) local
+  token --chart-2: rgba(43, 127, 255, 1) upstream, rgba(115, 115, 115, 1) local
+  token --chart-3: rgba(21, 93, 252, 1) upstream, rgba(82, 82, 82, 1) local
+  token --chart-4: rgba(20, 71, 230, 1) upstream, rgba(64, 64, 64, 1) local
+  token --chart-5: rgba(25, 60, 184, 1) upstream, rgba(38, 38, 38, 1) local
+  token --header-height: 64px upstream, not set local
+  token body background-color: rgba(0, 0, 0, 0) upstream, rgba(10, 10, 10, 1) local
+  token body color: rgba(255, 255, 255, 1) upstream, rgba(250, 250, 250, 1) local
+FAIL        home 1920-light  shot 5.153% FAIL, header FAIL, hero FAIL, cards FAIL, footer FAIL, tokens FAIL
+  shot: 106472 of 2066236 unmasked pixels differ, 5.153%. The limit is 1.000%. 0.355% of the shot is masked.
+    upstream parity/baseline/home/1920-light.png
+    local    parity/out/home/1920-light.local.png
+    diff     parity/out/home/1920-light.diff.png
+  header rect.height: 64 upstream, 57 local, off by 7px (limit 2px)
+  header pixels: 17062 of 120576 unmasked pixels differ, 14.150%. The limit is 1.000%. The sizes differ: 1920x64 upstream, 1920x57 local.
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(90.952 0 -0.0000119209) upstream, oklch(0.922 0 0) local
+    hint: background-color: lab(100 0 0) upstream, oklab(1 0 0 / 0.7) local
+    hint: color: rgb(0, 0, 0) upstream, oklch(0.145 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/home/1920-light.header.png
+    local    parity/out/home/1920-light.header.local.png
+    diff     parity/out/home/1920-light.header.diff.png
+  hero was not found locally: nothing matches main section.border-grid
+  cards was not found locally: nothing matches main .theme-neutral
+  footer rect.y: 1828.8 upstream, 1015 local, off by 813.8px (limit 2px)
+  footer rect.height: 96 upstream, 65 local, off by 31px (limit 2px)
+  footer pixels: 61495 of 131952 unmasked pixels differ, 46.604%. The limit is 1.000%. The sizes differ: 1920x97 upstream, 1920x65 local.
+    hint: border-top-width: 0px upstream, 1px local
+    hint: border-top-color: lab(90.952 0 -0.0000119209) upstream, oklch(0.922 0 0) local
+    hint: color: rgb(0, 0, 0) upstream, oklch(0.145 0 0) local
+    upstream parity/baseline/home/1920-light.footer.png
+    local    parity/out/home/1920-light.footer.local.png
+    diff     parity/out/home/1920-light.footer.diff.png
+  token --foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --card-foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --popover-foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --primary: rgba(0, 0, 0, 1) upstream, rgba(23, 23, 23, 1) local
+  token --muted-foreground: rgba(115, 115, 115, 1) upstream, rgba(113, 113, 113, 1) local
+  token --surface: rgba(248, 248, 248, 1) upstream, not set local
+  token --surface-foreground: rgba(0, 0, 0, 1) upstream, not set local
+  token --code: rgba(248, 248, 248, 1) upstream, not set local
+  token --code-foreground: rgba(0, 0, 0, 1) upstream, not set local
+  token --code-highlight: rgba(242, 242, 242, 1) upstream, not set local
+  token --code-number: rgba(116, 116, 116, 1) upstream, not set local
+  token --selection: rgba(0, 0, 0, 1) upstream, not set local
+  token --selection-foreground: rgba(255, 255, 255, 1) upstream, not set local
+  token --sidebar-foreground: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+  token --chart-1: rgba(142, 197, 255, 1) upstream, rgba(212, 212, 212, 1) local
+  token --chart-2: rgba(43, 127, 255, 1) upstream, rgba(115, 115, 115, 1) local
+  token --chart-3: rgba(21, 93, 252, 1) upstream, rgba(82, 82, 82, 1) local
+  token --chart-4: rgba(20, 71, 230, 1) upstream, rgba(64, 64, 64, 1) local
+  token --chart-5: rgba(25, 60, 184, 1) upstream, rgba(38, 38, 38, 1) local
+  token --header-height: 64px upstream, not set local
+  token body background-color: rgba(0, 0, 0, 0) upstream, rgba(255, 255, 255, 1) local
+  token body color: rgba(0, 0, 0, 1) upstream, rgba(10, 10, 10, 1) local
+FAIL        home 1920-dark  shot 6.273% FAIL, header FAIL, hero FAIL, cards FAIL, footer FAIL, tokens FAIL
+  shot: 129612 of 2066236 unmasked pixels differ, 6.273%. The limit is 1.000%. 0.355% of the shot is masked.
+    upstream parity/baseline/home/1920-dark.png
+    local    parity/out/home/1920-dark.local.png
+    diff     parity/out/home/1920-dark.diff.png
+  header rect.height: 64 upstream, 57 local, off by 7px (limit 2px)
+  header pixels: 17130 of 120576 unmasked pixels differ, 14.207%. The limit is 1.000%. The sizes differ: 1920x64 upstream, 1920x57 local.
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(100 0 0 / 0.1) upstream, oklch(1 0 0 / 0.1) local
+    hint: background-color: lab(2.75381 0 0) upstream, oklab(0.145 0 0 / 0.7) local
+    hint: color: rgb(255, 255, 255) upstream, oklch(0.985 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/home/1920-dark.header.png
+    local    parity/out/home/1920-dark.header.local.png
+    diff     parity/out/home/1920-dark.header.diff.png
+  hero was not found locally: nothing matches main section.border-grid
+  cards was not found locally: nothing matches main .theme-neutral
+  footer rect.y: 1828.8 upstream, 1015 local, off by 813.8px (limit 2px)
+  footer rect.height: 96 upstream, 65 local, off by 31px (limit 2px)
+  footer pixels: 61528 of 131952 unmasked pixels differ, 46.629%. The limit is 1.000%. The sizes differ: 1920x97 upstream, 1920x65 local.
+    hint: border-top-width: 0px upstream, 1px local
+    hint: border-top-color: lab(100 0 0 / 0.1) upstream, oklch(1 0 0 / 0.1) local
+    hint: color: rgb(255, 255, 255) upstream, oklch(0.985 0 0) local
+    upstream parity/baseline/home/1920-dark.footer.png
+    local    parity/out/home/1920-dark.footer.local.png
+    diff     parity/out/home/1920-dark.footer.diff.png
+  token --accent: rgba(64, 64, 64, 1) upstream, rgba(38, 38, 38, 1) local
+  token --surface: rgba(22, 22, 22, 1) upstream, not set local
+  token --surface-foreground: rgba(161, 161, 161, 1) upstream, not set local
+  token --code: rgba(22, 22, 22, 1) upstream, not set local
+  token --code-foreground: rgba(161, 161, 161, 1) upstream, not set local
+  token --code-highlight: rgba(38, 38, 38, 1) upstream, not set local
+  token --code-number: rgba(164, 164, 164, 1) upstream, not set local
+  token --selection: rgba(229, 229, 229, 1) upstream, not set local
+  token --selection-foreground: rgba(23, 23, 23, 1) upstream, not set local
+  token --sidebar-ring: rgba(82, 82, 82, 1) upstream, rgba(115, 115, 115, 1) local
+  token --chart-1: rgba(142, 197, 255, 1) upstream, rgba(212, 212, 212, 1) local
+  token --chart-2: rgba(43, 127, 255, 1) upstream, rgba(115, 115, 115, 1) local
+  token --chart-3: rgba(21, 93, 252, 1) upstream, rgba(82, 82, 82, 1) local
+  token --chart-4: rgba(20, 71, 230, 1) upstream, rgba(64, 64, 64, 1) local
+  token --chart-5: rgba(25, 60, 184, 1) upstream, rgba(38, 38, 38, 1) local
+  token --header-height: 64px upstream, not set local
+  token body background-color: rgba(0, 0, 0, 0) upstream, rgba(10, 10, 10, 1) local
+  token body color: rgba(255, 255, 255, 1) upstream, rgba(250, 250, 250, 1) local
+MISSING     docs 390-light
+the local site has no page at /docs: the browser ended on /
+MISSING     docs 390-dark
+the local site has no page at /docs: the browser ended on /
+MISSING     docs 768-light
+the local site has no page at /docs: the browser ended on /
+MISSING     docs 768-dark
+the local site has no page at /docs: the browser ended on /
+MISSING     docs 1024-light
+the local site has no page at /docs: the browser ended on /
+MISSING     docs 1024-dark
+the local site has no page at /docs: the browser ended on /
+MISSING     docs 1440-light
+the local site has no page at /docs: the browser ended on /
+MISSING     docs 1440-dark
+the local site has no page at /docs: the browser ended on /
+MISSING     docs 1920-light
+the local site has no page at /docs: the browser ended on /
+MISSING     docs 1920-dark
+the local site has no page at /docs: the browser ended on /
+MISSING     docs-installation 390-light
+the local site has no page at /docs/installation: the browser ended on /
+MISSING     docs-installation 390-dark
+the local site has no page at /docs/installation: the browser ended on /
+MISSING     docs-installation 768-light
+the local site has no page at /docs/installation: the browser ended on /
+MISSING     docs-installation 768-dark
+the local site has no page at /docs/installation: the browser ended on /
+MISSING     docs-installation 1024-light
+the local site has no page at /docs/installation: the browser ended on /
+MISSING     docs-installation 1024-dark
+the local site has no page at /docs/installation: the browser ended on /
+MISSING     docs-installation 1440-light
+the local site has no page at /docs/installation: the browser ended on /
+MISSING     docs-installation 1440-dark
+the local site has no page at /docs/installation: the browser ended on /
+MISSING     docs-installation 1920-light
+the local site has no page at /docs/installation: the browser ended on /
+MISSING     docs-installation 1920-dark
+the local site has no page at /docs/installation: the browser ended on /
+MISSING     docs-components 390-light
+the local site has no page at /docs/components: the browser ended on /
+MISSING     docs-components 390-dark
+the local site has no page at /docs/components: the browser ended on /
+MISSING     docs-components 768-light
+the local site has no page at /docs/components: the browser ended on /
+MISSING     docs-components 768-dark
+the local site has no page at /docs/components: the browser ended on /
+MISSING     docs-components 1024-light
+the local site has no page at /docs/components: the browser ended on /
+MISSING     docs-components 1024-dark
+the local site has no page at /docs/components: the browser ended on /
+MISSING     docs-components 1440-light
+the local site has no page at /docs/components: the browser ended on /
+MISSING     docs-components 1440-dark
+the local site has no page at /docs/components: the browser ended on /
+MISSING     docs-components 1920-light
+the local site has no page at /docs/components: the browser ended on /
+MISSING     docs-components 1920-dark
+the local site has no page at /docs/components: the browser ended on /
+MISSING     docs-theming 390-light
+the local site has no page at /docs/theming: the browser ended on /
+MISSING     docs-theming 390-dark
+the local site has no page at /docs/theming: the browser ended on /
+MISSING     docs-theming 768-light
+the local site has no page at /docs/theming: the browser ended on /
+MISSING     docs-theming 768-dark
+the local site has no page at /docs/theming: the browser ended on /
+MISSING     docs-theming 1024-light
+the local site has no page at /docs/theming: the browser ended on /
+MISSING     docs-theming 1024-dark
+the local site has no page at /docs/theming: the browser ended on /
+MISSING     docs-theming 1440-light
+the local site has no page at /docs/theming: the browser ended on /
+MISSING     docs-theming 1440-dark
+the local site has no page at /docs/theming: the browser ended on /
+MISSING     docs-theming 1920-light
+the local site has no page at /docs/theming: the browser ended on /
+MISSING     docs-theming 1920-dark
+the local site has no page at /docs/theming: the browser ended on /
+MISSING     docs-cli 390-light
+the local site has no page at /docs/cli: the browser ended on /
+MISSING     docs-cli 390-dark
+the local site has no page at /docs/cli: the browser ended on /
+MISSING     docs-cli 768-light
+the local site has no page at /docs/cli: the browser ended on /
+MISSING     docs-cli 768-dark
+the local site has no page at /docs/cli: the browser ended on /
+MISSING     docs-cli 1024-light
+the local site has no page at /docs/cli: the browser ended on /
+MISSING     docs-cli 1024-dark
+the local site has no page at /docs/cli: the browser ended on /
+MISSING     docs-cli 1440-light
+the local site has no page at /docs/cli: the browser ended on /
+MISSING     docs-cli 1440-dark
+the local site has no page at /docs/cli: the browser ended on /
+MISSING     docs-cli 1920-light
+the local site has no page at /docs/cli: the browser ended on /
+MISSING     docs-cli 1920-dark
+the local site has no page at /docs/cli: the browser ended on /
+MISSING     blocks 390-light
+the local site has no page at /blocks: the browser ended on /
+MISSING     blocks 390-dark
+the local site has no page at /blocks: the browser ended on /
+MISSING     blocks 768-light
+the local site has no page at /blocks: the browser ended on /
+MISSING     blocks 768-dark
+the local site has no page at /blocks: the browser ended on /
+MISSING     blocks 1024-light
+the local site has no page at /blocks: the browser ended on /
+MISSING     blocks 1024-dark
+the local site has no page at /blocks: the browser ended on /
+MISSING     blocks 1440-light
+the local site has no page at /blocks: the browser ended on /
+MISSING     blocks 1440-dark
+the local site has no page at /blocks: the browser ended on /
+MISSING     blocks 1920-light
+the local site has no page at /blocks: the browser ended on /
+MISSING     blocks 1920-dark
+the local site has no page at /blocks: the browser ended on /
+MISSING     charts-area 390-light
+the local site has no page at /charts/area: the browser ended on /
+MISSING     charts-area 390-dark
+the local site has no page at /charts/area: the browser ended on /
+MISSING     charts-area 768-light
+the local site has no page at /charts/area: the browser ended on /
+MISSING     charts-area 768-dark
+the local site has no page at /charts/area: the browser ended on /
+MISSING     charts-area 1024-light
+the local site has no page at /charts/area: the browser ended on /
+MISSING     charts-area 1024-dark
+the local site has no page at /charts/area: the browser ended on /
+MISSING     charts-area 1440-light
+the local site has no page at /charts/area: the browser ended on /
+MISSING     charts-area 1440-dark
+the local site has no page at /charts/area: the browser ended on /
+MISSING     charts-area 1920-light
+the local site has no page at /charts/area: the browser ended on /
+MISSING     charts-area 1920-dark
+the local site has no page at /charts/area: the browser ended on /
+MISSING     colors 390-light
+the local site has no page at /colors: the browser ended on /
+MISSING     colors 390-dark
+the local site has no page at /colors: the browser ended on /
+MISSING     colors 768-light
+the local site has no page at /colors: the browser ended on /
+MISSING     colors 768-dark
+the local site has no page at /colors: the browser ended on /
+MISSING     colors 1024-light
+the local site has no page at /colors: the browser ended on /
+MISSING     colors 1024-dark
+the local site has no page at /colors: the browser ended on /
+MISSING     colors 1440-light
+the local site has no page at /colors: the browser ended on /
+MISSING     colors 1440-dark
+the local site has no page at /colors: the browser ended on /
+MISSING     colors 1920-light
+the local site has no page at /colors: the browser ended on /
+MISSING     colors 1920-dark
+the local site has no page at /colors: the browser ended on /
+FAIL        create 390-light  shot 26.988% FAIL, header FAIL, footer FAIL
+  shot: 88213 of 326856 unmasked pixels differ, 26.988%. The limit is 1.000%. 0.700% of the shot is masked.
+    upstream parity/baseline/create/390-light.png
+    local    parity/out/create/390-light.local.png
+    diff     parity/out/create/390-light.diff.png
+  header rect.height: 56 upstream, 97 local, off by 41px (limit 2px)
+  header pixels: 17625 of 35526 unmasked pixels differ, 49.612%. The limit is 1.000%. The sizes differ: 390x56 upstream, 390x97 local.
+    hint: header matches 1 upstream and 2 locally
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(90.952 0 -0.0000119209) upstream, oklch(0.922 0 0) local
+    hint: background-color: lab(100 0 0) upstream, oklab(1 0 0 / 0.7) local
+    hint: color: rgb(0, 0, 0) upstream, oklch(0.145 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/create/390-light.header.png
+    local    parity/out/create/390-light.header.local.png
+    diff     parity/out/create/390-light.header.diff.png
+  footer is hidden upstream at this shot and shown locally (footer)
+FAIL        create 390-dark  shot 12.535% FAIL, header FAIL, footer FAIL
+  shot: 40970 of 326856 unmasked pixels differ, 12.535%. The limit is 1.000%. 0.700% of the shot is masked.
+    upstream parity/baseline/create/390-dark.png
+    local    parity/out/create/390-dark.local.png
+    diff     parity/out/create/390-dark.diff.png
+  header rect.height: 56 upstream, 97 local, off by 41px (limit 2px)
+  header pixels: 17581 of 35526 unmasked pixels differ, 49.488%. The limit is 1.000%. The sizes differ: 390x56 upstream, 390x97 local.
+    hint: header matches 1 upstream and 2 locally
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(100 0 0 / 0.1) upstream, oklch(1 0 0 / 0.1) local
+    hint: background-color: lab(2.75381 0 0) upstream, oklab(0.145 0 0 / 0.7) local
+    hint: color: rgb(255, 255, 255) upstream, oklch(0.985 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/create/390-dark.header.png
+    local    parity/out/create/390-dark.header.local.png
+    diff     parity/out/create/390-dark.header.diff.png
+  footer is hidden upstream at this shot and shown locally (footer)
+FAIL        create 768-light  shot 27.434% FAIL, header FAIL, footer FAIL
+  shot: 215107 of 784096 unmasked pixels differ, 27.434%. The limit is 1.000%. 0.297% of the shot is masked.
+    upstream parity/baseline/create/768-light.png
+    local    parity/out/create/768-light.local.png
+    diff     parity/out/create/768-light.diff.png
+  header pixels: 3783 of 41440 unmasked pixels differ, 9.129%. The limit is 1.000%. The sizes differ: 768x56 upstream, 768x57 local.
+    hint: header matches 1 upstream and 2 locally
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(90.952 0 -0.0000119209) upstream, oklch(0.922 0 0) local
+    hint: background-color: lab(100 0 0) upstream, oklab(1 0 0 / 0.7) local
+    hint: color: rgb(0, 0, 0) upstream, oklch(0.145 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/create/768-light.header.png
+    local    parity/out/create/768-light.header.local.png
+    diff     parity/out/create/768-light.header.diff.png
+  footer is hidden upstream at this shot and shown locally (footer)
+FAIL        create 768-dark  shot 8.970% FAIL, header FAIL, footer FAIL
+  shot: 70331 of 784096 unmasked pixels differ, 8.970%. The limit is 1.000%. 0.297% of the shot is masked.
+    upstream parity/baseline/create/768-dark.png
+    local    parity/out/create/768-dark.local.png
+    diff     parity/out/create/768-dark.diff.png
+  header pixels: 3780 of 41440 unmasked pixels differ, 9.122%. The limit is 1.000%. The sizes differ: 768x56 upstream, 768x57 local.
+    hint: header matches 1 upstream and 2 locally
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(100 0 0 / 0.1) upstream, oklch(1 0 0 / 0.1) local
+    hint: background-color: lab(2.75381 0 0) upstream, oklab(0.145 0 0 / 0.7) local
+    hint: color: rgb(255, 255, 255) upstream, oklch(0.985 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/create/768-dark.header.png
+    local    parity/out/create/768-dark.header.local.png
+    diff     parity/out/create/768-dark.header.diff.png
+  footer is hidden upstream at this shot and shown locally (footer)
+FAIL        create 1024-light  shot 22.314% FAIL, header FAIL, footer FAIL
+  shot: 174974 of 784128 unmasked pixels differ, 22.314%. The limit is 1.000%. 0.293% of the shot is masked.
+    upstream parity/baseline/create/1024-light.png
+    local    parity/out/create/1024-light.local.png
+    diff     parity/out/create/1024-light.diff.png
+  header rect.height: 64 upstream, 57 local, off by 7px (limit 2px)
+  header pixels: 9498 of 63232 unmasked pixels differ, 15.021%. The limit is 1.000%. The sizes differ: 1024x64 upstream, 1024x57 local.
+    hint: header matches 1 upstream and 2 locally
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(90.952 0 -0.0000119209) upstream, oklch(0.922 0 0) local
+    hint: background-color: lab(100 0 0) upstream, oklab(1 0 0 / 0.7) local
+    hint: color: rgb(0, 0, 0) upstream, oklch(0.145 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/create/1024-light.header.png
+    local    parity/out/create/1024-light.header.local.png
+    diff     parity/out/create/1024-light.header.diff.png
+  footer is hidden upstream at this shot and shown locally (footer)
+FAIL        create 1024-dark  shot 9.079% FAIL, header FAIL, footer FAIL
+  shot: 71192 of 784128 unmasked pixels differ, 9.079%. The limit is 1.000%. 0.293% of the shot is masked.
+    upstream parity/baseline/create/1024-dark.png
+    local    parity/out/create/1024-dark.local.png
+    diff     parity/out/create/1024-dark.diff.png
+  header rect.height: 64 upstream, 57 local, off by 7px (limit 2px)
+  header pixels: 9576 of 63232 unmasked pixels differ, 15.144%. The limit is 1.000%. The sizes differ: 1024x64 upstream, 1024x57 local.
+    hint: header matches 1 upstream and 2 locally
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(100 0 0 / 0.1) upstream, oklch(1 0 0 / 0.1) local
+    hint: background-color: lab(2.75381 0 0) upstream, oklab(0.145 0 0 / 0.7) local
+    hint: color: rgb(255, 255, 255) upstream, oklch(0.985 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/create/1024-dark.header.png
+    local    parity/out/create/1024-dark.header.local.png
+    diff     parity/out/create/1024-dark.header.diff.png
+  footer is hidden upstream at this shot and shown locally (footer)
+FAIL        create 1440-light  shot 17.957% FAIL, header FAIL, footer FAIL
+  shot: 232306 of 1293664 unmasked pixels differ, 17.957%. The limit is 1.000%. 0.180% of the shot is masked.
+    upstream parity/baseline/create/1440-light.png
+    local    parity/out/create/1440-light.local.png
+    diff     parity/out/create/1440-light.diff.png
+  header rect.height: 64 upstream, 57 local, off by 7px (limit 2px)
+  header pixels: 14301 of 89824 unmasked pixels differ, 15.921%. The limit is 1.000%. The sizes differ: 1440x64 upstream, 1440x57 local.
+    hint: header matches 1 upstream and 2 locally
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(90.952 0 -0.0000119209) upstream, oklch(0.922 0 0) local
+    hint: background-color: lab(100 0 0) upstream, oklab(1 0 0 / 0.7) local
+    hint: color: rgb(0, 0, 0) upstream, oklch(0.145 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/create/1440-light.header.png
+    local    parity/out/create/1440-light.header.local.png
+    diff     parity/out/create/1440-light.header.diff.png
+  footer is hidden upstream at this shot and shown locally (footer)
+FAIL        create 1440-dark  shot 7.955% FAIL, header FAIL, footer FAIL
+  shot: 102911 of 1293664 unmasked pixels differ, 7.955%. The limit is 1.000%. 0.180% of the shot is masked.
+    upstream parity/baseline/create/1440-dark.png
+    local    parity/out/create/1440-dark.local.png
+    diff     parity/out/create/1440-dark.diff.png
+  header rect.height: 64 upstream, 57 local, off by 7px (limit 2px)
+  header pixels: 14349 of 89824 unmasked pixels differ, 15.975%. The limit is 1.000%. The sizes differ: 1440x64 upstream, 1440x57 local.
+    hint: header matches 1 upstream and 2 locally
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(100 0 0 / 0.1) upstream, oklch(1 0 0 / 0.1) local
+    hint: background-color: lab(2.75381 0 0) upstream, oklab(0.145 0 0 / 0.7) local
+    hint: color: rgb(255, 255, 255) upstream, oklch(0.985 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/create/1440-dark.header.png
+    local    parity/out/create/1440-dark.header.local.png
+    diff     parity/out/create/1440-dark.header.diff.png
+  footer is hidden upstream at this shot and shown locally (footer)
+FAIL        create 1920-light  shot 15.711% FAIL, header FAIL, footer FAIL
+  shot: 325418 of 2071264 unmasked pixels differ, 15.711%. The limit is 1.000%. 0.113% of the shot is masked.
+    upstream parity/baseline/create/1920-light.png
+    local    parity/out/create/1920-light.local.png
+    diff     parity/out/create/1920-light.diff.png
+  header rect.height: 64 upstream, 57 local, off by 7px (limit 2px)
+  header pixels: 17584 of 120544 unmasked pixels differ, 14.587%. The limit is 1.000%. The sizes differ: 1920x64 upstream, 1920x57 local.
+    hint: header matches 1 upstream and 2 locally
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(90.952 0 -0.0000119209) upstream, oklch(0.922 0 0) local
+    hint: background-color: lab(100 0 0) upstream, oklab(1 0 0 / 0.7) local
+    hint: color: rgb(0, 0, 0) upstream, oklch(0.145 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/create/1920-light.header.png
+    local    parity/out/create/1920-light.header.local.png
+    diff     parity/out/create/1920-light.header.diff.png
+  footer is hidden upstream at this shot and shown locally (footer)
+FAIL        create 1920-dark  shot 6.370% FAIL, header FAIL, footer FAIL
+  shot: 131934 of 2071264 unmasked pixels differ, 6.370%. The limit is 1.000%. 0.113% of the shot is masked.
+    upstream parity/baseline/create/1920-dark.png
+    local    parity/out/create/1920-dark.local.png
+    diff     parity/out/create/1920-dark.diff.png
+  header rect.height: 64 upstream, 57 local, off by 7px (limit 2px)
+  header pixels: 17640 of 120544 unmasked pixels differ, 14.634%. The limit is 1.000%. The sizes differ: 1920x64 upstream, 1920x57 local.
+    hint: header matches 1 upstream and 2 locally
+    hint: border-bottom-width: 0px upstream, 1px local
+    hint: border-top-color: lab(100 0 0 / 0.1) upstream, oklch(1 0 0 / 0.1) local
+    hint: background-color: lab(2.75381 0 0) upstream, oklab(0.145 0 0 / 0.7) local
+    hint: color: rgb(255, 255, 255) upstream, oklch(0.985 0 0) local
+    hint: z-index: 50 upstream, 40 local
+    upstream parity/baseline/create/1920-dark.header.png
+    local    parity/out/create/1920-dark.header.local.png
+    diff     parity/out/create/1920-dark.header.diff.png
+  footer is hidden upstream at this shot and shown locally (footer)
+MISSING     examples-dashboard 390-light
+the local site has no page at /examples/dashboard: the browser ended on /
+MISSING     examples-dashboard 390-dark
+the local site has no page at /examples/dashboard: the browser ended on /
+MISSING     examples-dashboard 768-light
+the local site has no page at /examples/dashboard: the browser ended on /
+MISSING     examples-dashboard 768-dark
+the local site has no page at /examples/dashboard: the browser ended on /
+MISSING     examples-dashboard 1024-light
+the local site has no page at /examples/dashboard: the browser ended on /
+MISSING     examples-dashboard 1024-dark
+the local site has no page at /examples/dashboard: the browser ended on /
+MISSING     examples-dashboard 1440-light
+the local site has no page at /examples/dashboard: the browser ended on /
+MISSING     examples-dashboard 1440-dark
+the local site has no page at /examples/dashboard: the browser ended on /
+MISSING     examples-dashboard 1920-light
+the local site has no page at /examples/dashboard: the browser ended on /
+MISSING     examples-dashboard 1920-dark
+the local site has no page at /examples/dashboard: the browser ended on /
+MISSING     docs-component-accordion 1440-light
+the local site has no page at /docs/components/accordion: the browser ended on /
+MISSING     docs-component-accordion 1440-dark
+the local site has no page at /docs/components/accordion: the browser ended on /
+MISSING     docs-component-accordion 390-light
+the local site has no page at /docs/components/accordion: the browser ended on /
+MISSING     docs-component-alert 1440-light
+the local site has no page at /docs/components/alert: the browser ended on /
+MISSING     docs-component-alert 1440-dark
+the local site has no page at /docs/components/alert: the browser ended on /
+MISSING     docs-component-alert 390-light
+the local site has no page at /docs/components/alert: the browser ended on /
+MISSING     docs-component-alert-dialog 1440-light
+the local site has no page at /docs/components/alert-dialog: the browser ended on /
+MISSING     docs-component-alert-dialog 1440-dark
+the local site has no page at /docs/components/alert-dialog: the browser ended on /
+MISSING     docs-component-alert-dialog 390-light
+the local site has no page at /docs/components/alert-dialog: the browser ended on /
+MISSING     docs-component-aspect-ratio 1440-light
+the local site has no page at /docs/components/aspect-ratio: the browser ended on /
+MISSING     docs-component-aspect-ratio 1440-dark
+the local site has no page at /docs/components/aspect-ratio: the browser ended on /
+MISSING     docs-component-aspect-ratio 390-light
+the local site has no page at /docs/components/aspect-ratio: the browser ended on /
+MISSING     docs-component-attachment 1440-light
+the local site has no page at /docs/components/attachment: the browser ended on /
+MISSING     docs-component-attachment 1440-dark
+the local site has no page at /docs/components/attachment: the browser ended on /
+MISSING     docs-component-attachment 390-light
+the local site has no page at /docs/components/attachment: the browser ended on /
+MISSING     docs-component-avatar 1440-light
+the local site has no page at /docs/components/avatar: the browser ended on /
+MISSING     docs-component-avatar 1440-dark
+the local site has no page at /docs/components/avatar: the browser ended on /
+MISSING     docs-component-avatar 390-light
+the local site has no page at /docs/components/avatar: the browser ended on /
+MISSING     docs-component-badge 1440-light
+the local site has no page at /docs/components/badge: the browser ended on /
+MISSING     docs-component-badge 1440-dark
+the local site has no page at /docs/components/badge: the browser ended on /
+MISSING     docs-component-badge 390-light
+the local site has no page at /docs/components/badge: the browser ended on /
+MISSING     docs-component-breadcrumb 1440-light
+the local site has no page at /docs/components/breadcrumb: the browser ended on /
+MISSING     docs-component-breadcrumb 1440-dark
+the local site has no page at /docs/components/breadcrumb: the browser ended on /
+MISSING     docs-component-breadcrumb 390-light
+the local site has no page at /docs/components/breadcrumb: the browser ended on /
+MISSING     docs-component-bubble 1440-light
+the local site has no page at /docs/components/bubble: the browser ended on /
+MISSING     docs-component-bubble 1440-dark
+the local site has no page at /docs/components/bubble: the browser ended on /
+MISSING     docs-component-bubble 390-light
+the local site has no page at /docs/components/bubble: the browser ended on /
+MISSING     docs-component-button 1440-light
+the local site has no page at /docs/components/button: the browser ended on /
+MISSING     docs-component-button 1440-dark
+the local site has no page at /docs/components/button: the browser ended on /
+MISSING     docs-component-button 390-light
+the local site has no page at /docs/components/button: the browser ended on /
+MISSING     docs-component-button-group 1440-light
+the local site has no page at /docs/components/button-group: the browser ended on /
+MISSING     docs-component-button-group 1440-dark
+the local site has no page at /docs/components/button-group: the browser ended on /
+MISSING     docs-component-button-group 390-light
+the local site has no page at /docs/components/button-group: the browser ended on /
+MISSING     docs-component-calendar 1440-light
+the local site has no page at /docs/components/calendar: the browser ended on /
+MISSING     docs-component-calendar 1440-dark
+the local site has no page at /docs/components/calendar: the browser ended on /
+MISSING     docs-component-calendar 390-light
+the local site has no page at /docs/components/calendar: the browser ended on /
+MISSING     docs-component-card 1440-light
+the local site has no page at /docs/components/card: the browser ended on /
+MISSING     docs-component-card 1440-dark
+the local site has no page at /docs/components/card: the browser ended on /
+MISSING     docs-component-card 390-light
+the local site has no page at /docs/components/card: the browser ended on /
+MISSING     docs-component-carousel 1440-light
+the local site has no page at /docs/components/carousel: the browser ended on /
+MISSING     docs-component-carousel 1440-dark
+the local site has no page at /docs/components/carousel: the browser ended on /
+MISSING     docs-component-carousel 390-light
+the local site has no page at /docs/components/carousel: the browser ended on /
+MISSING     docs-component-chart 1440-light
+the local site has no page at /docs/components/chart: the browser ended on /
+MISSING     docs-component-chart 1440-dark
+the local site has no page at /docs/components/chart: the browser ended on /
+MISSING     docs-component-chart 390-light
+the local site has no page at /docs/components/chart: the browser ended on /
+MISSING     docs-component-checkbox 1440-light
+the local site has no page at /docs/components/checkbox: the browser ended on /
+MISSING     docs-component-checkbox 1440-dark
+the local site has no page at /docs/components/checkbox: the browser ended on /
+MISSING     docs-component-checkbox 390-light
+the local site has no page at /docs/components/checkbox: the browser ended on /
+MISSING     docs-component-code-block 1440-light
+the local site has no page at /docs/components/code-block: the browser ended on /
+MISSING     docs-component-code-block 1440-dark
+the local site has no page at /docs/components/code-block: the browser ended on /
+MISSING     docs-component-code-block 390-light
+the local site has no page at /docs/components/code-block: the browser ended on /
+MISSING     docs-component-collapsible 1440-light
+the local site has no page at /docs/components/collapsible: the browser ended on /
+MISSING     docs-component-collapsible 1440-dark
+the local site has no page at /docs/components/collapsible: the browser ended on /
+MISSING     docs-component-collapsible 390-light
+the local site has no page at /docs/components/collapsible: the browser ended on /
+MISSING     docs-component-combobox 1440-light
+the local site has no page at /docs/components/combobox: the browser ended on /
+MISSING     docs-component-combobox 1440-dark
+the local site has no page at /docs/components/combobox: the browser ended on /
+MISSING     docs-component-combobox 390-light
+the local site has no page at /docs/components/combobox: the browser ended on /
+MISSING     docs-component-command 1440-light
+the local site has no page at /docs/components/command: the browser ended on /
+MISSING     docs-component-command 1440-dark
+the local site has no page at /docs/components/command: the browser ended on /
+MISSING     docs-component-command 390-light
+the local site has no page at /docs/components/command: the browser ended on /
+MISSING     docs-component-context-menu 1440-light
+the local site has no page at /docs/components/context-menu: the browser ended on /
+MISSING     docs-component-context-menu 1440-dark
+the local site has no page at /docs/components/context-menu: the browser ended on /
+MISSING     docs-component-context-menu 390-light
+the local site has no page at /docs/components/context-menu: the browser ended on /
+MISSING     docs-component-dialog 1440-light
+the local site has no page at /docs/components/dialog: the browser ended on /
+MISSING     docs-component-dialog 1440-dark
+the local site has no page at /docs/components/dialog: the browser ended on /
+MISSING     docs-component-dialog 390-light
+the local site has no page at /docs/components/dialog: the browser ended on /
+MISSING     docs-component-drawer 1440-light
+the local site has no page at /docs/components/drawer: the browser ended on /
+MISSING     docs-component-drawer 1440-dark
+the local site has no page at /docs/components/drawer: the browser ended on /
+MISSING     docs-component-drawer 390-light
+the local site has no page at /docs/components/drawer: the browser ended on /
+MISSING     docs-component-dropdown-menu 1440-light
+the local site has no page at /docs/components/dropdown-menu: the browser ended on /
+MISSING     docs-component-dropdown-menu 1440-dark
+the local site has no page at /docs/components/dropdown-menu: the browser ended on /
+MISSING     docs-component-dropdown-menu 390-light
+the local site has no page at /docs/components/dropdown-menu: the browser ended on /
+MISSING     docs-component-empty 1440-light
+the local site has no page at /docs/components/empty: the browser ended on /
+MISSING     docs-component-empty 1440-dark
+the local site has no page at /docs/components/empty: the browser ended on /
+MISSING     docs-component-empty 390-light
+the local site has no page at /docs/components/empty: the browser ended on /
+MISSING     docs-component-field 1440-light
+the local site has no page at /docs/components/field: the browser ended on /
+MISSING     docs-component-field 1440-dark
+the local site has no page at /docs/components/field: the browser ended on /
+MISSING     docs-component-field 390-light
+the local site has no page at /docs/components/field: the browser ended on /
+MISSING     docs-component-hover-card 1440-light
+the local site has no page at /docs/components/hover-card: the browser ended on /
+MISSING     docs-component-hover-card 1440-dark
+the local site has no page at /docs/components/hover-card: the browser ended on /
+MISSING     docs-component-hover-card 390-light
+the local site has no page at /docs/components/hover-card: the browser ended on /
+MISSING     docs-component-input 1440-light
+the local site has no page at /docs/components/input: the browser ended on /
+MISSING     docs-component-input 1440-dark
+the local site has no page at /docs/components/input: the browser ended on /
+MISSING     docs-component-input 390-light
+the local site has no page at /docs/components/input: the browser ended on /
+MISSING     docs-component-input-group 1440-light
+the local site has no page at /docs/components/input-group: the browser ended on /
+MISSING     docs-component-input-group 1440-dark
+the local site has no page at /docs/components/input-group: the browser ended on /
+MISSING     docs-component-input-group 390-light
+the local site has no page at /docs/components/input-group: the browser ended on /
+MISSING     docs-component-input-otp 1440-light
+the local site has no page at /docs/components/input-otp: the browser ended on /
+MISSING     docs-component-input-otp 1440-dark
+the local site has no page at /docs/components/input-otp: the browser ended on /
+MISSING     docs-component-input-otp 390-light
+the local site has no page at /docs/components/input-otp: the browser ended on /
+MISSING     docs-component-item 1440-light
+the local site has no page at /docs/components/item: the browser ended on /
+MISSING     docs-component-item 1440-dark
+the local site has no page at /docs/components/item: the browser ended on /
+MISSING     docs-component-item 390-light
+the local site has no page at /docs/components/item: the browser ended on /
+MISSING     docs-component-kbd 1440-light
+the local site has no page at /docs/components/kbd: the browser ended on /
+MISSING     docs-component-kbd 1440-dark
+the local site has no page at /docs/components/kbd: the browser ended on /
+MISSING     docs-component-kbd 390-light
+the local site has no page at /docs/components/kbd: the browser ended on /
+MISSING     docs-component-label 1440-light
+the local site has no page at /docs/components/label: the browser ended on /
+MISSING     docs-component-label 1440-dark
+the local site has no page at /docs/components/label: the browser ended on /
+MISSING     docs-component-label 390-light
+the local site has no page at /docs/components/label: the browser ended on /
+MISSING     docs-component-marker 1440-light
+the local site has no page at /docs/components/marker: the browser ended on /
+MISSING     docs-component-marker 1440-dark
+the local site has no page at /docs/components/marker: the browser ended on /
+MISSING     docs-component-marker 390-light
+the local site has no page at /docs/components/marker: the browser ended on /
+MISSING     docs-component-menubar 1440-light
+the local site has no page at /docs/components/menubar: the browser ended on /
+MISSING     docs-component-menubar 1440-dark
+the local site has no page at /docs/components/menubar: the browser ended on /
+MISSING     docs-component-menubar 390-light
+the local site has no page at /docs/components/menubar: the browser ended on /
+MISSING     docs-component-message 1440-light
+the local site has no page at /docs/components/message: the browser ended on /
+MISSING     docs-component-message 1440-dark
+the local site has no page at /docs/components/message: the browser ended on /
+MISSING     docs-component-message 390-light
+the local site has no page at /docs/components/message: the browser ended on /
+MISSING     docs-component-message-scroller 1440-light
+the local site has no page at /docs/components/message-scroller: the browser ended on /
+MISSING     docs-component-message-scroller 1440-dark
+the local site has no page at /docs/components/message-scroller: the browser ended on /
+MISSING     docs-component-message-scroller 390-light
+the local site has no page at /docs/components/message-scroller: the browser ended on /
+MISSING     docs-component-native-select 1440-light
+the local site has no page at /docs/components/native-select: the browser ended on /
+MISSING     docs-component-native-select 1440-dark
+the local site has no page at /docs/components/native-select: the browser ended on /
+MISSING     docs-component-native-select 390-light
+the local site has no page at /docs/components/native-select: the browser ended on /
+MISSING     docs-component-navigation-menu 1440-light
+the local site has no page at /docs/components/navigation-menu: the browser ended on /
+MISSING     docs-component-navigation-menu 1440-dark
+the local site has no page at /docs/components/navigation-menu: the browser ended on /
+MISSING     docs-component-navigation-menu 390-light
+the local site has no page at /docs/components/navigation-menu: the browser ended on /
+MISSING     docs-component-pagination 1440-light
+the local site has no page at /docs/components/pagination: the browser ended on /
+MISSING     docs-component-pagination 1440-dark
+the local site has no page at /docs/components/pagination: the browser ended on /
+MISSING     docs-component-pagination 390-light
+the local site has no page at /docs/components/pagination: the browser ended on /
+MISSING     docs-component-popover 1440-light
+the local site has no page at /docs/components/popover: the browser ended on /
+MISSING     docs-component-popover 1440-dark
+the local site has no page at /docs/components/popover: the browser ended on /
+MISSING     docs-component-popover 390-light
+the local site has no page at /docs/components/popover: the browser ended on /
+MISSING     docs-component-progress 1440-light
+the local site has no page at /docs/components/progress: the browser ended on /
+MISSING     docs-component-progress 1440-dark
+the local site has no page at /docs/components/progress: the browser ended on /
+MISSING     docs-component-progress 390-light
+the local site has no page at /docs/components/progress: the browser ended on /
+MISSING     docs-component-questionnaire 1440-light
+the local site has no page at /docs/components/questionnaire: the browser ended on /
+MISSING     docs-component-questionnaire 1440-dark
+the local site has no page at /docs/components/questionnaire: the browser ended on /
+MISSING     docs-component-questionnaire 390-light
+the local site has no page at /docs/components/questionnaire: the browser ended on /
+MISSING     docs-component-radio-group 1440-light
+the local site has no page at /docs/components/radio-group: the browser ended on /
+MISSING     docs-component-radio-group 1440-dark
+the local site has no page at /docs/components/radio-group: the browser ended on /
+MISSING     docs-component-radio-group 390-light
+the local site has no page at /docs/components/radio-group: the browser ended on /
+MISSING     docs-component-resizable 1440-light
+the local site has no page at /docs/components/resizable: the browser ended on /
+MISSING     docs-component-resizable 1440-dark
+the local site has no page at /docs/components/resizable: the browser ended on /
+MISSING     docs-component-resizable 390-light
+the local site has no page at /docs/components/resizable: the browser ended on /
+MISSING     docs-component-scroll-area 1440-light
+the local site has no page at /docs/components/scroll-area: the browser ended on /
+MISSING     docs-component-scroll-area 1440-dark
+the local site has no page at /docs/components/scroll-area: the browser ended on /
+MISSING     docs-component-scroll-area 390-light
+the local site has no page at /docs/components/scroll-area: the browser ended on /
+MISSING     docs-component-select 1440-light
+the local site has no page at /docs/components/select: the browser ended on /
+MISSING     docs-component-select 1440-dark
+the local site has no page at /docs/components/select: the browser ended on /
+MISSING     docs-component-select 390-light
+the local site has no page at /docs/components/select: the browser ended on /
+MISSING     docs-component-separator 1440-light
+the local site has no page at /docs/components/separator: the browser ended on /
+MISSING     docs-component-separator 1440-dark
+the local site has no page at /docs/components/separator: the browser ended on /
+MISSING     docs-component-separator 390-light
+the local site has no page at /docs/components/separator: the browser ended on /
+MISSING     docs-component-sheet 1440-light
+the local site has no page at /docs/components/sheet: the browser ended on /
+MISSING     docs-component-sheet 1440-dark
+the local site has no page at /docs/components/sheet: the browser ended on /
+MISSING     docs-component-sheet 390-light
+the local site has no page at /docs/components/sheet: the browser ended on /
+MISSING     docs-component-sidebar 1440-light
+the local site has no page at /docs/components/sidebar: the browser ended on /
+MISSING     docs-component-sidebar 1440-dark
+the local site has no page at /docs/components/sidebar: the browser ended on /
+MISSING     docs-component-sidebar 390-light
+the local site has no page at /docs/components/sidebar: the browser ended on /
+MISSING     docs-component-skeleton 1440-light
+the local site has no page at /docs/components/skeleton: the browser ended on /
+MISSING     docs-component-skeleton 1440-dark
+the local site has no page at /docs/components/skeleton: the browser ended on /
+MISSING     docs-component-skeleton 390-light
+the local site has no page at /docs/components/skeleton: the browser ended on /
+MISSING     docs-component-slider 1440-light
+the local site has no page at /docs/components/slider: the browser ended on /
+MISSING     docs-component-slider 1440-dark
+the local site has no page at /docs/components/slider: the browser ended on /
+MISSING     docs-component-slider 390-light
+the local site has no page at /docs/components/slider: the browser ended on /
+MISSING     docs-component-spinner 1440-light
+the local site has no page at /docs/components/spinner: the browser ended on /
+MISSING     docs-component-spinner 1440-dark
+the local site has no page at /docs/components/spinner: the browser ended on /
+MISSING     docs-component-spinner 390-light
+the local site has no page at /docs/components/spinner: the browser ended on /
+MISSING     docs-component-switch 1440-light
+the local site has no page at /docs/components/switch: the browser ended on /
+MISSING     docs-component-switch 1440-dark
+the local site has no page at /docs/components/switch: the browser ended on /
+MISSING     docs-component-switch 390-light
+the local site has no page at /docs/components/switch: the browser ended on /
+MISSING     docs-component-table 1440-light
+the local site has no page at /docs/components/table: the browser ended on /
+MISSING     docs-component-table 1440-dark
+the local site has no page at /docs/components/table: the browser ended on /
+MISSING     docs-component-table 390-light
+the local site has no page at /docs/components/table: the browser ended on /
+MISSING     docs-component-tabs 1440-light
+the local site has no page at /docs/components/tabs: the browser ended on /
+MISSING     docs-component-tabs 1440-dark
+the local site has no page at /docs/components/tabs: the browser ended on /
+MISSING     docs-component-tabs 390-light
+the local site has no page at /docs/components/tabs: the browser ended on /
+MISSING     docs-component-textarea 1440-light
+the local site has no page at /docs/components/textarea: the browser ended on /
+MISSING     docs-component-textarea 1440-dark
+the local site has no page at /docs/components/textarea: the browser ended on /
+MISSING     docs-component-textarea 390-light
+the local site has no page at /docs/components/textarea: the browser ended on /
+MISSING     docs-component-toast 1440-light
+the local site has no page at /docs/components/toast: the browser ended on /
+MISSING     docs-component-toast 1440-dark
+the local site has no page at /docs/components/toast: the browser ended on /
+MISSING     docs-component-toast 390-light
+the local site has no page at /docs/components/toast: the browser ended on /
+MISSING     docs-component-toggle 1440-light
+the local site has no page at /docs/components/toggle: the browser ended on /
+MISSING     docs-component-toggle 1440-dark
+the local site has no page at /docs/components/toggle: the browser ended on /
+MISSING     docs-component-toggle 390-light
+the local site has no page at /docs/components/toggle: the browser ended on /
+MISSING     docs-component-toggle-group 1440-light
+the local site has no page at /docs/components/toggle-group: the browser ended on /
+MISSING     docs-component-toggle-group 1440-dark
+the local site has no page at /docs/components/toggle-group: the browser ended on /
+MISSING     docs-component-toggle-group 390-light
+the local site has no page at /docs/components/toggle-group: the browser ended on /
+MISSING     docs-component-tooltip 1440-light
+the local site has no page at /docs/components/tooltip: the browser ended on /
+MISSING     docs-component-tooltip 1440-dark
+the local site has no page at /docs/components/tooltip: the browser ended on /
+MISSING     docs-component-tooltip 390-light
+the local site has no page at /docs/components/tooltip: the browser ended on /
+MISSING     docs-component-trace 1440-light
+the local site has no page at /docs/components/trace: the browser ended on /
+MISSING     docs-component-trace 1440-dark
+the local site has no page at /docs/components/trace: the browser ended on /
+MISSING     docs-component-trace 390-light
+the local site has no page at /docs/components/trace: the browser ended on /
+
+parity: 0 PASS, 20 FAIL, 276 MISSING, 0 NO BASELINE of 296 shots. Routes: 0 PASS, 2 FAIL, 71 MISSING, 0 NO BASELINE of 73.
