@@ -19,7 +19,7 @@ describe('Preferences', () => {
     await render(Preferences);
     expect(screen.getByText('Preferences')).toBeVisible();
     expect(screen.getByText('Manage your account settings and notifications.')).toBeVisible();
-    const close = screen.getByRole('button', { name: 'Close' });
+    const close = screen.getByRole('button', { name: 'Close preferences' });
     expect([close.getAttribute('data-variant'), close.getAttribute('data-size')]).toEqual(['ghost', 'icon-sm']);
     expect(close).toHaveClass('bg-muted');
     expect(screen.getByRole('combobox', { name: 'Default Currency' })).toHaveTextContent('USD — United States Dollar');
@@ -29,7 +29,8 @@ describe('Preferences', () => {
       expect(toggle).toHaveAccessibleDescription(description);
     }
     expect(screen.getByRole('button', { name: 'Reset' })).toHaveAttribute('data-variant', 'outline');
-    expect(screen.getByRole('button', { name: 'Save Preferences' })).toHaveClass('ml-auto');
+    expect(screen.getByRole('button', { name: 'Save Preferences for account' })).toHaveClass('ml-auto');
+    expect(screen.getByRole('button', { name: 'Save Preferences for account' })).toHaveTextContent(/^Save Preferences$/);
   });
 
   it('is agent-ready', async () => {
@@ -38,12 +39,12 @@ describe('Preferences', () => {
     expect(ready.failures).toEqual([]);
     expect([ready.entries, ready.probes]).toEqual([6, 9]);
     expect(agentEntries(bridge.agent).map((entry) => [entry.component, entry.label])).toEqual([
-      ['button', 'Close'],
+      ['button', 'Close preferences'],
       ['select', 'Default Currency'],
       ['switch', 'Public Statistics'],
       ['switch', 'Email Notifications'],
       ['button', 'Reset'],
-      ['button', 'Save Preferences'],
+      ['button', 'Save Preferences for account'],
     ]);
   });
 
@@ -77,7 +78,7 @@ describe('Preferences', () => {
     expect(toggle).toHaveAttribute('aria-checked', 'true');
   });
 
-  it.for(['Close', 'Reset', 'Save Preferences'])('lets an agent press %s by its name', async (name) => {
+  it.for(['Close preferences', 'Reset', 'Save Preferences for account'])('lets an agent press %s by its name', async (name) => {
     await render(Preferences);
     const result = await bridge.agent.act({ steps: [{ ref: name, action: 'press' }] });
     expect(result.ok, result.error?.message).toBe(true);

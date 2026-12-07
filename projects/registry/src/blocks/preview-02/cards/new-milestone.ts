@@ -33,7 +33,7 @@ import { Input } from '@/components/ui/input/input';
       </div>
       <div t0CardFooter class="flex-col gap-2">
         <button t0Button class="w-full">Create Goal</button>
-        <button t0Button variant="outline" class="w-full">Cancel</button>
+        <button t0Button variant="outline" class="w-full" aria-label="Cancel new milestone">Cancel</button>
       </div>
     </div>
   `,

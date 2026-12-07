@@ -39,7 +39,7 @@ import { Spinner } from '@/components/ui/spinner/spinner';
             </div>
           </div>
           <div t0EmptyContent>
-            <button t0Button variant="outline">Cancel</button>
+            <button t0Button variant="outline" aria-label="Cancel syncing">Cancel</button>
           </div>
         </div>
       </div>

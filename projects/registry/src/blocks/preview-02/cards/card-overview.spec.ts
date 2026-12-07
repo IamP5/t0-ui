@@ -23,13 +23,15 @@ async function render() {
 
 afterEach(() => fixture.destroy());
 
-// The Crosshair draws its circles on a mousemove over the chart's svg. d3 reads the pointer
-// against jsdom's empty client rect, so clientX is the x in the plot.
-async function hoverCircleColors(plot: HTMLElement) {
-  plot.querySelector('svg')!.dispatchEvent(new MouseEvent('mousemove', { clientX: 200, clientY: 100 }));
-  let circles: SVGCircleElement[] = [];
-  await waitFor(() => expect((circles = [...plot.querySelectorAll<SVGCircleElement>('svg circle')])).not.toEqual([]));
-  return circles.map((circle) => circle.style.fill);
+// The Crosshair answers a mousemove over the chart's svg, and shows its tooltip only for a chart
+// inside the viewport, so the svg gets the box jsdom does not give it. clientX is the x in the plot.
+async function hover(plot: HTMLElement) {
+  const svg = plot.querySelector('svg')!;
+  svg.getBoundingClientRect = () => new DOMRect(0, 0, 400, 250);
+  svg.dispatchEvent(new MouseEvent('mousemove', { clientX: 200, clientY: 100 }));
+  let tooltip: HTMLElement | null = null;
+  await waitFor(() => expect((tooltip = plot.querySelector('[data-slot="chart-tooltip-content"]'))).not.toBeNull());
+  return tooltip!;
 }
 
 const bars = (card: HTMLElement) =>
@@ -99,11 +101,12 @@ describe('CardOverview', () => {
     ]);
   });
 
-  it('paints the hover circles in the series colors and draws no hover line, as shadcn sets cursor={false}', async () => {
+  it('shows only the tooltip on a hovered bar, with no circle and no hover line, as shadcn sets cursor={false}', async () => {
     const card = await render();
     await waitFor(() => expect(bars(card)).toHaveLength(12));
     const plot = card.querySelector<HTMLElement>('[data-slot="chart-plot"]')!;
-    expect(await hoverCircleColors(plot)).toEqual(['var(--color-amount)']);
+    expect(await hover(plot)).toHaveTextContent('Activity');
+    expect(plot.querySelectorAll('svg circle')).toHaveLength(0);
     expect(plot.style.getPropertyValue('--vis-crosshair-line-stroke-color')).toBe('transparent');
   });
 });

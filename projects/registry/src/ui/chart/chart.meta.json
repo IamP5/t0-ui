@@ -20,7 +20,7 @@
     },
     {
       "shadcn": "`cursor={false}` on the Recharts tooltip, which draws no hover line or band",
-      "t0": "`[cursor]=\"false\"` on `t0ChartContainer`. It hides the line of the Unovis Crosshair and keeps its tooltip and circles"
+      "t0": "`[cursor]=\"false\"` on `t0ChartContainer`. It hides the line of the Unovis Crosshair and keeps its tooltip. A bar chart also gives the Crosshair `getCircles: () => []`, since Recharts draws no dot on a hovered bar"
     },
     {
       "shadcn": "`formatter` and `labelFormatter` of `ChartTooltipContent`, which return a React node, and `labelClassName`",
@@ -129,8 +129,8 @@
     {
       "part": "ChartContainer",
       "shadcn": [],
-      "t0": ["flex-col", "flex", "min-h-0", "flex-1", "min-w-0", "flex-1"],
-      "reason": "Recharts' ResponsiveContainer fills the container and places the legend itself. Here the drawing and `ChartLegendContent` are children of the container in a column. Unovis writes its own role on the element it draws in, so that element sits inside the one named for assistive technology and fills it."
+      "t0": ["flex-col", "flex", "h-full", "min-h-0", "flex-1", "min-w-0", "flex-1"],
+      "reason": "Recharts' ResponsiveContainer fills the container and places the legend itself. Here the drawing and `ChartLegendContent` are children of the container in a column. Unovis writes its own role on the element it draws in, so that element sits inside the one named for assistive technology and fills it. `h-full` keeps the drawing at the container's height when a class sets the container to `block`, as shadcn's `md:block` does, where ResponsiveContainer fills it at `height: 100%`."
     },
     {
       "part": "ChartTooltipContent",

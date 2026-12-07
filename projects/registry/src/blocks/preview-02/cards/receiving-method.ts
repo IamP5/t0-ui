@@ -53,7 +53,7 @@ import { Radio, RadioGroup } from '@/components/ui/radio-group/radio-group';
         <div t0CardDescription>Payout Preferences</div>
         <div t0CardTitle>Receiving Method</div>
         <div t0CardAction>
-          <button t0Button variant="ghost" size="icon-sm" class="bg-muted" aria-label="Close">
+          <button t0Button variant="ghost" size="icon-sm" class="bg-muted" aria-label="Close receiving method">
             <svg lucideX />
           </button>
         </div>

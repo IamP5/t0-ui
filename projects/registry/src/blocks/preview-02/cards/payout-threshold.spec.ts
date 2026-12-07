@@ -16,7 +16,7 @@ describe('PayoutThreshold', () => {
     await render(PayoutThreshold);
     expect(screen.getByText('Payout Threshold')).toBeVisible();
     expect(screen.getByText('Set the minimum balance required before a payout is triggered.')).toBeVisible();
-    const close = screen.getByRole('button', { name: 'Close' });
+    const close = screen.getByRole('button', { name: 'Close payout threshold' });
     expect([close.getAttribute('data-variant'), close.getAttribute('data-size')]).toEqual(['ghost', 'icon-sm']);
     expect(close.querySelector('svg.lucide-x')).toHaveAttribute('aria-hidden', 'true');
 
@@ -43,7 +43,7 @@ describe('PayoutThreshold', () => {
     expect(ready.failures).toEqual([]);
     expect([ready.entries, ready.probes]).toEqual([5, 9]);
     expect(agentEntries(bridge.agent).map((entry) => [entry.component, entry.label, entry['value']])).toEqual([
-      ['button', 'Close', undefined],
+      ['button', 'Close payout threshold', undefined],
       ['select', 'Preferred Currency', 'usd'],
       ['slider', 'Minimum Payout Amount', [2500]],
       ['textarea', 'Notes', ''],
@@ -107,7 +107,7 @@ describe('PayoutThreshold', () => {
     expect(notes).toHaveValue('Monthly payout');
   });
 
-  it.for(['Close', 'Save Threshold'])('lets an agent press %s by its name, and the amount stays', async (label) => {
+  it.for(['Close payout threshold', 'Save Threshold'])('lets an agent press %s by its name, and the amount stays', async (label) => {
     await render(PayoutThreshold);
     const result = await bridge.agent.act({ steps: [{ ref: label, action: 'press' }] });
     expect(result.ok, result.error?.message).toBe(true);

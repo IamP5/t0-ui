@@ -9,6 +9,7 @@ import {
   LucideCircleQuestionMark,
   LucideCreditCard,
   LucideDynamicIcon,
+  type LucideIconInput,
   LucideFileChartColumnIncreasing,
   LucideFileText,
   LucideLayoutDashboard,
@@ -34,7 +35,15 @@ import {
   SidebarSeparator,
 } from '@/components/ui/sidebar/sidebar';
 
-const SIDEBARS = [
+// `name` is set where the title alone repeats a control of another card in the preview block.
+interface NavItem {
+  title: string;
+  name?: string;
+  icon: LucideIconInput;
+  active: boolean;
+}
+
+const SIDEBARS: { name: string; groups: { label: string; items: NavItem[] }[] }[] = [
   {
     name: 'Finance navigation',
     groups: [
@@ -42,7 +51,7 @@ const SIDEBARS = [
         label: 'Overview',
         items: [
           { title: 'Dashboard', icon: LucideLayoutDashboard, active: true },
-          { title: 'Transactions', icon: LucideArrowLeftRight, active: false },
+          { title: 'Transactions', name: 'Open Transactions', icon: LucideArrowLeftRight, active: false },
           { title: 'Investments', icon: LucideTrendingUp, active: false },
           { title: 'Accounts', icon: LucideBuildingComplex, active: false },
           { title: 'Spending', icon: LucideChartPie, active: false },
@@ -51,7 +60,7 @@ const SIDEBARS = [
       {
         label: 'Planning',
         items: [
-          { title: 'Goals', icon: LucideTarget, active: false },
+          { title: 'Goals', name: 'Open Goals', icon: LucideTarget, active: false },
           { title: 'Budget', icon: LucideWallet, active: false },
           { title: 'Reports', icon: LucideFileChartColumnIncreasing, active: false },
           { title: 'Documents', icon: LucideFileText, active: false },
@@ -66,9 +75,9 @@ const SIDEBARS = [
         label: 'Account',
         items: [
           { title: 'Profile', icon: LucideUser, active: false },
-          { title: 'Billing', icon: LucideCreditCard, active: true },
-          { title: 'Notifications', icon: LucideBell, active: false },
-          { title: 'Security', icon: LucideShield, active: false },
+          { title: 'Billing', name: 'Open Billing', icon: LucideCreditCard, active: true },
+          { title: 'Notifications', name: 'Open Notifications', icon: LucideBell, active: false },
+          { title: 'Security', name: 'Open Security', icon: LucideShield, active: false },
           { title: 'Appearance', icon: LucidePaintbrush, active: false },
         ],
       },
@@ -118,7 +127,7 @@ const SIDEBARS = [
                       <ul t0SidebarMenu>
                         @for (item of group.items; track item.title) {
                           <li t0SidebarMenuItem>
-                            <button t0SidebarMenuButton [isActive]="item.active">
+                            <button t0SidebarMenuButton [isActive]="item.active" [attr.aria-label]="item.name ?? null">
                               <svg [lucideIcon]="item.icon" />
                               {{ item.title }}
                             </button>

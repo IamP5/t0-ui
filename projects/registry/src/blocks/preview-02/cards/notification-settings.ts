@@ -84,7 +84,7 @@ const NOTIFICATIONS = [
         </div>
       </div>
       <div t0CardFooter>
-        <button t0Button class="w-full">Save Preferences</button>
+        <button t0Button class="w-full" aria-label="Save Preferences for notifications">Save Preferences</button>
       </div>
     </div>
   `,

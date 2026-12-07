@@ -117,9 +117,9 @@ const axes = () => ({
   yAxis: new Axis<Month>({ type: 'y', domainLine: false, tickLine: false, tickFormat: () => '' }),
 });
 
-const crosshair = (chart: ChartContext, indicator: ChartIndicator) =>
+const crosshair = (chart: ChartContext, indicator: ChartIndicator, bars = false) =>
   new Crosshair<Month>({
-    color: colors,
+    ...(bars ? { getCircles: () => [] } : { color: colors }),
     template: (row) =>
       chart.tooltipContent({ indicator, label: row.month, payload: seriesPayload(row) }),
   });
@@ -135,6 +135,22 @@ const browserTooltip = (chart: ChartContext, selector: string) =>
         }),
     },
   });
+
+const mini: ChartFactory = (element, chart) =>
+  new XYContainer<Month>(
+    element,
+    {
+      margin: { top: 0, right: 0, bottom: 0, left: 0 },
+      components: [
+        new GroupedBar<Month>({ x, y: (row) => row.desktop, color: 'var(--color-desktop)', roundedCorners: 3 }),
+      ],
+      crosshair: new Crosshair<Month>({
+        getCircles: () => [],
+        template: (row) => chart.tooltipContent({ hideLabel: true, payload: seriesPayload(row).slice(0, 1) }),
+      }),
+    },
+    months,
+  );
 
 const monthColumns = ['Month', 'Desktop', 'Mobile'];
 const monthRows = months.map((row) => [row.month, row.desktop, row.mobile]);
@@ -191,7 +207,7 @@ const kinds: readonly Kind[] = [
   },
   {
     title: 'Bar chart',
-    description: 'Two grouped series, the legend above, no cursor line',
+    description: 'Two grouped series, the legend above, no cursor line and no circle on a hovered bar',
     label: 'Bar chart of desktop and mobile visitors, January to June',
     config: seriesConfig,
     legend: seriesPayload(),
@@ -208,7 +224,7 @@ const kinds: readonly Kind[] = [
           components: [
             new GroupedBar<Month>({ x, y, color: colors, roundedCorners: 4, groupPadding: 0.2 }),
           ],
-          crosshair: crosshair(chart, 'dashed'),
+          crosshair: crosshair(chart, 'dashed', true),
         },
         months,
       ),
@@ -365,6 +381,41 @@ const switches = [
 
       <div t0Card>
         <div t0CardHeader>
+          <div t0CardTitle>Small fixed size</div>
+          <div t0CardDescription>A 96 by 32 bar chart on a container set to block, as shadcn's md:block does</div>
+        </div>
+        <div t0CardContent>
+          <div
+            t0ChartContainer
+            [config]="series"
+            [chart]="mini"
+            [cursor]="false"
+            label="Desktop visitors, January to June, small bar chart"
+            class="block h-8 w-24"
+          >
+            <table class="sr-only">
+              <caption>Desktop visitors, January to June</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Month</th>
+                  <th scope="col">Desktop</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of months; track row.month) {
+                  <tr>
+                    <th scope="row">{{ row.month }}</th>
+                    <td>{{ row.desktop }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div t0Card>
+        <div t0CardHeader>
           <div t0CardTitle>Radar chart</div>
           <div t0CardDescription>Not available</div>
         </div>
@@ -447,6 +498,8 @@ const switches = [
 })
 export class ChartLab {
   protected readonly kinds = kinds;
+  protected readonly mini = mini;
+  protected readonly months = months;
   protected readonly indicators = indicators;
   protected readonly switches = switches;
   protected readonly series = seriesConfig;

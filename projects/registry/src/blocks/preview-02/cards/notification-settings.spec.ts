@@ -26,7 +26,8 @@ describe('NotificationSettings', () => {
       expect(screen.getByRole('checkbox', { name })).toHaveAccessibleDescription(description);
     }
     expect(states()).toEqual(['mixed', 'true', 'true', 'false', 'false']);
-    expect(screen.getByRole('button', { name: 'Save Preferences' })).toHaveClass('w-full');
+    expect(screen.getByRole('button', { name: 'Save Preferences for notifications' })).toHaveClass('w-full');
+    expect(screen.getByRole('button', { name: 'Save Preferences for notifications' })).toHaveTextContent(/^Save Preferences$/);
   });
 
   it('is agent-ready', async () => {
@@ -40,7 +41,7 @@ describe('NotificationSettings', () => {
       ['checkbox', 'Security alerts'],
       ['checkbox', 'Goal milestones'],
       ['checkbox', 'Market updates'],
-      ['button', 'Save Preferences'],
+      ['button', 'Save Preferences for notifications'],
     ]);
   });
 
@@ -92,7 +93,7 @@ describe('NotificationSettings', () => {
 
   it('lets an agent press the save button by its text, and the boxes keep their state', async () => {
     await render(NotificationSettings);
-    const result = await bridge.agent.act({ steps: [{ ref: 'Save Preferences', action: 'press' }] });
+    const result = await bridge.agent.act({ steps: [{ ref: 'Save Preferences for notifications', action: 'press' }] });
     expect(result.ok, result.error?.message).toBe(true);
     expect(states()).toEqual(['mixed', 'true', 'true', 'false', 'false']);
   });

@@ -101,7 +101,7 @@ const miniChart =
           }),
         ],
         crosshair: new Crosshair<Row>({
-          color,
+          getCircles: () => [],
           template: (row) =>
             chart.tooltipContent({
               hideLabel: true,
@@ -136,7 +136,7 @@ const miniChart =
         <div t0CardTitle>Q2 Dividend Income</div>
         <div t0CardDescription>Quarterly dividend payouts across your portfolio holdings.</div>
         <div t0CardAction>
-          <button t0Button variant="ghost" size="icon-sm" class="bg-muted" aria-label="Close">
+          <button t0Button variant="ghost" size="icon-sm" class="bg-muted" aria-label="Close dividend income">
             <svg lucideX />
           </button>
         </div>

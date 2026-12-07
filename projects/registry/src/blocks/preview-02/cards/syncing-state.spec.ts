@@ -15,7 +15,8 @@ describe('SyncingState', () => {
     expect(
       screen.getByText("We're pulling in your latest transactions. This usually takes a few seconds."),
     ).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveAttribute('data-variant', 'outline');
+    expect(screen.getByRole('button', { name: 'Cancel syncing' })).toHaveAttribute('data-variant', 'outline');
+    expect(screen.getByRole('button', { name: 'Cancel syncing' })).toHaveTextContent(/^Cancel$/);
   });
 
   it('is agent-ready', async () => {
@@ -23,12 +24,12 @@ describe('SyncingState', () => {
     const ready = await checkAgentReady(bridge, fixture, 'syncing-state');
     expect(ready.failures).toEqual([]);
     expect([ready.entries, ready.probes]).toEqual([1, 1]);
-    expect(agentEntries(bridge.agent).map((entry) => [entry.component, entry.label])).toEqual([['button', 'Cancel']]);
+    expect(agentEntries(bridge.agent).map((entry) => [entry.component, entry.label])).toEqual([['button', 'Cancel syncing']]);
   });
 
   it('lets an agent press the cancel button by its text', async () => {
     await render(SyncingState);
-    const result = await bridge.agent.act({ steps: [{ ref: 'Cancel', action: 'press' }] });
+    const result = await bridge.agent.act({ steps: [{ ref: 'Cancel syncing', action: 'press' }] });
     expect(result.ok, result.error?.message).toBe(true);
   });
 });
