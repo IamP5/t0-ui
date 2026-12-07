@@ -29,7 +29,7 @@ const renderWith = (context: Partial<PreviewContext>) =>
 describe('StyleOverview', () => {
   it('shows the default style and font, the sample text, and twelve named swatches', async () => {
     const { container } = await render(StyleOverview);
-    expect(screen.getByText('Default - Geist')).toHaveClass('cn-font-heading');
+    expect(screen.getByText('Default - Geist')).toHaveClass('font-heading');
     expect(
       screen.getByText(
         'Designers love packing quirky glyphs into test phrases. This is a preview of the typography styles.',

@@ -182,8 +182,8 @@ describe('UiElements', () => {
     const { fixture } = await render(UiElements);
     const result = await act(fixture, { ref: 'Alert Dialog', action: 'press', args: [answer] });
     expect(result.ok, result.error?.message).toBe(true);
-    expect(screen.getByRole('button', { name: 'Alert Dialog' })).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Alert Dialog' })).not.toHaveAttribute('data-open');
   });
 
   it('opens the menu with its two labels and seven items, and deleting is marked for a person', async () => {

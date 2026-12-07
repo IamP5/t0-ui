@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { PREVIEW_CONTEXT } from '@/blocks/preview-context';
 import { Button } from '@/components/ui/button/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card/card';
@@ -59,9 +59,9 @@ import { PopupLazy } from '@/lib/popup';
     <div t0Card>
       <div t0CardContent class="flex flex-col gap-2">
         <div class="text-xs font-medium text-muted-foreground uppercase">
-          {{ context().fontHeading ?? 'Inherit' }} - {{ context().font }}
+          {{ headingLabel() }} - {{ context().font }}
         </div>
-        <p class="cn-font-heading text-2xl font-medium">Designing with rhythm and hierarchy.</p>
+        <p class="font-heading text-2xl font-medium">Designing with rhythm and hierarchy.</p>
         <p class="text-sm leading-relaxed text-muted-foreground">
           A strong body style keeps long-form content readable and balances the visual weight of headings.
         </p>
@@ -130,6 +130,10 @@ import { PopupLazy } from '@/lib/popup';
 })
 export class TypographySpecimen {
   protected readonly context = inject(PREVIEW_CONTEXT);
+  protected readonly headingLabel = computed(() => {
+    const { font, fontHeading } = this.context();
+    return fontHeading && fontHeading !== font ? fontHeading : 'Inherit';
+  });
   protected readonly categories = [
     { label: 'General', value: 'general' },
     { label: 'Bug Report', value: 'bug' },

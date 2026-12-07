@@ -9,7 +9,7 @@ import { Card, CardContent } from '@/components/ui/card/card';
     <div t0Card>
       <div t0CardContent class="flex flex-col gap-6">
         <div class="flex flex-col gap-1">
-          <div class="cn-font-heading text-2xl font-medium">
+          <div class="font-heading text-2xl font-medium">
             {{ context().styleTitle }} - {{ context().fontHeading ?? context().font }}
           </div>
           <div class="line-clamp-2 text-base text-muted-foreground">

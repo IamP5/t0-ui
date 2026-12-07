@@ -26,7 +26,7 @@ describe('TypographySpecimen', () => {
   it('shows the default fonts, the specimen text and the feedback button, with the dialog closed', async () => {
     await render(TypographySpecimen);
     expect(screen.getByText('Inherit - Geist')).toHaveClass('uppercase');
-    expect(screen.getByText('Designing with rhythm and hierarchy.')).toHaveClass('cn-font-heading');
+    expect(screen.getByText('Designing with rhythm and hierarchy.')).toHaveClass('font-heading');
     expect(
       screen.getByText(
         'A strong body style keeps long-form content readable and balances the visual weight of headings.',
@@ -37,7 +37,7 @@ describe('TypographySpecimen', () => {
     ).toBeVisible();
     const trigger = screen.getByRole('button', { name: 'Share Feedback' });
     expect(trigger).toHaveAttribute('data-variant', 'outline');
-    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).not.toHaveAttribute('data-open');
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
@@ -52,6 +52,15 @@ describe('TypographySpecimen', () => {
     });
     expect(screen.getByText('Playfair Display - Inter')).toBeVisible();
     expect(screen.queryByText('Inherit - Geist')).toBeNull();
+  });
+
+  it('shows Inherit when the heading font is the body font, as shadcn does', async () => {
+    await render(TypographySpecimen, {
+      providers: [
+        { provide: PREVIEW_CONTEXT, useValue: signal({ ...DEFAULT_PREVIEW_CONTEXT, font: 'Inter', fontHeading: 'Inter' }) },
+      ],
+    });
+    expect(screen.getByText('Inherit - Inter')).toBeVisible();
   });
 
   it('is agent-ready closed, with the dialog named by its trigger', async () => {
@@ -129,13 +138,15 @@ describe('TypographySpecimen', () => {
     const { fixture } = await open();
     const result = await act(fixture, { ref: 'Share Feedback', action: 'press', args: ['Cancel'] });
     expect(result.ok, result.error?.message).toBe(true);
-    expect(screen.getByRole('button', { name: 'Share Feedback' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Share Feedback' })).not.toHaveAttribute('data-open');
   });
 
   it('lets an agent press Submit, which stays open as in shadcn', async () => {
     const { fixture } = await open();
     const result = await act(fixture, { ref: 'Submit', action: 'press' });
     expect(result.ok, result.error?.message).toBe(true);
-    expect(screen.getByRole('button', { name: 'Share Feedback' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('dialog', { name: 'Share Feedback' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Share Feedback' })).toHaveAttribute('data-open');
   });
 });
