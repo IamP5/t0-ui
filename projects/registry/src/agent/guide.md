@@ -38,7 +38,7 @@ Every part is an attribute on an element that you write. A selector that names a
 - Pass your classes with `class`. They win over the classes of the component, because the component merges both lists with `tailwind-merge`.
 - Give a trigger or a close part the look of a button with `variant` and `size`, for example `<button t0DialogTrigger variant="outline">`. Without `variant` the element has no button styles.
 - Give every control an accessible name: visible text, a `<label>`, or `aria-label` on an icon button. An agent finds a control by this name, and a name matches every name that holds its words. "Tip" and "Custom tip" both answer to "Tip", so give each control a word the others lack.
-- Name an item or a tab with its visible text. ui-sdk ignores `aria-label` on an item and on a tab.
+- Name an item or a tab with its visible text. ui-sdk ignores `aria-label` on an item. On a tab with text, a screen reader says the `aria-label` and an agent reads the text, so leave it off. Give an icon-only tab an `aria-label`: an agent and a screen reader both name the tab by it.
 - Make every button in a template a `t0Button`, submit buttons included. An agent that reads the page through ui-sdk sees only ui-sdk parts, so it cannot press a plain `<button>` or fill a plain `<input>`.
 - Mark what an agent must not do alone with one of three attributes. ui-sdk reads no other mark.
   - `data-agent-confirm="<what it does>"` goes on a control that deletes, pays or sends. Write the sentence for the person who is asked, such as "Deletes the project and all its files". In a confirm dialog, put the attribute on the button that confirms, not on the trigger.
