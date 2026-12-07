@@ -1,0 +1,36 @@
+{
+  "title": "Toast",
+  "description": "A short message that slides in at the corner of the screen and leaves on its own, with an icon for its type, an action and a close button.",
+  "shadcnNames": [
+    {
+      "shadcn": "`<ToastRegion>{(toast) => <Toast />}</ToastRegion>`, a function as the region's child",
+      "t0": "`<div t0ToastRegion><ng-template let-toast><li [t0Toast]=\"toast\">`. The ui-sdk region is an Angular component, so `t0ToastRegion` renders it one element below itself and draws your template once per toast inside it"
+    },
+    {
+      "shadcn": "The `render` prop of `ToastAction` and `ToastClose`, a `Button` by default",
+      "t0": "`variant` and `size` on `t0ToastAction`, `outline` and `sm` by default. `t0ToastClose` is always the ghost `icon-sm` button: restyle it with `class`"
+    },
+    {
+      "shadcn": "The internal `ToastIcon`",
+      "t0": "No part. `t0Toaster` draws the icon itself in `<span data-slot=\"toast-icon\">`"
+    }
+  ],
+  "classDifferences": [
+    {
+      "shadcn": "`cn-toast`",
+      "t0": "`rounded-2xl`",
+      "reason": "The `.cn-toast` rule of style-nova.css, written inline. `cn-toast` is a hook that shadcn's CLI rewrites."
+    },
+    {
+      "shadcn": "`duration-250` `ease-[cubic-bezier(0.22,1,0.36,1)]`",
+      "t0": "`duration-motion-slow` `ease-motion-decelerate`",
+      "reason": "The fade of the toast content takes its duration and easing from the theme's motion tokens. A component writes no duration or easing utility of its own."
+    },
+    {
+      "shadcn": "none",
+      "t0": "`contents`",
+      "reason": "`t0ToastRegion` and `t0Toaster` are elements around the ui-sdk region, where shadcn's are the region and a fragment. `contents` keeps them out of the layout."
+    }
+  ],
+  "defaultDifferences": []
+}
