@@ -1,4 +1,22 @@
 {
   "title": "Button",
-  "description": "A button with variants and sizes, and press feedback from the motion foundation."
+  "description": "A button with variants and sizes, and press feedback from the motion foundation.",
+  "shadcnNames": [
+    {
+      "shadcn": "`text-primary` on the `link` variant",
+      "t0": "A 50% mix of `--primary` and `--foreground`, because plain `--primary` is below 4.5:1 on the page in some palettes"
+    },
+    {
+      "shadcn": "`text-destructive` and `dark:hover:bg-destructive/30` on the `destructive` variant",
+      "t0": "`--destructive` with 20% of `--foreground` mixed in, and `dark:hover:bg-destructive/25`, because shadcn's pair is below 4.5:1 in every palette"
+    },
+    {
+      "shadcn": "`transition-all` and `active:not-aria-[haspopup]:translate-y-px` on the button",
+      "t0": "`motion-press`, which sets the transition and scales the button while it is pressed"
+    },
+    {
+      "shadcn": "`disabled:` on the button classes",
+      "t0": "`data-disabled:`, which ui-sdk also sets on a disabled link and on a button that stays focusable while disabled"
+    }
+  ]
 }

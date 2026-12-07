@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
+import { LucideArrowRight, LucidePlus } from '@lucide/angular';
 import { Button } from '@/components/ui/button/button';
 
 @Component({
   selector: 'docs-button-lab',
-  imports: [Button],
+  imports: [Button, LucideArrowRight, LucidePlus],
   template: `
     <div class="flex flex-col gap-4">
       @for (size of sizes; track size) {
@@ -14,15 +15,23 @@ import { Button } from '@/components/ui/button/button';
         </div>
       }
       <div class="flex flex-wrap items-center gap-2">
+        @for (size of sizes; track size) {
+          <button t0Button variant="outline" [size]="size"><svg lucidePlus data-icon="inline-start" /> Add {{ size }}</button>
+          <button t0Button variant="outline" [size]="size">
+            Next {{ size }} <svg lucideArrowRight data-icon="inline-end" class="rtl:rotate-180" />
+          </button>
+        }
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
         @for (size of iconSizes; track size) {
           <button t0Button variant="outline" [size]="size" [attr.aria-label]="'Add, ' + size">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
+            <svg lucidePlus />
           </button>
         }
         <a t0Button variant="link" href="/components/button">Link</a>
         <button t0Button disabled>Disabled</button>
+        <button t0Button variant="outline" aria-invalid="true">Invalid</button>
+        <button t0Button variant="ghost" aria-expanded="true">Expanded</button>
         <button t0Button variant="secondary" pendingAnnouncement="Saving" (action)="$event.waitUntil(wait(1500))">
           <span data-show="idle">Save</span>
           <span data-show="pending">Saving…</span>
