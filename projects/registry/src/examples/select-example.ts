@@ -234,12 +234,12 @@ const FRUITS: Item[] = [
         </div>
       </div>
       <div t0Example title="Item Aligned">
-        <ng-container t0Select [items]="fruitsNoGrapes" placeholder="Select a fruit">
+        <ng-container t0Select [items]="fruitsWithGrapesDisabled" placeholder="Select a fruit">
           <button t0SelectTrigger aria-label="Item aligned"><span t0SelectValue></span></button>
           <div t0SelectContent [alignItemWithTrigger]="true">
             <ng-container *t0PopupLazy>
               <div t0SelectGroup>
-                @for (item of fruitsNoGrapes; track item.value) {
+                @for (item of fruitsWithGrapesDisabled; track item.value) {
                   <div t0SelectItem [value]="item.value" [disabled]="item.disabled">{{ item.label }}</div>
                 }
               </div>
@@ -248,12 +248,12 @@ const FRUITS: Item[] = [
         </ng-container>
       </div>
       <div t0Example title="Disabled">
-        <ng-container t0Select [items]="fruitsNoGrapes" placeholder="Select a fruit" disabled>
+        <ng-container t0Select [items]="fruitsWithGrapesDisabled" placeholder="Select a fruit" disabled>
           <button t0SelectTrigger aria-label="Disabled"><span t0SelectValue></span></button>
           <div t0SelectContent>
             <ng-container *t0PopupLazy>
               <div t0SelectGroup>
-                @for (item of fruitsNoGrapes; track item.value) {
+                @for (item of fruitsWithGrapesDisabled; track item.value) {
                   <div t0SelectItem [value]="item.value" [disabled]="item.disabled">{{ item.label }}</div>
                 }
               </div>
@@ -298,7 +298,7 @@ export class SelectExample {
     { label: 'Pineapple', value: 'pineapple' },
   ];
 
-  protected readonly fruitsNoGrapes: Item[] = [
+  protected readonly fruitsWithGrapesDisabled: Item[] = [
     { label: 'Select a fruit', value: null },
     ...FRUITS,
     { label: 'Grapes', value: 'grapes', disabled: true },

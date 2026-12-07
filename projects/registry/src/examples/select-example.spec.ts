@@ -95,9 +95,15 @@ describe('SelectExample', () => {
 
   it('gives every control a name that no other control has, and hides every icon from the name', async () => {
     await setup();
-    const names = CONTROLS.map(([name]) => name);
+    // The name option of a role query is called with the name it computed for each element.
+    const computed = new Map<Element, string>();
+    for (const role of ['combobox', 'button']) {
+      screen.queryAllByRole(role, { name: (name, element) => (computed.set(element, name), true) });
+    }
+    const names = controls().map((control) => computed.get(control));
+    expect(names).toHaveLength(21);
     expect(new Set(names).size).toBe(21);
-    controls().forEach((control, index) => expect(control).toHaveAccessibleName(names[index]));
+    expect(names).toEqual(CONTROLS.map(([name]) => name));
     for (const icon of document.querySelectorAll('svg')) expect(icon).toHaveAttribute('aria-hidden', 'true');
   });
 
