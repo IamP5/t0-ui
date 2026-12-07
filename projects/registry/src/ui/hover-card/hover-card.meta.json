@@ -1,16 +1,6 @@
 {
   "title": "Hover Card",
   "description": "A preview of what a link points to, shown when the pointer rests on the link or keyboard focus stays on it.",
-  "classDifferences": [
-    {
-      "part": "HoverCardContent",
-      "shadcn": [
-        "origin-(--transform-origin)"
-      ],
-      "t0": [],
-      "reason": "`motion-zoom` sets `transform-origin: var(--transform-origin, center)` itself."
-    }
-  ],
   "defaultDifferences": [
     {
       "input": "alignOffset",

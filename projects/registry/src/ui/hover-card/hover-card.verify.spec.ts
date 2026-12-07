@@ -113,7 +113,8 @@ const contentParts = ({ side, align, userClass }: Content): PartContract[] => [
     // shadcn's defaults, which are ui-sdk's too: below the link, centered.
     attributes: { 'data-side': LANDS[side ?? 'bottom'], 'data-align': align ?? 'center', 'data-open': '', hidden: null },
     classes: [
-      'motion-presence', 'motion-fade', 'motion-zoom', 'motion-slide', 'rounded-lg', 'bg-popover', 'p-2.5', 'text-sm',
+      'motion-presence', 'motion-fade', 'motion-zoom', 'motion-slide', 'origin-(--transform-origin)', 'rounded-lg', 'bg-popover',
+      'p-2.5', 'text-sm',
       'text-popover-foreground', 'shadow-md', 'ring-1', 'ring-foreground/10', 'outline-hidden',
       userClass ?? 'w-64',
     ],

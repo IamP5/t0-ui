@@ -120,7 +120,7 @@
       "input": "sideOffset",
       "shadcn": "8",
       "t0": "4 (ui-sdk default)",
-      "reason": "Parts keep ui-sdk's defaults. `t0NavigationMenu` renders the viewport in its own template, so a consumer who wants shadcn's gap adds `[sideOffset]=\"8\"` to the `t0NavigationMenuViewport` there."
+      "reason": "Parts keep ui-sdk's defaults. `t0NavigationMenu` renders the viewport in its own template and passes its own `sideOffset` input to it, so a consumer who wants shadcn's gap binds `[sideOffset]=\"8\"` on `t0NavigationMenu`."
     },
     {
       "input": "side",

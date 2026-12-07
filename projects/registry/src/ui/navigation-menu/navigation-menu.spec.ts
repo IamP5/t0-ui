@@ -1,6 +1,9 @@
+import { signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
+import { NavigationMenuViewport as NavigationMenuViewportPrimitive } from '@ui-sdk/angular/navigation-menu';
 import type { NavigationMenuValueChange } from '@ui-sdk/angular/navigation-menu';
 import { settle } from '@ui-sdk/core/testing';
 import { PopupLazy } from '@/lib/popup';
@@ -209,6 +212,21 @@ describe('NavigationMenu', () => {
     expect(viewport()).toHaveAttribute('data-align', 'end');
     expect(viewport()).toHaveAttribute('data-side', 'bottom');
     expect(viewport()).toHaveClass('bg-popover', 'text-popover-foreground', 'w-(--viewport-width)');
+  });
+
+  // jsdom has no layout, so the gap draws nothing there. The test reads the input of the ui-sdk
+  // viewport the root renders.
+  it('passes `sideOffset` to the viewport it renders, and leaves the ui-sdk gap when it is unset', async () => {
+    const gap = signal<number | undefined>(undefined);
+    const { fixture } = await render(site({ root: 'defaultValue="guides" [sideOffset]="gap()"' }), {
+      imports,
+      componentProperties: { gap },
+    });
+    const part = fixture.debugElement.query(By.directive(NavigationMenuViewportPrimitive)).injector.get(NavigationMenuViewportPrimitive);
+    expect(part.sideOffset()).toBeUndefined();
+    gap.set(8);
+    await fixture.whenStable();
+    expect(part.sideOffset()).toBe(8);
   });
 
   it('keeps the ui-sdk placement when `align` is unset', async () => {
