@@ -74,7 +74,7 @@ export const RULES = {
   'agent-test':
     "The spec of an interactive component proves an agent can use it: build one bridge with createAgent from '@ui-sdk/angular/agent', read its snapshot() to assert the control is there with a name, and call act() to assert its action works, as switch.spec.ts does. agentEntries and probeBridge from projects/registry/testing/agent.ts count as the snapshot read and the bridge.",
   'pattern-check':
-    "ui-sdk tests the WAI-ARIA pattern of its own components, and its testing guide says not to run checkPattern on them. Remove the checkPattern call or the `pattern` option. They are for a primitive this repo defines itself with definePrimitive.",
+    "ui-sdk tests the WAI-ARIA pattern of its own components, and its testing guide says not to run checkPattern on them. Remove the checkPattern call or the `pattern` option of checkVariants, and write the checkVariants argument as an object literal this rule can read. They are for a primitive this repo defines itself with definePrimitive. An axis or an input named `pattern` is not the option.",
   'css-namespace':
     'Everything this project adds to CSS is namespaced --motion-* or --typeset-*. Color tokens keep the shadcn names so third-party themes still apply.',
 } as const;
@@ -787,6 +787,67 @@ export function agentTestGaps(spec: SourceText): string[] {
   ];
 }
 
+/** `call(...)` or `x.call(...)`, by the name called. */
+function calledName(node: ts.CallExpression): string | undefined {
+  const callee = node.expression;
+  if (ts.isIdentifier(callee)) return callee.text;
+  return ts.isPropertyAccessExpression(callee) ? callee.name.text : undefined;
+}
+
+/** The name of an object literal member, or undefined for a spread and for a computed name. */
+function memberName(member: ts.ObjectLiteralElementLike): string | undefined {
+  const name = member.name;
+  if (!name) return undefined;
+  if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNoSubstitutionTemplateLiteral(name)) return name.text;
+  return ts.isComputedPropertyName(name) ? text(name.expression) : undefined;
+}
+
+/**
+ * How a spec runs ui-sdk's pattern check: a call to `checkPattern`, or the `pattern` option in the
+ * object `checkVariants` is called with. Reads calls, so an axis, a variable or an input named
+ * `pattern` does not count. An argument it cannot follow to an object literal is reported too.
+ */
+export function patternCheckUses(spec: SourceText): string[] {
+  const source = ts.createSourceFile(spec.path, spec.text, ts.ScriptTarget.ES2022, true);
+  const objects = new Map<string, ts.Expression>();
+  const calls: ts.CallExpression[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) objects.set(node.name.text, node.initializer);
+    if (ts.isCallExpression(node)) calls.push(node);
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+
+  const unwrap = (node: ts.Expression): ts.Expression =>
+    ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node) ? unwrap(node.expression) : node;
+  /** Whether the options object holds `pattern`, or undefined when a part of it cannot be read. */
+  const holdsPattern = (node: ts.Expression | undefined, seen: readonly string[] = []): boolean | undefined => {
+    const value = node && unwrap(node);
+    if (value && ts.isIdentifier(value) && !seen.includes(value.text)) return holdsPattern(objects.get(value.text), [...seen, value.text]);
+    if (!value || !ts.isObjectLiteralExpression(value)) return undefined;
+    let readable = true;
+    for (const member of value.properties) {
+      if (ts.isSpreadAssignment(member)) {
+        const spread = holdsPattern(member.expression, seen);
+        if (spread) return true;
+        if (spread === undefined) readable = false;
+      } else {
+        const name = memberName(member);
+        if (name === 'pattern') return true;
+        if (name === undefined) readable = false;
+      }
+    }
+    return readable ? false : undefined;
+  };
+
+  const options = calls.filter((call) => calledName(call) === 'checkVariants').map((call) => holdsPattern(call.arguments[0]));
+  return [
+    ...(calls.some((call) => calledName(call) === 'checkPattern') ? ['calls checkPattern'] : []),
+    ...(options.includes(true) ? ['passes the `pattern` option'] : []),
+    ...(options.includes(undefined) ? ['passes checkVariants an argument this rule cannot read for a `pattern` option'] : []),
+  ];
+}
+
 /** What the repo-level checks need to know about one component file. */
 export function componentTraits(file: SourceText) {
   const { imports, parts } = parse(file);
@@ -848,11 +909,7 @@ export function checkRepo(root: string, only?: string): Violation[] {
     const definesPrimitive = files.some((file) => isSource(file) && /\bdefinePrimitive\s*\(/.test(read(`${UI_DIR}/${name}/${file}`).text));
     for (const file of definesPrimitive ? [] : files.filter((entry) => entry.endsWith('.spec.ts'))) {
       const path = `${UI_DIR}/${name}/${file}`;
-      const spec = read(path).text;
-      const uses = [
-        ...(/\bcheckPattern\s*\(/.test(spec) ? ['calls checkPattern'] : []),
-        ...(/(?:^|[{,])\s*pattern\s*:/m.test(spec) ? ['passes the `pattern` option'] : []),
-      ];
+      const uses = patternCheckUses(read(path));
       if (uses.length === 0) continue;
       const message = `${uses.join(' and ')} on a component that defines no primitive of its own. ${RULES['pattern-check']}`;
       violations.push({ file: path, rule: 'pattern-check', message, ...(PATTERN_CHECK_RECORDED.includes(name) ? { recorded: true } : {}) });

@@ -11,6 +11,7 @@ import {
   checkRegistrySource,
   checkRepo,
   namedPrimitives,
+  patternCheckUses,
   primitiveLookup,
   tailwindToken,
   type PrimitiveApi,
@@ -398,6 +399,58 @@ describe('checkRepo', () => {
     write('projects/registry/src/ui/stepper/stepper.spec.ts', `await checkPattern(root, 'toolbar');`);
     expect(checkRepo(root, 'stepper').map((violation) => violation.rule)).not.toContain('pattern-check');
     rmSync(join(root, 'projects/registry/src/ui/stepper'), { recursive: true });
+  });
+
+  it('does not take a K3 axis named `pattern` for the option that runs checkPattern', () => {
+    write('projects/registry/src/ui/otp/otp.ts', '');
+    write('projects/registry/src/ui/otp/otp.spec.ts', '');
+    write(
+      'projects/registry/src/ui/otp/otp.verify.spec.ts',
+      `// The \`pattern\` input: checkPattern( is not called here.
+const fieldAxes = {
+  pattern: [undefined, 'digits'],
+  name: [undefined, 'code'],
+} as const;
+const template = ({ pattern, name }) => \`<div t0Otp \${attrs({ pattern, name })}></div>\`;
+const parts = ({ pattern = 'digits' }) => [{ part: 'the input', attributes: { pattern: pattern } }];
+it('K3', async () => {
+  await checkVariants({ component: 'otp', axes: fieldAxes, template, parts });
+  await checkVariants({ component: 'otp', axes: { pattern: ['digits'] }, template, parts });
+});`,
+    );
+    expect(checkRepo(root, 'otp').map((violation) => violation.rule)).not.toContain('pattern-check');
+    rmSync(join(root, 'projects/registry/src/ui/otp'), { recursive: true });
+  });
+
+  it('finds a checkPattern call and the `pattern` option of checkVariants, however the spec writes them', () => {
+    const uses = (text: string) => patternCheckUses({ path: 'x.verify.spec.ts', text });
+    expect(uses(`await checkPattern(root, 'dialog');`)).toEqual(['calls checkPattern']);
+    expect(uses(`await testing.checkPattern(root, 'dialog');`)).toEqual(['calls checkPattern']);
+    expect(uses(`await checkVariants({ component: 'x', axes, pattern: 'dialog' });`)).toEqual(['passes the `pattern` option']);
+    expect(uses(`const pattern = 'dialog';\nawait checkVariants({ component: 'x', axes, pattern });`)).toEqual(['passes the `pattern` option']);
+    expect(uses(`await checkVariants({ component: 'x', 'pattern': 'dialog' });`)).toEqual(['passes the `pattern` option']);
+    expect(uses(`const config = { component: 'x', pattern: 'dialog' };\nawait checkVariants(config);`)).toEqual(['passes the `pattern` option']);
+    expect(uses(`const base = { pattern: 'dialog' };\nawait checkVariants({ ...base, axes });`)).toEqual(['passes the `pattern` option']);
+    expect(uses(`await checkVariants({ component: 'x', pattern: 'dialog' });\nawait checkPattern(root, 'dialog');`)).toEqual([
+      'calls checkPattern',
+      'passes the `pattern` option',
+    ]);
+  });
+
+  it('finds no pattern check in a name, a comment, a string or another call', () => {
+    const uses = (text: string) => patternCheckUses({ path: 'x.verify.spec.ts', text });
+    expect(uses(`// checkPattern(root) and pattern: 'dialog'\nit('checkPattern( is not run', () => {});`)).toEqual([]);
+    expect(uses(`const axes = { pattern: ['digits'] };\nawait checkVariants({ component: 'x', axes });`)).toEqual([]);
+    expect(uses(`await explore({ component: 'x', pattern: 'dialog' });`)).toEqual([]);
+    expect(uses(`const base = { axes };\nawait checkVariants({ ...base, component: 'x' });`)).toEqual([]);
+  });
+
+  it('reports a checkVariants argument it cannot read, so a hidden `pattern` option does not pass', () => {
+    const uses = (text: string) => patternCheckUses({ path: 'x.verify.spec.ts', text });
+    const unreadable = ['passes checkVariants an argument this rule cannot read for a `pattern` option'];
+    expect(uses(`await checkVariants(config());`)).toEqual(unreadable);
+    expect(uses(`await checkVariants({ ...config(), axes });`)).toEqual(unreadable);
+    expect(uses(`await checkVariants({ component: 'x', [key]: 'dialog' });`)).toEqual(unreadable);
   });
 
   it('checks one component when given its name', () => {
