@@ -48,6 +48,8 @@ export const impossible: readonly (readonly string[])[] = [
   // together: `cascade.ts` picks the `data-[…=true]:` pair in light mode and the `dark:hover:` pair
   // in dark mode, and each of those pairs is measured in the state where only it holds. The check
   // would also pair the text of one rule with the background of the other, which no browser draws.
+  // `../calendar-model.test.ts` pins these rows: it reads the compiled CSS and fails when the text
+  // and the background of such a day come from two rules, or from a pair the check never measures.
   ...DAY_STATES.map((state) => ['hover', state]),
 ];
 
@@ -75,4 +77,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '674283e98a61', commit: 'e04ff07' };
+export const confirmed: Confirmed = { fingerprint: '674283e98a61', commit: '9b84529' };
