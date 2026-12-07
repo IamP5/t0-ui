@@ -12,14 +12,6 @@
         "motion-effects"
       ],
       "reason": "The motion foundation draws the fade, the zoom and the slide from the side the tooltip landed on, with the timing the theme sets. tw-animate-css is not installed."
-    },
-    {
-      "part": "TooltipContent",
-      "shadcn": [
-        "origin-(--transform-origin)"
-      ],
-      "t0": [],
-      "reason": "`motion-zoom` sets `transform-origin: var(--transform-origin, center)` itself."
     }
   ],
   "defaultDifferences": [
