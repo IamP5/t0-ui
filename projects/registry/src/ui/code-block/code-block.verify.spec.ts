@@ -327,6 +327,12 @@ const exploration = (parts: readonly unknown[]) => ({
 });
 
 describe('CodeBlock rules: K4', { timeout: 120_000 }, () => {
+  // ui-sdk's live region stays on the page body after the last test. The specs share one page, and
+  // a spec that looks for the one element with role="status" would find it.
+  afterAll(() => {
+    document.querySelectorAll('[data-ui-sdk-announcer]').forEach((region) => region.remove());
+  });
+
   it('K4: every reachable state agrees with the model and keeps the focus and ARIA invariants', async ({ task }) => {
     holds(task, await explore(exploration(imports)));
   });
