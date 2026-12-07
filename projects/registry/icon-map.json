@@ -1,9 +1,9 @@
 {
-  "$comment": "Generated from the lucide=\"…\" names in shadcn's registry/bases/ui-sdk and the typings of @lucide/angular. Do not edit by hand. How to use it: projects/registry/src/agent/icons.md.",
+  "$comment": "Generated from the lucide=\"…\" names in shadcn's registry/bases/ui-sdk, the names its apps/v4/examples import from lucide-react, and the typings of @lucide/angular. A file under examples/aria, examples/base, examples/radix or examples/ui-sdk is a docs example of apps/v4, and every other file is in the base. Do not edit by hand. How to use it: projects/registry/src/agent/icons.md.",
   "package": "@lucide/angular",
   "version": "1.88.0",
   "counts": {
-    "total": 90,
+    "total": 210,
     "uiAndBlocks": 72,
     "ui": 17
   },
@@ -32,10 +32,32 @@
       "template": "<svg lucideCircleExclamationPoint />",
       "renamedFrom": "LucideAlertCircle",
       "usedIn": [
-        "blocks"
+        "blocks",
+        "examples"
       ],
       "files": [
-        "blocks/preview-02/cards/account-access.tsx"
+        "blocks/preview-02/cards/account-access.tsx",
+        "examples/aria/alert-destructive.tsx",
+        "examples/base/alert-destructive.tsx",
+        "examples/radix/alert-destructive.tsx"
+      ]
+    },
+    "AlertTriangleIcon": {
+      "import": "LucideTriangleExclamationPoint",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideTriangleExclamationPoint]",
+      "template": "<svg lucideTriangleExclamationPoint />",
+      "renamedFrom": "LucideAlertTriangle",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/alert-colors.tsx",
+        "examples/aria/button-group-dropdown.tsx",
+        "examples/base/alert-colors.tsx",
+        "examples/base/button-group-dropdown.tsx",
+        "examples/radix/alert-colors.tsx",
+        "examples/radix/button-group-dropdown.tsx"
       ]
     },
     "AppWindowIcon": {
@@ -47,6 +69,9 @@
         "examples"
       ],
       "files": [
+        "examples/aria/tabs-icons.tsx",
+        "examples/base/tabs-icons.tsx",
+        "examples/radix/tabs-icons.tsx",
         "examples/tabs-example.tsx"
       ]
     },
@@ -59,7 +84,15 @@
         "examples"
       ],
       "files": [
-        "examples/dropdown-menu-example.tsx"
+        "examples/aria/button-group-demo.tsx",
+        "examples/aria/button-group-rtl.tsx",
+        "examples/aria/context-menu-destructive.tsx",
+        "examples/base/button-group-demo.tsx",
+        "examples/base/button-group-rtl.tsx",
+        "examples/base/context-menu-destructive.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "examples/radix/button-group-demo.tsx",
+        "examples/radix/button-group-rtl.tsx"
       ]
     },
     "ArrowDownIcon": {
@@ -95,10 +128,20 @@
       "selector": "svg[lucideArrowLeft]",
       "template": "<svg lucideArrowLeft />",
       "usedIn": [
-        "blocks"
+        "blocks",
+        "examples"
       ],
       "files": [
-        "blocks/preview/cards/icon-preview-grid.tsx"
+        "blocks/preview/cards/icon-preview-grid.tsx",
+        "examples/aria/button-group-demo.tsx",
+        "examples/aria/button-group-rtl.tsx",
+        "examples/aria/context-menu-rtl.tsx",
+        "examples/base/button-group-demo.tsx",
+        "examples/base/button-group-rtl.tsx",
+        "examples/base/context-menu-rtl.tsx",
+        "examples/radix/button-group-demo.tsx",
+        "examples/radix/button-group-rtl.tsx",
+        "examples/radix/context-menu-rtl.tsx"
       ]
     },
     "ArrowLeftRightIcon": {
@@ -125,8 +168,34 @@
       "files": [
         "blocks/preview-02/cards/account-access.tsx",
         "blocks/preview/cards/icon-preview-grid.tsx",
+        "examples/aria/button-group-select.tsx",
+        "examples/aria/button-rtl.tsx",
+        "examples/aria/context-menu-rtl.tsx",
+        "examples/base/button-group-select.tsx",
+        "examples/base/button-rtl.tsx",
+        "examples/base/context-menu-rtl.tsx",
         "examples/button-example.tsx",
-        "examples/dropdown-menu-example.tsx"
+        "examples/dropdown-menu-example.tsx",
+        "examples/radix/button-group-select.tsx",
+        "examples/radix/button-rtl.tsx",
+        "examples/radix/context-menu-rtl.tsx"
+      ]
+    },
+    "ArrowUpDown": {
+      "import": "LucideArrowUpDown",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideArrowUpDown]",
+      "template": "<svg lucideArrowUpDown />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/data-table-demo.tsx",
+        "examples/aria/data-table-rtl.tsx",
+        "examples/base/data-table-demo.tsx",
+        "examples/base/data-table-rtl.tsx",
+        "examples/radix/data-table-demo.tsx",
+        "examples/radix/data-table-rtl.tsx"
       ]
     },
     "ArrowUpIcon": {
@@ -138,7 +207,96 @@
         "examples"
       ],
       "files": [
-        "examples/dropdown-menu-example.tsx"
+        "examples/aria/button-demo.tsx",
+        "examples/aria/button-rounded.tsx",
+        "examples/aria/chat-demo.tsx",
+        "examples/aria/input-group-textarea-examples.tsx",
+        "examples/aria/message-scroller-anchoring.tsx",
+        "examples/aria/message-scroller-animation.tsx",
+        "examples/aria/message-scroller-demo.tsx",
+        "examples/aria/message-scroller-previous-context.tsx",
+        "examples/aria/message-scroller-streaming.tsx",
+        "examples/aria/model-selector-demo.tsx",
+        "examples/aria/prompt-input-demo.tsx",
+        "examples/aria/spinner-input-group.tsx",
+        "examples/aria/suggestion-demo.tsx",
+        "examples/base/ai-sdk-helper-demo.tsx",
+        "examples/base/button-demo.tsx",
+        "examples/base/button-rounded.tsx",
+        "examples/base/chat-demo.tsx",
+        "examples/base/input-group-textarea-examples.tsx",
+        "examples/base/message-scroller-anchoring.tsx",
+        "examples/base/message-scroller-animation.tsx",
+        "examples/base/message-scroller-demo.tsx",
+        "examples/base/message-scroller-previous-context.tsx",
+        "examples/base/message-scroller-streaming.tsx",
+        "examples/base/model-selector-demo.tsx",
+        "examples/base/prompt-input-demo.tsx",
+        "examples/base/spinner-input-group.tsx",
+        "examples/base/suggestion-demo.tsx",
+        "examples/base/tanstack-ai-helper-demo.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "examples/radix/button-demo.tsx",
+        "examples/radix/button-rounded.tsx",
+        "examples/radix/chat-demo.tsx",
+        "examples/radix/input-group-textarea-examples.tsx",
+        "examples/radix/message-scroller-anchoring.tsx",
+        "examples/radix/message-scroller-animation.tsx",
+        "examples/radix/message-scroller-demo.tsx",
+        "examples/radix/message-scroller-previous-context.tsx",
+        "examples/radix/message-scroller-streaming.tsx",
+        "examples/radix/model-selector-demo.tsx",
+        "examples/radix/prompt-input-demo.tsx",
+        "examples/radix/spinner-input-group.tsx",
+        "examples/radix/suggestion-demo.tsx",
+        "examples/ui-sdk/button-demo.tsx"
+      ]
+    },
+    "ArrowUpRightIcon": {
+      "import": "LucideArrowUpRight",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideArrowUpRight]",
+      "template": "<svg lucideArrowUpRight />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/badge-link.tsx",
+        "examples/aria/button-size.tsx",
+        "examples/aria/chain-of-thought-demo.tsx",
+        "examples/aria/empty-card.tsx",
+        "examples/aria/empty-demo.tsx",
+        "examples/aria/empty-rtl.tsx",
+        "examples/aria/sources-basic.tsx",
+        "examples/aria/sources-demo.tsx",
+        "examples/aria/trace-demo.tsx",
+        "examples/aria/trace-dialog.tsx",
+        "examples/aria/trace-link.tsx",
+        "examples/aria/trace-sources.tsx",
+        "examples/base/badge-link.tsx",
+        "examples/base/button-size.tsx",
+        "examples/base/chain-of-thought-demo.tsx",
+        "examples/base/empty-card.tsx",
+        "examples/base/empty-demo.tsx",
+        "examples/base/empty-rtl.tsx",
+        "examples/base/sources-basic.tsx",
+        "examples/base/sources-demo.tsx",
+        "examples/base/trace-demo.tsx",
+        "examples/base/trace-dialog.tsx",
+        "examples/base/trace-link.tsx",
+        "examples/base/trace-sources.tsx",
+        "examples/radix/badge-link.tsx",
+        "examples/radix/button-size.tsx",
+        "examples/radix/chain-of-thought-demo.tsx",
+        "examples/radix/empty-card.tsx",
+        "examples/radix/empty-demo.tsx",
+        "examples/radix/empty-rtl.tsx",
+        "examples/radix/sources-basic.tsx",
+        "examples/radix/sources-demo.tsx",
+        "examples/radix/trace-demo.tsx",
+        "examples/radix/trace-dialog.tsx",
+        "examples/radix/trace-link.tsx",
+        "examples/radix/trace-sources.tsx"
       ]
     },
     "AudioLinesIcon": {
@@ -147,10 +305,91 @@
       "selector": "svg[lucideAudioLines]",
       "template": "<svg lucideAudioLines />",
       "usedIn": [
-        "blocks"
+        "blocks",
+        "examples"
       ],
       "files": [
-        "blocks/preview-02/cards/empty-explore-catalog.tsx"
+        "blocks/preview-02/cards/empty-explore-catalog.tsx",
+        "examples/aria/button-group-input-group.tsx",
+        "examples/aria/button-group-nested.tsx",
+        "examples/base/button-group-input-group.tsx",
+        "examples/base/button-group-nested.tsx",
+        "examples/radix/button-group-input-group.tsx",
+        "examples/radix/button-group-nested.tsx"
+      ]
+    },
+    "AudioWaveform": {
+      "import": "LucideAudioWaveform",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideAudioWaveform]",
+      "template": "<svg lucideAudioWaveform />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-demo.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/radix/sidebar-demo.tsx"
+      ]
+    },
+    "BadgeCheck": {
+      "import": "LucideBadgeCheck",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideBadgeCheck]",
+      "template": "<svg lucideBadgeCheck />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/badge-icon.tsx",
+        "examples/aria/badge-rtl.tsx",
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/badge-icon.tsx",
+        "examples/base/badge-rtl.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/badge-icon.tsx",
+        "examples/radix/badge-rtl.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
+      ]
+    },
+    "BadgeCheckIcon": {
+      "import": "LucideBadgeCheck",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideBadgeCheck]",
+      "template": "<svg lucideBadgeCheck />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/dropdown-menu-avatar.tsx",
+        "examples/aria/item-demo.tsx",
+        "examples/aria/item-rtl.tsx",
+        "examples/base/dropdown-menu-avatar.tsx",
+        "examples/base/item-demo.tsx",
+        "examples/base/item-rtl.tsx",
+        "examples/radix/dropdown-menu-avatar.tsx",
+        "examples/radix/item-demo.tsx",
+        "examples/radix/item-rtl.tsx"
+      ]
+    },
+    "Bell": {
+      "import": "LucideBell",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideBell]",
+      "template": "<svg lucideBell />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
       ]
     },
     "BellIcon": {
@@ -164,7 +403,103 @@
       ],
       "files": [
         "blocks/preview-02/cards/sidebar-nav.tsx",
-        "examples/dropdown-menu-example.tsx"
+        "examples/aria/command-scrollable.tsx",
+        "examples/aria/dropdown-menu-avatar.tsx",
+        "examples/aria/dropdown-menu-checkboxes-icons.tsx",
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/base/dropdown-menu-avatar.tsx",
+        "examples/base/dropdown-menu-checkboxes-icons.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "examples/radix/command-scrollable.tsx",
+        "examples/radix/dropdown-menu-avatar.tsx",
+        "examples/radix/dropdown-menu-checkboxes-icons.tsx",
+        "examples/radix/dropdown-menu-complex.tsx"
+      ]
+    },
+    "BluetoothIcon": {
+      "import": "LucideBluetooth",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideBluetooth]",
+      "template": "<svg lucideBluetooth />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/alert-dialog-rtl.tsx",
+        "examples/aria/alert-dialog-small-media.tsx",
+        "examples/base/alert-dialog-rtl.tsx",
+        "examples/base/alert-dialog-small-media.tsx",
+        "examples/radix/alert-dialog-rtl.tsx",
+        "examples/radix/alert-dialog-small-media.tsx"
+      ]
+    },
+    "Bold": {
+      "import": "LucideLetterB",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideLetterB]",
+      "template": "<svg lucideLetterB />",
+      "renamedFrom": "LucideBold",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/toggle-group-demo.tsx",
+        "examples/aria/toggle-group-disabled.tsx",
+        "examples/base/toggle-group-demo.tsx",
+        "examples/base/toggle-group-disabled.tsx",
+        "examples/radix/toggle-group-demo.tsx",
+        "examples/radix/toggle-group-disabled.tsx"
+      ]
+    },
+    "BoldIcon": {
+      "import": "LucideLetterB",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideLetterB]",
+      "template": "<svg lucideLetterB />",
+      "renamedFrom": "LucideBold",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/toggle-group-vertical.tsx",
+        "examples/aria/toggle-outline.tsx",
+        "examples/base/toggle-group-vertical.tsx",
+        "examples/base/toggle-outline.tsx",
+        "examples/radix/toggle-group-vertical.tsx",
+        "examples/radix/toggle-outline.tsx"
+      ]
+    },
+    "BookOpen": {
+      "import": "LucideBookOpen",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideBookOpen]",
+      "template": "<svg lucideBookOpen />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
+      ]
+    },
+    "BookOpenCheck": {
+      "import": "LucideBookOpenCheck",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideBookOpenCheck]",
+      "template": "<svg lucideBookOpenCheck />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/marker-icon.tsx",
+        "examples/base/marker-icon.tsx",
+        "examples/radix/marker-icon.tsx"
       ]
     },
     "BookOpenIcon": {
@@ -179,6 +514,77 @@
         "blocks/preview-02/cards/sidebar-nav.tsx"
       ]
     },
+    "BookmarkIcon": {
+      "import": "LucideBookmark",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideBookmark]",
+      "template": "<svg lucideBookmark />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/badge-icon.tsx",
+        "examples/aria/badge-rtl.tsx",
+        "examples/aria/toggle-demo.tsx",
+        "examples/aria/toggle-rtl.tsx",
+        "examples/base/badge-icon.tsx",
+        "examples/base/badge-rtl.tsx",
+        "examples/base/toggle-demo.tsx",
+        "examples/base/toggle-rtl.tsx",
+        "examples/radix/badge-icon.tsx",
+        "examples/radix/badge-rtl.tsx",
+        "examples/radix/toggle-demo.tsx",
+        "examples/radix/toggle-rtl.tsx"
+      ]
+    },
+    "Bot": {
+      "import": "LucideBot",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideBot]",
+      "template": "<svg lucideBot />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
+      ]
+    },
+    "BotIcon": {
+      "import": "LucideBot",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideBot]",
+      "template": "<svg lucideBot />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/button-group-popover.tsx",
+        "examples/base/button-group-popover.tsx",
+        "examples/radix/button-group-popover.tsx"
+      ]
+    },
+    "BrainIcon": {
+      "import": "LucideBrain",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideBrain]",
+      "template": "<svg lucideBrain />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/trace-thinking.tsx",
+        "examples/aria/trace-turn.tsx",
+        "examples/base/trace-thinking.tsx",
+        "examples/base/trace-turn.tsx",
+        "examples/radix/trace-thinking.tsx",
+        "examples/radix/trace-turn.tsx"
+      ]
+    },
     "Building2Icon": {
       "import": "LucideBuildingComplex",
       "from": "@lucide/angular",
@@ -191,7 +597,67 @@
       ],
       "files": [
         "blocks/preview-02/cards/sidebar-nav.tsx",
-        "examples/dropdown-menu-example.tsx"
+        "examples/aria/dropdown-menu-radio-icons.tsx",
+        "examples/base/dropdown-menu-radio-icons.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "examples/radix/dropdown-menu-radio-icons.tsx"
+      ]
+    },
+    "Calculator": {
+      "import": "LucideCalculator",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCalculator]",
+      "template": "<svg lucideCalculator />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/command-demo.tsx",
+        "examples/aria/command-dialog.tsx",
+        "examples/aria/command-rtl.tsx",
+        "examples/base/command-demo.tsx",
+        "examples/base/command-dialog.tsx",
+        "examples/base/command-rtl.tsx",
+        "examples/radix/command-demo.tsx",
+        "examples/radix/command-dialog.tsx",
+        "examples/radix/command-rtl.tsx"
+      ]
+    },
+    "CalculatorIcon": {
+      "import": "LucideCalculator",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCalculator]",
+      "template": "<svg lucideCalculator />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/command-groups.tsx",
+        "examples/aria/command-scrollable.tsx",
+        "examples/base/command-groups.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/radix/command-groups.tsx",
+        "examples/radix/command-scrollable.tsx"
+      ]
+    },
+    "Calendar": {
+      "import": "LucideCalendar",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCalendar]",
+      "template": "<svg lucideCalendar />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/command-demo.tsx",
+        "examples/aria/command-dialog.tsx",
+        "examples/aria/command-rtl.tsx",
+        "examples/base/command-demo.tsx",
+        "examples/base/command-dialog.tsx",
+        "examples/base/command-rtl.tsx",
+        "examples/radix/command-demo.tsx",
+        "examples/radix/command-dialog.tsx",
+        "examples/radix/command-rtl.tsx"
       ]
     },
     "CalendarIcon": {
@@ -200,10 +666,43 @@
       "selector": "svg[lucideCalendar]",
       "template": "<svg lucideCalendar />",
       "usedIn": [
-        "blocks"
+        "blocks",
+        "examples"
       ],
       "files": [
-        "blocks/preview-02/cards/payments.tsx"
+        "blocks/preview-02/cards/payments.tsx",
+        "examples/aria/command-groups.tsx",
+        "examples/aria/command-scrollable.tsx",
+        "examples/aria/date-picker-input.tsx",
+        "examples/aria/date-picker-natural-language.tsx",
+        "examples/aria/date-picker-range.tsx",
+        "examples/base/command-groups.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/base/date-picker-input.tsx",
+        "examples/base/date-picker-natural-language.tsx",
+        "examples/base/date-picker-range.tsx",
+        "examples/radix/command-groups.tsx",
+        "examples/radix/command-scrollable.tsx",
+        "examples/radix/date-picker-input.tsx",
+        "examples/radix/date-picker-natural-language.tsx",
+        "examples/radix/date-picker-range.tsx"
+      ]
+    },
+    "CalendarPlusIcon": {
+      "import": "LucideCalendarPlus",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCalendarPlus]",
+      "template": "<svg lucideCalendarPlus />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/button-group-demo.tsx",
+        "examples/aria/button-group-rtl.tsx",
+        "examples/base/button-group-demo.tsx",
+        "examples/base/button-group-rtl.tsx",
+        "examples/radix/button-group-demo.tsx",
+        "examples/radix/button-group-rtl.tsx"
       ]
     },
     "CameraIcon": {
@@ -273,10 +772,20 @@
       "template": "<svg lucideCircleCheck />",
       "renamedFrom": "LucideCheckCircle2",
       "usedIn": [
-        "blocks"
+        "blocks",
+        "examples"
       ],
       "files": [
-        "blocks/preview/cards/activate-agent-dialog.tsx"
+        "blocks/preview/cards/activate-agent-dialog.tsx",
+        "examples/aria/alert-basic.tsx",
+        "examples/aria/alert-demo.tsx",
+        "examples/aria/alert-rtl.tsx",
+        "examples/base/alert-basic.tsx",
+        "examples/base/alert-demo.tsx",
+        "examples/base/alert-rtl.tsx",
+        "examples/radix/alert-basic.tsx",
+        "examples/radix/alert-demo.tsx",
+        "examples/radix/alert-rtl.tsx"
       ]
     },
     "CheckIcon": {
@@ -286,10 +795,37 @@
       "template": "<svg lucideCheck />",
       "usedIn": [
         "blocks",
+        "examples",
         "ui"
       ],
       "files": [
         "blocks/preview/cards/icon-preview-grid.tsx",
+        "examples/aria/attachment-states.tsx",
+        "examples/aria/bubble-tooltip.tsx",
+        "examples/aria/button-group-dropdown.tsx",
+        "examples/aria/input-group-icon.tsx",
+        "examples/aria/input-group-with-kbd.tsx",
+        "examples/aria/message-pattern.tsx",
+        "examples/aria/test-results-basic.tsx",
+        "examples/aria/test-results-demo.tsx",
+        "examples/aria/test-results-suites.tsx",
+        "examples/base/attachment-states.tsx",
+        "examples/base/bubble-tooltip.tsx",
+        "examples/base/button-group-dropdown.tsx",
+        "examples/base/input-group-icon.tsx",
+        "examples/base/input-group-with-kbd.tsx",
+        "examples/base/message-pattern.tsx",
+        "examples/base/test-results-basic.tsx",
+        "examples/base/test-results-demo.tsx",
+        "examples/base/test-results-suites.tsx",
+        "examples/radix/attachment-states.tsx",
+        "examples/radix/bubble-tooltip.tsx",
+        "examples/radix/button-group-dropdown.tsx",
+        "examples/radix/input-group-icon.tsx",
+        "examples/radix/input-group-with-kbd.tsx",
+        "examples/radix/message-pattern.tsx",
+        "examples/radix/test-results-demo.tsx",
+        "examples/radix/test-results-suites.tsx",
         "ui/checkbox.tsx",
         "ui/code-block.tsx",
         "ui/combobox.tsx",
@@ -301,6 +837,23 @@
         "ui/select.tsx"
       ]
     },
+    "ChevronDown": {
+      "import": "LucideChevronDown",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideChevronDown]",
+      "template": "<svg lucideChevronDown />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/data-table-demo.tsx",
+        "examples/aria/data-table-rtl.tsx",
+        "examples/base/data-table-demo.tsx",
+        "examples/base/data-table-rtl.tsx",
+        "examples/radix/data-table-demo.tsx",
+        "examples/radix/data-table-rtl.tsx"
+      ]
+    },
     "ChevronDownIcon": {
       "import": "LucideChevronDown",
       "from": "@lucide/angular",
@@ -308,10 +861,68 @@
       "template": "<svg lucideChevronDown />",
       "usedIn": [
         "blocks",
+        "examples",
         "ui"
       ],
       "files": [
         "blocks/preview/cards/icon-preview-grid.tsx",
+        "examples/aria/breadcrumb-dropdown.tsx",
+        "examples/aria/breadcrumb-rtl.tsx",
+        "examples/aria/bubble-collapsible.tsx",
+        "examples/aria/button-group-dropdown.tsx",
+        "examples/aria/button-group-popover.tsx",
+        "examples/aria/calendar-hijri.tsx",
+        "examples/aria/code-block-show-more-scroll.tsx",
+        "examples/aria/code-block-show-more.tsx",
+        "examples/aria/data-picker-with-dropdowns.tsx",
+        "examples/aria/date-picker-demo.tsx",
+        "examples/aria/date-picker-rtl.tsx",
+        "examples/aria/date-picker-time.tsx",
+        "examples/aria/input-group-dropdown.tsx",
+        "examples/aria/input-group-with-tooltip.tsx",
+        "examples/aria/item-dropdown.tsx",
+        "examples/aria/model-selector-demo.tsx",
+        "examples/aria/prompt-input-demo.tsx",
+        "examples/aria/sidebar-group-collapsible.tsx",
+        "examples/aria/sidebar-header.tsx",
+        "examples/base/breadcrumb-dropdown.tsx",
+        "examples/base/breadcrumb-rtl.tsx",
+        "examples/base/bubble-collapsible.tsx",
+        "examples/base/button-group-dropdown.tsx",
+        "examples/base/button-group-popover.tsx",
+        "examples/base/calendar-hijri.tsx",
+        "examples/base/code-block-show-more-scroll.tsx",
+        "examples/base/code-block-show-more.tsx",
+        "examples/base/data-picker-with-dropdowns.tsx",
+        "examples/base/date-picker-demo.tsx",
+        "examples/base/date-picker-rtl.tsx",
+        "examples/base/date-picker-time.tsx",
+        "examples/base/input-group-dropdown.tsx",
+        "examples/base/input-group-with-tooltip.tsx",
+        "examples/base/item-dropdown.tsx",
+        "examples/base/model-selector-demo.tsx",
+        "examples/base/prompt-input-demo.tsx",
+        "examples/base/sidebar-group-collapsible.tsx",
+        "examples/base/sidebar-header.tsx",
+        "examples/radix/breadcrumb-dropdown.tsx",
+        "examples/radix/breadcrumb-rtl.tsx",
+        "examples/radix/bubble-collapsible.tsx",
+        "examples/radix/button-group-dropdown.tsx",
+        "examples/radix/button-group-popover.tsx",
+        "examples/radix/calendar-hijri.tsx",
+        "examples/radix/code-block-show-more-scroll.tsx",
+        "examples/radix/code-block-show-more.tsx",
+        "examples/radix/data-picker-with-dropdowns.tsx",
+        "examples/radix/date-picker-demo.tsx",
+        "examples/radix/date-picker-rtl.tsx",
+        "examples/radix/date-picker-time.tsx",
+        "examples/radix/input-group-dropdown.tsx",
+        "examples/radix/input-group-with-tooltip.tsx",
+        "examples/radix/item-dropdown.tsx",
+        "examples/radix/model-selector-demo.tsx",
+        "examples/radix/prompt-input-demo.tsx",
+        "examples/radix/sidebar-group-collapsible.tsx",
+        "examples/radix/sidebar-header.tsx",
         "ui/accordion.tsx",
         "ui/calendar.tsx",
         "ui/combobox.tsx",
@@ -326,12 +937,33 @@
       "selector": "svg[lucideChevronLeft]",
       "template": "<svg lucideChevronLeft />",
       "usedIn": [
+        "examples",
         "ui"
       ],
       "files": [
+        "examples/aria/calendar-hijri.tsx",
+        "examples/base/calendar-hijri.tsx",
+        "examples/radix/calendar-hijri.tsx",
         "ui/calendar.tsx",
         "ui/carousel.tsx",
         "ui/pagination.tsx"
+      ]
+    },
+    "ChevronRight": {
+      "import": "LucideChevronRight",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideChevronRight]",
+      "template": "<svg lucideChevronRight />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
       ]
     },
     "ChevronRightIcon": {
@@ -341,11 +973,56 @@
       "template": "<svg lucideChevronRight />",
       "usedIn": [
         "blocks",
+        "examples",
         "ui"
       ],
       "files": [
         "blocks/preview-02/cards/payments.tsx",
         "blocks/preview/cards/icon-preview-grid.tsx",
+        "examples/aria/calendar-hijri.tsx",
+        "examples/aria/card-small.tsx",
+        "examples/aria/collapsible-file-tree.tsx",
+        "examples/aria/file-tree-demo.tsx",
+        "examples/aria/item-demo.tsx",
+        "examples/aria/item-link.tsx",
+        "examples/aria/item-rtl.tsx",
+        "examples/aria/sidebar-menu-collapsible.tsx",
+        "examples/aria/tool-sheet.tsx",
+        "examples/aria/trace-commit.tsx",
+        "examples/aria/trace-dialog.tsx",
+        "examples/aria/trace-link.tsx",
+        "examples/aria/trace-sheet.tsx",
+        "examples/aria/trace-steps.tsx",
+        "examples/aria/trace-turn.tsx",
+        "examples/base/calendar-hijri.tsx",
+        "examples/base/card-small.tsx",
+        "examples/base/collapsible-file-tree.tsx",
+        "examples/base/file-tree-demo.tsx",
+        "examples/base/item-demo.tsx",
+        "examples/base/item-link.tsx",
+        "examples/base/item-rtl.tsx",
+        "examples/base/sidebar-menu-collapsible.tsx",
+        "examples/base/tool-sheet.tsx",
+        "examples/base/trace-commit.tsx",
+        "examples/base/trace-dialog.tsx",
+        "examples/base/trace-link.tsx",
+        "examples/base/trace-sheet.tsx",
+        "examples/base/trace-steps.tsx",
+        "examples/base/trace-turn.tsx",
+        "examples/radix/calendar-hijri.tsx",
+        "examples/radix/collapsible-file-tree.tsx",
+        "examples/radix/file-tree-demo.tsx",
+        "examples/radix/item-demo.tsx",
+        "examples/radix/item-link.tsx",
+        "examples/radix/item-rtl.tsx",
+        "examples/radix/sidebar-menu-collapsible.tsx",
+        "examples/radix/tool-sheet.tsx",
+        "examples/radix/trace-commit.tsx",
+        "examples/radix/trace-dialog.tsx",
+        "examples/radix/trace-link.tsx",
+        "examples/radix/trace-sheet.tsx",
+        "examples/radix/trace-steps.tsx",
+        "examples/radix/trace-turn.tsx",
         "ui/breadcrumb.tsx",
         "ui/calendar.tsx",
         "ui/carousel.tsx",
@@ -362,11 +1039,38 @@
       "template": "<svg lucideChevronUp />",
       "usedIn": [
         "blocks",
+        "examples",
         "ui"
       ],
       "files": [
         "blocks/preview/cards/ui-elements.tsx",
+        "examples/aria/sidebar-footer.tsx",
+        "examples/base/sidebar-footer.tsx",
+        "examples/radix/sidebar-footer.tsx",
         "ui/accordion.tsx"
+      ]
+    },
+    "ChevronsUpDown": {
+      "import": "LucideChevronsUpDown",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideChevronsUpDown]",
+      "template": "<svg lucideChevronsUpDown />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/collapsible-demo.tsx",
+        "examples/aria/collapsible-rtl.tsx",
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/collapsible-demo.tsx",
+        "examples/base/collapsible-rtl.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/collapsible-demo.tsx",
+        "examples/radix/collapsible-rtl.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
       ]
     },
     "CircleAlertIcon": {
@@ -376,10 +1080,28 @@
       "template": "<svg lucideCircleExclamationPoint />",
       "renamedFrom": "LucideCircleAlert",
       "usedIn": [
-        "blocks"
+        "blocks",
+        "examples"
       ],
       "files": [
-        "blocks/preview/cards/icon-preview-grid.tsx"
+        "blocks/preview/cards/icon-preview-grid.tsx",
+        "examples/aria/chain-of-thought-demo.tsx",
+        "examples/aria/subagent-demo.tsx",
+        "examples/aria/task-demo.tsx",
+        "examples/aria/trace-demo.tsx",
+        "examples/aria/trace-status.tsx",
+        "examples/base/chain-of-thought-demo.tsx",
+        "examples/base/navigation-menu-demo.tsx",
+        "examples/base/navigation-menu-rtl.tsx",
+        "examples/base/subagent-demo.tsx",
+        "examples/base/task-demo.tsx",
+        "examples/base/trace-demo.tsx",
+        "examples/base/trace-status.tsx",
+        "examples/radix/chain-of-thought-demo.tsx",
+        "examples/radix/subagent-demo.tsx",
+        "examples/radix/task-demo.tsx",
+        "examples/radix/trace-demo.tsx",
+        "examples/radix/trace-status.tsx"
       ]
     },
     "CircleCheckIcon": {
@@ -388,10 +1110,134 @@
       "selector": "svg[lucideCircleCheck]",
       "template": "<svg lucideCircleCheck />",
       "usedIn": [
+        "examples",
         "ui"
       ],
       "files": [
+        "examples/aria/chain-of-thought-basic.tsx",
+        "examples/aria/chain-of-thought-demo.tsx",
+        "examples/aria/chat-demo.tsx",
+        "examples/aria/confirmation-demo.tsx",
+        "examples/aria/plan-basic.tsx",
+        "examples/aria/plan-demo.tsx",
+        "examples/aria/plan-description.tsx",
+        "examples/aria/queue-basic.tsx",
+        "examples/aria/queue-demo.tsx",
+        "examples/aria/queue-descriptions.tsx",
+        "examples/aria/reasoning-basic.tsx",
+        "examples/aria/reasoning-duration.tsx",
+        "examples/aria/subagent-basic.tsx",
+        "examples/aria/subagent-demo.tsx",
+        "examples/aria/subagent-details.tsx",
+        "examples/aria/subagent-running.tsx",
+        "examples/aria/task-demo.tsx",
+        "examples/aria/tool-approval.tsx",
+        "examples/aria/trace-demo.tsx",
+        "examples/aria/trace-status.tsx",
+        "examples/base/chain-of-thought-basic.tsx",
+        "examples/base/chain-of-thought-demo.tsx",
+        "examples/base/chat-demo.tsx",
+        "examples/base/confirmation-demo.tsx",
+        "examples/base/navigation-menu-demo.tsx",
+        "examples/base/navigation-menu-rtl.tsx",
+        "examples/base/plan-basic.tsx",
+        "examples/base/plan-demo.tsx",
+        "examples/base/plan-description.tsx",
+        "examples/base/queue-basic.tsx",
+        "examples/base/queue-demo.tsx",
+        "examples/base/queue-descriptions.tsx",
+        "examples/base/reasoning-basic.tsx",
+        "examples/base/reasoning-duration.tsx",
+        "examples/base/subagent-basic.tsx",
+        "examples/base/subagent-demo.tsx",
+        "examples/base/subagent-details.tsx",
+        "examples/base/subagent-running.tsx",
+        "examples/base/task-demo.tsx",
+        "examples/base/tool-approval.tsx",
+        "examples/base/trace-demo.tsx",
+        "examples/base/trace-status.tsx",
+        "examples/radix/chain-of-thought-demo.tsx",
+        "examples/radix/chat-demo.tsx",
+        "examples/radix/confirmation-demo.tsx",
+        "examples/radix/plan-demo.tsx",
+        "examples/radix/plan-description.tsx",
+        "examples/radix/queue-demo.tsx",
+        "examples/radix/queue-descriptions.tsx",
+        "examples/radix/reasoning-duration.tsx",
+        "examples/radix/subagent-demo.tsx",
+        "examples/radix/subagent-details.tsx",
+        "examples/radix/subagent-running.tsx",
+        "examples/radix/task-demo.tsx",
+        "examples/radix/tool-approval.tsx",
+        "examples/radix/trace-demo.tsx",
+        "examples/radix/trace-status.tsx",
         "ui/toast.tsx"
+      ]
+    },
+    "CircleDashedIcon": {
+      "import": "LucideCircleDashed",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCircleDashed]",
+      "template": "<svg lucideCircleDashed />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/test-results-demo.tsx",
+        "examples/aria/test-results-suites.tsx",
+        "examples/base/navigation-menu-demo.tsx",
+        "examples/base/navigation-menu-rtl.tsx",
+        "examples/base/test-results-demo.tsx",
+        "examples/base/test-results-suites.tsx",
+        "examples/radix/test-results-demo.tsx",
+        "examples/radix/test-results-suites.tsx"
+      ]
+    },
+    "CircleDotIcon": {
+      "import": "LucideCircleDot",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCircleDot]",
+      "template": "<svg lucideCircleDot />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/plan-basic.tsx",
+        "examples/aria/plan-demo.tsx",
+        "examples/aria/queue-demo.tsx",
+        "examples/base/plan-basic.tsx",
+        "examples/base/plan-demo.tsx",
+        "examples/base/queue-demo.tsx",
+        "examples/radix/plan-demo.tsx",
+        "examples/radix/queue-demo.tsx"
+      ]
+    },
+    "CircleFadingArrowUpIcon": {
+      "import": "LucideCircleFadingArrowUp",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCircleFadingArrowUp]",
+      "template": "<svg lucideCircleFadingArrowUp />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/button-icon.tsx",
+        "examples/base/button-icon.tsx",
+        "examples/radix/button-icon.tsx"
+      ]
+    },
+    "CircleFadingPlusIcon": {
+      "import": "LucideCircleFadingPlus",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCircleFadingPlus]",
+      "template": "<svg lucideCircleFadingPlus />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/alert-dialog-media.tsx",
+        "examples/base/alert-dialog-media.tsx",
+        "examples/radix/alert-dialog-media.tsx"
       ]
     },
     "CircleHelpIcon": {
@@ -407,6 +1253,36 @@
         "blocks/preview-02/cards/sidebar-nav.tsx"
       ]
     },
+    "CircleIcon": {
+      "import": "LucideCircle",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCircle]",
+      "template": "<svg lucideCircle />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/plan-basic.tsx",
+        "examples/aria/plan-demo.tsx",
+        "examples/aria/plan-description.tsx",
+        "examples/aria/queue-basic.tsx",
+        "examples/aria/queue-demo.tsx",
+        "examples/aria/queue-descriptions.tsx",
+        "examples/aria/trace-status.tsx",
+        "examples/base/plan-basic.tsx",
+        "examples/base/plan-demo.tsx",
+        "examples/base/plan-description.tsx",
+        "examples/base/queue-basic.tsx",
+        "examples/base/queue-demo.tsx",
+        "examples/base/queue-descriptions.tsx",
+        "examples/base/trace-status.tsx",
+        "examples/radix/plan-demo.tsx",
+        "examples/radix/plan-description.tsx",
+        "examples/radix/queue-demo.tsx",
+        "examples/radix/queue-descriptions.tsx",
+        "examples/radix/trace-status.tsx"
+      ]
+    },
     "CirclePlusIcon": {
       "import": "LucideCirclePlus",
       "from": "@lucide/angular",
@@ -419,6 +1295,22 @@
         "blocks/preview-02/cards/social-links.tsx"
       ]
     },
+    "CircleXIcon": {
+      "import": "LucideCircleX",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCircleX]",
+      "template": "<svg lucideCircleX />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/stack-trace-basic.tsx",
+        "examples/aria/stack-trace-frames.tsx",
+        "examples/base/stack-trace-basic.tsx",
+        "examples/base/stack-trace-frames.tsx",
+        "examples/radix/stack-trace-frames.tsx"
+      ]
+    },
     "ClipboardPasteIcon": {
       "import": "LucideClipboardPaste",
       "from": "@lucide/angular",
@@ -428,7 +1320,47 @@
         "examples"
       ],
       "files": [
-        "examples/dropdown-menu-example.tsx"
+        "examples/aria/command-scrollable.tsx",
+        "examples/aria/context-menu-icons.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/base/context-menu-icons.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "examples/radix/command-scrollable.tsx",
+        "examples/radix/context-menu-icons.tsx"
+      ]
+    },
+    "Clock2Icon": {
+      "import": "LucideClock2",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideClock2]",
+      "template": "<svg lucideClock2 />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/calendar-time.tsx",
+        "examples/base/calendar-time.tsx",
+        "examples/radix/calendar-time.tsx"
+      ]
+    },
+    "ClockIcon": {
+      "import": "LucideClock",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideClock]",
+      "template": "<svg lucideClock />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/attachment-states.tsx",
+        "examples/aria/button-group-demo.tsx",
+        "examples/aria/button-group-rtl.tsx",
+        "examples/base/attachment-states.tsx",
+        "examples/base/button-group-demo.tsx",
+        "examples/base/button-group-rtl.tsx",
+        "examples/radix/attachment-states.tsx",
+        "examples/radix/button-group-demo.tsx",
+        "examples/radix/button-group-rtl.tsx"
       ]
     },
     "CloudIcon": {
@@ -452,6 +1384,15 @@
         "examples"
       ],
       "files": [
+        "examples/aria/command-scrollable.tsx",
+        "examples/aria/input-group-textarea-examples.tsx",
+        "examples/aria/tabs-icons.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/base/input-group-textarea-examples.tsx",
+        "examples/base/tabs-icons.tsx",
+        "examples/radix/command-scrollable.tsx",
+        "examples/radix/input-group-textarea-examples.tsx",
+        "examples/radix/tabs-icons.tsx",
         "examples/tabs-example.tsx"
       ]
     },
@@ -465,6 +1406,20 @@
       ],
       "files": [
         "blocks/preview-02/cards/recent-transactions.tsx"
+      ]
+    },
+    "Command": {
+      "import": "LucideCommand",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCommand]",
+      "template": "<svg lucideCommand />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-demo.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/radix/sidebar-demo.tsx"
       ]
     },
     "ContainerIcon": {
@@ -493,8 +1448,64 @@
         "blocks/preview/cards/codespaces-card.tsx",
         "blocks/preview/cards/icon-preview-grid.tsx",
         "blocks/preview/cards/invite-team.tsx",
+        "examples/aria/attachment-trigger.tsx",
+        "examples/aria/button-group-dropdown.tsx",
+        "examples/aria/command-scrollable.tsx",
+        "examples/aria/context-menu-icons.tsx",
+        "examples/aria/input-group-block-start.tsx",
+        "examples/aria/input-group-textarea-examples.tsx",
+        "examples/aria/input-group-with-addons.tsx",
+        "examples/aria/input-group-with-buttons.tsx",
+        "examples/aria/message-actions.tsx",
+        "examples/aria/message-pattern.tsx",
+        "examples/base/attachment-trigger.tsx",
+        "examples/base/button-group-dropdown.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/base/context-menu-icons.tsx",
+        "examples/base/input-group-block-start.tsx",
+        "examples/base/input-group-textarea-examples.tsx",
+        "examples/base/input-group-with-addons.tsx",
+        "examples/base/input-group-with-buttons.tsx",
+        "examples/base/message-actions.tsx",
+        "examples/base/message-pattern.tsx",
         "examples/dropdown-menu-example.tsx",
+        "examples/radix/attachment-trigger.tsx",
+        "examples/radix/button-group-dropdown.tsx",
+        "examples/radix/command-scrollable.tsx",
+        "examples/radix/context-menu-icons.tsx",
+        "examples/radix/input-group-block-start.tsx",
+        "examples/radix/input-group-textarea-examples.tsx",
+        "examples/radix/input-group-with-addons.tsx",
+        "examples/radix/input-group-with-buttons.tsx",
+        "examples/radix/message-actions.tsx",
+        "examples/radix/message-pattern.tsx",
         "ui/code-block.tsx"
+      ]
+    },
+    "CreditCard": {
+      "import": "LucideCreditCard",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCreditCard]",
+      "template": "<svg lucideCreditCard />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/command-demo.tsx",
+        "examples/aria/command-dialog.tsx",
+        "examples/aria/command-rtl.tsx",
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/command-demo.tsx",
+        "examples/base/command-dialog.tsx",
+        "examples/base/command-rtl.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/command-demo.tsx",
+        "examples/radix/command-dialog.tsx",
+        "examples/radix/command-rtl.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
       ]
     },
     "CreditCardIcon": {
@@ -509,7 +1520,51 @@
       "files": [
         "blocks/preview-02/cards/empty-connect-bank.tsx",
         "blocks/preview-02/cards/sidebar-nav.tsx",
-        "examples/dropdown-menu-example.tsx"
+        "examples/aria/command-groups.tsx",
+        "examples/aria/command-scrollable.tsx",
+        "examples/aria/command-shortcuts.tsx",
+        "examples/aria/dropdown-menu-avatar.tsx",
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/aria/dropdown-menu-icons.tsx",
+        "examples/aria/dropdown-menu-radio-icons.tsx",
+        "examples/aria/dropdown-menu-rtl.tsx",
+        "examples/aria/input-group-icon.tsx",
+        "examples/base/command-groups.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/base/command-shortcuts.tsx",
+        "examples/base/dropdown-menu-avatar.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/base/dropdown-menu-icons.tsx",
+        "examples/base/dropdown-menu-radio-icons.tsx",
+        "examples/base/dropdown-menu-rtl.tsx",
+        "examples/base/input-group-icon.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "examples/radix/command-groups.tsx",
+        "examples/radix/command-scrollable.tsx",
+        "examples/radix/command-shortcuts.tsx",
+        "examples/radix/dropdown-menu-avatar.tsx",
+        "examples/radix/dropdown-menu-complex.tsx",
+        "examples/radix/dropdown-menu-icons.tsx",
+        "examples/radix/dropdown-menu-radio-icons.tsx",
+        "examples/radix/dropdown-menu-rtl.tsx",
+        "examples/radix/input-group-icon.tsx"
+      ]
+    },
+    "DotIcon": {
+      "import": "LucideDot",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideDot]",
+      "template": "<svg lucideDot />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/base/breadcrumb-dropdown.tsx",
+        "examples/base/breadcrumb-rtl.tsx",
+        "examples/base/breadcrumb-separator.tsx",
+        "examples/radix/breadcrumb-dropdown.tsx",
+        "examples/radix/breadcrumb-rtl.tsx",
+        "examples/radix/breadcrumb-separator.tsx"
       ]
     },
     "DownloadIcon": {
@@ -518,10 +1573,71 @@
       "selector": "svg[lucideDownload]",
       "template": "<svg lucideDownload />",
       "usedIn": [
-        "blocks"
+        "blocks",
+        "examples"
       ],
       "files": [
-        "blocks/preview/cards/codespaces-card.tsx"
+        "blocks/preview/cards/codespaces-card.tsx",
+        "examples/aria/code-block-actions.tsx",
+        "examples/aria/code-block-demo.tsx",
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/aria/message-attachment.tsx",
+        "examples/base/code-block-actions.tsx",
+        "examples/base/code-block-demo.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/base/message-attachment.tsx",
+        "examples/radix/code-block-actions.tsx",
+        "examples/radix/code-block-demo.tsx",
+        "examples/radix/dropdown-menu-complex.tsx",
+        "examples/radix/message-attachment.tsx"
+      ]
+    },
+    "ExternalLinkIcon": {
+      "import": "LucideExternalLink",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideExternalLink]",
+      "template": "<svg lucideExternalLink />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/input-group-in-card.tsx",
+        "examples/aria/item-link.tsx",
+        "examples/base/input-group-in-card.tsx",
+        "examples/base/item-link.tsx",
+        "examples/radix/input-group-in-card.tsx",
+        "examples/radix/item-link.tsx"
+      ]
+    },
+    "EyeIcon": {
+      "import": "LucideEye",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideEye]",
+      "template": "<svg lucideEye />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/radix/dropdown-menu-complex.tsx"
+      ]
+    },
+    "EyeOffIcon": {
+      "import": "LucideEyeOff",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideEyeOff]",
+      "template": "<svg lucideEyeOff />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/input-group-inline-end.tsx",
+        "examples/aria/input-group-with-addons.tsx",
+        "examples/base/input-group-inline-end.tsx",
+        "examples/base/input-group-with-addons.tsx",
+        "examples/radix/input-group-inline-end.tsx",
+        "examples/radix/input-group-with-addons.tsx"
       ]
     },
     "FileBarChartIcon": {
@@ -537,16 +1653,375 @@
         "blocks/preview-02/cards/sidebar-nav.tsx"
       ]
     },
+    "FileCodeIcon": {
+      "import": "LucideFileCode",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideFileCode]",
+      "template": "<svg lucideFileCode />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/attachment-demo.tsx",
+        "examples/aria/attachment-group.tsx",
+        "examples/aria/code-block-demo.tsx",
+        "examples/aria/code-block-typeset.tsx",
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/aria/input-group-block-start.tsx",
+        "examples/aria/stack-trace-demo.tsx",
+        "examples/aria/stack-trace-frames.tsx",
+        "examples/aria/test-results-demo.tsx",
+        "examples/aria/test-results-suites.tsx",
+        "examples/base/attachment-demo.tsx",
+        "examples/base/attachment-group.tsx",
+        "examples/base/code-block-demo.tsx",
+        "examples/base/code-block-typeset.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/base/input-group-block-start.tsx",
+        "examples/base/stack-trace-demo.tsx",
+        "examples/base/stack-trace-frames.tsx",
+        "examples/base/test-results-demo.tsx",
+        "examples/base/test-results-suites.tsx",
+        "examples/radix/attachment-demo.tsx",
+        "examples/radix/attachment-group.tsx",
+        "examples/radix/code-block-demo.tsx",
+        "examples/radix/code-block-typeset.tsx",
+        "examples/radix/dropdown-menu-complex.tsx",
+        "examples/radix/input-group-block-start.tsx",
+        "examples/radix/stack-trace-demo.tsx",
+        "examples/radix/stack-trace-frames.tsx",
+        "examples/radix/test-results-demo.tsx",
+        "examples/radix/test-results-suites.tsx"
+      ]
+    },
+    "FileIcon": {
+      "import": "LucideFile",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideFile]",
+      "template": "<svg lucideFile />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/collapsible-file-tree.tsx",
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/aria/file-tree-demo.tsx",
+        "examples/aria/file-upload-list.tsx",
+        "examples/base/collapsible-file-tree.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/base/file-tree-demo.tsx",
+        "examples/base/file-upload-list.tsx",
+        "examples/base/menubar-icons.tsx",
+        "examples/radix/collapsible-file-tree.tsx",
+        "examples/radix/dropdown-menu-complex.tsx",
+        "examples/radix/file-tree-demo.tsx",
+        "examples/radix/file-upload-list.tsx",
+        "examples/radix/menubar-icons.tsx"
+      ]
+    },
+    "FilePenIcon": {
+      "import": "LucideFilePen",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideFilePen]",
+      "template": "<svg lucideFilePen />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/trace-commit.tsx",
+        "examples/aria/trace-description.tsx",
+        "examples/base/trace-commit.tsx",
+        "examples/base/trace-description.tsx",
+        "examples/radix/trace-commit.tsx",
+        "examples/radix/trace-description.tsx"
+      ]
+    },
+    "FilePlusIcon": {
+      "import": "LucideFilePlus",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideFilePlus]",
+      "template": "<svg lucideFilePlus />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/trace-commit.tsx",
+        "examples/base/trace-commit.tsx",
+        "examples/radix/trace-commit.tsx"
+      ]
+    },
+    "FileSearchIcon": {
+      "import": "LucideFileSearch",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideFileSearch]",
+      "template": "<svg lucideFileSearch />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/attachment-trigger.tsx",
+        "examples/aria/task-basic.tsx",
+        "examples/base/attachment-trigger.tsx",
+        "examples/base/task-basic.tsx",
+        "examples/radix/attachment-trigger.tsx"
+      ]
+    },
     "FileTextIcon": {
       "import": "LucideFileText",
       "from": "@lucide/angular",
       "selector": "svg[lucideFileText]",
       "template": "<svg lucideFileText />",
       "usedIn": [
-        "blocks"
+        "blocks",
+        "examples"
       ],
       "files": [
-        "blocks/preview-02/cards/sidebar-nav.tsx"
+        "blocks/preview-02/cards/sidebar-nav.tsx",
+        "examples/aria/attachment-group.tsx",
+        "examples/aria/attachment-sizes.tsx",
+        "examples/aria/attachment-states.tsx",
+        "examples/aria/command-scrollable.tsx",
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/aria/marker-border.tsx",
+        "examples/aria/message-attachment.tsx",
+        "examples/aria/prompt-input-demo.tsx",
+        "examples/aria/task-basic.tsx",
+        "examples/aria/tool-sheet.tsx",
+        "examples/aria/trace-group.tsx",
+        "examples/aria/trace-link.tsx",
+        "examples/aria/trace-steps.tsx",
+        "examples/aria/trace-turn.tsx",
+        "examples/base/attachment-group.tsx",
+        "examples/base/attachment-sizes.tsx",
+        "examples/base/attachment-states.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/base/marker-border.tsx",
+        "examples/base/message-attachment.tsx",
+        "examples/base/prompt-input-demo.tsx",
+        "examples/base/task-basic.tsx",
+        "examples/base/tool-sheet.tsx",
+        "examples/base/trace-group.tsx",
+        "examples/base/trace-link.tsx",
+        "examples/base/trace-steps.tsx",
+        "examples/base/trace-turn.tsx",
+        "examples/radix/attachment-group.tsx",
+        "examples/radix/attachment-sizes.tsx",
+        "examples/radix/attachment-states.tsx",
+        "examples/radix/command-scrollable.tsx",
+        "examples/radix/dropdown-menu-complex.tsx",
+        "examples/radix/marker-border.tsx",
+        "examples/radix/message-attachment.tsx",
+        "examples/radix/prompt-input-demo.tsx",
+        "examples/radix/tool-sheet.tsx",
+        "examples/radix/trace-group.tsx",
+        "examples/radix/trace-link.tsx",
+        "examples/radix/trace-steps.tsx",
+        "examples/radix/trace-turn.tsx"
+      ]
+    },
+    "FileWarningIcon": {
+      "import": "LucideFileExclamationPoint",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideFileExclamationPoint]",
+      "template": "<svg lucideFileExclamationPoint />",
+      "renamedFrom": "LucideFileWarning",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/attachment-states.tsx",
+        "examples/base/attachment-states.tsx",
+        "examples/radix/attachment-states.tsx"
+      ]
+    },
+    "FlaskConicalIcon": {
+      "import": "LucideFlaskConical",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideFlaskConical]",
+      "template": "<svg lucideFlaskConical />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/test-results-basic.tsx",
+        "examples/aria/test-results-demo.tsx",
+        "examples/aria/test-results-suites.tsx",
+        "examples/base/test-results-basic.tsx",
+        "examples/base/test-results-demo.tsx",
+        "examples/base/test-results-suites.tsx",
+        "examples/radix/test-results-demo.tsx",
+        "examples/radix/test-results-suites.tsx"
+      ]
+    },
+    "Folder": {
+      "import": "LucideFolder",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideFolder]",
+      "template": "<svg lucideFolder />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
+      ]
+    },
+    "FolderIcon": {
+      "import": "LucideFolder",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideFolder]",
+      "template": "<svg lucideFolder />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/collapsible-file-tree.tsx",
+        "examples/aria/command-scrollable.tsx",
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/aria/empty-card.tsx",
+        "examples/aria/file-tree-demo.tsx",
+        "examples/base/collapsible-file-tree.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/base/empty-card.tsx",
+        "examples/base/file-tree-demo.tsx",
+        "examples/base/menubar-icons.tsx",
+        "examples/radix/collapsible-file-tree.tsx",
+        "examples/radix/command-scrollable.tsx",
+        "examples/radix/dropdown-menu-complex.tsx",
+        "examples/radix/empty-card.tsx",
+        "examples/radix/file-tree-demo.tsx",
+        "examples/radix/menubar-icons.tsx"
+      ]
+    },
+    "FolderOpenIcon": {
+      "import": "LucideFolderOpen",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideFolderOpen]",
+      "template": "<svg lucideFolderOpen />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/radix/dropdown-menu-complex.tsx"
+      ]
+    },
+    "FolderPlusIcon": {
+      "import": "LucideFolderPlus",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideFolderPlus]",
+      "template": "<svg lucideFolderPlus />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/command-scrollable.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/radix/command-scrollable.tsx"
+      ]
+    },
+    "FolderSearchIcon": {
+      "import": "LucideFolderSearch",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideFolderSearch]",
+      "template": "<svg lucideFolderSearch />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/aria/trace-sheet.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/base/trace-sheet.tsx",
+        "examples/radix/dropdown-menu-complex.tsx",
+        "examples/radix/trace-sheet.tsx"
+      ]
+    },
+    "Forward": {
+      "import": "LucideForward",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideForward]",
+      "template": "<svg lucideForward />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
+      ]
+    },
+    "Frame": {
+      "import": "LucideFrame",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideFrame]",
+      "template": "<svg lucideFrame />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
+      ]
+    },
+    "FrameIcon": {
+      "import": "LucideFrame",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideFrame]",
+      "template": "<svg lucideFrame />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-controlled.tsx",
+        "examples/aria/sidebar-group-action.tsx",
+        "examples/aria/sidebar-menu-action.tsx",
+        "examples/aria/sidebar-menu-badge.tsx",
+        "examples/aria/sidebar-menu.tsx",
+        "examples/aria/sidebar-rsc.tsx",
+        "examples/base/sidebar-controlled.tsx",
+        "examples/base/sidebar-group-action.tsx",
+        "examples/base/sidebar-menu-action.tsx",
+        "examples/base/sidebar-menu-badge.tsx",
+        "examples/base/sidebar-menu.tsx",
+        "examples/base/sidebar-rsc.tsx",
+        "examples/radix/sidebar-controlled.tsx",
+        "examples/radix/sidebar-group-action.tsx",
+        "examples/radix/sidebar-menu-action.tsx",
+        "examples/radix/sidebar-menu-badge.tsx",
+        "examples/radix/sidebar-menu.tsx",
+        "examples/radix/sidebar-rsc.tsx"
+      ]
+    },
+    "GalleryVerticalEnd": {
+      "import": "LucideGalleryVerticalEnd",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideGalleryVerticalEnd]",
+      "template": "<svg lucideGalleryVerticalEnd />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
       ]
     },
     "GaugeIcon": {
@@ -561,16 +2036,110 @@
         "blocks/preview-02/cards/payments.tsx"
       ]
     },
+    "GitBranchIcon": {
+      "import": "LucideGitBranch",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideGitBranch]",
+      "template": "<svg lucideGitBranch />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/marker-border.tsx",
+        "examples/aria/marker-demo.tsx",
+        "examples/aria/marker-icon.tsx",
+        "examples/aria/marker-link-button.tsx",
+        "examples/aria/trace-static.tsx",
+        "examples/base/marker-border.tsx",
+        "examples/base/marker-demo.tsx",
+        "examples/base/marker-icon.tsx",
+        "examples/base/marker-link-button.tsx",
+        "examples/base/trace-static.tsx",
+        "examples/radix/marker-border.tsx",
+        "examples/radix/marker-demo.tsx",
+        "examples/radix/marker-icon.tsx",
+        "examples/radix/marker-link-button.tsx",
+        "examples/radix/trace-static.tsx"
+      ]
+    },
+    "GitCommitHorizontalIcon": {
+      "import": "LucideGitCommitHorizontal",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideGitCommitHorizontal]",
+      "template": "<svg lucideGitCommitHorizontal />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/trace-commit.tsx",
+        "examples/base/trace-commit.tsx",
+        "examples/radix/trace-commit.tsx"
+      ]
+    },
     "GlobeIcon": {
       "import": "LucideGlobe",
       "from": "@lucide/angular",
       "selector": "svg[lucideGlobe]",
       "template": "<svg lucideGlobe />",
       "usedIn": [
-        "blocks"
+        "blocks",
+        "examples"
       ],
       "files": [
-        "blocks/preview-02/cards/social-links.tsx"
+        "blocks/preview-02/cards/social-links.tsx",
+        "examples/aria/chain-of-thought-demo.tsx",
+        "examples/aria/chat-demo.tsx",
+        "examples/aria/combobox-input-group.tsx",
+        "examples/aria/message-scroller-demo.tsx",
+        "examples/aria/message-scroller-previous-context.tsx",
+        "examples/aria/message-scroller-streaming.tsx",
+        "examples/aria/sources-basic.tsx",
+        "examples/aria/sources-demo.tsx",
+        "examples/aria/trace-demo.tsx",
+        "examples/aria/trace-dialog.tsx",
+        "examples/aria/trace-link.tsx",
+        "examples/aria/trace-sources.tsx",
+        "examples/base/ai-sdk-helper-demo.tsx",
+        "examples/base/chain-of-thought-demo.tsx",
+        "examples/base/chat-demo.tsx",
+        "examples/base/combobox-input-group.tsx",
+        "examples/base/message-scroller-demo.tsx",
+        "examples/base/message-scroller-previous-context.tsx",
+        "examples/base/message-scroller-streaming.tsx",
+        "examples/base/sources-basic.tsx",
+        "examples/base/sources-demo.tsx",
+        "examples/base/tanstack-ai-helper-demo.tsx",
+        "examples/base/trace-demo.tsx",
+        "examples/base/trace-dialog.tsx",
+        "examples/base/trace-link.tsx",
+        "examples/base/trace-sources.tsx",
+        "examples/radix/chain-of-thought-demo.tsx",
+        "examples/radix/chat-demo.tsx",
+        "examples/radix/combobox-input-group.tsx",
+        "examples/radix/message-scroller-demo.tsx",
+        "examples/radix/message-scroller-previous-context.tsx",
+        "examples/radix/message-scroller-streaming.tsx",
+        "examples/radix/sources-basic.tsx",
+        "examples/radix/sources-demo.tsx",
+        "examples/radix/trace-demo.tsx",
+        "examples/radix/trace-dialog.tsx",
+        "examples/radix/trace-link.tsx",
+        "examples/radix/trace-sources.tsx"
+      ]
+    },
+    "HelpCircle": {
+      "import": "LucideCircleQuestionMark",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCircleQuestionMark]",
+      "template": "<svg lucideCircleQuestionMark />",
+      "renamedFrom": "LucideHelpCircle",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/input-group-tooltip.tsx",
+        "examples/base/input-group-tooltip.tsx",
+        "examples/radix/input-group-tooltip.tsx"
       ]
     },
     "HelpCircleIcon": {
@@ -583,7 +2152,15 @@
         "examples"
       ],
       "files": [
-        "examples/dropdown-menu-example.tsx"
+        "examples/aria/command-scrollable.tsx",
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/base/menubar-icons.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "examples/radix/command-scrollable.tsx",
+        "examples/radix/dropdown-menu-complex.tsx",
+        "examples/radix/menubar-icons.tsx"
       ]
     },
     "HomeIcon": {
@@ -596,6 +2173,9 @@
         "examples"
       ],
       "files": [
+        "examples/aria/command-scrollable.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/radix/command-scrollable.tsx",
         "examples/tabs-example.tsx"
       ]
     },
@@ -605,10 +2185,48 @@
       "selector": "svg[lucideImage]",
       "template": "<svg lucideImage />",
       "usedIn": [
-        "blocks"
+        "blocks",
+        "examples"
       ],
       "files": [
-        "blocks/preview-02/cards/cover-art.tsx"
+        "blocks/preview-02/cards/cover-art.tsx",
+        "examples/aria/command-scrollable.tsx",
+        "examples/aria/message-scroller-demo.tsx",
+        "examples/aria/message-scroller-previous-context.tsx",
+        "examples/aria/message-scroller-streaming.tsx",
+        "examples/base/ai-sdk-helper-demo.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/base/message-scroller-demo.tsx",
+        "examples/base/message-scroller-previous-context.tsx",
+        "examples/base/message-scroller-streaming.tsx",
+        "examples/base/tanstack-ai-helper-demo.tsx",
+        "examples/radix/command-scrollable.tsx",
+        "examples/radix/message-scroller-demo.tsx",
+        "examples/radix/message-scroller-previous-context.tsx",
+        "examples/radix/message-scroller-streaming.tsx"
+      ]
+    },
+    "InboxIcon": {
+      "import": "LucideInbox",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideInbox]",
+      "template": "<svg lucideInbox />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/command-scrollable.tsx",
+        "examples/aria/item-size.tsx",
+        "examples/aria/item-variant.tsx",
+        "examples/aria/outline-item-group.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/base/item-size.tsx",
+        "examples/base/item-variant.tsx",
+        "examples/base/outline-item-group.tsx",
+        "examples/radix/command-scrollable.tsx",
+        "examples/radix/item-size.tsx",
+        "examples/radix/item-variant.tsx",
+        "examples/radix/outline-item-group.tsx"
       ]
     },
     "InfoIcon": {
@@ -623,8 +2241,123 @@
       ],
       "files": [
         "blocks/preview/cards/codespaces-card.tsx",
+        "examples/aria/alert-demo.tsx",
+        "examples/aria/alert-rtl.tsx",
+        "examples/aria/bubble-popover.tsx",
+        "examples/aria/input-group-icon.tsx",
+        "examples/aria/input-group-label.tsx",
+        "examples/aria/input-group-textarea-examples.tsx",
+        "examples/aria/input-group-tooltip.tsx",
+        "examples/aria/input-group-with-addons.tsx",
+        "examples/aria/input-group-with-kbd.tsx",
+        "examples/aria/input-group-with-tooltip.tsx",
+        "examples/aria/input-input-group.tsx",
+        "examples/base/alert-demo.tsx",
+        "examples/base/alert-rtl.tsx",
+        "examples/base/bubble-popover.tsx",
+        "examples/base/input-group-icon.tsx",
+        "examples/base/input-group-label.tsx",
+        "examples/base/input-group-textarea-examples.tsx",
+        "examples/base/input-group-tooltip.tsx",
+        "examples/base/input-group-with-addons.tsx",
+        "examples/base/input-group-with-kbd.tsx",
+        "examples/base/input-group-with-tooltip.tsx",
+        "examples/base/input-input-group.tsx",
+        "examples/radix/alert-demo.tsx",
+        "examples/radix/alert-rtl.tsx",
+        "examples/radix/bubble-popover.tsx",
+        "examples/radix/input-group-icon.tsx",
+        "examples/radix/input-group-label.tsx",
+        "examples/radix/input-group-textarea-examples.tsx",
+        "examples/radix/input-group-tooltip.tsx",
+        "examples/radix/input-group-with-addons.tsx",
+        "examples/radix/input-group-with-kbd.tsx",
+        "examples/radix/input-group-with-tooltip.tsx",
+        "examples/radix/input-input-group.tsx",
         "examples/tooltip-example.tsx",
         "ui/toast.tsx"
+      ]
+    },
+    "Italic": {
+      "import": "LucideItalic",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideItalic]",
+      "template": "<svg lucideItalic />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/toggle-group-demo.tsx",
+        "examples/aria/toggle-group-disabled.tsx",
+        "examples/base/toggle-group-demo.tsx",
+        "examples/base/toggle-group-disabled.tsx",
+        "examples/radix/toggle-group-demo.tsx",
+        "examples/radix/toggle-group-disabled.tsx"
+      ]
+    },
+    "ItalicIcon": {
+      "import": "LucideItalic",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideItalic]",
+      "template": "<svg lucideItalic />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/toggle-group-vertical.tsx",
+        "examples/aria/toggle-outline.tsx",
+        "examples/aria/toggle-text.tsx",
+        "examples/base/toggle-group-vertical.tsx",
+        "examples/base/toggle-outline.tsx",
+        "examples/base/toggle-text.tsx",
+        "examples/radix/toggle-group-vertical.tsx",
+        "examples/radix/toggle-outline.tsx",
+        "examples/radix/toggle-text.tsx"
+      ]
+    },
+    "KeyboardIcon": {
+      "import": "LucideKeyboard",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideKeyboard]",
+      "template": "<svg lucideKeyboard />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/radix/dropdown-menu-complex.tsx"
+      ]
+    },
+    "LanguagesIcon": {
+      "import": "LucideLanguages",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideLanguages]",
+      "template": "<svg lucideLanguages />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/radix/dropdown-menu-complex.tsx"
+      ]
+    },
+    "LayersIcon": {
+      "import": "LucideLayers",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideLayers]",
+      "template": "<svg lucideLayers />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/stack-trace-demo.tsx",
+        "examples/aria/stack-trace-frames.tsx",
+        "examples/base/stack-trace-demo.tsx",
+        "examples/base/stack-trace-frames.tsx",
+        "examples/radix/stack-trace-demo.tsx",
+        "examples/radix/stack-trace-frames.tsx"
       ]
     },
     "LayoutDashboardIcon": {
@@ -639,6 +2372,20 @@
         "blocks/preview-02/cards/sidebar-nav.tsx"
       ]
     },
+    "LayoutGridIcon": {
+      "import": "LucideLayoutGrid",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideLayoutGrid]",
+      "template": "<svg lucideLayoutGrid />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/command-scrollable.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/radix/command-scrollable.tsx"
+      ]
+    },
     "LayoutIcon": {
       "import": "LucidePanelsTopLeft",
       "from": "@lucide/angular",
@@ -649,7 +2396,126 @@
         "examples"
       ],
       "files": [
-        "examples/dropdown-menu-example.tsx"
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "examples/radix/dropdown-menu-complex.tsx"
+      ]
+    },
+    "LifeBuoyIcon": {
+      "import": "LucideLifeBuoy",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideLifeBuoy]",
+      "template": "<svg lucideLifeBuoy />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-controlled.tsx",
+        "examples/aria/sidebar-group-collapsible.tsx",
+        "examples/aria/sidebar-group.tsx",
+        "examples/aria/sidebar-menu-action.tsx",
+        "examples/aria/sidebar-menu-badge.tsx",
+        "examples/aria/sidebar-menu.tsx",
+        "examples/aria/sidebar-rsc.tsx",
+        "examples/base/sidebar-controlled.tsx",
+        "examples/base/sidebar-group-collapsible.tsx",
+        "examples/base/sidebar-group.tsx",
+        "examples/base/sidebar-menu-action.tsx",
+        "examples/base/sidebar-menu-badge.tsx",
+        "examples/base/sidebar-menu.tsx",
+        "examples/base/sidebar-rsc.tsx",
+        "examples/radix/sidebar-controlled.tsx",
+        "examples/radix/sidebar-group-collapsible.tsx",
+        "examples/radix/sidebar-group.tsx",
+        "examples/radix/sidebar-menu-action.tsx",
+        "examples/radix/sidebar-menu-badge.tsx",
+        "examples/radix/sidebar-menu.tsx",
+        "examples/radix/sidebar-rsc.tsx"
+      ]
+    },
+    "Link2Icon": {
+      "import": "LucideLinkHorizontal",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideLinkHorizontal]",
+      "template": "<svg lucideLinkHorizontal />",
+      "renamedFrom": "LucideLink2",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/input-group-button-group.tsx",
+        "examples/base/input-group-button-group.tsx",
+        "examples/radix/input-group-button-group.tsx"
+      ]
+    },
+    "ListChecksIcon": {
+      "import": "LucideListChecks",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideListChecks]",
+      "template": "<svg lucideListChecks />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/queue-basic.tsx",
+        "examples/aria/queue-demo.tsx",
+        "examples/aria/queue-descriptions.tsx",
+        "examples/base/queue-basic.tsx",
+        "examples/base/queue-demo.tsx",
+        "examples/base/queue-descriptions.tsx",
+        "examples/radix/queue-demo.tsx",
+        "examples/radix/queue-descriptions.tsx"
+      ]
+    },
+    "ListFilterIcon": {
+      "import": "LucideListFilter",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideListFilter]",
+      "template": "<svg lucideListFilter />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/button-group-demo.tsx",
+        "examples/aria/button-group-rtl.tsx",
+        "examples/base/button-group-demo.tsx",
+        "examples/base/button-group-rtl.tsx",
+        "examples/radix/button-group-demo.tsx",
+        "examples/radix/button-group-rtl.tsx"
+      ]
+    },
+    "ListIcon": {
+      "import": "LucideList",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideList]",
+      "template": "<svg lucideList />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/command-scrollable.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/radix/command-scrollable.tsx"
+      ]
+    },
+    "ListTodoIcon": {
+      "import": "LucideListTodo",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideListTodo]",
+      "template": "<svg lucideListTodo />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/queue-basic.tsx",
+        "examples/aria/queue-demo.tsx",
+        "examples/aria/queue-descriptions.tsx",
+        "examples/base/queue-basic.tsx",
+        "examples/base/queue-demo.tsx",
+        "examples/base/queue-descriptions.tsx",
+        "examples/radix/queue-demo.tsx",
+        "examples/radix/queue-descriptions.tsx"
       ]
     },
     "Loader2Icon": {
@@ -666,6 +2532,61 @@
         "blocks/preview/cards/icon-preview-grid.tsx",
         "ui/spinner.tsx",
         "ui/toast.tsx"
+      ]
+    },
+    "LoaderCircleIcon": {
+      "import": "LucideLoaderCircle",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideLoaderCircle]",
+      "template": "<svg lucideLoaderCircle />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/chain-of-thought-demo.tsx",
+        "examples/aria/chat-demo.tsx",
+        "examples/aria/confirmation-demo.tsx",
+        "examples/aria/subagent-demo.tsx",
+        "examples/aria/subagent-running.tsx",
+        "examples/aria/task-demo.tsx",
+        "examples/aria/tool-approval.tsx",
+        "examples/aria/trace-demo.tsx",
+        "examples/aria/trace-status.tsx",
+        "examples/base/chain-of-thought-demo.tsx",
+        "examples/base/chat-demo.tsx",
+        "examples/base/confirmation-demo.tsx",
+        "examples/base/subagent-demo.tsx",
+        "examples/base/subagent-running.tsx",
+        "examples/base/task-demo.tsx",
+        "examples/base/tool-approval.tsx",
+        "examples/base/trace-demo.tsx",
+        "examples/base/trace-status.tsx",
+        "examples/radix/chain-of-thought-demo.tsx",
+        "examples/radix/chat-demo.tsx",
+        "examples/radix/confirmation-demo.tsx",
+        "examples/radix/subagent-demo.tsx",
+        "examples/radix/subagent-running.tsx",
+        "examples/radix/task-demo.tsx",
+        "examples/radix/tool-approval.tsx",
+        "examples/radix/trace-demo.tsx",
+        "examples/radix/trace-status.tsx"
+      ]
+    },
+    "LoaderIcon": {
+      "import": "LucideLoader",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideLoader]",
+      "template": "<svg lucideLoader />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/input-group-spinner.tsx",
+        "examples/aria/spinner-custom.tsx",
+        "examples/base/input-group-spinner.tsx",
+        "examples/base/spinner-custom.tsx",
+        "examples/radix/input-group-spinner.tsx",
+        "examples/radix/spinner-custom.tsx"
       ]
     },
     "LockIcon": {
@@ -692,6 +2613,23 @@
         "blocks/preview-02/cards/account-access.tsx"
       ]
     },
+    "LogOut": {
+      "import": "LucideLogOut",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideLogOut]",
+      "template": "<svg lucideLogOut />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
+      ]
+    },
     "LogOutIcon": {
       "import": "LucideLogOut",
       "from": "@lucide/angular",
@@ -701,7 +2639,33 @@
         "examples"
       ],
       "files": [
-        "examples/dropdown-menu-example.tsx"
+        "examples/aria/dropdown-menu-avatar.tsx",
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/aria/dropdown-menu-icons.tsx",
+        "examples/base/dropdown-menu-avatar.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/base/dropdown-menu-icons.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "examples/radix/dropdown-menu-avatar.tsx",
+        "examples/radix/dropdown-menu-complex.tsx",
+        "examples/radix/dropdown-menu-icons.tsx"
+      ]
+    },
+    "MailCheckIcon": {
+      "import": "LucideMailCheck",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideMailCheck]",
+      "template": "<svg lucideMailCheck />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/button-group-demo.tsx",
+        "examples/aria/button-group-rtl.tsx",
+        "examples/base/button-group-demo.tsx",
+        "examples/base/button-group-rtl.tsx",
+        "examples/radix/button-group-demo.tsx",
+        "examples/radix/button-group-rtl.tsx"
       ]
     },
     "MailIcon": {
@@ -713,7 +2677,107 @@
         "examples"
       ],
       "files": [
-        "examples/dropdown-menu-example.tsx"
+        "examples/aria/dropdown-menu-checkboxes-icons.tsx",
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/aria/input-group-icon.tsx",
+        "examples/aria/input-group-in-card.tsx",
+        "examples/base/dropdown-menu-checkboxes-icons.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/base/input-group-icon.tsx",
+        "examples/base/input-group-in-card.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "examples/radix/dropdown-menu-checkboxes-icons.tsx",
+        "examples/radix/dropdown-menu-complex.tsx",
+        "examples/radix/input-group-icon.tsx",
+        "examples/radix/input-group-in-card.tsx"
+      ]
+    },
+    "Map": {
+      "import": "LucideMap",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideMap]",
+      "template": "<svg lucideMap />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
+      ]
+    },
+    "MapIcon": {
+      "import": "LucideMap",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideMap]",
+      "template": "<svg lucideMap />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-controlled.tsx",
+        "examples/aria/sidebar-group-action.tsx",
+        "examples/aria/sidebar-menu-action.tsx",
+        "examples/aria/sidebar-menu-badge.tsx",
+        "examples/aria/sidebar-menu.tsx",
+        "examples/aria/sidebar-rsc.tsx",
+        "examples/base/sidebar-controlled.tsx",
+        "examples/base/sidebar-group-action.tsx",
+        "examples/base/sidebar-menu-action.tsx",
+        "examples/base/sidebar-menu-badge.tsx",
+        "examples/base/sidebar-menu.tsx",
+        "examples/base/sidebar-rsc.tsx",
+        "examples/radix/sidebar-controlled.tsx",
+        "examples/radix/sidebar-group-action.tsx",
+        "examples/radix/sidebar-menu-action.tsx",
+        "examples/radix/sidebar-menu-badge.tsx",
+        "examples/radix/sidebar-menu.tsx",
+        "examples/radix/sidebar-rsc.tsx"
+      ]
+    },
+    "MaximizeIcon": {
+      "import": "LucideMaximize",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideMaximize]",
+      "template": "<svg lucideMaximize />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/collapsible-settings.tsx",
+        "examples/base/collapsible-settings.tsx",
+        "examples/radix/collapsible-settings.tsx"
+      ]
+    },
+    "MessageCircleDashedIcon": {
+      "import": "LucideMessageCircleDashed",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideMessageCircleDashed]",
+      "template": "<svg lucideMessageCircleDashed />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/chat-demo.tsx",
+        "examples/aria/message-scroller-anchoring.tsx",
+        "examples/aria/message-scroller-animation.tsx",
+        "examples/aria/message-scroller-demo.tsx",
+        "examples/aria/message-scroller-streaming.tsx",
+        "examples/base/ai-sdk-helper-demo.tsx",
+        "examples/base/chat-demo.tsx",
+        "examples/base/message-scroller-anchoring.tsx",
+        "examples/base/message-scroller-animation.tsx",
+        "examples/base/message-scroller-demo.tsx",
+        "examples/base/message-scroller-streaming.tsx",
+        "examples/base/tanstack-ai-helper-demo.tsx",
+        "examples/radix/chat-demo.tsx",
+        "examples/radix/message-scroller-anchoring.tsx",
+        "examples/radix/message-scroller-animation.tsx",
+        "examples/radix/message-scroller-demo.tsx",
+        "examples/radix/message-scroller-streaming.tsx"
       ]
     },
     "MessageSquareIcon": {
@@ -727,7 +2791,51 @@
       ],
       "files": [
         "blocks/preview-02/cards/sidebar-nav.tsx",
-        "examples/dropdown-menu-example.tsx"
+        "examples/aria/dropdown-menu-checkboxes-icons.tsx",
+        "examples/base/dropdown-menu-checkboxes-icons.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "examples/radix/dropdown-menu-checkboxes-icons.tsx"
+      ]
+    },
+    "MicIcon": {
+      "import": "LucideMic",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideMic]",
+      "template": "<svg lucideMic />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/input-group-with-addons.tsx",
+        "examples/base/input-group-with-addons.tsx",
+        "examples/radix/input-group-with-addons.tsx"
+      ]
+    },
+    "MinimizeIcon": {
+      "import": "LucideMinimize",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideMinimize]",
+      "template": "<svg lucideMinimize />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/collapsible-settings.tsx",
+        "examples/base/collapsible-settings.tsx",
+        "examples/radix/collapsible-settings.tsx"
+      ]
+    },
+    "Minus": {
+      "import": "LucideMinus",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideMinus]",
+      "template": "<svg lucideMinus />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/radix/drawer-demo.tsx",
+        "examples/radix/drawer-rtl.tsx"
       ]
     },
     "MinusIcon": {
@@ -737,10 +2845,14 @@
       "template": "<svg lucideMinus />",
       "usedIn": [
         "blocks",
+        "examples",
         "ui"
       ],
       "files": [
         "blocks/preview/cards/icon-preview-grid.tsx",
+        "examples/aria/button-group-orientation.tsx",
+        "examples/base/button-group-orientation.tsx",
+        "examples/radix/button-group-orientation.tsx",
         "ui/input-otp.tsx"
       ]
     },
@@ -750,10 +2862,55 @@
       "selector": "svg[lucideMonitor]",
       "template": "<svg lucideMonitor />",
       "usedIn": [
-        "blocks"
+        "blocks",
+        "examples"
       ],
       "files": [
-        "blocks/preview/cards/codespaces-card.tsx"
+        "blocks/preview/cards/codespaces-card.tsx",
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/radix/dropdown-menu-complex.tsx"
+      ]
+    },
+    "MoonIcon": {
+      "import": "LucideMoon",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideMoon]",
+      "template": "<svg lucideMoon />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/radix/dropdown-menu-complex.tsx"
+      ]
+    },
+    "MoreHorizontal": {
+      "import": "LucideEllipsis",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideEllipsis]",
+      "template": "<svg lucideEllipsis />",
+      "renamedFrom": "LucideMoreHorizontal",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/data-table-demo.tsx",
+        "examples/aria/data-table-rtl.tsx",
+        "examples/aria/input-group-dropdown.tsx",
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/data-table-demo.tsx",
+        "examples/base/data-table-rtl.tsx",
+        "examples/base/input-group-dropdown.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/data-table-demo.tsx",
+        "examples/radix/data-table-rtl.tsx",
+        "examples/radix/input-group-dropdown.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
       ]
     },
     "MoreHorizontalIcon": {
@@ -772,6 +2929,21 @@
         "blocks/preview-02/cards/recent-transactions.tsx",
         "blocks/preview/cards/codespaces-card.tsx",
         "blocks/preview/cards/icon-preview-grid.tsx",
+        "examples/aria/button-group-demo.tsx",
+        "examples/aria/button-group-rtl.tsx",
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/aria/sidebar-menu-action.tsx",
+        "examples/aria/table-actions.tsx",
+        "examples/base/button-group-demo.tsx",
+        "examples/base/button-group-rtl.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/base/sidebar-menu-action.tsx",
+        "examples/base/table-actions.tsx",
+        "examples/radix/button-group-demo.tsx",
+        "examples/radix/button-group-rtl.tsx",
+        "examples/radix/dropdown-menu-complex.tsx",
+        "examples/radix/sidebar-menu-action.tsx",
+        "examples/radix/table-actions.tsx",
         "examples/tabs-example.tsx",
         "ui/breadcrumb.tsx",
         "ui/pagination.tsx"
@@ -801,6 +2973,34 @@
         "blocks/preview-02/cards/sidebar-nav.tsx"
       ]
     },
+    "PaletteIcon": {
+      "import": "LucidePalette",
+      "from": "@lucide/angular",
+      "selector": "svg[lucidePalette]",
+      "template": "<svg lucidePalette />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/radix/dropdown-menu-complex.tsx"
+      ]
+    },
+    "PanelLeftCloseIcon": {
+      "import": "LucidePanelLeftClose",
+      "from": "@lucide/angular",
+      "selector": "svg[lucidePanelLeftClose]",
+      "template": "<svg lucidePanelLeftClose />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-controlled.tsx",
+        "examples/base/sidebar-controlled.tsx",
+        "examples/radix/sidebar-controlled.tsx"
+      ]
+    },
     "PanelLeftIcon": {
       "import": "LucidePanelLeft",
       "from": "@lucide/angular",
@@ -815,6 +3015,45 @@
         "ui/sidebar.tsx"
       ]
     },
+    "PanelLeftOpenIcon": {
+      "import": "LucidePanelLeftOpen",
+      "from": "@lucide/angular",
+      "selector": "svg[lucidePanelLeftOpen]",
+      "template": "<svg lucidePanelLeftOpen />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-controlled.tsx",
+        "examples/base/sidebar-controlled.tsx",
+        "examples/radix/sidebar-controlled.tsx"
+      ]
+    },
+    "PaperclipIcon": {
+      "import": "LucidePaperclip",
+      "from": "@lucide/angular",
+      "selector": "svg[lucidePaperclip]",
+      "template": "<svg lucidePaperclip />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/chat-demo.tsx",
+        "examples/aria/message-scroller-demo.tsx",
+        "examples/aria/message-scroller-previous-context.tsx",
+        "examples/aria/message-scroller-streaming.tsx",
+        "examples/base/ai-sdk-helper-demo.tsx",
+        "examples/base/chat-demo.tsx",
+        "examples/base/message-scroller-demo.tsx",
+        "examples/base/message-scroller-previous-context.tsx",
+        "examples/base/message-scroller-streaming.tsx",
+        "examples/base/tanstack-ai-helper-demo.tsx",
+        "examples/radix/chat-demo.tsx",
+        "examples/radix/message-scroller-demo.tsx",
+        "examples/radix/message-scroller-previous-context.tsx",
+        "examples/radix/message-scroller-streaming.tsx"
+      ]
+    },
     "PencilIcon": {
       "import": "LucidePencil",
       "from": "@lucide/angular",
@@ -824,7 +3063,34 @@
         "examples"
       ],
       "files": [
-        "examples/dropdown-menu-example.tsx"
+        "examples/aria/context-menu-destructive.tsx",
+        "examples/aria/dropdown-menu-destructive.tsx",
+        "examples/aria/message-pattern.tsx",
+        "examples/base/context-menu-destructive.tsx",
+        "examples/base/dropdown-menu-destructive.tsx",
+        "examples/base/message-pattern.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "examples/radix/context-menu-destructive.tsx",
+        "examples/radix/dropdown-menu-destructive.tsx",
+        "examples/radix/message-pattern.tsx"
+      ]
+    },
+    "PieChart": {
+      "import": "LucideChartPie",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideChartPie]",
+      "template": "<svg lucideChartPie />",
+      "renamedFrom": "LucidePieChart",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
       ]
     },
     "PieChartIcon": {
@@ -834,10 +3100,48 @@
       "template": "<svg lucideChartPie />",
       "renamedFrom": "LucidePieChart",
       "usedIn": [
-        "blocks"
+        "blocks",
+        "examples"
       ],
       "files": [
-        "blocks/preview-02/cards/sidebar-nav.tsx"
+        "blocks/preview-02/cards/sidebar-nav.tsx",
+        "examples/aria/sidebar-controlled.tsx",
+        "examples/aria/sidebar-group-action.tsx",
+        "examples/aria/sidebar-menu-action.tsx",
+        "examples/aria/sidebar-menu-badge.tsx",
+        "examples/aria/sidebar-menu.tsx",
+        "examples/aria/sidebar-rsc.tsx",
+        "examples/base/sidebar-controlled.tsx",
+        "examples/base/sidebar-group-action.tsx",
+        "examples/base/sidebar-menu-action.tsx",
+        "examples/base/sidebar-menu-badge.tsx",
+        "examples/base/sidebar-menu.tsx",
+        "examples/base/sidebar-rsc.tsx",
+        "examples/radix/sidebar-controlled.tsx",
+        "examples/radix/sidebar-group-action.tsx",
+        "examples/radix/sidebar-menu-action.tsx",
+        "examples/radix/sidebar-menu-badge.tsx",
+        "examples/radix/sidebar-menu.tsx",
+        "examples/radix/sidebar-rsc.tsx"
+      ]
+    },
+    "Plus": {
+      "import": "LucidePlus",
+      "from": "@lucide/angular",
+      "selector": "svg[lucidePlus]",
+      "template": "<svg lucidePlus />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/item-avatar.tsx",
+        "examples/aria/sidebar-demo.tsx",
+        "examples/base/item-avatar.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/radix/drawer-demo.tsx",
+        "examples/radix/drawer-rtl.tsx",
+        "examples/radix/item-avatar.tsx",
+        "examples/radix/sidebar-demo.tsx"
       ]
     },
     "PlusCircleIcon": {
@@ -859,7 +3163,8 @@
       "selector": "svg[lucidePlus]",
       "template": "<svg lucidePlus />",
       "usedIn": [
-        "blocks"
+        "blocks",
+        "examples"
       ],
       "files": [
         "blocks/preview-02/cards/catalog-toolbar.tsx",
@@ -868,7 +3173,97 @@
         "blocks/preview/cards/codespaces-card.tsx",
         "blocks/preview/cards/icon-preview-grid.tsx",
         "blocks/preview/cards/invite-team.tsx",
-        "blocks/preview/cards/observability-card.tsx"
+        "blocks/preview/cards/observability-card.tsx",
+        "examples/aria/avatar-badge-icon.tsx",
+        "examples/aria/avatar-group-count-icon.tsx",
+        "examples/aria/button-group-input-group.tsx",
+        "examples/aria/button-group-nested.tsx",
+        "examples/aria/button-group-orientation.tsx",
+        "examples/aria/button-group-size.tsx",
+        "examples/aria/button-rtl.tsx",
+        "examples/aria/chat-demo.tsx",
+        "examples/aria/command-scrollable.tsx",
+        "examples/aria/empty-avatar-group.tsx",
+        "examples/aria/item-group.tsx",
+        "examples/aria/message-scroller-demo.tsx",
+        "examples/aria/message-scroller-previous-context.tsx",
+        "examples/aria/message-scroller-streaming.tsx",
+        "examples/aria/model-selector-demo.tsx",
+        "examples/aria/prompt-input-demo.tsx",
+        "examples/aria/sidebar-group-action.tsx",
+        "examples/aria/suggestion-demo.tsx",
+        "examples/base/ai-sdk-helper-demo.tsx",
+        "examples/base/avatar-badge-icon.tsx",
+        "examples/base/avatar-group-count-icon.tsx",
+        "examples/base/button-group-input-group.tsx",
+        "examples/base/button-group-nested.tsx",
+        "examples/base/button-group-orientation.tsx",
+        "examples/base/button-group-size.tsx",
+        "examples/base/button-rtl.tsx",
+        "examples/base/chat-demo.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/base/empty-avatar-group.tsx",
+        "examples/base/item-group.tsx",
+        "examples/base/message-scroller-demo.tsx",
+        "examples/base/message-scroller-previous-context.tsx",
+        "examples/base/message-scroller-streaming.tsx",
+        "examples/base/model-selector-demo.tsx",
+        "examples/base/prompt-input-demo.tsx",
+        "examples/base/sidebar-group-action.tsx",
+        "examples/base/suggestion-demo.tsx",
+        "examples/base/tanstack-ai-helper-demo.tsx",
+        "examples/radix/avatar-badge-icon.tsx",
+        "examples/radix/avatar-group-count-icon.tsx",
+        "examples/radix/button-group-input-group.tsx",
+        "examples/radix/button-group-nested.tsx",
+        "examples/radix/button-group-orientation.tsx",
+        "examples/radix/button-group-size.tsx",
+        "examples/radix/button-rtl.tsx",
+        "examples/radix/chat-demo.tsx",
+        "examples/radix/command-scrollable.tsx",
+        "examples/radix/empty-avatar-group.tsx",
+        "examples/radix/item-group.tsx",
+        "examples/radix/message-scroller-demo.tsx",
+        "examples/radix/message-scroller-previous-context.tsx",
+        "examples/radix/message-scroller-streaming.tsx",
+        "examples/radix/model-selector-demo.tsx",
+        "examples/radix/prompt-input-demo.tsx",
+        "examples/radix/sidebar-group-action.tsx",
+        "examples/radix/suggestion-demo.tsx"
+      ]
+    },
+    "RadioIcon": {
+      "import": "LucideRadio",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideRadio]",
+      "template": "<svg lucideRadio />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/input-group-with-addons.tsx",
+        "examples/base/input-group-with-addons.tsx",
+        "examples/radix/input-group-with-addons.tsx"
+      ]
+    },
+    "RefreshCcwIcon": {
+      "import": "LucideRefreshCcw",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideRefreshCcw]",
+      "template": "<svg lucideRefreshCcw />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/empty-background.tsx",
+        "examples/aria/message-actions.tsx",
+        "examples/aria/message-pattern.tsx",
+        "examples/base/empty-background.tsx",
+        "examples/base/message-actions.tsx",
+        "examples/base/message-pattern.tsx",
+        "examples/radix/empty-background.tsx",
+        "examples/radix/message-actions.tsx",
+        "examples/radix/message-pattern.tsx"
       ]
     },
     "RefreshCwIcon": {
@@ -877,10 +3272,20 @@
       "selector": "svg[lucideRefreshCw]",
       "template": "<svg lucideRefreshCw />",
       "usedIn": [
-        "blocks"
+        "blocks",
+        "examples"
       ],
       "files": [
-        "blocks/preview-02/cards/payments.tsx"
+        "blocks/preview-02/cards/payments.tsx",
+        "examples/aria/attachment-states.tsx",
+        "examples/aria/input-group-textarea-examples.tsx",
+        "examples/aria/input-otp-form.tsx",
+        "examples/base/attachment-states.tsx",
+        "examples/base/input-group-textarea-examples.tsx",
+        "examples/base/input-otp-form.tsx",
+        "examples/radix/attachment-states.tsx",
+        "examples/radix/input-group-textarea-examples.tsx",
+        "examples/radix/input-otp-form.tsx"
       ]
     },
     "RepeatIcon": {
@@ -895,6 +3300,101 @@
         "blocks/preview-02/cards/payments.tsx"
       ]
     },
+    "RotateCcwIcon": {
+      "import": "LucideRotateCcw",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideRotateCcw]",
+      "template": "<svg lucideRotateCcw />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/code-block-streaming.tsx",
+        "examples/aria/marker-link-button.tsx",
+        "examples/base/code-block-streaming.tsx",
+        "examples/base/marker-link-button.tsx",
+        "examples/radix/code-block-streaming.tsx",
+        "examples/radix/marker-link-button.tsx"
+      ]
+    },
+    "RotateCwIcon": {
+      "import": "LucideRotateCw",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideRotateCw]",
+      "template": "<svg lucideRotateCw />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/chat-demo.tsx",
+        "examples/aria/context-menu-rtl.tsx",
+        "examples/aria/message-scroller-anchoring.tsx",
+        "examples/aria/message-scroller-animation.tsx",
+        "examples/aria/message-scroller-demo.tsx",
+        "examples/aria/message-scroller-group-chat.tsx",
+        "examples/aria/message-scroller-load-history.tsx",
+        "examples/aria/message-scroller-previous-context.tsx",
+        "examples/aria/message-scroller-streaming.tsx",
+        "examples/base/ai-sdk-helper-demo.tsx",
+        "examples/base/chat-demo.tsx",
+        "examples/base/context-menu-rtl.tsx",
+        "examples/base/message-scroller-anchoring.tsx",
+        "examples/base/message-scroller-animation.tsx",
+        "examples/base/message-scroller-demo.tsx",
+        "examples/base/message-scroller-group-chat.tsx",
+        "examples/base/message-scroller-load-history.tsx",
+        "examples/base/message-scroller-previous-context.tsx",
+        "examples/base/message-scroller-streaming.tsx",
+        "examples/base/tanstack-ai-helper-demo.tsx",
+        "examples/radix/chat-demo.tsx",
+        "examples/radix/context-menu-rtl.tsx",
+        "examples/radix/message-scroller-anchoring.tsx",
+        "examples/radix/message-scroller-animation.tsx",
+        "examples/radix/message-scroller-demo.tsx",
+        "examples/radix/message-scroller-group-chat.tsx",
+        "examples/radix/message-scroller-load-history.tsx",
+        "examples/radix/message-scroller-previous-context.tsx",
+        "examples/radix/message-scroller-streaming.tsx"
+      ]
+    },
+    "RouteIcon": {
+      "import": "LucideRoute",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideRoute]",
+      "template": "<svg lucideRoute />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/plan-basic.tsx",
+        "examples/aria/plan-demo.tsx",
+        "examples/aria/plan-description.tsx",
+        "examples/base/plan-basic.tsx",
+        "examples/base/plan-demo.tsx",
+        "examples/base/plan-description.tsx",
+        "examples/radix/plan-demo.tsx",
+        "examples/radix/plan-description.tsx"
+      ]
+    },
+    "SaveIcon": {
+      "import": "LucideSave",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideSave]",
+      "template": "<svg lucideSave />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/aria/tooltip-keyboard.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/base/menubar-icons.tsx",
+        "examples/base/tooltip-keyboard.tsx",
+        "examples/radix/dropdown-menu-complex.tsx",
+        "examples/radix/menubar-icons.tsx",
+        "examples/radix/tooltip-keyboard.tsx"
+      ]
+    },
     "ScissorsIcon": {
       "import": "LucideScissors",
       "from": "@lucide/angular",
@@ -904,7 +3404,30 @@
         "examples"
       ],
       "files": [
-        "examples/dropdown-menu-example.tsx"
+        "examples/aria/command-scrollable.tsx",
+        "examples/aria/context-menu-icons.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/base/context-menu-icons.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "examples/radix/command-scrollable.tsx",
+        "examples/radix/context-menu-icons.tsx"
+      ]
+    },
+    "Search": {
+      "import": "LucideSearch",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideSearch]",
+      "template": "<svg lucideSearch />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/input-group-demo.tsx",
+        "examples/aria/input-group-rtl.tsx",
+        "examples/base/input-group-demo.tsx",
+        "examples/base/input-group-rtl.tsx",
+        "examples/radix/input-group-demo.tsx",
+        "examples/radix/input-group-rtl.tsx"
       ]
     },
     "SearchIcon": {
@@ -923,8 +3446,84 @@
         "blocks/preview/cards/icon-preview-grid.tsx",
         "blocks/preview/cards/not-found.tsx",
         "blocks/preview/cards/ui-elements.tsx",
+        "examples/aria/button-group-input.tsx",
+        "examples/aria/empty-input-group.tsx",
+        "examples/aria/input-group-icon.tsx",
+        "examples/aria/input-group-inline-start.tsx",
+        "examples/aria/input-group-kbd.tsx",
+        "examples/aria/input-group-with-addons.tsx",
+        "examples/aria/input-group-with-kbd.tsx",
+        "examples/aria/kbd-input-group.tsx",
+        "examples/aria/marker-border.tsx",
+        "examples/aria/marker-demo.tsx",
+        "examples/aria/marker-icon.tsx",
+        "examples/aria/task-basic.tsx",
+        "examples/aria/trace-description.tsx",
+        "examples/aria/trace-group.tsx",
+        "examples/aria/trace-steps.tsx",
+        "examples/base/button-group-input.tsx",
+        "examples/base/empty-input-group.tsx",
+        "examples/base/input-group-icon.tsx",
+        "examples/base/input-group-inline-start.tsx",
+        "examples/base/input-group-kbd.tsx",
+        "examples/base/input-group-with-addons.tsx",
+        "examples/base/input-group-with-kbd.tsx",
+        "examples/base/kbd-input-group.tsx",
+        "examples/base/marker-border.tsx",
+        "examples/base/marker-demo.tsx",
+        "examples/base/marker-icon.tsx",
+        "examples/base/task-basic.tsx",
+        "examples/base/trace-description.tsx",
+        "examples/base/trace-group.tsx",
+        "examples/base/trace-steps.tsx",
+        "examples/radix/button-group-input.tsx",
+        "examples/radix/empty-input-group.tsx",
+        "examples/radix/input-group-icon.tsx",
+        "examples/radix/input-group-inline-start.tsx",
+        "examples/radix/input-group-kbd.tsx",
+        "examples/radix/input-group-with-addons.tsx",
+        "examples/radix/input-group-with-kbd.tsx",
+        "examples/radix/kbd-input-group.tsx",
+        "examples/radix/marker-border.tsx",
+        "examples/radix/marker-demo.tsx",
+        "examples/radix/marker-icon.tsx",
+        "examples/radix/trace-description.tsx",
+        "examples/radix/trace-group.tsx",
+        "examples/radix/trace-steps.tsx",
         "examples/tabs-example.tsx",
         "ui/command.tsx"
+      ]
+    },
+    "SendIcon": {
+      "import": "LucideSend",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideSend]",
+      "template": "<svg lucideSend />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-controlled.tsx",
+        "examples/aria/sidebar-group-collapsible.tsx",
+        "examples/aria/sidebar-group.tsx",
+        "examples/aria/sidebar-menu-action.tsx",
+        "examples/aria/sidebar-menu-badge.tsx",
+        "examples/aria/sidebar-menu.tsx",
+        "examples/aria/sidebar-rsc.tsx",
+        "examples/base/sidebar-controlled.tsx",
+        "examples/base/sidebar-group-collapsible.tsx",
+        "examples/base/sidebar-group.tsx",
+        "examples/base/sidebar-menu-action.tsx",
+        "examples/base/sidebar-menu-badge.tsx",
+        "examples/base/sidebar-menu.tsx",
+        "examples/base/sidebar-rsc.tsx",
+        "examples/radix/sidebar-controlled.tsx",
+        "examples/radix/sidebar-group-collapsible.tsx",
+        "examples/radix/sidebar-group.tsx",
+        "examples/radix/sidebar-menu-action.tsx",
+        "examples/radix/sidebar-menu-badge.tsx",
+        "examples/radix/sidebar-menu.tsx",
+        "examples/radix/sidebar-rsc.tsx"
       ]
     },
     "ServerIcon": {
@@ -939,6 +3538,43 @@
         "blocks/preview/cards/codespaces-card.tsx"
       ]
     },
+    "Settings": {
+      "import": "LucideSettings",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideSettings]",
+      "template": "<svg lucideSettings />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/command-demo.tsx",
+        "examples/aria/command-dialog.tsx",
+        "examples/aria/command-rtl.tsx",
+        "examples/base/command-demo.tsx",
+        "examples/base/command-dialog.tsx",
+        "examples/base/command-rtl.tsx",
+        "examples/radix/command-demo.tsx",
+        "examples/radix/command-dialog.tsx",
+        "examples/radix/command-rtl.tsx"
+      ]
+    },
+    "Settings2": {
+      "import": "LucideSettings2",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideSettings2]",
+      "template": "<svg lucideSettings2 />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
+      ]
+    },
     "SettingsIcon": {
       "import": "LucideSettings",
       "from": "@lucide/angular",
@@ -950,7 +3586,27 @@
       ],
       "files": [
         "blocks/preview/cards/icon-preview-grid.tsx",
+        "examples/aria/command-groups.tsx",
+        "examples/aria/command-scrollable.tsx",
+        "examples/aria/command-shortcuts.tsx",
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/aria/dropdown-menu-icons.tsx",
+        "examples/aria/dropdown-menu-rtl.tsx",
+        "examples/base/command-groups.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/base/command-shortcuts.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/base/dropdown-menu-icons.tsx",
+        "examples/base/dropdown-menu-rtl.tsx",
+        "examples/base/menubar-icons.tsx",
         "examples/dropdown-menu-example.tsx",
+        "examples/radix/command-groups.tsx",
+        "examples/radix/command-scrollable.tsx",
+        "examples/radix/command-shortcuts.tsx",
+        "examples/radix/dropdown-menu-complex.tsx",
+        "examples/radix/dropdown-menu-icons.tsx",
+        "examples/radix/dropdown-menu-rtl.tsx",
+        "examples/radix/menubar-icons.tsx",
         "examples/tabs-example.tsx"
       ]
     },
@@ -966,7 +3622,31 @@
       "files": [
         "blocks/preview/cards/codespaces-card.tsx",
         "blocks/preview/cards/icon-preview-grid.tsx",
-        "examples/dropdown-menu-example.tsx"
+        "examples/aria/button-group-dropdown.tsx",
+        "examples/aria/context-menu-destructive.tsx",
+        "examples/aria/dropdown-menu-destructive.tsx",
+        "examples/base/button-group-dropdown.tsx",
+        "examples/base/context-menu-destructive.tsx",
+        "examples/base/dropdown-menu-destructive.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "examples/radix/button-group-dropdown.tsx",
+        "examples/radix/context-menu-destructive.tsx",
+        "examples/radix/dropdown-menu-destructive.tsx"
+      ]
+    },
+    "ShieldAlertIcon": {
+      "import": "LucideShieldExclamationPoint",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideShieldExclamationPoint]",
+      "template": "<svg lucideShieldExclamationPoint />",
+      "renamedFrom": "LucideShieldAlert",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/item-icon.tsx",
+        "examples/base/item-icon.tsx",
+        "examples/radix/item-icon.tsx"
       ]
     },
     "ShieldIcon": {
@@ -975,10 +3655,14 @@
       "selector": "svg[lucideShield]",
       "template": "<svg lucideShield />",
       "usedIn": [
-        "blocks"
+        "blocks",
+        "examples"
       ],
       "files": [
-        "blocks/preview-02/cards/sidebar-nav.tsx"
+        "blocks/preview-02/cards/sidebar-nav.tsx",
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/radix/dropdown-menu-complex.tsx"
       ]
     },
     "ShoppingBagIcon": {
@@ -1005,16 +3689,155 @@
         "blocks/preview-02/cards/recent-transactions.tsx"
       ]
     },
+    "Smile": {
+      "import": "LucideFaceSlightlySmiling",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideFaceSlightlySmiling]",
+      "template": "<svg lucideFaceSlightlySmiling />",
+      "renamedFrom": "LucideSmile",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/command-demo.tsx",
+        "examples/aria/command-dialog.tsx",
+        "examples/aria/command-rtl.tsx",
+        "examples/base/command-demo.tsx",
+        "examples/base/command-dialog.tsx",
+        "examples/base/command-rtl.tsx",
+        "examples/radix/command-demo.tsx",
+        "examples/radix/command-dialog.tsx",
+        "examples/radix/command-rtl.tsx"
+      ]
+    },
+    "SmileIcon": {
+      "import": "LucideFaceSlightlySmiling",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideFaceSlightlySmiling]",
+      "template": "<svg lucideFaceSlightlySmiling />",
+      "renamedFrom": "LucideSmile",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/command-groups.tsx",
+        "examples/base/command-groups.tsx",
+        "examples/radix/command-groups.tsx"
+      ]
+    },
+    "Sparkles": {
+      "import": "LucideSparkles",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideSparkles]",
+      "template": "<svg lucideSparkles />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
+      ]
+    },
+    "SparklesIcon": {
+      "import": "LucideSparkles",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideSparkles]",
+      "template": "<svg lucideSparkles />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/input-group-with-kbd.tsx",
+        "examples/base/input-group-with-kbd.tsx",
+        "examples/radix/input-group-with-kbd.tsx"
+      ]
+    },
+    "SquareTerminal": {
+      "import": "LucideSquareTerminal",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideSquareTerminal]",
+      "template": "<svg lucideSquareTerminal />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
+      ]
+    },
+    "StarIcon": {
+      "import": "LucideStar",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideStar]",
+      "template": "<svg lucideStar />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/input-group-icon.tsx",
+        "examples/aria/input-group-with-addons.tsx",
+        "examples/aria/input-group-with-tooltip.tsx",
+        "examples/base/input-group-icon.tsx",
+        "examples/base/input-group-with-addons.tsx",
+        "examples/base/input-group-with-tooltip.tsx",
+        "examples/radix/input-group-icon.tsx",
+        "examples/radix/input-group-with-addons.tsx",
+        "examples/radix/input-group-with-tooltip.tsx"
+      ]
+    },
     "SunIcon": {
       "import": "LucideSun",
       "from": "@lucide/angular",
       "selector": "svg[lucideSun]",
       "template": "<svg lucideSun />",
       "usedIn": [
-        "blocks"
+        "blocks",
+        "examples"
       ],
       "files": [
-        "blocks/preview-02/cards/kitchen-island.tsx"
+        "blocks/preview-02/cards/kitchen-island.tsx",
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/radix/dropdown-menu-complex.tsx"
+      ]
+    },
+    "TableIcon": {
+      "import": "LucideTable",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideTable]",
+      "template": "<svg lucideTable />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/attachment-group.tsx",
+        "examples/base/attachment-group.tsx",
+        "examples/radix/attachment-group.tsx"
+      ]
+    },
+    "TagIcon": {
+      "import": "LucideTag",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideTag]",
+      "template": "<svg lucideTag />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/button-group-demo.tsx",
+        "examples/aria/button-group-rtl.tsx",
+        "examples/base/button-group-demo.tsx",
+        "examples/base/button-group-rtl.tsx",
+        "examples/radix/button-group-demo.tsx",
+        "examples/radix/button-group-rtl.tsx"
       ]
     },
     "TargetIcon": {
@@ -1029,16 +3852,106 @@
         "blocks/preview-02/cards/sidebar-nav.tsx"
       ]
     },
+    "TelescopeIcon": {
+      "import": "LucideTelescope",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideTelescope]",
+      "template": "<svg lucideTelescope />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/chat-demo.tsx",
+        "examples/aria/message-scroller-demo.tsx",
+        "examples/aria/message-scroller-previous-context.tsx",
+        "examples/aria/message-scroller-streaming.tsx",
+        "examples/base/ai-sdk-helper-demo.tsx",
+        "examples/base/chat-demo.tsx",
+        "examples/base/message-scroller-demo.tsx",
+        "examples/base/message-scroller-previous-context.tsx",
+        "examples/base/message-scroller-streaming.tsx",
+        "examples/base/tanstack-ai-helper-demo.tsx",
+        "examples/radix/chat-demo.tsx",
+        "examples/radix/message-scroller-demo.tsx",
+        "examples/radix/message-scroller-previous-context.tsx",
+        "examples/radix/message-scroller-streaming.tsx"
+      ]
+    },
     "TerminalIcon": {
       "import": "LucideTerminal",
       "from": "@lucide/angular",
       "selector": "svg[lucideTerminal]",
       "template": "<svg lucideTerminal />",
       "usedIn": [
-        "blocks"
+        "blocks",
+        "examples"
       ],
       "files": [
-        "blocks/preview/cards/codespaces-card.tsx"
+        "blocks/preview/cards/codespaces-card.tsx",
+        "examples/aria/chat-demo.tsx",
+        "examples/aria/code-block-actions.tsx",
+        "examples/aria/code-block-ansi.tsx",
+        "examples/aria/code-block-header.tsx",
+        "examples/aria/code-block-rtl.tsx",
+        "examples/aria/code-block-size.tsx",
+        "examples/aria/code-block-trace.tsx",
+        "examples/aria/confirmation-demo.tsx",
+        "examples/aria/stack-trace-demo.tsx",
+        "examples/aria/terminal-basic.tsx",
+        "examples/aria/terminal-demo.tsx",
+        "examples/aria/terminal-error.tsx",
+        "examples/aria/tool-approval.tsx",
+        "examples/aria/tool-basic.tsx",
+        "examples/aria/tool-demo.tsx",
+        "examples/aria/tool-states.tsx",
+        "examples/aria/trace-collapsible.tsx",
+        "examples/aria/trace-description.tsx",
+        "examples/aria/trace-group.tsx",
+        "examples/aria/trace-open.tsx",
+        "examples/aria/trace-tool-calls.tsx",
+        "examples/aria/trace-turn.tsx",
+        "examples/base/chat-demo.tsx",
+        "examples/base/code-block-actions.tsx",
+        "examples/base/code-block-ansi.tsx",
+        "examples/base/code-block-header.tsx",
+        "examples/base/code-block-rtl.tsx",
+        "examples/base/code-block-size.tsx",
+        "examples/base/code-block-trace.tsx",
+        "examples/base/confirmation-demo.tsx",
+        "examples/base/stack-trace-demo.tsx",
+        "examples/base/terminal-basic.tsx",
+        "examples/base/terminal-demo.tsx",
+        "examples/base/terminal-error.tsx",
+        "examples/base/tool-approval.tsx",
+        "examples/base/tool-basic.tsx",
+        "examples/base/tool-demo.tsx",
+        "examples/base/tool-states.tsx",
+        "examples/base/trace-collapsible.tsx",
+        "examples/base/trace-description.tsx",
+        "examples/base/trace-group.tsx",
+        "examples/base/trace-open.tsx",
+        "examples/base/trace-tool-calls.tsx",
+        "examples/base/trace-turn.tsx",
+        "examples/radix/chat-demo.tsx",
+        "examples/radix/code-block-actions.tsx",
+        "examples/radix/code-block-ansi.tsx",
+        "examples/radix/code-block-header.tsx",
+        "examples/radix/code-block-rtl.tsx",
+        "examples/radix/code-block-size.tsx",
+        "examples/radix/code-block-trace.tsx",
+        "examples/radix/confirmation-demo.tsx",
+        "examples/radix/stack-trace-demo.tsx",
+        "examples/radix/terminal-demo.tsx",
+        "examples/radix/terminal-error.tsx",
+        "examples/radix/tool-approval.tsx",
+        "examples/radix/tool-demo.tsx",
+        "examples/radix/tool-states.tsx",
+        "examples/radix/trace-collapsible.tsx",
+        "examples/radix/trace-description.tsx",
+        "examples/radix/trace-group.tsx",
+        "examples/radix/trace-open.tsx",
+        "examples/radix/trace-tool-calls.tsx",
+        "examples/radix/trace-turn.tsx"
       ]
     },
     "ThermometerIcon": {
@@ -1053,6 +3966,40 @@
         "blocks/preview-02/cards/kitchen-island.tsx"
       ]
     },
+    "ThumbsDownIcon": {
+      "import": "LucideThumbsDown",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideThumbsDown]",
+      "template": "<svg lucideThumbsDown />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/message-actions.tsx",
+        "examples/aria/message-pattern.tsx",
+        "examples/base/message-actions.tsx",
+        "examples/base/message-pattern.tsx",
+        "examples/radix/message-actions.tsx",
+        "examples/radix/message-pattern.tsx"
+      ]
+    },
+    "ThumbsUpIcon": {
+      "import": "LucideThumbsUp",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideThumbsUp]",
+      "template": "<svg lucideThumbsUp />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/message-actions.tsx",
+        "examples/aria/message-pattern.tsx",
+        "examples/base/message-actions.tsx",
+        "examples/base/message-pattern.tsx",
+        "examples/radix/message-actions.tsx",
+        "examples/radix/message-pattern.tsx"
+      ]
+    },
     "TimerIcon": {
       "import": "LucideTimer",
       "from": "@lucide/angular",
@@ -1063,6 +4010,45 @@
       ],
       "files": [
         "blocks/preview-02/cards/kitchen-island.tsx"
+      ]
+    },
+    "Trash2": {
+      "import": "LucideTrash",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideTrash]",
+      "template": "<svg lucideTrash />",
+      "renamedFrom": "LucideTrash2",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/sidebar-demo.tsx",
+        "examples/aria/sidebar-rtl.tsx",
+        "examples/base/sidebar-demo.tsx",
+        "examples/base/sidebar-rtl.tsx",
+        "examples/radix/sidebar-demo.tsx",
+        "examples/radix/sidebar-rtl.tsx"
+      ]
+    },
+    "Trash2Icon": {
+      "import": "LucideTrash",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideTrash]",
+      "template": "<svg lucideTrash />",
+      "renamedFrom": "LucideTrash2",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/alert-dialog-destructive.tsx",
+        "examples/aria/button-group-demo.tsx",
+        "examples/aria/button-group-rtl.tsx",
+        "examples/base/alert-dialog-destructive.tsx",
+        "examples/base/button-group-demo.tsx",
+        "examples/base/button-group-rtl.tsx",
+        "examples/radix/alert-dialog-destructive.tsx",
+        "examples/radix/button-group-demo.tsx",
+        "examples/radix/button-group-rtl.tsx"
       ]
     },
     "TrashIcon": {
@@ -1076,7 +4062,27 @@
       ],
       "files": [
         "blocks/preview/cards/icon-preview-grid.tsx",
-        "examples/dropdown-menu-example.tsx"
+        "examples/aria/button-group-dropdown.tsx",
+        "examples/aria/command-scrollable.tsx",
+        "examples/aria/context-menu-destructive.tsx",
+        "examples/aria/context-menu-icons.tsx",
+        "examples/aria/dropdown-menu-destructive.tsx",
+        "examples/aria/input-group-with-buttons.tsx",
+        "examples/base/button-group-dropdown.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/base/context-menu-destructive.tsx",
+        "examples/base/context-menu-icons.tsx",
+        "examples/base/dropdown-menu-destructive.tsx",
+        "examples/base/input-group-with-buttons.tsx",
+        "examples/base/menubar-icons.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "examples/radix/button-group-dropdown.tsx",
+        "examples/radix/command-scrollable.tsx",
+        "examples/radix/context-menu-destructive.tsx",
+        "examples/radix/context-menu-icons.tsx",
+        "examples/radix/dropdown-menu-destructive.tsx",
+        "examples/radix/input-group-with-buttons.tsx",
+        "examples/radix/menubar-icons.tsx"
       ]
     },
     "TrendingUpIcon": {
@@ -1116,6 +4122,37 @@
         "blocks/preview-02/cards/recent-transactions.tsx"
       ]
     },
+    "Underline": {
+      "import": "LucideUnderline",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideUnderline]",
+      "template": "<svg lucideUnderline />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/toggle-group-demo.tsx",
+        "examples/aria/toggle-group-disabled.tsx",
+        "examples/base/toggle-group-demo.tsx",
+        "examples/base/toggle-group-disabled.tsx",
+        "examples/radix/toggle-group-demo.tsx",
+        "examples/radix/toggle-group-disabled.tsx"
+      ]
+    },
+    "UnderlineIcon": {
+      "import": "LucideUnderline",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideUnderline]",
+      "template": "<svg lucideUnderline />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/toggle-group-vertical.tsx",
+        "examples/base/toggle-group-vertical.tsx",
+        "examples/radix/toggle-group-vertical.tsx"
+      ]
+    },
     "UploadCloudIcon": {
       "import": "LucideCloudUpload",
       "from": "@lucide/angular",
@@ -1129,6 +4166,26 @@
         "blocks/preview/cards/file-upload.tsx"
       ]
     },
+    "User": {
+      "import": "LucideUser",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideUser]",
+      "template": "<svg lucideUser />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/command-demo.tsx",
+        "examples/aria/command-dialog.tsx",
+        "examples/aria/command-rtl.tsx",
+        "examples/base/command-demo.tsx",
+        "examples/base/command-dialog.tsx",
+        "examples/base/command-rtl.tsx",
+        "examples/radix/command-demo.tsx",
+        "examples/radix/command-dialog.tsx",
+        "examples/radix/command-rtl.tsx"
+      ]
+    },
     "UserIcon": {
       "import": "LucideUser",
       "from": "@lucide/angular",
@@ -1140,7 +4197,39 @@
       ],
       "files": [
         "blocks/preview-02/cards/sidebar-nav.tsx",
-        "examples/dropdown-menu-example.tsx"
+        "examples/aria/command-groups.tsx",
+        "examples/aria/command-scrollable.tsx",
+        "examples/aria/command-shortcuts.tsx",
+        "examples/aria/dropdown-menu-complex.tsx",
+        "examples/aria/dropdown-menu-icons.tsx",
+        "examples/aria/dropdown-menu-rtl.tsx",
+        "examples/base/command-groups.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/base/command-shortcuts.tsx",
+        "examples/base/dropdown-menu-complex.tsx",
+        "examples/base/dropdown-menu-icons.tsx",
+        "examples/base/dropdown-menu-rtl.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "examples/radix/command-groups.tsx",
+        "examples/radix/command-scrollable.tsx",
+        "examples/radix/command-shortcuts.tsx",
+        "examples/radix/dropdown-menu-complex.tsx",
+        "examples/radix/dropdown-menu-icons.tsx",
+        "examples/radix/dropdown-menu-rtl.tsx"
+      ]
+    },
+    "UserRoundXIcon": {
+      "import": "LucideUserRoundX",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideUserRoundX]",
+      "template": "<svg lucideUserRoundX />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/button-group-dropdown.tsx",
+        "examples/base/button-group-dropdown.tsx",
+        "examples/radix/button-group-dropdown.tsx"
       ]
     },
     "UsersIcon": {
@@ -1167,6 +4256,20 @@
         "blocks/preview-02/cards/kitchen-island.tsx"
       ]
     },
+    "VolumeOffIcon": {
+      "import": "LucideVolumeOff",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideVolumeOff]",
+      "template": "<svg lucideVolumeOff />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/button-group-dropdown.tsx",
+        "examples/base/button-group-dropdown.tsx",
+        "examples/radix/button-group-dropdown.tsx"
+      ]
+    },
     "WalletIcon": {
       "import": "LucideWallet",
       "from": "@lucide/angular",
@@ -1179,7 +4282,28 @@
       "files": [
         "blocks/preview-02/cards/recent-transactions.tsx",
         "blocks/preview-02/cards/sidebar-nav.tsx",
-        "examples/dropdown-menu-example.tsx"
+        "examples/aria/dropdown-menu-radio-icons.tsx",
+        "examples/base/dropdown-menu-radio-icons.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "examples/radix/dropdown-menu-radio-icons.tsx"
+      ]
+    },
+    "WrapTextIcon": {
+      "import": "LucideTextWrap",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideTextWrap]",
+      "template": "<svg lucideTextWrap />",
+      "renamedFrom": "LucideWrapText",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/code-block-actions.tsx",
+        "examples/aria/code-block-demo.tsx",
+        "examples/base/code-block-actions.tsx",
+        "examples/base/code-block-demo.tsx",
+        "examples/radix/code-block-actions.tsx",
+        "examples/radix/code-block-demo.tsx"
       ]
     },
     "XIcon": {
@@ -1189,6 +4313,7 @@
       "template": "<svg lucideX />",
       "usedIn": [
         "blocks",
+        "examples",
         "ui"
       ],
       "files": [
@@ -1197,6 +4322,32 @@
         "blocks/preview-02/cards/preferences.tsx",
         "blocks/preview-02/cards/receiving-method.tsx",
         "blocks/preview-02/cards/transfer-funds.tsx",
+        "examples/aria/attachment-demo.tsx",
+        "examples/aria/attachment-group.tsx",
+        "examples/aria/attachment-image.tsx",
+        "examples/aria/attachment-states.tsx",
+        "examples/aria/attachment-trigger.tsx",
+        "examples/aria/prompt-input-demo.tsx",
+        "examples/aria/test-results-basic.tsx",
+        "examples/aria/test-results-demo.tsx",
+        "examples/aria/test-results-suites.tsx",
+        "examples/base/attachment-demo.tsx",
+        "examples/base/attachment-group.tsx",
+        "examples/base/attachment-image.tsx",
+        "examples/base/attachment-states.tsx",
+        "examples/base/attachment-trigger.tsx",
+        "examples/base/prompt-input-demo.tsx",
+        "examples/base/test-results-basic.tsx",
+        "examples/base/test-results-demo.tsx",
+        "examples/base/test-results-suites.tsx",
+        "examples/radix/attachment-demo.tsx",
+        "examples/radix/attachment-group.tsx",
+        "examples/radix/attachment-image.tsx",
+        "examples/radix/attachment-states.tsx",
+        "examples/radix/attachment-trigger.tsx",
+        "examples/radix/prompt-input-demo.tsx",
+        "examples/radix/test-results-demo.tsx",
+        "examples/radix/test-results-suites.tsx",
         "ui/combobox.tsx",
         "ui/dialog.tsx",
         "ui/sheet.tsx",
@@ -1213,6 +4364,34 @@
       ],
       "files": [
         "blocks/preview/cards/codespaces-card.tsx"
+      ]
+    },
+    "ZoomInIcon": {
+      "import": "LucideZoomIn",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideZoomIn]",
+      "template": "<svg lucideZoomIn />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/command-scrollable.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/radix/command-scrollable.tsx"
+      ]
+    },
+    "ZoomOutIcon": {
+      "import": "LucideZoomOut",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideZoomOut]",
+      "template": "<svg lucideZoomOut />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/aria/command-scrollable.tsx",
+        "examples/base/command-scrollable.tsx",
+        "examples/radix/command-scrollable.tsx"
       ]
     }
   }

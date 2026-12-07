@@ -139,11 +139,8 @@ export interface AgentReadyMeta {
   readonly summary: string;
   /** Failures the rule found. A passing test has them only when each is recorded. */
   readonly failures?: readonly string[];
-  /**
-   * The ui-sdk parts of the demo and of the lab, for the check that a component's own parts reached
-   * the bridge. Named for the demo because scripts/verify.ts reads this key.
-   */
-  readonly demoParts?: readonly BoundPart[];
+  /** The ui-sdk parts of the demo and of the lab, for the check that a component's own parts reached the bridge. */
+  readonly parts?: readonly BoundPart[];
 }
 
 /**

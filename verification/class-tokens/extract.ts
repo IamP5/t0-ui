@@ -288,7 +288,9 @@ class Reader {
     const found = ts.isIdentifier(target) ? this.resolve(target.text, target) : undefined;
     if (found === 'import' || found === 'runtime') return;
     const init = found && ts.isVariableDeclaration(found) ? found.initializer : undefined;
-    const object = init && (ts.isAsExpression(init) || ts.isSatisfiesExpression(init)) ? init.expression : init;
+    // `{…} as const satisfies T` and `{…} satisfies T as const` wrap the object twice.
+    let object = init;
+    while (object && (ts.isAsExpression(object) || ts.isSatisfiesExpression(object))) object = object.expression;
     if (!object || !ts.isObjectLiteralExpression(object))
       return this.miss(this.file, this.text, origin.getStart(), origin.getText(), 'reads a property of something that is not a top-level object of class strings');
     for (const member of object.properties) {

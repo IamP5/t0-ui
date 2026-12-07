@@ -1,0 +1,4 @@
+{
+  "title": "Avatar",
+  "description": "An image of a person or a team, with a fallback while it loads or when it fails, a status badge and a stacked group."
+}

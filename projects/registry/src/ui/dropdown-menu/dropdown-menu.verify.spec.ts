@@ -20,7 +20,7 @@ import { settle } from '@ui-sdk/core/testing';
 import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
 import { cn } from '@/lib/utils';
 import { click, clickOutside, explore, press, type Model, type Step } from '../../../testing/explore';
-import { focusStaysInTheOpenMenu, isHidden, MENU } from '../../../testing/invariants';
+import { aKeyThatClosesAMenuReturnsFocus, focusStaysInTheOpenMenu, isHidden, MENU } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withoutHostDirective, withoutInput, type Mounted } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
@@ -495,6 +495,39 @@ describe('Dropdown menu rules: K4', () => {
     const Broken = forkPart(MenuSubTrigger, withoutHostDirective(MenuSubTriggerPrimitive));
     const result = await explore({ ...exploration(swap(imports, MenuSubTrigger, Broken)), model });
     catches(task, result, /reference model: the model expects \{"open":true,"submenu":(true|false),"focus":"(Find|Replace)"/);
+  }, EXPLORE_MS);
+
+  // MENU finds the trigger of a menu by `aria-controls`, and checks nothing for a menu no trigger
+  // names. This confirms that the real parts name both menus, so the focus-return check runs.
+  it('names each open menu in the aria-controls of its trigger, which is how MENU finds the trigger', async () => {
+    await mount(fixture, imports);
+    const body = document.body;
+    const edit = control('Edit')(body) as HTMLElement;
+    edit.click();
+    await settle();
+    const find = control('Find')(body) as HTMLElement;
+    find.click();
+    await settle();
+    const [root, sub] = [rootMenu(body)!, subMenu(body)!];
+    expect([root.id, sub.id].every(Boolean)).toBe(true);
+    expect(edit.getAttribute('aria-controls')).toBe(root.id);
+    expect(find.getAttribute('aria-controls')).toBe(sub.id);
+    expect(aKeyThatClosesAMenuReturnsFocus.before!(body)).toEqual([
+      { menu: root, trigger: edit },
+      { menu: sub, trigger: find },
+    ]);
+  });
+
+  // No model here, so only an invariant can report the break. ui-sdk's popup docs say where focus
+  // goes when the trigger cannot take it: to the nearest focusable element after it, here "After".
+  it('catches a broken focus return: a MenuTrigger that gives focus away as soon as it gets it', async ({ task }) => {
+    const Broken = forkPart(MenuTrigger, withHost('(focus)', '$event.target.blur()'));
+    const result = await explore(exploration(swap(imports, MenuTrigger, Broken)));
+    catches(
+      task,
+      result,
+      /^a key that closes a menu returns focus to its trigger: press Escape closed menu-content, and focus is on button "After", not on its trigger menu-trigger "Edit"/,
+    );
   }, EXPLORE_MS);
 
   // The known focus loss, a finding about @ui-sdk/angular 0.1.0-beta.24 and not about these parts.
