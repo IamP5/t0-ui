@@ -113,6 +113,42 @@ describe('Dialog', () => {
     expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
   });
 
+  it('names the built-in close button with text and hides its icon', async () => {
+    const user = userEvent.setup();
+    await render(profile(), { imports });
+    await user.click(screen.getByRole('button', { name: 'Edit profile' }));
+    const close = screen.getByRole('button', { name: 'Close' });
+    expect(close).toHaveClass('absolute', 'top-2', 'right-2');
+    expect(close.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('draws a Close button in the footer only with showCloseButton, after the footer content', async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    await render(
+      `<ng-container t0Dialog (beforeOpenChange)="change($event.value, $event.reason)">
+        <button t0DialogTrigger>Open</button>
+        <div t0DialogContent [showCloseButton]="false">
+          <h2 t0DialogTitle>T</h2>
+          <div t0DialogFooter data-testid="plain"><button t0Button>Keep</button></div>
+          <div t0DialogFooter data-testid="closing" showCloseButton><button t0Button>Apply</button></div>
+        </div>
+      </ng-container>`,
+      { imports, componentProperties: { change } },
+    );
+    const trigger = screen.getByRole('button', { name: 'Open' });
+    await user.click(trigger);
+    expect(screen.getByTestId('plain').querySelectorAll('button')).toHaveLength(1);
+    const close = screen.getByRole('button', { name: 'Close' });
+    expect(screen.getByTestId('closing').lastElementChild).toBe(close);
+    expect(close).toHaveClass('border-border');
+
+    await user.click(close);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(change).toHaveBeenLastCalledWith(false, 'close-press');
+    expect(trigger).toHaveFocus();
+  });
+
   it('lets a user class win over the content class', async () => {
     const user = userEvent.setup();
     await render(profile('class="p-6 sm:max-w-lg"'), { imports });
@@ -240,20 +276,48 @@ describe('Dialog', () => {
     }
   });
 
-  it('lets an agent open it and press Save changes', async () => {
-    await render(profile(), { imports });
-    const entries = agent
-      .snapshot()
-      .filter((entry) => !entry.offPage && !summaries.includes(entry.component));
-    for (const entry of entries) {
+  it('lets an agent open it, close it and press each of its buttons', async () => {
+    const change = vi.fn();
+    await render(
+      `<ng-container t0Dialog (beforeOpenChange)="change($event.value, $event.reason, $event.source, $event.returnValue)">
+        <button t0DialogTrigger>Edit profile</button>
+        <div t0DialogBackdrop></div>
+        <div t0DialogContent>
+          <h2 t0DialogTitle>Profile</h2>
+          <div t0DialogFooter showCloseButton>
+            <button t0DialogClose>Cancel</button>
+            <button t0DialogClose value="save">Save changes</button>
+          </div>
+        </div>
+      </ng-container>`,
+      { imports, componentProperties: { change } },
+    );
+    const entries = () =>
+      agent.snapshot().filter((entry) => !entry.offPage && !summaries.includes(entry.component));
+    for (const entry of entries()) {
       expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy();
     }
-    expect(entries.map((entry) => entry.label)).toContain('Edit profile');
+    expect(entries().map((entry) => [entry.component, entry.label, entry['open']])).toEqual([
+      ['dialog', 'Edit profile', false],
+    ]);
 
-    const result = await agent.act({
-      steps: [{ ref: 'Edit profile', action: 'press', args: ['Save changes'] }],
-    });
-    expect(result.ok, result.error?.message).toBe(true);
+    const act = async (action: string, ...args: unknown[]) => {
+      const result = await agent.act({ steps: [{ ref: entries()[0]!.ref, action, args }] });
+      expect(result.ok, result.error?.message).toBe(true);
+    };
+    await act('setOpen', true);
+    expect(screen.getByRole('dialog', { name: 'Profile' })).toBeInTheDocument();
+    expect(change).toHaveBeenLastCalledWith(true, 'imperative', 'agent', undefined);
+    // Open, the dialog answers to its title, as the agent-ready guide says.
+    expect(entries().map((entry) => entry.label)).toEqual(['Profile']);
+    await act('setOpen', false);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // A press by a button's text opens the closed dialog to find the button.
+    for (const [name, value] of [['Cancel', undefined], ['Save changes', 'save']] as const) {
+      await act('press', name);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(change).toHaveBeenLastCalledWith(false, 'close-press', 'agent', value);
+    }
   });
 });

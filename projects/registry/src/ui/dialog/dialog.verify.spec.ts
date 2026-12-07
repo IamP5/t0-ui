@@ -7,7 +7,7 @@
 // K4 property: from the first render, every state the steps below can reach agrees with the
 // reference model `model`, and the invariants hold in each. Harm: a keyboard user is trapped
 // outside the dialog, loses focus when it closes, or cannot close it.
-// K4 scope: one dialog with a read-only field and three closing buttons, in jsdom. Not covered:
+// K4 scope: one dialog with a read-only field and four closing buttons, in jsdom. Not covered:
 // nested dialogs, `modal="trap-focus"` and `false`, a controlled `open`, typing, scroll lock, the
 // backdrop really covering the page (the trigger is clicked only while the dialog is closed).
 import {
@@ -61,9 +61,9 @@ const contentTemplate = ({ showCloseButton, userClass }: Combination<typeof cont
         <h2 t0DialogTitle>Profile</h2>
         <p t0DialogDescription>Change your details.</p>
       </div>
-      <div t0DialogFooter><button t0DialogClose>Cancel</button></div>
     </div>
   </ng-container>`;
+const CONTENT_CLOSE = '[data-slot="dialog-content"] > [data-slot="dialog-close"]';
 const contentParts = ({ showCloseButton = true, userClass }: Combination<typeof contentAxes>): PartContract[] => [
   {
     part: 'DialogContent',
@@ -75,12 +75,57 @@ const contentParts = ({ showCloseButton = true, userClass }: Combination<typeof 
     classes: userClass ? ['bg-popover', 'p-6'] : ['bg-popover', 'p-4'],
     absent: userClass ? ['p-4'] : [],
   },
-  { part: 'DialogContent close button', selector: 'button[aria-label="Close"]', count: showCloseButton ? 1 : 0, role: 'button', name: 'Close', slot: 'dialog-close' },
-  { part: 'DialogBackdrop', selector: '[data-slot="dialog-backdrop"]', slot: 'dialog-backdrop', attributes: { hidden: null } },
-  { part: 'DialogHeader', selector: '[data-slot="dialog-header"]', slot: 'dialog-header' },
-  { part: 'DialogTitle', selector: '[data-slot="dialog-title"]', role: 'heading', name: 'Profile', slot: 'dialog-title' },
-  { part: 'DialogDescription', selector: '[data-slot="dialog-description"]', slot: 'dialog-description' },
-  { part: 'DialogFooter', selector: '[data-slot="dialog-footer"]', slot: 'dialog-footer' },
+  {
+    part: 'DialogContent close button',
+    selector: CONTENT_CLOSE,
+    count: showCloseButton ? 1 : 0,
+    role: 'button',
+    name: 'Close',
+    slot: 'dialog-close',
+    classes: cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'absolute top-2 right-2').split(' '),
+  },
+  { part: 'DialogContent close icon', selector: `${CONTENT_CLOSE} > svg`, count: showCloseButton ? 1 : 0, attributes: { 'aria-hidden': 'true' } },
+  { part: 'DialogBackdrop', selector: '[data-slot="dialog-backdrop"]', slot: 'dialog-backdrop', attributes: { hidden: null }, classes: ['fixed', 'inset-0', 'bg-black/10'] },
+  { part: 'DialogHeader', selector: '[data-slot="dialog-header"]', slot: 'dialog-header', classes: ['flex', 'flex-col', 'gap-2'] },
+  {
+    part: 'DialogTitle',
+    selector: '[data-slot="dialog-title"]',
+    role: 'heading',
+    name: 'Profile',
+    slot: 'dialog-title',
+    classes: ['font-heading', 'text-base', 'leading-none', 'font-medium'],
+  },
+  { part: 'DialogDescription', selector: '[data-slot="dialog-description"]', slot: 'dialog-description', classes: ['text-sm', 'text-muted-foreground'] },
+];
+
+// DialogFooter draws its own Close button only when asked, after what the app puts in it.
+const footerAxes = { showCloseButton: [undefined, true, false], userClass: [undefined, 'p-6'] } as const;
+const FOOTER_CLOSE = '[data-slot="dialog-footer"] > [data-slot="dialog-close"]:last-child';
+const footerTemplate = ({ showCloseButton, userClass }: Combination<typeof footerAxes>) => `
+  <ng-container t0Dialog [defaultOpen]="true">
+    <button t0DialogTrigger>Edit profile</button>
+    <div t0DialogContent [showCloseButton]="false">
+      <h2 t0DialogTitle>Profile</h2>
+      <div t0DialogFooter ${attrs({ showCloseButton, class: userClass })}><button t0Button>Save changes</button></div>
+    </div>
+  </ng-container>`;
+const footerParts = ({ showCloseButton = false, userClass }: Combination<typeof footerAxes>): PartContract[] => [
+  {
+    part: 'DialogFooter',
+    selector: '[data-slot="dialog-footer"]',
+    slot: 'dialog-footer',
+    classes: ['flex', 'flex-col-reverse', 'gap-2', 'border-t', 'bg-muted/50', 'sm:flex-row', 'sm:justify-end', userClass ?? 'p-4'],
+    absent: userClass ? ['p-4'] : [],
+  },
+  {
+    part: 'DialogFooter close button',
+    selector: FOOTER_CLOSE,
+    count: showCloseButton ? 1 : 0,
+    role: 'button',
+    name: 'Close',
+    slot: 'dialog-close',
+    classes: buttonVariants({ variant: 'outline' }).split(' '),
+  },
 ];
 
 // DialogTrigger and DialogClose take the Button look only when they name a variant.
@@ -144,7 +189,26 @@ describe('Dialog rules: K3', () => {
       template: contentTemplate,
       parts: contentParts,
     });
-    catches(task, result, /showCloseButton=false, .*1 elements match button\[aria-label="Close"\], expected 0/);
+    catches(task, result, /DialogContent close button \[showCloseButton=false, .*1 elements match .*, expected 0/);
+  });
+
+  it('K3: DialogFooter holds its contract for every combination of inputs', async ({ task }) => {
+    holds(task, await checkVariants({ component: 'dialog', axes: footerAxes, imports, template: footerTemplate, parts: footerParts }));
+  });
+
+  it('catches a broken footer input: a DialogFooter that never draws its Close button', async ({ task }) => {
+    const Broken = forkPart(
+      DialogFooter,
+      withTemplate((template) => template.replace('@if (showCloseButton())', '@if (false)')),
+    );
+    const result = await checkVariants({
+      component: 'dialog',
+      axes: footerAxes,
+      imports: swap(imports, DialogFooter, Broken),
+      template: footerTemplate,
+      parts: footerParts,
+    });
+    catches(task, result, /DialogFooter close button \[showCloseButton=true, .*0 elements match .*, expected 1/);
   });
 });
 
@@ -161,7 +225,7 @@ const fixture = `
         <p t0DialogDescription>Change your details.</p>
       </div>
       <input aria-label="Name" readonly />
-      <div t0DialogFooter>
+      <div t0DialogFooter showCloseButton>
         <button t0DialogClose>Cancel</button>
         <button t0DialogClose value="save">Save changes</button>
       </div>
@@ -169,7 +233,11 @@ const fixture = `
   </ng-container>
   <button>After</button>`;
 
-const labelOf = (element: Element) => element.getAttribute('aria-label') ?? element.textContent?.trim() ?? '';
+// Two buttons are named Close: the one the content draws and the one the footer draws.
+const labelOf = (element: Element) => {
+  const label = element.getAttribute('aria-label') ?? element.textContent?.trim() ?? '';
+  return label === 'Close' && element.matches('[data-slot="dialog-footer"] > *') ? 'Footer close' : label;
+};
 const control = (name: string) => (body: HTMLElement) =>
   [...body.querySelectorAll('button, input')].find((element) => labelOf(element) === name);
 const content = (body: HTMLElement) => body.querySelector('[data-slot="dialog-content"]');
@@ -188,6 +256,7 @@ const steps = [
   click('the trigger', (body) => (isOpen(body) ? null : control('Edit profile')(body))),
   click('Cancel', control('Cancel')),
   click('Save changes', control('Save changes')),
+  click('Footer close', control('Footer close')),
   click('Close', control('Close')),
   click('the backdrop', (body) => body.querySelector('[data-slot="dialog-backdrop"]')),
 ];
@@ -195,13 +264,13 @@ const steps = [
 // The reference model, from the WAI-ARIA dialog pattern and ui-sdk's dialog docs: a modal dialog
 // opens from its trigger with focus on its first control, keeps Tab inside, and every way of
 // closing it puts focus back on the trigger. `page` is focus outside every control.
-type Focus = 'page' | 'Before' | 'Edit profile' | 'After' | 'Name' | 'Cancel' | 'Save changes' | 'Close';
+type Focus = 'page' | 'Before' | 'Edit profile' | 'After' | 'Name' | 'Cancel' | 'Save changes' | 'Footer close' | 'Close';
 interface State {
   readonly open: boolean;
   readonly focus: Focus;
 }
 const OUTSIDE: readonly Focus[] = ['Before', 'Edit profile', 'After'];
-const INSIDE: readonly Focus[] = ['Name', 'Cancel', 'Save changes', 'Close'];
+const INSIDE: readonly Focus[] = ['Name', 'Cancel', 'Save changes', 'Footer close', 'Close'];
 const CLOSED: State = { open: false, focus: 'Edit profile' };
 const OPENED: State = { open: true, focus: 'Name' };
 /** Tab on the page: past either end it leaves the page, and from outside it enters at that end. */

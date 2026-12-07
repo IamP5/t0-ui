@@ -9,7 +9,10 @@ export const roots: readonly Root[] = [
       children: [
         part(FILE, 'DialogDescription'),
         // The demos put buttons in the tinted footer, so buttons are measured there too.
-        part(FILE, 'DialogFooter', { children: [BUTTON] }),
+        // It also draws a Close button of its own when asked.
+        part(FILE, 'DialogFooter', {
+          children: [BUTTON, part(FILE, 'DialogFooter', { member: 'closeClasses' })],
+        }),
         // The built-in close button. It holds an icon, measured here as if it were text.
         part(FILE, 'DialogContent', { member: 'closeClasses' }),
       ],
@@ -37,4 +40,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '5ba714d541a0', commit: '537c222' };
+export const confirmed: Confirmed = { fingerprint: '381c6129c0c2', commit: '6862f77' };
