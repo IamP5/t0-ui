@@ -60,7 +60,7 @@ const VIEWPORT_CLASSES = [
   'data-ending-style:duration-motion-exit',
 ];
 const CONTENT_CLASSES = [
-  'motion-presence', 'h-full', 'w-auto', 'p-1', 'data-[motion]:motion-fade', 'data-[motion]:motion-slide',
+  'motion-presence', 'absolute', 'start-0', 'top-0', 'w-max', 'p-1', 'data-[motion]:motion-fade', 'data-[motion]:motion-slide',
   'data-[motion]:[--motion-slide-distance:13rem]', 'data-[motion$=end]:motion-slide-from-right!', 'data-[motion$=start]:motion-slide-from-left!',
   'group-data-[viewport=false]/navigation-menu:bg-popover', 'group-data-[viewport=false]/navigation-menu:text-popover-foreground',
   'group-data-[viewport=false]/navigation-menu:motion-zoom', '**:data-[slot=navigation-menu-link]:focus:ring-0',
@@ -307,7 +307,7 @@ const indicatorParts = ({ current, userClass }: Indicator): PartContract[] => [
     selector: '[data-slot="navigation-menu-indicator"]',
     slot: 'navigation-menu-indicator',
     attributes: { 'aria-hidden': 'true', 'data-visible': current ? '' : null, 'data-closed': '', 'data-orientation': 'horizontal' },
-    classes: ['motion-effects', 'top-full', 'z-1', 'flex', 'items-end', 'justify-center', 'overflow-hidden', 'opacity-0', 'data-visible:opacity-100', userClass ?? 'h-1.5'],
+    classes: ['motion-effects', 'absolute', 'top-full', 'left-(--active-item-left)', 'w-(--active-item-width)', 'z-1', 'flex', 'items-end', 'justify-center', 'overflow-hidden', 'opacity-0', 'data-visible:opacity-100', userClass ?? 'h-1.5'],
     absent: userClass ? ['h-1.5'] : [],
   },
   {

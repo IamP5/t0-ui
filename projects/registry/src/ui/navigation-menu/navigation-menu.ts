@@ -154,11 +154,12 @@ export class NavigationMenuContent {
 
   readonly state = inject(NavigationMenuContentPrimitive).state;
 
-  // A content moves only while another item takes over, which ui-sdk marks with data-motion. The
-  // `!` lets its direction win over the side that motion-slide reads from data-side.
+  // ui-sdk sizes the viewport from the open content, so the content sits at the viewport's corner
+  // and takes no size from it. A content moves only while another item takes over, which ui-sdk
+  // marks with data-motion. The `!` lets its direction win over the side motion-slide reads.
   protected readonly classes = computed(() =>
     cn(
-      'motion-presence h-full w-auto p-1 group-data-[viewport=false]/navigation-menu:rounded-lg group-data-[viewport=false]/navigation-menu:bg-popover group-data-[viewport=false]/navigation-menu:text-popover-foreground group-data-[viewport=false]/navigation-menu:shadow group-data-[viewport=false]/navigation-menu:ring-1 group-data-[viewport=false]/navigation-menu:ring-foreground/10 group-data-[viewport=false]/navigation-menu:motion-fade group-data-[viewport=false]/navigation-menu:motion-zoom data-[motion]:motion-fade data-[motion]:motion-slide data-[motion]:[--motion-slide-distance:13rem] data-[motion$=end]:motion-slide-from-right! data-[motion$=start]:motion-slide-from-left! **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none',
+      'motion-presence absolute start-0 top-0 w-max p-1 group-data-[viewport=false]/navigation-menu:rounded-lg group-data-[viewport=false]/navigation-menu:bg-popover group-data-[viewport=false]/navigation-menu:text-popover-foreground group-data-[viewport=false]/navigation-menu:shadow group-data-[viewport=false]/navigation-menu:ring-1 group-data-[viewport=false]/navigation-menu:ring-foreground/10 group-data-[viewport=false]/navigation-menu:motion-fade group-data-[viewport=false]/navigation-menu:motion-zoom data-[motion]:motion-fade data-[motion]:motion-slide data-[motion]:[--motion-slide-distance:13rem] data-[motion$=end]:motion-slide-from-right! data-[motion$=start]:motion-slide-from-left! **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none',
       this.userClass(),
     ),
   );
@@ -191,7 +192,7 @@ export class NavigationMenuIndicator {
 
   protected readonly classes = computed(() =>
     cn(
-      'motion-effects top-full z-1 flex h-1.5 items-end justify-center overflow-hidden opacity-0 data-visible:opacity-100',
+      'motion-effects absolute top-full left-(--active-item-left) z-1 flex h-1.5 w-(--active-item-width) items-end justify-center overflow-hidden opacity-0 data-visible:opacity-100',
       this.userClass(),
     ),
   );
