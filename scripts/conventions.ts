@@ -48,7 +48,7 @@ export const RULES = {
   'signal-api':
     'Use signal inputs and outputs. Forward the `value` or `checked` input and its `Change` output from ui-sdk; do not add model(), a decorator input, or a ControlValueAccessor. `[formField]` binds the forwarded pair with no adapter.',
   'behavior-is-ui-sdk':
-    'Roles and keyboard handling come from the ui-sdk directive. Compose it with hostDirectives or use it in the template. A part that hosts no ui-sdk directive may write a static host `role` of `alert`, `status`, `presentation` or `none`, and a static `role: \'link\'` when the same host object also writes a static `\'aria-disabled\': \'true\'`. Every other role, a bound `[attr.role]`, a role in a template and every key handler is reported.',
+    'Roles with behavior and keyboard handling come from the ui-sdk directive. Compose it with hostDirectives or use it in the template. A part that hosts no ui-sdk directive may write a static host `role` that is plain structure in the WAI-ARIA taxonomy: a document structure, landmark or live region role with no widget, composite or window role above it, such as `group`, `list`, `listitem`, `region`, `navigation`, `img`, `figure`, `alert`, `status`, `presentation` or `none`. It may write `separator` when the host sets no tabindex, and `link` when the same host object also writes a static `\'aria-disabled\': \'true\'`. A widget, composite or window role, a structure role that owes keys or focus (`application`, `feed`, `toolbar`, `tooltip`, `tabpanel`), a bound `[attr.role]`, a role in a template, a role on a part that hosts a ui-sdk directive and every key handler is reported.',
   'popup-content':
     "A popup content part exposes `state` and provides POPUP_CONTENT from '@/lib/popup' with useExisting, so `*t0PopupLazy` inside it can render on first open. Tooltip content is the exception: it names its trigger, so it is always mounted.",
   'trigger-style':
@@ -74,13 +74,16 @@ export const RULES = {
   'agent-test':
     "The spec of an interactive component proves an agent can use it: build one bridge with createAgent from '@ui-sdk/angular/agent', read its snapshot() to assert the control is there with a name, and call act() to assert its action works, as switch.spec.ts does. agentEntries and probeBridge from projects/registry/testing/agent.ts count as the snapshot read and the bridge.",
   'pattern-check':
-    "ui-sdk tests the WAI-ARIA pattern of its own components, and its testing guide says not to run checkPattern on them. Remove the checkPattern call or the `pattern` option. They are for a primitive this repo defines itself with definePrimitive.",
+    "ui-sdk tests the WAI-ARIA pattern of its own components, and its testing guide says not to run checkPattern on them. Remove the checkPattern call or the `pattern` option of checkVariants, and write the checkVariants argument as an object literal this rule can read. They are for a primitive this repo defines itself with definePrimitive. An axis or an input named `pattern` is not the option.",
+  'primitive-has-agent-key':
+    "End every definePrimitive definition with a plain `agent` key, after `slots`, as the ui-sdk skill's references/create-component.md requires: `agent: { actions: ['setValue'] }` names the api methods an agent may call. Without it the bridge guesses actions from method names, and K5 cannot tell the guess from a choice. Write the definition as an object literal with the key spelled out, not behind a spread or a computed name, so this rule can read it.",
   'css-namespace':
     'Everything this project adds to CSS is namespaced --motion-* or --typeset-*. Color tokens keep the shadcn names so third-party themes still apply.',
 } as const;
 
 export type RuleId = keyof typeof RULES;
 
+const REGISTRY_SRC = 'projects/registry/src';
 const UI_DIR = 'projects/registry/src/ui';
 const LIB_DIR = 'projects/registry/src/lib';
 const EXAMPLES_DIR = 'projects/docs/src/app/examples';
@@ -337,12 +340,157 @@ const BANNED_FORMS = ['ControlValueAccessor', 'NG_VALUE_ACCESSOR'];
 const KEY_EVENT = /^\((window:|document:)?key(down|up|press)/;
 const TEMPLATE_BEHAVIOR = /\srole=|\[attr\.role\]|\(key(down|up|press)/;
 /**
- * Roles plain markup may write. shadcn's Alert and Spinner set the live-region ones and ui-sdk has no
- * part for either. `presentation` and `none` remove semantics, so they cannot stand in for behavior.
+ * The superclass roles of every WAI-ARIA 1.2 role, copied from the "Superclass Role" row of each
+ * role in section 5.4 of https://www.w3.org/TR/wai-aria-1.2/#role_definitions. `none` is the
+ * synonym of `presentation`.
  */
-const STATIC_ROLE = /^(['"`])(alert|status|presentation|none)\1$/;
+const ROLE_SUPERCLASSES: Readonly<Record<string, readonly string[]>> = {
+  command: ['widget'],
+  composite: ['widget'],
+  input: ['widget'],
+  landmark: ['section'],
+  range: ['structure'],
+  roletype: [],
+  section: ['structure'],
+  sectionhead: ['structure'],
+  select: ['composite', 'group'],
+  structure: ['roletype'],
+  widget: ['roletype'],
+  window: ['roletype'],
+  alert: ['section'],
+  alertdialog: ['alert', 'dialog'],
+  application: ['structure'],
+  article: ['document'],
+  banner: ['landmark'],
+  blockquote: ['section'],
+  button: ['command'],
+  caption: ['section'],
+  cell: ['section'],
+  checkbox: ['input'],
+  code: ['section'],
+  columnheader: ['cell', 'gridcell', 'sectionhead'],
+  combobox: ['input'],
+  complementary: ['landmark'],
+  contentinfo: ['landmark'],
+  definition: ['section'],
+  deletion: ['section'],
+  dialog: ['window'],
+  directory: ['list'],
+  document: ['structure'],
+  emphasis: ['section'],
+  feed: ['list'],
+  figure: ['section'],
+  form: ['landmark'],
+  generic: ['structure'],
+  grid: ['composite', 'table'],
+  gridcell: ['cell', 'widget'],
+  group: ['section'],
+  heading: ['sectionhead'],
+  img: ['section'],
+  insertion: ['section'],
+  link: ['command'],
+  list: ['section'],
+  listbox: ['select'],
+  listitem: ['section'],
+  log: ['section'],
+  main: ['landmark'],
+  marquee: ['section'],
+  math: ['section'],
+  menu: ['select'],
+  menubar: ['menu'],
+  menuitem: ['command'],
+  menuitemcheckbox: ['menuitem'],
+  menuitemradio: ['menuitemcheckbox', 'radio'],
+  meter: ['range'],
+  navigation: ['landmark'],
+  none: ['structure'],
+  note: ['section'],
+  option: ['input'],
+  paragraph: ['section'],
+  presentation: ['structure'],
+  progressbar: ['range', 'widget'],
+  radio: ['input'],
+  radiogroup: ['select'],
+  region: ['landmark'],
+  row: ['group', 'widget'],
+  rowgroup: ['structure'],
+  rowheader: ['cell', 'gridcell', 'sectionhead'],
+  scrollbar: ['range', 'widget'],
+  search: ['landmark'],
+  searchbox: ['textbox'],
+  separator: ['structure', 'widget'],
+  slider: ['input', 'range'],
+  spinbutton: ['composite', 'input', 'range'],
+  status: ['section'],
+  strong: ['section'],
+  subscript: ['section'],
+  superscript: ['section'],
+  switch: ['checkbox'],
+  tab: ['sectionhead', 'widget'],
+  table: ['section'],
+  tablist: ['composite'],
+  tabpanel: ['section'],
+  term: ['section'],
+  textbox: ['input'],
+  time: ['section'],
+  timer: ['status'],
+  toolbar: ['group'],
+  tooltip: ['section'],
+  tree: ['select'],
+  treegrid: ['grid', 'tree'],
+  treeitem: ['listitem', 'option'],
+};
+/** The abstract roles, section 5.3.1 of the same document. An author never writes one. */
+const ABSTRACT_ROLES: readonly string[] = [
+  'command',
+  'composite',
+  'input',
+  'landmark',
+  'range',
+  'roletype',
+  'section',
+  'sectionhead',
+  'select',
+  'structure',
+  'widget',
+  'window',
+];
+/**
+ * Roles the taxonomy files under `structure` that still owe behavior, so they stay with ui-sdk.
+ * `application` hands every key to the author, the APG feed and toolbar patterns need key handling
+ * and focus management, a tooltip has to show and hide, and a `tabpanel` belongs to a `tab`.
+ * `directory` is deprecated in WAI-ARIA 1.2.
+ */
+const STRUCTURE_WITH_BEHAVIOR: readonly string[] = ['application', 'feed', 'toolbar', 'tooltip', 'tabpanel', 'directory'];
+
+const roleAncestors = (role: string): string[] =>
+  (ROLE_SUPERCLASSES[role] ?? []).flatMap((parent) => [parent, ...roleAncestors(parent)]);
+
+/**
+ * The roles plain markup may write: every concrete role whose superclass chain reaches `structure`
+ * and holds no `widget`, which `composite` extends, and no `window`. That leaves the document
+ * structure, landmark and live region roles. None of them takes a key or changes state, so none
+ * can stand in for behavior. `separator` is a widget only when it is focusable, and is decided
+ * where the host is read. shadcn writes `group` on ButtonGroup, `list` on ItemGroup, and the live
+ * region roles on Alert and Spinner, and ui-sdk has no part for any of them.
+ */
+export const STATIC_ROLES: readonly string[] = Object.keys(ROLE_SUPERCLASSES)
+  .filter((role) => {
+    const chain = roleAncestors(role);
+    return (
+      !ABSTRACT_ROLES.includes(role) &&
+      !STRUCTURE_WITH_BEHAVIOR.includes(role) &&
+      chain.includes('structure') &&
+      !chain.includes('widget') &&
+      !chain.includes('window')
+    );
+  })
+  .sort();
+
+const staticString = (value: string | undefined) => /^(['"`])([^'"`]*)\1$/.exec(value ?? '')?.[2];
+/** A separator with a tabindex is the focusable widget that moves a splitter, which is ui-sdk's. */
+const TABINDEX_KEY = /^\[?(attr\.)?tabindex\]?$/i;
 /** A link with a static `aria-disabled` of true cannot be operated, so it has no behavior to hand-write. */
-const LINK_ROLE = /^(['"`])link\1$/;
 const STATIC_TRUE = /^(['"`])true\1$/;
 
 const primitiveKey = (ref: ImportRef) => `${ref.module}#${ref.imported}`;
@@ -488,9 +636,11 @@ export function checkRegistrySource(
     }
     for (const key of part.host.keys()) {
       if (key === 'class' || key.startsWith('[class.')) report('class-binding', `${part.name} binds host "${key}"`);
-      const role = part.host.get(key)!;
-      const disabledLink = LINK_ROLE.test(role) && STATIC_TRUE.test(part.host.get('aria-disabled') ?? '');
-      const staticRole = key === 'role' && hosted.length === 0 && (STATIC_ROLE.test(role) || disabledLink);
+      const role = staticString(part.host.get(key));
+      const disabledLink = role === 'link' && STATIC_TRUE.test(part.host.get('aria-disabled') ?? '');
+      const staticSeparator = role === 'separator' && ![...part.host.keys()].some((name) => TABINDEX_KEY.test(name));
+      const structural = role !== undefined && (STATIC_ROLES.includes(role) || staticSeparator || disabledLink);
+      const staticRole = key === 'role' && hosted.length === 0 && structural;
       if ((key === 'role' && !staticRole) || key === '[attr.role]' || KEY_EVENT.test(key)) {
         report('behavior-is-ui-sdk', `${part.name} binds host "${key}"`);
       }
@@ -640,6 +790,102 @@ export function agentTestGaps(spec: SourceText): string[] {
   ];
 }
 
+/** `call(...)` or `x.call(...)`, by the name called. */
+function calledName(node: ts.CallExpression): string | undefined {
+  const callee = node.expression;
+  if (ts.isIdentifier(callee)) return callee.text;
+  return ts.isPropertyAccessExpression(callee) ? callee.name.text : undefined;
+}
+
+/** The name of an object literal member, or undefined for a spread and for a computed name. */
+function memberName(member: ts.ObjectLiteralElementLike): string | undefined {
+  const name = member.name;
+  if (!name) return undefined;
+  if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNoSubstitutionTemplateLiteral(name)) return name.text;
+  return ts.isComputedPropertyName(name) ? text(name.expression) : undefined;
+}
+
+/**
+ * How a spec runs ui-sdk's pattern check: a call to `checkPattern`, or the `pattern` option in the
+ * object `checkVariants` is called with. Reads calls, so an axis, a variable or an input named
+ * `pattern` does not count. An argument it cannot follow to an object literal is reported too.
+ */
+export function patternCheckUses(spec: SourceText): string[] {
+  const source = ts.createSourceFile(spec.path, spec.text, ts.ScriptTarget.ES2022, true);
+  const objects = new Map<string, ts.Expression>();
+  const calls: ts.CallExpression[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) objects.set(node.name.text, node.initializer);
+    if (ts.isCallExpression(node)) calls.push(node);
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+
+  const unwrap = (node: ts.Expression): ts.Expression =>
+    ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node) ? unwrap(node.expression) : node;
+  /** Whether the options object holds `pattern`, or undefined when a part of it cannot be read. */
+  const holdsPattern = (node: ts.Expression | undefined, seen: readonly string[] = []): boolean | undefined => {
+    const value = node && unwrap(node);
+    if (value && ts.isIdentifier(value) && !seen.includes(value.text)) return holdsPattern(objects.get(value.text), [...seen, value.text]);
+    if (!value || !ts.isObjectLiteralExpression(value)) return undefined;
+    let readable = true;
+    for (const member of value.properties) {
+      if (ts.isSpreadAssignment(member)) {
+        const spread = holdsPattern(member.expression, seen);
+        if (spread) return true;
+        if (spread === undefined) readable = false;
+      } else {
+        const name = memberName(member);
+        if (name === 'pattern') return true;
+        if (name === undefined) readable = false;
+      }
+    }
+    return readable ? false : undefined;
+  };
+
+  const options = calls.filter((call) => calledName(call) === 'checkVariants').map((call) => holdsPattern(call.arguments[0]));
+  return [
+    ...(calls.some((call) => calledName(call) === 'checkPattern') ? ['calls checkPattern'] : []),
+    ...(options.includes(true) ? ['passes the `pattern` option'] : []),
+    ...(options.includes(undefined) ? ['passes checkVariants an argument this rule cannot read for a `pattern` option'] : []),
+  ];
+}
+
+/**
+ * Checks that every `definePrimitive(` call in one source file ends its definition with an `agent`
+ * key. A definition whose keys cannot all be read is reported as such and never passed.
+ */
+export function checkPrimitiveSource(file: SourceText): Violation[] {
+  const { source, imports } = parse(file);
+  const locals = new Set(['definePrimitive']);
+  for (const [local, ref] of imports) if (ref.imported === 'definePrimitive') locals.add(local);
+
+  const violations: Violation[] = [];
+  const visit = (node: ts.Node): void => {
+    ts.forEachChild(node, visit);
+    if (!ts.isCallExpression(node) || !locals.has(calledName(node) ?? '')) return;
+    const definition = node.arguments[0];
+    const members = definition && ts.isObjectLiteralExpression(definition) ? definition.properties : undefined;
+    const names = members?.map(memberName) ?? [];
+    const name = members ? (text(property(definition as ts.ObjectLiteralExpression, 'name')) ?? 'a primitive') : 'a primitive';
+    const problem = !members
+      ? 'is not an object literal, so its keys cannot be read'
+      : names.at(-1) === 'agent'
+        ? undefined
+        : names.includes('agent')
+          ? 'has an `agent` key that is not its last key'
+          : names.includes(undefined)
+            ? 'has a spread or a computed key, so whether it has an `agent` key cannot be read'
+            : 'has no `agent` key';
+    if (problem) {
+      const rule = 'primitive-has-agent-key';
+      violations.push({ file: file.path, rule, message: `the definePrimitive definition of ${name} ${problem}. ${RULES[rule]}` });
+    }
+  };
+  visit(source);
+  return violations;
+}
+
 /** What the repo-level checks need to know about one component file. */
 export function componentTraits(file: SourceText) {
   const { imports, parts } = parse(file);
@@ -701,11 +947,7 @@ export function checkRepo(root: string, only?: string): Violation[] {
     const definesPrimitive = files.some((file) => isSource(file) && /\bdefinePrimitive\s*\(/.test(read(`${UI_DIR}/${name}/${file}`).text));
     for (const file of definesPrimitive ? [] : files.filter((entry) => entry.endsWith('.spec.ts'))) {
       const path = `${UI_DIR}/${name}/${file}`;
-      const spec = read(path).text;
-      const uses = [
-        ...(/\bcheckPattern\s*\(/.test(spec) ? ['calls checkPattern'] : []),
-        ...(/(?:^|[{,])\s*pattern\s*:/m.test(spec) ? ['passes the `pattern` option'] : []),
-      ];
+      const uses = patternCheckUses(read(path));
       if (uses.length === 0) continue;
       const message = `${uses.join(' and ')} on a component that defines no primitive of its own. ${RULES['pattern-check']}`;
       violations.push({ file: path, rule: 'pattern-check', message, ...(PATTERN_CHECK_RECORDED.includes(name) ? { recorded: true } : {}) });
@@ -714,10 +956,14 @@ export function checkRepo(root: string, only?: string): Violation[] {
     const legacy = meta ? ((JSON.parse(meta) as { legacyPartNames?: string[] }).legacyPartNames ?? []) : [];
     for (const path of walk(root, `${UI_DIR}/${name}`).filter(isSource)) {
       violations.push(...checkRegistrySource(read(path), primitives, legacy, named));
+      if (only !== undefined) violations.push(...checkPrimitiveSource(read(path)));
     }
   }
   if (only !== undefined) return violations;
 
+  for (const path of walk(root, REGISTRY_SRC).filter(isSource)) {
+    violations.push(...checkPrimitiveSource(read(path)));
+  }
   for (const path of walk(root, LIB_DIR).filter(isSource)) {
     violations.push(...checkRegistrySource(read(path), primitives, [], named));
   }

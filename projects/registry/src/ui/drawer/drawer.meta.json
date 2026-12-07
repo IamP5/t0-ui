@@ -13,8 +13,15 @@
   ],
   "classDifferences": [
     {
-      "shadcn": "`duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)]` on the wrapper inside the content",
-      "t0": "`duration-motion-slow ease-motion-decelerate`",
+      "part": "DrawerContent",
+      "shadcn": [
+        "duration-300",
+        "ease-[cubic-bezier(0.45,1.005,0,1.005)]"
+      ],
+      "t0": [
+        "duration-motion-slow",
+        "ease-motion-decelerate"
+      ],
       "reason": "A component writes no duration or easing of its own. The motion tokens give the same 300 milliseconds and a decelerating curve, and they follow `--motion-speed` and the motion level."
     }
   ]

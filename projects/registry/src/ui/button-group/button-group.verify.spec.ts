@@ -36,8 +36,9 @@ const groupParts = ({ orientation = 'horizontal', userClass }: GroupInputs): Par
     part: 'ButtonGroup',
     selector: '[data-slot="button-group"]',
     slot: 'button-group',
-    // ui-sdk ships no group primitive, and the house convention keeps `role="group"` off the part.
-    attributes: { 'data-orientation': orientation, role: null },
+    // shadcn's button-group.tsx writes `role="group"`, so a screen reader says where the group starts.
+    role: 'group',
+    attributes: { 'data-orientation': orientation, role: 'group' },
     classes: [...cn(buttonGroupVariants({ orientation }), userClass).split(' '), ...JOINS[orientation], userClass ?? 'w-fit'],
     absent: [...JOINS[orientation === 'horizontal' ? 'vertical' : 'horizontal'], ...(userClass ? ['w-fit'] : [])],
   },
@@ -146,6 +147,11 @@ describe('ButtonGroup rules', () => {
   it('catches a broken orientation attribute: a ButtonGroup that does not write `data-orientation`', async ({ task }) => {
     const Broken = forkPart(ButtonGroup, withHost('[attr.data-orientation]', undefined));
     catches(task, await checkGroup([Broken]), /orientation=vertical, .*data-orientation is null, expected "vertical"/);
+  });
+
+  it('catches a broken role: a ButtonGroup that a screen reader does not announce as a group', async ({ task }) => {
+    const Broken = forkPart(ButtonGroup, withHost('role', undefined));
+    catches(task, await checkGroup([Broken]), /ButtonGroup \[.*does not have the role group/);
   });
 
   it('catches a broken class binding: a ButtonGroup that does not bind its classes to the host', async ({ task }) => {

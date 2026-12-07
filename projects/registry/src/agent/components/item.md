@@ -2,6 +2,6 @@ Put `t0Item` on a `<div>` for a row, and `t0ItemLink` on an `<a href>` when the 
 
 `variant` is `default`, `outline` or `muted`, and `size` is `default`, `sm` or `xs`. Inside, write the parts in this order: `t0ItemHeader`, `t0ItemMedia`, `t0ItemContent` with `t0ItemTitle` and `t0ItemDescription`, `t0ItemActions`, `t0ItemFooter`. The header and the footer each take a full line. `t0ItemMedia variant="icon"` sizes an icon, and `variant="image"` sizes and crops an `<img>` to the size of the item. Without `variant` the media draws no surface, so size what you put in it. A link in `t0ItemDescription` is underlined. Make it `<a uiButton href="…">` from `@ui-sdk/angular/button` so an agent can follow it.
 
-`t0ItemGroup` stacks items. It writes no `role="list"`, which shadcn's does, because ui-sdk ships no list part. A screen reader then reads the items one after another, and does not say that a list starts or how many items it holds. When that matters, put the group on a `<ul>` and each item in an `<li>`.
+`t0ItemGroup` stacks items. It writes `role="list"`, as shadcn's does, so a screen reader says that a list starts. `t0Item` writes no role, as in shadcn. For a screen reader to count the items, write `role="listitem"` on each direct child of the group.
 
 `t0ItemSeparator` is a ui-sdk `Separator`. It takes `orientation` and `decorative`, and it carries `data-slot="separator"`, where shadcn's carries `data-slot="item-separator"`.
