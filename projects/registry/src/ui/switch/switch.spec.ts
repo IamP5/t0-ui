@@ -175,7 +175,8 @@ describe('Switch', () => {
   it('lets an agent find and toggle it by name', async () => {
     const change = vi.fn();
     await render(
-      `<label>Dark mode <button t0Switch (checkedChange)="change($event)"></button></label>`,
+      `<button t0Switch id="dark-mode" (checkedChange)="change($event)"></button>
+       <label for="dark-mode">Dark mode</label>`,
       { imports: [Switch], componentProperties: { change } },
     );
     const entries = agent
@@ -184,10 +185,23 @@ describe('Switch', () => {
     for (const entry of entries) {
       expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy();
     }
-    expect(entries.map((entry) => entry.label)).toContain('Dark mode');
-    const result = await agent.act({ steps: [{ ref: 'Dark mode', action: 'toggle' }] });
-    expect(result.ok, result.error?.message).toBe(true);
-    expect(change).toHaveBeenCalledWith(true);
-    expect(screen.getByRole('switch', { name: 'Dark mode' })).toHaveAttribute('aria-checked', 'true');
+    expect(entries.map((entry) => [entry.component, entry.label, entry.actions])).toEqual([
+      ['switch', 'Dark mode', ['setChecked']],
+    ]);
+    const control = screen.getByRole('switch', { name: 'Dark mode' });
+    const on = await agent.act({ steps: [{ ref: 'Dark mode', action: 'toggle' }] });
+    expect(on.ok, on.error?.message).toBe(true);
+    expect(change).toHaveBeenLastCalledWith(true);
+    expect(control).toHaveAttribute('aria-checked', 'true');
+    const off = await agent.act({ steps: [{ ref: 'Dark mode', action: 'setChecked', args: [false] }] });
+    expect(off.ok, off.error?.message).toBe(true);
+    expect(change).toHaveBeenLastCalledWith(false);
+    expect(control).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('refuses an agent change on a read-only switch', async () => {
+    await render(`<label>Backups <button t0Switch readOnly defaultChecked></button></label>`, { imports: [Switch] });
+    await agent.act({ steps: [{ ref: 'Backups', action: 'toggle' }] });
+    expect(screen.getByRole('switch', { name: 'Backups' })).toHaveAttribute('aria-checked', 'true');
   });
 });
