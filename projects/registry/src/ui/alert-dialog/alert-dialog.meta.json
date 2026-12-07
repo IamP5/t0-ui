@@ -8,7 +8,7 @@
     },
     {
       "shadcn": "`AlertDialogCancel`",
-      "t0": "`t0AlertDialogClose`. It is an outline button unless it names a `variant`, and it closes the dialog. Add `value=\"confirm\"` and `variant=\"default\"` for the answer that agrees"
+      "t0": "`t0AlertDialogClose`. It is an outline button unless it names a variant, and it closes the dialog. Add value=\"confirm\" and variant=\"default\" for the answer that agrees"
     }
   ],
   "classDifferences": [
