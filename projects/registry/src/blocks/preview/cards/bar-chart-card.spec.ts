@@ -1,0 +1,139 @@
+// jsdom has no layout and no SVG text measuring, so this file gives every element a 400 by 250 box
+// and text a zero length. That is enough for Unovis to draw. Not covered: where a bar or a tick
+// sits, the tooltip under the pointer (jsdom has no hit testing), colors, and the dashed grid.
+import { signal } from '@angular/core';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { screen, waitFor, within } from '@testing-library/angular';
+import { DEFAULT_PREVIEW_CONTEXT, PREVIEW_CONTEXT } from '@/blocks/preview-context';
+import { agentEntries, checkAgentReady, probeBridge, unnamedEntries } from '../../../../testing/agent';
+import { BarChartCard } from './bar-chart-card';
+
+const bridge = probeBridge();
+
+const html = HTMLElement.prototype;
+const svg = SVGElement.prototype as unknown as Record<string, unknown>;
+const saved = {
+  width: Object.getOwnPropertyDescriptor(html, 'clientWidth'),
+  height: Object.getOwnPropertyDescriptor(html, 'clientHeight'),
+  length: svg['getComputedTextLength'],
+  box: svg['getBBox'],
+};
+
+beforeAll(() => {
+  Object.defineProperty(html, 'clientWidth', { configurable: true, get: () => 400 });
+  Object.defineProperty(html, 'clientHeight', { configurable: true, get: () => 250 });
+  svg['getComputedTextLength'] = () => 0;
+  svg['getBBox'] = () => ({ x: 0, y: 0, width: 0, height: 0 });
+});
+
+afterAll(() => {
+  for (const [key, descriptor] of [['clientWidth', saved.width], ['clientHeight', saved.height]] as const)
+    if (descriptor) Object.defineProperty(html, key, descriptor);
+    else delete (html as unknown as Record<string, unknown>)[key];
+  svg['getComputedTextLength'] = saved.length;
+  svg['getBBox'] = saved.box;
+});
+
+let fixture: ComponentFixture<BarChartCard>;
+
+async function render(rounded = true) {
+  TestBed.configureTestingModule({
+    providers: [{ provide: PREVIEW_CONTEXT, useValue: signal({ ...DEFAULT_PREVIEW_CONTEXT, rounded }) }],
+  });
+  fixture = TestBed.createComponent(BarChartCard);
+  fixture.detectChanges();
+  await fixture.whenStable();
+  return fixture.nativeElement as HTMLElement;
+}
+
+afterEach(() => fixture.destroy());
+
+const bars = (card: HTMLElement) =>
+  [...card.querySelectorAll<SVGPathElement>('[data-slot="chart-plot"] svg path')].filter((path) =>
+    path.style.fill.startsWith('var(--color-'),
+  );
+
+const numbers = (card: HTMLElement, command: RegExp) =>
+  bars(card).flatMap((path) =>
+    [...(path.getAttribute('d') ?? '').matchAll(command)].map((match) => Math.abs(Number(match[1]))),
+  );
+const cornerRadii = (card: HTMLElement) => numbers(card, /a([\d.e-]+),/g);
+const sideLengths = (card: HTMLElement) => numbers(card, /v(-?[\d.e-]+)/g);
+
+describe('BarChartCard', () => {
+  it('shows the title, the description and the totals computed from the data', async () => {
+    const card = await render();
+    expect(card).toHaveTextContent('Traffic channels');
+    expect(card).toHaveTextContent(
+      'Monthly desktop and mobile traffic for the last six months—compare volume and mix across platforms and devices at a glance.',
+    );
+    const stats = [...card.querySelectorAll('.grid-cols-3 > div')].map((cell) =>
+      [...cell.children].map((line) => line.textContent?.trim()),
+    );
+    expect(stats).toEqual([
+      ['Desktop', '1,224'],
+      ['Mobile', '860'],
+      ['Mix Delta', '+42%'],
+    ]);
+  });
+
+  it('names its one control, and the bridge finds it by that name', async () => {
+    await render();
+    const entries = agentEntries(bridge.agent);
+    expect(unnamedEntries(entries)).toEqual([]);
+    expect(entries.map((entry) => entry.label)).toEqual(['View report']);
+    expect(screen.getByRole('button', { name: 'View report' })).toBeInTheDocument();
+  });
+
+  it('is agent-ready', async () => {
+    await render();
+    const ready = await checkAgentReady(bridge, fixture, 'bar-chart-card');
+    expect(ready.failures).toEqual([]);
+    expect(ready.entries).toBe(1);
+  });
+
+  it('lets an agent press View report', async () => {
+    await render();
+    const result = await bridge.agent.act({ steps: [{ ref: 'View report', action: 'press' }] });
+    expect(result.ok, result.error?.message).toBe(true);
+  });
+
+  it('draws two bars a month in the series colors, as one named image with a legend and a data table', async () => {
+    const card = await render();
+    await waitFor(() => expect(bars(card)).toHaveLength(12));
+    expect(new Set(bars(card).map((path) => path.style.fill))).toEqual(
+      new Set(['var(--color-desktop)', 'var(--color-mobile)']),
+    );
+    const plot = screen.getByRole('img', {
+      name: 'Desktop and mobile traffic per month, January to June, bar chart',
+    });
+    expect(plot.querySelectorAll('[tabindex], a[href], button')).toHaveLength(0);
+    await waitFor(() => expect(plot).toHaveTextContent('JanFebMarAprMayJun'));
+
+    const legend = card.querySelector('[data-slot="chart-legend-content"]')!;
+    expect([...legend.children].map((row) => row.textContent?.trim())).toEqual(['Desktop', 'Mobile']);
+
+    const rows = within(screen.getByRole('table')).getAllByRole('row');
+    expect(rows.map((row) => [...row.children].map((cell) => cell.textContent))).toEqual([
+      ['Month', 'Desktop', 'Mobile'],
+      ['January', '186', '80'],
+      ['February', '305', '200'],
+      ['March', '237', '120'],
+      ['April', '73', '190'],
+      ['May', '209', '130'],
+      ['June', '214', '140'],
+    ]);
+  });
+
+  it('rounds the bars for a rounded style and squares them for a square one', async () => {
+    const rounded = await render(true);
+    await waitFor(() => expect(Math.max(...cornerRadii(rounded))).toBeGreaterThan(0));
+
+    fixture.destroy();
+    TestBed.resetTestingModule();
+    const square = await render(false);
+    // The bars grow from nothing, and a bar with no height has no corner to round in either style.
+    await waitFor(() => expect(Math.max(...sideLengths(square))).toBeGreaterThan(1));
+    expect(Math.max(...cornerRadii(square))).toBe(0);
+  });
+});
