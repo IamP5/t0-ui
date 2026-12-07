@@ -1,0 +1,17 @@
+{
+  "title": "Native Select",
+  "description": "The browser's own select, styled, with a value an agent can read and set.",
+  "shadcnNames": [
+    {
+      "shadcn": "`NativeSelect`, which renders its own wrapper `div` and chevron",
+      "t0": "`t0NativeSelect` on a `<select>` that you write inside an element with `t0NativeSelectWrapper`. The wrapper draws the chevron and takes `size`, because a native `size` on a `<select>` is a row count. The native attributes go on the `<select>`, and each element takes its own `class`"
+    }
+  ],
+  "classDifferences": [
+    {
+      "shadcn": "transition-colors",
+      "t0": "transition-colors duration-motion-effects ease-motion-effects",
+      "reason": "House motion convention: durations and easings come from the motion tokens"
+    }
+  ]
+}

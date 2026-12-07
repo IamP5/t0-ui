@@ -1,0 +1,181 @@
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  Component,
+  Directive,
+  Injector,
+  TemplateRef,
+  booleanAttribute,
+  computed,
+  contentChild,
+  inject,
+  input,
+  numberAttribute,
+  output,
+  viewChild,
+} from '@angular/core';
+import { LucideMinus } from '@lucide/angular';
+import {
+  OTPInput as OTPInputPrimitive,
+  OTPInputGroup as OTPInputGroupPrimitive,
+  OTPInputSeparator as OTPInputSeparatorPrimitive,
+  OTPInputSlot as OTPInputSlotPrimitive,
+  type OTPInputOptions,
+  type OTPInputValueChange,
+  type OTPInputValueCommit,
+} from '@ui-sdk/angular/otp-input';
+import type { ClassValue } from 'clsx';
+import { FormTouch } from '@/lib/form-touch';
+import { cn } from '@/lib/utils';
+
+// An input that is not set stays `undefined`, so the ui-sdk input keeps its own default.
+const optionalBoolean = (value: unknown) => (value === undefined ? undefined : booleanAttribute(value));
+const optionalNumber = (value: unknown) => (value === undefined ? undefined : numberAttribute(value));
+
+// `[formField]` binds the patterns of its schema to `pattern` as an array. Each is a rule for the
+// whole code, and the ui-sdk input takes a rule for one character, so an array sets none.
+const characterPattern = (value: OTPInputOptions['pattern'] | readonly RegExp[]): OTPInputOptions['pattern'] =>
+  typeof value === 'string' || value instanceof RegExp ? value : undefined;
+
+// Trade-off: the ui-sdk root is a component, which Angular cannot compose as a host directive.
+// It renders inside this part, and the slots are written in an `<ng-template>` that is rendered
+// inside it, because projected content would not find the root through injection.
+@Component({
+  selector: '[t0OTPInput]',
+  exportAs: 't0OTPInput',
+  imports: [NgTemplateOutlet, OTPInputPrimitive],
+  hostDirectives: [{ directive: FormTouch, outputs: ['touch'] }],
+  // Focus is on the input the ui-sdk root renders, and `blur` does not bubble to the host.
+  host: { '[class]': 'classes()', '(focusout)': 'touch.emit()' },
+  template: `
+    <div
+      uiOTPInput
+      [class]="rootClasses"
+      [aria-label]="ariaLabel()"
+      [aria-labelledby]="ariaLabelledby()"
+      [aria-describedby]="ariaDescribedby()"
+      [value]="value()"
+      [defaultValue]="defaultValue()"
+      [maxLength]="maxLength()"
+      [pattern]="pattern()"
+      [inputMode]="inputMode()"
+      [textAlign]="textAlign()"
+      [autoComplete]="autoComplete()"
+      [disabled]="disabled()"
+      [readOnly]="readOnly()"
+      [required]="required()"
+      [name]="name()"
+      [form]="form()"
+      [controller]="controller()"
+      [debug]="debug()"
+      (valueChange)="valueChange.emit($event)"
+      (beforeValueChange)="beforeValueChange.emit($event)"
+      (valueCommit)="valueCommit.emit($event)"
+    >
+      <ng-container [ngTemplateOutlet]="slots() ?? null" [ngTemplateOutletInjector]="rootInjector()" />
+    </div>
+  `,
+})
+export class OTPInput {
+  readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+  readonly ariaLabelledby = input<string | undefined>(undefined, { alias: 'aria-labelledby' });
+  readonly ariaDescribedby = input<string | undefined>(undefined, { alias: 'aria-describedby' });
+  readonly value = input<OTPInputOptions['value']>();
+  readonly defaultValue = input<OTPInputOptions['defaultValue']>();
+  readonly maxLength = input<number | undefined, unknown>(undefined, { transform: optionalNumber });
+  readonly pattern = input<OTPInputOptions['pattern'], OTPInputOptions['pattern'] | readonly RegExp[]>(undefined, {
+    transform: characterPattern,
+  });
+  readonly inputMode = input<OTPInputOptions['inputMode']>();
+  readonly textAlign = input<OTPInputOptions['textAlign']>();
+  readonly autoComplete = input<OTPInputOptions['autoComplete']>();
+  readonly disabled = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
+  readonly readOnly = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
+  readonly required = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
+  readonly name = input<OTPInputOptions['name']>();
+  readonly form = input<OTPInputOptions['form']>();
+  readonly controller = input<OTPInputOptions['controller']>();
+  readonly debug = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  readonly valueChange = output<string>();
+  readonly beforeValueChange = output<OTPInputValueChange>();
+  readonly valueCommit = output<OTPInputValueCommit>();
+
+  private readonly primitive = viewChild.required(OTPInputPrimitive);
+  readonly state = computed(() => this.primitive().state());
+  // The slots are rendered with the injector of the ui-sdk root, so they find it.
+  protected readonly rootInjector = viewChild.required(OTPInputPrimitive, { read: Injector });
+
+  protected readonly touch = inject(FormTouch).touch;
+  protected readonly slots = contentChild(TemplateRef);
+
+  // The ui-sdk root sets `data-disabled` on itself, one element below the host.
+  protected readonly classes = computed(() =>
+    cn(
+      'relative flex items-center gap-2 has-disabled:opacity-50 has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50',
+      this.userClass(),
+    ),
+  );
+
+  // The host draws the box. The ui-sdk root's input is placed against the host.
+  protected readonly rootClasses = 'contents';
+}
+
+@Directive({
+  selector: '[t0OTPInputGroup]',
+  exportAs: 't0OTPInputGroup',
+  hostDirectives: [OTPInputGroupPrimitive],
+  host: { '[class]': 'classes()' },
+})
+export class OTPInputGroup {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  readonly state = inject(OTPInputGroupPrimitive).state;
+
+  protected readonly classes = computed(() =>
+    cn(
+      'flex items-center rounded-lg has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:ring-destructive/40',
+      this.userClass(),
+    ),
+  );
+}
+
+@Component({
+  selector: '[t0OTPInputSlot]',
+  exportAs: 't0OTPInputSlot',
+  hostDirectives: [{ directive: OTPInputSlotPrimitive, inputs: ['index'] }],
+  host: { '[class]': 'classes()' },
+  template: `{{ state().char }}@if (state().hasFakeCaret) {<div [class]="caretClasses"><div [class]="caretLineClasses"></div></div>}`,
+})
+export class OTPInputSlot {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  readonly state = inject(OTPInputSlotPrimitive).state;
+
+  protected readonly classes = computed(() =>
+    cn(
+      'relative flex size-8 items-center justify-center border-y border-r border-input text-sm transition-all duration-motion-effects ease-motion-effects outline-none first:rounded-l-lg first:border-l last:rounded-r-lg aria-invalid:border-destructive data-active:z-10 data-active:border-ring data-active:ring-3 data-active:ring-ring/50 data-active:aria-invalid:border-destructive data-active:aria-invalid:ring-destructive/20 dark:bg-input/30 dark:data-active:aria-invalid:ring-destructive/40',
+      this.userClass(),
+    ),
+  );
+
+  protected readonly caretClasses = 'pointer-events-none absolute inset-0 flex items-center justify-center';
+
+  protected readonly caretLineClasses = 'h-4 w-px animate-pulse bg-foreground';
+}
+
+@Component({
+  selector: '[t0OTPInputSeparator]',
+  exportAs: 't0OTPInputSeparator',
+  imports: [LucideMinus],
+  hostDirectives: [OTPInputSeparatorPrimitive],
+  host: { '[class]': 'classes()' },
+  template: `<ng-content><svg lucideMinus /></ng-content>`,
+})
+export class OTPInputSeparator {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  readonly state = inject(OTPInputSeparatorPrimitive).state;
+
+  protected readonly classes = computed(() => cn("flex items-center [&_svg:not([class*='size-'])]:size-4", this.userClass()));
+}

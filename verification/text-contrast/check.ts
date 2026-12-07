@@ -85,10 +85,18 @@ interface Choice {
 
 // ---- Tailwind variants -------------------------------------------------------------------
 
+/**
+ * `selection:` colors the part's `::selection` and that of everything inside it. It is not a
+ * state of the part: its background lies under selected text only, and its text color is the
+ * color of selected text only.
+ */
+const SELECTION = 'selection';
 /** Variants that move a class onto a descendant or pseudo-element. */
 const targets = (variant: string) =>
-  ['*', '**', 'file', 'placeholder', 'before', 'after'].includes(variant) ||
+  ['*', '**', 'file', 'placeholder', 'before', 'after', SELECTION].includes(variant) ||
   /^\[&[_>+~]/.test(variant);
+/** Text a person cannot select, so no `selection:` background is ever drawn under it. */
+const neverSelected = (target: string) => ['placeholder', 'file'].includes(target.split(':')[0]!);
 /**
  * A variant that holds only while the part is disabled, such as `disabled:` or
  * `group-data-disabled/field:`. One that negates the condition holds while the part is enabled:
@@ -304,6 +312,8 @@ function resolvePaint(paint: Paint, theme: Theme): Lab | undefined {
   switch (paint.kind) {
     case 'transparent':
       return undefined;
+    case 'system':
+      throw new Error('a CSS system color has no value the check can compute');
     case 'token':
       return withAlpha(theme.color(paint.token), paint.alpha);
     case 'fixed':
@@ -448,6 +458,8 @@ interface Result {
   readonly skippedIcons: readonly string[];
   /** Backgrounds on a `::before` or `::after` that is a line beside the text. */
   readonly lines: readonly string[];
+  /** `text-[CanvasText]` on the `bg-[Canvas]` of the same element. The browser picks both. */
+  readonly systemPairs: readonly string[];
   readonly problems: readonly string[];
   readonly found: readonly Owned[];
   readonly recorded: readonly Owned[];
@@ -492,6 +504,7 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
   const pairs = new Map<string, Pair>();
   const skippedIcons = new Set<string>();
   const lines = new Set<string>();
+  const systemPairs = new Set<string>();
   let measurements = 0;
 
   /** The component the work in hand belongs to: a fragment, or a folder under ui/. */
@@ -562,10 +575,43 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
     layers: readonly ColorClass[],
     container: Container,
     mode: ThemeMode,
+    /** The `bg-[Canvas]` written beside a `text-[CanvasText]` ink, under the same variants. */
+    canvas?: ColorClass,
   ): void {
     const on = [...[...layers].reverse().map((l) => l.raw), container.name].join(' over ');
     const id = `${owner} | ${where} | ${textDesc} | ${on} | ${mode}`;
     if (pairs.has(id)) return;
+    // A system color has no value here. CSS defines Canvas and CanvasText as a background and
+    // the text on it, so that one pair is accepted unmeasured, and only where the text lies
+    // right on the background. Any other meeting of a system color and a color stops the check.
+    const refuse = (why: string) =>
+      problem(
+        `${where}: ${textDesc} on ${on} ${why}. The check accepts text-[CanvasText] right on the bg-[Canvas] the same element writes under the same variants, as a pair the browser picks and the check does not measure. It cannot measure a system color against any other color.`,
+      );
+    if (typeof text !== 'string' && text.kind === 'system') {
+      const under = layers.findLast((l) => l.paint.kind !== 'transparent');
+      if (under !== undefined && under === canvas)
+        systemPairs.add(`${where}: ${textDesc} on ${under.raw}`);
+      else refuse(`draws a CSS system color on ${under ? under.raw : `the ${container.name}`}`);
+      return;
+    }
+    if (layers.some((l) => l.paint.kind === 'system')) {
+      // A layer with no alpha above the system color hides it. Tokens can carry alpha, so this
+      // is asked of every palette.
+      const shows = allThemes.some((theme) => {
+        if (theme.mode !== mode) return false;
+        let seen = false;
+        for (const layer of layers) {
+          if (layer.paint.kind === 'system') seen = true;
+          else if ((resolvePaint(layer.paint, theme)?.alpha ?? 0) >= 1 - 1e-9) seen = false;
+        }
+        return seen;
+      });
+      if (shows) {
+        refuse('draws a theme color on a CSS system color');
+        return;
+      }
+    }
     const pair: Pair = {
       owner,
       where,
@@ -581,6 +627,8 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
       if (theme.mode !== mode) continue;
       let surface = theme.surface(container);
       for (const layer of layers) {
+        // Hidden by an opaque layer above it, as checked before the loop.
+        if (layer.paint.kind === 'system') continue;
         const color = resolvePaint(layer.paint, theme);
         if (color) surface = over(color, surface);
       }
@@ -691,11 +739,52 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
       };
     });
 
+    // What the browser paints on selected text. `selection:` reaches the part and everything
+    // inside it, so the leaf takes it from itself or from a part above.
+    const selecting = chain.flatMap((c, i) => {
+      const read = c.choice.colors.filter((cls) => {
+        if (exempt(cls) || !cls.variants.includes(SELECTION)) return false;
+        if (cls.variants.at(-1) === SELECTION && !cls.variants.slice(0, -1).some(targets))
+          return true;
+        problem(
+          `${describe(c)}: ${cls.raw} writes selection: in a form the check does not read. It reads selection: as the last variant of a class on the part itself.`,
+        );
+        return false;
+      });
+      const of = (property: ColorClass['property']) =>
+        candidates(
+          read.filter((cls) => cls.property === property),
+          i,
+          (cls) => cls.variants.slice(0, -1),
+        );
+      return read.length > 0 ? [{ index: i, bg: of('bg'), text: of('text') }] : [];
+    });
+    if (selecting.length > 1)
+      problem(
+        `${where}: ${selecting.map((s) => describe(chain[s.index]!)).join(' and ')} write selection: colors, one inside the other. The order of their rules in the stylesheet decides which one selected text takes, and the check does not read that order.`,
+      );
+    const selection = selecting.length === 1 ? selecting[0] : undefined;
+
+    /** The `bg-[Canvas]` each `text-[CanvasText]` of the chain is written beside. */
+    const canvasOf = new Map<ColorClass, ColorClass>();
+    for (const { choice } of chain) {
+      for (const text of choice.colors) {
+        if (text.property !== 'text' || text.paint.kind !== 'system') continue;
+        const beside = choice.colors.find(
+          (bg) =>
+            bg.property === 'bg' &&
+            bg.paint.kind === 'system' &&
+            bg.variants.join(':') === text.variants.join(':'),
+        );
+        if (beside) canvasOf.set(text, beside);
+      }
+    }
+
     // Classes the leaf puts on a descendant or pseudo-element: links, placeholder, file button.
     const inner = new Map<string, Candidate[]>();
     for (const cls of leaf.choice.colors) {
       const at = cls.variants.findIndex(targets);
-      if (at === -1 || exempt(cls)) continue;
+      if (at === -1 || exempt(cls) || cls.variants.includes(SELECTION)) continue;
       const target = cls.variants.slice(at).join(':');
       const selector = childSelector(cls);
       if (selector === 'unread') {
@@ -739,6 +828,8 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
       }
     }
     for (const list of inner.values()) for (const c of list) c.atoms.forEach((a) => atoms.add(a));
+    for (const c of [...(selection?.bg ?? []), ...(selection?.text ?? [])])
+      c.atoms.forEach((a) => atoms.add(a));
     const atomList = [...atoms].filter((a) => !held.has(a));
     if (atomList.length > 16) throw new Error(`${where}: too many states to enumerate`);
 
@@ -762,17 +853,30 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
         }
 
         // The leaf's text color, or the nearest one above it.
-        let inks: { desc: string; paint: Paint | undefined }[] = [];
+        const inkOf = (cls: ColorClass, i: number) => ({
+          desc: i === leafIndex ? cls.raw : `${cls.raw} from ${chain[i]!.part.cls}`,
+          paint: cls.paint,
+          cls,
+        });
+        let inks: ReturnType<typeof inkOf>[] = [];
         for (let i = leafIndex; i >= 0 && inks.length === 0; i--) {
-          inks = winners(own[i]!.text, state, mode).map((cls) => ({
-            desc: i === leafIndex ? cls.raw : `${cls.raw} from ${chain[i]!.part.cls}`,
-            paint: cls.paint,
-          }));
+          inks = winners(own[i]!.text, state, mode).map((cls) => inkOf(cls, i));
         }
+        // Selected text lies on the `selection:` background, over the part's own surface, in the
+        // `selection:` text color. With no such color it keeps the color it has.
+        const marks = selection ? winners(selection.bg, state, mode) : [];
+        const marked = selection
+          ? winners(selection.text, state, mode).map((cls) => inkOf(cls, selection.index))
+          : [];
 
         for (const container of containers) {
-          for (const stack of stacks) {
-            if (inks.length === 0)
+          /** The leaf's text on `stack`, and the text of the inner targets `withInner` keeps. */
+          const draw = (
+            stack: readonly ColorClass[],
+            texts: typeof inks,
+            withInner: (target: string) => boolean,
+          ) => {
+            if (texts.length === 0)
               measure(
                 where,
                 `text-${container.text} from the ${container.name}`,
@@ -781,10 +885,22 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
                 container,
                 mode,
               );
-            for (const ink of inks) measure(where, ink.desc, ink.paint!, stack, container, mode);
-            for (const [, candidates] of inner) {
+            for (const ink of texts)
+              measure(where, ink.desc, ink.paint, stack, container, mode, canvasOf.get(ink.cls));
+            for (const [target, candidates] of inner) {
+              if (!withInner(target)) continue;
               for (const cls of winners(candidates, state, mode))
-                measure(where, cls.raw, cls.paint, stack, container, mode);
+                measure(where, cls.raw, cls.paint, stack, container, mode, canvasOf.get(cls));
+            }
+          };
+          for (const stack of stacks) {
+            draw(stack, inks, () => true);
+            if (marks.length === 0 && marked.length === 0) continue;
+            const selected = marks.length > 0 ? marks.map((mark) => [...stack, mark]) : [stack];
+            for (const under of selected) {
+              // A `selection:` text color reaches every element inside the part, links included.
+              if (marked.length > 0) draw(under, marked, () => false);
+              else draw(under, inks, (target) => !neverSelected(target));
             }
           }
         }
@@ -1068,6 +1184,7 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
     measurements,
     skippedIcons: [...skippedIcons].sort(),
     lines: [...lines].sort(),
+    systemPairs: [...systemPairs].sort(),
     problems: inScope,
     found,
     recorded,
@@ -1150,11 +1267,17 @@ function report(
       );
     for (const icon of result.skippedIcons) console.log(`  icon, not measured: ${icon}`);
     for (const line of result.lines) console.log(`  line beside the text, not measured: ${line}`);
+    for (const pair of result.systemPairs)
+      console.log(`  system colors, the browser picks both, not measured: ${pair}`);
     console.log('');
   }
 
+  const unmeasured = result.systemPairs.length;
   console.log(
-    `text-contrast${only === undefined ? '' : ` (${only} only)`}: ${result.pairs.length} text-on-surface pairs, ${result.measurements} measurements over ${palettes} palettes in light and dark.`,
+    `text-contrast${only === undefined ? '' : ` (${only} only)`}: ${result.pairs.length} text-on-surface pairs, ${result.measurements} measurements over ${palettes} palettes in light and dark.` +
+      (unmeasured > 0
+        ? ` Not measured: ${unmeasured} ${unmeasured > 1 ? 'pairs' : 'pair'} of text-[CanvasText] on the bg-[Canvas] of the same element, system colors the browser picks.`
+        : ''),
   );
   printSync(result, fragments, only);
 
@@ -1235,6 +1358,18 @@ function verdict(mutation: Mutation, base: Result, broken: Result): { caught: st
     const worst = added.reduce((x, y) => (y.worst < x.worst ? y : x));
     return {
       caught: `NEW, ${added.length} pairs, worst ${worst.worst.toFixed(2)}:1: ${worst.where}: ${worst.text} on ${worst.on}`,
+    };
+  }
+  if (mutation.expect === 'READ') {
+    const fresh = diff(broken.found, broken.recorded).fresh.length;
+    const more = broken.pairs.length - base.pairs.length;
+    const accepted = broken.systemPairs.length - base.systemPairs.length;
+    if (broken.outcome !== base.outcome || broken.problems.length > 0 || fresh > 0)
+      return `expected the form to be read with nothing below 4.5:1, and the check ended ${broken.outcome}${fresh > 0 ? ` with ${fresh} new pairs` : ''}`;
+    if (more <= 0 && accepted <= 0)
+      return 'expected the form to be read, and the check measured and accepted nothing more than before';
+    return {
+      caught: `READ, ${broken.pairs.length} pairs measured where ${base.pairs.length} were, ${accepted} more system color pairs accepted, none new below 4.5:1`,
     };
   }
   const before = new Set(base.problems);

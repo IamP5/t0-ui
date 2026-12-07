@@ -101,6 +101,8 @@ The line under the summary is about sync, not contrast. `Every covered source ma
 - `sets … on a child with data-slot="x", and … places no part with that slot inside it`: a part writes a color for a child by `*:data-[slot=x]:` or `[&>[data-slot=x]]:`, and the fragment has no such child under it, so the class would never be measured. Add the child to that part's `children`, with its `slot` if a ui-sdk primitive sets it.
 - `names a part by its data-slot in a form the check does not place`: the class reaches a slot through `**:`, a descendant selector or a variant after the slot. Write it as `*:data-[slot=x]:` or `[&>[data-slot=x]:hover]:`, or put the class on the child.
 - `puts a background on the part's ::before, and the check cannot tell that it stays beside the text`: the message ends with the class that decides it. The check accepts a `before:` or `after:` background only on a hairline beside the text. See "Classes that color another element" below. A pseudo-element that draws a surface under the text is not modeled, so put that surface on the part or on an element of its own.
+- `cannot read the color in …: it is a CSS system color`, `draws a CSS system color on …` and `draws a theme color on a CSS system color`: a system color has no value in a palette. The check accepts one pair, unmeasured. See "System colors" below. Write the pair as shadcn does, both classes on one element under the same variants, or use theme tokens.
+- `writes selection: in a form the check does not read` and `write selection: colors, one inside the other`: see "Selected text and placeholders" below.
 - `cannot tell whether … sets a color`: a `text-*` or `bg-*` utility that is neither a color token nor on the non-color lists at the top of `source.ts`. If it is a typo in the component, that is a product bug to report. If it is a real utility, add it to the right list or teach `paintOf()` the color.
 - `findings/<name>.json has no model/<name>.ts`: a findings file was left behind. Delete it or restore the fragment.
 
@@ -150,6 +152,32 @@ A variant is a state the check tries both ways, with two exceptions that the par
 | `bg-[oklch(from_var(--a)_0.93_calc(c*0.4)_h)]`               | The token's lightness, chroma, hue and alpha stand for `l`, `c`, `h`, `alpha` |
 
 A channel of a relative color is a number, a percentage, an angle in `deg` for the hue, `none`, one of the four keywords, or a `calc()` over numbers and keywords with `+ - * /` and parentheses. Lightness and alpha clamp to 0..1. Every other form is `OUT OF STEP`: another color function such as `rgb(from …)`, an origin that is not `var(--token)`, a unit or a function inside `calc()`, and a `+` or `-` with no space on both sides, which CSS drops. A relative color that gives chroma to a token with none is also refused, because browsers differ on the hue of such a color.
+
+## System colors
+
+`Canvas` and `CanvasText` are CSS system colors. The browser picks their values, so no palette holds them and the check cannot compute a ratio with one. CSS defines the two as a background and the text on it.
+
+The check accepts `text-[CanvasText]` on `bg-[Canvas]` when both classes are on the same element under the same variants, and the text lies right on that background. It does not measure the pair. The summary line counts such pairs as `Not measured: N pairs of text-[CanvasText] on the bg-[Canvas] of the same element`, and `--pairs` lists each as `system colors, the browser picks both, not measured`.
+
+Every other meeting of a system color and a color is `OUT OF STEP`:
+
+- one of the two classes with the other missing, or the two under different variants;
+- a theme text color on `bg-[Canvas]`, in any state, also when a part inside inherits or sets it;
+- `text-[CanvasText]` on a theme background, also a translucent one over `bg-[Canvas]`;
+- any other system color keyword, such as `Field` or `Highlight`, and the two the other way round.
+
+A system color under a layer with no alpha is hidden, so the text on that layer is measured as usual. An opaque `selection:bg-primary` over an option's `bg-[Canvas]` is the case in `native-select`.
+
+## Selected text and placeholders
+
+`selection:` colors the `::selection` of the part and of everything inside it. The check reads it as what the browser paints on selected text, not as a state of the part:
+
+- A `selection:text-*` color is measured on the `selection:bg-*` of the same part, over the surface of the part the text is in. It is never measured on the part's own background alone, unless the part writes no `selection:bg-*`.
+- With a `selection:bg-*` and no `selection:text-*`, the text keeps its color and is measured on the selection background.
+- A `placeholder:` color and a `file:` color are never measured on a `selection:` background: a person cannot select a placeholder or a file button. A placeholder is measured on the part's own surface in each state of the part.
+- A part inside takes the `selection:` colors of the part above. The pair then reads `selection:text-x from Part`.
+
+`OUT OF STEP`: a variant after `selection:`, `selection:` behind a variant that names another element, and two parts with `selection:` colors where one is inside the other. In the last case the order of the two rules in the stylesheet decides, and the check does not read it.
 
 ## Classes that color another element
 
@@ -223,6 +251,7 @@ A check that has never failed proves nothing. Every break the check must catch i
   The case for a `data-[variant=…]:` class rewrites a copy of `bubble/bubble.ts`.
   The cases for a child named by its `data-slot` rewrite a copy of `alert/alert.ts`.
 - A mutation counts as caught only if the broken copy gives a `NEW` pair, or an `OUT OF STEP` message, that the unbroken source does not give.
+- A mutation with `expect: 'READ'` shows that a form the reader follows adds no pair the browser never draws. It is caught when the copy ends as the unbroken source does, with no new pair below 4.5:1 and no problem, and the check measured more pairs or accepted more system color pairs than before.
 - `--prove` fails for a fragment with no mutation, for a `find` that does not occur exactly once, for a file none of the fragment's parts names, and for a break that changes nothing.
 
 The breaks cover: a lowered text opacity, a text token swapped for the accent, a dropped state class, a new part missing from the model, a class that is not a color token, a `noText` entry that excuses nothing, a weakened or narrowed palette guard, a class written in each shape in "What the reader follows", a class behind `in-data-[slot=…]:` that no root places in that slot, and a font size with a line height beside a color with an opacity.
@@ -234,6 +263,10 @@ For a `data-[variant=…]:` class the break is a host that no longer writes `dat
 For a relative color the breaks cover one that keeps every channel, one with `calc()` on two channels, `rgb(from …)`, an origin that is not a color token, a `calc()` that CSS drops, and a function inside `calc()`.
 
 For a child named by its `data-slot` the breaks cover a text color and a background that are measured on the child, a hovered child, a slot no part of the model has, and a slot named at any depth.
+
+For a system color the breaks cover the pair on one element, which is accepted, a theme pair over it, which is measured, each class alone, the two under different variants, a theme text color or a translucent theme background over the pair in one state, another pair of keywords, and the two the other way round.
+
+For `selection:` the breaks cover a text color on its own background, a background under the part's text, a text color with no background, a pair beside a placeholder, which adds no pair below 4.5:1, a variant after `selection:`, and two nested parts that both write it.
 
 For a pseudo-element the breaks cover a hairline that is accepted, one stretched over the part with `absolute` and `inset-0`, one a negative margin pulls over the text, and one that is not one pixel thick.
 
@@ -253,6 +286,7 @@ Left out:
 - Disabled states. WCAG exempts them, so classes behind a variant that holds only while the part is disabled, such as `disabled:` or `group-data-disabled/field:`, never apply in the check. A variant that negates the condition holds while the part is enabled and is measured: `not-disabled:`, `not-has-[:disabled]:`, `[&:not(:disabled)]:` and `aria-[disabled=false]:`.
 - Non-text contrast: borders, focus rings, the parts listed in `noText`, and the icon classes that `--pairs` lists as `icon, not measured`.
 - The `before:` and `after:` hairlines that `--pairs` lists as `line beside the text, not measured`. They are lines, held to 3:1 by WCAG and not checked here.
+- `text-[CanvasText]` on `bg-[Canvas]`, which `--pairs` lists as `system colors, the browser picks both, not measured`. The browser picks the two as a readable pair, and forced colors or a user's own colors can change both.
 - Custom colors: the `primary` picker on `/create`, `ThemeOverrides`, and any `class` an app passes to a part.
 - Parts placed on other surfaces, such as a `bg-muted` box or a sidebar. The containers are `PAGE`, `CARD` and `POPOVER` in `model.ts`. A component that brings its own surface, such as a sidebar, declares a `Container` in its own fragment.
 - Nesting no fragment lists. A part is measured only where some fragment's `roots` place it. The one nesting the check asks for is the part an `in-data-[slot=…]:` color class needs above it.
@@ -281,6 +315,8 @@ The first run on 2026-12-06 found four causes. Three were fixed the same day. Th
 | `atomOf()` in `check.ts`, `slot` in `model/<name>.ts`                  | Which variants the parts above decide                                               | Tailwind's `group-*/name` and `in-data-[slot=…]`; the `data-slot` a host or a ui-sdk primitive sets                                  |
 | `relativePaint()` in `source.ts`, `relativeOklch()` in `color.ts`      | `oklch(from var(--token) L C H)`                                                    | CSS Color 5 relative color syntax, as the browser computes it                                                                        |
 | `childSelector()` in `check.ts`, `hostAxes()` in `source.ts`           | Which classes a parent writes for a child, and which `data-*` a cva variant decides | Tailwind's `*:` and `[&>…]:` variants; each part's `host` bindings                                                                   |
+| `SYSTEM_COLORS` in `source.ts`, the system color rule in `measure()` in `check.ts` | Which system color pair is accepted unmeasured                                      | CSS Color 4 system colors; `bg-[Canvas] text-[CanvasText]` in `native-select`                                                         |
+| `selecting`, `neverSelected()` in `check.ts`                           | What the browser paints on selected text                                            | Tailwind's `selection:` variant, which reaches the part and everything inside it; CSS `::selection` and `::placeholder`              |
 | `besideText()` in `check.ts`                                           | Whether a background on `::before` or `::after` is a line beside the text           | Tailwind's `before:` and `after:` utilities on a flex container                                                                      |
 | `roots`, `noText`, `templateNoText`, `impossible` in `model/<name>.ts` | Which part holds text and sits in which                                             | the templates in `projects/registry/src/ui/<name>/` and `projects/docs/src/app/examples/<name>-demo.ts`                              |
 | `PAGE`, `CARD`, `POPOVER` in `model.ts`                                | The surface and inherited text of a container                                       | the `body` rule in `themeToCss()` in `packages/theme/src/theme/compile.ts`; `Card`, `PopoverContent`, `DialogContent`, `MenuContent` |

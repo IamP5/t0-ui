@@ -1,0 +1,27 @@
+{
+  "title": "Item",
+  "description": "A row for a piece of content, with media, a title, a description and actions.",
+  "shadcnNames": [
+    {
+      "shadcn": "`<Item render={<a href />}>`",
+      "t0": "`<a t0ItemLink href>`. It is a ui-sdk `Button`, so an agent can press it, and it carries `data-slot=\"button\"` where shadcn's has `data-slot=\"item\"`"
+    }
+  ],
+  "classDifferences": [
+    {
+      "shadcn": "`duration-100`",
+      "t0": "`duration-motion-effects` `ease-motion-effects`",
+      "reason": "House motion convention: durations and easings come from the motion tokens"
+    },
+    {
+      "shadcn": "`[&>a:hover]:text-primary`",
+      "t0": "`[&>a:hover]:text-foreground`",
+      "reason": "K1: a link in `--primary` is below 4.5:1 in some palettes, 1.37:1 at worst on a hovered linked item. `t0EmptyDescription` and `t0FieldDescription` make the same change"
+    },
+    {
+      "shadcn": "none",
+      "t0": "`shrink-0` `bg-border` `data-[orientation=horizontal]:h-px` `data-[orientation=horizontal]:w-full` `data-[orientation=vertical]:w-px` `data-[orientation=vertical]:self-stretch`",
+      "reason": "shadcn's `ItemSeparator` renders its `Separator` component, which brings these classes. `t0ItemSeparator` hosts the ui-sdk `Separator` itself, so it writes the classes of `t0Separator` beside its own"
+    }
+  ]
+}
