@@ -44,6 +44,11 @@ const imports = [
 ];
 
 const split = (classes: string) => classes.split(' ').filter(Boolean);
+// shadcn keys the look of an open trigger on `data-popup-open` too and the look of the current link
+// on `data-active`. ui-sdk sets neither, so no class may key on them.
+const OPEN_TRIGGER_CLASSES = ['data-open:bg-muted/50', 'data-open:hover:bg-muted', 'data-open:focus:bg-muted'];
+const SHADCN_OPEN_TRIGGER_CLASSES = ['data-popup-open:bg-muted/50', 'data-popup-open:hover:bg-muted'];
+const SHADCN_CURRENT_LINK_CLASSES = ['data-active:bg-muted/50', 'data-active:hover:bg-muted', 'data-active:focus:bg-muted'];
 
 // ---- K3 ----------------------------------------------------------------------------------
 
@@ -63,8 +68,8 @@ const CONTENT_CLASSES = [
 ];
 const LINK_CLASSES = [
   'flex', 'items-center', 'gap-2', 'rounded-lg', 'text-sm', 'transition-all', 'outline-none', 'hover:bg-muted', 'focus:bg-muted',
-  'focus-visible:ring-3', 'focus-visible:ring-ring/50', 'focus-visible:outline-1', 'data-active:bg-muted/50', 'data-active:hover:bg-muted',
-  'data-active:focus:bg-muted', 'in-data-[slot=navigation-menu-content]:rounded-md', "[&_svg:not([class*='size-'])]:size-4",
+  'focus-visible:ring-3', 'focus-visible:ring-ring/50', 'focus-visible:outline-1', 'data-current:bg-muted/50', 'data-current:hover:bg-muted',
+  'data-current:focus:bg-muted', 'in-data-[slot=navigation-menu-content]:rounded-md', "[&_svg:not([class*='size-'])]:size-4",
 ];
 
 // `value` and `defaultValue` are one axis, because ui-sdk refuses a menu that is given both.
@@ -114,7 +119,9 @@ const rootParts = ({ starts, orientation, userClass }: Root): PartContract[] => 
         role: 'button',
         name: label,
         slot: 'navigation-menu-trigger',
-        attributes: { type: 'button', 'aria-expanded': String(shown), 'data-disabled': null, ...state },
+        attributes: { type: 'button', 'aria-expanded': String(shown), 'data-disabled': null, 'data-popup-open': null, ...state },
+        classes: OPEN_TRIGGER_CLASSES,
+        absent: SHADCN_OPEN_TRIGGER_CLASSES,
       },
       {
         // An open content shows inside the viewport, and a closed one stays in its item, hidden.
@@ -221,8 +228,9 @@ const triggerParts = ({ disabled, userClass }: Trigger): PartContract[] => [
     attributes: { 'aria-hidden': 'true' },
     classes: [
       'relative', 'top-px', 'ml-1', 'size-3', 'transition', 'duration-motion-slow',
-      'group-data-open/navigation-menu-trigger:rotate-180', 'group-data-popup-open/navigation-menu-trigger:rotate-180',
+      'group-data-open/navigation-menu-trigger:rotate-180',
     ],
+    absent: ['group-data-popup-open/navigation-menu-trigger:rotate-180'],
   },
 ];
 
@@ -248,9 +256,9 @@ const linkParts = ({ current, look }: Link): PartContract[] => [
     role: 'link',
     name: 'Docs',
     slot: 'navigation-menu-link',
-    attributes: { href: '#docs', 'aria-current': current ? 'page' : null, 'data-current': current ? '' : null },
+    attributes: { href: '#docs', 'aria-current': current ? 'page' : null, 'data-current': current ? '' : null, 'data-active': null },
     classes: look ? split(navigationMenuTriggerStyle()) : LINK_CLASSES,
-    absent: look ? ['flex', 'rounded-md'] : [],
+    absent: [...SHADCN_CURRENT_LINK_CLASSES, ...(look ? ['flex', 'rounded-md'] : [])],
   },
 ];
 
@@ -402,6 +410,32 @@ describe('NavigationMenu rules: K3', () => {
       parts: linkParts,
     });
     catches(task, result, /NavigationMenuLink \[current=true, .*aria-current is null, expected "page"/);
+  });
+
+  it("catches a broken current look: a NavigationMenuLink keyed on shadcn's `data-active`", async ({ task }) => {
+    const shadcn = LINK_CLASSES.join(' ').replaceAll('data-current:', 'data-active:');
+    const Broken = forkPart(NavigationMenuLink, withHost('[class]', JSON.stringify(shadcn)));
+    const result = await checkVariants({
+      component: 'navigation-menu',
+      axes: linkAxes,
+      imports: swap(imports, NavigationMenuLink, Broken),
+      template: (inputs) => linkTemplate({ ...inputs, look: undefined }),
+      parts: (inputs) => linkParts({ ...inputs, look: undefined }),
+    });
+    catches(task, result, /NavigationMenuLink \[current=true, .*lacks the class data-current:bg-muted\/50/);
+  });
+
+  it("catches a broken open look: a NavigationMenuTrigger keyed on shadcn's `data-popup-open`", async ({ task }) => {
+    const shadcn = navigationMenuTriggerStyle().replaceAll('data-open:', 'data-popup-open:');
+    const Broken = forkPart(NavigationMenuTrigger, withHost('[class]', JSON.stringify(shadcn)));
+    const result = await checkVariants({
+      component: 'navigation-menu',
+      axes: rootAxes,
+      imports: swap(imports, NavigationMenuTrigger, Broken),
+      template: rootTemplate,
+      parts: rootParts,
+    });
+    catches(task, result, /NavigationMenuTrigger \[starts=defaultValue=guides, .*lacks the class data-open:bg-muted\/50/);
   });
 });
 

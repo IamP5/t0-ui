@@ -17,7 +17,7 @@ import { POPUP_CONTENT } from '@/lib/popup';
 import { cn } from '@/lib/utils';
 
 export const navigationMenuTriggerStyle = cva(
-  'group/navigation-menu-trigger inline-flex h-9 w-max items-center justify-center rounded-lg px-2.5 py-1.5 text-sm font-medium transition-all outline-none hover:bg-muted focus:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-1 data-disabled:pointer-events-none data-disabled:opacity-50 data-open:bg-muted/50 data-open:hover:bg-muted data-open:focus:bg-muted data-popup-open:bg-muted/50 data-popup-open:hover:bg-muted',
+  'group/navigation-menu-trigger inline-flex h-9 w-max items-center justify-center rounded-lg px-2.5 py-1.5 text-sm font-medium transition-all outline-none hover:bg-muted focus:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-1 data-disabled:pointer-events-none data-disabled:opacity-50 data-open:bg-muted/50 data-open:hover:bg-muted data-open:focus:bg-muted',
 );
 export type NavigationMenuTriggerStyle = VariantProps<typeof navigationMenuTriggerStyle>;
 
@@ -114,7 +114,7 @@ export class NavigationMenuItem {
     <ng-content />
     <svg
       lucideChevronDown
-      class="relative top-px ml-1 size-3 transition duration-motion-slow group-data-open/navigation-menu-trigger:rotate-180 group-data-popup-open/navigation-menu-trigger:rotate-180"
+      class="relative top-px ml-1 size-3 transition duration-motion-slow group-data-open/navigation-menu-trigger:rotate-180"
     />
   `,
 })
@@ -172,7 +172,7 @@ export class NavigationMenuLink {
 
   protected readonly classes = computed(() =>
     cn(
-      "flex items-center gap-2 rounded-lg p-2 text-sm transition-all outline-none hover:bg-muted focus:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-1 data-active:bg-muted/50 data-active:hover:bg-muted data-active:focus:bg-muted in-data-[slot=navigation-menu-content]:rounded-md [&_svg:not([class*='size-'])]:size-4",
+      "flex items-center gap-2 rounded-lg p-2 text-sm transition-all outline-none hover:bg-muted focus:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-1 data-current:bg-muted/50 data-current:hover:bg-muted data-current:focus:bg-muted in-data-[slot=navigation-menu-content]:rounded-md [&_svg:not([class*='size-'])]:size-4",
       this.userClass(),
     ),
   );
