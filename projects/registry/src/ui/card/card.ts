@@ -2,17 +2,19 @@ import { Directive, computed, input } from '@angular/core';
 import type { ClassValue } from 'clsx';
 import { cn } from '@/lib/utils';
 
+export type CardSize = 'default' | 'sm';
+
 @Directive({
   selector: '[t0Card]',
   host: { 'data-slot': 'card', '[attr.data-size]': 'size()', '[class]': 'classes()' },
 })
 export class Card {
-  readonly size = input<'default' | 'sm'>('default');
+  readonly size = input<CardSize>('default');
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
     cn(
-      'group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl',
+      'group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl',
       this.userClass(),
     ),
   );
@@ -41,7 +43,10 @@ export class CardTitle {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('text-base leading-snug font-medium group-data-[size=sm]/card:text-sm', this.userClass()),
+    cn(
+      'font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm',
+      this.userClass(),
+    ),
   );
 }
 

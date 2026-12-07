@@ -45,4 +45,9 @@ describe('Card', () => {
     expect(card).not.toHaveClass('rounded-xl');
     expect(card).not.toHaveClass('bg-card');
   });
+
+  it('sets the title in the heading font', async () => {
+    await render(`<div t0CardTitle>Plan</div>`, { imports });
+    expect(screen.getByText('Plan')).toHaveClass('font-heading');
+  });
 });
