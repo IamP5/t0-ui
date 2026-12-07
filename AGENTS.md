@@ -13,7 +13,7 @@ An Angular design system in the shadcn style, built on ui-sdk (`@ui-sdk/angular`
 | `pnpm gen` | Write the generated files a build needs. `start`, `build`, `test:docs` and `typecheck` run it first |
 | `pnpm verify <name>` | Run every rule of one registry component. Add `--prove` to check that each rule kind catches a break |
 | `pnpm verify --paths <globs>` | Run the class-token rule and the specs under those paths, for code outside `src/ui` |
-| `pnpm verify` | Verify everything. Exits 1 until every component the shadcn map names has its rules |
+| `pnpm verify` | Verify everything. A shadcn name with no folder yet does not fail it. Add `--expect-all` to exit 1 until every name of the shadcn map is ported |
 | `pnpm parity <route>` | Compare a docs route with its ui.shadcn.com baseline. `pnpm parity:baseline` captures the baseline |
 
 The verify-component skill explains the rule kinds and how to write one.
@@ -28,7 +28,7 @@ Before you use ui-sdk, follow the ui-sdk skill in `.agents/skills/ui-sdk/SKILL.m
 
 ## Generators
 
-`pnpm gen` runs every `scripts/gen-<name>.ts` in name order and passes its own arguments on. A new generator needs no edit to `package.json`. A generator writes only files that git ignores and reads nothing outside the repo. One that cannot keep to that is run by hand and is listed in `MANUAL` in `scripts/gen.ts`. `scripts/gen-shadcn-map.ts` is the only one today.
+`pnpm gen` runs every `scripts/gen-<name>.ts` in name order and passes its own arguments on. A new generator needs no edit to `package.json`. A generator writes only files that git ignores and reads nothing outside the repo. One that cannot keep to that is run by hand and is listed in `MANUAL` in `scripts/gen.ts`. Two of them read a clone of shadcn-ui/ui and write a file that is checked in: `scripts/gen-shadcn-map.ts` writes `projects/registry/shadcn-map.json`, and `scripts/gen-shadcn-classes.ts` writes `projects/registry/shadcn-classes.json`, the class tokens that K6 compares each part with. `scripts/gen-icon-map.ts` is the third.
 
 ## Worktrees
 
