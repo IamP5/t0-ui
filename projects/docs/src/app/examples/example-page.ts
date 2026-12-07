@@ -4,48 +4,39 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { PlainCode } from '../docs/code/plain-code';
+import { DocsTitleBlock } from '../docs/layout/docs-title-block';
+import { ComponentPreview } from '../docs/preview/component-preview';
+import { ComponentPreviewTabs } from '../docs/preview/component-preview-tabs';
 import { findExample } from './index';
 
+// A component's page until its docs page is written: the demo in the preview frame, the install
+// command, and the lab. It has the shape of a docs page, a title block over a typeset body.
 @Component({
   selector: 'docs-example-page',
-  imports: [PlainCode, NgComponentOutlet, RouterLink],
+  imports: [ComponentPreview, ComponentPreviewTabs, DocsTitleBlock, NgComponentOutlet, PlainCode, RouterLink],
+  host: { class: 'contents' },
   template: `
     @if (example()) {
-      <div class="motion-enter grid gap-6">
-        <header class="grid gap-2">
-          <a routerLink="/components" class="text-sm text-muted-foreground hover:text-foreground">
-            Components
-          </a>
-          <h1 class="text-3xl font-semibold tracking-tight">{{ title() }}</h1>
-        </header>
+      <div docsTitleBlock [title]="title()"></div>
+      <div class="typeset w-full flex-1 pb-16 sm:pb-0">
+        <docs-component-preview [name]="name()" label="the demo" />
+        <h2>Installation</h2>
         <docs-plain-code label="Install" [code]="install()" [wrap]="true" />
-        <section
-          aria-label="Demo"
-          class="flex min-h-56 items-center justify-center overflow-x-auto rounded-xl border p-6 sm:p-10 *:flex *:w-full *:flex-col *:items-center-safe *:gap-4"
-        >
-          @if (demo.value(); as component) {
-            <ng-container *ngComponentOutlet="component" />
+        @if (lab.hasValue()) {
+          @if (lab.value(); as component) {
+            <section aria-labelledby="lab-heading">
+              <h2 id="lab-heading">Every variant</h2>
+              <div docsComponentPreviewTabs previewClass="h-auto">
+                <ng-container *ngComponentOutlet="component" />
+              </div>
+            </section>
           }
-        </section>
-        @if (source.value(); as code) {
-          <docs-plain-code label="Source" [code]="code" />
-        }
-        @if (lab.value(); as component) {
-          <section aria-labelledby="lab-heading" class="grid gap-4">
-            <h2 id="lab-heading" class="text-lg font-semibold">Every variant</h2>
-            <div class="overflow-x-auto rounded-xl border p-6 sm:p-10">
-              <ng-container *ngComponentOutlet="component" />
-            </div>
-          </section>
         }
       </div>
     } @else {
-      <div class="grid max-w-2xl gap-2">
-        <h1 class="text-3xl font-semibold tracking-tight">Component not found</h1>
-        <p class="text-muted-foreground">
-          There is no component named “{{ name() }}”.
-          <a routerLink="/components" class="underline underline-offset-4">See all components</a>.
-        </p>
+      <div docsTitleBlock title="Component not found" [description]="'There is no component named “' + name() + '”.'"></div>
+      <div class="typeset w-full flex-1 pb-16 sm:pb-0">
+        <p><a routerLink="/docs/components">See all components</a>.</p>
       </div>
     }
   `,
@@ -56,16 +47,13 @@ export class ExamplePage {
     { initialValue: '' },
   );
   protected readonly example = computed(() => findExample(this.name()));
-  protected readonly title = computed(() => this.name()[0]?.toUpperCase() + this.name().slice(1));
+  protected readonly title = computed(() =>
+    this.name()
+      .split('-')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' '),
+  );
   protected readonly install = computed(() => `npx shadcn@4.24.1 add @t0/${this.name()}`);
-  protected readonly demo = resource({
-    params: () => this.example(),
-    loader: ({ params }) => params.component(),
-  });
-  protected readonly source = resource({
-    params: () => this.example(),
-    loader: ({ params }) => params.source(),
-  });
   protected readonly lab = resource({
     params: () => this.example()?.lab,
     loader: ({ params }) => params(),

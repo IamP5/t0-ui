@@ -1,0 +1,74 @@
+import { Component, booleanAttribute, computed, input, linkedSignal } from '@angular/core';
+import type { ClassValue } from 'clsx';
+import { Button } from '@/components/ui/button/button';
+import { override } from '@/lib/utils';
+import { CodeFigure } from '../code/code-figure';
+import type { HighlightedCode } from '../content/types';
+
+export type PreviewAlign = 'center' | 'start' | 'end';
+
+// Upstream's ComponentPreviewTabs: the frame around a live example, with its code under it. The
+// code opens cut to three lines behind View Code, and shows whole once the reader asks.
+@Component({
+  selector: 'div[docsComponentPreviewTabs]',
+  imports: [Button, CodeFigure],
+  host: { 'data-slot': 'component-preview', 'data-not-typeset': '', '[class]': 'classes()' },
+  template: `
+    <div data-slot="preview" dir="ltr">
+      <div [attr.data-align]="align()" [attr.data-chromeless]="chromeless()" [class]="previewClasses()">
+        <ng-content />
+      </div>
+    </div>
+    @if (code(); as code) {
+      <!-- Upstream finds the copy button by a data-slot of its own. Here it is the one button a figure holds. -->
+      <div
+        data-slot="code"
+        [attr.data-mobile-code-visible]="expanded()"
+        class="relative overflow-hidden [&_figure>button]:right-4 [&_figure>button]:hidden data-[mobile-code-visible=true]:[&_figure>button]:flex [&_[data-rehype-pretty-code-figure]]:m-0! [&_[data-rehype-pretty-code-figure]]:rounded-t-none [&_[data-rehype-pretty-code-figure]]:border-t [&_pre]:max-h-72"
+      >
+        @if (expanded()) {
+          <figure [docsCodeFigure]="code" [label]="label()" lineNumbers></figure>
+        } @else {
+          <div class="relative">
+            <figure [docsCodeFigure]="code" [label]="label()" lineNumbers [maxLines]="3"></figure>
+            <div class="absolute inset-0 flex items-center justify-center pb-4">
+              <div class="absolute inset-0 bg-linear-to-t from-code via-code/60 to-transparent"></div>
+              <!-- Upstream's button is the new-york one, a step larger than the sm size of this registry. -->
+              <button
+                t0Button
+                size="sm"
+                variant="outline"
+                class="relative z-10 h-8 gap-1.5 rounded-lg bg-background px-3 text-sm text-foreground shadow-none hover:bg-muted dark:bg-background dark:text-foreground dark:hover:bg-muted"
+                [attr.aria-label]="'View Code of ' + label()"
+                (action)="expanded.set(true)"
+              >
+                View Code
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  `,
+})
+export class ComponentPreviewTabs {
+  readonly align = input<PreviewAlign>('center');
+  /** Drops the height and the padding, for an example that fills the frame. */
+  readonly chromeless = input(false, { transform: booleanAttribute });
+  /** The source of the example. With none, the frame has no code strip. */
+  readonly code = input<HighlightedCode | null>(null);
+  /** The words that tell this frame's controls from the others of the page, such as "button demo". */
+  readonly label = input('example');
+  readonly previewClass = input<ClassValue>('');
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly expanded = linkedSignal({ source: this.code, computation: () => false });
+  protected readonly classes = computed(() => override('group relative mt-4 mb-12 flex flex-col overflow-hidden rounded-2xl border', this.userClass()));
+  // The example's host element stands between the frame and the example's own root, so it draws no box.
+  protected readonly previewClasses = computed(() =>
+    override(
+      'relative flex h-72 w-full justify-center p-10 *:contents data-[align=center]:items-center data-[align=end]:items-start data-[align=start]:items-start data-[chromeless=true]:h-auto data-[chromeless=true]:p-0 sm:data-[align=end]:items-end',
+      this.previewClass(),
+    ),
+  );
+}
