@@ -35,6 +35,7 @@ import {
   type Lab,
   type Rgb,
 } from './color';
+import { checkCascade, loadCascade, type Cascade } from './cascade';
 import { loadEngine, type Engine } from './engine';
 import {
   ENGINE_CONFIRMED,
@@ -47,6 +48,7 @@ import {
   type Fragment,
   type Mutation,
   type Part,
+  type ReaderMutation,
 } from './model';
 import {
   alternatives,
@@ -113,25 +115,32 @@ const exempt = (cls: ColorClass) => cls.variants.some(whileDisabled);
 const isIcon = (target: string) => /svg|icon/.test(target);
 
 /**
- * A class a parent writes for a child it names by `data-slot`: `*:data-[slot=x]:bg-…`, or
- * `[&>[data-slot=x]:hover]:bg-…` with pseudo-classes after the slot.
+ * A class a parent writes for a child it names. By `data-slot`: `*:data-[slot=x]:bg-…`, or
+ * `[&>[data-slot=x]:hover]:bg-…` with pseudo-classes after the slot. By element:
+ * `*:[button]:bg-…`, which Tailwind compiles to `:is(.parent > *):is(button)`.
  */
 interface ChildSelector {
-  readonly slot: string;
+  readonly by: 'slot' | 'element';
+  /** The child's `data-slot`, or its element name. */
+  readonly name: string;
   /** The variants before the selector, which are states of the parent. */
   readonly pre: readonly string[];
   /** The pseudo-classes after the slot, such as `:is(button,a):hover`. A state of the child. */
   readonly cond: string;
 }
 
+/** A class that names a child in a form the check does not place. The caller must report it. */
+interface Unread {
+  /** What is wrong, to follow the class in a message. */
+  readonly unread: string;
+}
+
 const STAR_SLOT = /^data-\[slot=([\w-]+)\]$/;
 const CHILD_SLOT = /^\[&>\[data-slot=([\w-]+)\]((?::[\w-]+(?:\([^()[\]]*\))?)*)\]$/;
+const STAR_ELEMENT = /^\[([a-z][a-z0-9]*)\]$/;
 
-/**
- * How `cls` names a child by its `data-slot`. `unread` is a class that mentions a slot in a form
- * the check does not place, which the caller must report. Undefined is any other class.
- */
-function childSelector(cls: ColorClass): ChildSelector | 'unread' | undefined {
+/** How `cls` names a child, whatever the other classes of the part do. */
+function childSelector(cls: ColorClass): ChildSelector | Unread | undefined {
   const at = cls.variants.findIndex(targets);
   if (at === -1) return undefined;
   const rest = cls.variants.slice(at);
@@ -139,10 +148,54 @@ function childSelector(cls: ColorClass): ChildSelector | 'unread' | undefined {
   if (isIcon(rest.join(':'))) return undefined;
   const pre = cls.variants.slice(0, at);
   const star = rest.length === 2 && rest[0] === '*' ? STAR_SLOT.exec(rest[1]!) : null;
-  if (star) return { slot: star[1]!, pre, cond: '' };
+  if (star) return { by: 'slot', name: star[1]!, pre, cond: '' };
   const child = rest.length === 1 ? CHILD_SLOT.exec(rest[0]!) : null;
-  if (child) return { slot: child[1]!, pre, cond: child[2]! };
-  return /data-slot|data-\[slot/.test(rest.join(':')) ? 'unread' : undefined;
+  if (child) return { by: 'slot', name: child[1]!, pre, cond: child[2]! };
+  const element = rest.length === 2 && rest[0] === '*' ? STAR_ELEMENT.exec(rest[1]!) : null;
+  if (element) return { by: 'element', name: element[1]!, pre, cond: '' };
+  return /data-slot|data-\[slot/.test(rest.join(':'))
+    ? {
+        unread:
+          'names a part by its data-slot in a form the check does not place. It reads *:data-[slot=x]: and [&>[data-slot=x]]:, with pseudo-classes after the slot.',
+      }
+    : undefined;
+}
+
+/**
+ * The classes of one part that color a child it names, with how each names it.
+ *
+ * A class that names children by element is one of them only when the part gives those children
+ * a background, which changes the surface under their text. The part's text colors for the same
+ * children then go with it. With no such background, `*:[a]:text-…` stays a text color of the
+ * part's own content, measured on the part's surface.
+ */
+function childSelectors(colors: readonly ColorClass[]): Map<ColorClass, ChildSelector | Unread> {
+  const read = new Map<ColorClass, ChildSelector | Unread>();
+  for (const cls of colors) {
+    const selector = childSelector(cls);
+    if (selector) read.set(cls, selector);
+  }
+  const byElement = (selector: ChildSelector | Unread): selector is ChildSelector =>
+    !('unread' in selector) && selector.by === 'element';
+  const filled = new Set<string>();
+  for (const [cls, selector] of read)
+    if (byElement(selector) && cls.property === 'bg' && !exempt(cls)) filled.add(selector.name);
+  for (const [cls, selector] of read)
+    if (byElement(selector) && !filled.has(selector.name)) read.delete(cls);
+  // Any other class for those children would be measured on the part's surface, not on theirs.
+  for (const cls of colors) {
+    const at = cls.variants.findIndex(targets);
+    if (read.has(cls) || at === -1 || exempt(cls)) continue;
+    const target = cls.variants.slice(at).join(':');
+    const tag = [...filled].find((name) =>
+      new RegExp(`(^|[^\\w-])${name}($|[^\\w-])`).test(target),
+    );
+    if (tag !== undefined)
+      read.set(cls, {
+        unread: `names the <${tag}> children of the part in a form the check does not place, and the part gives those children a background. It reads *:[${tag}]: with no variant after it. Write the class in that form, or put it on the child.`,
+      });
+  }
+  return read;
 }
 
 /** A class the part above writes for this part, with how it names it. */
@@ -159,8 +212,10 @@ interface Chosen {
   readonly under: readonly { readonly when: string; readonly choice: Choice }[];
   /** `data-<axis>` values the host writes from the cva variant picked, such as variant -> ghost. */
   readonly axes: ReadonlyMap<string, string>;
-  /** Color classes the part above writes for this part's `data-slot`. */
+  /** Color classes the part above writes for this part's `data-slot` or element. */
   readonly given: readonly Given[];
+  /** The classes this part writes for a child it names. */
+  readonly handed: ReadonlyMap<ColorClass, ChildSelector | Unread>;
 }
 
 // ---- Pseudo-elements ---------------------------------------------------------------------
@@ -202,6 +257,10 @@ type Atom = string;
 
 /** `in-data-[slot=x]:` holds when an ancestor has that `data-slot`. */
 const IN_SLOT = /^in-data-\[slot=([\w-]+)\]$/;
+/** `[[data-slot=x]>&]:` holds when the parent has that `data-slot`. */
+const PARENT_SLOT = /^\[\[data-slot=([\w-]+)\]>&\]$/;
+/** The `data-slot` a variant needs on a part above, which the chain decides. */
+const slotAbove = (variant: string) => (IN_SLOT.exec(variant) ?? PARENT_SLOT.exec(variant))?.[1];
 
 /**
  * A variant on the part at `index`, as a state of the chain. `holds` is set when the chain
@@ -235,6 +294,15 @@ function atomOf(
       );
     return { atom: `${index}:${variant}`, holds: above.some((c) => c.slot === inSlot[1]) };
   }
+  const parentSlot = PARENT_SLOT.exec(variant);
+  if (parentSlot) {
+    const parent = chain[index - 1];
+    if (parent && parent.slot === undefined)
+      throw new Error(
+        `model: the check cannot tell whether ${variant} on ${chain[index]!.part.file} ${chain[index]!.part.cls} holds right inside ${parent.part.file} ${parent.part.cls}, whose host sets no data-slot. Give that part its \`slot\` in the fragment that lists it.`,
+      );
+    return { atom: `${index}:${variant}`, holds: parent?.slot === parentSlot[1] };
+  }
   return { atom: `${index}:${variant}`, ...decided(index, variant) };
 }
 
@@ -244,7 +312,14 @@ interface Candidate {
   readonly dark: boolean;
   /** States that turn the class off: another `data-slot` on a part named by its slot. */
   readonly unless?: readonly Atom[];
+  /** The part above writes the class for this part's element, as `*:[button]:` does. */
+  readonly byElement?: boolean;
 }
+
+/** Tailwind's compiled CSS, which decides between a class for a child element and the child's own. */
+let cascade: Cascade | undefined;
+/** Where the check's reading of that CSS differs from the stylesheet Tailwind builds. */
+let cascadeProblems: readonly string[] = [];
 
 /**
  * The classes that can win the cascade: active ones not beaten by an active class with more
@@ -263,6 +338,22 @@ function winners(
       !c.unless?.some((a) => state.has(a)),
   );
   const key = (c: Candidate) => [...c.atoms, ...(c.dark ? ['dark'] : [])];
+  // A class the part above writes for this element is one more rule on the same element, and
+  // its selector shares no variant with the element's own classes. One declaration wins, and
+  // the specificity and the order of the rules Tailwind compiles say which.
+  const handed = active.filter((c) => c.byElement);
+  if (handed.length > 0) {
+    if (!cascade) throw new Error('the check did not load the compiled stylesheet');
+    // The element's own classes as tailwind-merge leaves them: the later of two with one key.
+    const own = new Map<string, Candidate>();
+    for (const c of active) if (!c.byElement) own.set(key(c).sort().join(' '), c);
+    const contenders = [...own.values(), ...handed];
+    const top = cascade.winner(
+      contenders.map((c) => c.cls.raw),
+      handed[0]!.cls.property,
+    );
+    return [contenders.find((c) => c.cls.raw === top)!.cls];
+  }
   const beats = (x: Candidate, y: Candidate) => {
     const kx = key(x);
     const ky = key(y);
@@ -500,7 +591,10 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
   const { themes: allThemes, mathProblems } = compiledFor(engine);
   const scope = only === undefined ? fragments : fragments.filter((f) => f.name === only);
 
-  const problems: Problem[] = mathProblems.map((text) => ({ owner: undefined, text }));
+  const problems: Problem[] = [...mathProblems, ...cascadeProblems].map((text) => ({
+    owner: undefined,
+    text,
+  }));
   const pairs = new Map<string, Pair>();
   const skippedIcons = new Set<string>();
   const lines = new Set<string>();
@@ -646,7 +740,8 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
 
   const describe = (c: Chosen) => {
     const member = c.part.member && c.part.member !== 'classes' ? `.${c.part.member}` : '';
-    return `${c.part.file} ${c.part.cls}${member}${c.choice.label ? ` [${c.choice.label}]` : ''}`;
+    const element = c.part.element === undefined ? '' : ` <${c.part.element}>`;
+    return `${c.part.file} ${c.part.cls}${member}${element}${c.choice.label ? ` [${c.choice.label}]` : ''}`;
   };
 
   /** Measures the last part of `chain` in every state of the chain, in every container. */
@@ -674,7 +769,7 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
       classes.flatMap((cls) => {
         const variants = variantsOf(cls).filter((v) => v !== 'dark');
         const atoms = variants.map((v) => atomOf(v, i, chain));
-        const slot = variants.map((v) => IN_SLOT.exec(v)?.[1]).find((s) => s !== undefined);
+        const slot = variants.map(slotAbove).find((s) => s !== undefined);
         const id = `${chain[i]!.part.file} ${chain[i]!.part.cls}: ${cls.raw}`;
         if (slot !== undefined) slotClasses.set(id, { file: chain[i]!.part.file, slot });
         if (atoms.some((a) => a.holds === false)) return [];
@@ -685,29 +780,42 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
 
     /**
      * The classes the part above writes for the part at `i`. Each has the state "is that child"
-     * on top of its own variants, so it beats a class of the part with no variant, as the
-     * selector's higher specificity does. Against a class with other variants both are measured.
-     * A `data-[slot=y]:` class of the part itself holds when the element has another slot, as a
-     * ui-sdk primitive on it can give it, and the selector then misses the element.
+     * on top of its own variants. One that names the child by its `data-slot` beats a class of
+     * the part with no variant, as the selector's higher specificity does, and against a class
+     * with other variants both are measured. A `data-[slot=y]:` class of the part itself holds
+     * when the element has another slot, as a ui-sdk primitive on it can give it, and the selector
+     * then misses the element. One that names the child by its element is decided in winners().
      */
     const given = (i: number, property: ColorClass['property']): Candidate[] =>
       chain[i]!.given.flatMap(({ cls, selector }) => {
         if (cls.property !== property) return [];
-        const pre = selector.pre.filter((v) => v !== 'dark').map((v) => atomOf(v, i - 1, chain));
+        const writer = chain[i - 1]!.part;
+        const variants = selector.pre.filter((v) => v !== 'dark');
+        const pre = variants.map((v) => atomOf(v, i - 1, chain));
+        const above = variants.map(slotAbove).find((s) => s !== undefined);
+        const id = `${writer.file} ${writer.cls}: ${cls.raw}`;
+        if (above !== undefined) slotClasses.set(id, { file: writer.file, slot: above });
         if (pre.some((a) => a.holds === false)) return [];
+        if (above !== undefined) slotReached.add(id);
         for (const a of pre) if (a.holds) held.add(a.atom);
-        const child = `${i}:>[data-slot=${selector.slot}]`;
+        const byElement = selector.by === 'element';
+        const child = byElement ? `${i}:>${selector.name}` : `${i}:>[data-slot=${selector.name}]`;
         held.add(child);
         const cond = selector.cond ? [`${i}:${selector.cond}`] : [];
-        const otherSlots = chain[i]!.choice.colors.flatMap((own) =>
-          own.variants.filter((v) => STAR_SLOT.test(v) && STAR_SLOT.exec(v)![1] !== selector.slot),
-        );
+        const otherSlots = byElement
+          ? []
+          : chain[i]!.choice.colors.flatMap((own) =>
+              own.variants.filter(
+                (v) => STAR_SLOT.test(v) && STAR_SLOT.exec(v)![1] !== selector.name,
+              ),
+            );
         return [
           {
             cls,
             atoms: [...pre.map((a) => a.atom), child, ...cond],
             dark: selector.pre.includes('dark'),
             unless: [...new Set(otherSlots)].map((v) => `${i}:${v}`),
+            byElement,
           },
         ];
       });
@@ -786,11 +894,9 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
       const at = cls.variants.findIndex(targets);
       if (at === -1 || exempt(cls) || cls.variants.includes(SELECTION)) continue;
       const target = cls.variants.slice(at).join(':');
-      const selector = childSelector(cls);
-      if (selector === 'unread') {
-        problem(
-          `${where}: ${cls.raw} names a part by its data-slot in a form the check does not place. It reads *:data-[slot=x]: and [&>[data-slot=x]]:, with pseudo-classes after the slot.`,
-        );
+      const selector = leaf.handed.get(cls);
+      if (selector && 'unread' in selector) {
+        problem(`${where}: ${cls.raw} ${selector.unread}`);
         continue;
       }
       // walk() hands the class to the child with that slot, which is measured with it.
@@ -811,7 +917,7 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
           continue;
         }
         problem(
-          `${where}: ${cls.raw} puts a background on an inner element, which the check does not model.`,
+          `${where}: ${cls.raw} puts a background on an inner element in a form the check does not place. It reads *:[element]: and *:data-[slot=x]:, alone or behind [[data-slot=p]>&]:, and measures the background on the children of the part in ${fragmentPath(owner)} that have that element or slot. Write the class in one of those forms in ${leaf.part.file}, or put the background on the child.`,
         );
         continue;
       }
@@ -919,6 +1025,26 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
     return part.slot ?? host;
   }
 
+  /**
+   * The element the fragment says the part is on. A selector that names an element in each of
+   * its alternatives, such as `button[t0Button], a[t0Button]`, must name this one.
+   */
+  function elementOf(part: Part): string | undefined {
+    const path = join(UI_DIR, part.file);
+    const selector = existsSync(path) ? lookup(path).classes.get(part.cls)?.selector : undefined;
+    const tags = (selector ?? '').split(',').map((one) => /^\s*([a-z][\w-]*)/.exec(one)?.[1]);
+    if (
+      part.element !== undefined &&
+      selector !== undefined &&
+      tags.every((tag) => tag !== undefined) &&
+      !tags.includes(part.element)
+    )
+      problem(
+        `model: ${fragmentPath(owner)} gives ${part.file} ${part.cls} the element "${part.element}", and its selector is ${selector}. Make them agree.`,
+      );
+    return part.element;
+  }
+
   function walk(
     part: Part,
     above: readonly Chosen[],
@@ -948,23 +1074,39 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
           .map((pair) => pair.split('=') as [string, string])
           .filter(([axis]) => written.has(axis)),
       );
-      // The classes this part writes for a child by its data-slot need that child in the model.
+      // The classes this part writes for a child it names need that child in the model.
+      const handed = childSelectors(choice.colors);
       const below = (part.children ?? []).map(slotOf);
-      for (const cls of choice.colors) {
-        const selector = childSelector(cls);
-        if (selector && selector !== 'unread' && !exempt(cls) && !below.includes(selector.slot))
+      const elements = (part.children ?? []).map(elementOf);
+      for (const [cls, selector] of handed) {
+        if ('unread' in selector || exempt(cls)) continue;
+        if (selector.by === 'slot') {
+          if (!below.includes(selector.name))
+            problem(
+              `model: ${part.file} ${part.cls} sets ${cls.raw} on a child with data-slot="${selector.name}", and ${fragmentPath(owner)} places no part with that slot inside it, so the class is never measured. Add the part to its children there, with its \`slot\` if a ui-sdk primitive sets it.`,
+            );
+          continue;
+        }
+        // A child on an unknown element may or may not take the class, so none is assumed.
+        const unnamed = (part.children ?? []).filter((_, i) => elements[i] === undefined);
+        for (const child of unnamed)
           problem(
-            `model: ${part.file} ${part.cls} sets ${cls.raw} on a child with data-slot="${selector.slot}", and ${fragmentPath(owner)} places no part with that slot inside it, so the class is never measured. Add the part to its children there, with its \`slot\` if a ui-sdk primitive sets it.`,
+            `model: ${part.file} ${part.cls} sets ${cls.raw} on its <${selector.name}> children, and ${fragmentPath(owner)} does not say which element ${child.file} ${child.cls} is on. Give each part in the children of ${part.cls} its \`element\` there, such as element: '${selector.name}', and list a part once for each element it is used on.`,
+          );
+        if (unnamed.length === 0 && !elements.includes(selector.name))
+          problem(
+            `model: ${part.file} ${part.cls} sets ${cls.raw} on its <${selector.name}> children, and ${fragmentPath(owner)} places no part with element: '${selector.name}' inside it, so the class is never measured. Add the part to its children there.`,
           );
       }
       const parent = above.at(-1);
-      const given = (parent?.choice.colors ?? []).flatMap((cls) => {
-        const selector = childSelector(cls);
-        return selector && selector !== 'unread' && !exempt(cls) && selector.slot === slot
+      const given = [...(parent?.handed ?? [])].flatMap(([cls, selector]) =>
+        !('unread' in selector) &&
+        !exempt(cls) &&
+        selector.name === (selector.by === 'slot' ? slot : part.element)
           ? [{ cls, selector }]
-          : [];
-      });
-      const chain = [...above, { part, slot, choice, under, axes, given }];
+          : [],
+      );
+      const chain = [...above, { part, slot, choice, under, axes, given, handed }];
       measureChain(chain, containers, impossible);
       for (const child of part.children ?? []) walk(child, chain, containers, impossible);
     }
@@ -1379,6 +1521,18 @@ function verdict(mutation: Mutation, base: Result, broken: Result): { caught: st
   return { caught: `OUT OF STEP: ${added[0]}` };
 }
 
+/** Which of the pairs a reader case names the broken copy lacks, or has and must not have. */
+function pairsNamed(mutation: ReaderMutation, broken: Result): string | undefined {
+  const ids = broken.pairs.map(pairId);
+  const missing = (mutation.measures ?? []).filter((text) => !ids.some((id) => id.includes(text)));
+  const drawn = (mutation.never ?? []).filter((text) => ids.some((id) => id.includes(text)));
+  if (missing.length + drawn.length === 0) return undefined;
+  return [
+    ...missing.map((text) => `it does not measure "${text}"`),
+    ...drawn.map((text) => `it measures "${text}", which the browser never draws`),
+  ].join(', and ');
+}
+
 function prove(fragments: readonly Fragment[], only: string | undefined): number {
   const scope = only === undefined ? fragments : fragments.filter((f) => f.name === only);
   if (scope.length === 0) {
@@ -1451,7 +1605,14 @@ function prove(fragments: readonly Fragment[], only: string | undefined): number
       );
       const text = `${broken.text}\n${mutation.declare ?? ''}\n`;
       const read: SourceReader = (p) => (p === path ? text : (added.get(p) ?? readFromDisk(p)));
-      record(label, verdict(mutation, whole, run(fragments, { read })));
+      // Roots of the case's own stand in for those of the fragment that owns the file.
+      const { roots } = mutation;
+      const withRoots = roots
+        ? fragments.map((f) => (f.name === mutation.file.split('/')[0] ? { ...f, roots } : f))
+        : fragments;
+      const base = roots ? run(withRoots) : whole;
+      const result = run(withRoots, { read });
+      record(label, pairsNamed(mutation, result) ?? verdict(mutation, base, result));
     }
 
     const entry = join(THEME_DIR, 'index.ts');
@@ -1513,6 +1674,8 @@ async function main(): Promise<number> {
     return usage('--prove runs on its own, or with --only <name>');
 
   const fragments = await loadFragments();
+  cascade = await loadCascade(REPO);
+  cascadeProblems = await checkCascade(cascade);
   if (flags.has('--prove')) return prove(fragments, only);
   return report(run(fragments, { only }), fragments, only, flags);
 }

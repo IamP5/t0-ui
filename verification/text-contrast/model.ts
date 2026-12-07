@@ -49,6 +49,13 @@ export interface Part {
    * Take it from the component's K3 rule, which asserts it on the rendered element.
    */
   readonly slot?: string;
+  /**
+   * The element the part is rendered on, such as `button` or `a`. A part needs it where the part
+   * above writes a background for its children by element, as `*:[button]:bg-background` does:
+   * the check hands that class to the children with this element and to no other. One class used
+   * on two elements, such as a Button on `<button>` and on `<a>`, is listed once for each.
+   */
+  readonly element?: string;
   readonly under?: readonly Under[];
   /** Parts placed inside this one. They inherit its text color and sit on its background. */
   readonly children?: readonly Part[];
@@ -211,6 +218,16 @@ export interface ReaderMutation extends Mutation {
   readonly declare?: string;
   /** Files that exist for this case only: path from the repo root to source text. */
   readonly files?: Readonly<Record<string, string>>;
+  /**
+   * Roots that stand in for those of the fragment named after the folder of `file`, for this
+   * case only: a nesting or an `element` that no fragment lists. The case is compared with a
+   * run that has the same roots and the unbroken source.
+   */
+  readonly roots?: readonly Root[];
+  /** Text that some pair of the broken copy must hold, as `where | text | on | mode`. */
+  readonly measures?: readonly string[];
+  /** Text that no pair of the broken copy may hold: a pair the browser never draws. */
+  readonly never?: readonly string[];
 }
 
 const KBD = 'kbd/kbd.ts';
@@ -249,6 +266,50 @@ const alertChild = (name: string, cls: string, expect: Mutation['expect']): Read
   find: '*:data-[slot=alert-description]:text-destructive/90',
   replace: cls,
   expect,
+});
+
+const BUTTON_STYLE = part('button/button.ts', 'ButtonStyle');
+/**
+ * The roots of model/alert.ts, with a Button on `<button>` and one on `<a>` in the action in
+ * place of its one Button. `button` goes on each of the two and `action` on the action.
+ */
+const alertWith = (
+  button: Pick<Part, 'slot'> = {},
+  action: Pick<Part, 'element'> = {},
+): readonly Root[] => [
+  {
+    ...part('alert/alert.ts', 'Alert', {
+      children: [
+        part('alert/alert.ts', 'AlertTitle'),
+        part('alert/alert.ts', 'AlertDescription'),
+        part('alert/alert.ts', 'AlertAction', {
+          ...action,
+          children: [
+            { ...BUTTON_STYLE, element: 'button', ...button },
+            { ...BUTTON_STYLE, element: 'a', ...button },
+          ],
+        }),
+      ],
+    }),
+    on: ANYWHERE,
+  },
+];
+const ON_BUTTON = 'button/button.ts ButtonStyle <button>';
+const ON_LINK = 'button/button.ts ButtonStyle <a>';
+
+/** Adds `classes` to AlertAction, the part that holds the buttons of an Alert. */
+const actionWrites = (
+  name: string,
+  classes: string,
+  expect: Mutation['expect'],
+  rest: Pick<ReaderMutation, 'roots' | 'measures' | 'never'> = {},
+): ReaderMutation => ({
+  name,
+  file: 'alert/alert.ts',
+  find: "cn('absolute top-2 right-2', this.userClass())",
+  replace: `cn('absolute top-2 right-2 ${classes}', this.userClass())`,
+  expect,
+  ...rest,
 });
 
 export const READER_MUTATIONS: readonly ReaderMutation[] = [
@@ -550,5 +611,115 @@ export const READER_MUTATIONS: readonly ReaderMutation[] = [
     replace:
       "cn('bg-[Canvas] text-[CanvasText] selection:bg-accent', this.userClass()));\n}\n\n@Directive({\n  selector: 'optgroup[",
     expect: 'OUT OF STEP',
+  },
+
+  // A background a part writes for its children by element lies under the text of each child
+  // with that element. It replaces the child's own background where its rule wins the cascade,
+  // which Tailwind's compiled selector and order decide.
+  actionWrites('a background on the button children, by *:[button]:', '*:[button]:bg-background', 'NEW', {
+    roots: alertWith(),
+    measures: [
+      // (0,1,1) beats the Button's own `bg-primary` (0,1,0) and loses to its `hover:` (0,2,0).
+      `${ON_BUTTON} [variant=default] | text-primary-foreground | *:[button]:bg-background over`,
+      `${ON_BUTTON} [variant=default] | text-primary-foreground | hover:bg-primary/80 over`,
+      // An `<a>` is no `button` element, so it keeps the fill it has anywhere else.
+      `${ON_LINK} [variant=default] | text-primary-foreground | bg-primary over`,
+    ],
+    never: [
+      `${ON_BUTTON} [variant=default] | text-primary-foreground | bg-primary over`,
+      `${ON_LINK} [variant=default] | text-primary-foreground | *:[button]:bg-background over`,
+    ],
+  }),
+  actionWrites(
+    'the same behind [[data-slot=alert]>&]:, which holds for a part right inside the Alert',
+    '[[data-slot=alert]>&]:*:[button]:bg-background',
+    'NEW',
+    {
+      roots: alertWith(),
+      measures: [
+        // (0,2,1) beats `hover:` and `dark:` (0,2,0) and loses to `dark:hover:` (0,3,0).
+        `${ON_BUTTON} [variant=default] | text-primary-foreground | [[data-slot=alert]>&]:*:[button]:bg-background over`,
+        `${ON_BUTTON} [variant=outline] | hover:text-foreground | [[data-slot=alert]>&]:*:[button]:bg-background over`,
+        `${ON_BUTTON} [variant=outline] | hover:text-foreground | dark:hover:bg-input/50 over`,
+      ],
+      never: [
+        `${ON_BUTTON} [variant=default] | text-primary-foreground | hover:bg-primary/80 over`,
+        `${ON_BUTTON} [variant=outline] | hover:text-foreground | hover:bg-muted over`,
+        `${ON_BUTTON} [variant=outline] | aria-expanded:text-foreground | aria-expanded:bg-muted over`,
+        `${ON_BUTTON} [variant=outline] | text-card-foreground from Alert | dark:bg-input/30 over`,
+      ],
+    },
+  ),
+  actionWrites(
+    'a text color beside the background, which goes to the same children',
+    '*:[button]:bg-foreground *:[button]:text-foreground',
+    'NEW',
+    {
+      roots: alertWith(),
+      measures: [`${ON_BUTTON} [variant=ghost] | *:[button]:text-foreground | *:[button]:bg-foreground over`],
+      never: [`alert/alert.ts AlertAction | *:[button]:text-foreground |`],
+    },
+  ),
+  actionWrites(
+    'a background on the children with data-slot="button", behind [[data-slot=alert]>&]:',
+    '[[data-slot=alert]>&]:*:data-[slot=button]:bg-background',
+    'NEW',
+    {
+      roots: alertWith({ slot: 'button' }),
+      measures: [
+        `${ON_BUTTON} [variant=default] | text-primary-foreground | [[data-slot=alert]>&]:*:data-[slot=button]:bg-background over`,
+      ],
+    },
+  ),
+  // Each of these must stop the check: the class would otherwise be measured on no child, on a
+  // child of unknown kind, or not at all.
+  actionWrites(
+    'a background on the button children of a part whose children name no element',
+    '*:[button]:bg-background',
+    'OUT OF STEP',
+  ),
+  actionWrites(
+    'a background on children of an element no child of the part has',
+    '*:[span]:bg-background',
+    'OUT OF STEP',
+    { roots: alertWith() },
+  ),
+  actionWrites(
+    'a background on the buttons at any depth, by **:[button]:',
+    '**:[button]:bg-background',
+    'OUT OF STEP',
+    { roots: alertWith() },
+  ),
+  actionWrites(
+    'a background on the hovered button children, by *:[button]:hover:',
+    '*:[button]:hover:bg-background',
+    'OUT OF STEP',
+    { roots: alertWith() },
+  ),
+  actionWrites(
+    'a background on the button children by a selector, [&>button]:',
+    '[&>button]:bg-background',
+    'OUT OF STEP',
+    { roots: alertWith() },
+  ),
+  actionWrites(
+    'a text color on the hovered button children beside a background on them',
+    '*:[button]:bg-background *:[button]:hover:text-muted',
+    'OUT OF STEP',
+    { roots: alertWith() },
+  ),
+  actionWrites(
+    'a background behind [[data-slot=card]>&]: on a part that no root places right inside a card',
+    '[[data-slot=card]>&]:*:[button]:bg-background',
+    'OUT OF STEP',
+    { roots: alertWith() },
+  ),
+  {
+    name: 'a selector that names another element than the fragment gives the part',
+    file: 'alert/alert.ts',
+    find: "selector: '[t0AlertAction]'",
+    replace: "selector: 'div[t0AlertAction]'",
+    expect: 'OUT OF STEP',
+    roots: alertWith({}, { element: 'section' }),
   },
 ];
