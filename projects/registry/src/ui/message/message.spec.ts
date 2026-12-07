@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/angular';
+import { signal } from '@angular/core';
+import { render, screen, waitFor } from '@testing-library/angular';
 import { createAgent } from '@ui-sdk/angular/agent';
 import { Bubble, BubbleContent } from '../bubble/bubble';
 import { Button } from '../button/button';
@@ -68,29 +69,30 @@ describe('Message', () => {
   });
 
   it('adds no entry of its own for an agent and leaves a control in its footer usable by name', async () => {
-    const retry = vi.fn();
+    const delivery = signal('Not delivered');
     await render(
       `<div t0Message align="end">
          <div t0MessageAvatar role="img" aria-label="Me">ME</div>
          <div t0MessageContent>
            <p>It is a one-line change.</p>
-           <div t0MessageFooter>
-             Not delivered
-             <button t0Button variant="link" size="xs" (action)="retry($event.source)">Retry sending</button>
+           <div t0MessageFooter data-testid="footer">
+             {{ delivery() }}
+             <button t0Button variant="link" size="xs" (action)="delivery.set('Sending again for the ' + $event.source)">Retry sending</button>
            </div>
          </div>
        </div>`,
-      { imports: [...imports, Button], componentProperties: { retry } },
+      { imports: [...imports, Button], componentProperties: { delivery } },
     );
     const entries = agent
       .snapshot()
       .filter((entry) => !entry.offPage && !summaries.includes(entry.component));
     expect(entries.map((entry) => [entry.component, entry.label])).toEqual([['button', 'Retry sending']]);
 
+    const footer = screen.getByTestId('footer');
+    expect(footer).toHaveTextContent(/^Not delivered Retry sending$/);
     const result = await agent.act({ steps: [{ ref: 'Retry sending', action: 'press' }] });
     expect(result.ok, result.error?.message).toBe(true);
-    expect(retry).toHaveBeenCalledTimes(1);
-    expect(retry).toHaveBeenCalledWith('agent');
+    await waitFor(() => expect(footer).toHaveTextContent(/^Sending again for the agent Retry sending$/));
   });
 
   it('lets a user class win on every part', async () => {

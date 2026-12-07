@@ -269,7 +269,7 @@ const listParts = ({ defaultValue, contentClass, listClass, itemClass }: ListInp
     classes: [
       'overflow-y-auto',
       'overscroll-contain',
-      '[scrollbar-width:none]',
+      'no-scrollbar',
       'max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--list-height)---spacing(9)))]',
       listClass ?? 'p-1',
     ],

@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/angular';
+import { signal } from '@angular/core';
+import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
 import { settle } from '@ui-sdk/core/testing';
@@ -121,11 +122,12 @@ describe('Button', () => {
   });
 
   it('lets an agent find and press it by name', async () => {
-    const action = vi.fn();
+    const draft = signal('Draft');
     await render(
-      `<button t0Button (action)="action($event.source)">Publish</button>
-       <button t0Button variant="ghost" size="icon" aria-label="Delete draft">x</button>`,
-      { imports: [Button], componentProperties: { action } },
+      `<button t0Button (action)="draft.set('Published by the ' + $event.source)">Publish</button>
+       <button t0Button variant="ghost" size="icon" aria-label="Delete draft">x</button>
+       <output aria-label="Post">{{ draft() }}</output>`,
+      { imports: [Button], componentProperties: { draft } },
     );
     const entries = agent
       .snapshot()
@@ -136,8 +138,10 @@ describe('Button', () => {
     expect(entries.map((entry) => entry.label)).toEqual(
       expect.arrayContaining(['Publish', 'Delete draft']),
     );
+    const post = screen.getByRole('status', { name: 'Post' });
+    expect(post).toHaveTextContent('Draft');
     const result = await agent.act({ steps: [{ ref: 'Publish', action: 'press' }] });
     expect(result.ok, result.error?.message).toBe(true);
-    expect(action).toHaveBeenCalledWith('agent');
+    await waitFor(() => expect(post).toHaveTextContent('Published by the agent'));
   });
 });

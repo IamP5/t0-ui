@@ -11,6 +11,7 @@
 // buttons, in jsdom. Not covered: a bound `delay` or `closeDelay` (hover-card.spec.ts tests both),
 // `disabled`, a controlled `open`, a controller with several links, links inside the card, touch
 // and placement.
+import { signal } from '@angular/core';
 import { HoverCard as HoverCardPrimitive, HoverCardContent as HoverCardContentPrimitive, HoverCardTrigger as HoverCardTriggerPrimitive } from '@ui-sdk/angular/hover-card';
 import type { HoverCardContentProps } from '@ui-sdk/angular/hover-card';
 import { ButtonStyle, buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
@@ -73,7 +74,8 @@ const rootParts = ({ starts }: Root): PartContract[] => {
       selector: '[data-slot="hover-card-content"]',
       slot: 'hover-card-content',
       // ui-sdk's docs give a closed card `data-closed`. In 0.1.0-beta.24 a card that has never
-      // opened lacks it, so the closed contract leaves the attribute out.
+      // opened lacks it, so the closed contract leaves the attribute out. The test 'still leaves
+      // data-closed off a card that has never opened' pins that: the omission goes when it fails.
       attributes: { role: null, hidden: shown ? null : '', 'data-open': shown ? '' : null, ...(shown && { 'data-closed': null }) },
     },
   ];
@@ -111,7 +113,8 @@ const contentParts = ({ side, align, userClass }: Content): PartContract[] => [
     // shadcn's defaults, which are ui-sdk's too: below the link, centered.
     attributes: { 'data-side': LANDS[side ?? 'bottom'], 'data-align': align ?? 'center', 'data-open': '', hidden: null },
     classes: [
-      'motion-presence', 'motion-fade', 'motion-zoom', 'motion-slide', 'rounded-lg', 'bg-popover', 'p-2.5', 'text-sm',
+      'motion-presence', 'motion-fade', 'motion-zoom', 'motion-slide', 'origin-(--transform-origin)', 'rounded-lg', 'bg-popover',
+      'p-2.5', 'text-sm',
       'text-popover-foreground', 'shadow-md', 'ring-1', 'ring-foreground/10', 'outline-hidden',
       userClass ?? 'w-64',
     ],
@@ -156,6 +159,34 @@ describe('HoverCard rules: K3', () => {
 
   it('K3: HoverCardTrigger holds its contract for every variant, size and user class', async ({ task }) => {
     holds(task, await checkVariants({ component: 'hover-card', axes: triggerAxes, imports, template: triggerTemplate, parts: triggerParts }));
+  });
+
+  // A finding about @ui-sdk/angular 0.1.0-beta.24 and not about these parts. The hover-card docs
+  // say `data-closed` is "Present while the card is closed". A card that has never opened lacks
+  // it, and one that opened and closed has it, so `[data-closed]` styles miss the first render.
+  // This test pins the finding. When it fails, ui-sdk has changed: give the closed card
+  // `'data-closed': ''` in `rootParts`, and delete this test.
+  it('still leaves data-closed off a card that has never opened', async () => {
+    const open = signal(false);
+    const { fixture } = await mount(
+      `<ng-container t0HoverCard [open]="open()">
+         <a t0HoverCardTrigger href="#nextjs">${LINK}</a>
+         <div t0HoverCardContent>${BIO}</div>
+       </ng-container>`,
+      imports,
+      { open },
+    );
+    const card = document.querySelector('[data-slot="hover-card-content"]')!;
+    expect(card).toHaveAttribute('hidden');
+    expect(card).not.toHaveAttribute('data-closed');
+
+    open.set(true);
+    await fixture.whenStable();
+    expect(card).toHaveAttribute('data-open');
+    open.set(false);
+    await fixture.whenStable();
+    expect(card).toHaveAttribute('hidden');
+    expect(card).toHaveAttribute('data-closed');
   });
 
   it('catches a broken class binding: a HoverCardContent that does not bind its classes to the host', async ({ task }) => {

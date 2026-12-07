@@ -65,7 +65,7 @@ export class HoverCardContent {
 
   protected readonly classes = computed(() =>
     cn(
-      'motion-presence motion-fade motion-zoom motion-slide w-64 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden',
+      'motion-presence motion-fade motion-zoom motion-slide origin-(--transform-origin) w-64 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden',
       this.userClass(),
     ),
   );

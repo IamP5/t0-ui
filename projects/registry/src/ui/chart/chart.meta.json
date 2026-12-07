@@ -1,0 +1,145 @@
+{
+  "title": "Chart",
+  "description": "A container that themes a Unovis chart from a config, with tooltip and legend content.",
+  "shadcnNames": [
+    {
+      "shadcn": "`ChartLegend`",
+      "t0": "None. It is Recharts' Legend, which only places its content. Put `t0ChartLegendContent` inside `t0ChartContainer`: it sits below the drawing, or above it with `verticalAlign=\"top\"`"
+    },
+    {
+      "shadcn": "The Recharts chart given as the children of `ChartContainer`",
+      "t0": "`[chart]` on `t0ChartContainer`: a function that draws a Unovis chart in the element it is given. Recharts' `accessibilityLayer` has no counterpart. Name the drawing with `label` and put a table of the data inside the container"
+    },
+    {
+      "shadcn": "`initialDimension` on `ChartContainer`",
+      "t0": "None. Unovis measures the element, and the container draws once the element has a width"
+    },
+    {
+      "shadcn": "`content={<ChartTooltipContent />}` on `ChartTooltip`, with `active`, `payload` and `label` filled in by Recharts",
+      "t0": "`chart.tooltipContent({ label, payload })`, called in the `template` of a Unovis Crosshair or in the `triggers` of a `ChartTooltip`. Unovis hands over the data row, so the caller builds the payload"
+    },
+    {
+      "shadcn": "`formatter` and `labelFormatter` of `ChartTooltipContent`, which return a React node, and `labelClassName`",
+      "t0": "The same inputs, returning a string, and `labelClass`"
+    },
+    {
+      "shadcn": "`icon` in `ChartConfig`, a React component",
+      "t0": "A lucide icon class from `@lucide/angular`, such as `LucideMonitor`"
+    }
+  ],
+  "classDifferences": [
+    {
+      "part": "ChartContainer",
+      "shadcn": ["[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground"],
+      "t0": [
+        "text-muted-foreground",
+        "[--vis-axis-tick-label-color:currentColor]",
+        "[--vis-axis-label-color:currentColor]",
+        "[--vis-plotline-label-color:currentColor]",
+        "[--vis-donut-central-sub-label-text-color:currentColor]",
+        "[--vis-radial-bar-central-sub-label-text-color:currentColor]",
+        "[--vis-donut-central-label-text-color:var(--foreground)]",
+        "[--vis-radial-bar-central-label-text-color:var(--foreground)]"
+      ],
+      "reason": "The operator chose Unovis in place of Recharts. Unovis gives its SVG elements hashed class names, such as `unovis-v0z4o3-tick` in 1.8.1, and colors its text through CSS variables. The element around the drawing sets `text-muted-foreground`, and every Unovis text color is `currentColor`, so K1 measures the class that draws the text. The number in the middle of a donut and of a radial bar takes `--foreground`."
+    },
+    {
+      "part": "ChartContainer",
+      "shadcn": ["[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50"],
+      "t0": [
+        "[--vis-axis-grid-color:color-mix(in_oklab,var(--border)_50%,transparent)]",
+        "[--vis-axis-tick-color:var(--border)]"
+      ],
+      "reason": "The operator chose Unovis in place of Recharts. Unovis colors grid lines with `--vis-axis-grid-color`, and tick and domain lines with `--vis-axis-tick-color`, which Recharts has no class for."
+    },
+    {
+      "part": "ChartContainer",
+      "shadcn": [
+        "[&_.recharts-curve.recharts-tooltip-cursor]:stroke-border",
+        "[&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted"
+      ],
+      "t0": ["[--vis-crosshair-line-stroke-color:var(--border)]"],
+      "reason": "The operator chose Unovis in place of Recharts. Unovis' cursor is the line of its Crosshair for every chart on two axes, bars included, so there is no rectangle to fill."
+    },
+    {
+      "part": "ChartContainer",
+      "shadcn": ["[&_.recharts-dot[stroke='#fff']]:stroke-transparent"],
+      "t0": ["[--vis-crosshair-circle-stroke-color:transparent]"],
+      "reason": "The operator chose Unovis in place of Recharts. The white stroke Unovis draws is on the circles of its Crosshair, colored by this variable."
+    },
+    {
+      "part": "ChartContainer",
+      "shadcn": ["[&_.recharts-sector[stroke='#fff']]:stroke-transparent"],
+      "t0": ["[--vis-donut-segment-stroke-color:transparent]"],
+      "reason": "The operator chose Unovis in place of Recharts. A Unovis donut segment takes its stroke from this variable."
+    },
+    {
+      "part": "ChartContainer",
+      "shadcn": ["[&_.recharts-radial-bar-background-sector]:fill-muted"],
+      "t0": [
+        "[--vis-radial-bar-background-color:var(--muted)]",
+        "[--vis-donut-background-color:var(--muted)]"
+      ],
+      "reason": "The operator chose Unovis in place of Recharts. Unovis fills the track behind a radial bar and behind a donut from these variables."
+    },
+    {
+      "part": "ChartContainer",
+      "shadcn": ["[&_.recharts-reference-line_[stroke='#ccc']]:stroke-border"],
+      "t0": ["[--vis-plotline-color:var(--border)]"],
+      "reason": "The operator chose Unovis in place of Recharts. Unovis' reference line is its Plotline, colored by this variable."
+    },
+    {
+      "part": "ChartContainer",
+      "shadcn": ["[&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border"],
+      "t0": [],
+      "reason": "Unovis 1.8.1 has no radar component, so there is no polar grid to color."
+    },
+    {
+      "part": "ChartContainer",
+      "shadcn": [
+        "[&_.recharts-layer]:outline-hidden",
+        "[&_.recharts-sector]:outline-hidden",
+        "[&_.recharts-surface]:outline-hidden"
+      ],
+      "t0": [],
+      "reason": "Recharts puts its layers in the tab order and shadcn hides their focus outline. Unovis puts nothing in the tab order, which chart.spec.ts checks on a bar, a pie and a radial chart, so no outline can show."
+    },
+    {
+      "part": "ChartContainer",
+      "shadcn": [],
+      "t0": [
+        "[--vis-tooltip-background-color:transparent]",
+        "[--vis-tooltip-border-color:transparent]",
+        "[--vis-tooltip-box-shadow:none]",
+        "[--vis-tooltip-padding:0]",
+        "[--vis-tooltip-text-color:var(--foreground)]"
+      ],
+      "reason": "Unovis draws its own box around what a tooltip shows, with a text color of its own. These clear the box, so `ChartTooltipContent` is the only surface, and set the text to `--foreground`, the color K1 measures the content with. Recharts' wrapper draws nothing."
+    },
+    {
+      "part": "ChartContainer",
+      "shadcn": [],
+      "t0": ["[--vis-font-family:var(--font-sans)]", "[--vis-axis-tick-label-weight:400]"],
+      "reason": "Unovis sets Inter and a weight of 500 on its SVG text. Recharts' text inherits the font of the page."
+    },
+    {
+      "part": "ChartContainer",
+      "shadcn": [],
+      "t0": ["flex-col", "flex", "min-h-0", "flex-1", "min-w-0", "flex-1"],
+      "reason": "Recharts' ResponsiveContainer fills the container and places the legend itself. Here the drawing and `ChartLegendContent` are children of the container in a column. Unovis writes its own role on the element it draws in, so that element sits inside the one named for assistive technology and fills it."
+    },
+    {
+      "part": "ChartTooltipContent",
+      "shadcn": ["font-medium"],
+      "t0": [],
+      "reason": "shadcn writes the label element twice, once with `labelFormatter` and once without. t0 writes it once, with one class member for both."
+    },
+    {
+      "part": "ChartLegendContent",
+      "shadcn": [],
+      "t0": ["order-first"],
+      "reason": "Recharts' Legend places its content above the drawing for `verticalAlign=\"top\"`. Here the content follows the drawing in the container, so the class moves it first."
+    }
+  ],
+  "defaultDifferences": []
+}

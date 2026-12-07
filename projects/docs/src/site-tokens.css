@@ -184,15 +184,6 @@
   @apply mx-auto max-w-[1400px] px-4 3xl:max-w-screen-2xl lg:px-8;
 }
 
-@utility no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
 /* Upstream pages use this class, and neither globals.css nor shadcn/tailwind.css 4.24.1 defines
    it. It is given the body of no-scrollbar, which is what its name says. */
 @utility scrollbar-none {
