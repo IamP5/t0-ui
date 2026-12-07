@@ -17,3 +17,13 @@ export function mirrorDarkClass(root: HTMLElement = document.documentElement): (
   apply(colorScheme.get());
   return colorScheme.subscribe(apply);
 }
+
+// Upstream toggles on d and on D.
+export const THEME_SHORTCUT = 'd shift+d';
+
+/** The browser chrome color for each scheme, written to `<meta name="theme-color">`. */
+export const META_THEME_COLORS = { light: '#ffffff', dark: '#0a0a0a' } as const;
+
+export function toggleColorScheme(): void {
+  colorScheme.set(colorScheme.get().resolved === 'dark' ? 'light' : 'dark');
+}

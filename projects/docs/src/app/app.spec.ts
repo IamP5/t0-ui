@@ -1,24 +1,167 @@
 import '../testing/jsdom';
-import { provideRouter } from '@angular/router';
-import { render, screen, within } from '@testing-library/angular';
-import { App, NAV } from './app';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
+import { fireEvent, render, screen, within } from '@testing-library/angular';
+import { createAgent } from '@ui-sdk/angular/agent';
+import { App } from './app';
 import { routes } from './app.routes';
+import { colorScheme } from './shell/color-scheme';
+
+// Each navigation pays for a lazy import, which is slow when other suites run beside this one.
+const TIMEOUT_MS = 30_000;
+
+const NAV: readonly (readonly [label: string, href: string])[] = [
+  ['Home', '/'],
+  ['Docs', '/docs/installation'],
+  ['Components', '/docs/components'],
+  ['Blocks', '/blocks'],
+  ['Charts', '/charts/area'],
+  ['Directory', '/docs/directory'],
+  ['Typeset', '/typeset'],
+  ['Create', '/create'],
+];
+
+// The path a visitor asks for, the path the router settles on, and a heading the page shows.
+const ROUTES: readonly (readonly [path: string, settled: string, heading: string | RegExp])[] = [
+  ['/', '/', 'The Foundation for your Design System'],
+  ['/docs', '/docs', 'Introduction'],
+  ['/docs/installation', '/docs/installation', 'Installation'],
+  ['/docs/directory', '/docs/directory', 'Directory'],
+  ['/docs/registry/getting-started', '/docs/registry/getting-started', 'Getting Started'],
+  ['/docs/components', '/docs/components', 'Components'],
+  ['/docs/components/button', '/docs/components/button', /button/i],
+  ['/components', '/docs/components', 'Components'],
+  ['/components/button', '/docs/components/button', /button/i],
+  ['/blocks', '/blocks', 'Building Blocks for the Web'],
+  ['/charts', '/charts/area', 'Beautiful Charts & Graphs'],
+  ['/charts/bar', '/charts/bar', 'Beautiful Charts & Graphs'],
+  ['/colors', '/colors', 'Tailwind Colors in Every Format'],
+  ['/create', '/create', /theme/i],
+  ['/themes', '/create', /theme/i],
+  ['/typeset', '/typeset', /typeset/i],
+  ['/motion', '/motion', /motion/i],
+  ['/examples/dashboard', '/examples/dashboard', 'The Foundation for your Design System'],
+  ['/sink', '/sink', 'Kitchen Sink'],
+  ['/preview/login-01', '/preview/login-01', 'login-01'],
+  ['/view/login-01', '/view/login-01', 'login-01'],
+  ['/no-such-page', '/', 'The Foundation for your Design System'],
+];
+
+const agent = createAgent();
+
+async function open(path = '/') {
+  const view = await render(App, { providers: [provideRouter(routes, withComponentInputBinding())] });
+  await view.navigate(path);
+  return view;
+}
+
+const themeColor = () => document.querySelector('meta[name="theme-color"]')?.getAttribute('content');
+const isDark = () => document.documentElement.classList.contains('dark');
 
 describe('App shell', () => {
-  it('names the site, links every page and offers a color scheme switch', async () => {
-    await render(App, { providers: [provideRouter(routes)] });
-    expect(screen.getByRole('link', { name: 't0-ui' })).toBeTruthy();
+  afterEach(() => {
+    colorScheme.set('light');
+    TestBed.flushEffects();
+  });
+
+  it('links the eight sections from the main nav and marks the current one', async () => {
+    await open('/blocks');
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    for (const item of NAV) {
-      expect(within(nav).getByRole('link', { name: item.label }).getAttribute('href')).toBe(
-        item.path,
-      );
-    }
-    const scheme = screen.getByRole('radiogroup', { name: 'Color scheme' });
+    const links = within(nav).getAllByRole('link');
+    expect(links.map((link) => [link.textContent?.trim(), link.getAttribute('href')])).toEqual(NAV);
+    expect(within(nav).getByRole('link', { current: 'page' }).textContent?.trim()).toBe('Blocks');
+  });
+
+  it('offers search, the repository, the mode switch and a link to create in the header', async () => {
+    await open();
+    const header = screen.getByRole('banner');
+    expect(within(header).getByRole('button', { name: /Search/ })).toBeTruthy();
+    expect(within(header).getByRole('button', { name: 'Toggle Menu Menu' })).toBeTruthy();
+    expect(within(header).getByRole('link', { name: 'GitHub' }).getAttribute('href')).toContain('github.com');
+    expect(within(header).getByRole('link', { name: 'New' }).getAttribute('href')).toBe('/create');
+  });
+
+  it('switches the theme and the browser chrome color from the mode switch', async () => {
+    const view = await open();
+    expect(isDark()).toBe(false);
+    expect(themeColor()).toBe('#ffffff');
+
+    const toggle = screen.getByRole('button', { name: 'Toggle theme' });
+    fireEvent.click(toggle);
+    view.detectChanges();
+    expect(isDark()).toBe(true);
+    expect(themeColor()).toBe('#0a0a0a');
+
+    fireEvent.click(toggle);
+    view.detectChanges();
+    expect(isDark()).toBe(false);
+    expect(themeColor()).toBe('#ffffff');
+  });
+
+  it('switches the theme on D, and leaves the key alone in a text field or with a modifier', async () => {
+    const view = await open();
+    fireEvent.keyDown(document.body, { key: 'd', code: 'KeyD' });
+    view.detectChanges();
+    expect(isDark()).toBe(true);
+    expect(themeColor()).toBe('#0a0a0a');
+
+    fireEvent.keyDown(document.body, { key: 'D', code: 'KeyD', shiftKey: true });
+    view.detectChanges();
+    expect(isDark()).toBe(false);
+
+    fireEvent.keyDown(document.body, { key: 'd', code: 'KeyD', metaKey: true });
+    fireEvent.keyDown(document.body, { key: 'd', code: 'KeyD', ctrlKey: true });
+    const field = document.body.appendChild(document.createElement('input'));
+    field.focus();
+    fireEvent.keyDown(field, { key: 'd', code: 'KeyD' });
+    field.remove();
+    view.detectChanges();
+    expect(isDark()).toBe(false);
+  });
+
+  it('credits its sources in the footer', async () => {
+    await open();
+    const footer = screen.getByRole('contentinfo');
+    expect(footer.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Built on ui-sdk in the shadcn format. The source code is available on GitHub.',
+    );
     expect(
-      within(scheme)
-        .getAllByRole('radio')
-        .map((r) => r.getAttribute('aria-label')),
-    ).toEqual(['Light', 'Dark', 'System']);
+      within(footer)
+        .getAllByRole('link')
+        .map((link) => [link.textContent, link.getAttribute('href')]),
+    ).toEqual([
+      ['ui-sdk', 'https://ui-sdk.dev'],
+      ['shadcn', 'https://ui.shadcn.com'],
+      ['GitHub', 'https://github.com/'],
+    ]);
+  });
+
+  it.for(ROUTES)('shows a page at %s', { timeout: TIMEOUT_MS }, async ([path, settled, heading]) => {
+    await open(path);
+    expect(TestBed.inject(Router).url).toBe(settled);
+    expect(await screen.findByRole('heading', { level: 1, name: heading }, { timeout: TIMEOUT_MS })).toBeTruthy();
+  });
+
+  it('draws a preview with no site chrome around it', async () => {
+    await open('/preview/login-01');
+    expect(screen.queryByRole('banner')).toBeNull();
+    expect(screen.queryByRole('contentinfo')).toBeNull();
+  });
+
+  it('lets an agent find every control of the chrome by name and switch the theme', async () => {
+    const view = await open();
+    const entries = agent.snapshot().filter((entry) => !entry.offPage && entry.component !== 'more');
+    for (const entry of entries) {
+      expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy();
+    }
+    const labels = entries.map((entry) => entry.label);
+    for (const label of [...NAV.map(([name]) => name), 'Toggle theme', 'GitHub', 'New', 'Get Started']) {
+      expect(labels, `${label} is missing from the snapshot`).toContain(label);
+    }
+
+    const result = await agent.act({ steps: [{ ref: 'Toggle theme', action: 'press' }] });
+    view.detectChanges();
+    expect(result.ok, result.error?.message).toBe(true);
+    expect(isDark()).toBe(true);
   });
 });
