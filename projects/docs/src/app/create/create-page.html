@@ -165,19 +165,19 @@
               Replace your <code class="font-mono text-xs">theme.css</code> with this file. It sets
               the color tokens for light and dark, fonts, shadows and letter spacing.
             </p>
-            <docs-plain-code title="theme.css" [code]="css()" />
+            <docs-plain-code label="theme.css" [code]="css()" />
           </div>
           <div t0TabsPanel value="cli" class="grid gap-3 pt-2">
             @if (addCommand(); as command) {
               <p class="text-muted-foreground">This preset is published as a registry item.</p>
-              <docs-plain-code title="Install command" [code]="command" [wrap]="true" />
+              <docs-plain-code label="Install command" [code]="command" [wrap]="true" />
             } @else {
               <p class="text-muted-foreground">
                 This combination is not published as a registry item. Copy the CSS instead.
               </p>
             }
             <p class="text-muted-foreground">The fonts this theme uses:</p>
-            <docs-plain-code title="Font install command" [code]="fontInstall()" [wrap]="true" />
+            <docs-plain-code label="Font install command" [code]="fontInstall()" [wrap]="true" />
           </div>
         </div>
       </section>

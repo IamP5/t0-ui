@@ -103,7 +103,7 @@ const TOP = 0.3;
             [style]="ballStyle()"
           ></div>
         </div>
-        <docs-plain-code title="CSS" [code]="snippet()" [wrap]="true" />
+        <docs-plain-code label="CSS" [code]="snippet()" [wrap]="true" />
       </div>
     </div>
   `,

@@ -106,7 +106,7 @@ const sameTypeset = (a: Typeset, b: Typeset) =>
               Add this class next to <code class="font-mono text-xs">typeset.css</code>, then write
               <code class="font-mono text-xs">&lt;article class="typeset typeset-custom"&gt;</code>.
             </p>
-            <docs-plain-code title="typeset-custom.css" [code]="css()" />
+            <docs-plain-code label="typeset-custom.css" [code]="css()" />
           </section>
         </div>
       </div>

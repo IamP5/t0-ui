@@ -18,7 +18,7 @@ import { findExample } from './index';
           </a>
           <h1 class="text-3xl font-semibold tracking-tight">{{ title() }}</h1>
         </header>
-        <docs-plain-code title="Install" [code]="install()" [wrap]="true" />
+        <docs-plain-code label="Install" [code]="install()" [wrap]="true" />
         <section
           aria-label="Demo"
           class="flex min-h-56 items-center justify-center overflow-x-auto rounded-xl border p-6 sm:p-10 *:flex *:w-full *:flex-col *:items-center-safe *:gap-4"
@@ -28,7 +28,7 @@ import { findExample } from './index';
           }
         </section>
         @if (source.value(); as code) {
-          <docs-plain-code title="Source" [code]="code" />
+          <docs-plain-code label="Source" [code]="code" />
         }
         @if (lab.value(); as component) {
           <section aria-labelledby="lab-heading" class="grid gap-4">

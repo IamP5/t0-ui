@@ -19,6 +19,8 @@ export class CodeLine {
 
 // The lines of a block: upstream's `[data-line]` rules from app/globals.css, written as classes.
 // A token is colored by the theme's custom property, so `.dark` recolors it with no second pass.
+// A line break follows each line, as in upstream's HTML, so the text of the element is the code. The
+// grid does not draw it. Plain text has no grid, so there the lines are inline and the breaks draw.
 @Component({
   selector: 'code[docsCodeLines]',
   imports: [CodeLine],
@@ -29,7 +31,7 @@ export class CodeLine {
     class:
       'grid min-w-full border-0 bg-transparent p-0 font-mono whitespace-pre [font-feature-settings:"liga"_0,"calt"_0] [font-variant-ligatures:none] box-decoration-clone [counter-reset:line] data-wrap:min-w-0 data-wrap:wrap-anywhere data-wrap:whitespace-pre-wrap data-[language=plaintext]:block data-[language=plaintext]:leading-[0.95] data-[language=text]:block data-[language=text]:leading-[0.95]',
   },
-  template: `@for (line of lines(); track $index) {<span data-line [attr.data-highlighted-line]="marked().has($index + 1) ? '' : null" [docsCodeLine]="line" class="relative inline-block min-h-[calc(var(--spacing)*0.875)] w-full py-px in-data-line-numbers:before:sticky in-data-line-numbers:before:left-0 in-data-line-numbers:before:inline-block in-data-line-numbers:before:w-16 in-data-line-numbers:before:bg-code in-data-line-numbers:before:pr-6 in-data-line-numbers:before:text-right in-data-line-numbers:before:text-[length:var(--text-sm)] in-data-line-numbers:before:text-code-number in-data-line-numbers:before:content-[counter(line)] in-data-line-numbers:before:[counter-increment:line] in-data-[language=plaintext]:block in-data-[language=plaintext]:min-h-0 in-data-[language=plaintext]:py-0 in-data-[language=text]:block in-data-[language=text]:min-h-0 in-data-[language=text]:py-0 data-highlighted-line:bg-code-highlight data-highlighted-line:after:absolute data-highlighted-line:after:top-0 data-highlighted-line:after:left-0 data-highlighted-line:after:h-full data-highlighted-line:after:w-0.5 data-highlighted-line:after:bg-muted-foreground/50 data-highlighted-line:before:bg-code-highlight [&_span]:text-(--shiki-light) dark:[&_span]:text-(--shiki-dark)"></span>}`,
+  template: `@for (line of lines(); track $index) {<span data-line [attr.data-highlighted-line]="marked().has($index + 1) ? '' : null" [docsCodeLine]="line" class="relative inline-block min-h-[calc(var(--spacing)*0.875)] w-full py-px in-data-line-numbers:before:sticky in-data-line-numbers:before:left-0 in-data-line-numbers:before:inline-block in-data-line-numbers:before:w-16 in-data-line-numbers:before:bg-code in-data-line-numbers:before:pr-6 in-data-line-numbers:before:text-right in-data-line-numbers:before:text-[length:var(--text-sm)] in-data-line-numbers:before:text-code-number in-data-line-numbers:before:content-[counter(line)] in-data-line-numbers:before:[counter-increment:line] in-data-[language=plaintext]:inline in-data-[language=plaintext]:min-h-0 in-data-[language=plaintext]:py-0 in-data-[language=text]:inline in-data-[language=text]:min-h-0 in-data-[language=text]:py-0 data-highlighted-line:bg-code-highlight data-highlighted-line:after:absolute data-highlighted-line:after:top-0 data-highlighted-line:after:left-0 data-highlighted-line:after:h-full data-highlighted-line:after:w-0.5 data-highlighted-line:after:bg-muted-foreground/50 data-highlighted-line:before:bg-code-highlight [&_span]:text-(--shiki-light) dark:[&_span]:text-(--shiki-dark)"></span>{{ $last ? '' : newline }}}`,
 })
 export class CodeLines {
   readonly code = input.required<HighlightedCode>({ alias: 'docsCodeLines' });
@@ -42,4 +44,5 @@ export class CodeLines {
 
   protected readonly lines = computed(() => this.code().lines.slice(0, this.maxLines() ?? undefined));
   protected readonly marked = computed(() => new Set(this.highlight()));
+  protected readonly newline = '\n';
 }

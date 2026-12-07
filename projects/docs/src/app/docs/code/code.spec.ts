@@ -120,6 +120,7 @@ describe('a block of code', () => {
     const lines = [...block.querySelectorAll<HTMLElement>('[data-line]')];
     expect(lines.map((line) => line.textContent)).toEqual(['const answer = 42;', ' ', 'if (answer < 50) {', '  log("&");', '}']);
     expect(lines.map((line) => line.hasAttribute('data-highlighted-line'))).toEqual([true, false, true, false, false]);
+    expect(block.textContent).toBe('const answer = 42;\n \nif (answer < 50) {\n  log("&");\n}');
     const [keyword] = lines[0].querySelectorAll('span');
     expect([keyword.style.getPropertyValue('--shiki-light'), keyword.style.getPropertyValue('--shiki-dark')]).toEqual(['#D73A49', '#F97583']);
     expect(lines[0].className).toContain('[&_span]:text-(--shiki-light)');
@@ -152,7 +153,7 @@ describe('a block of code', () => {
   });
 
   it('draws text a page builds at run time in the same figure', async () => {
-    const view = await render(`<docs-plain-code title="theme.css" [code]="css" />`, { imports: [PlainCode], componentProperties: { css: '.a > .b { color: red; }\n' } });
+    const view = await render(`<docs-plain-code label="theme.css" [code]="css" />`, { imports: [PlainCode], componentProperties: { css: '.a > .b { color: red; }\n' } });
     await view.fixture.whenStable();
     const [figure] = figures();
     expect(figure.querySelector('figcaption')?.textContent?.trim()).toBe('theme.css');
