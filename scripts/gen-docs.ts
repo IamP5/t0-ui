@@ -7,7 +7,8 @@
 //   content/index.md           the page at /docs, slug `index`
 //
 // A slug in meta.json with no file yet compiles to no page, so a new page is one new file. The tree
-// still lists it, under a title made from its slug, so the sidebar shows every planned page. A file
+// still lists it, under a title made from its slug, so the sidebar shows every planned page, and the
+// pages beside it link to it as previous and next. A file
 // whose slug is not in meta.json is an error. A page starts with YAML frontmatter: `title`, `description`, and
 // optionally `links` with `doc` and `api`. The body is markdown plus these directives, each on a
 // line of its own:
@@ -411,7 +412,8 @@ export function buildDocs(meta: DocsMeta, files: readonly DocFile[]): Docs {
     bySlug.set(slug, file);
   }
 
-  const compiled = [...planned].flatMap((slug) => {
+  const order = [...planned];
+  const compiled = order.flatMap((slug) => {
     const file = bySlug.get(slug);
     if (!file) return [];
     const { title, description, links, body, bodyLine } = parseFrontmatter(file);
@@ -420,27 +422,26 @@ export function buildDocs(meta: DocsMeta, files: readonly DocFile[]): Docs {
     return [{ link, description, links, nodes, headings, markdown: `# ${title}\n\n${description}\n${body ? `\n${body}\n` : ''}` }];
   });
 
+  const links = new Map(compiled.map(({ link }) => [link.slug, link]));
+  const linkOf = (slug: string): DocLink => links.get(slug) ?? { slug, url: docUrl(slug), title: plannedTitle(slug) };
+  const neighbour = (slug: string, step: number): DocLink | null => {
+    const other = order[order.indexOf(slug) + step];
+    return other === undefined ? null : linkOf(other);
+  };
   const pages = compiled.map(
-    ({ link, description, links, nodes, headings, markdown }, index): DocPage => ({
+    ({ link, description, links: pageLinks, nodes, headings, markdown }): DocPage => ({
       ...link,
       description,
-      links,
+      links: pageLinks,
       nodes,
       headings,
       toc: tableOfContents(headings),
-      previous: compiled[index - 1]?.link ?? null,
-      next: compiled[index + 1]?.link ?? null,
+      previous: neighbour(link.slug, -1),
+      next: neighbour(link.slug, 1),
       markdown,
     }),
   );
-  const links = new Map(compiled.map(({ link }) => [link.slug, link]));
-  const tree = meta.sections.map(
-    ({ id, title, pages }): DocSection => ({
-      id,
-      title,
-      pages: pages.map((slug) => links.get(slug) ?? { slug, url: docUrl(slug), title: plannedTitle(slug) }),
-    }),
-  );
+  const tree = meta.sections.map(({ id, title, pages: slugs }): DocSection => ({ id, title, pages: slugs.map(linkOf) }));
   return { pages, tree };
 }
 

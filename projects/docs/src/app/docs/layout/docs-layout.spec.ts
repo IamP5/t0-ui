@@ -189,6 +189,8 @@ describe('a docs route', () => {
     expect(root.querySelector('.typeset h2')?.id).toBe('requirements');
     expect(root.querySelector('.typeset pre')?.textContent).toContain('"paths"');
     expect(text(root.querySelector('nav[aria-label="On This Page"] a'))).toBe('Requirements');
+    expect(root.querySelector('a[aria-label="Previous page"]')?.getAttribute('href')).toBe('/docs');
+    expect(root.querySelector('a[aria-label="Next page"]')?.getAttribute('href')).toBe('/docs/components-json');
     expect(root.textContent).not.toContain('"type"');
   });
 
