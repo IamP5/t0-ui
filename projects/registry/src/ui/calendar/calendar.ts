@@ -214,7 +214,7 @@ export class CalendarGrid {
   protected readonly weekdaysClasses = '[&>tr]:flex';
   protected readonly weekdayClasses =
     'flex-1 rounded-(--cell-radius) text-[0.8rem] font-normal text-muted-foreground select-none';
-  protected readonly weeksClasses = '[&>tr]:mt-2 [&>tr]:flex [&>tr]:w-full [&>tr>td]:flex-1';
+  protected readonly weeksClasses = '[&>tr]:mt-2 [&>tr]:flex [&>tr]:w-full [&>tr>td]:flex-1 [&>tr>td]:aspect-square';
 }
 
 // Trade-off: the ui-sdk calendar is a component, which Angular cannot compose as a host
