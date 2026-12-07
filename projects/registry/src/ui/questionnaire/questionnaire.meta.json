@@ -1,0 +1,54 @@
+{
+  "title": "Questionnaire",
+  "description": "A form that asks one question at a time, with single, multiple, freeform and skipped answers.",
+  "shadcnNames": [
+    {
+      "shadcn": "`multiple` on `QuestionnaireItem`",
+      "t0": "`t0QuestionnaireChoicesMultiple` in place of `t0QuestionnaireChoices`. The single-answer container is a ui-sdk RadioGroup and the choices under it are radios. Angular fixes the directives of an element when it compiles the template, so an input cannot turn a radio group into checkboxes"
+    },
+    {
+      "shadcn": "`onSubmit` on `Questionnaire`, read with `FormData`",
+      "t0": "`(submitted)`, which emits `{ answers, statuses }` once every enabled item is valid. `answers` holds a string for a single answer, a list for several and `null` for none"
+    },
+    {
+      "shadcn": "`item` with `onItemChange` on `Questionnaire`",
+      "t0": "`[item]` with `(itemChange)`. `(beforeItemChange)` reports the reason and the source of a move and can cancel it"
+    },
+    {
+      "shadcn": "`defaultChecked` and `checked` on `QuestionnaireChoice` of a single answer",
+      "t0": "`defaultValue`, or `[value]` with `(valueChange)`, on `t0QuestionnaireChoices`, which forwards every input of the ui-sdk RadioGroup. A choice under `t0QuestionnaireChoicesMultiple` takes `defaultChecked`"
+    },
+    {
+      "shadcn": "`<QuestionnaireInput className>`",
+      "t0": "`inputClass` on `t0QuestionnaireInput`. The element you write is shadcn's wrapper and takes `class`, as every part does. The part draws the field inside it, where `inputClass`, `type`, `placeholder`, `aria-label`, `inputId`, `value` and `defaultValue` go"
+    },
+    {
+      "shadcn": "`data-slot` of `QuestionnaireChoices`, `QuestionnaireInput`, `QuestionnairePrevious`, `QuestionnaireSkip`, `QuestionnaireNext`, `QuestionnaireSubmit` and the choice's input",
+      "t0": "`data-slot=\"radio-group\"`, `\"input\"`, `\"button\"`, and `\"radio\"` or `\"checkbox\"`, which the ui-sdk parts set. `data-questionnaire` keeps shadcn's name, such as `data-questionnaire=\"next\"`"
+    },
+    {
+      "shadcn": "`render` on a part",
+      "t0": "None. Each part is an attribute on the element you write"
+    }
+  ],
+  "classDifferences": [
+    {
+      "part": "QuestionnaireChoice",
+      "shadcn": ["has-[>input:focus-visible]:border-ring", "has-[>input:focus-visible]:ring-ring/50", "has-[>input:focus-visible]:ring-3"],
+      "t0": ["has-[>button:focus-visible]:border-ring", "has-[>button:focus-visible]:ring-ring/50", "has-[>button:focus-visible]:ring-3"],
+      "reason": "The control of a choice is a ui-sdk Radio or Checkbox, which is a `button`. Its native input is hidden and never takes focus, as questionnaire.spec.ts shows."
+    },
+    {
+      "part": ["QuestionnaireChoice", "QuestionnaireInput"],
+      "shadcn": [],
+      "t0": ["duration-motion-effects", "ease-motion-effects"],
+      "reason": "House motion convention in guide.md: a duration and an easing come from the motion tokens, so `data-motion` and `--motion-speed` apply."
+    },
+    {
+      "part": "QuestionnaireChoicesMultiple",
+      "shadcn": [],
+      "t0": ["group/questionnaire-choices", "grid", "min-w-0", "gap-2"],
+      "reason": "The container of an item with several answers, which shadcn draws with `QuestionnaireChoices` and `multiple` on the item. It writes the classes of `QuestionnaireChoices`."
+    }
+  ]
+}
