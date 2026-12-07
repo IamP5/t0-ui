@@ -152,6 +152,7 @@ A K3 failure names the part, the combination and the difference: `Button [varian
 - `the broken fork was NOT caught`: the rule cannot see that break. Strengthen the rule (add the attribute, the invariant or the model transition), or pick a break the property is about. Do not delete the proof.
 - K5 `HARNESS: the bridge did not say what "…" names`: the bridge answered a step in words the rule does not know. Report it with the message. The rule reads `names N components` and the ref in `Label (c3)` from ui-sdk's error text.
 - K2 `OUT OF STEP: cannot follow …`: a class position holds an expression the reader cannot follow. Write the classes as a literal, a `cn()` call, a const or a lookup table. Only if that is not possible, excuse it with the reason in `verification/class-tokens/allow/<name>.ts` (shapes in `verification/class-tokens/model.ts`).
+- K1 `OUT OF STEP`, `cannot read the classes in <file>:<line>`: the K1 reader follows string literals, `cn(...)`, `a ? b : c`, `a && b`, top-level consts and `cva(...)`. It stops on any other way of writing a color class and never skips one. Rewrite the classes in a shape it follows. The table is in `verify-text-contrast` under "What the reader follows".
 
 **Real defects. Report them. Fix the component only if that is your task.**
 

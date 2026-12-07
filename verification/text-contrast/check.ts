@@ -39,6 +39,7 @@ import {
   ENGINE_FILES,
   ENGINE_MUTATIONS,
   FINDINGS_DIR,
+  READER_MUTATIONS,
   loadFragments,
   type Container,
   type Fragment,
@@ -48,7 +49,9 @@ import {
 import {
   alternatives,
   colorClasses,
+  colorLiterals,
   mentions,
+  newReading,
   readComponentFile,
   readFromDisk,
   splitVariants,
@@ -67,6 +70,7 @@ const MODES: readonly ThemeMode[] = ['light', 'dark'];
 const AA = 4.5;
 
 const short = (path: string) => relative(UI_DIR, path);
+const inUi = (path: string) => !relative(UI_DIR, path).startsWith('..');
 const fragmentPath = (name: string) => `verification/text-contrast/model/${name}.ts`;
 const findingsPath = (name: string) => join(FINDINGS_DIR, `${name}.json`);
 
@@ -88,6 +92,8 @@ const isIcon = (target: string) => /svg|icon/.test(target);
 
 interface Chosen {
   readonly part: Part;
+  /** The part's `data-slot`: the fragment's `slot`, or the one its own `host` sets. */
+  readonly slot: string | undefined;
   readonly choice: Choice;
   readonly under: readonly { readonly when: string; readonly choice: Choice }[];
 }
@@ -95,24 +101,36 @@ interface Chosen {
 /** A state of one part in the chain, such as `1:data-highlighted`. */
 type Atom = string;
 
-function atomsOf(
-  cls: ColorClass,
-  variants: readonly string[],
+/** `in-data-[slot=x]:` holds when an ancestor has that `data-slot`. */
+const IN_SLOT = /^in-data-\[slot=([\w-]+)\]$/;
+
+/**
+ * A variant on the part at `index`, as a state of the chain. `holds` is set when the chain
+ * decides the variant, so it is not a state to try both ways.
+ */
+function atomOf(
+  variant: string,
   index: number,
   chain: readonly Chosen[],
-): Atom[] {
-  return variants
-    .filter((v) => v !== 'dark')
-    .map((v) => {
-      const group = /^group-(.+)\/([\w-]+)$/.exec(v);
-      if (group) {
-        for (let j = index - 1; j >= 0; j--) {
-          if (chain[j]!.choice.raw.split(/\s+/).includes(`group/${group[2]}`))
-            return `${j}:${group[1]}`;
-        }
-      }
-      return `${index}:${v}`;
-    });
+): { readonly atom: Atom; readonly holds?: boolean } {
+  const group = /^group-(.+)\/([\w-]+)$/.exec(variant);
+  if (group) {
+    for (let j = index - 1; j >= 0; j--) {
+      if (chain[j]!.choice.raw.split(/\s+/).includes(`group/${group[2]}`))
+        return { atom: `${j}:${group[1]}` };
+    }
+  }
+  const inSlot = IN_SLOT.exec(variant);
+  if (inSlot) {
+    const above = chain.slice(0, index);
+    const unknown = above.find((c) => c.slot === undefined);
+    if (unknown)
+      throw new Error(
+        `model: the check cannot tell whether ${variant} on ${chain[index]!.part.file} ${chain[index]!.part.cls} holds inside ${unknown.part.file} ${unknown.part.cls}, whose host sets no data-slot. Give that part its \`slot\` in the fragment that lists it.`,
+      );
+    return { atom: `${index}:${variant}`, holds: above.some((c) => c.slot === inSlot[1]) };
+  }
+  return { atom: `${index}:${variant}` };
 }
 
 interface Candidate {
@@ -285,10 +303,10 @@ function compiledFor(engine: Engine): Compiled {
   return compiled;
 }
 
-function fingerprintOf(paths: Iterable<string>): string {
+function fingerprintOf(paths: Iterable<string>, read: SourceReader = readFromDisk): string {
   const hash = createHash('sha256');
   for (const path of [...new Set(paths)].map((p) => relative(REPO, p)).sort())
-    hash.update(`${path}\0${readFileSync(join(REPO, path), 'utf8')}\0`);
+    hash.update(`${path}\0${read(join(REPO, path))}\0`);
   return hash.digest('hex').slice(0, 12);
 }
 
@@ -373,14 +391,19 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
   const files = new Map<string, ComponentFile>();
   const touched = new Map<string, Set<string>>();
   const lookup = (path: string): ComponentFile => {
-    touched.set(owner, (touched.get(owner) ?? new Set()).add(path));
+    if (inUi(path)) touched.set(owner, (touched.get(owner) ?? new Set()).add(path));
     let file = files.get(path);
     if (!file) files.set(path, (file = readComponentFile(path, UI_DIR, read)));
     return file;
   };
 
-  /** Top-level consts and cva calls that a modeled or excused member reads. */
-  const used = new Set<string>();
+  /** The top-level names and string literals that a modeled or excused member reads. */
+  const used = newReading();
+  /** The same for every member the coverage pass follows, modeled or not. */
+  const followedAnywhere = newReading();
+  /** `in-data-[slot=x]:` color classes of modeled parts, and the ones some chain turned on. */
+  const slotClasses = new Map<string, { readonly file: string; readonly slot: string }>();
+  const slotReached = new Set<string>();
 
   function choices(file: string, cls: string, member: string): Choice[] {
     const path = join(UI_DIR, file);
@@ -395,7 +418,13 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
       return [];
     }
     const seen = new Set<string>();
-    return alternatives(expr, source, lookup, used)
+    const all = alternatives(expr, source, lookup, used);
+    // A const followed into a file outside ui/ makes that file one of the fragment's sources.
+    for (const name of used.names) {
+      const from = name.split('#')[0]!;
+      if (!inUi(from)) touched.set(owner, (touched.get(owner) ?? new Set()).add(from));
+    }
+    return all
       .filter(
         (alt) =>
           !seen.has(`${alt.label}\n${alt.classes}`) && seen.add(`${alt.label}\n${alt.classes}`),
@@ -461,19 +490,43 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
     const leaf = chain[leafIndex]!;
     const where = describe(leaf);
 
+    /** States the chain decides, which hold in every state tried. */
+    const held = new Set<Atom>();
+    /** `classes` on the part at `i`, without the ones the chain rules out. */
+    const candidates = (
+      classes: readonly ColorClass[],
+      i: number,
+      variantsOf: (cls: ColorClass) => readonly string[] = (cls) => cls.variants,
+    ): Candidate[] =>
+      classes.flatMap((cls) => {
+        const variants = variantsOf(cls).filter((v) => v !== 'dark');
+        const atoms = variants.map((v) => atomOf(v, i, chain));
+        const slot = variants.map((v) => IN_SLOT.exec(v)?.[1]).find((s) => s !== undefined);
+        const id = `${chain[i]!.part.file} ${chain[i]!.part.cls}: ${cls.raw}`;
+        if (slot !== undefined) slotClasses.set(id, { file: chain[i]!.part.file, slot });
+        if (atoms.some((a) => a.holds === false)) return [];
+        if (slot !== undefined) slotReached.add(id);
+        for (const a of atoms) if (a.holds) held.add(a.atom);
+        return [{ cls, atoms: atoms.map((a) => a.atom), dark: variantsOf(cls).includes('dark') }];
+      });
+
     const own = chain.map((c, i) => {
       const plain = c.choice.colors.filter((cls) => !exempt(cls) && !cls.variants.some(targets));
-      const candidate = (cls: ColorClass): Candidate => ({
-        cls,
-        atoms: atomsOf(cls, cls.variants, i, chain),
-        dark: cls.variants.includes('dark'),
-      });
       return {
-        bg: plain.filter((cls) => cls.property === 'bg').map(candidate),
-        text: plain.filter((cls) => cls.property === 'text').map(candidate),
+        bg: candidates(
+          plain.filter((cls) => cls.property === 'bg'),
+          i,
+        ),
+        text: candidates(
+          plain.filter((cls) => cls.property === 'text'),
+          i,
+        ),
         under: c.under.map((u) => ({
           when: `${i}:${u.when}`,
-          bg: u.choice.colors.filter((cls) => cls.property === 'bg' && !exempt(cls)).map(candidate),
+          bg: candidates(
+            u.choice.colors.filter((cls) => cls.property === 'bg' && !exempt(cls)),
+            i,
+          ),
         })),
       };
     });
@@ -495,10 +548,8 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
           );
         continue;
       }
-      const host = cls.variants.slice(0, at);
-      const list = inner.get(target) ?? [];
-      list.push({ cls, atoms: atomsOf(cls, host, leafIndex, chain), dark: host.includes('dark') });
-      inner.set(target, list);
+      const onHost = candidates([cls], leafIndex, (c) => c.variants.slice(0, at));
+      inner.set(target, [...(inner.get(target) ?? []), ...onHost]);
     }
 
     const atoms = new Set<Atom>();
@@ -510,12 +561,12 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
       }
     }
     for (const list of inner.values()) for (const c of list) c.atoms.forEach((a) => atoms.add(a));
-    const atomList = [...atoms];
+    const atomList = [...atoms].filter((a) => !held.has(a));
     if (atomList.length > 16) throw new Error(`${where}: too many states to enumerate`);
 
     for (const mode of MODES) {
       for (let bits = 0; bits < 1 << atomList.length; bits++) {
-        const state = new Set(atomList.filter((_, i) => bits & (1 << i)));
+        const state = new Set([...held, ...atomList.filter((_, i) => bits & (1 << i))]);
         if (
           chain.some((_, i) => impossible.some((set) => set.every((v) => state.has(`${i}:${v}`))))
         )
@@ -563,6 +614,17 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
     }
   }
 
+  /** The part's `data-slot`. The fragment's `slot` stands in when the host sets none. */
+  function slotOf(part: Part): string | undefined {
+    const path = join(UI_DIR, part.file);
+    const host = existsSync(path) ? lookup(path).classes.get(part.cls)?.slot : undefined;
+    if (part.slot !== undefined && host !== undefined && part.slot !== host)
+      problem(
+        `model: ${fragmentPath(owner)} gives ${part.file} ${part.cls} the slot "${part.slot}", and its host sets data-slot="${host}". Make them agree.`,
+      );
+    return part.slot ?? host;
+  }
+
   function walk(
     part: Part,
     above: readonly Chosen[],
@@ -583,7 +645,7 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
           )
           .map((c) => ({ when: u.when, choice: c })),
       );
-      const chain = [...above, { part, choice, under }];
+      const chain = [...above, { part, slot: slotOf(part), choice, under }];
       measureChain(chain, containers, impossible);
       for (const child of part.children ?? []) walk(child, chain, containers, impossible);
     }
@@ -623,6 +685,11 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
     }
 
     const templateSeen = new Set<string>();
+    const strays: {
+      owner: string;
+      source: ComponentFile;
+      skip: ComponentFile['checkedByMember'];
+    }[] = [];
     const folders =
       only === undefined
         ? readdirSync(UI_DIR).sort()
@@ -637,12 +704,14 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
           const file = short(source.path);
           for (const cls of source.classes.values()) {
             for (const [member, expr] of cls.members) {
-              const readNames = new Set<string>();
+              const reading = newReading();
               const followed = new Set(
-                alternatives(expr, source, lookup, readNames).flatMap((a) =>
+                alternatives(expr, source, lookup, reading).flatMap((a) =>
                   colorClasses(a.classes).map((c) => c.raw),
                 ),
               );
+              const readNames = reading.names;
+              for (const literal of reading.literals) followedAnywhere.literals.add(literal);
               const mentioned = mentions(expr, source, lookup);
               const lost = [
                 ...[...mentioned.colors].filter((raw) => !followed.has(raw)),
@@ -673,21 +742,41 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
               }
             }
           }
-          for (const [constant, value] of [
-            ...source.consts,
-            ...[...source.cvas].map(
-              ([n, c]) =>
-                [
-                  n,
-                  [c.base, ...Object.values(c.variants).flatMap((v) => Object.values(v))].join(' '),
-                ] as const,
-            ),
-          ]) {
-            if (colorClasses(value).length > 0 && !used.has(`${source.path}#${constant}`))
-              problem(
-                `coverage: ${file} ${constant} sets a text or background color, and no modeled part reads it.`,
-              );
+          strays.push({ owner: dir, source, skip: source.checkedByMember });
+          // A project file outside ui/ that a component imports from, and the ones that file
+          // imports from, are read whole: no class is checked member by member there.
+          const queue = source.imported.filter((path) => !inUi(path));
+          for (const path of queue) {
+            if (strays.some((s) => s.owner === dir && s.source.path === path)) continue;
+            const outside = lookup(path);
+            strays.push({ owner: dir, source: outside, skip: new Set() });
+            queue.push(...outside.imported.filter((p) => !inUi(p)));
           }
+        }
+      });
+    }
+    // Every string literal with a color class that is not a member's own must have been read
+    // on the way from a modeled or excused member. Runs last, when every member has been read.
+    for (const { owner: dir, source, skip } of strays) {
+      forOwner(dir, () => {
+        const file = relative(REPO, source.path);
+        // One report for each expression, with every class in it that was not read.
+        const unread = new Map<string, { known: boolean; classes: string[] }>();
+        for (const literal of colorLiterals(source, skip)) {
+          if (used.literals.has(literal.node)) continue;
+          const at = `${file}:${literal.line} ${literal.expression}`;
+          const entry = unread.get(at) ?? { known: true, classes: [] };
+          entry.known &&= followedAnywhere.literals.has(literal.node);
+          entry.classes.push(...literal.classes);
+          unread.set(at, entry);
+        }
+        for (const [at, { known, classes }] of unread) {
+          const what = `${at} (${[...new Set(classes)].join(', ')})`;
+          problem(
+            known
+              ? `coverage: ${what} sets a text or background color, and no modeled part reads it.`
+              : `coverage: the check cannot read the classes in ${what}. Write them as string literals joined by cn(...), a ? b : c, a && b or cva(...), in a class member or a top-level const, or teach alternatives() in verification/text-contrast/source.ts the shape.`,
+          );
         }
       });
     }
@@ -708,6 +797,19 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
     });
   }
   checkCoverage();
+
+  // A class behind `in-data-[slot=x]:` is off wherever no ancestor has that slot, so it is
+  // measured only if some root places its part inside one. Every fragment must have been walked
+  // to know that, so `--only` leaves this out.
+  if (only === undefined) {
+    for (const [id, { file, slot }] of slotClasses) {
+      if (slotReached.has(id)) continue;
+      owner = file.split('/')[0]!;
+      problem(
+        `coverage: ${id} holds only inside a part with data-slot="${slot}", and no root places it there, so it is never measured. Add a root to ${fragmentPath(owner)} with that part as the parent and this one in its children.`,
+      );
+    }
+  }
 
   const names = new Set(fragments.map((f) => f.name));
   if (only === undefined) {
@@ -765,7 +867,9 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
     problems: inScope,
     found,
     recorded,
-    fingerprints: new Map(scope.map((f) => [f.name, fingerprintOf(touched.get(f.name) ?? [])])),
+    fingerprints: new Map(
+      scope.map((f) => [f.name, fingerprintOf(touched.get(f.name) ?? [], read)]),
+    ),
   };
 }
 
@@ -993,6 +1097,23 @@ function prove(fragments: readonly Fragment[], only: string | undefined): number
   }
 
   if (only === undefined) {
+    const whole = run(fragments);
+    for (const mutation of READER_MUTATIONS) {
+      const label = `reader: ${mutation.name}`;
+      const path = join(UI_DIR, mutation.file);
+      const broken = mutate(readFromDisk(path), mutation);
+      if ('refused' in broken) {
+        record(label, broken.refused);
+        continue;
+      }
+      const added = new Map(
+        Object.entries(mutation.files ?? {}).map(([file, text]) => [join(REPO, file), text]),
+      );
+      const text = `${broken.text}\n${mutation.declare ?? ''}\n`;
+      const read: SourceReader = (p) => (p === path ? text : (added.get(p) ?? readFromDisk(p)));
+      record(label, verdict(mutation, whole, run(fragments, { read })));
+    }
+
     const entry = join(THEME_DIR, 'index.ts');
     const imported = run(fragments);
     const base = run(fragments, { engine: loadEngine(entry, readFromDisk) });

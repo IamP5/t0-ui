@@ -19,7 +19,7 @@ Everything is under `verification/text-contrast/`.
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
 | `model/<name>.ts`                                | One component's fragment: which of its parts hold text and what they sit inside, the breaks the check must catch, and when the fragment was last read against the source | Whoever adds or changes component `<name>`       |
 | `findings/<name>.json`                           | The pairs below 4.5:1 that the roots in `model/<name>.ts` reach. No file means none                                                                                      | `check.ts --record --only <name>`, never by hand |
-| `model.ts`                                       | The shapes a fragment is written in, the containers `PAGE`, `CARD`, `POPOVER`, the loader, and the breaks of the theme engine                                            | Only a change to the check itself                |
+| `model.ts`                                       | The shapes a fragment is written in, the containers `PAGE`, `CARD`, `POPOVER`, the loader, and the breaks of the theme engine and of the reader                          | Only a change to the check itself                |
 | `check.ts`, `source.ts`, `color.ts`, `engine.ts` | The check                                                                                                                                                                | Only a change to the check itself                |
 
 `<name>` is the component's folder under `projects/registry/src/ui/`. The loader reads every file in `model/`, so a new fragment registers by existing. Adding a component touches `model/<name>.ts` and `findings/<name>.json` and no other file here, this skill included.
@@ -47,7 +47,7 @@ pnpm exec tsx verification/text-contrast/check.ts --only <name>    # one compone
 pnpm exec tsx verification/text-contrast/check.ts --prove          # show that the check can fail
 ```
 
-Each takes about a second. Tool versions come from `pnpm-lock.yaml` (`tsx`, `typescript`), so `pnpm install --frozen-lockfile` reproduces them.
+The check takes about a second and `--prove` about three. Tool versions come from `pnpm-lock.yaml` (`tsx`, `typescript`), so `pnpm install --frozen-lockfile` reproduces them.
 
 `--only <name>` walks the roots in `model/<name>.ts`, checks that every color class in `projects/registry/src/ui/<name>/` is modeled, and compares with `findings/<name>.json`. Use it while you work on one component. Run the plain check before you hand off, because a part of yours can also sit inside another component's fragment.
 
@@ -92,7 +92,11 @@ The line under the summary is about sync, not contrast. `Every covered source ma
 - A part sets a color and is not in the model: add it to `roots` in `model/<name>.ts`, inside the part it is used in, or to `noText` if it never has text on or in it.
 - A template in a decorator sets a color: move the classes to a class member so the check can read them, or add the class to `templateNoText` in `model/<name>.ts` if the element holds no text.
 - `model: … has no …` or `names …, which does not exist`: the fragment names a class, member or file the source no longer has. Fix the fragment.
-- `cannot follow how … builds its classes`: the member uses a shape `alternatives()` in `source.ts` does not know. It knows string literals, `cn(...)`, `computed(() => ...)`, block bodies with `return`, `a && b`, `a ? b : c`, top-level string consts and `cva` calls. Teach it the new shape. This edits the shared check, so say so in your reply.
+- `cannot follow how … builds its classes` and `cannot read the classes in <file>:<line>`: a color class is written in a shape or a place the reader does not follow. The first names the member, the second the expression. See "What the reader follows" below. Rewrite the classes in a shape it follows. Teach `alternatives()` in `source.ts` a new shape only when the component cannot be written otherwise. That edits the shared check, so say so in your reply.
+- `holds only inside a part with data-slot="x", and no root places it there`: a class behind `in-data-[slot=x]:` is never measured. Add a root to `model/<name>.ts` with the part that has that slot as the parent, as `model/kbd.ts` does for a key inside a tooltip.
+- `cannot tell whether in-data-[slot=x] … holds inside …, whose host sets no data-slot`: a part above gets its `data-slot` from a ui-sdk primitive, so the source does not show it. Give that part its `slot` in the fragment. Take the value from the component's K3 rule, which asserts it on the rendered element.
+- `gives … the slot "a", and its host sets data-slot="b"`: the fragment and the source disagree. Fix the one that is wrong.
+- `cannot read the opacity in …`: a `text-*` or `bg-*` utility with a slash whose first half is not a color the reader knows. A font size with a line height, such as `text-sm/relaxed`, is read as no color.
 - `cannot tell whether … sets a color`: a `text-*` or `bg-*` utility that is neither a color token nor on the non-color lists at the top of `source.ts`. If it is a typo in the component, that is a product bug to report. If it is a real utility, add it to the right list or teach `paintOf()` the color.
 - `findings/<name>.json has no model/<name>.ts`: a findings file was left behind. Delete it or restore the fragment.
 
@@ -107,6 +111,29 @@ If none holds, it is real. Tell the user, with the finding in words as above. Do
 **`CHANGED` and `GONE`** mean a recorded finding moved. After a fix this is the goal: confirm that every `GONE` entry is one you meant to fix and that `CHANGED` entries got better, not worse, then record the new list.
 
 **`NOT PROVED`** is about the fragment, not the product. `its find text occurs N times` means the source moved under a mutation: rewrite `find` so it matches the real class string once. `expected NEW, and the check ended …` means the break no longer breaks anything the model measures: either the model lost the part (fix the model) or the mutation was never a break (replace it with one that is). Never delete a mutation to get to `PROVED`.
+
+## What the reader follows
+
+The reader starts at a class member and follows these shapes. Each is in `--prove`.
+
+| Written as                                                                                                                                                                                      | The reader                                                               |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| A string literal, with or without `as const`                                                                                                                                                    | Reads it                                                                 |
+| `cn(a, b)`, `computed(() => ...)`, an arrow body with `return`                                                                                                                                  | Reads every argument and every returned value                            |
+| `a ? b : c`, `a \|\| b`, `a ?? b`                                                                                                                                                               | Measures both sides                                                      |
+| `a && b`                                                                                                                                                                                        | Measures the part with `b` and without it                                |
+| A top-level `const`, in the same file or imported by `@/components/ui/…`, `@/lib/…` or a relative path, renamed or not                                                                          | Follows it into its initializer, under the same rules                    |
+| A `cva(...)` call with a string base and string variant values                                                                                                                                  | One alternative for each value of each axis that sets a color            |
+| A template literal with `${}`, `+`, `[...].join(' ')`, an object of variants, a property of an object, a helper function, a getter or method, a `cva` base that is an array, `compoundVariants` | Stops with `OUT OF STEP` and names the file, the line and the expression |
+
+Nothing is skipped without a message. After it has followed every member, the check lists every string literal with a color class in the component's folder, and in every project file outside `ui/` that those files import from, directly or through another such file. A literal that no modeled member led to is `OUT OF STEP`. Packages under `node_modules` are not read.
+
+A variant is a state the check tries both ways, with two exceptions that the parts above decide:
+
+- `group-…/name:` is a state of the nearest part above whose classes hold `group/name`. With no such part it stays a state of the part itself.
+- `in-data-[slot=x]:` is on when a part above has `data-slot="x"` and off otherwise. A part's slot is the plain string its `host` sets, or the `slot` its fragment gives it.
+
+`has-…:` and `not-…:` are states of the part itself. The check does not know that `not-data-[variant=destructive]:` and `data-[variant=destructive]:` exclude each other. List such a pair in `impossible` when it produces a pair no real state has.
 
 ## Add a component
 
@@ -132,6 +159,7 @@ If none holds, it is real. Tell the user, with the finding in words as above. Do
 
    - A part an app can place anywhere takes `on: ANYWHERE`. A part that draws its own surface, such as a popup, takes `on: [PAGE]`. A part that lives inside another goes in that part's `children`.
    - A part that holds buttons lists `BUTTON` from `./button` in its `children`.
+   - A part whose `data-slot` comes from a ui-sdk primitive takes `slot: '<value>'` when a part inside it has an `in-data-[slot=…]:` color class.
    - Optional exports: `noText`, `templateNoText`, `impossible`. Their shapes are in `model.ts`.
    - A component that sets no `text-*` or `bg-*` color needs no fragment.
 
@@ -155,10 +183,11 @@ A check that has never failed proves nothing. Every break the check must catch i
 
 - Each fragment's `mutations` break that component's source. `--prove` reads the file, replaces `find` with `replace` in memory, and reruns `--only <name>` on the copy. No file on disk changes, so it is safe while other work is in progress.
 - `ENGINE_MUTATIONS` in `model.ts` break the palette guard in `packages/theme/src/theme/contrast.ts`. For these, `engine.ts` evaluates the theme package from source text in memory, and `--prove` first confirms that an unbroken copy measures exactly as the imported package does.
+- `READER_MUTATIONS` in `model.ts` rewrite a copy of `kbd/kbd.ts` to write a class in each shape the reader follows or refuses, and one copy of `tooltip/tooltip.ts`. A case can add a file that exists only for that run. Each runs the whole check. A shape the reader follows must give a `NEW` pair, and one it refuses must give `OUT OF STEP`. Add a case here whenever you teach the reader a shape.
 - A mutation counts as caught only if the broken copy gives a `NEW` pair, or an `OUT OF STEP` message, that the unbroken source does not give.
 - `--prove` fails for a fragment with no mutation, for a `find` that does not occur exactly once, for a file none of the fragment's parts names, and for a break that changes nothing.
 
-The breaks cover: a lowered text opacity, a text token swapped for the accent, a dropped state class, a new part missing from the model, a class that is not a color token, a `noText` entry that excuses nothing, and a weakened or narrowed palette guard.
+The breaks cover: a lowered text opacity, a text token swapped for the accent, a dropped state class, a new part missing from the model, a class that is not a color token, a `noText` entry that excuses nothing, a weakened or narrowed palette guard, a class written in each shape in "What the reader follows", a class behind `in-data-[slot=…]:` that no root places in that slot, and a font size with a line height beside a color with an opacity.
 
 ## What the check assumes and leaves out
 
@@ -176,7 +205,8 @@ Left out:
 - Non-text contrast: borders, focus rings, the parts listed in `noText`, and the icon classes that `--pairs` lists as `icon, not measured`.
 - Custom colors: the `primary` picker on `/create`, `ThemeOverrides`, and any `class` an app passes to a part.
 - Parts placed on other surfaces, such as a `bg-muted` box or a sidebar. The containers are `PAGE`, `CARD` and `POPOVER` in `model.ts`. A component that brings its own surface, such as a sidebar, declares a `Container` in its own fragment.
-- Nesting no fragment lists. A part is measured only where some fragment's `roots` place it.
+- Nesting no fragment lists. A part is measured only where some fragment's `roots` place it. The one nesting the check asks for is the part an `in-data-[slot=…]:` color class needs above it.
+- The `in-data-[slot=…]:` check in a run with `--only`. It needs every fragment's roots, so only the plain check reports a class that no root turns on.
 - Colors in the middle of a transition.
 - The docs app and `typeset.css`.
 
@@ -196,7 +226,9 @@ The first run on 2026-12-06 found four causes. Three were fixed the same day. Th
 | The check's part                                                       | Describes                                                   | In                                                                                                                                   |
 | ---------------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `colorClasses()`, `paintOf()` in `source.ts`                           | Tailwind color utilities and variants                       | every class string in `projects/registry/src/ui/*/*.ts` except `*.spec.ts`                                                           |
-| `alternatives()`, `readComponentFile()` in `source.ts`                 | How a class member builds its string                        | the same files: exported classes, their members, top-level consts, `cva` calls                                                       |
+| `alternatives()`, `readComponentFile()` in `source.ts`                 | How a class member builds its string                        | the same files: exported classes, their members, top-level consts, `cva` calls, and the project files they import a const from       |
+| `colorLiterals()` in `source.ts`                                       | Where a color class can be written at all                   | every string literal in the same files and in the files outside `ui/` they import from                                               |
+| `atomOf()` in `check.ts`, `slot` in `model/<name>.ts`                  | Which variants the parts above decide                       | Tailwind's `group-*/name` and `in-data-[slot=…]`; the `data-slot` a host or a ui-sdk primitive sets                                  |
 | `roots`, `noText`, `templateNoText`, `impossible` in `model/<name>.ts` | Which part holds text and sits in which                     | the templates in `projects/registry/src/ui/<name>/` and `projects/docs/src/app/examples/<name>-demo.ts`                              |
 | `PAGE`, `CARD`, `POPOVER` in `model.ts`                                | The surface and inherited text of a container               | the `body` rule in `themeToCss()` in `packages/theme/src/theme/compile.ts`; `Card`, `PopoverContent`, `DialogContent`, `MenuContent` |
 | `winners()` in `check.ts`                                              | The cascade between classes on one element                  | Tailwind v4 variant order; `cn()` in `projects/registry/src/lib/utils.ts`                                                            |
@@ -206,7 +238,7 @@ The first run on 2026-12-06 found four causes. Three were fixed the same day. Th
 
 **Sync point.** There is one per fragment, and no hash or commit in this file.
 
-- `confirmed` in `model/<name>.ts` holds the fingerprint and the checked-out commit from the last time someone read that fragment against the source. The fingerprint is a hash of every source file the fragment's parts name, every file their classes import a const or `cva` from, and every non-spec `.ts` file in `projects/registry/src/ui/<name>/`.
+- `confirmed` in `model/<name>.ts` holds the fingerprint and the checked-out commit from the last time someone read that fragment against the source. The fingerprint is a hash of every source file the fragment's parts name, every file their classes read a const or `cva` from, and every non-spec `.ts` file in `projects/registry/src/ui/<name>/`.
 - `ENGINE_CONFIRMED` in `model.ts` does the same for the files in `ENGINE_FILES`.
 - Every run recomputes the fingerprints and lists the ones that differ under `SOURCES CHANGED`.
 
