@@ -48,7 +48,8 @@ describe('the bare routes', () => {
 
   it.each(['nope', 'constructor'])('/view/%s says that nothing has that name', async (name) => {
     const page = await open(`/view/${name}`);
-    expect(screen.getByText(`No block or example is named "${name}".`)).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name })).toBeTruthy();
+    expect(screen.getByText('No block or example has this name.')).toBeTruthy();
     expect(page.querySelector('[data-slot="example-wrapper"]')).toBeNull();
   });
 });

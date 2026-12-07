@@ -8,6 +8,7 @@ import { exampleNames } from '../preview/views';
   imports: [ViewOutlet],
   host: { class: 'flex flex-col gap-12' },
   template: `
+    <h1 class="sr-only">Kitchen Sink</h1>
     @for (name of names; track name) {
       <docs-view [name]="name" />
     }
