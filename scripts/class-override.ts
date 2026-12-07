@@ -5,7 +5,7 @@
 //   pnpm exec tsx scripts/class-override.ts            every conflict, with file and line
 //   pnpm exec tsx scripts/class-override.ts --react    also the hits where shadcn's own render loses
 //
-// Exit 0: nothing found. Exit 1: a conflict, a part out of order, or a row of
+// Exit 0: nothing found. Exit 1: a conflict, a token override() drops and React keeps, a part out of order, or a row of
 // verification/class-override/accepted.ts that accepts nothing. scripts/class-override.test.ts
 // runs the same search.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { cn, override } from '../projects/registry/src/lib/utils';
 import { checkFolder, loadContext } from '../verification/class-fidelity/check';
 import { housed } from '../verification/class-fidelity/compare';
-import { ACCEPTED } from '../verification/class-override/accepted';
+import { ACCEPTED, OVER_REACT } from '../verification/class-override/accepted';
 import { find, line, settle, type Found, type MergeFunction } from '../verification/class-override/find';
 import { misordered, orderLine, type Misordered, type Written } from '../verification/class-override/order';
 import { extractMerges, extractUnits, type Read, type Token } from '../verification/class-tokens/extract';
@@ -35,6 +35,9 @@ function walk(dir: string): string[] {
   return readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(`${dir}/${entry.name}`) : [`${dir}/${entry.name}`]));
 }
 const isSource = (path: string) => path.endsWith('.ts') && !/\.(spec|test|d)\.ts$/.test(path);
+
+/** Every kind: a row of OVER_REACT accepts a token whatever way React's render keeps it. */
+export const KINDS = ['nested', 'dropped', 'partial', 'crossed'] as const;
 
 /** The functions a part merges its classes with the consumer's by. */
 export const MERGE: Readonly<Record<string, MergeFunction>> = { cn: (part, consumer) => cn(part, consumer), override };
@@ -112,7 +115,7 @@ export function searchOrder(read: Read = disk): Misordered[] {
 }
 
 export function search(sheet: Sheet, read: Read = disk, merge = MERGE, inline = inlineOracle()): Found {
-  return find({ parts: walk(UI).filter(isSource), consumers: CONSUMERS.flatMap(walk).filter(isSource), read, sheet, merge, inline });
+  return find({ parts: walk(UI).filter(isSource), consumers: CONSUMERS.flatMap(walk).filter(isSource), read, sheet, merge, inline, react: MERGE.cn });
 }
 
 async function main(): Promise<number> {
@@ -123,17 +126,23 @@ async function main(): Promise<number> {
   if (process.argv.includes('--react')) {
     console.log("\nshadcn writes these part tokens in its .tsx, so its own render loses in the same way:");
     for (const conflict of found.asReact) console.log(line(conflict));
+    console.log("\nshadcn writes these part tokens in its .tsx and React keeps them, a consumer's !important token wins in both renders, and accepted.ts says for the rest why the state does not occur:");
+    for (const conflict of found.overReact) console.log(line(conflict));
   }
+  const react = settle(found.overReact, OVER_REACT, KINDS);
+  for (const conflict of react.open) console.log(`${line(conflict)}. shadcn writes this token in its .tsx, so React keeps it and override() drops it. Write the token in the consumer's class, or add a row to OVER_REACT.`);
+  for (const row of react.stale) console.log(`verification/class-override/accepted.ts lists ${row.token} of ${row.part} in ${row.file} under OVER_REACT, which override() does not drop now. Delete the row.`);
   for (const name of found.unmerged) console.log(`not compared: ${name} is a class input that no merge call takes.`);
   const order = searchOrder();
   for (const entry of order) console.log(orderLine(entry));
   const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   console.log(
     `\nclass-override: ${count(open.length, 'conflict', 'conflicts')} in ${found.compared} consumer tokens on ${found.uses} elements, ` +
-      `${found.conflicts.length - open.length} more that accepted.ts passes over, ${found.asReact.length} more where shadcn's own render loses too. ` +
+      `${found.conflicts.length - open.length} more that accepted.ts passes over, ${found.asReact.length} more where shadcn's own render loses too, ` +
+      `${count(react.open.length, 'place', 'places')} where override() drops a token React keeps and ${found.overReact.length - react.open.length} more that accepted.ts passes over. ` +
       `${count(order.length, 'part', 'parts')} whose cn() order ends with another token than shadcn's stylesheet order.`,
   );
-  return open.length + stale.length + order.length > 0 ? 1 : 0;
+  return open.length + stale.length + react.open.length + react.stale.length + order.length > 0 ? 1 : 0;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -53,6 +53,12 @@ export interface Found {
    * rule of the style. React merges those as t0 does, so shadcn's own render loses there too.
    */
   readonly asReact: readonly Conflict[];
+  /**
+   * Where t0 and shadcn's own render differ: the part's token is one shadcn writes in its `.tsx`,
+   * React's merge keeps it and it wins in its state, and the part's merge call drops it. A
+   * consumer's `!important` token is not listed, because it wins in React's render as well.
+   */
+  readonly overReact: readonly Conflict[];
   /** How many elements of the consumer files are a registry part and pass it a class. */
   readonly uses: number;
   /** How many consumer tokens were compared with a part's tokens. */
@@ -72,6 +78,8 @@ export interface Input {
   readonly merge: Readonly<Record<string, MergeFunction>>;
   /** Whether shadcn writes `token` of the unit `where` of `file` in its `.tsx`. Left out: never. */
   readonly inline?: (token: Token) => boolean;
+  /** The merge of shadcn's own parts, to list where a part's merge call and React's differ. */
+  readonly react?: MergeFunction;
 }
 
 type Specificity = readonly [number, number, number];
@@ -330,6 +338,7 @@ export function find(input: Input): Found {
   const sources = new Set(input.parts);
   const conflicts: Conflict[] = [];
   const asReact: Conflict[] = [];
+  const overReact: Conflict[] = [];
   // A const that two elements name is one place to fix.
   const listed = new Set<string>();
   let [uses, compared] = [0, 0];
@@ -366,19 +375,25 @@ export function find(input: Input): Found {
               listed.add(key);
               if (split(false).length) conflicts.push({ ...row, beaten: split(false) });
               if (split(true).length) asReact.push({ ...row, beaten: split(true) });
+              if (input.react && !shapes.of(token.token)?.important) {
+                const kept = beatenBy(token.token, given, merge, input.react, shapes)
+                  .filter((entry) => input.inline?.(entry.token) && !beaten.some((other) => other.token.token === entry.token.token))
+                  .map((entry) => ({ token: entry.token.token, file: entry.token.file, line: entry.token.line, kind: entry.kind }));
+                if (kept.length) overReact.push({ ...row, beaten: kept });
+              }
             }
           }
         }
       }
     }
   }
-  return { conflicts, asReact, uses, compared, unmerged };
+  return { conflicts, asReact, overReact, uses, compared, unmerged };
 }
 
 export const line = (conflict: Conflict) =>
   `${conflict.file}:${conflict.line}  ${conflict.attribute}="${conflict.token}" on ${conflict.part} (${conflict.element}) against ${conflict.beaten.map((entry) => `${entry.token} (${entry.kind}, ${entry.file}:${entry.line})`).join(', ')}`;
 
-/** A conflict that stays, because the state the part's token needs does not occur where the consumer writes its class. */
+/** A conflict or a difference from React that stays, because the state the part's token needs does not occur where the consumer writes its class. */
 export interface Accepted {
   /** The file of the consumer. */
   readonly file: string;
@@ -390,13 +405,13 @@ export interface Accepted {
 }
 
 /** The conflicts no row accepts, and the rows that accept nothing now. */
-export function settle(conflicts: readonly Conflict[], accepted: readonly Accepted[]): { open: Conflict[]; stale: Accepted[] } {
+export function settle(conflicts: readonly Conflict[], accepted: readonly Accepted[], kinds: readonly Beaten['kind'][] = ['partial', 'crossed']): { open: Conflict[]; stale: Accepted[] } {
   const used = new Set<Accepted>();
   const open: Conflict[] = [];
   for (const conflict of conflicts) {
     const beaten = conflict.beaten.filter((entry) => {
       // `override` cannot drop a token that also sets another property, or that needs a state the consumer's token does not.
-      const row = entry.kind === 'partial' || entry.kind === 'crossed' ? accepted.find((candidate) => candidate.file === conflict.file && candidate.part === conflict.part && candidate.token === entry.token) : undefined;
+      const row = kinds.includes(entry.kind) ? accepted.find((candidate) => candidate.file === conflict.file && candidate.part === conflict.part && candidate.token === entry.token) : undefined;
       if (row) used.add(row);
       return !row;
     });
