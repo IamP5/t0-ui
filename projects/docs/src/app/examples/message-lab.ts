@@ -1,4 +1,5 @@
 import { Component, signal } from '@angular/core';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar/avatar';
 import { Bubble, BubbleContent, BubbleGroup } from '@/components/ui/bubble/bubble';
 import { Button } from '@/components/ui/button/button';
 import {
@@ -13,6 +14,8 @@ import {
 @Component({
   selector: 'docs-message-lab',
   imports: [
+    Avatar,
+    AvatarFallback,
     Bubble,
     BubbleContent,
     BubbleGroup,
@@ -28,7 +31,11 @@ import {
     <div class="grid w-full items-start gap-x-8 gap-y-12 sm:grid-cols-2">
       <div class="flex flex-col gap-6">
         <div t0Message>
-          <div t0MessageAvatar role="img" aria-label="Olivia" class="size-8 text-xs font-medium">OL</div>
+          <div t0MessageAvatar>
+            <span t0Avatar role="img" aria-label="Olivia">
+              <span t0AvatarFallback aria-hidden="true">OL</span>
+            </span>
+          </div>
           <div t0MessageContent>
             <div t0MessageHeader>Olivia</div>
             <div t0Bubble variant="muted">
@@ -37,7 +44,11 @@ import {
           </div>
         </div>
         <div t0Message align="end">
-          <div t0MessageAvatar role="img" aria-label="Me" class="size-8 text-xs font-medium">ME</div>
+          <div t0MessageAvatar>
+            <span t0Avatar role="img" aria-label="Me">
+              <span t0AvatarFallback aria-hidden="true">ME</span>
+            </span>
+          </div>
           <div t0MessageContent>
             <div t0Bubble>
               <div t0BubbleContent>A message at the end, with a footer.</div>
@@ -46,7 +57,11 @@ import {
           </div>
         </div>
         <div t0Message>
-          <div t0MessageAvatar role="img" aria-label="Olivia" class="size-8 text-xs font-medium">OL</div>
+          <div t0MessageAvatar>
+            <span t0Avatar role="img" aria-label="Olivia">
+              <span t0AvatarFallback aria-hidden="true">OL</span>
+            </span>
+          </div>
           <div t0MessageContent>
             <div t0MessageHeader>Olivia</div>
             <div t0BubbleGroup>
@@ -71,7 +86,11 @@ import {
           </div>
         </div>
         <div t0Message>
-          <div t0MessageAvatar role="img" aria-label="Assistant" class="size-8 text-xs font-medium">AI</div>
+          <div t0MessageAvatar>
+            <span t0Avatar role="img" aria-label="Assistant">
+              <span t0AvatarFallback aria-hidden="true">AI</span>
+            </span>
+          </div>
           <div t0MessageContent>
             <div t0MessageHeader>Assistant</div>
             <div t0Bubble variant="ghost">
@@ -84,7 +103,11 @@ import {
           </div>
         </div>
         <div t0Message align="end">
-          <div t0MessageAvatar role="img" aria-label="Me" class="size-8 text-xs font-medium">ME</div>
+          <div t0MessageAvatar>
+            <span t0Avatar role="img" aria-label="Me">
+              <span t0AvatarFallback aria-hidden="true">ME</span>
+            </span>
+          </div>
           <div t0MessageContent>
             <div t0Bubble variant="destructive">
               <div t0BubbleContent>{{ sent() ? 'Sent on the second try.' : 'This one did not go out.' }}</div>
@@ -109,7 +132,11 @@ import {
 
       <div t0MessageGroup class="sm:col-span-2">
         <div t0Message>
-          <div t0MessageAvatar role="img" aria-label="Olivia" class="size-8 text-xs font-medium">OL</div>
+          <div t0MessageAvatar>
+            <span t0Avatar role="img" aria-label="Olivia">
+              <span t0AvatarFallback aria-hidden="true">OL</span>
+            </span>
+          </div>
           <div t0MessageContent>
             <div t0Bubble variant="muted">
               <div t0BubbleContent>Messages in a group sit closer together.</div>
@@ -117,7 +144,11 @@ import {
           </div>
         </div>
         <div t0Message align="end">
-          <div t0MessageAvatar role="img" aria-label="Me" class="size-8 text-xs font-medium">ME</div>
+          <div t0MessageAvatar>
+            <span t0Avatar role="img" aria-label="Me">
+              <span t0AvatarFallback aria-hidden="true">ME</span>
+            </span>
+          </div>
           <div t0MessageContent>
             <div t0Bubble>
               <div t0BubbleContent>So a quick back and forth reads as one exchange.</div>

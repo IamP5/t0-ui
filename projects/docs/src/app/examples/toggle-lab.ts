@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { LucideBold, LucideItalic, LucideUnderline } from '@lucide/angular';
+import { LucideLetterB, LucideItalic, LucideUnderline } from '@lucide/angular';
 import { Toggle } from '@/components/ui/toggle/toggle';
 
 @Component({
   selector: 'docs-toggle-lab',
-  imports: [LucideBold, LucideItalic, LucideUnderline, Toggle],
+  imports: [LucideLetterB, LucideItalic, LucideUnderline, Toggle],
   template: `
     <div class="flex flex-col gap-4">
       @for (variant of variants; track variant) {
@@ -17,7 +17,7 @@ import { Toggle } from '@/components/ui/toggle/toggle';
       }
       <div class="flex flex-wrap items-center gap-2">
         @for (size of sizes; track size) {
-          <button t0Toggle variant="outline" [size]="size" [attr.aria-label]="'Bold-' + size"><svg lucideBold /></button>
+          <button t0Toggle variant="outline" [size]="size" [attr.aria-label]="'Bold-' + size"><svg lucideLetterB /></button>
           <button t0Toggle variant="outline" [size]="size">
             <svg lucideItalic data-icon="inline-start" /> Italic-{{ size }}
           </button>
