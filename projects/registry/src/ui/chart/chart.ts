@@ -173,7 +173,12 @@ export class ChartPlot {
   template: `
     <span t0ChartStyle [id]="chartId()" [config]="config()"></span>
     @if (chart()) {
-      <div t0ChartPlot [label]="label()" [class]="plotClasses">
+      <div
+        t0ChartPlot
+        [label]="label()"
+        [class]="plotClasses"
+        [style.--vis-crosshair-line-stroke-color]="cursor() ? null : 'transparent'"
+      >
         <div #canvas class="min-w-0 flex-1"></div>
       </div>
     }
@@ -186,6 +191,8 @@ export class ChartContainer {
   readonly chart = input<ChartFactory>();
   /** The accessible name of the drawing. Without one the drawing is hidden from assistive technology. */
   readonly label = input<string>();
+  /** Whether a Crosshair draws its line under the pointer. Its tooltip and circles show either way. */
+  readonly cursor = input(true, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   private readonly unique = `t0-${++nextChartId}`;

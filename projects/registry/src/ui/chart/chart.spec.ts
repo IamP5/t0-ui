@@ -82,6 +82,18 @@ describe('ChartContainer', () => {
     expect(plots[1]).not.toHaveAttribute('aria-label');
   });
 
+  it('draws the Crosshair line in the border color, and hides it when cursor is false', async () => {
+    const { container } = await render(
+      `<div t0ChartContainer [config]="config" [chart]="chart"></div>
+       <div t0ChartContainer [config]="config" [chart]="chart" [cursor]="false"></div>`,
+      { imports, componentProperties: { config, chart: () => ({ destroy() {} }) } },
+    );
+    const [withCursor, withoutCursor] = container.querySelectorAll<HTMLElement>('[data-slot="chart-plot"]');
+    expect(withCursor).toHaveClass('[--vis-crosshair-line-stroke-color:var(--border)]');
+    expect(withCursor.style.getPropertyValue('--vis-crosshair-line-stroke-color')).toBe('');
+    expect(withoutCursor.style.getPropertyValue('--vis-crosshair-line-stroke-color')).toBe('transparent');
+  });
+
   it('does not draw while the element has no width', async () => {
     const chart = vi.fn<ChartFactory>(() => ({ destroy() {} }));
     await render(`<div t0ChartContainer [config]="config" [chart]="chart"></div>`, {
