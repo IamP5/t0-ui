@@ -1,16 +1,18 @@
 // K6, class fidelity. The comparison and the house table on small inputs, then the rule on this
-// repo: every component matches shadcn or fails as recorded, and the seven one-line breaks that
-// the wave-1 verifier got past `pnpm verify` each fail it now.
+// repo: every component matches shadcn or fails as recorded, the seven one-line breaks that the
+// wave-1 verifier got past `pnpm verify` each fail it now, and so do the breaks of the wave-2
+// verifier that put the classes of a part in another file.
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import { checkFolder, loadContext, verdict } from '../verification/class-fidelity/check';
+import { checkFolder, loadContext, unpairedBy, verdict } from '../verification/class-fidelity/check';
 import { compare, housed, readRows, type Input } from '../verification/class-fidelity/compare';
 import { HOUSE, variantsOf } from '../verification/class-fidelity/house';
 import { RECORDED } from '../verification/class-fidelity/recorded';
 import { extractUnits, type Token, type Unit } from '../verification/class-tokens/extract';
+import { IMPORT_BREAKS, LIB, withImport, withInputChanged, withRowMoved } from './class-imports.fixture';
 import { readReactClasses, readStyle } from './gen-shadcn-classes';
 import { K6_LINES, checkVerdict } from './verify';
 
@@ -158,6 +160,30 @@ describe('the comparison', () => {
     const result = compare({ ...input('flex', 'flex'), standIn: () => undefined, units: [] });
     expect(result.uncompared).toEqual(['Card']);
     expect(result.findings).toEqual([]);
+  });
+
+  it('does not name a shadcn part whose classes draw nothing: a cn-* name with no rule, a hook of the theme builder', () => {
+    const result = compare({ ...input('cn-no-rule cn-rtl-flip', ''), standIn: () => undefined, units: [] });
+    expect(result.uncompared).toEqual([]);
+  });
+});
+
+describe('the reason a shadcn part is not compared', () => {
+  const local = (t0: string) => ({ folder: 'x', exports: [], variants: {}, names: [{ shadcn: '`XCancel`', t0 }] });
+
+  it('says that a shadcnNames row with more names on one side pairs none', () => {
+    const why = unpairedBy('XCancel', local('`t0XClose`. It takes a `variant` and a `value`'), new Set(['XClose']));
+    expect(why).toContain('1 name in backticks under "shadcn" (`XCancel`) and 3 under "t0" (`t0XClose`, `variant`, `value`)');
+    expect(why).toContain('pairs none unless both cells hold the same number');
+  });
+
+  it('says that the paired name is no part of the folder', () => {
+    expect(unpairedBy('XCancel', local('`t0XGone`'), new Set(['XClose']))).toContain('pairs it with `XGone`, and no part or cva function of the folder has that name');
+  });
+
+  it('says nothing when the row pairs it, or when no row names it', () => {
+    expect(unpairedBy('XCancel', local('`t0XClose`'), new Set(['XClose']))).toBeUndefined();
+    expect(unpairedBy('XOther', local('`t0XClose`'), new Set(['XClose']))).toBeUndefined();
   });
 });
 
@@ -312,5 +338,52 @@ describe('K6 on this repo', () => {
     const result = verdict(folder, broken.comparison.findings);
     expect(result.outcome).toBe('FAIL');
     expect(result.failures).toContain(reports);
+  });
+
+  // .audit/shadcn-port/reports/wave-2-verifier.md, finding 1: `EXTRA` (`p-12 rounded-none gap-9`)
+  // in a file under src/lib, imported into table.ts and passed to cn() in TableRow, left
+  // `pnpm verify table` at exit 0. The other three reach the same tokens another way.
+  it.each(IMPORT_BREAKS)('fails on $name', (entry) => {
+    const broken = checkFolder('table', context, withImport(entry, 'p-12 rounded-none gap-9', disk));
+    const result = verdict('table', broken.comparison.findings);
+    expect(result.outcome).toBe('FAIL');
+    expect(result.failures).toEqual(['TableRow: t0 writes, shadcn does not: gap-9 p-12 rounded-none']);
+    expect(broken.tokens.filter((token) => token.file === LIB).map((token) => token.token)).toEqual(['p-12', 'rounded-none', 'gap-9']);
+  });
+
+  it('compares a part the same when its whole class list moves to another file, and fails on a change there', () => {
+    const before = checkFolder('table', context);
+    const moved = checkFolder('table', context, withRowMoved(disk));
+    expect(moved.comparison.findings).toEqual(before.comparison.findings);
+    expect(moved.comparison.segments).toEqual(before.comparison.segments);
+    expect(moved.tokens.filter((token) => token.file === LIB).length).toBeGreaterThan(5);
+
+    const changed = checkFolder('table', context, withRowMoved(disk, (list) => list.replace('border-b ', 'border-t ')));
+    expect(verdict('table', changed.comparison.findings).failures).toEqual(['TableRow: shadcn writes, t0 does not: border-b', 'TableRow: t0 writes, shadcn does not: border-t']);
+    const dropped = checkFolder('table', context, withRowMoved(disk, (list) => list.replace('border-b ', '')));
+    expect(verdict('table', dropped.comparison.findings).failures).toEqual(['TableRow: shadcn writes, t0 does not: border-b']);
+  });
+
+  it('fails input-group on a change of the class list it imports from input', () => {
+    const changed = checkFolder('input-group', context, withInputChanged(disk, 'h-8 w-full min-w-0', 'h-9 w-full min-w-0'));
+    const result = verdict('input-group', changed.comparison.findings);
+    expect(result.outcome).toBe('FAIL');
+    // The row that records the classes of `Input` no longer says exactly what differs.
+    expect(result.failures[0]).toContain('accounts for nothing in InputGroupInput');
+    expect(result.failures[1]).toMatch(/^InputGroupInput: t0 writes, shadcn does not: .* h-9 /);
+  });
+
+  it('gives a part nothing for a call of a cva function that K6 compares on its own, and every token of one it does not', () => {
+    const tokensOf = (part: string, read = disk) =>
+      checkFolder('input-group', context, read).comparison.segments.find((segment) => segment.part === part)!.t0;
+    // InputGroupButton calls buttonVariants of button, a folder K6 compares with shadcn's button.
+    expect(tokensOf('InputGroupButton')).toEqual([]);
+    // The same call of a cva function in src/lib, which K6 reads nowhere else.
+    const path = 'projects/registry/src/ui/input-group/input-group.ts';
+    const moved = disk(path)!.replace("import { buttonVariants, type ButtonVariant } from '@/components/ui/button/button';", "import { type ButtonVariant } from '@/components/ui/button/button';\nimport { buttonVariants } from '@/lib/hidden';");
+    expect(moved).not.toBe(disk(path));
+    const hidden = `export const buttonVariants = cva('p-12', { variants: { size: { default: 'gap-9' } } });`;
+    const read = (file: string) => (file === path ? moved : file === 'projects/registry/src/lib/hidden.ts' ? hidden : disk(file));
+    expect(tokensOf('InputGroupButton', read)).toEqual(['p-12', 'gap-9']);
   });
 });
