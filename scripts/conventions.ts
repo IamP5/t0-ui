@@ -48,7 +48,7 @@ export const RULES = {
   'signal-api':
     'Use signal inputs and outputs. Forward the `value` or `checked` input and its `Change` output from ui-sdk; do not add model(), a decorator input, or a ControlValueAccessor. `[formField]` binds the forwarded pair with no adapter.',
   'behavior-is-ui-sdk':
-    'Roles and keyboard handling come from the ui-sdk directive. Compose it with hostDirectives or use it in the template. A part that hosts no ui-sdk directive may write a static host `role` of `alert`, `status`, `presentation` or `none`, and a static `role: \'link\'` when the same host object also writes a static `\'aria-disabled\': \'true\'`. Every other role, a bound `[attr.role]`, a role in a template and every key handler is reported.',
+    'Roles with behavior and keyboard handling come from the ui-sdk directive. Compose it with hostDirectives or use it in the template. A part that hosts no ui-sdk directive may write a static host `role` that is plain structure in the WAI-ARIA taxonomy: a document structure, landmark or live region role with no widget, composite or window role above it, such as `group`, `list`, `listitem`, `region`, `navigation`, `img`, `figure`, `alert`, `status`, `presentation` or `none`. It may write `separator` when the host sets no tabindex, and `link` when the same host object also writes a static `\'aria-disabled\': \'true\'`. A widget, composite or window role, a structure role that owes keys or focus (`application`, `feed`, `toolbar`, `tooltip`, `tabpanel`), a bound `[attr.role]`, a role in a template, a role on a part that hosts a ui-sdk directive and every key handler is reported.',
   'popup-content':
     "A popup content part exposes `state` and provides POPUP_CONTENT from '@/lib/popup' with useExisting, so `*t0PopupLazy` inside it can render on first open. Tooltip content is the exception: it names its trigger, so it is always mounted.",
   'trigger-style':
@@ -337,12 +337,157 @@ const BANNED_FORMS = ['ControlValueAccessor', 'NG_VALUE_ACCESSOR'];
 const KEY_EVENT = /^\((window:|document:)?key(down|up|press)/;
 const TEMPLATE_BEHAVIOR = /\srole=|\[attr\.role\]|\(key(down|up|press)/;
 /**
- * Roles plain markup may write. shadcn's Alert and Spinner set the live-region ones and ui-sdk has no
- * part for either. `presentation` and `none` remove semantics, so they cannot stand in for behavior.
+ * The superclass roles of every WAI-ARIA 1.2 role, copied from the "Superclass Role" row of each
+ * role in section 5.4 of https://www.w3.org/TR/wai-aria-1.2/#role_definitions. `none` is the
+ * synonym of `presentation`.
  */
-const STATIC_ROLE = /^(['"`])(alert|status|presentation|none)\1$/;
+const ROLE_SUPERCLASSES: Readonly<Record<string, readonly string[]>> = {
+  command: ['widget'],
+  composite: ['widget'],
+  input: ['widget'],
+  landmark: ['section'],
+  range: ['structure'],
+  roletype: [],
+  section: ['structure'],
+  sectionhead: ['structure'],
+  select: ['composite', 'group'],
+  structure: ['roletype'],
+  widget: ['roletype'],
+  window: ['roletype'],
+  alert: ['section'],
+  alertdialog: ['alert', 'dialog'],
+  application: ['structure'],
+  article: ['document'],
+  banner: ['landmark'],
+  blockquote: ['section'],
+  button: ['command'],
+  caption: ['section'],
+  cell: ['section'],
+  checkbox: ['input'],
+  code: ['section'],
+  columnheader: ['cell', 'gridcell', 'sectionhead'],
+  combobox: ['input'],
+  complementary: ['landmark'],
+  contentinfo: ['landmark'],
+  definition: ['section'],
+  deletion: ['section'],
+  dialog: ['window'],
+  directory: ['list'],
+  document: ['structure'],
+  emphasis: ['section'],
+  feed: ['list'],
+  figure: ['section'],
+  form: ['landmark'],
+  generic: ['structure'],
+  grid: ['composite', 'table'],
+  gridcell: ['cell', 'widget'],
+  group: ['section'],
+  heading: ['sectionhead'],
+  img: ['section'],
+  insertion: ['section'],
+  link: ['command'],
+  list: ['section'],
+  listbox: ['select'],
+  listitem: ['section'],
+  log: ['section'],
+  main: ['landmark'],
+  marquee: ['section'],
+  math: ['section'],
+  menu: ['select'],
+  menubar: ['menu'],
+  menuitem: ['command'],
+  menuitemcheckbox: ['menuitem'],
+  menuitemradio: ['menuitemcheckbox', 'radio'],
+  meter: ['range'],
+  navigation: ['landmark'],
+  none: ['structure'],
+  note: ['section'],
+  option: ['input'],
+  paragraph: ['section'],
+  presentation: ['structure'],
+  progressbar: ['range', 'widget'],
+  radio: ['input'],
+  radiogroup: ['select'],
+  region: ['landmark'],
+  row: ['group', 'widget'],
+  rowgroup: ['structure'],
+  rowheader: ['cell', 'gridcell', 'sectionhead'],
+  scrollbar: ['range', 'widget'],
+  search: ['landmark'],
+  searchbox: ['textbox'],
+  separator: ['structure', 'widget'],
+  slider: ['input', 'range'],
+  spinbutton: ['composite', 'input', 'range'],
+  status: ['section'],
+  strong: ['section'],
+  subscript: ['section'],
+  superscript: ['section'],
+  switch: ['checkbox'],
+  tab: ['sectionhead', 'widget'],
+  table: ['section'],
+  tablist: ['composite'],
+  tabpanel: ['section'],
+  term: ['section'],
+  textbox: ['input'],
+  time: ['section'],
+  timer: ['status'],
+  toolbar: ['group'],
+  tooltip: ['section'],
+  tree: ['select'],
+  treegrid: ['grid', 'tree'],
+  treeitem: ['listitem', 'option'],
+};
+/** The abstract roles, section 5.3.1 of the same document. An author never writes one. */
+const ABSTRACT_ROLES: readonly string[] = [
+  'command',
+  'composite',
+  'input',
+  'landmark',
+  'range',
+  'roletype',
+  'section',
+  'sectionhead',
+  'select',
+  'structure',
+  'widget',
+  'window',
+];
+/**
+ * Roles the taxonomy files under `structure` that still owe behavior, so they stay with ui-sdk.
+ * `application` hands every key to the author, the APG feed and toolbar patterns need key handling
+ * and focus management, a tooltip has to show and hide, and a `tabpanel` belongs to a `tab`.
+ * `directory` is deprecated in WAI-ARIA 1.2.
+ */
+const STRUCTURE_WITH_BEHAVIOR: readonly string[] = ['application', 'feed', 'toolbar', 'tooltip', 'tabpanel', 'directory'];
+
+const roleAncestors = (role: string): string[] =>
+  (ROLE_SUPERCLASSES[role] ?? []).flatMap((parent) => [parent, ...roleAncestors(parent)]);
+
+/**
+ * The roles plain markup may write: every concrete role whose superclass chain reaches `structure`
+ * and holds no `widget`, which `composite` extends, and no `window`. That leaves the document
+ * structure, landmark and live region roles. None of them takes a key or changes state, so none
+ * can stand in for behavior. `separator` is a widget only when it is focusable, and is decided
+ * where the host is read. shadcn writes `group` on ButtonGroup, `list` on ItemGroup, and the live
+ * region roles on Alert and Spinner, and ui-sdk has no part for any of them.
+ */
+export const STATIC_ROLES: readonly string[] = Object.keys(ROLE_SUPERCLASSES)
+  .filter((role) => {
+    const chain = roleAncestors(role);
+    return (
+      !ABSTRACT_ROLES.includes(role) &&
+      !STRUCTURE_WITH_BEHAVIOR.includes(role) &&
+      chain.includes('structure') &&
+      !chain.includes('widget') &&
+      !chain.includes('window')
+    );
+  })
+  .sort();
+
+const staticString = (value: string | undefined) => /^(['"`])([^'"`]*)\1$/.exec(value ?? '')?.[2];
+/** A separator with a tabindex is the focusable widget that moves a splitter, which is ui-sdk's. */
+const TABINDEX_KEY = /^\[?(attr\.)?tabindex\]?$/i;
 /** A link with a static `aria-disabled` of true cannot be operated, so it has no behavior to hand-write. */
-const LINK_ROLE = /^(['"`])link\1$/;
 const STATIC_TRUE = /^(['"`])true\1$/;
 
 const primitiveKey = (ref: ImportRef) => `${ref.module}#${ref.imported}`;
@@ -488,9 +633,11 @@ export function checkRegistrySource(
     }
     for (const key of part.host.keys()) {
       if (key === 'class' || key.startsWith('[class.')) report('class-binding', `${part.name} binds host "${key}"`);
-      const role = part.host.get(key)!;
-      const disabledLink = LINK_ROLE.test(role) && STATIC_TRUE.test(part.host.get('aria-disabled') ?? '');
-      const staticRole = key === 'role' && hosted.length === 0 && (STATIC_ROLE.test(role) || disabledLink);
+      const role = staticString(part.host.get(key));
+      const disabledLink = role === 'link' && STATIC_TRUE.test(part.host.get('aria-disabled') ?? '');
+      const staticSeparator = role === 'separator' && ![...part.host.keys()].some((name) => TABINDEX_KEY.test(name));
+      const structural = role !== undefined && (STATIC_ROLES.includes(role) || staticSeparator || disabledLink);
+      const staticRole = key === 'role' && hosted.length === 0 && structural;
       if ((key === 'role' && !staticRole) || key === '[attr.role]' || KEY_EVENT.test(key)) {
         report('behavior-is-ui-sdk', `${part.name} binds host "${key}"`);
       }

@@ -66,10 +66,10 @@ describe('Item', () => {
     expect(screen.getByText('A simple item.')).toHaveAttribute('data-slot', 'item-description');
   });
 
-  it('writes no list role on the group, which the house convention keeps for ui-sdk parts', async () => {
-    await render(`<div t0ItemGroup data-testid="group"><div t0Item>One</div></div>`, { imports });
-    expect(screen.getByTestId('group')).not.toHaveAttribute('role');
-    expect(screen.queryByRole('list')).toBeNull();
+  it('makes the group a list to a screen reader, and writes no role on an item, as shadcn does', async () => {
+    await render(`<div t0ItemGroup data-testid="group"><div t0Item data-testid="item">One</div></div>`, { imports });
+    expect(screen.getByRole('list')).toBe(screen.getByTestId('group'));
+    expect(screen.getByTestId('item')).not.toHaveAttribute('role');
   });
 
   it('draws the default variant and size, and writes both for the parts inside to read', async () => {

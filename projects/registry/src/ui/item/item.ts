@@ -53,7 +53,7 @@ export type ItemMediaVariant = NonNullable<ItemMediaVariants['variant']>;
 
 @Directive({
   selector: '[t0ItemGroup]',
-  host: { 'data-slot': 'item-group', '[class]': 'classes()' },
+  host: { role: 'list', 'data-slot': 'item-group', '[class]': 'classes()' },
 })
 export class ItemGroup {
   readonly userClass = input<ClassValue>('', { alias: 'class' });

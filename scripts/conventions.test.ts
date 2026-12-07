@@ -6,6 +6,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 
 import {
   RULES,
+  STATIC_ROLES,
   agentTestGaps,
   checkRegistrySource,
   checkRepo,
@@ -219,13 +220,55 @@ import { DialogTrigger as DialogTriggerPrimitive } from '@ui-sdk/angular/dialog'
 export class DialogTrigger {}
 `;
 
-    it.each(['alert', 'status', 'presentation', 'none'])('allows a static %s', (role) => {
-      expect(rulesFor(plain(`role: '${role}'`))).toEqual([]);
-      expect(rulesFor(plain(`'role': "${role}"`))).toEqual([]);
+    it.each([
+      ['a live region role', ['alert', 'status', 'log', 'timer']],
+      ['a role that removes semantics', ['presentation', 'none']],
+      ['a document structure role', ['group', 'list', 'listitem', 'img', 'figure', 'term', 'definition', 'heading', 'table', 'rowgroup', 'cell', 'meter']],
+      ['a landmark role', ['region', 'navigation', 'banner', 'main', 'search', 'form', 'complementary', 'contentinfo']],
+    ])('allows %s when it is static', (_class, roles) => {
+      for (const role of roles) {
+        expect(rulesFor(plain(`role: '${role}'`)), role).toEqual([]);
+        expect(rulesFor(plain(`'role': "${role}"`)), role).toEqual([]);
+      }
+    });
+
+    it.each([
+      ['a widget role', ['button', 'checkbox', 'switch', 'tab', 'option', 'menuitem', 'slider', 'textbox', 'progressbar', 'scrollbar', 'treeitem']],
+      ['a structure role with a widget above it', ['row', 'gridcell', 'columnheader', 'rowheader']],
+      ['a composite role', ['grid', 'listbox', 'menu', 'menubar', 'radiogroup', 'tablist', 'tree', 'treegrid', 'combobox', 'spinbutton']],
+      ['a window role', ['dialog', 'alertdialog']],
+      ['a structure role that owes keys or focus', ['application', 'feed', 'toolbar', 'tooltip', 'tabpanel', 'directory']],
+      ['an abstract role', ['structure', 'landmark', 'section', 'widget', 'composite', 'window', 'range', 'select']],
+      ['a role WAI-ARIA does not define', ['card', 'Group', 'group list', '']],
+    ])('flags %s', (_class, roles) => {
+      for (const role of roles) {
+        expect(rulesFor(plain(`role: '${role}'`)), role).toEqual(['behavior-is-ui-sdk']);
+      }
+    });
+
+    it('allows exactly the roles whose WAI-ARIA superclass chain is structure with no widget or window', () => {
+      expect(STATIC_ROLES).toEqual([
+        'alert', 'article', 'banner', 'blockquote', 'caption', 'cell', 'code', 'complementary', 'contentinfo', 'definition',
+        'deletion', 'document', 'emphasis', 'figure', 'form', 'generic', 'group', 'heading', 'img', 'insertion', 'list',
+        'listitem', 'log', 'main', 'marquee', 'math', 'meter', 'navigation', 'none', 'note', 'paragraph', 'presentation',
+        'region', 'rowgroup', 'search', 'status', 'strong', 'subscript', 'superscript', 'table', 'term', 'time', 'timer',
+      ]);
+    });
+
+    it('allows a static separator only in its form that takes no focus', () => {
+      expect(rulesFor(plain(`role: 'separator'`))).toEqual([]);
+      expect(rulesFor(plain(`role: 'separator', 'aria-orientation': 'vertical'`))).toEqual([]);
+      for (const tabindex of [`tabindex: '0'`, `'tabIndex': '-1'`, `'[attr.tabindex]': 'index()'`, `'[tabIndex]': 'index()'`]) {
+        expect(rulesFor(plain(`role: 'separator', ${tabindex}`)), tabindex).toEqual(['behavior-is-ui-sdk']);
+      }
     });
 
     it.each([
       ['any other role', `role: 'dialog'`],
+      ['a bound structural role', `'[attr.role]': "'group'"`],
+      ['a structural role read from a const', `role: GROUP`],
+      ['a structural role built from a template string', 'role: `${kind}`'],
+      ['a key handler beside a structural role', `role: 'list', '(keydown.arrowdown)': 'next()'`],
       ['a role that holds alert or status in a longer name', `role: 'alertdialog'`],
       ['a bound role', `'[attr.role]': "'status'"`],
       ['a role read from a const', `role: STATUS`],
@@ -250,6 +293,7 @@ export class DialogTrigger {}
 
     it.each([
       ['a role', `<span role="presentation"><ng-content /></span>`],
+      ['a structural role', `<span role="group"><ng-content /></span>`],
       ['a disabled link', `<span role="link" aria-disabled="true"><ng-content /></span>`],
       ['a bound role', `<span [attr.role]="'none'"><ng-content /></span>`],
       ['a key handler', `<span (keydown.enter)="go()"><ng-content /></span>`],
@@ -263,7 +307,8 @@ export class DialogTrigger {}
 
     it('flags an allowed role on a part that hosts a ui-sdk directive', () => {
       const hosting = `hostDirectives: [{ directive: DialogTriggerPrimitive, inputs: ['disabled'] }], `;
-      for (const host of [`role: 'presentation'`, `role: 'none'`, `role: 'link', 'aria-disabled': 'true'`]) {
+      const allowedAlone = [`role: 'presentation'`, `role: 'none'`, `role: 'link', 'aria-disabled': 'true'`, `role: 'group'`, `role: 'list'`, `role: 'region'`, `role: 'separator'`];
+      for (const host of allowedAlone) {
         expect(rulesFor(plain(`${host}, '[class]': 'classes()'`, hosting))).toContain('behavior-is-ui-sdk');
       }
       expect(rulesFor(plain(`role: 'status', '[class]': 'classes()'`, hosting))).toContain('behavior-is-ui-sdk');

@@ -177,7 +177,9 @@ const plain = (part: Plain, userClass: InsideInputs['userClass']): PartContract 
     part,
     selector: `[t0${part}]`,
     slot,
-    attributes: { role: null },
+    // shadcn's item.tsx writes `role="list"` on the group and no role on any other part.
+    ...(part === 'ItemGroup' ? { role: 'list' } : {}),
+    attributes: { role: part === 'ItemGroup' ? 'list' : null },
     classes: userClass
       ? [...tokens(classes).filter((token) => !(replaced as readonly string[]).includes(token)), ...tokens(userClass)]
       : tokens(classes),
@@ -286,6 +288,11 @@ describe('Item rules', () => {
   it('catches a broken link: an ItemLink that does not compose the ui-sdk Button', async ({ task }) => {
     const Broken = forkPart(ItemLink, withoutHostDirective(ButtonPrimitive));
     catches(task, await checkItem([Item, Broken]), /ItemLink \[host=link, .*data-slot is null, expected "button"/);
+  });
+
+  it('catches a broken role: an ItemGroup that a screen reader does not announce as a list', async ({ task }) => {
+    const Broken = forkPart(ItemGroup, withHost('role', undefined));
+    catches(task, await checkInside(swap(insideImports, ItemGroup, Broken)), /ItemGroup \[.*does not have the role list/);
   });
 
   it('catches a broken variant binding: an ItemMedia that does not write `variant` to data-variant', async ({ task }) => {
