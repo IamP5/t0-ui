@@ -17,6 +17,18 @@ const summaries = ['more', 'closed'];
 const agent = createAgent();
 
 describe('Message', () => {
+  // A div's `align` attribute is an HTML presentational hint for `text-align`. shadcn's React part
+  // takes `align` out of the props, so it never reaches the element and its text starts at the start.
+  // jsdom computes no presentational hints, so the spec reads the attribute.
+  it('keeps align="end" off the element, so it does not set text-align: end on the text', async () => {
+    await render(`<div t0Message align="end" data-testid="message"><p>A reply long enough to wrap.</p></div>`, {
+      imports,
+    });
+    const message = screen.getByTestId('message');
+    expect(message).toHaveAttribute('data-align', 'end');
+    expect(message).not.toHaveAttribute('align');
+  });
+
   it('gives every part its data-slot and starts a message at the start', async () => {
     await render(
       `<div t0MessageGroup data-testid="group">

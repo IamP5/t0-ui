@@ -14,9 +14,12 @@ export class MessageGroup {
   protected readonly classes = computed(() => cn('flex min-w-0 flex-col gap-2', this.userClass()));
 }
 
+// Angular keeps a static `align="end"` on the element as well as reading it as the input, and a
+// div's `align` attribute sets `text-align`. shadcn's part takes `align` out of the props, so the
+// host removes the attribute.
 @Directive({
   selector: '[t0Message]',
-  host: { 'data-slot': 'message', '[attr.data-align]': 'align()', '[class]': 'classes()' },
+  host: { 'data-slot': 'message', '[attr.data-align]': 'align()', '[attr.align]': 'null', '[class]': 'classes()' },
 })
 export class Message {
   readonly align = input<MessageAlign>('start');
