@@ -2,9 +2,11 @@
 // first, and checks invariants and a reference model in each. Runs in jsdom under `ng test registry`.
 //
 // How it stays exact: every (state, step) pair starts from a fresh mount and replays the shortest
-// list of steps that reached the state. Time is faked, so a step always sees the same clock: after
-// each step the explorer advances SETTLE_MS, which covers ui-sdk's timer and two frames. A `wait`
-// step advances further, so delays (a tooltip, a typeahead reset) are states too, not sleeps.
+// list of steps that reached the state. Time is faked, `Date` and `performance` included, so a step
+// always sees the same clock: after each step the explorer advances SETTLE_MS, which covers ui-sdk's
+// timer and two frames. A `wait` step advances further, so delays (a tooltip, a typeahead reset)
+// are states too, not sleeps. Two things would otherwise outlive a mount, and the explorer resets
+// both: BETWEEN_MOUNTS_MS pass before each mount, and each mount starts with the pointer away.
 //
 // What a pass covers: the states reachable with the given steps from the given fixture, to the
 // stated bound, in jsdom. Not covered: layout, positioning and collision, the top layer, real
@@ -12,10 +14,23 @@
 import userEvent from '@testing-library/user-event';
 
 import { describe as describeElement, isHidden, type Invariant } from './invariants';
-import { forkMounts } from './mount';
+import { forkMounts, unmount } from './mount';
 
 /** Timers and two animation frames that ui-sdk schedules after an event, as its own `settle()` waits for. */
 export const SETTLE_MS = 50;
+
+/**
+ * The fake time that passes between two mounts. ui-sdk keeps some times for the whole page, such as
+ * when the last tooltip closed, which opens the next one at once for 400ms. A minute is longer
+ * than any such window, so a mount never sees what the mount before it did.
+ */
+export const BETWEEN_MOUNTS_MS = 60_000;
+
+// jsdom has no layout: every box is empty and sits at the origin. So the pointer is on an element
+// at the origin, and away from every part at a point far from it. ui-sdk reads the coordinates to
+// tell whether the pointer left a hover-opened popup and its trigger.
+const ON = { clientX: 0, clientY: 0 };
+const AWAY = { clientX: 500, clientY: 500 };
 
 export interface Step {
   /** Shown in a counterexample, and given to the reference model. `press …` marks a key. */
@@ -47,27 +62,33 @@ const shown = (find: Find) => (body: HTMLElement) => {
 export const click = (label: string, find: Find): Step => ({
   name: `click ${label}`,
   enabled: shown(find),
-  run: async (user, body) => user.click(find(body)!),
+  run: async (user, body) => {
+    const on = { target: find(body)!, coords: ON };
+    await user.pointer([on, { keys: '[MouseLeft]', ...on }]);
+  },
 });
 
 /** The pointer moves onto the element `find` returns. */
 export const hover = (label: string, find: Find): Step => ({
   name: `hover ${label}`,
   enabled: shown(find),
-  run: async (user, body) => user.hover(find(body)!),
+  run: async (user, body) => user.pointer({ target: find(body)!, coords: ON }),
 });
 
-/** The pointer leaves the element `find` returns. */
+/** The pointer leaves the element `find` returns, for a point on the page far from every part. */
 export const unhover = (label: string, find: Find): Step => ({
   name: `unhover ${label}`,
   enabled: shown(find),
-  run: async (user, body) => user.unhover(find(body)!),
+  run: async (user, body) => user.pointer({ target: body, coords: AWAY }),
 });
 
-/** A click on the page outside every part: on the body itself. */
+/** A click on the page outside every part: on the body itself, far from every part. */
 export const clickOutside = (): Step => ({
   name: 'click outside',
-  run: async (user, body) => user.click(body),
+  run: async (user, body) => {
+    const away = { target: body, coords: AWAY };
+    await user.pointer([away, { keys: '[MouseLeft]', ...away }]);
+  },
 });
 
 /** Time passes. The explorer fakes the clock, so this costs nothing and always lands the same. */
@@ -176,6 +197,27 @@ export interface ExploreResult {
 }
 
 const DEFAULT_BOUND = { depth: 8, states: 400 };
+
+// The fake clock of one search starts where the clock before it stopped, real or fake. A time that
+// ui-sdk kept for the page is then never in the future, in this search or the next one in the file.
+const reached = { performance: 0, date: 0 };
+function startFakeClock(): void {
+  reached.performance = Math.max(reached.performance, performance.now());
+  vi.useFakeTimers({
+    toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'Date', 'performance'],
+  });
+  const behind = reached.performance - performance.now();
+  if (behind > 0) vi.advanceTimersByTime(behind);
+  if (Date.now() < reached.date) vi.setSystemTime(reached.date);
+}
+async function stopFakeClock(): Promise<void> {
+  // ui-sdk may still have timers and frames to run. Dropped, they would leave it waiting in a later test.
+  unmount();
+  await vi.runOnlyPendingTimersAsync();
+  reached.performance = performance.now();
+  reached.date = Date.now();
+  vi.useRealTimers();
+}
 const MAX_VIOLATIONS = 10;
 
 export async function explore<S>(config: Exploration<S>): Promise<ExploreResult> {
@@ -193,9 +235,7 @@ export async function explore<S>(config: Exploration<S>): Promise<ExploreResult>
   };
   const keyOf = (model: S | undefined) => `${observe(body)}\n#model ${JSON.stringify(model)}`;
 
-  vi.useFakeTimers({
-    toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame'],
-  });
+  startFakeClock();
   const user = userEvent.setup({ delay: null, pointerEventsCheck: 0, advanceTimers: (ms) => vi.advanceTimersByTimeAsync(ms) });
   const settle = () => vi.advanceTimersByTimeAsync(SETTLE_MS);
   const run = async (step: Step) => {
@@ -204,7 +244,11 @@ export async function explore<S>(config: Exploration<S>): Promise<ExploreResult>
   };
   /** A fresh mount brought to the state `trace` reaches. Returns the model state there. */
   const reach = async (trace: readonly Step[]): Promise<S | undefined> => {
+    unmount();
+    await vi.advanceTimersByTimeAsync(BETWEEN_MOUNTS_MS);
     await config.mount();
+    await settle();
+    await user.pointer({ target: body, coords: AWAY });
     await settle();
     for (const step of config.start ?? []) await run(step);
     let model = config.model?.initial;
@@ -287,7 +331,7 @@ export async function explore<S>(config: Exploration<S>): Promise<ExploreResult>
       }
     }
   } finally {
-    vi.useRealTimers();
+    await stopFakeClock();
   }
 
   const failures = violations.map(

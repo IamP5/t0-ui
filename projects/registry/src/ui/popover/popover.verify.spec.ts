@@ -17,7 +17,7 @@ import {
 import { ButtonStyle, buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
 import { cn } from '@/lib/utils';
 import { click, clickOutside, explore, press, type Model } from '../../../testing/explore';
-import { COMMON, focusReturnsToTheTrigger, isHidden, type Invariant } from '../../../testing/invariants';
+import { COMMON, isHidden, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withoutHostDirective } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
@@ -299,14 +299,7 @@ const openPopoverIsNamed: Invariant = {
   },
 };
 
-// COMMON's `focusReturnsToTheTrigger` holds for every key but Tab here. A popover is not modal, so
-// Tab past its last control and Shift+Tab before its trigger close it and move on through the
-// page, which the ui-sdk docs list as tested behavior and the model above states.
-const focusReturnsUnlessTabLeft: typeof focusReturnsToTheTrigger = {
-  ...focusReturnsToTheTrigger,
-  check: (context) => (/^press (Shift\+)?Tab$/.test(context.step ?? '') ? undefined : focusReturnsToTheTrigger.check(context)),
-};
-const invariants = [...COMMON.filter((invariant) => invariant !== focusReturnsToTheTrigger), focusReturnsUnlessTabLeft, openPopoverIsNamed];
+const invariants = [...COMMON, openPopoverIsNamed];
 
 const exploration = (parts: readonly unknown[]) => ({
   component: 'popover',

@@ -16,7 +16,7 @@ import {
   SelectItem as SelectItemPrimitive,
 } from '@ui-sdk/angular/select';
 import { click, clickOutside, explore, press, type Model } from '../../../testing/explore';
-import { COMMON, focusReturnsToTheTrigger, isHidden, type Invariant } from '../../../testing/invariants';
+import { COMMON, isHidden, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withoutInput } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
@@ -370,15 +370,6 @@ const model: Model<State> = {
   },
 };
 
-// The shared invariant asks every key that closes a popup to put focus back on the trigger. In a
-// select, Tab closes the list and moves on to the next control, as the pattern and the docs say,
-// so Tab is left out here and the model states where it lands.
-const focusReturnsUnlessTabbed: typeof focusReturnsToTheTrigger = {
-  name: 'focus returns to the trigger on close, except with Tab',
-  before: focusReturnsToTheTrigger.before,
-  check: (check) => (/^press (Shift\+)?Tab$/.test(check.step ?? '') ? undefined : focusReturnsToTheTrigger.check(check)),
-};
-
 const openListHoldsFocus: Invariant = {
   name: 'an open list holds focus on an enabled option',
   check: ({ body }) => {
@@ -410,12 +401,7 @@ const exploration = (parts: readonly unknown[]) => ({
   start: [press('Tab'), press('Tab')],
   steps,
   model,
-  invariants: [
-    ...COMMON.filter((invariant) => invariant !== focusReturnsToTheTrigger),
-    focusReturnsUnlessTabbed,
-    openListHoldsFocus,
-    oneOptionIsSelected,
-  ],
+  invariants: [...COMMON, openListHoldsFocus, oneOptionIsSelected],
 });
 
 describe('Select rules: K4', () => {

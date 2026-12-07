@@ -20,14 +20,7 @@ import { settle } from '@ui-sdk/core/testing';
 import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
 import { cn } from '@/lib/utils';
 import { click, clickOutside, explore, press, type Model, type Step } from '../../../testing/explore';
-import {
-  COMMON,
-  describe as describeElement,
-  focusReturnsToTheTrigger,
-  isHidden,
-  oneTabStop,
-  type Invariant,
-} from '../../../testing/invariants';
+import { focusStaysInTheOpenMenu, isHidden, MENU } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withoutHostDirective, withoutInput, type Mounted } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
@@ -475,47 +468,13 @@ const model: Model<State> = {
   },
 };
 
-// Two of the common invariants do not describe a menu, so the two below stand in for them.
-// `oneTabStop`: a menu that opens from a button is not a Tab stop. Its items all have tabindex -1,
-// focus moves by script, and Tab closes it, as the WAI-ARIA menu button pattern shows.
-// `focusReturnsToTheTrigger`: it expects the trigger after any key. Tab closes a menu and moves
-// on, and a key that closes a submenu and its parent at once returns focus to the parent's trigger.
-const common = COMMON.filter((invariant) => invariant !== oneTabStop && invariant !== focusReturnsToTheTrigger);
-
-const focusStaysInTheOpenMenu: Invariant = {
-  name: 'focus stays in the open menu',
-  check: ({ body }) => {
-    const menu = rootMenu(body);
-    const active = body.ownerDocument.activeElement;
-    return menu && !menu.contains(active)
-      ? `the menu is open and focus is on ${describeElement(active)}, outside it, so no key reaches the menu`
-      : undefined;
-  },
-};
-
-const aKeyThatClosesReturnsFocus: Invariant<{ root: boolean; submenu: boolean }> = {
-  name: 'a key that closes a menu returns focus to its trigger',
-  before: (body) => ({ root: !!rootMenu(body), submenu: !!subMenu(body) }),
-  check: ({ body, step, memo }) => {
-    if (!step || !memo || !/^press (?!(Shift\+)?Tab$)/.test(step)) return undefined;
-    const active = body.ownerDocument.activeElement;
-    if (memo.root && !rootMenu(body) && active !== control('Edit')(body))
-      return `${step} closed the menu, and focus is on ${describeElement(active)}, not on the trigger`;
-    // An arrow that moves off the submenu trigger also closes the submenu, with focus on the new item.
-    const dismisses = step === 'press Escape' || step === 'press ArrowLeft';
-    if (dismisses && memo.submenu && rootMenu(body) && !subMenu(body) && active !== control('Find')(body))
-      return `${step} closed the submenu, and focus is on ${describeElement(active)}, not on its trigger`;
-    return undefined;
-  },
-};
-
 const exploration = (parts: readonly unknown[], withSteps: readonly Step[] = steps) => ({
   component: 'dropdown-menu',
   mount: () => mount(fixture, parts),
   // Focus starts on the trigger, as it would for someone who tabbed to it.
   start: [press('Tab'), press('Tab')],
   steps: withSteps,
-  invariants: [...common, focusStaysInTheOpenMenu, aKeyThatClosesReturnsFocus],
+  invariants: MENU,
 });
 
 // One exploration mounts the fixture about 400 times, which takes longer than the default 5 seconds.

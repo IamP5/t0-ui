@@ -82,8 +82,11 @@ holds(task, result);
 ```
 
 - The explorer mounts the fixture fresh for every (state, step) pair and replays the shortest path, on a fake clock. Two states are the same when `ariaSnapshot` prints the same text: roles, state attributes, what ARIA references point to, values, and where focus is.
+- **Nothing outlives a mount.** The fake clock covers timers, frames, `Date` and `performance`. Before each mount the explorer destroys the last one and lets a minute pass (`BETWEEN_MOUNTS_MS`), so a time ui-sdk keeps for the whole page, such as the 400ms after a tooltip closes, has run out. Each mount starts with the pointer away from every part. Do not fake the clock or reset the pointer in a spec.
 - **Steps** are the alphabet: `press`, `click`, `hover`, `unhover`, `clickOutside`, `wait(ms)`. List every key the WAI-ARIA pattern names for the component, and every control a pointer can reach. A `wait` step makes a delay (a tooltip, a typeahead reset) a state.
-- **Invariants.** `COMMON` in `testing/invariants.ts` holds for any component. Add the component's own in the spec, in the same shape (`openDialogIsNamed` in the dialog spec).
+- **Pointer steps carry coordinates.** jsdom puts every box at the origin, so `click` and `hover` send the pointer to (0, 0), and `unhover` and `clickOutside` send it to (500, 500) on the body. ui-sdk reads the coordinates to tell whether the pointer left a hover-opened popup, so a popup that opens on `hover` closes on `unhover`.
+- **Invariants.** `COMMON` in `testing/invariants.ts` holds for any component that is not a popup menu. Add the component's own in the spec, in the same shape (`openDialogIsNamed` in the dialog spec). `COMMON` reads the page to tell a modal popup from one that is not: Tab that closes a popup must put focus back on the trigger only when the popup has `aria-modal="true"`. Tab out of a non-modal dialog or a listbox moves on through the page, and the model says where it lands.
+- **Menus.** A popup menu takes `MENU` in place of `COMMON`: a dropdown menu, a context menu, the menus of a menubar. Its items all have `tabindex="-1"`, so `MENU` leaves out the one-tab-stop invariant. It adds two: focus stays in the open menu, and a key that closes a menu puts focus on its trigger. For a submenu, that key is Escape or ArrowLeft, and a key that closes every menu at once answers to the outermost trigger.
 - **Model.** A few lines that say what the component should do, written from the WAI-ARIA pattern and the ui-sdk docs, not from the DOM: `initial`, `next(state, stepName)`, and `view(body)` that reads the same shape from the page. The explorer compares them after every step. Without a model the rule checks invariants only, and its pass line says so by leaving out "agreement with the reference model".
 - **Keep the state space finite.** A text input that accepts typing makes unbounded states: make it `readonly` in the fixture, or leave character keys out of the steps. If the search reaches the bound, `holds` fails with `did not finish`. Shrink the fixture or the steps. Raise `bound` only with a comment that says why.
 - jsdom has no layout. A click on an element a backdrop would cover is possible there, so guard such a step with a `find` that returns `null` while the popup is open, as the dialog spec does.
@@ -146,7 +149,7 @@ A K3 failure names the part, the combination and the difference: `Button [varian
 
 - `OUT OF STEP` on any step.
 - A message that starts with `HARNESS:`. It says what the helper could not do: a break that changes nothing, a part with no decorator config, a contract with a name and no role.
-- `NONDETERMINISTIC`: replaying the same steps gave two different pages. Something in the fixture is not on the fake clock or keeps state between mounts. Report it with the trace. It is not a pass and not a component defect.
+- `NONDETERMINISTIC`: replaying the same steps gave two different pages. Something keeps state between mounts that the explorer does not reset: it resets the clock, `Date` and `performance` included, and the pointer. Look for state the fixture or a module keeps, and report it with the trace. It is not a pass and not a component defect.
 - `did not finish`: the K4 search hit its bound. The fixture or the steps make too many states.
 - `does not render: NG0…` in a K3 failure of a fork: the break removed something Angular needs to build the part. Pick a smaller break.
 - `the broken fork was NOT caught`: the rule cannot see that break. Strengthen the rule (add the attribute, the invariant or the model transition), or pick a break the property is about. Do not delete the proof.
@@ -183,7 +186,7 @@ These rows also become the "names that differ from shadcn/ui" table in the agent
 ## Other commands
 
 ```bash
-pnpm exec tsx scripts/verify.ts --paths <files, folders or globs>   # K2 and the specs there, for code outside src/ui
+pnpm exec tsx scripts/verify.ts --paths <files, folders or globs>   # K2 and the specs there, for code outside src/ui. K2 is skipped when the paths name specs only
 pnpm exec tsx scripts/verify.ts                                     # every component, every test, coverage
 pnpm exec tsx scripts/verify.ts --expect-all                        # the same, and fail while a shadcn name has no folder
 T0_SHARED=1 pnpm exec tsx scripts/verify.ts <name>                  # skip the demo render, K5 and the registry dry build
@@ -210,8 +213,8 @@ Tool versions come from `pnpm-lock.yaml`. Nothing here needs a browser or the ne
 | `verification/class-tokens/extract.ts` | Where class tokens are written: `cn`, `clsx`, `twMerge`, `cva`, host and template `class` bindings, the consts and tables they name | `projects/registry/src/ui/*/*.ts`, `projects/registry/src/lib`, `projects/docs/src/app/examples/*-demo.ts` and `*-lab.ts` |
 | `verification/class-tokens/stylesheet.ts` | The stylesheet a registry file and a docs file compile under | `projects/registry/src/styles/{theme,motion,typeset}.css`, `projects/docs/src/styles.css`, Tailwind 4.3.5 |
 | `forkPart` in `projects/registry/testing/mount.ts` | The decorator config the JIT test build keeps on a class (`decorators`, `propDecorators`) | Angular 22.3 under `ng test registry` |
-| `ariaSnapshot`, `SETTLE_MS` in `testing/explore.ts` | The state attributes ui-sdk sets and the timers it schedules after an event | `@ui-sdk/angular` 0.1.0-beta.24 |
-| `COMMON` in `testing/invariants.ts` | Focus and ARIA rules of the WAI-ARIA patterns | every composed component |
+| `ariaSnapshot`, `SETTLE_MS`, `BETWEEN_MOUNTS_MS` in `testing/explore.ts` | The state attributes ui-sdk sets, the timers it schedules after an event, and the longest time it keeps for the whole page | `@ui-sdk/angular` 0.1.0-beta.24 |
+| `COMMON`, `MENU` in `testing/invariants.ts` | Focus and ARIA rules of the WAI-ARIA patterns | every composed component |
 | `<name>.verify.spec.ts` | One component's contract, fixture, steps and model | `projects/registry/src/ui/<name>/*.ts` |
 | `checkAgentReady`, `probeBridge` in `testing/agent.ts` | What `snapshot`, `act` and `query` return, the words of a step's error, and the classes `@ui-sdk/angular` exports | `@ui-sdk/angular` 0.1.0-beta.24, `.agents/skills/ui-sdk/references/agent-ready.md` |
 | `verification/agent-ready/recorded.ts` | The K5 failures on `main` | `projects/docs/src/app/examples/*-demo.ts` and `*-lab.ts` |

@@ -148,13 +148,21 @@ export const oneTabStop: Invariant = {
   },
 };
 
-/** When a key closes a popup, focus goes back to the trigger that controls it. */
-export const focusReturnsToTheTrigger: Invariant<{ popup: Element; trigger: Element | null }[]> = {
+const triggerOf = (body: HTMLElement, popup: Element) =>
+  popup.id ? body.querySelector(`[aria-controls~="${popup.id}"]`) : null;
+
+/**
+ * When a key closes a popup, focus goes back to the trigger that controls it. Tab is held to this
+ * only for a popup with `aria-modal="true"`, which traps focus. Tab out of any other popup, such as
+ * a non-modal dialog or a listbox, closes it and moves on through the page.
+ */
+export const focusReturnsToTheTrigger: Invariant<{ popup: Element; trigger: Element | null; modal: boolean }[]> = {
   name: 'focus returns to the trigger on close',
   before: (body) =>
     open(body).map((popup) => ({
       popup,
-      trigger: popup.id ? body.querySelector(`[aria-controls~="${popup.id}"]`) : null,
+      trigger: triggerOf(body, popup),
+      modal: popup.getAttribute('aria-modal') === 'true',
     })),
   check: ({ body, step, memo }) => {
     if (!step || !KEY.test(step) || !memo) return undefined;
@@ -163,10 +171,51 @@ export const focusReturnsToTheTrigger: Invariant<{ popup: Element; trigger: Elem
     // The innermost popup that closed decides where focus goes.
     const last = closed.at(-1);
     if (!last?.trigger || still.size > 0) return undefined;
+    if (TAB.test(step) && !last.modal) return undefined;
     const active = body.ownerDocument.activeElement;
     return active === last.trigger
       ? undefined
       : `${step} closed ${describe(last.popup)}, and focus is on ${describe(active)}, not on ${describe(last.trigger)}`;
+  },
+};
+
+const openMenus = (body: HTMLElement) => [...body.querySelectorAll('[role=menu]')].filter((menu) => !isHidden(menu));
+
+/** While a menu is open, focus is in it or in a submenu, so its keys reach it. */
+export const focusStaysInTheOpenMenu: Invariant = {
+  name: 'focus stays in the open menu',
+  check: ({ body }) => {
+    const menus = openMenus(body);
+    const active = body.ownerDocument.activeElement;
+    return menus.length > 0 && !menus.some((menu) => menu.contains(active))
+      ? `${describe(menus[0]!)} is open and focus is on ${describe(active)}, outside it, so no key reaches the menu`
+      : undefined;
+  },
+};
+
+/**
+ * A key that closes every menu puts focus on the trigger of the outermost one. Escape and ArrowLeft
+ * that close only a submenu put focus on the submenu's trigger. Tab is left out: it closes the
+ * menus and moves on. A menu with no trigger that names it in `aria-controls` is not checked.
+ */
+export const aKeyThatClosesAMenuReturnsFocus: Invariant<{ menu: Element; trigger: Element | null }[]> = {
+  name: 'a key that closes a menu returns focus to its trigger',
+  before: (body) => openMenus(body).map((menu) => ({ menu, trigger: triggerOf(body, menu) })),
+  check: ({ body, step, memo }) => {
+    if (!step || !memo || !KEY.test(step) || TAB.test(step)) return undefined;
+    const still = openMenus(body);
+    const closed = memo.filter((entry) => !still.includes(entry.menu));
+    // A key can close a submenu and its parent at once. The outermost one decides: its trigger is in no other menu that closed.
+    const outer = closed.find((entry) => !closed.some((other) => other !== entry && other.menu.contains(entry.trigger)));
+    if (!outer?.trigger) return undefined;
+    // An arrow that moves off a submenu's trigger also closes the submenu, with focus on the new item.
+    const dismissedSubmenu =
+      (step === 'press Escape' || step === 'press ArrowLeft') && still.some((menu) => menu.contains(outer.trigger));
+    if (still.length > 0 && !dismissedSubmenu) return undefined;
+    const active = body.ownerDocument.activeElement;
+    return active === outer.trigger
+      ? undefined
+      : `${step} closed ${describe(outer.menu)}, and focus is on ${describe(active)}, not on its trigger ${describe(outer.trigger)}`;
   },
 };
 
@@ -180,4 +229,17 @@ export const COMMON: readonly Invariant<any>[] = [
   referencesAreLive,
   oneTabStop,
   focusReturnsToTheTrigger,
+];
+
+/**
+ * The set for a popup menu, in place of `COMMON`: a dropdown menu, a context menu, a menubar's
+ * menus. Two of the common invariants do not describe one. A menu is not a Tab stop: its items all
+ * have tabindex -1, focus moves by script, and Tab closes it. And a key that closes a submenu and
+ * its parent at once returns focus to the parent's trigger, not to the submenu's.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const MENU: readonly Invariant<any>[] = [
+  ...COMMON.filter((invariant) => invariant !== oneTabStop && invariant !== focusReturnsToTheTrigger),
+  focusStaysInTheOpenMenu,
+  aKeyThatClosesAMenuReturnsFocus,
 ];

@@ -4,12 +4,19 @@ import { TestBed } from '@angular/core/testing';
 import { Highlighter, type HighlightLine } from './highlighter';
 import { highlightedCode } from './use-highlighted-code';
 
-/** The real highlighter, recording every piece of code it is asked to tokenize. */
+/** The real highlighter, recording every load it starts and every piece of code it is asked to tokenize. */
 @Injectable()
 class RecordingHighlighter extends Highlighter {
   readonly tokenized: string[] = [];
+  readonly loads: Promise<unknown>[] = [];
 
-  override async load(language: string) {
+  override load(language: string) {
+    const load = this.record(language);
+    this.loads.push(load);
+    return load;
+  }
+
+  private async record(language: string) {
     const real = await super.load(language);
     return (
       real && {
@@ -31,11 +38,14 @@ function setup(initial: string, initialLanguage = 'typescript') {
   const language = signal(initialLanguage);
   const lines = TestBed.runInInjectionContext(() => highlightedCode(value, language));
   const recorder = TestBed.inject(Highlighter) as RecordingHighlighter;
-  const loaded = () =>
-    vi.waitFor(() => {
-      TestBed.tick();
-      expect(isHighlighted(lines())).toBe(true);
-    });
+  // Waits for the loads themselves and not for a deadline, so a slow machine cannot fail it. The
+  // first tick runs the effect that starts the load, and the second shows what it gave.
+  const loaded = async () => {
+    TestBed.tick();
+    await Promise.all(recorder.loads);
+    TestBed.tick();
+    expect(isHighlighted(lines())).toBe(true);
+  };
   return { value, language, lines, recorder, loaded };
 }
 

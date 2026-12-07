@@ -13,7 +13,7 @@
 // tooltips that group, touch, placement and the arrow.
 import { Tooltip as TooltipPrimitive, TooltipContent as TooltipContentPrimitive, TooltipTrigger as TooltipTriggerPrimitive } from '@ui-sdk/angular/tooltip';
 import type { TooltipContentProps } from '@ui-sdk/angular/tooltip';
-import { explore, press, wait, type Model, type Step } from '../../../testing/explore';
+import { click, clickOutside, explore, hover, press, unhover, wait, type Model } from '../../../testing/explore';
 import { COMMON, isHidden, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withoutHostDirective, withoutInput, withoutOutput } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
@@ -208,39 +208,20 @@ const isOpen = (body: HTMLElement) => {
   return !!tooltip && !isHidden(tooltip);
 };
 
-// jsdom has no layout: every box is empty and sits at the origin. ui-sdk keeps a tooltip open
-// while the pointer is inside the area that spans the trigger and the tooltip, so "on" is the
-// origin and "away" is a point far from it. The explorer's own `hover` and `unhover` give no
-// coordinates, which leaves the pointer at the origin and so never away.
 type Pointer = 'away' | 'trigger' | 'tooltip';
-const ON = { clientX: 0, clientY: 0 };
-const AWAY = { clientX: 500, clientY: 500 };
-const pointerStep = (name: string, to: Pointer, target: (body: HTMLElement) => Element | null, down: boolean): Step => ({
-  name,
-  enabled: (body) => {
-    const element = target(body);
-    return !!element && !isHidden(element);
-  },
-  run: async (user, body) => {
-    const position = { target: target(body)!, coords: to === 'away' ? AWAY : ON };
-    await user.pointer(down ? [position, { keys: '[MouseLeft]', ...position }] : position);
-  },
-});
 
 const DELAY_MS = 600;
-// For this long after a tooltip closes, the pointer opens the next one at once.
-const WARM_MS = 400;
 const steps = [
   press('Tab'),
   press('Shift+Tab'),
   press('Escape'),
   press('Enter'),
   press('Space'),
-  pointerStep('hover the trigger', 'trigger', trigger, false),
-  pointerStep('hover the tooltip', 'tooltip', content, false),
-  pointerStep('move the pointer away', 'away', (body) => body, false),
-  pointerStep('click the trigger', 'trigger', trigger, true),
-  pointerStep('click outside', 'away', (body) => body, true),
+  hover('the trigger', trigger),
+  hover('the tooltip', content),
+  unhover('the trigger', trigger),
+  click('the trigger', trigger),
+  clickOutside(),
   // ui-sdk's default `delay`: the pointer rests on the trigger this long before the tooltip opens.
   wait(DELAY_MS),
 ];
@@ -303,7 +284,7 @@ const next = (state: State, step: string): State => {
       return state.warm ? { ...hoverOpened(state), pointer: 'trigger' } : { ...state, pointer: 'trigger', pending: true };
     case 'hover the tooltip':
       return { ...state, pointer: 'tooltip' };
-    case 'move the pointer away':
+    case 'unhover the trigger':
       return state.holder === 'pointer' ? { ...closed(state), pointer: 'away' } : { ...state, pointer: 'away', pending: false };
     case 'click the trigger':
       return { ...closed(state), focus: 'Share', pointer: 'trigger' };
@@ -355,36 +336,18 @@ const focusStaysOutOfTheTooltip: Invariant = {
   check: ({ body }) => (content(body)?.contains(body.ownerDocument.activeElement) ? 'focus is inside the tooltip' : undefined),
 };
 
-// ui-sdk reads the wall clock to tell how long ago the last tooltip on the page closed, and keeps
-// that time for the whole page. The explorer fakes timers and not the wall clock, so without this
-// a mount would be warm or cold by what an earlier mount did and how fast the machine is. Each
-// exploration puts `Date` and `performance` on the explorer's fake clock, and starts that clock
-// later than any time an earlier exploration reached, so no close is ever in the future.
-const FAKED = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'Date', 'performance'] as const;
-let reached = 0;
-const exploration = (parts: readonly unknown[]) => {
-  let onFakeClock = false;
-  return {
-    component: 'tooltip',
-    mount: () => {
-      if (!onFakeClock) {
-        vi.useRealTimers();
-        vi.useFakeTimers({ toFake: [...FAKED] });
-        vi.advanceTimersByTime(reached);
-        onFakeClock = true;
-      }
-      // A minute is longer than one mount runs: 8 steps of 650ms at most.
-      reached = performance.now() + 60_000;
-      unseen = INITIAL;
-      return mount(fixture, parts, { reason: '' });
-    },
-    // Every mount starts with the pointer away, wherever the last one left it, and cold.
-    start: [pointerStep('move the pointer away', 'away', (body) => body, false), wait(WARM_MS)],
-    steps,
-    model,
-    invariants: [...COMMON, triggerIsDescribed, focusStaysOutOfTheTooltip],
-  };
-};
+// ui-sdk keeps the time the last tooltip closed for the whole page. The explorer lets a minute
+// pass before each mount and starts it with the pointer away, so every mount is cold.
+const exploration = (parts: readonly unknown[]) => ({
+  component: 'tooltip',
+  mount: () => {
+    unseen = INITIAL;
+    return mount(fixture, parts, { reason: '' });
+  },
+  steps,
+  model,
+  invariants: [...COMMON, triggerIsDescribed, focusStaysOutOfTheTooltip],
+});
 
 describe('Tooltip rules: K4', { timeout: 30_000 }, () => {
   it('K4: every reachable state agrees with the model and keeps the focus and ARIA invariants', async ({ task }) => {
