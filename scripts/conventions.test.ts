@@ -212,6 +212,35 @@ export class SheetOpener {}
     });
   });
 
+  describe('a role on the host of a part that hosts no ui-sdk directive', () => {
+    const plain = (host: string, hostDirectives = '') => `
+import { DialogTrigger as DialogTriggerPrimitive } from '@ui-sdk/angular/dialog';
+@Directive({ selector: '[t0DialogTrigger]', host: { ${host} }, ${hostDirectives} })
+export class DialogTrigger {}
+`;
+
+    it.each(['alert', 'status'])('allows a static %s', (role) => {
+      expect(rulesFor(plain(`role: '${role}'`))).toEqual([]);
+      expect(rulesFor(plain(`'role': "${role}"`))).toEqual([]);
+    });
+
+    it.each([
+      ['any other role', `role: 'dialog'`],
+      ['a role that holds alert or status in a longer name', `role: 'alertdialog'`],
+      ['a bound role', `'[attr.role]': "'status'"`],
+      ['a role read from a const', `role: STATUS`],
+      ['a key handler beside an allowed role', `role: 'status', '(keydown.enter)': 'go()'`],
+    ])('flags %s', (_what, host) => {
+      expect(rulesFor(plain(host))).toEqual(['behavior-is-ui-sdk']);
+    });
+
+    it('flags alert and status on a part that hosts a ui-sdk directive', () => {
+      const hosting = `hostDirectives: [{ directive: DialogTriggerPrimitive, inputs: ['disabled'] }], `;
+      expect(rulesFor(plain(`role: 'status', '[class]': 'classes()'`, hosting))).toContain('behavior-is-ui-sdk');
+      expect(rulesFor(plain(`role: 'alert', '[class]': 'classes()'`, hosting))).toContain('behavior-is-ui-sdk');
+    });
+  });
+
   it('allows text-destructive where a more specific variant swaps it on the tint', () => {
     const item = `cn('data-destructive:text-destructive data-destructive:data-highlighted:bg-destructive/10 data-destructive:data-highlighted:${SOFT}')`;
     expect(rulesFor(item)).toEqual([]);

@@ -48,7 +48,7 @@ export const RULES = {
   'signal-api':
     'Use signal inputs and outputs. Forward the `value` or `checked` input and its `Change` output from ui-sdk; do not add model(), a decorator input, or a ControlValueAccessor. `[formField]` binds the forwarded pair with no adapter.',
   'behavior-is-ui-sdk':
-    'Roles and keyboard handling come from the ui-sdk directive. Compose it with hostDirectives or use it in the template.',
+    'Roles and keyboard handling come from the ui-sdk directive. Compose it with hostDirectives or use it in the template. The one exception is a static host `role` of `alert` or `status` on a part that hosts no ui-sdk directive: ui-sdk ships no part for a static alert or a status region.',
   'popup-content':
     "A popup content part exposes `state` and provides POPUP_CONTENT from '@/lib/popup' with useExisting, so `*t0PopupLazy` inside it can render on first open. Tooltip content is the exception: it names its trigger, so it is always mounted.",
   'trigger-style':
@@ -336,6 +336,8 @@ const BANNED_CORE = ['Input', 'Output', 'EventEmitter', 'HostBinding', 'HostList
 const BANNED_FORMS = ['ControlValueAccessor', 'NG_VALUE_ACCESSOR'];
 const KEY_EVENT = /^\((window:|document:)?key(down|up|press)/;
 const TEMPLATE_BEHAVIOR = /\srole=|\[attr\.role\]|\(key(down|up|press)/;
+/** Live-region roles of plain markup, as shadcn's Alert and Spinner set them. ui-sdk has no part for either. */
+const STATIC_ROLE = /^(['"`])(alert|status)\1$/;
 
 const primitiveKey = (ref: ImportRef) => `${ref.module}#${ref.imported}`;
 
@@ -480,7 +482,8 @@ export function checkRegistrySource(
     }
     for (const key of part.host.keys()) {
       if (key === 'class' || key.startsWith('[class.')) report('class-binding', `${part.name} binds host "${key}"`);
-      if (key === 'role' || key === '[attr.role]' || KEY_EVENT.test(key)) {
+      const staticRole = key === 'role' && hosted.length === 0 && STATIC_ROLE.test(part.host.get(key)!);
+      if ((key === 'role' && !staticRole) || key === '[attr.role]' || KEY_EVENT.test(key)) {
         report('behavior-is-ui-sdk', `${part.name} binds host "${key}"`);
       }
     }
