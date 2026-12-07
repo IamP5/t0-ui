@@ -3,23 +3,28 @@
   "description": "A control that picks a number or a range by dragging a thumb or with the arrow keys.",
   "classDifferences": [
     {
-      "shadcn": "`data-horizontal:` and `data-vertical:` on the slider, the control, the track and the indicator",
-      "t0": "`data-[orientation=horizontal]:` and `data-[orientation=vertical]:`",
-      "reason": "The Angular ui-sdk slider parts set `data-orientation` and no `data-horizontal` or `data-vertical` attribute, so shadcn's variants would never match."
-    },
-    {
-      "shadcn": "`transition-[color,box-shadow]` on the thumb",
-      "t0": "`transition-[color,box-shadow] duration-motion-effects ease-motion-effects`",
+      "part": "Slider",
+      "shadcn": [],
+      "t0": [
+        "duration-motion-effects",
+        "ease-motion-effects"
+      ],
       "reason": "House motion convention: durations and easings come from the motion tokens."
     },
     {
-      "shadcn": "`focus-visible:ring-3` on the thumb",
-      "t0": "`focus-visible:ring-3 has-[:focus-visible]:ring-3`",
+      "part": "Slider",
+      "shadcn": [],
+      "t0": [
+        "has-[:focus-visible]:ring-3"
+      ],
       "reason": "Focus goes to the range input inside the thumb, never to the thumb itself, so shadcn's class alone draws no focus ring. The ui-sdk Slider page asks for `:has(:focus-visible)`. shadcn's class is kept beside it."
     },
     {
-      "shadcn": "`disabled:pointer-events-none disabled:opacity-50` on the thumb",
-      "t0": "`data-disabled:pointer-events-none`",
+      "part": "Slider",
+      "shadcn": [
+        "data-disabled:opacity-50"
+      ],
+      "t0": [],
       "reason": "House convention: `data-disabled:` in place of `disabled:`. The thumb is a `div`, which `disabled:` never matches, so shadcn's thumb is faded only by the control's `data-disabled:opacity-50`. A second `opacity-50` on the thumb would fade it twice."
     }
   ],

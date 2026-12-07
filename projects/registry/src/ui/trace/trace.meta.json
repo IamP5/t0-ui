@@ -1,0 +1,30 @@
+{
+  "title": "Trace",
+  "description": "The steps an agent took, one line each with an icon, a title and a status, where a line can open a panel of detail.",
+  "shadcnNames": [
+    {
+      "shadcn": "`TraceCollapsibleContent`",
+      "t0": "`t0TraceCollapsiblePanel`"
+    }
+  ],
+  "classDifferences": [
+    {
+      "part": "TraceCollapsibleContent",
+      "shadcn": ["data-ending-style:h-0", "data-starting-style:h-0", "duration-200", "h-(--collapsible-panel-height)", "transition-[height]"],
+      "t0": ["motion-collapse"],
+      "reason": "House motion convention, as accordion records it: `motion-collapse` animates the height from the same ui-sdk variable, with the duration and easing of the motion tokens, and a component writes no duration of its own."
+    },
+    {
+      "part": "TraceDescription",
+      "shadcn": ["text-muted-foreground/70"],
+      "t0": ["text-muted-foreground"],
+      "reason": "K1: `--muted-foreground` at 70% on the page is 2.77:1 at worst in light mode and 3.95:1 in dark mode, below 4.5:1 in all 126 built-in palettes. The full color is 4.91:1 at worst."
+    },
+    {
+      "part": "TraceTitle",
+      "shadcn": ["motion-reduce:shimmer-none"],
+      "t0": [],
+      "reason": "guide.md, Motion: do not handle reduced motion in a component, because motion.css does it once. The `motion-timing` convention refuses a `motion-reduce:` variant. The `shimmer` utility is not in this repo yet, and the stylesheet that adds it owes the reduced-motion rule."
+    }
+  ]
+}

@@ -3,13 +3,22 @@
   "description": "A short label that appears when a control is hovered or focused.",
   "classDifferences": [
     {
-      "shadcn": "`data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95`, the same three for `data-[state=delayed-open]`, `data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95` and `data-[side=*]:slide-in-from-*-2` on the content",
-      "t0": "`motion-effects motion-zoom motion-slide`",
+      "part": "TooltipContent",
+      "shadcn": [
+        "motion-fade",
+        "motion-presence"
+      ],
+      "t0": [
+        "motion-effects"
+      ],
       "reason": "The motion foundation draws the fade, the zoom and the slide from the side the tooltip landed on, with the timing the theme sets. tw-animate-css is not installed."
     },
     {
-      "shadcn": "`origin-(--transform-origin)` on the content",
-      "t0": "`motion-zoom`",
+      "part": "TooltipContent",
+      "shadcn": [
+        "origin-(--transform-origin)"
+      ],
+      "t0": [],
       "reason": "`motion-zoom` sets `transform-origin: var(--transform-origin, center)` itself."
     }
   ],

@@ -3,8 +3,12 @@
   "description": "A single-line text field.",
   "classDifferences": [
     {
-      "shadcn": "transition-colors",
-      "t0": "transition-colors duration-motion-effects ease-motion-effects",
+      "part": "Input",
+      "shadcn": [],
+      "t0": [
+        "duration-motion-effects",
+        "ease-motion-effects"
+      ],
       "reason": "House motion convention: durations and easings come from the motion tokens"
     }
   ]

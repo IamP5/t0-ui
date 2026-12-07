@@ -39,10 +39,10 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the InputGroupInput placeholder at 70% opacity',
     file: FILE,
-    find: 'file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring',
-    replace: 'file:text-foreground placeholder:text-muted-foreground/70 focus-visible:border-ring',
+    find: "'flex-1 rounded-none border-0 bg-transparent",
+    replace: "'flex-1 rounded-none border-0 bg-transparent placeholder:text-muted-foreground/70",
     expect: 'NEW',
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: 'b45f90fa77f9', commit: '677ce6d' };
+export const confirmed: Confirmed = { fingerprint: '20eae7e632cc', commit: '8b2c507' };

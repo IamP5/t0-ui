@@ -9,8 +9,44 @@
   ],
   "classDifferences": [
     {
-      "shadcn": "The background, border and shadow of the selected tab, and its underline in the line variant, which each trigger draws on itself",
-      "t0": "One indicator inside `t0TabsList` that slides to the selected tab, with the same classes. A tab has no background of its own",
+      "part": "tabsIndicatorVariants",
+      "variant": "base",
+      "shadcn": [],
+      "t0": [
+        "-z-10",
+        "motion-indicator"
+      ],
+      "reason": "House motion convention: one `motion-indicator` element can slide from tab to tab, which a background on each tab cannot"
+    },
+    {
+      "part": "tabsIndicatorVariants",
+      "variant": "variant=default",
+      "shadcn": [],
+      "t0": [
+        "bg-background",
+        "dark:bg-input/30",
+        "dark:border",
+        "dark:border-input",
+        "rounded-md",
+        "shadow-sm"
+      ],
+      "reason": "House motion convention: one `motion-indicator` element can slide from tab to tab, which a background on each tab cannot"
+    },
+    {
+      "part": "tabsIndicatorVariants",
+      "variant": "variant=line",
+      "shadcn": [],
+      "t0": [
+        "bg-foreground",
+        "data-[orientation=horizontal]:[--motion-indicator-height:2px]",
+        "data-[orientation=horizontal]:[--motion-indicator-top:0px]",
+        "data-[orientation=horizontal]:bottom-[-5px]",
+        "data-[orientation=horizontal]:top-auto",
+        "data-[orientation=vertical]:-right-1",
+        "data-[orientation=vertical]:[--motion-indicator-left:0px]",
+        "data-[orientation=vertical]:[--motion-indicator-width:2px]",
+        "data-[orientation=vertical]:left-auto"
+      ],
       "reason": "House motion convention: one `motion-indicator` element can slide from tab to tab, which a background on each tab cannot"
     }
   ]

@@ -161,7 +161,7 @@ export class OTPInputSlot {
 
   protected readonly caretClasses = 'pointer-events-none absolute inset-0 flex items-center justify-center';
 
-  protected readonly caretLineClasses = 'h-4 w-px animate-pulse bg-foreground';
+  protected readonly caretLineClasses = 'h-4 w-px animate-caret-blink bg-foreground';
 }
 
 @Component({

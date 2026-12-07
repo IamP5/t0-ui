@@ -12,7 +12,9 @@ import { Slider, SliderControl, SliderThumb } from '@ui-sdk/angular/slider';
 import { definePrimitive } from '@ui-sdk/core';
 import { BreadcrumbPage } from '@/components/ui/breadcrumb/breadcrumb';
 import { Button } from '@/components/ui/button/button';
+import { Field as T0Field, FieldError, FieldLabel } from '@/components/ui/field/field';
 import { Input } from '@/components/ui/input/input';
+import { OTPInput, OTPInputGroup, OTPInputSlot } from '@/components/ui/input-otp/input-otp';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select/native-select';
 import { agentEntries, checkAgentReady, probeBridge, shownParts, type AgentReady, type AgentReadyMeta } from '../../../../registry/testing/agent';
 import { RECORDED } from '../../../../../verification/agent-ready/recorded';
@@ -133,6 +135,18 @@ const Roles = broken(
    <div tabindex="-1">Panel</div>`,
   [UiButton, BreadcrumbPage],
 );
+
+// An OTP input is secret, so the bridge shows its value as "[redacted]" and the rule has no value
+// to send with setValue. Its field shows as an entry of its own while it has an error.
+const OTP = [T0Field, FieldError, FieldLabel, OTPInput, OTPInputGroup, OTPInputSlot];
+const otp = (attributes: string) =>
+  `<div t0OTPInput ${attributes} [maxLength]="2"><ng-template><div t0OTPInputGroup><div t0OTPInputSlot [index]="0"></div><div t0OTPInputSlot [index]="1"></div></div></ng-template></div>`;
+const SECRET_LABEL = 'Rejected coupon';
+const SecretInField = broken(
+  `<div t0Field [invalid]="true"><label t0FieldLabel>${SECRET_LABEL}</label>${otp('defaultValue="90"')}<p t0FieldError>That coupon has run out.</p></div>`,
+  OTP,
+);
+const SecretTwins = broken(`${otp('aria-label="Passcode"')} ${otp('aria-label="Backup passcode"')}`, OTP);
 
 const BREAKS: readonly (readonly [what: string, fixture: Type<unknown>, expected: RegExp])[] = [
   ['an unnamed control', broken(`<button t0Button></button>`), /^page: 1 button entry has no name/],
@@ -279,6 +293,33 @@ describe('K5 fail proofs', () => {
     } finally {
       fixture.destroy();
     }
+  });
+
+  it('passes a control whose value the bridge redacts, in a field that shows an error under the same label', async () => {
+    TestBed.resetTestingModule();
+    const fixture = TestBed.createComponent(SecretInField);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    try {
+      const page = fixture.nativeElement as HTMLElement;
+      const labels = agentEntries(bridge.agent).map((entry) => [entry.component, entry.label, entry['value']]);
+      expect(labels).toEqual([
+        ['field', SECRET_LABEL, undefined],
+        ['otp-input', SECRET_LABEL, '[redacted]'],
+      ]);
+      const result = await checkAgentReady(bridge, fixture, 'page');
+      expect(result.failures).toEqual([]);
+      expect(result.probes).toBeGreaterThan(0);
+      fixture.detectChanges();
+      expect(page.querySelector('input')!.value).toBe('90');
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('catches two controls with redacted values whose names collide', async () => {
+    const result = await run(SecretTwins, 'page');
+    expect(result.failures).toEqual(['page: "Passcode" names 2 components when a step sends setValue: otp-input "Backup passcode", otp-input "Passcode".']);
   });
 
   it.for(BREAKS)('catches a broken page: %s', async ([what, fixture, expected], { task }) => {

@@ -97,7 +97,7 @@ export class PopoverContent {
 
   protected readonly classes = computed(() =>
     cn(
-      'motion-presence motion-fade motion-zoom motion-slide flex w-72 flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden',
+      'motion-presence motion-fade motion-zoom motion-slide flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden',
       this.userClass(),
     ),
   );
