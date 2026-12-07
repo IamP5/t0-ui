@@ -1,0 +1,4 @@
+{
+  "title": "Highlighter",
+  "description": "Syntax highlighting on shiki core. The engine, each language and both themes load on first use."
+}

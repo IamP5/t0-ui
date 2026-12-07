@@ -1,0 +1,4 @@
+{
+  "title": "Highlighted code",
+  "description": "A signal of highlighted lines for code that may stream. Only the last line is tokenized again."
+}
