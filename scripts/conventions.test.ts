@@ -219,7 +219,7 @@ import { DialogTrigger as DialogTriggerPrimitive } from '@ui-sdk/angular/dialog'
 export class DialogTrigger {}
 `;
 
-    it.each(['alert', 'status'])('allows a static %s', (role) => {
+    it.each(['alert', 'status', 'presentation', 'none'])('allows a static %s', (role) => {
       expect(rulesFor(plain(`role: '${role}'`))).toEqual([]);
       expect(rulesFor(plain(`'role': "${role}"`))).toEqual([]);
     });
@@ -230,12 +230,42 @@ export class DialogTrigger {}
       ['a bound role', `'[attr.role]': "'status'"`],
       ['a role read from a const', `role: STATUS`],
       ['a key handler beside an allowed role', `role: 'status', '(keydown.enter)': 'go()'`],
+      ['a key handler beside a role that removes semantics', `role: 'presentation', '(keyup)': 'go()'`],
+      ['a key handler with no role', `'(keydown.enter)': 'go()'`],
+      ['a bound role that removes semantics', `'[attr.role]': "'none'"`],
+      ['a link with no aria-disabled', `role: 'link'`],
+      ['a link with aria-disabled of false', `role: 'link', 'aria-disabled': 'false'`],
+      ['a link with a bound aria-disabled', `role: 'link', '[attr.aria-disabled]': 'true'`],
+      ['a link with aria-disabled read from a const', `role: 'link', 'aria-disabled': TRUE`],
+      ['a key handler beside a disabled link', `role: 'link', 'aria-disabled': 'true', '(keydown.enter)': 'go()'`],
+      ['another role beside a static aria-disabled', `role: 'button', 'aria-disabled': 'true'`],
     ])('flags %s', (_what, host) => {
       expect(rulesFor(plain(host))).toEqual(['behavior-is-ui-sdk']);
     });
 
-    it('flags alert and status on a part that hosts a ui-sdk directive', () => {
+    it('allows a static link that a static aria-disabled of true disables', () => {
+      expect(rulesFor(plain(`role: 'link', 'aria-disabled': 'true'`))).toEqual([]);
+      expect(rulesFor(plain(`'aria-disabled': "true", 'role': "link"`))).toEqual([]);
+    });
+
+    it.each([
+      ['a role', `<span role="presentation"><ng-content /></span>`],
+      ['a disabled link', `<span role="link" aria-disabled="true"><ng-content /></span>`],
+      ['a bound role', `<span [attr.role]="'none'"><ng-content /></span>`],
+      ['a key handler', `<span (keydown.enter)="go()"><ng-content /></span>`],
+    ])('flags %s in a template', (_what, template) => {
+      const source = `
+@Component({ selector: '[t0DialogTrigger]', template: \`${template}\` })
+export class DialogTrigger {}
+`;
+      expect(rulesFor(source)).toContain('behavior-is-ui-sdk');
+    });
+
+    it('flags an allowed role on a part that hosts a ui-sdk directive', () => {
       const hosting = `hostDirectives: [{ directive: DialogTriggerPrimitive, inputs: ['disabled'] }], `;
+      for (const host of [`role: 'presentation'`, `role: 'none'`, `role: 'link', 'aria-disabled': 'true'`]) {
+        expect(rulesFor(plain(`${host}, '[class]': 'classes()'`, hosting))).toContain('behavior-is-ui-sdk');
+      }
       expect(rulesFor(plain(`role: 'status', '[class]': 'classes()'`, hosting))).toContain('behavior-is-ui-sdk');
       expect(rulesFor(plain(`role: 'alert', '[class]': 'classes()'`, hosting))).toContain('behavior-is-ui-sdk');
     });

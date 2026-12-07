@@ -49,8 +49,8 @@ describe('Breadcrumb', () => {
     await render(trail, { imports, componentProperties: { action: vi.fn() } });
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '#home');
     expect(screen.getByRole('link', { name: 'Components' })).toHaveAttribute('href', '#components');
-    const page = screen.getByText('Breadcrumb');
-    expect(page).toHaveAttribute('aria-current', 'page');
+    const page = screen.getByRole('link', { name: 'Breadcrumb', current: 'page' });
+    expect(page).toHaveAttribute('aria-disabled', 'true');
     expect(page).toHaveAttribute('data-slot', 'breadcrumb-page');
     expect(page).not.toHaveAttribute('href');
   });
@@ -59,6 +59,7 @@ describe('Breadcrumb', () => {
     await render(trail, { imports, componentProperties: { action: vi.fn() } });
     const separator = screen.getByTestId('separator');
     expect(separator).toHaveAttribute('aria-hidden', 'true');
+    expect(separator).toHaveAttribute('role', 'presentation');
     expect(separator.querySelector('svg')).toHaveClass('lucide-chevron-right');
     const slash = screen.getByTestId('slash');
     expect(slash).toHaveTextContent('/');
@@ -69,6 +70,7 @@ describe('Breadcrumb', () => {
     await render(trail, { imports, componentProperties: { action: vi.fn() } });
     const ellipsis = screen.getByTestId('ellipsis');
     expect(ellipsis).toHaveAttribute('aria-hidden', 'true');
+    expect(ellipsis).toHaveAttribute('role', 'presentation');
     expect(ellipsis.querySelector('svg')).toHaveClass('lucide-ellipsis');
   });
 
@@ -103,5 +105,12 @@ describe('Breadcrumb', () => {
     expect(result.ok, result.error?.message).toBe(true);
     expect(location.hash).toBe('#home');
     expect(action).toHaveBeenCalledWith('agent');
+  });
+
+  it('does not offer the current page to an agent as something to press', async () => {
+    await render(trail, { imports, componentProperties: { action: vi.fn() } });
+    expect(agent.snapshot().map((entry) => entry.label)).not.toContain('Breadcrumb');
+    const result = await agent.act({ steps: [{ ref: 'Breadcrumb', action: 'press' }] });
+    expect(result.ok).toBe(false);
   });
 });

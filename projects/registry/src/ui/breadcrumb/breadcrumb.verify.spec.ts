@@ -1,8 +1,9 @@
 // K3 for breadcrumb. Property: for every combination of a user class, a disabled link and a
 // separator with or without its own content, each of the seven parts renders with its data-slot
 // and the classes of shadcn's style-nova rules, the nav is a landmark named "breadcrumb", a link
-// stays a link with its name and is a ui-sdk button part, the page carries aria-current="page",
-// and the separator and the ellipsis are hidden from assistive technology.
+// stays a link with its name and is a ui-sdk button part, the page is a disabled link that carries
+// aria-current="page", and the separator and the ellipsis are presentational and hidden from
+// assistive technology.
 // Harm when it breaks: a path a screen reader cannot tell from other navigation, a current page
 // announced as one more step, a chevron read aloud between every two links, or a link no agent
 // can follow.
@@ -121,11 +122,12 @@ const parts = ({ userClass, disabled, separator }: Inputs): PartContract[] => [
     ...classes('link', userClass),
   },
   {
-    // The part writes no role: the `behavior-is-ui-sdk` convention leaves shadcn's role="link" to the app.
     part: 'BreadcrumbPage',
     selector: '[t0BreadcrumbPage]',
+    role: 'link',
+    name: 'Breadcrumb',
     slot: 'breadcrumb-page',
-    attributes: { 'aria-current': 'page', 'aria-disabled': 'true', role: null },
+    attributes: { 'aria-current': 'page', 'aria-disabled': 'true', tabindex: null },
     ...classes('page', userClass),
   },
   { part: 'BreadcrumbSeparator', selector: '[t0BreadcrumbSeparator]', count: 2 },
@@ -133,7 +135,7 @@ const parts = ({ userClass, disabled, separator }: Inputs): PartContract[] => [
     part: 'BreadcrumbSeparator',
     selector: '[t0BreadcrumbItem]:first-child + [t0BreadcrumbSeparator]',
     slot: 'breadcrumb-separator',
-    attributes: { 'aria-hidden': 'true' },
+    attributes: { 'aria-hidden': 'true', role: 'presentation' },
     ...classes('separator', userClass),
   },
   // An empty separator draws the chevron, and one with content draws only that content.
@@ -147,7 +149,7 @@ const parts = ({ userClass, disabled, separator }: Inputs): PartContract[] => [
     part: 'BreadcrumbEllipsis',
     selector: '[t0BreadcrumbEllipsis]',
     slot: 'breadcrumb-ellipsis',
-    attributes: { 'aria-hidden': 'true' },
+    attributes: { 'aria-hidden': 'true', role: 'presentation' },
     ...classes('ellipsis', userClass),
   },
   { part: 'BreadcrumbEllipsis icon', selector: '[t0BreadcrumbEllipsis] > svg.lucide-ellipsis', attributes: { 'aria-hidden': 'true' } },
@@ -174,6 +176,11 @@ describe('Breadcrumb rules', () => {
   it('catches a broken current page: a BreadcrumbPage that does not write `aria-current`', async ({ task }) => {
     const Broken = forkPart(BreadcrumbPage, withHost('aria-current', undefined));
     catches(task, await check(swap(imports, BreadcrumbPage, Broken)), /BreadcrumbPage \[.*aria-current is null, expected "page"/);
+  });
+
+  it('catches a broken current page: a BreadcrumbPage that loses its role', async ({ task }) => {
+    const Broken = forkPart(BreadcrumbPage, withHost('role', undefined));
+    catches(task, await check(swap(imports, BreadcrumbPage, Broken)), /BreadcrumbPage \[.*does not have the role link/);
   });
 
   it('catches a broken link: a BreadcrumbLink that does not compose the ui-sdk Button', async ({ task }) => {

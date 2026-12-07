@@ -61,6 +61,7 @@ export class BreadcrumbLink {
   selector: 'span[t0BreadcrumbPage]',
   host: {
     'data-slot': 'breadcrumb-page',
+    role: 'link',
     'aria-disabled': 'true',
     'aria-current': 'page',
     '[class]': 'classes()',
@@ -75,7 +76,7 @@ export class BreadcrumbPage {
 @Component({
   selector: 'li[t0BreadcrumbSeparator]',
   imports: [LucideChevronRight],
-  host: { 'data-slot': 'breadcrumb-separator', 'aria-hidden': 'true', '[class]': 'classes()' },
+  host: { 'data-slot': 'breadcrumb-separator', role: 'presentation', 'aria-hidden': 'true', '[class]': 'classes()' },
   template: `<ng-content><svg lucideChevronRight class="rtl:-scale-x-100" /></ng-content>`,
 })
 export class BreadcrumbSeparator {
@@ -87,7 +88,7 @@ export class BreadcrumbSeparator {
 @Component({
   selector: 'span[t0BreadcrumbEllipsis]',
   imports: [LucideEllipsis],
-  host: { 'data-slot': 'breadcrumb-ellipsis', 'aria-hidden': 'true', '[class]': 'classes()' },
+  host: { 'data-slot': 'breadcrumb-ellipsis', role: 'presentation', 'aria-hidden': 'true', '[class]': 'classes()' },
   template: `<svg lucideEllipsis /><span class="sr-only">More</span>`,
 })
 export class BreadcrumbEllipsis {
