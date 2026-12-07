@@ -21,11 +21,11 @@ pnpm exec tsx scripts/verify.ts <name> --prove    # also break it on purpose, ab
 | Kind | Property | Harm when it breaks | Where the rule lives | Scope of a pass |
 | ---- | -------- | ------------------- | -------------------- | --------------- |
 | K1 text contrast | Every text color a part draws reaches 4.5:1 on the surface under it | People cannot read the text | `verification/text-contrast/model/<name>.ts`. Its own skill: `verify-text-contrast` | Every built-in palette, light and dark, every variant and state combination |
-| K2 class tokens | Every class token the component writes compiles to CSS under the real stylesheet | A typo such as `itmes-center` or `text-brand` draws nothing and no test fails | Nothing to write. `verification/class-tokens/check.ts` reads the sources | Every token in every class position of the folder, its demo and its lab. No bound |
+| K2 class tokens | Every class token the component writes compiles to CSS under the real stylesheet | A typo such as `itmes-center` or `text-brand` draws nothing and no test fails | Nothing to write. `verification/class-tokens/check.ts` reads the sources | Every token in every class position of the folder, its demo and its lab, and of every const, table and function those positions import from another file of the repo. No bound |
 | K3 contract | For every combination of the finite inputs, each part has its role, accessible name, `data-slot`, attributes and classes | A variant draws as another, an input is not forwarded, a control has no name | `projects/registry/src/ui/<name>/<name>.verify.spec.ts` | The full product of the axes you list. No bound. First render in jsdom |
 | K4 states | In every state the composed component can reach by keys and clicks, focus and ARIA invariants hold and the page agrees with a small reference model | Focus lost or trapped, a popup that does not close, `aria-expanded` that lies | The same spec file | Every state reachable with the steps you list from your fixture, to depth 8 and 400 states unless you say otherwise. jsdom |
 | K5 agent-ready | In the demo and the lab, an agent finds every control by name through ui-sdk's bridge, each name means one control, and no control is a plain element | An agent cannot fill or press a control, or acts on the wrong one | Nothing to write. `projects/docs/src/app/examples/agent-ready.spec.ts` renders `<name>-demo.ts` and `<name>-lab.ts` | Every entry of the bridge, every native interactive element, and every element with a widget role or a place in the tab order, in the first render of the demo and of the lab. jsdom |
-| K6 class fidelity | Every class token a part writes is the token shadcn writes for the part it stands in for, or a recorded reason says why not | A height, a focus ring or a disabled style differs from shadcn and no test fails, because a spec that takes its expected classes from the part's own cva agrees with any change | Nothing to write when the part matches. A difference on purpose is a row of `classDifferences` in `<name>.meta.json`. `verification/class-fidelity/check.ts` reads the sources | Every token of every part of the folder, per part and per cva variant value, counted. No bound |
+| K6 class fidelity | Every class token a part writes is the token shadcn writes for the part it stands in for, or a recorded reason says why not | A height, a focus ring or a disabled style differs from shadcn and no test fails, because a spec that takes its expected classes from the part's own cva agrees with any change | Nothing to write when the part matches. A difference on purpose is a row of `classDifferences` in `<name>.meta.json`. `verification/class-fidelity/check.ts` reads the sources | Every token of every part of the folder, per part and per cva variant value, counted, with the tokens a part imports from another file of the repo. No bound |
 
 **Which kinds apply.** `projects/registry/shadcn-map.json` lists them per shadcn name under `rules`. The first line of `verify <name>` prints them. K4 is asked of every component that opens, closes, selects, or moves focus. A folder that is not a shadcn name needs K2 and K3. K1 also runs whenever `verification/text-contrast/model/<name>.ts` exists. K5 runs for every component. K6 runs for every folder that ports a shadcn name.
 
@@ -34,6 +34,25 @@ pnpm exec tsx scripts/verify.ts <name> --prove    # also break it on purpose, ab
 `verify <name>` also runs the steps every component needs, so have these in place first: `<name>.ts` and `<name>.spec.ts` in the folder, `<name>.meta.json`, `projects/docs/src/app/examples/<name>-demo.ts` and `<name>-lab.ts`, and for K1 `verification/text-contrast/model/<name>.ts`. Run `verify <name>` early: each missing piece is one line that says what to add.
 
 Create `projects/registry/src/ui/<name>/<name>.verify.spec.ts`. Copy `button/button.verify.spec.ts` for K3 alone, `dialog/dialog.verify.spec.ts` for K3 and K4. The helpers are in `projects/registry/testing/`. Start the file with the property and the harm, one sentence each.
+
+### K2
+
+K2 needs no file from you. It reads every class position of the folder, its demo and its lab: each argument of `cn()`, `clsx()`, `twMerge()` and `cva()`, each `class`, `[class]`, `[class.x]` and `[ngClass]` of a host binding or a template, and every const, member, function and lookup table those name.
+
+A name that a class position imports is read where it is declared:
+
+- The module is a file of this repo, by a relative path or by an alias of `tsconfig.json` such as `@/lib/*`, `@/components/ui/*` or `@t0/theme/*`. K2 opens the file and reads the declaration with the rules of a local name: a string, a `cn()` or `cva()` result, a lookup table, a function. It follows `export { a as b } from`, `export * from` and a const that names another import, through any number of files. A call of an imported cva function reads every string of that function.
+- The tokens count as tokens of the importing file. `pnpm verify input-group` checks the `inputClasses` that `input-group.ts` imports from `input`. A dead token is reported once, at the file and line where it is written, with the line that imports it:
+
+  ```text
+  projects/registry/src/lib/extra.ts:1  rounded-nonee
+    in EXTRA, which projects/registry/src/ui/table/table.ts:67 imports as EXTRA, under tailwindcss …
+  ```
+
+- The module is a package that `node_modules` holds, or a module of Node. It has no source token, so K2 reads nothing and says nothing. No alias names it and it is not a relative path, so it is never a file of this repo.
+- Anything else is `OUT OF STEP` with the file, the line and the name: a file or an export K2 does not find, a package that is not installed, and a declaration that is not a class value, which is a class, a type or an enum. `Box.classes` of an imported class and `EXTRA.replace(…)` of an imported string are reported too.
+
+`--prove` breaks a token that an import reached in the file that declares it, in memory, and the check of the importing file must report it.
 
 ### K3
 
@@ -130,7 +149,9 @@ How it compares:
 - A local part is compared with the shadcn part it stands in for: the same name, or the name a `shadcnNames` row pairs it with. `MenuItem` in `dropdown-menu` is compared with `DropdownMenuItem`.
 - The grain is one part, and for a cva function one variant value: `buttonVariants size=lg`, `buttonVariants base`. Tokens are counted, so a part that writes `flex` on its host and on an inner element must find it twice in shadcn's part. Order does not count, and neither does which element of the part a token is on.
 - A const that three parts name gives its tokens to all three.
-- A shadcn part with classes and no local part is printed as `NOT COMPARED` and does not fail K6. Part coverage judges it. A local part that stands in for no shadcn part fails on every token until a row records them.
+- A part gets the tokens of every name it imports, read as K2 reads them: a const, a table or a function of `src/lib`, of another folder under `src/ui`, or of any other file of the repo. Moving a class list to another file changes nothing in the comparison. So a part that writes the classes of another component has them counted against shadcn's part. shadcn's `InputGroupInput` renders its `Input`, whose classes are in `input.tsx`. t0's part writes `inputClasses` of `input` itself, and one `classDifferences` row of `input-group.meta.json` lists those tokens under `t0` with that reason. When `inputClasses` changes, the row no longer says exactly what differs and `input-group` fails until the row is updated.
+- A call of a cva function gives the calling part nothing when K6 compares that function as a part of its own: a function of the same folder, or of another folder that ports a shadcn name, such as `buttonVariants` of `button` called by `InputGroupButton`. A call of a cva function declared anywhere else gives the calling part every token of that function.
+- A shadcn part with classes and no local part is printed as `NOT COMPARED` and does not fail K6. Part coverage judges it. The line says why nothing is paired with it: no `shadcnNames` row names it, or its row holds more backticked names in one cell than in the other, so it pairs none. A row pairs names by position, so keep only the selector of the stand-in in backticks under `t0`. A shadcn part whose classes draw nothing, such as one `cn-*` name with no rule in the nova style, is not printed. A local part that stands in for no shadcn part fails on every token until a row records them.
 
 A failure names the part, the tokens only one side writes, and the row that would record them:
 
@@ -176,7 +197,7 @@ A token of shadcn's that the part writes as it is stays as it is: a native input
 
 A line that starts with `RECORDED` is a failure that was on `main` when K6 landed. `verification/class-fidelity/recorded.ts` lists them by component, and `verification/class-fidelity/findings/<name>.md` has them per part. The step passes while the component fails exactly as recorded, and fails on any other difference and on a recorded line that no longer happens. A component that is not listed must pass, so a new port is never added there. Never add a line to get a pass. When you fix a difference, delete or shorten its line in the same change.
 
-`--prove` changes every class token of the folder in turn, by writing `zz-` before it, and then drops it, in a copy of the source in memory. The step must fail both times for each token, and it prints `PROVED n/n`.
+`--prove` changes every class token of the folder in turn, by writing `zz-` before it, and then drops it, in a copy of the source in memory. A token that a part imports is changed and dropped in the file that declares it. The step must fail both times for each token, and it prints `PROVED n/n`.
 
 ### Fail proofs
 
@@ -217,7 +238,7 @@ A K3 failure names the part, the combination and the difference: `Button [varian
 - `does not render: NG0…` in a K3 failure of a fork: the break removed something Angular needs to build the part. Pick a smaller break.
 - `the broken fork was NOT caught`: the rule cannot see that break. Strengthen the rule (add the attribute, the invariant or the model transition), or pick a break the property is about. Do not delete the proof.
 - K5 `HARNESS: the bridge did not say what "…" names`: the bridge answered a step in words the rule does not know. Report it with the message. The rule reads `names N components` and the ref in `Label (c3)` from ui-sdk's error text.
-- K2 `OUT OF STEP: cannot follow …`: a class position holds an expression the reader cannot follow. Write the classes as a literal, a `cn()` call, a const or a lookup table. Only if that is not possible, excuse it with the reason in `verification/class-tokens/allow/<name>.ts` (shapes in `verification/class-tokens/model.ts`).
+- K2 `OUT OF STEP: cannot follow …`: a class position holds an expression the reader cannot follow. Write the classes as a literal, a `cn()` call, a const or a lookup table. The same holds for an imported name: `names X of '<module>', which is not an export the check finds` means the import leads to no const, table or function in a file of this repo, and the line names the file that holds the expression, which is the imported file when the expression is there. Only if that is not possible, excuse it with the reason in `verification/class-tokens/allow/<name>.ts` (shapes in `verification/class-tokens/model.ts`).
 - K1 `OUT OF STEP`, `cannot read the classes in <file>:<line>`: the K1 reader follows string literals, `cn(...)`, `a ? b : c`, `a && b`, top-level consts and `cva(...)`. It stops on any other way of writing a color class and never skips one. Rewrite the classes in a shape it follows. The table is in `verify-text-contrast` under "What the reader follows".
 - K1 `OUT OF STEP`, `puts a background on the part's ::before`, `on a child with data-slot="x"` or `cannot compute the relative color`: the K1 reader reads a background on a pseudo-element, a class a parent writes for a child, and a relative color in some forms only, and stops on the others. The forms are in `verify-text-contrast` under "Classes that color another element" and "Colors the reader computes".
 
@@ -267,7 +288,7 @@ Tool versions come from `pnpm-lock.yaml`. Nothing here needs a browser or the ne
 - Painted style, layout, positioning, collision, the top layer, scroll lock, real focus rings, CSS that hides, and frames inside an animation. jsdom has none of these. "Hidden" means the `hidden` attribute, `inert` or `aria-hidden="true"`.
 - K3: the first render only, and only the axes and attributes the contract lists.
 - K4: only states reachable with the listed steps from the one fixture. Pointer steps are clicks and hovers on listed elements, not drags or touch. Screen reader announcements are not read, only roles, names and states.
-- K2: classes an app passes in at run time, and whether a token's CSS is the CSS meant.
+- K2: classes an app passes in at run time, classes a package of `node_modules` writes, and whether a token's CSS is the CSS meant.
 - K6: the demo and the lab, which element inside a part a token is on, the order of tokens, a shadcn part with no local part, classes ui-sdk or the browser adds at run time, and whether a recorded reason is a good one. It compares tokens as text, so `pl-2` and `ps-2` differ and need a row.
 - K5: the first render only, so a control that shows after a click is checked only if the demo or the lab renders it closed in the page. It runs no action: the component's own agent test does. An entry that offers no action, such as a disabled control, is not asked what its name means. An element that no Angular template made has no directives, so it counts as plain.
 - Right to left, server rendering and hydration.

@@ -1,0 +1,128 @@
+[
+  {
+    "where": "button/button.ts ButtonStyle [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-sidebar over bg-sidebar over page",
+    "mode": "dark",
+    "palettes": 14,
+    "worst": 3.08,
+    "worstPalette": "mauve/lime"
+  },
+  {
+    "where": "button/button.ts ButtonStyle [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-sidebar over bg-sidebar over page",
+    "mode": "light",
+    "palettes": 70,
+    "worst": 3.38,
+    "worstPalette": "olive/green"
+  },
+  {
+    "where": "button/button.ts ButtonStyle [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-sidebar over page",
+    "mode": "dark",
+    "palettes": 14,
+    "worst": 3.08,
+    "worstPalette": "mauve/lime"
+  },
+  {
+    "where": "button/button.ts ButtonStyle [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-sidebar over page",
+    "mode": "light",
+    "palettes": 70,
+    "worst": 3.38,
+    "worstPalette": "olive/green"
+  },
+  {
+    "where": "button/button.ts ButtonStyle [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over page",
+    "mode": "dark",
+    "palettes": 14,
+    "worst": 2.98,
+    "worstPalette": "zinc/lime"
+  },
+  {
+    "where": "button/button.ts ButtonStyle [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over page",
+    "mode": "light",
+    "palettes": 77,
+    "worst": 3.35,
+    "worstPalette": "neutral/green"
+  },
+  {
+    "where": "sidebar/sidebar.ts SidebarTrigger [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-background over page",
+    "mode": "dark",
+    "palettes": 14,
+    "worst": 2.98,
+    "worstPalette": "zinc/lime"
+  },
+  {
+    "where": "sidebar/sidebar.ts SidebarTrigger [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-background over page",
+    "mode": "light",
+    "palettes": 77,
+    "worst": 3.35,
+    "worstPalette": "neutral/green"
+  },
+  {
+    "where": "sidebar/sidebar.ts SidebarTrigger [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-sidebar over bg-sidebar over page",
+    "mode": "dark",
+    "palettes": 14,
+    "worst": 3.08,
+    "worstPalette": "mauve/lime"
+  },
+  {
+    "where": "sidebar/sidebar.ts SidebarTrigger [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-sidebar over bg-sidebar over page",
+    "mode": "light",
+    "palettes": 70,
+    "worst": 3.38,
+    "worstPalette": "olive/green"
+  },
+  {
+    "where": "sidebar/sidebar.ts SidebarTrigger [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-sidebar over page",
+    "mode": "dark",
+    "palettes": 14,
+    "worst": 3.08,
+    "worstPalette": "mauve/lime"
+  },
+  {
+    "where": "sidebar/sidebar.ts SidebarTrigger [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-sidebar over page",
+    "mode": "light",
+    "palettes": 70,
+    "worst": 3.38,
+    "worstPalette": "olive/green"
+  },
+  {
+    "where": "sidebar/sidebar.ts SidebarTrigger [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over page",
+    "mode": "dark",
+    "palettes": 14,
+    "worst": 2.98,
+    "worstPalette": "zinc/lime"
+  },
+  {
+    "where": "sidebar/sidebar.ts SidebarTrigger [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over page",
+    "mode": "light",
+    "palettes": 77,
+    "worst": 3.35,
+    "worstPalette": "neutral/green"
+  }
+]

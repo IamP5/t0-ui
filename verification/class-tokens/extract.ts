@@ -6,21 +6,43 @@
 //   - `class` and `[class]` and `[class.x]` in a decorator's `host`;
 //   - `class`, `[class]`, `[class.x]`, `[ngClass]` and any attribute or input whose name ends in
 //     `class` or `className`, in an inline template or a `templateUrl` file;
-//   - every const, member, function and lookup table that such a place names.
+//   - every const, member, function and lookup table that such a place names, in this file or in
+//     the file of the repo it is imported from, through any chain of imports and re-exports.
 // An expression in a class position that this file cannot follow is reported, never skipped.
+//
+// An imported name is one of two things. Its module is a file of this repo, by a relative path or
+// by an alias of tsconfig.json: then its declaration is read with the rules of a local name, and a
+// declaration that is not a class value (a class, a type, an enum) is reported. Or its module is a
+// package that node_modules holds: then it has no source token to read. A module that is neither
+// is reported.
 import * as ng from '@angular/compiler';
 import { dirname, join } from 'node:path';
 import ts from 'typescript';
 
+/** The class position that reached a token through an import. */
+export interface Via {
+  /** The file that was read, from the repo root. */
+  readonly file: string;
+  /** The line in `file` of the imported name. */
+  readonly line: number;
+  /** The imported name as `file` writes it. */
+  readonly name: string;
+}
+
 export interface Token {
-  /** The file the token is written in, from the repo root. A `templateUrl` file differs from the owner. */
+  /**
+   * The file the token is written in, from the repo root. It differs from the file that was read
+   * for a `templateUrl` file and for a token that an import reached.
+   */
   readonly file: string;
   readonly token: string;
   /** Offset of the token in `file`, or -1 when the string has escapes and the offset is not known. */
   readonly start: number;
   readonly line: number;
-  /** The const, member or template the token belongs to. */
+  /** The const, member or template the token belongs to, in `file`. */
   readonly where: string;
+  /** Set when the file that was read reaches the token through an import. */
+  readonly via?: Via;
 }
 
 export interface Unread {
@@ -36,6 +58,8 @@ export interface Loose {
   readonly file: string;
   readonly line: number;
   readonly text: string;
+  /** `file:offset` of the string, the form of `Extracted.reached`. */
+  readonly key: string;
 }
 
 export interface Extracted {
@@ -44,6 +68,17 @@ export interface Extracted {
   readonly positions: number;
   readonly unread: readonly Unread[];
   readonly loose: readonly Loose[];
+  /** `file:offset` of every string a class position reached, also in a file an import led to. */
+  readonly reached: readonly string[];
+}
+
+export interface Options {
+  /**
+   * Whether a cva function declared in `file` is read on its own, so that a call of it from
+   * another file reads nothing, as a call of a cva function of the same file does. Left out, a
+   * call of an imported cva function reads every string of that function.
+   */
+  readonly cvaUnit?: (file: string) => boolean;
 }
 
 /** Reads a file by its path from the repo root. `undefined` when it does not exist. */
@@ -60,25 +95,121 @@ const isString = (node: ts.Node): node is ts.StringLiteral | ts.NoSubstitutionTe
 
 const lineIn = (text: string, offset: number) => text.slice(0, Math.max(0, offset)).split('\n').length;
 
-class Reader {
+/** What an import binds a name to: `name` is the export of `spec`, `default`, or `*` for a namespace. */
+interface Imported {
+  readonly spec: string;
+  readonly name: string;
+}
+
+interface Located {
+  readonly reader: Reader;
+  readonly node: ts.Node;
+}
+
+const isImported = (found: unknown): found is Imported => typeof found === 'object' && found !== null && 'spec' in found;
+const exportedAs = (node: ts.Node, name: string) => {
+  const modifiers = ts.canHaveModifiers(node) ? (ts.getModifiers(node) ?? []) : [];
+  if (!modifiers.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword)) return false;
+  return modifiers.some((modifier) => modifier.kind === ts.SyntaxKind.DefaultKeyword) === (name === 'default');
+};
+const isCva = (node: ts.Node) =>
+  ts.isVariableDeclaration(node) && !!node.initializer && ts.isCallExpression(node.initializer) && node.initializer.expression.getText() === 'cva';
+
+/** One walk: what it found, and every file it opened on the way. */
+class Run {
   readonly tokens: Token[] = [];
   readonly unread: Unread[] = [];
   positions = 0;
-  readonly #seen = new Set<string>();
-  readonly #walking = new Set<ts.Node>();
+  readonly seen = new Set<string>();
+  readonly walking = new Set<ts.Node>();
+  /** Set while the walk is inside a file that an import of the file being read led to. */
+  via: Via | undefined;
+  readonly #readers = new Map<string, Reader | undefined>();
+  #aliases: [pattern: string, targets: readonly string[]][] | undefined;
 
+  constructor(
+    readonly read: Read,
+    readonly options: Options = {},
+  ) {}
+
+  /** The reader of a `.ts` file of the repo, `undefined` when there is no such file. */
+  reader(file: string, parsed?: ts.SourceFile): Reader | undefined {
+    if (!this.#readers.has(file)) {
+      const text = parsed?.text ?? this.read(file);
+      const source = text === undefined ? undefined : (parsed ?? ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true));
+      this.#readers.set(file, source ? new Reader(file, source.text, this, source) : undefined);
+    }
+    return this.#readers.get(file);
+  }
+
+  /** The `paths` of tsconfig.json, each target as a path from the repo root. */
+  aliases(): readonly [pattern: string, targets: readonly string[]][] {
+    if (!this.#aliases) {
+      const text = this.read('tsconfig.json');
+      const config = text === undefined ? undefined : (ts.parseConfigFileTextToJson('tsconfig.json', text).config as { compilerOptions?: { baseUrl?: string; paths?: Record<string, string[]> } } | undefined);
+      const base = config?.compilerOptions?.baseUrl ?? '.';
+      this.#aliases = Object.entries(config?.compilerOptions?.paths ?? {}).map(([pattern, targets]) => [pattern, targets.map((target) => join(base, target))]);
+    }
+    return this.#aliases;
+  }
+
+  /**
+   * The file a module specifier names. `external`: a package of node_modules, or a module of Node.
+   * `undefined`: neither that nor a `.ts` file of the repo.
+   */
+  module(spec: string, from: string): Reader | 'external' | undefined {
+    const candidates: string[] = [];
+    if (spec.startsWith('.')) candidates.push(join(dirname(from), spec));
+    else {
+      for (const [pattern, targets] of this.aliases()) {
+        const star = pattern.indexOf('*');
+        if (star < 0) {
+          if (spec === pattern) candidates.push(...targets);
+          continue;
+        }
+        const [head, tail] = [pattern.slice(0, star), pattern.slice(star + 1)];
+        if (spec.length < head.length + tail.length || !spec.startsWith(head) || !spec.endsWith(tail)) continue;
+        const middle = spec.slice(head.length, spec.length - tail.length);
+        candidates.push(...targets.map((target) => target.replace('*', middle)));
+      }
+    }
+    if (candidates.length === 0) {
+      if (spec.startsWith('.')) return undefined;
+      if (spec.startsWith('node:')) return 'external';
+      const name = spec.split('/').slice(0, spec.startsWith('@') ? 2 : 1).join('/');
+      return this.read(`node_modules/${name}/package.json`) === undefined ? undefined : 'external';
+    }
+    for (const candidate of candidates) {
+      for (const path of [candidate, `${candidate}.ts`, `${candidate}/index.ts`]) {
+        if (!path.endsWith('.ts') || path.endsWith('.d.ts')) continue;
+        const reader = this.reader(path);
+        if (reader) return reader;
+      }
+    }
+    return undefined;
+  }
+}
+
+class Reader {
   constructor(
     readonly file: string,
     readonly text: string,
-    readonly read: Read,
+    readonly run: Run,
+    /** `undefined` for an `.html` file. */
+    readonly source?: ts.SourceFile,
   ) {}
+
+  get read(): Read {
+    return this.run.read;
+  }
 
   /** Splits `value` into tokens. `base` is the offset of `value` in `file`, when `raw` is its source text. */
   add(file: string, fileText: string, value: string, base: number, where: string, at: number): void {
     const key = `${file}:${base >= 0 ? base : `${at}:${value}`}`;
-    if (this.#seen.has(key)) return;
-    this.#seen.add(key);
-    this.positions++;
+    if (this.run.seen.has(key)) return;
+    this.run.seen.add(key);
+    this.run.positions++;
+    const via = this.run.via && this.run.via.file !== file ? { via: this.run.via } : {};
     const raw = base >= 0 ? fileText.slice(base, base + value.length) : '';
     let cursor = 0;
     for (const match of value.matchAll(/\S+/g)) {
@@ -90,12 +221,18 @@ class Reader {
           cursor = found + match[0].length;
         }
       }
-      this.tokens.push({ file, token: match[0], start, line: lineIn(fileText, start >= 0 ? start : at), where });
+      this.run.tokens.push({ file, token: match[0], start, line: lineIn(fileText, start >= 0 ? start : at), where, ...via });
     }
   }
 
   miss(file: string, fileText: string, at: number, text: string, why: string): void {
-    this.unread.push({ file, line: lineIn(fileText, at), text: text.replace(/\s+/g, ' ').slice(0, 120), why });
+    this.run.unread.push({ file, line: lineIn(fileText, at), text: text.replace(/\s+/g, ' ').slice(0, 120), why });
+  }
+
+  /** Reports `node` in the file it is written in, which is not this file when an import led here. */
+  missNode(node: ts.Node, why: string): void {
+    const source = node.getSourceFile();
+    this.miss(source.fileName, source.text, node.getStart(), node.getText(), why);
   }
 
   // ---- TypeScript ------------------------------------------------------------------------
@@ -119,7 +256,7 @@ class Reader {
   }
 
   /** What a name means where it is used: a local or top-level declaration, a parameter, or an import. */
-  resolve(name: string, from: ts.Node): ts.Node | 'runtime' | 'import' | undefined {
+  resolve(name: string, from: ts.Node): ts.Node | 'runtime' | Imported | undefined {
     for (let scope: ts.Node | undefined = from; scope; scope = scope.parent) {
       if (ts.isFunctionLike(scope)) {
         for (const parameter of scope.parameters) {
@@ -139,14 +276,77 @@ class Reader {
         if (ts.isImportDeclaration(statement)) {
           const clause = statement.importClause;
           const bindings = clause?.namedBindings;
-          if (clause?.name?.text === name) return 'import';
-          if (bindings && ts.isNamespaceImport(bindings) && bindings.name.text === name) return 'import';
-          if (bindings && ts.isNamedImports(bindings) && bindings.elements.some((e) => e.name.text === name))
-            return 'import';
+          const spec = (statement.moduleSpecifier as ts.StringLiteral).text;
+          if (clause?.name?.text === name) return { spec, name: 'default' };
+          if (bindings && ts.isNamespaceImport(bindings) && bindings.name.text === name) return { spec, name: '*' };
+          const element = bindings && ts.isNamedImports(bindings) ? bindings.elements.find((e) => e.name.text === name) : undefined;
+          if (element) return { spec, name: (element.propertyName ?? element.name).text };
         }
       }
     }
     return undefined;
+  }
+
+  /**
+   * The declaration this file exports as `name`, through any chain of re-exports. `external` when
+   * the chain ends in a package. `undefined` when the name is not found.
+   */
+  exported(name: string, hops: Set<string>): Located | 'external' | undefined {
+    const key = `${this.file}#${name}`;
+    if (!this.source || hops.has(key)) return undefined;
+    hops.add(key);
+    const stars: string[] = [];
+    for (const statement of this.source.statements) {
+      if (ts.isVariableStatement(statement) && exportedAs(statement, name)) {
+        const found = statement.declarationList.declarations.find((declaration) => declaration.name.getText() === name);
+        if (found) return { reader: this, node: found };
+      }
+      const named = ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement) || ts.isInterfaceDeclaration(statement) || ts.isTypeAliasDeclaration(statement) || ts.isEnumDeclaration(statement);
+      if (named && exportedAs(statement, name) && (name === 'default' || statement.name?.text === name)) return { reader: this, node: statement };
+      if (ts.isExportAssignment(statement) && !statement.isExportEquals && name === 'default') return { reader: this, node: statement };
+      if (!ts.isExportDeclaration(statement)) continue;
+      const spec = statement.moduleSpecifier && isString(statement.moduleSpecifier) ? statement.moduleSpecifier.text : undefined;
+      if (!statement.exportClause) {
+        if (spec !== undefined) stars.push(spec);
+        continue;
+      }
+      if (!ts.isNamedExports(statement.exportClause)) continue;
+      const element = statement.exportClause.elements.find((entry) => entry.name.text === name);
+      if (!element) continue;
+      const local = (element.propertyName ?? element.name).text;
+      if (spec !== undefined) return this.locate({ spec, name: local }, hops);
+      const found = this.resolve(local, this.source);
+      if (isImported(found)) return this.locate(found, hops);
+      return found === undefined || found === 'runtime' ? undefined : { reader: this, node: found };
+    }
+    for (const spec of stars) {
+      const found = this.locate({ spec, name }, hops);
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  }
+
+  /** The declaration an import of this file names, with the reader of the file that holds it. */
+  locate(found: Imported, hops = new Set<string>()): Located | 'external' | undefined {
+    const target = this.run.module(found.spec, this.file);
+    return target === 'external' || target === undefined ? target : target.exported(found.name, hops);
+  }
+
+  /** Reads what an imported name is declared as, in its own file. `walk` gets the declaration. */
+  imported(found: Imported, origin: ts.Node, walk: (at: Located) => void): void {
+    const at = this.locate(found);
+    if (at === 'external') return; // A package has no source token to read.
+    if (at === undefined) {
+      const what = found.name === '*' ? 'the namespace' : found.name === 'default' ? 'the default export' : found.name;
+      return this.missNode(origin, `names ${what} of '${found.spec}', which is not an export the check finds in a file of this repo or in a package of node_modules`);
+    }
+    const outer = this.run.via;
+    this.run.via ??= { file: this.file, line: lineIn(this.text, origin.getStart()), name: origin.getText() };
+    try {
+      walk(at);
+    } finally {
+      this.run.via = outer;
+    }
   }
 
   member(owner: ts.ClassLikeDeclaration | undefined, name: string): ts.ClassElement | undefined {
@@ -155,18 +355,20 @@ class Reader {
 
   /** Follows a declaration a class position names. */
   declaration(target: ts.Node, origin: ts.Node): void {
-    if (this.#walking.has(target)) return;
-    this.#walking.add(target);
+    if (this.run.walking.has(target)) return;
+    this.run.walking.add(target);
     try {
       if (ts.isVariableDeclaration(target) || ts.isPropertyDeclaration(target)) {
         if (target.initializer) this.collect(target.initializer);
       } else if (ts.isFunctionLike(target)) {
         this.returns(target);
+      } else if (ts.isExportAssignment(target)) {
+        this.collect(target.expression);
       } else {
-        this.miss(this.file, this.text, origin.getStart(), origin.getText(), 'names a declaration that is not a const, a member or a function');
+        this.missNode(origin, 'names a declaration that is not a const, a member or a function');
       }
     } finally {
-      this.#walking.delete(target);
+      this.run.walking.delete(target);
     }
   }
 
@@ -189,20 +391,26 @@ class Reader {
       while (owner && !ts.isClassLike(owner)) owner = owner.parent;
       const found = this.member(owner as ts.ClassLikeDeclaration | undefined, node.name.text);
       if (found) return this.declaration(found, node);
-      return this.miss(this.file, this.text, node.getStart(), node.getText(), 'names a member this class does not declare');
+      return this.missNode(node, 'names a member this class does not declare');
     }
     if (ts.isIdentifier(node)) {
       if (node.text === 'undefined') return;
       const found = this.resolve(node.text, node);
-      if (found === 'runtime' || found === 'import') return;
+      if (found === 'runtime') return;
       if (found === undefined)
-        return this.miss(this.file, this.text, node.getStart(), node.getText(), 'names something this file does not declare');
+        return this.missNode(node, 'names something this file does not declare');
+      if (isImported(found)) {
+        return this.imported(found, node, (at) => {
+          // A call of a cva() result that is read on its own picks among the strings read there.
+          if (called && isCva(at.node) && this.run.options.cvaUnit?.(at.reader.file)) return;
+          at.reader.declaration(at.node, node);
+        });
+      }
       // A call of a local cva() result picks among the strings read where cva() is called.
-      const init = ts.isVariableDeclaration(found) ? found.initializer : undefined;
-      if (called && init && ts.isCallExpression(init) && init.expression.getText() === 'cva') return;
+      if (called && isCva(found)) return;
       return this.declaration(found, node);
     }
-    this.miss(this.file, this.text, node.getStart(), node.getText(), 'is an expression the check cannot follow');
+    this.missNode(node, 'is an expression the check cannot follow');
   }
 
   /** Walks an expression whose value is a class list. */
@@ -237,7 +445,7 @@ class Reader {
         return this.collect(node.right);
       }
       if (operator === ts.SyntaxKind.PlusToken)
-        return this.miss(this.file, this.text, node.getStart(), node.getText(), 'joins strings with +, so no whole token can be read. Pass the pieces to cn()');
+        return this.missNode(node, 'joins strings with +, so no whole token can be read. Pass the pieces to cn()');
       return; // A comparison gives a boolean, which cn() drops.
     }
     if (ts.isPrefixUnaryExpression(node) || ts.isNumericLiteral(node)) return;
@@ -258,7 +466,7 @@ class Reader {
         if (isString(member.name)) this.literal(member.name, this.whereOf(node));
         else if (ts.isIdentifier(member.name))
           this.add(this.file, this.text, member.name.text, member.name.getStart(), this.whereOf(node), member.name.getStart());
-        else this.miss(this.file, this.text, member.name.getStart(), member.name.getText(), 'is a computed class name');
+        else this.missNode(member.name, 'is a computed class name');
       }
       return;
     }
@@ -286,16 +494,27 @@ class Reader {
   /** `SIZES[size]` and `SIZES.sm`: every value of the table can be the class list. */
   table(target: ts.Expression, origin: ts.Expression): void {
     const found = ts.isIdentifier(target) ? this.resolve(target.text, target) : undefined;
-    if (found === 'import' || found === 'runtime') return;
+    if (found === 'runtime') return;
+    if (isImported(found)) {
+      // `ns.NAME` of `import * as ns` is the export NAME, not a table.
+      if (found.name === '*' && ts.isPropertyAccessExpression(origin))
+        return this.imported({ spec: found.spec, name: origin.name.text }, origin, (at) => at.reader.declaration(at.node, origin));
+      return this.imported(found, origin, (at) => at.reader.values(at.node, origin));
+    }
+    this.values(found, origin);
+  }
+
+  /** Every value of the table that `found` declares. `origin` is the expression that reads it. */
+  values(found: ts.Node | undefined, origin: ts.Expression): void {
     const init = found && ts.isVariableDeclaration(found) ? found.initializer : undefined;
     // `{…} as const satisfies T` and `{…} satisfies T as const` wrap the object twice.
     let object = init;
     while (object && (ts.isAsExpression(object) || ts.isSatisfiesExpression(object))) object = object.expression;
     if (!object || !ts.isObjectLiteralExpression(object))
-      return this.miss(this.file, this.text, origin.getStart(), origin.getText(), 'reads a property of something that is not a top-level object of class strings');
+      return this.missNode(origin, 'reads a property of something that is not a top-level object of class strings');
     for (const member of object.properties) {
       if (ts.isPropertyAssignment(member)) this.collect(member.initializer);
-      else this.miss(this.file, this.text, member.getStart(), member.getText(), 'is not a plain property of a class table');
+      else this.missNode(member, 'is not a plain property of a class table');
     }
   }
 
@@ -304,19 +523,19 @@ class Reader {
     if (base) this.collect(base);
     if (!config) return;
     if (!ts.isObjectLiteralExpression(config))
-      return this.miss(this.file, this.text, config.getStart(), config.getText(), 'is a cva config that is not an object literal');
+      return this.missNode(config, 'is a cva config that is not an object literal');
     for (const member of config.properties) {
       if (!ts.isPropertyAssignment(member)) continue;
       const key = member.name.getText();
       if (key === 'variants' && ts.isObjectLiteralExpression(member.initializer)) {
         for (const axis of member.initializer.properties) {
           if (!ts.isPropertyAssignment(axis) || !ts.isObjectLiteralExpression(axis.initializer)) {
-            this.miss(this.file, this.text, axis.getStart(), axis.getText(), 'is a cva variant axis that is not an object literal');
+            this.missNode(axis, 'is a cva variant axis that is not an object literal');
             continue;
           }
           for (const value of axis.initializer.properties) {
             if (ts.isPropertyAssignment(value)) this.collect(value.initializer);
-            else this.miss(this.file, this.text, value.getStart(), value.getText(), 'is not a plain cva variant value');
+            else this.missNode(value, 'is not a plain cva variant value');
           }
         }
       } else if (key === 'compoundVariants' && ts.isArrayLiteralExpression(member.initializer)) {
@@ -336,8 +555,9 @@ class Reader {
     const found: Loose[] = [];
     const visit = (node: ts.Node): void => {
       if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isTypeNode(node)) return;
-      if (isString(node) && !skip.has(node) && !this.#seen.has(`${this.file}:${node.getStart() + 1}`))
-        found.push({ file: this.file, line: lineIn(this.text, node.getStart()), text: node.text });
+      const key = `${this.file}:${node.getStart() + 1}`;
+      if (isString(node) && !skip.has(node) && !this.run.seen.has(key))
+        found.push({ file: this.file, line: lineIn(this.text, node.getStart()), text: node.text, key });
       node.forEachChild(visit);
     };
     visit(source);
@@ -495,7 +715,7 @@ class Reader {
             continue;
           }
           if (!isString(binding.initializer)) {
-            this.miss(this.file, this.text, binding.getStart(), binding.getText(), 'is a host class binding that is not one string');
+            this.missNode(binding, 'is a host class binding that is not one string');
             continue;
           }
           skip.add(binding.initializer);
@@ -508,7 +728,7 @@ class Reader {
           const parsed = ng.parseTemplate(wrapped, this.file);
           const input = (parsed.nodes[0] as ng.TmplAstElement | undefined)?.inputs?.[0];
           if (parsed.errors?.length || !input) {
-            this.miss(this.file, this.text, binding.getStart(), binding.getText(), 'is a host class binding that does not parse');
+            this.missNode(binding, 'is a host class binding that does not parse');
             continue;
           }
           this.expression(input.value, this.file, this.text, base >= 0 ? base - HOST_PREFIX.length : -1, owner, `host of ${name}`, binding.getStart());
@@ -542,17 +762,18 @@ export function ownerOf(path: string, read: Read): string | undefined {
 }
 
 /** Every class token of one source file. `path` is from the repo root. */
-export function extract(path: string, read: Read): Extracted {
+export function extract(path: string, read: Read, options: Options = {}): Extracted {
   const text = read(path);
   if (text === undefined) throw new Error(`${path} does not exist.`);
-  const reader = new Reader(path, text, read);
+  const run = new Run(read, options);
 
   if (path.endsWith('.html')) {
-    reader.template(text, path, text, 0, undefined, 'the template', 0);
-    return { tokens: reader.tokens, positions: reader.positions, unread: reader.unread, loose: [] };
+    new Reader(path, text, run).template(text, path, text, 0, undefined, 'the template', 0);
+    return { tokens: run.tokens, positions: run.positions, unread: run.unread, loose: [], reached: [...run.seen] };
   }
 
   const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+  const reader = run.reader(path, source)!;
   const skip = new Set<ts.Node>();
   const visit = (node: ts.Node): void => {
     if (ts.isImportDeclaration(node)) return;
@@ -571,12 +792,7 @@ export function extract(path: string, read: Read): Extracted {
     node.forEachChild(visit);
   };
   visit(source);
-  return {
-    tokens: reader.tokens,
-    positions: reader.positions,
-    unread: reader.unread,
-    loose: reader.loose(source, skip),
-  };
+  return { tokens: run.tokens, positions: run.positions, unread: run.unread, loose: reader.loose(source, skip), reached: [...run.seen] };
 }
 
 /** The class tokens one part of a file reaches, for K6. K2 does not use this. */
@@ -586,7 +802,8 @@ export interface Unit {
   readonly kind: 'part' | 'cva' | 'loose';
   /**
    * A part and a loose unit have one segment, `''`. A cva function has `base`, one `axis=value` per
-   * variant value, and `compound`. A token that two parts reach through a shared const is in both.
+   * variant value, and `compound`. A token that two parts reach through a shared const is in both,
+   * and so is a token of a const in another file that a part imports: `Token.file` says where.
    */
   readonly segments: Readonly<Record<string, readonly Token[]>>;
 }
@@ -596,15 +813,15 @@ export interface Unit {
  * read on its own, so a const that three parts name gives its tokens to all three. `extract` reads
  * the same tokens once each, and K2 keeps using that.
  */
-export function extractUnits(path: string, read: Read): Unit[] {
+export function extractUnits(path: string, read: Read, options: Options = {}): Unit[] {
   const text = read(path);
   if (text === undefined) throw new Error(`${path} does not exist.`);
   const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
   const units: Unit[] = [];
   const tokensOf = (walk: (reader: Reader) => void): Token[] => {
-    const reader = new Reader(path, text, read);
-    walk(reader);
-    return reader.tokens;
+    const run = new Run(read, options);
+    walk(run.reader(path, source)!);
+    return run.tokens;
   };
   const calls = (reader: Reader, node: ts.Node): void => {
     if (ts.isCallExpression(node)) {
@@ -667,7 +884,7 @@ export function extractUnits(path: string, read: Read): Unit[] {
   const key = (token: Token) => `${token.file}:${token.start >= 0 ? token.start : `${token.line}:${token.token}`}`;
   const reached = new Set(units.flatMap((unit) => Object.values(unit.segments).flat()).map(key));
   const loose = new Map<string, Token[]>();
-  for (const token of extract(path, read).tokens) {
+  for (const token of extract(path, read, options).tokens) {
     if (reached.has(key(token))) continue;
     loose.set(token.where, [...(loose.get(token.where) ?? []), token]);
   }

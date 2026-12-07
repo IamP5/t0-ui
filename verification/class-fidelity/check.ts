@@ -17,7 +17,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { CLASSES_PATH, type ShadcnClasses, type ShadcnPart } from '../../scripts/gen-shadcn-classes';
-import { portedBy, readLocals, readMap, standIn, type LocalComponent } from '../../scripts/verify';
+import { backticked, portedBy, readLocals, readMap, standIn, type LocalComponent } from '../../scripts/verify';
 import { extractUnits, type Read, type Token, type Unit } from '../class-tokens/extract';
 import { compare, label, type Comparison, type Row } from './compare';
 import { HOUSE } from './house';
@@ -66,12 +66,36 @@ export interface Checked {
   readonly tokens: readonly Token[];
   /** The names of shadcn's parts. */
   readonly shadcnParts: ReadonlySet<string>;
+  /** For a shadcn part that is not compared: why its `shadcnNames` row pairs it with no local part. */
+  readonly unpaired: Readonly<Record<string, string>>;
+}
+
+/**
+ * Why the `shadcnNames` row that names `part` gives it no stand-in, `undefined` when no row names
+ * it. A row pairs names by position, so it pairs none unless both cells hold the same number.
+ */
+export function unpairedBy(part: string, local: LocalComponent, names: ReadonlySet<string>): string | undefined {
+  const row = local.names.find((entry) => backticked(entry.shadcn).includes(part));
+  if (!row) return undefined;
+  const [from, to] = [backticked(row.shadcn), backticked(row.t0)];
+  const quoted = (list: readonly string[]) => list.map((name) => `\`${name}\``).join(', ') || 'none';
+  if (from.length !== to.length)
+    return `Its shadcnNames row has ${from.length} ${from.length === 1 ? 'name' : 'names'} in backticks under "shadcn" (${quoted(from)}) and ${to.length} under "t0" (${quoted(to)}). A row pairs the names by position, so it pairs none unless both cells hold the same number. Keep the selector of the stand-in in backticks under "t0" and write the rest without backticks.`;
+  const stand = to[from.indexOf(part)]!.replace(/^t0(?=[A-Z])/, '');
+  return names.has(stand) ? undefined : `Its shadcnNames row pairs it with \`${stand}\`, and no part or cva function of the folder has that name.`;
 }
 
 /** Compares one folder with shadcn. `read` gives each file by its path from the repo root. */
 export function checkFolder(folder: string, context: Context, read: Read = fromDisk): Checked {
   const ported = context.ported(folder);
-  const units: Unit[] = sources(folder).flatMap((path) => extractUnits(path, read));
+  // A cva function of this folder, or of a folder that K6 compares with shadcn, is compared as a
+  // part of its own, so a call of it gives the calling part nothing. A call of any other imported
+  // cva function gives the calling part every token of that function.
+  const cvaUnit = (file: string) => {
+    const owner = new RegExp(`^${UI_DIR}/([^/]+)/[^/]+\\.ts$`).exec(file)?.[1];
+    return owner !== undefined && (owner === folder || context.ported(owner).length > 0);
+  };
+  const units: Unit[] = sources(folder).flatMap((path) => extractUnits(path, read, { cvaUnit }));
   const seen = new Set<string>();
   const tokens = units
     .flatMap((unit) => Object.values(unit.segments).flat())
@@ -85,7 +109,8 @@ export function checkFolder(folder: string, context: Context, read: Read = fromD
   const meta = read(`${UI_DIR}/${folder}/${folder}.meta.json`);
   const rows = meta === undefined ? undefined : (JSON.parse(meta) as { classDifferences?: unknown }).classDifferences;
   const comparison = compare({ parts, rules: context.classes.rules, units, standIn: (name) => standIn(name, local, names), rows });
-  return { folder, ported, comparison, tokens, shadcnParts: new Set(Object.keys(parts)) };
+  const unpaired = Object.fromEntries(comparison.uncompared.flatMap((name) => [[name, unpairedBy(name, local, names)] as const].filter((entry): entry is readonly [string, string] => entry[1] !== undefined)));
+  return { folder, ported, comparison, tokens, shadcnParts: new Set(Object.keys(parts)), unpaired };
 }
 
 export interface Verdict {
@@ -130,11 +155,13 @@ function report(checked: Checked, whole: boolean): Outcome {
   }
   const result = verdict(folder, comparison.findings);
   const count = `${tokens.length} class tokens in ${comparison.segments.length} parts and variant values of ${folder}`;
-  if (comparison.uncompared.length)
+  for (const name of comparison.uncompared) {
     console.log(
-      `NOT COMPARED: ${comparison.uncompared.join(', ')} of shadcn ${ported.join(', ')} ${comparison.uncompared.length > 1 ? 'write' : 'writes'} classes and ${comparison.uncompared.length > 1 ? 'have' : 'has'} no local part to compare with. ` +
-        `If a local part stands in for it, pair the two names in one shadcnNames row of ${folder}.meta.json, as "\`${comparison.uncompared[0]}\`" and "\`t0<its local part>\`".`,
+      `NOT COMPARED: ${name} of shadcn ${ported.join(', ')} writes classes and no local part is compared with it. This does not fail K6: part coverage judges a missing part. ` +
+        (checked.unpaired[name] ??
+          `No shadcnNames row of ${folder}.meta.json names it. If a local part stands in for it, add a row with "\`${name}\`" under "shadcn" and "\`t0<its local part>\`" under "t0".`),
     );
+  }
   if (result.outcome === 'FAIL') {
     console.log(`FAIL: ${folder}: ${result.failures.length} ${result.failures.length > 1 ? 'differences' : 'difference'} from shadcn ${ported.join(', ')} that nothing accounts for.`);
     for (const failure of result.failures) console.log(`  ${failure}`);
