@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
 import {
@@ -130,6 +130,19 @@ describe('InputGroup', () => {
     const end = screen.getByText('USD');
     expect(end).toHaveAttribute('data-align', 'block-end');
     expect(end).toHaveClass('order-last', 'w-full');
+  });
+
+  it('marks each addon as a group, as shadcn does, and leaves the group itself without a role', async () => {
+    const { container } = await render(
+      `<div t0InputGroup>
+         <div t0InputGroupAddon><span t0InputGroupText>https://</span></div>
+         <input t0InputGroupInput aria-label="Website" />
+         <div t0InputGroupAddon align="inline-end"><button t0InputGroupButton>Copy</button></div>
+       </div>`,
+      { imports },
+    );
+    expect(within(container).getAllByRole('group')).toEqual([...container.querySelectorAll('[data-slot="input-group-addon"]')]);
+    expect(container.querySelector('[data-slot="input-group"]')).not.toHaveAttribute('role');
   });
 
   it('lets a user class win on every part', async () => {
