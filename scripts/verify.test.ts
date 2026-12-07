@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest';
 
 import type { ShadcnComponent } from './gen-shadcn-map';
 import {
+  K1_LINES,
+  K1_STALE,
   backticked,
+  checkVerdict,
   cover,
   coverLine,
   folderFor,
@@ -185,6 +188,35 @@ describe('rule kinds', () => {
       { file: '/a.spec.ts', title: 'plain', status: 'failed', failure: 'boom', rule: undefined },
       { file: '/b.spec.ts', title: '(the file did not load)', status: 'failed', failure: 'SyntaxError' },
     ]);
+  });
+});
+
+describe('K1 step', () => {
+  const head = 'text-contrast (tooltip only): 4 text-on-surface pairs, 504 measurements over 126 palettes in light and dark.';
+  const last = 'PASS: every pair reaches 4.5:1.';
+  const stale = [
+    'SOURCES CHANGED since these models were last confirmed (2):',
+    '  verification/text-contrast/model/tooltip.ts: now 9d365ea91c13, confirmed d3389cf5870b at 1ac6e12',
+    '  ENGINE_CONFIRMED in verification/text-contrast/model.ts: now aaaa, confirmed bbbb at 1ac6e12',
+  ];
+  const run = (lines: string[]) => checkVerdict({ code: 0, out: lines.join('\n') }, K1_LINES, false, K1_STALE);
+
+  it('shows each model whose sources changed since it was confirmed, and still passes', () => {
+    const verdict = run([head, 'Covered sources fingerprint: 9d365ea91c13', ...stale, '', '  an indented line of a later section', last]);
+    // The verify-text-contrast skill: the line is about sync and does not change the exit code.
+    expect(verdict.outcome).toBe('PASS');
+    expect(verdict.lines).toEqual([head, ...stale, K1_STALE.note]);
+  });
+
+  it('prints no note when every model matches its sources', () => {
+    const fresh = 'Every covered source matches the fingerprint its model was confirmed against.';
+    expect(run([head, fresh, '', 'UNCHANGED: nothing below 4.5:1.'])).toEqual({ outcome: 'PASS', lines: [head, fresh, 'UNCHANGED: nothing below 4.5:1.'] });
+  });
+
+  it('keeps the changed sources in a failure too, since a failed check prints its whole tail', () => {
+    const verdict = checkVerdict({ code: 1, out: [head, ...stale, 'NEW: 1 pair below 4.5:1'].join('\n') }, K1_LINES, false, K1_STALE);
+    expect(verdict.outcome).toBe('FAIL');
+    expect(verdict.lines).toEqual(expect.arrayContaining(stale));
   });
 });
 

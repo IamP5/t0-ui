@@ -317,7 +317,7 @@ export function judgeK5(folder: string, tests: readonly Reported[], interactive:
 
 // ---- Steps -----------------------------------------------------------------------------------
 
-interface StepResult {
+export interface StepResult {
   readonly name: string;
   readonly outcome: Outcome;
   readonly seconds: number;
@@ -359,17 +359,61 @@ async function step(name: string, body: () => Omit<StepResult, 'name' | 'seconds
 
 const skip = (name: string, why: string) => step(name, () => ({ outcome: 'SKIP', lines: [why] }));
 
-/** A check that prints its own verdict and exits 0, 1 or 2: K1 and K2. */
-function check(script: string, args: readonly string[], keep: RegExp, needsProof: boolean): Omit<StepResult, 'name' | 'seconds'> {
-  const { code, out } = exec('tsx', [script, ...args]);
+/** Lines of a check's output that a passing step prints with the indented lines under them. */
+export interface Block {
+  readonly heading: RegExp;
+  /** Printed after the block, to say what it means for the verdict. */
+  readonly note: string;
+}
+
+/**
+ * The lines of a check's output that a passing step prints: each line `keep` matches, and each
+ * line `block.heading` matches with the indented lines that follow it.
+ */
+export function keptLines(out: string, keep: RegExp, block?: Block): string[] {
+  const kept: string[] = [];
+  let under = false;
+  for (const line of out.split('\n')) {
+    const heads = block?.heading.test(line) ?? false;
+    if (under && !heads && !/^\s+\S/.test(line)) {
+      under = false;
+      kept.push(block!.note);
+    }
+    under ||= heads;
+    if (under) kept.push(heads ? line.trim() : line.trimEnd());
+    else if (keep.test(line)) kept.push(line.trim());
+  }
+  if (under) kept.push(block!.note);
+  return kept;
+}
+
+/** The verdict of a check that prints its own and exits 0, 1 or 2: K1 and K2. */
+export function checkVerdict(
+  { code, out }: { readonly code: number; readonly out: string },
+  keep: RegExp,
+  needsProof: boolean,
+  block?: Block,
+): Omit<StepResult, 'name' | 'seconds'> {
   if (code !== 0) return { outcome: code === 1 ? 'FAIL' : 'OUT OF STEP', lines: tail(out) };
   const proved = /PROVED (\d+)\/(\d+)/.exec(out);
   if (needsProof && (!proved || proved[2] === '0'))
     return { outcome: 'FAIL', lines: [...tail(out, 5), 'No break was tried, so this rule kind has no fail proof for the component.'] };
-  return { outcome: 'PASS', lines: out.split('\n').filter((line) => keep.test(line)).map((line) => line.trim()) };
+  return { outcome: 'PASS', lines: keptLines(out, keep, block) };
 }
 
-const K1_LINES = /^(text-contrast|UNCHANGED|PROVED|Every covered source)/;
+const check = (script: string, args: readonly string[], keep: RegExp, needsProof: boolean, block?: Block) =>
+  checkVerdict(exec('tsx', [script, ...args]), keep, needsProof, block);
+
+export const K1_LINES = /^(text-contrast|UNCHANGED|PROVED|Every covered source)/;
+/**
+ * A model whose sources changed since someone last read it against them. verify-text-contrast says
+ * this line is about sync and does not change the exit code: the class strings and the palettes are
+ * read fresh on every run. So the step passes, and it shows which hand-written models to re-read.
+ */
+export const K1_STALE: Block = {
+  heading: /^SOURCES CHANGED/,
+  note: 'Not a failure: the colors above were read from the sources as they are now. Re-read each model listed against its sources, as the sync point of the verify-text-contrast skill says, then move its `confirmed` forward.',
+};
 const K2_LINES = /^\s*(PASS|Scope|Not covered|PROVED)/;
 
 interface TestRun {
@@ -484,7 +528,7 @@ async function verifyOne(asked: string, prove: boolean): Promise<number> {
   const only = ['--only', folder];
 
   if (required.includes('K1') || hasModel) {
-    results.push(await step('K1 text contrast', () => check(K1_CHECK, only, K1_LINES, false)));
+    results.push(await step('K1 text contrast', () => check(K1_CHECK, only, K1_LINES, false, K1_STALE)));
     if (prove) results.push(await step('K1 fail proofs', () => check(K1_CHECK, ['--prove', ...only], K1_LINES, true)));
   } else results.push(await skip('K1 text contrast', `the shadcn map asks ${folder} for ${required.join(', ')} only, and it has no model.`));
 
@@ -626,7 +670,7 @@ async function verifyAll(prove: boolean, expectAll: boolean): Promise<number> {
   console.log(`verify everything${prove ? ' --prove' : ''}${expectAll ? ' --expect-all' : ''}: ${locals.length} components under ${UI_DIR}, ${names.length} shadcn names\n`);
   const results: StepResult[] = [];
 
-  results.push(await step('K1 text contrast', () => check(K1_CHECK, [], K1_LINES, false)));
+  results.push(await step('K1 text contrast', () => check(K1_CHECK, [], K1_LINES, false, K1_STALE)));
   if (prove) results.push(await step('K1 fail proofs', () => check(K1_CHECK, ['--prove'], K1_LINES, true)));
   results.push(await step('K2 class tokens', () => check(K2_CHECK, [], K2_LINES, false)));
   if (prove) results.push(await step('K2 fail proofs', () => check(K2_CHECK, ['--prove'], K2_LINES, true)));
