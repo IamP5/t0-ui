@@ -100,7 +100,7 @@ const tabParts = ({ disabled = false, selected, userClass }: TabInputs): PartCon
       'data-disabled': disabled ? '' : null,
       'data-orientation': 'horizontal',
     },
-    classes: ['text-foreground/60', 'data-selected:text-foreground', 'focus-visible:outline-ring', 'has-data-[icon=inline-start]:pl-1', userClass ?? 'px-1.5'],
+    classes: ['text-foreground/60', 'transition-all', 'data-[selected]:text-foreground', 'group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent', 'focus-visible:outline-ring', 'has-data-[icon=inline-start]:pl-1', userClass ?? 'px-1.5'],
     absent: userClass ? ['px-1.5'] : [],
   },
 ];

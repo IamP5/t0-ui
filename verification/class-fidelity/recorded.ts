@@ -55,11 +55,4 @@ export const RECORDED: Readonly<Record<string, readonly string[]>> = {
     "SelectContent: shadcn writes, t0 does not: data-[align-trigger=true]:animate-none",
     "SelectContent: t0 writes, shadcn does not: border-0 data-[align-trigger=true]:[--motion-duration:0s] data-[align-trigger=true]:[--motion-exit-duration:0s] p-0",
   ],
-  tabs: [
-    "tabsListVariants base: shadcn writes, t0 does not: data-[variant=line]:rounded-none group-data-[orientation=horizontal]/tabs:h-8 group-data-[orientation=vertical]/tabs:flex-col group-data-[orientation=vertical]/tabs:h-fit",
-    "tabsListVariants base: t0 writes, shadcn does not: data-[orientation=horizontal]:h-8 data-[orientation=vertical]:flex-col data-[orientation=vertical]:h-fit isolate relative",
-    "tabsListVariants variant=line: t0 writes, shadcn does not: rounded-none",
-    "TabsTrigger: shadcn writes, t0 does not: after:absolute after:bg-foreground after:opacity-0 after:transition-opacity dark:data-[selected]:bg-input/30 dark:data-[selected]:border-input dark:data-[selected]:text-foreground dark:group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent dark:group-data-[variant=line]/tabs-list:data-[selected]:border-transparent data-[selected]:bg-background data-[selected]:text-foreground group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[selected]:after:opacity-100 group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent group-data-[variant=line]/tabs-list:data-[selected]:shadow-none group-data-[variant=line]/tabs-list:data-active:shadow-none transition-all",
-    "TabsTrigger: t0 writes, shadcn does not: dark:data-selected:text-foreground data-selected:text-foreground duration-motion-effects ease-motion-effects transition-colors",
-  ],
 };
