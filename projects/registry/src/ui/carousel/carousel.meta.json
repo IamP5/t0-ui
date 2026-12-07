@@ -1,0 +1,14 @@
+{
+  "title": "Carousel",
+  "description": "Slides that page with native scrolling, arrow keys, and previous and next buttons.",
+  "shadcnNames": [
+    {
+      "shadcn": "`CarouselContent`",
+      "t0": "`t0CarouselViewport`"
+    },
+    {
+      "shadcn": "`<CarouselContent className>`",
+      "t0": "`contentClass` on `t0CarouselViewport`. The element you write is the scrolling viewport, and the part draws the row of slides inside it. `class` lands on the viewport, and `contentClass` on the row, where shadcn's `className` goes"
+    }
+  ]
+}
