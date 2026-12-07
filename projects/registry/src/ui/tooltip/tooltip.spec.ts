@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/angular';
+import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
 import { settle } from '@ui-sdk/core/testing';
@@ -49,6 +49,32 @@ describe('Tooltip', () => {
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Share' })).toHaveFocus();
+  });
+
+  it('opens under the pointer with no delay, and waits when `delay` is bound', async () => {
+    const user = userEvent.setup();
+    await render(
+      `<ng-container t0Tooltip>
+         <button t0TooltipTrigger>Share</button>
+         <div t0TooltipContent>Anyone with the link can view</div>
+       </ng-container>
+       <ng-container t0Tooltip [delay]="150">
+         <button t0TooltipTrigger>Export</button>
+         <div t0TooltipContent>Download a copy</div>
+       </ng-container>`,
+      { imports },
+    );
+    await user.hover(screen.getByRole('button', { name: 'Share' }));
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Anyone with the link can view');
+
+    // Leave, and let ui-sdk forget the first tooltip: for 400ms after one closes, the next opens at once.
+    await user.pointer({ target: document.body, coords: { clientX: 500, clientY: 500 } });
+    await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 450));
+
+    await user.hover(screen.getByRole('button', { name: 'Export' }));
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Download a copy');
   });
 
   it('animates with effects timing, carries an arrow, and lets a user class win', async () => {
