@@ -23,7 +23,7 @@
     }
   }
 
-  :where(.typeset *):not(:where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *, .typeset [data-slot], .typeset [data-slot] *)) {
+  :where(.typeset *:not(:where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *, .typeset [data-slot], .typeset [data-slot] *))) {
     /* Paragraphs. */
     &:where(p) {
       margin-block-start: var(--typeset-flow);
@@ -108,6 +108,9 @@
     &:where(strong, b) {
       font-weight: 600;
     }
+    &:where(:is(h1, h2, h3, h4) :is(strong, b)) {
+      font-weight: 600;
+    }
     &:where(mark) {
       background-color: color-mix(in oklab, oklch(0.86 0.17 95) 40%, transparent);
       color: inherit;
@@ -178,7 +181,10 @@
     &:where(li > p, li > ul, li > ol) {
       margin-block-start: 0.5em;
     }
-    &:where(ul > li, ol > li)::marker {
+    &:where(ul > li)::marker {
+      color: var(--typeset-muted);
+    }
+    &:where(ol > li)::marker {
       color: var(--typeset-muted);
     }
 
@@ -406,14 +412,14 @@
 
   /* Components (anything with data-slot) keep their own styles. One placed directly in
      the flow gets the same space above as a paragraph. */
-  :where(.typeset > [data-slot]):not(:where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *)) {
+  :where(.typeset > :where([data-slot]):not(:where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *))) {
     margin-block-start: var(--typeset-flow);
   }
 
   /* First child adds no space above. Last so it wins ties. */
-  :where(.typeset > :first-child):not(:where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *)),
-  :where(.typeset > :first-child > :first-child):not(:where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *)),
-  :where(.typeset :is(li, blockquote, td, th, dd, figure) > :first-child, .typeset figure > picture > img):not(:where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *)) {
+  :where(.typeset > :where(:first-child):not(:where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *))),
+  :where(.typeset > :where(:first-child) > :where(:first-child):not(:where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *))),
+  :where(.typeset :where(li > :first-child, blockquote > :first-child, td > :first-child, th > :first-child, dd > :first-child, figure > :first-child, figure > picture > img):not(:where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *))) {
     margin-block-start: 0;
   }
 }
