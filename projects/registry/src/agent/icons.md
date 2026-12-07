@@ -34,7 +34,7 @@ import { LucideChevronDown } from '@lucide/angular';
 - Import from `@lucide/angular` only, by name. Never `import * as`, never `lucide-angular` (the old package), never `provideLucideIcons` with string names. Each of those pulls in icons the file does not draw.
 - A part that already has a template keeps it and gains the `<svg>`. A part that was a directive with no template becomes a `@Component` with `<ng-content />` and the `<svg>`, as `AccordionTrigger` is today.
 - A structural directive goes on the same element: `<svg *uiMenuItemIndicator lucideCheck />`.
-- Use the `import` name in the map, not the name you would guess. 16 of the 90 rows were renamed by lucide: `Loader2Icon` is `LucideLoaderCircle`, `MoreHorizontalIcon` is `LucideEllipsis`, `CircleAlertIcon` is `LucideCircleExclamationPoint`. Those rows carry `renamedFrom`. The old class names still resolve as deprecated aliases, so a guess compiles and hides the drift.
+- Use the `import` name in the map, not the name you would guess. 30 of the 210 rows were renamed by lucide: `Loader2Icon` is `LucideLoaderCircle`, `MoreHorizontalIcon` is `LucideEllipsis`, `CircleAlertIcon` is `LucideCircleExclamationPoint`. Those rows carry `renamedFrom`. The old class names still resolve as deprecated aliases, so a guess compiles and hides the drift.
 
 For an icon picked at run time, import `LucideDynamicIcon` and pass the class, not a string: `<svg [lucideIcon]="item.icon" />` with `icon: LucideCopy` in the data. The one such call in the base is `blocks/preview/cards/icon-preview-grid.tsx`.
 
@@ -73,7 +73,7 @@ If your unit is the parity pass of one of these four, switch its icons to `@luci
 
 ## When the icon is not in the map
 
-The map holds the 90 names shadcn's ui-sdk base uses: 72 across `ui/` and `blocks/`, the rest in `examples/`, `components/` and `internal/`. For any other name:
+The map holds 210 names. 90 are the names shadcn's ui-sdk base uses: 72 across `ui/` and `blocks/`, and 18 only in the base's own `examples/`. The other 120 are names that only the docs examples of `apps/v4` import from `lucide-react`, under `examples/aria`, `examples/base` and `examples/radix`. For any other name:
 
 1. Strip `Icon`, add `Lucide`: `FooBarIcon` is `LucideFooBar`.
 2. Open `node_modules/@lucide/angular/types/lucide-angular.d.ts` and search for `LucideFooBar`. If the hit is `export declare const LucideFooBar: typeof LucideOther`, the icon was renamed, so use `LucideOther`. The attribute is in the class's `ɵɵComponentDeclaration<LucideOther, "svg[lucideOther]…">` line.
