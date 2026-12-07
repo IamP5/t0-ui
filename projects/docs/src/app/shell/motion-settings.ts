@@ -1,6 +1,6 @@
 import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
 // Not the '@t0/theme' barrel: it has no side-effect flag, so it put the palettes and both compilers, 44 kB, in the initial bundle.
-import { motionLevels, type MotionLevel } from '../../../../../packages/theme/src/motion/tokens';
+import { motionLevels, type MotionLevel } from '@t0/theme/motion/tokens';
 
 export interface MotionSettingsState {
   readonly level: MotionLevel;
