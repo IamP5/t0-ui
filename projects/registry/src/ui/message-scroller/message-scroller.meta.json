@@ -1,0 +1,66 @@
+{
+  "title": "Message Scroller",
+  "description": "A chat scroll container that opens saved transcripts at the end or the last turn, follows streamed responses, and jumps to any message.",
+  "shadcnNames": [
+    {
+      "shadcn": "`MessageScrollerViewport`",
+      "t0": "`t0ScrollAreaViewport`"
+    },
+    {
+      "shadcn": "`<MessageScrollerProvider autoScroll>`",
+      "t0": "`stickToEnd` on `t0MessageScroller`, the input of ui-sdk's scroll area"
+    },
+    {
+      "shadcn": "`useMessageScroller`",
+      "t0": "`inject(MessageScrollerProvider)`, or a template reference `#chat=\"t0MessageScrollerProvider\"`. It has `scrollToEnd`, `scrollToStart` and `scrollToMessage`"
+    },
+    {
+      "shadcn": "`useMessageScrollerScrollable`",
+      "t0": "The `scrollable()` signal of `MessageScrollerProvider`"
+    },
+    {
+      "shadcn": "`useMessageScrollerVisibility`",
+      "t0": "The `visibility()` signal of `MessageScrollerProvider`"
+    },
+    {
+      "shadcn": "`data-slot=\"message-scroller\"`, `\"message-scroller-viewport\"` and `\"message-scroller-button\"`",
+      "t0": "`data-slot=\"scroll-area\"`, `\"scroll-area-viewport\"` and `\"button\"`. These three parts are ui-sdk's scroll area and button, and keep its slot names"
+    },
+    {
+      "shadcn": "`scrollEdgeThreshold`, `scrollPreviousItemPeek`, `preserveScrollOnPrepend`",
+      "t0": "Not ported. ui-sdk's scroll area decides the edges, a new turn does not scroll to the top of the viewport with a peek of the turn before it, and rows added above the first one move the rows in view"
+    }
+  ],
+  "classDifferences": [
+    {
+      "part": "MessageScrollerViewport",
+      "shadcn": ["scroll-fade-b"],
+      "t0": ["[--scroll-fade-t-size:0px]", "scroll-fade-y"],
+      "reason": "The t0 stylesheet has scroll-fade-y and scroll-fade-x and no one-sided utility, so scroll-fade-b compiles to nothing. scroll-fade-y with a top size of zero draws the same fade at the bottom only"
+    },
+    {
+      "part": "MessageScrollerViewport",
+      "shadcn": [],
+      "t0": ["flex", "flex-col", "min-h-full"],
+      "reason": "ui-sdk's scroll area measures a content element inside its viewport. The viewport renders that element, and these classes let the log inside it fill the viewport as it does in shadcn"
+    },
+    {
+      "part": "MessageScrollerContent",
+      "shadcn": [],
+      "t0": ["grow"],
+      "reason": "The log sits in the flex column of ui-sdk's content element, so it grows to fill a viewport taller than its rows"
+    },
+    {
+      "part": "MessageScrollerButton",
+      "shadcn": [
+        "data-[active=false]:duration-400",
+        "data-[active=false]:ease-[cubic-bezier(0.7,0,0.84,0)]",
+        "data-[active=true]:ease-[cubic-bezier(0.23,1,0.32,1)]",
+        "duration-200",
+        "transition-[translate,scale,opacity]"
+      ],
+      "t0": [],
+      "reason": "House motion convention: durations and easings come from the motion tokens, and a button's transition is motion-press, which the Button look already carries. The button fades in and out with it"
+    }
+  ]
+}
