@@ -15,11 +15,11 @@ import {
   MenuSubContent,
   MenuSubTrigger,
   MenuTrigger,
-} from '@/components/ui/menu/menu';
+} from '@/components/ui/dropdown-menu/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip/tooltip';
 
 @Component({
-  selector: 'docs-menu-lab',
+  selector: 'docs-dropdown-menu-lab',
   imports: [
     Menu,
     MenuCheckboxItem,
@@ -89,7 +89,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
     </div>
   `,
 })
-export class MenuLab {
+export class DropdownMenuLab {
   protected readonly items = ['Edit', 'Duplicate', 'Archive', 'Move', 'Share', 'Delete'];
   protected last = '';
 }

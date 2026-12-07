@@ -110,7 +110,7 @@ If none holds, it is real. Tell the user, with the finding in words as above. Do
 
 ## Add a component
 
-1. Write `verification/text-contrast/model/<name>.ts`. Copy the nearest existing fragment: `model/badge.ts` for one part, `model/card.ts` for nested parts with a Button inside, `model/menu.ts` for parts shared by two roots, `model/switch.ts` for a component with no text.
+1. Write `verification/text-contrast/model/<name>.ts`. Copy the nearest existing fragment: `model/badge.ts` for one part, `model/card.ts` for nested parts with a Button inside, `model/dropdown-menu.ts` for parts shared by two roots, `model/switch.ts` for a component with no text.
 
    ```ts
    import { ANYWHERE, part, type Confirmed, type Mutation, type Root } from '../model';

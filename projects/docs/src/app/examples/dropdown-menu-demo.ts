@@ -9,10 +9,10 @@ import {
   MenuSeparator,
   MenuShortcut,
   MenuTrigger,
-} from '@/components/ui/menu/menu';
+} from '@/components/ui/dropdown-menu/dropdown-menu';
 
 @Component({
-  selector: 'docs-menu-demo',
+  selector: 'docs-dropdown-menu-demo',
   imports: [
     Menu,
     MenuContent,
@@ -43,6 +43,6 @@ import {
     <p class="text-sm text-muted-foreground">Last action: {{ last() || 'none' }}</p>
   `,
 })
-export class MenuDemo {
+export class DropdownMenuDemo {
   protected readonly last = signal('');
 }

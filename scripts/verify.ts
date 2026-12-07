@@ -90,8 +90,8 @@ function pairs(local: LocalComponent): [string, string][] {
 
 /**
  * The folder that ports the shadcn item `name`: the folder of that name, or else the one folder
- * whose meta.json names `name` in a `shadcnNames` row. `menu` ports `dropdown-menu` this way, as
- * data. Throws when two folders claim one name.
+ * whose meta.json names `name` in a `shadcnNames` row. Every folder now takes its shadcn name, so
+ * the second path is a fallback. Throws when two folders claim one name.
  */
 export function folderFor(name: string, locals: readonly LocalComponent[]): string | undefined {
   if (locals.some((local) => local.folder === name)) return name;

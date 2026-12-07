@@ -8,7 +8,7 @@ import {
   type Root,
 } from '../model';
 
-const FILE = 'menu/menu.ts';
+const FILE = 'dropdown-menu/dropdown-menu.ts';
 
 const items: readonly Part[] = [
   part(FILE, 'MenuItem', { children: [part(FILE, 'MenuShortcut')] }),
@@ -37,4 +37,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: 'a8786c3795d2', commit: '0ad40d3' };
+export const confirmed: Confirmed = { fingerprint: 'd29eb953cf2e', commit: '8569dee' };

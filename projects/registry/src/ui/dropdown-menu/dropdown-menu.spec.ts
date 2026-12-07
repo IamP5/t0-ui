@@ -18,7 +18,7 @@ import {
   MenuSubContent,
   MenuSubTrigger,
   MenuTrigger,
-} from './menu';
+} from './dropdown-menu';
 
 const imports = [
   Menu,

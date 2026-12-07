@@ -1,0 +1,13 @@
+{
+  "title": "Dropdown Menu",
+  "description": "A list of actions or options that opens from a trigger.",
+  "legacyPartNames": [
+    "MenuLabel"
+  ],
+  "shadcnNames": [
+    {
+      "shadcn": "`DropdownMenu`, `DropdownMenuItem`",
+      "t0": "`t0Menu`, `t0MenuItem`. The item and its file are named dropdown-menu, and the parts keep the ui-sdk Menu names"
+    }
+  ]
+}

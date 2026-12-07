@@ -12,7 +12,7 @@ pnpm exec tsx scripts/verify.ts <name>            # every rule of one component,
 pnpm exec tsx scripts/verify.ts <name> --prove    # also break it on purpose, about a second more
 ```
 
-`<name>` is the folder under `projects/registry/src/ui/`. A shadcn name whose port lives in another folder works too: `dropdown-menu` resolves to `menu` through `menu.meta.json`.
+`<name>` is the folder under `projects/registry/src/ui/`. The folder takes the shadcn name, and its parts keep the ui-sdk names: `dropdown-menu` exports `Menu` and `MenuItem`, and the `shadcnNames` row in `dropdown-menu.meta.json` maps shadcn's `DropdownMenu*` exports to them.
 
 "Formal" here means each rule checks every case in a stated scope, and its pass line says the scope and the bound. None of this is a proof or a model checker run on the TypeScript: no verifier runs on these sources, so the rules run the real parts.
 
