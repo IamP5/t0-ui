@@ -224,10 +224,53 @@ export interface ReaderMutation extends Mutation {
    * run that has the same roots and the unbroken source.
    */
   readonly roots?: readonly Root[];
-  /** Text that some pair of the broken copy must hold, as `where | text | on | mode`. */
+  /**
+   * Text that some pair of the broken copy must hold, as `where | text | on | mode`. Only the
+   * pairs of the case's own tree count: those of the fragment named after the folder of `file`,
+   * whose roots are `roots` when the case has them. See `pairsNamed`.
+   */
   readonly measures?: readonly string[];
-  /** Text that no pair of the broken copy may hold: a pair the browser never draws. */
+  /** Text that no pair of the case's own tree may hold: a pair the browser never draws there. */
   readonly never?: readonly string[];
+}
+
+/** The fragment whose tree a reader case rewrites: the folder of its `file`. */
+export const caseOwner = (mutation: Pick<Mutation, 'file'>) => mutation.file.split('/')[0]!;
+
+/** A measured pair, as far as a reader case names it. */
+export interface NamedPair {
+  /** The fragment whose root reaches the pair. */
+  readonly owner: string;
+  readonly where: string;
+  readonly text: string;
+  readonly on: string;
+  readonly mode: string;
+}
+
+/**
+ * Which of the pairs a reader case names its own tree lacks, or has and must not have. Undefined
+ * when it has each of `measures` and none of `never`.
+ *
+ * Only the pairs of the case's own fragment are looked at. Another fragment can place the same
+ * part elsewhere, where a pair in `never` is one the browser does draw: a Button in the header
+ * of a code block keeps the `bg-primary` that a Button in the case's Alert must lose. A pair of
+ * another fragment can also not stand in for one in `measures`.
+ */
+export function pairsNamed(
+  mutation: Pick<ReaderMutation, 'file' | 'measures' | 'never'>,
+  pairs: readonly NamedPair[],
+): string | undefined {
+  const owner = caseOwner(mutation);
+  const ids = pairs
+    .filter((pair) => pair.owner === owner)
+    .map((pair) => `${pair.where} | ${pair.text} | ${pair.on} | ${pair.mode}`);
+  const missing = (mutation.measures ?? []).filter((text) => !ids.some((id) => id.includes(text)));
+  const drawn = (mutation.never ?? []).filter((text) => ids.some((id) => id.includes(text)));
+  if (missing.length + drawn.length === 0) return undefined;
+  return [
+    ...missing.map((text) => `it does not measure "${text}"`),
+    ...drawn.map((text) => `it measures "${text}", which the browser never draws`),
+  ].join(', and ');
 }
 
 const KBD = 'kbd/kbd.ts';

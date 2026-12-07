@@ -43,12 +43,13 @@ import {
   ENGINE_MUTATIONS,
   FINDINGS_DIR,
   READER_MUTATIONS,
+  caseOwner,
   loadFragments,
+  pairsNamed,
   type Container,
   type Fragment,
   type Mutation,
   type Part,
-  type ReaderMutation,
 } from './model';
 import {
   alternatives,
@@ -1521,18 +1522,6 @@ function verdict(mutation: Mutation, base: Result, broken: Result): { caught: st
   return { caught: `OUT OF STEP: ${added[0]}` };
 }
 
-/** Which of the pairs a reader case names the broken copy lacks, or has and must not have. */
-function pairsNamed(mutation: ReaderMutation, broken: Result): string | undefined {
-  const ids = broken.pairs.map(pairId);
-  const missing = (mutation.measures ?? []).filter((text) => !ids.some((id) => id.includes(text)));
-  const drawn = (mutation.never ?? []).filter((text) => ids.some((id) => id.includes(text)));
-  if (missing.length + drawn.length === 0) return undefined;
-  return [
-    ...missing.map((text) => `it does not measure "${text}"`),
-    ...drawn.map((text) => `it measures "${text}", which the browser never draws`),
-  ].join(', and ');
-}
-
 function prove(fragments: readonly Fragment[], only: string | undefined): number {
   const scope = only === undefined ? fragments : fragments.filter((f) => f.name === only);
   if (scope.length === 0) {
@@ -1608,11 +1597,11 @@ function prove(fragments: readonly Fragment[], only: string | undefined): number
       // Roots of the case's own stand in for those of the fragment that owns the file.
       const { roots } = mutation;
       const withRoots = roots
-        ? fragments.map((f) => (f.name === mutation.file.split('/')[0] ? { ...f, roots } : f))
+        ? fragments.map((f) => (f.name === caseOwner(mutation) ? { ...f, roots } : f))
         : fragments;
       const base = roots ? run(withRoots) : whole;
       const result = run(withRoots, { read });
-      record(label, pairsNamed(mutation, result) ?? verdict(mutation, base, result));
+      record(label, pairsNamed(mutation, result.pairs) ?? verdict(mutation, base, result));
     }
 
     const entry = join(THEME_DIR, 'index.ts');
