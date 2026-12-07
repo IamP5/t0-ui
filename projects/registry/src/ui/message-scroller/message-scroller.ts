@@ -494,9 +494,10 @@ export class MessageScroller {
   }
 }
 
-// A line at one end of the content. The viewport renders one at each end to measure its edges.
+// A line at one end of the content. The viewport renders one at each end to measure its edges,
+// so an app never writes it. It is exported because the agent guide lists every selector here.
 @Directive({ selector: '[t0MessageScrollerEdge]' })
-class MessageScrollerEdge {
+export class MessageScrollerEdge {
   readonly side = input.required<MessageScrollerDirection>();
 
   readonly state = usePart(inject(MessageScrollerProvider).handle, 'edge', () => ({ id: this.side() })).state;
