@@ -84,7 +84,7 @@ const contentParts = (inputs: Content): PartContract[] => [
     // Not modal: the page behind a popover stays usable.
     attributes: { 'aria-modal': null, hidden: null },
     ...replaced(
-      ['motion-presence', 'motion-fade', 'motion-zoom', 'motion-slide', 'flex', 'flex-col', 'gap-2.5', 'rounded-lg', 'bg-popover', 'p-2.5', 'text-sm', 'text-popover-foreground', 'shadow-md', 'ring-1', 'ring-foreground/10', 'outline-hidden'],
+      ['motion-presence', 'motion-fade', 'motion-zoom', 'motion-slide', 'origin-(--transform-origin)', 'flex', 'flex-col', 'gap-2.5', 'rounded-lg', 'bg-popover', 'p-2.5', 'text-sm', 'text-popover-foreground', 'shadow-md', 'ring-1', 'ring-foreground/10', 'outline-hidden'],
       'w-72',
       inputs.contentClass,
     ),

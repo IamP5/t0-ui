@@ -56,10 +56,6 @@ export const RECORDED: Readonly<Record<string, readonly string[]>> = {
   'navigation-menu': [
     "NavigationMenuViewport: t0 writes, shadcn does not: bg-popover data-ending-style:opacity-0 data-ending-style:scale-90 data-starting-style:opacity-0 data-starting-style:scale-90 h-(--viewport-height) max-w-(--available-width) origin-(--transform-origin) outline-none overflow-hidden relative ring-1 ring-foreground/10 rounded-lg shadow text-popover-foreground transition-[opacity,transform,width,height,scale,translate] w-(--viewport-width)",
   ],
-  popover: [
-    "PopoverContent: shadcn writes, t0 does not: origin-(--transform-origin)",
-    "PopoverArrow: t0 writes, shadcn does not: bg-popover border-foreground/10 data-[side=bottom]:-top-[5px] data-[side=bottom]:border-l data-[side=bottom]:border-t data-[side=left]:-right-[5px] data-[side=left]:border-r data-[side=left]:border-t data-[side=right]:-left-[5px] data-[side=right]:border-b data-[side=right]:border-l data-[side=top]:-bottom-[5px] data-[side=top]:border-b data-[side=top]:border-r rotate-45 rounded-[2px] size-2.5",
-  ],
   switch: [
     "Switch: shadcn writes, t0 does not: group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-unchecked:translate-x-0",
   ],
