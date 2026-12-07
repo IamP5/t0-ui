@@ -61,7 +61,7 @@ const editMenu = (contentAttrs = '') => `
           <div t0MenuItem value="replace">Replace</div>
         </div>
       </ng-container>
-      <div t0MenuItem value="delete" destructive>Delete line</div>
+      <div t0MenuItem value="delete" destructive data-agent-confirm="Deletes the current line">Delete line</div>
     </div>
   </ng-container>`;
 
@@ -74,7 +74,9 @@ const setup = async (contentAttrs = '') => {
 
 // `more` and `closed` summarize components the snapshot left out; they are not controls.
 const summaries = ['more', 'closed'];
-const agent = createAgent();
+// One bridge for the file. A step on a `data-agent-confirm` item asks `allow`, which a test flips.
+let approve = false;
+const agent = createAgent({ allow: (step) => !step.confirm || approve });
 
 describe('Menu', () => {
   it('opens a menu of named items, groups, checkboxes and radios', async () => {
@@ -196,6 +198,49 @@ describe('Menu', () => {
     expect(item).not.toHaveClass('px-1.5');
   });
 
+  it('marks destructive and inset rows, and draws its check and chevron as hidden icons', async () => {
+    const user = userEvent.setup();
+    await render(
+      `<ng-container t0Menu>
+        <button t0MenuTrigger>View</button>
+        <div t0MenuContent>
+          <div t0MenuLabel inset>Panels</div>
+          <div t0MenuCheckboxItem value="sidebar" inset defaultChecked>Sidebar</div>
+          <div t0MenuCheckboxItem value="minimap">Minimap</div>
+          <div t0MenuItem value="zoom" inset>Zoom in</div>
+          <ng-container t0MenuSub>
+            <div t0MenuSubTrigger inset>More</div>
+            <div t0MenuSubContent><div t0MenuItem value="reset" destructive>Reset</div></div>
+          </ng-container>
+          <div t0MenuItem value="close" variant="destructive">Close window</div>
+        </div>
+      </ng-container>`,
+      { imports },
+    );
+    await user.click(screen.getByRole('button', { name: 'View' }));
+
+    expect(screen.getByRole('menuitem', { name: 'Close window' })).toHaveAttribute('data-variant', 'destructive');
+    const zoom = screen.getByRole('menuitem', { name: 'Zoom in' });
+    expect(zoom).toHaveAttribute('data-variant', 'default');
+    expect(zoom).toHaveAttribute('data-inset');
+    expect(screen.getByRole('menuitem', { name: 'Close window' })).not.toHaveAttribute('data-inset');
+    expect(screen.getByText('Panels')).toHaveAttribute('data-inset');
+
+    const sidebar = screen.getByRole('menuitemcheckbox', { name: 'Sidebar' });
+    expect(sidebar).toHaveAttribute('data-inset');
+    expect(sidebar.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('menuitemcheckbox', { name: 'Minimap' }).querySelector('svg')).toBeNull();
+
+    const more = screen.getByRole('menuitem', { name: 'More' });
+    expect(more).toHaveAttribute('data-inset');
+    expect(more.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    more.focus();
+    await user.keyboard('{ArrowRight}');
+    await settle();
+    // ui-sdk's own `destructive` input draws the same look.
+    expect(screen.getByRole('menuitem', { name: 'Reset' })).toHaveAttribute('data-variant', 'destructive');
+  });
+
   it('renders lazy items on first open, focuses the first, and keeps them after closing', async () => {
     const user = userEvent.setup();
     const action = vi.fn();
@@ -233,17 +278,56 @@ describe('Menu', () => {
     await checkPattern(screen.getByRole('menu'), 'menu');
   });
 
-  it('lets an agent run an item by name', async () => {
-    const { action } = await setup();
+  it('lets an agent find the menu and its submenu by name and run every kind of item', async () => {
+    const { action, trigger } = await setup();
     const entries = agent
       .snapshot()
       .filter((entry) => !entry.offPage && !summaries.includes(entry.component));
     for (const entry of entries) {
       expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy();
     }
-    expect(entries.map((entry) => entry.label)).toContain('Edit');
-    const result = await agent.act({ steps: [{ ref: 'Edit', action: 'press', args: ['Redo'] }] });
-    expect(result.ok, result.error?.message).toBe(true);
-    expect(action).toHaveBeenCalledWith('redo');
+    expect(entries.map((entry) => [entry.component, entry.label])).toEqual([
+      ['menu', 'Edit'],
+      ['menu', 'Find'],
+    ]);
+
+    const press = (item: string) => agent.act({ steps: [{ ref: 'Edit', action: 'press', args: [item] }] });
+
+    const checked = await press('Word wrap');
+    expect(checked.ok, checked.error?.message).toBe(true);
+    expect(screen.getByRole('menuitemcheckbox', { name: 'Word wrap' })).toHaveAttribute('aria-checked', 'true');
+
+    const chosen = await press('Tabs');
+    expect(chosen.ok, chosen.error?.message).toBe(true);
+    expect(screen.getByRole('menuitemradio', { name: 'Tabs' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('menuitemradio', { name: 'Spaces' })).toHaveAttribute('aria-checked', 'false');
+
+    const ran = await press('Redo');
+    expect(ran.ok, ran.error?.message).toBe(true);
+    expect(action).toHaveBeenLastCalledWith('redo');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    const nested = await press('Replace');
+    expect(nested.ok, nested.error?.message).toBe(true);
+    expect(action).toHaveBeenLastCalledWith('replace');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('keeps a marked item for a person until the app allows it', async () => {
+    const { action, trigger } = await setup();
+    const remove = { steps: [{ ref: 'Edit', action: 'press', args: ['Delete line'] }] };
+
+    approve = false;
+    const refused = await agent.act(remove);
+    expect(refused.ok).toBe(false);
+    expect(refused.error?.message).toContain('Deletes the current line');
+    expect(action).not.toHaveBeenCalled();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    approve = true;
+    const allowed = await agent.act(remove);
+    approve = false;
+    expect(allowed.ok, allowed.error?.message).toBe(true);
+    expect(action).toHaveBeenCalledWith('delete');
   });
 });

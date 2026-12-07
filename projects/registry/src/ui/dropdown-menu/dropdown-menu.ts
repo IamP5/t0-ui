@@ -1,4 +1,13 @@
-import { Component, Directive, computed, forwardRef, inject, input } from '@angular/core';
+import {
+  Component,
+  Directive,
+  booleanAttribute,
+  computed,
+  forwardRef,
+  inject,
+  input,
+} from '@angular/core';
+import { LucideCheck, LucideChevronRight } from '@lucide/angular';
 import {
   Menu as MenuPrimitive,
   MenuCheckboxItem as MenuCheckboxItemPrimitive,
@@ -36,10 +45,16 @@ const contentInputs = [
 // Menu content keeps the browser's popover border, padding and background (ui-sdk's layer
 // resets them only for dialog-like popups), so these classes set all three.
 const contentClasses =
-  'motion-presence motion-fade motion-zoom motion-slide max-h-(--available-height) min-w-32 overflow-x-hidden overflow-y-auto rounded-lg border-0 bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none';
+  'motion-presence motion-fade motion-zoom motion-slide max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg border-0 bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none data-closed:overflow-hidden';
 
-const itemClasses =
-  "relative flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+const rowClasses =
+  "flex cursor-default items-center gap-1.5 rounded-md py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:ps-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+
+const disabledClasses = 'data-disabled:pointer-events-none data-disabled:opacity-50';
+
+const checkableClasses = 'relative ps-1.5 pe-8 focus:**:text-accent-foreground';
+
+export type MenuItemVariant = 'default' | 'destructive';
 
 @Directive({
   selector: '[t0Menu]',
@@ -113,17 +128,32 @@ export class MenuContent {
       outputs: ['select'],
     },
   ],
-  host: { '[class]': 'classes()' },
+  host: {
+    '[attr.data-variant]': 'shownVariant()',
+    '[attr.data-inset]': 'inset() ? "" : null',
+    '[class]': 'classes()',
+  },
 })
 export class MenuItem {
+  readonly variant = input<MenuItemVariant>('default');
+  readonly inset = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  readonly state = inject(MenuItemPrimitive).state;
+  readonly #item = inject(MenuItemPrimitive);
+  readonly state = this.#item.state;
 
+  // ui-sdk's `destructive` input asks for the same look as `variant="destructive"`.
+  protected readonly shownVariant = computed<MenuItemVariant>(() =>
+    this.variant() === 'destructive' || this.#item.destructive() ? 'destructive' : 'default',
+  );
+
+  // The highlighted destructive text mixes 20% of --foreground in. shadcn keeps text-destructive
+  // there, which is below 4.5:1 on bg-destructive/10.
   protected readonly classes = computed(() =>
     cn(
-      itemClasses,
-      'group/menu-item data-destructive:text-destructive data-destructive:data-highlighted:bg-destructive/10 data-destructive:data-highlighted:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] dark:data-destructive:data-highlighted:bg-destructive/20 data-destructive:*:[svg]:text-destructive',
+      rowClasses,
+      disabledClasses,
+      'group/dropdown-menu-item relative px-1.5 not-data-[variant=destructive]:focus:**:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:*:[svg]:text-destructive',
       this.userClass(),
     ),
   );
@@ -131,16 +161,14 @@ export class MenuItem {
 
 const indicator = `
   <span class="pointer-events-none absolute end-2 flex items-center justify-center">
-    <svg *uiMenuItemIndicator viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M20 6 9 17l-5-5" />
-    </svg>
+    <svg *uiMenuItemIndicator lucideCheck />
   </span>
   <ng-content />
 `;
 
 @Component({
   selector: '[t0MenuCheckboxItem]',
-  imports: [MenuItemIndicatorPrimitive],
+  imports: [MenuItemIndicatorPrimitive, LucideCheck],
   hostDirectives: [
     {
       directive: MenuCheckboxItemPrimitive,
@@ -148,14 +176,15 @@ const indicator = `
       outputs: ['checkedChange', 'beforeCheckedChange'],
     },
   ],
-  host: { '[class]': 'classes()' },
+  host: { '[attr.data-inset]': 'inset() ? "" : null', '[class]': 'classes()' },
   template: indicator,
 })
 export class MenuCheckboxItem {
+  readonly inset = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(itemClasses, 'pe-8', this.userClass()),
+    cn(rowClasses, disabledClasses, checkableClasses, this.userClass()),
   );
 }
 
@@ -173,21 +202,22 @@ export class MenuRadioGroup {}
 
 @Component({
   selector: '[t0MenuRadioItem]',
-  imports: [MenuItemIndicatorPrimitive],
+  imports: [MenuItemIndicatorPrimitive, LucideCheck],
   hostDirectives: [
     {
       directive: MenuRadioItemPrimitive,
       inputs: ['value', 'label', 'disabled', 'closeOnSelect'],
     },
   ],
-  host: { '[class]': 'classes()' },
+  host: { '[attr.data-inset]': 'inset() ? "" : null', '[class]': 'classes()' },
   template: indicator,
 })
 export class MenuRadioItem {
+  readonly inset = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(itemClasses, 'pe-8', this.userClass()),
+    cn(rowClasses, disabledClasses, checkableClasses, this.userClass()),
   );
 }
 
@@ -200,13 +230,17 @@ export class MenuGroup {}
 @Directive({
   selector: '[t0MenuLabel]',
   hostDirectives: [MenuGroupLabelPrimitive],
-  host: { '[class]': 'classes()' },
+  host: { '[attr.data-inset]': 'inset() ? "" : null', '[class]': 'classes()' },
 })
 export class MenuLabel {
+  readonly inset = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('px-1.5 py-1 text-xs font-medium text-muted-foreground', this.userClass()),
+    cn(
+      'px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:ps-7',
+      this.userClass(),
+    ),
   );
 }
 
@@ -231,7 +265,7 @@ export class MenuShortcut {
 
   protected readonly classes = computed(() =>
     cn(
-      'ms-auto text-xs tracking-widest text-muted-foreground group-data-highlighted/menu-item:text-accent-foreground',
+      'ms-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground',
       this.userClass(),
     ),
   );
@@ -251,20 +285,24 @@ export class MenuSub {}
 
 @Component({
   selector: '[t0MenuSubTrigger]',
+  imports: [LucideChevronRight],
   hostDirectives: [{ directive: MenuSubTriggerPrimitive, inputs: ['disabled'] }],
-  host: { '[class]': 'classes()' },
+  host: { '[attr.data-inset]': 'inset() ? "" : null', '[class]': 'classes()' },
   template: `
     <ng-content />
-    <svg class="ms-auto rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="m9 18 6-6-6-6" />
-    </svg>
+    <svg lucideChevronRight class="ms-auto rtl:-scale-x-100" />
   `,
 })
 export class MenuSubTrigger {
+  readonly inset = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(itemClasses, 'data-open:bg-accent data-open:text-accent-foreground', this.userClass()),
+    cn(
+      rowClasses,
+      'px-1.5 not-data-[variant=destructive]:focus:**:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground',
+      this.userClass(),
+    ),
   );
 }
 
@@ -281,6 +319,6 @@ export class MenuSubContent {
   readonly state = inject(MenuContentPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(contentClasses, 'min-w-24 shadow-lg', this.userClass()),
+    cn(contentClasses, 'w-auto min-w-[96px] shadow-lg', this.userClass()),
   );
 }

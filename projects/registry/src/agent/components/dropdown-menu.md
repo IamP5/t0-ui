@@ -1,0 +1,1 @@
+Write a shortcut as `shortcut="mod+b"` on the item and leave `<span t0MenuShortcut>` empty. Add `inset` to a label, item or submenu trigger to line it up with items that carry an icon. Use `variant="destructive"` for a dangerous item, and add `data-agent-confirm` with a sentence that says what it does. Give each row of a list its own menu, with a trigger named for the row.
