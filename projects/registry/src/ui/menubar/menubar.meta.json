@@ -9,28 +9,52 @@
   ],
   "classDifferences": [
     {
+      "part": ["MenubarContent", "MenubarSubContent"],
+      "shadcn": [],
+      "t0": ["border-0"],
+      "reason": "ui-sdk shows the menu as a browser popover, and the browser gives a popover a border. ui-sdk's `styling-and-animation.md` says its layer takes that border off Popover and Dialog content and leaves it on Menu content. shadcn draws the edge with `ring-1`, so the border is set to 0. dropdown-menu has the same row."
+    },
+    {
       "part": "MenubarItem",
       "shadcn": ["data-[variant=destructive]:focus:text-destructive"],
       "t0": ["data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"],
-      "reason": "On the highlight `bg-destructive/10`, shadcn's color measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. dropdown-menu and context-menu make the same change."
+      "reason": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/menubar.ts` puts shadcn's class back and must fail."
     },
     {
       "part": "MenubarContent",
       "shadcn": [],
-      "t0": ["border-0", "data-closed:overflow-hidden"],
-      "reason": "ui-sdk shows the menu as a browser popover, which has a border of its own, and the menu must not show a scrollbar while it zooms out. dropdown-menu does the same."
+      "t0": ["max-h-(--available-height)", "origin-(--transform-origin)", "outline-none", "overflow-x-hidden", "overflow-y-auto", "w-(--anchor-width)", "data-closed:overflow-hidden"],
+      "reason": "The structure differs. shadcn's `MenubarContent` renders its `DropdownMenuContent`, which writes these tokens in dropdown-menu.tsx, so shadcn's element carries them. The t0 part hosts ui-sdk's `MenuContent` itself, because an Angular part cannot render another part and merge the two class lists, so it writes them."
     },
     {
       "part": "MenubarSubContent",
       "shadcn": [],
-      "t0": ["border-0", "data-closed:overflow-hidden"],
-      "reason": "The same as on MenubarContent: the browser popover's border, and no scrollbar while the submenu zooms out."
+      "t0": ["max-h-(--available-height)", "origin-(--transform-origin)", "outline-none", "overflow-x-hidden", "overflow-y-auto", "w-auto", "data-closed:overflow-hidden"],
+      "reason": "The structure differs. shadcn's `MenubarSubContent` renders its `DropdownMenuSubContent`, which writes these tokens in dropdown-menu.tsx. The t0 part hosts ui-sdk's `MenuContent` itself and writes them."
+    },
+    {
+      "part": "MenubarItem",
+      "shadcn": [],
+      "t0": ["[&_svg]:pointer-events-none", "[&_svg]:shrink-0", "cursor-default", "data-disabled:pointer-events-none", "flex", "group/dropdown-menu-item", "items-center", "outline-hidden", "relative", "select-none"],
+      "reason": "The structure differs. shadcn's `MenubarItem` renders its `DropdownMenuItem`, which writes these tokens in dropdown-menu.tsx. The t0 part hosts ui-sdk's `MenuItem` itself and writes them."
+    },
+    {
+      "part": "MenubarLabel",
+      "shadcn": [],
+      "t0": ["text-muted-foreground"],
+      "reason": "The structure differs. shadcn's `MenubarLabel` renders its `DropdownMenuLabel`, whose `cn-dropdown-menu-label` sets this color. The t0 part hosts ui-sdk's `MenuGroupLabel` itself and writes it."
+    },
+    {
+      "part": "MenubarShortcut",
+      "shadcn": [],
+      "t0": ["group-focus/dropdown-menu-item:text-accent-foreground"],
+      "reason": "The structure differs. shadcn's `MenubarShortcut` renders its `DropdownMenuShortcut`, whose `cn-dropdown-menu-shortcut` sets this color on a highlighted item. The t0 part hosts ui-sdk's `MenuShortcut` itself and writes it."
     },
     {
       "part": "MenubarSubTrigger",
       "shadcn": [],
-      "t0": ["rtl:-scale-x-100"],
-      "reason": "The chevron flips in right-to-left text. shadcn writes the hook `cn-rtl-flip`, which its CLI rewrites to this utility."
+      "t0": ["[&_svg]:pointer-events-none", "[&_svg]:shrink-0", "cursor-default", "flex", "items-center", "ml-auto", "not-data-[variant=destructive]:focus:**:text-accent-foreground", "outline-hidden", "select-none"],
+      "reason": "The structure differs. shadcn's `MenubarSubTrigger` renders its `DropdownMenuSubTrigger`, which writes these tokens and the chevron with `ml-auto` in dropdown-menu.tsx. The t0 part hosts ui-sdk's `MenuSubTrigger` itself and writes them."
     }
   ],
   "defaultDifferences": [
@@ -41,10 +65,10 @@
       "reason": "Parts keep ui-sdk's defaults. Angular has no public way to give a host directive's input another default, so a consumer who wants shadcn's placement binds the three inputs on `t0MenubarContent`."
     },
     {
-      "input": "side, align, alignOffset and sideOffset on MenubarSubContent",
-      "shadcn": "`side=\"end\"`, `align=\"start\"`, `alignOffset` -3 and `sideOffset` 0, from DropdownMenuSubContent",
-      "t0": "unset (ui-sdk defaults: the submenu opens to the side, with its first item in line with its trigger)",
-      "reason": "Parts keep ui-sdk's defaults. Bind the inputs on `t0MenubarSubContent` for shadcn's placement."
+      "input": "alignOffset on MenubarSubContent",
+      "shadcn": "`alignOffset` -3, from DropdownMenuSubContent",
+      "t0": "unset (ui-sdk default: the first item of the submenu lines up with its trigger)",
+      "reason": "Parts keep ui-sdk's defaults. Bind `alignOffset` on `t0MenubarSubContent` for shadcn's placement. The other placement inputs shadcn passes equal ui-sdk's defaults, as dropdown-menu's meta.json records."
     }
   ]
 }

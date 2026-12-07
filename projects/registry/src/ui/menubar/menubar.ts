@@ -332,7 +332,7 @@ export class MenubarSub {}
   host: { '[attr.data-inset]': 'inset() ? "" : null', '[class]': 'classes()' },
   template: `
     <ng-content />
-    <svg lucideChevronRight class="ml-auto rtl:-scale-x-100" />
+    <svg lucideChevronRight class="ml-auto" />
   `,
 })
 export class MenubarSubTrigger {

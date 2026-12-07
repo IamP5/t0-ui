@@ -297,7 +297,7 @@ const menuParts = ({ inset, checked, profile, userClass }: MenuInputs): PartCont
       part: 'MenubarSubTrigger chevron icon',
       selector: `${SUB_TRIGGER} > svg`,
       attributes: { 'aria-hidden': 'true' },
-      classes: ['lucide-chevron-right', 'ml-auto', 'rtl:-scale-x-100'],
+      classes: ['lucide-chevron-right', 'ml-auto'],
     },
   ];
 };
