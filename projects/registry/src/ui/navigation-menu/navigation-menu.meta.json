@@ -11,6 +11,30 @@
     {
       "part": "NavigationMenuContent",
       "shadcn": [
+        "h-full",
+        "w-auto"
+      ],
+      "t0": [
+        "absolute",
+        "start-0",
+        "top-0",
+        "w-max"
+      ],
+      "reason": "On the content. ui-sdk measures the open content and writes its size to the viewport as `--viewport-width` and `--viewport-height`. With `h-full w-auto` the content takes the viewport's size back, so the measure never changes after the first panel and a larger panel is cut off. ui-sdk's guide places a content at the viewport's corner with a width of its own."
+    },
+    {
+      "part": "NavigationMenuIndicator",
+      "shadcn": [],
+      "t0": [
+        "absolute",
+        "left-(--active-item-left)",
+        "w-(--active-item-width)"
+      ],
+      "reason": "On the indicator. ui-sdk gives the indicator the box of the open trigger as `--active-item-*` variables and leaves the placing to CSS. shadcn's classes place nothing, so the indicator would sit after the list as a flex item and never move."
+    },
+    {
+      "part": "NavigationMenuContent",
+      "shadcn": [
         "data-[motion^=from-]:fade-in",
         "data-[motion^=to-]:fade-out",
         "motion-slide"
