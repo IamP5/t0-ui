@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { createAgent } from '@ui-sdk/angular/agent';
 import { Input } from '@/components/ui/input/input';
 import { Switch } from '@/components/ui/switch/switch';
 import {
@@ -11,8 +12,14 @@ import {
   FieldGroup,
   FieldLabel,
   FieldLegend,
+  FieldSeparator,
   FieldSet,
+  FieldTitle,
 } from './field';
+
+// `more` and `closed` summarize components the snapshot left out; they are not controls.
+const summaries = ['more', 'closed'];
+const agent = createAgent();
 
 const imports = [
   Field,
@@ -23,7 +30,9 @@ const imports = [
   FieldGroup,
   FieldLabel,
   FieldLegend,
+  FieldSeparator,
   FieldSet,
+  FieldTitle,
   Input,
   Switch,
 ];
@@ -120,5 +129,83 @@ describe('Field', () => {
     expect(screen.getByText('Name')).toHaveClass('text-base');
     expect(screen.getByText('Name')).not.toHaveClass('text-sm');
     expect(screen.getByText('Hint')).not.toHaveClass('text-sm');
+  });
+
+  it('titles a choice card, and a click anywhere on the card toggles its control', async () => {
+    const user = userEvent.setup();
+    await render(
+      `<label t0FieldLabel data-testid="card">
+         <div t0Field orientation="horizontal">
+           <div t0FieldContent>
+             <div t0FieldTitle>Kubernetes</div>
+             <p t0FieldDescription>Run GPU workloads on a cluster.</p>
+           </div>
+           <button t0Switch></button>
+         </div>
+       </label>`,
+      { imports },
+    );
+    expect(screen.getByText('Kubernetes')).toHaveAttribute('data-slot', 'field-label');
+    const control = screen.getByRole('switch', { name: /Kubernetes/ });
+    await user.click(screen.getByText('Run GPU workloads on a cluster.'));
+    expect(control).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('draws a separator line, and shows its words only when it has some', async () => {
+    const { rerender } = await render(
+      `<div t0FieldSeparator data-testid="separator">@if (words) {<b>{{ words }}</b>}</div>`,
+      { imports, componentProperties: { words: '' } },
+    );
+    const separator = screen.getByTestId('separator');
+    const patch = separator.querySelector('[data-slot="field-separator-content"]');
+    expect(separator).toHaveAttribute('data-slot', 'field-separator');
+    expect(separator).toHaveAttribute('data-content', 'false');
+    expect(screen.getByRole('separator')).toHaveAttribute('data-slot', 'separator');
+    expect(patch).not.toBeVisible();
+    await rerender({ componentProperties: { words: 'Or continue with' } });
+    expect(separator).toHaveAttribute('data-content', 'true');
+    expect(patch).toBeVisible();
+    expect(patch).toHaveTextContent('Or continue with');
+  });
+
+  it('lets an agent find the controls of a form by their field labels, and change them', async () => {
+    await render(
+      `<fieldset t0FieldSet>
+         <legend t0FieldLegend>Profile</legend>
+         <div t0FieldGroup>
+           <div t0Field>
+             <label t0FieldLabel>Username</label>
+             <input t0Input />
+             <p t0FieldDescription>Your public name.</p>
+           </div>
+           <div t0FieldSeparator>Preferences</div>
+           <div t0Field orientation="horizontal">
+             <button t0Switch></button>
+             <label t0FieldLabel>Weekly digest</label>
+           </div>
+         </div>
+       </fieldset>`,
+      { imports },
+    );
+    const entries = agent
+      .snapshot()
+      .filter((entry) => !entry.offPage && !summaries.includes(entry.component));
+    for (const entry of entries) {
+      expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy();
+    }
+    expect(entries.map((entry) => [entry.component, entry.label])).toEqual([
+      ['input', 'Username'],
+      ['switch', 'Weekly digest'],
+    ]);
+
+    const result = await agent.act({
+      steps: [
+        { ref: 'Username', action: 'setValue', args: ['ada'] },
+        { ref: 'Weekly digest', action: 'toggle' },
+      ],
+    });
+    expect(result.ok, result.error?.message).toBe(true);
+    expect(screen.getByRole('textbox', { name: 'Username' })).toHaveValue('ada');
+    expect(screen.getByRole('switch', { name: 'Weekly digest' })).toHaveAttribute('aria-checked', 'true');
   });
 });

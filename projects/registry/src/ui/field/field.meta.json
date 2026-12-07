@@ -1,4 +1,41 @@
 {
   "title": "Field",
-  "description": "Wraps a form control with its label, description and error message."
+  "description": "Wraps a form control with its label, description and error message, and groups fields into sets.",
+  "classDifferences": [
+    {
+      "shadcn": "data-[invalid=true]:text-destructive",
+      "t0": "data-invalid:text-destructive",
+      "reason": "House convention: ui-sdk marks an invalid Field with a bare data-invalid, so shadcn's selector would never match"
+    },
+    {
+      "shadcn": "group-data-[disabled=true]/field:opacity-50",
+      "t0": "group-data-disabled/field:opacity-50",
+      "reason": "House convention: ui-sdk marks a disabled Field with a bare data-disabled. On FieldLabel and FieldTitle"
+    },
+    {
+      "shadcn": "group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50",
+      "t0": "group-data-disabled/field:pointer-events-none",
+      "reason": "FieldLabel carries the classes of shadcn's Label, which it wraps there. The Field's group is named group/field and its mark is a bare data-disabled, as in t0Label"
+    },
+    {
+      "shadcn": "group-has-data-horizontal/field:text-balance",
+      "t0": "group-has-data-[orientation=horizontal]/field:text-balance",
+      "reason": "The Angular ui-sdk parts set data-orientation=\"horizontal\" and no data-horizontal attribute, so shadcn's variant would never match"
+    },
+    {
+      "shadcn": "[&>a:hover]:text-primary",
+      "t0": "[&>a:hover]:text-foreground",
+      "reason": "K1: a link in --primary on the page falls to 1.54:1 in some palettes"
+    },
+    {
+      "shadcn": "No class for text inside a checked choice card",
+      "t0": "group-has-data-checked/field-label:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] and the same mix of --muted-foreground, on Field, FieldLabel, FieldDescription and FieldError",
+      "reason": "K1: on the tint has-data-checked:bg-primary/5, text-destructive and text-muted-foreground fall to 4.31:1, so inside a checked card they mix 20% of --foreground in"
+    },
+    {
+      "shadcn": "data-[slot=checkbox-group]:gap-3",
+      "t0": "No class on FieldGroup",
+      "reason": "The ui-sdk FieldGroup always writes data-slot=\"field-group\" on its element, over one an app sets, so the class could never match. FieldSet keeps has-[>[data-slot=checkbox-group]]:gap-3"
+    }
+  ]
 }

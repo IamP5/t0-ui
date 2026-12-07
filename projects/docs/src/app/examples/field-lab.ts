@@ -10,7 +10,9 @@ import {
   FieldGroup,
   FieldLabel,
   FieldLegend,
+  FieldSeparator,
   FieldSet,
+  FieldTitle,
 } from '@/components/ui/field/field';
 import { Input } from '@/components/ui/input/input';
 import { Switch } from '@/components/ui/switch/switch';
@@ -27,7 +29,9 @@ import { Textarea } from '@/components/ui/textarea/textarea';
     FieldGroup,
     FieldLabel,
     FieldLegend,
+    FieldSeparator,
     FieldSet,
+    FieldTitle,
     FormField,
     Input,
     JsonPipe,
@@ -78,6 +82,45 @@ import { Textarea } from '@/components/ui/textarea/textarea';
         <div t0Field disabled>
           <label t0FieldLabel>Disabled input</label>
           <input t0Input defaultValue="read me" />
+        </div>
+      </fieldset>
+
+      <fieldset t0FieldSet>
+        <legend t0FieldLegend variant="label">Compute environment</legend>
+        <p t0FieldDescription>A legend with the label variant, over two choice cards.</p>
+        <div t0FieldGroup>
+          <label t0FieldLabel>
+            <div t0Field orientation="horizontal">
+              <div t0FieldContent>
+                <div t0FieldTitle>Kubernetes</div>
+                <p t0FieldDescription>Run GPU workloads on a cluster.</p>
+              </div>
+              <button t0Checkbox [defaultChecked]="true"></button>
+            </div>
+          </label>
+          <label t0FieldLabel>
+            <div t0Field orientation="horizontal">
+              <div t0FieldContent>
+                <div t0FieldTitle>Virtual machine</div>
+                <p t0FieldDescription>Run on one machine you manage.</p>
+              </div>
+              <button t0Checkbox></button>
+            </div>
+          </label>
+          <div t0FieldSeparator>Or continue with</div>
+          <div t0Field orientation="responsive">
+            <div t0FieldContent>
+              <label t0FieldLabel>Project name</label>
+              <p t0FieldDescription>Responsive: a column in a narrow group, a row in a wide one.</p>
+            </div>
+            <input t0Input placeholder="atlas" />
+          </div>
+          <div t0FieldSeparator></div>
+          <div t0Field>
+            <label t0FieldLabel>Region</label>
+            <input t0Input placeholder="eu-west-1" />
+            <p t0FieldDescription>Vertical is the default.</p>
+          </div>
         </div>
       </fieldset>
     </div>
