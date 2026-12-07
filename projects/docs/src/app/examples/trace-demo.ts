@@ -9,6 +9,7 @@ import {
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { Bubble, BubbleContent } from '@/components/ui/bubble/bubble';
 import { Button } from '@/components/ui/button/button';
+import { CodeBlock, CodeBlockContent } from '@/components/ui/code-block/code-block';
 import { Message, MessageContent } from '@/components/ui/message/message';
 import {
   Trace,
@@ -38,6 +39,8 @@ const SOURCES_MS = 1000;
     BubbleContent,
     Button,
     ButtonPrimitive,
+    CodeBlock,
+    CodeBlockContent,
     LucideArrowUpRight,
     LucideCircleCheck,
     LucideCircleExclamationPoint,
@@ -102,11 +105,9 @@ const SOURCES_MS = 1000;
                     </span>
                   </button>
                   <div t0TraceCollapsiblePanel>
-                    <pre
-                      class="max-h-64 overflow-auto rounded-lg border p-2 font-mono text-xs whitespace-pre-wrap"
-                      [class]="item.failed ? 'border-destructive/30 text-destructive' : 'border-input text-foreground'"
-                      >{{ item.output }}</pre
-                    >
+                    <div t0CodeBlock size="sm" [variant]="item.failed ? 'destructive' : 'default'">
+                      <pre t0CodeBlockContent wrap class="max-h-64" [code]="item.output"></pre>
+                    </div>
                   </div>
                 </div>
               }

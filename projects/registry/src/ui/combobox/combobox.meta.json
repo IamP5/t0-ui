@@ -148,17 +148,6 @@
       "reason": "The same variable under the name the content copies it to, as the row above says. Read on the list, `--available-height` has no value, which drops the whole `max-height`."
     },
     {
-      "part": "ComboboxList",
-      "shadcn": [
-        "no-scrollbar"
-      ],
-      "t0": [
-        "[&::-webkit-scrollbar]:hidden",
-        "[scrollbar-width:none]"
-      ],
-      "reason": "`no-scrollbar` is a utility shadcn defines in its app's globals.css. The registry theme has no such utility, so the token compiles to nothing and rule K2 reports it as dead. The two arbitrary classes write the same declarations, without `-ms-overflow-style`, which only Internet Explorer and old Edge read."
-    },
-    {
       "part": "ComboboxEmpty",
       "shadcn": [
         "group-data-empty/combobox-content:flex"
