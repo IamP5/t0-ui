@@ -13,9 +13,6 @@ export const RECORDED: Readonly<Record<string, readonly string[]>> = {
     "AccordionTrigger: shadcn writes, t0 does not: flex",
     "AccordionContent: shadcn writes, t0 does not: data-closed:animate-accordion-up data-open:animate-accordion-down",
   ],
-  button: [
-    "buttonVariants base: t0 writes, shadcn does not: data-pending:**:data-[show=idle]:hidden data-pending:cursor-progress not-data-pending:**:data-[show=pending]:hidden",
-  ],
   'button-group': [
     "ButtonGroupSeparator: t0 writes, shadcn does not: bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:self-stretch data-[orientation=vertical]:w-px shrink-0",
   ],

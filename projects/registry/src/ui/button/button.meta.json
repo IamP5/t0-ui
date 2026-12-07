@@ -4,6 +4,17 @@
   "classDifferences": [
     {
       "part": "buttonVariants",
+      "variant": "base",
+      "shadcn": [],
+      "t0": [
+        "data-pending:cursor-progress",
+        "data-pending:**:data-[show=idle]:hidden",
+        "not-data-pending:**:data-[show=pending]:hidden"
+      ],
+      "reason": "ui-sdk's Button sets `data-pending` while the Promise given to `waitUntil()` runs. Its docs page says to show a waiting cursor on `data-pending` and to hide content marked `data-show=\"idle\"` or `data-show=\"pending\"` in the other state with one rule each. shadcn's Button styles no pending state."
+    },
+    {
+      "part": "buttonVariants",
       "variant": "variant=link",
       "shadcn": [
         "text-primary"

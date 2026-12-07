@@ -1,1 +1,3 @@
 Put `data-icon="inline-start"` or `data-icon="inline-end"` on an icon that sits next to the text of a button. The button then trims its padding on that side. To swap the content while `(action)` waits, mark the children with `data-show="idle"` and `data-show="pending"`.
+
+A button, and a trigger or a close part with a `variant`, carries `data-variant` and `data-size` with the values in use. shadcn's Button sets both on its Radix base and neither on its ui-sdk base. They are here so that a test or a rule of yours can tell which look an element has, for example `*:data-[variant=outline]:…`. No t0 class reads them.
