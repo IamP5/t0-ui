@@ -60,11 +60,6 @@ export const RECORDED: Readonly<Record<string, readonly string[]>> = {
     "PopoverContent: shadcn writes, t0 does not: origin-(--transform-origin)",
     "PopoverArrow: t0 writes, shadcn does not: bg-popover border-foreground/10 data-[side=bottom]:-top-[5px] data-[side=bottom]:border-l data-[side=bottom]:border-t data-[side=left]:-right-[5px] data-[side=left]:border-r data-[side=left]:border-t data-[side=right]:-left-[5px] data-[side=right]:border-b data-[side=right]:border-l data-[side=top]:-bottom-[5px] data-[side=top]:border-b data-[side=top]:border-r rotate-45 rounded-[2px] size-2.5",
   ],
-  select: [
-    "SelectTrigger: t0 writes, shadcn does not: duration-motion-effects ease-motion-effects",
-    "SelectContent: shadcn writes, t0 does not: data-[align-trigger=true]:animate-none",
-    "SelectContent: t0 writes, shadcn does not: border-0 data-[align-trigger=true]:[--motion-duration:0s] data-[align-trigger=true]:[--motion-exit-duration:0s] p-0",
-  ],
   switch: [
     "Switch: shadcn writes, t0 does not: group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-unchecked:translate-x-0",
   ],
