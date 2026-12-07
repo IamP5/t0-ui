@@ -42,17 +42,6 @@
   "classDifferences": [
     {
       "part": "MessageScrollerViewport",
-      "shadcn": [
-        "scroll-fade-b"
-      ],
-      "t0": [
-        "[--scroll-fade-t-size:0px]",
-        "scroll-fade-y"
-      ],
-      "reason": "The t0 stylesheet has scroll-fade-y and scroll-fade-x and no one-sided utility, so scroll-fade-b compiles to nothing. scroll-fade-y with a top size of zero draws the same fade at the bottom only"
-    },
-    {
-      "part": "MessageScrollerViewport",
       "shadcn": [],
       "t0": [
         "flex",
