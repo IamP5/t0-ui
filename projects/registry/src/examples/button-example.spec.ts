@@ -72,7 +72,7 @@ describe('ButtonExample', () => {
     const { fixture } = await render(ButtonExample);
     const result = await checkAgentReady(bridge, fixture, 'button-example');
     expect(result.failures).toEqual([]);
-    expect(result.entries).toBe(100);
+    expect(result.entries).toBe(125);
     expect(result.probes).toBeGreaterThanOrEqual(100);
     expect(result.natives).toBe(125);
 

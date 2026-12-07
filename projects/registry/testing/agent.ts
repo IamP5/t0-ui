@@ -12,9 +12,70 @@ type Agent = ReturnType<typeof createAgent>;
 /** `more` and `closed` end a snapshot to say what it left out. They are not controls. */
 const SUMMARIES: readonly string[] = ['more', 'closed'];
 
-/** The entries of a snapshot an agent can use now: on the page, and not a summary. */
+/** The entries of one snapshot an agent can use now: on the page, and not a summary. At most 100: `pageEntries` reads them all. */
 export const agentEntries = (agent: Pick<Agent, 'snapshot'>): AgentComponent[] =>
   agent.snapshot().filter((entry) => !entry.offPage && !SUMMARIES.includes(entry.component));
+
+/** The mark ui-sdk documents for a region an agent must not see. A snapshot leaves out what is inside it. */
+const HIDE = 'data-agent-hidden';
+
+export interface PageEntries {
+  /** Every entry on the page an agent can use, past the 100 a snapshot lists. */
+  readonly entries: AgentComponent[];
+  /** Components the bridge counted and no read reached. Zero unless the read failed. */
+  readonly unread: number;
+}
+
+/**
+ * Reads every entry of the page. A snapshot and a `query` both stop at 100 components and end with
+ * a `more` entry, and ui-sdk has no paging for components. So this marks the elements of the
+ * entries it has read with `data-agent-hidden`, reads the next snapshot, and repeats until none
+ * ends with `more`. It takes every mark off before it returns, and makes no other change.
+ *
+ * A mark on an element also hides what is inside it. When the count the bridge gives falls by more
+ * than the entries marked, an unread component was inside one, so the marks go on one element at a
+ * time and such an element stays unmarked.
+ */
+export function pageEntries(agent: Pick<Agent, 'snapshot'>): PageEntries {
+  const read = () => {
+    const all = agent.snapshot();
+    const listed = all.filter((entry) => !SUMMARIES.includes(entry.component));
+    const more = all.find((entry) => entry.component === 'more');
+    return { listed, capped: more !== undefined, left: listed.length + (Number(more?.['more']) || 0) };
+  };
+  const seen = new Map<string, AgentComponent>();
+  const marked: Element[] = [];
+  let page = read();
+  const total = page.left;
+  try {
+    for (;;) {
+      const fresh = page.listed.filter((entry) => !seen.has(entry.ref));
+      for (const entry of fresh) seen.set(entry.ref, entry);
+      if (!page.capped || fresh.length === 0) break;
+      const counts = new Map<Element, number>();
+      for (const entry of fresh) {
+        const element: Element | undefined = elementOf(entry.ref);
+        if (element) counts.set(element, (counts.get(element) ?? 0) + 1);
+      }
+      for (const element of counts.keys()) element.setAttribute(HIDE, 'k5');
+      if (read().left === page.left - fresh.filter((entry) => elementOf(entry.ref)).length) {
+        marked.push(...counts.keys());
+      } else {
+        for (const element of counts.keys()) element.removeAttribute(HIDE);
+        for (const [element, count] of counts) {
+          const left = read().left;
+          element.setAttribute(HIDE, 'k5');
+          if (read().left === left - count) marked.push(element);
+          else element.removeAttribute(HIDE);
+        }
+      }
+      page = read();
+    }
+  } finally {
+    for (const element of marked) element.removeAttribute(HIDE);
+  }
+  return { entries: [...seen.values()].filter((entry) => !entry.offPage), unread: total - seen.size };
+}
 
 /** One line per entry with no label. An agent cannot find such a control by name. */
 export const unnamedEntries = (entries: readonly AgentComponent[]): string[] =>
@@ -291,6 +352,9 @@ const sameWords = (a: string, b: string) => a.localeCompare(b, undefined, { sens
  * Runs K5 on one rendered fixture. `where` starts each failure, as in `demo: ...`. A failure states
  * the fact and no advice, so a recorded one stays short. The verify-component skill says what to do.
  *
+ * It reads every entry of the page with `pageEntries`, and fails when the bridge counts a component
+ * that no read reached, so a page is never passed on its first 100 components.
+ *
  * 1. Every entry an agent can use has a label, and the label is not text the bridge found inside an
  *    element that has no accessible name.
  * 2. Every label names its entry alone, for every action the entry offers. The bridge decides.
@@ -307,7 +371,10 @@ export async function checkAgentReady(bridge: ProbeBridge, fixture: ComponentFix
   const root = fixture.nativeElement as HTMLElement;
   const failures: string[] = [];
   const fail = (message: string) => failures.push(`${where}: ${message}`);
-  const entries = agentEntries(bridge.agent);
+  const { entries, unread } = pageEntries(bridge.agent);
+  if (unread > 0) {
+    fail(`the bridge counts ${unread} more ${unread > 1 ? 'components' : 'component'} than K5 could read, so the page was not checked whole.`);
+  }
   const before = JSON.stringify(entries);
 
   // Counted by kind and without refs, so the same page always fails with the same words.
@@ -354,7 +421,7 @@ export async function checkAgentReady(bridge: ProbeBridge, fixture: ComponentFix
     }
   }
   await fixture.whenStable();
-  if (JSON.stringify(agentEntries(bridge.agent)) !== before) fail('HARNESS: the page changed while the bridge was asked what each label names.');
+  if (JSON.stringify(pageEntries(bridge.agent).entries) !== before) fail('HARNESS: the page changed while the bridge was asked what each label names.');
 
   const natives = [...root.querySelectorAll(NATIVE_INTERACTIVE)].filter((element) => !element.closest(HIDDEN_FROM_AGENTS));
   const plain = new Map<string, number>();
