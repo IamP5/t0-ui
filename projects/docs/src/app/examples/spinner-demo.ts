@@ -6,7 +6,7 @@ import { Spinner } from '@/components/ui/spinner/spinner';
   imports: [Spinner],
   template: `
     <div class="flex w-full max-w-xs items-center gap-2.5 rounded-2xl bg-muted/50 px-3 py-2.5 text-sm">
-      <svg t0Spinner role="status" />
+      <svg t0Spinner />
       <span class="line-clamp-1 flex-1 font-medium">Processing payment...</span>
       <span class="tabular-nums">$100.00</span>
     </div>
