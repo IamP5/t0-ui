@@ -56,6 +56,26 @@ export interface SidebarProviderState {
   isMobile: boolean;
 }
 
+// shadcn's provider listens on the window for B with `metaKey || ctrlKey`, on every platform, so one
+// press toggles every provider on the page. ui-sdk's registry runs only the newest of two shortcuts
+// with the same keys, and warns, so the providers share one registration.
+const SHORTCUT_KEYS = `${SIDEBAR_KEYBOARD_SHORTCUT} meta+b ctrl+b`;
+const toggles = new Set<(event: KeyboardEvent) => void>();
+let unregisterShortcut: (() => void) | undefined;
+
+function shareShortcut(toggle: (event: KeyboardEvent) => void): () => void {
+  toggles.add(toggle);
+  unregisterShortcut ??= registerShortcut(SHORTCUT_KEYS, (event) => toggles.forEach((each) => each(event)), {
+    description: 'Toggle Sidebar',
+  });
+  return () => {
+    toggles.delete(toggle);
+    if (toggles.size > 0) return;
+    unregisterShortcut?.();
+    unregisterShortcut = undefined;
+  };
+}
+
 // ui-sdk ships no sidebar. This primitive holds the two states, one for the desktop panel and one
 // for the mobile sheet, writes the cookie and owns the shortcut. The panel's state is `expanded` and
 // not `open`: the agent bridge reads a component with `open` as a popup, and offers it a press on
@@ -111,10 +131,7 @@ export const sidebar = definePrimitive({
         openMobile: state.openMobile,
         isMobile: state.mobile,
       }),
-      bind: (_el, part) =>
-        registerShortcut(SIDEBAR_KEYBOARD_SHORTCUT, (event) => part.api.toggle(event, 'shortcut'), {
-          description: 'Toggle Sidebar',
-        }),
+      bind: (_el, part) => shareShortcut((event) => part.api.toggle(event, 'shortcut')),
     }),
     root: slot<SidebarRootProps>({
       props: { side: 'string', variant: 'string', collapsible: 'string' },
