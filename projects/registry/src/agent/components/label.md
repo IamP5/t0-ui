@@ -1,0 +1,1 @@
+Point `for` at the control's `id`, or put the control inside the label. `for` also names a control a native label cannot reach, such as a radio group or a slider. Inside a `t0Field`, use `t0FieldLabel` instead. The label dims next to a disabled control only when that control has the `peer` class and comes before the label.
