@@ -14,7 +14,7 @@ export const roots: readonly Root[] = [
         // It holds an icon, measured here as if it were text.
         part(FILE, 'ToastClose'),
         // The icon of an error toast, measured here as if it were text.
-        part(FILE, 'Toaster', { member: 'errorIconClasses' }),
+        part(FILE, 'ToastIcon', { member: 'errorIconClasses' }),
       ],
     }),
     on: [PAGE],
@@ -54,4 +54,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '0d676e6dcde1', commit: '1d52e2b' };
+export const confirmed: Confirmed = { fingerprint: '159f8071162d', commit: '57ebbb5' };

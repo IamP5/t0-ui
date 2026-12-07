@@ -34,9 +34,9 @@ export class ToastLab {
 
   protected upload() {
     this.queue.promise(new Promise((resolve) => setTimeout(resolve, 2000)), {
-      loading: 'Sending the report',
-      success: 'Report sent',
-      error: 'The report was not sent',
+      loading: 'Building the report',
+      success: 'Report ready',
+      error: 'The report was not built',
     });
   }
 }

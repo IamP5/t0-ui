@@ -32,6 +32,7 @@ import {
   ToastClose,
   ToastContent,
   ToastDescription,
+  ToastIcon,
   ToastRegion,
   ToastTitle,
   Toaster,
@@ -40,8 +41,8 @@ import {
 
 // ---- K3 ----------------------------------------------------------------------------------
 
-// Both suites take seconds alone and passed 30 seconds beside every other suite of the registry.
-const RULE_TIMEOUT_MS = 120_000;
+// Both suites take seconds on a quiet machine. The K4 search passed 120 seconds at a load average of 40.
+const RULE_TIMEOUT_MS = 300_000;
 
 // A queue of its own for each render, with one toast that stays, so the first render shows it.
 @Directive({ selector: '[seed]', exportAs: 'seed' })
@@ -128,9 +129,9 @@ const toasterParts = ({ type = 'default', description, action, userClass }: Toas
     classes: [...TOAST_CLASSES, 'rounded-2xl'],
   },
   { part: 'ToastContent', selector: `${TOAST} > [data-slot="toast-content"]`, slot: 'toast-content', classes: [...CONTENT_CLASSES, 'p-4'] },
-  { part: 'Toaster icon', selector: '[data-slot="toast-icon"]', count: ICONS[type] ? 1 : 0, classes: ['shrink-0', '[&_svg]:pointer-events-none'] },
+  { part: 'ToastIcon', selector: '[data-slot="toast-icon"]', count: ICONS[type] ? 1 : 0, classes: ['shrink-0', '[&_svg]:pointer-events-none'] },
   {
-    part: 'Toaster icon glyph',
+    part: 'ToastIcon glyph',
     selector: '[data-slot="toast-icon"] > svg',
     count: ICONS[type] ? 1 : 0,
     attributes: { [ICONS[type] ?? 'none']: '', 'aria-hidden': 'true' },
@@ -279,7 +280,7 @@ describe('Toast rules: K3', { timeout: RULE_TIMEOUT_MS }, () => {
   });
 
   it('catches a broken type icon: a Toaster that draws the error icon for no type', async ({ task }) => {
-    const Broken = forkPart(Toaster, withTemplate((template) => template.replace("@case ('error')", "@case ('failure')")));
+    const Broken = toasterWith(ToastIcon, forkPart(ToastIcon, withTemplate((template) => template.replace("@case ('error')", "@case ('failure')"))));
     const result = await checkVariants({
       component: 'toast',
       axes: toasterAxes,
@@ -287,7 +288,7 @@ describe('Toast rules: K3', { timeout: RULE_TIMEOUT_MS }, () => {
       template: toasterTemplate,
       parts: toasterParts,
     });
-    catches(task, result, /Toaster icon glyph \[type=error, .*0 elements match .*, expected 1/);
+    catches(task, result, /ToastIcon glyph \[type=error, .*0 elements match .*, expected 1/);
   });
 
   it('K3: t0ToastRegion holds its contract for every side, alignment, label, user class and an empty queue', async ({ task }) => {

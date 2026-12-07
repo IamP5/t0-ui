@@ -212,25 +212,47 @@ export class ToastClose {
   );
 }
 
+// The icon of a toast's type. It draws nothing for a type it does not know.
+@Component({
+  selector: '[t0ToastIcon]',
+  imports: [LucideCircleCheck, LucideInfo, LucideLoaderCircle, LucideOctagonX, LucideTriangleExclamationPoint],
+  host: { 'data-slot': 'toast-icon', '[class]': 'classes()' },
+  template: `
+    @switch (type()) {
+      @case ('success') {
+        <svg lucideCircleCheck />
+      }
+      @case ('info') {
+        <svg lucideInfo />
+      }
+      @case ('warning') {
+        <svg lucideTriangleExclamationPoint />
+      }
+      @case ('error') {
+        <svg lucideOctagonX [class]="errorIconClasses" />
+      }
+      @case ('loading') {
+        <svg lucideLoaderCircle class="animate-spin" />
+      }
+    }
+  `,
+})
+export class ToastIcon {
+  readonly type = input<string>();
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() =>
+    cn("shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4", this.userClass()),
+  );
+  protected readonly errorIconClasses = 'text-destructive';
+}
+
 // The region with the toast every app starts from: an icon for its type, the title and the
 // description, the action and a close button.
 @Component({
   selector: '[t0Toaster]',
   exportAs: 't0Toaster',
-  imports: [
-    LucideCircleCheck,
-    LucideInfo,
-    LucideLoaderCircle,
-    LucideOctagonX,
-    LucideTriangleExclamationPoint,
-    Toast,
-    ToastAction,
-    ToastClose,
-    ToastContent,
-    ToastDescription,
-    ToastRegion,
-    ToastTitle,
-  ],
+  imports: [Toast, ToastAction, ToastClose, ToastContent, ToastDescription, ToastIcon, ToastRegion, ToastTitle],
   host: { '[class]': 'hostClasses' },
   template: `
     <ng-content />
@@ -252,28 +274,7 @@ export class ToastClose {
         <li [t0Toast]="toast">
           <div t0ToastContent>
             @if (toast.type && toast.type !== 'default') {
-              <span
-                data-slot="toast-icon"
-                class="shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
-              >
-                @switch (toast.type) {
-                  @case ('success') {
-                    <svg lucideCircleCheck />
-                  }
-                  @case ('info') {
-                    <svg lucideInfo />
-                  }
-                  @case ('warning') {
-                    <svg lucideTriangleExclamationPoint />
-                  }
-                  @case ('error') {
-                    <svg lucideOctagonX [class]="errorIconClasses" />
-                  }
-                  @case ('loading') {
-                    <svg lucideLoaderCircle class="animate-spin" />
-                  }
-                }
-              </span>
+              <span t0ToastIcon [type]="toast.type"></span>
             }
             <div class="flex min-w-0 flex-1 flex-col gap-1">
               <div t0ToastTitle></div>
@@ -307,5 +308,4 @@ export class Toaster {
 
   // The region draws the box, and what the app wraps keeps its own layout.
   protected readonly hostClasses = 'contents';
-  protected readonly errorIconClasses = 'text-destructive';
 }
