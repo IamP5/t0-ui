@@ -442,4 +442,17 @@ export const READER_MUTATIONS: readonly ReaderMutation[] = [
     replace: '',
     expect: 'NEW',
   },
+
+  // A variant that negates a disabled condition holds while the part is enabled, so its class
+  // is measured. Only a variant that holds while the part is disabled is exempt.
+  kbdReads('a class behind not-disabled:', '', 'NEW', { use: `'not-disabled:${FAILS}'` }),
+  kbdReads('a class behind not-has-[:disabled,[data-disabled]]:', '', 'NEW', {
+    use: `'not-has-[:disabled,[data-disabled]]:${FAILS}'`,
+  }),
+  kbdReads('a class behind [&:not(:disabled)]:', '', 'NEW', {
+    use: `'[&:not(:disabled)]:${FAILS}'`,
+  }),
+  kbdReads('a class behind aria-[disabled=false]:', '', 'NEW', {
+    use: `'aria-[disabled=false]:${FAILS}'`,
+  }),
 ];

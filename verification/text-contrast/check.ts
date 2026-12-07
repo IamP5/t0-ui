@@ -89,8 +89,19 @@ interface Choice {
 const targets = (variant: string) =>
   ['*', '**', 'file', 'placeholder', 'before', 'after'].includes(variant) ||
   /^\[&[_>+~]/.test(variant);
+/**
+ * A variant that holds only while the part is disabled, such as `disabled:` or
+ * `group-data-disabled/field:`. One that negates the condition holds while the part is enabled:
+ * `not-…`, `:not(…)` in a selector, and `disabled=false`. A form that is not plainly the first
+ * kind is a state like any other, so it is measured.
+ */
+const whileDisabled = (variant: string) =>
+  variant.includes('disabled') &&
+  !/(^|[-:[(])not-/.test(variant) &&
+  !variant.includes(':not(') &&
+  !/disabled=["']?false/.test(variant);
 /** Disabled controls are exempt from WCAG contrast, so their classes never apply here. */
-const exempt = (cls: ColorClass) => cls.variants.some((v) => v.includes('disabled'));
+const exempt = (cls: ColorClass) => cls.variants.some(whileDisabled);
 const isIcon = (target: string) => /svg|icon/.test(target);
 
 /**

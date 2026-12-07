@@ -227,6 +227,8 @@ A check that has never failed proves nothing. Every break the check must catch i
 
 The breaks cover: a lowered text opacity, a text token swapped for the accent, a dropped state class, a new part missing from the model, a class that is not a color token, a `noText` entry that excuses nothing, a weakened or narrowed palette guard, a class written in each shape in "What the reader follows", a class behind `in-data-[slot=…]:` that no root places in that slot, and a font size with a line height beside a color with an opacity.
 
+For a disabled state the breaks cover three variants that negate it, each of which must be measured.
+
 For a `data-[variant=…]:` class the break is a host that no longer writes `data-variant`, which makes the check try the classes of every variant.
 
 For a relative color the breaks cover one that keeps every channel, one with `calc()` on two channels, `rgb(from …)`, an origin that is not a color token, a `calc()` that CSS drops, and a function inside `calc()`.
@@ -248,7 +250,7 @@ Assumed:
 
 Left out:
 
-- Disabled states. WCAG exempts them, so classes behind a `disabled` variant never apply in the check.
+- Disabled states. WCAG exempts them, so classes behind a variant that holds only while the part is disabled, such as `disabled:` or `group-data-disabled/field:`, never apply in the check. A variant that negates the condition holds while the part is enabled and is measured: `not-disabled:`, `not-has-[:disabled]:`, `[&:not(:disabled)]:` and `aria-[disabled=false]:`.
 - Non-text contrast: borders, focus rings, the parts listed in `noText`, and the icon classes that `--pairs` lists as `icon, not measured`.
 - The `before:` and `after:` hairlines that `--pairs` lists as `line beside the text, not measured`. They are lines, held to 3:1 by WCAG and not checked here.
 - Custom colors: the `primary` picker on `/create`, `ThemeOverrides`, and any `class` an app passes to a part.
