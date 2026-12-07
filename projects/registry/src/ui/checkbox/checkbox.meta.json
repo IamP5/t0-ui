@@ -1,4 +1,21 @@
 {
   "title": "Checkbox",
-  "description": "A control that toggles between checked, unchecked and mixed."
+  "description": "A control that toggles between checked, unchecked and mixed.",
+  "classDifferences": [
+    {
+      "shadcn": "`disabled:cursor-not-allowed disabled:opacity-50`",
+      "t0": "`data-disabled:cursor-not-allowed data-disabled:opacity-50`",
+      "reason": "ui-sdk sets `data-disabled` when the checkbox is disabled by its own input, by a group or by a `<fieldset>`. The native `disabled:` variant is not promised for the group case, and the other t0 components style `data-disabled`."
+    },
+    {
+      "shadcn": "`transition-colors`",
+      "t0": "`transition-colors duration-motion-effects ease-motion-effects`",
+      "reason": "The color transition takes its duration and easing from the motion tokens, so `data-motion` and `--motion-speed` apply to it."
+    },
+    {
+      "shadcn": "none",
+      "t0": "`data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground dark:data-indeterminate:bg-primary`, and a dash icon (`LucideMinus`) in place of the check while indeterminate",
+      "reason": "ui-sdk has a mixed state. shadcn's file draws it as a check mark on an empty box, which reads as checked. t0-ui fills the box as it does when checked and draws a dash."
+    }
+  ]
 }

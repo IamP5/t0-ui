@@ -1,7 +1,7 @@
 import { ANYWHERE, part, type Confirmed, type Mutation, type Root } from '../model';
 
 export const roots: readonly Root[] = [
-  // The check mark is an icon, measured here as if it were text.
+  // The check mark and the mixed dash are icons, measured here as if they were text.
   { ...part('checkbox/checkbox.ts', 'Checkbox'), on: ANYWHERE },
 ];
 
@@ -13,6 +13,13 @@ export const mutations: readonly Mutation[] = [
     replace: ' data-checked:text-primary',
     expect: 'NEW',
   },
+  {
+    name: 'the mixed dash takes the color of the mixed box',
+    file: 'checkbox/checkbox.ts',
+    find: ' data-indeterminate:text-primary-foreground',
+    replace: ' data-indeterminate:text-primary',
+    expect: 'NEW',
+  },
 ];
 
-export const confirmed: Confirmed = { fingerprint: 'f2306d2b20f5', commit: '0ad40d3' };
+export const confirmed: Confirmed = { fingerprint: 'f4bd4c091586', commit: '5d07276' };

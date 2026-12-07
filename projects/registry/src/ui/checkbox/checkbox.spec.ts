@@ -132,4 +132,73 @@ describe('Checkbox', () => {
     expect(result.ok, result.error?.message).toBe(true);
     expect(screen.getByRole('checkbox', { name: 'Subscribe' })).toHaveAttribute('aria-checked', 'true');
   });
+
+  it('lets an agent find and change every checkbox of the demo and the lab by name', async () => {
+    // The ways the demo and the lab name and configure a checkbox, with their labels.
+    await render(
+      `
+      <div t0Field orientation="horizontal">
+        <button t0Checkbox id="terms"></button>
+        <label for="terms">Accept terms and conditions</label>
+      </div>
+      <div t0Field orientation="horizontal">
+        <button t0Checkbox defaultChecked></button>
+        <label t0FieldLabel>Agree to the privacy policy</label>
+      </div>
+      <div t0Field orientation="horizontal">
+        <button t0Checkbox disabled></button>
+        <label t0FieldLabel>Enable notifications</label>
+      </div>
+      <label t0FieldLabel>
+        <div t0Field orientation="horizontal"><button t0Checkbox></button> Send a weekly digest</div>
+      </label>
+      <label><button t0Checkbox defaultChecked="indeterminate"></button> Mixed</label>
+      <label><button t0Checkbox defaultChecked readOnly></button> Read-only</label>
+      <label><button t0Checkbox required></button> Required</label>
+      <div t0Field [invalid]="true" orientation="horizontal">
+        <button t0Checkbox></button>
+        <label t0FieldLabel>Invalid</label>
+      </div>`,
+      { imports: [Checkbox, Field, FieldLabel] },
+    );
+    const names = [
+      'Accept terms and conditions',
+      'Agree to the privacy policy',
+      'Enable notifications',
+      'Send a weekly digest',
+      'Mixed',
+      'Read-only',
+      'Required',
+      'Invalid',
+    ];
+    const entries = agent
+      .snapshot()
+      .filter((entry) => !entry.offPage && !summaries.includes(entry.component));
+    for (const entry of entries) {
+      expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy();
+    }
+    const boxes = entries.filter((entry) => entry.component === 'checkbox');
+    expect(boxes.map((entry) => entry.label)).toEqual(names);
+    const checked = (name: string) => screen.getByRole('checkbox', { name }).getAttribute('aria-checked');
+
+    const changed = await agent.act({
+      steps: [
+        { ref: 'Accept terms and conditions', action: 'setChecked', args: [true] },
+        { ref: 'Agree to the privacy policy', action: 'setChecked', args: [false] },
+        { ref: 'Send a weekly digest', action: 'toggle' },
+        { ref: 'Mixed', action: 'toggle' },
+        { ref: 'Required', action: 'setChecked', args: [true] },
+        { ref: 'Invalid', action: 'setChecked', args: [true] },
+      ],
+    });
+    expect(changed.ok, changed.error?.message).toBe(true);
+    expect(names.map(checked)).toEqual(['true', 'false', 'false', 'true', 'true', 'true', 'true', 'true']);
+
+    // A disabled and a read-only checkbox refuse an agent as they refuse a person.
+    for (const ref of ['Enable notifications', 'Read-only']) {
+      await agent.act({ steps: [{ ref, action: 'toggle' }] });
+    }
+    expect(checked('Enable notifications')).toBe('false');
+    expect(checked('Read-only')).toBe('true');
+  });
 });
