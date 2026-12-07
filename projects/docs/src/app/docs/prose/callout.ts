@@ -1,0 +1,37 @@
+import { Component, computed, input } from '@angular/core';
+import type { ClassValue } from 'clsx';
+import { AlertDescription, AlertTitle, alertVariants } from '@/components/ui/alert/alert';
+import { override } from '@/lib/utils';
+
+export type CalloutVariant = 'default' | 'info' | 'warning';
+
+// The box of the alert that the upstream site draws, then the classes of upstream's Callout.
+const CALLOUT = override(
+  alertVariants(),
+  'px-4 py-3 not-typeset mt-6 w-auto rounded-2xl border-surface bg-surface text-surface-foreground md:-mx-1 **:[a]:font-medium **:[a]:underline **:[a]:decoration-current/30 **:[a]:hover:decoration-current **:[code]:border',
+);
+
+// Upstream's Callout: the registry's alert on the surface color, with an optional title over its
+// content. Upstream gives the three variants one look and writes the variant as `data-variant`.
+// It is a note and not an alert: the page draws it with the rest of the prose, and a screen
+// reader would announce `role="alert"` the moment the page renders.
+@Component({
+  selector: '[docsCallout]',
+  imports: [AlertDescription, AlertTitle],
+  host: { 'data-slot': 'alert', role: 'note', '[attr.data-variant]': 'variant()', '[class]': 'classes()' },
+  template: `
+    @if (title(); as title) {
+      <div t0AlertTitle class="line-clamp-1 min-h-4 tracking-tight">{{ title }}</div>
+    }
+    <div t0AlertDescription class="grid justify-items-start gap-1 text-card-foreground/80 [&_p]:leading-relaxed [&_p:not(:last-child)]:mb-0">
+      <ng-content />
+    </div>
+  `,
+})
+export class Callout {
+  readonly variant = input<CalloutVariant>('default');
+  readonly title = input<string | null>(null);
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() => override(CALLOUT, this.userClass()));
+}

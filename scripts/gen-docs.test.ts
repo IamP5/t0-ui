@@ -21,6 +21,7 @@ import {
   type CodeEnv,
   type DocFile,
 } from './gen-docs';
+import { KBD_OPEN, headingAnchor, imageHtml } from '../projects/docs/src/app/docs/prose/html';
 import upstreamOrder from './gen-docs.upstream-order.json';
 
 const SCRIPTS = dirname(fileURLToPath(import.meta.url));
@@ -37,6 +38,9 @@ const samples = [fixture('theming.md'), installation, fixture('components/button
 const docs = compile(samples);
 const page = (slug: string): DocPage => docs.pages.find((candidate) => candidate.slug === slug)!;
 const types = (nodes: readonly DocNode[]) => nodes.map((node) => node.type);
+/** The headings of the button page as the generator writes them: each holds the link to itself. */
+const headings = (html: string) =>
+  html.replace(/<(h[2-6]) id="([^"]+)">([^<]+)<\/h[2-6]>/g, (_, tag: string, id: string, text: string) => `<${tag} id="${id}">${headingAnchor(`/docs/components/button#${id}`, text)}</${tag}>`);
 
 describe('the three sample pages', () => {
   it('compiles the checked-in installation page', () => {
@@ -78,7 +82,7 @@ describe('the three sample pages', () => {
     const button = readFileSync(join(ROOT, 'projects/registry/src/ui/button/button.ts'), 'utf8').replace(/\n+$/, '');
     expect(nodes).toEqual([
       { type: 'preview', name: 'button', align: 'center', hideCode: false },
-      { type: 'html', html: '<h2 id="installation">Installation</h2>' },
+      { type: 'html', html: headings('<h2 id="installation">Installation</h2>') },
       {
         type: 'code-tabs',
         label: 'Command or Manual',
@@ -116,13 +120,13 @@ describe('the three sample pages', () => {
           },
         ],
       },
-      { type: 'html', html: '<h2 id="usage">Usage</h2>' },
+      { type: 'html', html: headings('<h2 id="usage">Usage</h2>') },
       code('code 4, save-button.ts', 'ts', "import { Button } from '@/components/ui/button/button';", { title: 'save-button.ts', lineNumbers: true }),
-      { type: 'html', html: '<h2 id="examples">Examples</h2>\n<h3 id="size">Size</h3>' },
+      { type: 'html', html: headings('<h2 id="examples">Examples</h2>\n<h3 id="size">Size</h3>') },
       { type: 'preview', name: 'button-size', align: 'start', hideCode: true },
-      { type: 'html', html: '<h3 id="outline">Outline</h3>' },
+      { type: 'html', html: headings('<h3 id="outline">Outline</h3>') },
       code('code 5', 'html', ':::callout\n<button t0Button variant="outline">Outline</button>'),
-      { type: 'html', html: '<h2 id="api-reference">API Reference</h2>\n<h3 id="button">Button</h3>' },
+      { type: 'html', html: headings('<h2 id="api-reference">API Reference</h2>\n<h3 id="button">Button</h3>') },
       {
         type: 'table',
         columns: [
@@ -164,7 +168,8 @@ describe('headings', () => {
       { id: '--radius-and-größe', depth: 2, text: '--radius and Größe!' },
     ]);
     const html = nodes.flatMap((node) => (node.type === 'html' ? node.html : [])).join('\n');
-    for (const { id, depth } of headings) expect(html).toContain(`<h${depth} id="${id}">`);
+    for (const { id, depth } of headings) expect(html).toContain(`<h${depth} id="${id}"><a class="group no-underline" href="/docs/theming#${id}">`);
+    expect(html).toContain(`<h4 id="deep-nested">${headingAnchor('/docs/theming#deep-nested', 'Deep &amp; <em>nested</em>')}</h4>`);
   });
 
   it('keeps the slugs of a page when other pages are built with it', () => {
@@ -272,12 +277,41 @@ describe('errors name the file', () => {
     [':::code-tabs\ntext\n:::\n', ':5: :::code-tabs holds only :::tab blocks'],
     [':::steps\n:::\n', ':5: :::steps needs at least one ::step'],
     ['::unknown\n', ':5: unknown directive ::unknown'],
+    ['::image src="/a.png" alt="A" width="wide" height="2"\n', ':5: ::image takes width as a whole number of pixels above 0, got "wide"'],
+    ['::image src="/a.png" width="1" height="2"\n', ':5: ::image needs alt="..."'],
+    ['::linked-card href="/docs" title="Docs"\n', ':5: ::linked-card belongs inside :::linked-cards'],
+    [':::linked-cards\n::linked-card href="/docs"\n:::\n', ':6: ::linked-card needs title="..."'],
+    [':::linked-cards\ntext\n:::\n', ':5: :::linked-cards holds only ::linked-card lines'],
+    [':::linked-cards\n:::\n', ':5: :::linked-cards needs at least one ::linked-card'],
   ])('fails on %j with its line', (body, message) => {
     expect(build('theming.md', `---\ntitle: T\ndescription: D\n---\n${body}`)).toThrow(`${CONTENT_DIR}/theming.md${message}`);
   });
 
   it('fails on a meta.json that lists a slug twice', () => {
     expect(() => parseMeta('{ "sections": [{ "id": "a", "title": "A", "pages": ["x", "x"] }] }')).toThrow(`${CONTENT_DIR}/meta.json: the slug "x" is listed twice`);
+  });
+});
+
+describe('the prose directives', () => {
+  const nodesOf = (body: string) => compile([{ path: 'theming.md', text: `---\ntitle: T\ndescription: D\n---\n${body}` }]).pages.find((candidate) => candidate.slug === 'theming')!.nodes;
+
+  it('writes `<kbd>` in the markdown as the registry Kbd part, in a paragraph and in a table cell', () => {
+    const [prose, table] = nodesOf('Press <kbd>Ctrl</kbd> and <kbd>K</kbd>.\n\n| Key |\n| --- |\n| <kbd>Esc</kbd> |\n');
+    expect(prose).toEqual({ type: 'html', html: `<p>Press ${KBD_OPEN}Ctrl</kbd> and ${KBD_OPEN}K</kbd>.</p>` });
+    expect(table.type === 'table' && table.rows).toEqual([[`${KBD_OPEN}Esc</kbd>`]]);
+  });
+
+  it('compiles ::image to an image in the prose, and :::linked-cards to its cards in order', () => {
+    expect(nodesOf('::image src="/images/create.png" alt="The Create page" width="1432" height="960"\n\n:::linked-cards\n::linked-card href="/docs/installation" title="Installation"\n::linked-card href="https://ui.shadcn.com" title="shadcn/ui"\n:::\n')).toEqual([
+      { type: 'html', html: imageHtml({ src: '/images/create.png', alt: 'The Create page', width: 1432, height: 960 }) },
+      {
+        type: 'linked-cards',
+        cards: [
+          { href: '/docs/installation', title: 'Installation' },
+          { href: 'https://ui.shadcn.com', title: 'shadcn/ui' },
+        ],
+      },
+    ]);
   });
 });
 
@@ -441,7 +475,7 @@ describe('what the generator touches', () => {
     const sources = (readdirSync(join(ROOT, DOCS), { recursive: true }) as string[]).filter(
       (path) => path.endsWith('.ts') && !path.endsWith('.spec.ts') && !path.startsWith('generated'),
     );
-    expect(sources).toEqual(expect.arrayContaining(['code/code-figure.ts', 'code/code-command.ts', 'layout/nodes/code-node.ts']));
+    expect(sources).toEqual(expect.arrayContaining(['code/code-figure.ts', 'code/code-command.ts', 'layout/nodes/doc-nodes.ts']));
     const HIGHLIGHTER = /['"](?:shiki(?:\/[^'"]*)?|@shikijs\/[^'"]*|@\/lib\/highlighter|[^'"]*use-highlighted-code)['"]/;
     const importing = sources.filter((path) => HIGHLIGHTER.test(readFileSync(join(ROOT, DOCS, path), 'utf8')));
     expect(importing).toEqual([]);
