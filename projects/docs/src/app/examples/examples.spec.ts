@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { queryAllByRole, screen, within } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 import { routes } from '../app.routes';
 import { componentNames, exampleNames, examples } from './index';
 
@@ -77,23 +78,36 @@ describe('/components/:name', () => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
   });
 
-  it('shows the demo, the install command and the source', async () => {
+  it('shows the demo in the preview frame, its source under View Code, and the install command', async () => {
     const harness = await RouterTestingHarness.create('/components/dialog');
     await harness.fixture.whenStable();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Dialog' })).toBeTruthy();
-    const code = (label: string) => screen.getByRole('button', { name: `Copy ${label}` }).closest('figure')!.querySelector('pre')!;
-    expect(code('Install').textContent).toBe('npx shadcn@4.24.1 add @t0/dialog');
-    expect(screen.getByRole('button', { name: 'Edit profile' })).toBeTruthy();
-    expect(code('Source').textContent).toContain('docs-dialog-demo');
+    const frame = (await screen.findByRole('button', { name: 'Edit profile' })).closest<HTMLElement>('[data-slot="component-preview"]')!;
+    expect(frame.closest('.typeset')).not.toBeNull();
+    expect(frame.querySelectorAll('[data-slot="code"] [data-line]')).toHaveLength(3);
+    await userEvent.setup().click(within(frame).getByRole('button', { name: 'View Code of the demo' }));
+    await vi.waitFor(() => expect(frame.querySelector('[data-slot="code"] pre')!.textContent).toContain("selector: 'docs-dialog-demo'"));
+    const install = screen.getByRole('button', { name: 'Copy Install' }).closest('figure')!.querySelector('pre')!;
+    expect(install.textContent).toBe('npx shadcn@4.24.1 add @t0/dialog');
   });
 
-  it('shows the lab under the demo', async () => {
+  it('shows the lab in a frame of its own under the demo, with no code', async () => {
     const harness = await RouterTestingHarness.create('/components/button');
     await harness.fixture.whenStable();
 
-    const lab = screen.getByRole('region', { name: 'Every variant' });
-    expect(within(lab).getByRole('button', { name: 'destructive lg' })).toBeTruthy();
+    const lab = await screen.findByRole('region', { name: 'Every variant' });
+    const frame = within(lab).getByRole('button', { name: 'destructive lg' }).closest<HTMLElement>('[data-slot="component-preview"]')!;
+    expect(lab.contains(frame)).toBe(true);
+    expect(frame.querySelector('[data-slot="code"]')).toBeNull();
+    expect(document.querySelectorAll('[data-slot="component-preview"]')).toHaveLength(2);
+  });
+
+  it('names a page of two words by both', async () => {
+    const harness = await RouterTestingHarness.create('/components/alert-dialog');
+    await harness.fixture.whenStable();
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Alert Dialog' })).toBeTruthy();
   });
 
   it('says so when no component has the name', async () => {
