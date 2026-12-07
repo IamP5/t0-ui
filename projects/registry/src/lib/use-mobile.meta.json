@@ -1,0 +1,4 @@
+{
+  "title": "Use mobile",
+  "description": "A signal that says whether the viewport is narrower than 768px."
+}
