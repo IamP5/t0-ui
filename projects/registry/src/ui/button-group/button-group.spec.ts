@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
 import { Button } from '@/components/ui/button/button';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
 import { Separator } from '@/components/ui/separator/separator';
 import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from './button-group';
 
@@ -50,6 +52,37 @@ describe('ButtonGroup', () => {
     );
     expect(screen.getByTestId('outer')).toHaveClass('has-[>[data-slot=button-group]]:gap-2');
     expect(screen.getByTestId('inner')).toHaveAttribute('data-slot', 'button-group');
+  });
+
+  it('rounds the outer corners of a menu trigger at the end, before and after its menu has opened', async () => {
+    await render(
+      `<div t0ButtonGroup data-testid="group">
+         <button t0Button variant="outline">Snooze</button>
+         <ng-container t0Menu>
+           <button t0MenuTrigger variant="outline">More</button>
+           <div t0MenuContent data-testid="content"><div t0MenuItem value="archive">Archive</div></div>
+         </ng-container>
+       </div>`,
+      { imports: [Button, ButtonGroup, Menu, MenuContent, MenuItem, MenuTrigger] },
+    );
+    const group = screen.getByTestId('group');
+    const content = screen.getByTestId('content');
+    const trigger = screen.getByRole('button', { name: 'More' });
+    // The selector a class such as `[&>…]:rounded-r-lg!` compiles to, with the group as `&`.
+    const reached = (utility: string) => {
+      const name = [...group.classList].filter((token) => token.endsWith(`]:${utility}`)).at(-1)!;
+      return [...group.querySelectorAll(name.slice(1, name.lastIndexOf(']:')).replace('&', ':scope'))];
+    };
+
+    expect(content.parentElement).toBe(group);
+    expect(content).toHaveAttribute('hidden');
+    expect(reached('rounded-r-lg!')).toEqual([trigger]);
+    expect(reached('rounded-r-none')).not.toContain(content);
+
+    await userEvent.click(trigger);
+    expect(content).toHaveAttribute('popover');
+    expect(reached('rounded-r-lg!')).toEqual([trigger]);
+    expect(reached('border-l-0')).toEqual([trigger]);
   });
 
   it('lets a user class win on every part', async () => {
