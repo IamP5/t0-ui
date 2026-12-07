@@ -40,7 +40,7 @@
       "input": "align on the content",
       "shadcn": "`align=\"center\"`",
       "t0": "unset (ui-sdk default `start`, measured in jsdom as `data-align=\"start\"`)",
-      "reason": "Parts keep ui-sdk's defaults. Bind `align` on `t0SelectContent` for shadcn's placement. The two differ only when the list is wider than its trigger. The other placement inputs shadcn passes equal ui-sdk's defaults, measured in jsdom: `side` bottom, `sideOffset` 4 and `alignOffset` 0."
+      "reason": "Parts keep ui-sdk's defaults. Bind `align` on `t0SelectContent` for shadcn's placement. On the top and bottom sides the two differ when the list is wider than its trigger. On the left, right, start and end sides they differ whenever the list is taller than its trigger: in Chromium, select-example's Sides row with `alignItemWithTrigger` false put t0's list 16 px right of shadcn's on top and 44 px lower on the left and right. The other placement inputs shadcn passes equal ui-sdk's defaults, measured in jsdom: `side` bottom, `sideOffset` 4 and `alignOffset` 0."
     }
   ]
 }
