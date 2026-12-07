@@ -136,6 +136,22 @@ const browserTooltip = (chart: ChartContext, selector: string) =>
     },
   });
 
+const mini: ChartFactory = (element, chart) =>
+  new XYContainer<Month>(
+    element,
+    {
+      margin: { top: 0, right: 0, bottom: 0, left: 0 },
+      components: [
+        new GroupedBar<Month>({ x, y: (row) => row.desktop, color: 'var(--color-desktop)', roundedCorners: 3 }),
+      ],
+      crosshair: new Crosshair<Month>({
+        getCircles: () => [],
+        template: (row) => chart.tooltipContent({ hideLabel: true, payload: seriesPayload(row).slice(0, 1) }),
+      }),
+    },
+    months,
+  );
+
 const monthColumns = ['Month', 'Desktop', 'Mobile'];
 const monthRows = months.map((row) => [row.month, row.desktop, row.mobile]);
 const browserColumns = ['Browser', 'Visitors'];
@@ -365,6 +381,41 @@ const switches = [
 
       <div t0Card>
         <div t0CardHeader>
+          <div t0CardTitle>Small fixed size</div>
+          <div t0CardDescription>A 96 by 32 bar chart on a container set to block, as shadcn's md:block does</div>
+        </div>
+        <div t0CardContent>
+          <div
+            t0ChartContainer
+            [config]="series"
+            [chart]="mini"
+            [cursor]="false"
+            label="Desktop visitors, January to June, small bar chart"
+            class="block h-8 w-24"
+          >
+            <table class="sr-only">
+              <caption>Desktop visitors, January to June</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Month</th>
+                  <th scope="col">Desktop</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of months; track row.month) {
+                  <tr>
+                    <th scope="row">{{ row.month }}</th>
+                    <td>{{ row.desktop }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div t0Card>
+        <div t0CardHeader>
           <div t0CardTitle>Radar chart</div>
           <div t0CardDescription>Not available</div>
         </div>
@@ -447,6 +498,8 @@ const switches = [
 })
 export class ChartLab {
   protected readonly kinds = kinds;
+  protected readonly mini = mini;
+  protected readonly months = months;
   protected readonly indicators = indicators;
   protected readonly switches = switches;
   protected readonly series = seriesConfig;

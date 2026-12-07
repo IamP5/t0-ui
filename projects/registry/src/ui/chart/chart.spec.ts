@@ -94,6 +94,18 @@ describe('ChartContainer', () => {
     expect(withoutCursor.style.getPropertyValue('--vis-crosshair-line-stroke-color')).toBe('transparent');
   });
 
+  // jsdom has no layout, so this reads the classes. The small fixed size case of the lab shows the box.
+  it('gives the drawing the height of the container when a class sets it to block, as md:block does', async () => {
+    const { container } = await render(
+      `<div t0ChartContainer [config]="config" [chart]="chart" class="hidden h-8 w-24 md:block"></div>`,
+      { imports, componentProperties: { config, chart: () => ({ destroy() {} }) } },
+    );
+    const chart = container.querySelector('[data-slot="chart"]')!;
+    expect(chart).toHaveClass('h-8', 'w-24', 'md:block');
+    expect(chart).not.toHaveClass('flex');
+    expect(chart.querySelector('[data-slot="chart-plot"]')).toHaveClass('h-full');
+  });
+
   it('does not draw while the element has no width', async () => {
     const chart = vi.fn<ChartFactory>(() => ({ destroy() {} }));
     await render(`<div t0ChartContainer [config]="config" [chart]="chart"></div>`, {
