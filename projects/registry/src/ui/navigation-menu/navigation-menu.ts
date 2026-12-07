@@ -38,7 +38,7 @@ export class NavigationMenuViewport {
 
   protected readonly classes = computed(() =>
     cn(
-      'relative h-(--viewport-height) w-(--viewport-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow ring-1 ring-foreground/10 transition-[opacity,transform,width,height,scale,translate] duration-motion-spatial ease-motion-spatial outline-none data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-motion-exit data-starting-style:scale-90 data-starting-style:opacity-0',
+      'relative h-(--viewport-height) w-(--viewport-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow ring-1 ring-foreground/10 transition-all transition-[opacity,transform,width,height,scale,translate] duration-motion-spatial ease-motion-spatial outline-none data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-motion-exit data-starting-style:scale-90 data-starting-style:opacity-0',
       this.userClass(),
     ),
   );

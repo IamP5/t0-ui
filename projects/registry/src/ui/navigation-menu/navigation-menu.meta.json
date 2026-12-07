@@ -3,8 +3,8 @@
   "description": "A row of site links, where a trigger opens a panel of more links in one popup that moves and resizes from trigger to trigger.",
   "shadcnNames": [
     {
-      "shadcn": "`NavigationMenuPositioner`, which `NavigationMenu` renders for you",
-      "t0": "`t0NavigationMenuViewport`. `t0NavigationMenu` renders it for you too, and passes it `align`"
+      "shadcn": "`NavigationMenuPositioner`",
+      "t0": "`t0NavigationMenuViewport`. It keeps the name of the ui-sdk part it wraps. The root renders it for you, as shadcn's root does, and passes it its align input"
     }
   ],
   "classDifferences": [
@@ -45,14 +45,18 @@
       "reason": "On the content. `motion-presence` takes its duration and easing from the theme's motion tokens, and a component writes none of its own."
     },
     {
-      "part": "NavigationMenuViewport",
-      "shadcn": [],
+      "part": "NavigationMenuPositioner",
+      "shadcn": [
+        "duration-[0.35s]",
+        "ease-[cubic-bezier(0.22,1,0.36,1)]",
+        "data-ending-style:duration-150"
+      ],
       "t0": [
         "duration-motion-spatial",
         "ease-motion-spatial",
         "data-ending-style:duration-motion-exit"
       ],
-      "reason": "On the popup, which is `t0NavigationMenuViewport` here. Durations and easings come from motion tokens, so `--motion-speed` and the motion level scale them. The viewport keeps shadcn's `transition-[opacity,transform,width,height,scale,translate]`, because `motion-presence` does not animate width and height."
+      "reason": "On the popup, which is `t0NavigationMenuViewport` here. The guide says to write no duration or easing value in a component, so the three come from motion tokens, and `--motion-speed` and the motion level scale them. The viewport keeps shadcn's `transition-[opacity,transform,width,height,scale,translate]`, because `motion-presence` does not animate width and height."
     },
     {
       "part": "NavigationMenuTrigger",
