@@ -90,7 +90,7 @@ const UI_SDK = '@ui-sdk/angular/';
  * Components whose specs ran checkPattern on a ui-sdk wrapper when `pattern-check` landed. Their
  * violation is printed as recorded and does not fail. Remove a name once its specs are clean.
  */
-export const PATTERN_CHECK_RECORDED: readonly string[] = ['accordion', 'checkbox', 'dialog', 'dropdown-menu', 'tabs'];
+export const PATTERN_CHECK_RECORDED: readonly string[] = [];
 
 interface ImportRef {
   readonly module: string;
