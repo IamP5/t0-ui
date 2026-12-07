@@ -43,7 +43,13 @@ import { Textarea } from '@/components/ui/textarea/textarea';
         </form>
       </div>
       <div t0CardFooter>
-        <button t0Button type="submit" form="feedback-form" data-agent-confirm="Sends your feedback to the team">
+        <button
+          t0Button
+          type="submit"
+          form="feedback-form"
+          aria-label="Submit to the team"
+          data-agent-confirm="Sends your feedback to the team"
+        >
           Submit
         </button>
       </div>

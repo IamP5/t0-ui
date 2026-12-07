@@ -106,7 +106,7 @@ const AGENT_FEATURES: readonly AgentFeature[] = [
         </div>
       </div>
       <div t0CardFooter class="justify-end gap-2">
-        <button t0Button variant="outline">Cancel</button>
+        <button t0Button variant="outline" aria-label="Cancel agent activation">Cancel</button>
         <button
           t0Button
           data-agent-confirm="Enables Vercel Agent for the team and accepts Vercel's Public Beta Agreement and AI Product Terms"

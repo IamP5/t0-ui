@@ -131,7 +131,7 @@ const chart: ChartFactory = (element) =>
       </div>
       <div t0CardFooter>
         <span t0Badge variant="outline">Good</span>
-        <button t0Button variant="outline" size="sm" class="ml-auto">Details</button>
+        <button t0Button variant="outline" size="sm" class="ml-auto" aria-label="Sleep details">Details</button>
       </div>
     </div>
   `,

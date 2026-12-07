@@ -13,7 +13,11 @@ describe('GithubProfile', () => {
     expect(screen.getByText('Profile')).toBeVisible();
     expect(screen.getByText('Manage your profile information.')).toBeVisible();
 
-    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAttribute('placeholder', 'shadcn');
+    // shadcn's visible label stays "Name". Hidden words make the name its own, since another card has a Name field.
+    const label = container.querySelector('[data-slot="field-label"]')!;
+    expect(label.firstChild?.textContent?.trim()).toBe('Name');
+    expect(label.querySelector('.sr-only')).toHaveTextContent(/^on your profile$/);
+    expect(screen.getByRole('textbox', { name: 'Name on your profile' })).toHaveAttribute('placeholder', 'shadcn');
     const email = screen.getByRole('combobox', { name: 'Public Email' });
     expect(email).toHaveValue('m@shadcn.com');
     expect(within(email).getAllByRole<HTMLOptionElement>('option').map((option) => [option.value, option.text])).toEqual([
@@ -43,7 +47,7 @@ describe('GithubProfile', () => {
     expect(ready.failures).toEqual([]);
     expect([ready.entries, ready.probes]).toEqual([5, 7]);
     expect(agentEntries(bridge.agent).map((entry) => [entry.component, entry.label])).toEqual([
-      ['input', 'Name'],
+      ['input', 'Name on your profile'],
       ['native-select', 'Public Email'],
       ['button', 'email settings'],
       ['textarea', 'Bio'],
@@ -55,20 +59,20 @@ describe('GithubProfile', () => {
     await render(GithubProfile);
     const result = await bridge.agent.act({
       steps: [
-        { ref: 'Name', action: 'setValue', args: ['Ada'] },
+        { ref: 'Name on your profile', action: 'setValue', args: ['Ada'] },
         { ref: 'Public Email', action: 'setValue', args: ['m@gmail.com'] },
         { ref: 'Bio', action: 'setValue', args: ['Writes programs'] },
       ],
     });
     expect(result.ok, result.error?.message).toBe(true);
-    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Ada');
+    expect(screen.getByRole('textbox', { name: 'Name on your profile' })).toHaveValue('Ada');
     expect(screen.getByRole('combobox', { name: 'Public Email' })).toHaveValue('m@gmail.com');
     expect(screen.getByRole('textbox', { name: 'Bio' })).toHaveValue('Writes programs');
   });
 
   it('takes a name, a public email and a bio from a person', async () => {
     await render(GithubProfile);
-    const name = screen.getByRole('textbox', { name: 'Name' });
+    const name = screen.getByRole('textbox', { name: 'Name on your profile' });
     const email = screen.getByRole('combobox', { name: 'Public Email' });
     const bio = screen.getByRole('textbox', { name: 'Bio' });
     await userEvent.type(name, 'Grace');

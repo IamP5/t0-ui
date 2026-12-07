@@ -41,7 +41,9 @@ describe('ActivateAgentDialog', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Pro teams get $100 in Vercel Agent trial credit for 2 weeks after activation.',
     );
-    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveAttribute('data-variant', 'outline');
+    const cancel = screen.getByRole('button', { name: 'Cancel agent activation' });
+    expect(cancel).toHaveTextContent(/^Cancel$/);
+    expect(cancel).toHaveAttribute('data-variant', 'outline');
     expect(screen.getByRole('button', { name: 'Enable with $100 credits' })).toHaveAttribute('data-variant', 'default');
   });
 
@@ -53,13 +55,13 @@ describe('ActivateAgentDialog', () => {
     expect(agentEntries(bridge.agent).map((entry) => [entry.component, entry.label, entry['confirm']])).toEqual([
       ['button', 'Public Beta Agreement', undefined],
       ['button', 'AI Product Terms', undefined],
-      ['button', 'Cancel', undefined],
+      ['button', 'Cancel agent activation', undefined],
       ['button', 'Enable with $100 credits', CONFIRM],
     ]);
   });
 
-  it.for(['Public Beta Agreement', 'AI Product Terms', 'Cancel', 'Enable with $100 credits'])(
-    'lets an agent press %s by its text',
+  it.for(['Public Beta Agreement', 'AI Product Terms', 'Cancel agent activation', 'Enable with $100 credits'])(
+    'lets an agent press %s by its name',
     async (label) => {
       await render(ActivateAgentDialog);
       const result = await bridge.agent.act({ steps: [{ ref: label, action: 'press' }] });

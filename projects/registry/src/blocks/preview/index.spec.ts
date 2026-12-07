@@ -90,25 +90,17 @@ describe('Preview', () => {
     expect(empty.map((host) => host.tagName.toLowerCase())).toEqual([]);
   });
 
-  // Each card passes alone. Together, five labels repeat across cards, and the bridge cannot tell
-  // the two apart by label. Recorded here exactly, so a new collision or a fixed one fails.
-  const COLLISIONS = [
-    '"Name" names 2 components when a step sends setValue: input "Name", input "Name".',
-    '"Cancel" names 2 components when a step sends press: button "Cancel", button "Cancel".',
-    '"Submit" names 2 components when a step sends press: button "Submit Bug", button "Submit".',
-    '"Details" names 2 components when a step sends press: button "Details", button "View details".',
-  ];
-  const ENABLE = '"Enable" names 2 components when a step sends press: button "Enable with $100 credits", button "Enable".';
-
+  // A label matches every label that holds its words, so a name each card can keep alone, such as
+  // "Cancel", collides with the same name on another card.
   it.for([
-    ['below md', HIDDEN_BELOW_MD, COLLISIONS, [118, 129]],
-    ['from md', HIDDEN_FROM_MD, [ENABLE, ...COLLISIONS], [119, 130]],
-  ] as const)('is agent-ready as a whole %s, but for labels that repeat across cards', async ([where, hidden, collisions, counts]) => {
+    ['below md', HIDDEN_BELOW_MD, [118, 131]],
+    ['from md', HIDDEN_FROM_MD, [119, 132]],
+  ] as const)('is agent-ready as a whole %s, with no name that two cards share', async ([where, hidden, counts]) => {
     atWidth(hidden);
     const { fixture } = await renderPreview();
     const ready = await checkAgentReady(bridge, fixture, `preview ${where}`);
     expect([ready.entries, ready.probes]).toEqual(counts);
-    expect(ready.failures).toEqual(collisions.map((failure) => `preview ${where}: ${failure}`));
+    expect(ready.failures).toEqual([]);
   });
 
   it('has every card agent-ready on its own', async () => {
