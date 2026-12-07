@@ -13,10 +13,10 @@ import { Label } from '@/components/ui/label/label';
         <label t0Label for="terms-checkbox">Accept terms and conditions</label>
       </div>
       <div t0Field orientation="horizontal">
-        <button t0Checkbox name="terms-checkbox-2" defaultChecked></button>
+        <button t0Checkbox name="privacy-checkbox" defaultChecked></button>
         <div t0FieldContent>
-          <label t0FieldLabel>Accept terms and conditions</label>
-          <p t0FieldDescription>By clicking this checkbox, you agree to the terms.</p>
+          <label t0FieldLabel>Agree to the privacy policy</label>
+          <p t0FieldDescription>By clicking this checkbox, you agree to how we handle your data.</p>
         </div>
       </div>
       <div t0Field orientation="horizontal">
@@ -25,10 +25,10 @@ import { Label } from '@/components/ui/label/label';
       </div>
       <label t0FieldLabel>
         <div t0Field orientation="horizontal">
-          <button t0Checkbox name="toggle-checkbox-2"></button>
+          <button t0Checkbox name="digest-checkbox"></button>
           <div t0FieldContent>
-            <div class="text-sm leading-snug font-medium">Enable notifications</div>
-            <p t0FieldDescription>You can enable or disable notifications at any time.</p>
+            <div class="text-sm leading-snug font-medium">Send a weekly digest</div>
+            <p t0FieldDescription>You can turn the digest on or off at any time.</p>
           </div>
         </div>
       </label>

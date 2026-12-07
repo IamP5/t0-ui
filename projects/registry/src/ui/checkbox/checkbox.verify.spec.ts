@@ -26,13 +26,15 @@ import { Checkbox } from './checkbox';
 // ---- K3 ----------------------------------------------------------------------------------
 
 // shadcn's classes: the className of ui/checkbox.tsx, then the .cn-checkbox rule of style-nova.css.
+// Its `disabled:` pair is left out: t0-ui writes it as `data-disabled:`, in T0_ROOT below.
 const SHADCN_ROOT =
-  'peer relative shrink-0 outline-none after:absolute after:-inset-x-3 after:-inset-y-2 disabled:cursor-not-allowed disabled:opacity-50 ' +
+  'peer relative shrink-0 outline-none after:absolute after:-inset-x-3 after:-inset-y-2 ' +
   'border-input dark:bg-input/30 data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary data-checked:border-primary aria-invalid:aria-checked:border-primary aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 flex size-4 items-center justify-center rounded-[4px] border transition-colors group-has-disabled/field:opacity-50 focus-visible:ring-3 aria-invalid:ring-3 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input group-has-[:focus-visible]/field-label:data-checked:border-primary';
-// What t0-ui adds: the motion tokens on the color transition, and the look of the mixed state,
-// which shadcn's file leaves as a check on an empty box.
+// Where t0-ui differs, as `classDifferences` in checkbox.meta.json records: the disabled look on
+// ui-sdk's `data-disabled`, the motion tokens on the color transition, and the look of the mixed
+// state, which shadcn's file leaves as a check on an empty box.
 const T0_ROOT =
-  'duration-motion-effects ease-motion-effects data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground dark:data-indeterminate:bg-primary';
+  'data-disabled:cursor-not-allowed data-disabled:opacity-50 duration-motion-effects ease-motion-effects data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground dark:data-indeterminate:bg-primary';
 // The className of CheckboxIndicator, then the .cn-checkbox-indicator rule.
 const SHADCN_INDICATOR = 'grid place-content-center text-current transition-none [&>svg]:size-3.5';
 
@@ -298,7 +300,9 @@ const exploration = (parts: readonly unknown[]) => ({
   invariants: [...COMMON, markMatchesChecked],
 });
 
-describe('Checkbox rules: K4', () => {
+// Each exploration mounts the fixture 360 times. That is 2 to 3 seconds alone and passed the
+// default 5 seconds while other workers loaded the machine, so these tests get more time.
+describe('Checkbox rules: K4', { timeout: 30_000 }, () => {
   it('K4: every reachable state agrees with the model and keeps the focus and ARIA invariants', async ({ task }) => {
     holds(task, await explore(exploration([Checkbox])));
   });

@@ -12,17 +12,17 @@ import { Label } from '@/components/ui/label/label';
       <label t0Label><button t0Checkbox defaultChecked></button> Checked</label>
       <label t0Label><button t0Checkbox defaultChecked="indeterminate"></button> Mixed</label>
       <label t0Label><button t0Checkbox disabled></button> Disabled</label>
-      <label t0Label><button t0Checkbox defaultChecked disabled></button> Disabled, checked</label>
+      <label t0Label><button t0Checkbox defaultChecked disabled></button> Locked while ticked</label>
       <label t0Label><button t0Checkbox defaultChecked readOnly></button> Read-only</label>
       <label t0Label><button t0Checkbox required></button> Required</label>
-      <label t0Label><button t0Checkbox class="size-5 rounded-full"></button> With a class</label>
+      <label t0Label><button t0Checkbox class="size-5 rounded-full"></button> Custom class</label>
       <div t0Field [invalid]="true" orientation="horizontal" class="w-auto">
         <button t0Checkbox></button>
         <label t0FieldLabel>Invalid</label>
       </div>
       <div t0Field [invalid]="true" orientation="horizontal" class="w-auto">
         <button t0Checkbox defaultChecked></button>
-        <label t0FieldLabel>Invalid, checked</label>
+        <label t0FieldLabel>Ticked with an error</label>
       </div>
     </div>
   `,
