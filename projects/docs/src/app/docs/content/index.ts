@@ -1,7 +1,7 @@
 // The runtime side of the docs content: the page tree and a lookup from a route to its page.
 // Import this file with a dynamic import() from a route, so the tree loads with the docs and not with the shell.
 import { docPages, docsTree } from '../generated';
-import type { DocPage } from './types';
+import type { DocLink, DocPage } from './types';
 
 export type * from './types';
 export { docsTree };
@@ -14,4 +14,9 @@ export function docSlug(segments: readonly { readonly path: string }[]): string 
 /** Loads the data of one page in its own chunk. Resolves to null when no page has the slug. */
 export async function loadDocPage(slug: string): Promise<DocPage | null> {
   return Object.hasOwn(docPages, slug) ? docPages[slug]() : null;
+}
+
+/** The link of a page that meta.json plans, written or not. */
+export function findDocLink(slug: string): DocLink | undefined {
+  return docsTree.flatMap((section) => section.pages).find((page) => page.slug === slug);
 }

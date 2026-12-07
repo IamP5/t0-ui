@@ -10,7 +10,10 @@ export interface DocLink {
   readonly title: string;
 }
 
-/** One group of the sidebar, in the order of projects/docs/content/meta.json. It lists only pages that have a file. */
+/**
+ * One group of the sidebar, in the order of projects/docs/content/meta.json. It lists every planned page.
+ * A page with no file yet has a title made from its slug, and `loadDocPage` resolves to null for it.
+ */
 export interface DocSection {
   readonly id: string;
   readonly title: string;
