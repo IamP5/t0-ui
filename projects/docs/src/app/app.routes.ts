@@ -14,12 +14,15 @@ const docTitle: ResolveFn<string> = async (route) => {
   const segments = route.pathFromRoot.flatMap((part) => part.url).slice(1);
   return title(findDocLink(docSlug(segments))?.title ?? 'Docs');
 };
-// ExamplePage draws a component that has an example, and says so for a name nobody planned. A
-// component that meta.json plans and that has no example yet goes on to the "not written yet" page.
+// ExamplePage draws a component that has a demo and no page file yet, and says so for a name nobody
+// planned. A component with a file is a docs page, and one that meta.json plans with no demo yet
+// goes on to the "not written yet" page. A variant demo such as button-outline is not a component.
 const drawnByExamplePage: CanMatchFn = async (_route, segments) => {
   const name = segments[0]?.path ?? '';
-  const [{ findExample }, { findDocLink }] = await Promise.all([import('./examples'), docsContent()]);
-  return findExample(name) !== undefined || findDocLink(`components/${name}`) === undefined;
+  const slug = `components/${name}`;
+  const [{ componentNames }, { findDocLink, loadDocPage }] = await Promise.all([import('./examples'), docsContent()]);
+  if (await loadDocPage(slug)) return false;
+  return (componentNames as readonly string[]).includes(name) || findDocLink(slug) === undefined;
 };
 
 export const routes: Routes = [

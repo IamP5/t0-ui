@@ -50,6 +50,8 @@ export interface PreviewNode {
   readonly name: string;
   readonly align: 'center' | 'start' | 'end';
   readonly hideCode: boolean;
+  /** What the frame's controls act on, in words no other preview of the page uses, such as `preview 2`. */
+  readonly label: string;
 }
 
 /** The package managers of a command block, in tab order. */
