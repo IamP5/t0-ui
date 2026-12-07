@@ -15,7 +15,7 @@ const items: readonly Part[] = [
   part(FILE, 'ContextMenuCheckboxItem'),
   part(FILE, 'ContextMenuRadioItem'),
   part(FILE, 'ContextMenuSubTrigger'),
-  part(FILE, 'MenuGroupLabel'),
+  part(FILE, 'ContextMenuLabel'),
 ];
 
 export const roots: readonly Root[] = [
@@ -45,4 +45,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '79db15b86389', commit: 'e6b3f4b' };
+export const confirmed: Confirmed = { fingerprint: '7d0c1aa7ff84', commit: 'a4a3000' };

@@ -17,7 +17,7 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger,
   MenuContextTrigger,
-  MenuGroupLabel,
+  ContextMenuLabel,
 } from './context-menu';
 
 const imports = [
@@ -34,7 +34,7 @@ const imports = [
   ContextMenuSubContent,
   ContextMenuSubTrigger,
   MenuContextTrigger,
-  MenuGroupLabel,
+  ContextMenuLabel,
 ];
 
 const canvasMenu = (areaAttrs = 'tabindex="0"') => `
@@ -42,14 +42,14 @@ const canvasMenu = (areaAttrs = 'tabindex="0"') => `
     <div t0MenuContextTrigger aria-label="Canvas" ${areaAttrs}>Canvas</div>
     <div t0ContextMenuContent aria-label="Canvas actions">
       <div t0ContextMenuGroup>
-        <div t0MenuGroupLabel>History</div>
+        <div t0ContextMenuLabel>History</div>
         <div t0ContextMenuItem value="undo" shortcut="mod+z">Undo <span t0ContextMenuShortcut></span></div>
         <div t0ContextMenuItem value="redo">Redo</div>
       </div>
       <div t0ContextMenuSeparator></div>
       <div t0ContextMenuCheckboxItem value="grid">Show grid</div>
       <div t0ContextMenuRadioGroup defaultValue="fit">
-        <div t0MenuGroupLabel>Zoom</div>
+        <div t0ContextMenuLabel>Zoom</div>
         <div t0ContextMenuRadioItem value="fit">Fit</div>
         <div t0ContextMenuRadioItem value="fill">Fill</div>
       </div>
@@ -213,7 +213,7 @@ describe('ContextMenu', () => {
       `<ng-container t0ContextMenu>
         <div t0MenuContextTrigger>Panels area</div>
         <div t0ContextMenuContent>
-          <div t0MenuGroupLabel inset>Panels</div>
+          <div t0ContextMenuLabel inset>Panels</div>
           <div t0ContextMenuCheckboxItem value="sidebar" inset defaultChecked>Sidebar</div>
           <div t0ContextMenuCheckboxItem value="minimap">Minimap</div>
           <div t0ContextMenuItem value="zoom" inset>Zoom in</div>

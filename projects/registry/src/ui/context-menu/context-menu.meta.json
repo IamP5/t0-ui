@@ -7,12 +7,8 @@
       "t0": "`t0MenuContextTrigger`. It keeps the name of the ui-sdk part it wraps, and it is the area the menu belongs to, not a button"
     },
     {
-      "shadcn": "`ContextMenuLabel`",
-      "t0": "`t0MenuGroupLabel`. It keeps the name of the ui-sdk part it wraps, and it names the group or radio group it sits in"
-    },
-    {
       "shadcn": "Text inside `ContextMenuShortcut`, such as ⌘R",
-      "t0": "`shortcut=\"mod+r\"` on the item and an empty `<span t0ContextMenuShortcut>`. ui-sdk writes the keys for the platform and sets `aria-keyshortcuts`"
+      "t0": "`shortcut=\"mod+r\"` on the item and an empty `<span t0ContextMenuShortcut>`. ui-sdk writes the keys for the platform and sets `aria-keyshortcuts`. The span carries ui-sdk's `data-slot=\"menu-shortcut\"` where shadcn writes `context-menu-shortcut`, because a ui-sdk part keeps its own `data-slot` over one you pass"
     }
   ],
   "classDifferences": [
@@ -24,7 +20,7 @@
       "t0": [
         "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
       ],
-      "reason": "On the highlight `bg-destructive/10`, shadcn's color measures below the 4.5:1 that text needs in some built-in palettes. dropdown-menu makes the same change."
+      "reason": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/context-menu.ts` puts shadcn's class back and must fail. dropdown-menu makes the same change."
     },
     {
       "part": [
@@ -33,64 +29,9 @@
       ],
       "shadcn": [],
       "t0": [
-        "border-0",
-        "data-closed:overflow-hidden"
+        "border-0"
       ],
-      "reason": "ui-sdk shows the menu as a browser popover, which has a border of its own, and the menu must not show a scrollbar while it zooms out. dropdown-menu does the same."
-    },
-    {
-      "part": [
-        "ContextMenuCheckboxItem",
-        "ContextMenuRadioItem"
-      ],
-      "shadcn": [
-        "pl-1.5",
-        "pr-8",
-        "right-2"
-      ],
-      "t0": [
-        "ps-1.5",
-        "pe-8",
-        "end-2"
-      ],
-      "reason": "Logical properties, so the rows mirror in right-to-left text."
-    },
-    {
-      "part": [
-        "ContextMenuShortcut",
-        "ContextMenuSubTrigger"
-      ],
-      "shadcn": [
-        "ml-auto"
-      ],
-      "t0": [
-        "ms-auto"
-      ],
-      "reason": "Logical properties, so the rows mirror in right-to-left text."
-    },
-    {
-      "part": "ContextMenuSubTrigger",
-      "shadcn": [],
-      "t0": [
-        "rtl:-scale-x-100"
-      ],
-      "reason": "The same flip, written as the utility. `cn-rtl-flip` is a hook that shadcn's CLI rewrites."
-    },
-    {
-      "part": [
-        "ContextMenuItem",
-        "ContextMenuCheckboxItem",
-        "ContextMenuRadioItem",
-        "ContextMenuLabel",
-        "ContextMenuSubTrigger"
-      ],
-      "shadcn": [
-        "data-inset:pl-7"
-      ],
-      "t0": [
-        "data-inset:ps-7"
-      ],
-      "reason": "Logical properties, so the rows mirror in right-to-left text."
+      "reason": "ui-sdk shows the menu as a browser popover, and the browser gives a popover a border. ui-sdk's `styling-and-animation.md` says its layer takes that border off Popover and Dialog content and leaves it on Menu content. shadcn draws the edge with `ring-1`, so the border is set to 0. dropdown-menu does the same."
     }
   ],
   "defaultDifferences": [
