@@ -52,6 +52,12 @@ Thumbs.db
 
 # Generated from the demo and lab files by `pnpm gen`.
 /projects/docs/src/app/examples/index.ts
+/projects/docs/src/app/docs/generated/
+
+# Output of `pnpm parity` and of Playwright.
+/parity/out/
+/test-results/
+/playwright-report/
 
 # Worktrees of agents working on the repo.
 /.claude/worktrees/

@@ -16,6 +16,15 @@
       "@/components/ui/*": [
         "./projects/registry/src/ui/*"
       ],
+      "@/components/example": [
+        "./projects/registry/src/components/example"
+      ],
+      "@/blocks/*": [
+        "./projects/registry/src/blocks/*"
+      ],
+      "@/examples/*": [
+        "./projects/registry/src/examples/*"
+      ],
       "@t0/theme": [
         "./packages/theme/src/index.ts"
       ]
