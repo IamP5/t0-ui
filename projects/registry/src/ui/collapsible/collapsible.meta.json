@@ -1,0 +1,10 @@
+{
+  "title": "Collapsible",
+  "description": "A button that shows and hides one panel of content.",
+  "shadcnNames": [
+    {
+      "shadcn": "`CollapsibleContent`",
+      "t0": "`t0CollapsiblePanel`"
+    }
+  ]
+}
