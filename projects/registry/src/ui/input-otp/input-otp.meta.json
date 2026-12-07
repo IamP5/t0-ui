@@ -44,9 +44,10 @@
       "part": "InputOTP",
       "shadcn": [],
       "t0": [
-        "relative"
+        "relative",
+        "contents"
       ],
-      "reason": "The t0 part takes relative and the ui-sdk root inside it takes contents. The ui-sdk root would be a second box around the slots. With contents it draws none, and its input is placed against the t0 part."
+      "reason": "The Angular ui-sdk root is a component, so it renders one element below the t0 part, and shadcn's root is one element. The t0 part takes relative and the ui-sdk root inside it takes contents. The ui-sdk root would be a second box around the slots. With contents it draws none, and its input is placed against the t0 part. The K3 rule in `input-otp.verify.spec.ts` checks both elements."
     },
     {
       "part": "InputOTPSlot",
