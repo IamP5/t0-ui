@@ -1,36 +1,15 @@
-// jsdom has no layout and no SVG text measuring, so this file gives every element a 400 by 250 box
-// and text a zero length. That is enough for Unovis to draw. Not covered: where a mark sits, the
+// `stubChartLayout` gives every element a box, so Unovis draws.
+// Not covered: where a mark sits, the
 // tooltip under the pointer (jsdom has no hit testing), and colors.
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { screen, waitFor, within } from '@testing-library/angular';
 import { agentEntries, checkAgentReady, probeBridge, unnamedEntries } from '../../../../testing/agent';
+import { stubChartLayout } from '../../../../testing/chart-layout';
 import { Visitors } from './visitors';
 
 const bridge = probeBridge();
 
-const html = HTMLElement.prototype;
-const svg = SVGElement.prototype as unknown as Record<string, unknown>;
-const saved = {
-  width: Object.getOwnPropertyDescriptor(html, 'clientWidth'),
-  height: Object.getOwnPropertyDescriptor(html, 'clientHeight'),
-  length: svg['getComputedTextLength'],
-  box: svg['getBBox'],
-};
-
-beforeAll(() => {
-  Object.defineProperty(html, 'clientWidth', { configurable: true, get: () => 400 });
-  Object.defineProperty(html, 'clientHeight', { configurable: true, get: () => 250 });
-  svg['getComputedTextLength'] = () => 0;
-  svg['getBBox'] = () => ({ x: 0, y: 0, width: 0, height: 0 });
-});
-
-afterAll(() => {
-  for (const [key, descriptor] of [['clientWidth', saved.width], ['clientHeight', saved.height]] as const)
-    if (descriptor) Object.defineProperty(html, key, descriptor);
-    else delete (html as unknown as Record<string, unknown>)[key];
-  svg['getComputedTextLength'] = saved.length;
-  svg['getBBox'] = saved.box;
-});
+stubChartLayout();
 
 let fixture: ComponentFixture<Visitors>;
 
