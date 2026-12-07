@@ -1,0 +1,17 @@
+{
+  "title": "Table",
+  "description": "Rows and columns of data, with a header, a footer and a caption.",
+  "shadcnNames": [
+    {
+      "shadcn": "The `<div data-slot=\"table-container\">` that shadcn's Table renders around its `<table>`",
+      "t0": "`<div t0TableContainer>`, which you write around `<table t0Table>`. A directive cannot add an element around its host"
+    }
+  ],
+  "classDifferences": [
+    {
+      "shadcn": "transition-colors",
+      "t0": "transition-colors duration-motion-effects ease-motion-effects",
+      "reason": "House motion convention: durations and easings come from the motion tokens, so the fade of a row under the pointer follows --motion-speed"
+    }
+  ]
+}
