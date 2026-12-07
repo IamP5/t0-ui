@@ -1,0 +1,23 @@
+{
+  "title": "Code Block",
+  "description": "A block of code with a header, a copy button, line numbers, wrapping and marked lines.",
+  "shadcnNames": [
+    {
+      "shadcn": "A string as the children of `CodeBlockContent`, which `lineNumbers` splits into lines",
+      "t0": "`[code]` on `t0CodeBlockContent`. An Angular part cannot read the text it is given as content"
+    },
+    {
+      "shadcn": "`data-slot=\"code-block-copy-button\"`",
+      "t0": "`data-slot=\"button\"` on `t0CodeBlockCopyButton`. ui-sdk's Button owns the attribute. Select the copy button with `[data-slot=code-block-actions] > [data-slot=button]` or a class of your own"
+    }
+  ],
+  "classDifferences": [
+    {
+      "part": "CodeBlockCopyButton",
+      "shadcn": ["sr-only"],
+      "t0": [],
+      "reason": "shadcn renders a `sr-only` live region beside its Button. `t0CodeBlockCopyButton` is an attribute on the `<button>`, which cannot render an element beside itself, and the Platform section of ui-sdk's `docs/core.md` says a copy button calls `announce(\"Copied\")` from `@ui-sdk/core`, which writes to ui-sdk's shared live region. The spec checks that the region says Copied."
+    }
+  ],
+  "defaultDifferences": []
+}
