@@ -1,0 +1,197 @@
+// The property: on every page ExamplePage draws, at a desktop and a phone width, the preview frame
+// of the demo and the frame of the lab show all of the example. No content is cut off at the edge
+// of the preview area, no box collapses to a sliver, and the code strip under the demo covers none
+// of its controls.
+// The harm: a demo taller than the frame loses its title above the frame and its buttons under the
+// code strip, where a click lands on the fade over the code. jsdom lays nothing out, so only a
+// browser sees it.
+// Set T0_DOCS_DIST to the `browser` folder of a docs build to check that build instead of a new one.
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium, type Browser } from '@playwright/test';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { serve, type Served } from '../../parity/lib/serve';
+
+const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const WIDTHS = [1440, 390] as const;
+// A carousel slide narrower than this shows only the edge of its card.
+const MIN_SLIDE_PX = 48;
+
+type Frame = 'demo' | 'lab';
+
+/**
+ * Frames that break for a cause inside the example or a ui part, not the frame, keyed
+ * `<name> <frame> <width>`. Each needs its reason. The test fails when one of them passes again.
+ */
+const KNOWN: Readonly<Record<string, string>> = {
+  'pagination lab 390':
+    'The Pagination part centres its row with `justify-center`, as upstream does, so a row wider than the phone spills past the start edge, where no scroll reaches.',
+};
+
+interface Problem {
+  frame: Frame;
+  rule: 'cut off' | 'collapsed' | 'covered';
+  detail: string;
+}
+
+/**
+ * Runs in the page. Checks one preview area for the three rules, and says what breaks each.
+ * - cut off: the box around every painted element, each clipped by the scroll containers of the
+ *   example itself, reaches past the preview area by more than a pixel.
+ * - collapsed: a carousel slide is under MIN_SLIDE_PX wide, or a layout child of the area (an
+ *   element the example's root draws, past any `display: contents`) is narrower than it would be
+ *   at its own max-content width, under its own max-width, capped at the area's content width.
+ * - covered: the element at the centre of a control is outside the preview area, so the frame's
+ *   code strip, its fade, or the page around the frame takes the click.
+ */
+function check({ frame, minSlide }: { frame: Frame; minSlide: number }): Problem[] {
+  const root =
+    frame === 'demo'
+      ? document.querySelector('[data-slot="component-preview"]')
+      : document.querySelector('[aria-labelledby="lab-heading"] [data-slot="component-preview"]');
+  const area = root?.querySelector<HTMLElement>('[data-slot="preview"] > div');
+  if (!area) return [{ frame, rule: 'cut off', detail: 'HARNESS: no preview area' }];
+  const problems: Problem[] = [];
+  const say = (rule: Problem['rule'], detail: string) => problems.push({ frame, rule, detail });
+  const label = (el: Element) =>
+    `${el.tagName.toLowerCase()}${el.getAttribute('aria-label') ? `[aria-label="${el.getAttribute('aria-label')}"]` : ''} "${(el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 30)}"`;
+  /** The ancestors of an element up to, and not including, `stop`. */
+  function* ancestorsIn(el: Element, stop: Element) {
+    for (let p = el.parentElement; p && p !== stop; p = p.parentElement) yield p;
+  }
+  const a = area.getBoundingClientRect();
+
+  let top = Infinity, bottom = -Infinity, left = Infinity, right = -Infinity;
+  for (const el of area.querySelectorAll<HTMLElement>('*')) {
+    const style = getComputedStyle(el);
+    if (style.display === 'contents' || style.visibility === 'hidden' || style.position === 'fixed') continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    // A fixed layer, such as a toaster, sits on the window, not in the frame.
+    if ([...ancestorsIn(el, area)].some((p) => getComputedStyle(p).position === 'fixed')) continue;
+    const box = { t: r.top, b: r.bottom, l: r.left, r: r.right };
+    for (const p of ancestorsIn(el, area)) {
+      const ps = getComputedStyle(p);
+      if (ps.overflowX === 'visible' && ps.overflowY === 'visible') continue;
+      const q = p.getBoundingClientRect();
+      box.t = Math.max(box.t, q.top); box.b = Math.min(box.b, q.bottom); box.l = Math.max(box.l, q.left); box.r = Math.min(box.r, q.right);
+    }
+    if (box.b <= box.t || box.r <= box.l) continue;
+    top = Math.min(top, box.t); bottom = Math.max(bottom, box.b); left = Math.min(left, box.l); right = Math.max(right, box.r);
+  }
+  // Past the end edge of an axis the area scrolls along, content is in reach. Past the start edge
+  // no scroll reaches it.
+  const areaStyle = getComputedStyle(area);
+  const scrolls = (overflow: string) => (overflow === 'auto' || overflow === 'scroll' ? 0 : 1);
+  const over = { top: a.top - top, bottom: (bottom - a.bottom) * scrolls(areaStyle.overflowY), left: a.left - left, right: (right - a.right) * scrolls(areaStyle.overflowX) };
+  const cut = Object.entries(over).filter(([, px]) => px > 1).map(([edge, px]) => `${Math.round(px)}px past the ${edge}`);
+  if (cut.length) say('cut off', `content ${Math.round(bottom - top)}px tall in an area ${Math.round(a.height)}px tall, ${cut.join(', ')}`);
+
+  for (const slide of area.querySelectorAll('[t0CarouselItem]')) {
+    const width = slide.getBoundingClientRect().width;
+    if (width < minSlide) say('collapsed', `carousel slide ${label(slide)} is ${Math.round(width)}px wide`);
+  }
+  const room = area.clientWidth - parseFloat(areaStyle.paddingLeft) - parseFloat(areaStyle.paddingRight);
+  const layoutChildren = (parent: Element): HTMLElement[] =>
+    [...parent.children].flatMap((child) =>
+      getComputedStyle(child).display === 'contents' ? layoutChildren(child) : child instanceof HTMLElement ? [child] : [],
+    );
+  for (const child of layoutChildren(area)) {
+    const style = getComputedStyle(child);
+    if (style.display === 'none' || style.position === 'absolute' || style.position === 'fixed') continue;
+    const width = child.getBoundingClientRect().width;
+    const saved = child.style.width;
+    child.style.width = 'max-content';
+    const natural = child.getBoundingClientRect().width;
+    child.style.width = saved;
+    const want = Math.min(natural, room);
+    if (width + 1 < want) say('collapsed', `${label(child)} is ${Math.round(width)}px wide, ${Math.round(want)}px at its own width`);
+  }
+
+  const controls = area.querySelectorAll<HTMLElement>(
+    'button, input:not([type="hidden"]), select, textarea, a[href], [role="button"], [role="checkbox"], [role="radio"], [role="switch"], [role="slider"], [role="tab"], [role="combobox"], [contenteditable="true"]',
+  );
+  for (const control of controls) {
+    const r = control.getBoundingClientRect();
+    const style = getComputedStyle(control);
+    // A native input that a styled part stands in for is a pixel wide. A transparent control that
+    // covers a row, as the options of the questionnaire do, still takes the click, so it counts.
+    if (r.width < 4 || r.height < 4 || style.visibility === 'hidden' || control.closest('[aria-hidden="true"], [inert]')) continue;
+    // As a reader would: scroll the control to the middle of the window and of any scroller it is in.
+    control.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    const now = control.getBoundingClientRect();
+    const x = now.left + now.width / 2, y = now.top + now.height / 2;
+    // The example hides a control past the edge of a box of its own, such as a closed sidebar.
+    const hidden = [...ancestorsIn(control, area)].some((box) => {
+      if (getComputedStyle(box).overflowX === 'visible' && getComputedStyle(box).overflowY === 'visible') return false;
+      const q = box.getBoundingClientRect();
+      return x < q.left || x > q.right || y < q.top || y > q.bottom;
+    });
+    if (hidden) continue;
+    const hit = document.elementFromPoint(x, y);
+    if (!hit || !area.contains(hit)) say('covered', `${label(control)} is under ${hit ? label(hit) : 'nothing'}`);
+  }
+  window.scrollTo(0, 0);
+  return problems;
+}
+
+describe('the preview frames of /docs/components/<name> in Chromium', () => {
+  let out: string | undefined;
+  let served: Served;
+  let browser: Browser;
+  let names: readonly string[];
+
+  beforeAll(async () => {
+    const run = (args: string[]) => {
+      const result = spawnSync('pnpm', args, { cwd: repo, encoding: 'utf8' });
+      if (result.status !== 0) throw new Error(`pnpm ${args.join(' ')} failed:\n${result.stdout}\n${result.stderr}`);
+    };
+    run(['gen']);
+    let dist = process.env['T0_DOCS_DIST'];
+    if (!dist) {
+      out = mkdtempSync(join(tmpdir(), 't0-preview-frame-'));
+      run(['exec', 'ng', 'build', 'docs', '--output-path', out]);
+      dist = join(out, 'browser');
+    }
+    // The generated index lists the pages ExamplePage draws: every name with a demo.
+    names = (await import('../../projects/docs/src/app/examples/index')).componentNames;
+    served = await serve(resolve(dist));
+    browser = await chromium.launch();
+  }, 600_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await served?.close();
+    if (out) rmSync(out, { recursive: true, force: true });
+  });
+
+  it.each(WIDTHS)('show every demo and lab whole at %ipx wide', async (width) => {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    const failures: string[] = [];
+    const known = new Set<string>();
+    for (const name of names) {
+      await page.goto(`${served.url}/docs/components/${name}`, { waitUntil: 'networkidle' });
+      await page.locator('[aria-labelledby="lab-heading"] [data-slot="preview"] > div > *').first().waitFor();
+      await page.locator('[data-slot="component-preview"] [data-slot="preview"] > div > * > *').first().waitFor();
+      // Let entry motion settle before measuring.
+      await page.waitForTimeout(300);
+      for (const frame of ['demo', 'lab'] as const) {
+        const problems = await page.evaluate(check, { frame, minSlide: MIN_SLIDE_PX });
+        const key = `${name} ${frame} ${width}`;
+        if (key in KNOWN) {
+          if (problems.length) known.add(key);
+          continue;
+        }
+        for (const problem of problems) failures.push(`${name} ${problem.frame}: ${problem.rule}: ${problem.detail}`);
+      }
+    }
+    await page.close();
+    for (const key of Object.keys(KNOWN)) {
+      if (key.endsWith(` ${width}`) && !known.has(key)) failures.push(`${key}: shows whole now, so take it out of KNOWN`);
+    }
+    expect(failures, failures.join('\n')).toEqual([]);
+  }, 600_000);
+});
