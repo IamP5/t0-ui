@@ -5,7 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { queryAllByRole, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { routes } from '../app.routes';
-import { componentNames, exampleNames, examples } from './index';
+import { componentNames, exampleNames, examples, findExample } from './index';
 
 const CONTROL_ROLES = [
   'button',
@@ -54,7 +54,7 @@ describe('component labs', () => {
   });
 
   it.each(withLab)('%s lab renders', async (name) => {
-    const fixture = TestBed.createComponent(await examples[name].lab!());
+    const fixture = TestBed.createComponent(await findExample(name)!.lab!());
     fixture.detectChanges();
     await fixture.whenStable();
 
