@@ -16,14 +16,21 @@ import { Toaster, createToaster } from '@/components/ui/toast/toast';
       <button t0Button variant="outline" (action)="upload()">Promise</button>
       <button t0Button variant="outline" (action)="queue.dismiss()">Dismiss all</button>
     </div>
-    <div t0Toaster [toaster]="queue" aria-label="Lab messages"></div>
+    <div
+      t0Toaster
+      [toaster]="queue"
+      align="start"
+      aria-label="Lab messages"
+      class="max-sm:bottom-32 sm:right-auto sm:left-4"
+    ></div>
   `,
 })
 export class ToastLab {
   protected readonly queue = createToaster();
 
   constructor() {
-    // One toast that stays, so the page shows a toast before any button is pressed.
+    // One toast that stays, so the page shows a toast before any button is pressed. It sits in
+    // the other corner, or above the demo's on a phone, so the demo's toasts stay in sight.
     this.queue('Message archived', {
       description: 'This one stays until you close it.',
       duration: Infinity,
