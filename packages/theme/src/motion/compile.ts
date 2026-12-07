@@ -279,6 +279,95 @@ const caretBlink = [
   render('@utility animate-caret-blink', [`animation: caret-blink ${speed('1.25s')} ease-out infinite;`]),
 ];
 
+// shadcn's `shimmer`, from the tailwind.css of the shadcn package 4.24.1. Two things differ. The
+// sweep lasts `--shimmer-duration` times the speed of the motion level. And in place of upstream's
+// reduced-motion block the duration is also times --motion-movement: at 0s the animation does
+// nothing, the band rests past the end of the text, and the text is drawn in its own color.
+const shimmer = [
+  render('@property --shimmer-angle', ['syntax: "<angle>";', 'inherits: true;', 'initial-value: 20deg;']),
+  render('@property --shimmer-image', ['syntax: "*";', 'inherits: false;']),
+  render('@property --shimmer-text-fill', ['syntax: "*";', 'inherits: false;']),
+  render('@keyframes tw-shimmer', [nest('from', 'background-position: 100% 0;'), nest('to', 'background-position: 0 0;')]),
+  render('@utility shimmer', [
+    '--_spread: var(--shimmer-spread, calc(3ch + 40px));',
+    '--_base: currentColor;',
+    '--_highlight: var(--shimmer-color, oklch(from currentColor l c h / calc(alpha * 0.2)));',
+    'background-image: var(--shimmer-image, linear-gradient(calc(90deg + var(--shimmer-angle)), ' +
+      'var(--_base) calc(50% - var(--_spread)), ' +
+      'color-mix(in oklch, var(--_highlight), var(--_base) 50%) calc(50% - var(--_spread) * 0.5), ' +
+      'var(--_highlight) 50%, ' +
+      'color-mix(in oklch, var(--_highlight), var(--_base) 50%) calc(50% + var(--_spread) * 0.5), ' +
+      'var(--_base) calc(50% + var(--_spread))));',
+    'background-repeat: no-repeat;',
+    'background-size: calc(200% + var(--_spread) * 2) 100%;',
+    'background-position: 0 0;',
+    'background-clip: text;',
+    '-webkit-background-clip: text;',
+    '-webkit-text-fill-color: var(--shimmer-text-fill, transparent);',
+    'animation: tw-shimmer calc(var(--shimmer-duration, 2s) * var(--motion-speed) * var(--motion-movement)) linear infinite;',
+    nest(
+      '@variant dark',
+      '--_highlight: var(--shimmer-color, oklch(from currentColor max(0.8, calc(l + 0.4)) c h / calc(alpha + 0.4)));',
+    ),
+    nest('&:where([dir="rtl"], [dir="rtl"] *)', 'animation-direction: reverse;'),
+  ]),
+];
+
+// shadcn's `scroll-fade-x` and `scroll-fade-y`, from the same file, unchanged. The animations run
+// on a scroll timeline, so `1ms` is not a time and no motion level scales it.
+const fadeSize = 'var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))';
+const fadeReveal = 'var(--scroll-fade-reveal, calc(var(--spacing) * 24))';
+function scrollFadeUtility(name: string, [start, end]: readonly [string, string], image: string, to: string, axis: string, rtl?: string): string {
+  const gradient = (direction: string) =>
+    `--scroll-fade-${image}: linear-gradient(to ${direction}, transparent 0, #000 var(--scroll-fade-${start}, 0px), ` +
+    `#000 calc(100% - var(--scroll-fade-${end}, 0px)), transparent 100%);`;
+  const mask = `var(--scroll-fade-mask, var(--scroll-fade-${image}))`;
+  return render(`@utility ${name}`, [
+    ...[start, end].map((edge) => `--_scroll-fade-size-${edge}: var(--scroll-fade-${edge}-size, ${fadeSize});`),
+    gradient(to),
+    ...(rtl ? [nest('&:where([dir="rtl"], [dir="rtl"] *)', gradient(rtl))] : []),
+    `-webkit-mask-image: ${mask};`,
+    `mask-image: ${mask};`,
+    '-webkit-mask-composite: source-in;',
+    'mask-composite: intersect;',
+    '-webkit-mask-repeat: no-repeat;',
+    'mask-repeat: no-repeat;',
+    nest(
+      '@supports (animation-timeline: scroll())',
+      `animation: scroll-fade-reveal-${start} 1ms ease-in-out, scroll-fade-reveal-${end} 1ms ease-in-out;`,
+      `animation-timeline: scroll(self ${axis}), scroll(self ${axis});`,
+      `animation-range: 0 ${fadeReveal}, calc(100% - ${fadeReveal}) 100%;`,
+      'animation-fill-mode: both;',
+    ),
+    nest(
+      '@supports not (animation-timeline: scroll())',
+      ...[start, end].map((edge) => `--scroll-fade-${edge}: var(--_scroll-fade-size-${edge});`),
+    ),
+  ]);
+}
+const scrollFade = [
+  ...['t', 'b', 's', 'e'].map((edge) =>
+    render(`@property --scroll-fade-${edge}`, ['syntax: "<length-percentage>";', 'inherits: false;', 'initial-value: 0px;']),
+  ),
+  render('@property --scroll-fade-mask', ['syntax: "*";', 'inherits: false;']),
+  // A start edge grows from nothing as the content scrolls away from it. An end edge shrinks to nothing.
+  ...['t', 'b', 's', 'e'].map((edge) => {
+    const [none, full] = [`--scroll-fade-${edge}: 0px;`, `--scroll-fade-${edge}: var(--_scroll-fade-size-${edge}, ${fadeSize});`];
+    const grows = edge === 't' || edge === 's';
+    return render(`@keyframes scroll-fade-reveal-${edge}`, [nest('from', grows ? none : full), nest('to', grows ? full : none)]);
+  }),
+  scrollFadeUtility('scroll-fade-y', ['t', 'b'], 'block', 'bottom', 'y'),
+  scrollFadeUtility('scroll-fade-x', ['s', 'e'], 'inline', 'right', 'inline', 'left'),
+];
+
+// shadcn's `no-scrollbar`, from the same file, unchanged. It moves nothing. It is here because
+// motion.css is the one stylesheet of utilities that every app of the registry imports.
+const noScrollbar = render('@utility no-scrollbar', [
+  '-ms-overflow-style: none;',
+  'scrollbar-width: none;',
+  nest('&::-webkit-scrollbar', 'display: none;'),
+]);
+
 const globalKnobs = ['--motion-speed', '--motion-intensity', '--motion-movement'];
 
 /** Every variable a utility sets or reads per element. None of them inherit. */
@@ -380,6 +469,9 @@ export function compileMotion(
     ...keyframes,
     ...Object.entries(motionUtilities).map(([name, def]) => render(`@utility ${name}`, def.body)),
     ...caretBlink,
+    ...shimmer,
+    ...scrollFade,
+    noScrollbar,
   ];
   return `${sections.join('\n\n')}\n`;
 }
