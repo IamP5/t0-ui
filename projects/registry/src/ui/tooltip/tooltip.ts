@@ -1,5 +1,4 @@
 import { Component, Directive, computed, inject, input } from '@angular/core';
-import { SIGNAL } from '@angular/core/primitives/signals';
 import {
   Tooltip as TooltipPrimitive,
   TooltipArrow as TooltipArrowPrimitive,
@@ -38,15 +37,7 @@ import { cn } from '@/lib/utils';
     },
   ],
 })
-export class Tooltip {
-  constructor() {
-    // shadcn opens a tooltip with no delay. ui-sdk waits 600ms unless `delay` is bound, and Angular
-    // has no way to give a host directive's input another default, so this sets the value the
-    // input starts with. A bound `delay` still replaces it.
-    const delay = inject(TooltipPrimitive).delay[SIGNAL];
-    delay.applyValueToInputSignal(delay, 0);
-  }
-}
+export class Tooltip {}
 
 // Trade-off: no button styling here. ui-sdk lets a tooltip trigger share its element with another
 // part, like `<button t0Button t0TooltipTrigger>` or `<button t0MenuTrigger t0TooltipTrigger>`,

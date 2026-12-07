@@ -12,5 +12,13 @@
       "t0": "`motion-zoom`",
       "reason": "`motion-zoom` sets `transform-origin: var(--transform-origin, center)` itself."
     }
+  ],
+  "defaultDifferences": [
+    {
+      "input": "delay",
+      "shadcn": "0",
+      "t0": "600 (ui-sdk default)",
+      "reason": "Parts keep ui-sdk's defaults. Angular has no public way to give a host directive's input another default, so a consumer who wants shadcn's instant tooltip binds `[delay]=\"0\"` on `t0Tooltip`."
+    }
   ]
 }

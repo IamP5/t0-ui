@@ -13,7 +13,7 @@
 // tooltips that group, touch, placement and the arrow.
 import { Tooltip as TooltipPrimitive, TooltipContent as TooltipContentPrimitive, TooltipTrigger as TooltipTriggerPrimitive } from '@ui-sdk/angular/tooltip';
 import type { TooltipContentProps } from '@ui-sdk/angular/tooltip';
-import { explore, press, type Model, type Step } from '../../../testing/explore';
+import { explore, press, wait, type Model, type Step } from '../../../testing/explore';
 import { COMMON, isHidden, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withoutHostDirective, withoutInput, withoutOutput } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
@@ -227,6 +227,9 @@ const pointerStep = (name: string, to: Pointer, target: (body: HTMLElement) => E
   },
 });
 
+const DELAY_MS = 600;
+// For this long after a tooltip closes, the pointer opens the next one at once.
+const WARM_MS = 400;
 const steps = [
   press('Tab'),
   press('Shift+Tab'),
@@ -238,11 +241,15 @@ const steps = [
   pointerStep('move the pointer away', 'away', (body) => body, false),
   pointerStep('click the trigger', 'trigger', trigger, true),
   pointerStep('click outside', 'away', (body) => body, true),
+  // ui-sdk's default `delay`: the pointer rests on the trigger this long before the tooltip opens.
+  wait(DELAY_MS),
 ];
 
 // The reference model, from the keyboard table and the "Tested Behavior" list of ui-sdk's tooltip
-// docs, which follow the WAI-ARIA tooltip pattern. The pointer resting on the trigger opens the
-// tooltip, at once here because shadcn's delay is 0, and moving away closes it. The pointer can
+// docs, which follow the WAI-ARIA tooltip pattern. The pointer resting on the trigger for
+// ui-sdk's default delay of 600ms opens the tooltip, and moving away closes it or stops the wait.
+// For 400ms after a tooltip closes, the pointer opens it at once. No path here is longer than
+// 6 steps of 50ms, so only the `wait` step ends that time. The pointer can
 // move onto the tooltip without closing it. Keyboard focus on the trigger opens it and focus
 // leaving closes it. Escape closes it and leaves focus where it was. Pressing the trigger closes
 // it, and it stays closed until the pointer or focus comes back. A click that focuses the trigger
@@ -250,7 +257,8 @@ const steps = [
 // The docs do not say what happens when the pointer and focus are both on the trigger. There the
 // model records what ui-sdk 0.1.0-beta.24 does: keyboard focus that reaches the trigger holds the
 // tooltip from then on, also one the pointer opened, and the pointer never takes over a tooltip
-// that focus holds. A tooltip closes when what holds it leaves. Taking over is not an open, so the
+// that focus holds. A tooltip closes when what holds it leaves. Escape closes an open tooltip and
+// does not stop one the pointer is waiting for. Taking over is not an open, so the
 // reason a consumer was given stays.
 type Focus = 'page' | 'Before' | 'Share' | 'After';
 type Reason = '' | 'trigger-hover' | 'trigger-focus';
@@ -261,41 +269,48 @@ interface State {
   readonly focus: Focus;
   readonly pointer: Pointer;
   readonly holder: '' | 'pointer' | 'focus';
+  /** The pointer came to the trigger and the delay has not passed. */
+  readonly pending: boolean;
+  /** A tooltip closed less than 400ms ago, so the pointer opens the next one at once. */
+  readonly warm: boolean;
 }
-const INITIAL: State = { open: false, reason: '', focus: 'page', pointer: 'away', holder: '' };
+const INITIAL: State = { open: false, reason: '', focus: 'page', pointer: 'away', holder: '', pending: false, warm: false };
 const BUTTONS: readonly Focus[] = ['Before', 'Share', 'After'];
 /** Tab on the page: past either end it leaves the page, and from outside it enters at that end. */
 const tabOnPage = (focus: Focus, by: 1 | -1): Focus => {
   if (focus === 'page') return by === 1 ? BUTTONS[0]! : BUTTONS.at(-1)!;
   return BUTTONS[BUTTONS.indexOf(focus) + by] ?? 'page';
 };
-const closed = (state: State): State => ({ ...state, open: false, reason: '', holder: '' });
+const closed = (state: State): State => ({ ...state, open: false, reason: '', holder: '', pending: false, warm: state.open || state.warm });
+const hoverOpened = (state: State): State => ({ ...state, open: true, reason: 'trigger-hover', holder: 'pointer', pending: false });
 
 const next = (state: State, step: string): State => {
   switch (step) {
     case 'press Tab':
     case 'press Shift+Tab': {
       const focus = tabOnPage(state.focus, step === 'press Tab' ? 1 : -1);
-      if (focus === 'Share') return { ...state, open: true, reason: state.open ? state.reason : 'trigger-focus', focus, holder: 'focus' };
+      if (focus === 'Share') return { ...state, open: true, reason: state.open ? state.reason : 'trigger-focus', focus, holder: 'focus', pending: false };
       return state.focus === 'Share' && state.holder === 'focus' ? { ...closed(state), focus } : { ...state, focus };
     }
     case 'press Escape':
-      return closed(state);
+      return state.open ? closed(state) : state;
     case 'press Enter':
     case 'press Space':
       return state.focus === 'Share' ? closed(state) : state;
     case 'hover the trigger':
       // A pointer that is already on the trigger does not come back to it.
       if (state.pointer === 'trigger' || state.open) return { ...state, pointer: 'trigger' };
-      return { ...state, open: true, reason: 'trigger-hover', pointer: 'trigger', holder: 'pointer' };
+      return state.warm ? { ...hoverOpened(state), pointer: 'trigger' } : { ...state, pointer: 'trigger', pending: true };
     case 'hover the tooltip':
       return { ...state, pointer: 'tooltip' };
     case 'move the pointer away':
-      return state.holder === 'pointer' ? { ...closed(state), pointer: 'away' } : { ...state, pointer: 'away' };
+      return state.holder === 'pointer' ? { ...closed(state), pointer: 'away' } : { ...state, pointer: 'away', pending: false };
     case 'click the trigger':
       return { ...closed(state), focus: 'Share', pointer: 'trigger' };
     case 'click outside':
       return { ...closed(state), focus: 'page', pointer: 'away' };
+    case `wait ${DELAY_MS}ms`:
+      return state.pending ? { ...hoverOpened(state), warm: false } : { ...state, warm: false };
     default:
       return state;
   }
@@ -305,7 +320,7 @@ const next = (state: State, step: string): State => {
 // the tooltip, and the model needs both to say what a step does. So they are part of its state,
 // which keeps two states that differ only there apart in the search, and `view` hands them back as
 // the model last gave them: the comparison with the page is on the three the page shows.
-let unseen: Pick<State, 'pointer' | 'holder'> = INITIAL;
+let unseen: Pick<State, 'pointer' | 'holder' | 'pending' | 'warm'> = INITIAL;
 const model: Model<State> = {
   initial: INITIAL,
   next: (state, step) => (unseen = next(state, step)),
@@ -317,6 +332,8 @@ const model: Model<State> = {
       focus: !active || active === body ? 'page' : (active.textContent?.trim() as Focus),
       pointer: unseen.pointer,
       holder: unseen.holder,
+      pending: unseen.pending,
+      warm: unseen.warm,
     };
   },
 };
@@ -338,20 +355,38 @@ const focusStaysOutOfTheTooltip: Invariant = {
   check: ({ body }) => (content(body)?.contains(body.ownerDocument.activeElement) ? 'focus is inside the tooltip' : undefined),
 };
 
-const exploration = (parts: readonly unknown[]) => ({
-  component: 'tooltip',
-  mount: () => {
-    unseen = INITIAL;
-    return mount(fixture, parts, { reason: '' });
-  },
-  // Every mount starts with the pointer away, wherever the last one left it.
-  start: [pointerStep('move the pointer away', 'away', (body) => body, false)],
-  steps,
-  model,
-  invariants: [...COMMON, triggerIsDescribed, focusStaysOutOfTheTooltip],
-});
+// ui-sdk reads the wall clock to tell how long ago the last tooltip on the page closed, and keeps
+// that time for the whole page. The explorer fakes timers and not the wall clock, so without this
+// a mount would be warm or cold by what an earlier mount did and how fast the machine is. Each
+// exploration puts `Date` and `performance` on the explorer's fake clock, and starts that clock
+// later than any time an earlier exploration reached, so no close is ever in the future.
+const FAKED = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'Date', 'performance'] as const;
+let reached = 0;
+const exploration = (parts: readonly unknown[]) => {
+  let onFakeClock = false;
+  return {
+    component: 'tooltip',
+    mount: () => {
+      if (!onFakeClock) {
+        vi.useRealTimers();
+        vi.useFakeTimers({ toFake: [...FAKED] });
+        vi.advanceTimersByTime(reached);
+        onFakeClock = true;
+      }
+      // A minute is longer than one mount runs: 8 steps of 650ms at most.
+      reached = performance.now() + 60_000;
+      unseen = INITIAL;
+      return mount(fixture, parts, { reason: '' });
+    },
+    // Every mount starts with the pointer away, wherever the last one left it, and cold.
+    start: [pointerStep('move the pointer away', 'away', (body) => body, false), wait(WARM_MS)],
+    steps,
+    model,
+    invariants: [...COMMON, triggerIsDescribed, focusStaysOutOfTheTooltip],
+  };
+};
 
-describe('Tooltip rules: K4', () => {
+describe('Tooltip rules: K4', { timeout: 30_000 }, () => {
   it('K4: every reachable state agrees with the model and keeps the focus and ARIA invariants', async ({ task }) => {
     holds(task, await explore(exploration(imports)));
   });

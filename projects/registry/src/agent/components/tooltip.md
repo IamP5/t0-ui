@@ -1,1 +1,1 @@
-Tooltip content stays in the page while it is closed, hidden. It does not need the `*t0PopupLazy` wrapper. It opens with no delay, as shadcn's does. Bind `[delay]` on `t0Tooltip` for a wait.
+Tooltip content stays in the page while it is closed, hidden. It does not need the `*t0PopupLazy` wrapper. Under the pointer it opens after ui-sdk's default `delay` of 600 milliseconds, where shadcn's opens at once. Bind `[delay]="0"` on `t0Tooltip` for shadcn's instant tooltip.
