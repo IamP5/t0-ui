@@ -237,7 +237,8 @@ describe('CommandGroup', () => {
       { imports },
     );
     expect(document.querySelector('[data-slot="command-group-label"]')).not.toBeInTheDocument();
-    expect(screen.getByRole('group')).not.toHaveAttribute('aria-labelledby');
+    expect(document.querySelector('[data-slot="command-group"]')).toHaveAttribute('role', 'group');
+    expect(document.querySelector('[data-slot="command-group"]')).not.toHaveAttribute('aria-labelledby');
   });
 });
 
