@@ -38,7 +38,7 @@ import { Label } from '@/components/ui/label/label';
   template: `
     <ng-container t0Dialog>
       <form>
-        <button t0DialogTrigger variant="outline">Open Dialog</button>
+        <button t0DialogTrigger variant="outline">Edit profile</button>
         <div t0DialogBackdrop></div>
         <div t0DialogContent class="sm:max-w-sm">
           <ng-container *t0PopupLazy>
