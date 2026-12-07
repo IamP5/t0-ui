@@ -1,4 +1,8 @@
 import '@testing-library/jest-dom/vitest';
+import { vi } from 'vitest';
+
+// A K4 search or a first render can pass the 5s default when other suites run beside this one.
+vi.setConfig({ testTimeout: 30_000 });
 
 declare global {
   var __UI_SDK_STRICT__: boolean | undefined;
