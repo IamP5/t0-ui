@@ -131,6 +131,7 @@ describe('Combobox', () => {
     const { input } = await setup();
     expect(input).toHaveAttribute('placeholder', 'Select a fruit');
     expect(input).toHaveAttribute('aria-expanded', 'false');
+    expect(input).not.toHaveAttribute('autofocus');
     expect(input.closest('[data-slot="input-group"]')).toHaveClass('w-auto');
     const trigger = screen.getByRole('button', { name: 'Show options' });
     expect(trigger).toHaveAttribute('data-slot', 'combobox-trigger');
@@ -297,14 +298,15 @@ describe('Combobox', () => {
     expect(trigger).not.toHaveClass('inline-flex');
   });
 
-  // The wiring is the one ui-sdk's combobox.md gives for an input inside the popup.
+  // The wiring is the one ui-sdk's combobox.md gives for an input inside the popup, less the
+  // `autofocus` that the part writes.
   it('opens from a button trigger that shows the value, with the input inside the list', async () => {
     const user = userEvent.setup();
     await render(
       `<ng-container t0Combobox defaultValue="cherry" (openChangeComplete)="!$event && trigger.element.focus()">
         <button t0ComboboxTrigger variant="outline" aria-label="Fruit" #trigger="t0ComboboxTrigger"><span t0ComboboxValue></span></button>
         <div t0ComboboxContent [anchor]="trigger.element">
-          <div t0ComboboxInputGroup [showTrigger]="false"><input t0ComboboxInput autofocus aria-label="Search fruits" /></div>
+          <div t0ComboboxInputGroup [showTrigger]="false"><input t0ComboboxInput aria-label="Search fruits" /></div>
           ${list}
         </div>
       </ng-container>`,
@@ -318,7 +320,8 @@ describe('Combobox', () => {
     await user.click(trigger);
     await settle();
     // The browser moves focus to the `autofocus` input when it shows the popover. jsdom has no
-    // popover, so focus stays on the trigger here and the input's focus is not asserted.
+    // popover, so verification/layout/combobox.test.ts asserts the focus in Chromium.
+    expect(screen.getByRole('combobox', { name: 'Search fruits' })).toHaveAttribute('autofocus');
     expect(screen.getByRole('combobox', { name: 'Search fruits' })).toHaveAttribute('aria-expanded', 'true');
     expect(content()).toHaveAttribute('data-chips', 'true');
     expect(screen.getByRole('option', { name: 'Cherry' })).toHaveAttribute('aria-selected', 'true');
