@@ -108,6 +108,10 @@ const SWATCH =
         <a t0ItemLink variant="outline" disabled href="/components/item">
           <div t0ItemContent>
             <div t0ItemTitle>A disabled linked item</div>
+            <p t0ItemDescription>
+              It skips the tab order and a click does not follow it, but it looks like the others: shadcn's item
+              draws no disabled state either.
+            </p>
           </div>
         </a>
       </div>
