@@ -45,7 +45,12 @@ import { Label } from '@/components/ui/label/label';
             <div class="grid gap-2">
               <div class="flex items-center">
                 <label t0Label for="password">Password</label>
-                <a href="#" class="ml-auto inline-block text-sm underline-offset-4 hover:underline">
+                <a
+                  t0Button
+                  variant="link"
+                  href="#"
+                  class="ml-auto inline-block h-auto border-0 p-0 font-normal text-foreground"
+                >
                   Forgot your password?
                 </a>
               </div>
@@ -55,7 +60,7 @@ import { Label } from '@/components/ui/label/label';
         </form>
       </div>
       <div t0CardFooter class="flex-col gap-2">
-        <button t0Button type="submit" class="w-full">Login</button>
+        <button t0Button type="submit" class="w-full">Log in</button>
         <button t0Button variant="outline" class="w-full">Login with Google</button>
       </div>
     </div>

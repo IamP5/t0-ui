@@ -1,6 +1,9 @@
 import { ANYWHERE, part, type Confirmed, type Mutation, type Root } from '../model';
 
-export const roots: readonly Root[] = [{ ...part('badge/badge.ts', 'Badge'), on: ANYWHERE }];
+export const roots: readonly Root[] = [
+  { ...part('badge/badge.ts', 'Badge'), on: ANYWHERE },
+  { ...part('badge/badge.ts', 'BadgeLink'), on: ANYWHERE },
+];
 
 export const mutations: readonly Mutation[] = [
   {
@@ -26,4 +29,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '1b151269910a', commit: '1ac6e12' };
+export const confirmed: Confirmed = { fingerprint: '0f82f1befcd6', commit: '27e5462' };

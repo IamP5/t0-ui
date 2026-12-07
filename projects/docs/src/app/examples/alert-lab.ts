@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { LucideCircleExclamationPoint, LucideInfo } from '@lucide/angular';
+import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert/alert';
 import { Button } from '@/components/ui/button/button';
 
@@ -11,6 +12,7 @@ import { Button } from '@/components/ui/button/button';
     AlertDescription,
     AlertTitle,
     Button,
+    ButtonPrimitive,
     LucideCircleExclamationPoint,
     LucideInfo,
   ],
@@ -51,11 +53,11 @@ import { Button } from '@/components/ui/button/button';
         <div t0Alert role="alert" [variant]="variant">
           <svg lucideCircleExclamationPoint class="size-5" />
           <div t0AlertTitle>
-            Links and paragraphs, {{ variant }}. Read the <a href="/components/alert">alert page</a>.
+            Links and paragraphs, {{ variant }}. Read the <a uiButton href="/components/alert">{{ variant }} title link</a>.
           </div>
           <div t0AlertDescription>
             <p>A paragraph that is not the last one has space under it.</p>
-            <p>A link is underlined: <a href="/components/alert">alert page</a>.</p>
+            <p>A link is underlined: <a uiButton href="/components/alert">{{ variant }} description link</a>.</p>
           </div>
         </div>
       }
