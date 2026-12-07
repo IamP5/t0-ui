@@ -74,6 +74,29 @@ describe('Popover', () => {
     }
   });
 
+  it('closes when Tab moves focus past its last field', async () => {
+    const user = userEvent.setup();
+    await render(
+      `<ng-container t0Popover>
+        <button t0PopoverTrigger variant="outline">Dimensions</button>
+        <div t0PopoverContent>
+          <h2 t0PopoverTitle>Size</h2>
+          <input aria-label="Width" />
+          <input aria-label="Height" />
+        </div>
+      </ng-container>
+      <button>Next</button>`,
+      { imports },
+    );
+    const trigger = screen.getByRole('button', { name: 'Dimensions' });
+    await user.click(trigger);
+    screen.getByRole('textbox', { name: 'Height' }).focus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('closes from its close button and returns focus', async () => {
     const user = userEvent.setup();
     await render(dimensions(), { imports });
