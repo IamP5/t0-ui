@@ -193,8 +193,8 @@ export interface RuleMeta {
   readonly summary: string;
   /** K5 only: what the rule found. A test that passed with failures found exactly the recorded ones. */
   readonly failures?: readonly string[];
-  /** K5 only: each t0 attribute on a ui-sdk part of the demo, with the kind of bridge entry it belongs to. */
-  readonly demoParts?: readonly { readonly attribute: string; readonly kind: string | null }[];
+  /** K5 only: each t0 attribute on a ui-sdk part of the demo or the lab, with the kind of bridge entry it belongs to. */
+  readonly parts?: readonly { readonly attribute: string; readonly kind: string | null }[];
 }
 
 export interface Reported {
@@ -268,18 +268,19 @@ export function judge(tests: readonly Reported[], required: readonly Kind[], pro
 // ---- K5, agent-ready ---------------------------------------------------------------------------
 
 /**
- * Says why the demo of a component does not show its own parts to an agent, or `undefined` when it
- * does. `attributes` are the t0 attributes of the parts that host a ui-sdk directive. One of them
- * must sit on a ui-sdk part of the demo whose `data-slot` belongs to an entry of the bridge.
+ * Says why the demo and the lab of a component do not show its own parts to an agent, or
+ * `undefined` when one of them does. `attributes` are the t0 attributes of the parts that host a
+ * ui-sdk directive. One of them must sit on a ui-sdk part, of the demo or of the lab, whose
+ * `data-slot` belongs to an entry of the bridge. `parts` holds the ui-sdk parts of both.
  */
-export function missingEntry(folder: string, attributes: readonly string[], demoParts: NonNullable<RuleMeta['demoParts']>): string | undefined {
+export function missingEntry(folder: string, attributes: readonly string[], parts: NonNullable<RuleMeta['parts']>): string | undefined {
   const own = new Set(attributes.map((attribute) => attribute.toLowerCase()));
-  const shown = demoParts.filter((part) => own.has(part.attribute));
+  const shown = parts.filter((part) => own.has(part.attribute));
   if (shown.some((part) => part.kind !== null)) return undefined;
   return (
-    `demo: no entry of the bridge belongs to a part of ${folder}. Its parts that host a ui-sdk directive are ${attributes.join(', ')}, and the demo ` +
-    (shown.length ? `renders ${shown.map((part) => part.attribute).join(', ')} with no entry behind them.` : 'renders none of them as a ui-sdk part.') +
-    ` Use the part in ${EXAMPLES_DIR}/${folder}-demo.ts, and keep its ui-sdk directive in hostDirectives.`
+    `demo and lab: no entry of the bridge belongs to a part of ${folder}. Its parts that host a ui-sdk directive are ${attributes.join(', ')}, and the demo and the lab ` +
+    (shown.length ? `render ${shown.map((part) => part.attribute).join(', ')} with no entry behind them.` : 'render none of them as a ui-sdk part.') +
+    ` Use the part in ${EXAMPLES_DIR}/${folder}-demo.ts, or in ${folder}-lab.ts when shadcn's demo has none, and keep its ui-sdk directive in hostDirectives.`
   );
 }
 
@@ -291,15 +292,15 @@ export interface K5Judgement {
 /**
  * The verdict of K5 for one component, from the tests of the K5 spec that ran. `interactive` and
  * `attributes` come from the component's source. With `prove`, every fail proof must have passed,
- * and the entry check must fail on a demo with no parts.
+ * and the entry check must fail on a demo and a lab with no parts.
  */
 export function judgeK5(folder: string, tests: readonly Reported[], interactive: boolean, attributes: readonly string[], prove: boolean): K5Judgement {
   const rule = tests.find((test) => test.rule?.kind === 'K5' && !test.rule.proof && test.title.startsWith(`${folder} is agent-ready`));
   if (!rule?.rule) return { outcome: 'OUT OF STEP', lines: [`no test named "${folder} is agent-ready ..." ran in ${K5_SPEC}.`] };
   const failures = rule.rule.failures ?? [];
   const recorded = failures.map((failure) => `RECORDED in ${K5_RECORD}, still to fix: ${failure}`);
-  const missing = interactive ? missingEntry(folder, attributes, rule.rule.demoParts ?? []) : undefined;
-  const lines = [rule.rule.summary, ...(interactive ? [] : [`${folder} forwards no ui-sdk output, so its demo owes no entry of its own.`]), ...recorded];
+  const missing = interactive ? missingEntry(folder, attributes, rule.rule.parts ?? []) : undefined;
+  const lines = [rule.rule.summary, ...(interactive ? [] : [`${folder} forwards no ui-sdk output, so its demo and its lab owe no entry of their own.`]), ...recorded];
   if (missing) return { outcome: 'FAIL', lines: [...lines, missing] };
   if (!prove) return { outcome: 'PASS', lines };
 
@@ -309,7 +310,7 @@ export function judgeK5(folder: string, tests: readonly Reported[], interactive:
   if (interactive) {
     total++;
     const broken = missingEntry(folder, attributes, []);
-    if (broken) caught.push(`caught a demo that renders no part of ${folder}: ${broken}`);
+    if (broken) caught.push(`caught a demo and a lab that render no part of ${folder}: ${broken}`);
   }
   const proved = `PROVED ${caught.length}/${total}: K5 failed on each broken page.`;
   return { outcome: total > 0 && caught.length === total ? 'PASS' : 'FAIL', lines: [...lines, ...caught.map((line) => `K5 proof, ${line}`), proved] };

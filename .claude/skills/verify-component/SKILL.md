@@ -107,7 +107,7 @@ Fix a failure in the demo, the lab or the component.
 | `1 button entry has no name` | Give the control visible text, a `<label>`, or `aria-label`. Hide a decorative one with `aria-hidden="true"` |
 | `"Save" names 2 components when a step sends press: button "Save", button "Save draft"` | Give each control a word the others lack, such as a verb or the name of its row. Every word of one label must not appear in another |
 | `<a> "Blog" is a plain a, which an agent cannot see` | Put a t0 part built on ui-sdk on the element: `t0Button` on a button or a link, `t0Input`, `t0Textarea`. If the part itself is plain, such as a link badge, compose the ui-sdk directive in its `hostDirectives` |
-| `no entry of the bridge belongs to a part of <name>` | Use the part in the demo, or in the lab when shadcn's demo has none, and keep its ui-sdk directive in `hostDirectives`. The message names the demo and means both |
+| `no entry of the bridge belongs to a part of <name>` | Use the part in the demo, or in the lab when shadcn's demo has none, and keep its ui-sdk directive in `hostDirectives` |
 
 A line that starts with `RECORDED` is a failure that was on `main` when K5 landed. `verification/agent-ready/recorded.ts` lists them by component. The step passes while the component fails exactly as recorded, so `main` stays green, and `pnpm test` fails on any other failure and on a recorded line that no longer happens. Never add a line to get a pass. When you fix one, delete its line in the same change.
 

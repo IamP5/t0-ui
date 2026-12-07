@@ -221,12 +221,12 @@ describe('K1 step', () => {
 });
 
 describe('K5', () => {
-  const rule = (failures: string[], demoParts: { attribute: string; kind: string | null }[]): Reported => ({
+  const rule = (failures: string[], parts: { attribute: string; kind: string | null }[]): Reported => ({
     file: '/agent-ready.spec.ts',
     title: 'switch is agent-ready in its demo and its lab',
     status: 'passed',
     failure: '',
-    rule: { kind: 'K5', proof: false, summary: 'K5 switch: 1 entry.', failures, demoParts },
+    rule: { kind: 'K5', proof: false, summary: 'K5 switch: 1 entry.', failures, parts },
   });
   const proof = (status: string): Reported => ({
     file: '/agent-ready.spec.ts',
@@ -239,8 +239,8 @@ describe('K5', () => {
 
   it('asks an interactive component for a part of its own behind an entry of the bridge', () => {
     expect(missingEntry('switch', ['t0Switch'], [part])).toBeUndefined();
-    expect(missingEntry('switch', ['t0Switch'], [{ attribute: 't0switch', kind: null }])).toContain('renders t0switch with no entry behind them');
-    expect(missingEntry('switch', ['t0Switch'], [{ attribute: 't0button', kind: 'button' }])).toContain('renders none of them as a ui-sdk part');
+    expect(missingEntry('switch', ['t0Switch'], [{ attribute: 't0switch', kind: null }])).toContain('the demo and the lab render t0switch with no entry behind them');
+    expect(missingEntry('switch', ['t0Switch'], [{ attribute: 't0button', kind: 'button' }])).toContain('the demo and the lab render none of them as a ui-sdk part');
   });
 
   it('passes a component with no ui-sdk output without an entry of its own', () => {
@@ -258,7 +258,7 @@ describe('K5', () => {
     expect(judgeK5('switch', [], true, ['t0Switch'], false).outcome).toBe('OUT OF STEP');
   });
 
-  it('with --prove, counts each fail proof and the entry check on an empty demo', () => {
+  it('with --prove, counts each fail proof and the entry check on an empty demo and lab', () => {
     const proved = judgeK5('switch', [rule([], [part]), proof('passed')], true, ['t0Switch'], true);
     expect(proved.outcome).toBe('PASS');
     expect(proved.lines.at(-1)).toBe('PROVED 2/2: K5 failed on each broken page.');
