@@ -1,0 +1,1 @@
+Write `role="alert"` on the `t0Alert` element yourself, as the example does. The part sets no role. Put the icon first, as a direct child `<svg>`: the alert then makes a column for it and sizes it. Put `t0AlertAction` last. It sits in the top right corner, and the alert keeps room for it. For a button in the action, use `<button t0Button size="xs">`.
