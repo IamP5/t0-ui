@@ -39,6 +39,9 @@ export async function mount(
   return { fixture, root: fixture.nativeElement as HTMLElement };
 }
 
+/** Destroys what the last `mount` rendered. `mount` does the same before it renders. */
+export const unmount = (): void => void TestBed.resetTestingModule();
+
 /** Writes inputs as template attributes: strings as `name="value"`, the rest as `[name]="value"`. `undefined` is left out. */
 export function attrs(inputs: Readonly<Record<string, unknown>>): string {
   return Object.entries(inputs)
