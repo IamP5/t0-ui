@@ -153,6 +153,7 @@ export class ChartDemo {
           }),
           yAxis: new Axis<Row>({ type: 'y', domainLine: false, tickLine: false, tickFormat: () => '' }),
           crosshair: new Crosshair<Row>({
+            color,
             template(row) {
               return chart.tooltipContent({
                 class: 'w-[150px]',

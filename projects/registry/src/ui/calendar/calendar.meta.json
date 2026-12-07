@@ -17,6 +17,12 @@
   ],
   "classDifferences": [
     {
+      "part": "CalendarMonth",
+      "shadcn": [],
+      "t0": ["[&>tr>td]:aspect-square"],
+      "reason": "With `fixedWeeks` and `showOutsideDays` false, ui-sdk renders a week of a month that needs five as a row of empty `<td>` cells. shadcn's tokens give them no height, so that row is 0 px high plus its `mt-2`, and the calendar changes height between a five-week and a six-week month, which `fixedWeeks` exists to prevent. Squaring each cell, as `CalendarDay` squares a day, gives the empty week the height of a full one: Oct 2026 and Nov 2026 with a Monday start both measure 297 px in the lab."
+    },
+    {
       "part": "Calendar",
       "shadcn": [],
       "t0": ["contents!"],

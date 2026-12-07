@@ -119,6 +119,7 @@ const axes = () => ({
 
 const crosshair = (chart: ChartContext, indicator: ChartIndicator) =>
   new Crosshair<Month>({
+    color: colors,
     template: (row) =>
       chart.tooltipContent({ indicator, label: row.month, payload: seriesPayload(row) }),
   });
@@ -150,6 +151,8 @@ interface Kind {
   readonly legendAlign: 'top' | 'bottom';
   readonly nameKey?: string;
   readonly square: boolean;
+  /** False hides the Crosshair line, as shadcn's bar charts do with `cursor={false}`. */
+  readonly cursor?: boolean;
   readonly columns: readonly string[];
   readonly rows: readonly (readonly (string | number)[])[];
 }
@@ -188,12 +191,13 @@ const kinds: readonly Kind[] = [
   },
   {
     title: 'Bar chart',
-    description: 'Two grouped series, the legend above',
+    description: 'Two grouped series, the legend above, no cursor line',
     label: 'Bar chart of desktop and mobile visitors, January to June',
     config: seriesConfig,
     legend: seriesPayload(),
     legendAlign: 'top',
     square: false,
+    cursor: false,
     columns: monthColumns,
     rows: monthRows,
     chart: (element, chart) =>
@@ -321,6 +325,7 @@ const switches = [
               [config]="kind.config"
               [chart]="kind.chart"
               [label]="kind.label"
+              [cursor]="kind.cursor ?? true"
               [class]="kind.square ? 'mx-auto aspect-square max-h-[300px]' : ''"
             >
               <div

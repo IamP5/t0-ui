@@ -19,6 +19,10 @@
       "t0": "`chart.tooltipContent({ label, payload })`, called in the `template` of a Unovis Crosshair or in the `triggers` of a `ChartTooltip`. Unovis hands over the data row, so the caller builds the payload"
     },
     {
+      "shadcn": "`cursor={false}` on the Recharts tooltip, which draws no hover line or band",
+      "t0": "`[cursor]=\"false\"` on `t0ChartContainer`. It hides the line of the Unovis Crosshair and keeps its tooltip and circles"
+    },
+    {
       "shadcn": "`formatter` and `labelFormatter` of `ChartTooltipContent`, which return a React node, and `labelClassName`",
       "t0": "The same inputs, returning a string, and `labelClass`"
     },
