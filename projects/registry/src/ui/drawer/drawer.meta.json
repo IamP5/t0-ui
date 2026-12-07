@@ -1,0 +1,21 @@
+{
+  "title": "Drawer",
+  "description": "A sheet that slides in from an edge of the screen, with a backdrop, snap points and a handle to drag or press.",
+  "shadcnNames": [
+    {
+      "shadcn": "`DrawerOverlay`, which `DrawerContent` renders for you while the drawer is modal",
+      "t0": "`t0DrawerBackdrop`. You write it next to `t0DrawerContent`"
+    },
+    {
+      "shadcn": "`DrawerSwipeHandle`",
+      "t0": "`t0DrawerHandle`"
+    }
+  ],
+  "classDifferences": [
+    {
+      "shadcn": "`duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)]` on the wrapper inside the content",
+      "t0": "`duration-motion-slow ease-motion-decelerate`",
+      "reason": "A component writes no duration or easing of its own. The motion tokens give the same 300 milliseconds and a decelerating curve, and they follow `--motion-speed` and the motion level."
+    }
+  ]
+}
