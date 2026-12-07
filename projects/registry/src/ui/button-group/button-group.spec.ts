@@ -1,5 +1,5 @@
-import { Directive } from '@angular/core';
-import { render, screen } from '@testing-library/angular';
+import { Directive, signal } from '@angular/core';
+import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
 import { Separator as SeparatorPrimitive } from '@ui-sdk/angular/separator';
@@ -164,15 +164,17 @@ describe('ButtonGroupSeparator', () => {
 
 describe('ButtonGroup and an agent', () => {
   it('shows an agent the buttons it groups, and nothing for the group or the separator', async () => {
-    const run = vi.fn();
+    const done = signal<string[]>([]);
+    const run = (name: string) => done.update((names) => [...names, name]);
     await render(
       `<div t0ButtonGroup>
          <button t0Button variant="outline" (action)="run('archive')">Archive</button>
          <div t0ButtonGroupSeparator orientation="vertical"></div>
          <button t0Button variant="outline" (action)="run('report')">Report</button>
          <span t0ButtonGroupText>3 selected</span>
-       </div>`,
-      { imports: [Button, ButtonGroup, ButtonGroupSeparator, ButtonGroupText], componentProperties: { run } },
+       </div>
+       <output aria-label="Done">{{ done().join(', then ') || 'Nothing yet' }}</output>`,
+      { imports: [Button, ButtonGroup, ButtonGroupSeparator, ButtonGroupText], componentProperties: { done, run } },
     );
     const entries = agent
       .snapshot()
@@ -184,6 +186,9 @@ describe('ButtonGroup and an agent', () => {
       ['button', 'Archive'],
       ['button', 'Report'],
     ]);
+    expect(screen.getByRole('separator')).toHaveAttribute('aria-orientation', 'vertical');
+    const log = screen.getByRole('status', { name: 'Done' });
+    expect(log).toHaveTextContent('Nothing yet');
     const result = await agent.act({
       steps: [
         { ref: 'Archive', action: 'press' },
@@ -191,7 +196,6 @@ describe('ButtonGroup and an agent', () => {
       ],
     });
     expect(result.ok, result.error?.message).toBe(true);
-    expect(run.mock.calls).toEqual([['archive'], ['report']]);
-    expect(screen.getByRole('separator')).toHaveAttribute('aria-orientation', 'vertical');
+    await waitFor(() => expect(log).toHaveTextContent('archive, then report'));
   });
 });
