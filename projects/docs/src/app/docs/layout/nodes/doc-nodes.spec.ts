@@ -1,6 +1,7 @@
 import '../../../../testing/jsdom';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { plainCode } from '../../code/plain-code';
 import type { CodeNode, DocNode } from '../../content/types';
 import { DocNodes } from './doc-nodes';
@@ -48,6 +49,13 @@ const EVERY: Record<DocNode['type'], DocNode> = {
     ],
     rows: [['<code>variant</code>', 'default']],
   },
+  'linked-cards': {
+    type: 'linked-cards',
+    cards: [
+      { href: '/docs/installation', title: 'Installation' },
+      { href: 'https://ui.shadcn.com', title: 'shadcn/ui' },
+    ],
+  },
 };
 
 @Component({
@@ -59,6 +67,8 @@ class Host {
 }
 
 async function render(nodes?: readonly DocNode[]): Promise<HTMLElement> {
+  TestBed.resetTestingModule();
+  TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(Host);
   if (nodes) fixture.componentInstance.nodes = nodes;
   fixture.detectChanges();
@@ -70,15 +80,16 @@ async function render(nodes?: readonly DocNode[]): Promise<HTMLElement> {
 describe('the docs node renderer', () => {
   it('renders something readable for every node type, in page order, and never the data itself', async () => {
     const root = await render();
+    expect(root.textContent).not.toContain('"type"');
+    const order = ['Usage', 'const answer = 42;', 'Command', 'Manual', 'echo button', 'No example is named', 'Add components', 'Heads up', 'Prop', 'shadcn/ui'];
+    const at = order.map((text) => root.textContent!.indexOf(text));
+    expect(at.every((index) => index >= 0), at.join(' ')).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    // Last, because the next render destroys this one, and its prose leaves with it.
     for (const [type, node] of Object.entries(EVERY)) {
       const only = await render([node]);
       expect(only.textContent?.trim(), type).not.toBe('');
     }
-    expect(root.textContent).not.toContain('"type"');
-    const order = ['Usage', 'const answer = 42;', 'Command', 'Manual', 'echo button', 'No example is named', 'Add components', 'Heads up', 'Prop'];
-    const at = order.map((text) => root.textContent!.indexOf(text));
-    expect(at.every((index) => index >= 0), at.join(' ')).toBe(true);
-    expect([...at].sort((a, b) => a - b)).toEqual(at);
   });
 
   it('keeps the id of a heading, which the table of contents links to', async () => {
@@ -112,28 +123,64 @@ describe('the docs node renderer', () => {
       ['Manual', 'false'],
     ]);
     expect(root.querySelector('[role="tabpanel"]:not([hidden]) pre')?.textContent).toBe('echo button');
+    // The underline style: text tabs on a 2px line, and the selected one in the foreground color in dark too.
+    for (const token of ['border-b-2', 'border-transparent', 'pb-3', 'text-base', 'text-muted-foreground', 'data-[selected]:text-foreground', 'dark:data-[selected]:text-foreground']) {
+      expect(tabs[0].classList.contains(token), token).toBe(true);
+    }
+    for (const token of ['justify-start', 'gap-6', 'bg-transparent', 'px-0']) expect(list.classList.contains(token), token).toBe(true);
+    expect(root.querySelector('[role="tabpanel"] > figure')).not.toBeNull();
   });
 
-  it('numbers the steps and renders the nodes of each', async () => {
+  it('draws each step as a heading with no id and the nodes of the step after it, all direct children of the steps', async () => {
     const root = await render([EVERY.steps]);
-    const steps = [...root.querySelectorAll('ol > li')];
-    expect(steps.map((step) => step.querySelector('strong')?.textContent)).toEqual(['Add the alias', 'Add components']);
-    expect(steps[0].querySelector('strong code')?.textContent).toBe('alias');
-    expect(steps[1].textContent).toContain('Run the command.');
+    const steps = root.querySelector('.typeset > .steps')!;
+    expect([...steps.children].map((child) => [child.tagName, child.textContent])).toEqual([
+      ['H3', 'Add the alias'],
+      ['P', 'Edit the config.'],
+      ['H3', 'Add components'],
+      ['P', 'Run the command.'],
+    ]);
+    expect(steps.querySelector('h3 code')?.textContent).toBe('alias');
+    expect(steps.querySelector('h3[id]')).toBeNull();
+    expect(steps.classList.contains('mb-12')).toBe(true);
   });
 
-  it('renders a callout as a note with its title and its nodes', async () => {
+  it('gives the steps of a tab the two classes upstream writes on them', async () => {
+    localStorage.clear();
+    const root = await render([{ type: 'code-tabs', label: 'Manual', tabs: [{ value: 'manual', label: 'Manual', nodes: [EVERY.steps] }] }]);
+    const steps = root.querySelector('[role="tabpanel"] > .steps')!;
+    for (const token of ['mb-0', 'pt-2']) expect(steps.classList.contains(token), token).toBe(true);
+    expect(steps.classList.contains('mb-12')).toBe(false);
+  });
+
+  it('renders a callout as a note with its title and its nodes, as a direct child of the page body', async () => {
     const root = await render([EVERY.callout]);
-    const note = root.querySelector('[role="note"]')!;
+    const note = root.querySelector('.typeset > [role="note"]')!;
     expect(note.getAttribute('data-variant')).toBe('warning');
-    expect(note.textContent).toContain('Heads up');
-    expect(note.textContent).toContain('The registry is local.');
+    expect(note.getAttribute('data-slot')).toBe('alert');
+    expect(note.querySelector('[data-slot="alert-title"]')?.textContent).toBe('Heads up');
+    expect(note.querySelector('[data-slot="alert-description"] > p')?.textContent).toBe('The registry is local.');
   });
 
-  it('renders a table with its header, its cells and their alignment', async () => {
+  it('renders a table in its scroller with its header, its cells and their alignment', async () => {
     const root = await render([EVERY.table]);
+    expect(root.querySelector('.typeset > .typeset-scroll > table')).not.toBeNull();
     expect([...root.querySelectorAll('th')].map((cell) => cell.textContent)).toEqual(['Prop', 'Default']);
     expect([...root.querySelectorAll('td')].map((cell) => cell.textContent)).toEqual(['variant', 'default']);
-    expect(root.querySelectorAll<HTMLElement>('td')[1].style.textAlign).toBe('right');
+    expect([...root.querySelectorAll('th, td')].map((cell) => cell.getAttribute('align'))).toEqual([null, 'right', null, 'right']);
+  });
+
+  it('renders linked cards as links named by their titles: a route of the site and a whole URL', async () => {
+    const root = await render([EVERY['linked-cards']]);
+    const cards = [...root.querySelectorAll<HTMLAnchorElement>('.typeset > div > a[data-not-typeset]')];
+    expect(cards.map((card) => [card.textContent?.trim(), card.getAttribute('href')])).toEqual([
+      ['Installation', '/docs/installation'],
+      ['shadcn/ui', 'https://ui.shadcn.com'],
+    ]);
+  });
+
+  it('puts no element between the page body and its prose, so the typeset rules for children and neighbours apply', async () => {
+    const root = await render([EVERY.html, EVERY.table, html('<p>After the table.</p>')]);
+    expect([...root.querySelector('.typeset')!.children].map((child) => child.tagName)).toEqual(['H2', 'P', 'DIV', 'P']);
   });
 });

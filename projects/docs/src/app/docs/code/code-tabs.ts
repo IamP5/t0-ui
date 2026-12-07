@@ -30,13 +30,13 @@ export class CodeTabPanel<Tab extends CodeTabItem> {
       <div
         t0TabsList
         [attr.aria-label]="label()"
-        class="justify-start gap-6 rounded-none bg-transparent px-0 group-data-[orientation=horizontal]/tabs:h-9 *:data-[slot=tabs-indicator]:top-auto *:data-[slot=tabs-indicator]:bottom-1 *:data-[slot=tabs-indicator]:rounded-none *:data-[slot=tabs-indicator]:border-0 *:data-[slot=tabs-indicator]:bg-primary *:data-[slot=tabs-indicator]:shadow-none *:data-[slot=tabs-indicator]:[--motion-indicator-height:2px] *:data-[slot=tabs-indicator]:[--motion-indicator-top:0px] dark:*:data-[slot=tabs-indicator]:bg-primary"
+        class="justify-start gap-6 rounded-none bg-transparent px-0 group-data-[orientation=horizontal]/tabs:h-9 *:data-[slot=tabs-indicator]:top-auto *:data-[slot=tabs-indicator]:bottom-[3.5px] *:data-[slot=tabs-indicator]:rounded-none *:data-[slot=tabs-indicator]:border-0 *:data-[slot=tabs-indicator]:bg-primary *:data-[slot=tabs-indicator]:shadow-none *:data-[slot=tabs-indicator]:[--motion-indicator-height:2px] *:data-[slot=tabs-indicator]:[--motion-indicator-top:0px] dark:*:data-[slot=tabs-indicator]:bg-primary"
       >
         @for (tab of tabs(); track tab.value) {
           <button
             t0TabsTab
             [value]="tab.value"
-            class="flex-none rounded-none border-0 px-0 pt-1 pb-3 text-base text-muted-foreground hover:text-primary data-[selected]:text-foreground"
+            class="flex-none rounded-none border-0 border-b-2 border-transparent px-0 pt-1 pb-3 text-base text-muted-foreground hover:text-primary data-[selected]:text-foreground dark:data-[selected]:text-foreground"
           >
             {{ tab.label }}
           </button>
@@ -44,8 +44,7 @@ export class CodeTabPanel<Tab extends CodeTabItem> {
       </div>
       @if (panel(); as panel) {
         @for (tab of tabs(); track tab.value) {
-          <!-- A node renders inside wrappers with display: contents, so the first figure is found through them. -->
-          <div t0TabsPanel [value]="tab.value" class="relative text-[length:inherit] [&>*>*:first-child>figure]:mt-0">
+          <div t0TabsPanel [value]="tab.value" class="relative text-[length:inherit] *:[figure]:first:mt-0 [&>.steps]:mt-6">
             <ng-container *ngTemplateOutlet="panel.template; context: { $implicit: tab }" />
           </div>
         }
