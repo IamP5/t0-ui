@@ -88,11 +88,11 @@ describe('motion.css compiled by Tailwind', () => {
     ['scroll-fade-y', 'y', 't', 'b'],
   ])('fades the two ends of a scroller with %s, on a scroll timeline', (name, axis, start, end) => {
     const body = ruleBody(out, `.${name}`);
-    expect(body).toMatch(/mask-image: var\(--scroll-fade-mask, var\(--scroll-fade-(inline|block)\)\)/);
+    expect(body).toMatch(/mask-image: var\(--scroll-fade-mask, var\(--_motion-scroll-fade-(inline|block)\)\)/);
     expect(body).toContain(`animation: scroll-fade-reveal-${start} 1ms ease-in-out, scroll-fade-reveal-${end} 1ms ease-in-out`);
     expect(body).toContain(`animation-timeline: scroll(self ${axis}), scroll(self ${axis})`);
-    expect(ruleBody(out, `@keyframes scroll-fade-reveal-${start}`).replace(/\s+/g, ' ')).toContain(`from { --scroll-fade-${start}: 0px; }`);
-    expect(ruleBody(out, `@keyframes scroll-fade-reveal-${end}`).replace(/\s+/g, ' ')).toContain(`to { --scroll-fade-${end}: 0px; }`);
+    expect(ruleBody(out, `@keyframes scroll-fade-reveal-${start}`).replace(/\s+/g, ' ')).toContain(`from { --_motion-scroll-fade-${start}: 0px; }`);
+    expect(ruleBody(out, `@keyframes scroll-fade-reveal-${end}`).replace(/\s+/g, ' ')).toContain(`to { --_motion-scroll-fade-${end}: 0px; }`);
   });
 
   it('hides the scrollbar of a scroller with no-scrollbar, as the shadcn package does', () => {

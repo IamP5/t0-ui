@@ -283,23 +283,25 @@ const caretBlink = [
 // sweep lasts `--shimmer-duration` times the speed of the motion level. And in place of upstream's
 // reduced-motion block the duration is also times --motion-movement: at 0s the animation does
 // nothing, the band rests past the end of the text, and the text is drawn in its own color.
+// The variables a utility sets for itself are renamed into --_motion-*, as the css-namespace
+// convention asks. The ones an app sets, such as --shimmer-duration, keep shadcn's names.
 const shimmer = [
   render('@property --shimmer-angle', ['syntax: "<angle>";', 'inherits: true;', 'initial-value: 20deg;']),
   render('@property --shimmer-image', ['syntax: "*";', 'inherits: false;']),
   render('@property --shimmer-text-fill', ['syntax: "*";', 'inherits: false;']),
   render('@keyframes tw-shimmer', [nest('from', 'background-position: 100% 0;'), nest('to', 'background-position: 0 0;')]),
   render('@utility shimmer', [
-    '--_spread: var(--shimmer-spread, calc(3ch + 40px));',
-    '--_base: currentColor;',
-    '--_highlight: var(--shimmer-color, oklch(from currentColor l c h / calc(alpha * 0.2)));',
+    '--_motion-shimmer-spread: var(--shimmer-spread, calc(3ch + 40px));',
+    '--_motion-shimmer-base: currentColor;',
+    '--_motion-shimmer-highlight: var(--shimmer-color, oklch(from currentColor l c h / calc(alpha * 0.2)));',
     'background-image: var(--shimmer-image, linear-gradient(calc(90deg + var(--shimmer-angle)), ' +
-      'var(--_base) calc(50% - var(--_spread)), ' +
-      'color-mix(in oklch, var(--_highlight), var(--_base) 50%) calc(50% - var(--_spread) * 0.5), ' +
-      'var(--_highlight) 50%, ' +
-      'color-mix(in oklch, var(--_highlight), var(--_base) 50%) calc(50% + var(--_spread) * 0.5), ' +
-      'var(--_base) calc(50% + var(--_spread))));',
+      'var(--_motion-shimmer-base) calc(50% - var(--_motion-shimmer-spread)), ' +
+      'color-mix(in oklch, var(--_motion-shimmer-highlight), var(--_motion-shimmer-base) 50%) calc(50% - var(--_motion-shimmer-spread) * 0.5), ' +
+      'var(--_motion-shimmer-highlight) 50%, ' +
+      'color-mix(in oklch, var(--_motion-shimmer-highlight), var(--_motion-shimmer-base) 50%) calc(50% + var(--_motion-shimmer-spread) * 0.5), ' +
+      'var(--_motion-shimmer-base) calc(50% + var(--_motion-shimmer-spread))));',
     'background-repeat: no-repeat;',
-    'background-size: calc(200% + var(--_spread) * 2) 100%;',
+    'background-size: calc(200% + var(--_motion-shimmer-spread) * 2) 100%;',
     'background-position: 0 0;',
     'background-clip: text;',
     '-webkit-background-clip: text;',
@@ -307,23 +309,23 @@ const shimmer = [
     'animation: tw-shimmer calc(var(--shimmer-duration, 2s) * var(--motion-speed) * var(--motion-movement)) linear infinite;',
     nest(
       '@variant dark',
-      '--_highlight: var(--shimmer-color, oklch(from currentColor max(0.8, calc(l + 0.4)) c h / calc(alpha + 0.4)));',
+      '--_motion-shimmer-highlight: var(--shimmer-color, oklch(from currentColor max(0.8, calc(l + 0.4)) c h / calc(alpha + 0.4)));',
     ),
     nest('&:where([dir="rtl"], [dir="rtl"] *)', 'animation-direction: reverse;'),
   ]),
 ];
 
-// shadcn's `scroll-fade-x` and `scroll-fade-y`, from the same file, unchanged. The animations run
+// shadcn's `scroll-fade-x` and `scroll-fade-y`, from the same file, renamed the same way. The animations run
 // on a scroll timeline, so `1ms` is not a time and no motion level scales it.
 const fadeSize = 'var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))';
 const fadeReveal = 'var(--scroll-fade-reveal, calc(var(--spacing) * 24))';
 function scrollFadeUtility(name: string, [start, end]: readonly [string, string], image: string, to: string, axis: string, rtl?: string): string {
   const gradient = (direction: string) =>
-    `--scroll-fade-${image}: linear-gradient(to ${direction}, transparent 0, #000 var(--scroll-fade-${start}, 0px), ` +
-    `#000 calc(100% - var(--scroll-fade-${end}, 0px)), transparent 100%);`;
-  const mask = `var(--scroll-fade-mask, var(--scroll-fade-${image}))`;
+    `--_motion-scroll-fade-${image}: linear-gradient(to ${direction}, transparent 0, #000 var(--_motion-scroll-fade-${start}, 0px), ` +
+    `#000 calc(100% - var(--_motion-scroll-fade-${end}, 0px)), transparent 100%);`;
+  const mask = `var(--scroll-fade-mask, var(--_motion-scroll-fade-${image}))`;
   return render(`@utility ${name}`, [
-    ...[start, end].map((edge) => `--_scroll-fade-size-${edge}: var(--scroll-fade-${edge}-size, ${fadeSize});`),
+    ...[start, end].map((edge) => `--_motion-scroll-fade-size-${edge}: var(--scroll-fade-${edge}-size, ${fadeSize});`),
     gradient(to),
     ...(rtl ? [nest('&:where([dir="rtl"], [dir="rtl"] *)', gradient(rtl))] : []),
     `-webkit-mask-image: ${mask};`,
@@ -341,18 +343,18 @@ function scrollFadeUtility(name: string, [start, end]: readonly [string, string]
     ),
     nest(
       '@supports not (animation-timeline: scroll())',
-      ...[start, end].map((edge) => `--scroll-fade-${edge}: var(--_scroll-fade-size-${edge});`),
+      ...[start, end].map((edge) => `--_motion-scroll-fade-${edge}: var(--_motion-scroll-fade-size-${edge});`),
     ),
   ]);
 }
 const scrollFade = [
   ...['t', 'b', 's', 'e'].map((edge) =>
-    render(`@property --scroll-fade-${edge}`, ['syntax: "<length-percentage>";', 'inherits: false;', 'initial-value: 0px;']),
+    render(`@property --_motion-scroll-fade-${edge}`, ['syntax: "<length-percentage>";', 'inherits: false;', 'initial-value: 0px;']),
   ),
   render('@property --scroll-fade-mask', ['syntax: "*";', 'inherits: false;']),
   // A start edge grows from nothing as the content scrolls away from it. An end edge shrinks to nothing.
   ...['t', 'b', 's', 'e'].map((edge) => {
-    const [none, full] = [`--scroll-fade-${edge}: 0px;`, `--scroll-fade-${edge}: var(--_scroll-fade-size-${edge}, ${fadeSize});`];
+    const [none, full] = [`--_motion-scroll-fade-${edge}: 0px;`, `--_motion-scroll-fade-${edge}: var(--_motion-scroll-fade-size-${edge}, ${fadeSize});`];
     const grows = edge === 't' || edge === 's';
     return render(`@keyframes scroll-fade-reveal-${edge}`, [nest('from', grows ? none : full), nest('to', grows ? full : none)]);
   }),
