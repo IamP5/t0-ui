@@ -1,0 +1,126 @@
+# parity
+
+`pnpm parity` says whether a page of the local docs site looks like the same page of ui.shadcn.com. It compares the local page with a screenshot of the upstream page that was captured once and is never captured again.
+
+A claim that a page matches is the output of this command and nothing else.
+
+## Check a route
+
+```sh
+pnpm parity docs-installation                                  # every shot of one route
+pnpm parity home --viewport 1440 --scheme light                # one shot
+pnpm parity home docs-installation --region header,footer      # two regions of two routes
+pnpm parity docs-component-button --region preview --viewport 1440
+pnpm parity --all                                              # all 296 shots
+```
+
+The command builds the docs app with `pnpm build`, serves `dist/docs/browser` from its own process on a free port, and stops the server when it ends. Nothing is left running and no port is fixed.
+
+| Option | Effect |
+| --- | --- |
+| `--base-url http://localhost:4300` | Judge a site that is already running, such as `ng serve`. Nothing is built. |
+| `--no-build` | Serve `dist/docs/browser` as it is. Only for a build you made a moment ago. |
+| `--jobs 4` | Pages captured at once. |
+| `--verbose` | Print every failure in a long run. A run of 12 shots or fewer prints them anyway. |
+
+Exit codes: 0 every shot passed, 1 a shot failed or its page is missing, 2 the command or the harness is wrong, 3 `BASELINE MODIFIED`.
+
+## Routes, shots and regions
+
+`parity/routes.json` lists all of it.
+
+- **Route.** An id, the local path, and the upstream path that stands for it. The 11 main routes are `home`, `docs`, `docs-installation`, `docs-components`, `docs-theming`, `docs-cli`, `blocks`, `charts-area`, `colors`, `create` and `examples-dashboard`. The 62 component routes are `docs-component-<name>`. Upstream has no ui-sdk docs, so the local `/docs/components/<name>` is judged against the Base UI page `/docs/components/base/<name>`.
+- **Shot.** One viewport width in one color scheme, named `1440-light`. A main route has ten: 390, 768, 1024, 1440 and 1920 wide, each in light and dark. A component route has three: `1440-light`, `1440-dark`, `390-light`. The image is the viewport at the top of the page, at device scale factor 1.
+- **Region.** A named element, found with one selector on both sites: `header`, `hero`, `cards`, `footer`, `sidebar`, `title-block`, `toc`, `preview`, `code-chrome`, `prose`, `tokens`. Each route lists the regions it has. Your page must render an element that the region's selector matches, so port the upstream classes and `data-slot` attributes as they are.
+
+Without `--region` a shot passes when all of these hold:
+
+1. No more than 1% of the unmasked pixels of the viewport image differ (`maxDiffPixelRatio` 0.01).
+2. Every region of the route has its box within 2px of the upstream box, on each rect field the region lists.
+3. Every region's own image, cut from the page at the region's box and at most 2000px tall, differs in no more than 1% of its unmasked pixels.
+4. A region that upstream hides at this shot is hidden locally, and one that it shows is shown.
+
+With `--region a,b` only rules 2 to 4 run, for those regions. The `tokens` region has no box. It passes when every design token in the `tokens` list of routes.json, and the body text styles, resolve to the upstream values.
+
+Below 2000px from the top of a region nothing is compared in pixels. A long docs page is judged there by the `prose` box only.
+
+## Read a failure
+
+```
+FAIL        home 1440-light  shot 43.118% FAIL, header FAIL, hero FAIL, cards FAIL, footer, tokens FAIL
+  shot: 558718 of 1295790 unmasked pixels differ, 43.118%. The limit is 1.000%. 0.012% of the shot is masked.
+    upstream parity/baseline/home/1440-light.png
+    local    parity/out/home/1440-light.local.png
+    diff     parity/out/home/1440-light.diff.png
+  header rect.height: 64 upstream, 57 local, off by 7px (limit 2px)
+    hint: padding-top: 0px upstream, 12px local
+  cards was not found locally: nothing matches main .theme-neutral
+  token --radius: 10px upstream, 8px local
+```
+
+- The first line names the shot and every check. A check without `FAIL` passed.
+- A `rect` line gives the field, both values and the distance. Fix layout first: a box that moved makes every pixel under it differ.
+- A `hint` line is a computed style that differs on the region's element. Hints explain a failure and never cause one.
+- `was not found locally` means no element matches the selector. Add the upstream class or `data-slot`.
+- `MISSING` means the local site has no page at the route's path: the router sent the browser elsewhere or the server answered with an error.
+- `NO BASELINE` means upstream has no page for the route. It does not fail the run.
+
+Open the three images side by side. In the diff image the differing pixels are red, the masks are flat grey, and everything that matches is faded.
+
+Everything goes to `parity/out/`, which git ignores: `<route>/<shot>.local.png`, `<route>/<shot>.diff.png`, `<route>/<shot>.<region>.local.png`, `<route>/<shot>.<region>.diff.png`, `<route>/<shot>.local.dom.json`, and `summary.txt` and `summary.json` for the last run. The upstream side is `parity/baseline/<route>/<shot>.png`, `<shot>.<region>.png` and `<shot>.dom.json`, which holds the box and computed styles of each region.
+
+## Masks
+
+A mask is a selector for a part of the page that differs on purpose, such as code samples, the star count and prose that names React. The pixels under a mask are left out on both sides: the harness masks the box the element has upstream and the box it has locally. The share of masked pixels is printed with every failed shot. The masks and the reason for each are in the `masks` object of routes.json.
+
+**Only the orchestrator adds or changes a mask, a region, a selector or a threshold in routes.json, and it logs each one in `decisions.tsv`.** If your page cannot pass without a new mask, do not add it. Report the route, the shot, the element and why it must differ.
+
+A mask added after the baseline was sealed covers only the box the element has locally, because the upstream boxes were recorded at capture time.
+
+## The baseline is never edited
+
+`parity/baseline/` was captured from ui.shadcn.com once. `parity/baseline/capture.json` holds the capture date, the URL and time of every shot, the browser, and the noise floor. `parity/baseline/SHA256SUMS` seals every file, and the files are read-only.
+
+- Every `pnpm parity` run checks the sums first. A changed, added or deleted file prints `BASELINE MODIFIED` and exits 3 before anything is judged. Restore with `git checkout -- parity/baseline`.
+- `pnpm parity:baseline --check` runs that check alone.
+- `pnpm parity:baseline` refuses to capture over a sealed baseline.
+- If a baseline image looks wrong, stop and report it. Do not edit it, do not capture it again, and do not restructure a component so that a diff passes.
+
+The code follows the clone of the upstream repository and the pixels follow the baseline. Where the two disagree, report it.
+
+## How a capture is made deterministic
+
+Both sides are captured by the same function, `parity/lib/capture.ts`:
+
+- Chromium from Playwright, a fixed viewport, device scale factor 1, locale `en-US`, time zone UTC, a plain Chrome user agent.
+- `prefers-reduced-motion: reduce`, and a style sheet that turns off every animation and transition, hides the caret and hides scrollbars.
+- The color scheme is set through `prefers-color-scheme` and through local storage: `theme` for upstream, `t0-color-scheme` locally. `config` is removed, so the install tabs show their defaults.
+- The page clock starts at the `clock` instant of routes.json and then runs, so a card that prints today prints the same day on every capture.
+- Fonts are awaited. Lazy images and iframes are made eager, the page is scrolled once from top to bottom, images and iframes are awaited, every loaded iframe gets its `load` event again, and the page is scrolled back to the top.
+- The screenshot is taken once three in a row are the same bytes. If that never happens the shot is marked unstable in its `.dom.json`.
+- The upstream create page is captured with its first-visit welcome dialog dismissed (`shadcn-create-welcome-dialog` in local storage).
+
+The noise floor is in `capture.json`: a sample of upstream pages was captured a second time and judged against the first like a local page. The threshold of 1% sits above that floor, and what it has to absorb is the text rendering of two different font files and builds, not capture noise. Captures depend on the operating system's font rasterizer. The baseline was made on macOS, so judge on macOS.
+
+## Prove the harness
+
+```sh
+pnpm parity home --self-test
+```
+
+It proves that the harness can pass and can fail. An image against itself passes. An image with 2% of its pixels changed fails, with 0.5% it passes, and with the 2% under a mask it passes. A header 2px taller passes and 3px taller fails. Then it copies the local build twice into a scratch folder, checks that two captures of the unchanged copy agree, renames one class of the header in the files of the other copy, and expects the header region to fail against the unchanged capture. It exits 0 when every expectation holds.
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `routes.json` | Routes, shots, regions, masks, tokens, thresholds. Orchestrator only. |
+| `check.ts` | `pnpm parity` |
+| `baseline.ts` | `pnpm parity:baseline` |
+| `lib/capture.ts` | One deterministic capture |
+| `lib/judge.ts` | Pixel, box and token verdicts |
+| `lib/sums.ts` | The seal |
+| `lib/serve.ts` | The static server for the local build |
+| `baseline/` | The sealed upstream captures. Never edited. |
+| `starting-score.txt` | The `--all` summary from the day the harness was built |
+| `out/` | Output of the last run. Not committed. |

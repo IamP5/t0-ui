@@ -1,0 +1,381 @@
+{
+  "upstreamOrigin": "https://ui.shadcn.com",
+  "deviceScaleFactor": 1,
+  "clock": "2026-12-06T12:00:00.000Z",
+  "viewports": {
+    "390": {
+      "width": 390,
+      "height": 844
+    },
+    "768": {
+      "width": 768,
+      "height": 1024
+    },
+    "1024": {
+      "width": 1024,
+      "height": 768
+    },
+    "1440": {
+      "width": 1440,
+      "height": 900
+    },
+    "1920": {
+      "width": 1920,
+      "height": 1080
+    }
+  },
+  "shotSets": {
+    "main": [
+      {
+        "viewport": 390,
+        "scheme": "light"
+      },
+      {
+        "viewport": 390,
+        "scheme": "dark"
+      },
+      {
+        "viewport": 768,
+        "scheme": "light"
+      },
+      {
+        "viewport": 768,
+        "scheme": "dark"
+      },
+      {
+        "viewport": 1024,
+        "scheme": "light"
+      },
+      {
+        "viewport": 1024,
+        "scheme": "dark"
+      },
+      {
+        "viewport": 1440,
+        "scheme": "light"
+      },
+      {
+        "viewport": 1440,
+        "scheme": "dark"
+      },
+      {
+        "viewport": 1920,
+        "scheme": "light"
+      },
+      {
+        "viewport": 1920,
+        "scheme": "dark"
+      }
+    ],
+    "component": [
+      {
+        "viewport": 1440,
+        "scheme": "light"
+      },
+      {
+        "viewport": 1440,
+        "scheme": "dark"
+      },
+      {
+        "viewport": 390,
+        "scheme": "light"
+      }
+    ]
+  },
+  "thresholds": {
+    "maxDiffPixelRatio": 0.01,
+    "pixelThreshold": 0.2,
+    "rectTolerancePx": 2,
+    "regionCropMaxHeight": 2000
+  },
+  "tokens": {
+    "colors": [
+      "--background",
+      "--foreground",
+      "--card",
+      "--card-foreground",
+      "--popover",
+      "--popover-foreground",
+      "--primary",
+      "--primary-foreground",
+      "--secondary",
+      "--secondary-foreground",
+      "--muted",
+      "--muted-foreground",
+      "--accent",
+      "--accent-foreground",
+      "--destructive",
+      "--border",
+      "--input",
+      "--ring",
+      "--surface",
+      "--surface-foreground",
+      "--code",
+      "--code-foreground",
+      "--code-highlight",
+      "--code-number",
+      "--selection",
+      "--selection-foreground",
+      "--sidebar",
+      "--sidebar-foreground",
+      "--sidebar-primary",
+      "--sidebar-primary-foreground",
+      "--sidebar-accent",
+      "--sidebar-accent-foreground",
+      "--sidebar-border",
+      "--sidebar-ring",
+      "--chart-1",
+      "--chart-2",
+      "--chart-3",
+      "--chart-4",
+      "--chart-5"
+    ],
+    "lengths": [
+      "--radius",
+      "--spacing",
+      "--header-height",
+      "--footer-height"
+    ]
+  },
+  "regions": {
+    "header": {
+      "selector": "header",
+      "rect": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "pixels": true,
+      "why": "The site header: nav, search, links, mode switch."
+    },
+    "hero": {
+      "selector": "main section.border-grid",
+      "rect": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "pixels": true,
+      "why": "The PageHeader section: announcement, heading, description, actions."
+    },
+    "cards": {
+      "selector": "main .theme-neutral",
+      "rect": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "pixels": true,
+      "why": "The landing card grid (CardsDemo)."
+    },
+    "footer": {
+      "selector": "footer",
+      "rect": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "pixels": true,
+      "why": "The site footer. Hidden on docs and create, and it must be hidden there locally too."
+    },
+    "sidebar": {
+      "selector": "[data-slot=sidebar-wrapper]:has([data-slot=docs]) > [data-slot=sidebar]",
+      "rect": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "pixels": true,
+      "why": "The docs sidebar column."
+    },
+    "title-block": {
+      "selector": "[data-slot=docs] div:has(> div > .docs-nav)",
+      "rect": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "pixels": true,
+      "why": "The docs title row (h1, Copy Page, previous and next) and the description under it."
+    },
+    "toc": {
+      "selector": "[data-slot=docs] > div + div",
+      "rect": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "pixels": true,
+      "why": "The right rail of a docs page: On This Page and the call to action under it."
+    },
+    "preview": {
+      "selector": ".typeset [data-slot=component-preview]",
+      "rect": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "pixels": true,
+      "why": "The first component preview frame of a docs page, with its code strip."
+    },
+    "code-chrome": {
+      "selector": ".typeset [data-slot=tabs]",
+      "rect": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "pixels": true,
+      "why": "The first tabbed code block of a docs page: tab strip, frame, copy button. The code text is masked."
+    },
+    "prose": {
+      "selector": ".typeset",
+      "rect": [
+        "x",
+        "y",
+        "width"
+      ],
+      "pixels": true,
+      "why": "The docs body. Its height follows the wording, so the height is not compared."
+    },
+    "tokens": {
+      "selector": "html",
+      "rect": [],
+      "pixels": false,
+      "why": "The resolved design tokens of the page: every color and length in the tokens list, and the body text styles."
+    }
+  },
+  "masks": {
+    "github-stars": {
+      "selector": "header a[href*=\"github.com\"]",
+      "why": "The star count is live data and the link names the upstream repository."
+    },
+    "announcement": {
+      "selector": "main section.border-grid a[data-slot=badge]",
+      "why": "The announcement badge text names upstream releases."
+    },
+    "footer-credit": {
+      "selector": "footer .leading-loose",
+      "why": "The credit line names the upstream author and host."
+    },
+    "code-text": {
+      "selector": "pre",
+      "why": "Code samples: Angular and TypeScript differ from TSX, and the install commands name another registry."
+    },
+    "base-switcher": {
+      "selector": ".typeset .not-typeset:has(> a[data-active])",
+      "why": "The Base UI, React Aria, Radix UI switcher row. The Angular site has one base."
+    },
+    "v0-cta": {
+      "selector": "[data-slot=docs] div:has(> a[href^=\"https://vercel.com/new\"])",
+      "why": "The deploy call to action in the right rail is specific to the upstream product."
+    },
+    "docs-description": {
+      "selector": "[data-slot=docs] div:has(> div > .docs-nav) > p",
+      "why": "The page description may name React, Radix or Base UI."
+    },
+    "prose-text": {
+      "selector": ".typeset p",
+      "why": "Body paragraphs name React, Radix or Base UI. Headings, previews and chrome stay unmasked."
+    },
+    "api-tables": {
+      "selector": ".typeset table",
+      "why": "API reference tables: Angular inputs differ from React props."
+    },
+    "sidebar-items": {
+      "selector": "[data-slot=sidebar-wrapper]:has([data-slot=docs]) > [data-slot=sidebar] [data-slot=sidebar-menu] > li:nth-child(n+2)",
+      "why": "Sidebar list bodies: the Angular set has fewer pages. Group labels and the first row of each group stay unmasked."
+    },
+    "mobile-hero-image": {
+      "selector": "main section.border-grid ~ * img",
+      "routes": [
+        "home"
+      ],
+      "why": "The landing image shown below md is a screenshot of the upstream cards."
+    }
+  },
+  "routes": [
+    {"id": "home", "local": "/", "upstream": "/", "shots": "main", "regions": ["header", "hero", "cards", "footer", "tokens"]},
+    {"id": "docs", "local": "/docs", "upstream": "/docs", "shots": "main", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose"]},
+    {"id": "docs-installation", "local": "/docs/installation", "upstream": "/docs/installation", "shots": "main", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose"]},
+    {"id": "docs-components", "local": "/docs/components", "upstream": "/docs/components", "shots": "main", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose"]},
+    {"id": "docs-theming", "local": "/docs/theming", "upstream": "/docs/theming", "shots": "main", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose"]},
+    {"id": "docs-cli", "local": "/docs/cli", "upstream": "/docs/cli", "shots": "main", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose"]},
+    {"id": "blocks", "local": "/blocks", "upstream": "/blocks", "shots": "main", "regions": ["header", "hero", "footer"]},
+    {"id": "charts-area", "local": "/charts/area", "upstream": "/charts/area", "shots": "main", "regions": ["header", "hero", "footer"]},
+    {"id": "colors", "local": "/colors", "upstream": "/colors", "shots": "main", "regions": ["header", "hero", "footer"]},
+    {"id": "create", "local": "/create", "upstream": "/create", "shots": "main", "regions": ["header", "footer"]},
+    {"id": "examples-dashboard", "local": "/examples/dashboard", "upstream": "/examples/dashboard", "shots": "main", "regions": ["header", "hero", "footer"]},
+    {"id": "docs-component-accordion", "local": "/docs/components/accordion", "upstream": "/docs/components/base/accordion", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-alert", "local": "/docs/components/alert", "upstream": "/docs/components/base/alert", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-alert-dialog", "local": "/docs/components/alert-dialog", "upstream": "/docs/components/base/alert-dialog", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-aspect-ratio", "local": "/docs/components/aspect-ratio", "upstream": "/docs/components/base/aspect-ratio", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-attachment", "local": "/docs/components/attachment", "upstream": "/docs/components/base/attachment", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-avatar", "local": "/docs/components/avatar", "upstream": "/docs/components/base/avatar", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-badge", "local": "/docs/components/badge", "upstream": "/docs/components/base/badge", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-breadcrumb", "local": "/docs/components/breadcrumb", "upstream": "/docs/components/base/breadcrumb", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-bubble", "local": "/docs/components/bubble", "upstream": "/docs/components/base/bubble", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-button", "local": "/docs/components/button", "upstream": "/docs/components/base/button", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-button-group", "local": "/docs/components/button-group", "upstream": "/docs/components/base/button-group", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-calendar", "local": "/docs/components/calendar", "upstream": "/docs/components/base/calendar", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-card", "local": "/docs/components/card", "upstream": "/docs/components/base/card", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-carousel", "local": "/docs/components/carousel", "upstream": "/docs/components/base/carousel", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-chart", "local": "/docs/components/chart", "upstream": "/docs/components/base/chart", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-checkbox", "local": "/docs/components/checkbox", "upstream": "/docs/components/base/checkbox", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-code-block", "local": "/docs/components/code-block", "upstream": "/docs/components/base/code-block", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-collapsible", "local": "/docs/components/collapsible", "upstream": "/docs/components/base/collapsible", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-combobox", "local": "/docs/components/combobox", "upstream": "/docs/components/base/combobox", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-command", "local": "/docs/components/command", "upstream": "/docs/components/base/command", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-context-menu", "local": "/docs/components/context-menu", "upstream": "/docs/components/base/context-menu", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-dialog", "local": "/docs/components/dialog", "upstream": "/docs/components/base/dialog", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-drawer", "local": "/docs/components/drawer", "upstream": "/docs/components/base/drawer", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-dropdown-menu", "local": "/docs/components/dropdown-menu", "upstream": "/docs/components/base/dropdown-menu", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-empty", "local": "/docs/components/empty", "upstream": "/docs/components/base/empty", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-field", "local": "/docs/components/field", "upstream": "/docs/components/base/field", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-hover-card", "local": "/docs/components/hover-card", "upstream": "/docs/components/base/hover-card", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-input", "local": "/docs/components/input", "upstream": "/docs/components/base/input", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-input-group", "local": "/docs/components/input-group", "upstream": "/docs/components/base/input-group", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-input-otp", "local": "/docs/components/input-otp", "upstream": "/docs/components/base/input-otp", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-item", "local": "/docs/components/item", "upstream": "/docs/components/base/item", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-kbd", "local": "/docs/components/kbd", "upstream": "/docs/components/base/kbd", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-label", "local": "/docs/components/label", "upstream": "/docs/components/base/label", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-marker", "local": "/docs/components/marker", "upstream": "/docs/components/base/marker", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-menubar", "local": "/docs/components/menubar", "upstream": "/docs/components/base/menubar", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-message", "local": "/docs/components/message", "upstream": "/docs/components/base/message", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-message-scroller", "local": "/docs/components/message-scroller", "upstream": "/docs/components/base/message-scroller", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-native-select", "local": "/docs/components/native-select", "upstream": "/docs/components/base/native-select", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-navigation-menu", "local": "/docs/components/navigation-menu", "upstream": "/docs/components/base/navigation-menu", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-pagination", "local": "/docs/components/pagination", "upstream": "/docs/components/base/pagination", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-popover", "local": "/docs/components/popover", "upstream": "/docs/components/base/popover", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-progress", "local": "/docs/components/progress", "upstream": "/docs/components/base/progress", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-questionnaire", "local": "/docs/components/questionnaire", "upstream": "/docs/components/base/questionnaire", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-radio-group", "local": "/docs/components/radio-group", "upstream": "/docs/components/base/radio-group", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-resizable", "local": "/docs/components/resizable", "upstream": "/docs/components/base/resizable", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-scroll-area", "local": "/docs/components/scroll-area", "upstream": "/docs/components/base/scroll-area", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-select", "local": "/docs/components/select", "upstream": "/docs/components/base/select", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-separator", "local": "/docs/components/separator", "upstream": "/docs/components/base/separator", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-sheet", "local": "/docs/components/sheet", "upstream": "/docs/components/base/sheet", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-sidebar", "local": "/docs/components/sidebar", "upstream": "/docs/components/base/sidebar", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-skeleton", "local": "/docs/components/skeleton", "upstream": "/docs/components/base/skeleton", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-slider", "local": "/docs/components/slider", "upstream": "/docs/components/base/slider", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-spinner", "local": "/docs/components/spinner", "upstream": "/docs/components/base/spinner", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-switch", "local": "/docs/components/switch", "upstream": "/docs/components/base/switch", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-table", "local": "/docs/components/table", "upstream": "/docs/components/base/table", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-tabs", "local": "/docs/components/tabs", "upstream": "/docs/components/base/tabs", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-textarea", "local": "/docs/components/textarea", "upstream": "/docs/components/base/textarea", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-toast", "local": "/docs/components/toast", "upstream": "/docs/components/base/toast", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-toggle", "local": "/docs/components/toggle", "upstream": "/docs/components/base/toggle", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-toggle-group", "local": "/docs/components/toggle-group", "upstream": "/docs/components/base/toggle-group", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-tooltip", "local": "/docs/components/tooltip", "upstream": "/docs/components/base/tooltip", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."},
+    {"id": "docs-component-trace", "local": "/docs/components/trace", "upstream": "/docs/components/base/trace", "shots": "component", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose", "preview", "code-chrome"], "note": "Upstream has no ui-sdk docs page. The Base UI page stands for it."}
+  ]
+}
