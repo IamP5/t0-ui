@@ -3,11 +3,24 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chromium } from '@playwright/test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { scrollFadeSizeUtilities, scrollFadeUtilities } from './compile';
 import { compileMotion, defaultMotionTokens, motionLevelVars, motionLevels, motionUtilities, type MotionLevel } from './index';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const utilities = Object.keys(motionUtilities);
+const fades = Object.keys(scrollFadeUtilities);
+const fadeSizes = scrollFadeSizeUtilities.flatMap((name) => [`${name}-6`, `${name}-[30px]`, `${name}-[25%]`]);
+/** One scroller each: every fade alone, every size on the fade it sizes, and `scroll-fade-none` on both kinds of fade. */
+const fadeCases = [
+  ...fades,
+  ...fadeSizes.map((size) => `${size.startsWith('scroll-fade-s-') || size.startsWith('scroll-fade-e-') ? 'scroll-fade-x' : 'scroll-fade'} ${size}`),
+  ...fadeSizes.filter((size) => /^scroll-fade-[tbse]-/.test(size)).map((size) => `${size.slice(0, 'scroll-fade-t'.length)} ${size}`),
+  'scroll-fade-y scroll-fade-none',
+  'scroll-fade-b scroll-fade-none',
+];
+const cssClass = (name: string) => `.${name.replace(/[[\]%]/g, '\\$&')}`;
 
 /** The text between the braces of the first rule whose selector is exactly `selector`. */
 function ruleBody(css: string, selector: string): string {
@@ -24,10 +37,11 @@ function ruleBody(css: string, selector: string): string {
 describe('motion.css compiled by Tailwind', () => {
   let dir: string;
   let out: string;
+  let upstream: string;
 
   beforeAll(() => {
     dir = mkdtempSync(join(tmpdir(), 't0-motion-'));
-    const probe = [...utilities, 'animate-caret-blink', 'shimmer', 'scroll-fade-x', 'scroll-fade-y', 'no-scrollbar', 'ease-motion-standard', 'ease-motion-spring-bouncy', 'duration-motion-fast', 'transition-colors'];
+    const probe = [...utilities, 'animate-caret-blink', 'shimmer', ...fades, ...fadeSizes, 'scroll-fade-none', 'no-scrollbar', 'ease-motion-standard', 'ease-motion-spring-bouncy', 'duration-motion-fast', 'transition-colors'];
     writeFileSync(join(dir, 'probe.html'), `<div class="${probe.join(' ')}"></div>`);
     writeFileSync(join(dir, 'motion.css'), compileMotion());
     writeFileSync(
@@ -38,11 +52,20 @@ describe('motion.css compiled by Tailwind', () => {
         `@import "${join(dir, 'motion.css')}";`,
       ].join('\n'),
     );
-    execFileSync('pnpm', ['exec', 'tailwindcss', '-i', join(dir, 'input.css'), '-o', join(dir, 'out.css')], {
-      cwd: repo,
-      stdio: 'pipe',
-    });
-    out = readFileSync(join(dir, 'out.css'), 'utf8');
+    writeFileSync(
+      join(dir, 'upstream.css'),
+      [
+        `@import "${join(repo, 'node_modules/tailwindcss/index.css')}" source(none);`,
+        `@source "${join(dir, 'probe.html')}";`,
+        `@import "${join(repo, 'node_modules/shadcn/dist/tailwind.css')}";`,
+      ].join('\n'),
+    );
+    const build = (input: string) => {
+      execFileSync('pnpm', ['exec', 'tailwindcss', '-i', join(dir, `${input}.css`), '-o', join(dir, `${input}.out.css`)], { cwd: repo, stdio: 'pipe' });
+      return readFileSync(join(dir, `${input}.out.css`), 'utf8');
+    };
+    out = build('input');
+    upstream = build('upstream');
   }, 60_000);
 
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -94,6 +117,60 @@ describe('motion.css compiled by Tailwind', () => {
     expect(ruleBody(out, `@keyframes scroll-fade-reveal-${start}`).replace(/\s+/g, ' ')).toContain(`from { --_motion-scroll-fade-${start}: 0px; }`);
     expect(ruleBody(out, `@keyframes scroll-fade-reveal-${end}`).replace(/\s+/g, ' ')).toContain(`to { --_motion-scroll-fade-${end}: 0px; }`);
   });
+
+  it.each([...fades, ...fadeSizes, 'scroll-fade-none'])('emits a rule for %s, as the shadcn package does', (name) => {
+    expect(ruleBody(upstream, cssClass(name))).not.toBe('');
+    expect(ruleBody(out, cssClass(name))).not.toBe('');
+  });
+
+  it('draws on a scroller the mask the rule of the shadcn package draws, at the start, the middle and the end of the scroll', async () => {
+    const scrollers = ['ltr', 'rtl'].flatMap((dir) =>
+      fadeCases.map((names) => `<div dir="${dir}" class="${names}" style="width: 200px; height: 200px; overflow: auto"><div style="width: 1000px; height: 1000px"></div></div>`),
+    );
+    const browser = await chromium.launch();
+    try {
+      const masks = async (css: string) => {
+        const page = await browser.newPage();
+        await page.setContent(`<style>${css}</style>${scrollers.join('')}`);
+        const read = await page.evaluate(async () => {
+          const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+          const result: Record<string, string[]> = {};
+          for (const el of document.querySelectorAll<HTMLElement>('body > div')) {
+            const key = `${el.dir} ${el.className}`;
+            result[key] = [];
+            for (const part of [0, 0.5, 1]) {
+              el.scrollTop = part * (el.scrollHeight - el.clientHeight);
+              el.scrollLeft = (el.dir === 'rtl' ? -part : part) * (el.scrollWidth - el.clientWidth);
+              await frame();
+              result[key].push(getComputedStyle(el).maskImage);
+            }
+          }
+          return result;
+        });
+        await page.close();
+        return read;
+      };
+      const [ours, theirs] = [await masks(out), await masks(upstream)];
+      expect(Object.keys(ours)).toHaveLength(2 * fadeCases.length);
+      expect(ours).toEqual(theirs);
+      for (const dir of ['ltr', 'rtl']) {
+        // The comparison above would also hold for two stylesheets that draw nothing.
+        for (const name of fades) {
+          const [start, middle, end] = ours[`${dir} ${name}`]!;
+          expect(start).toContain('linear-gradient(');
+          expect(new Set([start, middle, end]).size).toBeGreaterThan(1);
+        }
+        expect(ours[`${dir} scroll-fade-b`]![0]).toContain('calc(100% - min(12%, 40px))');
+        expect(ours[`${dir} scroll-fade-b scroll-fade-b-[30px]`]![0]).toContain('calc(100% - 30px)');
+        expect(ours[`${dir} scroll-fade-b`]![2]).not.toEqual(ours[`${dir} scroll-fade-b`]![0]);
+        expect(ours[`${dir} scroll-fade-y scroll-fade-none`]).toEqual(['none', 'none', 'none']);
+      }
+      expect(ours['rtl scroll-fade-s']![1]).toContain('to left');
+      expect(ours['rtl scroll-fade-l']![1]).toContain('to right');
+    } finally {
+      await browser.close();
+    }
+  }, 60_000);
 
   it('hides the scrollbar of a scroller with no-scrollbar, as the shadcn package does', () => {
     const body = ruleBody(out, '.no-scrollbar').replace(/\s+/g, ' ');
