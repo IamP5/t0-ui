@@ -1,0 +1,180 @@
+{
+  "title": "Combobox",
+  "description": "A text input that filters a list of options as you type, with one value or many as chips.",
+  "shadcnNames": [
+    {
+      "shadcn": "`ComboboxLabel`",
+      "t0": "`t0ComboboxGroupLabel`. It names the group it sits in, and the ui-sdk part it hosts is ComboboxGroupLabel"
+    },
+    {
+      "shadcn": "`ComboboxInput`, which renders its own `InputGroup`, trigger and clear button",
+      "t0": "`t0ComboboxInput` on an `<input>` that you write inside an element with `t0ComboboxInputGroup`. The group draws the trigger and the clear button and takes `showTrigger` and `showClear`. `disabled` goes on `t0Combobox`, and each element takes its own `class`"
+    },
+    {
+      "shadcn": "`useComboboxAnchor`",
+      "t0": "A template reference variable on the element with `t0ComboboxChips`, bound to `[anchor]` on `t0ComboboxContent`"
+    }
+  ],
+  "classDifferences": [
+    {
+      "part": "ComboboxTrigger",
+      "shadcn": [
+        "[&_svg:not([class*='size-'])]:size-4"
+      ],
+      "t0": [],
+      "reason": "House convention, in the section Rules for templates of guide.md: a trigger takes the look of a button from `variant` and `size`, and without `variant` it has no button styles. With a variant, ButtonStyle writes this token, or the smaller one of its size. Without one, the only icon the part draws is its chevron, which has `size-4`."
+    },
+    {
+      "part": "ComboboxInput",
+      "shadcn": [
+        "[&_svg:not([class*='size-'])]:size-4",
+        "data-pressed:bg-transparent",
+        "group-has-data-[slot=combobox-clear]/input-group:hidden",
+        "pointer-events-none",
+        "size-4",
+        "text-muted-foreground",
+        "w-auto"
+      ],
+      "t0": [],
+      "reason": "shadcn's `ComboboxInput` is one part that renders an `InputGroup`, the `input`, the trigger and the clear button. A directive on an `<input>` cannot render an element around it, so the port splits it in two: `t0ComboboxInput` on the `<input>` and `t0ComboboxInputGroup` on the element around it. These are the classes of the group (`w-auto`), of the trigger and of its chevron, and they sit on `t0ComboboxInputGroup`."
+    },
+    {
+      "part": "ComboboxInputGroup",
+      "shadcn": [],
+      "t0": [
+        "[&_svg:not([class*='size-'])]:size-4",
+        "data-pressed:bg-transparent",
+        "group-has-[[data-slot=combobox-clear]:not([hidden])]/input-group:hidden",
+        "pointer-events-none",
+        "size-4",
+        "text-muted-foreground",
+        "w-auto"
+      ],
+      "reason": "The other half of the row above: the group's `w-auto`, the trigger and the chevron of shadcn's `ComboboxInput`, token for token but one. shadcn hides the trigger while a clear button is in the page. ui-sdk's `uiComboboxClear` on an element keeps the button in the page with the `hidden` attribute while there is nothing to clear, which combobox.verify.spec.ts asserts, so the selector asks for a clear button that is not hidden."
+    },
+    {
+      "part": "ComboboxInputGroup",
+      "shadcn": [],
+      "t0": [
+        "pointer-events-none"
+      ],
+      "reason": "The icon of the clear button, which `t0ComboboxInputGroup` draws. shadcn writes it in `ComboboxClear`, a part its file does not export, so no local part stands in for it."
+    },
+    {
+      "part": "ComboboxInputGroup",
+      "shadcn": [],
+      "t0": [
+        "border",
+        "border-input",
+        "dark:bg-input/30",
+        "dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40",
+        "dark:has-disabled:bg-input/80",
+        "duration-motion-effects",
+        "ease-motion-effects",
+        "flex",
+        "group/input-group",
+        "h-8",
+        "has-[:is(input,textarea):focus-visible]:border-ring",
+        "has-[:is(input,textarea):focus-visible]:ring-3",
+        "has-[:is(input,textarea):focus-visible]:ring-ring/50",
+        "has-[>[data-align=block-end]]:[&>input]:pt-3",
+        "has-[>[data-align=block-end]]:flex-col",
+        "has-[>[data-align=block-end]]:h-auto",
+        "has-[>[data-align=block-start]]:[&>input]:pb-3",
+        "has-[>[data-align=block-start]]:flex-col",
+        "has-[>[data-align=block-start]]:h-auto",
+        "has-[>[data-align=inline-end]]:[&>input]:pr-1.5",
+        "has-[>[data-align=inline-start]]:[&>input]:pl-1.5",
+        "has-[[data-slot][aria-invalid=true]]:border-destructive",
+        "has-[[data-slot][aria-invalid=true]]:ring-3",
+        "has-[[data-slot][aria-invalid=true]]:ring-destructive/20",
+        "has-disabled:bg-input/50",
+        "has-disabled:opacity-50",
+        "in-data-[slot=combobox-content]:focus-within:border-inherit",
+        "in-data-[slot=combobox-content]:focus-within:ring-0",
+        "items-center",
+        "min-w-0",
+        "outline-none",
+        "relative",
+        "rounded-lg",
+        "transition-colors",
+        "w-full"
+      ],
+      "reason": "shadcn's `ComboboxInput` renders the `InputGroup` part of input-group.tsx, so shadcn counts these classes there. `t0ComboboxInputGroup` is that element and hosts ui-sdk's InputGroup. It writes the class list of `t0InputGroup` itself, token for token, so that `w-auto` replaces `w-full` in one `cn()` call: the class binding of a host directive cannot be merged with. One token of `t0InputGroup` is left out, `has-[>textarea]:h-auto`: ui-sdk renders a hidden `textarea` with the form value as a child of the group, which combobox.verify.spec.ts asserts, so the token would always match and the group would lose its `h-8`."
+    },
+    {
+      "part": "ComboboxInput",
+      "shadcn": [],
+      "t0": [
+        "duration-motion-effects",
+        "ease-motion-effects"
+      ],
+      "reason": "House motion convention: durations and easings come from the motion tokens"
+    },
+    {
+      "part": "ComboboxChips",
+      "shadcn": [],
+      "t0": [
+        "duration-motion-effects",
+        "ease-motion-effects"
+      ],
+      "reason": "House motion convention: durations and easings come from the motion tokens"
+    },
+    {
+      "part": "ComboboxContent",
+      "shadcn": [],
+      "t0": [
+        "border-0",
+        "p-0"
+      ],
+      "reason": "ui-sdk shows the list as a browser popover, and the browser gives a popover a border and padding. ui-sdk's `styling-and-animation.md` says its layer takes them off Popover and Dialog content and leaves them on Combobox content. shadcn draws the edge with `ring-1` and pads the list, so both are set to 0."
+    },
+    {
+      "part": "ComboboxContent",
+      "shadcn": [],
+      "t0": [
+        "[--list-height:var(--available-height)]"
+      ],
+      "reason": "ui-sdk registers `--available-height` as a custom property that does not inherit, so the list inside the content cannot read it. The Styling section of ui-sdk's combobox.md says to copy it to a custom property on the content and to read that one in the scroller."
+    },
+    {
+      "part": "ComboboxList",
+      "shadcn": [
+        "max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))]"
+      ],
+      "t0": [
+        "max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--list-height)---spacing(9)))]"
+      ],
+      "reason": "The same variable under the name the content copies it to, as the row above says. Read on the list, `--available-height` has no value, which drops the whole `max-height`."
+    },
+    {
+      "part": "ComboboxList",
+      "shadcn": [
+        "no-scrollbar"
+      ],
+      "t0": [
+        "[&::-webkit-scrollbar]:hidden",
+        "[scrollbar-width:none]"
+      ],
+      "reason": "`no-scrollbar` is a utility shadcn defines in its app's globals.css. The registry theme has no such utility, so the token compiles to nothing and rule K2 reports it as dead. The two arbitrary classes write the same declarations, without `-ms-overflow-style`, which only Internet Explorer and old Edge read."
+    },
+    {
+      "part": "ComboboxEmpty",
+      "shadcn": [
+        "group-data-empty/combobox-content:flex"
+      ],
+      "t0": [
+        "data-empty:flex"
+      ],
+      "reason": "ui-sdk sets `data-empty` on the ComboboxEmpty part itself while no option matches, and never on the content. combobox.spec.ts shows both. shadcn's selector reads it from the content, where it would never match."
+    }
+  ],
+  "defaultDifferences": [
+    {
+      "input": "sideOffset on the content",
+      "shadcn": "`sideOffset={6}`",
+      "t0": "unset (ui-sdk default 4, measured in jsdom as a 4px offset)",
+      "reason": "Parts keep ui-sdk's defaults. Bind `sideOffset` on `t0ComboboxContent` for shadcn's gap. The other placement inputs shadcn passes equal ui-sdk's defaults, measured in jsdom: `side` bottom, `align` start and `alignOffset` 0."
+    }
+  ]
+}
