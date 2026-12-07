@@ -1,25 +1,10 @@
 @import '@ui-sdk/core/layer.css';
+@import '@fontsource-variable/geist/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';
 @import 'tailwindcss';
 @import '../../registry/src/styles/theme.css';
 @import '../../registry/src/styles/motion.css';
 @import '../../registry/src/styles/typeset.css';
+@import './site-tokens.css';
 
 @source '../../registry/src';
-
-@layer base {
-  * {
-    border-color: var(--color-border);
-  }
-
-  html {
-    scrollbar-gutter: stable;
-  }
-
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-}
