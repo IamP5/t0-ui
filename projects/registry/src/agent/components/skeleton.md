@@ -1,0 +1,1 @@
+A skeleton has no size of its own. Give it one with `class`, such as `class="h-4 w-48"`, and `rounded-full` for a circle. It adds no role and no name, so a screen reader skips it. Say that content is loading on the region around the skeletons, with `aria-busy="true"` or a `role="status"` element that has a label. Remove the skeletons when the content arrives.
