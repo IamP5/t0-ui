@@ -6,5 +6,12 @@
       "shadcn": "`AccordionContent`",
       "t0": "`t0AccordionPanel`. The `t0AccordionTrigger` button goes inside a heading that has `t0AccordionHeader`"
     }
+  ],
+  "classDifferences": [
+    {
+      "shadcn": "`h-(--accordion-panel-height) data-ending-style:h-0 data-starting-style:h-0` on the inner element of `AccordionContent`",
+      "t0": "`motion-collapse` on `t0AccordionPanel`",
+      "reason": "House motion convention: `motion-collapse` animates the height from the same ui-sdk variable, with the motion tokens' duration and easing"
+    }
   ]
 }
