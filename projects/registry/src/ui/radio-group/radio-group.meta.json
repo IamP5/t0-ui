@@ -6,12 +6,5 @@
       "shadcn": "`RadioGroupItem`",
       "t0": "`t0Radio`"
     }
-  ],
-  "classDifferences": [
-    {
-      "shadcn": "`disabled:cursor-not-allowed disabled:opacity-50`",
-      "t0": "`data-disabled:cursor-not-allowed data-disabled:opacity-50`",
-      "reason": "ui-sdk gives a radio of a disabled group `aria-disabled` and `data-disabled` and no native `disabled` attribute, so `disabled:` would style only a radio disabled by its own input. `data-disabled` covers both, and the other t0 components style it."
-    }
   ]
 }

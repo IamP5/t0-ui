@@ -9,24 +9,55 @@
   ],
   "classDifferences": [
     {
-      "shadcn": "`transition duration-200 ease-in-out data-starting-style:opacity-0 data-ending-style:opacity-0` and `data-[side=*]:data-starting-style:translate-*-[2.5rem]`, `data-[side=*]:data-ending-style:translate-*-[2.5rem]` on the content",
-      "t0": "`motion-presence motion-fade motion-slide [--motion-slide-distance:2.5rem]` and `data-[side=*]:motion-slide-from-*`",
+      "part": "SheetContent",
+      "shadcn": [
+        "duration-200",
+        "ease-in-out",
+        "data-starting-style:opacity-0",
+        "data-ending-style:opacity-0",
+        "data-[side=bottom]:data-ending-style:translate-y-[2.5rem]",
+        "data-[side=bottom]:data-starting-style:translate-y-[2.5rem]",
+        "data-[side=left]:data-ending-style:translate-x-[-2.5rem]",
+        "data-[side=left]:data-starting-style:translate-x-[-2.5rem]",
+        "data-[side=right]:data-ending-style:translate-x-[2.5rem]",
+        "data-[side=right]:data-starting-style:translate-x-[2.5rem]",
+        "data-[side=top]:data-ending-style:translate-y-[-2.5rem]",
+        "data-[side=top]:data-starting-style:translate-y-[-2.5rem]",
+        "transition"
+      ],
+      "t0": [
+        "motion-presence",
+        "motion-fade",
+        "motion-slide",
+        "[--motion-slide-distance:2.5rem]",
+        "data-[side=bottom]:motion-slide-from-bottom",
+        "data-[side=left]:motion-slide-from-left",
+        "data-[side=right]:motion-slide-from-right",
+        "data-[side=top]:motion-slide-from-top"
+      ],
       "reason": "The motion foundation draws the fade and the slide from the sheet's edge, with shadcn's distance. A component writes no duration or easing of its own."
     },
     {
-      "shadcn": "`transition-opacity duration-150` on the overlay",
-      "t0": "`motion-effects`",
+      "part": "SheetOverlay",
+      "shadcn": [
+        "transition-opacity",
+        "duration-150"
+      ],
+      "t0": [
+        "motion-effects"
+      ],
       "reason": "`motion-effects` sets the transition from the theme's motion tokens."
     },
     {
-      "shadcn": "`z-50` on the overlay and the content",
-      "t0": "none",
+      "part": [
+        "SheetOverlay",
+        "SheetContent"
+      ],
+      "shadcn": [
+        "z-50"
+      ],
+      "t0": [],
       "reason": "ui-sdk opens both in the browser's top layer, which is above every `z-index`."
-    },
-    {
-      "shadcn": "`cn-font-heading` on the title",
-      "t0": "`font-heading`",
-      "reason": "The theme's heading font is a Tailwind utility here, as in `t0CardTitle`."
     }
   ]
 }
