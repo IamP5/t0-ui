@@ -58,12 +58,12 @@ describe('Marker', () => {
     );
     const separator = screen.getByTestId('separator');
     expect(separator).toHaveAttribute('data-variant', 'separator');
-    expect(separator).toHaveClass('before:flex-1', 'before:border-t', 'after:flex-1', 'after:border-t');
+    expect(separator).toHaveClass('before:flex-1', 'before:h-px', 'after:flex-1', 'after:h-px');
     expect(separator).not.toHaveClass('border-b');
     const border = screen.getByTestId('border');
     expect(border).toHaveAttribute('data-variant', 'border');
     expect(border).toHaveClass('border-b', 'border-border', 'pb-2');
-    expect(border).not.toHaveClass('before:border-t');
+    expect(border).not.toHaveClass('before:h-px');
   });
 
   it('works on the element the app writes and keeps its role', async () => {

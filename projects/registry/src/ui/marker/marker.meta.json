@@ -6,12 +6,5 @@
       "shadcn": "`render={<a href />}` on `Marker`",
       "t0": "`<a t0Marker uiButton href>`. `t0Marker` goes on the element you write, and `uiButton` from `@ui-sdk/angular/button` lets an agent press the link. That element then carries `data-slot=\"button\"` where shadcn's has `data-slot=\"marker\"`"
     }
-  ],
-  "classDifferences": [
-    {
-      "shadcn": "before:h-px before:bg-border after:h-px after:bg-border",
-      "t0": "before:border-t before:border-border after:border-t after:border-border",
-      "reason": "K1: the contrast reader stops as OUT OF STEP on a background that a part with text puts on a pseudo-element. The rule on each side of a separator is a 1px top border in the same color, which draws the same line"
-    }
   ]
 }

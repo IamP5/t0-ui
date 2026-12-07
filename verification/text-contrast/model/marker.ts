@@ -11,7 +11,16 @@ export const roots: readonly Root[] = [
   },
 ];
 
+// The separator draws its two rules as `before:bg-border` and `after:bg-border`. Each is a
+// one-pixel flex item beside the content, which the check accepts as no surface under the text.
 export const mutations: readonly Mutation[] = [
+  {
+    name: 'the rule before a separator Marker is stretched over the whole Marker',
+    file: FILE,
+    find: 'before:mr-1 before:h-px ',
+    replace: 'before:absolute before:inset-0 ',
+    expect: 'OUT OF STEP',
+  },
   {
     name: 'Marker text at 50% opacity',
     file: FILE,
@@ -28,4 +37,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '76519a980005', commit: 'c69aa1a' };
+export const confirmed: Confirmed = { fingerprint: 'c36fd19460da', commit: 'e6d3488' };

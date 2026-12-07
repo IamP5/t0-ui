@@ -31,7 +31,7 @@ describe('Bubble', () => {
     expect(reactions).toHaveClass('bottom-0', 'right-3');
   });
 
-  it('writes the variant and the side a bubble is given, which the content styles itself from', async () => {
+  it('writes the variant and the side a bubble is given, and the classes that color its content', async () => {
     await render(
       `<div t0Bubble variant="destructive" align="end" data-testid="bubble">
          <div t0BubbleContent>Failed to send</div>
@@ -42,11 +42,9 @@ describe('Bubble', () => {
     const bubble = screen.getByTestId('bubble');
     expect(bubble).toHaveAttribute('data-variant', 'destructive');
     expect(bubble).toHaveAttribute('data-align', 'end');
-    expect(bubble).toHaveClass('group/bubble');
-    expect(screen.getByText('Failed to send')).toHaveClass(
-      'group-data-[variant=destructive]/bubble:bg-destructive/10',
-      'group-data-[align=end]/bubble:self-end',
-    );
+    expect(bubble).toHaveClass('group/bubble', '*:data-[slot=bubble-content]:bg-destructive/10');
+    expect(bubble).not.toHaveClass('*:data-[slot=bubble-content]:bg-primary');
+    expect(screen.getByText('Failed to send')).toHaveClass('group-data-[align=end]/bubble:self-end');
     const reactions = screen.getByTestId('reactions');
     expect(reactions).toHaveAttribute('data-side', 'top');
     expect(reactions).toHaveAttribute('data-align', 'start');
@@ -86,7 +84,14 @@ describe('Bubble', () => {
     expect(entries.map((entry) => entry.label)).toEqual(['I forgot my password', 'Talk to a human']);
 
     const button = screen.getByRole('button', { name: 'Talk to a human' });
-    expect(button).toHaveClass('group-data-[variant=tinted]/bubble:text-foreground', '[button]:text-left');
+    // ui-sdk's Button takes the data-slot, so the Bubble's `*:data-[slot=bubble-content]:` classes
+    // miss this content and its own `data-[slot=button]:` classes color it.
+    expect(button).toHaveAttribute('data-slot', 'button');
+    expect(button).toHaveClass(
+      'group-data-[variant=tinted]/bubble:data-[slot=button]:text-foreground',
+      'group-data-[variant=tinted]/bubble:data-[slot=button]:bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)]',
+      '[button]:text-left',
+    );
 
     const result = await agent.act({ steps: [{ ref: 'Talk to a human', action: 'press' }] });
     expect(result.ok, result.error?.message).toBe(true);

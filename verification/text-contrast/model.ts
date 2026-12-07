@@ -432,4 +432,14 @@ export const READER_MUTATIONS: readonly ReaderMutation[] = [
   kbdReads('a relative color with a function inside calc()', '', 'OUT OF STEP', {
     use: `'bg-[oklch(from_var(--primary)_l_calc(c*sin(h))_h)]'`,
   }),
+
+  // `data-[variant=x]:` is decided by the cva variant picked only while the host writes
+  // `data-variant` from the same input. Without that the check tries every variant's classes.
+  {
+    name: 'a host that no longer writes data-variant from the cva variant it picks',
+    file: 'bubble/bubble.ts',
+    find: `    '[attr.data-variant]': 'variant()',\n`,
+    replace: '',
+    expect: 'NEW',
+  },
 ];

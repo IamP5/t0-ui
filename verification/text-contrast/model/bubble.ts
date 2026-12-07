@@ -1,8 +1,10 @@
 import { ANYWHERE, part, type Confirmed, type Mutation, type Root } from '../model';
 
 const FILE = 'bubble/bubble.ts';
-const VARIANTS = ['default', 'secondary', 'muted', 'tinted', 'outline', 'ghost', 'destructive'];
 
+// The Bubble writes each variant's colors for the child with data-slot="bubble-content", and its
+// host writes `data-variant` from the same input, so the check measures the content once for each
+// variant. The content's `data-[slot=button]:` classes are a state of the content itself.
 export const roots: readonly Root[] = [
   {
     ...part(FILE, 'Bubble', {
@@ -12,42 +14,43 @@ export const roots: readonly Root[] = [
   },
 ];
 
-// A Bubble has one `data-variant`, so no two of the variant classes on its content apply together.
-export const impossible: readonly (readonly string[])[] = VARIANTS.flatMap((first, at) =>
-  VARIANTS.slice(at + 1).map((second) => [`data-[variant=${first}]`, `data-[variant=${second}]`]),
-);
-
 export const mutations: readonly Mutation[] = [
   {
     name: "the destructive Bubble draws its text in shadcn's plain --destructive",
     file: FILE,
-    find: 'bubble:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] ',
-    replace: 'bubble:text-destructive ',
+    find: '*:data-[slot=bubble-content]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] ',
+    replace: '*:data-[slot=bubble-content]:text-destructive ',
+    expect: 'NEW',
+  },
+  {
+    name: 'a destructive content that is a ui-sdk button draws its text in plain --destructive',
+    file: FILE,
+    find: 'data-[slot=button]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] ',
+    replace: 'data-[slot=button]:text-destructive ',
     expect: 'NEW',
   },
   {
     name: 'the muted Bubble draws its text in --muted-foreground at 70% opacity',
     file: FILE,
-    find: "'group-data-[variant=muted]/bubble:bg-muted ",
+    find: "'*:data-[slot=bubble-content]:bg-muted ",
     replace:
-      "'group-data-[variant=muted]/bubble:bg-muted group-data-[variant=muted]/bubble:text-muted-foreground/70 ",
+      "'*:data-[slot=bubble-content]:bg-muted *:data-[slot=bubble-content]:text-muted-foreground/70 ",
     expect: 'NEW',
   },
   {
-    name: 'the tinted Bubble in light mode takes the lightness of the dark one, as a relative color',
+    name: 'the tinted Bubble in light mode takes the lightness of the dark one',
     file: FILE,
-    find: "'group-data-[variant=tinted]/bubble:bg-[color-mix(in_oklab,var(--primary)_12%,var(--background))] ",
-    replace:
-      "'group-data-[variant=tinted]/bubble:bg-[oklch(from_var(--primary)_0.3_calc(c*0.4)_h)] ",
+    find: "'*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)] ",
+    replace: "'*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.3_calc(c*0.4)_h)] ",
     expect: 'NEW',
   },
   {
-    name: 'every Bubble draws the primary surface under its content, whatever its variant',
+    name: 'the BubbleContent takes another data-slot, so no class of the Bubble reaches it',
     file: FILE,
-    find: 'data-[variant=ghost]:border-none',
-    replace: 'data-[variant=ghost]:border-none *:data-[slot=bubble-content]:bg-primary',
-    expect: 'NEW',
+    find: "host: { 'data-slot': 'bubble-content', ",
+    replace: "host: { 'data-slot': 'bubble-body', ",
+    expect: 'OUT OF STEP',
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: 'eb8c2d3333d7', commit: 'c69aa1a' };
+export const confirmed: Confirmed = { fingerprint: 'd13dcab17624', commit: 'e6d3488' };
