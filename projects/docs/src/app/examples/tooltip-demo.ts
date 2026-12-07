@@ -8,7 +8,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
   template: `
     <ng-container t0Tooltip>
       <button t0Button t0TooltipTrigger variant="outline" type="button">Hover</button>
-      <div t0TooltipContent>Add to library</div>
+      <div t0TooltipContent><p>Add to library</p></div>
     </ng-container>
   `,
 })

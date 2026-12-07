@@ -1,4 +1,5 @@
 import { Component, Directive, computed, inject, input } from '@angular/core';
+import { SIGNAL } from '@angular/core/primitives/signals';
 import {
   Tooltip as TooltipPrimitive,
   TooltipArrow as TooltipArrowPrimitive,
@@ -37,7 +38,15 @@ import { cn } from '@/lib/utils';
     },
   ],
 })
-export class Tooltip {}
+export class Tooltip {
+  constructor() {
+    // shadcn opens a tooltip with no delay. ui-sdk waits 600ms unless `delay` is bound, and Angular
+    // has no way to give a host directive's input another default, so this sets the value the
+    // input starts with. A bound `delay` still replaces it.
+    const delay = inject(TooltipPrimitive).delay[SIGNAL];
+    delay.applyValueToInputSignal(delay, 0);
+  }
+}
 
 // Trade-off: no button styling here. ui-sdk lets a tooltip trigger share its element with another
 // part, like `<button t0Button t0TooltipTrigger>` or `<button t0MenuTrigger t0TooltipTrigger>`,
@@ -70,7 +79,7 @@ export class TooltipTrigger {}
   host: { '[class]': 'classes()' },
   template: `
     <ng-content />
-    <div uiTooltipArrow class="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] bg-foreground data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5"></div>
+    <div uiTooltipArrow class="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground data-[side=bottom]:top-1 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5"></div>
   `,
 })
 export class TooltipContent {
@@ -80,7 +89,7 @@ export class TooltipContent {
 
   protected readonly classes = computed(() =>
     cn(
-      'motion-effects motion-zoom motion-slide inline-flex w-fit max-w-xs items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs text-background',
+      'motion-effects motion-zoom motion-slide inline-flex w-fit max-w-xs items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs text-background has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm',
       this.userClass(),
     ),
   );
