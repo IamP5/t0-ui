@@ -1,0 +1,1 @@
+Bind `ratio` to a number, the width divided by the height, such as `[ratio]="16 / 9"`. The input is required. The box takes its width from where it sits or from `class`, and its height from the ratio. To make an image or a video fill the box, give it `class="absolute inset-0 size-full object-cover"`. The box adds no role and no name, so give the image its `alt`.
