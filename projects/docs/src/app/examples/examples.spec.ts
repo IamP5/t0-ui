@@ -21,6 +21,9 @@ const CONTROL_ROLES = [
   'textbox',
 ] as const;
 
+// Each render test pays for its lazy import, which takes over 5s when other suites run beside it.
+const RENDER_TIMEOUT_MS = 20_000;
+
 describe('component demos', () => {
   it.each(exampleNames)('%s demo renders with a name on every control', async (name) => {
     const fixture = TestBed.createComponent(await examples[name].component());
@@ -33,7 +36,7 @@ describe('component demos', () => {
       const unnamed = queryAllByRole(host, role, { name: (accessibleName) => !accessibleName });
       expect(unnamed, `${name} demo has a ${role} with no accessible name`).toEqual([]);
     }
-  });
+  }, RENDER_TIMEOUT_MS);
 
   it.each(exampleNames)('%s demo source follows the file contract', async (name) => {
     const source = await examples[name].source();
@@ -55,7 +58,7 @@ describe('component labs', () => {
     await fixture.whenStable();
 
     expect(fixture.nativeElement.childElementCount, `${name} lab rendered nothing`).toBeGreaterThan(0);
-  });
+  }, RENDER_TIMEOUT_MS);
 });
 
 describe('/components', () => {
