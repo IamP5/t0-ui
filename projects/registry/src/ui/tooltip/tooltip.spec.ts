@@ -51,30 +51,35 @@ describe('Tooltip', () => {
     expect(screen.getByRole('button', { name: 'Share' })).toHaveFocus();
   });
 
-  it('opens under the pointer with no delay, and waits when `delay` is bound', async () => {
+  it('waits for the ui-sdk delay under the pointer, and opens at once when `delay` is 0', async () => {
     const user = userEvent.setup();
     await render(
       `<ng-container t0Tooltip>
          <button t0TooltipTrigger>Share</button>
          <div t0TooltipContent>Anyone with the link can view</div>
        </ng-container>
-       <ng-container t0Tooltip [delay]="150">
+       <ng-container t0Tooltip [delay]="0">
          <button t0TooltipTrigger>Export</button>
          <div t0TooltipContent>Download a copy</div>
        </ng-container>`,
       { imports },
     );
+    // For 400ms after a tooltip closes, also one of an earlier test, the next opens at once.
+    const forgets = () => new Promise((resolve) => setTimeout(resolve, 450));
+    await forgets();
     await user.hover(screen.getByRole('button', { name: 'Share' }));
-    expect(screen.getByRole('tooltip')).toHaveTextContent('Anyone with the link can view');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    expect(await screen.findByRole('tooltip', undefined, { timeout: 3000 })).toHaveTextContent(
+      'Anyone with the link can view',
+    );
 
-    // Leave, and let ui-sdk forget the first tooltip: for 400ms after one closes, the next opens at once.
     await user.pointer({ target: document.body, coords: { clientX: 500, clientY: 500 } });
     await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
-    await new Promise((resolve) => setTimeout(resolve, 450));
+    await forgets();
 
     await user.hover(screen.getByRole('button', { name: 'Export' }));
-    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Download a copy');
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Download a copy');
   });
 
   it('animates with effects timing, carries an arrow, and lets a user class win', async () => {

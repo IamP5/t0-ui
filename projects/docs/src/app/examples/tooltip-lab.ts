@@ -39,9 +39,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
             <kbd data-slot="kbd" class="bg-background/20 px-1 font-sans">S</kbd>
           </div>
         </ng-container>
-        <ng-container t0Tooltip [delay]="600">
-          <button t0Button t0TooltipTrigger variant="outline">Delayed</button>
-          <div t0TooltipContent>Waits 600 milliseconds</div>
+        <ng-container t0Tooltip [delay]="0">
+          <button t0Button t0TooltipTrigger variant="outline">Instant</button>
+          <div t0TooltipContent>Opens with no delay</div>
         </ng-container>
       </div>
     </div>
