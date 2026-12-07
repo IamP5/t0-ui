@@ -48,5 +48,13 @@
       ],
       "reason": "The ui-sdk Switch page says to reverse the thumb's slide under `dir=\"rtl\"`, and shadcn's style leaves that out. Each class repeats the size selector of the class of shadcn's it reverses. Without it the class would have the lower specificity and lose."
     }
+  ],
+  "defaultDifferences": [
+    {
+      "input": "Enter on a focused switch",
+      "shadcn": "ui.shadcn.com's Base UI switch turns on and off with Enter. shadcn's ui-sdk file passes no option for it, so its ui-sdk base keeps the behaviour t0 has",
+      "t0": "Enter does not toggle it. Space and a click do (ui-sdk default)",
+      "reason": "Parts keep ui-sdk's defaults, and ui-sdk has no option for this. Its Switch page lists Enter as \"Submits its form, and never toggles it\", and the switch's options have no key setting. switch.spec.ts pins it."
+    }
   ]
 }
