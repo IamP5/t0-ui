@@ -11,7 +11,7 @@ import {
   SheetDescription,
   SheetFooter,
   SheetHeader,
-  SheetOverlay,
+  SheetBackdrop,
   SheetTitle,
   SheetTrigger,
 } from './sheet';
@@ -24,7 +24,7 @@ const imports = [
   SheetDescription,
   SheetFooter,
   SheetHeader,
-  SheetOverlay,
+  SheetBackdrop,
   SheetTitle,
   SheetTrigger,
 ];
@@ -32,7 +32,7 @@ const imports = [
 const profile = (contentAttrs = '') => `
   <ng-container t0Sheet>
     <button t0SheetTrigger>Edit profile</button>
-    <div t0SheetOverlay></div>
+    <div t0SheetBackdrop></div>
     <div t0SheetContent ${contentAttrs}>
       <div t0SheetHeader>
         <h2 t0SheetTitle>Profile</h2>
@@ -174,16 +174,16 @@ describe('Sheet', () => {
     expect(screen.getByRole('button', { name: 'Ghost' })).toHaveAttribute('data-size', 'default');
   });
 
-  it('shows the overlay only while open, and a press on it closes the sheet', async () => {
+  it('shows the backdrop only while open, and a press on it closes the sheet', async () => {
     const user = userEvent.setup();
     await render(profile(), { imports });
-    const overlay = document.querySelector('[data-slot="dialog-backdrop"]')!;
-    expect(overlay).toHaveAttribute('hidden');
+    const backdrop = document.querySelector('[data-slot="dialog-backdrop"]')!;
+    expect(backdrop).toHaveAttribute('hidden');
     await user.click(screen.getByRole('button', { name: 'Edit profile' }));
-    expect(overlay).not.toHaveAttribute('hidden');
-    expect(overlay).toHaveAttribute('data-open');
+    expect(backdrop).not.toHaveAttribute('hidden');
+    expect(backdrop).toHaveAttribute('data-open');
 
-    await user.click(overlay);
+    await user.click(backdrop);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit profile' })).toHaveFocus();
   });

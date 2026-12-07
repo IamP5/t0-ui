@@ -21,7 +21,7 @@ export const roots: readonly Root[] = [
 export const noText: readonly NoText[] = [
   {
     file: FILE,
-    cls: 'SheetOverlay',
+    cls: 'SheetBackdrop',
     member: 'classes',
     why: 'the dim layer behind an opaque sheet',
   },
@@ -51,4 +51,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '302a4eb27404', commit: 'e6b3f4b' };
+export const confirmed: Confirmed = { fingerprint: 'aaa8cf8f4b44', commit: '00baaf6' };

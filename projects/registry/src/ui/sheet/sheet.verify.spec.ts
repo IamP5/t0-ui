@@ -10,7 +10,7 @@
 // K4 scope: one sheet on its default side with a read-only field and three closing buttons, in
 // jsdom. `side` changes classes only, so K3 covers it and K4 does not repeat it. Not covered:
 // nested sheets, `modal="trap-focus"` and `false`, a controlled `open`, typing, scroll lock, the
-// overlay really covering the page (the trigger is clicked only while the sheet is closed), and
+// backdrop really covering the page (the trigger is clicked only while the sheet is closed), and
 // where the panel is drawn.
 import {
   DialogClose as DialogClosePrimitive,
@@ -30,7 +30,7 @@ import {
   SheetDescription,
   SheetFooter,
   SheetHeader,
-  SheetOverlay,
+  SheetBackdrop,
   SheetTitle,
   SheetTrigger,
   type SheetSide,
@@ -44,7 +44,7 @@ const imports = [
   SheetDescription,
   SheetFooter,
   SheetHeader,
-  SheetOverlay,
+  SheetBackdrop,
   SheetTitle,
   SheetTrigger,
 ];
@@ -63,7 +63,7 @@ type Content = Combination<typeof contentAxes>;
 const contentTemplate = ({ side, showCloseButton, userClass }: Content) => `
   <ng-container t0Sheet [defaultOpen]="true">
     <button t0SheetTrigger>Edit profile</button>
-    <div t0SheetOverlay></div>
+    <div t0SheetBackdrop></div>
     <div t0SheetContent ${attrs({ side, showCloseButton, class: userClass })}>
       <div t0SheetHeader>
         <h2 t0SheetTitle>Profile</h2>
@@ -98,7 +98,7 @@ const contentParts = ({ side = 'right', showCloseButton = true, userClass }: Con
     count: showCloseButton ? 1 : 0,
     attributes: { 'aria-hidden': 'true' },
   },
-  { part: 'SheetOverlay', selector: '[data-slot="dialog-backdrop"]', slot: 'dialog-backdrop', attributes: { hidden: null }, classes: ['fixed', 'inset-0', 'bg-black/10'] },
+  { part: 'SheetBackdrop', selector: '[data-slot="dialog-backdrop"]', slot: 'dialog-backdrop', attributes: { hidden: null }, classes: ['fixed', 'inset-0', 'bg-black/10'] },
   { part: 'SheetHeader', selector: '[data-slot="sheet-header"]', slot: 'sheet-header', classes: ['flex', 'flex-col', 'gap-0.5', 'p-4'] },
   { part: 'SheetTitle', selector: '[data-slot="dialog-title"]', role: 'heading', name: 'Profile', slot: 'dialog-title', classes: ['font-heading', 'text-base', 'font-medium', 'text-foreground'] },
   { part: 'SheetDescription', selector: '[data-slot="dialog-description"]', slot: 'dialog-description', classes: ['text-sm', 'text-muted-foreground'] },
@@ -188,7 +188,7 @@ const fixture = `
   <button>Before</button>
   <ng-container t0Sheet>
     <button t0SheetTrigger>Edit profile</button>
-    <div t0SheetOverlay></div>
+    <div t0SheetBackdrop></div>
     <div t0SheetContent>
       <div t0SheetHeader>
         <h2 t0SheetTitle>Profile</h2>
@@ -218,12 +218,12 @@ const steps = [
   press('Escape'),
   press('Tab'),
   press('Shift+Tab'),
-  // In a browser the overlay covers the trigger while the sheet is open. jsdom has no layout.
+  // In a browser the backdrop covers the trigger while the sheet is open. jsdom has no layout.
   click('the trigger', (body) => (isOpen(body) ? null : control('Edit profile')(body))),
   click('Cancel', control('Cancel')),
   click('Save changes', control('Save changes')),
   click('Close', control('Close')),
-  click('the overlay', (body) => body.querySelector('[data-slot="dialog-backdrop"]')),
+  click('the backdrop', (body) => body.querySelector('[data-slot="dialog-backdrop"]')),
 ];
 
 // The reference model, from the WAI-ARIA dialog pattern and ui-sdk's dialog docs: a modal dialog

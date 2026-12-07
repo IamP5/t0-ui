@@ -9,7 +9,7 @@ import {
   SheetDescription,
   SheetFooter,
   SheetHeader,
-  SheetOverlay,
+  SheetBackdrop,
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet/sheet';
@@ -29,14 +29,14 @@ import { PopupLazy } from '@/lib/popup';
     SheetDescription,
     SheetFooter,
     SheetHeader,
-    SheetOverlay,
+    SheetBackdrop,
     SheetTitle,
     SheetTrigger,
   ],
   template: `
     <ng-container t0Sheet>
       <button t0SheetTrigger variant="outline">Open</button>
-      <div t0SheetOverlay></div>
+      <div t0SheetBackdrop></div>
       <div t0SheetContent>
         <ng-container *t0PopupLazy>
           <div t0SheetHeader>

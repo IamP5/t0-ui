@@ -1,10 +1,10 @@
 {
   "title": "Sheet",
-  "description": "A panel that slides in from an edge of the screen over the page, with overlay, title, description and close button.",
+  "description": "A panel that slides in from an edge of the screen over the page, with backdrop, title, description and close button.",
   "shadcnNames": [
     {
-      "shadcn": "`SheetOverlay`, which `SheetContent` renders for you",
-      "t0": "`t0SheetOverlay`. You write it next to `t0SheetContent`"
+      "shadcn": "The internal `SheetOverlay`, which `SheetContent` renders itself",
+      "t0": "`t0SheetBackdrop`. You write it next to `t0SheetContent`"
     }
   ],
   "classDifferences": [

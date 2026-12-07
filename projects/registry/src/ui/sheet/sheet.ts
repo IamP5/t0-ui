@@ -77,11 +77,11 @@ export class SheetTrigger {}
 export class SheetClose {}
 
 @Directive({
-  selector: '[t0SheetOverlay]',
+  selector: '[t0SheetBackdrop]',
   hostDirectives: [DialogBackdropPrimitive],
   host: { '[class]': 'classes()' },
 })
-export class SheetOverlay {
+export class SheetBackdrop {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>

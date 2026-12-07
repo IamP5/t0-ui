@@ -7,7 +7,7 @@ import {
   SheetDescription,
   SheetFooter,
   SheetHeader,
-  SheetOverlay,
+  SheetBackdrop,
   SheetTitle,
   SheetTrigger,
   type SheetSide,
@@ -23,7 +23,7 @@ import {
     SheetDescription,
     SheetFooter,
     SheetHeader,
-    SheetOverlay,
+    SheetBackdrop,
     SheetTitle,
     SheetTrigger,
   ],
@@ -32,7 +32,7 @@ import {
       @for (side of sides; track side) {
         <ng-container t0Sheet>
           <button t0SheetTrigger variant="outline" class="capitalize">{{ side }} sheet</button>
-          <div t0SheetOverlay></div>
+          <div t0SheetBackdrop></div>
           <div t0SheetContent [side]="side">
             <div t0SheetHeader>
               <h2 t0SheetTitle>Sheet on the {{ side }}</h2>
@@ -47,11 +47,11 @@ import {
       }
       <ng-container t0Sheet>
         <button t0SheetTrigger variant="outline">No corner button</button>
-        <div t0SheetOverlay></div>
+        <div t0SheetBackdrop></div>
         <div t0SheetContent [showCloseButton]="false">
           <div t0SheetHeader>
             <h2 t0SheetTitle>Without the corner button</h2>
-            <p t0SheetDescription>Escape, the overlay and the button below still close this panel.</p>
+            <p t0SheetDescription>Escape, the backdrop and the button below still close this panel.</p>
           </div>
           <div t0SheetFooter>
             <button t0SheetClose variant="outline">Done reading</button>
