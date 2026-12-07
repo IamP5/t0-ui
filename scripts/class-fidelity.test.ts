@@ -293,7 +293,7 @@ describe('K6 on this repo', () => {
       folder: 'accordion',
       find: 'hover:underline focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:after:border-ring aria-disabled',
       replace: 'hover:underline aria-disabled',
-      reports: 'AccordionTrigger: shadcn writes, t0 does not: flex focus-visible:after:border-ring focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
+      reports: 'AccordionTrigger: shadcn writes, t0 does not: focus-visible:after:border-ring focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
     },
     {
       name: 'select: disabled:cursor-not-allowed disabled:opacity-50 are removed from the trigger',
