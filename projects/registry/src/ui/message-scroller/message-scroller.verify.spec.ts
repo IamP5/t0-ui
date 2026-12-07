@@ -6,6 +6,10 @@
 // or a jump button that draws as another variant or points the other way.
 // K3 scope: the first render in jsdom, a frame after the mount, with one row that fits in the
 // viewport. So nothing overflows, the opening scroll is over, and the jump button is inert.
+// The third K3 rule has three rows and a viewport scrolled 5 pixels from the start, which is at
+// the start edge or not by `scrollEdgeThreshold`. `scrollPreviousItemPeek` and
+// `preserveScrollOnPrepend` are axes of it and change no part's contract at rest: the second K4
+// rule and the behavior spec have what they do when rows arrive.
 //
 // K4 property: from the first render, every state the steps below can reach agrees with the
 // reference model `model`, and the invariants hold in each. Harm: a jump button that is live with
@@ -18,9 +22,14 @@
 // Covered: the three scroll positions, which jump button is live, inert and a Tab stop in each,
 // where focus goes when the focused button goes inert, Enter, Space and clicks on both buttons,
 // a scroll by the user, the rows and the anchor the provider reports, and the edges on the viewport.
-// Not covered: pixels and the fade, a row that shows in part, states in the middle of a scroll,
-// the real stick to the end while a response streams, rows added or removed, `scrollToMessage`
-// (the behavior spec has it), wheels, touch and the arrow keys a browser scrolls with, right to left.
+// The second K4 rule lets the same transcript grow: a turn sent once at the end and two earlier
+// rows loaded once at the start, in either order and from every scroll position, against the model
+// `growth`. Covered there: where a new turn settles under its peek, the place kept while rows load
+// above, and the edges, the jump buttons and the provider's report in each state.
+// Not covered: pixels and the fade, states in the middle of a scroll, the real stick to the end
+// while a response streams, a turn that fits with room under it (the behavior spec has it, in a
+// taller viewport), rows removed, a second turn, `scrollToMessage` (the behavior spec has it),
+// wheels, touch and the arrow keys a browser scrolls with, right to left.
 import { cn } from '@/lib/utils';
 import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
 import { click, explore, press, wait, type Model, type Step } from '../../../testing/explore';
@@ -50,25 +59,39 @@ const imports = [
 
 // ---- The layout jsdom lacks ---------------------------------------------------------------
 
-// Each row is `ROW` tall in a viewport of the same height, and the viewport keeps the scroll
-// position it is given. These are the properties ui-sdk and the primitive read.
+// jsdom has no layout and no IntersectionObserver, so `stubLayout` gives the transcript one. Each
+// row is `ROW` tall, the viewport is `height` tall and keeps the scroll position it is given, the
+// log is as tall as its rows or its inline min-height, and an edge is a line at each end of it.
+// The observer below reads those boxes when the viewport scrolls and when its content changes.
+// What this does not cover: pixels, rows of other heights and the estimate `content-visibility`
+// gives a row off screen, the frames of a smooth scroll, the browser's own scroll anchoring, and
+// ui-sdk's stick to the end, which follows a ResizeObserver that jsdom lacks.
 const ROW = 100;
 const VIEWPORT = '[data-slot="scroll-area-viewport"]';
+let height = ROW;
 const scrolled = new WeakMap<Element, number>();
 const isViewport = (element: Element) => element.matches(VIEWPORT);
 const rowsOf = (element: Element) => [...(element.closest(VIEWPORT)?.querySelectorAll('[data-message-id]') ?? [])];
 const topOf = (element: Element) => scrolled.get(element) ?? 0;
+const logOf = (view: Element) => Math.max(ROW * rowsOf(view).length, parseFloat(view.querySelector<HTMLElement>('[role="log"]')?.style.minHeight ?? '') || 0);
+const contentOf = (view: Element) => Math.max(height, logOf(view));
 
 class StubIntersectionObserver {
   readonly #targets = new Set<Element>();
   readonly #root: Element | null;
+  readonly #margin: number;
+  readonly #changes = new MutationObserver(() => this.#report());
   readonly #report = () => {
     queueMicrotask(() => {
       if (!this.#root || this.#targets.size === 0) return;
       const box = this.#root.getBoundingClientRect();
+      const top = box.top - this.#margin;
+      const bottom = box.bottom + this.#margin;
       const entries = [...this.#targets].map((target) => {
         const rect = target.getBoundingClientRect();
-        return { target, isIntersecting: rect.bottom > box.top && rect.top < box.bottom };
+        // A line that touches the root meets it. A box has to overlap it.
+        const isIntersecting = rect.height === 0 ? rect.top >= top && rect.top <= bottom : rect.bottom > top && rect.top < bottom;
+        return { target, isIntersecting };
       });
       this.callback(entries as IntersectionObserverEntry[], this as unknown as IntersectionObserver);
     });
@@ -79,7 +102,9 @@ class StubIntersectionObserver {
     options?: IntersectionObserverInit,
   ) {
     this.#root = (options?.root as Element | null | undefined) ?? null;
+    this.#margin = parseFloat(options?.rootMargin ?? '') || 0;
     this.#root?.addEventListener('scroll', this.#report);
+    if (this.#root) this.#changes.observe(this.#root, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
   }
 
   observe(target: Element) {
@@ -93,17 +118,19 @@ class StubIntersectionObserver {
 
   disconnect() {
     this.#root?.removeEventListener('scroll', this.#report);
+    this.#changes.disconnect();
     this.#targets.clear();
   }
 }
 
 function stubLayout() {
+  height = ROW;
   vi.stubGlobal('IntersectionObserver', StubIntersectionObserver);
   vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) {
-    return isViewport(this) ? ROW : 0;
+    return isViewport(this) ? height : 0;
   });
   vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
-    return isViewport(this) ? ROW * rowsOf(this).length : 0;
+    return isViewport(this) ? contentOf(this) : 0;
   });
   vi.spyOn(Element.prototype, 'scrollTop', 'get').mockImplementation(function (this: Element) {
     return topOf(this);
@@ -114,10 +141,15 @@ function stubLayout() {
     this.dispatchEvent(new Event('scroll'));
   });
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-    if (isViewport(this)) return new DOMRect(0, 0, ROW, ROW);
+    if (isViewport(this)) return new DOMRect(0, 0, ROW, height);
     const view = this.closest(VIEWPORT);
+    if (!view) return new DOMRect();
+    const top = topOf(view);
+    const side = this.getAttribute('data-slot') === 'message-scroller-edge' ? this.getAttribute('data-side') : null;
+    if (side) return new DOMRect(0, (side === 'start' ? 0 : contentOf(view)) - top, ROW, 0);
+    if (this.getAttribute('role') === 'log') return new DOMRect(0, -top, ROW, logOf(view));
     const index = rowsOf(this).indexOf(this);
-    return view && index >= 0 ? new DOMRect(0, ROW * index - topOf(view), ROW, ROW) : new DOMRect();
+    return index >= 0 ? new DOMRect(0, ROW * index - top, ROW, ROW) : new DOMRect();
   });
   Element.prototype.scrollTo = function (this: Element, options?: ScrollToOptions | number) {
     if (typeof options === 'object' && options.top !== undefined) this.scrollTop = options.top;
@@ -235,7 +267,7 @@ const buttonTemplate = ({ direction, variant, size, userClass }: ButtonInputs) =
   </div>`;
 // The classes shadcn writes on the button, after the Button look and before the user's.
 const JUMP =
-  'absolute inset-s-1/2 -translate-x-1/2 border-border bg-background text-foreground hover:bg-muted hover:text-foreground data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[direction=end]:bottom-4 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180';
+  'absolute inset-s-1/2 -translate-x-1/2 border-border bg-background text-foreground transition-[translate,scale,opacity] duration-motion-moderate hover:bg-muted hover:text-foreground data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-motion-slower data-[active=false]:ease-motion-accelerate data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-motion-decelerate data-[direction=end]:bottom-4 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180';
 const buttonParts = ({ direction = 'end', variant = 'secondary', size = 'icon-sm', userClass }: ButtonInputs): PartContract[] => [
   {
     part: 'MessageScrollerButton',
@@ -260,6 +292,59 @@ const buttonParts = ({ direction = 'end', variant = 'secondary', size = 'icon-sm
   { part: 'MessageScrollerButton name', selector: 'button[data-slot="button"] > span', classes: ['sr-only'] },
 ];
 
+// Five pixels from the start: at the start edge with a threshold of 8 or 24, and past it with 0.
+const NEAR = 5;
+const edgeAxes = {
+  scrollEdgeThreshold: [undefined, 0, 24],
+  scrollPreviousItemPeek: [undefined, 0],
+  preserveScrollOnPrepend: [undefined, false],
+} as const;
+type Edges = Combination<typeof edgeAxes>;
+const edgeTemplate = ({ scrollEdgeThreshold, scrollPreviousItemPeek, preserveScrollOnPrepend }: Edges) => `
+  <div t0MessageScrollerProvider defaultScrollPosition="start" ${attrs({ scrollEdgeThreshold, scrollPreviousItemPeek })}>
+    <div t0MessageScroller>
+      <section t0ScrollAreaViewport ${attrs({ preserveScrollOnPrepend })}>
+        <div t0MessageScrollerContent aria-label="Chat transcript">
+          <div t0MessageScrollerItem messageId="m1">One</div>
+          <div t0MessageScrollerItem messageId="m2">Two</div>
+          <div t0MessageScrollerItem messageId="m3">Three</div>
+        </div>
+      </section>
+      <button t0MessageScrollerButton direction="start"></button>
+    </div>
+  </div>`;
+const nearTheStart = async ({ root }: { root: HTMLElement }) => {
+  await opened();
+  root.querySelector<HTMLElement>(VIEWPORT)!.scrollTop = NEAR;
+  await opened();
+};
+const edgeParts = ({ scrollEdgeThreshold }: Edges): PartContract[] => {
+  const atStart = NEAR <= (scrollEdgeThreshold ?? 8);
+  const sides = atStart ? 'end' : 'start end';
+  return [
+    {
+      part: 'ScrollAreaViewport start edge',
+      selector: '[data-slot="scroll-area-content"] > [data-slot="message-scroller-edge"]:first-child',
+      slot: 'message-scroller-edge',
+      attributes: { 'data-side': 'start', 'aria-hidden': 'true', class: null },
+    },
+    {
+      part: 'ScrollAreaViewport end edge',
+      selector: '[data-slot="scroll-area-content"] > [data-slot="message-scroller-edge"]:last-child',
+      slot: 'message-scroller-edge',
+      attributes: { 'data-side': 'end', 'aria-hidden': 'true', class: null },
+    },
+    { part: 'MessageScroller', selector: '[data-slot="scroll-area"]', attributes: { 'data-scrollable': sides } },
+    { part: 'ScrollAreaViewport', selector: 'section[data-slot="scroll-area-viewport"]', attributes: { 'data-scrollable': sides } },
+    {
+      part: 'MessageScrollerButton',
+      selector: 'button[data-slot="button"]',
+      role: atStart ? undefined : 'button',
+      attributes: { 'data-direction': 'start', 'data-active': String(!atStart), inert: atStart ? '' : null },
+    },
+  ];
+};
+
 describe('MessageScroller rules: K3', { timeout: 120_000 }, () => {
   beforeEach(stubLayout);
   afterEach(restoreLayout);
@@ -275,6 +360,13 @@ describe('MessageScroller rules: K3', { timeout: 120_000 }, () => {
     holds(
       task,
       await checkVariants({ component: 'message-scroller', axes: buttonAxes, imports, template: buttonTemplate, parts: buttonParts, prepare: opened }),
+    );
+  });
+
+  it('K3: the edges and the start button hold their contract for every threshold, peek and prepend setting', async ({ task }) => {
+    holds(
+      task,
+      await checkVariants({ component: 'message-scroller', axes: edgeAxes, imports, template: edgeTemplate, parts: edgeParts, prepare: nearTheStart }),
     );
   });
 
@@ -435,6 +527,138 @@ const theProviderReportsTheRowInView: Invariant = {
   },
 };
 
+// ---- K4, a transcript that grows -----------------------------------------------------------
+
+interface Grown {
+  messages: { id: string; anchor: boolean }[];
+  send(): void;
+  earlier(): void;
+}
+// A turn is sent once and earlier rows load once, so the states are finite.
+const grown = (): Grown => ({
+  messages: [
+    { id: 'm1', anchor: true },
+    { id: 'm2', anchor: false },
+    { id: 'm3', anchor: true },
+  ],
+  send(this: Grown) {
+    if (!this.messages.some((message) => message.id === 'm4')) this.messages = [...this.messages, { id: 'm4', anchor: true }];
+  },
+  earlier(this: Grown) {
+    if (this.messages[0]!.id !== 'e1') this.messages = [{ id: 'e1', anchor: false }, { id: 'e2', anchor: false }, ...this.messages];
+  },
+});
+const growing = `
+  <div t0MessageScrollerProvider #chat="t0MessageScrollerProvider">
+    <div t0MessageScroller>
+      <section t0ScrollAreaViewport>
+        <div t0MessageScrollerContent aria-label="Chat transcript">
+          @for (message of messages; track message.id) {
+            <div t0MessageScrollerItem [messageId]="message.id" [scrollAnchor]="message.anchor">{{ message.id }}</div>
+          }
+        </div>
+      </section>
+      <button t0MessageScrollerButton direction="start"></button>
+      <button t0MessageScrollerButton></button>
+    </div>
+    <output>{{ chat.visibility().visibleMessageIds.join(' ') }} after {{ chat.visibility().currentAnchorId }}</output>
+    <button (click)="send()">Send</button>
+    <button (click)="earlier()">Earlier</button>
+  </div>`;
+
+// What the app does when a message is sent or history arrives: it changes the rows. Focus stays put.
+const app = (name: string, label: string): Step => ({
+  name,
+  run: async (_user, body) => {
+    control(label)(body)!.click();
+  },
+});
+const growthSteps = [
+  app('send a turn', 'Send'),
+  app('load earlier rows', 'Earlier'),
+  scrollBy('scroll up one row', -1),
+  scrollBy('scroll down one row', 1),
+].map(atRest);
+
+// The reference model, from shadcn's message-scroller docs: a new turn settles at the top of the
+// viewport under `scrollPreviousItemPeek` of the row before it, 64 by default, and rows that load
+// above leave the rows in view where they are. The viewport is one row tall here, so the turn
+// never fits with room to spare and the end of it stays 64 below the fold.
+// `top` is the scroll position in pixels.
+const PEEK = 64;
+const THRESHOLD = 8;
+interface Growth {
+  readonly above: number;
+  readonly turn: boolean;
+  readonly top: number;
+}
+const countOf = ({ above, turn }: Growth) => ROWS + above + (turn ? 1 : 0);
+const endOf = (state: Growth) => (countOf(state) - 1) * ROW;
+const growth: Model<Growth> = {
+  initial: { above: 0, turn: false, top: (ROWS - 1) * ROW },
+  next(state, step) {
+    if (step === 'send a turn') return state.turn ? state : { ...state, turn: true, top: countOf(state) * ROW - PEEK };
+    if (step === 'load earlier rows') return state.above ? state : { ...state, above: 2, top: state.top + 2 * ROW };
+    if (step === 'scroll up one row') return { ...state, top: Math.max(0, state.top - ROW) };
+    if (step === 'scroll down one row') return { ...state, top: Math.min(endOf(state), state.top + ROW) };
+    return state;
+  },
+  view(body) {
+    const ids = [...body.querySelectorAll('[data-message-id]')].map((row) => row.getAttribute('data-message-id'));
+    return { above: ids.indexOf('m1'), turn: ids.includes('m4'), top: viewportOf(body).scrollTop };
+  },
+};
+
+const jumpButtonsMatchTheThreshold: Invariant = {
+  name: 'a jump button is live exactly while its edge is more than the threshold away, and the viewport says which sides',
+  check: ({ body }) => {
+    const view = viewportOf(body);
+    const top = view.scrollTop;
+    const end = view.scrollHeight - view.clientHeight;
+    const sides = [
+      [START, 'start', top > THRESHOLD],
+      [END, 'end', end - top > THRESHOLD],
+    ] as const;
+    for (const [name, , live] of sides) {
+      const button = control(name)(body)!;
+      if (button.getAttribute('data-active') !== String(live) || button.hasAttribute('inert') === live)
+        return `at ${top} of ${end}, ${name} has data-active="${button.getAttribute('data-active')}" and ${button.hasAttribute('inert') ? 'is' : 'is not'} inert`;
+    }
+    const edges = sides.flatMap(([, side, live]) => (live ? [side] : [])).join(' ') || null;
+    if (view.getAttribute('data-scrollable') !== edges)
+      return `at ${top} of ${end}, the viewport has data-scrollable="${view.getAttribute('data-scrollable')}", expected ${JSON.stringify(edges)}`;
+    return view.hasAttribute('data-pending-scroll') || view.hasAttribute('data-autoscrolling')
+      ? 'the viewport is at rest and still says it is opening or scrolling to the end'
+      : undefined;
+  },
+};
+
+const theProviderReportsTheRowsInView: Invariant = {
+  name: 'the provider reports every row that meets the viewport and the anchor at or above the first of them',
+  check: ({ body }) => {
+    const top = viewportOf(body).scrollTop;
+    const rows = [...body.querySelectorAll('[data-message-id]')];
+    const inView = rows.filter((_row, index) => ROW * (index + 1) > top && ROW * index < top + ROW);
+    const anchor = rows
+      .slice(0, rows.indexOf(inView[0]!) + 1)
+      .filter((row) => row.getAttribute('data-scroll-anchor') === 'true')
+      .at(-1);
+    const expected = `${inView.map((row) => row.getAttribute('data-message-id')).join(' ')} after ${anchor?.getAttribute('data-message-id') ?? ''}`;
+    const shown = body.querySelector('output')!.textContent?.trim();
+    return shown === expected.trim() ? undefined : `at ${top}, the provider reports "${shown}", expected "${expected.trim()}"`;
+  },
+};
+
+const growthExploration = (parts: readonly unknown[]) => ({
+  component: 'message-scroller',
+  mount: () => mount(growing, parts, { ...grown() }),
+  start: [wait(REST_MS)],
+  steps: growthSteps,
+  model: growth,
+  invariants: [...COMMON, jumpButtonsMatchTheThreshold, theProviderReportsTheRowsInView],
+  bound: { depth: 12 },
+});
+
 const exploration = (parts: readonly unknown[]) => ({
   component: 'message-scroller',
   mount: () => mount(fixture, parts),
@@ -451,6 +675,10 @@ describe('MessageScroller rules: K4', { timeout: 120_000 }, () => {
 
   it('K4: every reachable state agrees with the model and keeps the focus, edge and visibility invariants', async ({ task }) => {
     holds(task, await explore(exploration(imports)));
+  });
+
+  it('K4: a transcript that grows at either end agrees with the model in every reachable state', async ({ task }) => {
+    holds(task, await explore(growthExploration(imports)));
   });
 
   it('catches a broken button: a MessageScrollerButton that stays in the Tab order with nowhere to scroll', async ({ task }) => {

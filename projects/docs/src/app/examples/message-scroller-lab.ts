@@ -59,7 +59,9 @@ const row = (index: number) => ({
       </div>
 
       <div class="flex flex-col gap-2">
-        <span class="text-muted-foreground">stickToEnd, scrollMargin, scrollToMessage and what the provider reports</span>
+        <span class="text-muted-foreground">
+          stickToEnd, scrollMargin, a new turn that settles at the top, earlier rows that load above, scrollToMessage and what the provider reports
+        </span>
         <div t0MessageScrollerProvider #live="t0MessageScrollerProvider" scrollMargin="12" class="flex flex-col gap-3">
           <div class="h-56 rounded-md border">
             <div t0MessageScroller stickToEnd type="auto">
@@ -77,6 +79,7 @@ const row = (index: number) => ({
           </div>
           <div class="flex flex-wrap gap-2">
             <button t0Button variant="outline" size="sm" type="button" (click)="add()">Add a message</button>
+            <button t0Button variant="outline" size="sm" type="button" (click)="earlier()">Load earlier messages</button>
             <button t0Button variant="outline" size="sm" type="button" (click)="live.scrollToMessage('message-3')">Go to question 2</button>
             <button t0Button variant="outline" size="sm" type="button" (click)="live.scrollToMessage('message-4', { align: 'end', behavior: 'smooth' })">
               Show answer 2 at the end
@@ -97,7 +100,19 @@ export class MessageScrollerLab {
   protected readonly saved = Array.from({ length: 8 }, (_, index) => row(index));
   protected readonly stream = signal(Array.from({ length: 6 }, (_, index) => row(index)));
 
+  #next = 6;
+  #earlier = 0;
+
   protected add() {
-    this.stream.update((all) => [...all, row(all.length)]);
+    this.stream.update((all) => [...all, row(this.#next++)]);
+  }
+
+  protected earlier() {
+    const older = [2, 1].map((offset) => {
+      const count = this.#earlier + offset;
+      return { id: 'earlier-' + count, anchor: false, text: 'Earlier message ' + count + ', loaded above the rows in view.' };
+    });
+    this.#earlier += 2;
+    this.stream.update((all) => [...older, ...all]);
   }
 }

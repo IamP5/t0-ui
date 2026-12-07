@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import {
   LucideArrowUp,
   LucideGlobe,
@@ -201,8 +201,6 @@ export class MessageScrollerDemo {
   protected readonly busy = signal(false);
   protected readonly next = computed(() => SCRIPT[this.messages().length / 2]);
 
-  private readonly scroller = viewChild.required(MessageScrollerProvider);
-  readonly #injector = inject(Injector);
   #timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
@@ -222,7 +220,6 @@ export class MessageScrollerDemo {
     const index = this.messages().length;
     this.busy.set(true);
     this.messages.update((all) => [...all, { id: 'm' + index, role: 'user', text: turn[0] }]);
-    afterNextRender(() => this.scroller().scrollToEnd({ behavior: 'smooth' }), { injector: this.#injector });
     const words = turn[1].split(/(?<=\s)/);
     this.#timer = setTimeout(() => this.#stream('m' + (index + 1), words, 1), THINK_MS);
   }

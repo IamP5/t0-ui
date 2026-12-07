@@ -23,25 +23,39 @@ const imports = [
   ScrollAreaViewport,
 ];
 
-// jsdom has no layout and no IntersectionObserver. Each row is `ROW` tall in a viewport of the same
-// height, the viewport keeps the scroll position it is given, and the observer below reads those.
+// jsdom has no layout and no IntersectionObserver, so `stubLayout` gives the transcript one. Each
+// row is `ROW` tall, the viewport is `height` tall and keeps the scroll position it is given, the
+// log is as tall as its rows or its inline min-height, and an edge is a line at each end of it.
+// The observer below reads those boxes when the viewport scrolls and when its content changes.
+// What this does not cover: pixels, rows of other heights and the estimate `content-visibility`
+// gives a row off screen, the frames of a smooth scroll, the browser's own scroll anchoring, and
+// ui-sdk's stick to the end, which follows a ResizeObserver that jsdom lacks.
 const ROW = 100;
 const VIEWPORT = '[data-slot="scroll-area-viewport"]';
+let height = ROW;
 const scrolled = new WeakMap<Element, number>();
 const isViewport = (element: Element) => element.matches(VIEWPORT);
 const rowsOf = (element: Element) => [...(element.closest(VIEWPORT)?.querySelectorAll('[data-message-id]') ?? [])];
 const topOf = (element: Element) => scrolled.get(element) ?? 0;
+const logOf = (view: Element) => Math.max(ROW * rowsOf(view).length, parseFloat(view.querySelector<HTMLElement>('[role="log"]')?.style.minHeight ?? '') || 0);
+const contentOf = (view: Element) => Math.max(height, logOf(view));
 
 class StubIntersectionObserver {
   readonly #targets = new Set<Element>();
   readonly #root: Element | null;
+  readonly #margin: number;
+  readonly #changes = new MutationObserver(() => this.#report());
   readonly #report = () => {
     queueMicrotask(() => {
       if (!this.#root || this.#targets.size === 0) return;
       const box = this.#root.getBoundingClientRect();
+      const top = box.top - this.#margin;
+      const bottom = box.bottom + this.#margin;
       const entries = [...this.#targets].map((target) => {
         const rect = target.getBoundingClientRect();
-        return { target, isIntersecting: rect.bottom > box.top && rect.top < box.bottom };
+        // A line that touches the root meets it. A box has to overlap it.
+        const isIntersecting = rect.height === 0 ? rect.top >= top && rect.top <= bottom : rect.bottom > top && rect.top < bottom;
+        return { target, isIntersecting };
       });
       this.callback(entries as IntersectionObserverEntry[], this as unknown as IntersectionObserver);
     });
@@ -52,7 +66,9 @@ class StubIntersectionObserver {
     options?: IntersectionObserverInit,
   ) {
     this.#root = (options?.root as Element | null | undefined) ?? null;
+    this.#margin = parseFloat(options?.rootMargin ?? '') || 0;
     this.#root?.addEventListener('scroll', this.#report);
+    if (this.#root) this.#changes.observe(this.#root, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
   }
 
   observe(target: Element) {
@@ -66,17 +82,19 @@ class StubIntersectionObserver {
 
   disconnect() {
     this.#root?.removeEventListener('scroll', this.#report);
+    this.#changes.disconnect();
     this.#targets.clear();
   }
 }
 
 function stubLayout() {
+  height = ROW;
   vi.stubGlobal('IntersectionObserver', StubIntersectionObserver);
   vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) {
-    return isViewport(this) ? ROW : 0;
+    return isViewport(this) ? height : 0;
   });
   vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
-    return isViewport(this) ? ROW * rowsOf(this).length : 0;
+    return isViewport(this) ? contentOf(this) : 0;
   });
   vi.spyOn(Element.prototype, 'scrollTop', 'get').mockImplementation(function (this: Element) {
     return topOf(this);
@@ -87,10 +105,15 @@ function stubLayout() {
     this.dispatchEvent(new Event('scroll'));
   });
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-    if (isViewport(this)) return new DOMRect(0, 0, ROW, ROW);
+    if (isViewport(this)) return new DOMRect(0, 0, ROW, height);
     const view = this.closest(VIEWPORT);
+    if (!view) return new DOMRect();
+    const top = topOf(view);
+    const side = this.getAttribute('data-slot') === 'message-scroller-edge' ? this.getAttribute('data-side') : null;
+    if (side) return new DOMRect(0, (side === 'start' ? 0 : contentOf(view)) - top, ROW, 0);
+    if (this.getAttribute('role') === 'log') return new DOMRect(0, -top, ROW, logOf(view));
     const index = rowsOf(this).indexOf(this);
-    return view && index >= 0 ? new DOMRect(0, ROW * index - topOf(view), ROW, ROW) : new DOMRect();
+    return index >= 0 ? new DOMRect(0, ROW * index - top, ROW, ROW) : new DOMRect();
   });
   Element.prototype.scrollTo = function (this: Element, options?: ScrollToOptions | number) {
     if (typeof options === 'object' && options.top !== undefined) this.scrollTop = options.top;
@@ -116,7 +139,35 @@ const transcript = (provider = '', scroller = '') => `
   </div>
   <output>shows {{ chat.visibility().visibleMessageIds.join(' ') }}, anchor {{ chat.visibility().currentAnchorId }}, found {{ found }}</output>`;
 
+// A transcript that grows: a turn or a reply at the end, and two earlier rows at the start.
+interface Saved {
+  id: string;
+  anchor: boolean;
+}
+const saved = (): Saved[] => ['m1', 'm2', 'm3', 'm4'].map((id, index) => ({ id, anchor: index % 2 === 0 }));
+const growing = (provider = '', viewport = '') => `
+  <div t0MessageScrollerProvider #chat="t0MessageScrollerProvider" ${provider}>
+    <div t0MessageScroller class="h-64">
+      <section t0ScrollAreaViewport ${viewport}>
+        <div t0MessageScrollerContent aria-label="Chat transcript">
+          @for (message of messages; track message.id) {
+            <div t0MessageScrollerItem [messageId]="message.id" [scrollAnchor]="message.anchor">{{ message.id }}</div>
+          }
+        </div>
+      </section>
+    </div>
+    <button (click)="messages = messages.concat([{ id: 'm' + (messages.length + 1), anchor: true }])">Send</button>
+    <button (click)="messages = messages.concat([{ id: 'm' + (messages.length + 1), anchor: false }])">Reply</button>
+    <button (click)="messages = [{ id: 'e1', anchor: false }, { id: 'e2', anchor: false }].concat(messages)">Earlier</button>
+  </div>
+  <output>shows {{ chat.visibility().visibleMessageIds.join(' ') }}</output>`;
+
 const view = () => screen.getByRole('region', { name: 'Messages' });
+const rowTop = (id: string) => screen.getByText(id).getBoundingClientRect().top;
+const at = (top: number) => waitFor(() => expect(view().scrollTop).toBe(top), { timeout: 4_000 });
+const edges = (sides: string) => waitFor(() => expect(view()).toHaveAttribute('data-scrollable', sides));
+// Long enough for a scroll that should not happen to have started.
+const pause = () => new Promise((resolve) => setTimeout(resolve, 150));
 const jump = (name: string) => screen.getByText(name).closest('button')!;
 // A smooth scroll is a spring in ui-sdk that takes about a second to come to rest.
 const settled = (top: number, shows: string) =>
@@ -210,6 +261,109 @@ describe('MessageScroller', () => {
 
     await user.click(screen.getByRole('button', { name: 'Go to m9' }));
     await settled(100, 'shows m2, anchor m1, found false');
+  });
+
+  it('counts a position within scrollEdgeThreshold of an edge as at that edge', async () => {
+    await render(transcript('defaultScrollPosition="start"'), { imports });
+    await settled(0, 'shows m1, anchor m1');
+
+    view().scrollTop = 12;
+    await edges('start end');
+    view().scrollTop = 5;
+    await edges('end');
+    await active('Scroll to start', 'false');
+    view().scrollTop = 288;
+    await edges('start end');
+    view().scrollTop = 295;
+    await edges('start');
+    await active('Scroll to end', 'false');
+  });
+
+  it('counts only the edge itself with scrollEdgeThreshold="0"', async () => {
+    await render(transcript('defaultScrollPosition="start" scrollEdgeThreshold="0"'), { imports });
+    await settled(0, 'shows m1, anchor m1');
+
+    view().scrollTop = 5;
+    await edges('start end');
+    view().scrollTop = 295;
+    await edges('start end');
+    view().scrollTop = 300;
+    await edges('start');
+  });
+
+  it('settles a new turn at the top of the viewport, under a peek of the row before it', async () => {
+    const user = userEvent.setup();
+    height = 300;
+    await render(growing(), { imports, componentProperties: { messages: saved() } });
+    await at(100);
+
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    // m5 starts 400 down the rows. It settles 64 below the top, with the end of m4 above it.
+    await at(336);
+    expect(rowTop('m5')).toBe(64);
+    // The log is as tall as the scroll position and one viewport, so the turn is as far as it scrolls.
+    expect(screen.getByRole('log').style.minHeight).toBe('636px');
+    await waitFor(() => expect(view()).not.toHaveAttribute('data-autoscrolling'));
+    await edges('start');
+
+    // The reply fills the room under the turn, and nothing moves.
+    await user.click(screen.getByRole('button', { name: 'Reply' }));
+    await screen.findByText('m6');
+    await pause();
+    expect(view().scrollTop).toBe(336);
+    expect(rowTop('m5')).toBe(64);
+    expect(rowTop('m6')).toBe(164);
+  });
+
+  it('takes the peek from scrollPreviousItemPeek and adds scrollMargin to it', async () => {
+    const user = userEvent.setup();
+    height = 300;
+    await render(growing('scrollPreviousItemPeek="0" scrollMargin="20"'), { imports, componentProperties: { messages: saved() } });
+    await at(100);
+
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    await at(380);
+    expect(rowTop('m5')).toBe(20);
+  });
+
+  it('does not move for a new row that is not an anchor', async () => {
+    const user = userEvent.setup();
+    height = 300;
+    await render(growing(), { imports, componentProperties: { messages: saved() } });
+    await at(100);
+
+    await user.click(screen.getByRole('button', { name: 'Reply' }));
+    await screen.findByText('m5');
+    await pause();
+    expect(view().scrollTop).toBe(100);
+    expect(screen.getByRole('log').style.minHeight).toBe('');
+  });
+
+  it('keeps the first row in view where it is when rows load above it', async () => {
+    const user = userEvent.setup();
+    height = 300;
+    await render(growing(), { imports, componentProperties: { messages: saved() } });
+    await at(100);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('shows m2 m3 m4'));
+    expect(rowTop('m2')).toBe(0);
+
+    await user.click(screen.getByRole('button', { name: 'Earlier' }));
+    await at(300);
+    expect(rowTop('m2')).toBe(0);
+    expect(rowTop('e2')).toBe(-200);
+  });
+
+  it('lets rows that load above push the rows in view down with preserveScrollOnPrepend off', async () => {
+    const user = userEvent.setup();
+    height = 300;
+    await render(growing('', '[preserveScrollOnPrepend]="false"'), { imports, componentProperties: { messages: saved() } });
+    await at(100);
+
+    await user.click(screen.getByRole('button', { name: 'Earlier' }));
+    await screen.findByText('e1');
+    await pause();
+    expect(view().scrollTop).toBe(100);
+    expect(rowTop('m2')).toBe(200);
   });
 
   it('merges a class from the user on every part', async () => {

@@ -9,6 +9,7 @@ import {
   input,
   numberAttribute,
   signal,
+  type DoCheck,
 } from '@angular/core';
 import { LucideArrowDown } from '@lucide/angular';
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
@@ -50,6 +51,9 @@ export interface MessageScrollerVisibility {
 interface MessageScrollerState extends MessageScrollerVisibility {
   autoscrolling: boolean;
   pendingScroll: boolean;
+  // Null until the edges are measured against `scrollEdgeThreshold`.
+  atStart: boolean | null;
+  atEnd: boolean | null;
 }
 
 interface MessageScrollerOptions {
@@ -60,7 +64,9 @@ interface MessageScrollerOptions {
   atEnd?: boolean;
   scrolling?: boolean;
   defaultScrollPosition?: MessageScrollerPosition;
+  scrollEdgeThreshold?: number;
   scrollMargin?: number;
+  scrollPreviousItemPeek?: number;
   onStateChange?: (state: MessageScrollerState) => void;
 }
 
@@ -70,14 +76,21 @@ interface MessageScrollerItemProps {
   scrollAnchor?: boolean;
 }
 
+interface MessageScrollerEdgeProps {
+  id?: string;
+}
+
 const VIEWPORT = '[data-slot="scroll-area-viewport"]';
+const EDGE_THRESHOLD = 8;
+const PREVIOUS_ITEM_PEEK = 64;
 const paced = (options?: MessageScrollerScrollOptions): ScrollAreaScrollOptions => ({
   behavior: options?.behavior === 'smooth' ? 'smooth' : 'instant',
 });
 
-// ui-sdk's scroll area scrolls, follows the end and knows its edges. This primitive holds what it
-// does not ship: the rows of the transcript, which of them show, the opening position and a jump
-// to one row. It ends in an `agent` key, so an agent can scroll the transcript by name.
+// ui-sdk's scroll area scrolls and follows the end. This primitive holds what it does not ship:
+// the rows of the transcript, which of them show, the opening position, a jump to one row, the
+// edges within a threshold, a new turn that settles at the top, and a place kept while history
+// loads above. It ends in an `agent` key, so an agent can scroll the transcript by name.
 export const messageScroller = definePrimitive({
   name: 'message-scroller',
   options: {
@@ -85,7 +98,9 @@ export const messageScroller = definePrimitive({
     atEnd: 'boolean',
     scrolling: 'boolean',
     defaultScrollPosition: 'string',
+    scrollEdgeThreshold: 'number',
     scrollMargin: 'number',
+    scrollPreviousItemPeek: 'number',
     onStateChange: 'callback',
   },
   state: (options: MessageScrollerOptions): MessageScrollerState => ({
@@ -93,20 +108,33 @@ export const messageScroller = definePrimitive({
     visibleMessageIds: [],
     autoscrolling: false,
     pendingScroll: (options.defaultScrollPosition ?? 'end') !== 'start',
+    atStart: null,
+    atEnd: null,
   }),
   api: (context) => {
     const shown = new Set<Element>();
+    const edges = new Set<HTMLElement>();
+    const added = new Set<HTMLElement>();
     let observer: IntersectionObserver | undefined;
+    let edgeObserver: IntersectionObserver | undefined;
+    let edgeThreshold: number | undefined;
+    let firstShown: HTMLElement | undefined;
+    let kept: { el: HTMLElement; top: number; scrollTop: number } | undefined;
+    let turn: HTMLElement | undefined;
+    let wasScrolling = false;
     let opened = false;
+    let settling = false;
     let frame = 0;
 
     const rows = () => elements<MessageScrollerItemProps>(context, 'item');
     const viewport = () => context.element('content')?.closest<HTMLElement>(VIEWPORT) ?? null;
     const row = (messageId: string) => rows().find((part) => part.key === messageId);
+    const offset = (el: HTMLElement, view: HTMLElement) => el.getBoundingClientRect().top - view.getBoundingClientRect().top;
 
     const report = () => {
       const all = rows();
       const first = all.findIndex((part) => shown.has(part.el));
+      firstShown = all[first]?.el;
       const anchor = all
         .slice(0, first + 1)
         .filter((part) => part.props.scrollAnchor && part.props.messageId)
@@ -149,11 +177,60 @@ export const messageScroller = definePrimitive({
     };
 
     const scrollToEnd = (options?: MessageScrollerScrollOptions) => {
-      const { area, atEnd } = context.options();
+      const { area, scrollEdgeThreshold = EDGE_THRESHOLD } = context.options();
+      const view = viewport();
       if (!area) return false;
-      if (!atEnd) context.store.set({ autoscrolling: true });
+      // Measured here, because a row added in this render has not reached the edges yet.
+      if (view && view.scrollHeight - view.clientHeight - view.scrollTop > scrollEdgeThreshold) {
+        context.store.set({ autoscrolling: true });
+      }
       area.scrollToEnd(paced(options));
       return true;
+    };
+
+    const unseat = () => {
+      turn = undefined;
+      context.element('content')?.style.removeProperty('min-height');
+    };
+
+    // Where the viewport must scroll for the turn to sit at its top, under the margin and a peek
+    // of the row before it. The log takes the height that lets the viewport scroll that far. The
+    // reply then streams into the room below the turn, and nothing moves until it is full. The
+    // height stays until the next turn: once the rows are taller than it, it changes nothing.
+    const seat = (el: HTMLElement) => {
+      const view = viewport();
+      const content = context.element('content');
+      if (!view || !content) return undefined;
+      unseat();
+      const { scrollMargin = 0, scrollPreviousItemPeek = PREVIOUS_ITEM_PEEK } = context.options();
+      const top = Math.max(0, offset(el, view) + view.scrollTop - scrollMargin - scrollPreviousItemPeek);
+      turn = el;
+      content.style.minHeight = `${Math.ceil(top + view.clientHeight - offset(content, view) - view.scrollTop)}px`;
+      return top;
+    };
+
+    // Rows bind one after another in one render, so what they changed is settled once after it.
+    const settle = () => {
+      settling = false;
+      const view = viewport();
+      const all = rows();
+      const news = [...added];
+      added.clear();
+      if (!view || news.length === 0) return;
+      if (kept?.el.isConnected && news.some((el) => el.compareDocumentPosition(kept!.el) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+        const moved = offset(kept.el, view) - kept.top;
+        if (Math.abs(moved) >= 1) view.scrollTop += moved;
+      }
+      const last = all.at(-1);
+      if (all.length > 1 && last?.props.scrollAnchor && news.includes(last.el)) {
+        const top = seat(last.el);
+        if (top === undefined) return;
+        // The room ends where the turn sits, so the scroll area's own scroll to the end goes there,
+        // and it keeps following the end. A turn taller than the viewport is scrolled to directly.
+        if (view.scrollHeight - view.clientHeight - top > 1 || !scrollToEnd({ behavior: 'smooth' })) {
+          view.scrollTo({ top, behavior: 'smooth' });
+        }
+      }
     };
 
     // The first rows render one after another, so the opening position waits a frame for them all.
@@ -165,6 +242,7 @@ export const messageScroller = definePrimitive({
         const position = context.options().defaultScrollPosition ?? 'end';
         if (all.length > 0 && (position === 'start' || context.options().area)) {
           opened = true;
+          added.clear();
           const anchor = position === 'last-anchor' ? all.filter((part) => part.props.scrollAnchor).at(-1) : undefined;
           if (anchor) scrollTo(anchor.el);
           else if (position !== 'start') context.options().area?.scrollToEnd({ behavior: 'instant' });
@@ -173,21 +251,53 @@ export const messageScroller = definePrimitive({
       });
     };
 
+    // An edge is a line at the start or the end of the content. It meets the viewport, grown by the
+    // threshold, exactly while the scroll position is within the threshold of that edge.
+    const watchEdges = () => {
+      edgeObserver?.disconnect();
+      edgeObserver = undefined;
+      const root = [...edges][0]?.closest(VIEWPORT);
+      if (!root || typeof IntersectionObserver === 'undefined') return;
+      edgeThreshold = context.options().scrollEdgeThreshold ?? EDGE_THRESHOLD;
+      edgeObserver = new IntersectionObserver(
+        (entries) => {
+          const state = context.store.get();
+          let { atStart, atEnd, autoscrolling } = state;
+          for (const entry of entries) {
+            if (entry.target.getAttribute('data-side') === 'start') atStart = entry.isIntersecting;
+            else {
+              atEnd = entry.isIntersecting;
+              if (atEnd) autoscrolling = false;
+            }
+          }
+          if (atStart !== state.atStart || atEnd !== state.atEnd || autoscrolling !== state.autoscrolling) {
+            context.store.set({ atStart, atEnd, autoscrolling });
+          }
+        },
+        { root, rootMargin: `${Math.max(0, edgeThreshold)}px 0px` },
+      );
+      for (const edge of edges) edgeObserver.observe(edge);
+    };
+
     context.onOptions((options) => {
-      if (context.store.get().autoscrolling && (options.atEnd || options.scrolling)) {
+      // The scroll to the latest message is over at the end, or where the reader stopped it.
+      const rested = wasScrolling && !options.scrolling;
+      wasScrolling = options.scrolling ?? false;
+      if (context.store.get().autoscrolling && (rested || (!edgeObserver && options.atEnd))) {
         context.store.set({ autoscrolling: false });
       }
+      if (edgeObserver && (options.scrollEdgeThreshold ?? EDGE_THRESHOLD) !== edgeThreshold) watchEdges();
       if (options.area) open();
     });
     const unsubscribe = context.store.subscribe(() => context.options().onStateChange?.(context.store.get()));
     context.onDestroy(() => {
       cancelAnimationFrame(frame);
       observer?.disconnect();
+      edgeObserver?.disconnect();
       unsubscribe();
     });
 
     return {
-      open,
       has: (messageId: string) => row(messageId) !== undefined,
       items: () =>
         rows().flatMap((part) =>
@@ -195,26 +305,58 @@ export const messageScroller = definePrimitive({
             ? [{ value: part.props.messageId, label: (part.el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 80) }]
             : [],
         ),
+      open,
       observe(el: HTMLElement) {
         open();
+        if (opened) {
+          added.add(el);
+          if (!settling) {
+            settling = true;
+            queueMicrotask(settle);
+          }
+        }
         // jsdom and a server have no IntersectionObserver. The rows still scroll and anchor there.
-        if (typeof IntersectionObserver === 'undefined') return undefined;
-        observer ??= new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting) shown.add(entry.target);
-              else shown.delete(entry.target);
-            }
-            report();
-          },
-          { root: el.closest(VIEWPORT) },
-        );
-        observer.observe(el);
+        if (typeof IntersectionObserver !== 'undefined') {
+          observer ??= new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) shown.add(entry.target);
+                else shown.delete(entry.target);
+              }
+              report();
+            },
+            { root: el.closest(VIEWPORT) },
+          );
+          observer.observe(el);
+        }
         return () => {
           observer?.unobserve(el);
           shown.delete(el);
-          report();
+          added.delete(el);
+          if (turn === el) unseat();
+          if (observer) report();
         };
+      },
+      edge(el: HTMLElement) {
+        edges.add(el);
+        watchEdges();
+        return () => {
+          edges.delete(el);
+          edgeObserver?.unobserve(el);
+        };
+      },
+      // Called before a render that may add rows above: notes where the first row in view sits,
+      // so `settle` can put it back there. `keep` false forgets it. A row that moved while the
+      // viewport did not scroll was pushed by rows that are not settled yet, so its place stays.
+      note(keep: boolean) {
+        const view = keep && opened ? viewport() : null;
+        if (!view) {
+          kept = undefined;
+          return;
+        }
+        if (kept?.el.isConnected && view.scrollTop === kept.scrollTop && offset(kept.el, view) !== kept.top) return;
+        const el = firstShown?.isConnected ? firstShown : rows()[0]?.el;
+        kept = el ? { el, top: offset(el, view), scrollTop: view.scrollTop } : undefined;
       },
       scrollToEnd,
       scrollToStart(options?: MessageScrollerScrollOptions) {
@@ -247,6 +389,11 @@ export const messageScroller = definePrimitive({
       }),
       bind: (el, part) => part.api.observe(el),
     }),
+    edge: slot<MessageScrollerEdgeProps>({
+      props: { id: 'id' },
+      attrs: (_state, part) => ({ 'data-side': part.key, 'aria-hidden': 'true' }),
+      bind: (el, part) => part.api.edge(el),
+    }),
   }),
   agent: { actions: ['scrollToEnd', 'scrollToStart', 'scrollToMessage'], items: (api) => api.items() },
 });
@@ -260,7 +407,9 @@ const scrollableEdges = ({ start, end }: MessageScrollerScrollable) =>
 })
 export class MessageScrollerProvider {
   readonly defaultScrollPosition = input<MessageScrollerPosition>('end');
+  readonly scrollEdgeThreshold = input(EDGE_THRESHOLD, { transform: numberAttribute });
   readonly scrollMargin = input(0, { transform: numberAttribute });
+  readonly scrollPreviousItemPeek = input(PREVIOUS_ITEM_PEEK, { transform: numberAttribute });
 
   readonly #area = signal<ScrollAreaPrimitive | undefined>(undefined);
   readonly #state = signal<MessageScrollerState | undefined>(undefined);
@@ -273,14 +422,21 @@ export class MessageScrollerProvider {
       atEnd: view?.atEnd,
       scrolling: view?.scrolling,
       defaultScrollPosition: this.defaultScrollPosition(),
+      scrollEdgeThreshold: this.scrollEdgeThreshold(),
       scrollMargin: this.scrollMargin(),
+      scrollPreviousItemPeek: this.scrollPreviousItemPeek(),
       onStateChange: (state) => this.#state.set(state),
     };
   });
 
+  // ui-sdk's own edges, which are within a pixel, stand in until the threshold ones are measured.
   readonly scrollable = computed<MessageScrollerScrollable>(() => {
     const view = this.#area()?.state();
-    return { start: view !== undefined && !view.atStart, end: view !== undefined && !view.atEnd };
+    const state = this.#state();
+    return {
+      start: view !== undefined && !(state?.atStart ?? view.atStart),
+      end: view !== undefined && !(state?.atEnd ?? view.atEnd),
+    };
   });
   readonly visibility = computed<MessageScrollerVisibility>(() => ({
     currentAnchorId: this.#state()?.currentAnchorId ?? null,
@@ -338,9 +494,17 @@ export class MessageScroller {
   }
 }
 
+// A line at one end of the content. The viewport renders one at each end to measure its edges.
+@Directive({ selector: '[t0MessageScrollerEdge]' })
+class MessageScrollerEdge {
+  readonly side = input.required<MessageScrollerDirection>();
+
+  readonly state = usePart(inject(MessageScrollerProvider).handle, 'edge', () => ({ id: this.side() })).state;
+}
+
 @Component({
   selector: 'section[t0ScrollAreaViewport]',
-  imports: [ScrollAreaContentPrimitive],
+  imports: [MessageScrollerEdge, ScrollAreaContentPrimitive],
   hostDirectives: [ScrollAreaViewportPrimitive],
   host: {
     '[attr.aria-label]': 'label()',
@@ -349,12 +513,19 @@ export class MessageScroller {
     '[attr.data-pending-scroll]': 'scroller.pendingScroll() ? "" : null',
     '[class]': 'classes()',
   },
-  template: `<div uiScrollAreaContent class="flex min-h-full flex-col"><ng-content /></div>`,
+  template: `
+    <div uiScrollAreaContent class="flex min-h-full flex-col">
+      <div t0MessageScrollerEdge side="start"></div>
+      <ng-content />
+      <div t0MessageScrollerEdge side="end"></div>
+    </div>
+  `,
 })
-export class ScrollAreaViewport {
+export class ScrollAreaViewport implements DoCheck {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
   // A section is a region landmark while it has a name, so the viewport needs no role.
   readonly label = input('Messages');
+  readonly preserveScrollOnPrepend = input(true, { transform: booleanAttribute });
 
   readonly state = inject(ScrollAreaViewportPrimitive).state;
   protected readonly scroller = inject(MessageScrollerProvider);
@@ -365,6 +536,12 @@ export class ScrollAreaViewport {
       this.userClass(),
     ),
   );
+
+  // This runs before the rows of the same render are added, which is the last moment the place
+  // of the first row in view can be read.
+  ngDoCheck() {
+    this.scroller.handle.api.note(this.preserveScrollOnPrepend());
+  }
 }
 
 @Directive({
@@ -443,7 +620,7 @@ export class MessageScrollerButton {
   protected readonly classes = computed(() =>
     cn(
       buttonVariants({ variant: this.variant(), size: this.size() }),
-      'absolute inset-s-1/2 -translate-x-1/2 border-border bg-background text-foreground hover:bg-muted hover:text-foreground data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[direction=end]:bottom-4 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180',
+      'absolute inset-s-1/2 -translate-x-1/2 border-border bg-background text-foreground transition-[translate,scale,opacity] duration-motion-moderate hover:bg-muted hover:text-foreground data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-motion-slower data-[active=false]:ease-motion-accelerate data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-motion-decelerate data-[direction=end]:bottom-4 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180',
       this.userClass(),
     ),
   );

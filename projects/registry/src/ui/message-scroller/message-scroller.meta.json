@@ -27,27 +27,46 @@
       "t0": "`data-slot=\"scroll-area\"`, `\"scroll-area-viewport\"` and `\"button\"`. These three parts are ui-sdk's scroll area and button, and keep its slot names"
     },
     {
-      "shadcn": "`scrollEdgeThreshold`, `scrollPreviousItemPeek`, `preserveScrollOnPrepend`",
-      "t0": "Not ported. ui-sdk's scroll area decides the edges, a new turn does not scroll to the top of the viewport with a peek of the turn before it, and rows added above the first one move the rows in view"
+      "shadcn": "`scrollEdgeThreshold` and `scrollPreviousItemPeek` on `MessageScrollerProvider`",
+      "t0": "The same inputs on `t0MessageScrollerProvider`, with the same defaults: 8 and 64"
+    },
+    {
+      "shadcn": "`preserveScrollOnPrepend` on `MessageScrollerViewport`",
+      "t0": "The same input on `t0ScrollAreaViewport`, on by default"
+    },
+    {
+      "shadcn": "`spacerClassName` on `MessageScrollerContent`",
+      "t0": "None. There is no spacer element: the room under a new turn is a `min-height` the primitive writes on the log, so pad the log itself"
     }
   ],
   "classDifferences": [
     {
       "part": "MessageScrollerViewport",
-      "shadcn": ["scroll-fade-b"],
-      "t0": ["[--scroll-fade-t-size:0px]", "scroll-fade-y"],
+      "shadcn": [
+        "scroll-fade-b"
+      ],
+      "t0": [
+        "[--scroll-fade-t-size:0px]",
+        "scroll-fade-y"
+      ],
       "reason": "The t0 stylesheet has scroll-fade-y and scroll-fade-x and no one-sided utility, so scroll-fade-b compiles to nothing. scroll-fade-y with a top size of zero draws the same fade at the bottom only"
     },
     {
       "part": "MessageScrollerViewport",
       "shadcn": [],
-      "t0": ["flex", "flex-col", "min-h-full"],
+      "t0": [
+        "flex",
+        "flex-col",
+        "min-h-full"
+      ],
       "reason": "ui-sdk's scroll area measures a content element inside its viewport. The viewport renders that element, and these classes let the log inside it fill the viewport as it does in shadcn"
     },
     {
       "part": "MessageScrollerContent",
       "shadcn": [],
-      "t0": ["grow"],
+      "t0": [
+        "grow"
+      ],
       "reason": "The log sits in the flex column of ui-sdk's content element, so it grows to fill a viewport taller than its rows"
     },
     {
@@ -56,11 +75,15 @@
         "data-[active=false]:duration-400",
         "data-[active=false]:ease-[cubic-bezier(0.7,0,0.84,0)]",
         "data-[active=true]:ease-[cubic-bezier(0.23,1,0.32,1)]",
-        "duration-200",
-        "transition-[translate,scale,opacity]"
+        "duration-200"
       ],
-      "t0": [],
-      "reason": "House motion convention: durations and easings come from the motion tokens, and a button's transition is motion-press, which the Button look already carries. The button fades in and out with it"
+      "t0": [
+        "data-[active=false]:duration-motion-slower",
+        "data-[active=false]:ease-motion-accelerate",
+        "data-[active=true]:ease-motion-decelerate",
+        "duration-motion-moderate"
+      ],
+      "reason": "House motion convention: durations and easings come from the motion tokens. The button comes in over 200ms as in shadcn, and leaves over 450ms, the nearest token to shadcn's 400ms. shadcn's `transition-[translate,scale,opacity]` is kept, so the three properties animate as they do there"
     }
   ]
 }

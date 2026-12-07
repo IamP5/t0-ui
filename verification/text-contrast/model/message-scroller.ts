@@ -9,8 +9,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the MessageScrollerButton draws its icon and label at half opacity',
     file: FILE,
-    find: 'bg-background text-foreground hover:bg-muted',
-    replace: 'bg-background text-muted-foreground/50 hover:bg-muted',
+    find: 'border-border bg-background text-foreground ',
+    replace: 'border-border bg-background text-muted-foreground/50 ',
     expect: 'NEW',
   },
   {
@@ -22,4 +22,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '231966ca1cef', commit: '480bc3f' };
+export const confirmed: Confirmed = { fingerprint: '4f0989597673', commit: 'e8e1e89' };
