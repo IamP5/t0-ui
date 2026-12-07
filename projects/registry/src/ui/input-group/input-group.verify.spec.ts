@@ -109,8 +109,9 @@ const groupParts = ({ align = 'inline-start', disabled, readOnly, defaultValue, 
     {
       part: 'InputGroupAddon',
       selector: '[data-slot="input-group-addon"]',
+      role: 'group',
       slot: 'input-group-addon',
-      attributes: { 'data-align': align, role: null },
+      attributes: { 'data-align': align, role: 'group' },
       classes: [
         ...ADDON.filter((name) => !(userClass && name === 'gap-2') && !(isBlock(align) && name === 'justify-center')),
         ...ADDON_ALIGN[align],
