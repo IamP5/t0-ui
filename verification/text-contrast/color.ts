@@ -77,6 +77,133 @@ export function mixOklch(x: Lab, y: Lab, shareOfY: number): Lab {
   return { L: (x.L * wx + y.L * wy) / alpha, a: c * Math.cos(h), b: c * Math.sin(h), alpha };
 }
 
+// ---- Relative colors ---------------------------------------------------------------------
+
+/** The origin color's channels, as the keywords of `oklch(from …)` name them. `h` is in degrees. */
+export type Origin = Readonly<Record<'l' | 'c' | 'h' | 'alpha', number>>;
+
+/** One channel of a relative color: a number computed from the origin color's channels. */
+export type Channel = (origin: Origin) => number;
+
+/** The three channels of `oklch(from <color> L C H / A)`, and the alpha when it is written. */
+export interface RelativeOklch {
+  readonly l: Channel;
+  readonly c: Channel;
+  readonly h: Channel;
+  readonly alpha: Channel | undefined;
+}
+
+const KEYWORDS = ['l', 'c', 'h', 'alpha'] as const;
+const NUMBER = /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?/i;
+
+/**
+ * Reads the inside of a `calc()` over numbers and the channel keywords, with `+ - * /` and
+ * parentheses. CSS drops a declaration whose `+` or `-` has no space on both sides, so that is
+ * refused here, as is every unit, percentage and function: a form this cannot compute must throw.
+ */
+function parseCalc(text: string): Channel {
+  let at = 0;
+  const space = () => {
+    while (text[at] === ' ') at++;
+  };
+  const fail = (): never => {
+    throw new Error(`cannot compute calc(${text})`);
+  };
+  const operand = (): Channel => {
+    space();
+    if (text[at] === '(') {
+      at++;
+      const inner = sum();
+      space();
+      if (text[at] !== ')') fail();
+      at++;
+      return inner;
+    }
+    const rest = text.slice(at);
+    const number = NUMBER.exec(rest);
+    if (number) {
+      at += number[0].length;
+      if (/[\w%.]/.test(text[at] ?? '')) fail();
+      const value = Number(number[0]);
+      return () => value;
+    }
+    const word = /^[a-z]+/.exec(rest)?.[0] as (typeof KEYWORDS)[number] | undefined;
+    if (!word || !KEYWORDS.includes(word)) return fail();
+    at += word.length;
+    if (/[\w%.(]/.test(text[at] ?? '')) fail();
+    return (origin) => origin[word];
+  };
+  const product = (): Channel => {
+    let left = operand();
+    for (;;) {
+      space();
+      const op = text[at];
+      if (op !== '*' && op !== '/') return left;
+      at++;
+      const a = left;
+      const b = operand();
+      left = op === '*' ? (o) => a(o) * b(o) : (o) => a(o) / b(o);
+    }
+  };
+  function sum(): Channel {
+    let left = product();
+    for (;;) {
+      space();
+      const op = text[at];
+      if (op !== '+' && op !== '-') return left;
+      if (text[at - 1] !== ' ' || text[at + 1] !== ' ') fail();
+      at++;
+      const a = left;
+      const b = product();
+      left = op === '+' ? (o) => a(o) + b(o) : (o) => a(o) - b(o);
+    }
+  }
+  const whole = sum();
+  space();
+  if (at !== text.length) fail();
+  return whole;
+}
+
+/**
+ * One channel of `oklch(from …)` as written: a number, a percentage of `percentOf`, an angle in
+ * degrees for the hue, `none`, a channel keyword, or a `calc()` that parseCalc reads.
+ */
+export function parseChannel(text: string, kind: 'l' | 'c' | 'h' | 'alpha'): Channel {
+  if (text === 'none') return () => 0;
+  if ((KEYWORDS as readonly string[]).includes(text))
+    return (origin) => origin[text as (typeof KEYWORDS)[number]];
+  if (text.startsWith('calc(') && text.endsWith(')')) return parseCalc(text.slice(5, -1));
+  const number = NUMBER.exec(text);
+  const unit = number ? text.slice(number[0].length) : undefined;
+  const value = number ? Number(number[0]) : NaN;
+  if (unit === '') return () => value;
+  if (unit === '%' && kind !== 'h') return () => (value / 100) * (kind === 'c' ? 0.4 : 1);
+  if (unit === 'deg' && kind === 'h') return () => value;
+  throw new Error(`cannot compute the channel ${text}`);
+}
+
+/**
+ * `oklch(from <origin> L C H / A)` as CSS Color 5 defines it: the origin's lightness, chroma, hue
+ * and alpha stand for `l`, `c`, `h` and `alpha`, and the result is the color the four channel
+ * expressions give. Lightness and alpha clamp to 0..1 and chroma to 0 or more.
+ */
+export function relativeOklch(origin: Lab, to: RelativeOklch): Lab {
+  const chroma = Math.hypot(origin.a, origin.b);
+  const hue = ((Math.atan2(origin.b, origin.a) * 180) / Math.PI + 360) % 360;
+  const from: Origin = { l: origin.L, c: chroma, h: hue, alpha: origin.alpha };
+  const L = clip(to.l(from));
+  const C = Math.max(0, to.c(from));
+  const alpha = to.alpha ? clip(to.alpha(from)) : origin.alpha;
+  if (![L, C, alpha].every(Number.isFinite))
+    throw new Error('a relative color channel is not a number');
+  // An origin with no chroma has no hue to hand on, and browsers differ on what `h` is then.
+  if (chroma < POWERLESS_CHROMA && C >= POWERLESS_CHROMA)
+    throw new Error('a relative color gives chroma to an origin color that has no hue');
+  const rad = (to.h(from) * Math.PI) / 180;
+  if (!Number.isFinite(rad)) throw new Error('a relative color channel is not a number');
+  return { L, a: C * Math.cos(rad), b: C * Math.sin(rad), alpha };
+}
+
 const encode = (v: number) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
 const decode = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const clip = (v: number) => Math.min(1, Math.max(0, v));

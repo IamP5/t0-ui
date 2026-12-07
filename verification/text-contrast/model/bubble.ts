@@ -34,12 +34,12 @@ export const mutations: readonly Mutation[] = [
     expect: 'NEW',
   },
   {
-    name: "the tinted Bubble takes shadcn's relative color, which the check cannot read",
+    name: 'the tinted Bubble in light mode takes the lightness of the dark one, as a relative color',
     file: FILE,
     find: "'group-data-[variant=tinted]/bubble:bg-[color-mix(in_oklab,var(--primary)_12%,var(--background))] ",
     replace:
-      "'group-data-[variant=tinted]/bubble:bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)] ",
-    expect: 'OUT OF STEP',
+      "'group-data-[variant=tinted]/bubble:bg-[oklch(from_var(--primary)_0.3_calc(c*0.4)_h)] ",
+    expect: 'NEW',
   },
   {
     name: 'every Bubble draws the primary surface under its content, whatever its variant',

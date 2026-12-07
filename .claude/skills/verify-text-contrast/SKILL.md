@@ -97,6 +97,7 @@ The line under the summary is about sync, not contrast. `Every covered source ma
 - `cannot tell whether in-data-[slot=x] … holds inside …, whose host sets no data-slot`: a part above gets its `data-slot` from a ui-sdk primitive, so the source does not show it. Give that part its `slot` in the fragment. Take the value from the component's K3 rule, which asserts it on the rendered element.
 - `gives … the slot "a", and its host sets data-slot="b"`: the fragment and the source disagree. Fix the one that is wrong.
 - `cannot read the opacity in …`: a `text-*` or `bg-*` utility with a slash whose first half is not a color the reader knows. A font size with a line height, such as `text-sm/relaxed`, is read as no color.
+- `cannot compute the relative color in …`: the check computes `oklch(from var(--token) L C H)` and no other relative color. See "Colors the reader computes" below. Write the color in that form, or as a `color-mix()` of two tokens.
 - `sets … on a child with data-slot="x", and … places no part with that slot inside it`: a part writes a color for a child by `*:data-[slot=x]:` or `[&>[data-slot=x]]:`, and the fragment has no such child under it, so the class would never be measured. Add the child to that part's `children`, with its `slot` if a ui-sdk primitive sets it.
 - `names a part by its data-slot in a form the check does not place`: the class reaches a slot through `**:`, a descendant selector or a variant after the slot. Write it as `*:data-[slot=x]:` or `[&>[data-slot=x]:hover]:`, or put the class on the child.
 - `puts a background on the part's ::before, and the check cannot tell that it stays beside the text`: the message ends with the class that decides it. The check accepts a `before:` or `after:` background only on a hairline beside the text. See "Classes that color another element" below. A pseudo-element that draws a surface under the text is not modeled, so put that surface on the part or on an element of its own.
@@ -138,6 +139,17 @@ A variant is a state the check tries both ways, with two exceptions that the par
 - `data-[variant=x]:`, alone or inside `group-…/name:`, is on for the cva variant `x` of that part and off for the others, when the part's `host` binds `[attr.data-variant]` to the same expression its cva call takes for `variant`. The same holds for any other axis name. Without that binding it stays a state the check tries both ways.
 
 `has-…:` and `not-…:` are states of the part itself. The check does not know that `not-data-[variant=destructive]:` and `data-[variant=destructive]:` exclude each other. List such a pair in `impossible` when it produces a pair no real state has.
+
+## Colors the reader computes
+
+| Written as                                                   | Computed as                                                                   |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `bg-primary`, `text-muted-foreground/70`                     | The palette's token, at that opacity                                          |
+| `bg-black`, `bg-white`, `bg-transparent`                     | The fixed color, or no layer                                                  |
+| `bg-[color-mix(in_oklab,var(--a)_12%,var(--b))]`, `in_oklch` | The mix of the two tokens in that space                                       |
+| `bg-[oklch(from_var(--a)_0.93_calc(c*0.4)_h)]`               | The token's lightness, chroma, hue and alpha stand for `l`, `c`, `h`, `alpha` |
+
+A channel of a relative color is a number, a percentage, an angle in `deg` for the hue, `none`, one of the four keywords, or a `calc()` over numbers and keywords with `+ - * /` and parentheses. Lightness and alpha clamp to 0..1. Every other form is `OUT OF STEP`: another color function such as `rgb(from …)`, an origin that is not `var(--token)`, a unit or a function inside `calc()`, and a `+` or `-` with no space on both sides, which CSS drops. A relative color that gives chroma to a token with none is also refused, because browsers differ on the hue of such a color.
 
 ## Classes that color another element
 
@@ -214,6 +226,8 @@ A check that has never failed proves nothing. Every break the check must catch i
 
 The breaks cover: a lowered text opacity, a text token swapped for the accent, a dropped state class, a new part missing from the model, a class that is not a color token, a `noText` entry that excuses nothing, a weakened or narrowed palette guard, a class written in each shape in "What the reader follows", a class behind `in-data-[slot=…]:` that no root places in that slot, and a font size with a line height beside a color with an opacity.
 
+For a relative color the breaks cover one that keeps every channel, one with `calc()` on two channels, `rgb(from …)`, an origin that is not a color token, a `calc()` that CSS drops, and a function inside `calc()`.
+
 For a child named by its `data-slot` the breaks cover a text color and a background that are measured on the child, a hovered child, a slot no part of the model has, and a slot named at any depth.
 
 For a pseudo-element the breaks cover a hairline that is accepted, one stretched over the part with `absolute` and `inset-0`, one a negative margin pulls over the text, and one that is not one pixel thick.
@@ -224,6 +238,7 @@ Assumed:
 
 - Tailwind v4 semantics. `bg-x/N` is the color at N% alpha. A class with a superset of another's variants wins over it. Among classes with the same variants the later one wins, as `cn()` in `projects/registry/src/lib/utils.ts` (tailwind-merge) has it.
 - Layers blend in gamma-encoded sRGB and out-of-gamut colors clip to sRGB, as `contrast.ts` assumes. On 2026-12-06 five pairs were compared with headless Chrome's canvas: each ratio matched within 0.05, the size of 8-bit rounding. A pair within 0.05 of 4.5:1 is marginal either way.
+- A relative color is computed by `relativeOklch()` in `color.ts` from the same parsed token. On 2026-12-06 the four tints of the tinted Bubble were compared with headless Chromium's canvas for neutral/green, zinc/violet and stone/base, twelve colors in all. Each sRGB channel matched within 0.51 of 255, the size of 8-bit rounding, and one of them clips at the sRGB gamut edge.
 - The check's color math in `color.ts` is separate from `contrast.ts`. Every run compares the two on all `CONTRAST_PAIRS` and fails as `OUT OF STEP` if they disagree.
 - A root part sits in the containers its fragment lists in `on`: the page, a card, or a popover, dialog or menu. Buttons are also measured inside `CardFooter` and `DialogFooter`.
 - Everything is held to 4.5:1, including the checkbox mark and the dialog close icon, which WCAG holds to 3:1 only. The number is `AA` in `check.ts`. It is not the engine's `MIN_TEXT_CONTRAST`, which is code under test.
@@ -259,6 +274,7 @@ The first run on 2026-12-06 found four causes. Three were fixed the same day. Th
 | `alternatives()`, `readComponentFile()` in `source.ts`                 | How a class member builds its string                                                | the same files: exported classes, their members, top-level consts, `cva` calls, and the project files they import a const from       |
 | `colorLiterals()` in `source.ts`                                       | Where a color class can be written at all                                           | every string literal in the same files and in the files outside `ui/` they import from                                               |
 | `atomOf()` in `check.ts`, `slot` in `model/<name>.ts`                  | Which variants the parts above decide                                               | Tailwind's `group-*/name` and `in-data-[slot=…]`; the `data-slot` a host or a ui-sdk primitive sets                                  |
+| `relativePaint()` in `source.ts`, `relativeOklch()` in `color.ts`      | `oklch(from var(--token) L C H)`                                                    | CSS Color 5 relative color syntax, as the browser computes it                                                                        |
 | `childSelector()` in `check.ts`, `hostAxes()` in `source.ts`           | Which classes a parent writes for a child, and which `data-*` a cva variant decides | Tailwind's `*:` and `[&>…]:` variants; each part's `host` bindings                                                                   |
 | `besideText()` in `check.ts`                                           | Whether a background on `::before` or `::after` is a line beside the text           | Tailwind's `before:` and `after:` utilities on a flex container                                                                      |
 | `roots`, `noText`, `templateNoText`, `impossible` in `model/<name>.ts` | Which part holds text and sits in which                                             | the templates in `projects/registry/src/ui/<name>/` and `projects/docs/src/app/examples/<name>-demo.ts`                              |

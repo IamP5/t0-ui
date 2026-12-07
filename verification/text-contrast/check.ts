@@ -27,7 +27,9 @@ import {
   mixOklab,
   mixOklch,
   over,
+  parseChannel,
   parseOklch,
+  relativeOklch,
   toRgb,
   withAlpha,
   type Lab,
@@ -301,6 +303,8 @@ function resolvePaint(paint: Paint, theme: Theme): Lab | undefined {
         theme.color(paint.second),
         paint.share,
       );
+    case 'relative':
+      return relativeOklch(theme.color(paint.origin), paint.to);
   }
 }
 
@@ -355,6 +359,20 @@ function checkColorMath(engine: Engine): string[] {
   const red = toRgb(parseOklch('oklch(0.627955 0.257683 29.2339)'));
   if (Math.abs(contrast(red, black) - (0.2126 + 0.05) / 0.05) > 0.01)
     problems.push('color math: sRGB red on black is not 5.25:1.');
+  // `oklch(from <origin> 0.93 calc(c * 0.4) calc(h + 10))` of a color whose channels are known.
+  const relative = relativeOklch(parseOklch('oklch(0.5 0.2 30)'), {
+    l: parseChannel('0.93', 'l'),
+    c: parseChannel('calc(c * 0.4)', 'c'),
+    h: parseChannel('calc(h + 10)', 'h'),
+    alpha: undefined,
+  });
+  const expected = parseOklch('oklch(0.93 0.08 40)');
+  if (
+    Math.abs(relative.L - expected.L) > 1e-9 ||
+    Math.abs(relative.a - expected.a) > 1e-9 ||
+    Math.abs(relative.b - expected.b) > 1e-9
+  )
+    problems.push('color math: a relative oklch() color does not give the channels it names.');
   for (const baseColor of engine.BASE_COLORS) {
     for (const accent of engine.ACCENTS) {
       const compiled = engine.compileTheme({ ...engine.DEFAULT_PRESET, baseColor, accent });

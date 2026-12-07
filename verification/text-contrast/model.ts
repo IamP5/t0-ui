@@ -406,4 +406,30 @@ export const READER_MUTATIONS: readonly ReaderMutation[] = [
     '[&_[data-slot=alert-description]]:text-card',
     'OUT OF STEP',
   ),
+
+  // A relative color is computed from the palette's value of its origin token. Only
+  // `oklch(from var(--token) L C H)` is, and every other relative color stops the check.
+  kbdReads('a relative color that keeps every channel of its origin', '', 'NEW', {
+    use: `'bg-[oklch(from_var(--muted-foreground)_l_c_h)]'`,
+  }),
+  kbdReads('a relative color with calc() on its channels', '', 'NEW', {
+    use: `'text-[color:oklch(from_var(--muted)_calc(l_-_0.01)_calc(c*0.5)_h)]'`,
+  }),
+  kbdReads('a relative color in rgb()', '', 'OUT OF STEP', {
+    use: `'bg-[rgb(from_var(--primary)_r_g_b)]'`,
+  }),
+  kbdReads('a relative color from a variable that is not a color token', '', 'OUT OF STEP', {
+    use: `'bg-[oklch(from_var(--brand)_l_c_h)]'`,
+  }),
+  kbdReads(
+    'a relative color whose calc() CSS drops for a minus with no spaces',
+    '',
+    'OUT OF STEP',
+    {
+      use: `'bg-[oklch(from_var(--primary)_calc(l-0.1)_c_h)]'`,
+    },
+  ),
+  kbdReads('a relative color with a function inside calc()', '', 'OUT OF STEP', {
+    use: `'bg-[oklch(from_var(--primary)_l_calc(c*sin(h))_h)]'`,
+  }),
 ];
