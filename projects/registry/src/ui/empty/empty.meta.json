@@ -1,0 +1,16 @@
+{
+  "title": "Empty",
+  "description": "A placeholder for a view with nothing in it yet, with an icon, a title, a description and actions.",
+  "classDifferences": [
+    {
+      "shadcn": "`[&>a:hover]:text-primary` on `EmptyDescription`",
+      "t0": "`[&>a:hover]:text-foreground`",
+      "reason": "A link in `--primary` on the page is below 4.5:1 in some palettes, 1.54:1 at worst. `t0FieldDescription` makes the same change."
+    },
+    {
+      "shadcn": "`text-sm/relaxed` on `EmptyDescription`",
+      "t0": "`text-sm leading-relaxed`",
+      "reason": "The same font size and line height. The text contrast check reads the `/relaxed` of the short form as an opacity and stops."
+    }
+  ]
+}
