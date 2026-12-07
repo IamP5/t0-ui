@@ -7,6 +7,9 @@ import { DocsSidebar } from './docs-sidebar';
 
 // The frame of every /docs route: upstream's app/(app)/docs/layout.tsx. The route resolves `tree`,
 // and this reads it from the route data, so it does not depend on the router binding inputs.
+// Upstream shows demos in iframes; here they render inline, so `has-data-[variant=inset]:bg-transparent`
+// replaces the provider's `has-data-[variant=inset]:bg-sidebar`, which a demo's inset sidebar would
+// otherwise trigger on the whole page.
 @Component({
   selector: 'docs-layout',
   imports: [DocsSidebar, RouterOutlet, Sidebar, SidebarContent, SidebarProvider],
@@ -16,7 +19,7 @@ import { DocsSidebar } from './docs-sidebar';
       <div
         t0SidebarProvider
         [style.--sidebar-width]="'calc(var(--spacing) * 72)'"
-        class="min-h-min flex-1 items-start px-0 [--top-spacing:0] lg:grid lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)] lg:[--top-spacing:calc(var(--spacing)*4)] 3xl:fixed:container 3xl:fixed:px-3"
+        class="min-h-min flex-1 items-start px-0 has-data-[variant=inset]:bg-transparent [--top-spacing:0] lg:grid lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)] lg:[--top-spacing:calc(var(--spacing)*4)] 3xl:fixed:container 3xl:fixed:px-3"
       >
         <nav
           t0Sidebar
