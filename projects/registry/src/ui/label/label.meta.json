@@ -3,13 +3,24 @@
   "description": "An accessible label for a form control.",
   "classDifferences": [
     {
-      "shadcn": "group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50",
-      "t0": "group-data-disabled/field:pointer-events-none group-data-disabled/field:opacity-50",
+      "part": "Label",
+      "shadcn": [
+        "group-data-[disabled=true]:pointer-events-none",
+        "group-data-[disabled=true]:opacity-50"
+      ],
+      "t0": [
+        "group-data-disabled/field:pointer-events-none",
+        "group-data-disabled/field:opacity-50"
+      ],
       "reason": "House convention: ui-sdk marks a disabled Field with a bare data-disabled, and the Field's group is named group/field, so shadcn's selector would never match here"
     },
     {
-      "shadcn": "No class for a label that wraps its control",
-      "t0": "has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50",
+      "part": "Label",
+      "shadcn": [],
+      "t0": [
+        "has-data-disabled:cursor-not-allowed",
+        "has-data-disabled:opacity-50"
+      ],
       "reason": "House convention: a t0 Label can wrap its control, which peer-disabled cannot see, so the label reads the data-disabled that ui-sdk sets on the control inside it"
     }
   ]

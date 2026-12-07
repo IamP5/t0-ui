@@ -4,7 +4,7 @@
   "shadcnNames": [
     {
       "shadcn": "`SelectLabel`",
-      "t0": "`t0SelectGroupLabel`. It names the group it sits in. In ui-sdk a SelectLabel is the visible label of the whole select, which this item does not wrap: name the trigger with a `t0FieldLabel` or `aria-label`"
+      "t0": "`t0SelectGroupLabel`. It names the group it sits in. In ui-sdk a SelectLabel is the visible label of the whole select, which this item does not wrap: name the trigger with a t0FieldLabel or an aria-label"
     }
   ]
 }

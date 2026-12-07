@@ -8,6 +8,8 @@
 //   pnpm exec tsx scripts/verify.ts                   everything, and which shadcn names are still missing
 //   pnpm exec tsx scripts/verify.ts --expect-all      the same, and fail while one of the names is missing
 //
+// K6, class fidelity, runs for every folder that ports a shadcn name: verification/class-fidelity/check.ts.
+//
 // T0_SHARED=1 skips the steps that compile other components' files (the demo render, K5 and the
 // registry dry build), for a worker whose neighbors are half done.
 //
@@ -29,6 +31,7 @@ const UI_DIR = 'projects/registry/src/ui';
 const EXAMPLES_DIR = 'projects/docs/src/app/examples';
 const K1_CHECK = 'verification/text-contrast/check.ts';
 const K2_CHECK = 'verification/class-tokens/check.ts';
+const K6_CHECK = 'verification/class-fidelity/check.ts';
 const K5_SPEC = `${EXAMPLES_DIR}/agent-ready.spec.ts`;
 const K5_RECORD = 'verification/agent-ready/recorded.ts';
 const PROOF_TITLE = /^catches a broken/;
@@ -116,29 +119,34 @@ export interface Coverage {
 }
 
 /**
+ * The local name that stands in for the shadcn name `name`: the same name, or the one a
+ * `shadcnNames` row pairs it with, by the name itself or by its prefix. `has` holds the local
+ * names to choose from, the folder's exports unless given.
+ */
+export function standIn(name: string, local: LocalComponent, has: ReadonlySet<string> = new Set(local.exports)): string | undefined {
+  const named = pairs(local);
+  if (has.has(name)) return name;
+  for (const [from, to] of named) if (from === name && has.has(to)) return to;
+  // The longest prefix first, so `DropdownMenuSub` wins over `DropdownMenu` when both are recorded.
+  for (const [from, to] of [...named].sort((a, b) => b[0].length - a[0].length)) {
+    if (/^[A-Za-z]/.test(from) && name.startsWith(from) && has.has(to + name.slice(from.length))) return to + name.slice(from.length);
+  }
+  return undefined;
+}
+
+/**
  * Says how each export and each variant value of one shadcn component is covered by a folder.
  * Covered means: a local export of the same name; or a mapping recorded in `shadcnNames`, either
  * the name itself or its prefix (`DropdownMenu` -> `Menu` also maps `DropdownMenuItem` ->
  * `MenuItem`); or the name in backticks in the `shadcn` text of a row, which is a recorded reason.
  */
 export function cover(shadcn: string, component: ShadcnComponent, local: LocalComponent): Coverage {
-  const has = new Set(local.exports);
-  const named = pairs(local);
   const reasons = new Set(local.names.flatMap((row) => backticked(row.shadcn)));
   const same: string[] = [];
   const mapped: string[] = [];
   const explained: string[] = [];
   const missing: string[] = [];
-
-  const localName = (name: string): string | undefined => {
-    if (has.has(name)) return name;
-    for (const [from, to] of named) if (from === name && has.has(to)) return to;
-    // The longest prefix first, so `DropdownMenuSub` wins over `DropdownMenu` when both are recorded.
-    for (const [from, to] of [...named].sort((a, b) => b[0].length - a[0].length)) {
-      if (/^[A-Za-z]/.test(from) && name.startsWith(from) && has.has(to + name.slice(from.length))) return to + name.slice(from.length);
-    }
-    return undefined;
-  };
+  const localName = (name: string) => standIn(name, local);
 
   for (const name of component.exports) {
     const found = localName(name);
@@ -416,6 +424,8 @@ export const K1_STALE: Block = {
   note: 'Not a failure: the colors above were read from the sources as they are now. Re-read each model listed against its sources, as the sync point of the verify-text-contrast skill says, then move its `confirmed` forward.',
 };
 const K2_LINES = /^\s*(PASS|Scope|Not covered|PROVED)/;
+/** K6 prints one RECORDED line for each failure its record lists, which `conclude` counts. */
+export const K6_LINES = /^\s*(PASS|RECORDED|NOT COMPARED|Scope|Not covered|PROVED)/;
 
 interface TestRun {
   readonly code: number;
@@ -535,6 +545,10 @@ async function verifyOne(asked: string, prove: boolean): Promise<number> {
 
   results.push(await step('K2 class tokens', () => check(K2_CHECK, only, K2_LINES, false)));
   if (prove) results.push(await step('K2 fail proofs', () => check(K2_CHECK, ['--prove', ...only], K2_LINES, true)));
+
+  // A component with no class token has nothing to break, so the check's own exit code is the proof.
+  results.push(await step('K6 class fidelity', () => check(K6_CHECK, only, K6_LINES, false)));
+  if (prove) results.push(await step('K6 fail proofs', () => check(K6_CHECK, ['--prove', ...only], K6_LINES, false)));
 
   results.push(
     await step(`K3 and K4 rules, and the specs of ${folder}`, () => {
@@ -675,6 +689,8 @@ async function verifyAll(prove: boolean, expectAll: boolean): Promise<number> {
   if (prove) results.push(await step('K1 fail proofs', () => check(K1_CHECK, ['--prove'], K1_LINES, true)));
   results.push(await step('K2 class tokens', () => check(K2_CHECK, [], K2_LINES, false)));
   if (prove) results.push(await step('K2 fail proofs', () => check(K2_CHECK, ['--prove'], K2_LINES, true)));
+  results.push(await step('K6 class fidelity', () => check(K6_CHECK, [], K6_LINES, false)));
+  if (prove) results.push(await step('K6 fail proofs', () => check(K6_CHECK, ['--prove'], K6_LINES, true)));
 
   results.push(
     await step('K3 and K4 rules, and every registry spec', () => {

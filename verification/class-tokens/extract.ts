@@ -578,3 +578,99 @@ export function extract(path: string, read: Read): Extracted {
     loose: reader.loose(source, skip),
   };
 }
+
+/** The class tokens one part of a file reaches, for K6. K2 does not use this. */
+export interface Unit {
+  /** The class name of a part, the const name of a cva function, or where a token outside both is written. */
+  readonly name: string;
+  readonly kind: 'part' | 'cva' | 'loose';
+  /**
+   * A part and a loose unit have one segment, `''`. A cva function has `base`, one `axis=value` per
+   * variant value, and `compound`. A token that two parts reach through a shared const is in both.
+   */
+  readonly segments: Readonly<Record<string, readonly Token[]>>;
+}
+
+/**
+ * Every class token of one `.ts` source file, grouped by the part that reaches it. Each part is
+ * read on its own, so a const that three parts name gives its tokens to all three. `extract` reads
+ * the same tokens once each, and K2 keeps using that.
+ */
+export function extractUnits(path: string, read: Read): Unit[] {
+  const text = read(path);
+  if (text === undefined) throw new Error(`${path} does not exist.`);
+  const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+  const units: Unit[] = [];
+  const tokensOf = (walk: (reader: Reader) => void): Token[] => {
+    const reader = new Reader(path, text, read);
+    walk(reader);
+    return reader.tokens;
+  };
+  const calls = (reader: Reader, node: ts.Node): void => {
+    if (ts.isCallExpression(node)) {
+      const callee = node.expression.getText();
+      if (CLASS_FUNCTIONS.has(callee) || callee === 'cva') return reader.collect(node);
+    }
+    node.forEachChild((child) => calls(reader, child));
+  };
+  const nameOf = (node: ts.PropertyName) => (isString(node) || ts.isIdentifier(node) ? node.text : node.getText());
+
+  for (const statement of source.statements) {
+    if (ts.isClassDeclaration(statement) && statement.name) {
+      const tokens = tokensOf((reader) => {
+        for (const decorator of ts.getDecorators(statement) ?? []) {
+          const call = decorator.expression;
+          if (!ts.isCallExpression(call) || !['Component', 'Directive'].includes(call.expression.getText())) continue;
+          const config = call.arguments[0];
+          if (config && ts.isObjectLiteralExpression(config)) reader.decorator(config, statement, new Set());
+        }
+        for (const member of statement.members) calls(reader, member);
+      });
+      units.push({ name: statement.name.text, kind: 'part', segments: { '': tokens } });
+    }
+    if (!ts.isVariableStatement(statement)) continue;
+    for (const declaration of statement.declarationList.declarations) {
+      const init = declaration.initializer;
+      if (!ts.isIdentifier(declaration.name) || !init || !ts.isCallExpression(init) || init.expression.getText() !== 'cva') continue;
+      const [base, config] = init.arguments;
+      const segments: Record<string, Token[]> = { base: base ? tokensOf((reader) => reader.collect(base)) : [] };
+      if (config && ts.isObjectLiteralExpression(config)) {
+        for (const member of config.properties) {
+          if (!ts.isPropertyAssignment(member)) continue;
+          const key = member.name.getText();
+          const value = member.initializer;
+          if (key === 'variants' && ts.isObjectLiteralExpression(value)) {
+            for (const axis of value.properties) {
+              if (!ts.isPropertyAssignment(axis) || !ts.isObjectLiteralExpression(axis.initializer)) continue;
+              for (const entry of axis.initializer.properties) {
+                if (!ts.isPropertyAssignment(entry)) continue;
+                segments[`${nameOf(axis.name)}=${nameOf(entry.name)}`] = tokensOf((reader) => reader.collect(entry.initializer));
+              }
+            }
+          } else if (key === 'compoundVariants' && ts.isArrayLiteralExpression(value)) {
+            segments['compound'] = tokensOf((reader) => {
+              for (const entry of value.elements) {
+                if (!ts.isObjectLiteralExpression(entry)) continue;
+                for (const field of entry.properties) {
+                  if (ts.isPropertyAssignment(field) && /^(class|className)$/.test(field.name.getText())) reader.collect(field.initializer);
+                }
+              }
+            });
+          }
+        }
+      }
+      units.push({ name: declaration.name.text, kind: 'cva', segments });
+    }
+  }
+
+  // What no part and no cva function reaches is still a class position of the file.
+  const key = (token: Token) => `${token.file}:${token.start >= 0 ? token.start : `${token.line}:${token.token}`}`;
+  const reached = new Set(units.flatMap((unit) => Object.values(unit.segments).flat()).map(key));
+  const loose = new Map<string, Token[]>();
+  for (const token of extract(path, read).tokens) {
+    if (reached.has(key(token))) continue;
+    loose.set(token.where, [...(loose.get(token.where) ?? []), token]);
+  }
+  for (const [where, tokens] of loose) units.push({ name: where, kind: 'loose', segments: { '': tokens } });
+  return units;
+}

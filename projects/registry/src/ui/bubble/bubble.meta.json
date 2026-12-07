@@ -9,24 +9,71 @@
   ],
   "classDifferences": [
     {
-      "shadcn": "No class of its own: a content rendered as a button keeps data-slot=\"bubble-content\"",
-      "t0": "group-data-[variant=<variant>]/bubble:data-[slot=button]:<class> on the BubbleContent, one set per variant",
-      "reason": "A content that is also a ui-sdk Button has data-slot=\"button\", so the Bubble's *:data-[slot=bubble-content]: classes miss it. The content repeats the colors of each variant for that case"
+      "part": "BubbleContent",
+      "shadcn": [],
+      "t0": [
+        "[button,a]:duration-motion-effects",
+        "[button,a]:ease-motion-effects"
+      ],
+      "reason": "House motion convention: durations and easings come from the motion tokens"
     },
     {
-      "shadcn": "text-destructive",
-      "t0": "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
+      "part": "bubbleVariants",
+      "variant": "variant=destructive",
+      "shadcn": [
+        "*:data-[slot=bubble-content]:text-destructive"
+      ],
+      "t0": [
+        "*:data-[slot=bubble-content]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+      ],
       "reason": "K1: plain --destructive on the destructive tint is 3.99:1 at worst in light mode and below 4.5:1 in all 126 built-in palettes, so 20% of --foreground is mixed in, as Badge and Button do"
     },
     {
-      "shadcn": "dark:hover:bg-destructive/30",
-      "t0": "dark:hover:bg-destructive/25",
+      "part": "bubbleVariants",
+      "variant": "variant=destructive",
+      "shadcn": [
+        "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/30"
+      ],
+      "t0": [
+        "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/25"
+      ],
       "reason": "K1: the destructive text on the /30 hover tint is 4.49:1 at worst in dark mode. Button uses /25 for the same reason"
     },
     {
-      "shadcn": "[button,a]:transition-colors",
-      "t0": "[button,a]:transition-colors [button,a]:duration-motion-effects [button,a]:ease-motion-effects",
-      "reason": "House motion convention: durations and easings come from the motion tokens"
+      "part": "BubbleContent",
+      "shadcn": [],
+      "t0": [
+        "dark:group-data-[variant=destructive]/bubble:data-[slot=button]:bg-destructive/20",
+        "dark:group-data-[variant=destructive]/bubble:data-[slot=button]:hover:bg-destructive/25",
+        "dark:group-data-[variant=ghost]/bubble:data-[slot=button]:hover:bg-muted/50",
+        "dark:group-data-[variant=outline]/bubble:data-[slot=button]:hover:bg-input/30",
+        "dark:group-data-[variant=tinted]/bubble:data-[slot=button]:bg-[oklch(from_var(--primary)_0.3_calc(c*0.4)_h)]",
+        "dark:group-data-[variant=tinted]/bubble:data-[slot=button]:hover:bg-[oklch(from_var(--primary)_0.35_calc(c*0.5)_h)]",
+        "group-data-[variant=default]/bubble:data-[slot=button]:bg-primary",
+        "group-data-[variant=default]/bubble:data-[slot=button]:hover:bg-primary/80",
+        "group-data-[variant=default]/bubble:data-[slot=button]:text-primary-foreground",
+        "group-data-[variant=destructive]/bubble:data-[slot=button]:bg-destructive/10",
+        "group-data-[variant=destructive]/bubble:data-[slot=button]:hover:bg-destructive/20",
+        "group-data-[variant=destructive]/bubble:data-[slot=button]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
+        "group-data-[variant=ghost]/bubble:data-[slot=button]:bg-transparent",
+        "group-data-[variant=ghost]/bubble:data-[slot=button]:hover:bg-muted",
+        "group-data-[variant=ghost]/bubble:data-[slot=button]:hover:text-foreground",
+        "group-data-[variant=ghost]/bubble:data-[slot=button]:p-0",
+        "group-data-[variant=ghost]/bubble:data-[slot=button]:rounded-none",
+        "group-data-[variant=muted]/bubble:data-[slot=button]:bg-muted",
+        "group-data-[variant=muted]/bubble:data-[slot=button]:hover:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)]",
+        "group-data-[variant=outline]/bubble:data-[slot=button]:bg-background",
+        "group-data-[variant=outline]/bubble:data-[slot=button]:border-border",
+        "group-data-[variant=outline]/bubble:data-[slot=button]:hover:bg-muted",
+        "group-data-[variant=outline]/bubble:data-[slot=button]:hover:text-foreground",
+        "group-data-[variant=secondary]/bubble:data-[slot=button]:bg-secondary",
+        "group-data-[variant=secondary]/bubble:data-[slot=button]:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]",
+        "group-data-[variant=secondary]/bubble:data-[slot=button]:text-secondary-foreground",
+        "group-data-[variant=tinted]/bubble:data-[slot=button]:bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)]",
+        "group-data-[variant=tinted]/bubble:data-[slot=button]:hover:bg-[oklch(from_var(--primary)_0.88_calc(c*0.5)_h)]",
+        "group-data-[variant=tinted]/bubble:data-[slot=button]:text-foreground"
+      ],
+      "reason": "A content that is also a ui-sdk Button has data-slot=\"button\", so the Bubble's *:data-[slot=bubble-content]: classes miss it. The content repeats the colors of each variant for that case"
     }
   ]
 }

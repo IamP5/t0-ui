@@ -9,8 +9,14 @@
   ],
   "classDifferences": [
     {
-      "shadcn": "`cn-rtl-flip`",
-      "t0": "`rtl:-scale-x-100`",
+      "part": [
+        "PaginationPrevious",
+        "PaginationNext"
+      ],
+      "shadcn": [],
+      "t0": [
+        "rtl:-scale-x-100"
+      ],
       "reason": "The same mirror of the previous and next chevrons in right to left, written as the utility. `cn-rtl-flip` is a hook that shadcn's CLI rewrites."
     }
   ]
