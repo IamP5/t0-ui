@@ -135,6 +135,8 @@ export interface ComponentClass {
   readonly decoratorStrings: readonly string[];
   /** The `data-slot` the class's own `host` sets, when it is a plain string there. */
   readonly slot: string | undefined;
+  /** Every entry of the class's own `host` whose value is a plain string. */
+  readonly host: ReadonlyMap<string, string>;
 }
 
 /** A name another project file exports, as an import statement brings it in. */
@@ -231,9 +233,9 @@ function collectStrings(node: ts.Node, into: string[]): void {
   node.forEachChild((child) => collectStrings(child, into));
 }
 
-/** The `data-slot` a decorator's `host` sets as a plain string. */
-function hostSlot(decorators: readonly ts.Decorator[]): string | undefined {
-  let slot: string | undefined;
+/** The entries of a decorator's `host` that are plain strings. */
+function hostOf(decorators: readonly ts.Decorator[]): Map<string, string> {
+  const host = new Map<string, string>();
   const visit = (node: ts.Node): void => {
     if (
       ts.isPropertyAssignment(node) &&
@@ -241,15 +243,35 @@ function hostSlot(decorators: readonly ts.Decorator[]): string | undefined {
       ts.isObjectLiteralExpression(node.initializer)
     ) {
       for (const prop of node.initializer.properties) {
-        if (ts.isPropertyAssignment(prop) && propertyName(prop.name) === 'data-slot')
-          slot = stringOf(prop.initializer);
+        const text = ts.isPropertyAssignment(prop) ? stringOf(prop.initializer) : undefined;
+        if (text !== undefined) host.set(propertyName((prop as ts.PropertyAssignment).name), text);
       }
       return;
     }
     node.forEachChild(visit);
   };
   decorators.forEach(visit);
-  return slot;
+  return host;
+}
+
+/**
+ * The cva axes of `member` that the class also writes on its host: `[attr.data-<axis>]` is bound
+ * to the same expression the cva call takes for `<axis>`. For such an axis the variant picked and
+ * the element's `data-<axis>` are one value, so a `data-[<axis>=…]:` class is decided by it.
+ */
+export function hostAxes(cls: ComponentClass, member: ts.Expression): Set<string> {
+  const plain = (text: string) => text.replace(/\bthis\./g, '').replace(/\s+/g, '');
+  const axes = new Set<string>();
+  const visit = (node: ts.Node): void => {
+    if (ts.isPropertyAssignment(node)) {
+      const axis = propertyName(node.name);
+      const bound = cls.host.get(`[attr.data-${axis}]`);
+      if (bound !== undefined && plain(bound) === plain(node.initializer.getText())) axes.add(axis);
+    }
+    node.forEachChild(visit);
+  };
+  visit(member);
+  return axes;
 }
 
 /**
@@ -317,11 +339,13 @@ export function readComponentFile(
         collectStrings(decorator, decoratorStrings);
         checkedByMember.add(decorator);
       }
+      const host = hostOf(decorators);
       classes.set(statement.name.text, {
         name: statement.name.text,
         members,
         decoratorStrings,
-        slot: hostSlot(decorators),
+        slot: host.get('data-slot'),
+        host,
       });
     }
   }

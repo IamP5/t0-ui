@@ -37,15 +37,16 @@ export const mutations: readonly Mutation[] = [
     name: "the tinted Bubble takes shadcn's relative color, which the check cannot read",
     file: FILE,
     find: "'group-data-[variant=tinted]/bubble:bg-[color-mix(in_oklab,var(--primary)_12%,var(--background))] ",
-    replace: "'group-data-[variant=tinted]/bubble:bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)] ",
+    replace:
+      "'group-data-[variant=tinted]/bubble:bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)] ",
     expect: 'OUT OF STEP',
   },
   {
-    name: "the default Bubble colors its content from the Bubble, as shadcn's `*:` classes do",
+    name: 'every Bubble draws the primary surface under its content, whatever its variant',
     file: FILE,
     find: 'data-[variant=ghost]:border-none',
     replace: 'data-[variant=ghost]:border-none *:data-[slot=bubble-content]:bg-primary',
-    expect: 'OUT OF STEP',
+    expect: 'NEW',
   },
 ];
 

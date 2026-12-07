@@ -50,6 +50,7 @@ import {
   alternatives,
   colorClasses,
   colorLiterals,
+  hostAxes,
   mentions,
   newReading,
   readComponentFile,
@@ -90,12 +91,55 @@ const targets = (variant: string) =>
 const exempt = (cls: ColorClass) => cls.variants.some((v) => v.includes('disabled'));
 const isIcon = (target: string) => /svg|icon/.test(target);
 
+/**
+ * A class a parent writes for a child it names by `data-slot`: `*:data-[slot=x]:bg-…`, or
+ * `[&>[data-slot=x]:hover]:bg-…` with pseudo-classes after the slot.
+ */
+interface ChildSelector {
+  readonly slot: string;
+  /** The variants before the selector, which are states of the parent. */
+  readonly pre: readonly string[];
+  /** The pseudo-classes after the slot, such as `:is(button,a):hover`. A state of the child. */
+  readonly cond: string;
+}
+
+const STAR_SLOT = /^data-\[slot=([\w-]+)\]$/;
+const CHILD_SLOT = /^\[&>\[data-slot=([\w-]+)\]((?::[\w-]+(?:\([^()[\]]*\))?)*)\]$/;
+
+/**
+ * How `cls` names a child by its `data-slot`. `unread` is a class that mentions a slot in a form
+ * the check does not place, which the caller must report. Undefined is any other class.
+ */
+function childSelector(cls: ColorClass): ChildSelector | 'unread' | undefined {
+  const at = cls.variants.findIndex(targets);
+  if (at === -1) return undefined;
+  const rest = cls.variants.slice(at);
+  // An icon is not text. The caller lists it as not measured.
+  if (isIcon(rest.join(':'))) return undefined;
+  const pre = cls.variants.slice(0, at);
+  const star = rest.length === 2 && rest[0] === '*' ? STAR_SLOT.exec(rest[1]!) : null;
+  if (star) return { slot: star[1]!, pre, cond: '' };
+  const child = rest.length === 1 ? CHILD_SLOT.exec(rest[0]!) : null;
+  if (child) return { slot: child[1]!, pre, cond: child[2]! };
+  return /data-slot|data-\[slot/.test(rest.join(':')) ? 'unread' : undefined;
+}
+
+/** A class the part above writes for this part, with how it names it. */
+interface Given {
+  readonly cls: ColorClass;
+  readonly selector: ChildSelector;
+}
+
 interface Chosen {
   readonly part: Part;
   /** The part's `data-slot`: the fragment's `slot`, or the one its own `host` sets. */
   readonly slot: string | undefined;
   readonly choice: Choice;
   readonly under: readonly { readonly when: string; readonly choice: Choice }[];
+  /** `data-<axis>` values the host writes from the cva variant picked, such as variant -> ghost. */
+  readonly axes: ReadonlyMap<string, string>;
+  /** Color classes the part above writes for this part's `data-slot`. */
+  readonly given: readonly Given[];
 }
 
 // ---- Pseudo-elements ---------------------------------------------------------------------
@@ -147,11 +191,17 @@ function atomOf(
   index: number,
   chain: readonly Chosen[],
 ): { readonly atom: Atom; readonly holds?: boolean } {
+  // `data-[variant=x]:` on a part whose host writes `data-variant` from the cva variant picked.
+  const decided = (j: number, inner: string): { readonly holds?: boolean } => {
+    const data = /^data-\[([\w-]+)=([\w-]+)\]$/.exec(inner);
+    const value = data ? chain[j]!.axes.get(data[1]!) : undefined;
+    return value === undefined ? {} : { holds: value === data![2] };
+  };
   const group = /^group-(.+)\/([\w-]+)$/.exec(variant);
   if (group) {
     for (let j = index - 1; j >= 0; j--) {
       if (chain[j]!.choice.raw.split(/\s+/).includes(`group/${group[2]}`))
-        return { atom: `${j}:${group[1]}` };
+        return { atom: `${j}:${group[1]}`, ...decided(j, group[1]!) };
     }
   }
   const inSlot = IN_SLOT.exec(variant);
@@ -164,13 +214,15 @@ function atomOf(
       );
     return { atom: `${index}:${variant}`, holds: above.some((c) => c.slot === inSlot[1]) };
   }
-  return { atom: `${index}:${variant}` };
+  return { atom: `${index}:${variant}`, ...decided(index, variant) };
 }
 
 interface Candidate {
   readonly cls: ColorClass;
   readonly atoms: readonly Atom[];
   readonly dark: boolean;
+  /** States that turn the class off: another `data-slot` on a part named by its slot. */
+  readonly unless?: readonly Atom[];
 }
 
 /**
@@ -184,7 +236,10 @@ function winners(
   mode: ThemeMode,
 ): ColorClass[] {
   const active = candidates.filter(
-    (c) => (!c.dark || mode === 'dark') && c.atoms.every((a) => state.has(a)),
+    (c) =>
+      (!c.dark || mode === 'dark') &&
+      c.atoms.every((a) => state.has(a)) &&
+      !c.unless?.some((a) => state.has(a)),
   );
   const key = (c: Candidate) => [...c.atoms, ...(c.dark ? ['dark'] : [])];
   const beats = (x: Candidate, y: Candidate) => {
@@ -525,7 +580,11 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
   ): void {
     const leafIndex = chain.length - 1;
     const leaf = chain[leafIndex]!;
-    const where = describe(leaf);
+    // A part that takes its colors from the part above reads differently for each variant of it.
+    const giver = leaf.given.length > 0 ? chain[leafIndex - 1] : undefined;
+    const where = giver?.choice.label
+      ? `${describe(leaf)} in ${giver.part.cls} [${giver.choice.label}]`
+      : describe(leaf);
 
     /** States the chain decides, which hold in every state tried. */
     const held = new Set<Atom>();
@@ -547,17 +606,52 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
         return [{ cls, atoms: atoms.map((a) => a.atom), dark: variantsOf(cls).includes('dark') }];
       });
 
+    /**
+     * The classes the part above writes for the part at `i`. Each has the state "is that child"
+     * on top of its own variants, so it beats a class of the part with no variant, as the
+     * selector's higher specificity does. Against a class with other variants both are measured.
+     * A `data-[slot=y]:` class of the part itself holds when the element has another slot, as a
+     * ui-sdk primitive on it can give it, and the selector then misses the element.
+     */
+    const given = (i: number, property: ColorClass['property']): Candidate[] =>
+      chain[i]!.given.flatMap(({ cls, selector }) => {
+        if (cls.property !== property) return [];
+        const pre = selector.pre.filter((v) => v !== 'dark').map((v) => atomOf(v, i - 1, chain));
+        if (pre.some((a) => a.holds === false)) return [];
+        for (const a of pre) if (a.holds) held.add(a.atom);
+        const child = `${i}:>[data-slot=${selector.slot}]`;
+        held.add(child);
+        const cond = selector.cond ? [`${i}:${selector.cond}`] : [];
+        const otherSlots = chain[i]!.choice.colors.flatMap((own) =>
+          own.variants.filter((v) => STAR_SLOT.test(v) && STAR_SLOT.exec(v)![1] !== selector.slot),
+        );
+        return [
+          {
+            cls,
+            atoms: [...pre.map((a) => a.atom), child, ...cond],
+            dark: selector.pre.includes('dark'),
+            unless: [...new Set(otherSlots)].map((v) => `${i}:${v}`),
+          },
+        ];
+      });
+
     const own = chain.map((c, i) => {
       const plain = c.choice.colors.filter((cls) => !exempt(cls) && !cls.variants.some(targets));
       return {
-        bg: candidates(
-          plain.filter((cls) => cls.property === 'bg'),
-          i,
-        ),
-        text: candidates(
-          plain.filter((cls) => cls.property === 'text'),
-          i,
-        ),
+        bg: [
+          ...candidates(
+            plain.filter((cls) => cls.property === 'bg'),
+            i,
+          ),
+          ...given(i, 'bg'),
+        ],
+        text: [
+          ...candidates(
+            plain.filter((cls) => cls.property === 'text'),
+            i,
+          ),
+          ...given(i, 'text'),
+        ],
         under: c.under.map((u) => ({
           when: `${i}:${u.when}`,
           bg: candidates(
@@ -574,6 +668,15 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
       const at = cls.variants.findIndex(targets);
       if (at === -1 || exempt(cls)) continue;
       const target = cls.variants.slice(at).join(':');
+      const selector = childSelector(cls);
+      if (selector === 'unread') {
+        problem(
+          `${where}: ${cls.raw} names a part by its data-slot in a form the check does not place. It reads *:data-[slot=x]: and [&>[data-slot=x]]:, with pseudo-classes after the slot.`,
+        );
+        continue;
+      }
+      // walk() hands the class to the child with that slot, which is measured with it.
+      if (selector) continue;
       if (isIcon(target)) {
         skippedIcons.add(`${where}: ${cls.raw}`);
         continue;
@@ -691,7 +794,32 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
           )
           .map((c) => ({ when: u.when, choice: c })),
       );
-      const chain = [...above, { part, slot: slotOf(part), choice, under }];
+      const slot = slotOf(part);
+      const source = lookup(join(UI_DIR, part.file)).classes.get(part.cls)!;
+      const written = hostAxes(source, source.members.get(part.member ?? 'classes')!);
+      const axes = new Map(
+        choice.label
+          .split(',')
+          .map((pair) => pair.split('=') as [string, string])
+          .filter(([axis]) => written.has(axis)),
+      );
+      // The classes this part writes for a child by its data-slot need that child in the model.
+      const below = (part.children ?? []).map(slotOf);
+      for (const cls of choice.colors) {
+        const selector = childSelector(cls);
+        if (selector && selector !== 'unread' && !exempt(cls) && !below.includes(selector.slot))
+          problem(
+            `model: ${part.file} ${part.cls} sets ${cls.raw} on a child with data-slot="${selector.slot}", and ${fragmentPath(owner)} places no part with that slot inside it, so the class is never measured. Add the part to its children there, with its \`slot\` if a ui-sdk primitive sets it.`,
+          );
+      }
+      const parent = above.at(-1);
+      const given = (parent?.choice.colors ?? []).flatMap((cls) => {
+        const selector = childSelector(cls);
+        return selector && selector !== 'unread' && !exempt(cls) && selector.slot === slot
+          ? [{ cls, selector }]
+          : [];
+      });
+      const chain = [...above, { part, slot, choice, under, axes, given }];
       measureChain(chain, containers, impossible);
       for (const child of part.children ?? []) walk(child, chain, containers, impossible);
     }

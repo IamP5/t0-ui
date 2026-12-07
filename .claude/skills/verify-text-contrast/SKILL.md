@@ -97,6 +97,8 @@ The line under the summary is about sync, not contrast. `Every covered source ma
 - `cannot tell whether in-data-[slot=x] … holds inside …, whose host sets no data-slot`: a part above gets its `data-slot` from a ui-sdk primitive, so the source does not show it. Give that part its `slot` in the fragment. Take the value from the component's K3 rule, which asserts it on the rendered element.
 - `gives … the slot "a", and its host sets data-slot="b"`: the fragment and the source disagree. Fix the one that is wrong.
 - `cannot read the opacity in …`: a `text-*` or `bg-*` utility with a slash whose first half is not a color the reader knows. A font size with a line height, such as `text-sm/relaxed`, is read as no color.
+- `sets … on a child with data-slot="x", and … places no part with that slot inside it`: a part writes a color for a child by `*:data-[slot=x]:` or `[&>[data-slot=x]]:`, and the fragment has no such child under it, so the class would never be measured. Add the child to that part's `children`, with its `slot` if a ui-sdk primitive sets it.
+- `names a part by its data-slot in a form the check does not place`: the class reaches a slot through `**:`, a descendant selector or a variant after the slot. Write it as `*:data-[slot=x]:` or `[&>[data-slot=x]:hover]:`, or put the class on the child.
 - `puts a background on the part's ::before, and the check cannot tell that it stays beside the text`: the message ends with the class that decides it. The check accepts a `before:` or `after:` background only on a hairline beside the text. See "Classes that color another element" below. A pseudo-element that draws a surface under the text is not modeled, so put that surface on the part or on an element of its own.
 - `cannot tell whether … sets a color`: a `text-*` or `bg-*` utility that is neither a color token nor on the non-color lists at the top of `source.ts`. If it is a typo in the component, that is a product bug to report. If it is a real utility, add it to the right list or teach `paintOf()` the color.
 - `findings/<name>.json has no model/<name>.ts`: a findings file was left behind. Delete it or restore the fragment.
@@ -133,10 +135,20 @@ A variant is a state the check tries both ways, with two exceptions that the par
 
 - `group-…/name:` is a state of the nearest part above whose classes hold `group/name`. With no such part it stays a state of the part itself.
 - `in-data-[slot=x]:` is on when a part above has `data-slot="x"` and off otherwise. A part's slot is the plain string its `host` sets, or the `slot` its fragment gives it.
+- `data-[variant=x]:`, alone or inside `group-…/name:`, is on for the cva variant `x` of that part and off for the others, when the part's `host` binds `[attr.data-variant]` to the same expression its cva call takes for `variant`. The same holds for any other axis name. Without that binding it stays a state the check tries both ways.
 
 `has-…:` and `not-…:` are states of the part itself. The check does not know that `not-data-[variant=destructive]:` and `data-[variant=destructive]:` exclude each other. List such a pair in `impossible` when it produces a pair no real state has.
 
 ## Classes that color another element
+
+A class a part writes for a child it names by `data-slot` is measured on that child, in the part's `children`, and not on the part. Two forms are read:
+
+| Written on the parent                            | Applies to                                                          |
+| ------------------------------------------------ | ------------------------------------------------------------------- |
+| `*:data-[slot=x]:bg-…`, `*:data-[slot=x]:text-…` | The child part with `data-slot="x"`                                 |
+| `[&>[data-slot=x]:is(button,a):hover]:bg-…`      | The same child. The pseudo-classes after the slot are a state of it |
+
+Variants before the selector, such as `dark:`, are states of the parent. The class beats a class of the child that has no variant, as the selector's specificity does. Against a class of the child with other variants the check measures both. A `data-[slot=y]:` class of the child itself is for an element whose slot a ui-sdk primitive replaced, so it and the parent's classes never apply together. A pair measured this way names both parts: `BubbleContent in Bubble [variant=tinted]`.
 
 A class with `before:` or `after:` colors a pseudo-element of the part. A text color there is measured on the part's surface. A background there is accepted only as a line beside the text, and it is accepted when all of these hold:
 
@@ -171,6 +183,7 @@ A class with `before:` or `after:` colors a pseudo-element of the part. A text c
    - A part an app can place anywhere takes `on: ANYWHERE`. A part that draws its own surface, such as a popup, takes `on: [PAGE]`. A part that lives inside another goes in that part's `children`.
    - A part that holds buttons lists `BUTTON` from `./button` in its `children`.
    - A part whose `data-slot` comes from a ui-sdk primitive takes `slot: '<value>'` when a part inside it has an `in-data-[slot=…]:` color class.
+   - A part that colors a child by `*:data-[slot=x]:` or `[&>[data-slot=x]]:` lists that child in its `children`. The check then measures the child once for each variant of the part.
    - Optional exports: `noText`, `templateNoText`, `impossible`. Their shapes are in `model.ts`.
    - A component that sets no `text-*` or `bg-*` color needs no fragment.
 
@@ -195,10 +208,13 @@ A check that has never failed proves nothing. Every break the check must catch i
 - Each fragment's `mutations` break that component's source. `--prove` reads the file, replaces `find` with `replace` in memory, and reruns `--only <name>` on the copy. No file on disk changes, so it is safe while other work is in progress.
 - `ENGINE_MUTATIONS` in `model.ts` break the palette guard in `packages/theme/src/theme/contrast.ts`. For these, `engine.ts` evaluates the theme package from source text in memory, and `--prove` first confirms that an unbroken copy measures exactly as the imported package does.
 - `READER_MUTATIONS` in `model.ts` rewrite a copy of `kbd/kbd.ts` to write a class in each shape the reader follows or refuses, and one copy of `tooltip/tooltip.ts`. A case can add a file that exists only for that run. Each runs the whole check. A shape the reader follows must give a `NEW` pair, and one it refuses must give `OUT OF STEP`. Add a case here whenever you teach the reader a shape.
+  The cases for a child named by its `data-slot` rewrite a copy of `alert/alert.ts`.
 - A mutation counts as caught only if the broken copy gives a `NEW` pair, or an `OUT OF STEP` message, that the unbroken source does not give.
 - `--prove` fails for a fragment with no mutation, for a `find` that does not occur exactly once, for a file none of the fragment's parts names, and for a break that changes nothing.
 
 The breaks cover: a lowered text opacity, a text token swapped for the accent, a dropped state class, a new part missing from the model, a class that is not a color token, a `noText` entry that excuses nothing, a weakened or narrowed palette guard, a class written in each shape in "What the reader follows", a class behind `in-data-[slot=…]:` that no root places in that slot, and a font size with a line height beside a color with an opacity.
+
+For a child named by its `data-slot` the breaks cover a text color and a background that are measured on the child, a hovered child, a slot no part of the model has, and a slot named at any depth.
 
 For a pseudo-element the breaks cover a hairline that is accepted, one stretched over the part with `absolute` and `inset-0`, one a negative margin pulls over the text, and one that is not one pixel thick.
 
@@ -237,19 +253,20 @@ The first run on 2026-12-06 found four causes. Three were fixed the same day. Th
 
 ## Coverage record and sync point
 
-| The check's part                                                       | Describes                                                                 | In                                                                                                                                   |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `colorClasses()`, `paintOf()` in `source.ts`                           | Tailwind color utilities and variants                                     | every class string in `projects/registry/src/ui/*/*.ts` except `*.spec.ts`                                                           |
-| `alternatives()`, `readComponentFile()` in `source.ts`                 | How a class member builds its string                                      | the same files: exported classes, their members, top-level consts, `cva` calls, and the project files they import a const from       |
-| `colorLiterals()` in `source.ts`                                       | Where a color class can be written at all                                 | every string literal in the same files and in the files outside `ui/` they import from                                               |
-| `atomOf()` in `check.ts`, `slot` in `model/<name>.ts`                  | Which variants the parts above decide                                     | Tailwind's `group-*/name` and `in-data-[slot=…]`; the `data-slot` a host or a ui-sdk primitive sets                                  |
-| `besideText()` in `check.ts`                                           | Whether a background on `::before` or `::after` is a line beside the text | Tailwind's `before:` and `after:` utilities on a flex container                                                                      |
-| `roots`, `noText`, `templateNoText`, `impossible` in `model/<name>.ts` | Which part holds text and sits in which                                   | the templates in `projects/registry/src/ui/<name>/` and `projects/docs/src/app/examples/<name>-demo.ts`                              |
-| `PAGE`, `CARD`, `POPOVER` in `model.ts`                                | The surface and inherited text of a container                             | the `body` rule in `themeToCss()` in `packages/theme/src/theme/compile.ts`; `Card`, `PopoverContent`, `DialogContent`, `MenuContent` |
-| `winners()` in `check.ts`                                              | The cascade between classes on one element                                | Tailwind v4 variant order; `cn()` in `projects/registry/src/lib/utils.ts`                                                            |
-| `themes()` in `check.ts`                                               | The compiled colors                                                       | `compileTheme()` in `compile.ts`, `guardContrast()` in `contrast.ts`, `PALETTES`, `BASE_COLORS`, `ACCENTS`, all called as real code  |
-| `color.ts`                                                             | Compositing and WCAG luminance                                            | `contrast.ts` (compared on every run) and the browser                                                                                |
-| `loadEngine()` in `engine.ts`                                          | The theme package, evaluated from source text for `--prove`               | `packages/theme/src/**/*.ts` (compared with the imported package on every `--prove`)                                                 |
+| The check's part                                                       | Describes                                                                           | In                                                                                                                                   |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `colorClasses()`, `paintOf()` in `source.ts`                           | Tailwind color utilities and variants                                               | every class string in `projects/registry/src/ui/*/*.ts` except `*.spec.ts`                                                           |
+| `alternatives()`, `readComponentFile()` in `source.ts`                 | How a class member builds its string                                                | the same files: exported classes, their members, top-level consts, `cva` calls, and the project files they import a const from       |
+| `colorLiterals()` in `source.ts`                                       | Where a color class can be written at all                                           | every string literal in the same files and in the files outside `ui/` they import from                                               |
+| `atomOf()` in `check.ts`, `slot` in `model/<name>.ts`                  | Which variants the parts above decide                                               | Tailwind's `group-*/name` and `in-data-[slot=…]`; the `data-slot` a host or a ui-sdk primitive sets                                  |
+| `childSelector()` in `check.ts`, `hostAxes()` in `source.ts`           | Which classes a parent writes for a child, and which `data-*` a cva variant decides | Tailwind's `*:` and `[&>…]:` variants; each part's `host` bindings                                                                   |
+| `besideText()` in `check.ts`                                           | Whether a background on `::before` or `::after` is a line beside the text           | Tailwind's `before:` and `after:` utilities on a flex container                                                                      |
+| `roots`, `noText`, `templateNoText`, `impossible` in `model/<name>.ts` | Which part holds text and sits in which                                             | the templates in `projects/registry/src/ui/<name>/` and `projects/docs/src/app/examples/<name>-demo.ts`                              |
+| `PAGE`, `CARD`, `POPOVER` in `model.ts`                                | The surface and inherited text of a container                                       | the `body` rule in `themeToCss()` in `packages/theme/src/theme/compile.ts`; `Card`, `PopoverContent`, `DialogContent`, `MenuContent` |
+| `winners()` in `check.ts`                                              | The cascade between classes on one element                                          | Tailwind v4 variant order; `cn()` in `projects/registry/src/lib/utils.ts`                                                            |
+| `themes()` in `check.ts`                                               | The compiled colors                                                                 | `compileTheme()` in `compile.ts`, `guardContrast()` in `contrast.ts`, `PALETTES`, `BASE_COLORS`, `ACCENTS`, all called as real code  |
+| `color.ts`                                                             | Compositing and WCAG luminance                                                      | `contrast.ts` (compared on every run) and the browser                                                                                |
+| `loadEngine()` in `engine.ts`                                          | The theme package, evaluated from source text for `--prove`                         | `packages/theme/src/**/*.ts` (compared with the imported package on every `--prove`)                                                 |
 
 **Sync point.** There is one per fragment, and no hash or commit in this file.
 

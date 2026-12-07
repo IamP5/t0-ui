@@ -229,6 +229,15 @@ const kbdReads = (
   expect,
 });
 
+/** Replaces the class the destructive Alert writes for its description with `cls`. */
+const alertChild = (name: string, cls: string, expect: Mutation['expect']): ReaderMutation => ({
+  name,
+  file: 'alert/alert.ts',
+  find: '*:data-[slot=alert-description]:text-destructive/90',
+  replace: cls,
+  expect,
+});
+
 export const READER_MUTATIONS: readonly ReaderMutation[] = [
   // Forms the reader follows. The class is measured, so the pair shows up as NEW.
   kbdReads('a top-level const built by cn()', `const probe = cn('${FAILS}');`, 'NEW'),
@@ -365,4 +374,36 @@ export const READER_MUTATIONS: readonly ReaderMutation[] = [
   kbdReads('a background on a ::before that is not one pixel thick', '', 'OUT OF STEP', {
     use: `'before:h-4 before:flex-1 before:bg-border'`,
   }),
+
+  // A class a parent writes for a child it names by `data-slot` is measured on that child.
+  alertChild(
+    'a text color on a child named by *:data-[slot=…]:',
+    '*:data-[slot=alert-description]:text-card',
+    'NEW',
+  ),
+  alertChild(
+    'a text color on a hovered child named by [&>[data-slot=…]:hover]:',
+    '[&>[data-slot=alert-description]:hover]:text-card',
+    'NEW',
+  ),
+  alertChild(
+    'a background on a child named by *:data-[slot=…]:',
+    '*:data-[slot=alert-description]:bg-destructive',
+    'NEW',
+  ),
+  alertChild(
+    'a class for a child slot that the model places no part for',
+    '*:data-[slot=alert-footer]:text-card',
+    'OUT OF STEP',
+  ),
+  alertChild(
+    'a class that names a slot at any depth with **:',
+    '**:data-[slot=alert-description]:text-card',
+    'OUT OF STEP',
+  ),
+  alertChild(
+    'a class that names a slot at any depth with [&_[data-slot=…]]:',
+    '[&_[data-slot=alert-description]]:text-card',
+    'OUT OF STEP',
+  ),
 ];
