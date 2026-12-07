@@ -27,11 +27,11 @@ const NAMES = [...TIPS.slice(0, 9).map(([, name]) => name), 'Disabled', 'Learn m
 const setup = async () => {
   const user = userEvent.setup();
   const view = await render(TooltipExample);
-  return { user, fixture: view.fixture };
+  return { user, fixture: view.fixture, container: view.container };
 };
 
 const shown = () => screen.queryAllByRole('tooltip').map((tooltip) => tooltip.textContent?.trim());
-const controls = () => [...document.querySelectorAll<HTMLElement>('button, a[href]')];
+const controls = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('button, a[href]')];
 
 // Tabs to the element, as a person on a keyboard would. A focus from code opens no tooltip.
 const focusWithKeys = async (user: ReturnType<typeof userEvent.setup>, element: HTMLElement) => {
@@ -42,8 +42,8 @@ const focusWithKeys = async (user: ReturnType<typeof userEvent.setup>, element: 
 
 describe('TooltipExample', () => {
   it('renders seven titled frames, twelve controls with names of their own, and no tooltip', async () => {
-    await setup();
-    expect([...document.querySelectorAll('[data-slot="example"] > div:first-child')].map((title) => title.textContent)).toEqual([
+    const { container } = await setup();
+    expect([...container.querySelectorAll('[data-slot="example"] > div:first-child')].map((title) => title.textContent)).toEqual([
       'Basic',
       'Sides',
       'With Icon',
@@ -52,10 +52,10 @@ describe('TooltipExample', () => {
       'On Link',
       'Formatted Content',
     ]);
-    expect(controls().map((control) => control.getAttribute('aria-label') ?? control.textContent?.trim())).toEqual(NAMES);
-    for (const [index, control] of controls().entries()) expect(control).toHaveAccessibleName(NAMES[index]);
+    expect(controls(container).map((control) => control.getAttribute('aria-label') ?? control.textContent?.trim())).toEqual(NAMES);
+    for (const [index, control] of controls(container).entries()) expect(control).toHaveAccessibleName(NAMES[index]);
     // The two triggers shadcn names "Show Tooltip" keep that text and take a name of their own.
-    expect(controls().filter((control) => control.textContent?.trim() === 'Show Tooltip')).toHaveLength(2);
+    expect(controls(container).filter((control) => control.textContent?.trim() === 'Show Tooltip')).toHaveLength(2);
     for (const side of SIDES) expect(screen.getByRole('button', { name: side })).toHaveClass('capitalize');
     expect(shown()).toEqual([]);
   });

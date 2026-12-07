@@ -30,7 +30,7 @@ const pickerOpens = () => {
 
 describe('CoverArt', () => {
   it('shows the label, the empty artwork square, the upload button and the requirements', async () => {
-    await render(CoverArt);
+    const { container } = await render(CoverArt);
     const square = screen.getByRole('button', { name: 'Cover Art' });
     expect(square.closest('[data-slot="item"]')).toHaveAttribute('data-variant', 'outline');
     expect(square.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
@@ -39,7 +39,7 @@ describe('CoverArt', () => {
     const upload = screen.getByRole('button', { name: 'Upload Artwork' });
     expect(upload).toHaveAttribute('data-variant', 'secondary');
     expect(upload).toHaveClass('w-full');
-    const description = document.querySelector('[data-slot="card-description"]');
+    const description = container.querySelector('[data-slot="card-description"]');
     expect(text(description)).toBe('Minimum 3000 × 3000px JPEG or PNG only');
     expect(description?.querySelector('br')).not.toBeNull();
     expect(fileInput()).toHaveAttribute('accept', 'image/jpeg,image/png');

@@ -10,7 +10,7 @@ const text = (element: Element | null | undefined) => element?.textContent?.repl
 
 describe('AlbumCard', () => {
   it('shows the cover with its price badge, the title, the release date and the two figures', async () => {
-    await render(AlbumCard);
+    const { container } = await render(AlbumCard);
     const cover = screen.getByRole('img', { name: 'Synthetic Horizons EP cover art' });
     expect(cover).toHaveAttribute(
       'src',
@@ -19,10 +19,10 @@ describe('AlbumCard', () => {
     const badge = screen.getByText('$26,033.79');
     expect(badge).toHaveAttribute('data-slot', 'badge');
     expect(badge.parentElement).toBe(cover.parentElement);
-    expect(text(document.querySelector('[data-slot="card-title"]'))).toBe('Synthetic Horizons EP');
-    expect(text(document.querySelector('[data-slot="card-description"]'))).toBe('Released Aug 14, 2023');
-    expect(document.querySelector('[data-slot="card-footer"] > [data-slot="separator"]')).not.toBeNull();
-    const figures = [...document.querySelectorAll('[data-slot="card-footer"] .grid > div')].map((figure) =>
+    expect(text(container.querySelector('[data-slot="card-title"]'))).toBe('Synthetic Horizons EP');
+    expect(text(container.querySelector('[data-slot="card-description"]'))).toBe('Released Aug 14, 2023');
+    expect(container.querySelector('[data-slot="card-footer"] > [data-slot="separator"]')).not.toBeNull();
+    const figures = [...container.querySelectorAll('[data-slot="card-footer"] .grid > div')].map((figure) =>
       [...figure.children].map(text),
     );
     expect(figures).toEqual([

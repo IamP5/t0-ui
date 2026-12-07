@@ -10,9 +10,9 @@ const text = (element: Element | null | undefined) => element?.textContent?.repl
 
 describe('ActivateAgentDialog', () => {
   it('shows the title, the terms with two links, three features, the credit note and two buttons', async () => {
-    await render(ActivateAgentDialog);
+    const { container } = await render(ActivateAgentDialog);
     expect(screen.getByText('Ship faster & safer with Vercel Agent')).toBeVisible();
-    expect(text(document.querySelector('[data-slot="card-description"]'))).toBe(
+    expect(text(container.querySelector('[data-slot="card-description"]'))).toBe(
       "Your use is subject to Vercel's Public Beta Agreement and AI Product Terms.",
     );
     expect(screen.getAllByRole('link').map((link) => [text(link), link.getAttribute('href')])).toEqual([
@@ -20,7 +20,7 @@ describe('ActivateAgentDialog', () => {
       ['AI Product Terms', '#'],
     ]);
 
-    const titles = [...document.querySelectorAll('[data-slot="item-title"]')];
+    const titles = [...container.querySelectorAll('[data-slot="item-title"]')];
     expect(titles.map(text)).toEqual([
       'Code reviews with full codebase context to catch hard-to-find bugs.',
       'Code suggestions validated in sandboxes before you merge.',
@@ -36,7 +36,7 @@ describe('ActivateAgentDialog', () => {
       undefined,
       'Requires Observability Plus',
     ]);
-    expect(document.querySelectorAll('[data-slot="item-media"] svg[aria-hidden="true"]')).toHaveLength(3);
+    expect(container.querySelectorAll('[data-slot="item-media"] svg[aria-hidden="true"]')).toHaveLength(3);
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Pro teams get $100 in Vercel Agent trial credit for 2 weeks after activation.',

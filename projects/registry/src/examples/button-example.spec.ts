@@ -36,16 +36,16 @@ describe('ButtonExample', () => {
   });
 
   it('gives every control a name that no other control has', async () => {
-    await render(ButtonExample);
-    const names = controls(document.body).map(name);
+    const { container } = await render(ButtonExample);
+    const names = controls(container).map(name);
     const matrix = KINDS.flatMap((kind) => SIZES.flatMap((size) => VARIANTS.map((variant) => `${variant}, ${size}, ${kind}`)));
     expect(names).toEqual([...matrix, 'Cancel', 'Submit', 'Delete', 'Next', 'Link, anchor']);
     expect(new Set(names).size).toBe(125);
-    for (const control of controls(document.body)) expect(control).toHaveAccessibleName(name(control));
+    for (const control of controls(container)) expect(control).toHaveAccessibleName(name(control));
   });
 
   it('draws each size and variant, marks the invalid frame, and hides every icon from the name', async () => {
-    await render(ButtonExample);
+    const { container } = await render(ButtonExample);
     const sized = (title: string) => controls(frame(title)).map((control) => `${control.dataset['size']} ${control.dataset['variant']}`);
     const variants = VARIANTS.map((variant) => variant.toLowerCase());
     const product = (sizes: string[]) => sizes.flatMap((size) => variants.map((variant) => `${size} ${variant}`));
@@ -53,11 +53,11 @@ describe('ButtonExample', () => {
     expect(sized('Icon Only')).toEqual(product(['icon-xs', 'icon-sm', 'icon', 'icon-lg']));
     expect(sized('Examples')).toEqual(['default outline', 'default default', 'default destructive', 'icon default', 'default default']);
 
-    for (const control of controls(document.body)) {
+    for (const control of controls(container)) {
       expect(control.getAttribute('aria-invalid')).toBe(frame('Invalid States').contains(control) ? 'true' : null);
       expect(control).not.toHaveAttribute('aria-disabled');
     }
-    const icons = [...document.querySelectorAll('svg')];
+    const icons = [...container.querySelectorAll('svg')];
     expect(icons).toHaveLength(24 * 3 + 2);
     for (const icon of icons) expect(icon).toHaveAttribute('aria-hidden', 'true');
     // shadcn's one icon with no data-icon, kept as it is.
@@ -69,14 +69,14 @@ describe('ButtonExample', () => {
   // A snapshot lists 100 components and then says how many more `query` can find. K5 reads the
   // snapshot, so every name is also asked of the bridge here, with a query and a refused press.
   it('passes K5: an agent finds every control by a name that means it alone', { timeout: TIMEOUT_MS }, async () => {
-    const { fixture } = await render(ButtonExample);
+    const { fixture, container } = await render(ButtonExample);
     const result = await checkAgentReady(bridge, fixture, 'button-example');
     expect(result.failures).toEqual([]);
     expect(result.entries).toBe(125);
     expect(result.probes).toBeGreaterThanOrEqual(100);
     expect(result.natives).toBe(125);
 
-    for (const label of controls(document.body).map(name)) {
+    for (const label of controls(container).map(name)) {
       const found = await bridge.agent.query({ text: label });
       const matches = 'error' in found ? [] : found.filter((entry) => !entry.offPage && entry.component !== 'more');
       expect(matches.map((entry) => entry.label), `"${label}" must name one control`).toEqual([label]);
@@ -102,7 +102,7 @@ describe('ButtonExample', () => {
   });
 
   it('puts every control in the tab order, from the first button to the link', async () => {
-    await render(ButtonExample);
+    const { container } = await render(ButtonExample);
     const user = userEvent.setup();
     await user.tab();
     expect(screen.getByRole('button', { name: 'Default, xs, text only' })).toHaveFocus();
@@ -111,7 +111,7 @@ describe('ButtonExample', () => {
     await user.tab({ shift: true });
     await user.tab({ shift: true });
     expect(document.body).toHaveFocus();
-    for (const control of controls(document.body)) {
+    for (const control of controls(container)) {
       expect(control).not.toHaveAttribute('tabindex', '-1');
       expect(control).not.toBeDisabled();
     }
