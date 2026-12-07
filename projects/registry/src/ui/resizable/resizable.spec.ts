@@ -244,4 +244,16 @@ describe('Resizable', () => {
     await agent.act({ steps: [{ ref: 'Resize files', action: 'setLayout', args: [[20, 80]] }] });
     expect(handle).toHaveAttribute('aria-valuenow', '45');
   });
+
+  it.for([
+    ['its one handle', '', ['Resize a'], 'Resize a'],
+    ['nothing when it has two handles', '', ['Resize a', 'Resize b'], undefined],
+    ['its own aria-label when it has two handles', 'aria-label="Notes"', ['Resize a', 'Resize b'], 'Notes'],
+    ['its own aria-label before its one handle', 'aria-label="Notes"', ['Resize a'], 'Notes'],
+  ] as const)('names the group for an agent by %s', async ([, group, handles, label]) => {
+    const rest = handles.map((name) => `<div t0ResizableHandle aria-label="${name}"></div><div t0ResizablePanel>Next</div>`);
+    await render(`<div t0Resizable ${group}><div t0ResizablePanel>First</div>${rest.join('')}</div>`, { imports });
+    const entries = agent.snapshot().filter((entry) => !entry.offPage && !summaries.includes(entry.component));
+    expect(entries.map((entry) => [entry.component, entry.label])).toEqual([['resizable', label]]);
+  });
 });

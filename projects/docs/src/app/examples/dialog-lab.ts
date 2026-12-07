@@ -10,6 +10,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog/dialog';
+import { Field, FieldLabel } from '@/components/ui/field/field';
+import { Input } from '@/components/ui/input/input';
 
 @Component({
   selector: 'docs-dialog-lab',
@@ -23,6 +25,9 @@ import {
     DialogHeader,
     DialogTitle,
     DialogTrigger,
+    Field,
+    FieldLabel,
+    Input,
   ],
   template: `
     <ng-container t0Dialog>
@@ -33,10 +38,10 @@ import {
           <h2 t0DialogTitle>Rename project</h2>
           <p t0DialogDescription>The new name shows everywhere at once.</p>
         </div>
-        <label class="flex flex-col gap-1.5 text-sm">
-          Name
-          <input class="h-8 rounded-lg border bg-transparent px-2.5" value="Ada Lovelace" />
-        </label>
+        <div t0Field>
+          <label t0FieldLabel>Name</label>
+          <input t0Input value="Ada Lovelace" />
+        </div>
         <div t0DialogFooter>
           <button t0DialogClose variant="outline">Cancel</button>
           <button t0DialogClose value="save" variant="default">Save changes</button>
