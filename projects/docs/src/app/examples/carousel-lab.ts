@@ -13,7 +13,7 @@ import {
   selector: 'docs-carousel-lab',
   imports: [Card, CardContent, Carousel, CarouselItem, CarouselNext, CarouselPrevious, CarouselViewport],
   template: `
-    <div class="flex flex-col items-center gap-16 px-12 py-16">
+    <div class="flex flex-col items-center gap-16 px-12 py-16 contain-inline-size">
       <div t0Carousel aria-label="Three to a view" class="w-full max-w-sm">
         <div t0CarouselViewport>
           @for (slide of slides; track slide) {
@@ -33,12 +33,14 @@ import {
       </div>
 
       <div t0Carousel aria-label="Narrow gaps" class="w-full max-w-sm">
-        <div t0CarouselViewport contentClass="group-data-[orientation=horizontal]/carousel:-ml-1">
+        <div t0CarouselViewport class="group-data-[orientation=horizontal]/carousel:-ml-1 group-data-[orientation=horizontal]/carousel:pl-1" contentClass="group-data-[orientation=horizontal]/carousel:-ml-1">
           @for (slide of slides; track slide) {
             <div t0CarouselItem class="basis-1/2 group-data-[orientation=horizontal]/carousel:pl-1">
-              <div t0Card>
-                <div t0CardContent class="flex aspect-video items-center justify-center p-6">
-                  <span class="text-2xl font-semibold">{{ slide }}</span>
+              <div class="p-1">
+                <div t0Card>
+                  <div t0CardContent class="flex aspect-video items-center justify-center p-6">
+                    <span class="text-2xl font-semibold">{{ slide }}</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -52,9 +54,11 @@ import {
         <div t0CarouselViewport contentClass="h-[200px]">
           @for (slide of slides; track slide) {
             <div t0CarouselItem class="basis-1/2">
-              <div t0Card>
-                <div t0CardContent class="flex items-center justify-center p-6">
-                  <span class="text-3xl font-semibold">{{ slide }}</span>
+              <div class="p-1">
+                <div t0Card>
+                  <div t0CardContent class="flex items-center justify-center p-6">
+                    <span class="text-3xl font-semibold">{{ slide }}</span>
+                  </div>
                 </div>
               </div>
             </div>
