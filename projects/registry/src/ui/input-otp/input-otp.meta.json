@@ -49,9 +49,9 @@
       "reason": "On the slot, beside transition-all. House motion convention: durations and easings come from the motion tokens."
     },
     {
-      "shadcn": "`animate-caret-blink`, `duration-1000`",
-      "t0": "`animate-pulse`",
-      "reason": "On the caret line. animate-caret-blink comes from tw-animate-css, which is not installed, so the class would compile to nothing and the caret would not blink. duration-1000 sets a transition duration that an animation does not read, and the motion convention refuses a literal duration."
+      "shadcn": "`duration-1000`",
+      "t0": "none",
+      "reason": "On the caret line. duration-1000 sets a transition duration that the caret-blink animation does not read, and the motion convention refuses a literal duration."
     }
   ]
 }

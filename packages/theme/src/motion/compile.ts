@@ -273,6 +273,12 @@ const keyframes = [
   render('@keyframes motion-leave-move', [nest('to', `transform: ${fromTransform};`, `filter: ${fromBlur};`)]),
 ];
 
+// shadcn's input-otp caret, with the values of tw-animate-css 1.4.0. A level with no speed holds it lit.
+const caretBlink = [
+  render('@keyframes caret-blink', [nest('0%, 70%, 100%', 'opacity: 1;'), nest('20%, 50%', 'opacity: 0;')]),
+  render('@utility animate-caret-blink', [`animation: caret-blink ${speed('1.25s')} ease-out infinite;`]),
+];
+
 const globalKnobs = ['--motion-speed', '--motion-intensity', '--motion-movement'];
 
 /** Every variable a utility sets or reads per element. None of them inherit. */
@@ -373,6 +379,7 @@ export function compileMotion(
     render('@theme inline', decls(themeVars)),
     ...keyframes,
     ...Object.entries(motionUtilities).map(([name, def]) => render(`@utility ${name}`, def.body)),
+    ...caretBlink,
   ];
   return `${sections.join('\n\n')}\n`;
 }

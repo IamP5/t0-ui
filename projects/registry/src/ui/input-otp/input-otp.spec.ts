@@ -23,7 +23,7 @@ const box = (name = 'Code') => screen.getByRole<HTMLInputElement>('textbox', { n
 const slots = () => [...document.querySelectorAll('[data-slot="otp-input-slot"]')];
 const shown = () => slots().map((slot) => slot.textContent?.trim() ?? '');
 const active = () => slots().flatMap((slot, index) => (slot.hasAttribute('data-active') ? [index] : []));
-const carets = () => slots().flatMap((slot, index) => (slot.querySelector('.animate-pulse') ? [index] : []));
+const carets = () => slots().flatMap((slot, index) => (slot.querySelector('.animate-caret-blink') ? [index] : []));
 
 @Component({
   imports: [OTPInput, OTPInputGroup, OTPInputSlot, FormField],
