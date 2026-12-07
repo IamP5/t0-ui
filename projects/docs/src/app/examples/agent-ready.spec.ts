@@ -14,6 +14,14 @@ import { BreadcrumbPage } from '@/components/ui/breadcrumb/breadcrumb';
 import { Button } from '@/components/ui/button/button';
 import { Field as T0Field, FieldError, FieldLabel } from '@/components/ui/field/field';
 import { Input } from '@/components/ui/input/input';
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from '@/components/ui/navigation-menu/navigation-menu';
 import { OTPInput, OTPInputGroup, OTPInputSlot } from '@/components/ui/input-otp/input-otp';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select/native-select';
 import { agentEntries, checkAgentReady, probeBridge, shownParts, type AgentReady, type AgentReadyMeta } from '../../../../registry/testing/agent';
@@ -55,10 +63,10 @@ describe('K5 agent-ready', () => {
       summary:
         `K5 ${name}: ${demo.entries} entries of the bridge in the demo and ${lab?.entries ?? 0} in the lab, ` +
         `${demo.probes + (lab?.probes ?? 0)} steps sent by label, one for each action an entry offers and each refused before it ran, ` +
-        `${demo.natives + (lab?.natives ?? 0)} native interactive elements, and ${demo.claimed + (lab?.claimed ?? 0)} other elements with a widget role or a place in the tab order. First render in jsdom. ` +
+        `${demo.natives + (lab?.natives ?? 0)} native interactive elements, and ${demo.claimed + (lab?.claimed ?? 0)} other elements with a widget role, a place in the tab order, a summary, contenteditable or a click listener. First render in jsdom. ` +
         (failures.length
           ? `${failures.length} failed.`
-          : 'Every entry has a name that means it alone, and every one of those elements is a ui-sdk part, one that ui-sdk renders itself, or the element of an entry that has a name and takes an action.'),
+          : 'Every entry has a name of its own that means it alone, and every one of those elements is a ui-sdk part, one that ui-sdk renders itself, or the element of an entry that has a name and takes an action.'),
       failures,
       parts: shownParts(demo, lab),
     });
@@ -89,7 +97,11 @@ describe('K5 agent-ready', () => {
 class Sound {}
 
 const broken = (template: string, imports: Type<unknown>[] = [Button, Input]): Type<unknown> =>
-  Component({ imports, template })(class {});
+  Component({ imports, template })(
+    class {
+      protected go(): void {}
+    },
+  );
 
 // ui-sdk's SliderThumb is a component whose own template renders the range input that takes focus.
 const SLIDER = [Slider, SliderControl, SliderThumb];
@@ -134,6 +146,31 @@ const Roles = broken(
    <div role="status">Saved</div>
    <div tabindex="-1">Panel</div>`,
   [UiButton, BreadcrumbPage],
+);
+
+// The navigation menu of navigation-menu-demo.ts, cut to one trigger and one link.
+const NAV = [NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger];
+const nav = (attributes: string) => `
+  <nav t0NavigationMenu ${attributes}>
+    <ul t0NavigationMenuList>
+      <li t0NavigationMenuItem>
+        <button t0NavigationMenuTrigger>Getting started</button>
+        <div t0NavigationMenuContent><a t0NavigationMenuLink href="/intro">Introduction</a></div>
+      </li>
+      <li t0NavigationMenuItem><a t0NavigationMenuLink href="/docs">Docs</a></li>
+    </ul>
+  </nav>
+`;
+const NamedNav = broken(nav('aria-label="Main"'), NAV);
+
+// Elements that listen for a click and are no hand-written control: a ui-sdk part, and a native
+// control that is one. A summary outside a details opens nothing, and contenteditable="false" takes no typing.
+const Clicks = broken(
+  `<button t0Button (click)="go()">Save</button>
+   <div uiButton (click)="go()">Open</div>
+   <summary>Totals</summary>
+   <p contenteditable="false">Fixed</p>`,
+  [Button, UiButton],
 );
 
 // An OTP input is secret, so the bridge shows its value as "[redacted]" and the rule has no value
@@ -197,6 +234,36 @@ const BREAKS: readonly (readonly [what: string, fixture: Type<unknown>, expected
     'a span in the tab order with no role',
     broken(`<button t0Button>Save</button> <span tabindex="0">Hint</span>`),
     /^page: <span> "Hint" takes focus with tabindex="0" and has no role and is not a ui-sdk part/,
+  ],
+  [
+    'p12, a div with a click listener and no role or tabindex',
+    broken(`<button t0Button>Save</button> <div (click)="go()" class="cursor-pointer">Click me</div>`),
+    /^page: <div> "Click me" listens for a click and is not a ui-sdk part/,
+  ],
+  [
+    'p13, a div a person types in through contenteditable',
+    broken(`<input t0Input aria-label="Title" /> <div contenteditable="true">Type</div>`),
+    /^page: <div> "Type" takes typing through contenteditable and is not a ui-sdk part/,
+  ],
+  [
+    'a div with a bare contenteditable attribute',
+    broken(`<div contenteditable>Type</div>`),
+    /^page: <div> "Type" takes typing through contenteditable and is not a ui-sdk part/,
+  ],
+  [
+    'p14, a native details with its summary',
+    broken(`<button t0Button>Save</button> <details><summary>More</summary>text</details>`),
+    /^page: <summary> "More" is a summary, which opens and closes its details, and is not a ui-sdk part/,
+  ],
+  [
+    'a click listener on an element with a role of structure',
+    broken(`<div role="group" (click)="go()">Row</div>`),
+    /^page: <div> "Row" listens for a click and is not a ui-sdk part/,
+  ],
+  [
+    'n10, a navigation menu with no aria-label, which the bridge names after text inside it',
+    broken(nav(''), NAV),
+    /^page: navigation-menu "Getting started" has no name of its own: its <nav> has no aria-label, aria-labelledby or label/,
   ],
   [
     'a select of our own primitive with no name',
@@ -293,6 +360,29 @@ describe('K5 fail proofs', () => {
     } finally {
       fixture.destroy();
     }
+  });
+
+  it('passes a navigation menu with a name of its own, and counts its links and trigger', async () => {
+    TestBed.resetTestingModule();
+    const fixture = TestBed.createComponent(NamedNav);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    try {
+      const menus = agentEntries(bridge.agent).filter((entry) => entry.component === 'navigation-menu');
+      expect(menus.map((entry) => [entry.label, (entry['items'] as { label: string }[]).map((item) => item.label)])).toEqual([
+        ['Main', ['Getting started']],
+      ]);
+      expect((await checkAgentReady(bridge, fixture, 'page')).failures).toEqual([]);
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('passes a click listener on a ui-sdk part, a summary outside a details and contenteditable="false"', async () => {
+    const result = await run(Clicks, 'page');
+    expect(result.failures).toEqual([]);
+    // The div with uiButton is counted for its role. The summary and the paragraph act as no control.
+    expect([result.natives, result.claimed]).toEqual([1, 1]);
   });
 
   it('passes a control whose value the bridge redacts, in a field that shows an error under the same label', async () => {

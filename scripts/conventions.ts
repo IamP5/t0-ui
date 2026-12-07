@@ -43,6 +43,8 @@ export const RULES = {
     'One ui-sdk part per element. The second one loses its data-slot and agents then see duplicate entries. To give a trigger the button look, compose ButtonStyle, not Button.',
   'forward-all':
     'Forward every input and output the ui-sdk directive declares, so nothing ui-sdk documents is lost on the t0 part.',
+  'declared-is-read':
+    'A part reads every input() it declares and emits every output(), in its own template, host bindings or class body, or another part of the file reads it from the part it injects, as `drawer.side()`. A declared input nobody reads is what a deleted template binding such as `[side]="side()"` leaves behind: the attribute still compiles on the t0 part and does nothing. Bind it on the element it is for, or delete the declaration.',
   'class-binding':
     "Classes go through one host binding: `readonly userClass = input<ClassValue>('', { alias: 'class' })`, `cn(base, this.userClass())`, and `host: { '[class]': 'classes()' }`. Style from the data-* and aria-* attributes ui-sdk sets, never from a `[class.x]` binding or a MutationObserver.",
   'signal-api':
@@ -117,6 +119,31 @@ interface Part {
   readonly template: string | undefined;
   readonly members: ReadonlySet<string>;
   readonly takesClass: boolean;
+  /** The `input()`, `model()` and `output()` members, and whether the part's own class body names each as `this.<name>`. */
+  readonly declared: readonly Declared[];
+}
+
+interface Declared {
+  readonly name: string;
+  readonly kind: 'input' | 'output';
+  readonly readInClass: boolean;
+}
+
+/** `input`, `input.required`, `model` and `model.required` declare an input, `output` an output. */
+function declaredKind(initializer: ts.Expression | undefined): Declared['kind'] | undefined {
+  if (!initializer || !ts.isCallExpression(initializer)) return undefined;
+  const callee = initializer.expression;
+  const name = ts.isPropertyAccessExpression(callee) && callee.name.text === 'required' ? callee.expression : callee;
+  if (!ts.isIdentifier(name)) return undefined;
+  if (name.text === 'input' || name.text === 'model') return 'input';
+  return name.text === 'output' ? 'output' : undefined;
+}
+
+/** The names a class body reads as `this.<name>`. */
+function readsOfThis(node: ts.Node, found = new Set<string>()): Set<string> {
+  if (ts.isPropertyAccessExpression(node) && node.expression.kind === ts.SyntaxKind.ThisKeyword) found.add(node.name.text);
+  ts.forEachChild(node, (child) => void readsOfThis(child, found));
+  return found;
 }
 
 function text(node: ts.Node | undefined): string | undefined {
@@ -209,9 +236,15 @@ function parse(file: SourceText) {
       }
 
       const members = new Set<string>();
+      const declared: Declared[] = [];
+      const read = readsOfThis(statement);
       let takesClass = false;
       for (const member of statement.members) {
         if (member.name) members.add(member.name.getText());
+        const kind = ts.isPropertyDeclaration(member) ? declaredKind(member.initializer) : undefined;
+        if (kind && member.name && ts.isIdentifier(member.name)) {
+          declared.push({ name: member.name.text, kind, readInClass: read.has(member.name.text) });
+        }
         if (ts.isPropertyDeclaration(member) && /alias:\s*['"]class['"]/.test(member.initializer?.getText() ?? '')) {
           takesClass = true;
         }
@@ -224,9 +257,11 @@ function parse(file: SourceText) {
         hostDirectives,
         host,
         providers: property(config, 'providers')?.getText() ?? '',
-        template: text(resolve(property(config, 'template'))),
+        // A template with a `${}` in it is still read as text, so a name in it counts.
+        template: text(resolve(property(config, 'template'))) ?? resolve(property(config, 'template'))?.getText(),
         members,
         takesClass,
+        declared,
       });
     }
   }
@@ -629,6 +664,22 @@ export function checkRegistrySource(
           report('trigger-style', `${part.name} has no classes and no ButtonStyle`);
         }
       }
+    }
+
+    // What Angular evaluates against the part: its template and the values of its host bindings.
+    const bound = [part.template ?? '', ...part.host.values()].join('\n');
+    for (const { name, kind, readInClass } of part.declared) {
+      if (readInClass) continue;
+      const use = kind === 'input' ? '\\s*\\(' : '\\.emit\\s*\\(';
+      if (new RegExp(`(?<![\\w.$-])${name}${use}`).test(bound)) continue;
+      // Another part of the file reads it from the part it injects, as `drawer.showSwipeHandle()`.
+      if (new RegExp(`(?<!\\bthis)\\.${name}${use}`).test(file.text)) continue;
+      report(
+        'declared-is-read',
+        kind === 'input'
+          ? `${part.name} declares the input ${name} and nothing reads it: no ${name}() in its template or host bindings, no this.${name} in its class`
+          : `${part.name} declares the output ${name} and nothing emits it: no ${name}.emit() in its template or host bindings, no this.${name} in its class`,
+      );
     }
 
     if (part.host.has('[class]') !== part.takesClass) {
