@@ -14,9 +14,12 @@ const docTitle: ResolveFn<string> = async (route) => {
   const segments = route.pathFromRoot.flatMap((part) => part.url).slice(1);
   return title(findDocLink(docSlug(segments))?.title ?? 'Docs');
 };
-const hasExample: CanMatchFn = async (_route, segments) => {
-  const { findExample } = await import('./examples');
-  return findExample(segments[0]?.path ?? '') !== undefined;
+// ExamplePage draws a component that has an example, and says so for a name nobody planned. A
+// component that meta.json plans and that has no example yet goes on to the "not written yet" page.
+const drawnByExamplePage: CanMatchFn = async (_route, segments) => {
+  const name = segments[0]?.path ?? '';
+  const [{ findExample }, { findDocLink }] = await Promise.all([import('./examples'), docsContent()]);
+  return findExample(name) !== undefined || findDocLink(`components/${name}`) === undefined;
 };
 
 export const routes: Routes = [
@@ -51,7 +54,7 @@ export const routes: Routes = [
               },
               {
                 path: ':name',
-                canMatch: [hasExample],
+                canMatch: [drawnByExamplePage],
                 title: docTitle,
                 loadComponent: () => import('./examples/example-page').then((m) => m.ExamplePage),
               },

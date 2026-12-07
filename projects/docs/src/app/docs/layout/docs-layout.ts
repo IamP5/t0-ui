@@ -1,10 +1,12 @@
-import { Component, input } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterOutlet } from '@angular/router';
 import { Sidebar, SidebarContent, SidebarProvider } from '@/components/ui/sidebar/sidebar';
 import type { DocSection } from '../content/types';
 import { DocsSidebar } from './docs-sidebar';
 
-// The frame of every /docs route: upstream's app/(app)/docs/layout.tsx. The route resolves `tree`.
+// The frame of every /docs route: upstream's app/(app)/docs/layout.tsx. The route resolves `tree`,
+// and this reads it from the route data, so it does not depend on the router binding inputs.
 @Component({
   selector: 'docs-layout',
   imports: [DocsSidebar, RouterOutlet, Sidebar, SidebarContent, SidebarProvider],
@@ -37,5 +39,6 @@ import { DocsSidebar } from './docs-sidebar';
   `,
 })
 export class DocsLayout {
-  readonly tree = input.required<readonly DocSection[]>();
+  readonly #data = toSignal(inject(ActivatedRoute).data, { requireSync: true });
+  protected readonly tree = computed(() => this.#data()['tree'] as readonly DocSection[]);
 }

@@ -3,9 +3,10 @@
 import '../../../testing/jsdom';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { checkAgentReady, probeBridge, type AgentReadyMeta } from '../../../../../registry/testing/agent';
+import { routes } from '../../app.routes';
 import { docsTree } from '../content';
 import type { DocPage as DocPageData } from '../content/types';
 import { DocsLayout } from './docs-layout';
@@ -57,21 +58,18 @@ class BarePage {
 async function open(url: string): Promise<{ harness: RouterTestingHarness; root: HTMLElement }> {
   TestBed.configureTestingModule({
     providers: [
-      provideRouter(
-        [
-          {
-            path: 'docs',
-            component: DocsLayout,
-            resolve: { tree: () => docsTree },
-            children: [
-              { path: 'fixture', component: FixturePage },
-              { path: 'bare', component: BarePage },
-              { path: '**', component: DocsPage },
-            ],
-          },
-        ],
-        withComponentInputBinding(),
-      ),
+      provideRouter([
+        {
+          path: 'docs',
+          component: DocsLayout,
+          resolve: { tree: () => docsTree },
+          children: [
+            { path: 'fixture', component: FixturePage },
+            { path: 'bare', component: BarePage },
+            { path: '**', component: DocsPage },
+          ],
+        },
+      ]),
     ],
   });
   const harness = await RouterTestingHarness.create(url);
@@ -207,5 +205,14 @@ describe('a docs route', () => {
     expect(frame(root)?.textContent).toContain('No docs page is at /docs/no/such-page.');
     expect(root.querySelector('[data-slot=docs] a')?.getAttribute('href')).toBe('/docs/installation');
     expect(root.querySelector('[data-docs-sidebar-content] a')).not.toBeNull();
+  });
+
+  it('sends a planned component that has no example yet to the not-written page, in the routes of the app', { timeout: TIMEOUT_MS }, async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const harness = await RouterTestingHarness.create('/docs/components/data-table');
+    const root = harness.fixture.nativeElement as HTMLElement;
+    await vi.waitFor(() => expect(text(root.querySelector('[data-slot=docs] h1'))).toBe('Data Table'));
+    expect(frame(root)?.textContent).toContain('This page is not written yet.');
+    expect(root.querySelector('[data-docs-sidebar-content] a[data-active][aria-label="Open the Data Table page"]')).not.toBeNull();
   });
 });
