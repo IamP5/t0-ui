@@ -52,7 +52,7 @@ describe('K5 agent-ready', () => {
           ? `${failures.length} failed.`
           : 'Every entry has a name that means it alone, and every native interactive element is a ui-sdk part.'),
       failures,
-      demoParts: shownParts(demo, lab),
+      parts: shownParts(demo, lab),
     });
 
     const found = failures.filter((failure) => !recorded.includes(failure));

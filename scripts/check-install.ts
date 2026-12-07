@@ -11,7 +11,8 @@ import postcss, { type AtRule, type Root, type Rule } from 'postcss';
 
 import { COLOR_TOKENS, DEFAULT_PRESET } from '../packages/theme/src';
 import { buildStaticRegistry } from './build-registry';
-import { APP_LAYOUT, SHADCN_VERSION, UI_DIR, themeCss, type CssTree } from './registry-manifest';
+import { dryBuild } from './registry-dry';
+import { APP_LAYOUT, SHADCN_VERSION, UI_DIR, themeCss, type CssTree, type Registry } from './registry-manifest';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WORK = process.env['T0_CHECK_DIR'] ?? join(tmpdir(), 't0-install-check');
@@ -142,11 +143,31 @@ function checkStylesheet(app: string): void {
   compareCss(sheet, expected.css);
 }
 
+/**
+ * The files of a component's folder that its registry item ships, read from the manifest itself.
+ * The manifest decides what is shipped, so this check cannot disagree with it: a spec and a
+ * `.meta.json` are in neither.
+ */
+function shippedFiles(registry: Registry, name: string): string[] {
+  const item = registry.items.find((entry) => entry.name === name && entry.type === 'registry:ui');
+  if (!item?.files?.length) throw new Error(`the registry has no ui item named "${name}" with files.`);
+  const dir = `${UI_DIR}/${name}/`;
+  return item.files.map((file) => {
+    if (!file.path.startsWith(dir)) throw new Error(`${name} ships ${file.path}, which is outside ${dir}.`);
+    return file.path.slice(dir.length);
+  });
+}
+
 function checkComponentFiles(app: string): void {
+  const registry = dryBuild(ROOT);
   for (const name of COMPONENTS) {
     const sourceDir = join(ROOT, UI_DIR, name);
-    for (const file of readdirSync(sourceDir).filter((f) => !f.endsWith('.spec.ts'))) {
-      const installed = join(app, 'src/app/components/ui', name, file);
+    const shipped = shippedFiles(registry, name);
+    const installedDir = join(app, 'src/app/components/ui', name);
+    const extra = existsSync(installedDir) ? readdirSync(installedDir).filter((file) => !shipped.includes(file)) : [];
+    check(extra.length === 0, `${name}/ holds only the files its registry item ships${extra.length ? `. Extra: ${extra.join(', ')}` : ''}`);
+    for (const file of shipped) {
+      const installed = join(installedDir, file);
       if (!existsSync(installed)) {
         check(false, `${name}/${file} is installed`);
         continue;
