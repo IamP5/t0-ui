@@ -6,9 +6,10 @@ import '../../testing/jsdom';
 import { Component, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Field, FieldControl } from '@ui-sdk/angular/field';
+import { Slider, SliderControl, SliderThumb } from '@ui-sdk/angular/slider';
 import { Button } from '@/components/ui/button/button';
 import { Input } from '@/components/ui/input/input';
-import { checkAgentReady, probeBridge, shownParts, type AgentReady, type AgentReadyMeta } from '../../../../registry/testing/agent';
+import { agentEntries, checkAgentReady, probeBridge, shownParts, type AgentReady, type AgentReadyMeta } from '../../../../registry/testing/agent';
 import { RECORDED } from '../../../../../verification/agent-ready/recorded';
 import { componentNames, examples } from './index';
 
@@ -83,6 +84,16 @@ class Sound {}
 const broken = (template: string, imports: Type<unknown>[] = [Button, Input]): Type<unknown> =>
   Component({ imports, template })(class {});
 
+// ui-sdk's SliderThumb is a component whose own template renders the range input that takes focus.
+const SLIDER = [Slider, SliderControl, SliderThumb];
+const sliderWith = (inside: string, beside: string) => `
+  <div uiSlider [defaultValue]="[40]">
+    <div uiSliderControl><div uiSliderThumb aria-label="Volume">${inside}</div></div>
+    ${beside}
+  </div>
+`;
+const OwnSlider = broken(sliderWith('', ''), SLIDER);
+
 const BREAKS: readonly (readonly [what: string, fixture: Type<unknown>, expected: RegExp])[] = [
   ['an unnamed control', broken(`<button t0Button></button>`), /^page: 1 button entry has no name/],
   [
@@ -101,6 +112,16 @@ const BREAKS: readonly (readonly [what: string, fixture: Type<unknown>, expected
     'a bare input that only carries FieldControl',
     broken(`<div uiField><input uiFieldControl aria-label="Email" /></div>`, [Field, FieldControl]),
     /^page: <input> "Email" is a plain input.*FieldControl alone/,
+  ],
+  [
+    'an input a component writes in its own template beside a ui-sdk part',
+    broken(sliderWith('', `<input type="range" aria-label="Balance" />`), SLIDER),
+    /^page: <input> "Balance" is a plain input/,
+  ],
+  [
+    'an input a component writes as the content of a ui-sdk component',
+    broken(sliderWith(`<input type="range" aria-label="Balance" />`, ''), SLIDER),
+    /^page: <input> "Balance" is a plain input/,
   ],
 ];
 
@@ -129,6 +150,25 @@ describe('K5 fail proofs', () => {
     const result = await run(Sound, 'page');
     expect(result.failures).toEqual([]);
     expect([result.entries, result.natives]).toEqual([2, 2]);
+  });
+
+  it('passes the input ui-sdk renders in its own template, which the bridge shows as a named entry', async () => {
+    TestBed.resetTestingModule();
+    const fixture = TestBed.createComponent(OwnSlider);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    try {
+      const inputs = [...(fixture.nativeElement as HTMLElement).querySelectorAll('input:not([type="hidden"])')];
+      expect(inputs.map((input) => [input.getAttribute('type'), input.getAttribute('aria-label')])).toEqual([['range', 'Volume']]);
+      const sliders = agentEntries(bridge.agent).filter((entry) => entry.component === 'slider');
+      expect(sliders.map((entry) => entry.label)).toEqual(['Volume']);
+      expect(sliders[0]!.actions).toContain('setValue');
+      const result = await checkAgentReady(bridge, fixture, 'page');
+      expect(result.failures).toEqual([]);
+      expect([result.entries, result.natives]).toEqual([1, 1]);
+    } finally {
+      fixture.destroy();
+    }
   });
 
   it.for(BREAKS)('catches a broken page: %s', async ([what, fixture, expected], { task }) => {

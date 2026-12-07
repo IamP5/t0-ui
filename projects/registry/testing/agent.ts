@@ -94,9 +94,12 @@ export function probeBridge(): ProbeBridge {
 const NATIVE_INTERACTIVE = 'button, a[href], input:not([type="hidden"]), select, textarea';
 const HIDDEN_FROM_AGENTS = '[aria-hidden="true"], [data-agent-hidden]';
 
-/** Every directive class `@ui-sdk/angular` exports. An element that carries one is a ui-sdk part. */
+/**
+ * Every directive and component class `@ui-sdk/angular` exports. An element that carries one is a
+ * ui-sdk part. A component, such as SliderThumb, has `ɵcmp` and no `ɵdir`.
+ */
 const UI_SDK_DIRECTIVES: ReadonlySet<unknown> = new Set(
-  Object.values(uiSdk).filter((value) => typeof value === 'function' && 'ɵdir' in value),
+  Object.values(uiSdk).filter((value) => typeof value === 'function' && ('ɵdir' in value || 'ɵcmp' in value)),
 );
 // agent-ready.md, item 2: an agent cannot fill a bare control that only carries FieldControl.
 const NOT_A_CONTROL: ReadonlySet<unknown> = new Set([uiSdk.FieldControl]);
@@ -105,6 +108,17 @@ const NOT_A_CONTROL: ReadonlySet<unknown> = new Set([uiSdk.FieldControl]);
 function uiSdkDirectives(element: Element): unknown[] {
   const node = getDebugNode(element) as DebugElement | null;
   return (node?.providerTokens ?? []).filter((token) => UI_SDK_DIRECTIVES.has(token));
+}
+
+/**
+ * Whether the template that wrote the element belongs to a ui-sdk component, as the range input
+ * inside SliderThumb does. Content an app projects into a ui-sdk component is the app's: Angular
+ * gives the component whose template declared the element, not the one that shows it.
+ */
+function writtenByUiSdk(element: Element): boolean {
+  const node = getDebugNode(element) as DebugElement | null;
+  const owner: unknown = node?.componentInstance;
+  return typeof owner === 'object' && owner !== null && UI_SDK_DIRECTIVES.has(owner.constructor);
 }
 
 const describeElement = (element: Element): string => {
@@ -161,7 +175,8 @@ const sameWords =(a: string, b: string) => a.localeCompare(b, undefined, { sensi
  *
  * 1. Every entry an agent can use has a label.
  * 2. Every label names its entry alone, for every action the entry offers. The bridge decides.
- * 3. Every native interactive element is a ui-sdk part, or sits in a region hidden from agents.
+ * 3. Every native interactive element is a ui-sdk part, or one a ui-sdk component renders in its own
+ *    template, or sits in a region hidden from agents.
  *
  * It also lists the t0 attributes on ui-sdk parts with the entry kind each belongs to, so the
  * caller can tell whether a component's own parts reached the bridge in the demo or the lab.
@@ -212,7 +227,7 @@ export async function checkAgentReady(bridge: ProbeBridge, fixture: ComponentFix
   const plain = new Map<string, number>();
   for (const element of natives) {
     const directives = uiSdkDirectives(element);
-    if (directives.some((directive) => !NOT_A_CONTROL.has(directive))) continue;
+    if (directives.some((directive) => !NOT_A_CONTROL.has(directive)) || writtenByUiSdk(element)) continue;
     const message =
       `${describeElement(element)} is a plain ${element.tagName.toLowerCase()}, which an agent cannot see.` +
       (directives.length ? ' FieldControl alone is not a control.' : '');
