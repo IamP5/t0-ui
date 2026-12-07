@@ -13,6 +13,8 @@ export type Paint =
   | { readonly kind: 'token'; readonly token: ColorToken; readonly alpha: number }
   | { readonly kind: 'fixed'; readonly color: 'black' | 'white'; readonly alpha: number }
   | { readonly kind: 'transparent' }
+  /** `bg-[Canvas]` or `text-[CanvasText]`: a color the browser picks, which no palette sets. */
+  | { readonly kind: 'system'; readonly keyword: 'Canvas' | 'CanvasText' }
   | {
       readonly kind: 'mix';
       readonly space: 'oklab' | 'oklch';
@@ -44,6 +46,10 @@ const FONT_SIZE = /^(xs|sm|base|lg|xl|[2-9]xl|\[[\d.]+(rem|px|em|%)?\])$/;
 const LENGTH = /^\[[\d.]+(rem|px|em|%)?\]$/;
 const MIX =
   /^color-mix\(in (oklab|oklch),\s*var\(--([a-z0-9-]+)\)(?:\s+([\d.]+)%)?\s*,\s*var\(--([a-z0-9-]+)\)(?:\s+([\d.]+)%)?\s*\)$/;
+
+/** The CSS system color keywords. Their values are the browser's, so none can be measured. */
+const SYSTEM_COLORS =
+  /^(AccentColor|AccentColorText|ActiveText|ButtonBorder|ButtonFace|ButtonText|Canvas|CanvasText|Field|FieldText|GrayText|Highlight|HighlightText|LinkText|Mark|MarkText|SelectedItem|SelectedItemText|VisitedText)$/i;
 
 const isColorToken = (name: string): name is ColorToken =>
   (COLOR_TOKENS as readonly string[]).includes(name);
@@ -125,6 +131,17 @@ function paintOf(property: 'bg' | 'text', value: string, raw: string): Paint | u
       .replace(/^color:/, '')
       .replaceAll('_', ' ');
     if (/\(from\s/.test(inner)) return relativePaint(inner, raw);
+    if (SYSTEM_COLORS.test(inner)) {
+      // CSS defines Canvas and CanvasText as a background and the text on it. check.ts accepts
+      // the two only as that pair on one element, and stops where either meets another color.
+      const keyword = inner.toLowerCase();
+      if (property === 'bg' && keyword === 'canvas') return { kind: 'system', keyword: 'Canvas' };
+      if (property === 'text' && keyword === 'canvastext')
+        return { kind: 'system', keyword: 'CanvasText' };
+      throw new Error(
+        `cannot read the color in ${raw}: it is a CSS system color, which the browser picks and no palette sets. The check reads text-[CanvasText] on bg-[Canvas] of the same element and no other system color.`,
+      );
+    }
     const mix = MIX.exec(inner);
     if (!mix) throw new Error(`cannot read the color in ${raw}`);
     const [, space, first, firstPct, second, secondPct] = mix;

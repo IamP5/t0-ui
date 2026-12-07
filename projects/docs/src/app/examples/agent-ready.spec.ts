@@ -3,12 +3,17 @@
 // plain element the bridge cannot see. Harm when it breaks: an agent cannot fill or press the
 // control, or acts on the wrong one.
 import '../../testing/jsdom';
-import { Component, type Type } from '@angular/core';
+import { Component, Directive, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Button as UiButton } from '@ui-sdk/angular/button';
 import { Field, FieldControl } from '@ui-sdk/angular/field';
+import { usePart, usePrimitive } from '@ui-sdk/angular/primitive';
 import { Slider, SliderControl, SliderThumb } from '@ui-sdk/angular/slider';
+import { definePrimitive } from '@ui-sdk/core';
+import { BreadcrumbPage } from '@/components/ui/breadcrumb/breadcrumb';
 import { Button } from '@/components/ui/button/button';
 import { Input } from '@/components/ui/input/input';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select/native-select';
 import { agentEntries, checkAgentReady, probeBridge, shownParts, type AgentReady, type AgentReadyMeta } from '../../../../registry/testing/agent';
 import { RECORDED } from '../../../../../verification/agent-ready/recorded';
 import { componentNames, examples } from './index';
@@ -48,10 +53,10 @@ describe('K5 agent-ready', () => {
       summary:
         `K5 ${name}: ${demo.entries} entries of the bridge in the demo and ${lab?.entries ?? 0} in the lab, ` +
         `${demo.probes + (lab?.probes ?? 0)} steps sent by label, one for each action an entry offers and each refused before it ran, ` +
-        `and ${demo.natives + (lab?.natives ?? 0)} native interactive elements. First render in jsdom. ` +
+        `${demo.natives + (lab?.natives ?? 0)} native interactive elements, and ${demo.claimed + (lab?.claimed ?? 0)} other elements with a widget role or a place in the tab order. First render in jsdom. ` +
         (failures.length
           ? `${failures.length} failed.`
-          : 'Every entry has a name that means it alone, and every native interactive element is a ui-sdk part or one that ui-sdk renders itself.'),
+          : 'Every entry has a name that means it alone, and every one of those elements is a ui-sdk part, one that ui-sdk renders itself, or the element of an entry that has a name and takes an action.'),
       failures,
       parts: shownParts(demo, lab),
     });
@@ -94,6 +99,41 @@ const sliderWith = (inside: string, beside: string) => `
 `;
 const OwnSlider = broken(sliderWith('', ''), SLIDER);
 
+// A native control on a primitive of this repo, which no class of `@ui-sdk/angular` sits on. The
+// bridge shows NativeSelect as an entry with a name and `setValue`.
+const OWN = [NativeSelect, NativeSelectOption];
+const PLANS = `<option value="free">Free</option><option value="pro">Pro</option>`;
+const OwnSelect = broken(
+  `<select t0NativeSelect aria-label="Plan">${PLANS}</select>
+   <select t0NativeSelect disabled aria-label="Region">${PLANS}</select>`,
+  OWN,
+);
+
+// A primitive with no `agent` key, whose api has no method the bridge takes for an action by its name.
+const mute = definePrimitive({
+  name: 'mute-select',
+  options: {},
+  state: () => ({ value: 'free' }),
+  api: () => ({ describe: () => 'free' }),
+  slots: (slot) => ({ root: slot({}) }),
+});
+
+@Directive({ selector: 'select[muteSelect]' })
+class MuteSelect {
+  readonly handle = usePrimitive(mute, () => ({}));
+  readonly state = usePart(this.handle, 'root').state;
+}
+
+// Elements with a role or a tabindex that are no hand-written control: a ui-sdk part that renders
+// the role itself, a link that says it is disabled, a live region, and an element out of the tab order.
+const Roles = broken(
+  `<div uiButton>Open</div>
+   <span t0BreadcrumbPage>Settings</span>
+   <div role="status">Saved</div>
+   <div tabindex="-1">Panel</div>`,
+  [UiButton, BreadcrumbPage],
+);
+
 const BREAKS: readonly (readonly [what: string, fixture: Type<unknown>, expected: RegExp])[] = [
   ['an unnamed control', broken(`<button t0Button></button>`), /^page: 1 button entry has no name/],
   [
@@ -122,6 +162,37 @@ const BREAKS: readonly (readonly [what: string, fixture: Type<unknown>, expected
     'an input a component writes as the content of a ui-sdk component',
     broken(sliderWith(`<input type="range" aria-label="Balance" />`, ''), SLIDER),
     /^page: <input> "Balance" is a plain input/,
+  ],
+  ['a bare select', broken(`<select aria-label="Plan">${PLANS}</select>`), /^page: <select> "Plan" is a plain select/],
+  [
+    'a select that writes the data-slot of a primitive by hand',
+    broken(`<select data-slot="native-select" aria-label="Plan">${PLANS}</select>`),
+    /^page: <select> "Plan" is a plain select/,
+  ],
+  [
+    'a select whose primitive has no agent key and no method the bridge takes for an action',
+    broken(`<select muteSelect aria-label="Plan">${PLANS}</select>`, [MuteSelect]),
+    /^page: <select> "Plan" is the element of a mute-select entry that offers no action/,
+  ],
+  [
+    'a div that writes the role of a button by hand',
+    broken(`<button t0Button>Save</button> <div role="button" tabindex="0">Plain</div>`),
+    /^page: <div> "Plain" has role="button" and is not a ui-sdk part/,
+  ],
+  [
+    'a span in the tab order with no role',
+    broken(`<button t0Button>Save</button> <span tabindex="0">Hint</span>`),
+    /^page: <span> "Hint" takes focus with tabindex="0" and has no role and is not a ui-sdk part/,
+  ],
+  [
+    'a select of our own primitive with no name',
+    broken(`<select t0NativeSelect>${PLANS}</select>`, OWN),
+    /^page: <select t0nativeselect> "FreePro" is the element of a native-select entry with no name/,
+  ],
+  [
+    'a disabled select of our own primitive with no enabled one on the page',
+    broken(`<select t0NativeSelect disabled aria-label="Region">${PLANS}</select>`, OWN),
+    /^page: <select t0nativeselect> "Region" is the element of a disabled native-select entry/,
   ],
 ];
 
@@ -166,6 +237,45 @@ describe('K5 fail proofs', () => {
       const result = await checkAgentReady(bridge, fixture, 'page');
       expect(result.failures).toEqual([]);
       expect([result.entries, result.natives]).toEqual([1, 1]);
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('passes a native select on a primitive of this repo, which the bridge shows as a named entry that takes an action', async () => {
+    TestBed.resetTestingModule();
+    const fixture = TestBed.createComponent(OwnSelect);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    try {
+      const selects = agentEntries(bridge.agent).filter((entry) => entry.component === 'native-select');
+      expect(selects.map((entry) => [entry.label, entry.actions])).toEqual([
+        ['Plan', ['setValue']],
+        ['Region', []],
+      ]);
+      const result = await checkAgentReady(bridge, fixture, 'page');
+      expect(result.failures).toEqual([]);
+      expect([result.entries, result.natives]).toEqual([2, 2]);
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('passes a ui-sdk part that renders a role, a disabled link, a live region and an element out of the tab order', async () => {
+    TestBed.resetTestingModule();
+    const fixture = TestBed.createComponent(Roles);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    try {
+      const page = fixture.nativeElement as HTMLElement;
+      expect([...page.querySelectorAll('[role]')].map((element) => [element.getAttribute('role'), element.getAttribute('aria-disabled')])).toEqual([
+        ['button', null],
+        ['link', 'true'],
+        ['status', null],
+      ]);
+      const result = await checkAgentReady(bridge, fixture, 'page');
+      expect(result.failures).toEqual([]);
+      expect([result.natives, result.claimed]).toEqual([0, 1]);
     } finally {
       fixture.destroy();
     }

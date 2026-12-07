@@ -96,8 +96,12 @@ export interface Mutation {
   /** Text that occurs exactly once in `file`. */
   readonly find: string;
   readonly replace: string;
-  /** `NEW`: a pair drops below 4.5:1. `OUT OF STEP`: the check no longer describes the code. */
-  readonly expect: 'NEW' | 'OUT OF STEP';
+  /**
+   * `NEW`: a pair drops below 4.5:1. `OUT OF STEP`: the check no longer describes the code.
+   * `READ`: the check measures or accepts more than before, and finds nothing below 4.5:1. It
+   * shows that a form the reader follows adds no pair the browser never draws.
+   */
+  readonly expect: 'NEW' | 'OUT OF STEP' | 'READ';
 }
 
 /** When someone last read the model against the sources it describes. */
@@ -226,6 +230,15 @@ const kbdReads = (
   replace: `      ${rest.use ?? 'probe'},\n      this.userClass(),\n    ),`,
   declare,
   files: rest.files,
+  expect,
+});
+
+/** Writes `classes` on TableCaption, a part with one text color, no background and no state. */
+const captionReads = (name: string, classes: string, expect: Mutation['expect']): ReaderMutation => ({
+  name,
+  file: 'table/table.ts',
+  find: "cn('mt-4 text-sm text-muted-foreground', this.userClass())",
+  replace: `cn('mt-4 text-sm ${classes}', this.userClass())`,
   expect,
 });
 
@@ -455,4 +468,87 @@ export const READER_MUTATIONS: readonly ReaderMutation[] = [
   kbdReads('a class behind aria-[disabled=false]:', '', 'NEW', {
     use: `'aria-[disabled=false]:${FAILS}'`,
   }),
+
+  // CSS system colors have no value in a palette. `text-[CanvasText]` right on the `bg-[Canvas]`
+  // of the same element under the same variants is a pair the browser picks, accepted and not
+  // measured. A system color in any other place stops the check.
+  captionReads(
+    'the system color pair on one element',
+    'bg-[Canvas] text-[CanvasText]',
+    'READ',
+  ),
+  captionReads(
+    'a theme color pair over the system color pair, opaque, so the pair under it is hidden',
+    'bg-[Canvas] text-[CanvasText] hover:bg-muted hover:text-muted',
+    'NEW',
+  ),
+  captionReads('text-[CanvasText] with no bg-[Canvas] beside it', 'text-[CanvasText]', 'OUT OF STEP'),
+  captionReads(
+    'bg-[Canvas] under a theme text color',
+    'bg-[Canvas] text-muted-foreground',
+    'OUT OF STEP',
+  ),
+  captionReads(
+    'the two system colors under different variants',
+    'hover:bg-[Canvas] text-[CanvasText]',
+    'OUT OF STEP',
+  ),
+  captionReads(
+    'a theme text color that replaces text-[CanvasText] in one state',
+    'bg-[Canvas] text-[CanvasText] hover:text-muted-foreground',
+    'OUT OF STEP',
+  ),
+  captionReads(
+    'a translucent theme background over bg-[Canvas]',
+    'bg-[Canvas] text-[CanvasText] hover:bg-primary/10',
+    'OUT OF STEP',
+  ),
+  captionReads(
+    'another pair of system colors',
+    'bg-[Field] text-[FieldText]',
+    'OUT OF STEP',
+  ),
+  captionReads(
+    'Canvas and CanvasText the other way round',
+    'bg-[CanvasText] text-[Canvas]',
+    'OUT OF STEP',
+  ),
+
+  // `selection:` paints selected text only. Its text color lies on its own background, the
+  // part's text keeps its color when there is none, and a placeholder is never selected.
+  captionReads(
+    'a selection: text color on the selection: background of the same part',
+    'text-muted-foreground selection:bg-primary selection:text-primary',
+    'NEW',
+  ),
+  captionReads(
+    'a selection: background with no selection: text color, under the text of the part',
+    'text-muted-foreground selection:bg-muted-foreground',
+    'NEW',
+  ),
+  captionReads(
+    'a selection: text color with no selection: background, on the surface of the part',
+    'text-muted-foreground selection:text-background',
+    'NEW',
+  ),
+  {
+    name: 'a selection: pair on a part with a placeholder, which is never drawn on the selection: background',
+    file: 'input/input.ts',
+    find: 'placeholder:text-muted-foreground',
+    replace: 'placeholder:text-muted-foreground selection:bg-foreground selection:text-background',
+    expect: 'READ',
+  },
+  captionReads(
+    'a variant written after selection:',
+    'text-muted-foreground selection:hover:bg-primary',
+    'OUT OF STEP',
+  ),
+  {
+    name: 'selection: colors on a part inside a part that writes them too',
+    file: 'native-select/native-select.ts',
+    find: "cn('bg-[Canvas] text-[CanvasText]', this.userClass()));\n}\n\n@Directive({\n  selector: 'optgroup[",
+    replace:
+      "cn('bg-[Canvas] text-[CanvasText] selection:bg-accent', this.userClass()));\n}\n\n@Directive({\n  selector: 'optgroup[",
+    expect: 'OUT OF STEP',
+  },
 ];

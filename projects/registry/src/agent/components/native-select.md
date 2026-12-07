@@ -1,0 +1,5 @@
+Write the `<select>` yourself and put it inside an element with `t0NativeSelectWrapper`, which draws the chevron. `size="sm"` goes on the wrapper, because a native `size` on a `<select>` is a row count. Name the select with a `t0FieldLabel` in the same `t0Field`, or with `aria-label`.
+
+Put `t0NativeSelectOption` on every `<option>`. The select then keeps a bound value when its options render after it, as in an `@for` over loaded data. Bind the value with `[formField]`, or with `[value]` and `(valueChange)`. Without `value` and `defaultValue` the browser picks the first option. `$event.cancel()` in `(beforeValueChange)` keeps the current option. The value is one string, so `multiple` is not supported, and neither are `[formControl]` and `ngModel`.
+
+ui-sdk ships no part for a native select, so this one is a primitive of its own. An agent sees it as `native-select`, reads its enabled options, and picks one with `setValue`. Use `t0Select` when the list needs icons, groups with styled labels, or a search field.
