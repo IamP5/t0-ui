@@ -1,0 +1,29 @@
+{
+  "title": "Hover Card",
+  "description": "A preview of what a link points to, shown when the pointer rests on the link or keyboard focus stays on it.",
+  "classDifferences": [
+    {
+      "shadcn": "`data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95`, `data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95` and `data-[side=*]:slide-in-from-*-2` on the content",
+      "t0": "`motion-presence motion-fade motion-zoom motion-slide`",
+      "reason": "The motion foundation draws the fade, the zoom and the slide from the side the card landed on. tw-animate-css is not installed."
+    },
+    {
+      "shadcn": "`duration-100` on the content",
+      "t0": "none",
+      "reason": "`motion-presence` takes its duration from the theme's motion tokens, and a component writes no duration of its own."
+    },
+    {
+      "shadcn": "`origin-(--transform-origin)` on the content",
+      "t0": "`motion-zoom`",
+      "reason": "`motion-zoom` sets `transform-origin: var(--transform-origin, center)` itself."
+    }
+  ],
+  "defaultDifferences": [
+    {
+      "input": "alignOffset",
+      "shadcn": "4",
+      "t0": "0 (ui-sdk default)",
+      "reason": "Parts keep ui-sdk's defaults. Angular has no public way to give a host directive's input another default, so a consumer who wants shadcn's shift binds `[alignOffset]=\"4\"` on `t0HoverCardContent`."
+    }
+  ]
+}
