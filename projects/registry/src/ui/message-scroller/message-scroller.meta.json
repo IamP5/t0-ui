@@ -1,0 +1,89 @@
+{
+  "title": "Message Scroller",
+  "description": "A chat scroll container that opens saved transcripts at the end or the last turn, follows streamed responses, and jumps to any message.",
+  "shadcnNames": [
+    {
+      "shadcn": "`MessageScrollerViewport`",
+      "t0": "`t0ScrollAreaViewport`"
+    },
+    {
+      "shadcn": "`<MessageScrollerProvider autoScroll>`",
+      "t0": "`stickToEnd` on `t0MessageScroller`, the input of ui-sdk's scroll area"
+    },
+    {
+      "shadcn": "`useMessageScroller`",
+      "t0": "`inject(MessageScrollerProvider)`, or a template reference `#chat=\"t0MessageScrollerProvider\"`. It has `scrollToEnd`, `scrollToStart` and `scrollToMessage`"
+    },
+    {
+      "shadcn": "`useMessageScrollerScrollable`",
+      "t0": "The `scrollable()` signal of `MessageScrollerProvider`"
+    },
+    {
+      "shadcn": "`useMessageScrollerVisibility`",
+      "t0": "The `visibility()` signal of `MessageScrollerProvider`"
+    },
+    {
+      "shadcn": "`data-slot=\"message-scroller\"`, `\"message-scroller-viewport\"` and `\"message-scroller-button\"`",
+      "t0": "`data-slot=\"scroll-area\"`, `\"scroll-area-viewport\"` and `\"button\"`. These three parts are ui-sdk's scroll area and button, and keep its slot names"
+    },
+    {
+      "shadcn": "`scrollEdgeThreshold` and `scrollPreviousItemPeek` on `MessageScrollerProvider`",
+      "t0": "The same inputs on `t0MessageScrollerProvider`, with the same defaults: 8 and 64"
+    },
+    {
+      "shadcn": "`preserveScrollOnPrepend` on `MessageScrollerViewport`",
+      "t0": "The same input on `t0ScrollAreaViewport`, on by default"
+    },
+    {
+      "shadcn": "`spacerClassName` on `MessageScrollerContent`",
+      "t0": "None. There is no spacer element: the room under a new turn is a `min-height` the primitive writes on the log, so pad the log itself"
+    }
+  ],
+  "classDifferences": [
+    {
+      "part": "MessageScrollerViewport",
+      "shadcn": [
+        "scroll-fade-b"
+      ],
+      "t0": [
+        "[--scroll-fade-t-size:0px]",
+        "scroll-fade-y"
+      ],
+      "reason": "The t0 stylesheet has scroll-fade-y and scroll-fade-x and no one-sided utility, so scroll-fade-b compiles to nothing. scroll-fade-y with a top size of zero draws the same fade at the bottom only"
+    },
+    {
+      "part": "MessageScrollerViewport",
+      "shadcn": [],
+      "t0": [
+        "flex",
+        "flex-col",
+        "min-h-full"
+      ],
+      "reason": "ui-sdk's scroll area measures a content element inside its viewport. The viewport renders that element, and these classes let the log inside it fill the viewport as it does in shadcn"
+    },
+    {
+      "part": "MessageScrollerContent",
+      "shadcn": [],
+      "t0": [
+        "grow"
+      ],
+      "reason": "The log sits in the flex column of ui-sdk's content element, so it grows to fill a viewport taller than its rows"
+    },
+    {
+      "part": "MessageScrollerButton",
+      "shadcn": [
+        "data-[active=false]:duration-400",
+        "data-[active=false]:ease-[cubic-bezier(0.7,0,0.84,0)]",
+        "data-[active=true]:ease-[cubic-bezier(0.23,1,0.32,1)]",
+        "duration-200"
+      ],
+      "t0": [
+        "data-[active=false]:duration-motion-slower",
+        "data-[active=false]:ease-motion-accelerate",
+        "data-[active=true]:ease-motion-decelerate",
+        "duration-motion-moderate"
+      ],
+      "reason": "House motion convention: durations and easings come from the motion tokens. The button comes in over 200ms as in shadcn, and leaves over 450ms, the nearest token to shadcn's 400ms. shadcn's `transition-[translate,scale,opacity]` is kept, so the three properties animate as they do there"
+    }
+  ]
+}
