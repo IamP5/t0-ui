@@ -23,19 +23,6 @@
       "reason": "House motion convention: durations and easings come from the motion tokens"
     },
     {
-      "part": [
-        "InputGroupInput",
-        "InputGroupTextarea"
-      ],
-      "shadcn": [],
-      "t0": [
-        "transition-colors",
-        "duration-motion-effects",
-        "ease-motion-effects"
-      ],
-      "reason": "House motion convention: durations and easings come from the motion tokens"
-    },
-    {
       "part": "InputGroup",
       "shadcn": [
         "has-[[data-slot=input-group-control]:focus-visible]:border-ring",

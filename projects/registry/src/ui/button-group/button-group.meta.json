@@ -1,7 +1,26 @@
 {
   "title": "Button Group",
   "description": "A row or a column of buttons, inputs and text drawn as one joined control.",
+  "shadcnNames": [
+    {
+      "shadcn": "`ButtonGroupSeparator`",
+      "t0": "`t0ButtonGroupSeparator`. It is a ui-sdk `Separator` and carries `data-slot=\"separator\"` where shadcn's has `data-slot=\"button-group-separator\"`. ui-sdk writes the attribute after the host does, so a `data-slot` or an `[attr.data-slot]` in the part's `host` changes nothing, and a test in `button-group.spec.ts` shows both"
+    }
+  ],
   "classDifferences": [
+    {
+      "part": "ButtonGroupSeparator",
+      "shadcn": [],
+      "t0": [
+        "shrink-0",
+        "bg-border",
+        "data-[orientation=horizontal]:h-px",
+        "data-[orientation=horizontal]:w-full",
+        "data-[orientation=vertical]:w-px",
+        "data-[orientation=vertical]:self-stretch"
+      ],
+      "reason": "shadcn's part renders its `Separator` component, which carries these six classes in `separator.tsx`. An Angular directive cannot render another one, so the part hosts the ui-sdk `Separator` and writes them itself."
+    },
     {
       "part": "buttonGroupVariants",
       "variant": "orientation=horizontal",
