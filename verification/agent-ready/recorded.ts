@@ -31,13 +31,4 @@ export const RECORDED: Readonly<Record<string, readonly string[]>> = {
     'lab: "Save" names 2 components when a step sends press: button "Save", button "Save".',
     'lab: "Cancel" names 2 components when a step sends press: button "Cancel", button "Cancel".',
   ],
-  dialog: [
-    'lab: <input> is a plain input, which an agent cannot see.',
-  ],
-  'dropdown-menu': [
-    'lab: "Edit" names 2 components when a step sends setOpen: menu "Edit", tooltip "Edit".',
-  ],
-  popover: [
-    'lab: 4 elements: <input> is a plain input, which an agent cannot see.',
-  ],
 };

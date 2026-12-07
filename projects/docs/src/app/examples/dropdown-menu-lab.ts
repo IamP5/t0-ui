@@ -46,7 +46,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
         <ng-container t0Menu (action)="last = $event.value">
           <ng-container t0Tooltip>
             <button t0MenuTrigger t0TooltipTrigger variant="outline" class="w-fit">Edit</button>
-            <div t0TooltipContent>Undo, redo and more</div>
+            <div t0TooltipContent data-agent-hidden>Undo, redo and more</div>
           </ng-container>
           <div t0MenuContent class="w-56">
             <div t0MenuGroup>

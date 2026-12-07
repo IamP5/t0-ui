@@ -36,7 +36,7 @@ import { Resizable, ResizableHandle, ResizablePanel } from '@/components/ui/resi
 
       <div class="flex flex-col gap-2">
         <span class="text-muted-foreground">Three panels, the first handle disabled</span>
-        <div t0Resizable class="h-24 rounded-lg border">
+        <div t0Resizable aria-label="Three panels" class="h-24 rounded-lg border">
           <div t0ResizablePanel [minSize]="15" class="flex items-center justify-center">Pinned</div>
           <div t0ResizableHandle disabled aria-label="Resize pinned"></div>
           <div t0ResizablePanel [minSize]="15" class="flex items-center justify-center">Notes</div>
