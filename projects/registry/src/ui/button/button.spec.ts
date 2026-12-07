@@ -32,6 +32,25 @@ describe('Button', () => {
     expect(outline).toHaveClass('border-border', 'h-7');
   });
 
+  it('trims its padding beside an inline icon, and takes the group radius inside a button group', async () => {
+    await render(
+      `<button t0Button>Default</button>
+       <button t0Button size="xs">Small</button>
+       <button t0Button size="icon-sm" aria-label="Add">+</button>`,
+      { imports: [Button] },
+    );
+    expect(screen.getByRole('button', { name: 'Default' })).toHaveClass(
+      'has-data-[icon=inline-start]:pl-2',
+      'has-data-[icon=inline-end]:pr-2',
+    );
+    expect(screen.getByRole('button', { name: 'Small' })).toHaveClass(
+      'has-data-[icon=inline-start]:pl-1.5',
+      'has-data-[icon=inline-end]:pr-1.5',
+      'in-data-[slot=button-group]:rounded-lg',
+    );
+    expect(screen.getByRole('button', { name: 'Add' })).toHaveClass('in-data-[slot=button-group]:rounded-lg');
+  });
+
   it('lets a user class win over a conflicting variant class', async () => {
     await render(`<button t0Button class="px-8 bg-red-500">Wide</button>`, { imports: [Button] });
     const button = screen.getByRole('button', { name: 'Wide' });

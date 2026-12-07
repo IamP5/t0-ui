@@ -16,6 +16,13 @@ export const mutations: readonly Mutation[] = [
     replace: "link: 'text-primary ",
     expect: 'NEW',
   },
+  {
+    name: "the destructive Button takes shadcn's dark hover tint under its label",
+    file: 'button/button.ts',
+    find: 'dark:hover:bg-destructive/25 ',
+    replace: 'dark:hover:bg-destructive/30 ',
+    expect: 'NEW',
+  },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '942259dd6ba9', commit: '0ad40d3' };
+export const confirmed: Confirmed = { fingerprint: 'fe7795a94825', commit: 'a208c7e' };
