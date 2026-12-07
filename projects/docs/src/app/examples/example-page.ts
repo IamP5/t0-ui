@@ -21,7 +21,7 @@ import { findExample } from './index';
         <docs-code-block label="Install" [code]="install()" [wrap]="true" />
         <section
           aria-label="Demo"
-          class="flex min-h-56 items-center justify-center rounded-xl border p-6 sm:p-10 *:flex *:w-full *:flex-col *:items-center *:gap-4"
+          class="flex min-h-56 items-center justify-center overflow-x-auto rounded-xl border p-6 sm:p-10 *:flex *:w-full *:flex-col *:items-center-safe *:gap-4"
         >
           @if (demo.value(); as component) {
             <ng-container *ngComponentOutlet="component" />
@@ -33,7 +33,7 @@ import { findExample } from './index';
         @if (lab.value(); as component) {
           <section aria-labelledby="lab-heading" class="grid gap-4">
             <h2 id="lab-heading" class="text-lg font-semibold">Every variant</h2>
-            <div class="rounded-xl border p-6 sm:p-10">
+            <div class="overflow-x-auto rounded-xl border p-6 sm:p-10">
               <ng-container *ngComponentOutlet="component" />
             </div>
           </section>
