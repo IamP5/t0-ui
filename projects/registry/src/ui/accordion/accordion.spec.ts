@@ -99,7 +99,7 @@ describe('Accordion', () => {
     await checkPattern(container.querySelector('[data-slot="accordion"]') as HTMLElement, 'accordion');
   });
 
-  it('lets an agent open an item by name', async () => {
+  it('lets an agent find the accordion and open, close and toggle its items by name', async () => {
     await render(faq(), { imports });
     const entries = agent
       .snapshot()
@@ -107,11 +107,48 @@ describe('Accordion', () => {
     for (const entry of entries) {
       expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy();
     }
-    expect(entries.map((entry) => entry.label)).toContain('FAQ');
-    const result = await agent.act({
-      steps: [{ ref: 'FAQ', action: 'open', args: ['returns'] }],
+    const accordion = entries.find((entry) => entry.label === 'FAQ');
+    expect(accordion, 'FAQ is missing from the snapshot').toMatchObject({
+      component: 'accordion',
+      items: [
+        { value: 'shipping', label: 'Shipping' },
+        { value: 'returns', label: 'Returns' },
+        { value: 'support', label: 'Support' },
+      ],
     });
-    expect(result.ok, result.error?.message).toBe(true);
-    expect(screen.getByRole('button', { name: 'Returns' })).toHaveAttribute('aria-expanded', 'true');
+    const expanded = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-expanded');
+    const act = (action: string, item: string) => agent.act({ steps: [{ ref: 'FAQ', action, args: [item] }] });
+
+    const opened = await act('open', 'Returns');
+    expect(opened.ok, opened.error?.message).toBe(true);
+    expect(expanded('Returns')).toBe('true');
+
+    const closed = await act('close', 'Returns');
+    expect(closed.ok, closed.error?.message).toBe(true);
+    expect(expanded('Returns')).toBe('false');
+
+    const toggled = await act('toggle', 'Shipping');
+    expect(toggled.ok, toggled.error?.message).toBe(true);
+    expect(expanded('Shipping')).toBe('true');
+
+    const refused = await act('open', 'Support');
+    expect(refused.ok).toBe(false);
+    expect(refused.error?.message).toContain('disabled');
+    expect(expanded('Support')).toBe('false');
+    expect(expanded('Shipping')).toBe('true');
+  });
+
+  it('lets an agent open and close every item of a multiple accordion', async () => {
+    await render(faq('multiple'), { imports });
+    const expanded = () =>
+      screen.getAllByRole('button').map((trigger) => trigger.getAttribute('aria-expanded'));
+
+    const all = await agent.act({ steps: [{ ref: 'FAQ', action: 'openAll' }] });
+    expect(all.ok, all.error?.message).toBe(true);
+    expect(expanded()).toEqual(['true', 'true', 'false']);
+
+    const none = await agent.act({ steps: [{ ref: 'FAQ', action: 'closeAll' }] });
+    expect(none.ok, none.error?.message).toBe(true);
+    expect(expanded()).toEqual(['false', 'false', 'false']);
   });
 });
