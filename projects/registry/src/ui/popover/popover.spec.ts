@@ -132,7 +132,7 @@ describe('Popover', () => {
     expect(await screen.findByRole('textbox', { name: 'Status' })).toHaveFocus();
   });
 
-  it('lets an agent open it and press Done', async () => {
+  it('lets an agent open it by its trigger name and close it by pressing Done', async () => {
     await render(dimensions(), { imports });
     const entries = agent
       .snapshot()
@@ -140,11 +140,22 @@ describe('Popover', () => {
     for (const entry of entries) {
       expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy();
     }
-    expect(entries.map((entry) => entry.label)).toContain('Dimensions');
-    const result = await agent.act({
-      steps: [{ ref: 'Dimensions', action: 'press', args: ['Done'] }],
-    });
-    expect(result.ok, result.error?.message).toBe(true);
+    expect(entries.map((entry) => [entry.component, entry.label, entry.actions])).toEqual([
+      ['popover', 'Dimensions', ['setOpen', 'press']],
+    ]);
+    const trigger = screen.getByRole('button', { name: 'Dimensions' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    const opened = await agent.act({ steps: [{ ref: 'Dimensions', action: 'press' }] });
+    expect(opened.ok, opened.error?.message).toBe(true);
+    expect(screen.getByRole('dialog', { name: 'Size' })).toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+    // An open popover is named by its title, not by its trigger.
+    const closed = await agent.act({ steps: [{ ref: 'Size', action: 'press', args: ['Done'] }] });
+    expect(closed.ok, closed.error?.message).toBe(true);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 });
