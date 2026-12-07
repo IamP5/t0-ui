@@ -25,8 +25,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the caret line names a background that is not a theme token',
     file: FILE,
-    find: 'animate-pulse bg-foreground',
-    replace: 'animate-pulse bg-caret',
+    find: 'animate-caret-blink bg-foreground',
+    replace: 'animate-caret-blink bg-caret',
     expect: 'OUT OF STEP',
   },
 ];

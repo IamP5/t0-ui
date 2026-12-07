@@ -1,6 +1,6 @@
 ---
 name: verify-component
-description: Verifies one t0-ui registry component with one command, `pnpm exec tsx scripts/verify.ts <name>`, and explains how to write the rules it runs. Covers five rule kinds - text contrast (K1), class tokens that compile (K2), the contract of every part under every combination of inputs (K3), every reachable keyboard and pointer state of the composed component (K4), and a demo and a lab that an agent can use through ui-sdk's bridge (K5) - plus part coverage against shadcn. Use when adding or changing anything under projects/registry/src/ui, when porting a shadcn component, when a `*.verify.spec.ts` fails, and before handing off a component.
+description: Verifies one t0-ui registry component with one command, `pnpm exec tsx scripts/verify.ts <name>`, and explains how to write the rules it runs. Covers six rule kinds - text contrast (K1), class tokens that compile (K2), the contract of every part under every combination of inputs (K3), every reachable keyboard and pointer state of the composed component (K4), a demo and a lab that an agent can use through ui-sdk's bridge (K5), and class tokens that match shadcn's own source (K6) - plus part coverage against shadcn. Use when adding or changing anything under projects/registry/src/ui, when porting a shadcn component, when a `*.verify.spec.ts` fails, and before handing off a component.
 ---
 
 # Verify a component
@@ -16,7 +16,7 @@ pnpm exec tsx scripts/verify.ts <name> --prove    # also break it on purpose, ab
 
 "Formal" here means each rule checks every case in a stated scope, and its pass line says the scope and the bound. None of this is a proof or a model checker run on the TypeScript: no verifier runs on these sources, so the rules run the real parts.
 
-## The five rule kinds
+## The six rule kinds
 
 | Kind | Property | Harm when it breaks | Where the rule lives | Scope of a pass |
 | ---- | -------- | ------------------- | -------------------- | --------------- |
@@ -25,8 +25,9 @@ pnpm exec tsx scripts/verify.ts <name> --prove    # also break it on purpose, ab
 | K3 contract | For every combination of the finite inputs, each part has its role, accessible name, `data-slot`, attributes and classes | A variant draws as another, an input is not forwarded, a control has no name | `projects/registry/src/ui/<name>/<name>.verify.spec.ts` | The full product of the axes you list. No bound. First render in jsdom |
 | K4 states | In every state the composed component can reach by keys and clicks, focus and ARIA invariants hold and the page agrees with a small reference model | Focus lost or trapped, a popup that does not close, `aria-expanded` that lies | The same spec file | Every state reachable with the steps you list from your fixture, to depth 8 and 400 states unless you say otherwise. jsdom |
 | K5 agent-ready | In the demo and the lab, an agent finds every control by name through ui-sdk's bridge, each name means one control, and no control is a plain element | An agent cannot fill or press a control, or acts on the wrong one | Nothing to write. `projects/docs/src/app/examples/agent-ready.spec.ts` renders `<name>-demo.ts` and `<name>-lab.ts` | Every entry of the bridge, every native interactive element, and every element with a widget role or a place in the tab order, in the first render of the demo and of the lab. jsdom |
+| K6 class fidelity | Every class token a part writes is the token shadcn writes for the part it stands in for, or a recorded reason says why not | A height, a focus ring or a disabled style differs from shadcn and no test fails, because a spec that takes its expected classes from the part's own cva agrees with any change | Nothing to write when the part matches. A difference on purpose is a row of `classDifferences` in `<name>.meta.json`. `verification/class-fidelity/check.ts` reads the sources | Every token of every part of the folder, per part and per cva variant value, counted. No bound |
 
-**Which kinds apply.** `projects/registry/shadcn-map.json` lists them per shadcn name under `rules`. The first line of `verify <name>` prints them. K4 is asked of every component that opens, closes, selects, or moves focus. A folder that is not a shadcn name needs K2 and K3. K1 also runs whenever `verification/text-contrast/model/<name>.ts` exists. K5 runs for every component.
+**Which kinds apply.** `projects/registry/shadcn-map.json` lists them per shadcn name under `rules`. The first line of `verify <name>` prints them. K4 is asked of every component that opens, closes, selects, or moves focus. A folder that is not a shadcn name needs K2 and K3. K1 also runs whenever `verification/text-contrast/model/<name>.ts` exists. K5 runs for every component. K6 runs for every folder that ports a shadcn name.
 
 ## Add the rules for a component
 
@@ -120,6 +121,63 @@ A line that starts with `RECORDED` is a failure that was on `main` when K5 lande
 
 The `agent-test` convention is separate from K5. It asks the component's own spec to build a bridge with `createAgent`, read `snapshot()` and call `act`, because K5 never runs an action. `agentEntries` and `probeBridge` from `testing/agent.ts` count as the read and the bridge.
 
+### K6
+
+K6 needs no file from you while the part writes shadcn's classes. It compares the class tokens of each part in `projects/registry/src/ui/<name>/` with `projects/registry/shadcn-classes.json`. That file holds every class token of shadcn's 62 components by part and by cva variant value, and under `rules` the tokens each `cn-*` name stands for in the nova style. `scripts/gen-shadcn-classes.ts --clone <path to apps/v4>` wrote it once from shadcn's source. `pnpm verify` reads the file and never the clone.
+
+How it compares:
+
+- A local part is compared with the shadcn part it stands in for: the same name, or the name a `shadcnNames` row pairs it with. `MenuItem` in `dropdown-menu` is compared with `DropdownMenuItem`.
+- The grain is one part, and for a cva function one variant value: `buttonVariants size=lg`, `buttonVariants base`. Tokens are counted, so a part that writes `flex` on its host and on an inner element must find it twice in shadcn's part. Order does not count, and neither does which element of the part a token is on.
+- A const that three parts name gives its tokens to all three.
+- A shadcn part with classes and no local part is printed as `NOT COMPARED` and does not fail K6. Part coverage judges it. A local part that stands in for no shadcn part fails on every token until a row records them.
+
+A failure names the part, the tokens only one side writes, and the row that would record them:
+
+```text
+buttonVariants size=lg: shadcn writes, t0 does not: h-9
+buttonVariants size=lg: t0 writes, shadcn does not: h-8
+    {"part": "buttonVariants", "variant": "size=lg", "shadcn": ["h-9"], "t0": ["h-8"], "reason": ""}
+```
+
+Fix it one of two ways. Make the part write shadcn's token. Or, when t0 differs on purpose, paste the row into `classDifferences` of `<name>.meta.json` and write its reason.
+
+**A `classDifferences` row.**
+
+```json
+{ "part": "DropdownMenuItem", "shadcn": ["data-inset:pl-7"], "t0": ["data-inset:ps-7"], "reason": "Logical properties, so the rows mirror in right-to-left text." }
+```
+
+| Field | Value |
+| ----- | ----- |
+| `part` | shadcn's name of the part, such as `DropdownMenuItem` or `buttonVariants`. The t0 class name for a part shadcn does not have. A list of names when the same difference holds in each. `"*"` for every part where it holds |
+| `variant` | Only for a cva function: `base`, `compound`, or `<axis>=<value>` such as `size=lg`. Leave it out and the row may hold in any of them |
+| `shadcn` | The tokens shadcn writes there and t0 does not. One token per entry, no backticks, `[]` for none |
+| `t0` | The tokens t0 writes there and shadcn does not, in the same form |
+| `reason` | Why t0 differs. Required |
+
+Write shadcn's tokens as the failure prints them, which is after the house table: `data-disabled:opacity-50`, not `disabled:opacity-50`. A row must say exactly what differs. A row that accounts for nothing fails the step, so when you fix a difference, delete its row in the same change. A row in the old form, with prose and backticks in `shadcn` and `t0`, fails with a line that shows this form.
+
+**The house table.** `verification/class-fidelity/house.ts` lists the differences that are decisions of this repo and hold in every component, each with its reason. A row there turns shadcn's token into the token t0 must write, before the comparison, so no component repeats it in its meta.json:
+
+| shadcn | t0 |
+| ------ | -- |
+| `cn-menu-target`, `cn-menu-translucent`, `cn-rtl-flip` | nothing |
+| `disabled:` and `aria-disabled:` variants | `data-disabled:` |
+| `data-horizontal`, `data-vertical` in a variant | `data-[orientation=horizontal]`, `data-[orientation=vertical]` |
+| `cn-font-heading` | `font-heading` |
+| `animate-in`, `animate-out` | `motion-presence` |
+| `fade-in-*`, `fade-out-*` | `motion-fade` |
+| `zoom-in-*`, `zoom-out-*` | `motion-zoom` |
+| `slide-in-from-*`, `slide-out-to-*` | `motion-slide` |
+| `duration-*` on a part that has `animate-in` or `animate-out` | nothing |
+
+A token of shadcn's that the part writes as it is stays as it is: a native input may keep `disabled:`. The table never excuses a token of t0's, so dropping `motion-fade` from a popup still fails. A row there hides a difference in every component. Add one only when three or more components need it and the decision is already written in `projects/registry/src/agent/guide.md`, `AGENTS.md` or a meta.json. Everything else is a row of the component.
+
+A line that starts with `RECORDED` is a failure that was on `main` when K6 landed. `verification/class-fidelity/recorded.ts` lists them by component, and `verification/class-fidelity/findings/<name>.md` has them per part. The step passes while the component fails exactly as recorded, and fails on any other difference and on a recorded line that no longer happens. A component that is not listed must pass, so a new port is never added there. Never add a line to get a pass. When you fix a difference, delete or shorten its line in the same change.
+
+`--prove` changes every class token of the folder in turn, by writing `zz-` before it, and then drops it, in a copy of the source in memory. The step must fail both times for each token, and it prints `PROVED n/n`.
+
 ### Fail proofs
 
 Each kind needs one test or more whose title starts with `catches a broken`. It runs the same rule on a fork of a real part and ends in `catches(task, result, /the failure you expect/)`.
@@ -134,7 +192,7 @@ it('catches a broken class binding: a Badge that does not bind its classes to th
 
 `forkPart(part, change)` copies the real part: same constructor, members, selector and decorator config, with one thing changed. Changes in `testing/mount.ts`: `withoutInput`, `withoutOutput`, `withoutHostDirective`, `withHost`, `withTemplate`. Use `swap(imports, Real, Broken)` when the imports are a list. Break the part the way the property guards against: an input not forwarded, a ui-sdk directive not composed, a host binding dropped. Never break the fixture, the contract, the model or an invariant: `catches` refuses a run that rendered no fork, and `holds` refuses one that did.
 
-K1 proofs are the `mutations` in `verification/text-contrast/model/<name>.ts` (see `verify-text-contrast`). K2 needs none written: `--prove` breaks every token of the component in turn, in memory, and requires each to be reported. K5 needs none written either: its broken pages are in `agent-ready.spec.ts`.
+K1 proofs are the `mutations` in `verification/text-contrast/model/<name>.ts` (see `verify-text-contrast`). K2 needs none written: `--prove` breaks every token of the component in turn, in memory, and requires each to be reported. K5 needs none written either: its broken pages are in `agent-ready.spec.ts`. K6 needs none written: `--prove` changes and drops every token of the component in turn.
 
 ## Read the result
 
@@ -197,6 +255,7 @@ pnpm exec tsx scripts/verify.ts                                     # every comp
 pnpm exec tsx scripts/verify.ts --expect-all                        # the same, and fail while a shadcn name has no folder
 T0_SHARED=1 pnpm exec tsx scripts/verify.ts <name>                  # skip the demo render, K5 and the registry dry build
 pnpm exec tsx verification/class-tokens/check.ts --only <name> --tokens   # list every class token K2 read
+pnpm exec tsx verification/class-fidelity/check.ts --only <name>          # K6 alone: each difference from shadcn with the row that records it
 ```
 
 Use `T0_SHARED=1` when another worker's half-done component breaks the docs build or the registry build: those three steps compile every component. Run without it before you hand off.
@@ -209,6 +268,7 @@ Tool versions come from `pnpm-lock.yaml`. Nothing here needs a browser or the ne
 - K3: the first render only, and only the axes and attributes the contract lists.
 - K4: only states reachable with the listed steps from the one fixture. Pointer steps are clicks and hovers on listed elements, not drags or touch. Screen reader announcements are not read, only roles, names and states.
 - K2: classes an app passes in at run time, and whether a token's CSS is the CSS meant.
+- K6: the demo and the lab, which element inside a part a token is on, the order of tokens, a shadcn part with no local part, classes ui-sdk or the browser adds at run time, and whether a recorded reason is a good one. It compares tokens as text, so `pl-2` and `ps-2` differ and need a row.
 - K5: the first render only, so a control that shows after a click is checked only if the demo or the lab renders it closed in the page. It runs no action: the component's own agent test does. An entry that offers no action, such as a disabled control, is not asked what its name means. An element that no Angular template made has no directives, so it counts as plain.
 - Right to left, server rendering and hydration.
 
@@ -224,6 +284,10 @@ Tool versions come from `pnpm-lock.yaml`. Nothing here needs a browser or the ne
 | `<name>.verify.spec.ts` | One component's contract, fixture, steps and model | `projects/registry/src/ui/<name>/*.ts` |
 | `checkAgentReady`, `probeBridge` in `testing/agent.ts` | What `snapshot`, `act` and `query` return, the words of a step's error, and the classes `@ui-sdk/angular` exports | `@ui-sdk/angular` 0.1.0-beta.24, `.agents/skills/ui-sdk/references/agent-ready.md` |
 | `verification/agent-ready/recorded.ts` | The K5 failures on `main` | `projects/docs/src/app/examples/*-demo.ts` and `*-lab.ts` |
+| `scripts/gen-shadcn-classes.ts`, `projects/registry/shadcn-classes.json` | Where shadcn writes class tokens: `className` and `classNames` on JSX, `cn()`, `cva`, and the `@apply` list of each `cn-*` rule | shadcn-ui/ui at `e4734c7`, `apps/v4/registry/bases/ui-sdk/ui/*.tsx` and `registry/styles/style-nova.css` |
+| `extractUnits` in `verification/class-tokens/extract.ts` | Which part reaches which class token: each class and each cva function of a file, read on its own | `projects/registry/src/ui/*/*.ts` |
+| `verification/class-fidelity/house.ts` | The differences from shadcn that hold in every component | `projects/registry/src/agent/guide.md`, `projects/registry/src/styles/motion.css`, `@ui-sdk/angular` 0.1.0-beta.24 |
+| `verification/class-fidelity/recorded.ts` | The K6 failures on `main` | `projects/registry/src/ui/*/*.ts` and `*.meta.json` |
 | `judge`, `cover` in `scripts/verify.ts` | Which kinds a component needs and which shadcn parts it covers | `projects/registry/shadcn-map.json`, `<name>.meta.json` |
 
 Last confirmed against the code at commit `12e8a16`, with the harness files added on top of it, on 2026-12-06. When Angular, `@ui-sdk/angular` or Tailwind changes version, or a row's files change shape, rerun `pnpm exec tsx scripts/verify.ts --prove` and `pnpm exec tsx verification/class-tokens/check.ts --prove`, re-read the row against the code, and only then move this commit forward. A `<name>.verify.spec.ts` is kept in step by its own component: change the part, rerun `verify <name> --prove`, and update the contract or the model in the same change.

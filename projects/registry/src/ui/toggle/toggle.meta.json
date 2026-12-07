@@ -3,18 +3,25 @@
   "description": "A button that stays pressed until it is pressed again.",
   "classDifferences": [
     {
-      "shadcn": "`transition-all` on the toggle",
-      "t0": "`motion-press`",
+      "part": "toggleVariants",
+      "variant": "base",
+      "shadcn": [
+        "transition-all"
+      ],
+      "t0": [
+        "motion-press"
+      ],
       "reason": "House motion convention: `motion-press` sets the transition from the motion tokens and scales the control while it is pressed."
     },
     {
-      "shadcn": "`disabled:pointer-events-none disabled:opacity-50`",
-      "t0": "`data-disabled:pointer-events-none data-disabled:opacity-50`",
-      "reason": "House convention. ui-sdk sets `data-disabled` on every disabled toggle, also one that stays focusable with `focusableWhenDisabled` or sits in a group, where the native `disabled` attribute is absent."
-    },
-    {
-      "shadcn": "`data-[state=on]:bg-muted`",
-      "t0": "`data-pressed:bg-muted`",
+      "part": "toggleVariants",
+      "variant": "base",
+      "shadcn": [
+        "data-[state=on]:bg-muted"
+      ],
+      "t0": [
+        "data-pressed:bg-muted"
+      ],
       "reason": "ui-sdk marks a pressed toggle with `data-pressed` and never sets `data-state`, so shadcn's class would match nothing. `aria-pressed:bg-muted` stays beside it, as in shadcn."
     }
   ]

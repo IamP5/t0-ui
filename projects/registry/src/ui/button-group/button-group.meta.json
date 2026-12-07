@@ -1,16 +1,68 @@
 {
   "title": "Button Group",
   "description": "A row or a column of buttons, inputs and text drawn as one joined control.",
+  "shadcnNames": [
+    {
+      "shadcn": "`ButtonGroupSeparator`",
+      "t0": "`t0ButtonGroupSeparator`. It is a ui-sdk `Separator` and carries `data-slot=\"separator\"` where shadcn's has `data-slot=\"button-group-separator\"`. ui-sdk writes the attribute after the host does, so a `data-slot` or an `[attr.data-slot]` in the part's `host` changes nothing, and a test in `button-group.spec.ts` shows both"
+    }
+  ],
   "classDifferences": [
     {
-      "shadcn": "`:not([popover])` in the five child selectors of each orientation, such as `[&>[data-slot]:not([popover])]:rounded-r-none`",
-      "t0": "`:not([popover]):not([hidden])`, such as `[&>[data-slot]:not([popover]):not([hidden])]:rounded-r-none`",
+      "part": "ButtonGroupSeparator",
+      "shadcn": [],
+      "t0": [
+        "shrink-0",
+        "bg-border",
+        "data-[orientation=horizontal]:h-px",
+        "data-[orientation=horizontal]:w-full",
+        "data-[orientation=vertical]:w-px",
+        "data-[orientation=vertical]:self-stretch"
+      ],
+      "reason": "shadcn's part renders its `Separator` component, which carries these six classes in `separator.tsx`. An Angular directive cannot render another one, so the part hosts the ui-sdk `Separator` and writes them itself."
+    },
+    {
+      "part": "buttonGroupVariants",
+      "variant": "orientation=horizontal",
+      "shadcn": [
+        "[&>[data-slot]:not([popover])]:rounded-r-none"
+      ],
+      "t0": [
+        "[&>[data-slot]:not([popover]):not([hidden])]:rounded-r-none"
+      ],
       "reason": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the dropdown-menu docs page: `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, both after it closes"
     },
     {
-      "shadcn": "`data-horizontal:mx-px data-horizontal:w-auto data-vertical:my-px data-vertical:h-auto` on the separator",
-      "t0": "`data-[orientation=horizontal]:mx-px data-[orientation=horizontal]:w-auto data-[orientation=vertical]:my-px data-[orientation=vertical]:h-auto`",
-      "reason": "The Angular ui-sdk Separator sets `data-orientation` and no `data-horizontal` or `data-vertical` attribute, so shadcn's variants would never match. separator records the same difference"
+      "part": "buttonGroupVariants",
+      "variant": "orientation=horizontal",
+      "shadcn": [
+        "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-r-lg!",
+        "[&>[data-slot]~[data-slot]:not([popover])]:border-l-0",
+        "[&>[data-slot]~[data-slot]:not([popover])]:rounded-l-none"
+      ],
+      "t0": [
+        "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-r-lg!",
+        "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-l-0",
+        "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-l-none"
+      ],
+      "reason": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the dropdown-menu docs page: `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, both after it closes"
+    },
+    {
+      "part": "buttonGroupVariants",
+      "variant": "orientation=vertical",
+      "shadcn": [
+        "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!",
+        "[&>[data-slot]:not([popover])]:rounded-b-none",
+        "[&>[data-slot]~[data-slot]:not([popover])]:border-t-0",
+        "[&>[data-slot]~[data-slot]:not([popover])]:rounded-t-none"
+      ],
+      "t0": [
+        "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!",
+        "[&>[data-slot]:not([popover]):not([hidden])]:rounded-b-none",
+        "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-t-0",
+        "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-t-none"
+      ],
+      "reason": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the dropdown-menu docs page: `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, both after it closes"
     }
   ],
   "defaultDifferences": [

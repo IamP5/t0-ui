@@ -14,7 +14,7 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger,
   MenuContextTrigger,
-  MenuGroupLabel,
+  ContextMenuLabel,
 } from '@/components/ui/context-menu/context-menu';
 
 @Component({
@@ -33,7 +33,7 @@ import {
     ContextMenuSubContent,
     ContextMenuSubTrigger,
     MenuContextTrigger,
-    MenuGroupLabel,
+    ContextMenuLabel,
     PopupLazy,
   ],
   template: `
@@ -80,7 +80,7 @@ import {
           <div t0ContextMenuSeparator></div>
           <div t0ContextMenuGroup>
             <div t0ContextMenuRadioGroup defaultValue="pedro">
-              <div t0MenuGroupLabel>People</div>
+              <div t0ContextMenuLabel>People</div>
               <div t0ContextMenuRadioItem value="pedro">Pedro Duarte</div>
               <div t0ContextMenuRadioItem value="colm">Colm Tuite</div>
             </div>

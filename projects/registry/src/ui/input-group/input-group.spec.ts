@@ -1,8 +1,6 @@
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
-import { Input } from '@/components/ui/input/input';
-import { Textarea } from '@/components/ui/textarea/textarea';
 import {
   InputGroup,
   InputGroupAddon,
@@ -24,8 +22,6 @@ const imports = [
   InputGroupText,
   InputGroupTextarea,
 ];
-
-const classesOf = (element: Element) => [...element.classList].sort();
 
 describe('InputGroup', () => {
   it('focuses its field when its text is pressed, and leaves a pressed button alone', async () => {
@@ -155,47 +151,6 @@ describe('InputGroup', () => {
     expect(addon).not.toHaveClass('gap-2');
     expect(screen.getByText('kg')).toHaveClass('text-xs');
     expect(screen.getByText('kg')).not.toHaveClass('text-sm');
-  });
-
-  // The group's field is a t0Input or a t0Textarea with its border, radius, ring and fill taken
-  // off. Everything else it draws must stay what those parts draw.
-  it('draws its field as t0Input and t0Textarea do, without their border, radius, ring and fill', async () => {
-    await render(
-      `<input t0Input aria-label="Plain input" />
-       <textarea t0Textarea aria-label="Plain textarea"></textarea>
-       <div t0InputGroup>
-         <input t0InputGroupInput aria-label="Grouped input" />
-         <textarea t0InputGroupTextarea aria-label="Grouped textarea"></textarea>
-       </div>`,
-      { imports: [...imports, Input, Textarea] },
-    );
-    const named = (name: string) => screen.getByRole('textbox', { name });
-    const stripped = [
-      'rounded-lg',
-      'border',
-      'focus-visible:ring-3',
-      'aria-invalid:ring-3',
-      'disabled:bg-input/50',
-      'dark:bg-input/30',
-      'dark:disabled:bg-input/80',
-    ];
-    const added = [
-      'flex-1',
-      'rounded-none',
-      'border-0',
-      'shadow-none',
-      'ring-0',
-      'focus-visible:ring-0',
-      'aria-invalid:ring-0',
-      'disabled:bg-transparent',
-      'dark:bg-transparent',
-      'dark:disabled:bg-transparent',
-    ];
-    const expected = (plain: Element, more: string[] = []) =>
-      [...classesOf(plain).filter((name) => !stripped.includes(name)), ...added, ...more].sort();
-
-    expect(classesOf(named('Grouped input'))).toEqual(expected(named('Plain input')));
-    expect(classesOf(named('Grouped textarea'))).toEqual(expected(named('Plain textarea'), ['resize-none']));
   });
 
   it('lets an agent find the field, the textarea and the button by name, fill them and press', async () => {

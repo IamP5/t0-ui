@@ -99,14 +99,13 @@ function nameList(names: readonly string[]): string {
   return list.charAt(0).toUpperCase() + list.slice(1);
 }
 
-const PART = /selector:\s*(['"`])([^'"`]+)\1[\s\S]*?export class (\w+)/g;
+const PART = /selector:\s*(['"`])([^'"`]+)\1[\s\S]*?^[ \t]*(export\s+)?(?:abstract\s+)?class\s+(\w+)/gm;
 
-/** Every `selector` in a component file, paired with the class the decorator sits on. */
+/** Every `selector` of a class a component file exports, paired with the class its decorator sits on. */
 export function componentParts(source: string): ComponentPart[] {
-  return [...source.matchAll(PART)].map(([, , selector, className]) => ({
-    selector: selector.replace(/\s+/g, ' ').trim(),
-    className,
-  }));
+  return [...source.matchAll(PART)]
+    .filter(([, , , exported]) => exported)
+    .map(([, , selector, , className]) => ({ selector: selector.replace(/\s+/g, ' ').trim(), className }));
 }
 
 /** The inline template of the one component a demo file declares, with its indentation removed. */

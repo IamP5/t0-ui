@@ -5,7 +5,7 @@ import {
   MenuContent,
   MenuGroup,
   MenuItem,
-  MenuLabel,
+  MenuGroupLabel,
   MenuSeparator,
   MenuShortcut,
   MenuSub,
@@ -21,7 +21,7 @@ import {
     MenuContent,
     MenuGroup,
     MenuItem,
-    MenuLabel,
+    MenuGroupLabel,
     MenuSeparator,
     MenuShortcut,
     MenuSub,
@@ -36,7 +36,7 @@ import {
       <div t0MenuContent class="w-40" align="start">
         <ng-container *t0PopupLazy>
           <div t0MenuGroup>
-            <div t0MenuLabel>My Account</div>
+            <div t0MenuGroupLabel>My Account</div>
             <div t0MenuItem value="profile" shortcut="mod+shift+p">Profile <span t0MenuShortcut></span></div>
             <div t0MenuItem value="billing" shortcut="mod+b">Billing <span t0MenuShortcut></span></div>
             <div t0MenuItem value="settings" shortcut="mod+s">Settings <span t0MenuShortcut></span></div>

@@ -3,24 +3,40 @@
   "description": "A button with variants and sizes, and press feedback from the motion foundation.",
   "classDifferences": [
     {
-      "shadcn": "`text-primary` on the `link` variant",
-      "t0": "`text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]`",
+      "part": "buttonVariants",
+      "variant": "variant=link",
+      "shadcn": [
+        "text-primary"
+      ],
+      "t0": [
+        "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
+      ],
       "reason": "K1: plain `--primary` is below 4.5:1 on the page in some palettes, so the link variant mixes it with 50% of `--foreground`"
     },
     {
-      "shadcn": "`text-destructive` and `dark:hover:bg-destructive/30` on the `destructive` variant",
-      "t0": "`text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]` and `dark:hover:bg-destructive/25`",
+      "part": "buttonVariants",
+      "variant": "variant=destructive",
+      "shadcn": [
+        "text-destructive",
+        "dark:hover:bg-destructive/30"
+      ],
+      "t0": [
+        "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
+        "dark:hover:bg-destructive/25"
+      ],
       "reason": "K1: shadcn's pair is below 4.5:1 in every palette, so 20% of `--foreground` is mixed in and the dark hover tint is lighter"
     },
     {
-      "shadcn": "`transition-all` and `active:not-aria-[haspopup]:translate-y-px` on the button",
-      "t0": "`motion-press`",
+      "part": "buttonVariants",
+      "variant": "base",
+      "shadcn": [
+        "transition-all",
+        "active:not-aria-[haspopup]:translate-y-px"
+      ],
+      "t0": [
+        "motion-press"
+      ],
       "reason": "House motion convention: `motion-press` sets the transition and scales the button while it is pressed"
-    },
-    {
-      "shadcn": "`disabled:pointer-events-none disabled:opacity-50`",
-      "t0": "`data-disabled:pointer-events-none data-disabled:opacity-50`",
-      "reason": "ui-sdk sets `data-disabled` on a disabled button, and also on a disabled link and on a button that stays focusable while disabled, which `disabled:` does not match"
     }
   ]
 }

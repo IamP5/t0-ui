@@ -1,6 +1,8 @@
+import { Directive } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
+import { Separator as SeparatorPrimitive } from '@ui-sdk/angular/separator';
 import { Button } from '@/components/ui/button/button';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
 import { Separator } from '@/components/ui/separator/separator';
@@ -33,14 +35,16 @@ describe('ButtonGroup', () => {
     expect(screen.getByTestId('group')).toHaveClass('flex-col');
   });
 
-  it('writes no role, so a group a screen reader should announce takes one where it is used', async () => {
+  it('is a group to a screen reader, named by its aria-label, and keeps a role the author writes', async () => {
     await render(
       `<div t0ButtonGroup data-testid="plain"></div>
-       <div t0ButtonGroup role="group" aria-label="Mail actions"><button t0Button>Archive</button></div>`,
+       <div t0ButtonGroup aria-label="Mail actions"><button t0Button>Archive</button></div>
+       <div t0ButtonGroup role="toolbar" aria-label="Formatting"><button t0Button>Bold</button></div>`,
       { imports: [Button, ButtonGroup] },
     );
-    expect(screen.getByTestId('plain')).not.toHaveAttribute('role');
+    expect(screen.getByTestId('plain')).toHaveAttribute('role', 'group');
     expect(screen.getByRole('group', { name: 'Mail actions' })).toHaveAttribute('data-slot', 'button-group');
+    expect(screen.getByRole('toolbar', { name: 'Formatting' })).toHaveAttribute('data-slot', 'button-group');
   });
 
   it('nests, and gives each nested group its own slot for the gap between groups', async () => {
@@ -145,6 +149,16 @@ describe('ButtonGroupSeparator', () => {
     expect(kept.length).toBeGreaterThan(0);
     expect(screen.getByTestId('grouped')).toHaveClass(...kept);
     expect(screen.getByTestId('grouped')).not.toHaveClass(...replaced);
+  });
+
+  it("keeps ui-sdk's slot name, which a host that composes the Separator cannot replace", async () => {
+    @Directive({ selector: '[fixed]', hostDirectives: [SeparatorPrimitive], host: { 'data-slot': 'button-group-separator' } })
+    class Fixed {}
+    @Directive({ selector: '[bound]', hostDirectives: [SeparatorPrimitive], host: { '[attr.data-slot]': '"button-group-separator"' } })
+    class Bound {}
+    await render(`<div fixed data-testid="fixed"></div><div bound data-testid="bound"></div>`, { imports: [Bound, Fixed] });
+    expect(screen.getByTestId('fixed')).toHaveAttribute('data-slot', 'separator');
+    expect(screen.getByTestId('bound')).toHaveAttribute('data-slot', 'separator');
   });
 });
 

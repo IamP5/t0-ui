@@ -1,21 +1,4 @@
 {
   "title": "Toggle Group",
-  "description": "A set of toggle buttons that share one value, with one tab stop and arrow keys between them.",
-  "classDifferences": [
-    {
-      "shadcn": "`data-vertical:flex-col data-vertical:items-stretch` on the group",
-      "t0": "`data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch`",
-      "reason": "The Angular ui-sdk ToggleGroup sets `data-orientation=\"vertical\"` and no `data-vertical` attribute, so shadcn's variant would never match."
-    },
-    {
-      "shadcn": "`group-data-horizontal/toggle-group:` and `group-data-vertical/toggle-group:` on the item, before its `data-[spacing=0]:` border and radius classes",
-      "t0": "`group-data-[orientation=horizontal]/toggle-group:` and `group-data-[orientation=vertical]/toggle-group:`",
-      "reason": "The same attribute: the group carries `data-orientation`, not `data-horizontal` or `data-vertical`."
-    },
-    {
-      "shadcn": "`transition-all`, `disabled:pointer-events-none disabled:opacity-50` and `data-[state=on]:bg-muted` on the item",
-      "t0": "`motion-press`, `data-disabled:pointer-events-none data-disabled:opacity-50` and `data-pressed:bg-muted`",
-      "reason": "The item draws with `toggleVariants` from toggle, as shadcn's does, so the three differences toggle records apply here too. A toggle in a group is never natively disabled, so `data-disabled:` is the only one of the two that matches."
-    }
-  ]
+  "description": "A set of toggle buttons that share one value, with one tab stop and arrow keys between them."
 }

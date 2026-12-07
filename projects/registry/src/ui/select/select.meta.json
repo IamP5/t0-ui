@@ -4,7 +4,43 @@
   "shadcnNames": [
     {
       "shadcn": "`SelectLabel`",
-      "t0": "`t0SelectGroupLabel`. It names the group it sits in. In ui-sdk a SelectLabel is the visible label of the whole select, which this item does not wrap: name the trigger with a `t0FieldLabel` or `aria-label`"
+      "t0": "`t0SelectGroupLabel`. It names the group it sits in. In ui-sdk a SelectLabel is the visible label of the whole select, which this item does not wrap: name the trigger with a t0FieldLabel or an aria-label"
+    }
+  ],
+  "classDifferences": [
+    {
+      "part": "SelectContent",
+      "shadcn": [],
+      "t0": [
+        "border-0",
+        "p-0"
+      ],
+      "reason": "ui-sdk shows the list as a browser popover, and the browser gives a popover a border and padding. ui-sdk's `styling-and-animation.md` says its layer takes them off Popover and Dialog content and leaves them on Select content. shadcn draws the edge with `ring-1` and pads the groups, so both are set to 0."
+    },
+    {
+      "part": "SelectContent",
+      "shadcn": [
+        "data-[align-trigger=true]:animate-none"
+      ],
+      "t0": [
+        "data-[align-trigger=true]:[--motion-duration:0s]",
+        "data-[align-trigger=true]:[--motion-exit-duration:0s]"
+      ],
+      "reason": "House motion convention, in the Motion section of guide.md. `motion-presence` draws enter and exit with a transition, which `animate-none` does not stop, and the guide says to change one element by setting a `--motion-` variable on it. Both durations are 0, so a list that opens over its trigger does not animate, as in shadcn."
+    }
+  ],
+  "defaultDifferences": [
+    {
+      "input": "alignItemWithTrigger on the content",
+      "shadcn": "`alignItemWithTrigger` true: the list opens over the trigger, with the chosen option on it",
+      "t0": "unset (ui-sdk default false: the list opens below the trigger)",
+      "reason": "Parts keep ui-sdk's defaults. Angular has no public way to give a host directive's input another default, so a consumer who wants shadcn's placement adds `alignItemWithTrigger` to `t0SelectContent`."
+    },
+    {
+      "input": "align on the content",
+      "shadcn": "`align=\"center\"`",
+      "t0": "unset (ui-sdk default `start`, measured in jsdom as `data-align=\"start\"`)",
+      "reason": "Parts keep ui-sdk's defaults. Bind `align` on `t0SelectContent` for shadcn's placement. The two differ only when the list is wider than its trigger. The other placement inputs shadcn passes equal ui-sdk's defaults, measured in jsdom: `side` bottom, `sideOffset` 4 and `alignOffset` 0."
     }
   ]
 }
