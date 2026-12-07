@@ -30,7 +30,7 @@ import {
   MenuContent,
   MenuGroup,
   MenuItem,
-  MenuLabel,
+  MenuGroupLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
@@ -48,7 +48,7 @@ const imports = [
   MenuContent,
   MenuGroup,
   MenuItem,
-  MenuLabel,
+  MenuGroupLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
@@ -96,7 +96,7 @@ const itemParts = ({ variant, destructive, inset, disabled, userClass }: ItemInp
       'aria-disabled': disabled ? 'true' : null,
       'data-disabled': present(disabled),
     },
-    classes: ['group/dropdown-menu-item', 'data-inset:ps-7', 'data-[variant=destructive]:text-destructive', userClass ?? 'px-1.5'],
+    classes: ['group/dropdown-menu-item', 'data-inset:pl-7', 'data-[variant=destructive]:text-destructive', userClass ?? 'px-1.5'],
     absent: userClass ? ['px-1.5'] : [],
   },
 ];
@@ -119,7 +119,7 @@ const menuTemplate = ({ inset, checked, indent, userClass }: MenuInputs) => `
     <button t0MenuTrigger>Edit</button>
     <div t0MenuContent ${attrs({ class: userClass })}>
       <div t0MenuGroup>
-        <div t0MenuLabel ${attrs({ inset })}>History</div>
+        <div t0MenuGroupLabel ${attrs({ inset })}>History</div>
         <div t0MenuItem value="undo" shortcut="mod+z">Undo <span t0MenuShortcut></span></div>
       </div>
       <div t0MenuSeparator></div>
@@ -143,7 +143,7 @@ const menuParts = ({ inset, checked, indent, userClass }: MenuInputs): PartContr
     name: label,
     slot: 'menu-radio-item',
     attributes: { ...insetOf, 'aria-checked': String(indent === value) },
-    classes: ['pe-8', 'data-inset:ps-7'],
+    classes: ['pr-8', 'pl-1.5', 'data-inset:pl-7'],
   });
   return [
     {
@@ -166,11 +166,11 @@ const menuParts = ({ inset, checked, indent, userClass }: MenuInputs): PartContr
     },
     { part: 'MenuGroup', selector: '[data-slot="menu-group"]', role: 'group', name: 'History', slot: 'menu-group' },
     {
-      part: 'MenuLabel',
+      part: 'MenuGroupLabel',
       selector: '[data-slot="menu-group-label"]',
       slot: 'menu-group-label',
       attributes: insetOf,
-      classes: ['text-muted-foreground', 'data-inset:ps-7'],
+      classes: ['text-muted-foreground', 'data-inset:pl-7'],
     },
     { part: 'MenuSeparator', selector: '[data-slot="menu-separator"]', role: 'separator', slot: 'menu-separator', classes: ['bg-border', 'h-px'] },
     {
@@ -178,7 +178,7 @@ const menuParts = ({ inset, checked, indent, userClass }: MenuInputs): PartContr
       selector: '[data-slot="menu-shortcut"]',
       slot: 'menu-shortcut',
       attributes: { 'aria-hidden': 'true' },
-      classes: ['ms-auto', 'text-muted-foreground', 'group-focus/dropdown-menu-item:text-accent-foreground'],
+      classes: ['ml-auto', 'text-muted-foreground', 'group-focus/dropdown-menu-item:text-accent-foreground'],
     },
     {
       part: 'MenuCheckboxItem',
@@ -187,7 +187,7 @@ const menuParts = ({ inset, checked, indent, userClass }: MenuInputs): PartContr
       name: 'Word wrap',
       slot: 'menu-checkbox-item',
       attributes: { ...insetOf, 'aria-checked': String(!!checked) },
-      classes: ['pe-8', 'data-inset:ps-7'],
+      classes: ['pr-8', 'pl-1.5', 'data-inset:pl-7'],
     },
     {
       part: 'MenuCheckboxItem check icon',
@@ -212,13 +212,13 @@ const menuParts = ({ inset, checked, indent, userClass }: MenuInputs): PartContr
       name: 'Find',
       slot: 'menu-trigger',
       attributes: { ...insetOf, 'aria-haspopup': 'menu', 'aria-expanded': 'false' },
-      classes: ['px-1.5', 'data-inset:ps-7', 'data-open:bg-accent'],
+      classes: ['px-1.5', 'data-inset:pl-7', 'data-open:bg-accent'],
     },
     {
       part: 'MenuSubTrigger chevron icon',
       selector: `${SUB_TRIGGER} > svg`,
       attributes: { 'aria-hidden': 'true' },
-      classes: ['lucide-chevron-right', 'ms-auto', 'rtl:-scale-x-100'],
+      classes: ['lucide-chevron-right', 'ml-auto'],
     },
   ];
 };

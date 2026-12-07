@@ -9,7 +9,7 @@ import {
   MenuContent,
   MenuGroup,
   MenuItem,
-  MenuLabel,
+  MenuGroupLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
@@ -26,7 +26,7 @@ const imports = [
   MenuContent,
   MenuGroup,
   MenuItem,
-  MenuLabel,
+  MenuGroupLabel,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
@@ -42,14 +42,14 @@ const editMenu = (contentAttrs = '') => `
     <button t0MenuTrigger variant="outline">Edit</button>
     <div t0MenuContent ${contentAttrs}>
       <div t0MenuGroup>
-        <div t0MenuLabel>History</div>
+        <div t0MenuGroupLabel>History</div>
         <div t0MenuItem value="undo" shortcut="mod+z">Undo <span t0MenuShortcut></span></div>
         <div t0MenuItem value="redo">Redo</div>
       </div>
       <div t0MenuSeparator></div>
       <div t0MenuCheckboxItem value="wrap">Word wrap</div>
       <div t0MenuRadioGroup defaultValue="spaces">
-        <div t0MenuLabel>Indent</div>
+        <div t0MenuGroupLabel>Indent</div>
         <div t0MenuRadioItem value="spaces">Spaces</div>
         <div t0MenuRadioItem value="tabs">Tabs</div>
       </div>
@@ -204,7 +204,7 @@ describe('Menu', () => {
       `<ng-container t0Menu>
         <button t0MenuTrigger>View</button>
         <div t0MenuContent>
-          <div t0MenuLabel inset>Panels</div>
+          <div t0MenuGroupLabel inset>Panels</div>
           <div t0MenuCheckboxItem value="sidebar" inset defaultChecked>Sidebar</div>
           <div t0MenuCheckboxItem value="minimap">Minimap</div>
           <div t0MenuItem value="zoom" inset>Zoom in</div>
