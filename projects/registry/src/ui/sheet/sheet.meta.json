@@ -1,0 +1,32 @@
+{
+  "title": "Sheet",
+  "description": "A panel that slides in from an edge of the screen over the page, with backdrop, title, description and close button.",
+  "shadcnNames": [
+    {
+      "shadcn": "The internal `SheetOverlay`, which `SheetContent` renders itself",
+      "t0": "`t0SheetBackdrop`. You write it next to `t0SheetContent`"
+    }
+  ],
+  "classDifferences": [
+    {
+      "shadcn": "`transition duration-200 ease-in-out data-starting-style:opacity-0 data-ending-style:opacity-0` and `data-[side=*]:data-starting-style:translate-*-[2.5rem]`, `data-[side=*]:data-ending-style:translate-*-[2.5rem]` on the content",
+      "t0": "`motion-presence motion-fade motion-slide [--motion-slide-distance:2.5rem]` and `data-[side=*]:motion-slide-from-*`",
+      "reason": "The motion foundation draws the fade and the slide from the sheet's edge, with shadcn's distance. A component writes no duration or easing of its own."
+    },
+    {
+      "shadcn": "`transition-opacity duration-150` on the overlay",
+      "t0": "`motion-effects`",
+      "reason": "`motion-effects` sets the transition from the theme's motion tokens."
+    },
+    {
+      "shadcn": "`z-50` on the overlay and the content",
+      "t0": "none",
+      "reason": "ui-sdk opens both in the browser's top layer, which is above every `z-index`."
+    },
+    {
+      "shadcn": "`cn-font-heading` on the title",
+      "t0": "`font-heading`",
+      "reason": "The theme's heading font is a Tailwind utility here, as in `t0CardTitle`."
+    }
+  ]
+}
