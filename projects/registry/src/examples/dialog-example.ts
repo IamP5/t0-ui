@@ -44,7 +44,7 @@ const PARAGRAPH =
                 <h2 t0DialogTitle>Scrollable Content</h2>
                 <p t0DialogDescription>This is a dialog with scrollable content.</p>
               </div>
-              <div class="no-scrollbar -mx-4 max-h-[70vh] overflow-y-auto px-4">
+              <div class="no-scrollbar max-h-[70vh] overflow-y-auto -mx-4 px-4">
                 @for (paragraph of paragraphs; track $index) {
                   <p class="mb-4 leading-normal">{{ paragraph }}</p>
                 }
@@ -64,7 +64,7 @@ const PARAGRAPH =
                 <h2 t0DialogTitle aria-label="Sticky Footer">Scrollable Content</h2>
                 <p t0DialogDescription>This is a dialog with scrollable content.</p>
               </div>
-              <div class="no-scrollbar -mx-4 max-h-[70vh] overflow-y-auto px-4">
+              <div class="no-scrollbar max-h-[70vh] overflow-y-auto -mx-4 px-4">
                 @for (paragraph of paragraphs; track $index) {
                   <p class="mb-4 leading-normal">{{ paragraph }}</p>
                 }

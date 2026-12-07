@@ -13,7 +13,7 @@ const bridge = probeBridge();
 
 const SIDES = ['start', 'left', 'top', 'bottom', 'right', 'end'];
 const LONG = 'To learn more about how this works, check out the docs. If you have any questions, please reach out to us.';
-/** Every trigger that takes keyboard focus, in page order, with the text of its tooltip. */
+// Every trigger that takes keyboard focus, in page order, with the text of its tooltip.
 const TIPS: [role: string, name: string, tip: string][] = [
   ['button', 'Show Tooltip, basic', 'Add to library'],
   ...SIDES.map((side): [string, string, string] => ['button', side, 'Add to library']),
@@ -32,6 +32,13 @@ const setup = async () => {
 
 const shown = () => screen.queryAllByRole('tooltip').map((tooltip) => tooltip.textContent?.trim());
 const controls = () => [...document.querySelectorAll<HTMLElement>('button, a[href]')];
+
+// Tabs to the element, as a person on a keyboard would. A focus from code opens no tooltip.
+const focusWithKeys = async (user: ReturnType<typeof userEvent.setup>, element: HTMLElement) => {
+  for (let step = 0; step < 12 && document.activeElement !== element; step++) await user.tab();
+  expect(element).toHaveFocus();
+  await settle();
+};
 
 describe('TooltipExample', () => {
   it('renders seven titled frames, twelve controls with names of their own, and no tooltip', async () => {
@@ -61,18 +68,25 @@ describe('TooltipExample', () => {
     // The disabled button offers no action, so it has no probe.
     expect([ready.entries, ready.probes]).toEqual([12, 11]);
 
-    for (const name of ['Show Tooltip, basic', 'Show Tooltip, long content', 'Status']) {
+    for (const name of ['Show Tooltip, basic', 'Show Tooltip, long content', 'Status', 'Learn more']) {
       const result = await bridge.agent.act({ steps: [{ ref: name, action: 'press', args: [] }] });
       expect(result.ok, result.error?.message).toBe(true);
     }
   });
 
+  // ui-sdk labels an open tooltip's entry with its trigger's name, so the entry and the trigger's
+  // button entry answer to one label, and a press by that label closes the tooltip.
+  it.fails('stays agent-ready while a tooltip is open', async () => {
+    const { user, fixture } = await setup();
+    await focusWithKeys(user, screen.getByRole('button', { name: 'Status' }));
+    expect(shown()).toEqual(['ActiveLast updated 2 hours ago']);
+    expect((await checkAgentReady(bridge, fixture, 'Status tooltip open')).failures).toEqual([]);
+  });
+
   it.for(TIPS)('keyboard focus on the %s "%s" shows its tooltip, and Escape hides it', async ([role, name, tip]) => {
     const { user } = await setup();
     const trigger = screen.getByRole(role, { name });
-    trigger.focus();
-    await user.keyboard('{Shift}');
-    await settle();
+    await focusWithKeys(user, trigger);
     expect(shown()).toEqual([tip]);
     expect(trigger).toHaveAccessibleDescription(tip.replace('ActiveLast', 'Active Last'));
 
@@ -101,7 +115,7 @@ describe('TooltipExample', () => {
   });
 
   it('Disabled: the button is disabled, and resting the pointer on the span around it shows why', async () => {
-    const { user } = await setup();
+    const { user, fixture } = await setup();
     const button = screen.getByRole('button', { name: 'Disabled' });
     expect(button).toBeDisabled();
     const wrapper = button.parentElement!;
@@ -110,6 +124,7 @@ describe('TooltipExample', () => {
 
     await user.hover(wrapper);
     expect(await screen.findByRole('tooltip', {}, { timeout: 3000 })).toHaveTextContent('This feature is currently unavailable');
+    expect((await checkAgentReady(bridge, fixture, 'Disabled tooltip open')).failures).toEqual([]);
     await user.unhover(wrapper);
   });
 
@@ -122,9 +137,7 @@ describe('TooltipExample', () => {
 
   it('Formatted Content: the tooltip holds a bold status and a dimmed second line', async () => {
     const { user } = await setup();
-    screen.getByRole('button', { name: 'Status' }).focus();
-    await user.keyboard('{Shift}');
-    await settle();
+    await focusWithKeys(user, screen.getByRole('button', { name: 'Status' }));
     const lines = [...screen.getByRole('tooltip').querySelectorAll('p')];
     expect(lines.map((line) => [line.textContent, line.className])).toEqual([
       ['Active', 'font-semibold'],
