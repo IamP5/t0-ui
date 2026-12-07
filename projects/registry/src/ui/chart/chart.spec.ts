@@ -1,0 +1,348 @@
+import { render, screen, waitFor } from '@testing-library/angular';
+import { LucideMonitor } from '@lucide/angular';
+import { Axis } from '@unovis/ts/components/axis';
+import { Crosshair } from '@unovis/ts/components/crosshair';
+import { Donut } from '@unovis/ts/components/donut';
+import { GroupedBar } from '@unovis/ts/components/grouped-bar';
+import { RadialBar } from '@unovis/ts/components/radial-bar';
+import { SingleContainer } from '@unovis/ts/containers/single-container';
+import { XYContainer } from '@unovis/ts/containers/xy-container';
+import {
+  ChartContainer,
+  ChartLegendContent,
+  ChartStyle,
+  ChartTooltip,
+  ChartTooltipContent,
+  chartStyle,
+  type ChartConfig,
+  type ChartContext,
+  type ChartFactory,
+} from './chart';
+
+const imports = [ChartContainer, ChartLegendContent, ChartStyle, ChartTooltipContent];
+
+const config: ChartConfig = {
+  views: { label: 'Page Views' },
+  desktop: { label: 'Desktop', color: 'var(--chart-1)' },
+  mobile: { label: 'Mobile', theme: { light: 'blue', dark: 'navy' } },
+};
+
+interface Row {
+  month: string;
+  desktop: number;
+  mobile: number;
+}
+const rows: Row[] = [
+  { month: 'January', desktop: 186, mobile: 80 },
+  { month: 'February', desktop: 1305, mobile: 200 },
+];
+const payload = [
+  { dataKey: 'desktop', name: 'desktop', value: 1305, color: 'var(--color-desktop)', payload: rows[1] },
+  { dataKey: 'mobile', name: 'mobile', value: 200, color: 'var(--color-mobile)', payload: rows[1] },
+];
+
+// jsdom has no layout and no SVG text measuring. Unovis reads both before it draws.
+function withLayout() {
+  const svg = SVGElement.prototype as unknown as Record<string, unknown>;
+  const html = HTMLElement.prototype;
+  const saved = {
+    width: Object.getOwnPropertyDescriptor(html, 'clientWidth'),
+    height: Object.getOwnPropertyDescriptor(html, 'clientHeight'),
+    length: svg['getComputedTextLength'],
+    box: svg['getBBox'],
+  };
+  beforeAll(() => {
+    Object.defineProperty(html, 'clientWidth', { configurable: true, get: () => 400 });
+    Object.defineProperty(html, 'clientHeight', { configurable: true, get: () => 250 });
+    svg['getComputedTextLength'] = () => 0;
+    svg['getBBox'] = () => ({ x: 0, y: 0, width: 0, height: 0 });
+  });
+  afterAll(() => {
+    for (const [key, descriptor] of [['clientWidth', saved.width], ['clientHeight', saved.height]] as const)
+      if (descriptor) Object.defineProperty(html, key, descriptor);
+      else delete (html as unknown as Record<string, unknown>)[key];
+    svg['getComputedTextLength'] = saved.length;
+    svg['getBBox'] = saved.box;
+  });
+}
+
+describe('ChartContainer', () => {
+  it('names the chart and gives each config key its color for light and dark', async () => {
+    const { container } = await render(`<div t0ChartContainer [config]="config" id="visits"></div>`, {
+      imports,
+      componentProperties: { config },
+    });
+    const chart = container.querySelector('[data-slot="chart"]')!;
+    expect(chart).toHaveAttribute('data-chart', 'chart-visits');
+    const css = chart.querySelector('style')!.textContent!;
+    expect(css).toContain(' [data-chart=chart-visits] {\n  --color-desktop: var(--chart-1);\n  --color-mobile: blue;\n}');
+    expect(css).toContain('.dark [data-chart=chart-visits] {\n  --color-desktop: var(--chart-1);\n  --color-mobile: navy;\n}');
+    expect(css).not.toContain('--color-views');
+  });
+
+  it('gives two charts different ids, and writes no style for a config with no color', async () => {
+    const { container } = await render(
+      `<div t0ChartContainer [config]="config"></div><div t0ChartContainer [config]="plain"></div>`,
+      { imports, componentProperties: { config, plain: { views: { label: 'Page Views' } } } },
+    );
+    const [first, second] = container.querySelectorAll('[data-slot="chart"]');
+    expect(first.getAttribute('data-chart')).toMatch(/^chart-t0-\d+$/);
+    expect(second.getAttribute('data-chart')).not.toBe(first.getAttribute('data-chart'));
+    expect(first.querySelector('style')).not.toBeNull();
+    expect(second.querySelector('style')).toBeNull();
+  });
+
+  it('presents the drawing as one named image, hides it when it has no name, and leaves it out when there is no chart', async () => {
+    const { container } = await render(
+      `<div t0ChartContainer [config]="config" [chart]="chart" label="Visitors by month, bar chart"></div>
+       <div t0ChartContainer [config]="config" [chart]="chart"></div>
+       <div t0ChartContainer [config]="config"></div>`,
+      { imports, componentProperties: { config, chart: () => ({ destroy() {} }) } },
+    );
+    expect(screen.getByRole('img', { name: 'Visitors by month, bar chart' })).toHaveAttribute('data-slot', 'chart-plot');
+    const plots = container.querySelectorAll('[data-slot="chart-plot"]');
+    expect(plots).toHaveLength(2);
+    expect(plots[1]).toHaveAttribute('aria-hidden', 'true');
+    expect(plots[1]).not.toHaveAttribute('aria-label');
+  });
+
+  it('does not draw while the element has no width', async () => {
+    const chart = vi.fn<ChartFactory>(() => ({ destroy() {} }));
+    await render(`<div t0ChartContainer [config]="config" [chart]="chart"></div>`, {
+      imports,
+      componentProperties: { config, chart },
+    });
+    expect(chart).not.toHaveBeenCalled();
+  });
+});
+
+describe('chartStyle', () => {
+  it('is empty when no key has a color', () => {
+    expect(chartStyle('chart-a', { views: { label: 'Page Views' } })).toBe('');
+  });
+});
+
+describe('ChartContainer with a size', () => {
+  withLayout();
+
+  it('draws in the plot, draws again when the factory changes, and destroys what it drew', async () => {
+    const destroyed: string[] = [];
+    const factory = (name: string) =>
+      vi.fn<ChartFactory>((element) => {
+        element.setAttribute('data-drawn', name);
+        return { destroy: () => destroyed.push(name) };
+      });
+    const first = factory('first');
+    const second = factory('second');
+    const view = await render(`<div t0ChartContainer [config]="config" [chart]="chart"></div>`, {
+      imports,
+      componentProperties: { config, chart: first },
+    });
+    const plot = view.container.querySelector('[data-slot="chart-plot"]')!;
+    await waitFor(() => expect(plot.firstElementChild).toHaveAttribute('data-drawn', 'first'));
+    expect(first.mock.calls[0][1].config).toBe(config);
+
+    await view.rerender({ componentProperties: { config, chart: second } });
+    await waitFor(() => expect(plot.firstElementChild).toHaveAttribute('data-drawn', 'second'));
+    expect(destroyed).toEqual(['first']);
+
+    view.fixture.destroy();
+    expect(destroyed).toEqual(['first', 'second']);
+  });
+
+  it('draws a Unovis bar chart whose bars take the config colors, with nothing in the tab order', async () => {
+    let context!: ChartContext;
+    const chart: ChartFactory = (element, ctx) => {
+      context = ctx;
+      return new XYContainer<Row>(
+        element,
+        {
+          duration: 0,
+          components: [
+            new GroupedBar<Row>({
+              x: (_, index) => index,
+              y: [(row) => row.desktop, (row) => row.mobile],
+              color: ['var(--color-desktop)', 'var(--color-mobile)'],
+            }),
+          ],
+          xAxis: new Axis<Row>({ type: 'x', tickFormat: (index) => rows[Number(index)]?.month ?? '' }),
+          crosshair: new Crosshair<Row>({
+            template: (row) => ctx.tooltipContent({ label: row.month, payload }),
+          }),
+        },
+        rows,
+      );
+    };
+    const { container } = await render(`<div t0ChartContainer [config]="config" [chart]="chart" label="Visitors by month"></div>`, {
+      imports,
+      componentProperties: { config, chart },
+    });
+    const plot = container.querySelector<HTMLElement>('[data-slot="chart-plot"]')!;
+    await waitFor(() => expect(plot.querySelectorAll('svg path').length).toBeGreaterThanOrEqual(4));
+    const fills = new Set([...plot.querySelectorAll<SVGPathElement>('svg path')].map((path) => path.style.fill));
+    expect(fills).toContain('var(--color-desktop)');
+    expect(fills).toContain('var(--color-mobile)');
+    expect(plot.querySelectorAll('[tabindex], a[href], button')).toHaveLength(0);
+    // Unovis writes role="figure" on the element it draws in. The named image around it stays.
+    expect(plot).toHaveAttribute('role', 'img');
+    expect(plot).toHaveAttribute('aria-label', 'Visitors by month');
+
+    const tooltip = context.tooltipContent({ label: 'February', payload });
+    expect(tooltip).toHaveAttribute('data-slot', 'chart-tooltip-content');
+    expect(tooltip).toHaveTextContent('February');
+    expect(tooltip).toHaveTextContent('Desktop1,305');
+    expect(context.tooltipContent({ label: 'January', payload: payload.slice(0, 1) })).toBe(tooltip);
+    expect(tooltip).toHaveTextContent('January');
+    expect(tooltip).not.toHaveTextContent('Mobile');
+  });
+
+  it('draws a pie and a radial chart, whose Unovis tooltip is placed inside the plot', async () => {
+    const pie: ChartFactory = (element, ctx) =>
+      new SingleContainer<Row[]>(
+        element,
+        {
+          duration: 0,
+          component: new Donut<Row>({ value: (row) => row.desktop, color: 'var(--color-desktop)', arcWidth: 0 }),
+          tooltip: new ChartTooltip({
+            triggers: { [Donut.selectors.segment]: () => ctx.tooltipContent({ payload }) },
+          }),
+        },
+        rows,
+      );
+    const radial: ChartFactory = (element) =>
+      new SingleContainer<Row[]>(
+        element,
+        { duration: 0, component: new RadialBar<Row>({ value: (row) => row.desktop, centralLabel: '1,491' }) },
+        rows,
+      );
+    const { container } = await render(
+      `<div t0ChartContainer [config]="config" [chart]="pie"></div>
+       <div t0ChartContainer [config]="config" [chart]="radial"></div>`,
+      { imports, componentProperties: { config, pie, radial } },
+    );
+    const [first, second] = container.querySelectorAll<HTMLElement>('[data-slot="chart-plot"]');
+    await waitFor(() => expect(first.querySelectorAll('svg path').length).toBeGreaterThanOrEqual(2));
+    await waitFor(() => expect(second.querySelector('svg')).toHaveTextContent('1,491'));
+    expect(first.querySelector('div[class*="tooltip"]')).not.toBeNull();
+    expect(first.querySelectorAll('[tabindex]')).toHaveLength(0);
+    expect(second.querySelectorAll('[tabindex]')).toHaveLength(0);
+  });
+});
+
+describe('ChartTooltipContent', () => {
+  const tooltip = (inputs: string, properties: Record<string, unknown> = {}) =>
+    render(
+      `<div t0ChartContainer [config]="config"><div t0ChartTooltipContent data-testid="tooltip" [payload]="payload" ${inputs}></div></div>`,
+      { imports, componentProperties: { config, payload, ...properties } as Record<string, unknown> },
+    );
+
+  it('shows the label, then one row for each series with its config label and its value', async () => {
+    await tooltip('label="February"');
+    const content = screen.getByTestId('tooltip');
+    expect(content.firstElementChild).toHaveTextContent('February');
+    expect(content).toHaveTextContent('Desktop1,305');
+    expect(content).toHaveTextContent('Mobile200');
+    const [desktop, mobile] = content.querySelectorAll<HTMLElement>('[data-slot="chart-tooltip-indicator"]');
+    expect(desktop.style.getPropertyValue('--color-bg')).toBe('var(--color-desktop)');
+    expect(mobile.style.getPropertyValue('--color-border')).toBe('var(--color-mobile)');
+  });
+
+  it('takes the label from the config, from labelKey and from labelFormatter', async () => {
+    const view = await tooltip('[label]="label" [labelKey]="labelKey" [labelFormatter]="format"', {
+      label: 'views',
+      labelKey: undefined,
+      format: undefined,
+    });
+    const content = screen.getByTestId('tooltip');
+    expect(content.firstElementChild).toHaveTextContent('Page Views');
+
+    await view.rerender({ componentProperties: { config, payload, label: 'views', labelKey: 'month', format: undefined }, partialUpdate: true });
+    expect(content.firstElementChild).not.toHaveTextContent('Page Views');
+
+    await view.rerender({
+      componentProperties: { label: 'views', labelKey: undefined, format: (value: unknown) => `${value} in 2024` },
+      partialUpdate: true,
+    });
+    expect(content.firstElementChild).toHaveTextContent('Page Views in 2024');
+  });
+
+  it('names every row by nameKey, draws the config icon, and formats a row with formatter', async () => {
+    const view = await tooltip('[nameKey]="nameKey" [formatter]="formatter"', { nameKey: 'views', formatter: undefined });
+    const content = screen.getByTestId('tooltip');
+    expect(content).toHaveTextContent('Page Views1,305');
+    expect(content).toHaveTextContent('Page Views200');
+    expect(content).not.toHaveTextContent('Mobile');
+
+    await view.rerender({
+      componentProperties: { config: { ...config, desktop: { label: 'Desktop', icon: LucideMonitor } }, nameKey: undefined },
+      partialUpdate: true,
+    });
+    expect(content.querySelectorAll('svg')).toHaveLength(1);
+    expect(content.querySelectorAll('[data-slot="chart-tooltip-indicator"]')).toHaveLength(1);
+
+    await view.rerender({
+      componentProperties: { formatter: (value: unknown, name: unknown) => `${name} had ${value}` },
+      partialUpdate: true,
+    });
+    expect(content).toHaveTextContent('desktop had 1305');
+    expect(content.querySelector('[data-slot="chart-tooltip-indicator"]')).toBeNull();
+  });
+
+  it('is hidden and empty when it is not active or has no payload', async () => {
+    const view = await tooltip('[active]="active" label="February"', { active: false });
+    const content = screen.getByTestId('tooltip');
+    expect(content).toHaveAttribute('hidden');
+    expect(content).toBeEmptyDOMElement();
+
+    await view.rerender({ componentProperties: { active: true, payload: [] }, partialUpdate: true });
+    expect(content).toHaveAttribute('hidden');
+
+    await view.rerender({ componentProperties: { payload }, partialUpdate: true });
+    expect(content).not.toHaveAttribute('hidden');
+    expect(content).toHaveTextContent('February');
+  });
+
+  it('leaves out an item whose type is none', async () => {
+    await tooltip('', { payload: [payload[0], { ...payload[1], type: 'none' }] });
+    expect(screen.getByTestId('tooltip')).not.toHaveTextContent('Mobile');
+  });
+
+  it('cannot be used outside a chart container', async () => {
+    await expect(render(`<div t0ChartTooltipContent></div>`, { imports })).rejects.toThrow(/ChartContainer/);
+  });
+});
+
+describe('ChartLegendContent', () => {
+  const legend = (inputs: string, properties: Record<string, unknown> = {}) =>
+    render(
+      `<div t0ChartContainer [config]="config"><div t0ChartLegendContent data-testid="legend" [payload]="payload" ${inputs}></div></div>`,
+      { imports, componentProperties: { config, payload, ...properties } as Record<string, unknown> },
+    );
+
+  it('lists each series with its config label and its color', async () => {
+    await legend('');
+    const content = screen.getByTestId('legend');
+    expect([...content.children].map((row) => row.textContent?.trim())).toEqual(['Desktop', 'Mobile']);
+    const [desktop] = content.querySelectorAll<HTMLElement>('[data-slot="chart-legend-indicator"]');
+    expect(desktop.style.backgroundColor).toBe('var(--color-desktop)');
+  });
+
+  it('draws the config icon unless hideIcon is set, and names rows by nameKey', async () => {
+    const icons = { ...config, desktop: { label: 'Desktop', icon: LucideMonitor } };
+    const view = await legend('[hideIcon]="hideIcon" [nameKey]="nameKey"', { config: icons, hideIcon: false, nameKey: undefined });
+    const content = screen.getByTestId('legend');
+    expect(content.querySelectorAll('svg')).toHaveLength(1);
+
+    await view.rerender({ componentProperties: { hideIcon: true }, partialUpdate: true });
+    expect(content.querySelectorAll('svg')).toHaveLength(0);
+    expect(content.querySelectorAll('[data-slot="chart-legend-indicator"]')).toHaveLength(2);
+
+    await view.rerender({ componentProperties: { nameKey: 'views' }, partialUpdate: true });
+    expect([...content.children].map((row) => row.textContent?.trim())).toEqual(['Page Views', 'Page Views']);
+  });
+
+  it('is hidden when it has no payload', async () => {
+    await legend('', { payload: [] });
+    expect(screen.getByTestId('legend')).toHaveAttribute('hidden');
+  });
+});
