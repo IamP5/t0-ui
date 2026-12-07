@@ -1,7 +1,8 @@
 // Adapted from shadcn/typeset (https://ui.shadcn.com/typeset.css).
 // Copyright (c) 2023 shadcn. Used under the MIT License.
-// Changes: every selector is wrapped in :where() so any utility or component class wins,
+// Changes: every top-level selector is wrapped in :where() so any component class wins,
 // and `--typeset-measure` caps the line length when a typeset sets one.
+// compare.ts diffs this against shadcn-typeset.css and names every kept difference.
 
 const SKIP = ':not(:where(.not-typeset, [data-not-typeset], .not-typeset *, [data-not-typeset] *))';
 const SKIP_COMPONENTS =
@@ -32,7 +33,7 @@ export const TYPESET_CSS = `@layer components {
     }
   }
 
-  :where(.typeset *)${SKIP_COMPONENTS} {
+  :where(.typeset *${SKIP_COMPONENTS}) {
     /* Paragraphs. */
     &:where(p) {
       margin-block-start: var(--typeset-flow);
@@ -117,6 +118,9 @@ export const TYPESET_CSS = `@layer components {
     &:where(strong, b) {
       font-weight: 600;
     }
+    &:where(:is(h1, h2, h3, h4) :is(strong, b)) {
+      font-weight: 600;
+    }
     &:where(mark) {
       background-color: color-mix(in oklab, oklch(0.86 0.17 95) 40%, transparent);
       color: inherit;
@@ -187,7 +191,10 @@ export const TYPESET_CSS = `@layer components {
     &:where(li > p, li > ul, li > ol) {
       margin-block-start: 0.5em;
     }
-    &:where(ul > li, ol > li)::marker {
+    &:where(ul > li)::marker {
+      color: var(--typeset-muted);
+    }
+    &:where(ol > li)::marker {
       color: var(--typeset-muted);
     }
 
@@ -415,14 +422,14 @@ export const TYPESET_CSS = `@layer components {
 
   /* Components (anything with data-slot) keep their own styles. One placed directly in
      the flow gets the same space above as a paragraph. */
-  :where(.typeset > [data-slot])${SKIP} {
+  :where(.typeset > :where([data-slot])${SKIP}) {
     margin-block-start: var(--typeset-flow);
   }
 
   /* First child adds no space above. Last so it wins ties. */
-  :where(.typeset > :first-child)${SKIP},
-  :where(.typeset > :first-child > :first-child)${SKIP},
-  :where(.typeset :is(li, blockquote, td, th, dd, figure) > :first-child, .typeset figure > picture > img)${SKIP} {
+  :where(.typeset > :where(:first-child)${SKIP}),
+  :where(.typeset > :where(:first-child) > :where(:first-child)${SKIP}),
+  :where(.typeset :where(li > :first-child, blockquote > :first-child, td > :first-child, th > :first-child, dd > :first-child, figure > :first-child, figure > picture > img)${SKIP}) {
     margin-block-start: 0;
   }
 }
