@@ -1,0 +1,32 @@
+{
+  "title": "Calendar",
+  "description": "A month grid that picks one date, several dates or a range, with month and year selects.",
+  "shadcnNames": [
+    {
+      "shadcn": "`CalendarMonth`",
+      "t0": "`t0CalendarGrid`"
+    },
+    {
+      "shadcn": "`children` of `Calendar`, which replace the whole calendar",
+      "t0": "None. An `<ng-template let-cell>` inside `t0Calendar` draws each day, with `t0CalendarDay` on a `<td>`"
+    },
+    {
+      "shadcn": "`children` of `CalendarDay` as a function of the day's state",
+      "t0": "Content of the `<td t0CalendarDay #day=\"t0CalendarDay\">`, which reads `day.state()`"
+    }
+  ],
+  "classDifferences": [
+    {
+      "part": "Calendar",
+      "shadcn": [],
+      "t0": ["contents!"],
+      "reason": "ui-sdk's Angular `Calendar` is a component (`ɵcmp` in `node_modules/@ui-sdk/angular/dist/calendar.d.ts`), which Angular cannot compose as a host directive. `t0Calendar` renders it one element below itself, and `contents!` keeps that extra element out of the layout, whatever display class the app writes on it. calendar.verify.spec.ts checks that the calendar's classes are on the element with `data-slot=\"calendar\"`."
+    },
+    {
+      "part": "CalendarMonth",
+      "shadcn": [],
+      "t0": ["contents!"],
+      "reason": "ui-sdk's Angular `CalendarGrid` is a component (`ɵcmp` in `node_modules/@ui-sdk/angular/dist/calendar.d.ts`), which Angular cannot compose as a host directive. `t0CalendarGrid` renders the table one element below itself, and `contents!` keeps that extra element out of the layout, whatever display class the app writes on it. calendar.verify.spec.ts checks that the grid's classes are on the element with `data-slot=\"calendar-grid\"`."
+    }
+  ]
+}
