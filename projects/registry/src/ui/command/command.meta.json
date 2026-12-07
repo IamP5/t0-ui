@@ -1,0 +1,38 @@
+{
+  "title": "Command",
+  "description": "A search field over a list of commands, with groups, shortcuts and an empty message, on the page or in a dialog as a command palette.",
+  "shadcnNames": [
+    {
+      "shadcn": "`heading` on `CommandGroup`, which may be any React node",
+      "t0": "`heading` on `t0CommandGroup`, which is text"
+    },
+    {
+      "shadcn": "`placeholder`, `disabled` and `className` on `CommandInput`, which is the field",
+      "t0": "`placeholder`, `disabled`, `aria-label` and `class` on `t0CommandInput`, which is the wrapper around the field. The part passes them to the field it renders"
+    },
+    {
+      "shadcn": "`CommandDialog` with `open` and `onOpenChange`",
+      "t0": "`<div t0CommandDialog [(open)]=\"open\">`. The element stays in the page and its dialog shows in the top layer"
+    }
+  ],
+  "classDifferences": [
+    {
+      "part": "CommandList",
+      "shadcn": ["no-scrollbar"],
+      "t0": ["[-ms-overflow-style:none]", "[scrollbar-width:none]", "[&::-webkit-scrollbar]:hidden"],
+      "reason": "`no-scrollbar` is a utility that shadcn's own app stylesheet defines, and the registry's stylesheets do not have it, so K2 reports the token as one that compiles to nothing. These three tokens write the declarations of that utility."
+    },
+    {
+      "part": "CommandDialog",
+      "shadcn": [],
+      "t0": ["contents"],
+      "reason": "The structure differs. shadcn's `CommandDialog` is a function that renders `Dialog` and `DialogContent` and no element of its own. An Angular component needs a host element, which stays in the page while the dialog shows in the top layer, so the host takes no box."
+    },
+    {
+      "part": "CommandEmpty",
+      "shadcn": ["py-6"],
+      "t0": ["data-empty:py-6"],
+      "reason": "ui-sdk keeps the element in the page as a live region and fills it only while no command matches, when it sets `data-empty`. With shadcn's class the empty element would hold 3rem of padding above every list. command.spec.ts shows the element with no text and no `data-empty` while a command matches, and ui-sdk's own web.css pads the part only when it is not empty."
+    }
+  ]
+}
