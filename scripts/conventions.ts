@@ -48,7 +48,7 @@ export const RULES = {
   'signal-api':
     'Use signal inputs and outputs. Forward the `value` or `checked` input and its `Change` output from ui-sdk; do not add model(), a decorator input, or a ControlValueAccessor. `[formField]` binds the forwarded pair with no adapter.',
   'behavior-is-ui-sdk':
-    'Roles and keyboard handling come from the ui-sdk directive. Compose it with hostDirectives or use it in the template. The one exception is a static host `role` of `alert` or `status` on a part that hosts no ui-sdk directive: ui-sdk ships no part for a static alert or a status region.',
+    'Roles and keyboard handling come from the ui-sdk directive. Compose it with hostDirectives or use it in the template. A part that hosts no ui-sdk directive may write a static host `role` of `alert`, `status`, `presentation` or `none`, and a static `role: \'link\'` when the same host object also writes a static `\'aria-disabled\': \'true\'`. Every other role, a bound `[attr.role]`, a role in a template and every key handler is reported.',
   'popup-content':
     "A popup content part exposes `state` and provides POPUP_CONTENT from '@/lib/popup' with useExisting, so `*t0PopupLazy` inside it can render on first open. Tooltip content is the exception: it names its trigger, so it is always mounted.",
   'trigger-style':
@@ -336,8 +336,14 @@ const BANNED_CORE = ['Input', 'Output', 'EventEmitter', 'HostBinding', 'HostList
 const BANNED_FORMS = ['ControlValueAccessor', 'NG_VALUE_ACCESSOR'];
 const KEY_EVENT = /^\((window:|document:)?key(down|up|press)/;
 const TEMPLATE_BEHAVIOR = /\srole=|\[attr\.role\]|\(key(down|up|press)/;
-/** Live-region roles of plain markup, as shadcn's Alert and Spinner set them. ui-sdk has no part for either. */
-const STATIC_ROLE = /^(['"`])(alert|status)\1$/;
+/**
+ * Roles plain markup may write. shadcn's Alert and Spinner set the live-region ones and ui-sdk has no
+ * part for either. `presentation` and `none` remove semantics, so they cannot stand in for behavior.
+ */
+const STATIC_ROLE = /^(['"`])(alert|status|presentation|none)\1$/;
+/** A link with a static `aria-disabled` of true cannot be operated, so it has no behavior to hand-write. */
+const LINK_ROLE = /^(['"`])link\1$/;
+const STATIC_TRUE = /^(['"`])true\1$/;
 
 const primitiveKey = (ref: ImportRef) => `${ref.module}#${ref.imported}`;
 
@@ -482,7 +488,9 @@ export function checkRegistrySource(
     }
     for (const key of part.host.keys()) {
       if (key === 'class' || key.startsWith('[class.')) report('class-binding', `${part.name} binds host "${key}"`);
-      const staticRole = key === 'role' && hosted.length === 0 && STATIC_ROLE.test(part.host.get(key)!);
+      const role = part.host.get(key)!;
+      const disabledLink = LINK_ROLE.test(role) && STATIC_TRUE.test(part.host.get('aria-disabled') ?? '');
+      const staticRole = key === 'role' && hosted.length === 0 && (STATIC_ROLE.test(role) || disabledLink);
       if ((key === 'role' && !staticRole) || key === '[attr.role]' || KEY_EVENT.test(key)) {
         report('behavior-is-ui-sdk', `${part.name} binds host "${key}"`);
       }
