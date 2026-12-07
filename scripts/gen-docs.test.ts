@@ -81,7 +81,7 @@ describe('the three sample pages', () => {
     });
     const button = readFileSync(join(ROOT, 'projects/registry/src/ui/button/button.ts'), 'utf8').replace(/\n+$/, '');
     expect(nodes).toEqual([
-      { type: 'preview', name: 'button', align: 'center', hideCode: false },
+      { type: 'preview', name: 'button', align: 'center', hideCode: false, label: 'preview 1' },
       { type: 'html', html: headings('<h2 id="installation">Installation</h2>') },
       {
         type: 'code-tabs',
@@ -123,7 +123,7 @@ describe('the three sample pages', () => {
       { type: 'html', html: headings('<h2 id="usage">Usage</h2>') },
       code('code 4, save-button.ts', 'ts', "import { Button } from '@/components/ui/button/button';", { title: 'save-button.ts', lineNumbers: true }),
       { type: 'html', html: headings('<h2 id="examples">Examples</h2>\n<h3 id="size">Size</h3>') },
-      { type: 'preview', name: 'button-size', align: 'start', hideCode: true },
+      { type: 'preview', name: 'button-size', align: 'start', hideCode: true, label: 'preview 2' },
       { type: 'html', html: headings('<h3 id="outline">Outline</h3>') },
       code('code 5', 'html', ':::callout\n<button t0Button variant="outline">Outline</button>'),
       { type: 'html', html: headings('<h2 id="api-reference">API Reference</h2>\n<h3 id="button">Button</h3>') },

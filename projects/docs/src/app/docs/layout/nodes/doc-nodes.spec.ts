@@ -32,7 +32,7 @@ const EVERY: Record<DocNode['type'], DocNode> = {
       { value: 'manual', label: 'Manual', nodes: [html('<p>Copy the file by hand.</p>')] },
     ],
   },
-  preview: { type: 'preview', name: 'no-such-example', align: 'start', hideCode: false },
+  preview: { type: 'preview', name: 'no-such-example', align: 'start', hideCode: false, label: 'preview 1' },
   steps: {
     type: 'steps',
     steps: [
@@ -81,7 +81,7 @@ describe('the docs node renderer', () => {
   it('renders something readable for every node type, in page order, and never the data itself', async () => {
     const root = await render();
     expect(root.textContent).not.toContain('"type"');
-    const order = ['Usage', 'const answer = 42;', 'Command', 'Manual', 'echo button', 'No example is named', 'Add components', 'Heads up', 'Prop', 'shadcn/ui'];
+    const order = ['Usage', 'const answer = 42;', 'Command', 'Manual', 'echo button', 'not found in registry', 'Add components', 'Heads up', 'Prop', 'shadcn/ui'];
     const at = order.map((text) => root.textContent!.indexOf(text));
     expect(at.every((index) => index >= 0), at.join(' ')).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
@@ -104,12 +104,29 @@ describe('the docs node renderer', () => {
     expect(root.querySelector('figcaption')?.textContent?.trim()).toBe('answer.ts');
   });
 
-  it('says so when an example does not exist, and lets a wide one scroll inside its frame', async () => {
+  it('says so when an example does not exist', async () => {
     const root = await render([EVERY.preview]);
-    expect(root.textContent).toContain('No example is named no-such-example.');
-    const frame = root.querySelector('[data-align]')!;
-    expect(frame.getAttribute('data-align')).toBe('start');
-    for (const token of ['overflow-x-auto', 'justify-center-safe', 'data-[align=center]:items-center-safe']) expect(frame.classList.contains(token), token).toBe(true);
+    expect(root.textContent?.replace(/\s+/g, ' ')).toContain('Component no-such-example not found in registry.');
+    expect(root.querySelector('[data-slot="component-preview"]')).toBeNull();
+  });
+
+  it('draws an example in the preview frame, as a child of the body, with its source under it', async () => {
+    const root = await render([{ type: 'preview', name: 'button-outline', align: 'start', hideCode: false, label: 'preview 3' }]);
+    await vi.waitFor(() => expect(root.querySelector('[data-slot="component-preview"]')).not.toBeNull());
+    const frame = root.querySelector('.typeset > [data-slot="component-preview"]')!;
+    expect(frame, 'the frame is a child of the body').not.toBeNull();
+    const preview = frame.querySelector('[data-slot="preview"] > [data-align]')!;
+    expect(preview.getAttribute('data-align')).toBe('start');
+    expect(preview.querySelector('button')?.textContent?.trim()).toBe('Outline');
+    const strip = frame.querySelector('[data-slot="code"]')!;
+    expect(strip.textContent).toContain("import { Button } from '@/components/ui/button/button';");
+    expect(strip.querySelector('button[aria-label="View Code of preview 3"]')).not.toBeNull();
+  });
+
+  it('leaves the source out of a preview that hides its code', async () => {
+    const root = await render([{ type: 'preview', name: 'button-outline', align: 'center', hideCode: true, label: 'preview 1' }]);
+    await vi.waitFor(() => expect(root.querySelector('[data-slot="component-preview"]')).not.toBeNull());
+    expect(root.querySelector('[data-slot="code"]')).toBeNull();
   });
 
   it('shows the tabs as a tab list named by the node, with the nodes of the selected tab', async () => {

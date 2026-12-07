@@ -227,4 +227,42 @@ describe('a docs route', () => {
     expect(frame(root)?.textContent).toContain('This page is not written yet.');
     expect(root.querySelector('[data-docs-sidebar-content] a[data-active][aria-label="Open the Data Table page"]')).not.toBeNull();
   });
+
+  const openInApp = async (url: string): Promise<HTMLElement> => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const harness = await RouterTestingHarness.create(url);
+    return harness.fixture.nativeElement as HTMLElement;
+  };
+
+  it('draws a component that has a page file as a docs page, with the base row over its first preview', { timeout: TIMEOUT_MS }, async () => {
+    const root = await openInApp('/docs/components/button');
+    await vi.waitFor(() => expect(root.querySelector('.typeset > [data-slot=component-preview]')).not.toBeNull());
+    expect(text(root.querySelector('[data-slot=docs] h1'))).toBe('Button');
+    expect(root.querySelector('[data-slot=docs] h1')?.closest('[docsTitleBlock]')?.textContent).toContain('Displays a button or a component that looks like a button.');
+    const base = root.querySelector('.typeset > .not-typeset:first-child > a[data-active="true"]');
+    expect(text(base)).toBe('UI SDK');
+    expect(base?.getAttribute('href')).toBe('/docs/components/button');
+    expect(root.querySelector('.typeset h2')?.id).toBe('installation');
+    expect(text(root.querySelector('nav[aria-label="On This Page"] a'))).toBe('Installation');
+    // The lab belongs to the example page.
+    expect(root.querySelector('#lab-heading')).toBeNull();
+  });
+
+  it('keeps the example page for a component that has a demo and no page file', { timeout: TIMEOUT_MS }, async () => {
+    const root = await openInApp('/docs/components/badge');
+    await vi.waitFor(() => expect(root.querySelector('#lab-heading')).not.toBeNull());
+    expect(text(root.querySelector('[data-slot=docs] h1'))).toBe('Badge');
+  });
+
+  it('draws no page for a variant demo, which is an example and not a component', { timeout: TIMEOUT_MS }, async () => {
+    const root = await openInApp('/docs/components/button-outline');
+    await vi.waitFor(() => expect(text(root.querySelector('[data-slot=docs] h1'))).toBe('Component not found'));
+    expect(root.querySelector('[data-slot=component-preview]')).toBeNull();
+  });
+
+  it('leaves the base row off a page that is not a component', { timeout: TIMEOUT_MS }, async () => {
+    const { root } = await open('/docs/installation');
+    await vi.waitFor(() => expect(text(root.querySelector('h1'))).toBe('Installation'));
+    expect(root.querySelector('.typeset a[data-active]')).toBeNull();
+  });
 });

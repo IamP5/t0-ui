@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import { Component, Directive, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CodeCommand } from '../../code/code-command';
@@ -6,12 +6,13 @@ import { CodeFigure } from '../../code/code-figure';
 import { CodeTabPanel, CodeTabs } from '../../code/code-tabs';
 import { ComponentSource } from '../../code/component-source';
 import type { DocNode } from '../../content/types';
+import { ExampleLoader, ExampleMissing } from '../../preview/component-preview';
+import { ComponentPreviewTabs } from '../../preview/component-preview-tabs';
 import { Callout } from '../../prose/callout';
 import { LinkedCard } from '../../prose/linked-card';
 import { Prose } from '../../prose/prose';
 import { Steps } from '../../prose/steps';
 import { TableScroll } from '../../prose/table-scroll';
-import { PreviewNodeView } from './preview-node';
 import { TrustedHtml } from './trusted-html';
 
 /** Types the list template below: its context is the nodes to draw and whether a tab holds them. */
@@ -28,8 +29,29 @@ export class NodeList {
 // draws them with the same template, so the whole tree is one view.
 @Component({
   selector: '[docsNodes]',
-  imports: [Callout, CodeCommand, CodeFigure, CodeTabPanel, CodeTabs, ComponentSource, LinkedCard, NgTemplateOutlet, NodeList, PreviewNodeView, Prose, RouterLink, Steps, TableScroll, TrustedHtml],
+  imports: [
+    Callout,
+    CodeCommand,
+    CodeFigure,
+    CodeTabPanel,
+    CodeTabs,
+    ComponentPreviewTabs,
+    ComponentSource,
+    ExampleLoader,
+    ExampleMissing,
+    LinkedCard,
+    NgComponentOutlet,
+    NgTemplateOutlet,
+    NodeList,
+    Prose,
+    RouterLink,
+    Steps,
+    TableScroll,
+    TrustedHtml,
+  ],
   template: `
+    <!-- What the page puts over its body, such as the base row of a component page. -->
+    <ng-content />
     <ng-template docsNodeList #list let-nodes let-inTab="inTab">
       @for (node of nodes; track $index) {
         @switch (node.type) {
@@ -67,7 +89,14 @@ export class NodeList {
             </docs-code-tabs>
           }
           @case ('preview') {
-            <docs-preview-node [node]="node" />
+            <ng-container [docsExample]="node.name" #example="docsExample" />
+            @if (example.found(); as found) {
+              <div docsComponentPreviewTabs [align]="node.align" [code]="node.hideCode ? null : found.code" [label]="node.label">
+                <ng-container *ngComponentOutlet="found.component" />
+              </div>
+            } @else if (example.missing()) {
+              <p [docsExampleMissing]="node.name"></p>
+            }
           }
           @case ('steps') {
             <!-- Upstream writes these two classes on every Steps that a tab holds. -->

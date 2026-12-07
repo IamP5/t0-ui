@@ -371,6 +371,7 @@ function compileBody(path: string, url: string, body: string, firstLine: number,
   const blocks = parseBlocks(path, body, firstLine);
   const tabBlocks = countBlocks(blocks, 'code-tabs');
   let codeBlocks = 0;
+  let previews = 0;
   let tabBlocksSeen = 0;
   const headings: DocHeading[] = [];
   const ids = new Set<string>();
@@ -489,7 +490,8 @@ function compileBody(path: string, url: string, body: string, firstLine: number,
       if (name === 'preview') {
         const given = attributes(['name', 'align'], ['hideCode']);
         const align: PreviewNode['align'] = oneOf(given, 'align', ['center', 'start', 'end'], what, line);
-        return [{ type: 'preview', name: required(given, 'name', what, line), align, hideCode: given.has('hideCode') }];
+        // The example's name is a poor label: a demo of the button often holds a button named "Button".
+        return [{ type: 'preview', name: required(given, 'name', what, line), align, hideCode: given.has('hideCode'), label: `preview ${++previews}` }];
       }
       if (name === 'source') {
         const given = attributes(['name', 'title', 'maxLines'], ['expanded']);

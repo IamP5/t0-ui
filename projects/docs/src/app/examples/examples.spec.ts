@@ -93,11 +93,12 @@ describe('/components/:name', () => {
   });
 
   it('shows the lab in a frame of its own under the demo, with no code', async () => {
-    const harness = await RouterTestingHarness.create('/components/button');
+    // The toggle has a demo and no page file. A component with a file, such as the button, is a docs page.
+    const harness = await RouterTestingHarness.create('/components/toggle');
     await harness.fixture.whenStable();
 
     const lab = await screen.findByRole('region', { name: 'Every variant' });
-    const frame = within(lab).getByRole('button', { name: 'destructive lg' }).closest<HTMLElement>('[data-slot="component-preview"]')!;
+    const frame = within(lab).getByRole('button', { name: 'Locked on' }).closest<HTMLElement>('[data-slot="component-preview"]')!;
     expect(lab.contains(frame)).toBe(true);
     expect(frame.querySelector('[data-slot="code"]')).toBeNull();
     expect(document.querySelectorAll('[data-slot="component-preview"]')).toHaveLength(2);
@@ -115,5 +116,13 @@ describe('/components/:name', () => {
     await harness.fixture.whenStable();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Component not found' })).toBeTruthy();
+  });
+
+  it('says so for a variant demo, which is an example and not a component', async () => {
+    const harness = await RouterTestingHarness.create('/components/button-outline');
+    await harness.fixture.whenStable();
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Component not found' })).toBeTruthy();
+    expect(document.querySelector('[data-slot="component-preview"]')).toBeNull();
   });
 });

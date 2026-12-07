@@ -7,7 +7,7 @@ import { PlainCode } from '../docs/code/plain-code';
 import { DocsTitleBlock } from '../docs/layout/docs-title-block';
 import { ComponentPreview } from '../docs/preview/component-preview';
 import { ComponentPreviewTabs } from '../docs/preview/component-preview-tabs';
-import { findExample } from './index';
+import { componentNames, findExample } from './index';
 
 // A component's page until its docs page is written: the demo in the preview frame, the install
 // command, and the lab. It has the shape of a docs page, a title block over a typeset body.
@@ -46,7 +46,8 @@ export class ExamplePage {
     inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('name') ?? '')),
     { initialValue: '' },
   );
-  protected readonly example = computed(() => findExample(this.name()));
+  // A variant demo such as button-outline has an example and is no component, so it has no page.
+  protected readonly example = computed(() => ((componentNames as readonly string[]).includes(this.name()) ? findExample(this.name()) : undefined));
   protected readonly title = computed(() =>
     this.name()
       .split('-')
