@@ -28,5 +28,13 @@
       "t0": ["data-empty:py-6"],
       "reason": "ui-sdk keeps the element in the page as a live region and fills it only while no command matches, when it sets `data-empty`. With shadcn's class the empty element would hold 3rem of padding above every list. command.spec.ts shows the element with no text and no `data-empty` while a command matches, and ui-sdk's own web.css pads the part only when it is not empty."
     }
+  ],
+  "defaultDifferences": [
+    {
+      "input": "Escape in CommandDialog with text in the search",
+      "shadcn": "shadcn's ui-sdk `Command` and `CommandDialog` pass nothing about Escape, so its ui-sdk base clears the search first as well. ui.shadcn.com was not compared",
+      "t0": "The first Escape clears the search and the dialog stays open. The second closes it (ui-sdk default)",
+      "reason": "Parts keep ui-sdk's defaults, and ui-sdk has no option for this. Its Command page lists Escape as \"Clears the search, then goes back a page\". command.spec.ts pins it."
+    }
   ]
 }

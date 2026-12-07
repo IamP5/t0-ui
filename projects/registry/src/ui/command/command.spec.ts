@@ -284,6 +284,20 @@ describe('CommandDialog', () => {
     expect(change).toHaveBeenLastCalledWith(false);
   });
 
+  it('clears a typed query on the first Escape and asks to close on the second, as ui-sdk does', async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    await render(dialog(), { imports, componentProperties: { open: true, change, action: vi.fn() } });
+    await settle();
+
+    await user.type(field(), 'cal');
+    await user.keyboard('{Escape}');
+    expect(field()).toHaveValue('');
+    expect(change).not.toHaveBeenCalled();
+    await user.keyboard('{Escape}');
+    expect(change).toHaveBeenLastCalledWith(false);
+  });
+
   it('takes a title, a description, a user class and a close button', async () => {
     await render(dialog('title="Go to" description="Find a page." showCloseButton class="sm:max-w-md"'), {
       imports,
