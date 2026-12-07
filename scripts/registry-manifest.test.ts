@@ -1,10 +1,14 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import { DEFAULT_PRESET, MOTION_LEVEL_SELECTOR } from '../packages/theme/src';
 import {
+  BLOCKS_DIR,
+  COMPONENTS_DIR,
+  EXAMPLES_DIR,
   LIB_DIR,
   UI_DIR,
   buildRegistry,
@@ -61,6 +65,8 @@ describe('classifyImport', () => {
   it('maps registry paths, packages and local files', () => {
     expect(classifyImport('@/components/ui/button/button', 'f')).toEqual({ kind: 'registry', item: 'button' });
     expect(classifyImport('@/lib/utils', 'f')).toEqual({ kind: 'registry', item: 'utils' });
+    expect(classifyImport('@/components/example', 'f')).toEqual({ kind: 'registry', item: 'example' });
+    expect(classifyImport('@/blocks/preview-context', 'f')).toEqual({ kind: 'shared', path: `${BLOCKS_DIR}/preview-context.ts` });
     expect(classifyImport('@ui-sdk/angular/tabs', 'f')).toEqual({ kind: 'npm', packages: ['@ui-sdk/angular', '@ui-sdk/core'] });
     expect(classifyImport('class-variance-authority', 'f')).toEqual({ kind: 'npm', packages: ['class-variance-authority'] });
     expect(classifyImport('@angular/core', 'f')).toEqual({ kind: 'none' });
@@ -150,6 +156,154 @@ describe('buildRegistry', () => {
     expect(init.type).toBe('registry:item');
     expect(init.files?.every((f) => f.type === 'registry:file' && f.target.startsWith('~/'))).toBe(true);
     expect(init.files?.map((f) => f.target)).toContain('~/components.json');
+  });
+});
+
+describe('buildRegistry, beyond ui and lib', () => {
+  const button = `import { cn } from '@/lib/utils';\n`;
+  const base = {
+    [`${UI_DIR}/button/button.ts`]: button,
+    [`${UI_DIR}/button/button.meta.json`]: meta('Button'),
+    [`${UI_DIR}/card/card.ts`]: button,
+    [`${UI_DIR}/card/card.meta.json`]: meta('Card'),
+    [`${COMPONENTS_DIR}/example.ts`]: button,
+    [`${COMPONENTS_DIR}/example.meta.json`]: meta('Example'),
+    [`${COMPONENTS_DIR}/example.spec.ts`]: '',
+  };
+  const block = {
+    ...base,
+    [`${BLOCKS_DIR}/context.ts`]: `import { InjectionToken } from '@angular/core';\n`,
+    [`${BLOCKS_DIR}/context.spec.ts`]: '',
+    [`${BLOCKS_DIR}/wall/wall.meta.json`]: meta('Wall'),
+    [`${BLOCKS_DIR}/wall/index.ts`]: `import { First } from './cards/first';\nimport { Second } from './cards/second';\n`,
+    [`${BLOCKS_DIR}/wall/index.spec.ts`]: '',
+    [`${BLOCKS_DIR}/wall/cards/first.ts`]: `import { Button } from '@/components/ui/button/button';\nimport { CONTEXT } from '@/blocks/context';\n`,
+    [`${BLOCKS_DIR}/wall/cards/first.spec.ts`]: `import '../../../testing/chart-layout';`,
+    [`${BLOCKS_DIR}/wall/cards/second.ts`]: `import { Card } from '@/components/ui/card/card';\nimport { Example } from '@/components/example';\nimport { Dialog } from '@ui-sdk/angular/dialog';\n`,
+  };
+  const build = (files: Record<string, string>) => buildRegistry({ root: sourceTree(files), url: URL, versions: VERSIONS }).items;
+
+  it('ships a block as its index, every card and the shared files they import, with the dependencies of all of them', () => {
+    expect(item(build(block), 'wall')).toEqual({
+      name: 'wall',
+      type: 'registry:block',
+      title: 'Wall',
+      description: 'w',
+      dependencies: ['@ui-sdk/angular@1.0.0', '@ui-sdk/core@1.0.0'],
+      registryDependencies: ['button', 'card', 'example'].map((name) => `${URL}/r/${name}.json`),
+      files: [
+        { path: `${BLOCKS_DIR}/context.ts`, type: 'registry:block', target: '@components/context.ts' },
+        { path: `${BLOCKS_DIR}/wall/cards/first.ts`, type: 'registry:block', target: '@components/wall/cards/first.ts' },
+        { path: `${BLOCKS_DIR}/wall/cards/second.ts`, type: 'registry:block', target: '@components/wall/cards/second.ts' },
+        { path: `${BLOCKS_DIR}/wall/index.ts`, type: 'registry:block', target: '@components/wall/index.ts' },
+      ],
+    });
+  });
+
+  it('fails when the index imports a card the block does not have', () => {
+    const { [`${BLOCKS_DIR}/wall/cards/second.ts`]: _lost, ...rest } = block;
+    expect(() => build(rest)).toThrow(`The wall block imports ${BLOCKS_DIR}/wall/cards/second.ts, which does not exist.`);
+  });
+
+  it('fails when a card imports a shared file or a ui item that does not exist', () => {
+    const { [`${BLOCKS_DIR}/context.ts`]: _lost, ...rest } = block;
+    expect(() => build(rest)).toThrow(`The wall block imports ${BLOCKS_DIR}/context.ts, which does not exist.`);
+    const { [`${UI_DIR}/card/card.ts`]: _card, [`${UI_DIR}/card/card.meta.json`]: _meta, ...noCard } = block;
+    expect(() => build(noCard)).toThrow(/imports registry item "card", which does not exist/);
+  });
+
+  it('makes one example item per file and one component item for the frame, under the components alias', () => {
+    const items = build({
+      ...base,
+      [`${EXAMPLES_DIR}/button-example.ts`]: `import { Example } from '@/components/example';\nimport { Button } from '@/components/ui/button/button';\n`,
+      [`${EXAMPLES_DIR}/button-example.meta.json`]: meta('Button'),
+      [`${EXAMPLES_DIR}/button-example.spec.ts`]: '',
+    });
+    expect(item(items, 'button-example')).toMatchObject({
+      type: 'registry:example',
+      registryDependencies: [`${URL}/r/button.json`, `${URL}/r/example.json`],
+      files: [{ path: `${EXAMPLES_DIR}/button-example.ts`, type: 'registry:example', target: '@components/button-example.ts' }],
+    });
+    expect(item(items, 'example')).toMatchObject({
+      type: 'registry:component',
+      registryDependencies: [`${URL}/r/utils.json`],
+      files: [{ path: `${COMPONENTS_DIR}/example.ts`, type: 'registry:component', target: '@components/example.ts' }],
+    });
+  });
+
+  it('fails when an example imports a shared block file, which only a block ships', () => {
+    expect(() =>
+      build({
+        ...block,
+        [`${EXAMPLES_DIR}/button-example.ts`]: `import { CONTEXT } from '@/blocks/context';\n`,
+        [`${EXAMPLES_DIR}/button-example.meta.json`]: meta('Button'),
+      }),
+    ).toThrow(/"button-example" does not ship/);
+  });
+
+  it('types a lib file named use-* as a hook and leaves it in lib, where its importers find it', () => {
+    const items = build({ ...base, [`${LIB_DIR}/use-mobile.ts`]: '', [`${LIB_DIR}/use-mobile.meta.json`]: meta('Mobile') });
+    expect(item(items, 'use-mobile')).toMatchObject({
+      type: 'registry:hook',
+      files: [{ path: `${LIB_DIR}/use-mobile.ts`, type: 'registry:lib', target: '@lib/use-mobile.ts' }],
+    });
+    expect(item(items, 'utils').type).toBe('registry:lib');
+  });
+});
+
+// The repo's own sources. A block that loses a card file or a dependency fails here.
+describe('the registry of this repo', () => {
+  const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const { dependencies } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { dependencies: Record<string, string> };
+  let items: readonly RegistryItem[];
+  beforeAll(() => {
+    items = buildRegistry({ root: ROOT, url: URL, versions: dependencies }).items;
+  });
+  const names = (type: RegistryItem['type']) => items.filter((i) => i.type === type).map((i) => i.name);
+  const needs = (name: string) => item(items, name).registryDependencies?.map((url) => /\/r\/(.+)\.json$/.exec(url)![1]);
+
+  it("holds shadcn's blocks, examples, example frame and hooks next to the ui items", () => {
+    expect(names('registry:block')).toEqual(['preview', 'preview-02']);
+    expect(names('registry:example')).toEqual([
+      'button-example',
+      'dialog-example',
+      'dropdown-menu-example',
+      'select-example',
+      'tabs-example',
+      'tooltip-example',
+    ]);
+    expect(names('registry:component')).toEqual(['example']);
+    expect(names('registry:hook')).toEqual(['use-highlighted-code', 'use-mobile']);
+    expect(names('registry:ui')).toHaveLength(62);
+  });
+
+  it.each(['preview', 'preview-02'])('ships the index of %s, every card in its folder and the preview context', (name) => {
+    const cards = readdirSync(join(ROOT, BLOCKS_DIR, name, 'cards')).filter((f) => f.endsWith('.ts') && !f.endsWith('.spec.ts'));
+    expect(cards.length).toBeGreaterThan(30);
+    expect(item(items, name).files?.map((f) => f.path)).toEqual(
+      [`${BLOCKS_DIR}/preview-context.ts`, ...cards.map((f) => `${BLOCKS_DIR}/${name}/cards/${f}`), `${BLOCKS_DIR}/${name}/index.ts`].sort(),
+    );
+    const index = readFileSync(join(ROOT, BLOCKS_DIR, name, 'index.ts'), 'utf8');
+    const drawn = [...index.matchAll(/from '\.\/cards\/([a-z0-9-]+)'/g)].map((m) => `${m[1]}.ts`);
+    expect(drawn.length).toBeGreaterThan(30);
+    expect(cards).toEqual(expect.arrayContaining(drawn));
+  });
+
+  // Derived from the imports. shadcn's own lists leave out items the cards import and name items no card imports.
+  it('derives the dependencies of each block from its imports', () => {
+    expect(needs('preview')).toEqual([
+      'alert', 'alert-dialog', 'avatar', 'badge', 'button', 'button-group', 'card', 'chart', 'checkbox', 'combobox',
+      'dialog', 'dropdown-menu', 'empty', 'field', 'input', 'input-group', 'item', 'kbd', 'native-select', 'popup',
+      'progress', 'radio-group', 'select', 'separator', 'skeleton', 'slider', 'spinner', 'switch', 'table', 'tabs',
+      'textarea', 'toggle-group', 'tooltip',
+    ]);
+    expect(needs('preview-02')).toEqual([
+      'accordion', 'badge', 'breadcrumb', 'button', 'calendar', 'card', 'chart', 'checkbox', 'combobox',
+      'dropdown-menu', 'empty', 'field', 'input', 'input-group', 'item', 'label', 'native-select', 'popup',
+      'progress', 'radio-group', 'select', 'separator', 'sidebar', 'skeleton', 'slider', 'spinner', 'switch', 'table',
+      'tabs', 'textarea', 'toggle-group',
+    ]);
+    expect(item(items, 'preview-02').dependencies).toContain(`qrcode-generator@${dependencies['qrcode-generator']}`);
   });
 });
 

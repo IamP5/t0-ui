@@ -1,7 +1,7 @@
 // Builds the shadcn registry manifest from the source tree. Nothing in it is written by hand
 // except the title and description in each item's `<name>.meta.json`.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import postcss, { type AtRule, type Rule } from 'postcss';
 import ts from 'typescript';
 
@@ -18,8 +18,22 @@ import {
 } from '../packages/theme/src';
 import { componentParts, demoTemplate, renderAgentGuide, renderSkill } from './agent-guide';
 
-export type ItemType = 'registry:ui' | 'registry:lib' | 'registry:theme' | 'registry:item';
-export type FileType = 'registry:ui' | 'registry:lib' | 'registry:file';
+export type ItemType =
+  | 'registry:ui'
+  | 'registry:lib'
+  | 'registry:hook'
+  | 'registry:component'
+  | 'registry:example'
+  | 'registry:block'
+  | 'registry:theme'
+  | 'registry:item';
+export type FileType =
+  | 'registry:ui'
+  | 'registry:lib'
+  | 'registry:component'
+  | 'registry:example'
+  | 'registry:block'
+  | 'registry:file';
 
 export interface RegistryFile {
   readonly path: string;
@@ -79,6 +93,9 @@ export interface SourceTree {
 
 export const UI_DIR = 'projects/registry/src/ui';
 export const LIB_DIR = 'projects/registry/src/lib';
+export const COMPONENTS_DIR = 'projects/registry/src/components';
+export const EXAMPLES_DIR = 'projects/registry/src/examples';
+export const BLOCKS_DIR = 'projects/registry/src/blocks';
 export const STYLES_DIR = 'projects/registry/src/styles';
 export const GENERATED_DIR = 'scripts/.generated';
 export const AGENT_GUIDE = 'projects/registry/src/agent/guide.md';
@@ -104,6 +121,8 @@ export const APP_LAYOUT = {
 /** Every Angular app already has these. Listing them would make the CLI reinstall them. */
 const PROVIDED = /^(@angular\/|rxjs$|tslib$)/;
 
+const IMPORT_FORMS = '@/components/ui/<name>/<name>, @/components/<name>, @/lib/<name> or, in a block, @/blocks/<file>';
+
 export function parseImports(source: string): string[] {
   return ts.preProcessFile(source, true, true).importedFiles.map((f) => f.fileName);
 }
@@ -111,23 +130,27 @@ export function parseImports(source: string): string[] {
 export type ImportRef =
   | { readonly kind: 'npm'; readonly packages: readonly string[] }
   | { readonly kind: 'registry'; readonly item: string }
+  /** A file directly under the blocks folder that several blocks share. Each block that imports it ships it. */
+  | { readonly kind: 'shared'; readonly path: string }
   | { readonly kind: 'none' };
 
 export function classifyImport(specifier: string, file: string): ImportRef {
   if (specifier.startsWith('./')) return { kind: 'none' };
   if (specifier.startsWith('.')) {
     throw new Error(
-      `${file}: "${specifier}" leaves the component folder. Import @/components/ui/<name>/<name> or @/lib/<name>.`,
+      `${file}: "${specifier}" leaves the component folder. Import ${IMPORT_FORMS}.`,
     );
   }
   const ui = /^@\/components\/ui\/([a-z0-9-]+)\/([a-z0-9-]+)$/.exec(specifier);
   if (ui && ui[1] === ui[2]) return { kind: 'registry', item: ui[1] };
   const lib = /^@\/lib\/([a-z0-9-]+)$/.exec(specifier);
   if (lib) return { kind: 'registry', item: lib[1] };
+  const component = /^@\/components\/([a-z0-9-]+)$/.exec(specifier);
+  if (component) return { kind: 'registry', item: component[1] };
+  const shared = /^@\/blocks\/([a-z0-9-]+)$/.exec(specifier);
+  if (shared) return { kind: 'shared', path: `${BLOCKS_DIR}/${shared[1]}.ts` };
   if (specifier.startsWith('@/')) {
-    throw new Error(
-      `${file}: "${specifier}" is not a form the shadcn CLI rewrites. Use @/components/ui/<name>/<name> or @/lib/<name>.`,
-    );
+    throw new Error(`${file}: "${specifier}" is not a form the shadcn CLI rewrites. Use ${IMPORT_FORMS}.`);
   }
   const pkg = packageName(specifier);
   if (PROVIDED.test(pkg)) return { kind: 'none' };
@@ -159,6 +182,9 @@ export function deriveDependencies(
     for (const specifier of parseImports(file.content)) {
       const ref = classifyImport(specifier, file.path);
       if (ref.kind === 'npm') ref.packages.forEach((p) => npm.add(p));
+      if (ref.kind === 'shared' && !files.some((f) => f.path === ref.path)) {
+        throw new Error(`${file.path}: imports ${ref.path}, which "${self}" does not ship. Only a block ships a shared block file.`);
+      }
       if (ref.kind === 'registry' && ref.item !== self) {
         if (!known.has(ref.item)) {
           throw new Error(`${file.path}: imports registry item "${ref.item}", which does not exist.`);
@@ -205,10 +231,27 @@ function componentNames(root: string): string[] {
   return listDir(join(root, UI_DIR)).filter((n) => statSync(join(root, UI_DIR, n)).isDirectory());
 }
 
-function libNames(root: string): string[] {
-  return listDir(join(root, LIB_DIR))
+/** Every shipped `.ts` file directly in `dir`, without the extension. */
+function moduleNames(root: string, dir: string): string[] {
+  return listDir(join(root, dir))
     .filter((f) => f.endsWith('.ts') && !isSpec(f))
     .map((f) => f.slice(0, -'.ts'.length));
+}
+
+const libNames = (root: string) => moduleNames(root, LIB_DIR);
+
+/** A block is a folder. A `.ts` file next to the folders is shared by the blocks that import it. */
+function blockNames(root: string): string[] {
+  return listDir(join(root, BLOCKS_DIR)).filter((n) => statSync(join(root, BLOCKS_DIR, n)).isDirectory());
+}
+
+/** Every shipped file under `dir`, at any depth, as a path from the repo root. */
+function shippedUnder(root: string, dir: string): string[] {
+  return listDir(join(root, dir)).flatMap((entry) => {
+    const path = `${dir}/${entry}`;
+    if (statSync(join(root, path)).isDirectory()) return shippedUnder(root, path);
+    return isShipped(entry) ? [path] : [];
+  });
 }
 
 function read(root: string, path: string) {
@@ -245,11 +288,92 @@ export function libItems(tree: SourceTree, known: ReadonlySet<string>): Registry
     const file = read(tree.root, `${LIB_DIR}/${name}.ts`);
     return {
       name,
-      type: 'registry:lib',
+      // shadcn's name for a hook starts with `use-`. The file stays in lib, where its importers look for it.
+      type: name.startsWith('use-') ? 'registry:hook' : 'registry:lib',
       title,
       description,
       ...deriveDependencies([file], name, tree, known),
       files: [{ path: file.path, type: 'registry:lib', target: `@lib/${name}.ts` }],
+    };
+  });
+}
+
+/** One file per item: `<dir>/<name>.ts`, installed under the components alias. */
+function moduleItems(
+  tree: SourceTree,
+  known: ReadonlySet<string>,
+  dir: string,
+  type: 'registry:component' | 'registry:example',
+): RegistryItem[] {
+  return moduleNames(tree.root, dir).map((name) => {
+    const { title, description } = readMeta(tree.root, `${dir}/${name}${META_SUFFIX}`);
+    const file = read(tree.root, `${dir}/${name}.ts`);
+    return {
+      name,
+      type,
+      title,
+      description,
+      ...deriveDependencies([file], name, tree, known),
+      files: [{ path: file.path, type, target: `@components/${name}.ts` }],
+    };
+  });
+}
+
+export const exampleFrameItems = (tree: SourceTree, known: ReadonlySet<string>) =>
+  moduleItems(tree, known, COMPONENTS_DIR, 'registry:component');
+
+export const exampleItems = (tree: SourceTree, known: ReadonlySet<string>) =>
+  moduleItems(tree, known, EXAMPLES_DIR, 'registry:example');
+
+type SourceFile = ReturnType<typeof read>;
+
+/**
+ * The block's own files plus every shared file they import, and what those import in turn. A
+ * relative import must name a file the block ships, so a card that was deleted or left out fails
+ * here and not in the app that installs the block.
+ */
+function blockFiles(tree: SourceTree, name: string): SourceFile[] {
+  const dir = `${BLOCKS_DIR}/${name}`;
+  const files = new Map<string, SourceFile>();
+  const queue = shippedUnder(tree.root, dir);
+  for (let path = queue.shift(); path !== undefined; path = queue.shift()) {
+    if (files.has(path)) continue;
+    if (!existsSync(join(tree.root, path))) throw new Error(`The ${name} block imports ${path}, which does not exist.`);
+    const file = read(tree.root, path);
+    files.set(path, file);
+    if (!path.endsWith('.ts')) continue;
+    for (const specifier of parseImports(file.content)) {
+      const ref = classifyImport(specifier, path);
+      if (ref.kind === 'shared') queue.push(ref.path);
+      if (specifier.startsWith('./')) {
+        const target = posix.join(posix.dirname(path), specifier);
+        queue.push(posix.extname(target) === '' ? `${target}.ts` : target);
+      }
+    }
+  }
+  if (!files.has(`${dir}/index.ts`)) throw new Error(`${dir} has no index.ts.`);
+  return [...files.values()].sort((a, b) => a.path.localeCompare(b.path));
+}
+
+/**
+ * `index.ts`, every card and every shared file, with the dependencies of all of them. The CLI rewrites
+ * an import of `@/blocks/<file>` to the place the file was installed, so the targets keep the folder shape.
+ */
+export function blockItems(tree: SourceTree, known: ReadonlySet<string>): RegistryItem[] {
+  return blockNames(tree.root).map((name) => {
+    const { title, description } = readMeta(tree.root, `${BLOCKS_DIR}/${name}/${name}${META_SUFFIX}`);
+    const files = blockFiles(tree, name);
+    return {
+      name,
+      type: 'registry:block',
+      title,
+      description,
+      ...deriveDependencies(files, name, tree, known),
+      files: files.map((f) => ({
+        path: f.path,
+        type: 'registry:block',
+        target: `@components/${f.path.slice(`${BLOCKS_DIR}/`.length)}`,
+      })),
     };
   });
 }
@@ -473,7 +597,11 @@ export function initItem(tree: SourceTree): RegistryItem {
 }
 
 export function buildRegistry(tree: SourceTree): Registry {
-  const known = new Set([...componentNames(tree.root), ...libNames(tree.root)]);
+  const known = new Set([
+    ...componentNames(tree.root),
+    ...libNames(tree.root),
+    ...moduleNames(tree.root, COMPONENTS_DIR),
+  ]);
   const items = [
     initItem(tree),
     skillItem(),
@@ -481,6 +609,9 @@ export function buildRegistry(tree: SourceTree): Registry {
     ...stylesheetItems(),
     ...themeItems(),
     ...componentItems(tree, known),
+    ...exampleFrameItems(tree, known),
+    ...exampleItems(tree, known),
+    ...blockItems(tree, known),
   ];
   const seen = new Set<string>();
   for (const { name } of items) {

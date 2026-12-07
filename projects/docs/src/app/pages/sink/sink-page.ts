@@ -1,10 +1,18 @@
 import { Component } from '@angular/core';
-import { PageFrame } from '../page-frame';
+import { ViewOutlet } from '../preview/view';
+import { exampleNames } from '../preview/views';
 
+// Every example on one page, one under the other, as shadcn's internal sink stacks them.
 @Component({
   selector: 'docs-sink-page',
-  imports: [PageFrame],
-  host: { class: 'contents' },
-  template: `<docs-page-frame heading="Kitchen Sink" description="Every example on one page." />`,
+  imports: [ViewOutlet],
+  host: { class: 'flex flex-col gap-12' },
+  template: `
+    @for (name of names; track name) {
+      <docs-view [name]="name" />
+    }
+  `,
 })
-export class SinkPage {}
+export class SinkPage {
+  protected readonly names = exampleNames;
+}
