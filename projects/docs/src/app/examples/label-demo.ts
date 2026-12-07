@@ -6,10 +6,10 @@ import { Label } from '@/components/ui/label/label';
   selector: 'docs-label-demo',
   imports: [Checkbox, Label],
   template: `
-    <label t0Label>
-      <button t0Checkbox></button>
-      Accept terms and conditions
-    </label>
+    <div class="flex gap-2">
+      <button t0Checkbox id="terms"></button>
+      <label t0Label for="terms">Accept terms and conditions</label>
+    </div>
   `,
 })
 export class LabelDemo {}
