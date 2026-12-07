@@ -201,7 +201,7 @@ export class CommandList {
 
   protected readonly classes = computed(() =>
     cn(
-      'max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+      'max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none no-scrollbar',
       this.userClass(),
     ),
   );
