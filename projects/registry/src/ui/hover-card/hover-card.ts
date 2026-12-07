@@ -56,7 +56,7 @@ export class HoverCardTrigger {}
       ],
     },
   ],
-  host: { '[class]': 'classes()' },
+  host: { '[attr.align]': 'null', '[class]': 'classes()' },
 })
 export class HoverCardContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });

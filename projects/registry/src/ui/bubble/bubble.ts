@@ -47,6 +47,7 @@ export type BubbleVariant = NonNullable<BubbleVariants['variant']>;
 @Directive({
   selector: '[t0Bubble]',
   host: {
+    '[attr.align]': 'null',
     'data-slot': 'bubble',
     '[attr.data-variant]': 'variant()',
     '[attr.data-align]': 'align()',
@@ -104,6 +105,7 @@ export type BubbleReactionsSide = NonNullable<BubbleReactionsVariants['side']>;
 @Directive({
   selector: '[t0BubbleReactions]',
   host: {
+    '[attr.align]': 'null',
     'data-slot': 'bubble-reactions',
     '[attr.data-align]': 'align()',
     '[attr.data-side]': 'side()',

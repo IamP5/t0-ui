@@ -134,16 +134,14 @@ describe('SidebarNav', () => {
     }
   });
 
-  it('is agent-ready: two sidebars and eighteen buttons, each with a name of its own', async () => {
+  // A sidebar that never collapses offers an agent nothing to do, so it has no entry of its own.
+  it('is agent-ready: eighteen buttons, each with a name of its own, and no sidebar entry', async () => {
     const { fixture } = await render(SidebarNav);
     const ready = await checkAgentReady(bridge, fixture, 'sidebar-nav');
     expect(ready.failures).toEqual([]);
-    expect([ready.entries, ready.probes]).toEqual([20, 22]);
+    expect([ready.entries, ready.probes]).toEqual([18, 18]);
     expect(agentEntries(bridge.agent).map((entry) => [entry.component, entry.label])).toEqual(
-      SIDEBARS.flatMap(({ name, groups }) => [
-        ['sidebar', name],
-        ...groups.flatMap((group) => group.items.map(([title]) => ['button', title])),
-      ]),
+      TITLES.map((title) => ['button', title]),
     );
   });
 
@@ -170,16 +168,12 @@ describe('SidebarNav', () => {
     expect(screen.getAllByRole('button').map(text)).toEqual(TITLES);
   });
 
-  it.for(SIDEBARS.map((sidebar) => sidebar.name))('keeps every button of %s on the page when an agent toggles it', async (name) => {
+  it.for(SIDEBARS.map((sidebar) => sidebar.name))('refuses an agent that toggles %s, and keeps every button on the page', async (name) => {
     const { fixture, container } = await render(SidebarNav);
     const result = await act(fixture, { ref: name, action: 'toggle' });
-    expect(result.ok, result.error?.message).toBe(true);
+    expect(result.ok).toBe(false);
+    expect(result.error?.message).toContain(`No component "${name}" on the page`);
     expect(screen.getAllByRole('button').map(text)).toEqual(TITLES);
     expect(container.querySelector('[data-state="collapsed"], [data-collapsible]')).toBeNull();
-    expect(
-      agentEntries(bridge.agent)
-        .filter((entry) => entry.component === 'sidebar')
-        .map((entry) => [entry.label, entry['expanded']]),
-    ).toEqual(SIDEBARS.map((sidebar) => [sidebar.name, sidebar.name !== name]));
   });
 });

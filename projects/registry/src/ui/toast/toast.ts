@@ -46,7 +46,7 @@ const optionalNumber = (value: unknown) => (value === undefined ? undefined : nu
   selector: '[t0ToastRegion]',
   exportAs: 't0ToastRegion',
   imports: [NgTemplateOutlet, ToastRegionPrimitive],
-  host: { '[class]': 'hostClasses' },
+  host: { '[attr.align]': 'null', '[class]': 'hostClasses' },
   template: `
     <section
       uiToastRegion
@@ -253,7 +253,7 @@ export class ToastIcon {
   selector: '[t0Toaster]',
   exportAs: 't0Toaster',
   imports: [Toast, ToastAction, ToastClose, ToastContent, ToastDescription, ToastIcon, ToastRegion, ToastTitle],
-  host: { '[class]': 'hostClasses' },
+  host: { '[attr.align]': 'null', '[class]': 'hostClasses' },
   template: `
     <ng-content />
     <div

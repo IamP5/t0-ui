@@ -138,7 +138,7 @@ export class MenubarTrigger {
   exportAs: 't0MenubarContent',
   providers: [{ provide: POPUP_CONTENT, useExisting: forwardRef(() => MenubarContent) }],
   hostDirectives: [{ directive: MenuContentPrimitive, inputs: contentInputs }],
-  host: { '[class]': 'classes()' },
+  host: { '[attr.align]': 'null', '[class]': 'classes()' },
 })
 export class MenubarContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
@@ -354,7 +354,7 @@ export class MenubarSubTrigger {
   exportAs: 't0MenubarSubContent',
   providers: [{ provide: POPUP_CONTENT, useExisting: forwardRef(() => MenubarSubContent) }],
   hostDirectives: [{ directive: MenuContentPrimitive, inputs: contentInputs }],
-  host: { '[class]': 'classes()' },
+  host: { '[attr.align]': 'null', '[class]': 'classes()' },
 })
 export class MenubarSubContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });

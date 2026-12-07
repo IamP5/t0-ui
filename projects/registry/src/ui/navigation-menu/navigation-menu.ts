@@ -31,7 +31,7 @@ export type NavigationMenuTriggerStyle = VariantProps<typeof navigationMenuTrigg
       inputs: ['side', 'align', 'sideOffset', 'alignOffset', 'collisionPadding', 'arrowPadding', 'anchor', 'container'],
     },
   ],
-  host: { '[class]': 'classes()' },
+  host: { '[attr.align]': 'null', '[class]': 'classes()' },
 })
 export class NavigationMenuViewport {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
@@ -65,7 +65,7 @@ export class NavigationMenuViewport {
       outputs: ['valueChange', 'beforeValueChange', 'openChangeComplete'],
     },
   ],
-  host: { '[class]': 'classes()' },
+  host: { '[attr.align]': 'null', '[class]': 'classes()' },
   template: `
     <ng-content />
     <div t0NavigationMenuViewport [align]="align()" [sideOffset]="sideOffset()"></div>
@@ -147,7 +147,7 @@ export class NavigationMenuTrigger {
       ],
     },
   ],
-  host: { '[class]': 'classes()' },
+  host: { '[attr.align]': 'null', '[class]': 'classes()' },
 })
 export class NavigationMenuContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });

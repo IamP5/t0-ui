@@ -147,7 +147,7 @@ export class SelectValue {
       ],
     },
   ],
-  host: { '[attr.data-align-trigger]': 'alignTrigger()', '[class]': 'classes()' },
+  host: { '[attr.align]': 'null', '[attr.data-align-trigger]': 'alignTrigger()', '[class]': 'classes()' },
 })
 export class SelectContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });

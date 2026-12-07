@@ -40,7 +40,7 @@ export { createCarouselController } from '@ui-sdk/angular/carousel';
       outputs: ['pageChange', 'beforePageChange', 'pageChangeComplete', 'playingChange', 'beforePlayingChange'],
     },
   ],
-  host: { '[class]': 'classes()' },
+  host: { '[attr.align]': 'null', '[class]': 'classes()' },
 })
 export class Carousel {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
