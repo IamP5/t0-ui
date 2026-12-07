@@ -3,6 +3,8 @@
 import { Component, Directive, NO_ERRORS_SCHEMA, resolveForwardRef, type Provider, type Type } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
+import { removeAnnouncers } from './announcers';
+
 export interface Mounted {
   readonly fixture: ComponentFixture<unknown>;
   /** The host element. Popups can render outside it, so query `document.body` for those. */
@@ -18,7 +20,7 @@ export async function mount(
   imports: readonly unknown[] = [],
   properties: Readonly<Record<string, unknown>> = {},
 ): Promise<Mounted> {
-  TestBed.resetTestingModule();
+  unmount();
   // A fork that dropped an input must still take the fixture's binding to it, as a plain property.
   const forked = imports.some((entry) => FORKS.has(entry as object));
   if (forked) forkMounts.count++;
@@ -39,8 +41,11 @@ export async function mount(
   return { fixture, root: fixture.nativeElement as HTMLElement };
 }
 
-/** Destroys what the last `mount` rendered. `mount` does the same before it renders. */
-export const unmount = (): void => void TestBed.resetTestingModule();
+/** Destroys what the last `mount` rendered, ui-sdk's live regions included. `mount` does the same before it renders. */
+export function unmount(): void {
+  TestBed.resetTestingModule();
+  removeAnnouncers();
+}
 
 /** Writes inputs as template attributes: strings as `name="value"`, the rest as `[name]="value"`. `undefined` is left out. */
 export function attrs(inputs: Readonly<Record<string, unknown>>): string {

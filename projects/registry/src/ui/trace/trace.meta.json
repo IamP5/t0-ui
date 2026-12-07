@@ -24,7 +24,7 @@
       "part": "TraceTitle",
       "shadcn": ["motion-reduce:shimmer-none"],
       "t0": [],
-      "reason": "guide.md, Motion: do not handle reduced motion in a component, because motion.css does it once. The `motion-timing` convention refuses a `motion-reduce:` variant. The `shimmer` utility is not in this repo yet, and the stylesheet that adds it owes the reduced-motion rule."
+      "reason": "guide.md, Motion: do not handle reduced motion in a component, because motion.css does it once. The `motion-timing` convention refuses a `motion-reduce:` variant. The `shimmer` utility of motion.css stops its sweep under reduced motion by itself."
     }
   ]
 }

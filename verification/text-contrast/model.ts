@@ -224,10 +224,53 @@ export interface ReaderMutation extends Mutation {
    * run that has the same roots and the unbroken source.
    */
   readonly roots?: readonly Root[];
-  /** Text that some pair of the broken copy must hold, as `where | text | on | mode`. */
+  /**
+   * Text that some pair of the broken copy must hold, as `where | text | on | mode`. Only the
+   * pairs of the case's own tree count: those of the fragment named after the folder of `file`,
+   * whose roots are `roots` when the case has them. See `pairsNamed`.
+   */
   readonly measures?: readonly string[];
-  /** Text that no pair of the broken copy may hold: a pair the browser never draws. */
+  /** Text that no pair of the case's own tree may hold: a pair the browser never draws there. */
   readonly never?: readonly string[];
+}
+
+/** The fragment whose tree a reader case rewrites: the folder of its `file`. */
+export const caseOwner = (mutation: Pick<Mutation, 'file'>) => mutation.file.split('/')[0]!;
+
+/** A measured pair, as far as a reader case names it. */
+export interface NamedPair {
+  /** The fragment whose root reaches the pair. */
+  readonly owner: string;
+  readonly where: string;
+  readonly text: string;
+  readonly on: string;
+  readonly mode: string;
+}
+
+/**
+ * Which of the pairs a reader case names its own tree lacks, or has and must not have. Undefined
+ * when it has each of `measures` and none of `never`.
+ *
+ * Only the pairs of the case's own fragment are looked at. Another fragment can place the same
+ * part elsewhere, where a pair in `never` is one the browser does draw: a Button in the header
+ * of a code block keeps the `bg-primary` that a Button in the case's Alert must lose. A pair of
+ * another fragment can also not stand in for one in `measures`.
+ */
+export function pairsNamed(
+  mutation: Pick<ReaderMutation, 'file' | 'measures' | 'never'>,
+  pairs: readonly NamedPair[],
+): string | undefined {
+  const owner = caseOwner(mutation);
+  const ids = pairs
+    .filter((pair) => pair.owner === owner)
+    .map((pair) => `${pair.where} | ${pair.text} | ${pair.on} | ${pair.mode}`);
+  const missing = (mutation.measures ?? []).filter((text) => !ids.some((id) => id.includes(text)));
+  const drawn = (mutation.never ?? []).filter((text) => ids.some((id) => id.includes(text)));
+  if (missing.length + drawn.length === 0) return undefined;
+  return [
+    ...missing.map((text) => `it does not measure "${text}"`),
+    ...drawn.map((text) => `it measures "${text}", which the browser never draws`),
+  ].join(', and ');
 }
 
 const KBD = 'kbd/kbd.ts';
@@ -250,8 +293,29 @@ const kbdReads = (
   expect,
 });
 
+/**
+ * The classes shadcn's calendar writes on a day cell, as `CalendarDay` in calendar/calendar.ts
+ * has them. At each end of a range the cell is `bg-muted`, and a strip on its `::after` draws the
+ * same color over the inner edge, so the band meets the next day with no rounded gap.
+ */
+export const CALENDAR_DAY = [
+  'group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center outline-none select-none',
+  'data-today:rounded-(--cell-radius) data-today:bg-muted data-today:text-foreground data-today:data-[selected]:rounded-none',
+  'data-range-start:isolate data-range-start:z-0 data-range-start:rounded-l-(--cell-radius) data-range-start:bg-muted data-range-start:after:absolute data-range-start:after:inset-y-0 data-range-start:after:right-0 data-range-start:after:w-4 data-range-start:after:bg-muted',
+  'data-range-middle:rounded-none',
+  'data-range-end:isolate data-range-end:z-0 data-range-end:rounded-r-(--cell-radius) data-range-end:bg-muted data-range-end:after:absolute data-range-end:after:inset-y-0 data-range-end:after:left-0 data-range-end:after:w-4 data-range-end:after:bg-muted',
+  'data-outside:text-muted-foreground',
+].join(' ');
+
+/**
+ * The classes shadcn's chart writes on the swatch of a series in its tooltip, as
+ * `ChartTooltipContent.indicatorClasses` in chart/chart.ts has them. The chart sets `--color-bg`
+ * at run time from the color of the series.
+ */
+export const CHART_INDICATOR = 'shrink-0 rounded-[2px] border-(--color-border) bg-(--color-bg)';
+
 /** Writes `classes` on TableCaption, a part with one text color, no background and no state. */
-const captionReads = (name: string, classes: string, expect: Mutation['expect']): ReaderMutation => ({
+export const captionReads = (name: string, classes: string, expect: Mutation['expect']): ReaderMutation => ({
   name,
   file: 'table/table.ts',
   find: "cn('mt-4 text-sm text-muted-foreground', this.userClass())",
@@ -439,7 +503,7 @@ export const READER_MUTATIONS: readonly ReaderMutation[] = [
   kbdReads('a background on a ::before hairline that is a flex item of the part', '', 'NEW', {
     use: `'before:h-px before:flex-1 before:bg-border ${FAILS}'`,
   }),
-  kbdReads('a background on a ::before that covers the part', '', 'OUT OF STEP', {
+  kbdReads('a translucent background on a ::before that covers the part', '', 'OUT OF STEP', {
     use: `'relative before:absolute before:inset-0 before:bg-border'`,
   }),
   kbdReads('a ::after hairline that a negative margin pulls over the text', '', 'OUT OF STEP', {
@@ -448,6 +512,40 @@ export const READER_MUTATIONS: readonly ReaderMutation[] = [
   kbdReads('a background on a ::before that is not one pixel thick', '', 'OUT OF STEP', {
     use: `'before:h-4 before:flex-1 before:bg-border'`,
   }),
+  // An opaque surface that is `absolute` inside a positioned part is one more layer the text of
+  // the part may lie on, in the states where it paints. The text is measured on it.
+  captionReads(
+    'the strip a calendar day draws on its ::after, in the color of the day',
+    `text-foreground ${CALENDAR_DAY}`,
+    'READ',
+  ),
+  captionReads(
+    'an opaque ::after surface in a color the part does not have, too close to the text',
+    'relative text-muted-foreground after:absolute after:inset-0 after:bg-muted-foreground',
+    'NEW',
+  ),
+  captionReads(
+    'a ::after surface on a part that is not positioned',
+    'text-muted-foreground after:absolute after:inset-0 after:bg-muted',
+    'OUT OF STEP',
+  ),
+  captionReads(
+    'a ::after surface that an opacity lets the text under it show through',
+    'relative text-muted-foreground after:absolute after:inset-0 after:bg-muted after:opacity-50',
+    'OUT OF STEP',
+  ),
+  // A background from a CSS variable the theme does not define, as the swatch in a chart tooltip
+  // has it, is a color the check cannot know. On a part that can hold text it stops the check.
+  captionReads(
+    'a background from a variable the theme does not define, on a part that holds text',
+    `text-muted-foreground ${CHART_INDICATOR}`,
+    'OUT OF STEP',
+  ),
+  captionReads(
+    'a ::after surface that a negative inset stretches out of the part',
+    'relative text-muted-foreground after:absolute after:-inset-2 after:bg-muted',
+    'OUT OF STEP',
+  ),
 
   // A class a parent writes for a child it names by `data-slot` is measured on that child.
   alertChild(

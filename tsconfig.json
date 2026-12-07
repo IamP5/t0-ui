@@ -27,6 +27,9 @@
       ],
       "@t0/theme": [
         "./packages/theme/src/index.ts"
+      ],
+      "@t0/theme/*": [
+        "./packages/theme/src/*"
       ]
     },
     "target": "ES2022",

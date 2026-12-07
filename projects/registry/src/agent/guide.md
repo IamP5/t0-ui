@@ -95,6 +95,9 @@ Components animate with the `motion-*` utilities from `src/styles/motion.css`. E
 | `motion-indicator` | The sliding indicator of tabs |
 | `motion-stagger` | A delay that grows for each child |
 | `motion-enter`, `motion-leave` | For `animate.enter` and `animate.leave` on an element that Angular control flow adds and removes |
+| `shimmer` | A highlight that sweeps across text while work is in progress. Set `--shimmer-duration`, `--shimmer-color`, `--shimmer-spread` or `--shimmer-angle` on the element to change it. It stops under reduced motion |
+| `scroll-fade-x`, `scroll-fade-y` | A fade at the two ends of a scroller, on the element that scrolls. An end fades only while content lies beyond it. Set `--scroll-fade-size` to change its depth |
+| `no-scrollbar` | Hides the scrollbar of a scroller. The content still scrolls |
 
 Do not put `animate.leave` on a t0 part. ui-sdk keeps the element until its CSS transition ends.
 

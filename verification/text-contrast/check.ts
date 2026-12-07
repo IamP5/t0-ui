@@ -43,12 +43,13 @@ import {
   ENGINE_MUTATIONS,
   FINDINGS_DIR,
   READER_MUTATIONS,
+  caseOwner,
   loadFragments,
+  pairsNamed,
   type Container,
   type Fragment,
   type Mutation,
   type Part,
-  type ReaderMutation,
 } from './model';
 import {
   alternatives,
@@ -252,6 +253,55 @@ function besideText(pseudo: string, raw: string): { readonly beside: true } | st
   return { beside: true };
 }
 
+/**
+ * Utilities a `::before` or `::after` can carry and be a surface the check places: `absolute`,
+ * insets that are not negative, a size, a z-index and a radius. None of them moves it out of a
+ * positioned part or lets what is under it show through, as an opacity or a blend mode would.
+ */
+const SURFACE_UTILITY =
+  /^(absolute|(inset(-[xy])?|top|right|bottom|left|start|end)-(\d+(\.\d+)?|px)|(w|h|size)-(\d+(\.\d+)?|px|full)|-?z-\d+|z-auto|rounded(-[a-z]+)?)$/;
+const POSITIONED = ['relative', 'absolute', 'fixed', 'sticky'];
+
+/**
+ * Whether the `::before` or `::after` that a class colors is a box inside the part that the
+ * part's text may lie on: it is `absolute`, the part is positioned, so the part is its containing
+ * block, and every other class on it is in `SURFACE_UTILITY` or is one of `colors`, the color
+ * classes the reader measures. Returns why not when the classes in `raw` do not decide that. The
+ * caller asks for an opaque color, so the text on it is on that color or hidden by it.
+ */
+function surfaceOfPart(
+  pseudo: string,
+  raw: string,
+  colors: readonly ColorClass[],
+): { readonly surface: true } | string {
+  const strip = (c: string) => c.replace(/^!|!$/g, '');
+  const plain = raw.split(/\s+/).filter(Boolean).map(strip);
+  const on = plain
+    .map((c) => splitVariants(c))
+    .filter((parts) => parts.slice(0, -1).includes(pseudo));
+  const misplaced = on.find((parts) => parts.at(-2) !== pseudo);
+  if (misplaced) return `${misplaced.join(':')} has a variant after ${pseudo}:`;
+  const read = new Set(colors.map((c) => strip(c.raw)));
+  const unknown = on.find(
+    (parts) => !SURFACE_UTILITY.test(parts.at(-1)!) && !read.has(parts.join(':')),
+  );
+  if (unknown)
+    return `${unknown.join(':')} may move it out of the part or let what is under it show through`;
+  if (!on.some((parts) => parts.at(-1) === 'absolute'))
+    return `it has no ${pseudo}:absolute, so the classes do not say where it lies`;
+  if (!plain.some((c) => POSITIONED.includes(c)))
+    return 'the part is not positioned (relative), so the pseudo-element can lie outside it';
+  return { surface: true };
+}
+
+/** `before` or `after` when `cls` is a background on that pseudo-element of the part itself. */
+function pseudoOf(cls: ColorClass): 'before' | 'after' | undefined {
+  if (cls.property !== 'bg' || cls.paint.kind === 'transparent' || exempt(cls)) return undefined;
+  const at = cls.variants.findIndex(targets);
+  const target = at === -1 ? '' : cls.variants.slice(at).join(':');
+  return target === 'before' || target === 'after' ? target : undefined;
+}
+
 /** A state of one part in the chain, such as `1:data-highlighted`. */
 type Atom = string;
 
@@ -405,6 +455,8 @@ function resolvePaint(paint: Paint, theme: Theme): Lab | undefined {
       return undefined;
     case 'system':
       throw new Error('a CSS system color has no value the check can compute');
+    case 'unknown':
+      throw new Error(`var(${paint.variable}) has no value the check can compute`);
     case 'token':
       return withAlpha(theme.color(paint.token), paint.alpha);
     case 'fixed':
@@ -586,7 +638,7 @@ function diff(found: readonly Owned[], recorded: readonly Owned[]) {
   };
 }
 
-function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
+export function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
   const { only, read = readFromDisk, engine = importedEngine } = options;
   const { themes: allThemes, mathProblems } = compiledFor(engine);
   const scope = only === undefined ? fragments : fragments.filter((f) => f.name === only);
@@ -600,6 +652,39 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
   const lines = new Set<string>();
   const systemPairs = new Set<string>();
   let measurements = 0;
+
+  /** No palette gives the class a color that lets what is under it show through. */
+  const opaque = (cls: ColorClass) =>
+    cls.paint.kind !== 'system' &&
+    allThemes.every(
+      (theme) =>
+        (cls.variants.includes('dark') && theme.mode !== 'dark') ||
+        (resolvePaint(cls.paint, theme)?.alpha ?? 0) >= 1 - 1e-9,
+    );
+  /**
+   * What a background on a `::before` or `::after` of the part is. A line beside the text is not
+   * measured. A surface is one more layer over the part's own background, which the text of the
+   * part and of the parts inside it may lie on. Anything else is why the check reads neither.
+   */
+  const pseudoFill = (
+    cls: ColorClass,
+    pseudo: 'before' | 'after',
+    choice: Choice,
+  ): 'line' | 'surface' | { readonly unread: string } => {
+    const line = besideText(pseudo, choice.raw);
+    if (typeof line !== 'string') return 'line';
+    const surface = surfaceOfPart(pseudo, choice.raw, choice.colors);
+    const why =
+      typeof surface === 'string'
+        ? surface
+        : opaque(cls)
+          ? undefined
+          : `${cls.raw} is not opaque in every palette, so it could tint the text under it`;
+    if (why === undefined) return 'surface';
+    return {
+      unread: `puts a background on the part's ::${pseudo}, and the check cannot tell that it stays beside the text: ${line}. Nor can it measure the text on it: ${why}. The check accepts a ${pseudo}: hairline (h-px or w-px) that is a flex item of the part, and an opaque ${pseudo}: surface that is absolute inside a positioned part, which it measures the text on.`,
+    };
+  };
 
   /** The component the work in hand belongs to: a fragment, or a folder under ui/. */
   let owner = '';
@@ -844,6 +929,16 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
             i,
           ),
         })),
+        // The surfaces the part's `::before` and `::after` draw, in the states of the part.
+        pseudo: (['before', 'after'] as const).map((pseudo) =>
+          candidates(
+            c.choice.colors.filter(
+              (cls) => pseudoOf(cls) === pseudo && pseudoFill(cls, pseudo, c.choice) === 'surface',
+            ),
+            i,
+            (cls) => cls.variants.slice(0, cls.variants.indexOf(pseudo)),
+          ),
+        ),
       };
     });
 
@@ -908,12 +1003,10 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
       if (cls.property === 'bg') {
         if (cls.paint.kind === 'transparent') continue;
         if (target === 'before' || target === 'after') {
-          const decided = besideText(target, leaf.choice.raw);
-          if (typeof decided === 'string')
-            problem(
-              `${where}: ${cls.raw} puts a background on the part's ::${target}, and the check cannot tell that it stays beside the text: ${decided}. The check accepts a ${target}: hairline (h-px or w-px) that is a flex item of the part, and models no surface a pseudo-element draws under the text.`,
-            );
-          else lines.add(`${where}: ${cls.raw}`);
+          // A surface is a layer of `own`, measured under the text below.
+          const fill = pseudoFill(cls, target, leaf.choice);
+          if (fill === 'line') lines.add(`${where}: ${cls.raw}`);
+          else if (fill !== 'surface') problem(`${where}: ${cls.raw} ${fill.unread}`);
           continue;
         }
         problem(
@@ -927,7 +1020,8 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
 
     const atoms = new Set<Atom>();
     for (const part of own) {
-      for (const c of [...part.bg, ...part.text]) c.atoms.forEach((a) => atoms.add(a));
+      for (const c of [...part.bg, ...part.text, ...part.pseudo.flat()])
+        c.atoms.forEach((a) => atoms.add(a));
       for (const u of part.under) {
         atoms.add(u.when);
         for (const c of u.bg) c.atoms.forEach((a) => atoms.add(a));
@@ -956,6 +1050,11 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
         for (const part of own) {
           for (const u of part.under) if (state.has(u.when)) push(u.bg);
           push(part.bg);
+          // The text lies beside the pseudo-element or on it, so both stacks are measured.
+          for (const surfaces of part.pseudo) {
+            const drawn = winners(surfaces, state, mode);
+            stacks = stacks.flatMap((s) => [s, ...drawn.map((w) => [...s, w])]);
+          }
         }
 
         // The leaf's text color, or the nearest one above it.
@@ -1065,6 +1164,17 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
           )
           .map((c) => ({ when: u.when, choice: c })),
       );
+      // A background from a variable the theme does not define has no value in any palette. A
+      // part walked here can hold text, so the class is reported and the part is not measured.
+      const unknown = [choice, ...under.map((u) => u.choice)]
+        .flatMap((c) => c.colors)
+        .filter((cls) => !exempt(cls) && cls.paint.kind === 'unknown');
+      for (const cls of unknown)
+        if (cls.paint.kind === 'unknown')
+          problem(
+            `${part.file} ${part.cls}.${part.member ?? 'classes'}: ${cls.raw} takes its color from var(${cls.paint.variable}), which the theme does not define, so the check cannot know the color, and ${fragmentPath(owner)} places the part where text can lie on it. If no text is ever on or in the part, list it under noText there and take it out of roots. Otherwise use a color the theme defines.`,
+          );
+      if (unknown.length > 0) continue;
       const slot = slotOf(part);
       const source = lookup(join(UI_DIR, part.file)).classes.get(part.cls)!;
       const written = hostAxes(source, source.members.get(part.member ?? 'classes')!);
@@ -1521,18 +1631,6 @@ function verdict(mutation: Mutation, base: Result, broken: Result): { caught: st
   return { caught: `OUT OF STEP: ${added[0]}` };
 }
 
-/** Which of the pairs a reader case names the broken copy lacks, or has and must not have. */
-function pairsNamed(mutation: ReaderMutation, broken: Result): string | undefined {
-  const ids = broken.pairs.map(pairId);
-  const missing = (mutation.measures ?? []).filter((text) => !ids.some((id) => id.includes(text)));
-  const drawn = (mutation.never ?? []).filter((text) => ids.some((id) => id.includes(text)));
-  if (missing.length + drawn.length === 0) return undefined;
-  return [
-    ...missing.map((text) => `it does not measure "${text}"`),
-    ...drawn.map((text) => `it measures "${text}", which the browser never draws`),
-  ].join(', and ');
-}
-
 function prove(fragments: readonly Fragment[], only: string | undefined): number {
   const scope = only === undefined ? fragments : fragments.filter((f) => f.name === only);
   if (scope.length === 0) {
@@ -1608,11 +1706,11 @@ function prove(fragments: readonly Fragment[], only: string | undefined): number
       // Roots of the case's own stand in for those of the fragment that owns the file.
       const { roots } = mutation;
       const withRoots = roots
-        ? fragments.map((f) => (f.name === mutation.file.split('/')[0] ? { ...f, roots } : f))
+        ? fragments.map((f) => (f.name === caseOwner(mutation) ? { ...f, roots } : f))
         : fragments;
       const base = roots ? run(withRoots) : whole;
       const result = run(withRoots, { read });
-      record(label, pairsNamed(mutation, result) ?? verdict(mutation, base, result));
+      record(label, pairsNamed(mutation, result.pairs) ?? verdict(mutation, base, result));
     }
 
     const entry = join(THEME_DIR, 'index.ts');
@@ -1658,6 +1756,14 @@ function usage(wrong: string): number {
   return 2;
 }
 
+/** Every fragment, with the compiled stylesheet that `run()` reads. */
+export async function load(): Promise<Fragment[]> {
+  const fragments = await loadFragments();
+  cascade = await loadCascade(REPO);
+  cascadeProblems = await checkCascade(cascade);
+  return fragments;
+}
+
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const flags = new Set<string>();
@@ -1673,17 +1779,17 @@ async function main(): Promise<number> {
   if (flags.has('--prove') && flags.size > 1)
     return usage('--prove runs on its own, or with --only <name>');
 
-  const fragments = await loadFragments();
-  cascade = await loadCascade(REPO);
-  cascadeProblems = await checkCascade(cascade);
+  const fragments = await load();
   if (flags.has('--prove')) return prove(fragments, only);
   return report(run(fragments, { only }), fragments, only, flags);
 }
 
-main().then(
-  (code) => process.exit(code),
-  (error: Error) => {
-    console.log(`\nOUT OF STEP: the check does not describe the code (1):\n  ${error.message}`);
-    process.exit(2);
-  },
-);
+// A test imports run() and load(), and must not start the command.
+if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url))
+  main().then(
+    (code) => process.exit(code),
+    (error: Error) => {
+      console.log(`\nOUT OF STEP: the check does not describe the code (1):\n  ${error.message}`);
+      process.exit(2);
+    },
+  );
