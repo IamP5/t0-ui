@@ -211,6 +211,8 @@ export interface ComponentClass {
   readonly slot: string | undefined;
   /** Every entry of the class's own `host` whose value is a plain string. */
   readonly host: ReadonlyMap<string, string>;
+  /** The `selector` of the class's decorator, when it is a plain string there. */
+  readonly selector: string | undefined;
 }
 
 /** A name another project file exports, as an import statement brings it in. */
@@ -328,6 +330,19 @@ function hostOf(decorators: readonly ts.Decorator[]): Map<string, string> {
   return host;
 }
 
+/** The `selector` a decorator is called with, when it is a plain string. */
+function selectorOf(decorators: readonly ts.Decorator[]): string | undefined {
+  for (const { expression } of decorators) {
+    const options = ts.isCallExpression(expression) ? expression.arguments[0] : undefined;
+    if (!options || !ts.isObjectLiteralExpression(options)) continue;
+    for (const prop of options.properties) {
+      if (ts.isPropertyAssignment(prop) && propertyName(prop.name) === 'selector')
+        return stringOf(prop.initializer);
+    }
+  }
+  return undefined;
+}
+
 /**
  * The cva axes of `member` that the class also writes on its host: `[attr.data-<axis>]` is bound
  * to the same expression the cva call takes for `<axis>`. For such an axis the variant picked and
@@ -420,6 +435,7 @@ export function readComponentFile(
         decoratorStrings,
         slot: host.get('data-slot'),
         host,
+        selector: selectorOf(decorators),
       });
     }
   }
