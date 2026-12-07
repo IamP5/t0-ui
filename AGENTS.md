@@ -38,7 +38,7 @@ A new worktree needs one command before `pnpm verify <name>` works:
 pnpm install --frozen-lockfile --offline
 ```
 
-It took 1.7 to 2.0 seconds in three runs on the maintainer's Mac with a warm pnpm store. The `--offline` flag fails when the store lacks a package, so drop it on a machine that has never installed this repo. `pnpm parity` also needs Chromium, which `pnpm exec playwright install chromium` downloads once per machine into Playwright's cache, outside the repo.
+It took 1.7 to 2.0 seconds in three runs on the maintainer's Mac with a warm pnpm store. The `--offline` flag fails when the store lacks a package, so drop it on a machine that has never installed this repo. `pnpm parity` and `pnpm test:packages` also need Chromium, which `pnpm exec playwright install chromium` downloads once per machine into Playwright's cache, outside the repo. The scroll-fade test in `packages/theme/src/motion/compile.test.ts` compares computed masks in it.
 
 ## Tests on a shared machine
 
