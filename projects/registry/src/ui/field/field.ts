@@ -1,4 +1,13 @@
-import { Directive, computed, input } from '@angular/core';
+import {
+  Component,
+  Directive,
+  ElementRef,
+  computed,
+  inject,
+  input,
+  signal,
+  type AfterContentChecked,
+} from '@angular/core';
 import {
   Field as FieldPrimitive,
   FieldControl as FieldControlPrimitive,
@@ -11,6 +20,7 @@ import {
 } from '@ui-sdk/angular/field';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
+import { Separator } from '@/components/ui/separator/separator';
 import { cn } from '@/lib/utils';
 
 export const fieldVariants = cva(
@@ -20,9 +30,9 @@ export const fieldVariants = cva(
       orientation: {
         vertical: 'flex-col *:not-[[popover]]:w-full [&>.sr-only]:w-auto',
         horizontal:
-          'flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=switch]]:mt-px',
+          'flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px',
         responsive:
-          'flex-col *:not-[[popover]]:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:not-[[popover]]:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=switch]]:mt-px',
+          'flex-col *:not-[[popover]]:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:not-[[popover]]:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px',
       },
     },
     defaultVariants: { orientation: 'vertical' },
@@ -58,7 +68,22 @@ export class FieldLabel {
 
   protected readonly classes = computed(() =>
     cn(
-      'group/field-label peer/field-label flex w-fit items-center gap-2 text-sm leading-snug font-medium select-none group-data-disabled/field:opacity-50 has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:has-[:focus-visible]:border-ring has-[>[data-slot=field]]:has-[:focus-visible]:ring-3 has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50 *:data-[slot=field]:p-2.5 group-data-invalid/field:has-data-checked:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10',
+      'group/field-label peer/field-label flex w-fit items-center gap-2 text-sm leading-snug font-medium select-none group-data-disabled/field:pointer-events-none group-data-disabled/field:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 has-[>[data-slot=field]]:has-[:focus-visible]:border-ring has-[>[data-slot=field]]:has-[:focus-visible]:ring-3 has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50 *:data-[slot=field]:p-2.5 group-data-invalid/field:has-data-checked:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10',
+      this.userClass(),
+    ),
+  );
+}
+
+@Directive({
+  selector: '[t0FieldTitle]',
+  host: { 'data-slot': 'field-label', '[class]': 'classes()' },
+})
+export class FieldTitle {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() =>
+    cn(
+      'flex w-fit items-center gap-2 text-sm leading-snug font-medium group-data-disabled/field:opacity-50',
       this.userClass(),
     ),
   );
@@ -74,7 +99,7 @@ export class FieldDescription {
 
   protected readonly classes = computed(() =>
     cn(
-      'text-left text-sm leading-normal font-normal text-muted-foreground group-has-data-[orientation=horizontal]/field:text-balance [[data-variant=legend]+&]:-mt-1.5 group-has-data-checked/field-label:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)] [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
+      'text-left text-sm leading-normal font-normal text-muted-foreground group-has-data-[orientation=horizontal]/field:text-balance last:mt-0 nth-last-2:-mt-1 [[data-variant=legend]+&]:-mt-1.5 group-has-data-checked/field-label:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)] [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
       this.userClass(),
     ),
   );
@@ -161,4 +186,45 @@ export class FieldLegend {
       this.userClass(),
     ),
   );
+}
+
+const hasContent = (element: Element | null): boolean =>
+  Array.from(element?.childNodes ?? []).some(
+    (node) => node.nodeType === 1 || (node.nodeType === 3 && node.textContent?.trim() !== ''),
+  );
+
+@Component({
+  selector: '[t0FieldSeparator]',
+  imports: [Separator],
+  host: {
+    'data-slot': 'field-separator',
+    '[attr.data-content]': 'content()',
+    '[class]': 'classes()',
+  },
+  template: `
+    <div t0Separator class="absolute inset-0 top-1/2"></div>
+    <span data-slot="field-separator-content" [class]="contentClasses" [hidden]="!content()">
+      <ng-content />
+    </span>
+  `,
+})
+export class FieldSeparator implements AfterContentChecked {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() =>
+    cn(
+      'relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2',
+      this.userClass(),
+    ),
+  );
+  protected readonly contentClasses =
+    'relative mx-auto block w-fit bg-background px-2 text-muted-foreground';
+  protected readonly content = signal(false);
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  // Angular cannot ask whether <ng-content> received anything, so read the projected nodes.
+  ngAfterContentChecked(): void {
+    this.content.set(hasContent(this.host.lastElementChild));
+  }
 }
