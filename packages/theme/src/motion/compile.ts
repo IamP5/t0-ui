@@ -316,8 +316,10 @@ const shimmer = [
 ];
 
 // shadcn's `scroll-fade` family, from the same file, renamed the same way. The animations run on a scroll
-// timeline, so `1ms` is not a time and no motion level scales it. `--scroll-fade-mask` keeps shadcn's name,
-// because `scroll-fade-none` and an app set it.
+// timeline, so `1ms` is not a time and no motion level scales it. An app sets shadcn's names, such as
+// `--scroll-fade-size` and `--scroll-fade-mask`, and they win. A utility that shadcn has write one of those
+// names writes a `--_motion-` twin here, which is read where the app's name is absent, because the
+// css-namespace convention lets motion.css declare no other name.
 type FadeEdge = 't' | 'b' | 's' | 'e';
 interface FadeSpec {
   /** The edge that fades in as the content scrolls away from it. */
@@ -330,20 +332,21 @@ interface FadeSpec {
   readonly rtl?: 'left';
 }
 const fadeEdges: readonly FadeEdge[] = ['t', 'b', 's', 'e'];
-const fadeSize = 'var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10)))';
+const fadeSize = 'var(--scroll-fade-size, var(--_motion-scroll-fade-set, min(12%, calc(var(--spacing) * 10))))';
+const fadeEdgeSize = (edge: FadeEdge) => `var(--scroll-fade-${edge}-size, var(--_motion-scroll-fade-set-${edge}, ${fadeSize}))`;
 const fadeReveal = 'var(--scroll-fade-reveal, calc(var(--spacing) * 24))';
 function scrollFadeUtility(name: string, { start, end, to, axis, rtl }: FadeSpec): string {
   const edges = [start, end].filter((edge) => edge !== undefined);
-  // A utility of two edges keeps its gradient in its own variable, so `--scroll-fade-mask` can replace it.
-  // A utility of one edge writes `--scroll-fade-mask` itself, as shadcn's does.
-  const image = start && end ? `--_motion-scroll-fade-${to === 'bottom' ? 'block' : 'inline'}` : '--scroll-fade-mask';
-  const mask = start && end ? `var(--scroll-fade-mask, var(${image}))` : `var(${image})`;
+  // A utility of two edges keeps its gradient in its own variable, so `scroll-fade-none` and a utility of one
+  // edge can replace it. A utility of one edge writes the variable `scroll-fade-none` writes, as shadcn's does.
+  const image = start && end ? `--_motion-scroll-fade-${to === 'bottom' ? 'block' : 'inline'}` : '--_motion-scroll-fade-mask';
+  const mask = `var(--scroll-fade-mask, ${start && end ? `var(--_motion-scroll-fade-mask, var(${image}))` : `var(${image})`})`;
   const gradient = (direction: string) =>
     `${image}: linear-gradient(to ${direction}, ` +
     `${start ? `transparent 0, #000 var(--_motion-scroll-fade-${start}, 0px)` : '#000 0'}, ` +
     `${end ? `#000 calc(100% - var(--_motion-scroll-fade-${end}, 0px)), transparent 100%` : '#000 100%'});`;
   return render(`@utility ${name}`, [
-    ...edges.map((edge) => `--_motion-scroll-fade-size-${edge}: var(--scroll-fade-${edge}-size, ${fadeSize});`),
+    ...edges.map((edge) => `--_motion-scroll-fade-size-${edge}: ${fadeEdgeSize(edge)};`),
     gradient(to),
     ...(rtl ? [nest('&:where([dir="rtl"], [dir="rtl"] *)', gradient(rtl))] : []),
     `-webkit-mask-image: ${mask};`,
@@ -383,7 +386,7 @@ const scrollFade = [
   ...fadeEdges.map((edge) =>
     render(`@property --_motion-scroll-fade-${edge}`, ['syntax: "<length-percentage>";', 'inherits: false;', 'initial-value: 0px;']),
   ),
-  render('@property --scroll-fade-mask', ['syntax: "*";', 'inherits: false;']),
+  ...['--scroll-fade-mask', '--_motion-scroll-fade-mask'].map((name) => render(`@property ${name}`, ['syntax: "*";', 'inherits: false;'])),
   // A start edge grows from nothing as the content scrolls away from it. An end edge shrinks to nothing.
   ...fadeEdges.map((edge) => {
     const [none, full] = [`--_motion-scroll-fade-${edge}: 0px;`, `--_motion-scroll-fade-${edge}: var(--_motion-scroll-fade-size-${edge}, ${fadeSize});`];
@@ -392,10 +395,10 @@ const scrollFade = [
   }),
   ...Object.entries(scrollFadeUtilities).map(([name, spec]) => scrollFadeUtility(name, spec)),
   ...scrollFadeSizeUtilities.map((name) => {
-    const size = name === 'scroll-fade' ? '--scroll-fade-size' : `--${name}-size`;
+    const size = `--_motion-scroll-fade-set${name.slice('scroll-fade'.length)}`;
     return render(`@utility ${name}-*`, [`${size}: calc(var(--spacing) * --value(integer));`, `${size}: --value([length], [percentage]);`]);
   }),
-  render('@utility scroll-fade-none', ['--scroll-fade-mask: none;']),
+  render('@utility scroll-fade-none', ['--_motion-scroll-fade-mask: none;']),
 ];
 
 // shadcn's `no-scrollbar`, from the same file, unchanged. It moves nothing. It is here because

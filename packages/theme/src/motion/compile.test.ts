@@ -20,6 +20,13 @@ const fadeCases = [
   'scroll-fade-y scroll-fade-none',
   'scroll-fade-b scroll-fade-none',
 ];
+/** A name of shadcn's that an app sets itself, which the fade reads before anything a utility wrote. */
+const fadeAppCases = [
+  ['scroll-fade-y', '--scroll-fade-size: 30px'],
+  ['scroll-fade-y scroll-fade-6', '--scroll-fade-b-size: 10%'],
+  ['scroll-fade-b', '--scroll-fade-b-size: 10%'],
+  ['scroll-fade-x', '--scroll-fade-mask: none'],
+] as const;
 const cssClass = (name: string) => `.${name.replace(/[[\]%]/g, '\\$&')}`;
 
 /** The text between the braces of the first rule whose selector is exactly `selector`. */
@@ -111,7 +118,7 @@ describe('motion.css compiled by Tailwind', () => {
     ['scroll-fade-y', 'y', 't', 'b'],
   ])('fades the two ends of a scroller with %s, on a scroll timeline', (name, axis, start, end) => {
     const body = ruleBody(out, `.${name}`);
-    expect(body).toMatch(/mask-image: var\(--scroll-fade-mask, var\(--_motion-scroll-fade-(inline|block)\)\)/);
+    expect(body).toMatch(/mask-image: var\(--scroll-fade-mask, var\(--_motion-scroll-fade-mask, var\(--_motion-scroll-fade-(inline|block)\)\)\)/);
     expect(body).toContain(`animation: scroll-fade-reveal-${start} 1ms ease-in-out, scroll-fade-reveal-${end} 1ms ease-in-out`);
     expect(body).toContain(`animation-timeline: scroll(self ${axis}), scroll(self ${axis})`);
     expect(ruleBody(out, `@keyframes scroll-fade-reveal-${start}`).replace(/\s+/g, ' ')).toContain(`from { --_motion-scroll-fade-${start}: 0px; }`);
@@ -125,7 +132,9 @@ describe('motion.css compiled by Tailwind', () => {
 
   it('draws on a scroller the mask the rule of the shadcn package draws, at the start, the middle and the end of the scroll', async () => {
     const scrollers = ['ltr', 'rtl'].flatMap((dir) =>
-      fadeCases.map((names) => `<div dir="${dir}" class="${names}" style="width: 200px; height: 200px; overflow: auto"><div style="width: 1000px; height: 1000px"></div></div>`),
+      [...fadeCases.map((names) => [names, ''] as const), ...fadeAppCases].map(
+        ([names, set]) => `<div dir="${dir}" class="${names}" data-set="${set}" style="width: 200px; height: 200px; overflow: auto; ${set}"><div style="width: 1000px; height: 1000px"></div></div>`,
+      ),
     );
     const browser = await chromium.launch();
     try {
@@ -136,7 +145,7 @@ describe('motion.css compiled by Tailwind', () => {
           const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
           const result: Record<string, string[]> = {};
           for (const el of document.querySelectorAll<HTMLElement>('body > div')) {
-            const key = `${el.dir} ${el.className}`;
+            const key = `${el.dir} ${el.className}${el.dataset['set'] ? ` ${el.dataset['set']}` : ''}`;
             result[key] = [];
             for (const part of [0, 0.5, 1]) {
               el.scrollTop = part * (el.scrollHeight - el.clientHeight);
@@ -151,7 +160,7 @@ describe('motion.css compiled by Tailwind', () => {
         return read;
       };
       const [ours, theirs] = [await masks(out), await masks(upstream)];
-      expect(Object.keys(ours)).toHaveLength(2 * fadeCases.length);
+      expect(Object.keys(ours)).toHaveLength(2 * (fadeCases.length + fadeAppCases.length));
       expect(ours).toEqual(theirs);
       for (const dir of ['ltr', 'rtl']) {
         // The comparison above would also hold for two stylesheets that draw nothing.
@@ -164,6 +173,8 @@ describe('motion.css compiled by Tailwind', () => {
         expect(ours[`${dir} scroll-fade-b scroll-fade-b-[30px]`]![0]).toContain('calc(100% - 30px)');
         expect(ours[`${dir} scroll-fade-b`]![2]).not.toEqual(ours[`${dir} scroll-fade-b`]![0]);
         expect(ours[`${dir} scroll-fade-y scroll-fade-none`]).toEqual(['none', 'none', 'none']);
+        expect(ours[`${dir} scroll-fade-y --scroll-fade-size: 30px`]![1]).toContain('calc(100% - 30px)');
+        expect(ours[`${dir} scroll-fade-x --scroll-fade-mask: none`]).toEqual(['none', 'none', 'none']);
       }
       expect(ours['rtl scroll-fade-s']![1]).toContain('to left');
       expect(ours['rtl scroll-fade-l']![1]).toContain('to right');
