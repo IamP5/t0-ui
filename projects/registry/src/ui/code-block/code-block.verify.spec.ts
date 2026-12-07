@@ -16,7 +16,7 @@
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
 import { cn } from '@/lib/utils';
-import { ariaSnapshot, click, explore, press, wait, type Model } from '../../../testing/explore';
+import { click, explore, press, wait, type Model } from '../../../testing/explore';
 import { COMMON, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withTemplate, withoutInput } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
@@ -316,23 +316,10 @@ const exploration = (parts: readonly unknown[]) => ({
   mount: () => mount(fixture, parts),
   steps,
   model,
-  // ui-sdk's live region stays on the page body with the last thing it said, after the block that
-  // said it is gone. It is not a state of the block, so two states do not differ by it.
-  observe: (body: HTMLElement) =>
-    ariaSnapshot(body)
-      .split('\n')
-      .filter((line) => !line.startsWith('status'))
-      .join('\n'),
   invariants: [...COMMON, theCopyButtonShowsWhatItSays],
 });
 
 describe('CodeBlock rules: K4', { timeout: 120_000 }, () => {
-  // ui-sdk's live region stays on the page body after the last test. The specs share one page, and
-  // a spec that looks for the one element with role="status" would find it.
-  afterAll(() => {
-    document.querySelectorAll('[data-ui-sdk-announcer]').forEach((region) => region.remove());
-  });
-
   it('K4: every reachable state agrees with the model and keeps the focus and ARIA invariants', async ({ task }) => {
     holds(task, await explore(exploration(imports)));
   });

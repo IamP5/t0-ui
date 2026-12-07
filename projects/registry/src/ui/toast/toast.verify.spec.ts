@@ -10,7 +10,7 @@
 // K4 scope: one `t0Toaster` over its own queue and two page buttons, each showing one toast with a
 // fixed id, so at most two toasts show. The keys are Enter, F6, Tab and Escape. The pointer presses
 // Undo and the error toast's close button, and then stays in the region. In jsdom. Not covered:
-// Shift+Tab, F6 with nothing focused, swiping, a stack past `maxVisible`, `expanded`, the window
+// Shift+Tab, swiping, a stack past `maxVisible`, `expanded`, the window
 // losing focus, a promise toast, a pending action, what a screen reader hears, and the pointer
 // leaving the region.
 import { DestroyRef, Directive, afterNextRender, booleanAttribute, inject, input, type Type } from '@angular/core';
@@ -371,11 +371,9 @@ const toastWith = (id: Id) => (body: HTMLElement) => toasts(body).find((toast) =
 const closeOf = (id: Id) => (body: HTMLElement) => toastWith(id)(body)?.querySelector('[data-slot="toast-close"]');
 const undo = (body: HTMLElement) => toastWith('event')(body)?.querySelector('[data-slot="toast-action"]');
 
-// F6 with nothing focused is left out: ui-sdk then has no place to send focus back to.
-const somethingFocused = (body: HTMLElement) => body.ownerDocument.activeElement !== body;
 const steps = [
   press('Enter'),
-  { ...press('F6'), enabled: somethingFocused },
+  press('F6'),
   press('Tab'),
   press('Escape'),
   click('Undo', undo),

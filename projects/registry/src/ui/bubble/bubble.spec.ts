@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/angular';
+import { signal } from '@angular/core';
+import { render, screen, waitFor } from '@testing-library/angular';
 import { createAgent } from '@ui-sdk/angular/agent';
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from './bubble';
@@ -64,16 +65,17 @@ describe('Bubble', () => {
   });
 
   it('lets an agent find a bubble that is a button and press it by its text', async () => {
-    const action = vi.fn();
+    const chosen = signal('No reply chosen');
     await render(
       `<div t0Bubble variant="muted"><div t0BubbleContent>How can I help you today?</div></div>
        <div t0Bubble variant="tinted" align="end">
-         <button t0BubbleContent uiButton (action)="action('password', $event.source)">I forgot my password</button>
+         <button t0BubbleContent uiButton (action)="chosen.set('password, chosen by ' + $event.source)">I forgot my password</button>
        </div>
        <div t0Bubble variant="tinted" align="end">
-         <button t0BubbleContent uiButton (action)="action('human', $event.source)">Talk to a human</button>
-       </div>`,
-      { imports: [...imports, ButtonPrimitive], componentProperties: { action } },
+         <button t0BubbleContent uiButton (action)="chosen.set('human, chosen by ' + $event.source)">Talk to a human</button>
+       </div>
+       <output aria-label="Reply">{{ chosen() }}</output>`,
+      { imports: [...imports, ButtonPrimitive], componentProperties: { chosen } },
     );
     const entries = agent
       .snapshot()
@@ -93,10 +95,11 @@ describe('Bubble', () => {
       '[button]:text-left',
     );
 
+    const reply = screen.getByRole('status', { name: 'Reply' });
+    expect(reply).toHaveTextContent('No reply chosen');
     const result = await agent.act({ steps: [{ ref: 'Talk to a human', action: 'press' }] });
     expect(result.ok, result.error?.message).toBe(true);
-    expect(action).toHaveBeenCalledTimes(1);
-    expect(action).toHaveBeenCalledWith('human', 'agent');
+    await waitFor(() => expect(reply).toHaveTextContent('human, chosen by agent'));
   });
 
   it('lets a user class win on every part', async () => {
