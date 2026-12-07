@@ -28,10 +28,10 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'an unselected TabsTab label at 50% opacity, down from 60%',
     file: FILE,
-    find: 'text-foreground/60 outline-none',
-    replace: 'text-foreground/50 outline-none',
+    find: 'whitespace-nowrap text-foreground/60 ',
+    replace: 'whitespace-nowrap text-foreground/50 ',
     expect: 'NEW',
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: 'c31bbb70e022', commit: '0ad40d3' };
+export const confirmed: Confirmed = { fingerprint: 'c87f01afa77a', commit: 'a208c7e' };
