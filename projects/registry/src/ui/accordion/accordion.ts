@@ -86,21 +86,23 @@ export class AccordionTrigger {
   );
 }
 
-// Padding lives on an inner element: padding on the panel itself would stop it collapsing to 0.
+// The user class goes to the inner element, as in shadcn: padding on the panel would stop it collapsing to 0.
 @Component({
   selector: '[t0AccordionPanel]',
   hostDirectives: [
     { directive: AccordionPanelPrimitive, inputs: ['keepMounted', 'hiddenUntilFound'] },
   ],
-  host: { '[class]': 'classes()' },
-  template: `<div class="pt-0 pb-2.5"><ng-content /></div>`,
+  host: { '[class]': 'classes' },
+  template: `<div [class]="innerClasses()"><ng-content /></div>`,
 })
 export class AccordionPanel {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() =>
+  protected readonly classes = 'motion-collapse overflow-hidden text-sm';
+
+  protected readonly innerClasses = computed(() =>
     cn(
-      'motion-collapse overflow-hidden text-sm [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4',
+      'pt-0 pb-2.5 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4',
       this.userClass(),
     ),
   );

@@ -9,6 +9,26 @@
   ],
   "classDifferences": [
     {
+      "part": "Table",
+      "shadcn": [
+        "relative",
+        "w-full",
+        "overflow-x-auto"
+      ],
+      "t0": [],
+      "reason": "shadcn's Table renders a `<div data-slot=\"table-container\">` around its `<table>` and puts these three classes on it. A directive cannot add an element around its host, so the div is the part `t0TableContainer`, which carries them."
+    },
+    {
+      "part": "TableContainer",
+      "shadcn": [],
+      "t0": [
+        "relative",
+        "w-full",
+        "overflow-x-auto"
+      ],
+      "reason": "The three classes of the `<div data-slot=\"table-container\">` that shadcn's Table renders around its `<table>`. Here that div is a part of its own, because a directive cannot add an element around its host."
+    },
+    {
       "part": "TableRow",
       "shadcn": [],
       "t0": [

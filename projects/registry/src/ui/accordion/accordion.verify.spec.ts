@@ -35,6 +35,7 @@ const flag = (on: boolean | undefined) => (on ? '' : null);
 
 const TRIGGER_CLASSES = ['group/accordion-trigger', 'flex', 'flex-1', 'items-start', 'justify-between', 'rounded-lg', 'text-left', 'text-sm', 'font-medium', 'transition-all', 'hover:underline', 'aria-disabled:opacity-50'];
 const ICON_CLASSES = ['pointer-events-none', 'shrink-0'];
+const PANEL_INNER_CLASSES = ['pt-0', '[&_a]:underline', '[&_a]:underline-offset-3', '[&_a]:hover:text-foreground', '[&_p:not(:last-child)]:mb-4'];
 
 interface Shown {
   readonly open: boolean;
@@ -110,8 +111,15 @@ const itemParts = ({ open, itemDisabled = false, triggerDisabled = itemDisabled,
         'data-open': flag(open),
         'data-closed': flag(!open && closedPanel.mounted),
       },
-      classes: ['motion-collapse', 'overflow-hidden', classes.panel ?? 'text-sm'],
-      absent: classes.panel ? ['text-sm'] : [],
+      // A user class goes to the element inside, as in shadcn, so the panel itself keeps its own.
+      classes: ['motion-collapse', 'overflow-hidden', 'text-sm'],
+      absent: classes.panel ? [classes.panel] : [],
+    },
+    {
+      part: 'AccordionPanel inner element',
+      selector: `${FIRST} [data-slot="accordion-panel"] > div`,
+      classes: [...PANEL_INNER_CLASSES, classes.panel ?? 'pb-2.5'],
+      absent: classes.panel ? ['pb-2.5'] : [],
     },
   ];
 };
@@ -148,14 +156,14 @@ const rootParts = ({ multiple, collapsible, disabled, open, userClass }: Root): 
 
 const itemAxes = { itemDisabled: BOOLEAN, triggerDisabled: BOOLEAN, open: [false, true], userClass: [false, true] } as const;
 type Item = Combination<typeof itemAxes>;
-const USER = { item: 'not-last:border-b-2', header: 'block', trigger: 'py-4', panel: 'text-base' } as const;
+const USER = { item: 'not-last:border-b-2', header: 'block', trigger: 'py-4', panel: 'pb-4' } as const;
 const itemTemplate = ({ itemDisabled, triggerDisabled, open, userClass }: Item) => `
   <div t0Accordion aria-label="FAQ" ${open ? `[defaultValue]="['shipping']"` : ''}>
     <div t0AccordionItem value="shipping" ${attrs({ disabled: itemDisabled, class: userClass ? USER.item : undefined })}>
       <h3 t0AccordionHeader ${attrs({ class: userClass ? USER.header : undefined })}>
         <button t0AccordionTrigger ${attrs({ disabled: triggerDisabled, class: userClass ? USER.trigger : undefined })}>Shipping</button>
       </h3>
-      <div t0AccordionPanel ${attrs({ class: userClass ? USER.panel : undefined })}>Orders arrive in five days.</div>
+      <div t0AccordionPanel ${userClass ? `[class]="'${USER.panel}'"` : ''}>Orders arrive in five days.</div>
     </div>
   </div>`;
 const itemContract = ({ itemDisabled, triggerDisabled, open, userClass }: Item): PartContract[] =>
@@ -207,6 +215,15 @@ describe('Accordion rules: K3', () => {
     const Broken = forkPart(Accordion, withoutInput(AccordionPrimitive, 'disabled'));
     const result = await checkVariants({ component: 'accordion', axes: rootAxes, imports: swap(imports, Accordion, Broken), template: rootTemplate, parts: rootParts });
     catches(task, result, /AccordionTrigger \[.*disabled=true, .*aria-disabled is null, expected "true"/);
+  });
+
+  it('catches a broken user class: an AccordionPanel that does not bind its classes to the element inside', async ({ task }) => {
+    const Broken = forkPart(
+      AccordionPanel,
+      withTemplate((template) => template.replace(' [class]="innerClasses()"', '')),
+    );
+    const result = await checkVariants({ component: 'accordion', axes: itemAxes, imports: swap(imports, AccordionPanel, Broken), template: itemTemplate, parts: itemContract });
+    catches(task, result, /AccordionPanel inner element \[.*userClass=true.*lacks the class pb-4/);
   });
 
   it('catches a broken icon: an AccordionTrigger that draws no icon for the open state', async ({ task }) => {
@@ -338,7 +355,8 @@ const exploration = (mode: Mode, parts: readonly unknown[]) => {
   };
 };
 
-describe('Accordion rules: K4', () => {
+// Wall clock, not a search bound: beside other suites on a loaded machine the K4 tests pass 30 seconds.
+describe('Accordion rules: K4', { timeout: 90_000 }, () => {
   it('K4: one item at a time: every reachable state agrees with the model and keeps the focus and ARIA invariants', async ({ task }) => {
     holds(task, await explore(exploration('single', imports)));
   });

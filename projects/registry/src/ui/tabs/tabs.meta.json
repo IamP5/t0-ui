@@ -9,6 +9,54 @@
   ],
   "classDifferences": [
     {
+      "part": "tabsListVariants",
+      "variant": "base",
+      "shadcn": [],
+      "t0": [
+        "relative",
+        "isolate"
+      ],
+      "reason": "House motion convention: the list holds the `motion-indicator` element. The ui-sdk Tabs page says to put the indicator in a relative tab list, and `isolate` keeps its `-z-10` above the list's own background."
+    },
+    {
+      "part": "TabsTrigger",
+      "shadcn": [
+        "after:absolute",
+        "after:bg-foreground",
+        "after:opacity-0",
+        "after:transition-opacity",
+        "group-data-[orientation=horizontal]/tabs:after:inset-x-0",
+        "group-data-[orientation=horizontal]/tabs:after:bottom-[-5px]",
+        "group-data-[orientation=horizontal]/tabs:after:h-0.5",
+        "group-data-[orientation=vertical]/tabs:after:inset-y-0",
+        "group-data-[orientation=vertical]/tabs:after:-right-1",
+        "group-data-[orientation=vertical]/tabs:after:w-0.5",
+        "group-data-[variant=line]/tabs-list:data-[selected]:after:opacity-100"
+      ],
+      "t0": [],
+      "reason": "House motion convention: shadcn draws the line of the line variant as an `::after` of each tab. Here the `motion-indicator` element of the list draws it, with the same color, thickness and offsets, and slides from tab to tab."
+    },
+    {
+      "part": "TabsTrigger",
+      "shadcn": [
+        "data-[selected]:bg-background",
+        "dark:data-[selected]:border-input",
+        "dark:data-[selected]:bg-input/30",
+        "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
+      ],
+      "t0": [],
+      "reason": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it."
+    },
+    {
+      "part": "TabsTrigger",
+      "shadcn": [
+        "group-data-[variant=default]/tabs-list:data-active:shadow-sm",
+        "group-data-[variant=line]/tabs-list:data-active:shadow-none"
+      ],
+      "t0": [],
+      "reason": "ui-sdk's tab sets `data-selected` and never `data-active`, as the Data Attributes of its Tabs page list, so the two could never match. shadcn writes the same two declarations for `data-[selected]`: the indicator draws the first and the tab writes the second."
+    },
+    {
       "part": "tabsIndicatorVariants",
       "variant": "base",
       "shadcn": [],

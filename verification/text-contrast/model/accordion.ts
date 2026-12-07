@@ -4,7 +4,8 @@ const FILE = 'accordion/accordion.ts';
 
 export const roots: readonly Root[] = [
   { ...part(FILE, 'AccordionTrigger'), on: ANYWHERE },
-  { ...part(FILE, 'AccordionPanel'), on: ANYWHERE },
+  // The panel sets no color. The element inside it holds the text and the link colors.
+  { ...part(FILE, 'AccordionPanel', { member: 'innerClasses' }), on: ANYWHERE },
 ];
 
 export const mutations: readonly Mutation[] = [
@@ -17,4 +18,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: 'e435b37e177d', commit: 'a208c7e' };
+export const confirmed: Confirmed = { fingerprint: '427338f9f4c3', commit: 'd1d3b10' };

@@ -11,7 +11,7 @@ export const roots: readonly Root[] = [
           // 2px bar beside the text, so it is not under it.
           under: [
             {
-              when: 'data-selected',
+              when: 'data-[selected]',
               cls: 'TabsList',
               member: 'indicatorClasses',
               only: 'variant=default',
@@ -34,4 +34,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: 'c87f01afa77a', commit: 'a208c7e' };
+export const confirmed: Confirmed = { fingerprint: 'b33c1cb33f16', commit: 'd1d3b10' };

@@ -35,6 +35,39 @@
       "reason": "FieldLabel carries the classes of shadcn's Label, which it wraps there. The Field's group is named group/field and its mark is a bare data-disabled, as in t0Label"
     },
     {
+      "part": "FieldLabel",
+      "shadcn": [],
+      "t0": [
+        "items-center",
+        "select-none",
+        "peer-disabled:cursor-not-allowed",
+        "text-sm",
+        "font-medium",
+        "peer-disabled:opacity-50"
+      ],
+      "reason": "shadcn's FieldLabel renders its Label component, so its `<label>` carries these six classes of label.tsx as well. K6 reads the classes field.tsx writes. An element takes one t0 part, so t0FieldLabel sits on the `<label>` itself and writes them."
+    },
+    {
+      "part": "FieldLabel",
+      "shadcn": [],
+      "t0": [
+        "group-data-invalid/field:has-data-checked:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+      ],
+      "reason": "K1: a checked choice card in an invalid Field draws its label in text-destructive on the tint has-data-checked:bg-primary/5, which measures 4.31:1 at worst (neutral/base, light) and is below 4.5:1 in 112 of 126 palettes. Mixing 20% of --foreground in reaches 4.5:1."
+    },
+    {
+      "part": "FieldError",
+      "shadcn": [
+        "ml-4",
+        "flex",
+        "list-disc",
+        "flex-col",
+        "gap-1"
+      ],
+      "t0": [],
+      "reason": "The five classes are on the `<ul>` that shadcn's FieldError builds from its `errors` prop. ui-sdk's FieldError takes its message as content and `match` says when it shows, so t0FieldError has no `errors` input and renders no list. For content, shadcn's element draws what this one draws. The guide gives the `<ul>` to write for several messages."
+    },
+    {
       "part": "FieldDescription",
       "shadcn": [
         "[&>a:hover]:text-primary"

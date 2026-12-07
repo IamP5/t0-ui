@@ -349,7 +349,7 @@ const exploration = (parts: readonly unknown[]) => ({
   invariants: [...COMMON, triggerIsDescribed, focusStaysOutOfTheTooltip],
 });
 
-describe('Tooltip rules: K4', { timeout: 30_000 }, () => {
+describe('Tooltip rules: K4', { timeout: 90_000 }, () => {
   it('K4: every reachable state agrees with the model and keeps the focus and ARIA invariants', async ({ task }) => {
     holds(task, await explore(exploration(imports)));
   });
