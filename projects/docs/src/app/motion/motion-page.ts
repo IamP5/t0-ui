@@ -9,7 +9,7 @@ import {
 } from '@t0/theme';
 import { Button } from '@/components/ui/button/button';
 import { MotionSettings } from '../shell/motion-settings';
-import { DocsCodeBlock } from '../ui/code-block';
+import { PlainCode } from '../docs/code/plain-code';
 import { DocsSegmented, type SegmentedOption } from '../ui/segmented';
 import { DocsSlider } from '../ui/slider';
 import { DocsSwitch } from '../ui/switch';
@@ -23,7 +23,7 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   selector: 'docs-motion-page',
   imports: [
     Button,
-    DocsCodeBlock,
+    PlainCode,
     DocsSegmented,
     DocsSlider,
     DocsSwitch,

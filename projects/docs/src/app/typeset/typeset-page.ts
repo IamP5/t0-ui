@@ -8,7 +8,7 @@ import {
   compileTypeset,
   type Typeset,
 } from '@t0/theme';
-import { DocsCodeBlock } from '../ui/code-block';
+import { PlainCode } from '../docs/code/plain-code';
 import { DocsSegmented, type SegmentedOption } from '../ui/segmented';
 import { DocsSelect, type SelectOption } from '../ui/select';
 
@@ -27,7 +27,7 @@ const sameTypeset = (a: Typeset, b: Typeset) =>
 
 @Component({
   selector: 'docs-typeset-page',
-  imports: [DocsCodeBlock, DocsSegmented, DocsSelect],
+  imports: [PlainCode, DocsSegmented, DocsSelect],
   template: `
     <div class="motion-enter grid gap-8">
       <header class="grid max-w-2xl gap-2">
@@ -106,7 +106,7 @@ const sameTypeset = (a: Typeset, b: Typeset) =>
               Add this class next to <code class="font-mono text-xs">typeset.css</code>, then write
               <code class="font-mono text-xs">&lt;article class="typeset typeset-custom"&gt;</code>.
             </p>
-            <docs-code-block label="typeset-custom.css" [code]="css()" />
+            <docs-plain-code title="typeset-custom.css" [code]="css()" />
           </section>
         </div>
       </div>

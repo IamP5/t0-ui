@@ -1,7 +1,7 @@
 import { Component, ElementRef, computed, signal, viewChild } from '@angular/core';
 import { defaultMotionTokens, springParams, springPosition, springToCss } from '@t0/theme';
 import { Button } from '@/components/ui/button/button';
-import { DocsCodeBlock } from '../ui/code-block';
+import { PlainCode } from '../docs/code/plain-code';
 import { DocsSlider } from '../ui/slider';
 
 const WIDTH = 320;
@@ -11,7 +11,7 @@ const TOP = 0.3;
 
 @Component({
   selector: 'docs-spring-editor',
-  imports: [Button, DocsCodeBlock, DocsSlider],
+  imports: [Button, PlainCode, DocsSlider],
   host: { class: 'block' },
   template: `
     <div
@@ -103,7 +103,7 @@ const TOP = 0.3;
             [style]="ballStyle()"
           ></div>
         </div>
-        <docs-code-block label="CSS" [code]="snippet()" [wrap]="true" />
+        <docs-plain-code title="CSS" [code]="snippet()" [wrap]="true" />
       </div>
     </div>
   `,
