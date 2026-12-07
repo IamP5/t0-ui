@@ -1,10 +1,10 @@
 import { Component, signal } from '@angular/core';
-import { Field, FieldDescription, FieldLabel } from '@/components/ui/field/field';
+import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field/field';
 import { OTPInput, OTPInputGroup, OTPInputSeparator, OTPInputSlot } from '@/components/ui/input-otp/input-otp';
 
 @Component({
   selector: 'docs-input-otp-lab',
-  imports: [Field, FieldDescription, FieldLabel, OTPInput, OTPInputGroup, OTPInputSeparator, OTPInputSlot],
+  imports: [Field, FieldDescription, FieldError, FieldLabel, OTPInput, OTPInputGroup, OTPInputSeparator, OTPInputSlot],
   template: `
     <div class="flex flex-col items-start gap-8">
       <div t0OTPInput aria-label="Sign-in passcode" [maxLength]="6">
@@ -117,7 +117,7 @@ import { OTPInput, OTPInputGroup, OTPInputSeparator, OTPInputSlot } from '@/comp
             </div>
           </ng-template>
         </div>
-        <p t0FieldDescription>That coupon has run out. Ask for a new one.</p>
+        <p t0FieldError>That coupon has run out. Ask for a new one.</p>
       </div>
     </div>
   `,
