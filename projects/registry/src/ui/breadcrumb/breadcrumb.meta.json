@@ -5,10 +5,6 @@
     {
       "shadcn": "`<BreadcrumbLink render={<a href />}>`",
       "t0": "`<a t0BreadcrumbLink href>`. It is a ui-sdk `Button`, so an agent can press it, and it carries `data-slot=\"button\"` where shadcn's has `data-slot=\"breadcrumb-link\"`"
-    },
-    {
-      "shadcn": "`role=\"link\"` on `BreadcrumbPage`, `role=\"presentation\"` on `BreadcrumbSeparator` and `BreadcrumbEllipsis`",
-      "t0": "None. The parts write no `role`. `t0BreadcrumbPage` keeps `aria-current=\"page\"` and `aria-disabled=\"true\"`, and the separator and the ellipsis keep `aria-hidden=\"true\"`"
     }
   ],
   "classDifferences": [
