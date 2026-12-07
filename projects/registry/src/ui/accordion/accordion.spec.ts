@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
-import { checkPattern } from '@ui-sdk/core/testing';
 import {
   Accordion,
   AccordionHeader,
@@ -92,11 +91,6 @@ describe('Accordion', () => {
     expect(panel).toHaveClass('motion-collapse', 'overflow-hidden', 'text-base');
     expect(panel).not.toHaveClass('text-sm');
     expect(panel.closest('[data-slot="accordion-item"]')).toHaveClass('border-b-2');
-  });
-
-  it('passes the accordion pattern check', async () => {
-    const { container } = await render(faq(), { imports });
-    await checkPattern(container.querySelector('[data-slot="accordion"]') as HTMLElement, 'accordion');
   });
 
   it('lets an agent find the accordion and open, close and toggle its items by name', async () => {

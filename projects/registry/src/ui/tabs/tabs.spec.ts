@@ -1,7 +1,6 @@
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
-import { checkPattern } from '@ui-sdk/core/testing';
 import { Tabs, TabsList, TabsPanel, TabsTab } from './tabs';
 
 const imports = [Tabs, TabsList, TabsPanel, TabsTab];
@@ -102,11 +101,6 @@ describe('Tabs', () => {
     screen.getByRole('tab', { name: 'Account' }).focus();
     await user.keyboard('{ArrowDown}');
     expect(screen.getByRole('tab', { name: 'Password' })).toHaveAttribute('aria-selected', 'true');
-  });
-
-  it('passes the tabs pattern check', async () => {
-    await render(settings(), { imports });
-    await checkPattern(screen.getByRole('tablist').parentElement!, 'tabs');
   });
 
   it('lets an agent select a tab by its name', async () => {

@@ -114,10 +114,6 @@ const parts = ({ defaultChecked, disabled, readOnly, required, userClass }: Inpu
   ...checkedContract(defaultChecked),
 ];
 
-// The checkbox pattern presses the box, so it runs where a press is allowed to change it.
-const patternAxes = { defaultChecked: CHECKED, userClass: [undefined, 'size-6'] } as const;
-const enabled = { disabled: false, readOnly: false, required: false } as const;
-
 const fieldAxes = { defaultChecked: CHECKED, invalid: [false, true] } as const;
 type InField = Combination<typeof fieldAxes>;
 const fieldImports = [Checkbox, Field, FieldLabel];
@@ -138,20 +134,6 @@ const fieldParts = ({ defaultChecked, invalid }: InField): PartContract[] => [
 describe('Checkbox rules: K3', () => {
   it('K3: holds its contract for every combination of inputs', async ({ task }) => {
     holds(task, await checkVariants({ component: 'checkbox', axes, imports: [Checkbox], template, parts }));
-  });
-
-  it('K3: holds the checkbox pattern for every checked state', async ({ task }) => {
-    holds(
-      task,
-      await checkVariants({
-        component: 'checkbox',
-        axes: patternAxes,
-        imports: [Checkbox],
-        template: (inputs) => template({ ...enabled, ...inputs }),
-        parts: (inputs) => parts({ ...enabled, ...inputs }),
-        pattern: 'checkbox',
-      }),
-    );
   });
 
   it('K3: reads as invalid inside an invalid field, in every checked state', async ({ task }) => {

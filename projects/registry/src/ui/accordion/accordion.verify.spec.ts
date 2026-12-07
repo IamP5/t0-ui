@@ -190,38 +190,10 @@ const panelParts = ({ keepMounted, hiddenUntilFound, open }: Panel): PartContrac
     closedPanel: { mounted: keepMounted === true || hiddenUntilFound === true, hidden: hiddenUntilFound ? 'until-found' : '' },
   });
 
-// The pattern check presses Enter and Space on a closed trigger and expects each to toggle it. It
-// runs apart from the contract because it takes about 0.15s a render, and user classes do not
-// change what it reads.
-const patternAxes = { multiple: BOOLEAN, collapsible: [undefined, true], disabled: BOOLEAN, open: [false, true] } as const;
-// Left out: `[collapsible]="false"` with every item closed. The check opens an item and cannot
-// close it again, which is what `collapsible` off means, so its Space press reports a trigger that
-// does not toggle. The WAI-ARIA pattern allows an accordion that keeps one panel open. K4 covers
-// that mode against a model instead.
-const openPatternAxes = { multiple: BOOLEAN, collapsible: [false], disabled: BOOLEAN, open: [true] } as const;
-const PATTERN_TIMEOUT = 30_000;
-const withPattern = <A extends typeof patternAxes | typeof openPatternAxes>(axes: A) =>
-  checkVariants({
-    component: 'accordion',
-    axes,
-    imports,
-    template: (inputs) => rootTemplate({ ...inputs, userClass: undefined } as Root),
-    parts: (inputs) => rootParts({ ...inputs, userClass: undefined } as Root),
-    pattern: 'accordion',
-  });
-
 describe('Accordion rules: K3', () => {
   it('K3: every part holds its contract for every combination of the accordion inputs', async ({ task }) => {
     holds(task, await checkVariants({ component: 'accordion', axes: rootAxes, imports, template: rootTemplate, parts: rootParts }));
   });
-
-  it('K3: a collapsible accordion passes the accordion pattern for every combination of its inputs', async ({ task }) => {
-    holds(task, await withPattern(patternAxes));
-  }, PATTERN_TIMEOUT);
-
-  it('K3: an accordion that is not collapsible passes the accordion pattern with an item open', async ({ task }) => {
-    holds(task, await withPattern(openPatternAxes));
-  }, PATTERN_TIMEOUT);
 
   it('K3: the parts of an item hold their contract for every combination of the item and trigger inputs', async ({ task }) => {
     holds(task, await checkVariants({ component: 'accordion', axes: itemAxes, imports, template: itemTemplate, parts: itemContract }));

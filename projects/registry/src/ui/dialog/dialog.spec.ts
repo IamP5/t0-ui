@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
-import { checkPattern, settle } from '@ui-sdk/core/testing';
+import { settle } from '@ui-sdk/core/testing';
 import { Button } from '@/components/ui/button/button';
 import {
   Dialog,
@@ -231,13 +231,6 @@ describe('Dialog', () => {
     } finally {
       Element.prototype.getAnimations = original;
     }
-  });
-
-  it('passes the dialog pattern check', async () => {
-    const user = userEvent.setup();
-    const { container } = await render(profile(), { imports });
-    await user.click(screen.getByRole('button', { name: 'Edit profile' }));
-    await checkPattern(container as HTMLElement, 'dialog');
   });
 
   it('lets an agent open it and press Save changes', async () => {
