@@ -47,7 +47,10 @@ export class Carousel {
 
   readonly state = inject(CarouselPrimitive).state;
 
-  protected readonly classes = computed(() => cn('group/carousel relative', this.userClass()));
+  protected readonly classes = computed(() => cn(
+      'group/carousel relative flow-root has-[[data-slot=carousel-viewport]:focus-visible]:ring-3 has-[[data-slot=carousel-viewport]:focus-visible]:ring-ring/50',
+      this.userClass(),
+    ));
 }
 
 // shadcn's CarouselContent draws the viewport and the row of slides inside it. Here the host is the
@@ -66,7 +69,10 @@ export class CarouselViewport {
 
   readonly state = inject(CarouselViewportPrimitive).state;
 
-  protected readonly classes = computed(() => cn('overflow-hidden outline-none', this.userClass()));
+  protected readonly classes = computed(() => cn(
+      'overflow-hidden outline-none [clip-path:content-box] group-data-[orientation=horizontal]/carousel:-ml-4 group-data-[orientation=horizontal]/carousel:pl-4 group-data-[orientation=vertical]/carousel:-mt-4 group-data-[orientation=vertical]/carousel:pt-4',
+      this.userClass(),
+    ));
   protected readonly contentClasses = computed(() =>
     cn(
       'flex group-data-[orientation=horizontal]/carousel:-ml-4 group-data-[orientation=vertical]/carousel:-mt-4 group-data-[orientation=vertical]/carousel:flex-col',

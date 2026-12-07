@@ -9,6 +9,39 @@
     {
       "shadcn": "`<CarouselContent className>`",
       "t0": "`contentClass` on `t0CarouselViewport`. The element you write is the scrolling viewport, and the part draws the row of slides inside it. `class` lands on the viewport, and `contentClass` on the row, where shadcn's `className` goes"
+    },
+    {
+      "shadcn": "`-ml-1` on `CarouselContent` and `pl-1` on `CarouselItem`, to change the gap",
+      "t0": "The same two, as `contentClass` and on the slide, and `-ml-1 pl-1` as `class` on `t0CarouselViewport`, each behind `group-data-[orientation=horizontal]/carousel:`. The viewport starts one gap before the carousel, so it has to know the gap"
+    }
+  ],
+  "classDifferences": [
+    {
+      "part": "CarouselContent",
+      "shadcn": [],
+      "t0": [
+        "[clip-path:content-box]",
+        "group-data-[orientation=horizontal]/carousel:-ml-4",
+        "group-data-[orientation=horizontal]/carousel:pl-4",
+        "group-data-[orientation=vertical]/carousel:-mt-4",
+        "group-data-[orientation=vertical]/carousel:pt-4"
+      ],
+      "reason": "On the viewport. ui-sdk rests a page with the slide's box on the viewport's start edge, and shadcn's gap is padding inside that box, so a slide after the first rested one gap late with its far edge cut. The viewport starts one gap earlier, so the slide's box meets the viewport's edge and what the slide shows meets the carousel's. It clips to its content box, so a slide in motion does not paint in that gap."
+    },
+    {
+      "part": "Carousel",
+      "shadcn": [],
+      "t0": ["flow-root"],
+      "reason": "The viewport's negative top margin would pass through a root that is a plain block, and a vertical carousel would sit one gap higher than its buttons expect."
+    },
+    {
+      "part": "Carousel",
+      "shadcn": [],
+      "t0": [
+        "has-[[data-slot=carousel-viewport]:focus-visible]:ring-3",
+        "has-[[data-slot=carousel-viewport]:focus-visible]:ring-ring/50"
+      ],
+      "reason": "ui-sdk makes the viewport a tab stop for the arrow keys, and shadcn's `outline-none` leaves it with no focus indicator. The ring is on the root because the viewport clips anything it draws outside its content box."
     }
   ]
 }
