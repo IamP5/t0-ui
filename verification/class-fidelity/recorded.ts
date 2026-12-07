@@ -16,9 +16,6 @@ export const RECORDED: Readonly<Record<string, readonly string[]>> = {
   button: [
     "buttonVariants base: t0 writes, shadcn does not: data-pending:**:data-[show=idle]:hidden data-pending:cursor-progress not-data-pending:**:data-[show=pending]:hidden",
   ],
-  'button-group': [
-    "ButtonGroupSeparator: t0 writes, shadcn does not: bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:self-stretch data-[orientation=vertical]:w-px shrink-0",
-  ],
   'dropdown-menu': [
     "DropdownMenuContent: t0 writes, shadcn does not: border-0",
     "DropdownMenuItem: shadcn writes, t0 does not: data-[variant=destructive]:focus:text-destructive data-inset:pl-7",

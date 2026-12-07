@@ -1,6 +1,8 @@
+import { Directive } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
+import { Separator as SeparatorPrimitive } from '@ui-sdk/angular/separator';
 import { Button } from '@/components/ui/button/button';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
 import { Separator } from '@/components/ui/separator/separator';
@@ -147,6 +149,16 @@ describe('ButtonGroupSeparator', () => {
     expect(kept.length).toBeGreaterThan(0);
     expect(screen.getByTestId('grouped')).toHaveClass(...kept);
     expect(screen.getByTestId('grouped')).not.toHaveClass(...replaced);
+  });
+
+  it("keeps ui-sdk's slot name, which a host that composes the Separator cannot replace", async () => {
+    @Directive({ selector: '[fixed]', hostDirectives: [SeparatorPrimitive], host: { 'data-slot': 'button-group-separator' } })
+    class Fixed {}
+    @Directive({ selector: '[bound]', hostDirectives: [SeparatorPrimitive], host: { '[attr.data-slot]': '"button-group-separator"' } })
+    class Bound {}
+    await render(`<div fixed data-testid="fixed"></div><div bound data-testid="bound"></div>`, { imports: [Bound, Fixed] });
+    expect(screen.getByTestId('fixed')).toHaveAttribute('data-slot', 'separator');
+    expect(screen.getByTestId('bound')).toHaveAttribute('data-slot', 'separator');
   });
 });
 
