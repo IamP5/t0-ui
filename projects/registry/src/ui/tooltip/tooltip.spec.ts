@@ -93,12 +93,12 @@ describe('Tooltip', () => {
     expect(tooltip.querySelector('[data-slot="tooltip-arrow"]')).toBeInTheDocument();
   });
 
-  it('lets an agent find an icon button by its tooltip and press it', async () => {
-    const add = vi.fn();
-    await render(toolbar().replace('size="icon"', 'size="icon" (action)="add($event.source)"'), {
-      imports,
-      componentProperties: { add },
-    });
+  it('lets an agent find an icon button by its tooltip, show the tooltip, hide it and press the button', async () => {
+    await render(
+      `${toolbar().replace('size="icon"', 'size="icon" (action)="addedBy = $event.source"')}
+       <output>Added by {{ addedBy }}</output>`,
+      { imports, componentProperties: { addedBy: 'nobody' } },
+    );
     await settle();
     const entries = agent
       .snapshot()
@@ -106,11 +106,24 @@ describe('Tooltip', () => {
     for (const entry of entries) {
       expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy();
     }
-    expect(entries.map((entry) => entry.label)).toEqual(
-      expect.arrayContaining(['Add to library', 'Share']),
-    );
-    const result = await agent.act({ steps: [{ ref: 'Add to library', action: 'press' }] });
-    expect(result.ok, result.error?.message).toBe(true);
-    expect(add).toHaveBeenCalledWith('agent');
+    // A closed tooltip on a button is not listed. The button carries its name.
+    expect(entries.map((entry) => [entry.component, entry.label, entry.actions])).toEqual([
+      ['button', 'Add to library', ['press']],
+      ['button', 'Share', ['press']],
+    ]);
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+
+    const shown = await agent.act({ steps: [{ ref: 'Add to library', action: 'setOpen', args: [true] }] });
+    expect(shown.ok, shown.error?.message).toBe(true);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Add to library');
+
+    const hidden = await agent.act({ steps: [{ ref: 'Add to library', action: 'setOpen', args: [false] }] });
+    expect(hidden.ok, hidden.error?.message).toBe(true);
+    await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
+
+    expect(screen.getByText('Added by nobody')).toBeInTheDocument();
+    const pressed = await agent.act({ steps: [{ ref: 'Add to library', action: 'press' }] });
+    expect(pressed.ok, pressed.error?.message).toBe(true);
+    expect(await screen.findByText('Added by agent')).toBeInTheDocument();
   });
 });

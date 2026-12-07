@@ -124,14 +124,14 @@ describe('ScrollArea', () => {
     expect(bar).not.toHaveClass('p-px');
   });
 
-  it('shows an agent a named scroll area with nothing to act on, and the controls inside it', async () => {
-    const copy = vi.fn();
+  it('shows an agent a named scroll area with no action of its own, and lets it press the controls inside', async () => {
     await render(
       `<div t0ScrollArea label="Release tags" class="h-72 w-48">
-         <button t0Button variant="ghost" (click)="copy('beta.2')">Copy v1.2.0-beta.2</button>
-         <button t0Button variant="ghost" (click)="copy('beta.1')">Copy v1.2.0-beta.1</button>
-       </div>`,
-      { imports, componentProperties: { copy } },
+         <button t0Button variant="ghost" (click)="copied = 'beta.2'">Copy v1.2.0-beta.2</button>
+         <button t0Button variant="ghost" (click)="copied = 'beta.1'">Copy v1.2.0-beta.1</button>
+       </div>
+       <output>Copied {{ copied }}</output>`,
+      { imports, componentProperties: { copied: 'nothing' } },
     );
     const entries = agent
       .snapshot()
@@ -144,13 +144,16 @@ describe('ScrollArea', () => {
       ['button', 'Copy v1.2.0-beta.2', ['press']],
       ['button', 'Copy v1.2.0-beta.1', ['press']],
     ]);
-    const result = await agent.act({
-      steps: [
-        { ref: 'Copy v1.2.0-beta.2', action: 'press' },
-        { ref: 'Copy v1.2.0-beta.1', action: 'press' },
-      ],
-    });
-    expect(result.ok, result.error?.message).toBe(true);
-    expect(copy.mock.calls).toEqual([['beta.2'], ['beta.1']]);
+    const region = screen.getByRole('region', { name: 'Release tags' });
+    expect(region).toContainElement(screen.getByRole('button', { name: 'Copy v1.2.0-beta.2' }));
+    expect(screen.getByText('Copied nothing')).toBeInTheDocument();
+
+    const first = await agent.act({ steps: [{ ref: 'Copy v1.2.0-beta.2', action: 'press' }] });
+    expect(first.ok, first.error?.message).toBe(true);
+    expect(await screen.findByText('Copied beta.2')).toBeInTheDocument();
+
+    const second = await agent.act({ steps: [{ ref: 'Copy v1.2.0-beta.1', action: 'press' }] });
+    expect(second.ok, second.error?.message).toBe(true);
+    expect(await screen.findByText('Copied beta.1')).toBeInTheDocument();
   });
 });
