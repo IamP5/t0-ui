@@ -5,6 +5,10 @@
     {
       "shadcn": "`TabsTrigger`, `TabsContent`",
       "t0": "`t0TabsTab`, `t0TabsPanel`"
+    },
+    {
+      "shadcn": "The background, border and shadow of the selected tab, and its underline in the line variant, which each trigger draws on itself",
+      "t0": "One indicator inside `t0TabsList` that slides to the selected tab, with the same classes. A tab has no background of its own"
     }
   ]
 }
