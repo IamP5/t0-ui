@@ -1,7 +1,7 @@
 import { Directive, computed, input } from '@angular/core';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 export const alertVariants = cva(
   "group/alert relative grid w-full gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
@@ -29,7 +29,7 @@ export class Alert {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(alertVariants({ variant: this.variant() }), this.userClass()),
+    override(alertVariants({ variant: this.variant() }), this.userClass()),
   );
 }
 
@@ -41,7 +41,7 @@ export class AlertTitle {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground',
       this.userClass(),
     ),
@@ -56,7 +56,7 @@ export class AlertDescription {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'text-sm text-balance text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4',
       this.userClass(),
     ),
@@ -70,5 +70,5 @@ export class AlertDescription {
 export class AlertAction {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('absolute top-2 right-2', this.userClass()));
+  protected readonly classes = computed(() => override('absolute top-2 right-2', this.userClass()));
 }

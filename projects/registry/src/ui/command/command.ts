@@ -31,7 +31,7 @@ import {
 } from '@/components/ui/dialog/dialog';
 import { InputGroup, InputGroupAddon } from '@/components/ui/input-group/input-group';
 import { POPUP_CONTENT } from '@/lib/popup';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 @Directive({
   selector: '[t0Command]',
@@ -77,7 +77,7 @@ export class Command {
   readonly state = inject(CommandPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'flex size-full flex-col overflow-hidden rounded-xl! bg-popover p-1 text-popover-foreground',
       this.userClass(),
     ),
@@ -141,7 +141,7 @@ export class CommandDialog {
   readonly state = computed(() => this.content()?.state() ?? { open: false });
 
   protected readonly classes = computed(() =>
-    cn('top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0', this.userClass()),
+    override('top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0', this.userClass()),
   );
 }
 
@@ -181,7 +181,7 @@ export class CommandInput {
   protected readonly groupClasses =
     'h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:pl-2!';
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50',
       this.userClass(),
     ),
@@ -200,7 +200,7 @@ export class CommandList {
   readonly state = inject(CommandListPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none no-scrollbar',
       this.userClass(),
     ),
@@ -218,7 +218,7 @@ export class CommandEmpty {
 
   readonly state = inject(CommandEmptyPrimitive).state;
 
-  protected readonly classes = computed(() => cn('text-center text-sm data-empty:py-6', this.userClass()));
+  protected readonly classes = computed(() => override('text-center text-sm data-empty:py-6', this.userClass()));
 }
 
 @Component({
@@ -238,7 +238,7 @@ export class CommandGroup {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'overflow-hidden p-1 text-foreground **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground',
       this.userClass(),
     ),
@@ -253,7 +253,7 @@ export class CommandGroup {
 export class CommandSeparator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('-mx-1 h-px bg-border', this.userClass()));
+  protected readonly classes = computed(() => override('-mx-1 h-px bg-border', this.userClass()));
 }
 
 @Component({
@@ -282,7 +282,7 @@ export class CommandItem {
   readonly state = inject(CommandItemPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       "group/command-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none in-data-[slot=dialog-content]:rounded-lg! data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-muted data-highlighted:text-foreground data-selected:bg-muted data-selected:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-highlighted:*:[svg]:text-foreground data-selected:*:[svg]:text-foreground",
       this.userClass(),
     ),
@@ -301,7 +301,7 @@ export class CommandShortcut {
   readonly state = inject(CommandShortcutPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'ml-auto text-xs tracking-widest text-muted-foreground group-data-highlighted/command-item:text-foreground group-data-selected/command-item:text-foreground',
       this.userClass(),
     ),

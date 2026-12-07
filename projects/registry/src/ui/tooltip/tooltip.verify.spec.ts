@@ -121,11 +121,11 @@ const contentParts = ({ side, align, userClass }: Content): PartContract[] => {
       attributes: placed,
       classes: [
         'motion-effects', 'motion-zoom', 'motion-slide', 'inline-flex', 'w-fit', 'max-w-xs', 'items-center', 'gap-1.5',
-        'rounded-md', 'bg-foreground', 'py-1.5', 'text-xs', 'text-background', 'has-data-[slot=kbd]:pr-1.5',
+        'rounded-md', 'bg-foreground', 'py-1.5', 'text-xs', 'text-background',
         '**:data-[slot=kbd]:relative', '**:data-[slot=kbd]:isolate', '**:data-[slot=kbd]:z-50', '**:data-[slot=kbd]:rounded-sm',
-        userClass ?? 'px-3',
+        ...(userClass ? [userClass] : ['px-3', 'has-data-[slot=kbd]:pr-1.5']),
       ],
-      absent: userClass ? ['px-3'] : [],
+      absent: userClass ? ['px-3', 'has-data-[slot=kbd]:pr-1.5'] : [],
     },
     {
       // TooltipContent draws the arrow itself, as shadcn's does.

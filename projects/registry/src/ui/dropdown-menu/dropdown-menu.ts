@@ -27,7 +27,7 @@ import {
 import type { ClassValue } from 'clsx';
 import { ButtonStyle } from '@/components/ui/button/button';
 import { POPUP_CONTENT } from '@/lib/popup';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 
 const contentInputs = [
   'side',
@@ -116,7 +116,7 @@ export class MenuContent {
 
   readonly state = inject(MenuContentPrimitive).state;
 
-  protected readonly classes = computed(() => cn(contentClasses, 'w-(--anchor-width)', this.userClass()));
+  protected readonly classes = computed(() => override(cn(contentClasses, 'w-(--anchor-width)'), this.userClass()));
 }
 
 @Directive({
@@ -150,10 +150,12 @@ export class MenuItem {
   // The highlighted destructive text mixes 20% of --foreground in. shadcn keeps text-destructive
   // there, which is below 4.5:1 on bg-destructive/10.
   protected readonly classes = computed(() =>
-    cn(
-      rowClasses,
-      disabledClasses,
-      'group/dropdown-menu-item relative px-1.5 not-data-[variant=destructive]:focus:**:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:*:[svg]:text-destructive',
+    override(
+      cn(
+        rowClasses,
+        disabledClasses,
+        'group/dropdown-menu-item relative px-1.5 not-data-[variant=destructive]:focus:**:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:*:[svg]:text-destructive',
+      ),
       this.userClass(),
     ),
   );
@@ -184,7 +186,7 @@ export class MenuCheckboxItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(rowClasses, disabledClasses, checkableClasses, this.userClass()),
+    override(cn(rowClasses, disabledClasses, checkableClasses), this.userClass()),
   );
 }
 
@@ -217,7 +219,7 @@ export class MenuRadioItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(rowClasses, disabledClasses, checkableClasses, this.userClass()),
+    override(cn(rowClasses, disabledClasses, checkableClasses), this.userClass()),
   );
 }
 
@@ -237,7 +239,7 @@ export class MenuGroupLabel {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:pl-7',
       this.userClass(),
     ),
@@ -252,7 +254,7 @@ export class MenuGroupLabel {
 export class MenuSeparator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('-mx-1 my-1 h-px bg-border', this.userClass()));
+  protected readonly classes = computed(() => override('-mx-1 my-1 h-px bg-border', this.userClass()));
 }
 
 @Directive({
@@ -264,7 +266,7 @@ export class MenuShortcut {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground',
       this.userClass(),
     ),
@@ -298,9 +300,11 @@ export class MenuSubTrigger {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
-      rowClasses,
-      'px-1.5 not-data-[variant=destructive]:focus:**:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground',
+    override(
+      cn(
+        rowClasses,
+        'px-1.5 not-data-[variant=destructive]:focus:**:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground',
+      ),
       this.userClass(),
     ),
   );
@@ -319,6 +323,6 @@ export class MenuSubContent {
   readonly state = inject(MenuContentPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(contentClasses, 'w-auto min-w-[96px] shadow-lg', this.userClass()),
+    override(cn(contentClasses, 'w-auto min-w-[96px] shadow-lg'), this.userClass()),
   );
 }

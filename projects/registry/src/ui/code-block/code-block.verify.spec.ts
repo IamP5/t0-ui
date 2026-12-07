@@ -15,7 +15,7 @@
 // is at most 8 steps deep, and only `wait 2000ms` reaches the 2 seconds the copied state lasts.
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 import { click, explore, press, wait, type Model } from '../../../testing/explore';
 import { COMMON, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withTemplate, withoutInput } from '../../../testing/mount';
@@ -64,7 +64,7 @@ const blockParts = ({ variant = 'default', size = 'default', userClass }: Combin
     selector: '[data-slot="code-block"]',
     slot: 'code-block',
     attributes: { 'data-variant': variant, 'data-size': size },
-    classes: cn(codeBlockVariants({ variant }), userClass).split(' '),
+    classes: override(codeBlockVariants({ variant }), userClass).split(' '),
     absent: [...(userClass ? ['rounded-lg'] : []), variant === 'default' ? 'text-destructive' : 'text-foreground'],
   },
 ];
@@ -145,7 +145,7 @@ const lineParts = ({ variant = 'default', userClass }: Combination<typeof lineAx
     selector: 'span[data-slot="code-block-line"]',
     slot: 'code-block-line',
     attributes: { 'data-variant': variant },
-    classes: cn(codeBlockLineVariants({ variant }), userClass).split(' '),
+    classes: override(codeBlockLineVariants({ variant }), userClass).split(' '),
     absent: [
       ...(userClass ? ['px-3'] : []),
       ...(variant === 'default' ? ['bg-muted', 'bg-destructive/10'] : []),
@@ -184,7 +184,7 @@ const copyParts = ({ variant = 'ghost', size = 'icon-xs', disabled, label, userC
       disabled: disabled ? '' : null,
       type: 'button',
     },
-    classes: cn(buttonVariants({ variant, size }), userClass).split(' '),
+    classes: override(buttonVariants({ variant, size }), userClass).split(' '),
     absent: userClass ? ['rounded-lg'] : [],
   },
   {

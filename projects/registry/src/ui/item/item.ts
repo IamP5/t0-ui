@@ -3,7 +3,7 @@ import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { Separator as SeparatorPrimitive } from '@ui-sdk/angular/separator';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 
 // The class list of `t0Separator`, which keeps its own inside the part. The spec fails when this
 // copy drifts from the part it copies.
@@ -59,7 +59,7 @@ export class ItemGroup {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'group/item-group flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2',
       this.userClass(),
     ),
@@ -74,7 +74,7 @@ export class ItemGroup {
 export class ItemSeparator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn(SEPARATOR_CLASSES, 'my-2', this.userClass()));
+  protected readonly classes = computed(() => override(cn(SEPARATOR_CLASSES, 'my-2'), this.userClass()));
 }
 
 @Directive({
@@ -92,7 +92,7 @@ export class Item {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(itemVariants({ variant: this.variant(), size: this.size() }), this.userClass()),
+    override(itemVariants({ variant: this.variant(), size: this.size() }), this.userClass()),
   );
 }
 
@@ -119,7 +119,7 @@ export class ItemLink {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(itemVariants({ variant: this.variant(), size: this.size() }), this.userClass()),
+    override(itemVariants({ variant: this.variant(), size: this.size() }), this.userClass()),
   );
 }
 
@@ -132,7 +132,7 @@ export class ItemMedia {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(itemMediaVariants({ variant: this.variant() }), this.userClass()),
+    override(itemMediaVariants({ variant: this.variant() }), this.userClass()),
   );
 }
 
@@ -144,7 +144,7 @@ export class ItemContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'flex flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none',
       this.userClass(),
     ),
@@ -159,7 +159,7 @@ export class ItemTitle {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'line-clamp-1 flex w-fit items-center gap-2 text-sm leading-snug font-medium underline-offset-4',
       this.userClass(),
     ),
@@ -174,7 +174,7 @@ export class ItemDescription {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'line-clamp-2 text-left text-sm leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
       this.userClass(),
     ),
@@ -188,7 +188,7 @@ export class ItemDescription {
 export class ItemActions {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('flex items-center gap-2', this.userClass()));
+  protected readonly classes = computed(() => override('flex items-center gap-2', this.userClass()));
 }
 
 @Directive({
@@ -199,7 +199,7 @@ export class ItemHeader {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('flex basis-full items-center justify-between gap-2', this.userClass()),
+    override('flex basis-full items-center justify-between gap-2', this.userClass()),
   );
 }
 
@@ -211,6 +211,6 @@ export class ItemFooter {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('flex basis-full items-center justify-between gap-2', this.userClass()),
+    override('flex basis-full items-center justify-between gap-2', this.userClass()),
   );
 }

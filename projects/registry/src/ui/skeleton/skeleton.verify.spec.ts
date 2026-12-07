@@ -2,7 +2,7 @@
 // renders with its data-slot and its classes, and a user class wins over the class it replaces.
 // Harm when it breaks: a placeholder that draws nothing while content loads, or one an app
 // cannot size or reshape.
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 import { attrs, forkPart, withHost } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { checkVariants, type Combination, type PartContract } from '../../../testing/variants';
@@ -33,7 +33,7 @@ const parts = ({ element, userClass }: Inputs): PartContract[] => [
     selector: `${element}[t0Skeleton]`,
     slot: 'skeleton',
     attributes: { role: null, 'aria-label': null },
-    classes: cn(BASE, userClass).split(' '),
+    classes: override(BASE, userClass).split(' '),
     absent: REPLACED[userClass ?? ''] ?? [],
   },
 ];

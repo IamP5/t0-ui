@@ -49,10 +49,9 @@ const caption = (userClass: string | undefined) => ({
     'text-xs',
     'font-medium',
     'text-muted-foreground',
-    'group-has-data-[variant=ghost]/message:px-0',
-    userClass ? 'px-9' : 'px-3',
+    ...(userClass ? ['px-9'] : ['px-3', 'group-has-data-[variant=ghost]/message:px-0']),
   ],
-  absent: userClass ? ['px-3'] : [],
+  absent: userClass ? ['px-3', 'group-has-data-[variant=ghost]/message:px-0'] : [],
 });
 
 const parts = ({ align = 'start', userClass }: Inputs): PartContract[] => [

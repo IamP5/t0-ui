@@ -11,6 +11,10 @@ export interface Sheet {
   readonly describe: string;
   /** `utility`: Tailwind compiles it. `selector`: a loaded stylesheet has a rule for `.token`. `marker`: `group` or `peer`. */
   kind(token: string): 'utility' | 'selector' | 'marker' | undefined;
+  /** The CSS Tailwind compiles the token to, `undefined` when it compiles to none. */
+  css(token: string): string | undefined;
+  /** Whether Tailwind writes the rule of `later` after the rule of `earlier` in the stylesheet. */
+  after(later: string, earlier: string): boolean;
 }
 
 // `group` and `peer` produce no CSS by design. Tailwind documents them as the hooks that the
@@ -45,6 +49,11 @@ async function load(root: string, entry: string, css: string, describe: string):
   const known = new Map<string, ReturnType<Sheet['kind']>>();
   return {
     describe,
+    css: (token) => design.candidatesToCss([token])[0] ?? undefined,
+    after: (later, earlier) => {
+      const order = new Map(design.getClassOrder([later, earlier]));
+      return (order.get(later) ?? 0n) > (order.get(earlier) ?? 0n);
+    },
     kind(token) {
       if (!known.has(token)) {
         known.set(

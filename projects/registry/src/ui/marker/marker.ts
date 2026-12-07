@@ -1,7 +1,7 @@
 import { Directive, computed, input } from '@angular/core';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 export const markerVariants = cva(
   "group/marker relative flex min-h-4 w-full items-center gap-2 text-left text-sm text-muted-foreground [a]:underline [a]:underline-offset-3 [a]:hover:text-foreground [&_svg:not([class*='size-'])]:size-4",
@@ -30,7 +30,7 @@ export class Marker {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(markerVariants({ variant: this.variant() }), this.userClass()),
+    override(markerVariants({ variant: this.variant() }), this.userClass()),
   );
 }
 
@@ -42,7 +42,7 @@ export class MarkerIcon {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn("size-4 shrink-0 [&_svg:not([class*='size-'])]:size-4", this.userClass()),
+    override("size-4 shrink-0 [&_svg:not([class*='size-'])]:size-4", this.userClass()),
   );
 }
 
@@ -54,7 +54,7 @@ export class MarkerContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'min-w-0 wrap-break-word group-data-[variant=separator]/marker:flex-none group-data-[variant=separator]/marker:text-center *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground',
       this.userClass(),
     ),

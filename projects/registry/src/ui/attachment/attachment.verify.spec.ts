@@ -6,7 +6,7 @@
 // lays out as a row, an image that stays dimmed, or a remove button an agent cannot find or press.
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 import { attrs, forkPart, swap, withHost, withoutInput } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
@@ -131,7 +131,7 @@ const PLAIN = {
     slot: 'attachment-actions',
     classes:
       'relative z-20 flex shrink-0 items-center group-data-[orientation=vertical]/attachment:absolute group-data-[orientation=vertical]/attachment:top-3 group-data-[orientation=vertical]/attachment:right-3 group-data-[orientation=vertical]/attachment:gap-1',
-    replaced: [],
+    replaced: ['group-data-[orientation=vertical]/attachment:gap-1'],
   },
 } as const;
 type Plain = keyof typeof PLAIN;
@@ -258,7 +258,7 @@ const actionParts = ({
     slot: 'button',
     attributes: { 'data-variant': variant, 'data-size': size, ...disabledAttributes(host, disabled) },
     // The expected classes come from t0Button's cva, which button.verify.spec.ts holds to shadcn's.
-    classes: tokens(cn(buttonVariants({ variant, size }), userClass)),
+    classes: tokens(override(buttonVariants({ variant, size }), userClass)),
     absent: [...(variant === 'ghost' ? ['bg-primary'] : []), ...(size === 'icon-xs' ? ['size-8', 'h-8'] : [])],
   },
 ];

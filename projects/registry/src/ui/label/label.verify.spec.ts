@@ -7,7 +7,7 @@
 import { Label as LabelPrimitive } from '@ui-sdk/angular/label';
 import { Radio, RadioGroup } from '@ui-sdk/angular/radio';
 import { Checkbox } from '@/components/ui/checkbox/checkbox';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 import { attrs, forkPart, swap, withHost, withoutHostDirective } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { checkVariants, type Combination, type PartContract } from '../../../testing/variants';
@@ -38,7 +38,7 @@ const parts = ({ control, userClass }: Inputs): PartContract[] => [
     selector: 'label',
     slot: 'label',
     attributes: { for: control === 'wrapped-checkbox' ? null : 'target' },
-    classes: cn(CLASSES, userClass).split(' '),
+    classes: override(CLASSES, userClass).split(' '),
     absent: userClass ? ['gap-2', 'text-sm'] : [],
   },
   {

@@ -6,7 +6,7 @@ import {
   TooltipTrigger as TooltipTriggerPrimitive,
 } from '@ui-sdk/angular/tooltip';
 import type { ClassValue } from 'clsx';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 @Directive({
   selector: '[t0Tooltip]',
@@ -79,7 +79,7 @@ export class TooltipContent {
   readonly state = inject(TooltipContentPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'motion-effects motion-zoom motion-slide inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs text-background has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm',
       this.userClass(),
     ),

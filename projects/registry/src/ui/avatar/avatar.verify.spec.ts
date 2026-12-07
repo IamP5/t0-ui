@@ -50,9 +50,10 @@ const SHADCN = {
     'bg-muted text-muted-foreground size-8 rounded-full text-sm group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=sm]/avatar-group:size-6 [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3',
 } as const;
 
-const withClass = (base: string, replaced: string | undefined, userClass: string | undefined) => ({
-  classes: [...base.split(' ').filter((token) => !userClass || token !== replaced), ...(userClass ? [userClass] : [])],
-  absent: userClass && replaced ? [replaced] : [],
+// `replaced` is every class of the part that the user class of the axis replaces, under any variant.
+const withClass = (base: string, replaced: readonly string[], userClass: string | undefined) => ({
+  classes: [...base.split(' ').filter((token) => !userClass || !replaced.includes(token)), ...(userClass ? [userClass] : [])],
+  absent: userClass ? replaced : [],
 });
 
 // `allOf` stops compiling when AvatarSize gains or loses a value, so the product stays full.
@@ -82,7 +83,7 @@ const parts = ({ element, size = 'default', image, delay, userClass }: Inputs): 
       ...(element === 'button' ? { role: 'button', name: 'Ada Lovelace' } : {}),
       slot: 'avatar',
       attributes: { ...status, 'data-size': size },
-      ...withClass(SHADCN.avatar, 'size-8', userClass),
+      ...withClass(SHADCN.avatar, ['size-8', 'data-[size=lg]:size-10', 'data-[size=sm]:size-6'], userClass),
     },
     {
       part: 'AvatarImage',
@@ -133,12 +134,12 @@ const partTemplate = ({ size, image, fallback, badge, group, count }: PartInputs
    </div>`;
 
 const partParts = ({ size = 'default', image, fallback, badge, group, count }: PartInputs): PartContract[] => [
-  { part: 'AvatarGroup', selector: '[data-slot="avatar-group"]', slot: 'avatar-group', ...withClass(SHADCN.group, '-space-x-2', group) },
+  { part: 'AvatarGroup', selector: '[data-slot="avatar-group"]', slot: 'avatar-group', ...withClass(SHADCN.group, ['-space-x-2'], group) },
   { part: 'Avatar', selector: '[data-slot="avatar-group"] > [data-slot="avatar"]', slot: 'avatar', attributes: { 'data-size': size }, classes: SHADCN.avatar.split(' ') },
-  { part: 'AvatarImage', selector: '[data-slot="avatar-image"]', slot: 'avatar-image', attributes: { alt: 'Ada Lovelace' }, ...withClass(SHADCN.image, 'rounded-full', image) },
-  { part: 'AvatarFallback', selector: '[data-slot="avatar-fallback"]', slot: 'avatar-fallback', ...withClass(SHADCN.fallback, 'bg-muted', fallback) },
-  { part: 'AvatarBadge', selector: '[data-slot="avatar-badge"]', slot: 'avatar-badge', ...withClass(SHADCN.badge, 'bg-primary', badge) },
-  { part: 'AvatarGroupCount', selector: '[data-slot="avatar-group"] > [data-slot="avatar-group-count"]', slot: 'avatar-group-count', ...withClass(SHADCN.count, 'size-8', count) },
+  { part: 'AvatarImage', selector: '[data-slot="avatar-image"]', slot: 'avatar-image', attributes: { alt: 'Ada Lovelace' }, ...withClass(SHADCN.image, ['rounded-full'], image) },
+  { part: 'AvatarFallback', selector: '[data-slot="avatar-fallback"]', slot: 'avatar-fallback', ...withClass(SHADCN.fallback, ['bg-muted'], fallback) },
+  { part: 'AvatarBadge', selector: '[data-slot="avatar-badge"]', slot: 'avatar-badge', ...withClass(SHADCN.badge, ['bg-primary'], badge) },
+  { part: 'AvatarGroupCount', selector: '[data-slot="avatar-group"] > [data-slot="avatar-group-count"]', slot: 'avatar-group-count', ...withClass(SHADCN.count, ['size-8', 'group-has-data-[size=lg]/avatar-group:size-10', 'group-has-data-[size=sm]/avatar-group:size-6'], count) },
 ];
 
 const all = [Avatar, AvatarImage, AvatarFallback, AvatarBadge, AvatarGroup, AvatarGroupCount];

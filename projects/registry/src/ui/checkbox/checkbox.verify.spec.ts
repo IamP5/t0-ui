@@ -15,7 +15,7 @@
 // Forms (see checkbox.spec.ts), and the painted focus ring.
 import { Checkbox as CheckboxPrimitive } from '@ui-sdk/angular/checkbox';
 import { Field, FieldLabel } from '@/components/ui/field/field';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 import { click, explore, press, type Model } from '../../../testing/explore';
 import { COMMON, isHidden, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, withHost, withoutInput, withTemplate } from '../../../testing/mount';
@@ -108,7 +108,7 @@ const parts = ({ defaultChecked, disabled, readOnly, required, userClass }: Inpu
       'data-required': required ? '' : null,
       'aria-invalid': null,
     },
-    classes: cn(SHADCN_ROOT, T0_ROOT, userClass).split(' '),
+    classes: override(cn(SHADCN_ROOT, T0_ROOT), userClass).split(' '),
     absent: userClass ? ['size-4'] : [],
   },
   ...checkedContract(defaultChecked),

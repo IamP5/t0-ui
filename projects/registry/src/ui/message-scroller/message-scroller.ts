@@ -23,7 +23,7 @@ import {
 import { definePrimitive, elements } from '@ui-sdk/core';
 import type { ClassValue } from 'clsx';
 import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 
 export type MessageScrollerPosition = 'start' | 'end' | 'last-anchor';
 export type MessageScrollerDirection = 'start' | 'end';
@@ -486,7 +486,7 @@ export class MessageScroller {
   protected readonly scroller = inject(MessageScrollerProvider);
 
   protected readonly classes = computed(() =>
-    cn('group/message-scroller relative flex size-full min-h-0 flex-col overflow-hidden', this.userClass()),
+    override('group/message-scroller relative flex size-full min-h-0 flex-col overflow-hidden', this.userClass()),
   );
 
   constructor() {
@@ -532,7 +532,7 @@ export class ScrollAreaViewport implements DoCheck {
   protected readonly scroller = inject(MessageScrollerProvider);
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'size-full min-h-0 min-w-0 scroll-fade-b scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent data-pending-scroll:invisible',
       this.userClass(),
     ),
@@ -554,7 +554,7 @@ export class MessageScrollerContent {
 
   readonly state = usePart(inject(MessageScrollerProvider).handle, 'content').state;
 
-  protected readonly classes = computed(() => cn('flex h-max min-h-full grow flex-col gap-6', this.userClass()));
+  protected readonly classes = computed(() => override('flex h-max min-h-full grow flex-col gap-6', this.userClass()));
 }
 
 @Directive({
@@ -573,7 +573,7 @@ export class MessageScrollerItem {
   })).state;
 
   protected readonly classes = computed(() =>
-    cn('min-w-0 shrink-0 [contain-intrinsic-size:auto_10rem] [content-visibility:auto]', this.userClass()),
+    override('min-w-0 shrink-0 [contain-intrinsic-size:auto_10rem] [content-visibility:auto]', this.userClass()),
   );
 }
 
@@ -619,9 +619,11 @@ export class MessageScrollerButton {
   readonly active = computed(() => this.#scroller.scrollable()[this.direction()]);
 
   protected readonly classes = computed(() =>
-    cn(
-      buttonVariants({ variant: this.variant(), size: this.size() }),
-      'absolute inset-s-1/2 -translate-x-1/2 border-border bg-background text-foreground transition-[translate,scale,opacity] duration-motion-moderate hover:bg-muted hover:text-foreground data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-motion-slower data-[active=false]:ease-motion-accelerate data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-motion-decelerate data-[direction=end]:bottom-4 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180',
+    override(
+      cn(
+        buttonVariants({ variant: this.variant(), size: this.size() }),
+        'absolute inset-s-1/2 -translate-x-1/2 border-border bg-background text-foreground transition-[translate,scale,opacity] duration-motion-moderate hover:bg-muted hover:text-foreground data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-motion-slower data-[active=false]:ease-motion-accelerate data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-motion-decelerate data-[direction=end]:bottom-4 data-[direction=end]:data-[active=false]:translate-y-full data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180',
+      ),
       this.userClass(),
     ),
   );

@@ -113,24 +113,24 @@ const PLAIN = {
   ItemGroup: {
     slot: 'item-group',
     classes: 'group/item-group flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2',
-    replaced: ['gap-4'],
+    replaced: ['gap-4', 'has-data-[size=sm]:gap-2.5', 'has-data-[size=xs]:gap-2'],
   },
   ItemContent: {
     slot: 'item-content',
     classes: 'flex flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none',
-    replaced: ['gap-1'],
+    replaced: ['gap-1', 'group-data-[size=xs]/item:gap-0'],
   },
   ItemTitle: {
     slot: 'item-title',
     classes: 'line-clamp-1 flex w-fit items-center gap-2 text-sm leading-snug font-medium underline-offset-4',
-    // A font size brings its own line height, so `text-lg` also replaces the leading.
-    replaced: ['gap-2', 'text-sm', 'leading-snug'],
+    // The line height stays, as it does on shadcn's site, where `leading-snug` is in a lower layer than `text-lg`.
+    replaced: ['gap-2', 'text-sm'],
   },
   ItemDescription: {
     slot: 'item-description',
     classes:
       'line-clamp-2 text-left text-sm leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
-    replaced: ['text-sm', 'leading-normal'],
+    replaced: ['text-sm', 'group-data-[size=xs]/item:text-xs'],
   },
   ItemActions: { slot: 'item-actions', classes: 'flex items-center gap-2', replaced: ['gap-2'] },
   ItemHeader: {

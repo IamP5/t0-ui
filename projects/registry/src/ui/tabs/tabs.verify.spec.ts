@@ -15,7 +15,7 @@ import {
   TabsPanel as TabsPanelPrimitive,
   TabsTab as TabsTabPrimitive,
 } from '@ui-sdk/angular/tabs';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 import { click, explore, press, type Model } from '../../../testing/explore';
 import { COMMON, isHidden, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withoutHostDirective, withoutInput } from '../../../testing/mount';
@@ -58,7 +58,7 @@ const listParts = ({ variant = 'default', orientation = 'horizontal', userClass 
     slot: 'tabs-list',
     // Horizontal is the default of the tablist role, so ui-sdk writes `aria-orientation` for vertical only.
     attributes: { 'data-variant': variant, 'data-orientation': orientation, 'aria-orientation': orientation === 'vertical' ? 'vertical' : null },
-    classes: cn(tabsListVariants({ variant }), userClass).split(' '),
+    classes: override(tabsListVariants({ variant }), userClass).split(' '),
     absent: [variant === 'default' ? 'bg-transparent' : 'bg-muted', ...(userClass ? ['p-[3px]'] : [])],
   },
   {
@@ -100,8 +100,8 @@ const tabParts = ({ disabled = false, selected, userClass }: TabInputs): PartCon
       'data-disabled': disabled ? '' : null,
       'data-orientation': 'horizontal',
     },
-    classes: ['text-foreground/60', 'transition-all', 'data-[selected]:text-foreground', 'group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent', 'focus-visible:outline-ring', 'has-data-[icon=inline-start]:pl-1', userClass ?? 'px-1.5'],
-    absent: userClass ? ['px-1.5'] : [],
+    classes: ['text-foreground/60', 'transition-all', 'data-[selected]:text-foreground', 'group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent', 'focus-visible:outline-ring', ...(userClass ? [userClass] : ['px-1.5', 'has-data-[icon=inline-start]:pl-1'])],
+    absent: userClass ? ['px-1.5', 'has-data-[icon=inline-start]:pl-1'] : [],
   },
 ];
 

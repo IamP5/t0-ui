@@ -4,7 +4,7 @@
 // Harm when it breaks: a variant that silently draws as another, or a control assistive tech and
 // agents cannot name or tell disabled.
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 import { attrs, forkPart, withoutInput } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
@@ -41,7 +41,7 @@ const parts = ({ variant = 'default', size = 'default', disabled, element, userC
       'aria-disabled': disabled && element === 'a' ? 'true' : null,
       type: element === 'button' ? 'button' : null,
     },
-    classes: cn(buttonVariants({ variant, size }), userClass).split(' '),
+    classes: override(buttonVariants({ variant, size }), userClass).split(' '),
     absent: userClass ? ['px-2', 'px-2.5'] : [],
   },
 ];

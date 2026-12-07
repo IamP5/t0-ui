@@ -19,7 +19,7 @@ import {
   CollapsibleTrigger as CollapsibleTriggerPrimitive,
 } from '@ui-sdk/angular/collapsible';
 import { ButtonStyle, buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 import { click, explore, press, type Model } from '../../../testing/explore';
 import { COMMON, isHidden, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withoutHostDirective, withoutInput } from '../../../testing/mount';
@@ -127,7 +127,7 @@ const triggerParts = ({ variant, size, userClass }: Styled): PartContract[] => [
     name: 'Order details',
     slot: 'collapsible-trigger',
     attributes: { 'data-variant': variant ?? null, 'data-size': variant ? (size ?? 'default') : null, 'aria-expanded': 'false' },
-    classes: cn(variant && buttonVariants({ variant, size }), userClass).split(' ').filter(Boolean),
+    classes: override(variant && buttonVariants({ variant, size }), userClass).split(' ').filter(Boolean),
     absent: variant && userClass ? ['px-2', 'px-2.5'] : [],
   },
 ];

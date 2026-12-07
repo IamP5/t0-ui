@@ -12,7 +12,7 @@ import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import type { ClassValue } from 'clsx';
 import { BUTTON_DEFAULT_VARIANT, ButtonStyle } from '@/components/ui/button/button';
 import { POPUP_CONTENT } from '@/lib/popup';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 export type AlertDialogSize = 'default' | 'sm';
 
@@ -65,7 +65,7 @@ export class AlertDialogBackdrop {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'motion-effects fixed inset-0 isolate bg-black/10 supports-backdrop-filter:backdrop-blur-xs data-starting-style:opacity-0 data-ending-style:opacity-0',
       this.userClass(),
     ),
@@ -93,7 +93,7 @@ export class AlertDialogContent {
   readonly state = inject(AlertDialogContentPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'group/alert-dialog-content motion-presence motion-fade motion-zoom fixed top-1/2 left-1/2 grid w-full -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-popover-foreground ring-1 ring-foreground/10 outline-none data-[size=default]:max-w-xs data-[size=default]:sm:max-w-sm data-[size=sm]:max-w-xs',
       this.userClass(),
     ),
@@ -108,7 +108,7 @@ export class AlertDialogHeader {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-4 sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-left sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]',
       this.userClass(),
     ),
@@ -123,7 +123,7 @@ export class AlertDialogFooter {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       '-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end',
       this.userClass(),
     ),
@@ -138,7 +138,7 @@ export class AlertDialogMedia {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       "mb-2 inline-flex size-10 items-center justify-center rounded-md bg-muted sm:group-data-[size=default]/alert-dialog-content:row-span-2 *:[svg:not([class*='size-'])]:size-6",
       this.userClass(),
     ),
@@ -154,7 +154,7 @@ export class AlertDialogTitle {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'font-heading text-base font-medium sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2',
       this.userClass(),
     ),
@@ -170,7 +170,7 @@ export class AlertDialogDescription {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'text-sm text-balance text-muted-foreground md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground',
       this.userClass(),
     ),

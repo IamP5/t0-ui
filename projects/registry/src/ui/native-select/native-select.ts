@@ -5,7 +5,7 @@ import { usePart, usePrimitive } from '@ui-sdk/angular/primitive';
 import { createChange, definePrimitive, type ChangeDetails } from '@ui-sdk/core';
 import type { ClassValue } from 'clsx';
 import { FormTouch } from '@/lib/form-touch';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 export type NativeSelectSize = 'sm' | 'default';
 export type NativeSelectValueChangeReason = 'input-change' | 'imperative';
@@ -111,7 +111,7 @@ export class NativeSelectWrapper {
   readonly size = input<NativeSelectSize>('default');
 
   protected readonly classes = computed(() =>
-    cn('group/native-select relative w-fit has-[select:disabled]:opacity-50', this.userClass()),
+    override('group/native-select relative w-fit has-[select:disabled]:opacity-50', this.userClass()),
   );
 }
 
@@ -149,7 +149,7 @@ export class NativeSelect {
   readonly state = usePart(this.handle, 'root', undefined, { joined: this.field?.joined }).state;
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'h-8 w-full min-w-0 appearance-none rounded-lg border border-input bg-transparent py-1 pr-8 pl-2.5 text-sm transition-colors duration-motion-effects ease-motion-effects outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=sm]:h-7 data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-[size=sm]:py-0.5 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40',
       this.userClass(),
     ),
@@ -165,7 +165,7 @@ export class NativeSelectOption {
 
   readonly state = usePart(inject(NativeSelect).handle, 'option').state;
 
-  protected readonly classes = computed(() => cn('bg-[Canvas] text-[CanvasText]', this.userClass()));
+  protected readonly classes = computed(() => override('bg-[Canvas] text-[CanvasText]', this.userClass()));
 }
 
 @Directive({
@@ -175,5 +175,5 @@ export class NativeSelectOption {
 export class NativeSelectOptGroup {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('bg-[Canvas] text-[CanvasText]', this.userClass()));
+  protected readonly classes = computed(() => override('bg-[Canvas] text-[CanvasText]', this.userClass()));
 }

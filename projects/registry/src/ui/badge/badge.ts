@@ -2,7 +2,7 @@ import { Directive, computed, input } from '@angular/core';
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 export const badgeVariants = cva(
   'group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-colors duration-motion-effects ease-motion-effects focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!',
@@ -35,7 +35,7 @@ export class Badge {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(badgeVariants({ variant: this.variant() }), this.userClass()),
+    override(badgeVariants({ variant: this.variant() }), this.userClass()),
   );
 }
 
@@ -57,6 +57,6 @@ export class BadgeLink {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(badgeVariants({ variant: this.variant() }), this.userClass()),
+    override(badgeVariants({ variant: this.variant() }), this.userClass()),
   );
 }

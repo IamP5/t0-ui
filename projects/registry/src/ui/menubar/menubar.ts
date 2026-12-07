@@ -27,7 +27,7 @@ import {
 import { Menubar as MenubarPrimitive } from '@ui-sdk/angular/menubar';
 import type { ClassValue } from 'clsx';
 import { POPUP_CONTENT } from '@/lib/popup';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 
 const contentInputs = [
   'side',
@@ -72,7 +72,7 @@ export class Menubar {
   readonly state = inject(MenubarPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn('flex h-8 items-center gap-0.5 rounded-lg border p-[3px]', this.userClass()),
+    override('flex h-8 items-center gap-0.5 rounded-lg border p-[3px]', this.userClass()),
   );
 }
 
@@ -126,7 +126,7 @@ export class MenubarTrigger {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'flex items-center rounded-sm px-1.5 py-[2px] text-sm font-medium outline-hidden select-none hover:bg-muted aria-expanded:bg-muted',
       this.userClass(),
     ),
@@ -146,7 +146,7 @@ export class MenubarContent {
   readonly state = inject(MenuContentPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(contentClasses, 'w-(--anchor-width) min-w-36 shadow-md', this.userClass()),
+    override(cn(contentClasses, 'w-(--anchor-width) min-w-36 shadow-md'), this.userClass()),
   );
 }
 
@@ -181,10 +181,12 @@ export class MenubarItem {
   // The highlighted destructive text mixes 20% of --foreground in. shadcn keeps text-destructive
   // there, which is below 4.5:1 on bg-destructive/10.
   protected readonly classes = computed(() =>
-    cn(
-      rowClasses,
-      iconSizeClasses,
-      'group/dropdown-menu-item group/menubar-item relative px-1.5 not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:*:[svg]:text-destructive!',
+    override(
+      cn(
+        rowClasses,
+        iconSizeClasses,
+        'group/dropdown-menu-item group/menubar-item relative px-1.5 not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:*:[svg]:text-destructive!',
+      ),
       this.userClass(),
     ),
   );
@@ -215,10 +217,12 @@ export class MenubarCheckboxItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
-      rowClasses,
-      checkableClasses,
-      'data-disabled:pointer-events-none data-disabled:opacity-50',
+    override(
+      cn(
+        rowClasses,
+        checkableClasses,
+        'data-disabled:pointer-events-none data-disabled:opacity-50',
+      ),
       this.userClass(),
     ),
   );
@@ -253,11 +257,13 @@ export class MenubarRadioItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
-      rowClasses,
-      iconSizeClasses,
-      checkableClasses,
-      'data-disabled:pointer-events-none data-disabled:opacity-50',
+    override(
+      cn(
+        rowClasses,
+        iconSizeClasses,
+        checkableClasses,
+        'data-disabled:pointer-events-none data-disabled:opacity-50',
+      ),
       this.userClass(),
     ),
   );
@@ -279,7 +285,7 @@ export class MenubarLabel {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'px-1.5 py-1 text-sm font-medium text-muted-foreground data-inset:pl-7',
       this.userClass(),
     ),
@@ -294,7 +300,7 @@ export class MenubarLabel {
 export class MenubarSeparator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('-mx-1 my-1 h-px bg-border', this.userClass()));
+  protected readonly classes = computed(() => override('-mx-1 my-1 h-px bg-border', this.userClass()));
 }
 
 @Directive({
@@ -306,7 +312,7 @@ export class MenubarShortcut {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground group-focus/menubar-item:text-accent-foreground',
       this.userClass(),
     ),
@@ -340,10 +346,12 @@ export class MenubarSubTrigger {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
-      rowClasses,
-      iconSizeClasses,
-      'px-1.5 not-data-[variant=destructive]:focus:**:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground',
+    override(
+      cn(
+        rowClasses,
+        iconSizeClasses,
+        'px-1.5 not-data-[variant=destructive]:focus:**:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground',
+      ),
       this.userClass(),
     ),
   );
@@ -362,6 +370,6 @@ export class MenubarSubContent {
   readonly state = inject(MenuContentPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(contentClasses, 'w-auto min-w-32 shadow-lg', this.userClass()),
+    override(cn(contentClasses, 'w-auto min-w-32 shadow-lg'), this.userClass()),
   );
 }

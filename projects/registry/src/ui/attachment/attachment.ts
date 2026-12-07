@@ -3,7 +3,7 @@ import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
 import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 export const attachmentVariants = cva(
   'group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-xl border bg-card text-card-foreground transition-colors focus-within:ring-1 focus-within:ring-ring/50 has-[>a,>button]:hover:bg-muted/50 data-[state=error]:border-destructive/30 data-[state=idle]:border-dashed',
@@ -54,7 +54,7 @@ export class AttachmentGroup {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'flex min-w-0 scroll-fade-x snap-x snap-mandatory scroll-px-1 scrollbar-none gap-3 overflow-x-auto overscroll-x-contain py-1 *:data-[slot=attachment]:flex-none *:data-[slot=attachment]:snap-start',
       this.userClass(),
     ),
@@ -78,7 +78,7 @@ export class Attachment {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(attachmentVariants({ size: this.size(), orientation: this.orientation() }), this.userClass()),
+    override(attachmentVariants({ size: this.size(), orientation: this.orientation() }), this.userClass()),
   );
 }
 
@@ -91,7 +91,7 @@ export class AttachmentMedia {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(attachmentMediaVariants({ variant: this.variant() }), this.userClass()),
+    override(attachmentMediaVariants({ variant: this.variant() }), this.userClass()),
   );
 }
 
@@ -103,7 +103,7 @@ export class AttachmentContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'max-w-full min-w-0 flex-1 leading-tight group-data-[orientation=vertical]/attachment:px-1',
       this.userClass(),
     ),
@@ -118,7 +118,7 @@ export class AttachmentTitle {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'block max-w-full min-w-0 truncate font-medium group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer',
       this.userClass(),
     ),
@@ -133,7 +133,7 @@ export class AttachmentDescription {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'mt-0.5 block max-w-full min-w-0 truncate text-xs text-muted-foreground group-data-[state=error]/attachment:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]',
       this.userClass(),
     ),
@@ -148,7 +148,7 @@ export class AttachmentActions {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'relative z-20 flex shrink-0 items-center group-data-[orientation=vertical]/attachment:absolute group-data-[orientation=vertical]/attachment:top-3 group-data-[orientation=vertical]/attachment:right-3 group-data-[orientation=vertical]/attachment:gap-1',
       this.userClass(),
     ),
@@ -180,7 +180,7 @@ export class AttachmentAction {
   readonly state = inject(ButtonPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(buttonVariants({ variant: this.variant(), size: this.size() }), this.userClass()),
+    override(buttonVariants({ variant: this.variant(), size: this.size() }), this.userClass()),
   );
 }
 
@@ -203,5 +203,5 @@ export class AttachmentTrigger {
 
   readonly state = inject(ButtonPrimitive).state;
 
-  protected readonly classes = computed(() => cn('absolute inset-0 z-10 outline-none', this.userClass()));
+  protected readonly classes = computed(() => override('absolute inset-0 z-10 outline-none', this.userClass()));
 }

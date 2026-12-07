@@ -21,7 +21,7 @@ import {
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
 import { Separator } from '@/components/ui/separator/separator';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 export const fieldVariants = cva(
   'group/field flex w-full gap-2 data-invalid:text-destructive group-has-data-checked/field-label:data-invalid:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]',
@@ -54,7 +54,7 @@ export class Field {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(fieldVariants({ orientation: this.orientation() }), this.userClass()),
+    override(fieldVariants({ orientation: this.orientation() }), this.userClass()),
   );
 }
 
@@ -67,8 +67,8 @@ export class FieldLabel {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
-      'group/field-label peer/field-label flex w-fit items-center gap-2 text-sm leading-snug font-medium select-none group-data-disabled/field:pointer-events-none group-data-disabled/field:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 has-[>[data-slot=field]]:has-[:focus-visible]:border-ring has-[>[data-slot=field]]:has-[:focus-visible]:ring-3 has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50 *:data-[slot=field]:p-2.5 group-data-invalid/field:has-data-checked:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10',
+    override(
+      'group/field-label peer/field-label flex w-fit items-center gap-2 text-sm leading-none font-medium select-none group-data-disabled/field:pointer-events-none group-data-disabled/field:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:rounded-lg has-[>[data-slot=field]]:border has-data-checked:border-primary/30 has-data-checked:bg-primary/5 has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50 has-[>[data-slot=field]]:has-[:focus-visible]:border-ring has-[>[data-slot=field]]:has-[:focus-visible]:ring-3 has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50 *:data-[slot=field]:p-2.5 group-data-invalid/field:has-data-checked:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10',
       this.userClass(),
     ),
   );
@@ -82,7 +82,7 @@ export class FieldTitle {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'flex w-fit items-center gap-2 text-sm leading-snug font-medium group-data-disabled/field:opacity-50',
       this.userClass(),
     ),
@@ -98,7 +98,7 @@ export class FieldDescription {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'text-left text-sm leading-normal font-normal text-muted-foreground group-has-data-[orientation=horizontal]/field:text-balance last:mt-0 nth-last-2:-mt-1 [[data-variant=legend]+&]:-mt-1.5 group-has-data-checked/field-label:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)] [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
       this.userClass(),
     ),
@@ -114,7 +114,7 @@ export class FieldError {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'text-sm font-normal text-destructive group-has-data-checked/field-label:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]',
       this.userClass(),
     ),
@@ -135,7 +135,7 @@ export class FieldContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('group/field-content flex flex-1 flex-col gap-0.5 leading-snug', this.userClass()),
+    override('group/field-content flex flex-1 flex-col gap-0.5 leading-snug', this.userClass()),
   );
 }
 
@@ -148,7 +148,7 @@ export class FieldGroup {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'group/field-group @container/field-group flex w-full flex-col gap-5 *:data-[slot=field-group]:gap-4',
       this.userClass(),
     ),
@@ -164,7 +164,7 @@ export class FieldSet {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'flex flex-col gap-4 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3',
       this.userClass(),
     ),
@@ -181,7 +181,7 @@ export class FieldLegend {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'mb-1.5 font-medium data-[variant=label]:text-sm data-[variant=legend]:text-base',
       this.userClass(),
     ),
@@ -212,7 +212,7 @@ export class FieldSeparator implements AfterContentChecked {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2',
       this.userClass(),
     ),

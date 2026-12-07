@@ -2,7 +2,7 @@ import { Directive, computed, input } from '@angular/core';
 import { Separator as SeparatorPrimitive } from '@ui-sdk/angular/separator';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 
 // The class list of `t0Separator`, which keeps its own inside the part. The spec fails when this
 // copy drifts from the part it copies.
@@ -43,7 +43,7 @@ export class ButtonGroup {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(buttonGroupVariants({ orientation: this.orientation() }), this.userClass()),
+    override(buttonGroupVariants({ orientation: this.orientation() }), this.userClass()),
   );
 }
 
@@ -58,7 +58,7 @@ export class ButtonGroupText {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       "flex items-center gap-2 rounded-lg border bg-muted px-2.5 text-sm font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
       this.userClass(),
     ),
@@ -74,9 +74,11 @@ export class ButtonGroupSeparator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
-      SEPARATOR_CLASSES,
-      'relative self-stretch bg-input data-[orientation=horizontal]:mx-px data-[orientation=horizontal]:w-auto data-[orientation=vertical]:my-px data-[orientation=vertical]:h-auto',
+    override(
+      cn(
+        SEPARATOR_CLASSES,
+        'relative self-stretch bg-input data-[orientation=horizontal]:mx-px data-[orientation=horizontal]:w-auto data-[orientation=vertical]:my-px data-[orientation=vertical]:h-auto',
+      ),
       this.userClass(),
     ),
   );

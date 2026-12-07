@@ -19,7 +19,7 @@
 // of the read-only group, which is the ui-sdk finding pinned at the end of this file.
 import { Radio as RadioPrimitive, RadioGroup as RadioGroupPrimitive } from '@ui-sdk/angular/radio';
 import { Field, FieldLabel } from '@/components/ui/field/field';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 import { click, explore, press, type Model, type Step } from '../../../testing/explore';
 import { COMMON, isHidden, oneTabStop, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withoutInput, withTemplate } from '../../../testing/mount';
@@ -102,7 +102,7 @@ const groupParts = ({ defaultValue, disabled, readOnly, required, userClass }: G
       'data-required': required ? '' : null,
       'aria-invalid': null,
     },
-    classes: cn(SHADCN_GROUP, userClass).split(' '),
+    classes: override(SHADCN_GROUP, userClass).split(' '),
     absent: userClass ? ['gap-2'] : [],
   },
   ...VALUES.flatMap((value): PartContract[] => [
@@ -163,7 +163,7 @@ const radioParts = ({ checked, disabled, userClass }: RadioInputs): PartContract
       'aria-disabled': disabled ? 'true' : null,
       'data-disabled': disabled ? '' : null,
     },
-    classes: cn(SHADCN_RADIO, T0_RADIO, userClass).split(' '),
+    classes: override(cn(SHADCN_RADIO, T0_RADIO), userClass).split(' '),
     absent: userClass ? ['size-4'] : [],
   },
   ...dotContract('compact', checked),

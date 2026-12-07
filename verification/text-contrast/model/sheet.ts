@@ -31,8 +31,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'SheetDescription text at 80% opacity',
     file: FILE,
-    find: "cn('text-sm text-muted-foreground', this.userClass())",
-    replace: "cn('text-sm text-muted-foreground/80', this.userClass())",
+    find: "override('text-sm text-muted-foreground', this.userClass())",
+    replace: "override('text-sm text-muted-foreground/80', this.userClass())",
     expect: 'NEW',
   },
   {

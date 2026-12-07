@@ -15,7 +15,7 @@ import {
   PopoverTitle as PopoverTitlePrimitive,
 } from '@ui-sdk/angular/popover';
 import { ButtonStyle, buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 import { click, clickOutside, explore, press, type Model } from '../../../testing/explore';
 import { COMMON, isHidden, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withoutHostDirective } from '../../../testing/mount';
@@ -122,7 +122,7 @@ const styledAxes = { variant: VARIANTS, size: SIZES, userClass: [undefined, 'px-
 type Styled = Combination<typeof styledAxes>;
 const styled = ({ variant, size, userClass }: Styled) => ({
   attributes: { 'data-variant': variant ?? null, 'data-size': variant ? (size ?? 'default') : null },
-  classes: cn(variant && buttonVariants({ variant, size }), userClass).split(' ').filter(Boolean),
+  classes: override(variant && buttonVariants({ variant, size }), userClass).split(' ').filter(Boolean),
   absent: variant && userClass ? ['px-2', 'px-2.5'] : [],
 });
 const triggerTemplate = (inputs: Styled) => `

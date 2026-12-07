@@ -1,6 +1,6 @@
 import { Directive, computed, input } from '@angular/core';
 import type { ClassValue } from 'clsx';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 @Directive({
   selector: '[t0AspectRatio]',
@@ -10,5 +10,5 @@ export class AspectRatio {
   readonly ratio = input.required<number>();
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('relative aspect-(--ratio)', this.userClass()));
+  protected readonly classes = computed(() => override('relative aspect-(--ratio)', this.userClass()));
 }

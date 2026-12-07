@@ -19,7 +19,7 @@
 // controller, a disabled group, a group inside a toolbar or a form, touch and right to left.
 import { Toggle as TogglePrimitive, ToggleGroup as ToggleGroupPrimitive } from '@ui-sdk/angular/toggle';
 import { toggleVariants, type ToggleSize, type ToggleVariant } from '@/components/ui/toggle/toggle';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 import { click, explore, press, type Model } from '../../../testing/explore';
 import { COMMON, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withoutInput } from '../../../testing/mount';
@@ -53,7 +53,7 @@ const ITEM =
 // the variant and size it must pass on, and names one class of every other value as absent.
 const HEIGHTS: Record<ToggleSize, string> = { default: 'h-8', sm: 'h-7', lg: 'h-9' };
 const look = (variant: ToggleVariant, size: ToggleSize, userClass?: string) => ({
-  classes: [...ITEM.split(' '), ...cn(toggleVariants({ variant, size }), userClass).split(' ')],
+  classes: override(cn(ITEM, toggleVariants({ variant, size })), userClass).split(' '),
   absent: [
     ...Object.values(HEIGHTS).filter((height) => height !== HEIGHTS[size]),
     ...(variant === 'default' ? ['border', 'border-input'] : []),

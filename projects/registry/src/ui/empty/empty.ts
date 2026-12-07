@@ -1,7 +1,7 @@
 import { Directive, computed, input } from '@angular/core';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 export const emptyMediaVariants = cva(
   'mb-2 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0',
@@ -27,7 +27,7 @@ export class Empty {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-xl border-dashed p-6 text-center text-balance',
       this.userClass(),
     ),
@@ -42,7 +42,7 @@ export class EmptyHeader {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('flex max-w-sm flex-col items-center gap-2', this.userClass()),
+    override('flex max-w-sm flex-col items-center gap-2', this.userClass()),
   );
 }
 
@@ -55,7 +55,7 @@ export class EmptyMedia {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(emptyMediaVariants({ variant: this.variant() }), this.userClass()),
+    override(emptyMediaVariants({ variant: this.variant() }), this.userClass()),
   );
 }
 
@@ -67,7 +67,7 @@ export class EmptyTitle {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('font-heading text-sm font-medium tracking-tight', this.userClass()),
+    override('font-heading text-sm font-medium tracking-tight', this.userClass()),
   );
 }
 
@@ -79,7 +79,7 @@ export class EmptyDescription {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
       this.userClass(),
     ),
@@ -94,7 +94,7 @@ export class EmptyContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-sm text-balance',
       this.userClass(),
     ),

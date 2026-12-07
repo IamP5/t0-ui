@@ -19,7 +19,7 @@
 // and what the classes paint in each state.
 import { JsonPipe } from '@angular/common';
 import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 import { click, explore, press, type Model, type Step } from '../../../testing/explore';
 import { COMMON, isHidden } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withTemplate } from '../../../testing/mount';
@@ -423,7 +423,7 @@ const actionParts = ({ at, variant, size = 'default', userClass }: ActionInputs)
         'data-status': 'unanswered',
         ...(action.name === 'next' || action.name === 'submit' ? { 'data-shortcut': visible ? 'Enter' : null } : {}),
       },
-      classes: tokens(cn(buttonVariants({ variant: look, size }), action.place, userClass)),
+      classes: tokens(override(cn(buttonVariants({ variant: look, size }), action.place), userClass)),
       absent: userClass && size !== 'icon' && size !== 'icon-xs' && size !== 'icon-sm' && size !== 'icon-lg' ? ['px-2.5'] : [],
     };
   });

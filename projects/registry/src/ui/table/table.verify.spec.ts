@@ -82,9 +82,9 @@ const REPLACED: Record<Key, readonly string[]> = {
   header: [],
   body: [],
   footer: ['border-t', 'bg-muted/50'],
-  row: ['border-b'],
-  head: ['h-10', 'px-2', 'text-left'],
-  cell: ['p-2'],
+  row: ['border-b', 'hover:bg-muted/50', 'has-aria-expanded:bg-muted/50', 'data-[state=selected]:bg-muted'],
+  head: ['h-10', 'px-2', 'text-left', '[&:has([role=checkbox])]:pr-0'],
+  cell: ['p-2', '[&:has([role=checkbox])]:pr-0'],
   caption: ['mt-4', 'text-sm'],
 };
 

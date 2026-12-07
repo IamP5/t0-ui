@@ -1,6 +1,6 @@
 import { Directive, computed, input } from '@angular/core';
 import type { ClassValue } from 'clsx';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 export type CardSize = 'default' | 'sm';
 
@@ -13,7 +13,7 @@ export class Card {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl',
       this.userClass(),
     ),
@@ -28,7 +28,7 @@ export class CardHeader {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)',
       this.userClass(),
     ),
@@ -43,7 +43,7 @@ export class CardTitle {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm',
       this.userClass(),
     ),
@@ -57,7 +57,7 @@ export class CardTitle {
 export class CardDescription {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('text-sm text-muted-foreground', this.userClass()));
+  protected readonly classes = computed(() => override('text-sm text-muted-foreground', this.userClass()));
 }
 
 @Directive({
@@ -68,7 +68,7 @@ export class CardAction {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('col-start-2 row-span-2 row-start-1 self-start justify-self-end', this.userClass()),
+    override('col-start-2 row-span-2 row-start-1 self-start justify-self-end', this.userClass()),
   );
 }
 
@@ -79,7 +79,7 @@ export class CardAction {
 export class CardContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('px-(--card-spacing)', this.userClass()));
+  protected readonly classes = computed(() => override('px-(--card-spacing)', this.userClass()));
 }
 
 @Directive({
@@ -90,6 +90,6 @@ export class CardFooter {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('flex items-center rounded-b-xl border-t bg-muted/50 p-(--card-spacing)', this.userClass()),
+    override('flex items-center rounded-b-xl border-t bg-muted/50 p-(--card-spacing)', this.userClass()),
   );
 }

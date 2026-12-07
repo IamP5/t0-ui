@@ -18,7 +18,7 @@ const dashes = (percentage: number) =>
       <div t0CardContent>
         <div t0ItemGroup class="gap-0">
           @for (item of items; track item.name) {
-            <a t0ItemLink size="xs" class="px-0 group-hover/item-group:bg-transparent" href="#">
+            <a t0ItemLink size="xs" class="px-0 group-hover/item-group:bg-transparent [a]:hover:bg-transparent" href="#">
               <div t0ItemMedia variant="icon" class="text-primary">
                 <svg
                   aria-hidden="true"

@@ -4,7 +4,7 @@
 // Harm when it breaks: a column of buttons that joins its corners as a row, a child the group's
 // selectors no longer reach, or a separator a screen reader announces the wrong way round.
 import { Separator as SeparatorPrimitive, type SeparatorOrientation } from '@ui-sdk/angular/separator';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 import { attrs, forkPart, withHost, withoutInput } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
@@ -39,7 +39,7 @@ const groupParts = ({ orientation = 'horizontal', userClass }: GroupInputs): Par
     // shadcn's button-group.tsx writes `role="group"`, so a screen reader says where the group starts.
     role: 'group',
     attributes: { 'data-orientation': orientation, role: 'group' },
-    classes: [...cn(buttonGroupVariants({ orientation }), userClass).split(' '), ...JOINS[orientation], userClass ?? 'w-fit'],
+    classes: [...override(buttonGroupVariants({ orientation }), userClass).split(' '), ...JOINS[orientation], userClass ?? 'w-fit'],
     absent: [...JOINS[orientation === 'horizontal' ? 'vertical' : 'horizontal'], ...(userClass ? ['w-fit'] : [])],
   },
 ];

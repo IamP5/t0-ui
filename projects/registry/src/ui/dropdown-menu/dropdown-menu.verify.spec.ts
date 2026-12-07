@@ -18,7 +18,7 @@ import {
 } from '@ui-sdk/angular/menu';
 import { settle } from '@ui-sdk/core/testing';
 import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 import { click, clickOutside, explore, press, type Model, type Step } from '../../../testing/explore';
 import { aKeyThatClosesAMenuReturnsFocus, focusStaysInTheOpenMenu, isHidden, MENU } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withoutHostDirective, withoutInput, type Mounted } from '../../../testing/mount';
@@ -96,8 +96,8 @@ const itemParts = ({ variant, destructive, inset, disabled, userClass }: ItemInp
       'aria-disabled': disabled ? 'true' : null,
       'data-disabled': present(disabled),
     },
-    classes: ['group/dropdown-menu-item', 'data-inset:pl-7', 'data-[variant=destructive]:text-destructive', userClass ?? 'px-1.5'],
-    absent: userClass ? ['px-1.5'] : [],
+    classes: ['group/dropdown-menu-item', 'data-[variant=destructive]:text-destructive', ...(userClass ? [userClass] : ['px-1.5', 'data-inset:pl-7'])],
+    absent: userClass ? ['px-1.5', 'data-inset:pl-7'] : [],
   },
 ];
 
@@ -275,7 +275,7 @@ const triggerParts = ({ variant, size, userClass }: TriggerInputs): PartContract
       'aria-expanded': 'false',
       type: 'button',
     },
-    classes: cn(variant && buttonVariants({ variant, size }), userClass).split(' ').filter(Boolean),
+    classes: override(variant && buttonVariants({ variant, size }), userClass).split(' ').filter(Boolean),
     absent: variant && userClass ? ['px-2', 'px-2.5'] : [],
   },
 ];

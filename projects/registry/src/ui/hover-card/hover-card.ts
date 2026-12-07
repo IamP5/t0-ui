@@ -7,7 +7,7 @@ import {
 import type { ClassValue } from 'clsx';
 import { ButtonStyle } from '@/components/ui/button/button';
 import { POPUP_CONTENT } from '@/lib/popup';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 @Directive({
   selector: '[t0HoverCard]',
@@ -64,7 +64,7 @@ export class HoverCardContent {
   readonly state = inject(HoverCardContentPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'motion-presence motion-fade motion-zoom motion-slide origin-(--transform-origin) w-64 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden',
       this.userClass(),
     ),

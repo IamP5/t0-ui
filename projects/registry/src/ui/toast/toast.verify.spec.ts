@@ -20,7 +20,7 @@ import {
   type ToastType,
 } from '@ui-sdk/angular/toast';
 import { Button, buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 import { click, explore, press, wait, type Model } from '../../../testing/explore';
 import { COMMON, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withTemplate, withoutHostDirective, type Break } from '../../../testing/mount';
@@ -269,7 +269,7 @@ const actionParts = ({ variant = 'outline', size = 'sm', userClass }: ActionInpu
     name: 'Undo',
     slot: 'toast-action',
     attributes: { 'data-variant': variant, 'data-size': size, hidden: null },
-    classes: cn(buttonVariants({ variant, size }), 'shrink-0', userClass).split(' '),
+    classes: override(cn(buttonVariants({ variant, size }), 'shrink-0'), userClass).split(' '),
     absent: userClass ? ['px-2', 'px-2.5'] : [],
   },
 ];

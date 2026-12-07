@@ -16,7 +16,7 @@
 // (the app reads it and passes `defaultOpen`), layout, and what the classes paint in each state.
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 import { click, explore, press, type Model, type Step } from '../../../testing/explore';
 import { COMMON, isHidden } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withTemplate, withoutInput } from '../../../testing/mount';
@@ -212,7 +212,7 @@ const triggerParts = ({ variant = 'ghost', size = 'icon-sm', userClass }: Trigge
     name: 'Toggle Sidebar',
     slot: 'button',
     attributes: { 'data-variant': variant, 'data-size': size, type: 'button' },
-    classes: tokens(cn(buttonVariants({ variant, size }), userClass)),
+    classes: tokens(override(buttonVariants({ variant, size }), userClass)),
   },
   { part: 'SidebarTrigger icon', selector: '[data-sidebar="trigger"] > svg', attributes: { 'aria-hidden': 'true' } },
 ];
@@ -248,7 +248,7 @@ const buttonParts = ({ element, variant = 'default', size = 'default', isActive 
       'data-active': isActive ? '' : null,
       'data-disabled': disabled ? '' : null,
     },
-    classes: tokens(cn(sidebarMenuButtonVariants({ variant, size }), userClass)),
+    classes: tokens(override(sidebarMenuButtonVariants({ variant, size }), userClass)),
     absent: userClass ? ['h-8', 'h-7', 'h-12'] : variant === 'default' ? ['bg-background'] : [],
   },
   { part: 'SidebarMenuItem', selector: '[data-slot="sidebar-menu-item"]', role: 'listitem', slot: 'sidebar-menu-item', classes: ['group/menu-item', 'relative'] },
@@ -337,7 +337,7 @@ const smallParts = ({ showOnHover = false, size = 'md', isActive = false, showIc
       role: 'button',
       name: 'Options',
       slot: 'button',
-      classes: tokens(cn(sidebarMenuActionClasses, showOnHover && sidebarMenuActionHoverClasses, userClass)),
+      classes: tokens(override(cn(sidebarMenuActionClasses, showOnHover && sidebarMenuActionHoverClasses), userClass)),
       absent: showOnHover ? [] : ['md:opacity-0', 'group-hover/menu-item:opacity-100'],
     },
     {

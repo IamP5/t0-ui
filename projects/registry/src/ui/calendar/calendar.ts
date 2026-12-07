@@ -36,7 +36,7 @@ import {
 } from '@ui-sdk/angular/calendar';
 import type { ClassValue } from 'clsx';
 import { buttonVariants, type ButtonVariant } from '@/components/ui/button/button';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 
 export type CalendarCaptionLayout = 'label' | 'dropdown';
 
@@ -71,15 +71,17 @@ export class CalendarDay {
   });
 
   protected readonly classes = computed(() =>
-    cn(
-      'group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center outline-none select-none',
-      '[&:first-child[data-selected]>span]:rounded-l-(--cell-radius) [&:last-child[data-selected]>span]:rounded-r-(--cell-radius)',
-      'data-today:rounded-(--cell-radius) data-today:bg-muted data-today:text-foreground data-today:data-[selected]:rounded-none',
-      'data-range-start:isolate data-range-start:z-0 data-range-start:rounded-l-(--cell-radius) data-range-start:bg-muted data-range-start:after:absolute data-range-start:after:inset-y-0 data-range-start:after:right-0 data-range-start:after:w-4 data-range-start:after:bg-muted',
-      'data-range-middle:rounded-none',
-      'data-range-end:isolate data-range-end:z-0 data-range-end:rounded-r-(--cell-radius) data-range-end:bg-muted data-range-end:after:absolute data-range-end:after:inset-y-0 data-range-end:after:left-0 data-range-end:after:w-4 data-range-end:after:bg-muted',
-      'data-outside:text-muted-foreground',
-      'data-unavailable:line-through data-disabled:text-muted-foreground data-disabled:opacity-50',
+    override(
+      cn(
+        'group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center outline-none select-none',
+        '[&:first-child[data-selected]>span]:rounded-l-(--cell-radius) [&:last-child[data-selected]>span]:rounded-r-(--cell-radius)',
+        'data-today:rounded-(--cell-radius) data-today:bg-muted data-today:text-foreground data-today:data-[selected]:rounded-none',
+        'data-range-start:isolate data-range-start:z-0 data-range-start:rounded-l-(--cell-radius) data-range-start:bg-muted data-range-start:after:absolute data-range-start:after:inset-y-0 data-range-start:after:right-0 data-range-start:after:w-4 data-range-start:after:bg-muted',
+        'data-range-middle:rounded-none',
+        'data-range-end:isolate data-range-end:z-0 data-range-end:rounded-r-(--cell-radius) data-range-end:bg-muted data-range-end:after:absolute data-range-end:after:inset-y-0 data-range-end:after:left-0 data-range-end:after:w-4 data-range-end:after:bg-muted',
+        'data-outside:text-muted-foreground',
+        'data-unavailable:line-through data-disabled:text-muted-foreground data-disabled:opacity-50',
+      ),
       this.userClass(),
     ),
   );
@@ -115,7 +117,7 @@ export class CalendarDropdown {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'relative rounded-(--cell-radius) border border-input has-focus:border-ring has-focus:ring-3 has-focus:ring-ring/50',
       this.userClass(),
     ),
@@ -202,7 +204,7 @@ export class CalendarGrid {
   protected readonly weeksInjector = viewChild.required(CalendarWeeksPrimitive, { read: Injector });
 
   protected readonly hostClasses = 'contents!';
-  protected readonly classes = computed(() => cn('w-full border-collapse', this.userClass()));
+  protected readonly classes = computed(() => override('w-full border-collapse', this.userClass()));
   protected readonly captionClasses = 'mb-4';
   protected readonly captionRowClasses = 'flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)';
   protected readonly dropdownsClasses =
@@ -339,7 +341,7 @@ export class Calendar {
   // The ui-sdk calendar one element below draws the box, so this part draws none.
   protected readonly hostClasses = 'contents!';
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'group/calendar w-fit bg-background p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent',
       this.userClass(),
     ),

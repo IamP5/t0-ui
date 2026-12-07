@@ -108,8 +108,8 @@ const itemParts = ({ variant, destructive, inset, disabled, userClass }: ItemInp
       'aria-disabled': disabled ? 'true' : null,
       'data-disabled': present(disabled),
     },
-    classes: ['group/context-menu-item', 'data-inset:pl-7', 'data-[variant=destructive]:text-destructive', userClass ?? 'px-1.5'],
-    absent: userClass ? ['px-1.5'] : [],
+    classes: ['group/context-menu-item', 'data-[variant=destructive]:text-destructive', ...(userClass ? [userClass] : ['px-1.5', 'data-inset:pl-7'])],
+    absent: userClass ? ['px-1.5', 'data-inset:pl-7'] : [],
   },
 ];
 

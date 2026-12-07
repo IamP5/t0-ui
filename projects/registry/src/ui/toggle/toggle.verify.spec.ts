@@ -84,6 +84,9 @@ const axes = {
 } as const;
 type Inputs = Combination<typeof axes>;
 
+// The padding beside an icon, which a padding of the consumer replaces with the padding of the size.
+const iconPadding = (token: string) => token.startsWith('has-data-[icon=inline-');
+
 const template = ({ variant, size, state, disabled, focusableWhenDisabled, userClass }: Inputs) =>
   `<button t0Toggle ${attrs({ variant, size, ...STATES[state].inputs, disabled, focusableWhenDisabled, class: userClass })}>Bookmark</button>`;
 
@@ -106,8 +109,8 @@ const parts = ({ variant = 'default', size = 'default', state, disabled, focusab
         disabled: flag(disabled && !focusableWhenDisabled),
         'aria-disabled': disabled && focusableWhenDisabled ? 'true' : null,
       },
-      classes: [...`${SHADCN} ${HOUSE} ${VARIANTS[variant]} ${classes}`.split(' '), userClass ?? padding],
-      absent: [...absent, ...(userClass ? [padding] : []), ...(variant === 'default' ? ['border', 'border-input'] : [])],
+      classes: [...`${SHADCN} ${HOUSE} ${VARIANTS[variant]} ${classes}`.split(' ').filter((token) => !userClass || !iconPadding(token)), userClass ?? padding],
+      absent: [...absent, ...(userClass ? [padding, ...classes.split(' ').filter(iconPadding)] : []), ...(variant === 'default' ? ['border', 'border-input'] : [])],
     },
   ];
 };

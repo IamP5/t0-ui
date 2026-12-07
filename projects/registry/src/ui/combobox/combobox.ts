@@ -24,7 +24,7 @@ import { ButtonStyle, buttonVariants } from '@/components/ui/button/button';
 import { InputGroupAddon, inputGroupButtonVariants } from '@/components/ui/input-group/input-group';
 import { FormTouch } from '@/lib/form-touch';
 import { POPUP_CONTENT } from '@/lib/popup';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 
 @Directive({
   selector: '[t0Combobox]',
@@ -166,9 +166,11 @@ export class ComboboxInputGroup {
   // `has-[>textarea]:h-auto` is left out: ui-sdk puts a hidden textarea for the form value next to
   // the input, which would match it and let the group grow past `h-8`.
   protected readonly classes = computed(() =>
-    cn(
-      'group/input-group relative flex h-8 w-full min-w-0 items-center rounded-lg border border-input transition-colors duration-motion-effects ease-motion-effects outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-disabled:bg-input/50 has-disabled:opacity-50 has-[:is(input,textarea):focus-visible]:border-ring has-[:is(input,textarea):focus-visible]:ring-3 has-[:is(input,textarea):focus-visible]:ring-ring/50 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-3 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col dark:bg-input/30 dark:has-disabled:bg-input/80 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5',
-      'w-auto',
+    override(
+      cn(
+        'group/input-group relative flex h-8 w-full min-w-0 items-center rounded-lg border border-input transition-colors duration-motion-effects ease-motion-effects outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-disabled:bg-input/50 has-disabled:opacity-50 has-[:is(input,textarea):focus-visible]:border-ring has-[:is(input,textarea):focus-visible]:ring-3 has-[:is(input,textarea):focus-visible]:ring-ring/50 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-3 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col dark:bg-input/30 dark:has-disabled:bg-input/80 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5',
+        'w-auto',
+      ),
       this.userClass(),
     ),
   );
@@ -191,10 +193,12 @@ export class ComboboxInput {
   protected readonly autofocus = inject(ComboboxContent, { optional: true }) ? '' : null;
 
   protected readonly classes = computed(() =>
-    cn(
-      'h-8 rounded-lg border border-input px-2.5 py-1 text-base transition-colors duration-motion-effects ease-motion-effects file:h-6 file:text-sm file:font-medium focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:bg-input/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40',
-      'rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent',
-      'w-full min-w-0 flex-1 outline-none placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
+    override(
+      cn(
+        'h-8 rounded-lg border border-input px-2.5 py-1 text-base transition-colors duration-motion-effects ease-motion-effects file:h-6 file:text-sm file:font-medium focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:bg-input/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40',
+        'rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent',
+        'w-full min-w-0 flex-1 outline-none placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
+      ),
       this.userClass(),
     ),
   );
@@ -236,9 +240,11 @@ export class ComboboxContent {
   // `fixed` stands for shadcn's `relative`, which the top layer turns into `absolute`: until ui-sdk
   // places the list it would sit at the top of the document, and focus inside it scrolls there.
   protected readonly classes = computed(() =>
-    cn(
-      'motion-presence motion-fade motion-zoom motion-slide max-h-72 min-w-36 overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none',
-      'group/combobox-content fixed max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) border-0 p-0 [--list-height:var(--available-height)] data-[chips=true]:min-w-(--anchor-width)',
+    override(
+      cn(
+        'motion-presence motion-fade motion-zoom motion-slide max-h-72 min-w-36 overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none',
+        'group/combobox-content fixed max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) border-0 p-0 [--list-height:var(--available-height)] data-[chips=true]:min-w-(--anchor-width)',
+      ),
       this.userClass(),
     ),
   );
@@ -255,7 +261,7 @@ export class ComboboxList {
   readonly state = inject(ComboboxListPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--list-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1 data-empty:p-0',
       this.userClass(),
     ),
@@ -282,9 +288,11 @@ export class ComboboxItem {
   readonly state = inject(ComboboxItemPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
-      "gap-2 rounded-md py-1 pr-8 pl-1.5 text-sm data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground [&_svg:not([class*='size-'])]:size-4",
-      'relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+    override(
+      cn(
+        "gap-2 rounded-md py-1 pr-8 pl-1.5 text-sm data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground [&_svg:not([class*='size-'])]:size-4",
+        'relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+      ),
       this.userClass(),
     ),
   );
@@ -310,7 +318,7 @@ export class ComboboxGroupLabel {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('px-2 py-1.5 text-xs text-muted-foreground', this.userClass()),
+    override('px-2 py-1.5 text-xs text-muted-foreground', this.userClass()),
   );
 }
 
@@ -325,7 +333,7 @@ export class ComboboxEmpty {
   readonly state = inject(ComboboxEmptyPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'hidden w-full justify-center py-2 text-center text-sm text-muted-foreground data-empty:flex',
       this.userClass(),
     ),
@@ -340,7 +348,7 @@ export class ComboboxEmpty {
 export class ComboboxSeparator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('-mx-1 my-1 h-px bg-border', this.userClass()));
+  protected readonly classes = computed(() => override('-mx-1 my-1 h-px bg-border', this.userClass()));
 }
 
 @Directive({
@@ -352,7 +360,7 @@ export class ComboboxChips {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'flex min-h-8 flex-wrap items-center gap-1 rounded-lg border border-input bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-colors duration-motion-effects ease-motion-effects focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-data-[slot=combobox-chip]:px-1 dark:bg-input/30 dark:has-aria-invalid:border-destructive/50 dark:has-aria-invalid:ring-destructive/40',
       this.userClass(),
     ),
@@ -385,9 +393,11 @@ export class ComboboxChip {
   );
 
   protected readonly classes = computed(() =>
-    cn(
-      'flex h-[calc(--spacing(5.25))] w-fit items-center justify-center gap-1 rounded-sm bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-foreground has-data-[slot=combobox-chip-remove]:pr-0',
-      'has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50',
+    override(
+      cn(
+        'flex h-[calc(--spacing(5.25))] w-fit items-center justify-center gap-1 rounded-sm bg-muted px-1.5 text-xs font-medium whitespace-nowrap text-foreground has-data-[slot=combobox-chip-remove]:pr-0',
+        'has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50',
+      ),
       this.userClass(),
     ),
   );
@@ -405,5 +415,5 @@ export class ComboboxChipsInput {
   readonly state = inject(ComboboxInputPrimitive).state;
   protected readonly touch = inject(FormTouch, { optional: true })?.touch;
 
-  protected readonly classes = computed(() => cn('min-w-16 flex-1 outline-none', this.userClass()));
+  protected readonly classes = computed(() => override('min-w-16 flex-1 outline-none', this.userClass()));
 }

@@ -8,7 +8,7 @@ import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { Input as InputPrimitive } from '@ui-sdk/angular/input';
 import { Textarea as TextareaPrimitive } from '@ui-sdk/angular/textarea';
 import { buttonVariants, type ButtonVariant } from '@/components/ui/button/button';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 import { attrs, forkPart, swap, withHost, withoutInput } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
@@ -164,7 +164,7 @@ const buttonParts = ({ variant = 'ghost', size = 'xs', disabled, type, userClass
       'data-disabled': disabled ? '' : null,
     },
     // shadcn renders its Button at the default size and puts the group's size classes on top.
-    classes: cn(buttonVariants({ variant, size: 'default' }), inputGroupButtonVariants({ size }), userClass).split(' '),
+    classes: override(cn(buttonVariants({ variant, size: 'default' }), inputGroupButtonVariants({ size })), userClass).split(' '),
     absent: ['gap-1.5', 'inline-flex', ...(size === 'sm' ? [] : ['h-8', 'px-2.5']), ...(userClass ? ['rounded-lg'] : [])],
   },
 ];

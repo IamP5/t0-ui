@@ -4,7 +4,7 @@
 // its name and is a ui-sdk button part, with data-slot="button".
 // Harm when it breaks: a variant that silently draws as another, so a failure reads as a neutral
 // label, a user class that the badge's own padding overrides, or a linked badge no agent can press.
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { attrs, forkPart, swap, withHost, withoutHostDirective } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
@@ -33,7 +33,7 @@ const parts = ({ variant = 'default', element, userClass }: Inputs): PartContrac
       ? { part: 'BadgeLink', selector: '[t0BadgeLink]', role: 'link', name: 'New', slot: 'button' }
       : { part: 'Badge', selector: '[t0Badge]', slot: 'badge' }),
     attributes: { 'data-variant': variant },
-    classes: cn(badgeVariants({ variant }), userClass).split(' '),
+    classes: override(badgeVariants({ variant }), userClass).split(' '),
     absent: userClass ? ['px-2'] : [],
   },
 ];

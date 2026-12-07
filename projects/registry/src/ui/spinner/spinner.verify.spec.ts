@@ -3,7 +3,7 @@
 // glyph, it stays in the accessibility tree, and a user class wins over the class it replaces.
 // Harm when it breaks: a loading state a screen reader never announces, a spinner that does not
 // turn or cannot be resized, or an empty box where the icon should be.
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 import { attrs, forkPart, withHost, withTemplate } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { checkVariants, type Combination, type PartContract } from '../../../testing/variants';
@@ -31,7 +31,7 @@ const parts = ({ userClass, label }: Inputs): PartContract[] => [
       'aria-hidden': 'false',
       viewBox: '0 0 24 24',
     },
-    classes: cn('size-4 animate-spin', userClass).split(' '),
+    classes: override('size-4 animate-spin', userClass).split(' '),
     absent: userClass ? ['size-4'] : [],
   },
   { part: 'Spinner glyph', selector: 'svg[data-slot="spinner"] > path' },

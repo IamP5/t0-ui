@@ -16,7 +16,7 @@ import {
   AlertDialogTitle as AlertDialogTitlePrimitive,
 } from '@ui-sdk/angular/alert-dialog';
 import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 import { click, clickOutside, explore, press, type Model } from '../../../testing/explore';
 import { COMMON, isHidden, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withoutHostDirective } from '../../../testing/mount';
@@ -160,7 +160,7 @@ const styled = ({ variant: named, size, userClass }: Styled, fallback?: ButtonVa
   const variant = named ?? fallback;
   return {
     attributes: { 'data-variant': variant ?? null, 'data-size': variant ? (size ?? 'default') : null },
-    classes: cn(variant && buttonVariants({ variant, size }), userClass).split(' ').filter(Boolean),
+    classes: override(variant && buttonVariants({ variant, size }), userClass).split(' ').filter(Boolean),
     absent: variant && userClass ? ['px-2', 'px-2.5'] : [],
   };
 };

@@ -284,7 +284,7 @@ function classGroups(source: ts.SourceFile): string[][] {
   };
   const visit = (node: ts.Node) => {
     if (ts.isImportDeclaration(node)) return;
-    if (ts.isCallExpression(node) && ['cn', 'cva'].includes(node.expression.getText())) {
+    if (ts.isCallExpression(node) && ['cn', 'override', 'cva'].includes(node.expression.getText())) {
       const group: string[] = [];
       strings(node, group);
       groups.push(group);

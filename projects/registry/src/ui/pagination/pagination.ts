@@ -3,7 +3,7 @@ import { LucideChevronLeft, LucideChevronRight, LucideEllipsis } from '@lucide/a
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import type { ClassValue } from 'clsx';
 import { buttonVariants, type ButtonSize } from '@/components/ui/button/button';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 
 @Directive({
   selector: 'nav[t0Pagination]',
@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 export class Pagination {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('mx-auto flex w-full justify-center', this.userClass()));
+  protected readonly classes = computed(() => override('mx-auto flex w-full justify-center', this.userClass()));
 }
 
 @Directive({
@@ -22,7 +22,7 @@ export class Pagination {
 export class PaginationContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('flex items-center gap-0.5', this.userClass()));
+  protected readonly classes = computed(() => override('flex items-center gap-0.5', this.userClass()));
 }
 
 @Directive({
@@ -60,7 +60,7 @@ export class PaginationLink {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       this.isActive()
         ? buttonVariants({ variant: 'outline', size: this.size() })
         : buttonVariants({ variant: 'ghost', size: this.size() }),
@@ -99,11 +99,13 @@ export class PaginationPrevious {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
-      this.isActive()
-        ? buttonVariants({ variant: 'outline', size: this.size() })
-        : buttonVariants({ variant: 'ghost', size: this.size() }),
-      'pl-1.5!',
+    override(
+      cn(
+        this.isActive()
+          ? buttonVariants({ variant: 'outline', size: this.size() })
+          : buttonVariants({ variant: 'ghost', size: this.size() }),
+        'pl-1.5!',
+      ),
       this.userClass(),
     ),
   );
@@ -139,11 +141,13 @@ export class PaginationNext {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
-      this.isActive()
-        ? buttonVariants({ variant: 'outline', size: this.size() })
-        : buttonVariants({ variant: 'ghost', size: this.size() }),
-      'pr-1.5!',
+    override(
+      cn(
+        this.isActive()
+          ? buttonVariants({ variant: 'outline', size: this.size() })
+          : buttonVariants({ variant: 'ghost', size: this.size() }),
+        'pr-1.5!',
+      ),
       this.userClass(),
     ),
   );
@@ -159,6 +163,6 @@ export class PaginationEllipsis {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn("flex size-8 items-center justify-center [&_svg:not([class*='size-'])]:size-4", this.userClass()),
+    override("flex size-8 items-center justify-center [&_svg:not([class*='size-'])]:size-4", this.userClass()),
   );
 }
