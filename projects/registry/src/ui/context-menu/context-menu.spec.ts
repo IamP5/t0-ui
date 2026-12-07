@@ -173,6 +173,22 @@ describe('ContextMenu', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
+  it('closes an open submenu on the first press of another item, as ui-sdk does, and runs the item on the next', async () => {
+    const { user, action, area } = await setup();
+    await rightClick(user, area);
+    await user.hover(screen.getByRole('menuitem', { name: 'Arrange' }));
+    expect(await screen.findByRole('menuitem', { name: 'Bring to front' })).toBeInTheDocument();
+
+    const redo = screen.getByRole('menuitem', { name: 'Redo' });
+    await user.click(redo);
+    expect(action).not.toHaveBeenCalled();
+    expect(screen.queryByRole('menuitem', { name: 'Bring to front' })).not.toBeInTheDocument();
+    expect(screen.getByRole('menu', { name: 'Canvas actions' })).toBeInTheDocument();
+
+    await user.click(redo);
+    expect(action).toHaveBeenCalledWith('redo');
+  });
+
   it('leaves the browser menu to a disabled area', async () => {
     const { area } = await setup('tabindex="0" disabled');
     expect(area).toHaveAttribute('data-disabled');

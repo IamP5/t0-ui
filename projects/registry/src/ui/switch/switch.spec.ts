@@ -56,6 +56,15 @@ describe('Switch', () => {
     expect(control.querySelector('[data-slot="switch-thumb"]')).toHaveAttribute('data-checked');
   });
 
+  it('leaves Enter alone, as ui-sdk does: only Space and a click toggle it', async () => {
+    const user = userEvent.setup();
+    await render(`<label>Airplane mode <button t0Switch></button></label>`, { imports: [Switch] });
+    const control = screen.getByRole('switch', { name: 'Airplane mode' });
+    control.focus();
+    await user.keyboard('{Enter}');
+    expect(control).toHaveAttribute('aria-checked', 'false');
+  });
+
   it('moves its thumb with a motion token, not a fixed duration', async () => {
     await render(`<label>Sync <button t0Switch></button></label>`, { imports: [Switch] });
     const thumb = screen.getByRole('switch').querySelector('[data-slot="switch-thumb"]');
