@@ -1,6 +1,6 @@
 {
   "title": "Dropdown Menu",
-  "description": "A list of actions or options that opens from a trigger.",
+  "description": "A list of actions or options that opens from a trigger, with groups, checkbox and radio items, submenus, inset rows and a destructive variant.",
   "legacyPartNames": [
     "MenuLabel"
   ],
@@ -8,6 +8,14 @@
     {
       "shadcn": "`DropdownMenu`, `DropdownMenuItem`",
       "t0": "`t0Menu`, `t0MenuItem`. The item and its file are named dropdown-menu, and the parts keep the ui-sdk Menu names"
+    },
+    {
+      "shadcn": "Text inside `DropdownMenuShortcut`, such as ⌘B",
+      "t0": "`shortcut=\"mod+b\"` on the item and an empty `<span t0MenuShortcut>`. ui-sdk writes the keys for the platform and sets `aria-keyshortcuts`"
+    },
+    {
+      "shadcn": "A highlighted destructive item keeps the text color of text-destructive",
+      "t0": "The same item mixes 20% of the foreground color into its text. On the highlight, shadcn's color measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs"
     }
   ]
 }

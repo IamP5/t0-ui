@@ -46,7 +46,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
         <ng-container t0Menu (action)="last = $event.value">
           <ng-container t0Tooltip>
             <button t0MenuTrigger t0TooltipTrigger variant="outline" class="w-fit">Edit</button>
-            <div t0TooltipContent>Edit actions</div>
+            <div t0TooltipContent>Undo, redo and more</div>
           </ng-container>
           <div t0MenuContent class="w-56">
             <div t0MenuGroup>
@@ -71,7 +71,33 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
                 <div t0MenuItem value="replace">Replace</div>
               </div>
             </ng-container>
-            <div t0MenuItem value="delete" destructive>Delete line</div>
+            <div t0MenuItem value="delete" variant="destructive" data-agent-confirm="Deletes the current line">Delete line</div>
+          </div>
+        </ng-container>
+        <ng-container t0Menu (action)="last = $event.value">
+          <button t0MenuTrigger variant="outline">Inset</button>
+          <div t0MenuContent class="w-52">
+            <div t0MenuGroup>
+              <div t0MenuLabel inset>View</div>
+              <div t0MenuCheckboxItem value="sidebar" inset defaultChecked>Sidebar</div>
+              <div t0MenuItem value="zoom-in" inset>Zoom in</div>
+              <div t0MenuItem value="zoom-out" inset disabled>Zoom out</div>
+            </div>
+            <div t0MenuSeparator></div>
+            <div t0MenuRadioGroup defaultValue="comfortable">
+              <div t0MenuLabel inset>Density</div>
+              <div t0MenuRadioItem value="comfortable" inset>Comfortable</div>
+              <div t0MenuRadioItem value="compact" inset>Compact</div>
+            </div>
+            <div t0MenuSeparator></div>
+            <ng-container t0MenuSub>
+              <div t0MenuSubTrigger inset>More tools</div>
+              <div t0MenuSubContent>
+                <div t0MenuItem value="inspect">Inspect</div>
+                <div t0MenuItem value="reset" variant="destructive">Reset view</div>
+              </div>
+            </ng-container>
+            <div t0MenuItem value="close" variant="destructive" inset>Close window</div>
           </div>
         </ng-container>
         <ng-container t0Menu>
@@ -79,7 +105,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
           <div t0MenuContent align="end">
             <ng-container *t0PopupLazy>
               @for (item of items; track item) {
-                <div t0MenuItem [value]="item">{{ item }}</div>
+                <div t0MenuItem [value]="item" [attr.data-agent-confirm]="item === 'Delete' ? 'Deletes the item' : null">{{ item }}</div>
               }
             </ng-container>
           </div>
