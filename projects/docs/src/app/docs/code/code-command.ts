@@ -33,7 +33,7 @@ import { CodePreferences } from './code-preferences';
         </div>
         <div class="scrollbar-none overflow-x-auto">
           @for (name of managers; track name) {
-            <div t0TabsPanel [value]="name" class="mt-0 px-4 py-3.5">
+            <div t0TabsPanel [value]="name" class="mt-0 px-4 py-3.5 text-[length:inherit]">
               <pre><code class="relative font-mono text-sm leading-none" data-language="bash">{{ commands()[name] }}</code></pre>
             </div>
           }

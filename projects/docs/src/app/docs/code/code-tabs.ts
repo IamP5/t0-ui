@@ -30,7 +30,7 @@ export class CodeTabPanel<Tab extends CodeTabItem> {
       <div
         t0TabsList
         [attr.aria-label]="label()"
-        class="justify-start gap-6 rounded-none bg-transparent px-0 group-data-[orientation=horizontal]/tabs:h-9 *:data-[slot=tabs-indicator]:top-auto *:data-[slot=tabs-indicator]:bottom-0 *:data-[slot=tabs-indicator]:rounded-none *:data-[slot=tabs-indicator]:border-0 *:data-[slot=tabs-indicator]:bg-primary *:data-[slot=tabs-indicator]:shadow-none *:data-[slot=tabs-indicator]:[--motion-indicator-height:2px] *:data-[slot=tabs-indicator]:[--motion-indicator-top:0px] dark:*:data-[slot=tabs-indicator]:bg-primary"
+        class="justify-start gap-6 rounded-none bg-transparent px-0 group-data-[orientation=horizontal]/tabs:h-9 *:data-[slot=tabs-indicator]:top-auto *:data-[slot=tabs-indicator]:bottom-1 *:data-[slot=tabs-indicator]:rounded-none *:data-[slot=tabs-indicator]:border-0 *:data-[slot=tabs-indicator]:bg-primary *:data-[slot=tabs-indicator]:shadow-none *:data-[slot=tabs-indicator]:[--motion-indicator-height:2px] *:data-[slot=tabs-indicator]:[--motion-indicator-top:0px] dark:*:data-[slot=tabs-indicator]:bg-primary"
       >
         @for (tab of tabs(); track tab.value) {
           <button

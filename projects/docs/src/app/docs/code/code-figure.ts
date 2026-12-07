@@ -9,8 +9,8 @@ import type { HighlightedCode } from '../content/types';
 import { CodeLines } from './code-lines';
 import { languageIcon } from './language-icon';
 
-/** Upstream's `[data-rehype-pretty-code-figure]` rule: the box of every code block. */
-export const CODE_FIGURE = cn('not-typeset relative -mx-1 mt-6 overflow-hidden rounded-2xl bg-code text-sm text-code-foreground outline-none');
+/** Upstream's `[data-rehype-pretty-code-figure]` rule: the box of every code block. It sets the font size alone, so the line height comes from the page. */
+export const CODE_FIGURE = cn('not-typeset relative -mx-1 mt-6 overflow-hidden rounded-2xl bg-code text-[length:var(--text-sm)] text-code-foreground outline-none');
 
 /** Upstream's CopyButton, placed in the corner of a figure. */
 export const CODE_COPY_BUTTON = cn('absolute top-3 right-2 z-10 size-7 bg-code hover:opacity-100 focus-visible:opacity-100', CHROME_BUTTON);
@@ -25,7 +25,7 @@ export const CODE_COPY_BUTTON = cn('absolute top-3 right-2 z-10 size-7 bg-code h
       <figcaption
         data-rehype-pretty-code-title
         [attr.data-language]="code().lang"
-        class="flex items-center gap-2 border-b border-border/30 px-4 py-2.5 font-mono text-sm text-code-foreground [&_svg]:size-4 [&_svg]:text-code-foreground [&_svg]:opacity-70"
+        class="flex items-center gap-2 border-b border-border/30 px-4 py-2.5 font-mono text-[length:var(--text-sm)] text-code-foreground [&_svg]:size-4 [&_svg]:text-code-foreground [&_svg]:opacity-70"
       >
         @if (icon(); as icon) {
           <svg [siteIcon]="icon" class="fill-foreground" />
