@@ -26,6 +26,20 @@ describe('componentParts', () => {
       { selector: 'span[t0Badge], a[t0Badge]', className: 'Badge' },
     ]);
   });
+
+  it('leaves out a class the file does not export, and keeps the selector of the exported class after it', () => {
+    const source = `
+      @Directive({ selector: '[t0MenuScope]' })
+      class MenuScope {}
+      @Component({ selector: '[t0Menu]', host: { '[class]': 'classes()' }, template: '<ng-content />' })
+      export class Menu {}
+      @Directive({ selector: '[t0MenuItem]' })
+      export abstract class MenuItem {}`;
+    expect(componentParts(source)).toEqual([
+      { selector: '[t0Menu]', className: 'Menu' },
+      { selector: '[t0MenuItem]', className: 'MenuItem' },
+    ]);
+  });
 });
 
 describe('demoTemplate', () => {
