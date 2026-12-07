@@ -8,11 +8,6 @@
 // component's entry once it is empty. What each line means, per part:
 // verification/class-fidelity/findings/<name>.md, and .claude/skills/verify-component/SKILL.md, "K6".
 export const RECORDED: Readonly<Record<string, readonly string[]>> = {
-  accordion: [
-    "AccordionHeader: t0 writes, shadcn does not: flex",
-    "AccordionTrigger: shadcn writes, t0 does not: flex",
-    "AccordionContent: shadcn writes, t0 does not: data-closed:animate-accordion-up data-open:animate-accordion-down",
-  ],
   'button-group': [
     "ButtonGroupSeparator: t0 writes, shadcn does not: bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:self-stretch data-[orientation=vertical]:w-px shrink-0",
   ],

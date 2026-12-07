@@ -73,12 +73,12 @@ describe('Accordion', () => {
     expect(screen.getByRole('button', { name: 'Shipping' })).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('styles the panel for collapse and lets a user class win', async () => {
+  it('lets a user class win on the trigger and on the item', async () => {
     await render(
       `<div t0Accordion [defaultValue]="['a']">
         <div t0AccordionItem value="a" class="border-b-2">
           <h3 t0AccordionHeader><button t0AccordionTrigger class="py-4">A</button></h3>
-          <div t0AccordionPanel class="text-base">Panel A</div>
+          <div t0AccordionPanel>Panel A</div>
         </div>
       </div>`,
       { imports },
@@ -88,9 +88,26 @@ describe('Accordion', () => {
     expect(trigger).not.toHaveClass('py-2.5');
     expect(trigger).toHaveAttribute('data-open');
     const panel = screen.getByRole('region', { name: 'A' });
-    expect(panel).toHaveClass('motion-collapse', 'overflow-hidden', 'text-base');
-    expect(panel).not.toHaveClass('text-sm');
     expect(panel.closest('[data-slot="accordion-item"]')).toHaveClass('border-b-2');
+  });
+
+  it('puts the content and a bound user class on the element inside the panel, so the panel can collapse to nothing', async () => {
+    await render(
+      `<div t0Accordion [defaultValue]="['a']">
+        <div t0AccordionItem value="a">
+          <h3 t0AccordionHeader><button t0AccordionTrigger>A</button></h3>
+          <div t0AccordionPanel [class]="'pb-6 text-base'">Panel A</div>
+        </div>
+      </div>`,
+      { imports },
+    );
+    const panel = screen.getByRole('region', { name: 'A' });
+    expect(panel).toHaveClass('motion-collapse', 'overflow-hidden', 'text-sm');
+    expect(panel).not.toHaveClass('pb-6', 'text-base');
+    const inner = screen.getByText('Panel A');
+    expect(inner.parentElement).toBe(panel);
+    expect(inner).toHaveClass('pt-0', 'pb-6', 'text-base');
+    expect(inner).not.toHaveClass('pb-2.5');
   });
 
   it('lets an agent find the accordion and open, close and toggle its items by name', async () => {
