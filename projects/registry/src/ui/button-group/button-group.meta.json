@@ -1,0 +1,19 @@
+{
+  "title": "Button Group",
+  "description": "A row or a column of buttons, inputs and text drawn as one joined control.",
+  "classDifferences": [
+    {
+      "shadcn": "`data-horizontal:mx-px data-horizontal:w-auto data-vertical:my-px data-vertical:h-auto` on the separator",
+      "t0": "`data-[orientation=horizontal]:mx-px data-[orientation=horizontal]:w-auto data-[orientation=vertical]:my-px data-[orientation=vertical]:h-auto`",
+      "reason": "The Angular ui-sdk Separator sets `data-orientation` and no `data-horizontal` or `data-vertical` attribute, so shadcn's variants would never match. separator records the same difference"
+    }
+  ],
+  "defaultDifferences": [
+    {
+      "input": "orientation of `t0ButtonGroupSeparator`",
+      "shadcn": "vertical",
+      "t0": "horizontal (ui-sdk default)",
+      "reason": "Parts keep ui-sdk's defaults. Angular has no public way to give a host directive's input another default, so a separator between the buttons of a row takes `orientation=\"vertical\"`."
+    }
+  ]
+}
