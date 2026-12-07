@@ -46,6 +46,12 @@
       "shadcn": "`side=\"end\"`, `align=\"start\"`, `sideOffset` 0 and `alignOffset` -3",
       "t0": "unset (ui-sdk defaults: the submenu opens to the side, with its first item in line with its trigger)",
       "reason": "Parts keep ui-sdk's defaults. Bind the inputs on `t0ContextMenuSubContent` for shadcn's placement."
+    },
+    {
+      "input": "A press on another item while a submenu is open",
+      "shadcn": "ui.shadcn.com's Base UI menu runs the item at once. shadcn's ui-sdk file sets no `delay` or other option on the submenu, so its ui-sdk base keeps the behaviour t0 has",
+      "t0": "While the submenu is still held open, the item under the pointer is not highlighted and the first press only closes the submenu. In Chromium, with the pointer jumped onto Back in the demo, a press at 250 ms only closed the submenu and a press at 300 ms ran the item. A pointer that moves away from the submenu releases it at once (ui-sdk default)",
+      "reason": "Parts keep ui-sdk's defaults, and ui-sdk has no option for this. Its Menu page says \"The menu lets a pointer travel diagonally into the submenu without accidentally choosing an item it passes over.\" The hold is the menu's `safeArea`, a `createSafeArea({ restTimeout })` in the core's `.d.ts`, and neither the menu nor the submenu takes `restTimeout`. `delay` is only the wait before a submenu opens. context-menu.spec.ts pins the first press."
     }
   ]
 }
