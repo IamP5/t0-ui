@@ -64,3 +64,7 @@ Only the orchestrator of a port edits `package.json`, `pnpm-lock.yaml`, `tsconfi
 | `@/lib/*` | `projects/registry/src/lib/*` |
 
 Import a chart part from its own path, such as `@unovis/ts/components/line`, and load `shiki` and chart code lazily. The root `@unovis/ts` entry pulls in map and graph code, and the docs build fails when the initial bundle passes 1 MB.
+
+## Initial bundle
+
+`scripts/initial-chunk.test.ts` builds the docs app inside `pnpm test` and fails when a file under `projects/registry/src/ui/` or `projects/docs/src/app/examples/` ships in the initial script. The shell's own components are listed in `ALLOWED` in `scripts/initial-chunk.ts`, each with a reason. Load anything else with `loadComponent`, a dynamic `import()` or a `@defer` block. `pnpm exec tsx scripts/initial-chunk.ts` runs the check alone and prints the import chain of each leak. Import from `packages/theme/src/<file>` in code the shell loads eagerly, because the `@t0/theme` barrel adds 57 kB.
