@@ -48,6 +48,12 @@
       "shadcn": "`alignOffset` -3",
       "t0": "unset (ui-sdk default: the first item of the submenu lines up with its trigger)",
       "reason": "Parts keep ui-sdk's defaults. Angular has no public way to give a host directive's input another default, so a consumer who wants shadcn's placement binds `alignOffset` on `t0MenuSubContent`. The other placement inputs shadcn passes equal ui-sdk's defaults, measured in jsdom: the menu opens on `side` bottom, `align` start, `sideOffset` 4 and `alignOffset` 0, and the submenu on the end side, `align` start and `sideOffset` 0."
+    },
+    {
+      "input": "A press on another item while a submenu is open",
+      "shadcn": "ui.shadcn.com's Base UI menu runs the item at once. shadcn's ui-sdk file sets no `delay` or other option on the submenu, so its ui-sdk base keeps the behaviour t0 has",
+      "t0": "While the submenu is still held open, the item under the pointer is not highlighted and the first press only closes the submenu. In Chromium, with the pointer jumped onto Profile in the demo, a press at 250 ms only closed the submenu and a press at 300 ms ran the item. A pointer that moves away from the submenu releases it at once (ui-sdk default)",
+      "reason": "Parts keep ui-sdk's defaults, and ui-sdk has no option for this. Its Menu page says \"The menu lets a pointer travel diagonally into the submenu without accidentally choosing an item it passes over.\" The hold is the menu's `safeArea`, a `createSafeArea({ restTimeout })` in the core's `.d.ts`, and neither the menu nor the submenu takes `restTimeout`. `delay` is only the wait before a submenu opens. dropdown-menu.spec.ts pins the first press."
     }
   ]
 }

@@ -174,6 +174,22 @@ describe('Menu', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
+  it('closes an open submenu on the first press of another item, as ui-sdk does, and runs the item on the next', async () => {
+    const { user, action, trigger } = await setup();
+    await user.click(trigger);
+    await user.hover(screen.getByRole('menuitem', { name: 'Find' }));
+    expect(await screen.findByRole('menuitem', { name: 'Find in file' })).toBeInTheDocument();
+
+    const undo = screen.getByRole('menuitem', { name: /Undo/ });
+    await user.click(undo);
+    expect(action).not.toHaveBeenCalled();
+    expect(screen.queryByRole('menuitem', { name: 'Find in file' })).not.toBeInTheDocument();
+    expect(screen.getByRole('menu', { name: 'Edit' })).toBeInTheDocument();
+
+    await user.click(undo);
+    expect(action).toHaveBeenCalledWith('undo');
+  });
+
   it('styles its trigger as a button and lets a user class win on content and items', async () => {
     const user = userEvent.setup();
     await render(
