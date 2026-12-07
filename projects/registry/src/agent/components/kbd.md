@@ -1,0 +1,1 @@
+Put `t0Kbd` and `t0KbdGroup` on a `<kbd>` element. On any other element they do nothing. A key takes no pointer events, so it does not block a click on the button around it. Inside `t0TooltipContent` a key takes the tooltip's colors by itself. Write a separator such as `+` in a `<span>` between the keys of a group.
