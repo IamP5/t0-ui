@@ -2,18 +2,7 @@ import type { Allow, Mutation } from '../model';
 
 const FILE = 'projects/registry/src/ui/attachment/attachment.ts';
 
-const SHIMMER =
-  "shadcn's class for the title of an attachment that is uploading or processing. The `shimmer` utility is not in this repo's stylesheets yet, so the token compiles to nothing until it is added. Remove this entry then.";
-
-export const allow: readonly Allow[] = [
-  { file: FILE, token: 'group-data-[state=processing]/attachment:shimmer', why: SHIMMER },
-  { file: FILE, token: 'group-data-[state=uploading]/attachment:shimmer', why: SHIMMER },
-  {
-    file: FILE,
-    token: 'scroll-fade-x',
-    why: "shadcn's class that fades the two ends of a scrolling AttachmentGroup. The `scroll-fade-x` utility is not in this repo's stylesheets yet, so the token compiles to nothing until it is added. Remove this entry then.",
-  },
-];
+export const allow: readonly Allow[] = [];
 
 export const mutations: readonly Mutation[] = [
   {

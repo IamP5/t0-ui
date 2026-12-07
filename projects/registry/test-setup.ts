@@ -1,5 +1,7 @@
 import '@testing-library/jest-dom/vitest';
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
+
+import { removeAnnouncers } from './testing/announcers';
 
 // A K4 search or a first render can pass the 5s default when other suites run beside this one.
 vi.setConfig({ testTimeout: 30_000 });
@@ -28,3 +30,6 @@ document.head.append(
     textContent: '[popover] { display: block !important }',
   }),
 );
+
+// A test that renders without `mount`, such as one that uses Testing Library, leaves them too.
+afterEach(() => removeAnnouncers());

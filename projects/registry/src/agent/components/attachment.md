@@ -4,4 +4,4 @@ Put `t0Attachment` on a `<div>`. `state` is `idle`, `uploading`, `processing`, `
 
 `t0AttachmentTrigger` makes the whole attachment one control. Write it last inside `t0Attachment`, on an empty `<button>` or `<a href>`, and name it with `aria-label`. It covers the attachment, and the actions stay above it. Both parts take `disabled`, emit `(action)` as `t0Button` does, and carry `data-slot="button"`. Only an attachment with a trigger turns muted under the pointer.
 
-The `shimmer` and `scroll-fade-x` classes that shadcn writes on the title and on the group draw nothing until the app's stylesheet defines these two utilities.
+The title shimmers while `state` is `uploading` or `processing`, and a group that scrolls fades at its two ends. Both effects come from the `shimmer` and `scroll-fade-x` utilities of `src/styles/motion.css`.

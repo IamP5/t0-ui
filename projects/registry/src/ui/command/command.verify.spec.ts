@@ -88,7 +88,7 @@ const listParts = ({ heading, disabled = false, shortcut, userClass }: ListInput
     role: 'listbox',
     name: 'Search commands',
     slot: 'command-list',
-    classes: ['max-h-72', 'scroll-py-1', 'overflow-x-hidden', 'overflow-y-auto', 'outline-none', '[scrollbar-width:none]', ...(userClass ? [userClass] : [])],
+    classes: ['max-h-72', 'scroll-py-1', 'overflow-x-hidden', 'overflow-y-auto', 'outline-none', 'no-scrollbar', ...(userClass ? [userClass] : [])],
   },
   {
     part: 'CommandEmpty',

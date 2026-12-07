@@ -27,7 +27,7 @@ describe('motion.css compiled by Tailwind', () => {
 
   beforeAll(() => {
     dir = mkdtempSync(join(tmpdir(), 't0-motion-'));
-    const probe = [...utilities, 'animate-caret-blink', 'ease-motion-standard', 'ease-motion-spring-bouncy', 'duration-motion-fast', 'transition-colors'];
+    const probe = [...utilities, 'animate-caret-blink', 'shimmer', 'scroll-fade-x', 'scroll-fade-y', 'no-scrollbar', 'ease-motion-standard', 'ease-motion-spring-bouncy', 'duration-motion-fast', 'transition-colors'];
     writeFileSync(join(dir, 'probe.html'), `<div class="${probe.join(' ')}"></div>`);
     writeFileSync(join(dir, 'motion.css'), compileMotion());
     writeFileSync(
@@ -71,6 +71,35 @@ describe('motion.css compiled by Tailwind', () => {
     const frames = ruleBody(out, '@keyframes caret-blink').replace(/\s+/g, ' ');
     expect(frames).toContain('0%, 70%, 100% { opacity: 1; }');
     expect(frames).toContain('20%, 50% { opacity: 0; }');
+  });
+
+  it('sweeps a shimmer as the shadcn package does, at the speed of the motion level, and not at all under reduced motion', () => {
+    const body = ruleBody(out, '.shimmer');
+    expect(body).toContain('animation: tw-shimmer calc(var(--shimmer-duration, 2s) * var(--motion-speed) * var(--motion-movement)) linear infinite');
+    expect(body).toContain('background-clip: text');
+    expect(body).toContain('-webkit-text-fill-color: var(--shimmer-text-fill, transparent)');
+    const frames = ruleBody(out, '@keyframes tw-shimmer').replace(/\s+/g, ' ');
+    expect(frames).toContain('from { background-position: 100% 0; }');
+    expect(frames).toContain('to { background-position: 0 0; }');
+  });
+
+  it.each([
+    ['scroll-fade-x', 'inline', 's', 'e'],
+    ['scroll-fade-y', 'y', 't', 'b'],
+  ])('fades the two ends of a scroller with %s, on a scroll timeline', (name, axis, start, end) => {
+    const body = ruleBody(out, `.${name}`);
+    expect(body).toMatch(/mask-image: var\(--scroll-fade-mask, var\(--_motion-scroll-fade-(inline|block)\)\)/);
+    expect(body).toContain(`animation: scroll-fade-reveal-${start} 1ms ease-in-out, scroll-fade-reveal-${end} 1ms ease-in-out`);
+    expect(body).toContain(`animation-timeline: scroll(self ${axis}), scroll(self ${axis})`);
+    expect(ruleBody(out, `@keyframes scroll-fade-reveal-${start}`).replace(/\s+/g, ' ')).toContain(`from { --_motion-scroll-fade-${start}: 0px; }`);
+    expect(ruleBody(out, `@keyframes scroll-fade-reveal-${end}`).replace(/\s+/g, ' ')).toContain(`to { --_motion-scroll-fade-${end}: 0px; }`);
+  });
+
+  it('hides the scrollbar of a scroller with no-scrollbar, as the shadcn package does', () => {
+    const body = ruleBody(out, '.no-scrollbar').replace(/\s+/g, ' ');
+    expect(body).toContain('-ms-overflow-style: none;');
+    expect(body).toContain('scrollbar-width: none;');
+    expect(body).toContain('&::-webkit-scrollbar { display: none; }');
   });
 
   it('maps tokens into Tailwind ease and duration utilities', () => {

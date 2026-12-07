@@ -17,12 +17,6 @@
   ],
   "classDifferences": [
     {
-      "part": "CommandList",
-      "shadcn": ["no-scrollbar"],
-      "t0": ["[-ms-overflow-style:none]", "[scrollbar-width:none]", "[&::-webkit-scrollbar]:hidden"],
-      "reason": "`no-scrollbar` is a utility that shadcn's own app stylesheet defines, and the registry's stylesheets do not have it, so K2 reports the token as one that compiles to nothing. These three tokens write the declarations of that utility."
-    },
-    {
       "part": "CommandDialog",
       "shadcn": [],
       "t0": ["contents"],
