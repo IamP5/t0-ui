@@ -71,6 +71,17 @@ const SIDEBARS = [
 
 const TITLES = SIDEBARS.flatMap((sidebar) => sidebar.groups.flatMap((group) => group.items.map(([title]) => title)));
 
+// Each of these titles repeats a control of another card in the preview block, so its button
+// keeps the title as its text and takes a name that starts with it.
+const NAMES: Partial<Record<string, string>> = {
+  Transactions: 'Open Transactions',
+  Goals: 'Open Goals',
+  Billing: 'Open Billing',
+  Notifications: 'Open Notifications',
+  Security: 'Open Security',
+};
+const nameOf = (title: string) => NAMES[title] ?? title;
+
 const text = (element: Element | null | undefined) => element?.textContent?.replace(/\s+/g, ' ').trim();
 
 /** What each card draws: its sidebar's name, then each group's label with its buttons and their icons. */
@@ -141,13 +152,16 @@ describe('SidebarNav', () => {
     expect(ready.failures).toEqual([]);
     expect([ready.entries, ready.probes]).toEqual([18, 18]);
     expect(agentEntries(bridge.agent).map((entry) => [entry.component, entry.label])).toEqual(
-      TITLES.map((title) => ['button', title]),
+      TITLES.map((title) => ['button', nameOf(title)]),
     );
+    for (const [title, name] of Object.entries(NAMES)) {
+      expect(screen.getByRole('button', { name })).toHaveTextContent(new RegExp(`^${title}$`));
+    }
   });
 
-  it.for(TITLES)('lets an agent press %s by its text, and the active items stay', async (title) => {
+  it.for(TITLES.map(nameOf))('lets an agent press %s by its name, and the active items stay', async (name) => {
     const { fixture } = await render(SidebarNav);
-    const result = await act(fixture, { ref: title, action: 'press' });
+    const result = await act(fixture, { ref: name, action: 'press' });
     expect(result.ok, result.error?.message).toBe(true);
     expect(activeItems()).toEqual(['Dashboard', 'Billing']);
   });

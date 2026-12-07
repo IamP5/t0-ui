@@ -15,7 +15,7 @@ describe('ReceivingMethod', () => {
     await render(ReceivingMethod);
     expect(screen.getByText('Payout Preferences')).toBeVisible();
     expect(screen.getByText('Receiving Method', { selector: '[data-slot="card-title"]' })).toBeVisible();
-    const close = screen.getByRole('button', { name: 'Close' });
+    const close = screen.getByRole('button', { name: 'Close receiving method' });
     expect([close.getAttribute('data-variant'), close.getAttribute('data-size')]).toEqual(['ghost', 'icon-sm']);
     expect(close.querySelector('svg.lucide-x')).toHaveAttribute('aria-hidden', 'true');
 
@@ -39,7 +39,7 @@ describe('ReceivingMethod', () => {
     expect(ready.failures).toEqual([]);
     expect([ready.entries, ready.probes]).toEqual([5, 6]);
     expect(agentEntries(bridge.agent).map((entry) => [entry.component, entry.label, entry['value']])).toEqual([
-      ['button', 'Close', undefined],
+      ['button', 'Close receiving method', undefined],
       ['input', 'Account Holder Name', 'Synthetic Horizons Music LLC'],
       ['radio', 'Receiving Method', 'bank'],
       ['input', 'IBAN / Account Number', ''],
@@ -95,7 +95,7 @@ describe('ReceivingMethod', () => {
 
   it('lets an agent press Close, and refuses to press the disabled save', async () => {
     await render(ReceivingMethod);
-    expect((await bridge.agent.act({ steps: [{ ref: 'Close', action: 'press' }] })).ok).toBe(true);
+    expect((await bridge.agent.act({ steps: [{ ref: 'Close receiving method', action: 'press' }] })).ok).toBe(true);
     expect((await bridge.agent.act({ steps: [{ ref: 'Save Payout Settings', action: 'press' }] })).ok).toBe(false);
   });
 });

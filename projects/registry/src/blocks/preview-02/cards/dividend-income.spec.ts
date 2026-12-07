@@ -75,8 +75,8 @@ describe('DividendIncome', () => {
     await render();
     const entries = agentEntries(bridge.agent);
     expect(unnamedEntries(entries)).toEqual([]);
-    expect(entries.map((entry) => entry.label)).toEqual(['Close']);
-    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+    expect(entries.map((entry) => entry.label)).toEqual(['Close dividend income']);
+    expect(screen.getByRole('button', { name: 'Close dividend income' })).toBeInTheDocument();
   });
 
   it('is agent-ready', async () => {
@@ -86,9 +86,9 @@ describe('DividendIncome', () => {
     expect([ready.entries, ready.probes]).toEqual([1, 1]);
   });
 
-  it('lets an agent press Close', async () => {
+  it('lets an agent press Close dividend income', async () => {
     await render();
-    const result = await bridge.agent.act({ steps: [{ ref: 'Close', action: 'press' }] });
+    const result = await bridge.agent.act({ steps: [{ ref: 'Close dividend income', action: 'press' }] });
     expect(result.ok, result.error?.message).toBe(true);
   });
 

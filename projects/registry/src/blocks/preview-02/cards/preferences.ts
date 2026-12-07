@@ -69,7 +69,7 @@ const CURRENCIES = [
         <div t0CardTitle>Preferences</div>
         <div t0CardDescription>Manage your account settings and notifications.</div>
         <div t0CardAction>
-          <button t0Button variant="ghost" size="icon-sm" class="bg-muted" aria-label="Close">
+          <button t0Button variant="ghost" size="icon-sm" class="bg-muted" aria-label="Close preferences">
             <svg lucideX />
           </button>
         </div>
@@ -111,7 +111,7 @@ const CURRENCIES = [
       </div>
       <div t0CardFooter>
         <button t0Button variant="outline">Reset</button>
-        <button t0Button class="ml-auto">Save Preferences</button>
+        <button t0Button class="ml-auto" aria-label="Save Preferences for account">Save Preferences</button>
       </div>
     </div>
   `,

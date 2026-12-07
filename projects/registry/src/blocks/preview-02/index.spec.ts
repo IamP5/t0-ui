@@ -103,18 +103,6 @@ const CARD_SELECTORS = Object.keys(CARDS)
   .map((name) => `t0-${name}`)
   .join(', ');
 
-// Each card is agent-ready on its own. Side by side, these names repeat across cards, so a step
-// that sends one reaches more than one control. Renaming is the cards' work, not the index's.
-const COLLISIONS = [
-  '"Close" names 5 components when a step sends press: button "Close", button "Close", button "Close", button "Close", button "Close".',
-  '"Cancel" names 2 components when a step sends press: button "Cancel", button "Cancel".',
-  '"Save Preferences" names 2 components when a step sends press: button "Save Preferences", button "Save Preferences".',
-  '"Transactions" names 2 components when a step sends press: button "Recurring card payments Manage your repeated card transactions.", button "Transactions".',
-  '"Goals" names 2 components when a step sends press: accordion "Goals questions", button "Goals", tabs "Question topic".',
-  '"Billing" names 2 components when a step sends press: accordion "Billing questions", button "Billing", tabs "Question topic".',
-  '"Notifications" names 2 components when a step sends press: button "Notifications", switch "Email Notifications".',
-  '"Security" names 3 components when a step sends press: button "Security", button "Update Security", checkbox "Security alerts".',
-].map((failure) => `preview-02: ${failure}`);
 
 let fixture: ComponentFixture<unknown>;
 
@@ -164,10 +152,11 @@ describe('Preview02', () => {
     for (const plot of plots) expect(plot.querySelector('svg path, svg rect'), plot.getAttribute('aria-label') ?? '').not.toBeNull();
   });
 
-  it('K5: fails on the whole block only where a name repeats across cards', { timeout: TIMEOUT_MS }, async () => {
+  // Side by side, a name of one card must not hold every word of a name of another card.
+  it('K5: is agent-ready as a whole, each name meaning one control across the 33 cards', { timeout: TIMEOUT_MS }, async () => {
     await render(Preview02);
     const ready = await checkAgentReady(bridge, fixture, 'preview-02');
-    expect(ready.failures).toEqual(COLLISIONS);
+    expect(ready.failures).toEqual([]);
     expect([ready.entries, ready.probes]).toEqual([119, 176]);
   });
 

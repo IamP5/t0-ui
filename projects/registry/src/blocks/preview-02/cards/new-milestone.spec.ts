@@ -17,7 +17,8 @@ describe('NewMilestone', () => {
     expect(field('Target Amount')).toHaveValue('$15,000');
     expect(field('Target Date')).toHaveValue('Dec 2025');
     expect(screen.getByRole('button', { name: 'Create Goal' })).toHaveAttribute('data-variant', 'default');
-    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveAttribute('data-variant', 'outline');
+    expect(screen.getByRole('button', { name: 'Cancel new milestone' })).toHaveAttribute('data-variant', 'outline');
+    expect(screen.getByRole('button', { name: 'Cancel new milestone' })).toHaveTextContent(/^Cancel$/);
   });
 
   it('is agent-ready', async () => {
@@ -30,7 +31,7 @@ describe('NewMilestone', () => {
       ['input', 'Target Amount', '$15,000'],
       ['input', 'Target Date', 'Dec 2025'],
       ['button', 'Create Goal', undefined],
-      ['button', 'Cancel', undefined],
+      ['button', 'Cancel new milestone', undefined],
     ]);
   });
 
@@ -56,7 +57,7 @@ describe('NewMilestone', () => {
     expect(field(name)).toHaveValue(`typed ${name}`);
   });
 
-  it.for(['Create Goal', 'Cancel'])('lets an agent press %s by its text, and the fields keep their values', async (label) => {
+  it.for(['Create Goal', 'Cancel new milestone'])('lets an agent press %s by its name, and the fields keep their values', async (label) => {
     await render(NewMilestone);
     const result = await bridge.agent.act({ steps: [{ ref: label, action: 'press' }] });
     expect(result.ok, result.error?.message).toBe(true);

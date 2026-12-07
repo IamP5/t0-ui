@@ -62,7 +62,7 @@ const CURRENCIES = [
         <div t0CardTitle>Payout Threshold</div>
         <div t0CardDescription>Set the minimum balance required before a payout is triggered.</div>
         <div t0CardAction>
-          <button t0Button variant="ghost" size="icon-sm" class="bg-muted" aria-label="Close">
+          <button t0Button variant="ghost" size="icon-sm" class="bg-muted" aria-label="Close payout threshold">
             <svg lucideX />
           </button>
         </div>

@@ -73,7 +73,7 @@ const accountName = (accounts: typeof FROM_ACCOUNTS, value: string | null) =>
         <div t0CardTitle>Transfer Funds</div>
         <div t0CardDescription>Move money between your connected accounts.</div>
         <div t0CardAction>
-          <button t0Button variant="ghost" size="icon-sm" class="bg-muted" aria-label="Close">
+          <button t0Button variant="ghost" size="icon-sm" class="bg-muted" aria-label="Close transfer funds">
             <svg lucideX />
           </button>
         </div>

@@ -18,7 +18,7 @@ describe('TransferFunds', () => {
     const { container } = await render(TransferFunds);
     expect(screen.getByText('Transfer Funds')).toBeVisible();
     expect(screen.getByText('Move money between your connected accounts.')).toBeVisible();
-    const close = screen.getByRole('button', { name: 'Close' });
+    const close = screen.getByRole('button', { name: 'Close transfer funds' });
     expect([close.getAttribute('data-variant'), close.getAttribute('data-size')]).toEqual(['ghost', 'icon-sm']);
     expect(close.querySelector('svg.lucide-x')).toHaveAttribute('aria-hidden', 'true');
 
@@ -46,7 +46,7 @@ describe('TransferFunds', () => {
     expect(ready.failures).toEqual([]);
     expect([ready.entries, ready.probes]).toEqual([5, 12]);
     expect(agentEntries(bridge.agent).map((entry) => [entry.component, entry.label, entry['value'], entry['confirm']])).toEqual([
-      ['button', 'Close', undefined, undefined],
+      ['button', 'Close transfer funds', undefined, undefined],
       ['input', 'Amount to Transfer', '1,200.00', undefined],
       ['select', 'From Account', 'checking', undefined],
       ['select', 'To Account', 'savings', undefined],
@@ -111,7 +111,7 @@ describe('TransferFunds', () => {
     expect(from()).toHaveTextContent('Business (··7731) — $8,920.00');
   });
 
-  it.for(['Close', 'Confirm Transfer'])('lets an agent press %s by its name once allowed', async (label) => {
+  it.for(['Close transfer funds', 'Confirm Transfer'])('lets an agent press %s by its name once allowed', async (label) => {
     await render(TransferFunds);
     const result = await bridge.agent.act({ steps: [{ ref: label, action: 'press' }] });
     expect(result.ok, result.error?.message).toBe(true);
