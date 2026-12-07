@@ -43,18 +43,61 @@ describe('Textarea', () => {
     expect(box).not.toHaveClass('min-h-16');
   });
 
-  it('lets an agent find and fill it by name', async () => {
-    await render(`<label>Feedback <textarea t0Textarea></textarea></label>`, { imports: [Textarea] });
+  it('emits submit on the shortcut and leaves a plain Enter to add a line', async () => {
+    const user = userEvent.setup();
+    const submit = vi.fn();
+    await render(
+      `<textarea t0Textarea aria-label="Reply" submitShortcut="mod+enter" (submit)="submit($event.value)"></textarea>`,
+      { imports: [Textarea], componentProperties: { submit } },
+    );
+    const box = screen.getByRole('textbox', { name: 'Reply' });
+    await user.click(box);
+    await user.keyboard('Hi{Enter}');
+    expect(submit).not.toHaveBeenCalled();
+    expect(box).toHaveValue('Hi\n');
+    await user.keyboard('{Control>}{Enter}{/Control}');
+    expect(submit).toHaveBeenCalledExactlyOnceWith('Hi\n');
+  });
+
+  it('keeps its text when a change is cancelled', async () => {
+    const user = userEvent.setup();
+    const refuse = (change: { cancel(): void }) => change.cancel();
+    await render(
+      `<textarea t0Textarea aria-label="Locked" defaultValue="Kept" (beforeValueChange)="refuse($event)"></textarea>`,
+      { imports: [Textarea], componentProperties: { refuse } },
+    );
+    const box = screen.getByRole('textbox', { name: 'Locked' });
+    await user.type(box, '!');
+    expect(box).toHaveValue('Kept');
+  });
+
+  it('lets an agent find, fill and clear it by name', async () => {
+    const change = vi.fn();
+    await render(`<label>Feedback <textarea t0Textarea (valueChange)="change($event)"></textarea></label>`, {
+      imports: [Textarea],
+      componentProperties: { change },
+    });
     const entries = agent
       .snapshot()
       .filter((entry) => !entry.offPage && !summaries.includes(entry.component));
     for (const entry of entries) {
       expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy();
     }
-    const result = await agent.act({
-      steps: [{ ref: 'Feedback', action: 'setValue', args: ['Great'] }],
+    const feedback = entries.find((entry) => entry.label === 'Feedback');
+    expect(feedback, 'Feedback is missing from the snapshot').toMatchObject({
+      component: 'textarea',
+      actions: ['setValue', 'clear'],
     });
-    expect(result.ok, result.error?.message).toBe(true);
-    expect(screen.getByRole('textbox', { name: 'Feedback' })).toHaveValue('Great');
+    const box = screen.getByRole('textbox', { name: 'Feedback' });
+
+    const filled = await agent.act({ steps: [{ ref: 'Feedback', action: 'setValue', args: ['Great'] }] });
+    expect(filled.ok, filled.error?.message).toBe(true);
+    expect(box).toHaveValue('Great');
+    expect(change).toHaveBeenLastCalledWith('Great');
+
+    const cleared = await agent.act({ steps: [{ ref: 'Feedback', action: 'clear' }] });
+    expect(cleared.ok, cleared.error?.message).toBe(true);
+    expect(box).toHaveValue('');
+    expect(change).toHaveBeenLastCalledWith('');
   });
 });
