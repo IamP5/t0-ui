@@ -1,7 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { Button } from '@ui-sdk/angular/button';
 import { Axis } from '@unovis/ts/components/axis';
-import { Crosshair } from '@unovis/ts/components/crosshair';
 import { GroupedBar } from '@unovis/ts/components/grouped-bar';
 import { XYContainer } from '@unovis/ts/containers/xy-container';
 import {
@@ -11,7 +10,14 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card/card';
-import { ChartContainer, type ChartConfig, type ChartFactory } from '@/components/ui/chart/chart';
+import {
+  ChartContainer,
+  ChartCrosshair,
+  chartBands,
+  chartTicks,
+  type ChartConfig,
+  type ChartFactory,
+} from '@/components/ui/chart/chart';
 
 interface Row {
   date: string;
@@ -134,12 +140,23 @@ export class ChartDemo {
     const key = this.active();
     const color = 'var(--color-' + key + ')';
     const long = this.long;
+    const bands = chartBands(chartData.length);
+    const yTicks = chartTicks(0, Math.max(...chartData.map((row) => row[key])));
     return (element, chart) =>
       new XYContainer<Row>(
         element,
         {
           margin: { left: 12, right: 12 },
-          components: [new GroupedBar<Row>({ x: (_, index) => index, y: [(row) => row[key]], color })],
+          xDomain: bands.xDomain,
+          yDomain: [0, yTicks.at(-1)],
+          components: [
+            new GroupedBar<Row>({
+              x: (_, index) => index,
+              y: [(row) => row[key]],
+              color,
+              groupPadding: bands.groupPadding,
+            }),
+          ],
           xAxis: new Axis<Row>({
             type: 'x',
             gridLine: false,
@@ -151,8 +168,14 @@ export class ChartDemo {
               return row ? day(row.date, { month: 'short', day: 'numeric' }) : '';
             },
           }),
-          yAxis: new Axis<Row>({ type: 'y', domainLine: false, tickLine: false, tickFormat: () => '' }),
-          crosshair: new Crosshair<Row>({
+          yAxis: new Axis<Row>({
+            type: 'y',
+            domainLine: false,
+            tickLine: false,
+            tickValues: yTicks,
+            tickFormat: () => '',
+          }),
+          crosshair: new ChartCrosshair<Row>({
             color,
             template(row) {
               return chart.tooltipContent({

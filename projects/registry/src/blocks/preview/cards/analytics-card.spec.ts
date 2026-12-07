@@ -95,4 +95,13 @@ describe('AnalyticsCard', () => {
     expect(await hoverCircleColors(plot)).toEqual(['var(--color-visitors)']);
     expect(plot.style.getPropertyValue('--vis-crosshair-line-stroke-color')).toBe('transparent');
   });
+
+  // Recharts ends the axis at a round tick above the data: 320 for a largest month of 305.
+  it('leaves the room of a round top tick above the highest point', async () => {
+    const card = await render();
+    const ys = () =>
+      [...(marks(card)[0]?.getAttribute('d') ?? '').matchAll(/[\d.]+,([\d.]+)/g)].map((pair) => Number(pair[1]));
+    // February is the highest point, and the largest y of the path is the axis. Unovis keeps up to 1px for the line.
+    await waitFor(() => expect(1 - ys()[1] / Math.max(...ys())).toBeCloseTo(305 / 320, 2));
+  });
 });

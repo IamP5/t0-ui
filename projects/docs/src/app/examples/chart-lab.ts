@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { LucideMonitor, LucideSmartphone } from '@lucide/angular';
 import { Area } from '@unovis/ts/components/area';
 import { Axis } from '@unovis/ts/components/axis';
-import { Crosshair } from '@unovis/ts/components/crosshair';
 import { Donut } from '@unovis/ts/components/donut';
 import { GroupedBar } from '@unovis/ts/components/grouped-bar';
 import { Line } from '@unovis/ts/components/line';
@@ -19,9 +18,12 @@ import {
 } from '@/components/ui/card/card';
 import {
   ChartContainer,
+  ChartCrosshair,
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
+  chartBands,
+  chartTicks,
   type ChartConfig,
   type ChartContext,
   type ChartFactory,
@@ -88,6 +90,8 @@ const keys: readonly Series[] = ['desktop', 'mobile'];
 const colors = keys.map((key) => 'var(--color-' + key + ')');
 const x = (_: Month, index: number) => index;
 const y = keys.map((key) => (row: Month) => row[key]);
+const bands = chartBands(months.length);
+const yTicks = chartTicks(0, Math.max(...months.flatMap((row) => [row.desktop, row.mobile])));
 
 const seriesPayload = (row?: Month): ChartPayloadItem[] =>
   keys.map((key) => ({
@@ -118,7 +122,7 @@ const axes = () => ({
 });
 
 const crosshair = (chart: ChartContext, indicator: ChartIndicator, bars = false) =>
-  new Crosshair<Month>({
+  new ChartCrosshair<Month>({
     ...(bars ? { getCircles: () => [] } : { color: colors }),
     template: (row) =>
       chart.tooltipContent({ indicator, label: row.month, payload: seriesPayload(row) }),
@@ -141,12 +145,45 @@ const mini: ChartFactory = (element, chart) =>
     element,
     {
       margin: { top: 0, right: 0, bottom: 0, left: 0 },
+      xDomain: bands.xDomain,
+      yDomain: [0, yTicks.at(-1)],
       components: [
-        new GroupedBar<Month>({ x, y: (row) => row.desktop, color: 'var(--color-desktop)', roundedCorners: 3 }),
+        new GroupedBar<Month>({
+          x,
+          y: (row) => row.desktop,
+          color: 'var(--color-desktop)',
+          roundedCorners: 3,
+          groupPadding: bands.groupPadding,
+        }),
       ],
-      crosshair: new Crosshair<Month>({
+      crosshair: new ChartCrosshair<Month>({
         getCircles: () => [],
         template: (row) => chart.tooltipContent({ hideLabel: true, payload: seriesPayload(row).slice(0, 1) }),
+      }),
+    },
+    months,
+  );
+
+const wide: ChartFactory = (element, chart) =>
+  new XYContainer<Month>(
+    element,
+    {
+      yDomain: [0, yTicks.at(-1)],
+      components: [
+        new Area<Month>({
+          x,
+          y: (row) => row.desktop,
+          color: 'var(--color-desktop)',
+          curveType: CurveType.Linear,
+          opacity: 0.4,
+          line: true,
+          lineColor: 'var(--color-desktop)',
+        }),
+      ],
+      crosshair: new ChartCrosshair<Month>({
+        color: 'var(--color-desktop)',
+        template: (row) =>
+          chart.tooltipContent({ indicator: 'line', hideLabel: true, payload: seriesPayload(row).slice(0, 1) }),
       }),
     },
     months,
@@ -207,7 +244,8 @@ const kinds: readonly Kind[] = [
   },
   {
     title: 'Bar chart',
-    description: 'Two grouped series, the legend above, no cursor line and no circle on a hovered bar',
+    description:
+      'Two grouped series laid out by chartBands under the ticks of chartTicks, the legend above, no cursor line and no circle on a hovered bar',
     label: 'Bar chart of desktop and mobile visitors, January to June',
     config: seriesConfig,
     legend: seriesPayload(),
@@ -221,8 +259,17 @@ const kinds: readonly Kind[] = [
         element,
         {
           ...axes(),
+          xDomain: bands.xDomain,
+          yDomain: [0, yTicks.at(-1)],
+          yAxis: new Axis<Month>({
+            type: 'y',
+            domainLine: false,
+            tickLine: false,
+            tickValues: yTicks,
+            tickFormat: () => '',
+          }),
           components: [
-            new GroupedBar<Month>({ x, y, color: colors, roundedCorners: 4, groupPadding: 0.2 }),
+            new GroupedBar<Month>({ x, y, color: colors, roundedCorners: 4, groupPadding: bands.groupPadding }),
           ],
           crosshair: crosshair(chart, 'dashed', true),
         },
@@ -416,6 +463,42 @@ const switches = [
 
       <div t0Card>
         <div t0CardHeader>
+          <div t0CardTitle>Sized by an aspect ratio</div>
+          <div t0CardDescription>
+            An area chart whose only size is aspect-[1/0.35]. It runs from edge to edge under the
+            headroom of chartTicks, and its tooltip sits below and right of the pointer
+          </div>
+        </div>
+        <div
+          t0ChartContainer
+          [config]="series"
+          [chart]="wide"
+          [cursor]="false"
+          label="Desktop visitors, January to June, area chart"
+          class="aspect-[1/0.35]"
+        >
+          <table class="sr-only">
+            <caption>Desktop visitors, January to June, as an area</caption>
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Desktop</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of months; track row.month) {
+                <tr>
+                  <th scope="row">{{ row.month }}</th>
+                  <td>{{ row.desktop }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div t0Card>
+        <div t0CardHeader>
           <div t0CardTitle>Radar chart</div>
           <div t0CardDescription>Not available</div>
         </div>
@@ -499,6 +582,7 @@ const switches = [
 export class ChartLab {
   protected readonly kinds = kinds;
   protected readonly mini = mini;
+  protected readonly wide = wide;
   protected readonly months = months;
   protected readonly indicators = indicators;
   protected readonly switches = switches;

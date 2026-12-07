@@ -1,6 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
 import { Axis } from '@unovis/ts/components/axis';
-import { Crosshair } from '@unovis/ts/components/crosshair';
 import { GroupedBar } from '@unovis/ts/components/grouped-bar';
 import { XYContainer } from '@unovis/ts/containers/xy-container';
 import { PREVIEW_CONTEXT } from '@/blocks/preview-context';
@@ -13,7 +12,14 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card/card';
-import { ChartContainer, type ChartConfig, type ChartFactory } from '@/components/ui/chart/chart';
+import {
+  ChartContainer,
+  ChartCrosshair,
+  chartBands,
+  chartTicks,
+  type ChartConfig,
+  type ChartFactory,
+} from '@/components/ui/chart/chart';
 import { Item, ItemContent, ItemDescription } from '@/components/ui/item/item';
 
 interface Row {
@@ -38,6 +44,8 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 const color = 'var(--color-amount)';
+const bands = chartBands(chartData.length);
+const yTicks = chartTicks(0, Math.max(...chartData.map((row) => row.amount)));
 
 @Component({
   selector: 't0-contribution-history',
@@ -130,7 +138,10 @@ export class ContributionHistory {
       new XYContainer<Row>(
         element,
         {
-          margin: { left: 0, right: 0, top: 8, bottom: 0 },
+          // Recharts gives the x axis 30px. Unovis gives it the tick padding and 20px.
+          margin: { left: 0, right: 0, top: 8, bottom: 3.5 },
+          xDomain: bands.xDomain,
+          yDomain: [0, yTicks.at(-1)],
           components: [
             new GroupedBar<Row>({
               x: (_, index) => index,
@@ -138,7 +149,7 @@ export class ContributionHistory {
               color,
               roundedCorners,
               groupMaxWidth: 40,
-              groupPadding: 0.2,
+              groupPadding: bands.groupPadding,
             }),
           ],
           xAxis: new Axis<Row>({
@@ -146,11 +157,11 @@ export class ContributionHistory {
             gridLine: false,
             domainLine: false,
             tickLine: false,
-            tickPadding: 8,
+            tickPadding: 6.5,
             numTicks: chartData.length,
             tickFormat: (index) => chartData[Number(index)]?.month ?? '',
           }),
-          crosshair: new Crosshair<Row>({
+          crosshair: new ChartCrosshair<Row>({
             getCircles: () => [],
             template: (row) =>
               chart.tooltipContent({

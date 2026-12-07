@@ -14,7 +14,9 @@ import {
   ChartStyle,
   ChartTooltip,
   ChartTooltipContent,
+  chartBands,
   chartStyle,
+  chartTicks,
   type ChartConfig,
   type ChartContext,
   type ChartFactory,
@@ -119,6 +121,44 @@ describe('ChartContainer', () => {
 describe('chartStyle', () => {
   it('is empty when no key has a color', () => {
     expect(chartStyle('chart-a', { views: { label: 'Page Views' } })).toBe('');
+  });
+});
+
+describe('chartTicks', () => {
+  it('returns the five round ticks Recharts draws, the last at or above the largest value', () => {
+    expect(chartTicks(0, 305)).toEqual([0, 80, 160, 240, 320]);
+    expect(chartTicks(0, 480)).toEqual([0, 150, 300, 450, 600]);
+    expect(chartTicks(0, 1400)).toEqual([0, 350, 700, 1050, 1400]);
+    expect(chartTicks(0, 3.2)).toEqual([0, 0.8, 1.6, 2.4, 3.2]);
+    expect(chartTicks(0, 8)).toEqual([0, 2, 4, 6, 8]);
+  });
+
+  it('covers a range that does not start at zero, and one below zero', () => {
+    expect(chartTicks(412, 462)).toEqual([405, 420, 435, 450, 465]);
+    expect(chartTicks(-305, 0)).toEqual([-320, -240, -160, -80, 0]);
+    expect(chartTicks(-50, 100)).toEqual([-50, 0, 50, 100, 150]);
+  });
+
+  it('returns as many ticks as it is asked for, and one for a range with no extent', () => {
+    expect(chartTicks(0, 305, 3)).toEqual([0, 200, 400]);
+    expect(chartTicks(7, 7)).toEqual([7]);
+  });
+});
+
+describe('chartBands', () => {
+  it('puts half a band before the first bar and after the last', () => {
+    expect(chartBands(6).xDomain).toEqual([-0.5, 5.5]);
+    expect(chartBands(1).xDomain).toEqual([-0.5, 0.5]);
+  });
+
+  // Unovis draws a group at width / (count + 1) * (1 - groupPadding). Recharts draws it at 80% of width / count.
+  it.each([4, 6, 8, 12])('leaves %i bars 80% of a band each', (count) => {
+    const { groupPadding } = chartBands(count);
+    expect((1 / (count + 1)) * (1 - groupPadding)).toBeCloseTo(0.8 / count, 10);
+  });
+
+  it('never returns a padding below zero, which Unovis does not take', () => {
+    expect(chartBands(2).groupPadding).toBe(0);
   });
 });
 

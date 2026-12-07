@@ -1,7 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { Area } from '@unovis/ts/components/area';
 import { Axis } from '@unovis/ts/components/axis';
-import { Crosshair } from '@unovis/ts/components/crosshair';
 import { XYContainer } from '@unovis/ts/containers/xy-container';
 import { CurveType } from '@unovis/ts/types/curve';
 import {
@@ -11,7 +10,13 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card/card';
-import { ChartContainer, type ChartConfig, type ChartFactory } from '@/components/ui/chart/chart';
+import {
+  ChartContainer,
+  ChartCrosshair,
+  chartTicks,
+  type ChartConfig,
+  type ChartFactory,
+} from '@/components/ui/chart/chart';
 import {
   Combobox,
   ComboboxContent,
@@ -166,11 +171,13 @@ export class StockPerformance {
 
   protected readonly chart = computed<ChartFactory>(() => {
     const data = this.data();
+    const yTicks = chartTicks(0, Math.max(...data.map((row) => row.price)));
     return (element, chart) =>
       new XYContainer<Row>(
         element,
         {
           margin: { left: 0, right: 0, top: 8, bottom: 0 },
+          yDomain: [0, yTicks.at(-1)],
           svgDefs,
           components: [
             new Area<Row>({
@@ -187,9 +194,12 @@ export class StockPerformance {
             type: 'y',
             domainLine: false,
             tickLine: false,
+            tickPadding: 0,
+            tickSize: 0,
+            tickValues: yTicks,
             tickFormat: () => '',
           }),
-          crosshair: new Crosshair<Row>({
+          crosshair: new ChartCrosshair<Row>({
             color,
             template: (row) =>
               chart.tooltipContent({

@@ -75,18 +75,18 @@ describe('PieChartCard', () => {
     const legend = card.querySelector('[data-slot="chart-legend-content"]')!;
     expect([...legend.children].map((row) => row.textContent?.trim())).toEqual([
       'Chrome',
-      'Safari',
-      'Firefox',
       'Edge',
+      'Firefox',
+      'Safari',
     ]);
     const colors = [...legend.querySelectorAll<HTMLElement>('[data-slot="chart-legend-indicator"]')].map(
       (indicator) => indicator.style.backgroundColor,
     );
     expect(colors).toEqual([
       'var(--color-chrome)',
-      'var(--color-safari)',
-      'var(--color-firefox)',
       'var(--color-edge)',
+      'var(--color-firefox)',
+      'var(--color-safari)',
     ]);
 
     expect(tableRows()).toEqual([
@@ -96,5 +96,14 @@ describe('PieChartCard', () => {
       ['Firefox', '287'],
       ['Edge', '173'],
     ]);
+  });
+
+  // Recharts starts a pie at 3 o'clock and runs it counterclockwise, in the order of the data.
+  it('starts the ring at 3 o\'clock with the first browser and runs it counterclockwise', async () => {
+    const card = await render();
+    await waitFor(() => expect(marks(card)).toHaveLength(4));
+    const chrome = marks(card).find((path) => path.style.fill === 'var(--color-chrome)')!;
+    // The arc leaves the point right of the centre and ends above it. A y below zero is up.
+    await waitFor(() => expect(chrome.getAttribute('d')).toMatch(/^M60\.8,0A60\.8,60\.8,0,0,0,-[\d.]+,-[\d.]+L/));
   });
 });

@@ -1,5 +1,5 @@
 // `stubChartLayout` gives every element a box, so Unovis draws.
-// Not covered: where a bar or a tick
+// Not covered: how tall a bar is, where a tick
 // sits, the tooltip under the pointer (jsdom has no hit testing), colors, and the dashed grid.
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
@@ -134,5 +134,21 @@ describe('BarChartCard', () => {
     // The bars grow from nothing, and a bar with no height has no corner to round in either style.
     await waitFor(() => expect(Math.max(...sideLengths(square))).toBeGreaterThan(1));
     expect(Math.max(...cornerRadii(square))).toBe(0);
+  });
+
+  // Unovis moves each group of bars to its middle, and `stubChartLayout` makes the drawing 400px wide.
+  it('stands the first and the last bar half a band off the edges, so the pointer reaches all of both', async () => {
+    const card = await render();
+    const middles = () =>
+      bars(card).map((path) => Number(/translate\(([\d.]+)/.exec(path.parentElement?.getAttribute('transform') ?? '')?.[1]));
+    const band = 400 / 6;
+    await waitFor(() => expect(Math.min(...middles())).toBeCloseTo(band / 2, 3));
+    expect(Math.max(...middles())).toBeCloseTo(400 - band / 2, 3);
+  });
+
+  it('draws three grid lines, at 0, 160 and the round tick of 320 above the tallest bar of 305', async () => {
+    const card = await render();
+    const plot = card.querySelector('[data-slot="chart-plot"]')!;
+    await waitFor(() => expect(plot.querySelectorAll('svg line[x2="400"]')).toHaveLength(3));
   });
 });

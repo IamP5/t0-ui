@@ -98,4 +98,14 @@ describe('SleepReport', () => {
       ['6am', '0', '20', '25'],
     ]);
   });
+
+  // Unovis moves each group of bars to its middle, and `stubChartLayout` makes the drawing 400px wide.
+  it('stands the first and the last bar half a band off the edges, so the pointer reaches all of both', async () => {
+    const card = await render();
+    const middles = () =>
+      marks(card).map((path) => Number(/translate\(([\d.]+)/.exec(path.parentElement?.getAttribute('transform') ?? '')?.[1]));
+    const band = 400 / 9;
+    await waitFor(() => expect(Math.min(...middles())).toBeCloseTo(band / 2, 3));
+    expect(Math.max(...middles())).toBeCloseTo(400 - band / 2, 3);
+  });
 });

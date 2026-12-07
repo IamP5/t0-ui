@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { Area } from '@unovis/ts/components/area';
-import { Crosshair } from '@unovis/ts/components/crosshair';
 import { XYContainer } from '@unovis/ts/containers/xy-container';
 import { CurveType } from '@unovis/ts/types/curve';
 import { Badge } from '@/components/ui/badge/badge';
@@ -12,7 +11,13 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card/card';
-import { ChartContainer, type ChartConfig, type ChartFactory } from '@/components/ui/chart/chart';
+import {
+  ChartContainer,
+  ChartCrosshair,
+  chartTicks,
+  type ChartConfig,
+  type ChartFactory,
+} from '@/components/ui/chart/chart';
 
 interface Row {
   month: string;
@@ -36,12 +41,14 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 const color = 'var(--color-visitors)';
+const yTicks = chartTicks(0, Math.max(...chartData.map((row) => row.visitors)));
 
 const chart: ChartFactory = (element, context) =>
   new XYContainer<Row>(
     element,
     {
       margin: { left: 0, right: 0 },
+      yDomain: [0, yTicks.at(-1)],
       components: [
         new Area<Row>({
           x: (_, index) => index,
@@ -54,7 +61,7 @@ const chart: ChartFactory = (element, context) =>
           lineWidth: 1,
         }),
       ],
-      crosshair: new Crosshair<Row>({
+      crosshair: new ChartCrosshair<Row>({
         color,
         template: (row) =>
           context.tooltipContent({

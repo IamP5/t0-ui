@@ -1,12 +1,18 @@
 import { Component } from '@angular/core';
 import { Axis } from '@unovis/ts/components/axis';
-import { Crosshair } from '@unovis/ts/components/crosshair';
 import { GroupedBar } from '@unovis/ts/components/grouped-bar';
 import { XYContainer } from '@unovis/ts/containers/xy-container';
 import { Badge } from '@/components/ui/badge/badge';
 import { Button } from '@/components/ui/button/button';
 import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card/card';
-import { ChartContainer, type ChartConfig, type ChartFactory } from '@/components/ui/chart/chart';
+import {
+  ChartContainer,
+  ChartCrosshair,
+  chartBands,
+  chartTicks,
+  type ChartConfig,
+  type ChartFactory,
+} from '@/components/ui/chart/chart';
 
 interface Row {
   month: string;
@@ -36,19 +42,24 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 const color = 'var(--color-amount)';
+const bands = chartBands(activityData.length);
+const yTicks = chartTicks(0, Math.max(...activityData.map((row) => row.amount)));
 
 const chart: ChartFactory = (element, context) =>
   new XYContainer<Row>(
     element,
     {
-      margin: { top: 4, right: 0, bottom: 0, left: 0 },
+      // Recharts gives the x axis 30px. Unovis gives it the tick padding and 17.5px at this font size.
+      margin: { top: 4, right: 0, bottom: 10.5, left: 0 },
+      xDomain: bands.xDomain,
+      yDomain: [0, yTicks.at(-1)],
       components: [
         new GroupedBar<Row>({
           x: (_, index) => index,
           y: (row) => row.amount,
           color,
           roundedCorners: 3,
-          groupPadding: 0.2,
+          groupPadding: bands.groupPadding,
         }),
       ],
       xAxis: new Axis<Row>({
@@ -56,11 +67,11 @@ const chart: ChartFactory = (element, context) =>
         gridLine: false,
         domainLine: false,
         tickLine: false,
-        tickPadding: 4,
+        tickPadding: 2,
         numTicks: activityData.length,
         tickFormat: (index) => activityData[Number(index)]?.month.slice(0, 1) ?? '',
       }),
-      crosshair: new Crosshair<Row>({
+      crosshair: new ChartCrosshair<Row>({
         getCircles: () => [],
         template: (row) =>
           context.tooltipContent({

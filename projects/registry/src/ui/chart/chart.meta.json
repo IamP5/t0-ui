@@ -23,6 +23,14 @@
       "t0": "`[cursor]=\"false\"` on `t0ChartContainer`. It hides the line of the Unovis Crosshair and keeps its tooltip. A bar chart also gives the Crosshair `getCircles: () => []`, since Recharts draws no dot on a hovered bar"
     },
     {
+      "shadcn": "`ChartTooltip`, Recharts' Tooltip, which sits 10px below and right of the pointer and moves above or left of it at the edge of the plot",
+      "t0": "`ChartTooltip`, Unovis' Tooltip with that placement in place of Unovis' own, above the pointer. `ChartCrosshair` is Unovis' Crosshair with a `ChartTooltip` and with no room kept at the edges, so a line runs from edge to edge. The tooltip follows the pointer, where Recharts' rests on the hovered point"
+    },
+    {
+      "shadcn": "Recharts' band scale, which gives every bar an equal share of the width, and its y axis, which ends on a round number above the data. Neither needs code in a chart",
+      "t0": "`chartBands(count)`, which returns the `xDomain` and the `groupPadding` of that layout, and `chartTicks(min, max, count)`, which returns Recharts' ticks. Unovis alone centers the first and the last bar on the edges of its range, so the outer half of each has no tooltip, and ends the y axis on the largest value"
+    },
+    {
       "shadcn": "`formatter` and `labelFormatter` of `ChartTooltipContent`, which return a React node, and `labelClassName`",
       "t0": "The same inputs, returning a string, and `labelClass`"
     },
@@ -129,8 +137,8 @@
     {
       "part": "ChartContainer",
       "shadcn": [],
-      "t0": ["flex-col", "flex", "h-full", "min-h-0", "flex-1", "min-w-0", "flex-1"],
-      "reason": "Recharts' ResponsiveContainer fills the container and places the legend itself. Here the drawing and `ChartLegendContent` are children of the container in a column. Unovis writes its own role on the element it draws in, so that element sits inside the one named for assistive technology and fills it. `h-full` keeps the drawing at the container's height when a class sets the container to `block`, as shadcn's `md:block` does, where ResponsiveContainer fills it at `height: 100%`."
+      "t0": ["flex-col", "flex", "relative", "h-full", "min-h-0", "flex-1", "absolute", "inset-0"],
+      "reason": "Recharts' ResponsiveContainer fills the container and places the legend itself. Here the drawing and `ChartLegendContent` are children of the container in a column. Unovis writes its own role on the element it draws in, so that element sits inside the one named for assistive technology. It is `absolute inset-0` there, so the drawing takes the container's size and never gives it one: Unovis draws 300px tall in an element with no height, which would stretch a container sized by `aspect-[1/0.35]` alone and keep one with `max-h-[180px]` from shrinking. ResponsiveContainer does the same with a wrapper of no size. `h-full` keeps the drawing at the container's height when a class sets the container to `block`, as shadcn's `md:block` does."
     },
     {
       "part": "ChartTooltipContent",
