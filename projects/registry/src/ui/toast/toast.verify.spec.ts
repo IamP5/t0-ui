@@ -21,7 +21,7 @@ import {
 } from '@ui-sdk/angular/toast';
 import { Button, buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
 import { cn } from '@/lib/utils';
-import { ariaSnapshot, click, explore, press, wait, type Model } from '../../../testing/explore';
+import { click, explore, press, wait, type Model } from '../../../testing/explore';
 import { COMMON, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withTemplate, withoutHostDirective, type Break } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
@@ -502,14 +502,6 @@ const regionIsALandmarkOnlyWithToasts: Invariant = {
   },
 };
 
-// ui-sdk's two announcers are added to the page once and outlive a mount, so their place in the
-// page differs between the first mount and the next. They are left out of what tells states apart.
-const observe = (body: HTMLElement) =>
-  ariaSnapshot(body)
-    .split('\n')
-    .filter((line) => !/^(status|alert)( |$)/.test(line))
-    .join('\n');
-
 const exploration = (toaster: Type<unknown>) => {
   return {
     component: 'toast',
@@ -521,7 +513,6 @@ const exploration = (toaster: Type<unknown>) => {
     start: [press('Tab')],
     steps,
     model,
-    observe,
     // Deeper than the default 8: a state with the pointer in the region and two toasts needs a
     // click that closes a toast, then the keys that show it again.
     bound: { depth: 40, states: 400 },
