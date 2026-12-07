@@ -33,6 +33,12 @@ describe('Resizable', () => {
     expect(sizeOf('code')).toBe('70%');
   });
 
+  // shadcn's panel is react-resizable-panels' `Panel`, which clips with an inline `overflow: hidden`.
+  it('clips each panel, so a panel at size 0 paints nothing over its neighbour', async () => {
+    await render(editor, { imports });
+    for (const id of ['files', 'code']) expect(getComputedStyle(document.getElementById(id)!).overflow).toBe('hidden');
+  });
+
   it('draws the grip only with withHandle, and keeps content written inside the handle', async () => {
     await render(
       `<div t0Resizable>
