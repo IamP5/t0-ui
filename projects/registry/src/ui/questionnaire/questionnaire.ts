@@ -1017,7 +1017,15 @@ export class QuestionnaireChoiceDescription {
   selector: '[t0QuestionnaireInput]',
   exportAs: 't0QuestionnaireInput',
   imports: [InputPrimitive],
-  host: { 'data-slot': 'questionnaire-input-wrapper', '[class]': 'classes()' },
+  // The field takes these, so the wrapper drops the copies its own attributes leave on it.
+  host: {
+    'data-slot': 'questionnaire-input-wrapper',
+    '[class]': 'classes()',
+    '[attr.type]': 'null',
+    '[attr.placeholder]': 'null',
+    '[attr.aria-label]': 'null',
+    '[attr.aria-labelledby]': 'null',
+  },
   template: `
     <input
       uiInput

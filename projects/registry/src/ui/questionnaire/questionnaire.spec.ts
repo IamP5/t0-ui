@@ -522,6 +522,7 @@ describe('Questionnaire', () => {
     expect(other).not.toHaveClass('h-8');
     expect(other.parentElement).toHaveClass('max-w-xs');
     expect(other.parentElement).toHaveAttribute('data-slot', 'questionnaire-input-wrapper');
+    expect(other.parentElement).not.toHaveAttribute('aria-label');
     expect(form().querySelector('[role="alert"]')).toHaveClass('mt-4');
     expect(action('submit').parentElement).toHaveClass('gap-4');
     expect(action('submit')).toHaveClass('bg-secondary', 'h-7', 'px-6');
