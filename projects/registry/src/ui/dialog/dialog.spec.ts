@@ -2,7 +2,6 @@ import { Component, signal } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
-import { settle } from '@ui-sdk/core/testing';
 import { Button } from '@/components/ui/button/button';
 import {
   Dialog,
@@ -207,8 +206,13 @@ describe('Dialog', () => {
     expect(screen.getByRole('button', { name: 'Inner' })).toHaveFocus();
   });
 
+  // ui-sdk waits for the exit animation to finish, and stops waiting 50ms after the duration the
+  // styles declare. jsdom declares none, so on real time the wait ended after 50ms, and a slow
+  // machine reached that before the test looked. The fixture declares 10s and the clock is faked:
+  // the test looks at 5s, then finishes the animation and lets no time pass.
   it('stays on the page until its exit animation finishes', async () => {
-    const user = userEvent.setup();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'Date', 'performance'] });
+    const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTimeAsync(ms) });
     let finish!: () => void;
     const finished = new Promise<void>((resolve) => (finish = resolve));
     const original = Element.prototype.getAnimations;
@@ -218,18 +222,21 @@ describe('Dialog', () => {
         : [];
     };
     try {
-      await render(profile(), { imports });
+      await render(profile('style="animation-duration: 10s"'), { imports });
       await user.click(screen.getByRole('button', { name: 'Edit profile' }));
       const dialog = screen.getByRole('dialog', { name: 'Profile' });
       await user.keyboard('{Escape}');
-      await settle();
+      await vi.advanceTimersByTimeAsync(5_000);
       expect(dialog).toHaveAttribute('data-ending-style');
       expect(dialog).not.toHaveAttribute('hidden');
       finish();
-      await settle();
-      await vi.waitFor(() => expect(dialog).toHaveAttribute('hidden'));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(dialog).toHaveAttribute('hidden');
     } finally {
       Element.prototype.getAnimations = original;
+      // ui-sdk still has timers and frames to run. Dropped, they would leave it waiting in the next test.
+      await vi.runOnlyPendingTimersAsync();
+      vi.useRealTimers();
     }
   });
 
