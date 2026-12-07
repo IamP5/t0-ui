@@ -8,6 +8,7 @@ import {
   RULES,
   STATIC_ROLES,
   agentTestGaps,
+  checkPrimitiveSource,
   checkRegistrySource,
   checkRepo,
   namedPrimitives,
@@ -329,6 +330,56 @@ export class DialogTrigger {}
   });
 });
 
+describe('checkPrimitiveSource', () => {
+  const path = 'projects/registry/src/ui/rating/rating.ts';
+  const found = (text: string) => checkPrimitiveSource({ path, text }).map((violation) => violation.message.replace(` ${RULES['primitive-has-agent-key']}`, ''));
+  const define = (keys: string, call = 'definePrimitive') =>
+    `import { definePrimitive } from '@ui-sdk/core';\nexport const rating = ${call}({ name: 'rating', api: () => ({ rate() {} }), slots: (slot) => ({ root: slot({}) }), ${keys} });`;
+
+  it('passes a definition that ends with an agent key', () => {
+    expect(found(define(`agent: { actions: ['rate'] }`))).toEqual([]);
+    expect(found(define(`'agent': { actions: ['rate'], closed: true }`))).toEqual([]);
+    // A spread before the key cannot take it away.
+    expect(found(define(`...shared, agent: { actions: ['rate'] }`))).toEqual([]);
+  });
+
+  it('flags a definition with no agent key', () => {
+    expect(found(define(''))).toEqual(['the definePrimitive definition of rating has no `agent` key.']);
+    // A method named like a change gives the bridge an action to guess, which is what K5 cannot see.
+    expect(found(define('live: []').replace('rate() {}', 'setValue() {}'))).toEqual(['the definePrimitive definition of rating has no `agent` key.']);
+    // `agent` inside a slot or the api is not the key of the definition.
+    expect(found(define('live: []').replace('root: slot({})', 'root: slot({}), agent: slot({})'))).toHaveLength(1);
+  });
+
+  it('flags an agent key that is not the last key', () => {
+    expect(found(define(`agent: { actions: ['rate'] }, live: []`))).toEqual([
+      'the definePrimitive definition of rating has an `agent` key that is not its last key.',
+    ]);
+  });
+
+  it('reports a definition whose agent key is a spread or computed as unreadable, and does not pass it', () => {
+    const unreadable = ['the definePrimitive definition of rating has a spread or a computed key, so whether it has an `agent` key cannot be read.'];
+    expect(found(define(`...withAgent`))).toEqual(unreadable);
+    expect(found(define(`...{ agent: { actions: ['rate'] } }`))).toEqual(unreadable);
+    expect(found(define(`[AGENT]: { actions: ['rate'] }`))).toEqual(unreadable);
+    expect(found(`export const rating = definePrimitive(definition);`)).toEqual([
+      'the definePrimitive definition of a primitive is not an object literal, so its keys cannot be read.',
+    ]);
+  });
+
+  it('finds the call under an import alias and on a namespace, and checks every call in the file', () => {
+    const aliased = define('', 'define').replace('{ definePrimitive }', '{ definePrimitive as define }');
+    expect(found(aliased)).toHaveLength(1);
+    expect(found(define('', 'core.definePrimitive'))).toHaveLength(1);
+    expect(found(`${define(`agent: { actions: [] }`)}\n${define('')}`)).toHaveLength(1);
+    expect(found(`// definePrimitive({ name: 'x' })\nconst text = "definePrimitive({})";`)).toEqual([]);
+  });
+
+  it('passes the one primitive this repo defines', () => {
+    expect(checkRepo(ROOT, 'native-select').filter((violation) => violation.rule === 'primitive-has-agent-key')).toEqual([]);
+  });
+});
+
 describe('tailwindToken', () => {
   it('keeps colons inside brackets', () => {
     expect(tailwindToken('dark:data-[state=a:b]:text-[color:red]')).toEqual({
@@ -363,6 +414,9 @@ describe('checkRepo', () => {
     write('projects/docs/src/app/examples/sheet-demo.ts', `@Component({ selector: 'docs-drawer-demo' }) export class SheetDemo {}`);
     write('projects/docs/src/app/examples/sheet-lab.ts', `import { Switch } from '@/components/ui/switch/switch';`);
     write('projects/registry/src/lib/utils.ts', '');
+    // Outside ui and lib, and with a spec beside it that the rule leaves alone.
+    write('projects/registry/src/blocks/rating.ts', `export const rating = definePrimitive({ name: 'rating', slots: () => ({}) });`);
+    write('projects/registry/src/blocks/rating.spec.ts', `const mute = definePrimitive({ name: 'mute', slots: () => ({}) });`);
     write('projects/registry/src/styles/motion.css', ':root { --motion-speed: 1; --speed: 2; }');
     write('projects/registry/src/styles/typeset.css', '.typeset { --typeset-size: 1rem; }');
     write('packages/theme/src/index.ts', `import { signal } from '@angular/core';`);
@@ -377,6 +431,7 @@ describe('checkRepo', () => {
       'pattern-check projects/registry/src/ui/sheet/sheet.verify.spec.ts',
       'component-files projects/registry/src/ui/widget',
       'demo-registered projects/docs/src/app/examples/widget-demo.ts',
+      'primitive-has-agent-key projects/registry/src/blocks/rating.ts',
       'theme-framework-free packages/theme/src/index.ts',
       'css-namespace projects/registry/src/styles/motion.css',
     ]);
@@ -471,6 +526,7 @@ describe('RULES', () => {
       'lab-coverage',
       'agent-test',
       'pattern-check',
+      'primitive-has-agent-key',
       'theme-framework-free',
       'css-namespace',
     ];

@@ -75,12 +75,15 @@ export const RULES = {
     "The spec of an interactive component proves an agent can use it: build one bridge with createAgent from '@ui-sdk/angular/agent', read its snapshot() to assert the control is there with a name, and call act() to assert its action works, as switch.spec.ts does. agentEntries and probeBridge from projects/registry/testing/agent.ts count as the snapshot read and the bridge.",
   'pattern-check':
     "ui-sdk tests the WAI-ARIA pattern of its own components, and its testing guide says not to run checkPattern on them. Remove the checkPattern call or the `pattern` option of checkVariants, and write the checkVariants argument as an object literal this rule can read. They are for a primitive this repo defines itself with definePrimitive. An axis or an input named `pattern` is not the option.",
+  'primitive-has-agent-key':
+    "End every definePrimitive definition with a plain `agent` key, after `slots`, as the ui-sdk skill's references/create-component.md requires: `agent: { actions: ['setValue'] }` names the api methods an agent may call. Without it the bridge guesses actions from method names, and K5 cannot tell the guess from a choice. Write the definition as an object literal with the key spelled out, not behind a spread or a computed name, so this rule can read it.",
   'css-namespace':
     'Everything this project adds to CSS is namespaced --motion-* or --typeset-*. Color tokens keep the shadcn names so third-party themes still apply.',
 } as const;
 
 export type RuleId = keyof typeof RULES;
 
+const REGISTRY_SRC = 'projects/registry/src';
 const UI_DIR = 'projects/registry/src/ui';
 const LIB_DIR = 'projects/registry/src/lib';
 const EXAMPLES_DIR = 'projects/docs/src/app/examples';
@@ -848,6 +851,41 @@ export function patternCheckUses(spec: SourceText): string[] {
   ];
 }
 
+/**
+ * Checks that every `definePrimitive(` call in one source file ends its definition with an `agent`
+ * key. A definition whose keys cannot all be read is reported as such and never passed.
+ */
+export function checkPrimitiveSource(file: SourceText): Violation[] {
+  const { source, imports } = parse(file);
+  const locals = new Set(['definePrimitive']);
+  for (const [local, ref] of imports) if (ref.imported === 'definePrimitive') locals.add(local);
+
+  const violations: Violation[] = [];
+  const visit = (node: ts.Node): void => {
+    ts.forEachChild(node, visit);
+    if (!ts.isCallExpression(node) || !locals.has(calledName(node) ?? '')) return;
+    const definition = node.arguments[0];
+    const members = definition && ts.isObjectLiteralExpression(definition) ? definition.properties : undefined;
+    const names = members?.map(memberName) ?? [];
+    const name = members ? (text(property(definition as ts.ObjectLiteralExpression, 'name')) ?? 'a primitive') : 'a primitive';
+    const problem = !members
+      ? 'is not an object literal, so its keys cannot be read'
+      : names.at(-1) === 'agent'
+        ? undefined
+        : names.includes('agent')
+          ? 'has an `agent` key that is not its last key'
+          : names.includes(undefined)
+            ? 'has a spread or a computed key, so whether it has an `agent` key cannot be read'
+            : 'has no `agent` key';
+    if (problem) {
+      const rule = 'primitive-has-agent-key';
+      violations.push({ file: file.path, rule, message: `the definePrimitive definition of ${name} ${problem}. ${RULES[rule]}` });
+    }
+  };
+  visit(source);
+  return violations;
+}
+
 /** What the repo-level checks need to know about one component file. */
 export function componentTraits(file: SourceText) {
   const { imports, parts } = parse(file);
@@ -918,10 +956,14 @@ export function checkRepo(root: string, only?: string): Violation[] {
     const legacy = meta ? ((JSON.parse(meta) as { legacyPartNames?: string[] }).legacyPartNames ?? []) : [];
     for (const path of walk(root, `${UI_DIR}/${name}`).filter(isSource)) {
       violations.push(...checkRegistrySource(read(path), primitives, legacy, named));
+      if (only !== undefined) violations.push(...checkPrimitiveSource(read(path)));
     }
   }
   if (only !== undefined) return violations;
 
+  for (const path of walk(root, REGISTRY_SRC).filter(isSource)) {
+    violations.push(...checkPrimitiveSource(read(path)));
+  }
   for (const path of walk(root, LIB_DIR).filter(isSource)) {
     violations.push(...checkRegistrySource(read(path), primitives, [], named));
   }
