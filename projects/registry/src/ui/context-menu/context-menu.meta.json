@@ -1,0 +1,69 @@
+{
+  "title": "Context Menu",
+  "description": "A menu of actions for an area of the page that opens at a right-click, a long press or Shift+F10, with groups, checkbox and radio items, submenus, inset rows and a destructive variant.",
+  "shadcnNames": [
+    {
+      "shadcn": "`ContextMenuTrigger`",
+      "t0": "`t0MenuContextTrigger`. It keeps the name of the ui-sdk part it wraps, and it is the area the menu belongs to, not a button"
+    },
+    {
+      "shadcn": "`ContextMenuLabel`",
+      "t0": "`t0MenuGroupLabel`. It keeps the name of the ui-sdk part it wraps, and it names the group or radio group it sits in"
+    },
+    {
+      "shadcn": "Text inside `ContextMenuShortcut`, such as ⌘R",
+      "t0": "`shortcut=\"mod+r\"` on the item and an empty `<span t0ContextMenuShortcut>`. ui-sdk writes the keys for the platform and sets `aria-keyshortcuts`"
+    }
+  ],
+  "classDifferences": [
+    {
+      "shadcn": "`data-[variant=destructive]:focus:text-destructive` on the item",
+      "t0": "`data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]`",
+      "reason": "On the highlight `bg-destructive/10`, shadcn's color measures below the 4.5:1 that text needs in some built-in palettes. dropdown-menu makes the same change."
+    },
+    {
+      "shadcn": "`data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95`, `data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95` and `data-[side=*]:slide-in-from-*-2` on the content",
+      "t0": "`motion-presence motion-fade motion-zoom motion-slide`",
+      "reason": "The motion foundation draws the fade, the zoom and the slide from the side the menu landed on. tw-animate-css is not installed."
+    },
+    {
+      "shadcn": "`duration-100` on the content",
+      "t0": "none",
+      "reason": "`motion-presence` takes its duration from the theme's motion tokens, and a component writes no duration of its own."
+    },
+    {
+      "shadcn": "`cn-menu-target cn-menu-translucent` on the content",
+      "t0": "none",
+      "reason": "They are hooks for the menu color option of shadcn's theme builder, which adds the translucent look and the inverted colors at run time. Neither draws anything in the default style."
+    },
+    {
+      "shadcn": "none on the content",
+      "t0": "`border-0` and `data-closed:overflow-hidden`",
+      "reason": "ui-sdk shows the menu as a browser popover, which has a border of its own, and the menu must not show a scrollbar while it zooms out. dropdown-menu does the same."
+    },
+    {
+      "shadcn": "`pl-7`, `pl-1.5`, `pr-8`, `right-2` and `ml-auto`",
+      "t0": "`ps-7`, `ps-1.5`, `pe-8`, `end-2` and `ms-auto`",
+      "reason": "Logical properties, so the rows mirror in right-to-left text."
+    },
+    {
+      "shadcn": "`cn-rtl-flip` on the chevron of the submenu trigger",
+      "t0": "`rtl:-scale-x-100`",
+      "reason": "The same flip, written as the utility. `cn-rtl-flip` is a hook that shadcn's CLI rewrites."
+    }
+  ],
+  "defaultDifferences": [
+    {
+      "input": "side, align, sideOffset and alignOffset on the content",
+      "shadcn": "`side=\"end\"`, `align=\"start\"`, `sideOffset` 0 and `alignOffset` 4",
+      "t0": "unset (ui-sdk defaults: the menu opens below the pointer, aligned to its start)",
+      "reason": "Parts keep ui-sdk's defaults. Angular has no public way to give a host directive's input another default, so a consumer who wants shadcn's placement binds the four inputs on `t0ContextMenuContent`."
+    },
+    {
+      "input": "side, align, sideOffset and alignOffset on the submenu content",
+      "shadcn": "`side=\"end\"`, `align=\"start\"`, `sideOffset` 0 and `alignOffset` -3",
+      "t0": "unset (ui-sdk defaults: the submenu opens to the side, with its first item in line with its trigger)",
+      "reason": "Parts keep ui-sdk's defaults. Bind the inputs on `t0ContextMenuSubContent` for shadcn's placement."
+    }
+  ]
+}
