@@ -1,4 +1,4 @@
-import { docSlug, docsTree, loadDocPage } from './index';
+import { docSlug, docsTree, findDocLink, loadDocPage } from './index';
 
 describe('docs content', () => {
   it('reads the slug from the route segments under /docs', () => {
@@ -12,6 +12,12 @@ describe('docs content', () => {
     const page = await loadDocPage('installation');
     expect(page).toMatchObject(link!);
     expect(page!.nodes.length).toBeGreaterThan(0);
+  });
+
+  it('lists a planned page that has no file yet, and loads no page for it', async () => {
+    expect(findDocLink('theming')).toEqual({ slug: 'theming', url: '/docs/theming', title: 'Theming' });
+    expect(await loadDocPage('theming')).toBeNull();
+    expect(findDocLink('no-such-page')).toBeUndefined();
   });
 
   it('resolves to null for a slug with no page', async () => {

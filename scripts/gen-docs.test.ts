@@ -164,18 +164,17 @@ describe('neighbours and the page tree', () => {
     expect(page('installation').next).toEqual({ slug: 'theming', url: '/docs/theming', title: 'Theming' });
   });
 
-  it('lists in the tree only the sections and pages that have a file', () => {
-    expect(docs.tree).toEqual([
-      { id: 'components', title: 'Components', pages: [{ slug: 'components/button', url: '/docs/components/button', title: 'Button' }] },
-      {
-        id: 'get-started',
-        title: 'Get Started',
-        pages: [
-          { slug: 'installation', url: '/docs/installation', title: 'Installation' },
-          { slug: 'theming', url: '/docs/theming', title: 'Theming' },
-        ],
-      },
-    ]);
+  it('lists in the tree every page meta.json plans, with the title of its file or one made from its slug', () => {
+    expect(docs.tree.map((section) => [section.id, section.pages.map((entry) => entry.slug)])).toEqual(
+      meta.sections.map((section) => [section.id, section.pages]),
+    );
+    const links = new Map(docs.tree.flatMap((section) => section.pages).map((entry) => [entry.slug, entry]));
+    expect(links.get('installation')).toEqual({ slug: 'installation', url: '/docs/installation', title: 'Installation' });
+    expect(links.get('index')).toEqual({ slug: 'index', url: '/docs', title: 'Introduction' });
+    expect(links.get('components/input-otp')).toEqual({ slug: 'components/input-otp', url: '/docs/components/input-otp', title: 'Input OTP' });
+    expect(links.get('components/alert-dialog')!.title).toBe('Alert Dialog');
+    expect(links.get('components-json')!.title).toBe('components.json');
+    expect(docs.pages.some((entry) => entry.slug === 'components/alert-dialog')).toBe(false);
   });
 
   it('walks the pages in the upstream order, for the pages both sites have', () => {

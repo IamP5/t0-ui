@@ -1,11 +1,23 @@
-import { Routes } from '@angular/router';
+import type { CanMatchFn, ResolveFn, Routes } from '@angular/router';
 import { PageContainer } from './site/page-container';
 import { SiteLayout } from './site/site-layout';
 
 const title = (page: string) => `${page} · t0-ui`;
 
 const previewPage = () => import('./pages/preview/preview-page').then((m) => m.PreviewPage);
-const docsPage = () => import('./pages/docs/docs-page').then((m) => m.DocsPage);
+
+// The docs content loads with the docs, never with the shell, so every use of it is a dynamic import.
+const docsContent = () => import('./docs/content');
+const docTitle: ResolveFn<string> = async (route) => {
+  const { docSlug, findDocLink } = await docsContent();
+  // Every segment under /docs, whichever child route matched.
+  const segments = route.pathFromRoot.flatMap((part) => part.url).slice(1);
+  return title(findDocLink(docSlug(segments))?.title ?? 'Docs');
+};
+const hasExample: CanMatchFn = async (_route, segments) => {
+  const { findExample } = await import('./examples');
+  return findExample(segments[0]?.path ?? '') !== undefined;
+};
 
 export const routes: Routes = [
   // Bare: an iframe or a screenshot shows one block or example with no chrome around it.
@@ -23,24 +35,29 @@ export const routes: Routes = [
       },
       {
         path: 'docs',
+        loadComponent: () => import('./docs/layout/docs-layout').then((m) => m.DocsLayout),
+        resolve: { tree: () => docsContent().then((m) => m.docsTree) },
         children: [
           {
+            // These two draw their own content until the content pipeline serves them.
             path: 'components',
-            component: PageContainer,
+            loadComponent: () => import('./docs/layout/docs-frame').then((m) => m.DocsOutletFrame),
             children: [
               {
                 path: '',
+                pathMatch: 'full',
                 title: title('Components'),
                 loadComponent: () => import('./pages/components-page').then((m) => m.ComponentsPage),
               },
               {
                 path: ':name',
-                title: (route) => title(route.paramMap.get('name')!),
+                canMatch: [hasExample],
+                title: docTitle,
                 loadComponent: () => import('./examples/example-page').then((m) => m.ExamplePage),
               },
             ],
           },
-          { path: '**', title: title('Docs'), loadComponent: docsPage },
+          { path: '**', title: docTitle, loadComponent: () => import('./docs/layout/docs-page').then((m) => m.DocsPage) },
         ],
       },
       {
