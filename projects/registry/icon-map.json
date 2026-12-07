@@ -1,0 +1,1219 @@
+{
+  "$comment": "Generated from the lucide=\"…\" names in shadcn's registry/bases/ui-sdk and the typings of @lucide/angular. Do not edit by hand. How to use it: projects/registry/src/agent/icons.md.",
+  "package": "@lucide/angular",
+  "version": "1.88.0",
+  "counts": {
+    "total": 90,
+    "uiAndBlocks": 72,
+    "ui": 17
+  },
+  "dynamic": [
+    "blocks/preview/cards/icon-preview-grid.tsx: lucide={icon.lucide}"
+  ],
+  "icons": {
+    "ActivityIcon": {
+      "import": "LucideActivity",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideActivity]",
+      "template": "<svg lucideActivity />",
+      "usedIn": [
+        "blocks",
+        "examples"
+      ],
+      "files": [
+        "blocks/preview-02/cards/sidebar-nav.tsx",
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "AlertCircleIcon": {
+      "import": "LucideCircleExclamationPoint",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCircleExclamationPoint]",
+      "template": "<svg lucideCircleExclamationPoint />",
+      "renamedFrom": "LucideAlertCircle",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/account-access.tsx"
+      ]
+    },
+    "AppWindowIcon": {
+      "import": "LucideAppWindow",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideAppWindow]",
+      "template": "<svg lucideAppWindow />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/tabs-example.tsx"
+      ]
+    },
+    "ArchiveIcon": {
+      "import": "LucideArchive",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideArchive]",
+      "template": "<svg lucideArchive />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "ArrowDownIcon": {
+      "import": "LucideArrowDown",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideArrowDown]",
+      "template": "<svg lucideArrowDown />",
+      "usedIn": [
+        "examples",
+        "ui"
+      ],
+      "files": [
+        "examples/dropdown-menu-example.tsx",
+        "ui/message-scroller.tsx"
+      ]
+    },
+    "ArrowLeftCircleIcon": {
+      "import": "LucideCircleArrowLeft",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCircleArrowLeft]",
+      "template": "<svg lucideCircleArrowLeft />",
+      "renamedFrom": "LucideArrowLeftCircle",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/button-example.tsx"
+      ]
+    },
+    "ArrowLeftIcon": {
+      "import": "LucideArrowLeft",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideArrowLeft]",
+      "template": "<svg lucideArrowLeft />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview/cards/icon-preview-grid.tsx"
+      ]
+    },
+    "ArrowLeftRightIcon": {
+      "import": "LucideArrowLeftRight",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideArrowLeftRight]",
+      "template": "<svg lucideArrowLeftRight />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/sidebar-nav.tsx"
+      ]
+    },
+    "ArrowRightIcon": {
+      "import": "LucideArrowRight",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideArrowRight]",
+      "template": "<svg lucideArrowRight />",
+      "usedIn": [
+        "blocks",
+        "examples"
+      ],
+      "files": [
+        "blocks/preview-02/cards/account-access.tsx",
+        "blocks/preview/cards/icon-preview-grid.tsx",
+        "examples/button-example.tsx",
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "ArrowUpIcon": {
+      "import": "LucideArrowUp",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideArrowUp]",
+      "template": "<svg lucideArrowUp />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "AudioLinesIcon": {
+      "import": "LucideAudioLines",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideAudioLines]",
+      "template": "<svg lucideAudioLines />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/empty-explore-catalog.tsx"
+      ]
+    },
+    "BellIcon": {
+      "import": "LucideBell",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideBell]",
+      "template": "<svg lucideBell />",
+      "usedIn": [
+        "blocks",
+        "examples"
+      ],
+      "files": [
+        "blocks/preview-02/cards/sidebar-nav.tsx",
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "BookOpenIcon": {
+      "import": "LucideBookOpen",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideBookOpen]",
+      "template": "<svg lucideBookOpen />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/sidebar-nav.tsx"
+      ]
+    },
+    "Building2Icon": {
+      "import": "LucideBuildingComplex",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideBuildingComplex]",
+      "template": "<svg lucideBuildingComplex />",
+      "renamedFrom": "LucideBuilding2",
+      "usedIn": [
+        "blocks",
+        "examples"
+      ],
+      "files": [
+        "blocks/preview-02/cards/sidebar-nav.tsx",
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "CalendarIcon": {
+      "import": "LucideCalendar",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCalendar]",
+      "template": "<svg lucideCalendar />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/payments.tsx"
+      ]
+    },
+    "CameraIcon": {
+      "import": "LucideCamera",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCamera]",
+      "template": "<svg lucideCamera />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/social-links.tsx"
+      ]
+    },
+    "CarIcon": {
+      "import": "LucideCar",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCar]",
+      "template": "<svg lucideCar />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/recent-transactions.tsx"
+      ]
+    },
+    "ChartBarIcon": {
+      "import": "LucideChartBar",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideChartBar]",
+      "template": "<svg lucideChartBar />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/select-example.tsx"
+      ]
+    },
+    "ChartLineIcon": {
+      "import": "LucideChartLine",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideChartLine]",
+      "template": "<svg lucideChartLine />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/select-example.tsx"
+      ]
+    },
+    "ChartPieIcon": {
+      "import": "LucideChartPie",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideChartPie]",
+      "template": "<svg lucideChartPie />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/select-example.tsx"
+      ]
+    },
+    "CheckCircle2Icon": {
+      "import": "LucideCircleCheck",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCircleCheck]",
+      "template": "<svg lucideCircleCheck />",
+      "renamedFrom": "LucideCheckCircle2",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview/cards/activate-agent-dialog.tsx"
+      ]
+    },
+    "CheckIcon": {
+      "import": "LucideCheck",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCheck]",
+      "template": "<svg lucideCheck />",
+      "usedIn": [
+        "blocks",
+        "ui"
+      ],
+      "files": [
+        "blocks/preview/cards/icon-preview-grid.tsx",
+        "ui/checkbox.tsx",
+        "ui/code-block.tsx",
+        "ui/combobox.tsx",
+        "ui/command.tsx",
+        "ui/context-menu.tsx",
+        "ui/dropdown-menu.tsx",
+        "ui/menubar.tsx",
+        "ui/questionnaire.tsx",
+        "ui/select.tsx"
+      ]
+    },
+    "ChevronDownIcon": {
+      "import": "LucideChevronDown",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideChevronDown]",
+      "template": "<svg lucideChevronDown />",
+      "usedIn": [
+        "blocks",
+        "ui"
+      ],
+      "files": [
+        "blocks/preview/cards/icon-preview-grid.tsx",
+        "ui/accordion.tsx",
+        "ui/calendar.tsx",
+        "ui/combobox.tsx",
+        "ui/native-select.tsx",
+        "ui/navigation-menu.tsx",
+        "ui/select.tsx"
+      ]
+    },
+    "ChevronLeftIcon": {
+      "import": "LucideChevronLeft",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideChevronLeft]",
+      "template": "<svg lucideChevronLeft />",
+      "usedIn": [
+        "ui"
+      ],
+      "files": [
+        "ui/calendar.tsx",
+        "ui/carousel.tsx",
+        "ui/pagination.tsx"
+      ]
+    },
+    "ChevronRightIcon": {
+      "import": "LucideChevronRight",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideChevronRight]",
+      "template": "<svg lucideChevronRight />",
+      "usedIn": [
+        "blocks",
+        "ui"
+      ],
+      "files": [
+        "blocks/preview-02/cards/payments.tsx",
+        "blocks/preview/cards/icon-preview-grid.tsx",
+        "ui/breadcrumb.tsx",
+        "ui/calendar.tsx",
+        "ui/carousel.tsx",
+        "ui/context-menu.tsx",
+        "ui/dropdown-menu.tsx",
+        "ui/pagination.tsx",
+        "ui/trace.tsx"
+      ]
+    },
+    "ChevronUpIcon": {
+      "import": "LucideChevronUp",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideChevronUp]",
+      "template": "<svg lucideChevronUp />",
+      "usedIn": [
+        "blocks",
+        "ui"
+      ],
+      "files": [
+        "blocks/preview/cards/ui-elements.tsx",
+        "ui/accordion.tsx"
+      ]
+    },
+    "CircleAlertIcon": {
+      "import": "LucideCircleExclamationPoint",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCircleExclamationPoint]",
+      "template": "<svg lucideCircleExclamationPoint />",
+      "renamedFrom": "LucideCircleAlert",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview/cards/icon-preview-grid.tsx"
+      ]
+    },
+    "CircleCheckIcon": {
+      "import": "LucideCircleCheck",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCircleCheck]",
+      "template": "<svg lucideCircleCheck />",
+      "usedIn": [
+        "ui"
+      ],
+      "files": [
+        "ui/toast.tsx"
+      ]
+    },
+    "CircleHelpIcon": {
+      "import": "LucideCircleQuestionMark",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCircleQuestionMark]",
+      "template": "<svg lucideCircleQuestionMark />",
+      "renamedFrom": "LucideCircleHelp",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/sidebar-nav.tsx"
+      ]
+    },
+    "CirclePlusIcon": {
+      "import": "LucideCirclePlus",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCirclePlus]",
+      "template": "<svg lucideCirclePlus />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/social-links.tsx"
+      ]
+    },
+    "ClipboardPasteIcon": {
+      "import": "LucideClipboardPaste",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideClipboardPaste]",
+      "template": "<svg lucideClipboardPaste />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "CloudIcon": {
+      "import": "LucideCloud",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCloud]",
+      "template": "<svg lucideCloud />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/social-links.tsx"
+      ]
+    },
+    "CodeIcon": {
+      "import": "LucideCode",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCode]",
+      "template": "<svg lucideCode />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/tabs-example.tsx"
+      ]
+    },
+    "CoffeeIcon": {
+      "import": "LucideCoffee",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCoffee]",
+      "template": "<svg lucideCoffee />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/recent-transactions.tsx"
+      ]
+    },
+    "ContainerIcon": {
+      "import": "LucideContainer",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideContainer]",
+      "template": "<svg lucideContainer />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview/cards/codespaces-card.tsx"
+      ]
+    },
+    "CopyIcon": {
+      "import": "LucideCopy",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCopy]",
+      "template": "<svg lucideCopy />",
+      "usedIn": [
+        "blocks",
+        "examples",
+        "ui"
+      ],
+      "files": [
+        "blocks/preview/cards/codespaces-card.tsx",
+        "blocks/preview/cards/icon-preview-grid.tsx",
+        "blocks/preview/cards/invite-team.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "ui/code-block.tsx"
+      ]
+    },
+    "CreditCardIcon": {
+      "import": "LucideCreditCard",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCreditCard]",
+      "template": "<svg lucideCreditCard />",
+      "usedIn": [
+        "blocks",
+        "examples"
+      ],
+      "files": [
+        "blocks/preview-02/cards/empty-connect-bank.tsx",
+        "blocks/preview-02/cards/sidebar-nav.tsx",
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "DownloadIcon": {
+      "import": "LucideDownload",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideDownload]",
+      "template": "<svg lucideDownload />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview/cards/codespaces-card.tsx"
+      ]
+    },
+    "FileBarChartIcon": {
+      "import": "LucideFileChartColumnIncreasing",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideFileChartColumnIncreasing]",
+      "template": "<svg lucideFileChartColumnIncreasing />",
+      "renamedFrom": "LucideFileBarChart",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/sidebar-nav.tsx"
+      ]
+    },
+    "FileTextIcon": {
+      "import": "LucideFileText",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideFileText]",
+      "template": "<svg lucideFileText />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/sidebar-nav.tsx"
+      ]
+    },
+    "GaugeIcon": {
+      "import": "LucideGauge",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideGauge]",
+      "template": "<svg lucideGauge />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/payments.tsx"
+      ]
+    },
+    "GlobeIcon": {
+      "import": "LucideGlobe",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideGlobe]",
+      "template": "<svg lucideGlobe />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/social-links.tsx"
+      ]
+    },
+    "HelpCircleIcon": {
+      "import": "LucideCircleQuestionMark",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCircleQuestionMark]",
+      "template": "<svg lucideCircleQuestionMark />",
+      "renamedFrom": "LucideHelpCircle",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "HomeIcon": {
+      "import": "LucideHouse",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideHouse]",
+      "template": "<svg lucideHouse />",
+      "renamedFrom": "LucideHome",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/tabs-example.tsx"
+      ]
+    },
+    "ImageIcon": {
+      "import": "LucideImage",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideImage]",
+      "template": "<svg lucideImage />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/cover-art.tsx"
+      ]
+    },
+    "InfoIcon": {
+      "import": "LucideInfo",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideInfo]",
+      "template": "<svg lucideInfo />",
+      "usedIn": [
+        "blocks",
+        "examples",
+        "ui"
+      ],
+      "files": [
+        "blocks/preview/cards/codespaces-card.tsx",
+        "examples/tooltip-example.tsx",
+        "ui/toast.tsx"
+      ]
+    },
+    "LayoutDashboardIcon": {
+      "import": "LucideLayoutDashboard",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideLayoutDashboard]",
+      "template": "<svg lucideLayoutDashboard />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/sidebar-nav.tsx"
+      ]
+    },
+    "LayoutIcon": {
+      "import": "LucidePanelsTopLeft",
+      "from": "@lucide/angular",
+      "selector": "svg[lucidePanelsTopLeft]",
+      "template": "<svg lucidePanelsTopLeft />",
+      "renamedFrom": "LucideLayout",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "Loader2Icon": {
+      "import": "LucideLoaderCircle",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideLoaderCircle]",
+      "template": "<svg lucideLoaderCircle />",
+      "renamedFrom": "LucideLoader2",
+      "usedIn": [
+        "blocks",
+        "ui"
+      ],
+      "files": [
+        "blocks/preview/cards/icon-preview-grid.tsx",
+        "ui/spinner.tsx",
+        "ui/toast.tsx"
+      ]
+    },
+    "LockIcon": {
+      "import": "LucideLock",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideLock]",
+      "template": "<svg lucideLock />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/front-door.tsx"
+      ]
+    },
+    "LockKeyholeIcon": {
+      "import": "LucideLockKeyhole",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideLockKeyhole]",
+      "template": "<svg lucideLockKeyhole />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/account-access.tsx"
+      ]
+    },
+    "LogOutIcon": {
+      "import": "LucideLogOut",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideLogOut]",
+      "template": "<svg lucideLogOut />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "MailIcon": {
+      "import": "LucideMail",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideMail]",
+      "template": "<svg lucideMail />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "MessageSquareIcon": {
+      "import": "LucideMessageSquare",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideMessageSquare]",
+      "template": "<svg lucideMessageSquare />",
+      "usedIn": [
+        "blocks",
+        "examples"
+      ],
+      "files": [
+        "blocks/preview-02/cards/sidebar-nav.tsx",
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "MinusIcon": {
+      "import": "LucideMinus",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideMinus]",
+      "template": "<svg lucideMinus />",
+      "usedIn": [
+        "blocks",
+        "ui"
+      ],
+      "files": [
+        "blocks/preview/cards/icon-preview-grid.tsx",
+        "ui/input-otp.tsx"
+      ]
+    },
+    "MonitorIcon": {
+      "import": "LucideMonitor",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideMonitor]",
+      "template": "<svg lucideMonitor />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview/cards/codespaces-card.tsx"
+      ]
+    },
+    "MoreHorizontalIcon": {
+      "import": "LucideEllipsis",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideEllipsis]",
+      "template": "<svg lucideEllipsis />",
+      "renamedFrom": "LucideMoreHorizontal",
+      "usedIn": [
+        "blocks",
+        "examples",
+        "ui"
+      ],
+      "files": [
+        "blocks/preview-02/cards/payments.tsx",
+        "blocks/preview-02/cards/recent-transactions.tsx",
+        "blocks/preview/cards/codespaces-card.tsx",
+        "blocks/preview/cards/icon-preview-grid.tsx",
+        "examples/tabs-example.tsx",
+        "ui/breadcrumb.tsx",
+        "ui/pagination.tsx"
+      ]
+    },
+    "OctagonXIcon": {
+      "import": "LucideOctagonX",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideOctagonX]",
+      "template": "<svg lucideOctagonX />",
+      "usedIn": [
+        "ui"
+      ],
+      "files": [
+        "ui/toast.tsx"
+      ]
+    },
+    "PaintbrushIcon": {
+      "import": "LucidePaintbrush",
+      "from": "@lucide/angular",
+      "selector": "svg[lucidePaintbrush]",
+      "template": "<svg lucidePaintbrush />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/sidebar-nav.tsx"
+      ]
+    },
+    "PanelLeftIcon": {
+      "import": "LucidePanelLeft",
+      "from": "@lucide/angular",
+      "selector": "svg[lucidePanelLeft]",
+      "template": "<svg lucidePanelLeft />",
+      "usedIn": [
+        "examples",
+        "ui"
+      ],
+      "files": [
+        "examples/dropdown-menu-example.tsx",
+        "ui/sidebar.tsx"
+      ]
+    },
+    "PencilIcon": {
+      "import": "LucidePencil",
+      "from": "@lucide/angular",
+      "selector": "svg[lucidePencil]",
+      "template": "<svg lucidePencil />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "PieChartIcon": {
+      "import": "LucideChartPie",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideChartPie]",
+      "template": "<svg lucideChartPie />",
+      "renamedFrom": "LucidePieChart",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/sidebar-nav.tsx"
+      ]
+    },
+    "PlusCircleIcon": {
+      "import": "LucideCirclePlus",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCirclePlus]",
+      "template": "<svg lucideCirclePlus />",
+      "renamedFrom": "LucidePlusCircle",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "PlusIcon": {
+      "import": "LucidePlus",
+      "from": "@lucide/angular",
+      "selector": "svg[lucidePlus]",
+      "template": "<svg lucidePlus />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/catalog-toolbar.tsx",
+        "blocks/preview-02/cards/empty-distribute-track.tsx",
+        "blocks/preview/cards/assign-issue.tsx",
+        "blocks/preview/cards/codespaces-card.tsx",
+        "blocks/preview/cards/icon-preview-grid.tsx",
+        "blocks/preview/cards/invite-team.tsx",
+        "blocks/preview/cards/observability-card.tsx"
+      ]
+    },
+    "RefreshCwIcon": {
+      "import": "LucideRefreshCw",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideRefreshCw]",
+      "template": "<svg lucideRefreshCw />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/payments.tsx"
+      ]
+    },
+    "RepeatIcon": {
+      "import": "LucideRepeat",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideRepeat]",
+      "template": "<svg lucideRepeat />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/payments.tsx"
+      ]
+    },
+    "ScissorsIcon": {
+      "import": "LucideScissors",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideScissors]",
+      "template": "<svg lucideScissors />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "SearchIcon": {
+      "import": "LucideSearch",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideSearch]",
+      "template": "<svg lucideSearch />",
+      "usedIn": [
+        "blocks",
+        "examples",
+        "ui"
+      ],
+      "files": [
+        "blocks/preview-02/cards/catalog-toolbar.tsx",
+        "blocks/preview-02/cards/release-catalog.tsx",
+        "blocks/preview/cards/icon-preview-grid.tsx",
+        "blocks/preview/cards/not-found.tsx",
+        "blocks/preview/cards/ui-elements.tsx",
+        "examples/tabs-example.tsx",
+        "ui/command.tsx"
+      ]
+    },
+    "ServerIcon": {
+      "import": "LucideServer",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideServer]",
+      "template": "<svg lucideServer />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview/cards/codespaces-card.tsx"
+      ]
+    },
+    "SettingsIcon": {
+      "import": "LucideSettings",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideSettings]",
+      "template": "<svg lucideSettings />",
+      "usedIn": [
+        "blocks",
+        "examples"
+      ],
+      "files": [
+        "blocks/preview/cards/icon-preview-grid.tsx",
+        "examples/dropdown-menu-example.tsx",
+        "examples/tabs-example.tsx"
+      ]
+    },
+    "ShareIcon": {
+      "import": "LucideShare",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideShare]",
+      "template": "<svg lucideShare />",
+      "usedIn": [
+        "blocks",
+        "examples"
+      ],
+      "files": [
+        "blocks/preview/cards/codespaces-card.tsx",
+        "blocks/preview/cards/icon-preview-grid.tsx",
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "ShieldIcon": {
+      "import": "LucideShield",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideShield]",
+      "template": "<svg lucideShield />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/sidebar-nav.tsx"
+      ]
+    },
+    "ShoppingBagIcon": {
+      "import": "LucideShoppingBag",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideShoppingBag]",
+      "template": "<svg lucideShoppingBag />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview/cards/icon-preview-grid.tsx"
+      ]
+    },
+    "ShoppingCartIcon": {
+      "import": "LucideShoppingCart",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideShoppingCart]",
+      "template": "<svg lucideShoppingCart />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/recent-transactions.tsx"
+      ]
+    },
+    "SunIcon": {
+      "import": "LucideSun",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideSun]",
+      "template": "<svg lucideSun />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/kitchen-island.tsx"
+      ]
+    },
+    "TargetIcon": {
+      "import": "LucideTarget",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideTarget]",
+      "template": "<svg lucideTarget />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/sidebar-nav.tsx"
+      ]
+    },
+    "TerminalIcon": {
+      "import": "LucideTerminal",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideTerminal]",
+      "template": "<svg lucideTerminal />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview/cards/codespaces-card.tsx"
+      ]
+    },
+    "ThermometerIcon": {
+      "import": "LucideThermometer",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideThermometer]",
+      "template": "<svg lucideThermometer />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/kitchen-island.tsx"
+      ]
+    },
+    "TimerIcon": {
+      "import": "LucideTimer",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideTimer]",
+      "template": "<svg lucideTimer />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/kitchen-island.tsx"
+      ]
+    },
+    "TrashIcon": {
+      "import": "LucideTrash",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideTrash]",
+      "template": "<svg lucideTrash />",
+      "usedIn": [
+        "blocks",
+        "examples"
+      ],
+      "files": [
+        "blocks/preview/cards/icon-preview-grid.tsx",
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "TrendingUpIcon": {
+      "import": "LucideTrendingUp",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideTrendingUp]",
+      "template": "<svg lucideTrendingUp />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/sidebar-nav.tsx"
+      ]
+    },
+    "TriangleAlertIcon": {
+      "import": "LucideTriangleExclamationPoint",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideTriangleExclamationPoint]",
+      "template": "<svg lucideTriangleExclamationPoint />",
+      "renamedFrom": "LucideTriangleAlert",
+      "usedIn": [
+        "ui"
+      ],
+      "files": [
+        "ui/toast.tsx"
+      ]
+    },
+    "TvIcon": {
+      "import": "LucideTv",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideTv]",
+      "template": "<svg lucideTv />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/recent-transactions.tsx"
+      ]
+    },
+    "UploadCloudIcon": {
+      "import": "LucideCloudUpload",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideCloudUpload]",
+      "template": "<svg lucideCloudUpload />",
+      "renamedFrom": "LucideUploadCloud",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview/cards/file-upload.tsx"
+      ]
+    },
+    "UserIcon": {
+      "import": "LucideUser",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideUser]",
+      "template": "<svg lucideUser />",
+      "usedIn": [
+        "blocks",
+        "examples"
+      ],
+      "files": [
+        "blocks/preview-02/cards/sidebar-nav.tsx",
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "UsersIcon": {
+      "import": "LucideUsers",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideUsers]",
+      "template": "<svg lucideUsers />",
+      "usedIn": [
+        "examples"
+      ],
+      "files": [
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "Volume2Icon": {
+      "import": "LucideVolume2",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideVolume2]",
+      "template": "<svg lucideVolume2 />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview-02/cards/kitchen-island.tsx"
+      ]
+    },
+    "WalletIcon": {
+      "import": "LucideWallet",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideWallet]",
+      "template": "<svg lucideWallet />",
+      "usedIn": [
+        "blocks",
+        "examples"
+      ],
+      "files": [
+        "blocks/preview-02/cards/recent-transactions.tsx",
+        "blocks/preview-02/cards/sidebar-nav.tsx",
+        "examples/dropdown-menu-example.tsx"
+      ]
+    },
+    "XIcon": {
+      "import": "LucideX",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideX]",
+      "template": "<svg lucideX />",
+      "usedIn": [
+        "blocks",
+        "ui"
+      ],
+      "files": [
+        "blocks/preview-02/cards/dividend-income.tsx",
+        "blocks/preview-02/cards/payout-threshold.tsx",
+        "blocks/preview-02/cards/preferences.tsx",
+        "blocks/preview-02/cards/receiving-method.tsx",
+        "blocks/preview-02/cards/transfer-funds.tsx",
+        "ui/combobox.tsx",
+        "ui/dialog.tsx",
+        "ui/sheet.tsx",
+        "ui/toast.tsx"
+      ]
+    },
+    "ZapIcon": {
+      "import": "LucideZap",
+      "from": "@lucide/angular",
+      "selector": "svg[lucideZap]",
+      "template": "<svg lucideZap />",
+      "usedIn": [
+        "blocks"
+      ],
+      "files": [
+        "blocks/preview/cards/codespaces-card.tsx"
+      ]
+    }
+  }
+}
