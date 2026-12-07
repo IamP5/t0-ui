@@ -1,0 +1,75 @@
+{
+  "title": "Sidebar",
+  "description": "A side panel of navigation that collapses to icons or off the canvas, and opens as a sheet on a narrow viewport.",
+  "shadcnNames": [
+    {
+      "shadcn": "`useSidebar`",
+      "t0": "`SidebarProvider`. Inject it, or name it in the template with `#app=\"t0SidebarProvider\"`. `app.state()` holds `state`, `open`, `openMobile` and `isMobile`, and `app.setOpen()`, `app.setOpenMobile()` and `app.toggle()` change it"
+    },
+    {
+      "shadcn": "`<SidebarProvider open onOpenChange>`",
+      "t0": "`[open]` with `(openChange)` on `t0SidebarProvider`. `(beforeOpenChange)` reports the reason and the source of a change and can cancel it, and `(openMobileChange)` reports the sheet"
+    },
+    {
+      "shadcn": "`<Sidebar className>`",
+      "t0": "`containerClass` on `t0Sidebar`. The element you write is the outer one, which holds the gap and the fixed container. `class` lands on it, and `containerClass` on the fixed container, where shadcn's `className` goes. With `collapsible=\"none\"` and on a narrow viewport there is no container, and `class` is the one to use"
+    },
+    {
+      "shadcn": "`<SidebarMenuButton tooltip>`",
+      "t0": "A `t0Tooltip` around the button, with `t0TooltipTrigger` on it and a `t0TooltipContent side=\"right\" align=\"center\"` after it. Bind `[disabled]=\"app.state().state === 'expanded' || app.state().isMobile\"` on `t0Tooltip` to show it only while the sidebar is collapsed. A menu button is a ui-sdk Button, and one part hosts one ui-sdk directive, so the part cannot draw the tooltip itself"
+    },
+    {
+      "shadcn": "`<DropdownMenuTrigger render={<SidebarMenuButton />}>` and `<CollapsibleTrigger render={<SidebarMenuButton />}>`",
+      "t0": "`<button t0MenuTrigger data-sidebar=\"menu-button\" [class]=\"sidebarMenuButtonVariants()\">`. One element holds one ui-sdk part, so the trigger takes the look as a class. `sidebarMenuActionClasses` with `data-sidebar=\"menu-action\"` does the same for a menu action, and `sidebarMenuActionHoverClasses` beside it for one that shows on hover"
+    },
+    {
+      "shadcn": "`data-slot` of `SidebarTrigger`, `SidebarRail`, `SidebarGroupAction`, `SidebarMenuButton`, `SidebarMenuAction` and `SidebarMenuSubButton`",
+      "t0": "`data-slot=\"button\"`. Each is a ui-sdk `Button`, so an agent can press it, and ui-sdk sets the attribute. `data-sidebar` keeps shadcn's name, such as `data-sidebar=\"menu-button\"`"
+    },
+    {
+      "shadcn": "`data-slot` of `SidebarInput` and `SidebarSeparator`",
+      "t0": "`data-slot=\"input\"` and `data-slot=\"separator\"`, which the ui-sdk `Input` and `Separator` set. `data-sidebar` keeps shadcn's name"
+    },
+    {
+      "shadcn": "The mobile `SheetContent` with `data-slot=\"sidebar\"`",
+      "t0": "`data-slot=\"dialog-content\"`, which ui-sdk sets on the sheet. `data-sidebar=\"sidebar\"` and `data-mobile=\"true\"` are the same"
+    },
+    {
+      "shadcn": "The shortcut: `b` with Control or Command, on every platform",
+      "t0": "`mod+b` through ui-sdk's `registerShortcut`: Command on Apple devices and Control elsewhere. ui-sdk pauses it while a modal dialog is open, the mobile sheet included"
+    }
+  ],
+  "classDifferences": [
+    {
+      "part": "Sidebar",
+      "shadcn": ["duration-200", "duration-200", "ease-linear", "ease-linear"],
+      "t0": ["contents", "duration-motion-moderate", "duration-motion-moderate", "ease-motion-linear", "ease-motion-linear"],
+      "reason": "House motion convention: the gap and the container move with the motion tokens' duration and easing. `contents` is on the host while it holds the mobile sheet: Angular keeps the host element, where shadcn renders the sheet alone, and the host must not draw a box of its own."
+    },
+    {
+      "part": "SidebarRail",
+      "shadcn": ["ease-linear"],
+      "t0": ["ease-motion-linear"],
+      "reason": "House motion convention: the easing comes from the motion tokens."
+    },
+    {
+      "part": "SidebarGroupLabel",
+      "shadcn": ["duration-200", "ease-linear"],
+      "t0": ["duration-motion-moderate", "ease-motion-linear"],
+      "reason": "House motion convention: the label fades with the motion tokens' duration and easing."
+    },
+    {
+      "part": "SidebarSeparator",
+      "shadcn": [],
+      "t0": [
+        "bg-border",
+        "data-[orientation=horizontal]:h-px",
+        "data-[orientation=horizontal]:w-full",
+        "data-[orientation=vertical]:self-stretch",
+        "data-[orientation=vertical]:w-px",
+        "shrink-0"
+      ],
+      "reason": "shadcn renders its `Separator` component here and adds three classes. A part hosts one ui-sdk directive, so this part hosts ui-sdk's `Separator` and writes the tokens of `t0Separator` itself."
+    }
+  ]
+}
