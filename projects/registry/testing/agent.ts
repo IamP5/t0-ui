@@ -114,21 +114,31 @@ const WIDGET_ROLES: ReadonlySet<string> = new Set(
   ).split(' '),
 );
 
+/** Whether a template or a host binding listens for a click on the element. Angular's debug node lists both. */
+function listensForClick(element: Element): boolean {
+  const node = getDebugNode(element) as DebugElement | null;
+  return (node?.listeners ?? []).some((listener) => listener.name === 'click');
+}
+
 /**
- * How an element that is not a native control presents itself as one, or `undefined`. A widget
- * role does, and so does a place in the tab order with no role to say what it is. A link that
- * states it is disabled cannot be used, as the current page of a breadcrumb.
+ * How an element that is not a native control acts as one, or `undefined`. A widget role does, and
+ * so does a place in the tab order with no role to say what it is. A link that states it is
+ * disabled cannot be used, as the current page of a breadcrumb. With neither, the element still is
+ * a control when the browser or the page makes it one: the `summary` that opens its `details`,
+ * an element a person can type in through `contenteditable`, and one that listens for a click.
  */
 function claim(element: Element): string | undefined {
   // The first token is the role. The rest are fallbacks for a browser that does not know it.
   const role = element.getAttribute('role')?.trim().split(/\s+/)[0]?.toLowerCase();
-  if (role) {
-    if (!WIDGET_ROLES.has(role)) return undefined;
-    if (role === 'link' && element.getAttribute('aria-disabled') === 'true') return undefined;
-    return `has role="${role}"`;
+  if (role && WIDGET_ROLES.has(role)) {
+    return role === 'link' && element.getAttribute('aria-disabled') === 'true' ? undefined : `has role="${role}"`;
   }
   const tabindex = element.getAttribute('tabindex');
-  return tabindex !== null && Number.parseInt(tabindex, 10) >= 0 ? `takes focus with tabindex="${tabindex}" and has no role` : undefined;
+  if (!role && tabindex !== null && Number.parseInt(tabindex, 10) >= 0) return `takes focus with tabindex="${tabindex}" and has no role`;
+  if (element.matches('details > summary')) return 'is a summary, which opens and closes its details,';
+  const editable = element.getAttribute('contenteditable');
+  if (editable !== null && editable.toLowerCase() !== 'false') return 'takes typing through contenteditable';
+  return listensForClick(element) ? 'listens for a click' : undefined;
 }
 
 /**
@@ -156,6 +166,42 @@ function writtenByUiSdk(element: Element): boolean {
   const node = getDebugNode(element) as DebugElement | null;
   const owner: unknown = node?.componentInstance;
   return typeof owner === 'object' && owner !== null && UI_SDK_DIRECTIVES.has(owner.constructor);
+}
+
+/**
+ * The roles WAI-ARIA 1.2 names from content, section 5.2.8.5, and the native elements that have
+ * one of them. The text inside such an element is its accessible name.
+ */
+const NAMED_FROM_CONTENT_ROLES: ReadonlySet<string> = new Set(
+  (
+    'button cell checkbox columnheader gridcell heading link menuitem menuitemcheckbox menuitemradio option radio row ' +
+    'rowheader switch tab tooltip treeitem'
+  ).split(' '),
+);
+const NAMED_FROM_CONTENT_TAGS = 'button, a[href], summary, option, label, th, td, tr, h1, h2, h3, h4, h5, h6';
+/** The native elements that are a landmark with no `role` written. */
+const LANDMARK_TAGS = 'nav, main, aside, section, form, search';
+/** The child element HTML takes the name of its parent from. */
+const NAMING_CHILD = ':scope > legend, :scope > caption, :scope > figcaption';
+
+const words = (value: string | null | undefined): string => (value ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+/**
+ * Whether `label` is text the bridge found inside an element that has a role and no accessible name.
+ * An element has one from `aria-label`, `aria-labelledby`, a `<label>`, `title`, a `legend`, `caption`
+ * or `figcaption` child, or from its content when its role is named from content.
+ */
+function borrowsItsName(element: Element, label: string): boolean {
+  const role = element.getAttribute('role')?.trim().split(/\s+/)[0]?.toLowerCase();
+  if (role ? NAMED_FROM_CONTENT_ROLES.has(role) : element.matches(NAMED_FROM_CONTENT_TAGS)) return false;
+  // An element with no role is a container, and ui-sdk names its entry after a part inside it by
+  // design: a collapsible after its trigger, a field after its label.
+  if (!role && !element.matches(LANDMARK_TAGS)) return false;
+  if (words(element.getAttribute('aria-label')) || words(element.getAttribute('title'))) return false;
+  const root = element.ownerDocument;
+  if ((element.getAttribute('aria-labelledby') ?? '').split(/\s+/).some((id) => id && words(root.getElementById(id)?.textContent))) return false;
+  if (((element as Partial<HTMLInputElement>).labels?.length ?? 0) > 0 || element.querySelector(NAMING_CHILD)) return false;
+  return words(element.textContent).includes(words(label));
 }
 
 const usable = (entry: AgentComponent): boolean => Boolean(entry.label) && entry.actions.length > 0;
@@ -209,7 +255,10 @@ export interface AgentReady {
   readonly probes: number;
   /** `button`, `a[href]`, `input`, `select` and `textarea` elements outside hidden regions. */
   readonly natives: number;
-  /** Other elements outside hidden regions that have a widget role, or a place in the tab order and no role. */
+  /**
+   * Other elements outside hidden regions that act as a control: a widget role, a place in the tab
+   * order and no role, a `summary` of a `details`, `contenteditable`, or a click listener.
+   */
   readonly claimed: number;
   readonly failures: readonly string[];
   readonly parts: readonly BoundPart[];
@@ -236,18 +285,20 @@ export function shownParts(demo: Pick<AgentReady, 'parts'>, lab?: Pick<AgentRead
   return [...shown.values()];
 }
 
-const sameWords =(a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'base' }) === 0;
+const sameWords = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'base' }) === 0;
 
 /**
  * Runs K5 on one rendered fixture. `where` starts each failure, as in `demo: ...`. A failure states
  * the fact and no advice, so a recorded one stays short. The verify-component skill says what to do.
  *
- * 1. Every entry an agent can use has a label.
+ * 1. Every entry an agent can use has a label, and the label is not text the bridge found inside an
+ *    element that has no accessible name.
  * 2. Every label names its entry alone, for every action the entry offers. The bridge decides.
  * 3. Every native interactive element is a ui-sdk part, or one a ui-sdk component renders in its own
  *    template, or the element of an entry of the bridge that has a name and takes an action, or sits
- *    in a region hidden from agents. The same is asked of every other element with a widget role,
- *    and of one with a place in the tab order and no role.
+ *    in a region hidden from agents. The same is asked of every other element that acts as a control:
+ *    one with a widget role, a place in the tab order and no role, a `summary` of a `details`,
+ *    `contenteditable`, or a click listener of a template or a host binding.
  *
  * It also lists the t0 attributes on ui-sdk parts with the entry kind each belongs to, so the
  * caller can tell whether a component's own parts reached the bridge in the demo or the lab.
@@ -264,6 +315,17 @@ export async function checkAgentReady(bridge: ProbeBridge, fixture: ComponentFix
   for (const entry of entries) if (!entry.label) unnamed.set(entry.component, (unnamed.get(entry.component) ?? 0) + 1);
   for (const [kind, count] of unnamed) {
     fail(`${count} ${kind} ${count > 1 ? 'entries have' : 'entry has'} no name.`);
+  }
+  // The bridge gives a component with no accessible name a label from the text inside it. That
+  // label is not the component's: it changes with the content, and a screen reader does not say it.
+  for (const entry of entries) {
+    const element: Element | undefined = elementOf(entry.ref);
+    if (entry.label && element && borrowsItsName(element, entry.label)) {
+      fail(
+        `${entry.component} "${entry.label}" has no name of its own: its <${element.tagName.toLowerCase()}> has no aria-label, ` +
+          'aria-labelledby or label, and takes no name from its content, so the bridge took the label from the text inside it.',
+      );
+    }
   }
 
   let probes = 0;
@@ -311,7 +373,8 @@ export async function checkAgentReady(bridge: ProbeBridge, fixture: ComponentFix
   }
   // An element that says it is a control without being a native one: a hand-written widget.
   let claimed = 0;
-  for (const element of root.querySelectorAll('[role], [tabindex]')) {
+  // Every element is asked, because a click listener leaves no attribute to select by.
+  for (const element of root.querySelectorAll('*')) {
     if (element.matches(NATIVE_INTERACTIVE) || element.closest(HIDDEN_FROM_AGENTS)) continue;
     const says = claim(element);
     if (says === undefined) continue;
