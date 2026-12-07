@@ -42,9 +42,10 @@ const LINKS = '[&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foregro
 
 const parts = ({ variant = 'default', alertClass, titleClass, descriptionClass, actionClass }: Inputs): PartContract[] => [
   {
-    // A div has no role of its own, and the Alert sets none.
+    // The alert role takes no name from its content, so the contract gives none.
     part: 'Alert',
     selector: '[t0Alert]',
+    role: 'alert',
     slot: 'alert',
     classes: [...ALERT.split(' '), ...VARIANT[variant].has.split(' '), alertClass ?? 'px-2.5'],
     absent: [...VARIANT[variant].lacks, ...(alertClass ? ['px-2.5'] : [])],
@@ -88,6 +89,12 @@ describe('Alert rules', () => {
     const Broken = forkPart(Alert, withHost('[class]', undefined));
     const result = await checkVariants({ component: 'alert', axes, imports: swap(imports, Alert, Broken), template, parts });
     catches(task, result, /Alert \[variant=destructive, .*lacks the class text-destructive/);
+  });
+
+  it('catches a broken role: an Alert a screen reader does not announce', async ({ task }) => {
+    const Broken = forkPart(Alert, withHost('role', undefined));
+    const result = await checkVariants({ component: 'alert', axes, imports: swap(imports, Alert, Broken), template, parts });
+    catches(task, result, /Alert \[.*does not have the role alert/);
   });
 
   it('catches a broken slot: an AlertDescription the destructive Alert cannot find', async ({ task }) => {
