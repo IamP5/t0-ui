@@ -1,0 +1,17 @@
+// The runtime side of the docs content: the page tree and a lookup from a route to its page.
+// Import this file with a dynamic import() from a route, so the tree loads with the docs and not with the shell.
+import { docPages, docsTree } from '../generated';
+import type { DocPage } from './types';
+
+export type * from './types';
+export { docsTree };
+
+/** The slug of the route under `/docs`: `[]` is `index`, and `components`, `button` is `components/button`. */
+export function docSlug(segments: readonly { readonly path: string }[]): string {
+  return segments.map((segment) => segment.path).join('/') || 'index';
+}
+
+/** Loads the data of one page in its own chunk. Resolves to null when no page has the slug. */
+export async function loadDocPage(slug: string): Promise<DocPage | null> {
+  return Object.hasOwn(docPages, slug) ? docPages[slug]() : null;
+}
