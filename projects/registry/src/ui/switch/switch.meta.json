@@ -41,16 +41,12 @@
     },
     {
       "part": "Switch",
-      "shadcn": [
-        "group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)]",
-        "group-data-[size=default]/switch:data-unchecked:translate-x-0"
-      ],
+      "shadcn": [],
       "t0": [
-        "data-checked:translate-x-[calc(100%-2px)]",
-        "data-unchecked:translate-x-0",
-        "rtl:data-checked:-translate-x-[calc(100%-2px)]"
+        "rtl:group-data-[size=default]/switch:data-checked:-translate-x-[calc(100%-2px)]",
+        "rtl:group-data-[size=sm]/switch:data-checked:-translate-x-[calc(100%-2px)]"
       ],
-      "reason": "Both sizes move the thumb by the same amount, so one pair covers them. The `rtl:` class mirrors the move, which the ui-sdk Switch page asks for and shadcn's style leaves out."
+      "reason": "The ui-sdk Switch page says to reverse the thumb's slide under `dir=\"rtl\"`, and shadcn's style leaves that out. Each class repeats the size selector of the class of shadcn's it reverses. Without it the class would have the lower specificity and lose."
     }
   ]
 }

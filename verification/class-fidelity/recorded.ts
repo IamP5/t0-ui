@@ -59,9 +59,6 @@ export const RECORDED: Readonly<Record<string, readonly string[]>> = {
     "SelectContent: shadcn writes, t0 does not: data-[align-trigger=true]:animate-none",
     "SelectContent: t0 writes, shadcn does not: border-0 data-[align-trigger=true]:[--motion-duration:0s] data-[align-trigger=true]:[--motion-exit-duration:0s] p-0",
   ],
-  switch: [
-    "Switch: shadcn writes, t0 does not: group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-unchecked:translate-x-0",
-  ],
   tabs: [
     "tabsListVariants base: shadcn writes, t0 does not: data-[variant=line]:rounded-none group-data-[orientation=horizontal]/tabs:h-8 group-data-[orientation=vertical]/tabs:flex-col group-data-[orientation=vertical]/tabs:h-fit",
     "tabsListVariants base: t0 writes, shadcn does not: data-[orientation=horizontal]:h-8 data-[orientation=vertical]:flex-col data-[orientation=vertical]:h-fit isolate relative",

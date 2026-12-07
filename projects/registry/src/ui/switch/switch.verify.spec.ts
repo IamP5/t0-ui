@@ -38,12 +38,13 @@ const SHADCN_SWITCH =
 const HOUSE_SWITCH = 'transition-colors duration-motion-effects ease-motion-effects';
 const SIZES = { default: { height: 'h-[18.4px]', width: 'w-8' }, sm: { height: 'h-3.5', width: 'w-6' } } as const;
 
-// The same for the thumb: its own list, then `.cn-switch-thumb` without the per-size translate.
+// The same for the thumb: its own list, then `.cn-switch-thumb`.
 const SHADCN_THUMB =
   'pointer-events-none block ring-0 transition-transform ' +
-  'bg-background dark:data-unchecked:bg-foreground dark:data-checked:bg-primary-foreground rounded-full group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3';
+  'bg-background dark:data-unchecked:bg-foreground dark:data-checked:bg-primary-foreground rounded-full group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 ' +
+  'group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0';
 const HOUSE_THUMB =
-  'duration-motion-spatial ease-motion-spatial data-checked:translate-x-[calc(100%-2px)] data-unchecked:translate-x-0 rtl:data-checked:-translate-x-[calc(100%-2px)]';
+  'duration-motion-spatial ease-motion-spatial rtl:group-data-[size=default]/switch:data-checked:-translate-x-[calc(100%-2px)] rtl:group-data-[size=sm]/switch:data-checked:-translate-x-[calc(100%-2px)]';
 
 const flag = (on: boolean | undefined) => (on ? '' : null);
 
