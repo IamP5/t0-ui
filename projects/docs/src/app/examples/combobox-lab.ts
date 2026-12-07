@@ -1,5 +1,4 @@
 import { Component, signal } from '@angular/core';
-import { createComboboxController } from '@ui-sdk/angular/combobox';
 import {
   Combobox,
   ComboboxChip,
@@ -129,10 +128,8 @@ import { Field, FieldError, FieldLabel } from '@/components/ui/field/field';
         <ng-container
           t0Combobox
           defaultValue="Japan"
-          [controller]="countryCombobox"
           [(query)]="countryQuery"
           (beforeOpenChange)="$event.value && countryQuery.set('')"
-          (openChange)="$event && focusCountrySearch()"
           (openChangeComplete)="!$event && country.element.focus()"
         >
           <button
@@ -196,9 +193,4 @@ export class ComboboxLab {
   protected readonly zone = signal<string | null>('cst');
   protected readonly toppings = signal<string[]>(['Apple', 'Grapes']);
   protected readonly countryQuery = signal('');
-  protected readonly countryCombobox = createComboboxController<string>();
-
-  protected focusCountrySearch() {
-    requestAnimationFrame(() => this.countryCombobox.focus());
-  }
 }

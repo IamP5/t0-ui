@@ -178,13 +178,17 @@ export class ComboboxInputGroup {
   selector: 'input[t0ComboboxInput]',
   exportAs: 't0ComboboxInput',
   hostDirectives: [ComboboxInputPrimitive],
-  host: { '[class]': 'classes()', '(blur)': 'touch?.emit()' },
+  host: { '[attr.autofocus]': 'autofocus', '[class]': 'classes()', '(blur)': 'touch?.emit()' },
 })
 export class ComboboxInput {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   readonly state = inject(ComboboxInputPrimitive).state;
   protected readonly touch = inject(FormTouch, { optional: true })?.touch;
+
+  // ui-sdk focuses the input before it shows the list, which does nothing to an input inside the
+  // list. The browser focuses an `autofocus` element as it shows a popover, so typing works at once.
+  protected readonly autofocus = inject(ComboboxContent, { optional: true }) ? '' : null;
 
   protected readonly classes = computed(() =>
     cn(
@@ -229,10 +233,12 @@ export class ComboboxContent {
   // The browser gives a popover a border and padding, which ui-sdk resets only for dialog-like
   // popups, so `border-0 p-0` remove them. ui-sdk registers `--available-height` as a property
   // that does not inherit, so the content copies it to `--list-height` for the list to read.
+  // `fixed` stands for shadcn's `relative`, which the top layer turns into `absolute`: until ui-sdk
+  // places the list it would sit at the top of the document, and focus inside it scrolls there.
   protected readonly classes = computed(() =>
     cn(
       'motion-presence motion-fade motion-zoom motion-slide max-h-72 min-w-36 overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/30 *:data-[slot=input-group]:shadow-none',
-      'group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) border-0 p-0 [--list-height:var(--available-height)] data-[chips=true]:min-w-(--anchor-width)',
+      'group/combobox-content fixed max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) border-0 p-0 [--list-height:var(--available-height)] data-[chips=true]:min-w-(--anchor-width)',
       this.userClass(),
     ),
   );

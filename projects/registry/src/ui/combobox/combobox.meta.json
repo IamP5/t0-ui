@@ -131,6 +131,16 @@
     },
     {
       "part": "ComboboxContent",
+      "shadcn": [
+        "relative"
+      ],
+      "t0": [
+        "fixed"
+      ],
+      "reason": "The browser shows a popover in the top layer, where `relative` computes to `absolute`. ui-sdk shows the list first and writes `position: fixed` on it when it places it, so until then the list sat at the top of the document. With the input inside the list, the browser focuses it while the list is there and scrolls the page to the top: measured in Chromium, from 757 to 0, which verification/layout/combobox.test.ts asserts. `fixed` keeps the unplaced list in the viewport, is what ui-sdk writes once it has placed it, and holds the same absolutely positioned children."
+    },
+    {
+      "part": "ComboboxContent",
       "shadcn": [],
       "t0": [
         "[--list-height:var(--available-height)]"
