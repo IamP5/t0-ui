@@ -24,10 +24,15 @@ import { Spinner } from '@/components/ui/spinner/spinner';
           <span t0MarkerContent>A status with a spinner, {{ variant }}</span>
         </div>
 
+        <!-- As in shadcn, a separator's content is flex-none: one short line between two rules. -->
         <div t0Marker [variant]="variant">
           <span t0MarkerIcon><svg lucideSearch class="size-3" /></span>
           <span t0MarkerContent>
-            A sized icon and long content that wraps onto a second line when the marker is narrow, {{ variant }}
+            @if (variant === 'separator') {
+              A sized icon, separator
+            } @else {
+              A sized icon and long content that wraps onto a second line when the marker is narrow, {{ variant }}
+            }
           </span>
         </div>
 

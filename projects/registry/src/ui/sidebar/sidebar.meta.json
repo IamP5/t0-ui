@@ -36,7 +36,14 @@
     },
     {
       "shadcn": "The shortcut: `b` with Control or Command, on every platform",
-      "t0": "`mod+b` through ui-sdk's `registerShortcut`: Command on Apple devices and Control elsewhere. ui-sdk pauses it while a modal dialog is open, the mobile sheet included"
+      "t0": "The same keys through one ui-sdk `registerShortcut` that every provider on the page shares, so one press toggles each of them, as shadcn's window listeners do. ui-sdk pauses it while a modal dialog is open, the mobile sheet included"
+    }
+  ],
+  "differences": [
+    {
+      "shadcn": "The demo's Platform buttons, each a `CollapsibleTrigger` rendered as `<SidebarMenuButton tooltip>`, show their title in a tooltip while the sidebar is collapsed to icons",
+      "t0": "The demo's Platform buttons show no tooltip. The lab shows one on a plain menu button",
+      "reason": "One element holds one ui-sdk part, so a tooltip trigger and a collapsible trigger cannot share the button, and a tooltip trigger on an element around it gives an agent two components with one name"
     }
   ],
   "classDifferences": [

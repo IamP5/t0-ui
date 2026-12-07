@@ -49,6 +49,10 @@ export class Resizable {
       inputs: ['id', 'defaultSize', 'minSize', 'maxSize', 'collapsible', 'collapsedSize'],
     },
   ],
+  // shadcn writes no class on the panel. Its primitive, react-resizable-panels' `Panel`, clips with an
+  // inline `overflow: hidden`, and ui-sdk's panel does not, so a panel at size 0 would paint its
+  // content over its neighbour.
+  host: { '[style.overflow]': '"hidden"' },
 })
 export class ResizablePanel {
   readonly state = inject(ResizablePanelPrimitive).state;

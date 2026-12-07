@@ -144,6 +144,40 @@ describe('Sidebar', () => {
     expect(changes).toEqual(['false shortcut', 'true shortcut']);
   });
 
+  // shadcn's provider toggles on `metaKey || ctrlKey` with B, on every platform.
+  it('toggles once per press of Meta+B or Control+B, and logs no warning', async () => {
+    const user = userEvent.setup();
+    const warn = vi.spyOn(console, 'warn');
+    const changes: string[] = [];
+    await render(page('(beforeOpenChange)="log($event)"'), {
+      imports,
+      componentProperties: { log: (change: SidebarOpenChange) => changes.push(`${change.value} ${change.reason}`) },
+    });
+    await user.keyboard('{Meta>}b{/Meta}');
+    expect(root()).toHaveAttribute('data-state', 'collapsed');
+    await user.keyboard('{Control>}b{/Control}');
+    expect(root()).toHaveAttribute('data-state', 'expanded');
+    expect(changes).toEqual(['false shortcut', 'true shortcut']);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  // As in shadcn, where each provider listens on the window: the keys toggle every provider on the
+  // page. A page shortcut registered twice runs only the newest, so the providers share one.
+  it('toggles every provider on the page with one press, and logs no warning', async () => {
+    const user = userEvent.setup();
+    const warn = vi.spyOn(console, 'warn');
+    await render(`${page()}${page('', 'collapsible="offcanvas"')}`, { imports });
+    const roots = () => [...document.querySelectorAll('[data-slot="sidebar"]')].map((el) => el.getAttribute('data-state'));
+    expect(roots()).toEqual(['expanded', 'expanded']);
+    await user.keyboard('{Control>}b{/Control}');
+    expect(roots()).toEqual(['collapsed', 'collapsed']);
+    await user.keyboard('{Control>}b{/Control}');
+    expect(roots()).toEqual(['expanded', 'expanded']);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it('toggles from its rail, which stays out of the tab order', async () => {
     const user = userEvent.setup();
     await render(page(), { imports });
