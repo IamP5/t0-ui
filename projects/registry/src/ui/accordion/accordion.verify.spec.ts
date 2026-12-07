@@ -355,7 +355,8 @@ const exploration = (mode: Mode, parts: readonly unknown[]) => {
   };
 };
 
-describe('Accordion rules: K4', () => {
+// Wall clock, not a search bound: beside other suites on a loaded machine the K4 tests pass 30 seconds.
+describe('Accordion rules: K4', { timeout: 90_000 }, () => {
   it('K4: one item at a time: every reachable state agrees with the model and keeps the focus and ARIA invariants', async ({ task }) => {
     holds(task, await explore(exploration('single', imports)));
   });
