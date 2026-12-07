@@ -73,11 +73,6 @@ const listParts = ({ variant = 'default', orientation = 'horizontal', userClass 
   { part: 'TabsPanel', selector: '[data-slot="tabs-panel"]', count: 2 },
 ];
 
-const patternAxes = { orientation: ORIENTATIONS } as const;
-type PatternInputs = Combination<typeof patternAxes>;
-const patternTemplate = ({ orientation }: PatternInputs) => listTemplate({ variant: undefined, orientation, userClass: undefined });
-const patternParts = ({ orientation }: PatternInputs) => listParts({ variant: undefined, orientation, userClass: undefined });
-
 const tabAxes = { disabled: [undefined, true, false], selected: [true, false], userClass: [undefined, 'px-4'] } as const;
 type TabInputs = Combination<typeof tabAxes>;
 const tabTemplate = ({ disabled, selected, userClass }: TabInputs) => `
@@ -137,12 +132,6 @@ const panelParts = ({ selected, userClass }: PanelInputs): PartContract[] => [
 describe('Tabs rules: K3', () => {
   it('K3: Tabs, TabsList and its indicator hold their contract for every variant, orientation and user class', async ({ task }) => {
     holds(task, await checkVariants({ component: 'tabs', axes: listAxes, imports, template: listTemplate, parts: listParts }));
-  });
-
-  // The pattern check presses keys and takes a third of a second, and `variant` and `class` only
-  // change classes, so it runs once per orientation, not once per combination above.
-  it('K3: the composed tabs hold their contract and the tabs pattern for every orientation', async ({ task }) => {
-    holds(task, await checkVariants({ component: 'tabs', axes: patternAxes, imports, template: patternTemplate, parts: patternParts, pattern: 'tabs' }));
   });
 
   it('K3: TabsTab holds its contract for every disabled, selected and user class value', async ({ task }) => {

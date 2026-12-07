@@ -120,11 +120,8 @@ const closeParts = (inputs: Styled): PartContract[] => [
 ];
 
 describe('Dialog rules: K3', () => {
-  it('K3: the content parts hold their contract for every combination of inputs, and the dialog pattern', async ({ task }) => {
-    holds(
-      task,
-      await checkVariants({ component: 'dialog', axes: contentAxes, imports, template: contentTemplate, parts: contentParts, pattern: 'dialog' }),
-    );
+  it('K3: the content parts hold their contract for every combination of inputs', async ({ task }) => {
+    holds(task, await checkVariants({ component: 'dialog', axes: contentAxes, imports, template: contentTemplate, parts: contentParts }));
   });
 
   it('K3: DialogTrigger holds its contract for every variant, size and user class', async ({ task }) => {

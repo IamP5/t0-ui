@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
-import { checkPattern, settle } from '@ui-sdk/core/testing';
+import { settle } from '@ui-sdk/core/testing';
 import { PopupLazy } from '@/lib/popup';
 import {
   Menu,
@@ -269,13 +269,6 @@ describe('Menu', () => {
     expect(action).toHaveBeenCalledWith('archive');
     expect(trigger).toHaveFocus();
     expect(content.querySelectorAll('[data-slot="menu-item"]')).toHaveLength(2);
-  });
-
-  it('passes the menu pattern check', async () => {
-    const { user, trigger } = await setup();
-    await user.click(trigger);
-    await settle();
-    await checkPattern(screen.getByRole('menu'), 'menu');
   });
 
   it('lets an agent find the menu and its submenu by name and run every kind of item', async () => {

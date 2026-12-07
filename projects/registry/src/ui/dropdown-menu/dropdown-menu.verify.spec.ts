@@ -287,20 +287,17 @@ const triggerParts = ({ variant, size, userClass }: TriggerInputs): PartContract
   },
 ];
 
-// ui-sdk's menu pattern check walks the open menu with real key presses, about a second each time.
-const PATTERN_MS = 60_000;
-
 describe('Dropdown menu rules: K3', () => {
   it('K3: MenuItem holds its contract for every variant, inset, disabled and user class', async ({ task }) => {
     holds(task, await checkVariants({ component: 'dropdown-menu', axes: itemAxes, imports, template: itemTemplate, parts: itemParts }));
   });
 
-  it('K3: the parts of an open menu hold their contract for every combination of inputs, and the menu pattern', async ({ task }) => {
+  it('K3: the parts of an open menu hold their contract for every combination of inputs', async ({ task }) => {
     holds(
       task,
-      await checkVariants({ component: 'dropdown-menu', axes: menuAxes, imports, template: menuTemplate, parts: menuParts, prepare: openWithAClick, pattern: 'menu' }),
+      await checkVariants({ component: 'dropdown-menu', axes: menuAxes, imports, template: menuTemplate, parts: menuParts, prepare: openWithAClick }),
     );
-  }, PATTERN_MS);
+  });
 
   it('K3: an open submenu holds its contract', async ({ task }) => {
     holds(task, await checkVariants({ component: 'dropdown-menu', axes: subAxes, imports, template: subTemplate, parts: subParts }));

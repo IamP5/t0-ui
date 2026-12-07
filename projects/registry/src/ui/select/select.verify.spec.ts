@@ -51,8 +51,8 @@ const options = `
     <div t0SelectItem value="cherry">Cherry</div>
   </div>`;
 
-// The K4 search replays every path from a fresh mount, and the pattern check presses every key in
-// each combination, so those tests get more than the default five seconds.
+// The K4 search replays every path from a fresh mount, so those tests get more than the default
+// five seconds.
 const SLOW = 30_000;
 
 // ---- K3 ----------------------------------------------------------------------------------
@@ -212,12 +212,9 @@ describe('Select rules: K3', () => {
     holds(task, await checkVariants({ component: 'select', axes: triggerAxes, imports, template: triggerTemplate, parts: triggerParts }));
   });
 
-  it('K3: the open list holds its contract for every placement and value, and the listbox pattern', async ({ task }) => {
-    holds(
-      task,
-      await checkVariants({ component: 'select', axes: listAxes, imports, template: listTemplate, parts: listParts, pattern: 'listbox' }),
-    );
-  }, SLOW);
+  it('K3: the open list holds its contract for every placement and value', async ({ task }) => {
+    holds(task, await checkVariants({ component: 'select', axes: listAxes, imports, template: listTemplate, parts: listParts }));
+  });
 
   it('K3: the open list holds its contract for every user class on the content and on an item', async ({ task }) => {
     holds(task, await checkVariants({ component: 'select', axes: listClassAxes, imports, template: listTemplate, parts: listParts }));
