@@ -1,6 +1,13 @@
 {
   "title": "Badge",
   "description": "A small label for a status, count or category.",
+  "legacyPartNames": ["BadgeLink"],
+  "shadcnNames": [
+    {
+      "shadcn": "`<Badge asChild>` around a link",
+      "t0": "`<a t0BadgeLink href>`. It is a ui-sdk `Button`, so an agent can press it, and it carries `data-slot=\"button\"` where shadcn's has `data-slot=\"badge\"`"
+    }
+  ],
   "classDifferences": [
     {
       "shadcn": "text-destructive",

@@ -44,7 +44,7 @@ import {
           <div t0CardHeader class="border-b">
             <div t0CardTitle>Header with a border, {{ size }}</div>
             <div t0CardAction>
-              <button t0Button variant="outline" size="sm">Edit</button>
+              <button t0Button variant="outline" size="sm">Edit {{ size }}</button>
             </div>
           </div>
           <div t0CardContent>No description, no footer. The card keeps its bottom padding.</div>
@@ -56,8 +56,8 @@ import {
           </div>
           <div t0CardContent>The header has one column when it holds no action.</div>
           <div t0CardFooter class="gap-2">
-            <button t0Button>Save</button>
-            <button t0Button variant="outline">Cancel</button>
+            <button t0Button>Save {{ size }}</button>
+            <button t0Button variant="outline">Cancel {{ size }}</button>
           </div>
         </div>
 

@@ -24,11 +24,11 @@ import { Button } from '@/components/ui/button/button';
       </div>
       <div class="flex flex-wrap items-center gap-2">
         @for (size of iconSizes; track size) {
-          <button t0Button variant="outline" [size]="size" [attr.aria-label]="'Add, ' + size">
+          <button t0Button variant="outline" [size]="size" [attr.aria-label]="'Add, ' + (size === 'icon' ? 'icon default' : size)">
             <svg lucidePlus />
           </button>
         }
-        <a t0Button variant="link" href="/components/button">Link</a>
+        <a t0Button variant="link" href="/components/button">Anchor</a>
         <button t0Button disabled>Disabled</button>
         <button t0Button variant="outline" aria-invalid="true">Invalid</button>
         <button t0Button variant="ghost" aria-expanded="true">Expanded</button>

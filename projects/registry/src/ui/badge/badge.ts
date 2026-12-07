@@ -1,4 +1,5 @@
 import { Directive, computed, input } from '@angular/core';
+import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
 import { cn } from '@/lib/utils';
@@ -26,10 +27,32 @@ export type BadgeVariants = VariantProps<typeof badgeVariants>;
 export type BadgeVariant = NonNullable<BadgeVariants['variant']>;
 
 @Directive({
-  selector: 'span[t0Badge], a[t0Badge]',
+  selector: 'span[t0Badge]',
   host: { 'data-slot': 'badge', '[attr.data-variant]': 'variant()', '[class]': 'classes()' },
 })
 export class Badge {
+  readonly variant = input<BadgeVariant>('default');
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() =>
+    cn(badgeVariants({ variant: this.variant() }), this.userClass()),
+  );
+}
+
+// A badge that links somewhere is a ui-sdk Button, so an agent can find and press it. ui-sdk sets
+// `data-slot="button"` on its element, and that wins over a slot written here.
+@Directive({
+  selector: 'a[t0BadgeLink]',
+  host: { '[attr.data-variant]': 'variant()', '[class]': 'classes()' },
+  hostDirectives: [
+    {
+      directive: ButtonPrimitive,
+      inputs: ['disabled', 'focusableWhenDisabled', 'type', 'pendingAnnouncement', 'debug'],
+      outputs: ['action'],
+    },
+  ],
+})
+export class BadgeLink {
   readonly variant = input<BadgeVariant>('default');
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
