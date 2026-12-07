@@ -4,24 +4,27 @@
   "shadcnNames": [
     {
       "shadcn": "`TraceCollapsibleContent`",
-      "t0": "`t0TraceCollapsiblePanel`. The three collapsible parts carry ui-sdk's `data-slot` values `collapsible`, `collapsible-trigger` and `collapsible-panel`, where shadcn's have `trace-collapsible`, `trace-collapsible-trigger` and `trace-collapsible-content`"
+      "t0": "`t0TraceCollapsiblePanel`"
     }
   ],
   "classDifferences": [
     {
-      "shadcn": "`h-(--collapsible-panel-height)` `transition-[height]` `duration-200` `data-ending-style:h-0` `data-starting-style:h-0`",
-      "t0": "`motion-collapse`",
-      "reason": "On the panel. House motion convention: `motion-collapse` animates the height from the same ui-sdk variable, with the duration and easing of the motion tokens, and a component writes no duration of its own."
+      "part": "TraceCollapsibleContent",
+      "shadcn": ["data-ending-style:h-0", "data-starting-style:h-0", "duration-200", "h-(--collapsible-panel-height)", "transition-[height]"],
+      "t0": ["motion-collapse"],
+      "reason": "House motion convention, as accordion records it: `motion-collapse` animates the height from the same ui-sdk variable, with the duration and easing of the motion tokens, and a component writes no duration of its own."
     },
     {
-      "shadcn": "`text-muted-foreground/70`",
-      "t0": "`text-muted-foreground`",
-      "reason": "On the description. K1: `--muted-foreground` at 70% on the page is 2.77:1 at worst in light mode and 3.95:1 in dark mode, below 4.5:1 in all 126 built-in palettes. The full color is 4.91:1 at worst."
+      "part": "TraceDescription",
+      "shadcn": ["text-muted-foreground/70"],
+      "t0": ["text-muted-foreground"],
+      "reason": "K1: `--muted-foreground` at 70% on the page is 2.77:1 at worst in light mode and 3.95:1 in dark mode, below 4.5:1 in all 126 built-in palettes. The full color is 4.91:1 at worst."
     },
     {
-      "shadcn": "`motion-reduce:shimmer-none`",
-      "t0": "none",
-      "reason": "On the title. House motion convention: a component writes no `motion-reduce:` variant, because reduced motion is handled once in motion.css. The `shimmer` utility is not in this repo yet, and the stylesheet that adds it owes the reduced-motion rule."
+      "part": "TraceTitle",
+      "shadcn": ["motion-reduce:shimmer-none"],
+      "t0": [],
+      "reason": "guide.md, Motion: do not handle reduced motion in a component, because motion.css does it once. The `motion-timing` convention refuses a `motion-reduce:` variant. The `shimmer` utility is not in this repo yet, and the stylesheet that adds it owes the reduced-motion rule."
     }
   ]
 }
