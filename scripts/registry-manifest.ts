@@ -364,7 +364,7 @@ export function stylesheetItems(): RegistryItem[] {
     docs: `Without components.json the CLI skips the import. Add ${stylesheetImport(name)}; to src/styles.css after tailwindcss.`,
   });
   return [
-    item('motion', 'Motion', 'Motion tokens and the motion-* Tailwind utilities.'),
+    item('motion', 'Motion', 'Motion tokens, the motion-* Tailwind utilities, and the animate-caret-blink, shimmer, scroll-fade, scroll-fade-* and no-scrollbar utilities of shadcn.'),
     item('typeset', 'Typeset', 'Prose styles for long-form text under a .typeset class.'),
   ];
 }
