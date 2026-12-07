@@ -1,0 +1,57 @@
+{
+  "title": "Input OTP",
+  "description": "A one-time code field that draws one slot for each character over a single input, with paste, autofill and form support.",
+  "shadcnNames": [
+    {
+      "shadcn": "`InputOTP`, `InputOTPGroup`, `InputOTPSlot`, `InputOTPSeparator`",
+      "t0": "`t0OTPInput`, `t0OTPInputGroup`, `t0OTPInputSlot`, `t0OTPInputSeparator`"
+    },
+    {
+      "shadcn": "The children of `InputOTP`",
+      "t0": "An `<ng-template>` inside `t0OTPInput` that holds the groups, slots and separators"
+    },
+    {
+      "shadcn": "`containerClassName` on `InputOTP`",
+      "t0": "`class`. The part has one element to style"
+    },
+    {
+      "shadcn": "`REGEXP_ONLY_DIGITS`",
+      "t0": "None. Digits are the default, or set `pattern=\"digits\"`"
+    },
+    {
+      "shadcn": "`REGEXP_ONLY_CHARS`",
+      "t0": "None. Set `pattern=\"letters\"`"
+    },
+    {
+      "shadcn": "`REGEXP_ONLY_DIGITS_AND_CHARS`",
+      "t0": "None. Set `pattern=\"alphanumeric\"`, or bind `[pattern]` to a regular expression that one character must match"
+    }
+  ],
+  "classDifferences": [
+    {
+      "shadcn": "`data-disabled:cursor-not-allowed`, `data-disabled:opacity-50`",
+      "t0": "`has-data-disabled:cursor-not-allowed`, `has-data-disabled:opacity-50`",
+      "reason": "On the root. The ui-sdk root is a component, so it renders one element below the t0 part and sets data-disabled there. The t0 part draws the box, so it reads the state with a has- variant."
+    },
+    {
+      "shadcn": "none",
+      "t0": "`relative`, `contents`",
+      "reason": "The t0 part takes relative and the ui-sdk root inside it takes contents. The ui-sdk root would be a second box around the slots. With contents it draws none, and its input is placed against the t0 part."
+    },
+    {
+      "shadcn": "`data-[active=true]:z-10`, `data-[active=true]:border-ring`, `data-[active=true]:ring-ring/50`, `data-[active=true]:aria-invalid:ring-destructive/20`, `data-[active=true]:aria-invalid:border-destructive`, `data-[active=true]:ring-3`, `dark:data-[active=true]:aria-invalid:ring-destructive/40`",
+      "t0": "`data-active:z-10`, `data-active:border-ring`, `data-active:ring-ring/50`, `data-active:aria-invalid:ring-destructive/20`, `data-active:aria-invalid:border-destructive`, `data-active:ring-3`, `dark:data-active:aria-invalid:ring-destructive/40`",
+      "reason": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match."
+    },
+    {
+      "shadcn": "none",
+      "t0": "`duration-motion-effects`, `ease-motion-effects`",
+      "reason": "On the slot, beside transition-all. House motion convention: durations and easings come from the motion tokens."
+    },
+    {
+      "shadcn": "`animate-caret-blink`, `duration-1000`",
+      "t0": "`animate-pulse`",
+      "reason": "On the caret line. animate-caret-blink comes from tw-animate-css, which is not installed, so the class would compile to nothing and the caret would not blink. duration-1000 sets a transition duration that an animation does not read, and the motion convention refuses a literal duration."
+    }
+  ]
+}
