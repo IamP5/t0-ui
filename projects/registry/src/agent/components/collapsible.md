@@ -1,0 +1,1 @@
+A closed panel stays in the page, hidden. The root and the panel have no classes of their own. To animate the height, add `class="motion-collapse"` to the panel and put any padding on an element inside it.
