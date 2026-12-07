@@ -20,7 +20,8 @@ Everything is under `verification/text-contrast/`.
 | `model/<name>.ts`                                | One component's fragment: which of its parts hold text and what they sit inside, the breaks the check must catch, and when the fragment was last read against the source | Whoever adds or changes component `<name>`       |
 | `findings/<name>.json`                           | The pairs below 4.5:1 that the roots in `model/<name>.ts` reach. No file means none                                                                                      | `check.ts --record --only <name>`, never by hand |
 | `model.ts`                                       | The shapes a fragment is written in, the containers `PAGE`, `CARD`, `POPOVER`, the loader, and the breaks of the theme engine and of the reader                          | Only a change to the check itself                |
-| `check.ts`, `source.ts`, `color.ts`, `engine.ts` | The check                                                                                                                                                                | Only a change to the check itself                |
+| `check.ts`, `source.ts`, `color.ts`, `engine.ts`, `cascade.ts` | The check                                                                                                                                                  | Only a change to the check itself                |
+| `cascade.test.ts`                                | Unit tests of `cascade.ts`. Run them with `pnpm exec vitest run --dir verification/text-contrast`                                                                        | Only a change to the check itself                |
 
 `<name>` is the component's folder under `projects/registry/src/ui/`. The loader reads every file in `model/`, so a new fragment registers by existing. Adding a component touches `model/<name>.ts` and `findings/<name>.json` and no other file here, this skill included.
 
@@ -93,13 +94,21 @@ The line under the summary is about sync, not contrast. `Every covered source ma
 - A template in a decorator sets a color: move the classes to a class member so the check can read them, or add the class to `templateNoText` in `model/<name>.ts` if the element holds no text.
 - `model: … has no …` or `names …, which does not exist`: the fragment names a class, member or file the source no longer has. Fix the fragment.
 - `cannot follow how … builds its classes` and `cannot read the classes in <file>:<line>`: a color class is written in a shape or a place the reader does not follow. The first names the member, the second the expression. See "What the reader follows" below. Rewrite the classes in a shape it follows. Teach `alternatives()` in `source.ts` a new shape only when the component cannot be written otherwise. That edits the shared check, so say so in your reply.
-- `holds only inside a part with data-slot="x", and no root places it there`: a class behind `in-data-[slot=x]:` is never measured. Add a root to `model/<name>.ts` with the part that has that slot as the parent, as `model/kbd.ts` does for a key inside a tooltip.
+- `holds only inside a part with data-slot="x", and no root places it there`: a class behind `in-data-[slot=x]:` or `[[data-slot=x]>&]:` is never measured. Add a root to `model/<name>.ts` with the part that has that slot as the parent, as `model/kbd.ts` does for a key inside a tooltip. For `[[data-slot=x]>&]:` the part must be right inside that parent.
 - `cannot tell whether in-data-[slot=x] … holds inside …, whose host sets no data-slot`: a part above gets its `data-slot` from a ui-sdk primitive, so the source does not show it. Give that part its `slot` in the fragment. Take the value from the component's K3 rule, which asserts it on the rendered element.
 - `gives … the slot "a", and its host sets data-slot="b"`: the fragment and the source disagree. Fix the one that is wrong.
 - `cannot read the opacity in …`: a `text-*` or `bg-*` utility with a slash whose first half is not a color the reader knows. A font size with a line height, such as `text-sm/relaxed`, is read as no color.
 - `cannot compute the relative color in …`: the check computes `oklch(from var(--token) L C H)` and no other relative color. See "Colors the reader computes" below. Write the color in that form, or as a `color-mix()` of two tokens.
 - `sets … on a child with data-slot="x", and … places no part with that slot inside it`: a part writes a color for a child by `*:data-[slot=x]:` or `[&>[data-slot=x]]:`, and the fragment has no such child under it, so the class would never be measured. Add the child to that part's `children`, with its `slot` if a ui-sdk primitive sets it.
 - `names a part by its data-slot in a form the check does not place`: the class reaches a slot through `**:`, a descendant selector or a variant after the slot. Write it as `*:data-[slot=x]:` or `[&>[data-slot=x]:hover]:`, or put the class on the child.
+- `sets … on its <button> children, and … does not say which element … is on`: a part writes a background for its children by element, as `*:[button]:bg-background` does, and a part in its `children` has no `element`. Give every part in those `children` its `element`. List a part once for each element it is used on, such as a Button on `<button>` and on `<a>`. See "Classes that color another element" below.
+- `sets … on its <button> children, and … places no part with element: 'button' inside it`: every child names an element and none is that one, so the class would never be measured. Add the child.
+- `gives … the element "a", and its selector is button[…]`: the fragment and the source disagree. Fix the one that is wrong.
+- `puts a background on an inner element in a form the check does not place`: the background reaches an element inside the part through `**:`, a selector such as `[&>button]:`, or a variant after the element, such as `*:[button]:hover:`. The check reads `*:[element]:` and `*:data-[slot=x]:`, alone or behind `[[data-slot=p]>&]:`. Write the class in one of those forms, or put the background on the child.
+- `names the <button> children of the part in a form the check does not place, and the part gives those children a background`: the part writes `*:[button]:bg-…` and one more class for the same children in another form, such as `*:[button]:hover:text-…`. That class would be measured on the part's surface and not on the children's. Write it as `*:[button]:text-…`, or put it on the child.
+- `cannot tell whether [[data-slot=x]>&] … holds right inside …, whose host sets no data-slot`: the part above gets its `data-slot` from a ui-sdk primitive. Give that part its `slot` in the fragment, as for `in-data-[slot=x]:`.
+- `cannot tell where … stands in the cascade`: a class meets a `*:[element]:` class on one element, and `cascade.ts` cannot read one rule with one selector from the CSS Tailwind compiles for it. The message says why. Teach `declared()` or `specificity()` in `cascade.ts` the form. That edits the shared check, so say so in your reply.
+- `cascade: …`: the check's reading of the cascade differs from the stylesheet Tailwind builds, or from a specificity the CSS standard states. A Tailwind upgrade can cause it. Fix `cascade.ts`. No result is valid until then.
 - `puts a background on the part's ::before, and the check cannot tell that it stays beside the text`: the message ends with the class that decides it. The check accepts a `before:` or `after:` background only on a hairline beside the text. See "Classes that color another element" below. A pseudo-element that draws a surface under the text is not modeled, so put that surface on the part or on an element of its own.
 - `cannot read the color in …: it is a CSS system color`, `draws a CSS system color on …` and `draws a theme color on a CSS system color`: a system color has no value in a palette. The check accepts one pair, unmeasured. See "System colors" below. Write the pair as shadcn does, both classes on one element under the same variants, or use theme tokens.
 - `writes selection: in a form the check does not read` and `write selection: colors, one inside the other`: see "Selected text and placeholders" below.
@@ -134,10 +143,11 @@ The reader starts at a class member and follows these shapes. Each is in `--prov
 
 Nothing is skipped without a message. After it has followed every member, the check lists every string literal with a color class in the component's folder, and in every project file outside `ui/` that those files import from, directly or through another such file. A literal that no modeled member led to is `OUT OF STEP`. Packages under `node_modules` are not read.
 
-A variant is a state the check tries both ways, with two exceptions that the parts above decide:
+A variant is a state the check tries both ways, with these exceptions that the parts above decide:
 
 - `group-…/name:` is a state of the nearest part above whose classes hold `group/name`. With no such part it stays a state of the part itself.
 - `in-data-[slot=x]:` is on when a part above has `data-slot="x"` and off otherwise. A part's slot is the plain string its `host` sets, or the `slot` its fragment gives it.
+- `[[data-slot=x]>&]:` is on when the part right above has `data-slot="x"` and off otherwise. It is off for a root, whose parent the fragment does not name.
 - `data-[variant=x]:`, alone or inside `group-…/name:`, is on for the cva variant `x` of that part and off for the others, when the part's `host` binds `[attr.data-variant]` to the same expression its cva call takes for `variant`. The same holds for any other axis name. Without that binding it stays a state the check tries both ways.
 
 `has-…:` and `not-…:` are states of the part itself. The check does not know that `not-data-[variant=destructive]:` and `data-[variant=destructive]:` exclude each other. List such a pair in `impossible` when it produces a pair no real state has.
@@ -181,14 +191,37 @@ A system color under a layer with no alpha is hidden, so the text on that layer 
 
 ## Classes that color another element
 
-A class a part writes for a child it names by `data-slot` is measured on that child, in the part's `children`, and not on the part. Two forms are read:
+A class a part writes for a child it names is measured on that child, in the part's `children`, and not on the part. The child is named by its `data-slot` or by its element. Three forms are read:
 
 | Written on the parent                            | Applies to                                                          |
 | ------------------------------------------------ | ------------------------------------------------------------------- |
 | `*:data-[slot=x]:bg-…`, `*:data-[slot=x]:text-…` | The child part with `data-slot="x"`                                 |
 | `[&>[data-slot=x]:is(button,a):hover]:bg-…`      | The same child. The pseudo-classes after the slot are a state of it |
+| `*:[button]:bg-…`                                | Each child part whose fragment gives it `element: 'button'`         |
 
-Variants before the selector, such as `dark:`, are states of the parent. The class beats a class of the child that has no variant, as the selector's specificity does. Against a class of the child with other variants the check measures both. A `data-[slot=y]:` class of the child itself is for an element whose slot a ui-sdk primitive replaced, so it and the parent's classes never apply together. A pair measured this way names both parts: `BubbleContent in Bubble [variant=tinted]`.
+Variants before the selector, such as `dark:`, are states of the parent. `[[data-slot=p]>&]:` before it is decided by the part right above the parent, as "What the reader follows" says, so shadcn's `[[data-slot=code-block]>&]:*:[button]:bg-background` applies to the buttons of a `CodeBlockActions` right inside the code block and not to those of one inside the header.
+
+**A child named by its `data-slot`.** The class beats a class of the child that has no variant, as the selector's specificity does. Against a class of the child with other variants the check measures both. A `data-[slot=y]:` class of the child itself is for an element whose slot a ui-sdk primitive replaced, so it and the parent's classes never apply together. A pair measured this way names both parts: `BubbleContent in Bubble [variant=tinted]`.
+
+**A child named by its element.** The data shape has three parts.
+
+- The class. `*:[element]:` with a background is read as a class for the children, with no variant after the element. Once a part gives the children of one element a background, its `*:[element]:text-…` classes go to the same children. With no such background, a text color such as `*:[a]:hover:text-…` stays a text color of the part's own content, measured on the part's surface, as before.
+- The model. Every part in the `children` of the part that writes the class takes `element`, the element it is rendered on. A child with `element: 'button'` gets the class. A child with another element, such as `element: 'a'`, does not, and reads as it does anywhere else. A child with no `element` stops the check, so no child is assumed to match or to miss. A part used on two elements is listed once for each. Where the part's decorator `selector` names an element in each alternative, such as `button[t0CodeBlockCopyButton]`, the check compares `element` with it.
+- The pairs. The class is one more rule on the child's element, beside the child's own classes. One declaration wins, so the child's background is either the parent's class or one of its own, never both. The surface under the child's text is the winner, over the surfaces of the parts above. `cascade.ts` picks the winner among the classes that hold in a state: `!important` first, then the specificity of the selector Tailwind compiles for each class, then the later rule in Tailwind's stylesheet. It compiles each class with the registry's stylesheets, so `dark:` is the selector `theme.css` defines. A pair names the element: `ButtonStyle <button> [variant=default]`.
+
+What that gives for a Button, read from the compiled CSS:
+
+| Class on the element                                                            | Selector Tailwind compiles                             | Specificity |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------- |
+| `bg-primary`                                                                    | `.bg-primary`                                          | (0,1,0)     |
+| `*:[button]:bg-background` on the parent                                        | `:is(.parent > *):is(button)`                          | (0,1,1)     |
+| `hover:bg-primary/80`, `dark:bg-input/30`, `aria-expanded:bg-muted`             | `.x:hover`, `.x:is(.dark *)`, `.x[aria-expanded="true"]` | (0,2,0)     |
+| `[[data-slot=code-block]>&]:*:[button]:bg-background` on the parent             | `:is([data-slot=code-block] > .parent > *):is(button)` | (0,2,1)     |
+| `dark:hover:bg-input/50`                                                        | `.x:is(.dark *):hover`                                 | (0,3,0)     |
+
+So inside `CodeBlockActions` right inside a code block, a default Button on `<button>` has `bg-background` at rest and under the pointer, and its `text-primary-foreground` label is measured on that. An outline Button there takes `dark:hover:bg-input/50` in dark mode under the pointer and `bg-background` in every other state. A Button on `<a>` keeps its own backgrounds.
+
+Any other background on an inner element is `OUT OF STEP`: `**:[button]:`, a selector such as `[&>button]:`, and a variant after the element, such as `*:[button]:hover:`.
 
 A class with `before:` or `after:` colors a pseudo-element of the part. A text color there is measured on the part's surface. A background there is accepted only as a line beside the text, and it is accepted when all of these hold:
 
@@ -224,6 +257,7 @@ A class with `before:` or `after:` colors a pseudo-element of the part. A text c
    - A part that holds buttons lists `BUTTON` from `./button` in its `children`.
    - A part whose `data-slot` comes from a ui-sdk primitive takes `slot: '<value>'` when a part inside it has an `in-data-[slot=…]:` color class.
    - A part that colors a child by `*:data-[slot=x]:` or `[&>[data-slot=x]]:` lists that child in its `children`. The check then measures the child once for each variant of the part.
+   - A part that gives its children a background by element, as `*:[button]:bg-…` does, gives every part in its `children` an `element`: `{ ...BUTTON, element: 'button' }`, and `{ ...BUTTON, element: 'a' }` beside it when the part also holds links that look like buttons.
    - Optional exports: `noText`, `templateNoText`, `impossible`. Their shapes are in `model.ts`.
    - A component that sets no `text-*` or `bg-*` color needs no fragment.
 
@@ -250,6 +284,8 @@ A check that has never failed proves nothing. Every break the check must catch i
 - `READER_MUTATIONS` in `model.ts` rewrite a copy of `kbd/kbd.ts` to write a class in each shape the reader follows or refuses, and one copy of `tooltip/tooltip.ts`. A case can add a file that exists only for that run. Each runs the whole check. A shape the reader follows must give a `NEW` pair, and one it refuses must give `OUT OF STEP`. Add a case here whenever you teach the reader a shape.
   The case for a `data-[variant=…]:` class rewrites a copy of `bubble/bubble.ts`.
   The cases for a child named by its `data-slot` rewrite a copy of `alert/alert.ts`.
+  The cases for a child named by its element add a class to `AlertAction` in that copy. A case can carry `roots`, which stand in for the roots of the fragment named after the file's folder for that run, because no fragment on disk gives the Button in an Alert an `element`. The case is then compared with a run that has the same roots and the unbroken source. A case can also name pairs: each text in `measures` must be in some pair of the broken copy, and no pair may hold a text in `never`, which is a pair the browser never draws.
+- Every run also compares `cascade.ts` with the stylesheet Tailwind builds. For ten real classes it checks that of each two the one `winner()` picks is the more specific, or the later rule in the built stylesheet when they are equal, and it checks six selectors against the specificity the CSS standard states. A difference is `OUT OF STEP`. `cascade.test.ts` holds the unit tests of the same file.
 - A mutation counts as caught only if the broken copy gives a `NEW` pair, or an `OUT OF STEP` message, that the unbroken source does not give.
 - A mutation with `expect: 'READ'` shows that a form the reader follows adds no pair the browser never draws. It is caught when the copy ends as the unbroken source does, with no new pair below 4.5:1 and no problem, and the check measured more pairs or accepted more system color pairs than before.
 - `--prove` fails for a fragment with no mutation, for a `find` that does not occur exactly once, for a file none of the fragment's parts names, and for a break that changes nothing.
@@ -264,6 +300,8 @@ For a relative color the breaks cover one that keeps every channel, one with `ca
 
 For a child named by its `data-slot` the breaks cover a text color and a background that are measured on the child, a hovered child, a slot no part of the model has, and a slot named at any depth.
 
+For a child named by its element the breaks cover a background that beats the child's own with no variant and loses to its `hover:`, the same behind `[[data-slot=…]>&]:`, which beats `hover:` and `dark:` and loses to `dark:hover:`, a child on `<a>` that keeps its own background, a text color that goes to the same children, a slot-named child behind `[[data-slot=…]>&]:`, children with no `element`, an element no child has, `**:`, a variant after the element, a selector in brackets, a second class for the same children in another form, a `[[data-slot=…]>&]:` that no root satisfies, and a selector that names another element than the fragment.
+
 For a system color the breaks cover the pair on one element, which is accepted, a theme pair over it, which is measured, each class alone, the two under different variants, a theme text color or a translucent theme background over the pair in one state, another pair of keywords, and the two the other way round.
 
 For `selection:` the breaks cover a text color on its own background, a background under the part's text, a text color with no background, a pair beside a placeholder, which adds no pair below 4.5:1, a variant after `selection:`, and two nested parts that both write it.
@@ -277,6 +315,7 @@ Assumed:
 - Tailwind v4 semantics. `bg-x/N` is the color at N% alpha. A class with a superset of another's variants wins over it. Among classes with the same variants the later one wins, as `cn()` in `projects/registry/src/lib/utils.ts` (tailwind-merge) has it.
 - Layers blend in gamma-encoded sRGB and out-of-gamut colors clip to sRGB, as `contrast.ts` assumes. On 2026-12-06 five pairs were compared with headless Chrome's canvas: each ratio matched within 0.05, the size of 8-bit rounding. A pair within 0.05 of 4.5:1 is marginal either way.
 - A relative color is computed by `relativeOklch()` in `color.ts` from the same parsed token. On 2026-12-06 the four tints of the tinted Bubble were compared with headless Chromium's canvas for neutral/green, zinc/violet and stone/base, twelve colors in all. Each sRGB channel matched within 0.51 of 255, the size of 8-bit rounding, and one of them clips at the sRGB gamut edge.
+- Between a `*:[element]:` class of the parent and the child's own classes, the winner is the one `cascade.ts` reads from Tailwind's compiled CSS. On 2026-12-07 headless Chromium drew a `<button>` with the classes of the default, outline, ghost and destructive Button inside a parent with `*:[button]:bg-background`, and inside one with `[[data-slot=code-block]>&]:*:[button]:bg-background`, in light and dark, hovered or not, expanded or not. In all 64 states its computed background was the one `cascade.ts` picks. The comparison can fail: with the parent's class taken as the winner everywhere, 29 of the 64 states differed.
 - The check's color math in `color.ts` is separate from `contrast.ts`. Every run compares the two on all `CONTRAST_PAIRS` and fails as `OUT OF STEP` if they disagree.
 - A root part sits in the containers its fragment lists in `on`: the page, a card, or a popover, dialog or menu. Buttons are also measured inside `CardFooter` and `DialogFooter`.
 - Everything is held to 4.5:1, including the checkbox mark and the dialog close icon, which WCAG holds to 3:1 only. The number is `AA` in `check.ts`. It is not the engine's `MIN_TEXT_CONTRAST`, which is code under test.
@@ -314,7 +353,9 @@ The first run on 2026-12-06 found four causes. Three were fixed the same day. Th
 | `colorLiterals()` in `source.ts`                                       | Where a color class can be written at all                                           | every string literal in the same files and in the files outside `ui/` they import from                                               |
 | `atomOf()` in `check.ts`, `slot` in `model/<name>.ts`                  | Which variants the parts above decide                                               | Tailwind's `group-*/name` and `in-data-[slot=…]`; the `data-slot` a host or a ui-sdk primitive sets                                  |
 | `relativePaint()` in `source.ts`, `relativeOklch()` in `color.ts`      | `oklch(from var(--token) L C H)`                                                    | CSS Color 5 relative color syntax, as the browser computes it                                                                        |
-| `childSelector()` in `check.ts`, `hostAxes()` in `source.ts`           | Which classes a parent writes for a child, and which `data-*` a cva variant decides | Tailwind's `*:` and `[&>…]:` variants; each part's `host` bindings                                                                   |
+| `childSelectors()` in `check.ts`, `hostAxes()` in `source.ts`          | Which classes a parent writes for a child, and which `data-*` a cva variant decides | Tailwind's `*:`, `[&>…]:` and `[element]:` variants; each part's `host` bindings                                                     |
+| `element` in `model/<name>.ts`, `elementOf()` in `check.ts`            | Which element a child part is rendered on                                           | the decorator `selector` of the part, and the templates that use it                                                                  |
+| `winner()`, `declared()`, `specificity()` in `cascade.ts`              | Which class wins on an element that a `*:[element]:` class of the parent reaches    | the CSS Tailwind compiles for each class with `projects/registry/src/styles/*.css`; Selectors Level 4 (compared on every run)        |
 | `SYSTEM_COLORS` in `source.ts`, the system color rule in `measure()` in `check.ts` | Which system color pair is accepted unmeasured                                      | CSS Color 4 system colors; `bg-[Canvas] text-[CanvasText]` in `native-select`                                                         |
 | `selecting`, `neverSelected()` in `check.ts`                           | What the browser paints on selected text                                            | Tailwind's `selection:` variant, which reaches the part and everything inside it; CSS `::selection` and `::placeholder`              |
 | `besideText()` in `check.ts`                                           | Whether a background on `::before` or `::after` is a line beside the text           | Tailwind's `before:` and `after:` utilities on a flex container                                                                      |
