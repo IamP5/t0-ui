@@ -44,12 +44,6 @@ const block = `
   </div>`;
 
 describe('CodeBlock', () => {
-  // ui-sdk's live region stays on the page body after the last test. The specs share one page, and
-  // a spec that looks for the one element with role="status" would find it.
-  afterAll(() => {
-    document.querySelectorAll('[data-ui-sdk-announcer]').forEach((region) => region.remove());
-  });
-
   afterEach(() => {
     vi.useRealTimers();
   });

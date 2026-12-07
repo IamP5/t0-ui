@@ -42,20 +42,41 @@
   "classDifferences": [
     {
       "part": "Sidebar",
-      "shadcn": ["duration-200", "duration-200", "ease-linear", "ease-linear"],
-      "t0": ["contents", "duration-motion-moderate", "duration-motion-moderate", "ease-motion-linear", "ease-motion-linear"],
+      "shadcn": [
+        "duration-200",
+        "duration-200",
+        "ease-linear",
+        "ease-linear"
+      ],
+      "t0": [
+        "contents",
+        "duration-motion-moderate",
+        "duration-motion-moderate",
+        "ease-motion-linear",
+        "ease-motion-linear"
+      ],
       "reason": "House motion convention: the gap and the container move with the motion tokens' duration and easing. `contents` is on the host while it holds the mobile sheet: Angular keeps the host element, where shadcn renders the sheet alone, and the host must not draw a box of its own."
     },
     {
       "part": "SidebarRail",
-      "shadcn": ["ease-linear"],
-      "t0": ["ease-motion-linear"],
+      "shadcn": [
+        "ease-linear"
+      ],
+      "t0": [
+        "ease-motion-linear"
+      ],
       "reason": "House motion convention: the easing comes from the motion tokens."
     },
     {
       "part": "SidebarGroupLabel",
-      "shadcn": ["duration-200", "ease-linear"],
-      "t0": ["duration-motion-moderate", "ease-motion-linear"],
+      "shadcn": [
+        "duration-200",
+        "ease-linear"
+      ],
+      "t0": [
+        "duration-motion-moderate",
+        "ease-motion-linear"
+      ],
       "reason": "House motion convention: the label fades with the motion tokens' duration and easing."
     },
     {
@@ -70,6 +91,50 @@
         "shrink-0"
       ],
       "reason": "shadcn renders its `Separator` component here and adds three classes. A part hosts one ui-sdk directive, so this part hosts ui-sdk's `Separator` and writes the tokens of `t0Separator` itself."
+    },
+    {
+      "part": "SidebarInput",
+      "shadcn": [],
+      "t0": [
+        "aria-invalid:border-destructive",
+        "aria-invalid:ring-3",
+        "aria-invalid:ring-destructive/20",
+        "bg-transparent",
+        "border",
+        "border-input",
+        "dark:aria-invalid:border-destructive/50",
+        "dark:aria-invalid:ring-destructive/40",
+        "dark:bg-input/30",
+        "dark:disabled:bg-input/80",
+        "disabled:bg-input/50",
+        "disabled:cursor-not-allowed",
+        "disabled:opacity-50",
+        "disabled:pointer-events-none",
+        "duration-motion-effects",
+        "ease-motion-effects",
+        "file:bg-transparent",
+        "file:border-0",
+        "file:font-medium",
+        "file:h-6",
+        "file:inline-flex",
+        "file:text-foreground",
+        "file:text-sm",
+        "focus-visible:border-ring",
+        "focus-visible:ring-3",
+        "focus-visible:ring-ring/50",
+        "h-8",
+        "md:text-sm",
+        "min-w-0",
+        "outline-none",
+        "placeholder:text-muted-foreground",
+        "px-2.5",
+        "py-1",
+        "rounded-lg",
+        "text-base",
+        "transition-colors",
+        "w-full"
+      ],
+      "reason": "shadcn's part renders its `Input` component, which carries these classes in `input.tsx`. An Angular directive cannot render another one, so the part hosts the ui-sdk `Input` and writes `inputClasses` of `input` itself. The differences of those classes from shadcn's `Input` are rows of `input.meta.json`"
     }
   ]
 }

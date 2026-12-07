@@ -15,7 +15,7 @@
 // async results, a controlled value or query, `loop` and `autoHighlight` set to false, and
 // CommandDialog, whose open and close states are the dialog's own K4.
 import { Command as CommandPrimitive, CommandItem as CommandItemPrimitive } from '@ui-sdk/angular/command';
-import { ariaSnapshot, click, explore, hover, press, type Model, type Step } from '../../../testing/explore';
+import { click, explore, hover, press, type Model, type Step } from '../../../testing/explore';
 import {
   COMMON,
   describe as describeElement,
@@ -444,15 +444,6 @@ const fieldControlsAShownList: Invariant = {
   },
 };
 
-// ui-sdk announces "No results" through an announcer that it adds to the page once and that
-// outlives a mount, so the page differs between the first mount and the next. toast's rule leaves
-// it out the same way.
-const observe = (body: HTMLElement) =>
-  ariaSnapshot(body)
-    .split('\n')
-    .filter((line) => !/^status( |$)/.test(line))
-    .join('\n');
-
 const exploration = (parts: readonly unknown[]) => ({
   component: 'command',
   mount: () => {
@@ -463,7 +454,6 @@ const exploration = (parts: readonly unknown[]) => ({
   start: [press('Tab')],
   steps,
   model,
-  observe,
   invariants: [...invariants, fieldNamesTheHighlightedCommand, fieldControlsAShownList],
 });
 

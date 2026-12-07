@@ -46,7 +46,7 @@ export interface Comparison {
   readonly findings: readonly string[];
   /** For each open difference, the row that would record it. */
   readonly suggestions: readonly Row[];
-  /** shadcn parts that write classes and have no local stand-in. Part coverage judges those. */
+  /** shadcn parts that write a class that draws and have no local stand-in. Part coverage judges those. */
   readonly uncompared: readonly string[];
   readonly rows: number;
 }
@@ -165,7 +165,8 @@ export function compare(input: Input): Comparison {
   for (const [name, part] of Object.entries(input.parts)) {
     const stand = input.standIn(name);
     if (stand !== undefined && local.has(stand)) paired.set(stand, [...(paired.get(stand) ?? []), name]);
-    else if (Object.values(shadcnSegments(part)).some((lists) => lists.some((tokens) => tokens.length > 0))) uncompared.push(name);
+    // A part whose only tokens are `cn-*` names with no rule, or hooks the house table drops, draws nothing.
+    else if (Object.values(shadcnSegments(part)).some((lists) => lists.some((tokens) => housed(tokens, input.rules, new Set(), house).length > 0))) uncompared.push(name);
   }
 
   const drafts: { part: string; local?: string; segment: string; shadcn: string[]; t0: readonly string[] }[] = [];

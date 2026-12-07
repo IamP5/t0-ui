@@ -49,7 +49,7 @@ const lookup = (_module: string, name: string) => PRIMITIVES[name];
 
 const SOFT = 'text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]';
 const VALID = `
-import { Component, Directive, computed, forwardRef, inject, input } from '@angular/core';
+import { Component, Directive, computed, forwardRef, inject, input, output } from '@angular/core';
 import {
   DialogContent as DialogContentPrimitive,
   DialogTrigger as DialogTriggerPrimitive,
@@ -101,6 +101,22 @@ export class DialogContent {
   ],
 })
 export class Switch {}
+
+// The shape of ToastRegion and Toaster in ui/toast: a ui-sdk component cannot be a host directive,
+// so each input is declared here and bound on the element of the template.
+@Component({
+  selector: '[t0DialogRegion]',
+  template: \`
+    <section uiDialogRegion [shortcut]="shortcut()" (dismissed)="dismissed.emit($event)">
+      <div t0DialogStack [maxVisible]="maxVisible()"></div>
+    </section>
+  \`,
+})
+export class DialogRegion {
+  readonly shortcut = input<string>();
+  readonly maxVisible = input<number>();
+  readonly dismissed = output<string>();
+}
 `;
 
 const rulesFor = (text: string, path = 'projects/registry/src/ui/dialog/dialog.ts') =>
@@ -117,6 +133,10 @@ const BREAKS: readonly Break[] = [
   ['one-primitive', 'two ui-sdk parts on a template element', '<span uiTabsIndicator', '<span uiTabsIndicator uiTabsTab'],
   ['forward-all', 'an input left out', `inputs: ['container']`, 'inputs: []'],
   ['forward-all', 'an output left out', `, outputs: ['checkedChange'] }`, `, outputs: [] }`],
+  ['declared-is-read', 't3, an input no longer bound on the ui-sdk element of the template', ' [shortcut]="shortcut()"', ''],
+  ['declared-is-read', 't4, an input no longer bound on the t0 part of the template', ' [maxVisible]="maxVisible()"', ''],
+  ['declared-is-read', 'an input bound to another value', '[shortcut]="shortcut()"', '[shortcut]="maxVisible()"'],
+  ['declared-is-read', 'an output nothing emits', ' (dismissed)="dismissed.emit($event)"', ''],
   ['class-binding', 'a class input with no host binding', `host: { '[class]': 'classes()' },`, ''],
   ['class-binding', 'a host binding with no class input', `readonly userClass = input<ClassValue>('', { alias: 'class' });`, ''],
   ['class-binding', 'a state class set from TypeScript', `'[class]': 'classes()'`, `'[class]': 'classes()', '[class.open]': 'state().open'`],
@@ -159,6 +179,28 @@ describe('checkRegistrySource', () => {
       lookup,
     );
     expect(violation.message).toBe(`DialogContent does not forward container of DialogContent. ${RULES['forward-all']}`);
+  });
+
+  it('names the part and the input a deleted template binding leaves unread', () => {
+    const messages = (text: string) =>
+      checkRegistrySource({ path: 'projects/registry/src/ui/dialog/dialog.ts', text }, lookup).map((violation) => violation.message);
+    expect(messages(VALID.replace(' [shortcut]="shortcut()"', ''))).toEqual([
+      `DialogRegion declares the input shortcut and nothing reads it: no shortcut() in its template or host bindings, no this.shortcut in its class. ${RULES['declared-is-read']}`,
+    ]);
+  });
+
+  it('counts an input as read in a host binding, in the class body, and by another part of the file that injects the part', () => {
+    const unbound = VALID.replace(' [shortcut]="shortcut()"', '');
+    const inHost = unbound.replace(`selector: '[t0DialogRegion]',`, `selector: '[t0DialogRegion]',\n  host: { '[attr.data-shortcut]': 'shortcut()' },`);
+    const inClass = unbound.replace('readonly dismissed =', 'protected readonly keys = computed(() => this.shortcut());\n  readonly dismissed =');
+    const injected = `${unbound}\n@Directive({ selector: '[t0DialogHint]', host: { '[attr.data-shortcut]': 'region.shortcut()' } })\nexport class DialogHint {\n  protected readonly region = inject(DialogRegion);\n}\n`;
+    expect([unbound, inHost, inClass, injected].map((text) => rulesFor(text))).toEqual([['declared-is-read'], [], [], []]);
+  });
+
+  it('does not count the same name read by another part on itself', () => {
+    const twin = `\n@Component({ selector: '[t0DialogShell]', template: \`<div t0DialogRegion [shortcut]="shortcut()"></div>\` })\nexport class DialogShell {\n  readonly shortcut = input<string>();\n}\n`;
+    expect(rulesFor(VALID.replace(' [shortcut]="shortcut()"', '') + twin)).toEqual(['declared-is-read']);
+    expect(rulesFor(VALID + twin)).toEqual([]);
   });
 
   it('excuses a part name only when the component meta lists it as legacy', () => {

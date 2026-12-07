@@ -68,13 +68,15 @@ export class NavigationMenuViewport {
   host: { '[class]': 'classes()' },
   template: `
     <ng-content />
-    <div t0NavigationMenuViewport [align]="align()"></div>
+    <div t0NavigationMenuViewport [align]="align()" [sideOffset]="sideOffset()"></div>
   `,
 })
 export class NavigationMenu {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
   /** How the viewport lines up with the open trigger. */
   readonly align = input<NavigationMenuViewportProps['align']>();
+  /** The gap between the open trigger and the viewport, in pixels. */
+  readonly sideOffset = input<NavigationMenuViewportProps['sideOffset']>();
 
   protected readonly classes = computed(() =>
     cn('group/navigation-menu relative flex max-w-max flex-1 items-center justify-center', this.userClass()),

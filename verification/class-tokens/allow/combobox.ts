@@ -9,10 +9,4 @@ export const mutations: readonly Mutation[] = [
     find: 'rounded-lg bg-popover text-popover-foreground',
     replace: 'rounded-lg bg-popver text-popover-foreground',
   },
-  {
-    name: "the ComboboxList hides its scrollbar with shadcn's `no-scrollbar`, which the theme does not define",
-    file: FILE,
-    find: '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-    replace: 'no-scrollbar',
-  },
 ];

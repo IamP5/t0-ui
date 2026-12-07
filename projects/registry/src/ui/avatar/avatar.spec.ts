@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { fireEvent, render, screen, waitFor } from '@testing-library/angular';
 import { createAgent } from '@ui-sdk/angular/agent';
 import type { AvatarLoadingStatusChange } from '@ui-sdk/angular/avatar';
@@ -138,17 +139,18 @@ describe('Avatar', () => {
   });
 
   it('shows an agent each avatar by name, and lets it press the one that is a button', async () => {
-    const opened: string[] = [];
+    const opened = signal('No profile is open');
     await render(
       `<span t0Avatar>
          <img t0AvatarImage src="/ada.png" alt="Ada Lovelace" />
          <span t0AvatarFallback>AL</span>
        </span>
        <span t0Avatar role="img" aria-label="Grace Hopper"><span t0AvatarFallback aria-hidden="true">GH</span></span>
-       <button t0Avatar type="button" aria-label="Open the profile of Linus" (click)="opened.push('Linus')">
+       <button t0Avatar type="button" aria-label="Open the profile of Linus" (click)="opened.set('The profile of Linus is open')">
          <img t0AvatarImage src="/linus.png" alt="" />
          <span t0AvatarFallback aria-hidden="true">LT</span>
-       </button>`,
+       </button>
+       <output aria-label="Profile">{{ opened() }}</output>`,
       { imports, componentProperties: { opened } },
     );
     const entries = agent.snapshot().filter((entry) => !entry.offPage && !summaries.includes(entry.component));
@@ -161,14 +163,16 @@ describe('Avatar', () => {
       ['avatar', 'Open the profile of Linus', ['press']],
     ]);
 
+    const profile = screen.getByRole('status', { name: 'Profile' });
+    expect(profile).toHaveTextContent('No profile is open');
     const pressed = await agent.act({ steps: [{ ref: 'Open the profile of Linus', action: 'press' }] });
     expect(pressed.ok, pressed.error?.message).toBe(true);
-    expect(opened).toEqual(['Linus']);
+    await waitFor(() => expect(profile).toHaveTextContent('The profile of Linus is open'));
 
     // An avatar that is not a button shows a person. There is nothing on it to press.
     const refused = await agent.act({ steps: [{ ref: 'Ada Lovelace', action: 'press' }] });
     expect(refused.ok).toBe(false);
     expect(refused.error?.message).toMatch(/has nothing to press now\./);
-    expect(opened).toEqual(['Linus']);
+    expect(profile).toHaveTextContent('The profile of Linus is open');
   });
 });

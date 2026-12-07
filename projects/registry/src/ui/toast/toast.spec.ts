@@ -22,6 +22,7 @@ const TOASTER = `
   <div t0Toaster [toaster]="queue"></div>
 `;
 
+const DURATION = 3000;
 const newQueue = () => createToaster();
 type Queue = ReturnType<typeof newQueue>;
 
@@ -109,13 +110,23 @@ describe('Toast', () => {
     expect(trigger).toHaveFocus();
   });
 
+  // The clock is faked, so a slow machine cannot let the toast leave before the test has seen it.
   it('leaves on its own after its duration', async () => {
-    const { user } = await setup((queue) => queue('Event created', { duration: 30 }));
-    const trigger = screen.getByRole('button', { name: 'Show Toast' });
-    trigger.focus();
-    await user.keyboard('{Enter}');
-    expect(screen.getByRole('listitem')).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole('listitem')).toBeNull());
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date', 'performance'] });
+    try {
+      await setup((queue) => queue('Event created', { duration: DURATION }));
+      const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTimeAsync(ms) });
+      const trigger = screen.getByRole('button', { name: 'Show Toast' });
+      trigger.focus();
+      await user.keyboard('{Enter}');
+      expect(screen.getByRole('listitem')).toBeInTheDocument();
+      await vi.advanceTimersByTimeAsync(DURATION - 100);
+      expect(screen.getByRole('listitem')).toBeInTheDocument();
+      await vi.advanceTimersByTimeAsync(200);
+      expect(screen.queryByRole('listitem')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('passes the side, the alignment, the label and a class to the region', async () => {

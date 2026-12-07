@@ -15,7 +15,7 @@ import { existsSync, globSync, readdirSync, readFileSync, statSync } from 'node:
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { extract, ownerOf, type Read, type Token } from './extract';
+import { extract, ownerOf, type Extracted, type Read, type Token, type Via } from './extract';
 import type { Allow, AllowFile, Mutation, NotClasses, Unfollowed } from './model';
 import { docsSheet, registrySheet, sheetFor, type Sheet } from './stylesheet';
 
@@ -35,12 +35,20 @@ export interface Dead {
   readonly token: string;
   readonly start: number;
   readonly where: string;
+  /** Set when the token is written in another file than the one that was checked, and an import reached it. */
+  readonly via?: Via;
 }
 
 export interface Result {
   readonly outcome: Outcome;
   readonly files: readonly string[];
+  /**
+   * Every token each file reaches. A token of a const that an import reached is listed once per
+   * importing file, with `via`, and once more without it when its own file is checked too.
+   */
   readonly tokens: readonly Token[];
+  /** How many different tokens `tokens` holds, each place in a file counted once. */
+  readonly distinct: number;
   readonly positions: number;
   readonly dead: readonly Dead[];
   readonly problems: readonly string[];
@@ -136,7 +144,6 @@ export function run(files: readonly string[], sheets: Sheets, allowFiles: readon
   const tokens: Token[] = [];
   const dead: Dead[] = [];
   const problems: string[] = [];
-  let positions = 0;
   const used = new Set<object>();
   const excuse = <T extends { file: string }>(list: readonly T[], match: (entry: T) => boolean) => {
     const found = list.find(match);
@@ -147,25 +154,39 @@ export function run(files: readonly string[], sheets: Sheets, allowFiles: readon
   const notClasses = allowFiles.flatMap((file) => file.notClasses);
   const unfollowed = allowFiles.flatMap((file) => file.unfollowed);
 
+  const read1: Extracted[] = [];
   for (const path of files) {
     // An .html template is read through the .ts that names it, where its bindings can be followed.
     const owner = ownerOf(path, read);
     if (owner && scope.has(owner)) continue;
-    const found = extract(owner ?? path, read);
-    positions += found.positions;
+    read1.push(extract(owner ?? path, read));
+  }
+  // A string that an importing file passes to cn() is in a class position, whichever file reads it.
+  const reached = new Set(read1.flatMap((found) => found.reached));
+  const place = (token: Token) => `${token.file}:${token.start >= 0 ? token.start : `${token.line}:${token.token}`}`;
+  const missed = new Set<string>();
+  const compiles = (token: Token, file: string) => sheets[sheetFor(file)].kind(token.token) !== undefined;
+
+  for (const found of read1) {
     for (const token of found.tokens) {
       tokens.push(token);
-      if (sheets[sheetFor(token.file)].kind(token.token) !== undefined) continue;
+      // It must compile where it is written and where it is used: a docs file that imports a
+      // registry const draws it with the docs stylesheet.
+      if (compiles(token, token.file) && (!token.via || compiles(token, token.via.file))) continue;
       if (excuse(allow, (entry) => entry.file === token.file && entry.token === token.token)) continue;
-      dead.push({ file: token.file, line: token.line, token: token.token, start: token.start, where: token.where });
+      // One place is reported once, however many files import it.
+      if (token.start >= 0 && dead.some((entry) => entry.file === token.file && entry.start === token.start)) continue;
+      dead.push({ file: token.file, line: token.line, token: token.token, start: token.start, where: token.where, ...(token.via ? { via: token.via } : {}) });
     }
     for (const miss of found.unread) {
+      const line = `${miss.file}:${miss.line}: \`${miss.text}\` ${miss.why}. Write it in a shape the check reads, or excuse it in verification/class-tokens/allow/<name>.ts under \`unfollowed\` with this exact text.`;
+      if (missed.has(line)) continue;
+      missed.add(line);
       if (excuse(unfollowed, (entry) => entry.file === miss.file && entry.text === miss.text)) continue;
-      problems.push(
-        `${miss.file}:${miss.line}: \`${miss.text}\` ${miss.why}. Write it in a shape the check reads, or excuse it in verification/class-tokens/allow/<name>.ts under \`unfollowed\` with this exact text.`,
-      );
+      problems.push(line);
     }
     for (const loose of found.loose) {
+      if (reached.has(loose.key)) continue;
       if (!readsAsClasses(loose.text, sheets[sheetFor(loose.file)])) continue;
       if (excuse(notClasses, (entry) => entry.file === loose.file && entry.text === loose.text)) continue;
       problems.push(
@@ -185,19 +206,21 @@ export function run(files: readonly string[], sheets: Sheets, allowFiles: readon
   }
 
   const outcome: Outcome = problems.length > 0 ? 'OUT OF STEP' : dead.length > 0 ? 'FAIL' : 'PASS';
-  return { outcome, files, tokens, positions, dead, problems };
+  return { outcome, files, tokens, distinct: new Set(tokens.map(place)).size, positions: reached.size, dead, problems };
 }
 
 const SCOPE =
-  'Scope: every string in cn(), clsx(), twMerge() and cva(), every class, [class], [class.x] and [ngClass] in a host binding or template, and every const, member and table they name. Bound: none, every token is compiled.';
+  'Scope: every string in cn(), clsx(), twMerge() and cva(), every class, [class], [class.x] and [ngClass] in a host binding or template, and every const, member and table they name, in the file or in the file of this repo it is imported from. Bound: none, every token is compiled.';
 const LEFT_OUT =
   'Not covered: classes an app passes in at run time, whether the CSS a token compiles to is the CSS meant, and a single class token written outside those places.';
+
+const reachedBy = (via: Via | undefined) => (via ? `, which ${via.file}:${via.line} imports as ${via.name}` : '');
 
 function report(result: Result, label: string, sheets: Sheets, listTokens: boolean): number {
   if (listTokens) {
     for (const token of result.tokens) {
       const kind = sheets[sheetFor(token.file)].kind(token.token) ?? 'DEAD';
-      console.log(`  ${kind.padEnd(8)} ${token.file}:${token.line}  ${token.token}  (${token.where})`);
+      console.log(`  ${kind.padEnd(8)} ${token.file}:${token.line}  ${token.token}  (${token.where}${reachedBy(token.via)})`);
     }
     console.log('');
   }
@@ -210,12 +233,12 @@ function report(result: Result, label: string, sheets: Sheets, listTokens: boole
     console.log(`DEAD (${result.dead.length}): these class tokens compile to no CSS.`);
     for (const dead of result.dead) {
       console.log(`  ${dead.file}:${dead.line}  ${dead.token}`);
-      console.log(`    in ${dead.where}, under ${sheets[sheetFor(dead.file)].describe}`);
+      console.log(`    in ${dead.where}${reachedBy(dead.via)}, under ${sheets[sheetFor(dead.via && sheets[sheetFor(dead.file)].kind(dead.token) !== undefined ? dead.via.file : dead.file)].describe}`);
     }
     console.log('');
   }
   const used = [...new Set(result.files.map(sheetFor))].map((kind) => sheets[kind].describe);
-  const count = `${result.tokens.length} class tokens in ${result.positions} class positions of ${result.files.length} files (${label})`;
+  const count = `${result.distinct} class tokens in ${result.positions} class positions of ${result.files.length} files (${label})`;
   if (result.outcome === 'PASS') {
     console.log(`PASS: ${count} all compile under ${used.join(' and ')}.`);
     console.log(`  ${SCOPE}`);
@@ -235,7 +258,8 @@ const BREAK = 'zz-';
 function prove(files: readonly string[], label: string, sheets: Sheets, allowFiles: readonly AllowFile[]): number {
   console.log(
     `class-tokens --prove: each break is made in a copy of the source in memory. No file changes.\n` +
-      `Every token the check reads is broken in turn by writing ${BREAK} before it, and the check must report that token.`,
+      `Every token the check reads is broken in turn by writing ${BREAK} before it, and the check must report that token.\n` +
+      `A token that an import reached is broken in the file that declares it, and the check of the importing file must report it.`,
   );
   const base = run(files, sheets, allowFiles);
   if (base.outcome === 'OUT OF STEP') {
@@ -261,21 +285,22 @@ function prove(files: readonly string[], label: string, sheets: Sheets, allowFil
       continue;
     }
     total++;
-    const tally = perFile.get(token.file) ?? { caught: 0, total: 0 };
-    perFile.set(token.file, tally);
+    const group = token.via ? `${token.file}, through the import in ${token.via.file}` : token.file;
+    const tally = perFile.get(group) ?? { caught: 0, total: 0 };
+    perFile.set(group, tally);
     tally.total++;
     const text = textOf(token.file);
     const broken = text.slice(0, token.start) + BREAK + text.slice(token.start);
     const read: Read = (path) => (path === token.file ? broken : fromDisk(path));
     const owner = ownerOf(token.file, fromDisk);
-    const scope = owner && files.includes(owner) ? [owner] : [token.file];
+    const scope = token.via ? [token.via.file] : owner && files.includes(owner) ? [owner] : [token.file];
     const result = run(scope, sheets, [], read);
     const hit = result.dead.some((dead) => dead.file === token.file && dead.start === token.start && dead.token === BREAK + token.token);
     if (hit) {
       caught++;
       tally.caught++;
     } else {
-      missed.push(`${token.file}:${token.line}: ${BREAK}${token.token} in ${token.where} was not reported`);
+      missed.push(`${token.file}:${token.line}: ${BREAK}${token.token} in ${token.where}${reachedBy(token.via)} was not reported`);
     }
   }
   for (const [file, tally] of [...perFile].sort()) {
