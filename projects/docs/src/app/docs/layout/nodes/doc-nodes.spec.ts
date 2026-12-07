@@ -1,19 +1,33 @@
 import '../../../../testing/jsdom';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { DocNode } from '../../content/types';
+import { plainCode } from '../../code/plain-code';
+import type { CodeNode, DocNode } from '../../content/types';
 import { DocNodes } from './doc-nodes';
 
 const html = (markup: string): DocNode => ({ type: 'html', html: markup });
+const code = (label: string, lang: string, text: string, rest: Partial<CodeNode> = {}): CodeNode => ({
+  type: 'code',
+  code: plainCode(text, lang),
+  title: null,
+  lineNumbers: false,
+  highlight: [],
+  collapsed: false,
+  maxLines: null,
+  commands: null,
+  label,
+  ...rest,
+});
 
 /** One node of every type. The record fails to compile when a type is missing. */
 const EVERY: Record<DocNode['type'], DocNode> = {
   html: html('<h2 id="usage">Usage</h2><p>Import the <code>Button</code> class.</p>'),
-  code: { type: 'code', source: { kind: 'inline', lang: 'ts', code: 'const answer = 42;\n  indented();' }, title: 'answer.ts', lineNumbers: false },
+  code: code('code 1, answer.ts', 'ts', 'const answer = 42;\n  indented();', { title: 'answer.ts' }),
   'code-tabs': {
     type: 'code-tabs',
+    label: 'Command or Manual',
     tabs: [
-      { value: 'cli', label: 'Command', nodes: [{ type: 'code', source: { kind: 'inline', lang: 'bash', code: 'npx shadcn add button' }, title: null, lineNumbers: false }] },
+      { value: 'cli', label: 'Command', nodes: [code('code 2', 'bash', 'echo button')] },
       { value: 'manual', label: 'Manual', nodes: [html('<p>Copy the file by hand.</p>')] },
     ],
   },
@@ -61,7 +75,7 @@ describe('the docs node renderer', () => {
       expect(only.textContent?.trim(), type).not.toBe('');
     }
     expect(root.textContent).not.toContain('"type"');
-    const order = ['Usage', 'const answer = 42;', 'Command', 'Manual', 'No example is named', 'Add components', 'Heads up', 'Prop'];
+    const order = ['Usage', 'const answer = 42;', 'Command', 'Manual', 'echo button', 'No example is named', 'Add components', 'Heads up', 'Prop'];
     const at = order.map((text) => root.textContent!.indexOf(text));
     expect(at.every((index) => index >= 0), at.join(' ')).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
@@ -75,22 +89,29 @@ describe('the docs node renderer', () => {
 
   it('shows code as written, with its title', async () => {
     const root = await render([EVERY.code]);
-    expect(root.querySelector('pre code')?.textContent).toBe('const answer = 42;\n  indented();');
-    expect(root.querySelector('figcaption')?.textContent).toBe('answer.ts');
+    expect([...root.querySelectorAll('pre code [data-line]')].map((line) => line.textContent)).toEqual(['const answer = 42;', '  indented();']);
+    expect(root.querySelector('figcaption')?.textContent?.trim()).toBe('answer.ts');
   });
 
-  it('says so when a registry item or an example has no source to show', async () => {
-    const root = await render([{ type: 'code', source: { kind: 'registry', name: 'no-such-item' }, title: null, lineNumbers: false }, EVERY.preview]);
-    expect(root.querySelector('pre code')?.textContent).toBe('// The registry has no item named no-such-item.');
+  it('says so when an example does not exist, and lets a wide one scroll inside its frame', async () => {
+    const root = await render([EVERY.preview]);
     expect(root.textContent).toContain('No example is named no-such-example.');
+    const frame = root.querySelector('[data-align]')!;
+    expect(frame.getAttribute('data-align')).toBe('start');
+    for (const token of ['overflow-x-auto', 'justify-center-safe', 'data-[align=center]:items-center-safe']) expect(frame.classList.contains(token), token).toBe(true);
   });
 
-  it('shows every tab under its label', async () => {
+  it('shows the tabs as a tab list named by the node, with the nodes of the selected tab', async () => {
+    localStorage.clear();
     const root = await render([EVERY['code-tabs']]);
-    const sections = [...root.querySelectorAll('section')];
-    expect(sections.map((section) => section.getAttribute('aria-label'))).toEqual(['Command', 'Manual']);
-    expect(sections[0].querySelector('pre')?.textContent).toBe('npx shadcn add button');
-    expect(sections[1].textContent).toContain('Copy the file by hand.');
+    const list = root.querySelector('[role="tablist"]')!;
+    expect(list.getAttribute('aria-label')).toBe('Command or Manual');
+    const tabs = [...list.querySelectorAll('[role="tab"]')];
+    expect(tabs.map((tab) => [tab.textContent?.trim(), tab.getAttribute('aria-selected')])).toEqual([
+      ['Command', 'true'],
+      ['Manual', 'false'],
+    ]);
+    expect(root.querySelector('[role="tabpanel"]:not([hidden]) pre')?.textContent).toBe('echo button');
   });
 
   it('numbers the steps and renders the nodes of each', async () => {

@@ -23,7 +23,7 @@ import {
 import { Button } from '@/components/ui/button/button';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/ui/tabs/tabs';
 import { colorScheme } from '../shell/color-scheme';
-import { DocsCodeBlock } from '../ui/code-block';
+import { PlainCode } from '../docs/code/plain-code';
 import { DocsSegmented } from '../ui/segmented';
 import { DocsSelect } from '../ui/select';
 import {
@@ -57,7 +57,7 @@ const PICKER_START = 'oklch(0.55 0.2 260)';
     ColorPickerInput,
     ColorPickerSlider,
     ColorPickerSliderThumb,
-    DocsCodeBlock,
+    PlainCode,
     DocsSegmented,
     DocsSelect,
     Tabs,

@@ -82,9 +82,10 @@ describe('/components/:name', () => {
     await harness.fixture.whenStable();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Dialog' })).toBeTruthy();
-    expect(screen.getByLabelText('Install').textContent).toBe('npx shadcn@4.24.1 add @t0/dialog');
+    const code = (label: string) => screen.getByRole('button', { name: `Copy ${label}` }).closest('figure')!.querySelector('pre')!;
+    expect(code('Install').textContent).toBe('npx shadcn@4.24.1 add @t0/dialog');
     expect(screen.getByRole('button', { name: 'Edit profile' })).toBeTruthy();
-    expect(screen.getByLabelText('Source').textContent).toContain('docs-dialog-demo');
+    expect(code('Source').textContent).toContain('docs-dialog-demo');
   });
 
   it('shows the lab under the demo', async () => {

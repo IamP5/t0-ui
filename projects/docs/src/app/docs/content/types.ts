@@ -49,17 +49,43 @@ export interface PreviewNode {
   readonly hideCode: boolean;
 }
 
-/** Code written in the page, or the source of a registry item that the renderer looks up by name. */
-export type CodeSource =
-  | { readonly kind: 'inline'; readonly lang: string; readonly code: string }
-  | { readonly kind: 'registry'; readonly name: string };
+/** The package managers of a command block, in tab order. */
+export const PACKAGE_MANAGERS = ['pnpm', 'npm', 'yarn', 'bun'] as const;
+export type PackageManager = (typeof PACKAGE_MANAGERS)[number];
 
-/** A fenced block, or `::source name="button"`. */
+/**
+ * Code as every code component takes it. scripts/gen-docs.ts highlights it at build time, and
+ * `plainCode` in docs/code/plain-code.ts makes the same shape, with no colors, from text a page builds at run time.
+ */
+export interface HighlightedCode {
+  /** The language as the page wrote it, such as `ts`. The icon of a title follows it. */
+  readonly lang: string;
+  /** The code as written, with no trailing newline. The copy button copies it. */
+  readonly text: string;
+  /**
+   * One entry for each line of `text`: the line as HTML. A token is a `<span>` whose style sets `--shiki-light`
+   * and `--shiki-dark`, the colors of the github-light and github-dark themes. Text is escaped. An empty line is ''.
+   */
+  readonly lines: readonly string[];
+}
+
+/** A fenced block, or the source of a registry item from `::source name="button"`. */
 export interface CodeNode {
   readonly type: 'code';
-  readonly source: CodeSource;
+  readonly code: HighlightedCode;
+  /** A file name or a caption over the code. */
   readonly title: string | null;
   readonly lineNumbers: boolean;
+  /** The lines to mark, counted from 1, in order. */
+  readonly highlight: readonly number[];
+  /** True when the block starts cut to a short height behind an Expand control. */
+  readonly collapsed: boolean;
+  /** Shows only the first lines, and copies only them. */
+  readonly maxLines: number | null;
+  /** The same command for each package manager, when the code is an `npm` or `npx` command. The block then draws the package-manager tabs. */
+  readonly commands: Readonly<Record<PackageManager, string>> | null;
+  /** What the copy button copies, in words no other code block of the page uses, such as `tsconfig.json` or `code 3`. */
+  readonly label: string;
 }
 
 export interface CodeTab {
@@ -72,6 +98,8 @@ export interface CodeTab {
 export interface CodeTabsNode {
   readonly type: 'code-tabs';
   readonly tabs: readonly [CodeTab, ...CodeTab[]];
+  /** The name of the tab list, in words no other tab list of the page uses, such as `Command or Manual`. */
+  readonly label: string;
 }
 
 export interface Step {

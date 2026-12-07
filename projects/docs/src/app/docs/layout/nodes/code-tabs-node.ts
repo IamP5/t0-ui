@@ -1,19 +1,19 @@
 import { Component, forwardRef, input } from '@angular/core';
+import { CodeTabPanel, CodeTabs } from '../../code/code-tabs';
 import type { CodeTabsNode } from '../../content/types';
 import { DocNodes } from './doc-nodes';
 
-// Every tab in page order under its label, with no tab strip.
+// A tab strip over the nodes of each tab.
 @Component({
   selector: 'docs-code-tabs-node',
-  imports: [forwardRef(() => DocNodes)],
+  imports: [CodeTabPanel, CodeTabs, forwardRef(() => DocNodes)],
   host: { class: 'contents' },
   template: `
-    @for (tab of node().tabs; track tab.value) {
-      <section [attr.aria-label]="tab.label">
-        <p><strong>{{ tab.label }}</strong></p>
+    <docs-code-tabs [tabs]="node().tabs" [label]="node().label">
+      <ng-template docsCodeTabPanel let-tab>
         <div class="contents" [docsNodes]="tab.nodes"></div>
-      </section>
-    }
+      </ng-template>
+    </docs-code-tabs>
   `,
 })
 export class CodeTabsNodeView {

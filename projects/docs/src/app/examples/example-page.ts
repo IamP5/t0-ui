@@ -3,12 +3,12 @@ import { Component, computed, inject, resource } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
-import { DocsCodeBlock } from '../ui/code-block';
+import { PlainCode } from '../docs/code/plain-code';
 import { findExample } from './index';
 
 @Component({
   selector: 'docs-example-page',
-  imports: [DocsCodeBlock, NgComponentOutlet, RouterLink],
+  imports: [PlainCode, NgComponentOutlet, RouterLink],
   template: `
     @if (example()) {
       <div class="motion-enter grid gap-6">
@@ -18,7 +18,7 @@ import { findExample } from './index';
           </a>
           <h1 class="text-3xl font-semibold tracking-tight">{{ title() }}</h1>
         </header>
-        <docs-code-block label="Install" [code]="install()" [wrap]="true" />
+        <docs-plain-code label="Install" [code]="install()" [wrap]="true" />
         <section
           aria-label="Demo"
           class="flex min-h-56 items-center justify-center overflow-x-auto rounded-xl border p-6 sm:p-10 *:flex *:w-full *:flex-col *:items-center-safe *:gap-4"
@@ -28,7 +28,7 @@ import { findExample } from './index';
           }
         </section>
         @if (source.value(); as code) {
-          <docs-code-block label="Source" [code]="code" />
+          <docs-plain-code label="Source" [code]="code" />
         }
         @if (lab.value(); as component) {
           <section aria-labelledby="lab-heading" class="grid gap-4">
