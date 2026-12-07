@@ -88,7 +88,7 @@ export class PopoverClose {}
       ],
     },
   ],
-  host: { '[class]': 'classes()' },
+  host: { '[attr.align]': 'null', '[class]': 'classes()' },
 })
 export class PopoverContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });

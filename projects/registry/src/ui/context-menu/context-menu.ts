@@ -109,7 +109,7 @@ export class MenuContextTrigger {
   exportAs: 't0ContextMenuContent',
   providers: [{ provide: POPUP_CONTENT, useExisting: forwardRef(() => ContextMenuContent) }],
   hostDirectives: [{ directive: MenuContentPrimitive, inputs: contentInputs }],
-  host: { '[class]': 'classes()' },
+  host: { '[attr.align]': 'null', '[class]': 'classes()' },
 })
 export class ContextMenuContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
@@ -311,7 +311,7 @@ export class ContextMenuSubTrigger {
   exportAs: 't0ContextMenuSubContent',
   providers: [{ provide: POPUP_CONTENT, useExisting: forwardRef(() => ContextMenuSubContent) }],
   hostDirectives: [{ directive: MenuContentPrimitive, inputs: contentInputs }],
-  host: { '[class]': 'classes()' },
+  host: { '[attr.align]': 'null', '[class]': 'classes()' },
 })
 export class ContextMenuSubContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });

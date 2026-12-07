@@ -216,7 +216,7 @@ export class ComboboxInput {
       ],
     },
   ],
-  host: { '[attr.data-chips]': 'chips()', '[class]': 'classes()' },
+  host: { '[attr.align]': 'null', '[attr.data-chips]': 'chips()', '[class]': 'classes()' },
 })
 export class ComboboxContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
