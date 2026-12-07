@@ -6,10 +6,10 @@ import { Switch } from '@/components/ui/switch/switch';
   selector: 'docs-switch-demo',
   imports: [Label, Switch],
   template: `
-    <label t0Label>
-      <button t0Switch></button>
-      Airplane mode
-    </label>
+    <div class="flex items-center space-x-2">
+      <button t0Switch id="airplane-mode"></button>
+      <label t0Label for="airplane-mode">Airplane Mode</label>
+    </div>
   `,
 })
 export class SwitchDemo {}

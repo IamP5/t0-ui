@@ -1,4 +1,26 @@
 {
   "title": "Switch",
-  "description": "A control that toggles a setting on or off."
+  "description": "A control that toggles a setting on or off.",
+  "classDifferences": [
+    {
+      "shadcn": "`transition-all` on the switch",
+      "t0": "`transition-colors duration-motion-effects ease-motion-effects`",
+      "reason": "House motion convention: durations and easings come from the motion tokens, and only the colors of the track change."
+    },
+    {
+      "shadcn": "`transition-transform` on the thumb",
+      "t0": "`transition-transform duration-motion-spatial ease-motion-spatial`",
+      "reason": "House motion convention: the thumb moves, so it takes the spatial tokens."
+    },
+    {
+      "shadcn": "`data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px]` on the switch",
+      "t0": "`h-[18.4px] w-8` for the default size and `h-3.5 w-6` for `sm`, chosen from the `size` input",
+      "reason": "The same four lengths. A plain `h-*` or `w-*` class is one that tailwind-merge can replace, so a height or width passed with `class` wins, as the guide promises. A `data-[size=…]:` class would beat it."
+    },
+    {
+      "shadcn": "`group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)]` and `group-data-[size=default]/switch:data-unchecked:translate-x-0` on the thumb, and the same two for `sm`",
+      "t0": "`data-checked:translate-x-[calc(100%-2px)] data-unchecked:translate-x-0 rtl:data-checked:-translate-x-[calc(100%-2px)]`",
+      "reason": "Both sizes move the thumb by the same amount, so one pair covers them. The `rtl:` class mirrors the move, which the ui-sdk Switch page asks for and shadcn's style leaves out."
+    }
+  ]
 }
