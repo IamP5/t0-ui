@@ -63,6 +63,7 @@ const chart: ChartFactory = (element, context) =>
         }),
       ],
       crosshair: new Crosshair<Row>({
+        color,
         template: (row) =>
           context.tooltipContent({
             indicator: 'line',
@@ -101,6 +102,7 @@ const chart: ChartFactory = (element, context) =>
         <div
           t0ChartContainer
           [config]="config"
+          [cursor]="false"
           [chart]="chart"
           label="Desktop visitors per month, January to June, area chart"
           class="h-48 w-full"

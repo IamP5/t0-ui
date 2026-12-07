@@ -129,6 +129,7 @@ const svgDefs = `
         <div
           t0ChartContainer
           [config]="config"
+          [cursor]="false"
           [chart]="chart()"
           [label]="ticker() + ' price per month, January to June, area chart'"
           class="h-[200px] w-full [--vis-axis-grid-line-dasharray:3_3]"
@@ -189,6 +190,7 @@ export class StockPerformance {
             tickFormat: () => '',
           }),
           crosshair: new Crosshair<Row>({
+            color,
             template: (row) =>
               chart.tooltipContent({
                 hideLabel: true,

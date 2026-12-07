@@ -101,6 +101,7 @@ const miniChart =
           }),
         ],
         crosshair: new Crosshair<Row>({
+          color,
           template: (row) =>
             chart.tooltipContent({
               hideLabel: true,
@@ -151,6 +152,7 @@ const miniChart =
               <div
                 t0ChartContainer
                 [config]="config"
+                [cursor]="false"
                 [chart]="charts()[$index]"
                 [label]="holding.name + ' dividend per quarter, Q1 to Q4, bar chart'"
                 class="hidden h-8 w-24 md:block"
