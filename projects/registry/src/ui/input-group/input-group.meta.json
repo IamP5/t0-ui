@@ -1,0 +1,21 @@
+{
+  "title": "Input Group",
+  "description": "An input or a textarea with text, icons and buttons inside its border.",
+  "classDifferences": [
+    {
+      "shadcn": "`has-[[data-slot=input-group-control]:focus-visible]:` on the group",
+      "t0": "`has-[:is(input,textarea):focus-visible]:`",
+      "reason": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part. ui-sdk's Input page styles the group's focus ring by element"
+    },
+    {
+      "shadcn": "`group-data-[disabled=true]/input-group:opacity-50` on the addon",
+      "t0": "`group-data-disabled/input-group:opacity-50`",
+      "reason": "ui-sdk sets `data-disabled` with no value on the group while its field is disabled. shadcn's examples write `data-disabled=\"true\"` on the group by hand"
+    },
+    {
+      "shadcn": "`transition-colors` on the group",
+      "t0": "`transition-colors duration-motion-effects ease-motion-effects`",
+      "reason": "House motion convention: durations and easings come from the motion tokens"
+    }
+  ]
+}
