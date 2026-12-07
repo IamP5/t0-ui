@@ -54,6 +54,7 @@ export type InputGroupAddonAlign = NonNullable<InputGroupAddonVariants['align']>
 @Directive({
   selector: '[t0InputGroupAddon]',
   host: {
+    role: 'group',
     '[attr.align]': 'null',
     'data-slot': 'input-group-addon',
     '[attr.data-align]': 'align()',
