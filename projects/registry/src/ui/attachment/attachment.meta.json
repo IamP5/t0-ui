@@ -1,0 +1,29 @@
+{
+  "title": "Attachment",
+  "description": "A file or an image attached to a message, with its upload state, a title, a description and actions.",
+  "shadcnNames": [
+    {
+      "shadcn": "`<AttachmentTrigger render={<a href />}>`",
+      "t0": "`<a t0AttachmentTrigger href>`. The trigger is a ui-sdk `Button` on a `<button>` or an `<a>`, and it carries `data-slot=\"button\"` where shadcn's has `data-slot=\"attachment-trigger\"`"
+    },
+    {
+      "shadcn": "`data-slot=\"attachment-action\"`",
+      "t0": "`data-slot=\"button\"` on `t0AttachmentAction`. It is a ui-sdk `Button`, which sets the slot itself"
+    }
+  ],
+  "classDifferences": [
+    {
+      "part": "attachmentMediaVariants",
+      "variant": "base",
+      "shadcn": ["group-data-[state=error]/attachment:text-destructive"],
+      "t0": ["group-data-[state=error]/attachment:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"],
+      "reason": "K1: `--destructive` on the media's `bg-destructive/10` tint is 3.77:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes, and the conventions check refuses `text-destructive` on a destructive tint. The mix with 20% of `--foreground` is 5.47:1 at worst."
+    },
+    {
+      "part": "AttachmentDescription",
+      "shadcn": ["group-data-[state=error]/attachment:text-destructive/80"],
+      "t0": ["group-data-[state=error]/attachment:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"],
+      "reason": "K1: `--destructive` at 80% is 4.12:1 at worst on the card and 3.93:1 on a hovered attachment, below 4.5:1 in all 126 built-in palettes. The full color is still 4.50:1 on the hovered surface, below 4.5:1 in 36 palettes. The mix with 20% of `--foreground`, which the destructive `t0Button` and `t0FieldError` use, is 6.52:1 at worst."
+    }
+  ]
+}
