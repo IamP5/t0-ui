@@ -25,6 +25,7 @@ import { pathFiles } from '../verification/class-tokens/check';
 import { checkRepo, componentTraits } from './conventions';
 import { MAP_PATH, readModule, type Kind, type ShadcnComponent, type ShadcnMap } from './gen-shadcn-map';
 import { dryBuild } from './registry-dry';
+import { withTestLock } from './test-lock';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const UI_DIR = 'projects/registry/src/ui';
@@ -433,15 +434,21 @@ interface TestRun {
   readonly tests: Reported[] | undefined;
 }
 
-/** Runs `ng test <project>` or vitest on the packages, and reads the JSON report. */
+/** Runs `ng test <project>` or vitest on the packages, and reads the JSON report. A whole `ng test`
+ * project holds the machine-wide test lock of scripts/test-lock.ts. A run of a few spec files does
+ * not: three `pnpm verify button` at once took 14 to 15 seconds each, against 13 alone.
+ */
 function runTests(runner: 'registry' | 'docs' | 'packages', args: readonly string[], env: Readonly<Record<string, string>> = {}): TestRun {
   const dir = mkdtempSync(join(tmpdir(), 't0-verify-'));
   const report = join(dir, 'report.json');
   try {
+    const ng = () => exec('ng', ['test', runner, '--watch=false', '--reporters', 'default', '--reporters', 'json', '--output-file', report, ...args], env);
     const { code, out } =
       runner === 'packages'
         ? exec('vitest', ['run', '--config', 'vitest.packages.config.ts', '--reporter', 'default', '--reporter', 'json', '--outputFile', report, ...args], env)
-        : exec('ng', ['test', runner, '--watch=false', '--reporters', 'default', '--reporters', 'json', '--output-file', report, ...args], env);
+        : args.includes('--include')
+          ? ng()
+          : withTestLock(`pnpm verify, ng test ${runner}`, ng);
     return { code, out, tests: existsSync(report) ? readReport(readFileSync(report, 'utf8')) : undefined };
   } finally {
     rmSync(dir, { recursive: true, force: true });

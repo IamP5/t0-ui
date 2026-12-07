@@ -40,6 +40,17 @@ pnpm install --frozen-lockfile --offline
 
 It took 1.7 to 2.0 seconds in three runs on the maintainer's Mac with a warm pnpm store. The `--offline` flag fails when the store lacks a package, so drop it on a machine that has never installed this repo. `pnpm parity` also needs Chromium, which `pnpm exec playwright install chromium` downloads once per machine into Playwright's cache, outside the repo.
 
+## Tests on a shared machine
+
+Several agents test on one Mac, each in its own worktree, so a whole `ng test` project runs one at a time across all worktrees. `pnpm test:registry`, `pnpm test:docs`, both of them inside `pnpm test`, and the registry and docs steps of `pnpm verify` with no name wait for a lock that `scripts/test-lock.ts` keeps under the system temp folder. `pnpm test:packages`, `pnpm verify <name>` and `pnpm verify --paths` do not wait, because they run a few files. A run that holds the lock uses 8 vitest workers unless `VITEST_MAX_WORKERS` is set. A command that waits prints two lines on stderr, and a command that does not wait prints neither:
+
+```text
+test-lock: waiting for pid 49965 (ng test registry --watch=false in /path/to/worktree), which has held the test lock for 12s. This is a queue, not a hang.
+test-lock: got the test lock after waiting 95s.
+```
+
+Wait for the second line and do not start the command again. After 45 minutes the command exits 2 with `test-lock: gave up after waiting`, and has run nothing. `T0_TEST_LOCK_WAIT_S` sets another limit in seconds.
+
 ## Dependencies and aliases
 
 Only the orchestrator of a port edits `package.json`, `pnpm-lock.yaml`, `tsconfig.json`, `angular.json` and `.gitignore`.
