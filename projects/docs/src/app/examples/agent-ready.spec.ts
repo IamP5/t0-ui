@@ -51,7 +51,7 @@ describe('K5 agent-ready', () => {
         `and ${demo.natives + (lab?.natives ?? 0)} native interactive elements. First render in jsdom. ` +
         (failures.length
           ? `${failures.length} failed.`
-          : 'Every entry has a name that means it alone, and every native interactive element is a ui-sdk part.'),
+          : 'Every entry has a name that means it alone, and every native interactive element is a ui-sdk part or one that ui-sdk renders itself.'),
       failures,
       parts: shownParts(demo, lab),
     });
