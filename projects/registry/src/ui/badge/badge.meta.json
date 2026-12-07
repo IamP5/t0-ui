@@ -1,4 +1,21 @@
 {
   "title": "Badge",
-  "description": "A small label for a status, count or category."
+  "description": "A small label for a status, count or category.",
+  "classDifferences": [
+    {
+      "shadcn": "text-destructive",
+      "t0": "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
+      "reason": "K1: plain --destructive on the destructive tint is below 4.5:1 in built-in palettes, so 20% of --foreground is mixed in"
+    },
+    {
+      "shadcn": "text-primary",
+      "t0": "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]",
+      "reason": "K1: plain --primary on the page is below 4.5:1 in some built-in palettes, so the link variant mixes it with --foreground"
+    },
+    {
+      "shadcn": "transition-all",
+      "t0": "transition-colors duration-motion-effects ease-motion-effects",
+      "reason": "House motion convention: durations and easings come from the motion tokens, and only colors change on a badge"
+    }
+  ]
 }

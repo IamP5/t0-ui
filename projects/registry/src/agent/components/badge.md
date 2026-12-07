@@ -1,0 +1,1 @@
+For a badge that links somewhere, put `t0Badge` on the `<a>`. Only a linked badge changes color under the pointer. Put `data-icon="inline-start"` or `data-icon="inline-end"` on an icon that sits next to the text, and the badge trims its padding on that side.

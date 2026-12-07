@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge/badge';
   selector: 'docs-badge-demo',
   imports: [Badge],
   template: `
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex w-full flex-wrap justify-center gap-2">
       <span t0Badge>Badge</span>
       <span t0Badge variant="secondary">Secondary</span>
       <span t0Badge variant="destructive">Destructive</span>
