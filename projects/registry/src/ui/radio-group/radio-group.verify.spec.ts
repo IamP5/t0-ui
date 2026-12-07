@@ -404,23 +404,6 @@ const dotMatchesChecked: Invariant = {
   },
 };
 
-// `oneTabStop` of COMMON reads `tabIndex`, which is 0 for a button with no tabindex attribute even
-// when the button is disabled. It then counts the disabled Compact as a second stop. This one
-// leaves disabled radios out and asks for exactly one stop in each group.
-const oneEnabledTabStop: Invariant = {
-  name: 'a radio group has one tab stop among its enabled radios',
-  check: ({ body }) => {
-    for (const group of body.querySelectorAll('[role="radiogroup"]')) {
-      const stops = [...group.querySelectorAll<HTMLButtonElement>('[role="radio"]')].filter(
-        (element) => !element.disabled && element.tabIndex === 0,
-      );
-      if (stops.length !== 1)
-        return `${group.getAttribute('aria-label')} has ${stops.length} enabled radios with tabindex 0, expected one`;
-    }
-    return undefined;
-  },
-};
-
 const exploration = (parts: readonly unknown[], withSteps: readonly Step[] = steps) => ({
   component: 'radio-group',
   mount: () => mount(fixture, parts),
@@ -428,7 +411,7 @@ const exploration = (parts: readonly unknown[], withSteps: readonly Step[] = ste
   start: [press('Tab')],
   steps: withSteps,
   model,
-  invariants: [...COMMON.filter((invariant) => invariant !== oneTabStop), oneEnabledTabStop, dotMatchesChecked],
+  invariants: [...COMMON, dotMatchesChecked],
 });
 
 // Each exploration mounts the fixture a few hundred times. That passed the default 5 seconds while
@@ -470,5 +453,37 @@ describe('RadioGroup rules: K4', { timeout: 60_000 }, () => {
     expect(stray.length).toBeGreaterThan(0);
     expect(stray[0]?.message).toMatch(/the model expects \{[^}]*"focus":"After"\}, the page shows \{[^}]*"focus":"Pro"\}/);
     expect(result.violations.every((violation) => violation.trace.join(' -> ').includes('click Free -> press Tab'))).toBe(true);
+  });
+});
+
+// The shared invariant on plain markup. It lives here because no test target reads
+// projects/registry/testing, and a disabled radio is what it used to miscount.
+describe('oneTabStop', () => {
+  const page = (html: string): HTMLElement => {
+    const body = document.createElement('body');
+    body.innerHTML = html;
+    return body;
+  };
+  const check = (html: string) => oneTabStop.check({ body: page(html), step: undefined, memo: undefined });
+
+  it('leaves a natively disabled radio out of the stops, though jsdom gives it tabIndex 0', () => {
+    expect(page(`<button role="radio" disabled></button>`).querySelector('button')!.tabIndex).toBe(0);
+    expect(
+      check(
+        `<div role="radiogroup"><button role="radio" tabindex="0"></button><button role="radio" disabled></button><fieldset disabled><button role="radio"></button></fieldset></div>`,
+      ),
+    ).toBeUndefined();
+  });
+
+  it('fails on two enabled stops', () => {
+    expect(check(`<div role="radiogroup" aria-label="Plan"><button role="radio"></button><button role="radio"></button></div>`)).toBe(
+      'radiogroup "Plan" has 2 items with tabindex 0, expected one',
+    );
+  });
+
+  it('fails when the only item with tabindex 0 is disabled, so the group has no stop', () => {
+    expect(
+      check(`<div role="radiogroup" aria-label="Plan"><button role="radio" disabled></button><button role="radio" tabindex="-1"></button></div>`),
+    ).toBe('radiogroup "Plan" has 0 items with tabindex 0, expected one');
   });
 });

@@ -127,7 +127,11 @@ export const referencesAreLive: Invariant = {
   },
 };
 
-/** A composite widget is one Tab stop: one item has tabindex 0, or the widget tracks aria-activedescendant. */
+/**
+ * A composite widget is one Tab stop: one item has tabindex 0, or the widget tracks
+ * aria-activedescendant. A natively disabled item is no stop: Tab skips it, though jsdom reports
+ * `tabIndex` 0 for a disabled button with no tabindex attribute.
+ */
 export const oneTabStop: Invariant = {
   name: 'a composite has one tab stop',
   check: ({ body }) => {
@@ -138,7 +142,7 @@ export const oneTabStop: Invariant = {
           (item) => !isHidden(item) && item.closest(`[role=${role}]`) === composite,
         );
         if (items.length === 0) continue;
-        const stops = items.filter((item) => (item as HTMLElement).tabIndex === 0);
+        const stops = items.filter((item) => !item.matches(':disabled') && (item as HTMLElement).tabIndex === 0);
         const tracked = composite.hasAttribute('aria-activedescendant') || (composite as HTMLElement).tabIndex === 0;
         if (stops.length > 1 || (stops.length === 0 && !tracked && !items.some((item) => item === body.ownerDocument.activeElement)))
           return `${describe(composite)} has ${stops.length} items with tabindex 0, expected one`;
