@@ -67,7 +67,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "tsConfig": "projects/docs/tsconfig.spec.json"
+            "tsConfig": "projects/docs/tsconfig.spec.json",
+            "setupFiles": ["projects/docs/test-setup.ts"]
           }
         }
       }
