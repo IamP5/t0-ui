@@ -26,8 +26,8 @@ const ROUTES: readonly (readonly [path: string, settled: string, heading: string
   ['/', '/', 'The Foundation for your Design System'],
   ['/docs', '/docs', 'Introduction'],
   ['/docs/installation', '/docs/installation', 'Installation'],
-  // Upstream has this page outside its sidebar. The row goes back to the heading "Directory" when meta.json can list such a page.
-  ['/docs/directory', '/docs/directory', 'Page not found'],
+  // Upstream has this page outside its sidebar, and so does meta.json, under "unlisted".
+  ['/docs/directory', '/docs/directory', 'Directory'],
   ['/docs/registry/getting-started', '/docs/registry/getting-started', 'Getting Started'],
   ['/docs/components', '/docs/components', 'Components'],
   ['/docs/components/button', '/docs/components/button', /button/i],

@@ -1,23 +1,40 @@
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import type { DocNode, DocPage } from '../projects/docs/src/app/docs/content/types';
-import { buildDocs, CONTENT_DIR, docFiles, GENERATED_DIR, parseMeta, readMeta, renderDocs, syncGenerated, type DocFile } from './gen-docs';
+import type { CodeNode, DocNode, DocPage } from '../projects/docs/src/app/docs/content/types';
+import {
+  buildDocs,
+  CONTENT_DIR,
+  createHighlight,
+  docFiles,
+  GENERATED_DIR,
+  packageCommands,
+  parseMeta,
+  readMeta,
+  registrySource,
+  renderDocs,
+  syncGenerated,
+  type CodeEnv,
+  type DocFile,
+} from './gen-docs';
 import upstreamOrder from './gen-docs.upstream-order.json';
 
 const SCRIPTS = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(SCRIPTS, '..');
 
 const meta = readMeta(ROOT);
+const env: CodeEnv = { highlight: await createHighlight(), source: registrySource(ROOT) };
+const compile = (files: readonly DocFile[]) => buildDocs(meta, files, env);
 const fixture = (path: string): DocFile => ({ path, text: readFileSync(join(SCRIPTS, 'gen-docs.fixture', path), 'utf8') });
 const installation: DocFile = { path: 'installation/index.md', text: readFileSync(join(ROOT, CONTENT_DIR, 'installation/index.md'), 'utf8') };
 const stub = (path: string, title = path): DocFile => ({ path, text: `---\ntitle: ${title}\ndescription: About ${title}.\n---\n` });
 
 const samples = [fixture('theming.md'), installation, fixture('components/button.md')];
-const docs = buildDocs(meta, samples);
+const docs = compile(samples);
 const page = (slug: string): DocPage => docs.pages.find((candidate) => candidate.slug === slug)!;
 const types = (nodes: readonly DocNode[]) => nodes.map((node) => node.type);
 
@@ -33,25 +50,44 @@ describe('the three sample pages', () => {
       ['Add the styles and the theme', ['html', 'code']],
       ['Add components', ['html', 'code']],
     ]);
-    expect(steps.type === 'steps' && steps.steps[0].nodes[1]).toEqual({
+    expect(steps.type === 'steps' && steps.steps[0].nodes[1]).toMatchObject({
       type: 'code',
-      source: { kind: 'inline', lang: 'json', code: '"paths": { "@/*": ["./src/*"] }' },
+      code: { lang: 'json', text: '"paths": { "@/*": ["./src/*"] }' },
       title: 'tsconfig.json',
       lineNumbers: false,
+      commands: null,
+      label: 'code 1, tsconfig.json',
     });
   });
 
   it('compiles a component page to every kind of node', () => {
     const { nodes, links } = page('components/button');
     expect(links).toEqual({ doc: 'https://example.com/button', api: null });
-    const bash = (code: string): DocNode => ({ type: 'code', source: { kind: 'inline', lang: 'bash', code }, title: null, lineNumbers: false });
+    const code = (label: string, lang: string, source: string, rest: Partial<CodeNode> = {}) => ({
+      type: 'code',
+      code: { lang, text: source, lines: expect.any(Array) },
+      title: null,
+      lineNumbers: false,
+      highlight: [],
+      collapsed: false,
+      maxLines: null,
+      commands: null,
+      label,
+      ...rest,
+    });
+    const button = readFileSync(join(ROOT, 'projects/registry/src/ui/button/button.ts'), 'utf8').replace(/\n+$/, '');
     expect(nodes).toEqual([
       { type: 'preview', name: 'button', align: 'center', hideCode: false },
       { type: 'html', html: '<h2 id="installation">Installation</h2>' },
       {
         type: 'code-tabs',
+        label: 'Command or Manual',
         tabs: [
-          { value: 'cli', label: 'Command', nodes: [bash('npx shadcn@latest add @t0/button')] },
+          {
+            value: 'cli',
+            label: 'Command',
+            nodes: [code('code 1', 'bash', 'npx shadcn@latest add @t0/button', { commands: packageCommands('npx shadcn@latest add @t0/button') })],
+          },
           {
             value: 'manual',
             label: 'Manual',
@@ -59,10 +95,19 @@ describe('the three sample pages', () => {
               {
                 type: 'steps',
                 steps: [
-                  { title: 'Install the following dependencies:', nodes: [bash('npm install @ui-sdk/angular')] },
+                  {
+                    title: 'Install the following dependencies:',
+                    nodes: [code('code 2', 'bash', 'npm install @ui-sdk/angular', { commands: packageCommands('npm install @ui-sdk/angular') })],
+                  },
                   {
                     title: 'Copy and paste the following code into your project.',
-                    nodes: [{ type: 'code', source: { kind: 'registry', name: 'button' }, title: 'components/ui/button/button.ts', lineNumbers: false }],
+                    nodes: [
+                      code('code 3, components/ui/button/button.ts', 'ts', button, {
+                        title: 'components/ui/button/button.ts',
+                        lineNumbers: true,
+                        collapsed: true,
+                      }),
+                    ],
                   },
                   { title: 'Update the import paths to match your project setup.', nodes: [] },
                 ],
@@ -72,16 +117,11 @@ describe('the three sample pages', () => {
         ],
       },
       { type: 'html', html: '<h2 id="usage">Usage</h2>' },
-      {
-        type: 'code',
-        source: { kind: 'inline', lang: 'ts', code: "import { Button } from '@/components/ui/button/button';" },
-        title: 'save-button.ts',
-        lineNumbers: true,
-      },
+      code('code 4, save-button.ts', 'ts', "import { Button } from '@/components/ui/button/button';", { title: 'save-button.ts', lineNumbers: true }),
       { type: 'html', html: '<h2 id="examples">Examples</h2>\n<h3 id="size">Size</h3>' },
       { type: 'preview', name: 'button-size', align: 'start', hideCode: true },
       { type: 'html', html: '<h3 id="outline">Outline</h3>' },
-      { type: 'code', source: { kind: 'inline', lang: 'html', code: ':::callout\n<button t0Button variant="outline">Outline</button>' }, title: null, lineNumbers: false },
+      code('code 5', 'html', ':::callout\n<button t0Button variant="outline">Outline</button>'),
       { type: 'html', html: '<h2 id="api-reference">API Reference</h2>\n<h3 id="button">Button</h3>' },
       {
         type: 'table',
@@ -128,7 +168,7 @@ describe('headings', () => {
   });
 
   it('keeps the slugs of a page when other pages are built with it', () => {
-    const alone = buildDocs(meta, [fixture('theming.md')]).pages[0];
+    const alone = compile([fixture('theming.md')]).pages[0];
     expect(alone.headings).toEqual(headings);
   });
 
@@ -146,7 +186,7 @@ describe('headings', () => {
   });
 
   it('refuses a # heading, since the title comes from the frontmatter', () => {
-    expect(() => buildDocs(meta, [{ path: 'theming.md', text: '---\ntitle: T\ndescription: D\n---\n# Again\n' }])).toThrow(
+    expect(() => compile([{ path: 'theming.md', text: '---\ntitle: T\ndescription: D\n---\n# Again\n' }])).toThrow(
       `${CONTENT_DIR}/theming.md: the title comes from the frontmatter`,
     );
   });
@@ -157,7 +197,7 @@ describe('neighbours and the page tree', () => {
     const order = meta.sections.flatMap((section) => section.pages);
     const around = (slug: string) => [order[order.indexOf(slug) - 1] ?? null, slug, order[order.indexOf(slug) + 1] ?? null];
     expect(docs.pages.map((entry) => [entry.previous?.slug ?? null, entry.slug, entry.next?.slug ?? null])).toEqual(
-      ['components/button', 'installation', 'theming'].map(around),
+      [...['components/button', 'installation', 'theming'].map(around), [null, 'directory', null]],
     );
     expect(page('installation').previous).toEqual({ slug: 'index', url: '/docs', title: 'Introduction' });
     expect(page('installation').next).toEqual({ slug: 'components-json', url: '/docs/components-json', title: 'components.json' });
@@ -178,13 +218,14 @@ describe('neighbours and the page tree', () => {
 
   it('walks the pages in the upstream order, for the pages both sites have', () => {
     const planned = meta.sections.flatMap((section) => section.pages);
-    const all = buildDocs(meta, planned.map((slug) => stub(`${slug}.md`)));
+    const all = compile(planned.map((slug) => stub(`${slug}.md`)));
     const walked: string[] = [];
     const bySlug = new Map(all.pages.map((entry) => [entry.slug, entry]));
     for (let entry = all.pages.find((first) => !first.previous); entry; entry = entry.next ? bySlug.get(entry.next.slug) : undefined) {
       walked.push(entry.url);
     }
     expect(walked).toHaveLength(planned.length);
+    expect(walked).not.toContain('/docs/directory');
     // Upstream has one page for each base. The Angular site has one base, so its page sits where the Base UI page does.
     const upstream = upstreamOrder.map((url) => url.replace('/docs/components/base/', '/docs/components/'));
     const shared = upstream.filter((url) => walked.includes(url));
@@ -193,13 +234,14 @@ describe('neighbours and the page tree', () => {
   });
 
   it('serves the page at /docs from index.md', () => {
-    const [index] = buildDocs(meta, [stub('index.md', 'Introduction')]).pages;
+    const [index] = compile([stub('index.md', 'Introduction')]).pages;
+    expect(index.title).toBe('Introduction');
     expect([index.slug, index.url]).toEqual(['index', '/docs']);
   });
 });
 
 describe('errors name the file', () => {
-  const build = (path: string, text: string) => () => buildDocs(meta, [{ path, text }]);
+  const build = (path: string, text: string) => () => compile([{ path, text }]);
 
   it.each([
     ['no frontmatter', '## Hello\n', 'expected the file to start with frontmatter'],
@@ -218,7 +260,7 @@ describe('errors name the file', () => {
   });
 
   it('fails on two files for one slug', () => {
-    expect(() => buildDocs(meta, [stub('installation.md'), stub('installation/index.md')])).toThrow(`${CONTENT_DIR}/installation/index.md: `);
+    expect(() => compile([stub('installation.md'), stub('installation/index.md')])).toThrow(`${CONTENT_DIR}/installation/index.md: `);
   });
 
   it.each([
@@ -242,10 +284,10 @@ describe('errors name the file', () => {
 describe('the generated folder', () => {
   it('has one module and one dynamic import for each page, and an index that imports no page statically', () => {
     const files = renderDocs(docs);
-    expect([...files.keys()].sort()).toEqual(['index.ts', 'pages/components.button.ts', 'pages/installation.ts', 'pages/theming.ts']);
+    expect([...files.keys()].sort()).toEqual(['index.ts', 'pages/components.button.ts', 'pages/directory.ts', 'pages/installation.ts', 'pages/theming.ts']);
     const index = files.get('index.ts')!;
     expect(index).toContain(`  'components/button': () => import('./pages/components.button').then((m) => m.page),`);
-    expect(index.match(/import\('\.\/pages\//g)).toHaveLength(3);
+    expect(index.match(/import\('\.\/pages\//g)).toHaveLength(4);
     expect(index).not.toMatch(/from '\.\/pages/);
   });
 
@@ -257,9 +299,9 @@ describe('the generated folder', () => {
           .filter((path) => path.endsWith('.ts'))
           .sort()
           .map((path) => [path, readFileSync(join(root, GENERATED_DIR, path), 'utf8')]);
-      expect(syncGenerated(root, renderDocs(buildDocs(meta, samples)))).toHaveLength(4);
+      expect(syncGenerated(root, renderDocs(compile(samples)))).toHaveLength(5);
       const first = read();
-      expect(syncGenerated(root, renderDocs(buildDocs(meta, [...samples].reverse())))).toEqual([]);
+      expect(syncGenerated(root, renderDocs(compile([...samples].reverse())))).toEqual([]);
       expect(read()).toEqual(first);
 
       writeFileSync(join(root, GENERATED_DIR, 'pages/gone.ts'), '');
@@ -272,7 +314,141 @@ describe('the generated folder', () => {
   });
 
   it('builds from the content that is checked in', () => {
-    const real = buildDocs(meta, docFiles(ROOT));
+    const real = compile(docFiles(ROOT));
     expect(real.pages.map((entry) => entry.slug)).toContain('installation');
+  });
+});
+
+describe('code', () => {
+  const body = (text: string) => compile([{ path: 'theming.md', text: `---\ntitle: T\ndescription: D\n---\n${text}` }]).pages[0].nodes;
+  const blocks = (nodes: readonly DocNode[]): CodeNode[] =>
+    nodes.flatMap((node) => {
+      if (node.type === 'code') return [node];
+      if (node.type === 'code-tabs') return node.tabs.flatMap((tab) => blocks(tab.nodes));
+      if (node.type === 'steps') return node.steps.flatMap((step) => blocks(step.nodes));
+      return node.type === 'callout' ? blocks(node.nodes) : [];
+    });
+  const shown = (line: string) =>
+    line
+      .replace(/<[^>]+>/g, '')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, '&');
+  const fence = (meta: string, code: string) => `\`\`\`${meta}\n${code}\n\`\`\`\n`;
+
+  it('colors every token for the light and the dark theme, one line of HTML for each line of code', () => {
+    const [source] = blocks(page('components/button').nodes).filter((block) => block.collapsed);
+    const lines = source.code.text.split('\n');
+    expect(source.code.lines).toHaveLength(lines.length);
+    expect(source.code.lines.map(shown)).toEqual(lines);
+    const spans = source.code.lines.join('\n').match(/<span [^>]*>/g)!;
+    expect(spans.length).toBeGreaterThan(lines.length);
+    for (const span of new Set(spans)) expect(span).toMatch(/^<span style="--shiki-light:#[0-9A-F]{6};--shiki-dark:#[0-9A-F]{6}">$/);
+    expect(source.code.lines[0]).toContain('<span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span>');
+  });
+
+  it('escapes the code, so a tag in it is text', () => {
+    const [html, text] = blocks(body(fence('html', '<script>alert("&")</script>') + fence('text', '<b> & "quoted"')));
+    expect(html.code.lines.join('')).not.toMatch(/<(?!\/?span)/);
+    expect(shown(html.code.lines[0])).toBe('<script>alert("&")</script>');
+    expect(text.code.lines).toEqual(['&lt;b&gt; &amp; &quot;quoted&quot;']);
+    expect(text.code.text).toBe('<b> & "quoted"');
+  });
+
+  it('reads the title, the line numbers and the marked lines of a fence', () => {
+    const [marked, bare] = blocks(body(fence('ts {2,4-5} title="a.ts" showLineNumbers', 'a;\nb;\nc;\nd;\ne;') + fence('ts', 'a;')));
+    expect(marked).toMatchObject({ title: 'a.ts', lineNumbers: true, highlight: [2, 4, 5], collapsed: false, maxLines: null, label: 'code 1, a.ts' });
+    expect(bare).toMatchObject({ title: null, lineNumbers: false, highlight: [], label: 'code 2' });
+  });
+
+  it('reads the source of a registry item, with its options', () => {
+    const [cut, whole] = blocks(body('::source name="button" title="button.ts" maxLines="3" expanded\n\n::source name="button"\n'));
+    expect(cut).toMatchObject({ title: 'button.ts', lineNumbers: true, collapsed: false, maxLines: 3, label: 'code 1, button.ts' });
+    expect(whole).toMatchObject({ title: null, collapsed: true, maxLines: null, label: 'code 2' });
+    expect(cut.code).toEqual(whole.code);
+    expect(cut.code.lines.length).toBeGreaterThan(3);
+  });
+
+  it.each([
+    ['npm install a b', 'pnpm add a b', 'yarn add a b', 'bun add a b'],
+    ['npx create-next-app', 'pnpm create next-app', 'yarn create next-app', 'bunx --bun create-next-app'],
+    ['npm create vite', 'pnpm create vite', 'yarn create vite', 'bun create vite'],
+    ['npx shadcn@latest init', 'pnpm dlx shadcn@latest init', 'yarn dlx shadcn@latest init', 'bunx --bun shadcn@latest init'],
+    ['npm run dev', 'pnpm dev', 'yarn dev', 'bun dev'],
+  ])('writes %j for each package manager', (npm, pnpm, yarn, bun) => {
+    expect(packageCommands(npm)).toEqual({ pnpm, npm, yarn, bun });
+    expect(Object.keys(packageCommands(npm)!)).toEqual(['pnpm', 'npm', 'yarn', 'bun']);
+  });
+
+  it('keeps any other code as one block', () => {
+    expect(packageCommands('pnpm add a')).toBeNull();
+    expect(packageCommands('npm install a\nnpm run dev')).toBeNull();
+    expect(blocks(body(fence('bash', 'npm install a')))[0].commands).toEqual(packageCommands('npm install a'));
+  });
+
+  it('names every block and every tab list of a page apart', () => {
+    const tabs = ':::code-tabs\n\n:::tab value="cli" label="Command"\n\n```bash\nnpx a\n```\n\n:::\n\n:::tab value="manual" label="Manual"\n\n```ts title="a.ts"\na;\n```\n\n:::\n\n:::\n\n';
+    const nodes = body(tabs + tabs + fence('ts title="a.ts"', 'b;'));
+    expect(blocks(nodes).map((block) => block.label)).toEqual(['code 1', 'code 2, a.ts', 'code 3', 'code 4, a.ts', 'code 5, a.ts']);
+    expect(nodes.flatMap((node) => (node.type === 'code-tabs' ? node.label : []))).toEqual(['Command or Manual, tabs 1', 'Command or Manual, tabs 2']);
+  });
+
+  it.each([
+    [fence('rust', 'fn main() {}'), ': the fence ```rust: no highlighter is loaded for the language "rust"'],
+    [fence('ts {0}', 'a;'), ' marks lines with numbers and ranges, such as {2,4-6}, got {0}'],
+    [fence('ts {3}', 'a;\nb;'), ' marks line 3, and the code has 2 lines'],
+    ['::source name="no-such-item"\n', ':5: ::source names "no-such-item", and projects/registry/src/ui/no-such-item/no-such-item.ts does not exist'],
+    ['::source name="button" maxLines="0"\n', ':5: ::source takes maxLines as a whole number above 0, got "0"'],
+    ['::source title="a.ts"\n', ':5: ::source needs name="..."'],
+  ])('fails on %j', (text, message) => {
+    expect(() => body(text)).toThrow(message);
+    expect(() => body(text)).toThrow(`${CONTENT_DIR}/theming.md`);
+  });
+});
+
+describe('a page outside the sidebar', () => {
+  it('is built from the "unlisted" list of meta.json, with a placeholder until its file exists', () => {
+    expect(meta.unlisted).toEqual(['directory']);
+    const directory = page('directory');
+    expect([directory.url, directory.title, directory.previous, directory.next]).toEqual(['/docs/directory', 'Directory', null, null]);
+    expect(directory.nodes).toEqual([{ type: 'html', html: '<p>The page is planned. Its content has not been written.</p>' }]);
+    expect(docs.tree.flatMap((section) => section.pages).map((entry) => entry.slug)).not.toContain('directory');
+    expect(docs.pages.flatMap((entry) => [entry.previous?.slug, entry.next?.slug])).not.toContain('directory');
+  });
+
+  it('is built from its file once that exists', () => {
+    const written = compile([stub('directory.md', 'Registry Directory')]).pages.filter((entry) => entry.slug === 'directory');
+    expect(written.map((entry) => [entry.title, entry.description, entry.nodes])).toEqual([['Registry Directory', 'About Registry Directory.', []]]);
+  });
+
+  it('refuses a slug that is listed and unlisted, and a list that is not one', () => {
+    const sections = '"sections": [{ "id": "a", "title": "A", "pages": ["x"] }]';
+    expect(() => parseMeta(`{ ${sections}, "unlisted": ["x"] }`)).toThrow(`${CONTENT_DIR}/meta.json: the slug "x" is listed twice`);
+    expect(() => parseMeta(`{ ${sections}, "unlisted": "y" }`)).toThrow('"unlisted" is a list of slugs');
+    expect(parseMeta(`{ ${sections} }`).unlisted).toEqual([]);
+  });
+});
+
+describe('what the generator touches', () => {
+  it('writes only under a folder that git ignores', () => {
+    const ignored = execFileSync('git', ['check-ignore', `${GENERATED_DIR}/index.ts`, `${GENERATED_DIR}/pages/installation.ts`], { cwd: ROOT, encoding: 'utf8' });
+    expect(ignored.trim().split('\n')).toHaveLength(2);
+  });
+
+  it('keeps Shiki out of the docs app: the code the docs render imports no highlighter, and a page module imports only its type', () => {
+    const DOCS = 'projects/docs/src/app/docs';
+    const sources = (readdirSync(join(ROOT, DOCS), { recursive: true }) as string[]).filter(
+      (path) => path.endsWith('.ts') && !path.endsWith('.spec.ts') && !path.startsWith('generated'),
+    );
+    expect(sources).toEqual(expect.arrayContaining(['code/code-figure.ts', 'code/code-command.ts', 'layout/nodes/code-node.ts']));
+    const HIGHLIGHTER = /['"](?:shiki(?:\/[^'"]*)?|@shikijs\/[^'"]*|@\/lib\/highlighter|[^'"]*use-highlighted-code)['"]/;
+    const importing = sources.filter((path) => HIGHLIGHTER.test(readFileSync(join(ROOT, DOCS, path), 'utf8')));
+    expect(importing).toEqual([]);
+    for (const [path, text] of renderDocs(docs)) {
+      if (!path.startsWith('pages/')) continue;
+      const imports = text.split('\n').filter((line) => /^\s*import\b|\bimport\(/.test(line));
+      expect(imports, path).toEqual(["import type { DocPage } from '../../content/types';"]);
+    }
   });
 });

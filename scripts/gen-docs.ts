@@ -1,47 +1,57 @@
 // Compiles the markdown under projects/docs/content into page data under
 // projects/docs/src/app/docs/generated, which git ignores. Usage: tsx scripts/gen-docs.ts [--check].
 //
-//   content/meta.json          the sections in sidebar order, each with every planned slug in page order
+//   content/meta.json          the sections in sidebar order, each with every planned slug in page order,
+//                              and under "unlisted" the slugs of the pages that no section lists
 //   content/<slug>.md          the page at /docs/<slug>
 //   content/<slug>/index.md    the same page, for a slug that also has pages under it
 //   content/index.md           the page at /docs, slug `index`
 //
 // A slug in meta.json with no file yet compiles to no page, so a new page is one new file. The tree
 // still lists it, under a title made from its slug, so the sidebar shows every planned page, and the
-// pages beside it link to it as previous and next. A file
+// pages beside it link to it as previous and next. An unlisted page is in no section, so the sidebar and the
+// previous and next links leave it out, and until it has a file it compiles to a page that says it is not written. A file
 // whose slug is not in meta.json is an error. A page starts with YAML frontmatter: `title`, `description`, and
 // optionally `links` with `doc` and `api`. The body is markdown plus these directives, each on a
 // line of its own:
 //
 //   ::preview name="button" [align="start|center|end"] [hideCode]
-//   ::source name="button" [title="..."] [showLineNumbers]
+//   ::source name="button" [title="..."] [maxLines="3"] [expanded]
 //   :::callout [variant="info|warning"] [title="..."]     closed by :::
 //   :::code-tabs, holding :::tab value="cli" label="Command" blocks, each closed by :::
 //   :::steps, holding one `::step Title` line before the content of each step
 //
-// A fence takes `title="..."` and `showLineNumbers` after its language.
+// A fence takes `title="..."`, `showLineNumbers` and the lines to mark, such as `{2,4-6}`, after its language.
+//
+// Code is highlighted here, with Shiki and its github-light and github-dark themes, so the docs app
+// ships no highlighter. `::source` reads projects/registry/src/ui/<name>/<name>.ts, numbers its lines
+// and starts collapsed unless it has `expanded`. A fence that holds one `npm` or `npx` command also
+// carries the command of each package manager.
 import { type Dirent, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Marked, type Token, type Tokens } from 'marked';
 import { parse as parseYaml } from 'yaml';
 
-import type {
-  CodeNode,
-  CodeTab,
-  DocHeading,
-  DocLink,
-  DocNode,
-  DocPage,
-  DocSection,
-  PreviewNode,
-  Step,
-  TocItem,
+import {
+  PACKAGE_MANAGERS,
+  type CodeNode,
+  type CodeTab,
+  type DocHeading,
+  type DocLink,
+  type DocNode,
+  type DocPage,
+  type DocSection,
+  type PackageManager,
+  type PreviewNode,
+  type Step,
+  type TocItem,
 } from '../projects/docs/src/app/docs/content/types';
 
 export const CONTENT_DIR = 'projects/docs/content';
 export const META_FILE = `${CONTENT_DIR}/meta.json`;
 export const GENERATED_DIR = 'projects/docs/src/app/docs/generated';
+export const REGISTRY_UI_DIR = 'projects/registry/src/ui';
 
 export interface DocFile {
   /** Path from the content folder, with forward slashes, such as `installation/index.md`. */
@@ -51,6 +61,16 @@ export interface DocFile {
 
 export interface DocsMeta {
   readonly sections: readonly { readonly id: string; readonly title: string; readonly pages: readonly string[] }[];
+  /** The pages that no section lists, such as one that only the header links to. */
+  readonly unlisted: readonly string[];
+}
+
+/** What compiling the code of a page needs beyond its markdown. */
+export interface CodeEnv {
+  /** The lines of `code` as HTML, one string for each. Throws on a language it does not know. */
+  readonly highlight: (code: string, lang: string) => string[];
+  /** The source file of a registry item, by the name of the item. */
+  readonly source: (name: string) => { readonly path: string; readonly text: string } | undefined;
 }
 
 export interface Docs {
@@ -105,9 +125,15 @@ export function parseMeta(text: string): DocsMeta {
   } catch (error) {
     bad(`not valid JSON: ${(error as Error).message}`);
   }
-  if (!isRecord(data) || !Array.isArray(data['sections'])) bad('expected { "sections": [{ "id", "title", "pages" }] }.');
+  if (!isRecord(data) || !Array.isArray(data['sections'])) bad('expected { "sections": [{ "id", "title", "pages" }], "unlisted": [] }.');
   const ids = new Set<string>();
   const slugs = new Set<string>();
+  const slugOf = (slug: unknown, where: string): string => {
+    if (typeof slug !== 'string' || !SLUG.test(slug)) return bad(`${where} lists ${JSON.stringify(slug)}, which is not a slug such as components/button.`);
+    if (slugs.has(slug)) bad(`the slug "${slug}" is listed twice.`);
+    slugs.add(slug);
+    return slug;
+  };
   const sections = ((data as Record<string, unknown>)['sections'] as unknown[]).map((section) => {
     if (!isRecord(section)) return bad('a section is an object with "id", "title" and "pages".');
     const { id, title, pages } = section;
@@ -116,14 +142,11 @@ export function parseMeta(text: string): DocsMeta {
     ids.add(id);
     if (typeof title !== 'string' || !title) return bad(`the section "${id}" needs a "title".`);
     if (!Array.isArray(pages)) return bad(`the section "${id}" needs "pages", a list of slugs.`);
-    for (const slug of pages) {
-      if (typeof slug !== 'string' || !SLUG.test(slug)) bad(`the section "${id}" lists ${JSON.stringify(slug)}, which is not a slug such as components/button.`);
-      if (slugs.has(slug)) bad(`the slug "${slug}" is listed twice.`);
-      slugs.add(slug);
-    }
-    return { id, title, pages: pages as string[] };
+    return { id, title, pages: pages.map((slug) => slugOf(slug, `the section "${id}"`)) };
   });
-  return { sections };
+  const unlisted = (data as Record<string, unknown>)['unlisted'] ?? [];
+  if (!Array.isArray(unlisted)) return bad('"unlisted" is a list of slugs.');
+  return { sections, unlisted: unlisted.map((slug) => slugOf(slug, '"unlisted"')) };
 }
 
 interface Frontmatter {
@@ -268,7 +291,84 @@ function tableOfContents(headings: readonly DocHeading[]): TocItem[] {
 
 const nonEmpty = <T>(items: T[], path: string, line: number, message: string): [T, ...T[]] => (items.length ? (items as [T, ...T[]]) : fail(path, message, line));
 
-function compileBody(path: string, body: string, firstLine: number): { nodes: DocNode[]; headings: DocHeading[] } {
+const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const GRAMMARS = ['angular-html', 'angular-ts', 'bash', 'css', 'diff', 'html', 'javascript', 'json', 'jsx', 'markdown', 'tsx', 'typescript', 'yaml'] as const;
+const PLAIN_LANGUAGES: readonly string[] = ['text', 'plaintext', 'txt'];
+
+/** Loads Shiki once. The function it resolves to is synchronous, and the same code always gives the same HTML. */
+export async function createHighlight(): Promise<CodeEnv['highlight']> {
+  const { createHighlighter } = await import('shiki');
+  const shiki = await createHighlighter({ themes: ['github-light', 'github-dark'], langs: [...GRAMMARS] });
+  const known = shiki.getLoadedLanguages();
+  return (code, lang) => {
+    if (PLAIN_LANGUAGES.includes(lang)) return code.split('\n').map(escapeHtml);
+    if (!known.includes(lang)) {
+      throw new Error(`no highlighter is loaded for the language "${lang}". Use text, or one of ${[...known].sort().join(', ')}.`);
+    }
+    const { tokens } = shiki.codeToTokens(code, { lang: lang as (typeof GRAMMARS)[number], themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: false });
+    return tokens.map((line) =>
+      line
+        .map(({ content, htmlStyle }) => {
+          const style = Object.entries(htmlStyle ?? {})
+            .map(([property, value]) => `${property}:${value}`)
+            .join(';');
+          return style && content.trim() ? `<span style="${escapeHtml(style)}">${escapeHtml(content)}</span>` : escapeHtml(content);
+        })
+        .join(''),
+    );
+  };
+}
+
+/** The file of a registry item under the repo at `root`: `button` is projects/registry/src/ui/button/button.ts. */
+export function registrySource(root: string): CodeEnv['source'] {
+  return (name) => {
+    const path = `${REGISTRY_UI_DIR}/${name}/${name}.ts`;
+    return SLUG.test(name) && !name.includes('/') && existsSync(join(root, path)) ? { path, text: readFileSync(join(root, path), 'utf8') } : undefined;
+  };
+}
+
+// Upstream's lib/highlight-code.ts: the first matching prefix decides, so `npx create-` comes before `npx`.
+const COMMAND_PREFIXES: readonly (readonly [npm: string, others: Readonly<Record<Exclude<PackageManager, 'npm'>, string>>])[] = [
+  ['npm install', { pnpm: 'pnpm add', yarn: 'yarn add', bun: 'bun add' }],
+  ['npx create-', { pnpm: 'pnpm create ', yarn: 'yarn create ', bun: 'bunx --bun create-' }],
+  ['npm create', { pnpm: 'pnpm create', yarn: 'yarn create', bun: 'bun create' }],
+  ['npx', { pnpm: 'pnpm dlx', yarn: 'yarn dlx', bun: 'bunx --bun' }],
+  ['npm run', { pnpm: 'pnpm', yarn: 'yarn', bun: 'bun' }],
+];
+
+/** The command of each package manager for a one-line `npm` or `npx` command, and null for any other code. */
+export function packageCommands(code: string): CodeNode['commands'] {
+  const match = code.includes('\n') ? undefined : COMMAND_PREFIXES.find(([npm]) => code.startsWith(npm));
+  if (!match) return null;
+  const [npm, others] = match;
+  const rest = code.slice(npm.length);
+  const commands: Record<PackageManager, string> = { pnpm: others.pnpm + rest, npm: code, yarn: others.yarn + rest, bun: others.bun + rest };
+  return Object.fromEntries(PACKAGE_MANAGERS.map((manager) => [manager, commands[manager]])) as CodeNode['commands'];
+}
+
+/** `{2,4-6}` is the lines 2, 4, 5 and 6. Returns undefined for anything else. */
+function parseLineRanges(text: string): number[] | undefined {
+  const lines = new Set<number>();
+  for (const part of text.split(',')) {
+    const range = /^\s*([1-9]\d*)(?:\s*-\s*([1-9]\d*))?\s*$/.exec(part);
+    if (!range) return undefined;
+    const from = Number(range[1]);
+    const to = Number(range[2] ?? range[1]);
+    if (to < from) return undefined;
+    for (let line = from; line <= to; line++) lines.add(line);
+  }
+  return [...lines].sort((a, b) => a - b);
+}
+
+const countBlocks = (blocks: readonly Block[], name: string): number =>
+  blocks.reduce((count, block) => count + (block.kind === 'container' ? Number(block.name === name) + countBlocks(block.children, name) : 0), 0);
+
+function compileBody(path: string, body: string, firstLine: number, env: CodeEnv): { nodes: DocNode[]; headings: DocHeading[] } {
+  const blocks = parseBlocks(path, body, firstLine);
+  const tabBlocks = countBlocks(blocks, 'code-tabs');
+  let codeBlocks = 0;
+  let tabBlocksSeen = 0;
   const headings: DocHeading[] = [];
   const ids = new Set<string>();
   const markdown = new Marked({
@@ -303,8 +403,20 @@ function compileBody(path: string, body: string, firstLine: number): { nodes: Do
         flush();
         const { lang = '', text: code } = token as Tokens.Code;
         const [name = ''] = lang.split(/\s/);
-        const given = parseAttributes(path, undefined, `the fence \`\`\`${lang}`, lang.slice(name.length), ['title'], ['showLineNumbers']);
-        nodes.push(codeNode({ kind: 'inline', lang: name || 'text', code }, given));
+        const what = `the fence \`\`\`${lang}`;
+        const marked = /\{([^}]*)\}/.exec(lang.slice(name.length));
+        const highlight = marked ? parseLineRanges(marked[1]) : [];
+        if (!highlight) fail(path, `${what} marks lines with numbers and ranges, such as {2,4-6}, got ${marked![0]}.`);
+        const given = parseAttributes(path, undefined, what, lang.slice(name.length).replace(marked?.[0] ?? '', ' '), ['title'], ['showLineNumbers']);
+        nodes.push(
+          codeNode(what, undefined, name || 'text', name || 'text', code, {
+            title: (given.get('title') as string | undefined) ?? null,
+            lineNumbers: given.has('showLineNumbers'),
+            highlight: highlight!,
+            collapsed: false,
+            maxLines: null,
+          }),
+        );
       } else if (token.type === 'table') {
         flush();
         const { header, rows } = token as Tokens.Table;
@@ -321,12 +433,34 @@ function compileBody(path: string, body: string, firstLine: number): { nodes: Do
     return nodes;
   };
 
-  const codeNode = (source: CodeNode['source'], given: Attributes): CodeNode => ({
-    type: 'code',
-    source,
-    title: (given.get('title') as string | undefined) ?? null,
-    lineNumbers: given.has('showLineNumbers'),
-  });
+  // `lang` is what the page shows and `grammar` is what colors the code: a registry file is `ts` with Angular templates in it.
+  const codeNode = (
+    what: string,
+    line: number | undefined,
+    lang: string,
+    grammar: string,
+    source: string,
+    options: Pick<CodeNode, 'title' | 'lineNumbers' | 'highlight' | 'collapsed' | 'maxLines'>,
+  ): CodeNode => {
+    const text = source.replace(/\r\n/g, '\n').replace(/\n+$/, '');
+    let lines: string[];
+    try {
+      lines = env.highlight(text, grammar);
+    } catch (error) {
+      return fail(path, `${what}: ${(error as Error).message}`, line);
+    }
+    const beyond = options.highlight.find((marked) => marked > lines.length);
+    if (beyond) fail(path, `${what} marks line ${beyond}, and the code has ${lines.length} lines.`, line);
+    const ordinal = `code ${++codeBlocks}`;
+    return {
+      type: 'code',
+      code: { lang, text, lines },
+      ...options,
+      commands: packageCommands(text),
+      // Every block gets a number, because one title can hold the words of another, and then neither names one block.
+      label: options.title ? `${ordinal}, ${options.title}` : ordinal,
+    };
+  };
 
   const required = (given: Attributes, key: string, what: string, line: number): string => {
     const value = given.get(key);
@@ -352,8 +486,20 @@ function compileBody(path: string, body: string, firstLine: number): { nodes: Do
         return [{ type: 'preview', name: required(given, 'name', what, line), align, hideCode: given.has('hideCode') }];
       }
       if (name === 'source') {
-        const given = attributes(['name', 'title'], ['showLineNumbers']);
-        return [codeNode({ kind: 'registry', name: required(given, 'name', what, line) }, given)];
+        const given = attributes(['name', 'title', 'maxLines'], ['expanded']);
+        const name = required(given, 'name', what, line);
+        const file = env.source(name) ?? fail(path, `${what} names "${name}", and ${REGISTRY_UI_DIR}/${name}/${name}.ts does not exist.`, line);
+        const maxLines = given.get('maxLines') as string | undefined;
+        if (maxLines !== undefined && !/^[1-9]\d*$/.test(maxLines)) fail(path, `${what} takes maxLines as a whole number above 0, got "${maxLines}".`, line);
+        return [
+          codeNode(what, line, 'ts', 'angular-ts', file.text, {
+            title: (given.get('title') as string | undefined) ?? null,
+            lineNumbers: true,
+            highlight: [],
+            collapsed: !given.has('expanded'),
+            maxLines: maxLines === undefined ? null : Number(maxLines),
+          }),
+        ];
       }
       if (name === 'step') return fail(path, '::step belongs inside :::steps.', line);
       return fail(path, `unknown directive ${what}. The one-line directives are ::preview, ::source and ::step.`, line);
@@ -376,7 +522,16 @@ function compileBody(path: string, body: string, firstLine: number): { nodes: Do
         values.add(value);
         return { value, label: required(given, 'label', ':::tab', child.line), nodes: fromBlocks(child.children) };
       });
-      return [{ type: 'code-tabs', tabs: nonEmpty(tabs, path, line, ':::code-tabs needs at least one :::tab.') }];
+      const names = tabs.map((tab) => tab.label).join(' or ');
+      const ordinal = ++tabBlocksSeen;
+      return [
+        {
+          type: 'code-tabs',
+          tabs: nonEmpty(tabs, path, line, ':::code-tabs needs at least one :::tab.'),
+          // On a page with several, every one gets a number, so the name of none holds the words of another.
+          label: tabBlocks > 1 ? `${names}, tabs ${ordinal}` : names,
+        },
+      ];
     }
     if (name === 'steps') {
       attributes([]);
@@ -398,12 +553,27 @@ function compileBody(path: string, body: string, firstLine: number): { nodes: Do
     return fail(path, `unknown block ${what}. The blocks are :::callout, :::code-tabs and :::steps.`, line);
   };
 
-  return { nodes: fromBlocks(parseBlocks(path, body, firstLine)), headings };
+  return { nodes: fromBlocks(blocks), headings };
 }
 
-/** Compiles every file whose slug meta.json names, and links each page to its neighbours. */
-export function buildDocs(meta: DocsMeta, files: readonly DocFile[]): Docs {
-  const planned = new Set(meta.sections.flatMap((section) => section.pages));
+/** The page of an unlisted slug with no file. No sidebar link stands for it, so the page itself says that it is not written. */
+function unwritten(slug: string) {
+  const title = plannedTitle(slug);
+  const description = 'This page is not written yet.';
+  return {
+    link: { slug, url: docUrl(slug), title } satisfies DocLink,
+    description,
+    links: { doc: null, api: null },
+    nodes: [{ type: 'html', html: '<p>The page is planned. Its content has not been written.</p>' }] satisfies DocNode[],
+    headings: [] satisfies DocHeading[],
+    markdown: `# ${title}\n\n${description}\n`,
+  };
+}
+
+/** Compiles every file whose slug meta.json names, and links each listed page to its neighbours. */
+export function buildDocs(meta: DocsMeta, files: readonly DocFile[], env: CodeEnv): Docs {
+  const listed = meta.sections.flatMap((section) => section.pages);
+  const planned = new Set([...listed, ...meta.unlisted]);
   const bySlug = new Map<string, DocFile>();
   for (const file of [...files].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))) {
     const slug = slugOfFile(file.path);
@@ -412,12 +582,11 @@ export function buildDocs(meta: DocsMeta, files: readonly DocFile[]): Docs {
     bySlug.set(slug, file);
   }
 
-  const order = [...planned];
-  const compiled = order.flatMap((slug) => {
+  const compiled = [...planned].flatMap((slug) => {
     const file = bySlug.get(slug);
-    if (!file) return [];
+    if (!file) return meta.unlisted.includes(slug) ? [unwritten(slug)] : [];
     const { title, description, links, body, bodyLine } = parseFrontmatter(file);
-    const { nodes, headings } = compileBody(file.path, body, bodyLine);
+    const { nodes, headings } = compileBody(file.path, body, bodyLine, env);
     const link: DocLink = { slug, url: docUrl(slug), title };
     return [{ link, description, links, nodes, headings, markdown: `# ${title}\n\n${description}\n${body ? `\n${body}\n` : ''}` }];
   });
@@ -425,7 +594,8 @@ export function buildDocs(meta: DocsMeta, files: readonly DocFile[]): Docs {
   const links = new Map(compiled.map(({ link }) => [link.slug, link]));
   const linkOf = (slug: string): DocLink => links.get(slug) ?? { slug, url: docUrl(slug), title: plannedTitle(slug) };
   const neighbour = (slug: string, step: number): DocLink | null => {
-    const other = order[order.indexOf(slug) + step];
+    const at = listed.indexOf(slug);
+    const other = at < 0 ? undefined : listed[at + step];
     return other === undefined ? null : linkOf(other);
   };
   const pages = compiled.map(
@@ -511,19 +681,18 @@ export function syncGenerated(root: string, files: ReadonlyMap<string, string>, 
   return [...stale, ...changed].sort();
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+async function main(): Promise<void> {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const check = process.argv.includes('--check');
-  let differed: string[];
-  try {
-    differed = syncGenerated(root, renderDocs(buildDocs(readMeta(root), docFiles(root))), check);
-  } catch (error) {
-    console.error((error as Error).message);
-    process.exit(1);
-  }
-  if (check && differed.length) {
-    console.error(`${GENERATED_DIR} is out of date. Run tsx scripts/gen-docs.ts.`);
-    process.exit(1);
-  }
+  const env: CodeEnv = { highlight: await createHighlight(), source: registrySource(root) };
+  const differed = syncGenerated(root, renderDocs(buildDocs(readMeta(root), docFiles(root), env)), check);
+  if (check && differed.length) throw new Error(`${GENERATED_DIR} is out of date. Run tsx scripts/gen-docs.ts.`);
   if (differed.length) console.log(`wrote ${differed.length} file(s) under ${GENERATED_DIR}`);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error: Error) => {
+    console.error(error.message);
+    process.exit(1);
+  });
 }

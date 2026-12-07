@@ -145,5 +145,6 @@
         "registry/registry-item-json"
       ]
     }
-  ]
+  ],
+  "unlisted": ["directory"]
 }
