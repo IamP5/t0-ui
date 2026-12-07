@@ -15,7 +15,7 @@
 // optionally `links` with `doc` and `api`. The body is markdown plus these directives, each on a
 // line of its own:
 //
-//   ::preview name="button" [align="start|center|end"] [hideCode]
+//   ::preview name="button" [align="start|center|end"] [direction="rtl"] [hideCode]
 //   ::source name="button" [title="..."] [maxLines="3"] [expanded]
 //   :::callout [variant="info|warning"] [title="..."]     closed by :::
 //   :::code-tabs, holding :::tab value="cli" label="Command" blocks, each closed by :::
@@ -488,10 +488,11 @@ function compileBody(path: string, url: string, body: string, firstLine: number,
     const attributes = (strings: readonly string[], flags: readonly string[] = []) => parseAttributes(path, line, what, rest, strings, flags);
     if (block.kind === 'leaf') {
       if (name === 'preview') {
-        const given = attributes(['name', 'align'], ['hideCode']);
+        const given = attributes(['name', 'align', 'direction'], ['hideCode']);
         const align: PreviewNode['align'] = oneOf(given, 'align', ['center', 'start', 'end'], what, line);
+        const direction: PreviewNode['direction'] = oneOf(given, 'direction', ['ltr', 'rtl'], what, line);
         // The example's name is a poor label: a demo of the button often holds a button named "Button".
-        return [{ type: 'preview', name: required(given, 'name', what, line), align, hideCode: given.has('hideCode'), label: `preview ${++previews}` }];
+        return [{ type: 'preview', name: required(given, 'name', what, line), align, hideCode: given.has('hideCode'), direction, label: `preview ${++previews}` }];
       }
       if (name === 'source') {
         const given = attributes(['name', 'title', 'maxLines'], ['expanded']);
@@ -690,13 +691,19 @@ export function readMeta(root: string): DocsMeta {
   return parseMeta(readFileSync(join(root, META_FILE), 'utf8'));
 }
 
-/** Makes the generated folder under `root` hold exactly `files`. Returns the paths that differed, and writes nothing under `check`. */
-export function syncGenerated(root: string, files: ReadonlyMap<string, string>, check = false): string[] {
-  const dir = join(root, GENERATED_DIR);
+/** The folder under the generated one that scripts/gen-examples.ts fills with the highlighted source of each demo. */
+export const EXAMPLE_SOURCES_DIR = `${GENERATED_DIR}/examples`;
+
+/**
+ * Makes `dir` hold exactly `files`. Returns the paths that differed, and writes nothing under `check`.
+ * A path that `foreign` accepts belongs to another generator and stays as it is.
+ */
+export function syncFolder(dir: string, files: ReadonlyMap<string, string>, check = false, foreign: (path: string) => boolean = () => false): string[] {
   const existing = existsSync(dir)
     ? (readdirSync(dir, { recursive: true, withFileTypes: true }) as Dirent[])
         .filter((entry) => entry.isFile())
         .map((entry) => join(entry.parentPath, entry.name).slice(dir.length + 1).split('\\').join('/'))
+        .filter((path) => !foreign(path))
     : [];
   const stale = existing.filter((path) => !files.has(path));
   const changed = [...files].filter(([path, text]) => !existing.includes(path) || readFileSync(join(dir, path), 'utf8') !== text).map(([path]) => path);
@@ -708,6 +715,12 @@ export function syncGenerated(root: string, files: ReadonlyMap<string, string>, 
     }
   }
   return [...stale, ...changed].sort();
+}
+
+/** Makes the generated folder under `root` hold exactly `files`, beside the demo sources of scripts/gen-examples.ts. */
+export function syncGenerated(root: string, files: ReadonlyMap<string, string>, check = false): string[] {
+  const examples = `${EXAMPLE_SOURCES_DIR.slice(GENERATED_DIR.length + 1)}/`;
+  return syncFolder(join(root, GENERATED_DIR), files, check, (path) => path.startsWith(examples));
 }
 
 async function main(): Promise<void> {

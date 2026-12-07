@@ -40,9 +40,10 @@ describe('component demos', () => {
   }, RENDER_TIMEOUT_MS);
 
   it.each(exampleNames)('%s demo source follows the file contract', async (name) => {
-    const source = await examples[name].source();
+    const { text: source, lines } = await examples[name].source();
     expect(source).toContain(`selector: 'docs-${name}-demo'`);
     expect(source).not.toContain('${');
+    expect(lines).toHaveLength(source.split('\n').length);
   });
 });
 

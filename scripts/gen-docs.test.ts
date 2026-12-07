@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +11,7 @@ import {
   CONTENT_DIR,
   createHighlight,
   docFiles,
+  EXAMPLE_SOURCES_DIR,
   GENERATED_DIR,
   packageCommands,
   parseMeta,
@@ -81,7 +82,7 @@ describe('the three sample pages', () => {
     });
     const button = readFileSync(join(ROOT, 'projects/registry/src/ui/button/button.ts'), 'utf8').replace(/\n+$/, '');
     expect(nodes).toEqual([
-      { type: 'preview', name: 'button', align: 'center', hideCode: false, label: 'preview 1' },
+      { type: 'preview', name: 'button', align: 'center', hideCode: false, direction: 'ltr', label: 'preview 1' },
       { type: 'html', html: headings('<h2 id="installation">Installation</h2>') },
       {
         type: 'code-tabs',
@@ -123,7 +124,7 @@ describe('the three sample pages', () => {
       { type: 'html', html: headings('<h2 id="usage">Usage</h2>') },
       code('code 4, save-button.ts', 'ts', "import { Button } from '@/components/ui/button/button';", { title: 'save-button.ts', lineNumbers: true }),
       { type: 'html', html: headings('<h2 id="examples">Examples</h2>\n<h3 id="size">Size</h3>') },
-      { type: 'preview', name: 'button-size', align: 'start', hideCode: true, label: 'preview 2' },
+      { type: 'preview', name: 'button-size', align: 'start', hideCode: true, direction: 'ltr', label: 'preview 2' },
       { type: 'html', html: headings('<h3 id="outline">Outline</h3>') },
       code('code 5', 'html', ':::callout\n<button t0Button variant="outline">Outline</button>'),
       { type: 'html', html: headings('<h2 id="api-reference">API Reference</h2>\n<h3 id="button">Button</h3>') },
@@ -273,6 +274,7 @@ describe('errors name the file', () => {
     ['text\n:::\n', ':6: this ::: closes nothing'],
     ['::preview align="start"\n', ':5: ::preview needs name="..."'],
     ['::preview name="a" size="lg"\n', ':5: ::preview does not take "size=\\"lg\\""'],
+    ['::preview name="a" direction="up"\n', ':5: ::preview takes direction="ltr" or "rtl", got "up"'],
     ['::step Alone\n', ':5: ::step belongs inside :::steps'],
     [':::code-tabs\ntext\n:::\n', ':5: :::code-tabs holds only :::tab blocks'],
     [':::steps\n:::\n', ':5: :::steps needs at least one ::step'],
@@ -337,6 +339,12 @@ describe('the generated folder', () => {
       const first = read();
       expect(syncGenerated(root, renderDocs(compile([...samples].reverse())))).toEqual([]);
       expect(read()).toEqual(first);
+
+      // The demo sources belong to scripts/gen-examples.ts, so this sync neither counts nor removes them.
+      mkdirSync(join(root, EXAMPLE_SOURCES_DIR));
+      writeFileSync(join(root, EXAMPLE_SOURCES_DIR, 'button.ts'), '');
+      expect(syncGenerated(root, renderDocs(docs))).toEqual([]);
+      rmSync(join(root, EXAMPLE_SOURCES_DIR), { recursive: true });
 
       writeFileSync(join(root, GENERATED_DIR, 'pages/gone.ts'), '');
       expect(syncGenerated(root, renderDocs(docs), true)).toEqual(['pages/gone.ts']);

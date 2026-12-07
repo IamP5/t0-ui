@@ -13,6 +13,7 @@ import { ButtonLinkDemo } from './link-demo';
 import { ButtonOutlineDemo } from './outline-demo';
 import { ButtonRenderDemo } from './render-demo';
 import { ButtonRoundedDemo } from './rounded-demo';
+import { PreviewLanguage } from '../../docs/preview/language';
 import { ButtonRtlDemo } from './rtl-demo';
 import { ButtonSecondaryDemo } from './secondary-demo';
 import { ButtonSizeDemo } from './size-demo';
@@ -132,13 +133,22 @@ describe('button variant demos', () => {
     expect(downloading.lastElementChild?.getAttribute('data-slot')).toBe('spinner');
   });
 
-  it('draws the RTL demo right to left in Arabic, and left to right in English', async () => {
-    const { container, fixture } = await render(ButtonRtlDemo);
+  it('draws the RTL demo right to left in Arabic with no frame around it', async () => {
+    const { container } = await render(ButtonRtlDemo);
+    expect(container.querySelector('div')!.getAttribute('dir')).toBe('rtl');
+    expect(screen.getByRole('button', { name: 'إرسال' })).toBeTruthy();
+    expect(container.querySelector('svg.rtl\\:rotate-180[data-icon="inline-end"]')).not.toBeNull();
+  });
+
+  it('draws the RTL demo in the language of the frame around it, and follows a new choice', async () => {
+    const preview = new PreviewLanguage();
+    preview.language.set('he');
+    const { container, fixture } = await render(ButtonRtlDemo, { providers: [{ provide: PreviewLanguage, useValue: preview }] });
     const row = container.querySelector('div')!;
     expect(row.getAttribute('dir')).toBe('rtl');
-    expect(container.querySelector('svg.rtl\\:rotate-180[data-icon="inline-end"]')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'שלח' })).toBeTruthy();
 
-    fixture.componentRef.setInput('language', 'en');
+    preview.language.set('en');
     fixture.detectChanges();
     expect(row.getAttribute('dir')).toBe('ltr');
     expect([...container.querySelectorAll('button')].map((element) => accessibleText(element))).toEqual([

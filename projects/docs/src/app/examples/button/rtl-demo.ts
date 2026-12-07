@@ -1,15 +1,14 @@
-import { Component, computed, input } from '@angular/core';
+import { Component } from '@angular/core';
 import { LucideArrowRight, LucidePlus } from '@lucide/angular';
 import { Button } from '@/components/ui/button/button';
 import { Spinner } from '@/components/ui/spinner/spinner';
+import { injectTranslation, type Translations } from '../../docs/preview/language';
 
-type Language = 'en' | 'ar' | 'he';
-
-const translations = {
+const translations: Translations<{ button: string; submit: string; delete: string; loading: string }> = {
   en: { dir: 'ltr', values: { button: 'Button', submit: 'Submit', delete: 'Delete', loading: 'Loading' } },
   ar: { dir: 'rtl', values: { button: 'زر', submit: 'إرسال', delete: 'حذف', loading: 'جاري التحميل' } },
   he: { dir: 'rtl', values: { button: 'כפתור', submit: 'שלח', delete: 'מחק', loading: 'טוען' } },
-} as const;
+};
 
 @Component({
   selector: 'docs-button-rtl-demo',
@@ -30,9 +29,8 @@ const translations = {
   `,
 })
 export class ButtonRtlDemo {
-  /** Upstream's preview frame picks this with its language selector, Arabic first. */
-  readonly language = input<Language>('ar');
+  readonly #translation = injectTranslation(translations);
 
-  protected readonly dir = computed(() => translations[this.language()].dir);
-  protected readonly t = computed(() => translations[this.language()].values);
+  protected readonly dir = this.#translation.dir;
+  protected readonly t = this.#translation.t;
 }
