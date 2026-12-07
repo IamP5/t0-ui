@@ -35,9 +35,6 @@ export const RECORDED: Readonly<Record<string, readonly string[]>> = {
     "DropdownMenuSubTrigger: t0 writes, shadcn does not: data-inset:ps-7 ms-auto rtl:-scale-x-100",
     "DropdownMenuSubContent: t0 writes, shadcn does not: border-0 w-(--anchor-width)",
   ],
-  empty: [
-    "emptyMediaVariants variant=icon: shadcn writes, t0 does not: flex items-center justify-center shrink-0",
-  ],
   field: [
     "FieldLabel: t0 writes, shadcn does not: font-medium group-data-invalid/field:has-data-checked:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] items-center peer-disabled:cursor-not-allowed peer-disabled:opacity-50 select-none text-sm",
     "FieldError: shadcn writes, t0 does not: flex flex-col gap-1 list-disc ml-4",
