@@ -21,7 +21,7 @@ Everything is under `verification/text-contrast/`.
 | `findings/<name>.json`                           | The pairs below 4.5:1 that the roots in `model/<name>.ts` reach. No file means none                                                                                      | `check.ts --record --only <name>`, never by hand |
 | `model.ts`                                       | The shapes a fragment is written in, the containers `PAGE`, `CARD`, `POPOVER`, the loader, and the breaks of the theme engine and of the reader                          | Only a change to the check itself                |
 | `check.ts`, `source.ts`, `color.ts`, `engine.ts`, `cascade.ts` | The check                                                                                                                                                  | Only a change to the check itself                |
-| `cascade.test.ts`                                | Unit tests of `cascade.ts`. Run them with `pnpm exec vitest run --dir verification/text-contrast`                                                                        | Only a change to the check itself                |
+| `cascade.test.ts`, `model.test.ts`, `check.test.ts` | Tests of `cascade.ts`, of `pairsNamed()`, and of the whole check on a copy of `table/table.ts`. Run them with `pnpm exec vitest run --config vitest.packages.config.ts verification/text-contrast/` | Only a change to the check itself                |
 
 `<name>` is the component's folder under `projects/registry/src/ui/`. The loader reads every file in `model/`, so a new fragment registers by existing. Adding a component touches `model/<name>.ts` and `findings/<name>.json` and no other file here, this skill included.
 
@@ -109,7 +109,8 @@ The line under the summary is about sync, not contrast. `Every covered source ma
 - `cannot tell whether [[data-slot=x]>&] … holds right inside …, whose host sets no data-slot`: the part above gets its `data-slot` from a ui-sdk primitive. Give that part its `slot` in the fragment, as for `in-data-[slot=x]:`.
 - `cannot tell where … stands in the cascade`: a class meets a `*:[element]:` class on one element, and `cascade.ts` cannot read one rule with one selector from the CSS Tailwind compiles for it. The message says why. Teach `declared()` or `specificity()` in `cascade.ts` the form. That edits the shared check, so say so in your reply.
 - `cascade: …`: the check's reading of the cascade differs from the stylesheet Tailwind builds, or from a specificity the CSS standard states. A Tailwind upgrade can cause it. Fix `cascade.ts`. No result is valid until then.
-- `puts a background on the part's ::before, and the check cannot tell that it stays beside the text`: the message ends with the class that decides it. The check accepts a `before:` or `after:` background only on a hairline beside the text. See "Classes that color another element" below. A pseudo-element that draws a surface under the text is not modeled, so put that surface on the part or on an element of its own.
+- `puts a background on the part's ::before, and the check cannot tell that it stays beside the text`: the message names the class that keeps it from being a hairline, and after `Nor can it measure the text on it` the class that keeps it from being a surface. The check accepts a `before:` or `after:` background on a hairline beside the text, and measures the text on an opaque surface that is `absolute` inside a positioned part. See "A background on a pseudo-element" below. Write the pseudo-element in one of the two forms, or put the surface on the part or on an element of its own.
+- `takes its color from var(--x), which the theme does not define`: a background such as `bg-(--color-bg)` gets its color at run time, so no palette holds it, and a root places the part where text can lie on it. If the part never has text on or in it, as the swatch of a chart series, list it under `noText` in `model/<name>.ts` with the reason and take it out of `roots`. Otherwise use a color the theme defines. See "Colors the reader computes" below.
 - `cannot read the color in …: it is a CSS system color`, `draws a CSS system color on …` and `draws a theme color on a CSS system color`: a system color has no value in a palette. The check accepts one pair, unmeasured. See "System colors" below. Write the pair as shadcn does, both classes on one element under the same variants, or use theme tokens.
 - `writes selection: in a form the check does not read` and `write selection: colors, one inside the other`: see "Selected text and placeholders" below.
 - `cannot tell whether … sets a color`: a `text-*` or `bg-*` utility that is neither a color token nor on the non-color lists at the top of `source.ts`. If it is a typo in the component, that is a product bug to report. If it is a real utility, add it to the right list or teach `paintOf()` the color.
@@ -160,6 +161,11 @@ A variant is a state the check tries both ways, with these exceptions that the p
 | `bg-black`, `bg-white`, `bg-transparent`                     | The fixed color, or no layer                                                  |
 | `bg-[color-mix(in_oklab,var(--a)_12%,var(--b))]`, `in_oklch` | The mix of the two tokens in that space                                       |
 | `bg-[oklch(from_var(--a)_0.93_calc(c*0.4)_h)]`               | The token's lightness, chroma, hue and alpha stand for `l`, `c`, `h`, `alpha` |
+
+| `bg-(--muted)`, `bg-[var(--muted)]`, with or without `/50`   | The palette's token, when the variable is one the theme defines               |
+| `bg-(--color-bg)`, `bg-[var(--color-bg)]`                    | Not computed: a variable the theme does not define has no value in a palette  |
+
+A background from a variable the theme does not define is read, and what happens next depends on the model. On a part under `noText` the check passes it and prints nothing, because no text lies on it. On a part under `roots` the check stops with `OUT OF STEP` and names the variable, and it measures nothing on that part. It never guesses a color. A text color in that form, such as `text-(--color-fg)`, is `OUT OF STEP` everywhere.
 
 A channel of a relative color is a number, a percentage, an angle in `deg` for the hue, `none`, one of the four keywords, or a `calc()` over numbers and keywords with `+ - * /` and parentheses. Lightness and alpha clamp to 0..1. Every other form is `OUT OF STEP`: another color function such as `rgb(from …)`, an origin that is not `var(--token)`, a unit or a function inside `calc()`, and a `+` or `-` with no space on both sides, which CSS drops. A relative color that gives chroma to a token with none is also refused, because browsers differ on the hue of such a color.
 
@@ -223,13 +229,25 @@ So inside `CodeBlockActions` right inside a code block, a default Button on `<bu
 
 Any other background on an inner element is `OUT OF STEP`: `**:[button]:`, a selector such as `[&>button]:`, and a variant after the element, such as `*:[button]:hover:`.
 
-A class with `before:` or `after:` colors a pseudo-element of the part. A text color there is measured on the part's surface. A background there is accepted only as a line beside the text, and it is accepted when all of these hold:
+## A background on a pseudo-element
+
+A class with `before:` or `after:` colors a pseudo-element of the part. A text color there is measured on the part's surface. A background there is read in two forms.
+
+**A line beside the text.** It is accepted, and not measured, when all of these hold:
 
 - The part is `flex` or `inline-flex`, so the pseudo-element is a flex item in flow.
 - The pseudo-element has `h-px` or `w-px`.
 - Every other class on it is flex sizing (`flex-1`, `min-w-0`, `shrink-0`, `self-center`), a margin that is not negative, a radius or a color.
 
-`--pairs` lists each accepted line as `line beside the text, not measured`. Any other background on a pseudo-element is `OUT OF STEP`, with the class that decides it: `before:absolute`, an inset, a negative margin, a size other than one pixel, or a variant written after `before:`. The check never accepts a form it cannot decide.
+`--pairs` lists each accepted line as `line beside the text, not measured`.
+
+**A surface inside the part.** shadcn's calendar day writes `data-range-start:after:absolute data-range-start:after:inset-y-0 data-range-start:after:right-0 data-range-start:after:w-4 data-range-start:after:bg-muted` on a `relative` cell. The check takes such a background as one more layer over the part's own background, in the states where its variants hold. It measures the text of the part, and of every part inside it, twice in those states: beside the pseudo-element and on it. That needs no geometry, and the color need not be one the part has. A pair on it reads `text-foreground on data-range-start:after:bg-muted over data-range-start:bg-muted over page`. The check reads the surface when all of these hold:
+
+- The pseudo-element has `absolute`, and the part has `relative`, `absolute`, `fixed` or `sticky` with no variant, so the part is its containing block.
+- Every other class on it is an inset that is not negative (`inset-0`, `inset-y-0`, `right-0`, `top-2`), a size (`w-4`, `h-full`, `size-2`), a z-index, a radius or a color the reader reads.
+- The color is opaque in every palette of the modes the class holds in. The text is then on that color or hidden by it. A translucent one over the text would tint the text, which the check does not compute.
+
+Variants before `before:` or `after:` are states of the part. Any other background on a pseudo-element is `OUT OF STEP`, with the class that decides it: a negative inset or margin, `after:opacity-50`, a blend mode, a transform, a part that is not positioned, a color with an opacity, or a variant written after `before:`. The check never accepts a form it cannot decide.
 
 ## Add a component
 
@@ -258,6 +276,7 @@ A class with `before:` or `after:` colors a pseudo-element of the part. A text c
    - A part whose `data-slot` comes from a ui-sdk primitive takes `slot: '<value>'` when a part inside it has an `in-data-[slot=…]:` color class.
    - A part that colors a child by `*:data-[slot=x]:` or `[&>[data-slot=x]]:` lists that child in its `children`. The check then measures the child once for each variant of the part.
    - A part that gives its children a background by element, as `*:[button]:bg-…` does, gives every part in its `children` an `element`: `{ ...BUTTON, element: 'button' }`, and `{ ...BUTTON, element: 'a' }` beside it when the part also holds links that look like buttons.
+   - A part that takes its background from a variable the theme does not define, such as `bg-(--color-bg)` on the swatch of a chart series, goes in `noText` with the reason and not in `roots`. A root with such a class is `OUT OF STEP`.
    - Optional exports: `noText`, `templateNoText`, `impossible`. Their shapes are in `model.ts`.
    - A component that sets no `text-*` or `bg-*` color needs no fragment.
 
@@ -306,7 +325,11 @@ For a system color the breaks cover the pair on one element, which is accepted, 
 
 For `selection:` the breaks cover a text color on its own background, a background under the part's text, a text color with no background, a pair beside a placeholder, which adds no pair below 4.5:1, a variant after `selection:`, and two nested parts that both write it.
 
-For a pseudo-element the breaks cover a hairline that is accepted, one stretched over the part with `absolute` and `inset-0`, one a negative margin pulls over the text, and one that is not one pixel thick.
+For a pseudo-element the breaks cover a hairline that is accepted, a translucent one stretched over the part with `absolute` and `inset-0`, one a negative margin pulls over the text, one that is not one pixel thick, the strip of a calendar day, which is read and adds no pair below 4.5:1, an opaque surface in a color too close to the text, which is a new pair, a surface on a part that is not positioned, one with an opacity, and one with a negative inset.
+
+For a variable the theme does not define the break is the swatch classes of a chart tooltip on a part that holds text.
+
+`check.test.ts` runs the whole check on a copy of `table/table.ts` for the same forms, and for two that `--prove` has no place for: the swatch classes on a part under `noText`, which pass, and each condition of a pseudo-element surface alone.
 
 ## What the check assumes and leaves out
 
@@ -318,6 +341,7 @@ Assumed:
 - Between a `*:[element]:` class of the parent and the child's own classes, the winner is the one `cascade.ts` reads from Tailwind's compiled CSS. On 2026-12-07 headless Chromium drew a `<button>` with the classes of the default, outline, ghost and destructive Button inside a parent with `*:[button]:bg-background`, and inside one with `[[data-slot=code-block]>&]:*:[button]:bg-background`, in light and dark, hovered or not, expanded or not. In all 64 states its computed background was the one `cascade.ts` picks. The comparison can fail: with the parent's class taken as the winner everywhere, 29 of the 64 states differed.
 - The check's color math in `color.ts` is separate from `contrast.ts`. Every run compares the two on all `CONTRAST_PAIRS` and fails as `OUT OF STEP` if they disagree.
 - A root part sits in the containers its fragment lists in `on`: the page, a card, or a popover, dialog or menu. Buttons are also measured inside `CardFooter` and `DialogFooter`.
+- A surface on `::before` or `::after` lies inside the part and between the part's own background and the parts inside it. The check reads `absolute` in a positioned part and no negative inset, and does not compare a size such as `w-4` with the size of the part. A part inside that draws its own opaque background is measured on that background and not on the pseudo-element.
 - Everything is held to 4.5:1, including the checkbox mark and the dialog close icon, which WCAG holds to 3:1 only. The number is `AA` in `check.ts`. It is not the engine's `MIN_TEXT_CONTRAST`, which is code under test.
 
 Left out:
@@ -325,6 +349,7 @@ Left out:
 - Disabled states. WCAG exempts them, so classes behind a variant that holds only while the part is disabled, such as `disabled:` or `group-data-disabled/field:`, never apply in the check. A variant that negates the condition holds while the part is enabled and is measured: `not-disabled:`, `not-has-[:disabled]:`, `[&:not(:disabled)]:` and `aria-[disabled=false]:`.
 - Non-text contrast: borders, focus rings, the parts listed in `noText`, and the icon classes that `--pairs` lists as `icon, not measured`.
 - The `before:` and `after:` hairlines that `--pairs` lists as `line beside the text, not measured`. They are lines, held to 3:1 by WCAG and not checked here.
+- A background from a variable the theme does not define, on a part under `noText`. No text lies on it, and its contrast with what is around it is non-text contrast.
 - `text-[CanvasText]` on `bg-[Canvas]`, which `--pairs` lists as `system colors, the browser picks both, not measured`. The browser picks the two as a readable pair, and forced colors or a user's own colors can change both.
 - Custom colors: the `primary` picker on `/create`, `ThemeOverrides`, and any `class` an app passes to a part.
 - Parts placed on other surfaces, such as a `bg-muted` box or a sidebar. The containers are `PAGE`, `CARD` and `POPOVER` in `model.ts`. A component that brings its own surface, such as a sidebar, declares a `Container` in its own fragment.
@@ -359,6 +384,8 @@ The first run on 2026-12-06 found four causes. Three were fixed the same day. Th
 | `SYSTEM_COLORS` in `source.ts`, the system color rule in `measure()` in `check.ts` | Which system color pair is accepted unmeasured                                      | CSS Color 4 system colors; `bg-[Canvas] text-[CanvasText]` in `native-select`                                                         |
 | `selecting`, `neverSelected()` in `check.ts`                           | What the browser paints on selected text                                            | Tailwind's `selection:` variant, which reaches the part and everything inside it; CSS `::selection` and `::placeholder`              |
 | `besideText()` in `check.ts`                                           | Whether a background on `::before` or `::after` is a line beside the text           | Tailwind's `before:` and `after:` utilities on a flex container                                                                      |
+| `surfaceOfPart()`, `pseudoFill()` in `check.ts`                        | Whether a background on `::before` or `::after` is an opaque surface inside the part | Tailwind's `before:` and `after:` utilities on a positioned part; the day cell of shadcn's calendar                                   |
+| `VARIABLE` in `source.ts`, the `unknown` paint in `walk()` in `check.ts` | A background from a CSS variable the theme does not define                          | Tailwind's `bg-(--x)` and `bg-[var(--x)]`; `COLOR_TOKENS` in `compile.ts`; the tooltip swatch of shadcn's chart                       |
 | `roots`, `noText`, `templateNoText`, `impossible` in `model/<name>.ts` | Which part holds text and sits in which                                             | the templates in `projects/registry/src/ui/<name>/` and `projects/docs/src/app/examples/<name>-demo.ts`                              |
 | `PAGE`, `CARD`, `POPOVER` in `model.ts`                                | The surface and inherited text of a container                                       | the `body` rule in `themeToCss()` in `packages/theme/src/theme/compile.ts`; `Card`, `PopoverContent`, `DialogContent`, `MenuContent` |
 | `winners()` in `check.ts`                                              | The cascade between classes on one element                                          | Tailwind v4 variant order; `cn()` in `projects/registry/src/lib/utils.ts`                                                            |

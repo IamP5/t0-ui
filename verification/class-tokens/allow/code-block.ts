@@ -1,13 +1,7 @@
 import type { Allow, Mutation } from '../model';
 
 const FILE = 'projects/registry/src/ui/code-block/code-block.ts';
-const WHY =
-  "shadcn's class for the fade at the edge of code that scrolls. The `scroll-fade` utilities are not in this repo's stylesheets yet, so the token compiles to nothing until they are added. Remove this entry then.";
-
-export const allow: readonly Allow[] = [
-  { file: FILE, token: 'scroll-fade-x', why: WHY },
-  { file: FILE, token: 'data-wrap:scroll-fade-y', why: WHY },
-];
+export const allow: readonly Allow[] = [];
 
 export const mutations: readonly Mutation[] = [
   {

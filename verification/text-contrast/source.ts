@@ -15,6 +15,11 @@ export type Paint =
   | { readonly kind: 'transparent' }
   /** `bg-[Canvas]` or `text-[CanvasText]`: a color the browser picks, which no palette sets. */
   | { readonly kind: 'system'; readonly keyword: 'Canvas' | 'CanvasText' }
+  /**
+   * `bg-(--color-bg)`: a background from a CSS variable the theme does not define, such as one a
+   * chart sets at run time. No palette holds its value, so text on it cannot be measured.
+   */
+  | { readonly kind: 'unknown'; readonly variable: string }
   | {
       readonly kind: 'mix';
       readonly space: 'oklab' | 'oklch';
@@ -46,6 +51,9 @@ const FONT_SIZE = /^(xs|sm|base|lg|xl|[2-9]xl|\[[\d.]+(rem|px|em|%)?\])$/;
 const LENGTH = /^\[[\d.]+(rem|px|em|%)?\]$/;
 const MIX =
   /^color-mix\(in (oklab|oklch),\s*var\(--([a-z0-9-]+)\)(?:\s+([\d.]+)%)?\s*,\s*var\(--([a-z0-9-]+)\)(?:\s+([\d.]+)%)?\s*\)$/;
+
+/** `(--name)` and `[var(--name)]`, with or without an opacity: the value of one CSS variable. */
+const VARIABLE = /^(?:\((--[\w-]+)\)|\[var\((--[\w-]+)\)\])(?:\/(\d+))?$/;
 
 /** The CSS system color keywords. Their values are the browser's, so none can be measured. */
 const SYSTEM_COLORS =
@@ -124,6 +132,14 @@ function relativePaint(inner: string, raw: string): Paint {
 function paintOf(property: 'bg' | 'text', value: string, raw: string): Paint | undefined {
   // `text-sm/relaxed` and `text-[13px]/6` set a font size and a line height, not a color.
   if (property === 'text' && FONT_SIZE.test(value.replace(/\/[^/\]]+$/, ''))) return undefined;
+  const variable = property === 'bg' ? VARIABLE.exec(value) : null;
+  if (variable) {
+    const name = variable[1] ?? variable[2]!;
+    const token = name.slice(2);
+    return isColorToken(token)
+      ? { kind: 'token', token, alpha: variable[3] === undefined ? 1 : Number(variable[3]) / 100 }
+      : { kind: 'unknown', variable: name };
+  }
   if (value.startsWith('[')) {
     if (LENGTH.test(value)) return undefined;
     const inner = value
