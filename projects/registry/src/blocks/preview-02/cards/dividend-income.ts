@@ -1,6 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
 import { LucideX } from '@lucide/angular';
-import { Crosshair } from '@unovis/ts/components/crosshair';
 import { GroupedBar } from '@unovis/ts/components/grouped-bar';
 import { XYContainer } from '@unovis/ts/containers/xy-container';
 import { PREVIEW_CONTEXT } from '@/blocks/preview-context';
@@ -13,7 +12,14 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card/card';
-import { ChartContainer, type ChartConfig, type ChartFactory } from '@/components/ui/chart/chart';
+import {
+  ChartContainer,
+  ChartCrosshair,
+  chartBands,
+  chartTicks,
+  type ChartConfig,
+  type ChartFactory,
+} from '@/components/ui/chart/chart';
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item/item';
 
 interface Row {
@@ -91,16 +97,18 @@ const miniChart =
       element,
       {
         margin: { top: 0, right: 0, bottom: 0, left: 0 },
+        xDomain: chartBands(data.length).xDomain,
+        yDomain: [0, chartTicks(0, Math.max(...data.map((row) => row.value))).at(-1)],
         components: [
           new GroupedBar<Row>({
             x: (_, index) => index,
             y: (row) => row.value,
             color,
             roundedCorners,
-            groupPadding: 0.2,
+            groupPadding: chartBands(data.length).groupPadding,
           }),
         ],
-        crosshair: new Crosshair<Row>({
+        crosshair: new ChartCrosshair<Row>({
           getCircles: () => [],
           template: (row) =>
             chart.tooltipContent({

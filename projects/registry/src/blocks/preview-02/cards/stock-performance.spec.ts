@@ -144,4 +144,10 @@ describe('StockPerformance', () => {
     expect(await hoverCircleColors(plot)).toEqual(['var(--color-price)']);
     expect(plot.style.getPropertyValue('--vis-crosshair-line-stroke-color')).toBe('transparent');
   });
+
+  it('draws five grid lines, from 0 to the round tick of 600 above the highest price', async () => {
+    const card = await render();
+    const plot = card.querySelector('[data-slot="chart-plot"]')!;
+    await waitFor(() => expect(plot.querySelectorAll('svg line[x2="400"]')).toHaveLength(5));
+  });
 });

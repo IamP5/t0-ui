@@ -63,16 +63,17 @@ const topBrowser = pieChartData.reduce((max, item) => (item.visitors > max.visit
 const topBrowserShare = Math.round((topBrowser.visitors / totalVisitors) * 100);
 const topBrowserLabel = pieChartConfig[topBrowser.browser].label;
 
-const legend: ChartPayloadItem[] = pieChartData.map((row) => ({
-  name: row.browser,
-  value: row.visitors,
-  color: row.fill,
-  payload: row,
-}));
+// Recharts lists a legend by label, not in data order.
+const legend: ChartPayloadItem[] = pieChartData
+  .map((row) => ({ name: row.browser, value: row.visitors, color: row.fill, payload: row }))
+  .sort((a, b) => pieChartConfig[a.name].label.localeCompare(pieChartConfig[b.name].label));
 
-// Recharts draws the ring from 50px to 80% of the room the 190px box leaves beside the legend.
+// Recharts draws the ring from 50px to 80% of the room the 190px box leaves: 5px on each side and the
+// 28px legend come off first.
 const INNER_RADIUS = 50;
-const OUTER_RADIUS = 65;
+const OUTER_RADIUS = 60.8;
+// Recharts starts a pie at 3 o'clock and goes counterclockwise. Unovis starts at 12 and goes clockwise.
+const ANGLE_RANGE: [number, number] = [Math.PI / 2, -1.5 * Math.PI];
 
 const chart: ChartFactory = (element, context) =>
   new SingleContainer<Row[]>(
@@ -83,8 +84,11 @@ const chart: ChartFactory = (element, context) =>
         color: (row) => row.fill,
         radius: OUTER_RADIUS,
         arcWidth: OUTER_RADIUS - INNER_RADIUS,
+        angleRange: ANGLE_RANGE,
         centralLabel: totalVisitors.toLocaleString(),
         centralSubLabel: 'Visitors',
+        // shadcn writes the two lines 16px above and 4px below the middle, which sets them 11px lower.
+        centralLabelOffsetY: 11,
       }),
       tooltip: new ChartTooltip({
         triggers: {

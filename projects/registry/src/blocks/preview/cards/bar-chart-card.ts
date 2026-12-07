@@ -1,6 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
 import { Axis } from '@unovis/ts/components/axis';
-import { Crosshair } from '@unovis/ts/components/crosshair';
 import { GroupedBar } from '@unovis/ts/components/grouped-bar';
 import { XYContainer } from '@unovis/ts/containers/xy-container';
 import { PREVIEW_CONTEXT } from '@/blocks/preview-context';
@@ -15,7 +14,10 @@ import {
 } from '@/components/ui/card/card';
 import {
   ChartContainer,
+  ChartCrosshair,
   ChartLegendContent,
+  chartBands,
+  chartTicks,
   type ChartConfig,
   type ChartFactory,
   type ChartPayloadItem,
@@ -56,6 +58,8 @@ const desktopDeltaPrefix = desktopDelta > 0 ? '+' : '';
 
 const series: readonly Series[] = ['desktop', 'mobile'];
 const colors = series.map((key) => 'var(--color-' + key + ')');
+const bands = chartBands(barChartData.length);
+const yTicks = chartTicks(0, Math.max(...barChartData.flatMap((row) => [row.desktop, row.mobile])));
 
 const payload = (row?: Row): ChartPayloadItem[] =>
   series.map((key) => ({
@@ -157,13 +161,18 @@ export class BarChartCard {
       new XYContainer<Row>(
         element,
         {
-          margin: { left: 0, right: 0, top: 8, bottom: 0 },
+          // Recharts gives the x axis 30px. Unovis gives it the tick padding and 20px.
+          margin: { left: 0, right: 0, top: 8, bottom: 3.5 },
+          xDomain: bands.xDomain,
+          yDomain: [0, yTicks.at(-1)],
           components: [
             new GroupedBar<Row>({
               x: (_, index) => index,
               y: series.map((key) => (row: Row) => row[key]),
               color: colors,
               roundedCorners,
+              groupPadding: 0,
+              barPadding: 0.1,
             }),
           ],
           xAxis: new Axis<Row>({
@@ -171,7 +180,7 @@ export class BarChartCard {
             gridLine: false,
             domainLine: false,
             tickLine: false,
-            tickPadding: 8,
+            tickPadding: 6.5,
             numTicks: barChartData.length,
             tickFormat: (index) => barChartData[Number(index)]?.month.slice(0, 3) ?? '',
           }),
@@ -179,9 +188,13 @@ export class BarChartCard {
             type: 'y',
             domainLine: false,
             tickLine: false,
+            tickPadding: 0,
+            tickSize: 0,
+            // At this height Recharts draws a grid line at every second tick.
+            tickValues: yTicks.filter((_, index) => index % 2 === 0),
             tickFormat: () => '',
           }),
-          crosshair: new Crosshair<Row>({
+          crosshair: new ChartCrosshair<Row>({
             getCircles: () => [],
             template: (row) =>
               chart.tooltipContent({
