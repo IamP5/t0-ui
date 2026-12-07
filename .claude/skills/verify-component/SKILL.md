@@ -1,6 +1,6 @@
 ---
 name: verify-component
-description: Verifies one t0-ui registry component with one command, `pnpm exec tsx scripts/verify.ts <name>`, and explains how to write the rules it runs. Covers four rule kinds - text contrast (K1), class tokens that compile (K2), the contract of every part under every combination of inputs (K3), and every reachable keyboard and pointer state of the composed component (K4) - plus part coverage against shadcn. Use when adding or changing anything under projects/registry/src/ui, when porting a shadcn component, when a `*.verify.spec.ts` fails, and before handing off a component.
+description: Verifies one t0-ui registry component with one command, `pnpm exec tsx scripts/verify.ts <name>`, and explains how to write the rules it runs. Covers five rule kinds - text contrast (K1), class tokens that compile (K2), the contract of every part under every combination of inputs (K3), every reachable keyboard and pointer state of the composed component (K4), and a demo and a lab that an agent can use through ui-sdk's bridge (K5) - plus part coverage against shadcn. Use when adding or changing anything under projects/registry/src/ui, when porting a shadcn component, when a `*.verify.spec.ts` fails, and before handing off a component.
 ---
 
 # Verify a component
@@ -8,7 +8,7 @@ description: Verifies one t0-ui registry component with one command, `pnpm exec 
 One command checks one component. It passes only when every rule kind the component needs is present, holds, and (with `--prove`) has been seen to fail on a broken copy of the real part.
 
 ```bash
-pnpm exec tsx scripts/verify.ts <name>            # every rule of one component, 5 to 10 seconds
+pnpm exec tsx scripts/verify.ts <name>            # every rule of one component, 10 to 20 seconds
 pnpm exec tsx scripts/verify.ts <name> --prove    # also break it on purpose, about a second more
 ```
 
@@ -16,7 +16,7 @@ pnpm exec tsx scripts/verify.ts <name> --prove    # also break it on purpose, ab
 
 "Formal" here means each rule checks every case in a stated scope, and its pass line says the scope and the bound. None of this is a proof or a model checker run on the TypeScript: no verifier runs on these sources, so the rules run the real parts.
 
-## The four rule kinds
+## The five rule kinds
 
 | Kind | Property | Harm when it breaks | Where the rule lives | Scope of a pass |
 | ---- | -------- | ------------------- | -------------------- | --------------- |
@@ -24,8 +24,9 @@ pnpm exec tsx scripts/verify.ts <name> --prove    # also break it on purpose, ab
 | K2 class tokens | Every class token the component writes compiles to CSS under the real stylesheet | A typo such as `itmes-center` or `text-brand` draws nothing and no test fails | Nothing to write. `verification/class-tokens/check.ts` reads the sources | Every token in every class position of the folder, its demo and its lab. No bound |
 | K3 contract | For every combination of the finite inputs, each part has its role, accessible name, `data-slot`, attributes and classes | A variant draws as another, an input is not forwarded, a control has no name | `projects/registry/src/ui/<name>/<name>.verify.spec.ts` | The full product of the axes you list. No bound. First render in jsdom |
 | K4 states | In every state the composed component can reach by keys and clicks, focus and ARIA invariants hold and the page agrees with a small reference model | Focus lost or trapped, a popup that does not close, `aria-expanded` that lies | The same spec file | Every state reachable with the steps you list from your fixture, to depth 8 and 400 states unless you say otherwise. jsdom |
+| K5 agent-ready | In the demo and the lab, an agent finds every control by name through ui-sdk's bridge, each name means one control, and no control is a plain element | An agent cannot fill or press a control, or acts on the wrong one | Nothing to write. `projects/docs/src/app/examples/agent-ready.spec.ts` renders `<name>-demo.ts` and `<name>-lab.ts` | Every entry of the bridge and every native interactive element, in the first render of the demo and of the lab. jsdom |
 
-**Which kinds apply.** `projects/registry/shadcn-map.json` lists them per shadcn name under `rules`. The first line of `verify <name>` prints them. K4 is asked of every component that opens, closes, selects, or moves focus. A folder that is not a shadcn name needs K2 and K3. K1 also runs whenever `verification/text-contrast/model/<name>.ts` exists.
+**Which kinds apply.** `projects/registry/shadcn-map.json` lists them per shadcn name under `rules`. The first line of `verify <name>` prints them. K4 is asked of every component that opens, closes, selects, or moves focus. A folder that is not a shadcn name needs K2 and K3. K1 also runs whenever `verification/text-contrast/model/<name>.ts` exists. K5 runs for every component.
 
 ## Add the rules for a component
 
@@ -59,7 +60,7 @@ it('K3: holds its contract for every combination of inputs', async ({ task }) =>
 - List every finite input as an axis, with `undefined` for "not set". `allOf<Union>()([...])` stops compiling when the cva gains or loses a value, so the product cannot go stale.
 - `parts` says what each part must look like in that combination. Give `role` and `name` for every part that has a role: a plain `span` has none, a link or button does. Fields are in `PartContract` in `testing/variants.ts`: `role`, `name`, `slot`, `attributes` (`null` means absent), `classes`, `absent`, `count`.
 - Give one `checkVariants` call per group of parts whose inputs vary together. The product of all axes is rendered, so keep unrelated axes in separate calls: 7 x 9 x 2 x 2 x 2 = 504 renders take half a second.
-- `pattern: 'dialog'` (or another name ui-sdk's `checkPattern` knows) adds the WAI-ARIA pattern check to each combination.
+- `pattern: '<name>'` adds ui-sdk's `checkPattern` to each combination. Use it only for a primitive this repo defines itself with `definePrimitive`. A part that wraps a ui-sdk directive must not pass it, and its specs must not call `checkPattern`: ui-sdk tests its own components, and its testing guide says not to run the check on them. The `pattern-check` convention flags both.
 - `prepare` runs after the render, for a part that shows only once opened.
 
 ### K4
@@ -87,6 +88,30 @@ holds(task, result);
 - **Keep the state space finite.** A text input that accepts typing makes unbounded states: make it `readonly` in the fixture, or leave character keys out of the steps. If the search reaches the bound, `holds` fails with `did not finish`. Shrink the fixture or the steps. Raise `bound` only with a comment that says why.
 - jsdom has no layout. A click on an element a backdrop would cover is possible there, so guard such a step with a `find` that returns `null` while the popup is open, as the dialog spec does.
 
+### K5
+
+K5 needs no file from you. It follows `.agents/skills/ui-sdk/references/agent-ready.md`, and the rule itself is `checkAgentReady` in `projects/registry/testing/agent.ts`. It renders the demo and the lab the way the docs tests do, builds one bridge with `createAgent`, and checks four things.
+
+1. **Every entry has a name.** An entry is a line of `agent.snapshot()` that is on the page. The rule leaves out `offPage` entries and the `more` and `closed` summaries.
+2. **Every name means one control.** For each action an entry offers, the rule sends that step to the bridge by the entry's label. The bridge's `allow` refuses every step, so nothing runs. The bridge then either reports that the label `names N components`, or resolves the label and asks `allow` about one ref. The rule fails on the first answer, and when the ref is another entry's. The bridge decides, so its own rules apply: a label matches every label that holds its words, an exact match does not win, and a part such as a field around its input does not count against the control.
+3. **No plain interactive element.** Every `button`, `a[href]`, `input`, `select` and `textarea` must be a ui-sdk part, unless it sits under `aria-hidden="true"` or `data-agent-hidden`. An element is a ui-sdk part when Angular created a directive on it that `@ui-sdk/angular` exports, on its own or through `hostDirectives`. The rule reads the directives from the element's debug node. `data-slot` does not count, because a plain t0 part sets it by hand. `uiFieldControl` alone does not count either.
+4. **The demo shows the component to an agent.** When a part of the component forwards a ui-sdk output, one of the component's parts in the demo must belong to an entry of the bridge. The rule matches the part's `data-slot` to the entry's kind, so `dialog-trigger` belongs to a `dialog` entry. A component with no such part, such as `card`, owes no entry.
+
+Fix a failure in the demo, the lab or the component.
+
+| Failure | Fix |
+| ------- | --- |
+| `1 button entry has no name` | Give the control visible text, a `<label>`, or `aria-label`. Hide a decorative one with `aria-hidden="true"` |
+| `"Save" names 2 components when a step sends press: button "Save", button "Save draft"` | Give each control a word the others lack, such as a verb or the name of its row. Every word of one label must not appear in another |
+| `<a> "Blog" is a plain a, which an agent cannot see` | Put a t0 part built on ui-sdk on the element: `t0Button` on a button or a link, `t0Input`, `t0Textarea`. If the part itself is plain, such as a link badge, compose the ui-sdk directive in its `hostDirectives` |
+| `no entry of the bridge belongs to a part of <name>` | Use the component in its demo, and keep its ui-sdk directive in `hostDirectives` |
+
+A line that starts with `RECORDED` is a failure that was on `main` when K5 landed. `verification/agent-ready/recorded.ts` lists them by component. The step passes while the component fails exactly as recorded, so `main` stays green, and `pnpm test` fails on any other failure and on a recorded line that no longer happens. Never add a line to get a pass. When you fix one, delete its line in the same change.
+
+`--prove` runs the rule on six broken pages built from real t0 parts: an unnamed control, two controls whose names collide, a name inside the name of another kind of control, a plain button, a plain link, and a bare input that carries only `uiFieldControl`. For a component that owes an entry, it also runs check 4 on a demo with no parts. Each must fail, and the step prints `PROVED n/n`.
+
+The `agent-test` convention is separate from K5. It asks the component's own spec to build a bridge with `createAgent`, read `snapshot()` and call `act`, because K5 never runs an action. `agentEntries` and `probeBridge` from `testing/agent.ts` count as the read and the bridge.
+
 ### Fail proofs
 
 Each kind needs one test or more whose title starts with `catches a broken`. It runs the same rule on a fork of a real part and ends in `catches(task, result, /the failure you expect/)`.
@@ -101,7 +126,7 @@ it('catches a broken class binding: a Badge that does not bind its classes to th
 
 `forkPart(part, change)` copies the real part: same constructor, members, selector and decorator config, with one thing changed. Changes in `testing/mount.ts`: `withoutInput`, `withoutOutput`, `withoutHostDirective`, `withHost`, `withTemplate`. Use `swap(imports, Real, Broken)` when the imports are a list. Break the part the way the property guards against: an input not forwarded, a ui-sdk directive not composed, a host binding dropped. Never break the fixture, the contract, the model or an invariant: `catches` refuses a run that rendered no fork, and `holds` refuses one that did.
 
-K1 proofs are the `mutations` in `verification/text-contrast/model/<name>.ts` (see `verify-text-contrast`). K2 needs none written: `--prove` breaks every token of the component in turn, in memory, and requires each to be reported.
+K1 proofs are the `mutations` in `verification/text-contrast/model/<name>.ts` (see `verify-text-contrast`). K2 needs none written: `--prove` breaks every token of the component in turn, in memory, and requires each to be reported. K5 needs none written either: its broken pages are in `agent-ready.spec.ts`.
 
 ## Read the result
 
@@ -125,6 +150,7 @@ A K3 failure names the part, the combination and the difference: `Button [varian
 - `did not finish`: the K4 search hit its bound. The fixture or the steps make too many states.
 - `does not render: NG0…` in a K3 failure of a fork: the break removed something Angular needs to build the part. Pick a smaller break.
 - `the broken fork was NOT caught`: the rule cannot see that break. Strengthen the rule (add the attribute, the invariant or the model transition), or pick a break the property is about. Do not delete the proof.
+- K5 `HARNESS: the bridge did not say what "…" names`: the bridge answered a step in words the rule does not know. Report it with the message. The rule reads `names N components` and the ref in `Label (c3)` from ui-sdk's error text.
 - K2 `OUT OF STEP: cannot follow …`: a class position holds an expression the reader cannot follow. Write the classes as a literal, a `cn()` call, a const or a lookup table. Only if that is not possible, excuse it with the reason in `verification/class-tokens/allow/<name>.ts` (shapes in `verification/class-tokens/model.ts`).
 
 **Real defects. Report them. Fix the component only if that is your task.**
@@ -133,6 +159,7 @@ A K3 failure names the part, the combination and the difference: `Button [varian
 - K2 `DEAD`: the token compiles to nothing. A marker class with no CSS on purpose goes in `allow/<name>.ts` with why.
 - A K3 failure on the real part where the contract is what shadcn and the ui-sdk docs say.
 - A K4 violation on the real parts. First check the model against the WAI-ARIA pattern: if the model is wrong, fix the model and say so. If the page is wrong, it is a defect. A defect in ui-sdk behavior is still a finding: report it with the trace, and do not weaken the invariant or the model to pass.
+- A K5 failure, recorded or not. First read what the bridge said: the message quotes it.
 - `NOT COVERED` in part coverage.
 - `no K3 rule` / `no K4 fail proof`: the work is not done.
 
@@ -158,11 +185,11 @@ These rows also become the "names that differ from shadcn/ui" table in the agent
 pnpm exec tsx scripts/verify.ts --paths <files, folders or globs>   # K2 and the specs there, for code outside src/ui
 pnpm exec tsx scripts/verify.ts                                     # every component, every test, coverage
 pnpm exec tsx scripts/verify.ts --expect-all                        # the same, and fail while a shadcn name has no folder
-T0_SHARED=1 pnpm exec tsx scripts/verify.ts <name>                  # skip the demo render and the registry dry build
+T0_SHARED=1 pnpm exec tsx scripts/verify.ts <name>                  # skip the demo render, K5 and the registry dry build
 pnpm exec tsx verification/class-tokens/check.ts --only <name> --tokens   # list every class token K2 read
 ```
 
-Use `T0_SHARED=1` when another worker's half-done component breaks the docs build or the registry build: those two steps compile every component. Run without it before you hand off.
+Use `T0_SHARED=1` when another worker's half-done component breaks the docs build or the registry build: those three steps compile every component. Run without it before you hand off.
 
 Tool versions come from `pnpm-lock.yaml`. Nothing here needs a browser or the network.
 
@@ -172,6 +199,7 @@ Tool versions come from `pnpm-lock.yaml`. Nothing here needs a browser or the ne
 - K3: the first render only, and only the axes and attributes the contract lists.
 - K4: only states reachable with the listed steps from the one fixture. Pointer steps are clicks and hovers on listed elements, not drags or touch. Screen reader announcements are not read, only roles, names and states.
 - K2: classes an app passes in at run time, and whether a token's CSS is the CSS meant.
+- K5: the first render only, so a control that shows after a click is checked only if the demo or the lab renders it closed in the page. It runs no action: the component's own agent test does. An entry that offers no action, such as a disabled control, is not asked what its name means. An element that no Angular template made has no directives, so it counts as plain.
 - Right to left, server rendering and hydration.
 
 ## Coverage record and sync point
@@ -184,6 +212,8 @@ Tool versions come from `pnpm-lock.yaml`. Nothing here needs a browser or the ne
 | `ariaSnapshot`, `SETTLE_MS` in `testing/explore.ts` | The state attributes ui-sdk sets and the timers it schedules after an event | `@ui-sdk/angular` 0.1.0-beta.24 |
 | `COMMON` in `testing/invariants.ts` | Focus and ARIA rules of the WAI-ARIA patterns | every composed component |
 | `<name>.verify.spec.ts` | One component's contract, fixture, steps and model | `projects/registry/src/ui/<name>/*.ts` |
+| `checkAgentReady`, `probeBridge` in `testing/agent.ts` | What `snapshot`, `act` and `query` return, the words of a step's error, and the classes `@ui-sdk/angular` exports | `@ui-sdk/angular` 0.1.0-beta.24, `.agents/skills/ui-sdk/references/agent-ready.md` |
+| `verification/agent-ready/recorded.ts` | The K5 failures on `main` | `projects/docs/src/app/examples/*-demo.ts` and `*-lab.ts` |
 | `judge`, `cover` in `scripts/verify.ts` | Which kinds a component needs and which shadcn parts it covers | `projects/registry/shadcn-map.json`, `<name>.meta.json` |
 
 Last confirmed against the code at commit `12e8a16`, with the harness files added on top of it, on 2026-12-06. When Angular, `@ui-sdk/angular` or Tailwind changes version, or a row's files change shape, rerun `pnpm exec tsx scripts/verify.ts --prove` and `pnpm exec tsx verification/class-tokens/check.ts --prove`, re-read the row against the code, and only then move this commit forward. A `<name>.verify.spec.ts` is kept in step by its own component: change the part, rerun `verify <name> --prove`, and update the contract or the model in the same change.

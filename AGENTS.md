@@ -18,6 +18,14 @@ An Angular design system in the shadcn style, built on ui-sdk (`@ui-sdk/angular`
 
 The verify-component skill explains the rule kinds and how to write one.
 
+## ui-sdk
+
+Before you use ui-sdk, follow the ui-sdk skill in `.agents/skills/ui-sdk/SKILL.md`, and read `node_modules/@ui-sdk/angular/docs/llms.txt`. To build a new component, also search `node_modules/@ui-sdk/angular/docs/core.md` by heading, and read `rendering.md` next to it.
+
+- The skill names React, Vue, Svelte, Solid and web components. The Angular forms of its examples are in `rendering.md` and in the `.d.ts` files of `node_modules/@ui-sdk/angular/dist`.
+- Where the skill says to run `tsc -b`, run `pnpm typecheck`.
+- `pnpm verify <name>` enforces the skill's `references/agent-ready.md` as rule K5.
+
 ## Generators
 
 `pnpm gen` runs every `scripts/gen-<name>.ts` in name order and passes its own arguments on. A new generator needs no edit to `package.json`. A generator writes only files that git ignores and reads nothing outside the repo. One that cannot keep to that is run by hand and is listed in `MANUAL` in `scripts/gen.ts`. `scripts/gen-shadcn-map.ts` is the only one today.

@@ -1,0 +1,240 @@
+// The K5 rule: what ui-sdk's agent-ready checklist asks of a rendered page, asked of the bridge.
+// Shared by the K5 spec in the docs project and by any component spec that reads a snapshot.
+// Never shipped: the registry build reads src/ui and src/lib only.
+import { getDebugNode, type DebugElement } from '@angular/core';
+import type { ComponentFixture } from '@angular/core/testing';
+import * as uiSdk from '@ui-sdk/angular';
+import { createAgent, type AgentAction, type AgentComponent } from '@ui-sdk/angular/agent';
+
+type Agent = ReturnType<typeof createAgent>;
+
+/** `more` and `closed` end a snapshot to say what it left out. They are not controls. */
+const SUMMARIES: readonly string[] = ['more', 'closed'];
+
+/** The entries of a snapshot an agent can use now: on the page, and not a summary. */
+export const agentEntries = (agent: Pick<Agent, 'snapshot'>): AgentComponent[] =>
+  agent.snapshot().filter((entry) => !entry.offPage && !SUMMARIES.includes(entry.component));
+
+/** One line per entry with no label. An agent cannot find such a control by name. */
+export const unnamedEntries = (entries: readonly AgentComponent[]): string[] =>
+  entries.filter((entry) => !entry.label).map((entry) => `${entry.component} ${entry.ref} has no name`);
+
+/** How the bridge resolved a step that names an entry by its label. */
+export type Resolution =
+  | { readonly to: 'one' }
+  | { readonly to: 'many'; readonly count: number }
+  | { readonly to: 'another'; readonly ref: string }
+  | { readonly to: 'unknown'; readonly message: string };
+
+export interface ProbeBridge {
+  /** The file's one bridge. Its `allow` refuses every step while a probe runs, and none otherwise. */
+  readonly agent: Agent;
+  /**
+   * Sends `action` to the entry by its label and says what the bridge resolved the label to. The
+   * step never runs: the bridge either refuses the label as naming several components, or resolves
+   * it and asks `allow`, which says no.
+   */
+  resolve(entry: AgentComponent, action: string): Promise<Resolution>;
+}
+
+/** A value `expect` never matches, so the step fails after the bridge resolved its label. */
+const NO_VALUE = '\u0000k5';
+
+/** A `set<Key>` step needs its value. The value the entry has now changes nothing even if it ran. */
+function probeArgs(entry: AgentComponent, action: string): unknown[] | undefined {
+  if (action === 'expect') return [NO_VALUE];
+  const key = /^set([A-Z]\w*)$/.exec(action)?.[1];
+  if (key === undefined) return [];
+  const value = entry[key[0]!.toLowerCase() + key.slice(1)];
+  return value === undefined || value === '[redacted]' ? undefined : [value];
+}
+
+/** Builds the one bridge of a spec file. A bridge has no `destroy`, so never build a second. */
+export function probeBridge(): ProbeBridge {
+  let probing = false;
+  let asked: AgentAction | undefined;
+  const agent = createAgent({
+    allow: (step) => {
+      if (probing) asked = step;
+      return !probing;
+    },
+  });
+
+  const send = async (entry: AgentComponent, action: string, args: unknown[]): Promise<Resolution> => {
+    probing = true;
+    asked = undefined;
+    try {
+      const result = await agent.act({ steps: [{ ref: entry.label!, action, args }] });
+      const message = result.error?.message ?? '';
+      const many = /names (\d+) components/.exec(message);
+      if (many) return { to: 'many', count: Number(many[1]) };
+      const resolved = asked as AgentAction | undefined;
+      if (resolved) return resolved.ref === entry.ref ? { to: 'one' } : { to: 'another', ref: resolved.ref };
+      // A step refused for its arguments names the component it resolved to, as "Label (c3)".
+      if (!result.ok && message.includes(`(${entry.ref})`)) return { to: 'one' };
+      return { to: 'unknown', message: result.ok ? 'the step ran without asking allow' : message };
+    } finally {
+      probing = false;
+    }
+  };
+
+  return {
+    agent,
+    async resolve(entry, action) {
+      const args = probeArgs(entry, action);
+      const first: Resolution = args ? await send(entry, action, args) : { to: 'unknown', message: 'no value to send' };
+      // `expect` changes nothing and takes any component, so it settles what an action could not.
+      return first.to === 'unknown' && action !== 'expect' ? send(entry, 'expect', [NO_VALUE]) : first;
+    },
+  };
+}
+
+// ---- ui-sdk parts in the DOM ---------------------------------------------------------------
+
+const NATIVE_INTERACTIVE = 'button, a[href], input:not([type="hidden"]), select, textarea';
+const HIDDEN_FROM_AGENTS = '[aria-hidden="true"], [data-agent-hidden]';
+
+/** Every directive class `@ui-sdk/angular` exports. An element that carries one is a ui-sdk part. */
+const UI_SDK_DIRECTIVES: ReadonlySet<unknown> = new Set(
+  Object.values(uiSdk).filter((value) => typeof value === 'function' && 'ɵdir' in value),
+);
+// agent-ready.md, item 2: an agent cannot fill a bare control that only carries FieldControl.
+const NOT_A_CONTROL: ReadonlySet<unknown> = new Set([uiSdk.FieldControl]);
+
+/** The ui-sdk directives Angular created on an element, its own or through `hostDirectives`. */
+function uiSdkDirectives(element: Element): unknown[] {
+  const node = getDebugNode(element) as DebugElement | null;
+  return (node?.providerTokens ?? []).filter((token) => UI_SDK_DIRECTIVES.has(token));
+}
+
+const describeElement = (element: Element): string => {
+  const tag = element.tagName.toLowerCase();
+  const named = ['aria-label', 'placeholder', 'name', 'id'].map((name) => element.getAttribute(name)).find(Boolean);
+  const text = (named ?? element.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  const t0 = [...element.attributes].find((attribute) => attribute.name.startsWith('t0'))?.name;
+  return `<${tag}${t0 ? ` ${t0}` : ''}>${text ? ` "${text}"` : ''}`;
+};
+
+/** A t0 attribute on a ui-sdk part, and the kind of the bridge entry its `data-slot` belongs to. */
+export interface BoundPart {
+  readonly attribute: string;
+  readonly kind: string | null;
+}
+
+export interface AgentReady {
+  /** Entries an agent can use now. */
+  readonly entries: number;
+  /** Steps sent by label to ask the bridge what the label names. */
+  readonly probes: number;
+  /** `button`, `a[href]`, `input`, `select` and `textarea` elements outside hidden regions. */
+  readonly natives: number;
+  readonly failures: readonly string[];
+  readonly parts: readonly BoundPart[];
+}
+
+/** What the K5 spec leaves under `meta.t0` of a test, for scripts/verify.ts to read from the JSON report. */
+export interface AgentReadyMeta {
+  readonly kind: 'K5';
+  readonly proof: boolean;
+  readonly summary: string;
+  /** Failures the rule found. A passing test has them only when each is recorded. */
+  readonly failures?: readonly string[];
+  /** The ui-sdk parts of the demo, for the check that a component's own parts reached the bridge. */
+  readonly demoParts?: readonly BoundPart[];
+}
+
+const sameWords =(a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'base' }) === 0;
+
+/**
+ * Runs K5 on one rendered fixture. `where` starts each failure, as in `demo: ...`. A failure states
+ * the fact and no advice, so a recorded one stays short. The verify-component skill says what to do.
+ *
+ * 1. Every entry an agent can use has a label.
+ * 2. Every label names its entry alone, for every action the entry offers. The bridge decides.
+ * 3. Every native interactive element is a ui-sdk part, or sits in a region hidden from agents.
+ *
+ * It also lists the t0 attributes on ui-sdk parts with the entry kind each belongs to, so the
+ * caller can tell whether a component's own parts reached the bridge.
+ */
+export async function checkAgentReady(bridge: ProbeBridge, fixture: ComponentFixture<unknown>, where: string): Promise<AgentReady> {
+  const root = fixture.nativeElement as HTMLElement;
+  const failures: string[] = [];
+  const fail = (message: string) => failures.push(`${where}: ${message}`);
+  const entries = agentEntries(bridge.agent);
+  const before = JSON.stringify(entries);
+
+  // Counted by kind and without refs, so the same page always fails with the same words.
+  const unnamed = new Map<string, number>();
+  for (const entry of entries) if (!entry.label) unnamed.set(entry.component, (unnamed.get(entry.component) ?? 0) + 1);
+  for (const [kind, count] of unnamed) {
+    fail(`${count} ${kind} ${count > 1 ? 'entries have' : 'entry has'} no name.`);
+  }
+
+  let probes = 0;
+  const collided = new Set<string>();
+  for (const entry of entries) {
+    if (!entry.label) continue;
+    for (const action of entry.actions) {
+      probes++;
+      const resolution = await bridge.resolve(entry, action);
+      if (resolution.to === 'one') continue;
+      if (resolution.to === 'unknown') {
+        fail(`HARNESS: the bridge did not say what "${entry.label}" names for ${action}: ${resolution.message}`);
+        continue;
+      }
+      const key = entry.label.toLowerCase();
+      if (collided.has(key)) break;
+      collided.add(key);
+      const matches = await bridge.agent.query({ text: entry.label });
+      const rivals =
+        'error' in matches
+          ? []
+          : matches.filter((match) => !match.offPage && match.label).map((match) => `${match.component} "${match.label}"`).sort();
+      const said = resolution.to === 'many' ? `names ${resolution.count} components` : 'names another component';
+      fail(`"${entry.label}" ${said} when a step sends ${action}${rivals.length ? `: ${rivals.join(', ')}` : ''}.`);
+      break;
+    }
+  }
+  await fixture.whenStable();
+  if (JSON.stringify(agentEntries(bridge.agent)) !== before) fail('HARNESS: the page changed while the bridge was asked what each label names.');
+
+  const natives = [...root.querySelectorAll(NATIVE_INTERACTIVE)].filter((element) => !element.closest(HIDDEN_FROM_AGENTS));
+  const plain = new Map<string, number>();
+  for (const element of natives) {
+    const directives = uiSdkDirectives(element);
+    if (directives.some((directive) => !NOT_A_CONTROL.has(directive))) continue;
+    const message =
+      `${describeElement(element)} is a plain ${element.tagName.toLowerCase()}, which an agent cannot see.` +
+      (directives.length ? ' FieldControl alone is not a control.' : '');
+    plain.set(message, (plain.get(message) ?? 0) + 1);
+  }
+  for (const [message, count] of plain) fail(count > 1 ? `${count} elements: ${message}` : message);
+
+  // Which entry kind a data-slot belongs to: `dialog-trigger` belongs to `dialog`.
+  const kinds = new Set(entries.map((entry) => entry.component));
+  const asked = new Set<string>();
+  const kindOf = async (slot: string): Promise<string | null> => {
+    const words = slot.split('-');
+    for (let length = words.length; length > 0; length--) {
+      const kind = words.slice(0, length).join('-');
+      // The snapshot leaves out a component that does not matter now, such as a closed tooltip.
+      if (!kinds.has(kind) && !asked.has(kind)) {
+        asked.add(kind);
+        const found = await bridge.agent.query({ kind });
+        if (!('error' in found) && found.some((entry) => !entry.offPage && sameWords(entry.component, kind))) kinds.add(kind);
+      }
+      if (kinds.has(kind)) return kind;
+    }
+    return null;
+  };
+  const parts = new Map<string, BoundPart>();
+  for (const element of root.querySelectorAll('[data-slot]')) {
+    if (element.closest(HIDDEN_FROM_AGENTS) || uiSdkDirectives(element).length === 0) continue;
+    const kind = await kindOf(element.getAttribute('data-slot')!);
+    for (const attribute of element.attributes) {
+      if (attribute.name.startsWith('t0')) parts.set(`${attribute.name} ${kind}`, { attribute: attribute.name, kind });
+    }
+  }
+
+  return { entries: entries.length, probes, natives: natives.length, failures, parts: [...parts.values()] };
+}

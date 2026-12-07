@@ -8,6 +8,8 @@ export interface Violation {
   readonly file: string;
   readonly rule: RuleId;
   readonly message: string;
+  /** True for a violation that was on main when its rule landed. It is printed and does not fail. */
+  readonly recorded?: boolean;
 }
 
 export interface SourceText {
@@ -70,7 +72,9 @@ export const RULES = {
   'lab-coverage':
     'Show every variant and state of a component in projects/docs/src/app/examples/<name>-lab.ts, which imports the component. The docs page renders it under the demo, and the demo keeps the one usage to copy.',
   'agent-test':
-    "The spec of an interactive component proves an agent can use it: build the agent from '@ui-sdk/angular/agent' and assert the control is in its snapshot and its action works, as switch.spec.ts does.",
+    "The spec of an interactive component proves an agent can use it: build one bridge with createAgent from '@ui-sdk/angular/agent', read its snapshot() to assert the control is there with a name, and call act() to assert its action works, as switch.spec.ts does. agentEntries and probeBridge from projects/registry/testing/agent.ts count as the snapshot read and the bridge.",
+  'pattern-check':
+    "ui-sdk tests the WAI-ARIA pattern of its own components, and its testing guide says not to run checkPattern on them. Remove the checkPattern call or the `pattern` option. They are for a primitive this repo defines itself with definePrimitive.",
   'css-namespace':
     'Everything this project adds to CSS is namespaced --motion-* or --typeset-*. Color tokens keep the shadcn names so third-party themes still apply.',
 } as const;
@@ -81,6 +85,12 @@ const UI_DIR = 'projects/registry/src/ui';
 const LIB_DIR = 'projects/registry/src/lib';
 const EXAMPLES_DIR = 'projects/docs/src/app/examples';
 const UI_SDK = '@ui-sdk/angular/';
+
+/**
+ * Components whose specs ran checkPattern on a ui-sdk wrapper when `pattern-check` landed. Their
+ * violation is printed as recorded and does not fail. Remove a name once its specs are clean.
+ */
+export const PATTERN_CHECK_RECORDED: readonly string[] = ['accordion', 'checkbox', 'dialog', 'dropdown-menu', 'tabs'];
 
 interface ImportRef {
   readonly module: string;
@@ -571,11 +581,43 @@ function walk(root: string, dir: string): string[] {
   );
 }
 
+/**
+ * What the spec of an interactive component lacks to be an agent test: a bridge, a read of its
+ * snapshot, and a call to `act`. Reads calls, so a name in a comment or a string does not count.
+ */
+export function agentTestGaps(spec: SourceText): string[] {
+  const source = ts.createSourceFile(spec.path, spec.text, ts.ScriptTarget.ES2022, true);
+  const called = new Set<string>();
+  const visit = (node: ts.Node): void => {
+    if (ts.isCallExpression(node)) {
+      const callee = node.expression;
+      if (ts.isIdentifier(callee)) called.add(callee.text);
+      else if (ts.isPropertyAccessExpression(callee)) called.add(`.${callee.name.text}`);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  const has = (...names: string[]) => names.some((name) => called.has(name));
+  return [
+    ...(has('createAgent', 'probeBridge') ? [] : ['builds no bridge with createAgent()']),
+    ...(has('.snapshot', 'agentEntries') ? [] : ['never reads snapshot()']),
+    ...(has('.act') ? [] : ['never calls act()']),
+  ];
+}
+
 /** What the repo-level checks need to know about one component file. */
 export function componentTraits(file: SourceText) {
   const { imports, parts } = parse(file);
   const sdk = (local: string) => imports.get(local)?.module.startsWith(UI_SDK) ?? false;
   return {
+    /** The attribute of every part that hosts a ui-sdk directive, such as `t0DialogTrigger`. */
+    sdkAttributes: [
+      ...new Set(
+        parts
+          .filter((part) => part.hostDirectives.some((directive) => sdk(directive.local)))
+          .flatMap((part) => [...(part.selector ?? '').matchAll(/\[(\w+)\]/g)].map((match) => match[1]!)),
+      ),
+    ],
     popup: parts.some((part) => /POPUP_CONTENT/.test(part.providers)),
     form: parts.some((part) => part.hostDirectives.some((directive) => directive.local === 'FormTouch')),
     interactive: parts.some((part) => part.hostDirectives.some((directive) => sdk(directive.local) && directive.outputs.length > 0)),
@@ -613,8 +655,21 @@ export function checkRepo(root: string, only?: string): Violation[] {
       const lab = `${EXAMPLES_DIR}/${name}-lab.ts`;
       if (!readIfThere(lab)?.includes(`@/components/ui/${name}/${name}'`)) flag(lab, 'lab-coverage', `no lab imports ${name}`);
       const traits = componentTraits(read(`${UI_DIR}/${name}/${name}.ts`));
-      const spec = files.includes(`${name}.spec.ts`) ? read(`${UI_DIR}/${name}/${name}.spec.ts`).text : '';
-      if (traits.interactive && !spec.includes('@ui-sdk/angular/agent')) flag(`${UI_DIR}/${name}/${name}.spec.ts`, 'agent-test', `${name} has no agent test`);
+      const specPath = `${UI_DIR}/${name}/${name}.spec.ts`;
+      const gaps = traits.interactive ? agentTestGaps({ path: specPath, text: files.includes(`${name}.spec.ts`) ? read(specPath).text : '' }) : [];
+      if (gaps.length > 0) flag(specPath, 'agent-test', `${name} has no agent test: its spec ${gaps.join(', ')}`);
+    }
+    const definesPrimitive = files.some((file) => isSource(file) && /\bdefinePrimitive\s*\(/.test(read(`${UI_DIR}/${name}/${file}`).text));
+    for (const file of definesPrimitive ? [] : files.filter((entry) => entry.endsWith('.spec.ts'))) {
+      const path = `${UI_DIR}/${name}/${file}`;
+      const spec = read(path).text;
+      const uses = [
+        ...(/\bcheckPattern\s*\(/.test(spec) ? ['calls checkPattern'] : []),
+        ...(/(?:^|[{,])\s*pattern\s*:/m.test(spec) ? ['passes the `pattern` option'] : []),
+      ];
+      if (uses.length === 0) continue;
+      const message = `${uses.join(' and ')} on a component that defines no primitive of its own. ${RULES['pattern-check']}`;
+      violations.push({ file: path, rule: 'pattern-check', message, ...(PATTERN_CHECK_RECORDED.includes(name) ? { recorded: true } : {}) });
     }
     const meta = readIfThere(`${UI_DIR}/${name}/${name}.meta.json`);
     const legacy = meta ? ((JSON.parse(meta) as { legacyPartNames?: string[] }).legacyPartNames ?? []) : [];

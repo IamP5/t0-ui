@@ -1,0 +1,121 @@
+// K5, agent-ready. Property: an agent that reads the page through ui-sdk's bridge finds every
+// control of a component's demo and lab by name, each name means one control, and no control is a
+// plain element the bridge cannot see. Harm when it breaks: an agent cannot fill or press the
+// control, or acts on the wrong one.
+import '../../testing/jsdom';
+import { Component, type Type } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Field, FieldControl } from '@ui-sdk/angular/field';
+import { Button } from '@/components/ui/button/button';
+import { Input } from '@/components/ui/input/input';
+import { checkAgentReady, probeBridge, type AgentReady, type AgentReadyMeta } from '../../../../registry/testing/agent';
+import { RECORDED } from '../../../../../verification/agent-ready/recorded';
+import { componentNames, examples } from './index';
+
+// Each test pays for its lazy imports, which take over 5s when other suites run beside it.
+const TIMEOUT_MS = 20_000;
+
+// One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
+const bridge = probeBridge();
+
+async function run(component: Type<unknown>, where: string): Promise<AgentReady> {
+  TestBed.resetTestingModule();
+  const fixture = TestBed.createComponent(component);
+  fixture.detectChanges();
+  await fixture.whenStable();
+  try {
+    return await checkAgentReady(bridge, fixture, where);
+  } finally {
+    fixture.destroy();
+  }
+}
+
+const record = (task: { meta: object }, meta: AgentReadyMeta) => {
+  (task.meta as { t0?: AgentReadyMeta }).t0 = meta;
+};
+
+describe('K5 agent-ready', () => {
+  it.for(componentNames)('%s is agent-ready in its demo and its lab', { timeout: TIMEOUT_MS }, async (name, { task }) => {
+    const example = examples[name];
+    const demo = await run(await example.component(), 'demo');
+    const lab = 'lab' in example ? await run(await example.lab!(), 'lab') : undefined;
+    const failures = [...demo.failures, ...(lab?.failures ?? [])];
+    const recorded = RECORDED[name] ?? [];
+    record(task, {
+      kind: 'K5',
+      proof: false,
+      summary:
+        `K5 ${name}: ${demo.entries} entries of the bridge in the demo and ${lab?.entries ?? 0} in the lab, ` +
+        `${demo.probes + (lab?.probes ?? 0)} steps sent by label, one for each action an entry offers and each refused before it ran, ` +
+        `and ${demo.natives + (lab?.natives ?? 0)} native interactive elements. First render in jsdom. ` +
+        (failures.length
+          ? `${failures.length} failed.`
+          : 'Every entry has a name that means it alone, and every native interactive element is a ui-sdk part.'),
+      failures,
+      demoParts: demo.parts,
+    });
+
+    const found = failures.filter((failure) => !recorded.includes(failure));
+    const stale = recorded.filter((failure) => !failures.includes(failure));
+    expect(
+      [...found, ...stale.map((failure) => `STALE, no longer happens, so delete it from verification/agent-ready/recorded.ts: ${failure}`)],
+      `K5 ${name}`,
+    ).toEqual([]);
+  });
+
+  it('records only components that exist', () => {
+    expect(Object.keys(RECORDED).filter((name) => !(componentNames as readonly string[]).includes(name))).toEqual([]);
+  });
+});
+
+// ---- Fail proofs: the same rule on a small page of real t0 parts, broken in one way -----------
+
+@Component({
+  imports: [Button, Input],
+  template: `
+    <button t0Button>Save draft</button>
+    <label>Title <input t0Input /></label>
+    <div aria-hidden="true"><button>Decoration</button></div>
+  `,
+})
+class Sound {}
+
+const broken = (template: string, imports: Type<unknown>[] = [Button, Input]): Type<unknown> =>
+  Component({ imports, template })(class {});
+
+const BREAKS: readonly (readonly [what: string, fixture: Type<unknown>, expected: RegExp])[] = [
+  ['an unnamed control', broken(`<button t0Button></button>`), /^page: 1 button entry has no name/],
+  [
+    'two controls whose names collide',
+    broken(`<button t0Button>Save</button> <button t0Button>Save draft</button>`),
+    /^page: "Save" names 2 components when a step sends press: button "Save draft", button "Save"/,
+  ],
+  [
+    'a control whose name is inside the name of another kind of control',
+    broken(`<button t0Button>Tip</button> <input t0Input aria-label="Custom tip" />`),
+    /^page: "Tip" names 2 components/,
+  ],
+  ['a plain button', broken(`<button t0Button>Save</button> <button>Publish</button>`), /^page: <button> "Publish" is a plain button/],
+  ['a plain link', broken(`<a t0Button href="/docs">Docs</a> <a href="/blog">Blog</a>`), /^page: <a> "Blog" is a plain a/],
+  [
+    'a bare input that only carries FieldControl',
+    broken(`<div uiField><input uiFieldControl aria-label="Email" /></div>`, [Field, FieldControl]),
+    /^page: <input> "Email" is a plain input.*FieldControl alone/,
+  ],
+];
+
+describe('K5 fail proofs', () => {
+  it('holds on a sound page, so each proof fails for its break alone', async () => {
+    const result = await run(Sound, 'page');
+    expect(result.failures).toEqual([]);
+    expect([result.entries, result.natives]).toEqual([2, 2]);
+  });
+
+  it.for(BREAKS)('catches a broken page: %s', async ([what, fixture, expected], { task }) => {
+    const result = await run(fixture, 'page');
+    const caught = result.failures.find((failure) => expected.test(failure));
+    expect(caught, `K5 did NOT catch ${what}. It reported: ${result.failures.join(' | ') || 'nothing'}`).toBeDefined();
+    expect(result.failures.filter((failure) => failure.includes('HARNESS'))).toEqual([]);
+    record(task, { kind: 'K5', proof: true, summary: `caught ${what}: ${caught}` });
+  });
+});
