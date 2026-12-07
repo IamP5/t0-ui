@@ -65,10 +65,6 @@ export const RECORDED: Readonly<Record<string, readonly string[]>> = {
   switch: [
     "Switch: shadcn writes, t0 does not: group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-unchecked:translate-x-0",
   ],
-  table: [
-    "TableContainer: t0 writes, shadcn does not: overflow-x-auto relative w-full",
-    "Table: shadcn writes, t0 does not: overflow-x-auto relative w-full",
-  ],
   tabs: [
     "tabsListVariants base: shadcn writes, t0 does not: data-[variant=line]:rounded-none group-data-[orientation=horizontal]/tabs:h-8 group-data-[orientation=vertical]/tabs:flex-col group-data-[orientation=vertical]/tabs:h-fit",
     "tabsListVariants base: t0 writes, shadcn does not: data-[orientation=horizontal]:h-8 data-[orientation=vertical]:flex-col data-[orientation=vertical]:h-fit isolate relative",
