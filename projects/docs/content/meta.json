@@ -1,0 +1,149 @@
+{
+  "sections": [
+    {
+      "id": "components",
+      "title": "Components",
+      "pages": [
+        "components",
+        "components/accordion",
+        "components/alert",
+        "components/alert-dialog",
+        "components/aspect-ratio",
+        "components/attachment",
+        "components/avatar",
+        "components/badge",
+        "components/breadcrumb",
+        "components/bubble",
+        "components/button",
+        "components/button-group",
+        "components/calendar",
+        "components/card",
+        "components/carousel",
+        "components/chart",
+        "components/checkbox",
+        "components/code-block",
+        "components/collapsible",
+        "components/combobox",
+        "components/command",
+        "components/context-menu",
+        "components/data-table",
+        "components/date-picker",
+        "components/dialog",
+        "components/direction",
+        "components/drawer",
+        "components/dropdown-menu",
+        "components/empty",
+        "components/field",
+        "components/hover-card",
+        "components/input",
+        "components/input-group",
+        "components/input-otp",
+        "components/item",
+        "components/kbd",
+        "components/label",
+        "components/marker",
+        "components/menubar",
+        "components/message",
+        "components/message-scroller",
+        "components/native-select",
+        "components/navigation-menu",
+        "components/pagination",
+        "components/popover",
+        "components/progress",
+        "components/questionnaire",
+        "components/radio-group",
+        "components/resizable",
+        "components/scroll-area",
+        "components/select",
+        "components/separator",
+        "components/sheet",
+        "components/sidebar",
+        "components/skeleton",
+        "components/slider",
+        "components/spinner",
+        "components/switch",
+        "components/table",
+        "components/tabs",
+        "components/textarea",
+        "components/toast",
+        "components/toggle",
+        "components/toggle-group",
+        "components/tooltip",
+        "components/trace",
+        "components/typography"
+      ]
+    },
+    {
+      "id": "get-started",
+      "title": "Get Started",
+      "pages": [
+        "index",
+        "installation",
+        "components-json",
+        "package-imports",
+        "theming",
+        "typeset",
+        "dark-mode",
+        "rtl",
+        "cli",
+        "monorepo",
+        "skills",
+        "figma",
+        "changelog"
+      ]
+    },
+    {
+      "id": "forms",
+      "title": "Forms",
+      "pages": [
+        "forms",
+        "forms/signal-forms",
+        "forms/reactive-forms"
+      ]
+    },
+    {
+      "id": "installation",
+      "title": "Installation",
+      "pages": [
+        "installation/angular",
+        "installation/manual"
+      ]
+    },
+    {
+      "id": "dark-mode",
+      "title": "Dark Mode",
+      "pages": [
+        "dark-mode/angular"
+      ]
+    },
+    {
+      "id": "rtl",
+      "title": "RTL",
+      "pages": [
+        "rtl/angular"
+      ]
+    },
+    {
+      "id": "utils",
+      "title": "Utilities",
+      "pages": [
+        "utils/scroll-fade",
+        "utils/shimmer"
+      ]
+    },
+    {
+      "id": "registry",
+      "title": "Registry",
+      "pages": [
+        "registry",
+        "registry/getting-started",
+        "registry/examples",
+        "registry/namespace",
+        "registry/authentication",
+        "registry/faq",
+        "registry/registry-json",
+        "registry/registry-item-json"
+      ]
+    }
+  ]
+}
