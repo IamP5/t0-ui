@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const SCRIPTS = dirname(fileURLToPath(import.meta.url));
 
 /** gen-shadcn-map.ts reads a clone of shadcn-ui/ui, and its output is committed. */
-const MANUAL: ReadonlySet<string> = new Set(['gen-shadcn-map.ts']);
+const MANUAL: ReadonlySet<string> = new Set(['gen-icon-map.ts', 'gen-shadcn-map.ts']);
 
 const generators = readdirSync(SCRIPTS)
   .filter((file) => /^gen-.+\.ts$/.test(file) && !file.endsWith('.test.ts') && !MANUAL.has(file))

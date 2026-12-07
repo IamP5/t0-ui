@@ -6,7 +6,7 @@ import * as lucide from '@lucide/angular';
 import { LucideCheck, LucideChevronDown, LucideDynamicIcon, LucideEllipsis } from '@lucide/angular';
 import { render, screen } from '@testing-library/angular';
 
-import map from '../icon-map.json';
+import map from '../../icon-map.json';
 
 @Component({
   selector: 'button[t0IconProbe]',

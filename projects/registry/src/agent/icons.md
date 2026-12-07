@@ -77,7 +77,7 @@ The map holds the 90 names shadcn's ui-sdk base uses: 72 across `ui/` and `block
 
 1. Strip `Icon`, add `Lucide`: `FooBarIcon` is `LucideFooBar`.
 2. Open `node_modules/@lucide/angular/types/lucide-angular.d.ts` and search for `LucideFooBar`. If the hit is `export declare const LucideFooBar: typeof LucideOther`, the icon was renamed, so use `LucideOther`. The attribute is in the class's `ɵɵComponentDeclaration<LucideOther, "svg[lucideOther]…">` line.
-3. Use it. Do not edit `icon-map.json`. It is generated, and `projects/registry/testing/icons.spec.ts` checks every row against the installed package. Name the icon in your report so the map can be regenerated.
+3. Use it. Do not edit `icon-map.json`. It is generated, and `projects/registry/src/lib/icons.spec.ts` checks every row against the installed package. Name the icon in your report so the map can be regenerated.
 
 If lucide has no such glyph (a brand logo, a custom mark), write the inline `<svg viewBox="…" fill="none" stroke="currentColor" aria-hidden="true">` in the template and say so in your report.
 
