@@ -64,6 +64,7 @@ const color = 'var(--color-amount)';
         <div
           t0ChartContainer
           [config]="config"
+          [cursor]="false"
           [chart]="chart()"
           label="Contributions per month, Dec to May, bar chart"
           class="h-[200px] w-full"
@@ -150,6 +151,7 @@ export class ContributionHistory {
             tickFormat: (index) => chartData[Number(index)]?.month ?? '',
           }),
           crosshair: new Crosshair<Row>({
+            color,
             template: (row) =>
               chart.tooltipContent({
                 hideLabel: true,

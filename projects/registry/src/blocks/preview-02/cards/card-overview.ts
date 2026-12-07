@@ -61,6 +61,7 @@ const chart: ChartFactory = (element, context) =>
         tickFormat: (index) => activityData[Number(index)]?.month.slice(0, 1) ?? '',
       }),
       crosshair: new Crosshair<Row>({
+        color,
         template: (row) =>
           context.tooltipContent({
             hideLabel: true,
@@ -109,6 +110,7 @@ const chart: ChartFactory = (element, context) =>
           <div
             t0ChartContainer
             [config]="config"
+            [cursor]="false"
             [chart]="chart"
             label="Card activity per month, Jan to Dec, bar chart"
             class="h-20 w-full [--vis-axis-tick-label-font-size:10px]"

@@ -92,6 +92,7 @@ const payload = (row?: Row): ChartPayloadItem[] =>
         <div
           t0ChartContainer
           [config]="config"
+          [cursor]="false"
           [chart]="chart()"
           label="Desktop and mobile traffic per month, January to June, bar chart"
           class="max-h-[180px] w-full [--vis-axis-grid-line-dasharray:3_3]"
@@ -181,6 +182,7 @@ export class BarChartCard {
             tickFormat: () => '',
           }),
           crosshair: new Crosshair<Row>({
+            color: colors,
             template: (row) =>
               chart.tooltipContent({
                 indicator: 'dashed',

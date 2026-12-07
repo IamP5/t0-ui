@@ -64,6 +64,7 @@ const color = 'var(--color-usage)';
         <div
           t0ChartContainer
           [config]="config"
+          [cursor]="false"
           [chart]="chart()"
           label="Whole home power usage in kilowatts by hour, 6 a.m. to 8 p.m., bar chart"
           class="h-[140px] w-full"
@@ -141,6 +142,7 @@ export class PowerUsage {
             tickFormat: (index) => chartData[Number(index)]?.hour ?? '',
           }),
           crosshair: new Crosshair<Row>({
+            color,
             template: (row) =>
               chart.tooltipContent({
                 hideLabel: true,

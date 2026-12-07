@@ -33,6 +33,15 @@ const prices = () =>
 
 const table = (values: number[]) => values.map((price, index) => [MONTHS[index], String(price)]);
 
+// The Crosshair draws its circles on a mousemove over the chart's svg. d3 reads the pointer
+// against jsdom's empty client rect, so clientX is the x in the plot.
+async function hoverCircleColors(plot: HTMLElement) {
+  plot.querySelector('svg')!.dispatchEvent(new MouseEvent('mousemove', { clientX: 200, clientY: 100 }));
+  let circles: SVGCircleElement[] = [];
+  await waitFor(() => expect((circles = [...plot.querySelectorAll<SVGCircleElement>('svg circle')])).not.toEqual([]));
+  return circles.map((circle) => circle.style.fill);
+}
+
 const areas = (card: HTMLElement) =>
   [...card.querySelectorAll<SVGPathElement>('[data-slot="chart-plot"] svg path')].filter(
     (path) => path.style.fill.includes('fillPrice') || (path.getAttribute('fill') ?? '').includes('fillPrice'),
@@ -126,5 +135,13 @@ describe('StockPerformance', () => {
     await user.keyboard('zz');
     expect(await screen.findByText('No tickers found.')).toBeInTheDocument();
     expect(prices()).toEqual(table([412, 438, 395, 450, 420, 462]));
+  });
+
+  it('paints the hover circles in the series colors and draws no hover line, as shadcn sets cursor={false}', async () => {
+    const card = await render();
+    await waitFor(() => expect(areas(card)).toHaveLength(1));
+    const plot = card.querySelector<HTMLElement>('[data-slot="chart-plot"]')!;
+    expect(await hoverCircleColors(plot)).toEqual(['var(--color-price)']);
+    expect(plot.style.getPropertyValue('--vis-crosshair-line-stroke-color')).toBe('transparent');
   });
 });

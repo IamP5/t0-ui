@@ -32,6 +32,15 @@ const bars = (card: HTMLElement) =>
     path.style.fill.startsWith('var(--color-'),
   );
 
+// The Crosshair draws its circles on a mousemove over the chart's svg. d3 reads the pointer
+// against jsdom's empty client rect, so clientX is the x in the plot.
+async function hoverCircleColors(plot: HTMLElement) {
+  plot.querySelector('svg')!.dispatchEvent(new MouseEvent('mousemove', { clientX: 200, clientY: 100 }));
+  let circles: SVGCircleElement[] = [];
+  await waitFor(() => expect((circles = [...plot.querySelectorAll<SVGCircleElement>('svg circle')])).not.toEqual([]));
+  return circles.map((circle) => circle.style.fill);
+}
+
 const numbers = (card: HTMLElement, command: RegExp) =>
   bars(card).flatMap((path) =>
     [...(path.getAttribute('d') ?? '').matchAll(command)].map((match) => Math.abs(Number(match[1]))),
@@ -117,5 +126,16 @@ describe('DividendIncome', () => {
     // The bars grow from nothing, and a bar with no height has no corner to round in either style.
     await waitFor(() => expect(Math.max(...sideLengths(square))).toBeGreaterThan(1));
     expect(Math.max(...cornerRadii(square))).toBe(0);
+  });
+
+  it('paints the hover circles in the series colors and draws no hover line, as shadcn sets cursor={false}', async () => {
+    const card = await render();
+    await waitFor(() => expect(bars(card).length).toBeGreaterThan(0));
+    const plot = card.querySelector<HTMLElement>('[data-slot="chart-plot"]')!;
+    expect(await hoverCircleColors(plot)).toEqual(['var(--color-value)']);
+    const plots = [...card.querySelectorAll<HTMLElement>('[data-slot="chart-plot"]')];
+    expect(plots.map((each) => each.style.getPropertyValue('--vis-crosshair-line-stroke-color'))).toEqual(
+      plots.map(() => 'transparent'),
+    );
   });
 });

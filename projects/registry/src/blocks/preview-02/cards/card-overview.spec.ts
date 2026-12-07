@@ -23,6 +23,15 @@ async function render() {
 
 afterEach(() => fixture.destroy());
 
+// The Crosshair draws its circles on a mousemove over the chart's svg. d3 reads the pointer
+// against jsdom's empty client rect, so clientX is the x in the plot.
+async function hoverCircleColors(plot: HTMLElement) {
+  plot.querySelector('svg')!.dispatchEvent(new MouseEvent('mousemove', { clientX: 200, clientY: 100 }));
+  let circles: SVGCircleElement[] = [];
+  await waitFor(() => expect((circles = [...plot.querySelectorAll<SVGCircleElement>('svg circle')])).not.toEqual([]));
+  return circles.map((circle) => circle.style.fill);
+}
+
 const bars = (card: HTMLElement) =>
   [...card.querySelectorAll<SVGPathElement>('[data-slot="chart-plot"] svg path')].filter((path) =>
     path.style.fill.startsWith('var(--color-'),
@@ -88,5 +97,13 @@ describe('CardOverview', () => {
       ['Nov', '45'],
       ['Dec', '80'],
     ]);
+  });
+
+  it('paints the hover circles in the series colors and draws no hover line, as shadcn sets cursor={false}', async () => {
+    const card = await render();
+    await waitFor(() => expect(bars(card)).toHaveLength(12));
+    const plot = card.querySelector<HTMLElement>('[data-slot="chart-plot"]')!;
+    expect(await hoverCircleColors(plot)).toEqual(['var(--color-amount)']);
+    expect(plot.style.getPropertyValue('--vis-crosshair-line-stroke-color')).toBe('transparent');
   });
 });
