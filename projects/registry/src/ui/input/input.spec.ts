@@ -139,16 +139,31 @@ describe('Input', () => {
     },
   );
 
-  it('lets an agent find and fill it by name', async () => {
-    await render(`<label>City <input t0Input /></label>`, { imports: [Input] });
+  it('lets an agent find, fill and clear it by name', async () => {
+    const change = vi.fn();
+    await render(`<label>City <input t0Input (valueChange)="change($event)" /></label>`, {
+      imports: [Input],
+      componentProperties: { change },
+    });
     const entries = agent
       .snapshot()
       .filter((entry) => !entry.offPage && !summaries.includes(entry.component));
     for (const entry of entries) {
       expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy();
     }
-    const result = await agent.act({ steps: [{ ref: 'City', action: 'setValue', args: ['Lisbon'] }] });
-    expect(result.ok, result.error?.message).toBe(true);
-    expect(screen.getByRole('textbox', { name: 'City' })).toHaveValue('Lisbon');
+    const city = entries.find((entry) => entry.label === 'City');
+    expect(city, 'City is missing from the snapshot').toMatchObject({ component: 'input' });
+    expect(city?.actions).toEqual(expect.arrayContaining(['setValue', 'clear']));
+    const box = screen.getByRole('textbox', { name: 'City' });
+
+    const filled = await agent.act({ steps: [{ ref: 'City', action: 'setValue', args: ['Lisbon'] }] });
+    expect(filled.ok, filled.error?.message).toBe(true);
+    expect(box).toHaveValue('Lisbon');
+    expect(change).toHaveBeenLastCalledWith('Lisbon');
+
+    const cleared = await agent.act({ steps: [{ ref: 'City', action: 'clear' }] });
+    expect(cleared.ok, cleared.error?.message).toBe(true);
+    expect(box).toHaveValue('');
+    expect(change).toHaveBeenLastCalledWith('');
   });
 });

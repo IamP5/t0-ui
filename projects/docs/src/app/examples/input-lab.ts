@@ -10,7 +10,12 @@ import { Input } from '@/components/ui/input/input';
       <input t0Input aria-label="Empty" placeholder="Placeholder" />
       <input t0Input aria-label="Filled" defaultValue="Ada Lovelace" />
       <input t0Input aria-label="Disabled" defaultValue="Disabled" disabled />
+      <input t0Input aria-label="Read only" defaultValue="Read only" readOnly />
+      <input t0Input aria-label="Required" placeholder="Required" required />
       <input t0Input aria-label="File" type="file" />
+      <input t0Input aria-label="Password" type="password" defaultValue="secret" />
+      <input t0Input aria-label="Search" type="search" placeholder="Search" />
+      <input t0Input aria-label="Number" type="number" placeholder="0" />
       <div t0Field [invalid]="true">
         <label t0FieldLabel>Invalid</label>
         <input t0Input defaultValue="not an email" />
