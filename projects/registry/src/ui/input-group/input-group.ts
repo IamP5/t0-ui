@@ -5,15 +5,10 @@ import { Textarea as TextareaPrimitive } from '@ui-sdk/angular/textarea';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
 import { buttonVariants, type ButtonVariant } from '@/components/ui/button/button';
+import { inputClasses } from '@/components/ui/input/input';
+import { textareaClasses } from '@/components/ui/textarea/textarea';
 import { FormTouch } from '@/lib/form-touch';
 import { cn } from '@/lib/utils';
-
-// The class lists of `t0Input` and `t0Textarea`, which keep theirs inside the part. The spec fails
-// when either copy drifts from the part it copies.
-const INPUT_CLASSES =
-  'h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors duration-motion-effects ease-motion-effects outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40';
-const TEXTAREA_CLASSES =
-  'flex field-sizing-content min-h-16 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-base transition-colors duration-motion-effects ease-motion-effects outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40';
 
 // ui-sdk's group focuses its field when its text or an icon is pressed, and sets `data-filled`,
 // `data-disabled` and `data-readonly` from the field inside it.
@@ -155,7 +150,7 @@ export class InputGroupInput {
 
   protected readonly classes = computed(() =>
     cn(
-      INPUT_CLASSES,
+      inputClasses,
       'flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent',
       this.userClass(),
     ),
@@ -192,7 +187,7 @@ export class InputGroupTextarea {
 
   protected readonly classes = computed(() =>
     cn(
-      TEXTAREA_CLASSES,
+      textareaClasses,
       'flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent',
       this.userClass(),
     ),
