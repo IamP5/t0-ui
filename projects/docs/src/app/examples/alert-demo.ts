@@ -7,14 +7,14 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert/alert
   imports: [Alert, AlertDescription, AlertTitle, LucideCircleCheck, LucideInfo],
   template: `
     <div class="grid w-full max-w-md items-start gap-4">
-      <div t0Alert role="alert">
+      <div t0Alert>
         <svg lucideCircleCheck />
         <div t0AlertTitle>Payment successful</div>
         <div t0AlertDescription>
           Your payment of $29.99 has been processed. A receipt has been sent to your email address.
         </div>
       </div>
-      <div t0Alert role="alert">
+      <div t0Alert>
         <svg lucideInfo />
         <div t0AlertTitle>New feature available</div>
         <div t0AlertDescription>

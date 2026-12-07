@@ -22,7 +22,7 @@ export type AlertVariant = NonNullable<AlertVariants['variant']>;
 
 @Directive({
   selector: '[t0Alert]',
-  host: { 'data-slot': 'alert', '[class]': 'classes()' },
+  host: { 'data-slot': 'alert', role: 'alert', '[class]': 'classes()' },
 })
 export class Alert {
   readonly variant = input<AlertVariant>('default');

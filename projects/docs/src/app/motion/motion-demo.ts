@@ -15,6 +15,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion/accordion';
 import { Button } from '@/components/ui/button/button';
+import { cn } from '@/lib/utils';
 
 type DemoKind = 'presence' | 'collapse' | 'press' | 'indicator' | 'stagger' | 'enter' | 'leave';
 
@@ -25,16 +26,35 @@ interface Demo {
   readonly note: string;
 }
 
-const presence = (extra: string, note: string): Demo => ({
+/** The utilities on the element a presence demo animates, whole, so K2 reads every class. */
+const PRESENCE_CLASSES = {
+  'motion-presence': 'motion-presence motion-fade motion-zoom',
+  'motion-fade': 'motion-presence motion-fade',
+  'motion-zoom': 'motion-presence motion-zoom',
+  'motion-slide': 'motion-presence motion-slide',
+  'motion-slide-from-top': 'motion-presence motion-slide motion-slide-from-top',
+  'motion-slide-from-bottom': 'motion-presence motion-slide motion-slide-from-bottom',
+  'motion-slide-from-left': 'motion-presence motion-slide motion-slide-from-left',
+  'motion-slide-from-right': 'motion-presence motion-slide motion-slide-from-right',
+  'motion-slide-from-start': 'motion-presence motion-slide motion-slide-from-start',
+  'motion-slide-from-end': 'motion-presence motion-slide motion-slide-from-end',
+  'motion-blur': 'motion-presence motion-blur',
+  'motion-effects': 'motion-effects',
+} satisfies Partial<Record<MotionUtility, string>>;
+type PresenceUtility = keyof typeof PRESENCE_CLASSES;
+
+const isPresence = (name: MotionUtility): name is PresenceUtility => name in PRESENCE_CLASSES;
+
+const presence = (utility: PresenceUtility, note: string): Demo => ({
   kind: 'presence',
-  classes: `motion-presence ${extra}`,
+  classes: PRESENCE_CLASSES[utility],
   note,
 });
 
 /** One entry per utility, so a new utility fails the build until it has a demo. */
 export const DEMOS: Readonly<Record<MotionUtility, Demo>> = {
   'motion-presence': presence(
-    'motion-fade motion-zoom',
+    'motion-presence',
     'The enter and exit driver. Shown here with fade and zoom.',
   ),
   'motion-fade': presence('motion-fade', 'Opacity from --motion-fade-from.'),
@@ -46,36 +66,29 @@ export const DEMOS: Readonly<Record<MotionUtility, Demo>> = {
     'motion-slide',
     'Moves by --motion-slide-distance, away from data-side.',
   ),
-  'motion-slide-from-top': presence(
-    'motion-slide motion-slide-from-top',
-    'A fixed direction: from above.',
-  ),
+  'motion-slide-from-top': presence('motion-slide-from-top', 'A fixed direction: from above.'),
   'motion-slide-from-bottom': presence(
-    'motion-slide motion-slide-from-bottom',
+    'motion-slide-from-bottom',
     'A fixed direction: from below.',
   ),
-  'motion-slide-from-left': presence(
-    'motion-slide motion-slide-from-left',
-    'A fixed direction: from the left.',
-  ),
+  'motion-slide-from-left': presence('motion-slide-from-left', 'A fixed direction: from the left.'),
   'motion-slide-from-right': presence(
-    'motion-slide motion-slide-from-right',
+    'motion-slide-from-right',
     'A fixed direction: from the right.',
   ),
   'motion-slide-from-start': presence(
-    'motion-slide motion-slide-from-start',
+    'motion-slide-from-start',
     'From the reading start. Flips in right to left.',
   ),
   'motion-slide-from-end': presence(
-    'motion-slide motion-slide-from-end',
+    'motion-slide-from-end',
     'From the reading end. Flips in right to left.',
   ),
   'motion-blur': presence('motion-blur', 'Blur from --motion-blur-from. Composes with the others.'),
-  'motion-effects': {
-    kind: 'presence',
-    classes: 'motion-effects',
-    note: 'Opacity and color on effects timing, with no spring. For backdrops and tooltips.',
-  },
+  'motion-effects': presence(
+    'motion-effects',
+    'Opacity and color on effects timing, with no spring. For backdrops and tooltips.',
+  ),
   'motion-collapse': {
     kind: 'collapse',
     classes: 'motion-collapse',
@@ -215,11 +228,7 @@ const isUtility = (name: string): name is MotionUtility => name in motionUtiliti
       <div class="grid h-28 place-items-center overflow-hidden rounded-lg bg-muted/50 px-3">
         @switch (demo().kind) {
           @case ('presence') {
-            <div
-              #target
-              [class]="demo().classes + ' size-12 rounded-lg bg-primary'"
-              [style]="style()"
-            ></div>
+            <div #target [class]="targetClasses()" [style]="style()"></div>
           }
           @case ('collapse') {
             <div
@@ -335,6 +344,10 @@ export class MotionDemo {
   readonly utility = input.required<MotionUtility>();
   protected readonly demo = computed(() => DEMOS[this.utility()]);
   protected readonly headingId = computed(() => `demo-${this.utility()}`);
+  protected readonly targetClasses = computed(() => {
+    const utility = this.utility();
+    return cn(isPresence(utility) && PRESENCE_CLASSES[utility], 'size-12 rounded-lg bg-primary');
+  });
   /** Every per-instance variable the utilities on the demo element read. */
   protected readonly knobs = computed(() => [
     ...new Set(

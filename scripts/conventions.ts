@@ -36,7 +36,7 @@ export const RULES = {
   selector:
     'Selectors are attribute selectors with the t0 prefix, such as `button[t0Button]`, and the attribute is `t0` plus the class name. Class names carry no prefix.',
   'part-name':
-    'Name a part after the ui-sdk part it wraps (TabsTab, AccordionPanel, Menu), not after shadcn (TabsTrigger, AccordionContent, DropdownMenu). The names then match the ui-sdk docs and the data-slot in the page. Decided by the project owner on 2026-12-06.',
+    'Name a part after the ui-sdk part it wraps (TabsTab, AccordionPanel, Menu), not after shadcn (TabsTrigger, AccordionContent, DropdownMenu). The names then match the ui-sdk docs and the data-slot in the page. A second part over the same ui-sdk part picks its own name once a part named after it exists in the registry. Decided by the project owner on 2026-12-06.',
   'primitive-alias':
     "Import a ui-sdk class under an alias, `import { Button as ButtonPrimitive } from '@ui-sdk/angular/button'`, so the t0 class can take the plain name.",
   'one-primitive':
@@ -48,7 +48,7 @@ export const RULES = {
   'signal-api':
     'Use signal inputs and outputs. Forward the `value` or `checked` input and its `Change` output from ui-sdk; do not add model(), a decorator input, or a ControlValueAccessor. `[formField]` binds the forwarded pair with no adapter.',
   'behavior-is-ui-sdk':
-    'Roles and keyboard handling come from the ui-sdk directive. Compose it with hostDirectives or use it in the template.',
+    'Roles and keyboard handling come from the ui-sdk directive. Compose it with hostDirectives or use it in the template. The one exception is a static host `role` of `alert` or `status` on a part that hosts no ui-sdk directive: ui-sdk ships no part for a static alert or a status region.',
   'popup-content':
     "A popup content part exposes `state` and provides POPUP_CONTENT from '@/lib/popup' with useExisting, so `*t0PopupLazy` inside it can render on first open. Tooltip content is the exception: it names its trigger, so it is always mounted.",
   'trigger-style':
@@ -336,22 +336,47 @@ const BANNED_CORE = ['Input', 'Output', 'EventEmitter', 'HostBinding', 'HostList
 const BANNED_FORMS = ['ControlValueAccessor', 'NG_VALUE_ACCESSOR'];
 const KEY_EVENT = /^\((window:|document:)?key(down|up|press)/;
 const TEMPLATE_BEHAVIOR = /\srole=|\[attr\.role\]|\(key(down|up|press)/;
+/** Live-region roles of plain markup, as shadcn's Alert and Spinner set them. ui-sdk has no part for either. */
+const STATIC_ROLE = /^(['"`])(alert|status)\1$/;
+
+const primitiveKey = (ref: ImportRef) => `${ref.module}#${ref.imported}`;
+
+/**
+ * The ui-sdk directives that have a t0 part named after them in `files`, as `module#name`. A part
+ * counts only when it hosts the directive whose name it takes.
+ */
+export function namedPrimitives(files: readonly SourceText[]): ReadonlySet<string> {
+  const named = new Set<string>();
+  for (const file of files) {
+    const { imports, parts } = parse(file);
+    for (const part of parts) {
+      for (const directive of part.hostDirectives) {
+        const ref = imports.get(directive.local);
+        if (ref?.module.startsWith(UI_SDK) && ref.imported === part.name) named.add(primitiveKey(ref));
+      }
+    }
+  }
+  return named;
+}
 
 /**
  * Checks one non-spec file under `projects/registry/src`. `legacyPartNames` are the parts named
  * before the part-name rule, from `legacyPartNames` in the component's meta.json. Renaming one
- * changes a selector users already write.
+ * changes a selector users already write. `namedElsewhere` is `namedPrimitives` of the other
+ * registry items.
  */
 export function checkRegistrySource(
   file: SourceText,
   primitives: PrimitiveLookup,
   legacyPartNames: readonly string[] = [],
+  namedElsewhere: ReadonlySet<string> = new Set(),
 ): Violation[] {
   const violations: Violation[] = [];
   const report = (rule: RuleId, detail: string) =>
     violations.push({ file: file.path, rule, message: `${detail}. ${RULES[rule]}` });
   const { source, imports, constants, exported, exportedTypes, parts } = parse(file);
   const isComponentFile = file.path.startsWith(`${UI_DIR}/`);
+  const namedHere = namedPrimitives([file]);
 
   const primitiveOf = (local: string) => {
     const ref = imports.get(local);
@@ -415,9 +440,10 @@ export function checkRegistrySource(
         report('forward-all', `${ref.imported} from ${ref.module} has no directive declaration to check ${part.name} against`);
         continue;
       }
-      // A second t0 part over one ui-sdk part (MenuSubContent over MenuContent) picks its own name.
+      // A second t0 part over one ui-sdk part picks its own name: MenuSubContent over MenuContent
+      // in one file, BadgeLink in badge over the Button that ui/button names.
       const named = part.name === ref.imported || legacyPartNames.includes(part.name);
-      if (!named && !parts.some((other) => other.name === ref.imported)) {
+      if (!named && !namedHere.has(primitiveKey(ref)) && !namedElsewhere.has(primitiveKey(ref))) {
         report('part-name', `${part.name} wraps ${ref.imported}`);
       }
       // An input named like the directive is the argument of its `*` form, which t0 parts do not use.
@@ -456,7 +482,8 @@ export function checkRegistrySource(
     }
     for (const key of part.host.keys()) {
       if (key === 'class' || key.startsWith('[class.')) report('class-binding', `${part.name} binds host "${key}"`);
-      if (key === 'role' || key === '[attr.role]' || KEY_EVENT.test(key)) {
+      const staticRole = key === 'role' && hosted.length === 0 && STATIC_ROLE.test(part.host.get(key)!);
+      if ((key === 'role' && !staticRole) || key === '[attr.role]' || KEY_EVENT.test(key)) {
         report('behavior-is-ui-sdk', `${part.name} binds host "${key}"`);
       }
     }
@@ -641,6 +668,10 @@ export function checkRepo(root: string, only?: string): Violation[] {
     throw new Error(`T0_ONLY names "${only}", and ${UI_DIR}/${only} does not exist.`);
   }
 
+  // Read for every component even under `only`: a part may take its own name over a ui-sdk part
+  // that another item names.
+  const named = namedPrimitives(names.flatMap((name) => walk(root, `${UI_DIR}/${name}`).filter(isSource).map(read)));
+
   for (const name of only === undefined ? names : [only]) {
     const files = readdirSync(join(root, UI_DIR, name));
     const stray = files.filter((file) => file.includes('.component.'));
@@ -674,13 +705,13 @@ export function checkRepo(root: string, only?: string): Violation[] {
     const meta = readIfThere(`${UI_DIR}/${name}/${name}.meta.json`);
     const legacy = meta ? ((JSON.parse(meta) as { legacyPartNames?: string[] }).legacyPartNames ?? []) : [];
     for (const path of walk(root, `${UI_DIR}/${name}`).filter(isSource)) {
-      violations.push(...checkRegistrySource(read(path), primitives, legacy));
+      violations.push(...checkRegistrySource(read(path), primitives, legacy, named));
     }
   }
   if (only !== undefined) return violations;
 
   for (const path of walk(root, LIB_DIR).filter(isSource)) {
-    violations.push(...checkRegistrySource(read(path), primitives));
+    violations.push(...checkRegistrySource(read(path), primitives, [], named));
   }
   for (const path of walk(root, 'packages/theme').filter((file) => file.endsWith('.ts'))) {
     violations.push(...checkThemeSource(read(path)));

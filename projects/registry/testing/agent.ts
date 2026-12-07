@@ -139,8 +139,21 @@ export interface AgentReadyMeta {
   readonly summary: string;
   /** Failures the rule found. A passing test has them only when each is recorded. */
   readonly failures?: readonly string[];
-  /** The ui-sdk parts of the demo, for the check that a component's own parts reached the bridge. */
+  /**
+   * The ui-sdk parts of the demo and of the lab, for the check that a component's own parts reached
+   * the bridge. Named for the demo because scripts/verify.ts reads this key.
+   */
   readonly demoParts?: readonly BoundPart[];
+}
+
+/**
+ * The parts check 4 reads: those of the demo, then those only the lab renders. A component whose
+ * shadcn demo has no interactive part, such as a badge with no link, shows it to an agent in its lab.
+ */
+export function shownParts(demo: Pick<AgentReady, 'parts'>, lab?: Pick<AgentReady, 'parts'>): BoundPart[] {
+  const shown = new Map<string, BoundPart>();
+  for (const part of [...demo.parts, ...(lab?.parts ?? [])]) shown.set(`${part.attribute} ${part.kind}`, part);
+  return [...shown.values()];
 }
 
 const sameWords =(a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'base' }) === 0;
@@ -154,7 +167,7 @@ const sameWords =(a: string, b: string) => a.localeCompare(b, undefined, { sensi
  * 3. Every native interactive element is a ui-sdk part, or sits in a region hidden from agents.
  *
  * It also lists the t0 attributes on ui-sdk parts with the entry kind each belongs to, so the
- * caller can tell whether a component's own parts reached the bridge.
+ * caller can tell whether a component's own parts reached the bridge in the demo or the lab.
  */
 export async function checkAgentReady(bridge: ProbeBridge, fixture: ComponentFixture<unknown>, where: string): Promise<AgentReady> {
   const root = fixture.nativeElement as HTMLElement;

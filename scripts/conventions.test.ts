@@ -9,6 +9,7 @@ import {
   agentTestGaps,
   checkRegistrySource,
   checkRepo,
+  namedPrimitives,
   primitiveLookup,
   tailwindToken,
   type PrimitiveApi,
@@ -163,6 +164,81 @@ describe('checkRegistrySource', () => {
       checkRegistrySource({ path: 'projects/registry/src/ui/dialog/dialog.ts', text: renamed }, lookup, legacy).map((v) => v.rule);
     expect(check([])).toContain('part-name');
     expect(check(['DialogOpener'])).not.toContain('part-name');
+  });
+
+  describe('a second part over a ui-sdk part that another registry item names', () => {
+    const path = 'projects/registry/src/ui/sheet/sheet.ts';
+    const opener = (module: string) => `
+import { DialogTrigger as DialogTriggerPrimitive } from '${module}';
+import { ButtonStyle } from '@/components/ui/button/button';
+@Directive({
+  selector: '[t0SheetOpener]',
+  hostDirectives: [
+    { directive: DialogTriggerPrimitive, inputs: ['disabled'] },
+    { directive: ButtonStyle, inputs: ['variant', 'size', 'class'] },
+  ],
+})
+export class SheetOpener {}
+`;
+    const elsewhere = namedPrimitives([{ path: 'projects/registry/src/ui/dialog/dialog.ts', text: VALID }]);
+    const check = (text: string, named: ReadonlySet<string>) =>
+      checkRegistrySource({ path, text }, lookup, [], named).map((violation) => violation.rule);
+
+    it('reads the ui-sdk parts an item names from the parts that host them', () => {
+      expect([...elsewhere].sort()).toEqual([
+        '@ui-sdk/angular/dialog#DialogContent',
+        '@ui-sdk/angular/dialog#DialogTrigger',
+        '@ui-sdk/angular/switch#Switch',
+        '@ui-sdk/angular/tooltip#TooltipTrigger',
+      ]);
+    });
+
+    it('lets the part pick its own name', () => {
+      expect(check(opener('@ui-sdk/angular/dialog'), elsewhere)).toEqual([]);
+    });
+
+    it('flags it when no item names the ui-sdk part', () => {
+      expect(check(opener('@ui-sdk/angular/dialog'), new Set())).toEqual(['part-name']);
+      const others = new Set([...elsewhere].filter((key) => !key.endsWith('#DialogTrigger')));
+      expect(check(opener('@ui-sdk/angular/dialog'), others)).toEqual(['part-name']);
+    });
+
+    it('flags it when the part of that name elsewhere hosts another ui-sdk part', () => {
+      const impostor = VALID.replace('{ directive: DialogTriggerPrimitive, inputs: [\'disabled\'] },', '');
+      const named = namedPrimitives([{ path: 'projects/registry/src/ui/dialog/dialog.ts', text: impostor }]);
+      expect(impostor).not.toBe(VALID);
+      expect(check(opener('@ui-sdk/angular/dialog'), named)).toEqual(['part-name']);
+      expect(check(opener('@ui-sdk/angular/drawer'), elsewhere)).toEqual(['part-name']);
+    });
+  });
+
+  describe('a role on the host of a part that hosts no ui-sdk directive', () => {
+    const plain = (host: string, hostDirectives = '') => `
+import { DialogTrigger as DialogTriggerPrimitive } from '@ui-sdk/angular/dialog';
+@Directive({ selector: '[t0DialogTrigger]', host: { ${host} }, ${hostDirectives} })
+export class DialogTrigger {}
+`;
+
+    it.each(['alert', 'status'])('allows a static %s', (role) => {
+      expect(rulesFor(plain(`role: '${role}'`))).toEqual([]);
+      expect(rulesFor(plain(`'role': "${role}"`))).toEqual([]);
+    });
+
+    it.each([
+      ['any other role', `role: 'dialog'`],
+      ['a role that holds alert or status in a longer name', `role: 'alertdialog'`],
+      ['a bound role', `'[attr.role]': "'status'"`],
+      ['a role read from a const', `role: STATUS`],
+      ['a key handler beside an allowed role', `role: 'status', '(keydown.enter)': 'go()'`],
+    ])('flags %s', (_what, host) => {
+      expect(rulesFor(plain(host))).toEqual(['behavior-is-ui-sdk']);
+    });
+
+    it('flags alert and status on a part that hosts a ui-sdk directive', () => {
+      const hosting = `hostDirectives: [{ directive: DialogTriggerPrimitive, inputs: ['disabled'] }], `;
+      expect(rulesFor(plain(`role: 'status', '[class]': 'classes()'`, hosting))).toContain('behavior-is-ui-sdk');
+      expect(rulesFor(plain(`role: 'alert', '[class]': 'classes()'`, hosting))).toContain('behavior-is-ui-sdk');
+    });
   });
 
   it('allows text-destructive where a more specific variant swaps it on the tint', () => {

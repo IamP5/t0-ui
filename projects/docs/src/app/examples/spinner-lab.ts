@@ -9,15 +9,15 @@ import { Spinner } from '@/components/ui/spinner/spinner';
   template: `
     <div class="flex flex-col items-start gap-6">
       <div class="flex items-center gap-6">
-        <svg t0Spinner role="status" aria-label="Loading, 12 pixels" class="size-3" />
-        <svg t0Spinner role="status" aria-label="Loading, 16 pixels" />
-        <svg t0Spinner role="status" aria-label="Loading, 24 pixels" class="size-6" />
-        <svg t0Spinner role="status" aria-label="Loading, 32 pixels" class="size-8" />
+        <svg t0Spinner aria-label="Loading, 12 pixels" class="size-3" />
+        <svg t0Spinner aria-label="Loading, 16 pixels" />
+        <svg t0Spinner aria-label="Loading, 24 pixels" class="size-6" />
+        <svg t0Spinner aria-label="Loading, 32 pixels" class="size-8" />
       </div>
       <div class="flex items-center gap-6">
-        <svg t0Spinner role="status" aria-label="Loading, muted" class="size-6 text-muted-foreground" />
-        <svg t0Spinner role="status" aria-label="Loading, destructive" class="size-6 text-destructive" />
-        <svg t0Spinner role="status" aria-label="Loading, thin stroke" class="size-6" strokeWidth="1" />
+        <svg t0Spinner aria-label="Loading, muted" class="size-6 text-muted-foreground" />
+        <svg t0Spinner aria-label="Loading, destructive" class="size-6 text-destructive" />
+        <svg t0Spinner aria-label="Loading, thin stroke" class="size-6" strokeWidth="1" />
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button t0Button disabled size="sm" type="button">

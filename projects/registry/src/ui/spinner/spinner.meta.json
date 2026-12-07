@@ -1,12 +1,4 @@
 {
   "title": "Spinner",
-  "description": "A turning icon that says something is loading.",
-  "defaultDifferences": [
-    {
-      "input": "role",
-      "shadcn": "status",
-      "t0": "not set",
-      "reason": "A t0 part binds no role on its host, as with `t0Alert`. Write `role=\"status\"` on the element so a screen reader announces the spinner"
-    }
-  ]
+  "description": "A turning icon that says something is loading."
 }

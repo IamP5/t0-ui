@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
   template: lucideIconTemplate,
   host: {
     'data-slot': 'spinner',
+    role: 'status',
     'aria-label': 'Loading',
     '[class]': 'classes()',
   },

@@ -12,7 +12,7 @@ const agent = createAgent();
 @Component({
   imports: [...imports, Button],
   template: `
-    <div t0Alert role="alert">
+    <div t0Alert>
       <div t0AlertTitle>Dark mode is here</div>
       <div t0AlertDescription>Dark mode is {{ enabled() ? 'on' : 'off' }}.</div>
       <div t0AlertAction>
@@ -56,8 +56,8 @@ describe('Alert', () => {
     expect(alert).not.toHaveClass('text-card-foreground');
   });
 
-  it('keeps a role the app writes, so an alert that appears later is announced', async () => {
-    await render(`<div t0Alert role="alert"><div t0AlertTitle>Connection lost</div></div>`, { imports });
+  it('has the alert role, so an alert that appears later is announced', async () => {
+    await render(`<div t0Alert><div t0AlertTitle>Connection lost</div></div>`, { imports });
     expect(screen.getByRole('alert')).toHaveTextContent('Connection lost');
   });
 

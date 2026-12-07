@@ -8,7 +8,7 @@ import { TestBed } from '@angular/core/testing';
 import { Field, FieldControl } from '@ui-sdk/angular/field';
 import { Button } from '@/components/ui/button/button';
 import { Input } from '@/components/ui/input/input';
-import { checkAgentReady, probeBridge, type AgentReady, type AgentReadyMeta } from '../../../../registry/testing/agent';
+import { checkAgentReady, probeBridge, shownParts, type AgentReady, type AgentReadyMeta } from '../../../../registry/testing/agent';
 import { RECORDED } from '../../../../../verification/agent-ready/recorded';
 import { componentNames, examples } from './index';
 
@@ -52,7 +52,7 @@ describe('K5 agent-ready', () => {
           ? `${failures.length} failed.`
           : 'Every entry has a name that means it alone, and every native interactive element is a ui-sdk part.'),
       failures,
-      demoParts: demo.parts,
+      demoParts: shownParts(demo, lab),
     });
 
     const found = failures.filter((failure) => !recorded.includes(failure));
@@ -103,6 +103,26 @@ const BREAKS: readonly (readonly [what: string, fixture: Type<unknown>, expected
     /^page: <input> "Email" is a plain input.*FieldControl alone/,
   ],
 ];
+
+// Check 4 passes when one of these has an entry kind. scripts/verify.ts judges that from the meta.
+describe('K5 parts that reach the bridge', () => {
+  const Plain = broken(`<span>New</span>`, []);
+  const Linked = broken(`<a t0Button href="/docs">Open docs</a>`);
+  const button = { attribute: 't0button', kind: 'button' };
+
+  it('counts a part that only the lab renders', async () => {
+    expect(shownParts(await run(Plain, 'demo'), await run(Linked, 'lab'))).toEqual([button]);
+  });
+
+  it('counts a part once when the demo and the lab both render it', async () => {
+    expect(shownParts(await run(Linked, 'demo'), await run(Linked, 'lab'))).toEqual([button]);
+  });
+
+  it('finds none when neither the demo nor the lab renders a part, so check 4 still fails', async () => {
+    expect(shownParts(await run(Plain, 'demo'), await run(Plain, 'lab'))).toEqual([]);
+    expect(shownParts(await run(Plain, 'demo'))).toEqual([]);
+  });
+});
 
 describe('K5 fail proofs', () => {
   it('holds on a sound page, so each proof fails for its break alone', async () => {
