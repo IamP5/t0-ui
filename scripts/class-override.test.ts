@@ -8,12 +8,12 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import { override } from '../projects/registry/src/lib/utils';
 import { variantsOf } from '../verification/class-fidelity/house';
-import { ACCEPTED } from '../verification/class-override/accepted';
+import { ACCEPTED, OVER_REACT } from '../verification/class-override/accepted';
 import { line, matchesHost, selectorOf, settle, specificity, type Conflict } from '../verification/class-override/find';
 import { orderLine } from '../verification/class-override/order';
 import { extract, type Read } from '../verification/class-tokens/extract';
 import { docsSheet, type Sheet } from '../verification/class-tokens/stylesheet';
-import { CONSUMERS, disk, inlineOracle, MERGE, search, searchOrder } from './class-override';
+import { CONSUMERS, disk, inlineOracle, KINDS, MERGE, search, searchOrder } from './class-override';
 import { rewrite } from './codemod-override';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -46,6 +46,12 @@ describe('the repo', () => {
     expect(stale, 'each row of accepted.ts accepts a conflict that is there').toEqual([]);
     expect(found.uses).toBeGreaterThan(500);
     expect(found.compared).toBeGreaterThan(1000);
+  }, 120_000);
+
+  it('drops a token React keeps only where the state of the token does not occur', () => {
+    const { open, stale } = settle(search(sheet, disk, MERGE, inline).overReact, OVER_REACT, KINDS);
+    expect(open.map(line)).toEqual([]);
+    expect(stale, 'each row of OVER_REACT accepts a difference that is there').toEqual([]);
   }, 120_000);
 
   it('has no part whose own classes resolve in another order than shadcn`s stylesheet', () => {
@@ -86,6 +92,13 @@ describe('a planted break', () => {
   it('a consumer`s class that sets one side of what a class of the part sets', () => {
     const read = planted('projects/docs/src/app/examples/sidebar-demo.ts', (text) => text.replace('<span t0Avatar class="size-8 rounded-lg">', '<span t0Avatar class="h-8 w-8 rounded-lg">'));
     expect(kinds(open(read), 'projects/docs/src/app/examples/sidebar-demo.ts', 'h-8')).toEqual(['partial data-[size=lg]:size-10', 'partial data-[size=sm]:size-6']);
+  }, 120_000);
+
+  it('a consumer`s class that override() lets win over a token shadcn writes in its .tsx', () => {
+    const CARD = 'projects/registry/src/blocks/preview/cards/codespaces-card.ts';
+    const read = planted(CARD, (text) => text.replaceAll('w-auto!', 'w-auto'));
+    const { open } = settle(search(sheet, read, MERGE, inline).overReact, OVER_REACT, KINDS);
+    expect([...new Set(kinds(open, CARD, 'w-auto'))]).toEqual(['nested data-[orientation=horizontal]:w-full', 'nested data-[orientation=vertical]:w-px']);
   }, 120_000);
 
   it('a part that writes the token of the earlier of two rules of shadcn`s', () => {
