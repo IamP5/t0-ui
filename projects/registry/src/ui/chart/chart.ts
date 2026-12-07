@@ -19,7 +19,9 @@ import {
   type ComponentRef,
 } from '@angular/core';
 import { LucideDynamicIcon, type LucideIconInput } from '@lucide/angular';
+import { Crosshair } from '@unovis/ts/components/crosshair';
 import { Tooltip } from '@unovis/ts/components/tooltip';
+import type { TooltipConfigInterface } from '@unovis/ts/components/tooltip/config';
 import type { ClassValue } from 'clsx';
 import { cn } from '@/lib/utils';
 
@@ -179,7 +181,7 @@ export class ChartPlot {
         [class]="plotClasses"
         [style.--vis-crosshair-line-stroke-color]="cursor() ? null : 'transparent'"
       >
-        <div #canvas class="min-w-0 flex-1"></div>
+        <div #canvas class="absolute inset-0"></div>
       </div>
     }
     <ng-content />
@@ -203,7 +205,7 @@ export class ChartContainer {
   );
 
   protected readonly plotClasses =
-    'flex min-h-0 flex-1 text-muted-foreground h-full [--vis-font-family:var(--font-sans)] [--vis-axis-tick-label-color:currentColor] [--vis-axis-tick-label-weight:400] [--vis-axis-label-color:currentColor] [--vis-axis-tick-color:var(--border)] [--vis-axis-grid-color:color-mix(in_oklab,var(--border)_50%,transparent)] [--vis-crosshair-line-stroke-color:var(--border)] [--vis-crosshair-circle-stroke-color:transparent] [--vis-plotline-color:var(--border)] [--vis-plotline-label-color:currentColor] [--vis-donut-segment-stroke-color:transparent] [--vis-donut-background-color:var(--muted)] [--vis-donut-central-label-text-color:var(--foreground)] [--vis-donut-central-sub-label-text-color:currentColor] [--vis-radial-bar-background-color:var(--muted)] [--vis-radial-bar-central-label-text-color:var(--foreground)] [--vis-radial-bar-central-sub-label-text-color:currentColor] [--vis-tooltip-background-color:transparent] [--vis-tooltip-border-color:transparent] [--vis-tooltip-box-shadow:none] [--vis-tooltip-padding:0] [--vis-tooltip-text-color:var(--foreground)]';
+    'flex min-h-0 flex-1 text-muted-foreground relative h-full [--vis-font-family:var(--font-sans)] [--vis-axis-tick-label-color:currentColor] [--vis-axis-tick-label-weight:400] [--vis-axis-label-color:currentColor] [--vis-axis-tick-color:var(--border)] [--vis-axis-grid-color:color-mix(in_oklab,var(--border)_50%,transparent)] [--vis-crosshair-line-stroke-color:var(--border)] [--vis-crosshair-circle-stroke-color:transparent] [--vis-plotline-color:var(--border)] [--vis-plotline-label-color:currentColor] [--vis-donut-segment-stroke-color:transparent] [--vis-donut-background-color:var(--muted)] [--vis-donut-central-label-text-color:var(--foreground)] [--vis-donut-central-sub-label-text-color:currentColor] [--vis-radial-bar-background-color:var(--muted)] [--vis-radial-bar-central-label-text-color:var(--foreground)] [--vis-radial-bar-central-sub-label-text-color:currentColor] [--vis-tooltip-background-color:transparent] [--vis-tooltip-border-color:transparent] [--vis-tooltip-box-shadow:none] [--vis-tooltip-padding:0] [--vis-tooltip-text-color:var(--foreground)]';
 
   private readonly canvas = viewChild<ElementRef<HTMLElement>>('canvas');
   private readonly injector = inject(Injector);
@@ -265,8 +267,77 @@ export class ChartContainer {
   }
 }
 
-/** Unovis' Tooltip, as shadcn's `ChartTooltip` is Recharts' own. */
-export const ChartTooltip = Tooltip;
+/**
+ * Unovis' Tooltip, placed as Recharts places shadcn's `ChartTooltip`: below and right of the pointer,
+ * and above or left of it where the drawing has no room on that side.
+ */
+export class ChartTooltip extends Tooltip {
+  constructor(config: TooltipConfigInterface = {}) {
+    // Unovis leaves 4px beside the pointer and 5px under it before the shift. Recharts leaves 10px.
+    super({ horizontalShift: 5, verticalShift: 4, ...config });
+  }
+
+  override place(pos: { x: number; y: number }): void {
+    const room = this.getContainer();
+    const tooltip = this.element;
+    // 10px from the pointer, and the 10px Unovis keeps between a tooltip and the edge of the drawing.
+    const fits = (at: number, size: number, limit: number) => at + size + 20 <= limit;
+    this.config.verticalPlacement = fits(pos.y, tooltip.offsetHeight, room.clientHeight) ? 'bottom' : 'top';
+    this.overrideHorizontalPlacement(fits(pos.x, tooltip.offsetWidth, room.clientWidth) ? 'right' : 'left');
+    super.place(pos);
+  }
+}
+
+/**
+ * Unovis' Crosshair with a `ChartTooltip`. It takes no room at the edges of the drawing, so a line
+ * or an area runs from edge to edge as Recharts draws it.
+ */
+export class ChartCrosshair<Datum> extends Crosshair<Datum> {
+  override createTooltip(): Tooltip {
+    return new ChartTooltip();
+  }
+
+  override get bleed(): { top: number; bottom: number; left: number; right: number } {
+    return { top: 0, bottom: 0, left: 0, right: 0 };
+  }
+}
+
+/**
+ * Recharts' layout for `count` bars: each bar has a `count`th of the width and fills 80% of it.
+ * Give `xDomain` to the container and `groupPadding` to `GroupedBar`. Unovis alone puts the first
+ * and the last bar against the edges and divides the width by one more than `count`.
+ */
+export function chartBands(count: number): { xDomain: [number, number]; groupPadding: number } {
+  return {
+    xDomain: [-0.5, count - 0.5],
+    groupPadding: Math.max(0, 1 - (0.8 * (count + 1)) / count),
+  };
+}
+
+/**
+ * The ticks Recharts gives a y axis: `count` round numbers, the first at or below `min` and the last
+ * at or above `max`. Give the last to `yDomain` and a chart keeps the headroom shadcn's has.
+ */
+export function chartTicks(min: number, max: number, count = 5): number[] {
+  if (!(max > min) || count < 2) return [min];
+  for (let correction = 0; ; correction++) {
+    const rough = (max - min) / (count - 1);
+    const digits = Math.floor(Math.log10(rough)) + 1;
+    const unit = (digits === 1 ? 0.1 : 0.05) * 10 ** digits;
+    // The quotient is rounded first: 0.8 / 0.05 is a hair above 16 in floating point.
+    const step = (Math.ceil(Number((rough / unit).toPrecision(12))) + correction) * unit;
+    const middle = min <= 0 && max >= 0 ? 0 : Math.floor((min + max) / 2 / step) * step;
+    let below = Math.ceil((middle - min) / step);
+    let above = Math.ceil((max - middle) / step);
+    const spare = count - (below + above + 1);
+    if (spare < 0) continue;
+    if (max > 0) above += spare;
+    else below += spare;
+    return Array.from({ length: count }, (_, index) =>
+      Number((middle + (index - below) * step).toPrecision(12)),
+    );
+  }
+}
 
 interface TooltipRow {
   readonly formatted: string | undefined;
