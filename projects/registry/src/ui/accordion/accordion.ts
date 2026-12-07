@@ -8,7 +8,7 @@ import {
   AccordionTrigger as AccordionTriggerPrimitive,
 } from '@ui-sdk/angular/accordion';
 import type { ClassValue } from 'clsx';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 @Directive({
   selector: '[t0Accordion]',
@@ -33,7 +33,7 @@ import { cn } from '@/lib/utils';
 export class Accordion {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('flex w-full flex-col', this.userClass()));
+  protected readonly classes = computed(() => override('flex w-full flex-col', this.userClass()));
 }
 
 @Directive({
@@ -50,7 +50,7 @@ export class Accordion {
 export class AccordionItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('not-last:border-b', this.userClass()));
+  protected readonly classes = computed(() => override('not-last:border-b', this.userClass()));
 }
 
 @Directive({
@@ -61,7 +61,7 @@ export class AccordionItem {
 export class AccordionHeader {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('flex', this.userClass()));
+  protected readonly classes = computed(() => override('flex', this.userClass()));
 }
 
 @Component({
@@ -79,7 +79,7 @@ export class AccordionTrigger {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'group/accordion-trigger relative flex flex-1 items-start justify-between rounded-lg border border-transparent py-2.5 text-left text-sm font-medium transition-all outline-none hover:underline focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:after:border-ring aria-disabled:pointer-events-none aria-disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground',
       this.userClass(),
     ),
@@ -101,7 +101,7 @@ export class AccordionPanel {
   protected readonly classes = 'motion-collapse overflow-hidden text-sm';
 
   protected readonly innerClasses = computed(() =>
-    cn(
+    override(
       'pt-0 pb-2.5 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4',
       this.userClass(),
     ),

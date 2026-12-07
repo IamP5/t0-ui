@@ -30,7 +30,7 @@
 // while a response streams, a turn that fits with room under it (the behavior spec has it, in a
 // taller viewport), rows removed, a second turn, `scrollToMessage` (the behavior spec has it),
 // wheels, touch and the arrow keys a browser scrolls with, right to left.
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
 import { click, explore, press, wait, type Model, type Step } from '../../../testing/explore';
 import { COMMON, type Invariant } from '../../../testing/invariants';
@@ -284,7 +284,7 @@ const buttonParts = ({ direction = 'end', variant = 'secondary', size = 'icon-sm
       inert: '',
       tabindex: '-1',
     },
-    classes: cn(buttonVariants({ variant, size }), JUMP, userClass).split(' '),
+    classes: override(cn(buttonVariants({ variant, size }), JUMP), userClass).split(' '),
     absent: userClass ? ['absolute'] : [],
   },
   { part: 'MessageScrollerButton icon', selector: 'button[data-slot="button"] > svg', attributes: { 'aria-hidden': 'true' } },

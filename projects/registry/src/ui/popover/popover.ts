@@ -11,7 +11,7 @@ import {
 import type { ClassValue } from 'clsx';
 import { ButtonStyle } from '@/components/ui/button/button';
 import { POPUP_CONTENT } from '@/lib/popup';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 @Directive({
   selector: '[t0Popover]',
@@ -96,7 +96,7 @@ export class PopoverContent {
   readonly state = inject(PopoverContentPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'motion-presence motion-fade motion-zoom motion-slide flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden',
       this.userClass(),
     ),
@@ -112,7 +112,7 @@ export class PopoverArrow {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'size-2.5 rotate-45 rounded-[2px] border-foreground/10 bg-popover data-[side=bottom]:-top-[5px] data-[side=bottom]:border-t data-[side=bottom]:border-l data-[side=left]:-right-[5px] data-[side=left]:border-t data-[side=left]:border-r data-[side=right]:-left-[5px] data-[side=right]:border-b data-[side=right]:border-l data-[side=top]:-bottom-[5px] data-[side=top]:border-r data-[side=top]:border-b',
       this.userClass(),
     ),
@@ -126,7 +126,7 @@ export class PopoverArrow {
 export class PopoverHeader {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('flex flex-col gap-0.5 text-sm', this.userClass()));
+  protected readonly classes = computed(() => override('flex flex-col gap-0.5 text-sm', this.userClass()));
 }
 
 @Directive({
@@ -137,7 +137,7 @@ export class PopoverHeader {
 export class PopoverTitle {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('font-medium', this.userClass()));
+  protected readonly classes = computed(() => override('font-medium', this.userClass()));
 }
 
 @Directive({
@@ -148,5 +148,5 @@ export class PopoverTitle {
 export class PopoverDescription {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('text-muted-foreground', this.userClass()));
+  protected readonly classes = computed(() => override('text-muted-foreground', this.userClass()));
 }

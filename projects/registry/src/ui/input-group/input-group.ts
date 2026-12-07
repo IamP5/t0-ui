@@ -8,7 +8,7 @@ import { buttonVariants, type ButtonVariant } from '@/components/ui/button/butto
 import { inputClasses } from '@/components/ui/input/input';
 import { textareaClasses } from '@/components/ui/textarea/textarea';
 import { FormTouch } from '@/lib/form-touch';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 
 // ui-sdk's group focuses its field when its text or an icon is pressed, and sets `data-filled`,
 // `data-disabled` and `data-readonly` from the field inside it.
@@ -24,7 +24,7 @@ export class InputGroup {
   readonly state = inject(InputGroupPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'group/input-group relative flex h-8 w-full min-w-0 items-center rounded-lg border border-input transition-colors duration-motion-effects ease-motion-effects outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-disabled:bg-input/50 has-disabled:opacity-50 has-[:is(input,textarea):focus-visible]:border-ring has-[:is(input,textarea):focus-visible]:ring-3 has-[:is(input,textarea):focus-visible]:ring-ring/50 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-3 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto dark:bg-input/30 dark:has-disabled:bg-input/80 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5',
       this.userClass(),
     ),
@@ -65,7 +65,7 @@ export class InputGroupAddon {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(inputGroupAddonVariants({ align: this.align() }), this.userClass()),
+    override(inputGroupAddonVariants({ align: this.align() }), this.userClass()),
   );
 }
 
@@ -108,9 +108,11 @@ export class InputGroupButton {
   readonly state = inject(ButtonPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
-      buttonVariants({ variant: this.variant(), size: 'default' }),
-      inputGroupButtonVariants({ size: this.size() }),
+    override(
+      cn(
+        buttonVariants({ variant: this.variant(), size: 'default' }),
+        inputGroupButtonVariants({ size: this.size() }),
+      ),
       this.userClass(),
     ),
   );
@@ -124,7 +126,7 @@ export class InputGroupText {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       "flex items-center gap-2 text-sm text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
       this.userClass(),
     ),
@@ -150,9 +152,11 @@ export class InputGroupInput {
   readonly state = inject(InputPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
-      inputClasses,
-      'flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent',
+    override(
+      cn(
+        inputClasses,
+        'flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent',
+      ),
       this.userClass(),
     ),
   );
@@ -187,9 +191,11 @@ export class InputGroupTextarea {
   readonly state = inject(TextareaPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
-      textareaClasses,
-      'flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent',
+    override(
+      cn(
+        textareaClasses,
+        'flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent',
+      ),
       this.userClass(),
     ),
   );

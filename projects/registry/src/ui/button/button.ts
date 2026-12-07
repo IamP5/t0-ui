@@ -2,7 +2,7 @@ import { Directive, InjectionToken, computed, inject, input } from '@angular/cor
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 export const buttonVariants = cva(
   "group/button motion-press inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-disabled:pointer-events-none data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-pending:cursor-progress data-pending:**:data-[show=idle]:hidden not-data-pending:**:data-[show=pending]:hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -67,7 +67,7 @@ export class ButtonStyle {
   );
   protected readonly classes = computed(() => {
     const variant = this.resolvedVariant();
-    return cn(variant && buttonVariants({ variant, size: this.resolvedSize() }), this.userClass());
+    return override(variant && buttonVariants({ variant, size: this.resolvedSize() }), this.userClass());
   });
 }
 

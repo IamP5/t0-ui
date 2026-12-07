@@ -58,10 +58,10 @@ type Key = keyof typeof BASE;
 
 // What the user class of the axis replaces on each part, and so what must be gone.
 const REPLACED: Record<Key, readonly string[]> = {
-  card: ['gap-(--card-spacing)', 'rounded-xl', 'bg-card', 'py-(--card-spacing)', 'text-sm'],
-  header: ['gap-1', 'rounded-t-xl', 'px-(--card-spacing)'],
-  // A font size sets its own line height, so tailwind-merge drops an earlier `leading-*` with it.
-  title: ['text-base', 'leading-snug'],
+  card: ['gap-(--card-spacing)', 'rounded-xl', 'bg-card', 'py-(--card-spacing)', 'text-sm', 'has-data-[slot=card-footer]:pb-0', 'has-[>img:first-child]:pt-0', 'data-[size=sm]:has-data-[slot=card-footer]:pb-0'],
+  header: ['gap-1', 'rounded-t-xl', 'px-(--card-spacing)', '[.border-b]:pb-(--card-spacing)'],
+  // The line height stays, as it does on shadcn's site, where `leading-snug` is in a lower layer than `text-lg`.
+  title: ['text-base', 'group-data-[size=sm]/card:text-sm'],
   description: ['text-sm'],
   action: ['col-start-2'],
   content: ['px-(--card-spacing)'],

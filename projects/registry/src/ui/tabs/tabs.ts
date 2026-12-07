@@ -8,7 +8,7 @@ import {
 } from '@ui-sdk/angular/tabs';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 
 @Directive({
   selector: '[t0Tabs]',
@@ -33,7 +33,7 @@ export class Tabs {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('group/tabs flex gap-2 data-[orientation=horizontal]:flex-col', this.userClass()),
+    override('group/tabs flex gap-2 data-[orientation=horizontal]:flex-col', this.userClass()),
   );
 }
 
@@ -78,7 +78,7 @@ export class TabsList {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(tabsListVariants({ variant: this.variant() }), this.userClass()),
+    override(tabsListVariants({ variant: this.variant() }), this.userClass()),
   );
   protected readonly indicatorClasses = computed(() =>
     tabsIndicatorVariants({ variant: this.variant() }),
@@ -94,10 +94,12 @@ export class TabsTab {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
-      "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 data-disabled:pointer-events-none data-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-      'group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent group-data-[variant=line]/tabs-list:data-[selected]:shadow-none dark:group-data-[variant=line]/tabs-list:data-[selected]:border-transparent dark:group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent',
-      'data-[selected]:text-foreground dark:data-[selected]:text-foreground',
+    override(
+      cn(
+        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 data-disabled:pointer-events-none data-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        'group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent group-data-[variant=line]/tabs-list:data-[selected]:shadow-none dark:group-data-[variant=line]/tabs-list:data-[selected]:border-transparent dark:group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent',
+        'data-[selected]:text-foreground dark:data-[selected]:text-foreground',
+      ),
       this.userClass(),
     ),
   );
@@ -114,6 +116,6 @@ export class TabsPanel {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('flex-1 text-sm outline-none', this.userClass()),
+    override('flex-1 text-sm outline-none', this.userClass()),
   );
 }

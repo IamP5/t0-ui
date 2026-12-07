@@ -15,7 +15,7 @@ import { signal } from '@angular/core';
 import { HoverCard as HoverCardPrimitive, HoverCardContent as HoverCardContentPrimitive, HoverCardTrigger as HoverCardTriggerPrimitive } from '@ui-sdk/angular/hover-card';
 import type { HoverCardContentProps } from '@ui-sdk/angular/hover-card';
 import { ButtonStyle, buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 import { click, clickOutside, explore, hover, press, unhover, wait, SETTLE_MS, type Model } from '../../../testing/explore';
 import { COMMON, isHidden, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withoutHostDirective, withoutInput, withoutOutput } from '../../../testing/mount';
@@ -143,7 +143,7 @@ const triggerParts = ({ variant, size, userClass }: Trigger): PartContract[] => 
     name: LINK,
     slot: 'hover-card-trigger',
     attributes: { 'data-variant': variant ?? null, 'data-size': variant ? (size ?? 'default') : null },
-    classes: cn(variant && buttonVariants({ variant, size }), userClass).split(' ').filter(Boolean),
+    classes: override(variant && buttonVariants({ variant, size }), userClass).split(' ').filter(Boolean),
     absent: variant && userClass ? ['px-2', 'px-2.5'] : [],
   },
 ];

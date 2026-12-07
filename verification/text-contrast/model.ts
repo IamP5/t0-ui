@@ -318,8 +318,8 @@ export const CHART_INDICATOR = 'shrink-0 rounded-[2px] border-(--color-border) b
 export const captionReads = (name: string, classes: string, expect: Mutation['expect']): ReaderMutation => ({
   name,
   file: 'table/table.ts',
-  find: "cn('mt-4 text-sm text-muted-foreground', this.userClass())",
-  replace: `cn('mt-4 text-sm ${classes}', this.userClass())`,
+  find: "override('mt-4 text-sm text-muted-foreground', this.userClass())",
+  replace: `override('mt-4 text-sm ${classes}', this.userClass())`,
   expect,
 });
 
@@ -370,8 +370,8 @@ const actionWrites = (
 ): ReaderMutation => ({
   name,
   file: 'alert/alert.ts',
-  find: "cn('absolute top-2 right-2', this.userClass())",
-  replace: `cn('absolute top-2 right-2 ${classes}', this.userClass())`,
+  find: "override('absolute top-2 right-2', this.userClass())",
+  replace: `override('absolute top-2 right-2 ${classes}', this.userClass())`,
   expect,
   ...rest,
 });
@@ -476,8 +476,8 @@ export const READER_MUTATIONS: readonly ReaderMutation[] = [
   {
     name: 'a getter that returns the class',
     file: KBD,
-    find: '  protected readonly classes = computed(() =>\n    cn(\n',
-    replace: `  protected get tone() {\n    return '${FAILS}';\n  }\n\n  protected readonly classes = computed(() =>\n    cn(\n      this.tone,\n`,
+    find: '  protected readonly classes = computed(() =>\n    override(\n',
+    replace: `  protected get tone() {\n    return '${FAILS}';\n  }\n\n  protected readonly classes = computed(() =>\n    override(\n      this.tone,\n`,
     expect: 'OUT OF STEP',
   },
 
@@ -705,9 +705,9 @@ export const READER_MUTATIONS: readonly ReaderMutation[] = [
   {
     name: 'selection: colors on a part inside a part that writes them too',
     file: 'native-select/native-select.ts',
-    find: "cn('bg-[Canvas] text-[CanvasText]', this.userClass()));\n}\n\n@Directive({\n  selector: 'optgroup[",
+    find: "override('bg-[Canvas] text-[CanvasText]', this.userClass()));\n}\n\n@Directive({\n  selector: 'optgroup[",
     replace:
-      "cn('bg-[Canvas] text-[CanvasText] selection:bg-accent', this.userClass()));\n}\n\n@Directive({\n  selector: 'optgroup[",
+      "override('bg-[Canvas] text-[CanvasText] selection:bg-accent', this.userClass()));\n}\n\n@Directive({\n  selector: 'optgroup[",
     expect: 'OUT OF STEP',
   },
 

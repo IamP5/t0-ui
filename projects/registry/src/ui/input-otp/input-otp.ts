@@ -25,7 +25,7 @@ import {
 } from '@ui-sdk/angular/otp-input';
 import type { ClassValue } from 'clsx';
 import { FormTouch } from '@/lib/form-touch';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 // An input that is not set stays `undefined`, so the ui-sdk input keeps its own default.
 const optionalBoolean = (value: unknown) => (value === undefined ? undefined : booleanAttribute(value));
@@ -111,7 +111,7 @@ export class OTPInput {
 
   // The ui-sdk root sets `data-disabled` on itself, one element below the host.
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'relative flex items-center gap-2 has-disabled:opacity-50 has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50',
       this.userClass(),
     ),
@@ -133,7 +133,7 @@ export class OTPInputGroup {
   readonly state = inject(OTPInputGroupPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'flex items-center rounded-lg has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:ring-destructive/40',
       this.userClass(),
     ),
@@ -153,7 +153,7 @@ export class OTPInputSlot {
   readonly state = inject(OTPInputSlotPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'relative flex size-8 items-center justify-center border-y border-r border-input text-sm transition-all duration-motion-effects ease-motion-effects outline-none first:rounded-l-lg first:border-l last:rounded-r-lg aria-invalid:border-destructive data-active:z-10 data-active:border-ring data-active:ring-3 data-active:ring-ring/50 data-active:aria-invalid:border-destructive data-active:aria-invalid:ring-destructive/20 dark:bg-input/30 dark:data-active:aria-invalid:ring-destructive/40',
       this.userClass(),
     ),
@@ -177,5 +177,5 @@ export class OTPInputSeparator {
 
   readonly state = inject(OTPInputSeparatorPrimitive).state;
 
-  protected readonly classes = computed(() => cn("flex items-center [&_svg:not([class*='size-'])]:size-4", this.userClass()));
+  protected readonly classes = computed(() => override("flex items-center [&_svg:not([class*='size-'])]:size-4", this.userClass()));
 }

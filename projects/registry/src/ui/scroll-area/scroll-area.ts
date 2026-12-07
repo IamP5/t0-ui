@@ -8,7 +8,7 @@ import {
   ScrollAreaViewport as ScrollAreaViewportPrimitive,
 } from '@ui-sdk/angular/scroll-area';
 import type { ClassValue } from 'clsx';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 @Component({
   selector: '[t0ScrollAreaScrollbar]',
@@ -24,7 +24,7 @@ export class ScrollAreaScrollbar {
   protected readonly thumbClasses = 'relative flex-1 rounded-full bg-border';
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'flex touch-none p-px transition-colors duration-motion-effects ease-motion-effects select-none data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col data-[orientation=horizontal]:border-t data-[orientation=horizontal]:border-t-transparent data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2.5 data-[orientation=vertical]:border-l data-[orientation=vertical]:border-l-transparent',
       this.userClass(),
     ),
@@ -64,5 +64,5 @@ export class ScrollArea {
   protected readonly viewportClasses =
     'size-full rounded-[inherit] transition-[color,box-shadow] duration-motion-effects ease-motion-effects outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1';
 
-  protected readonly classes = computed(() => cn('relative', this.userClass()));
+  protected readonly classes = computed(() => override('relative', this.userClass()));
 }

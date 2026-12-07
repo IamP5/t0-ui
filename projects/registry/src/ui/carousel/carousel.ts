@@ -10,7 +10,7 @@ import {
 } from '@ui-sdk/angular/carousel';
 import type { ClassValue } from 'clsx';
 import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 
 export { createCarouselController } from '@ui-sdk/angular/carousel';
 
@@ -47,7 +47,7 @@ export class Carousel {
 
   readonly state = inject(CarouselPrimitive).state;
 
-  protected readonly classes = computed(() => cn(
+  protected readonly classes = computed(() => override(
       'group/carousel relative flow-root has-[[data-slot=carousel-viewport]:focus-visible]:ring-3 has-[[data-slot=carousel-viewport]:focus-visible]:ring-ring/50',
       this.userClass(),
     ));
@@ -69,12 +69,12 @@ export class CarouselViewport {
 
   readonly state = inject(CarouselViewportPrimitive).state;
 
-  protected readonly classes = computed(() => cn(
+  protected readonly classes = computed(() => override(
       'overflow-hidden outline-none [clip-path:content-box] group-data-[orientation=horizontal]/carousel:-ml-4 group-data-[orientation=horizontal]/carousel:pl-4 group-data-[orientation=vertical]/carousel:-mt-4 group-data-[orientation=vertical]/carousel:pt-4',
       this.userClass(),
     ));
   protected readonly contentClasses = computed(() =>
-    cn(
+    override(
       'flex group-data-[orientation=horizontal]/carousel:-ml-4 group-data-[orientation=vertical]/carousel:-mt-4 group-data-[orientation=vertical]/carousel:flex-col',
       this.contentClass(),
     ),
@@ -93,7 +93,7 @@ export class CarouselItem {
   readonly state = inject(CarouselItemPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'min-w-0 shrink-0 grow-0 basis-full group-data-[orientation=horizontal]/carousel:pl-4 group-data-[orientation=vertical]/carousel:pt-4',
       this.userClass(),
     ),
@@ -120,9 +120,11 @@ export class CarouselPrevious {
   readonly state = inject(CarouselPreviousPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
-      buttonVariants({ variant: this.variant(), size: this.size() }),
-      'absolute touch-manipulation rounded-full group-data-[orientation=horizontal]/carousel:inset-y-0 group-data-[orientation=horizontal]/carousel:-left-12 group-data-[orientation=horizontal]/carousel:my-auto group-data-[orientation=vertical]/carousel:-top-12 group-data-[orientation=vertical]/carousel:left-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 group-data-[orientation=vertical]/carousel:rotate-90 data-disabled:pointer-events-none data-disabled:opacity-50',
+    override(
+      cn(
+        buttonVariants({ variant: this.variant(), size: this.size() }),
+        'absolute touch-manipulation rounded-full group-data-[orientation=horizontal]/carousel:inset-y-0 group-data-[orientation=horizontal]/carousel:-left-12 group-data-[orientation=horizontal]/carousel:my-auto group-data-[orientation=vertical]/carousel:-top-12 group-data-[orientation=vertical]/carousel:left-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 group-data-[orientation=vertical]/carousel:rotate-90 data-disabled:pointer-events-none data-disabled:opacity-50',
+      ),
       this.userClass(),
     ),
   );
@@ -148,9 +150,11 @@ export class CarouselNext {
   readonly state = inject(CarouselNextPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
-      buttonVariants({ variant: this.variant(), size: this.size() }),
-      'absolute touch-manipulation rounded-full group-data-[orientation=horizontal]/carousel:inset-y-0 group-data-[orientation=horizontal]/carousel:-right-12 group-data-[orientation=horizontal]/carousel:my-auto group-data-[orientation=vertical]/carousel:-bottom-12 group-data-[orientation=vertical]/carousel:left-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 group-data-[orientation=vertical]/carousel:rotate-90 data-disabled:pointer-events-none data-disabled:opacity-50',
+    override(
+      cn(
+        buttonVariants({ variant: this.variant(), size: this.size() }),
+        'absolute touch-manipulation rounded-full group-data-[orientation=horizontal]/carousel:inset-y-0 group-data-[orientation=horizontal]/carousel:-right-12 group-data-[orientation=horizontal]/carousel:my-auto group-data-[orientation=vertical]/carousel:-bottom-12 group-data-[orientation=vertical]/carousel:left-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 group-data-[orientation=vertical]/carousel:rotate-90 data-disabled:pointer-events-none data-disabled:opacity-50',
+      ),
       this.userClass(),
     ),
   );

@@ -8,7 +8,7 @@ import {
 } from '@ui-sdk/angular/slider';
 import type { ClassValue } from 'clsx';
 import { FormTouch } from '@/lib/form-touch';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 @Component({
   selector: '[t0Slider]',
@@ -78,7 +78,7 @@ export class Slider {
   );
 
   protected readonly classes = computed(() =>
-    cn('data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full', this.userClass()),
+    override('data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full', this.userClass()),
   );
 
   protected readonly controlClasses =

@@ -1,4 +1,4 @@
 {
   "title": "Utils",
-  "description": "The cn helper that merges Tailwind classes."
+  "description": "The cn helper that merges Tailwind classes, and the override helper that a component merges its own classes with the class of its consumer by."
 }

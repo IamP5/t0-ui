@@ -9,7 +9,7 @@
 // follow.
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { buttonVariants, type ButtonSize } from '@/components/ui/button/button';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 import { attrs, forkPart, swap, withHost, withTemplate, withoutHostDirective, withoutInput } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
@@ -140,7 +140,7 @@ const linkParts = ({ isActive, size, disabled, userClass }: LinkInputs): PartCon
   const variant = isActive ? 'outline' : 'ghost';
   const link = (part: string, name: string, href: string, defaultSize: ButtonSize, own: string): PartContract => {
     const base = cn(buttonVariants({ variant, size: size ?? defaultSize }), own);
-    const merged = cn(base, userClass).split(' ');
+    const merged = override(base, userClass).split(' ');
     return {
       part,
       selector: `[t0${part}]`,

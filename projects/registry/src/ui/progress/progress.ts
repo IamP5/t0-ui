@@ -7,7 +7,7 @@ import {
   ProgressValue as ProgressValuePrimitive,
 } from '@ui-sdk/angular/progress';
 import type { ClassValue } from 'clsx';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 @Directive({
   selector: '[t0ProgressIndicator]',
@@ -18,7 +18,7 @@ export class ProgressIndicator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
   readonly state = inject(ProgressIndicatorPrimitive).state;
 
-  protected readonly classes = computed(() => cn('h-full bg-primary transition-all', this.userClass()));
+  protected readonly classes = computed(() => override('h-full bg-primary transition-all', this.userClass()));
 }
 
 @Directive({
@@ -31,7 +31,7 @@ export class ProgressTrack {
   readonly state = inject(ProgressTrackPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn('relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-muted', this.userClass()),
+    override('relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-muted', this.userClass()),
   );
 }
 
@@ -44,7 +44,7 @@ export class ProgressLabel {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
   readonly state = inject(ProgressLabelPrimitive).state;
 
-  protected readonly classes = computed(() => cn('text-sm font-medium', this.userClass()));
+  protected readonly classes = computed(() => override('text-sm font-medium', this.userClass()));
 }
 
 @Directive({
@@ -58,7 +58,7 @@ export class ProgressValue {
   readonly state = inject(ProgressValuePrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn('ml-auto text-sm text-muted-foreground tabular-nums', this.userClass()),
+    override('ml-auto text-sm text-muted-foreground tabular-nums', this.userClass()),
   );
 }
 
@@ -79,5 +79,5 @@ export class Progress {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
   readonly state = inject(ProgressPrimitive).state;
 
-  protected readonly classes = computed(() => cn('flex flex-wrap gap-3', this.userClass()));
+  protected readonly classes = computed(() => override('flex flex-wrap gap-3', this.userClass()));
 }

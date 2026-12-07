@@ -3,7 +3,7 @@ import { Toggle as TogglePrimitive, ToggleGroup as ToggleGroupPrimitive } from '
 import type { ClassValue } from 'clsx';
 import { toggleVariants, type ToggleSize, type ToggleVariant } from '@/components/ui/toggle/toggle';
 import { FormTouch } from '@/lib/form-touch';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 
 @Directive({
   selector: '[t0ToggleGroup]',
@@ -36,7 +36,7 @@ export class ToggleGroup {
   readonly #touch = inject(FormTouch).touch;
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-lg data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-[size=sm]:rounded-[min(var(--radius-md),10px)]',
       this.userClass(),
     ),
@@ -78,9 +78,11 @@ export class ToggleGroupItem {
   protected readonly shownSize = computed(() => this.group?.size() ?? this.size());
 
   protected readonly classes = computed(() =>
-    cn(
-      'shrink-0 group-data-[spacing=0]/toggle-group:rounded-none group-data-[spacing=0]/toggle-group:px-2 focus:z-10 focus-visible:z-10 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-end]:pr-1.5 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-start]:pl-1.5 group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:first:rounded-l-lg group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:last:rounded-r-lg group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:first:rounded-t-lg group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:last:rounded-b-lg group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t',
-      toggleVariants({ variant: this.shownVariant(), size: this.shownSize() }),
+    override(
+      cn(
+        'shrink-0 group-data-[spacing=0]/toggle-group:rounded-none group-data-[spacing=0]/toggle-group:px-2 focus:z-10 focus-visible:z-10 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-end]:pr-1.5 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-start]:pl-1.5 group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:first:rounded-l-lg group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:last:rounded-r-lg group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:first:rounded-t-lg group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:last:rounded-b-lg group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t',
+        toggleVariants({ variant: this.shownVariant(), size: this.shownSize() }),
+      ),
       this.userClass(),
     ),
   );

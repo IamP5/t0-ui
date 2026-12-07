@@ -2,7 +2,7 @@ import { Component, Directive, computed, input } from '@angular/core';
 import { LucideChevronRight, LucideEllipsis } from '@lucide/angular';
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import type { ClassValue } from 'clsx';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 
 @Directive({
   selector: 'nav[t0Breadcrumb]',
@@ -22,7 +22,7 @@ export class BreadcrumbList {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('flex flex-wrap items-center gap-1.5 text-sm wrap-break-word text-muted-foreground', this.userClass()),
+    override('flex flex-wrap items-center gap-1.5 text-sm wrap-break-word text-muted-foreground', this.userClass()),
   );
 }
 
@@ -33,7 +33,7 @@ export class BreadcrumbList {
 export class BreadcrumbItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('inline-flex items-center gap-1', this.userClass()));
+  protected readonly classes = computed(() => override('inline-flex items-center gap-1', this.userClass()));
 }
 
 // A breadcrumb link is a ui-sdk Button, so an agent can find and press it. ui-sdk sets
@@ -53,7 +53,7 @@ export class BreadcrumbLink {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('transition-colors duration-motion-effects ease-motion-effects hover:text-foreground', this.userClass()),
+    override('transition-colors duration-motion-effects ease-motion-effects hover:text-foreground', this.userClass()),
   );
 }
 
@@ -70,7 +70,7 @@ export class BreadcrumbLink {
 export class BreadcrumbPage {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('font-normal text-foreground', this.userClass()));
+  protected readonly classes = computed(() => override('font-normal text-foreground', this.userClass()));
 }
 
 @Component({
@@ -82,7 +82,7 @@ export class BreadcrumbPage {
 export class BreadcrumbSeparator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('[&>svg]:size-3.5', this.userClass()));
+  protected readonly classes = computed(() => override('[&>svg]:size-3.5', this.userClass()));
 }
 
 @Component({
@@ -95,6 +95,6 @@ export class BreadcrumbEllipsis {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('flex size-5 items-center justify-center [&>svg]:size-4', this.userClass()),
+    override('flex size-5 items-center justify-center [&>svg]:size-4', this.userClass()),
   );
 }

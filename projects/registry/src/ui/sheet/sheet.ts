@@ -20,7 +20,7 @@ import {
 import type { ClassValue } from 'clsx';
 import { ButtonStyle, buttonVariants } from '@/components/ui/button/button';
 import { POPUP_CONTENT } from '@/lib/popup';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 
 export type SheetSide = 'top' | 'right' | 'bottom' | 'left';
 
@@ -85,7 +85,7 @@ export class SheetBackdrop {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'motion-effects fixed inset-0 bg-black/10 supports-backdrop-filter:backdrop-blur-xs data-starting-style:opacity-0 data-ending-style:opacity-0',
       this.userClass(),
     ),
@@ -130,7 +130,7 @@ export class SheetContent {
   // `motion-slide` reads `data-side` as the side of an anchor and slides toward it. A sheet slides
   // in from its own edge, so each side names its direction.
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'motion-presence motion-fade motion-slide fixed flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg [--motion-slide-distance:2.5rem] data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=bottom]:motion-slide-from-bottom data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:motion-slide-from-left data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:motion-slide-from-right data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=top]:motion-slide-from-top data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm',
       this.userClass(),
     ),
@@ -144,7 +144,7 @@ export class SheetContent {
 export class SheetHeader {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('flex flex-col gap-0.5 p-4', this.userClass()));
+  protected readonly classes = computed(() => override('flex flex-col gap-0.5 p-4', this.userClass()));
 }
 
 @Directive({
@@ -155,7 +155,7 @@ export class SheetFooter {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('mt-auto flex flex-col gap-2 p-4', this.userClass()),
+    override('mt-auto flex flex-col gap-2 p-4', this.userClass()),
   );
 }
 
@@ -168,7 +168,7 @@ export class SheetTitle {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('font-heading text-base font-medium text-foreground', this.userClass()),
+    override('font-heading text-base font-medium text-foreground', this.userClass()),
   );
 }
 
@@ -181,6 +181,6 @@ export class SheetDescription {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('text-sm text-muted-foreground', this.userClass()),
+    override('text-sm text-muted-foreground', this.userClass()),
   );
 }

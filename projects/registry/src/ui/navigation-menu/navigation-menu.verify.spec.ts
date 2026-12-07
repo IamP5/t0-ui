@@ -14,7 +14,7 @@ import {
   NavigationMenuTrigger as NavigationMenuTriggerPrimitive,
 } from '@ui-sdk/angular/navigation-menu';
 import type { NavigationMenuOrientation, NavigationMenuViewportProps } from '@ui-sdk/angular/navigation-menu';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 import { click, clickOutside, explore, press, type Model } from '../../../testing/explore';
 import { COMMON, isHidden, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withTemplate, withoutHostDirective, withoutInput } from '../../../testing/mount';
@@ -219,7 +219,7 @@ const triggerParts = ({ disabled, userClass }: Trigger): PartContract[] => [
     name: 'Guides',
     slot: 'navigation-menu-trigger',
     attributes: { 'aria-expanded': 'false', 'data-disabled': disabled ? '' : null, disabled: disabled ? '' : null },
-    classes: split(cn(navigationMenuTriggerStyle(), 'group', userClass)),
+    classes: split(override(cn(navigationMenuTriggerStyle(), 'group'), userClass)),
     absent: userClass ? ['h-9'] : [],
   },
   {

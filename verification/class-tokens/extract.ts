@@ -79,12 +79,51 @@ export interface Options {
    * call of an imported cva function reads every string of that function.
    */
   readonly cvaUnit?: (file: string) => boolean;
+  /**
+   * Whether a call of a cva function reads every string of that function, also one of the same
+   * file. `extractMerges` sets it, because a part that calls a cva function writes those tokens.
+   */
+  readonly cvaWhole?: boolean;
+}
+
+/** One class position of a template element: the attribute or input, and the tokens it holds. */
+export interface ClassUse {
+  /** `class`, or the name of an input such as `contentClass`. */
+  readonly attribute: string;
+  readonly tokens: readonly Token[];
+}
+
+/** One element of a template, for a check that needs to know which part an element is. */
+export interface ElementUse {
+  readonly file: string;
+  readonly line: number;
+  readonly tag: string;
+  /** Every attribute and input by name, with the value of a text attribute and `''` for the rest. */
+  readonly attributes: readonly (readonly [name: string, value: string])[];
+  /** Its class positions that hold at least one token. */
+  readonly classes: readonly ClassUse[];
+}
+
+/** A `cn()` call of a part that takes the class its consumer passes. */
+export interface Merge {
+  /** The class name of the part. */
+  readonly part: string;
+  readonly file: string;
+  readonly line: number;
+  /** The `selector` of the part's decorator. */
+  readonly selector: string;
+  /** The attribute the consumer writes: `class`, or an input such as `contentClass`. */
+  readonly attribute: string;
+  /** The function that is called, such as `cn`. */
+  readonly callee: string;
+  /** Every token the other arguments of the call can give, in the order of the arguments. */
+  readonly tokens: readonly Token[];
 }
 
 /** Reads a file by its path from the repo root. `undefined` when it does not exist. */
 export type Read = (path: string) => string | undefined;
 
-const CLASS_FUNCTIONS = new Set(['cn', 'clsx', 'twMerge', 'cx']);
+const CLASS_FUNCTIONS = new Set(['cn', 'override', 'clsx', 'twMerge', 'cx']);
 // Their value arrives at run time, from the app or from Angular. No source token to read.
 const RUNTIME = new Set(['input', 'input.required', 'model', 'model.required', 'inject']);
 const CLASS_ATTRIBUTE = /class(Name)?$/i;
@@ -124,6 +163,8 @@ class Run {
   readonly walking = new Set<ts.Node>();
   /** Set while the walk is inside a file that an import of the file being read led to. */
   via: Via | undefined;
+  /** Set by `extractElements`: every element of every template the walk reads. */
+  elements: ElementUse[] | undefined;
   readonly #readers = new Map<string, Reader | undefined>();
   #aliases: [pattern: string, targets: readonly string[]][] | undefined;
 
@@ -402,12 +443,12 @@ class Reader {
       if (isImported(found)) {
         return this.imported(found, node, (at) => {
           // A call of a cva() result that is read on its own picks among the strings read there.
-          if (called && isCva(at.node) && this.run.options.cvaUnit?.(at.reader.file)) return;
+          if (called && isCva(at.node) && !this.run.options.cvaWhole && this.run.options.cvaUnit?.(at.reader.file)) return;
           at.reader.declaration(at.node, node);
         });
       }
       // A call of a local cva() result picks among the strings read where cva() is called.
-      if (called && isCva(found)) return;
+      if (called && isCva(found) && !this.run.options.cvaWhole) return;
       return this.declaration(found, node);
     }
     this.missNode(node, 'is an expression the check cannot follow');
@@ -651,15 +692,22 @@ class Reader {
     }
     const reader = this;
     const offset = (span: ng.ParseSourceSpan | undefined) => (base >= 0 && span ? base + span.start.offset : -1);
+    const uses: ClassUse[] = [];
+    const use = (attribute: string, from: number) => {
+      if (reader.run.tokens.length > from) uses.push({ attribute, tokens: reader.run.tokens.slice(from) });
+    };
     const attributes = (list: readonly ng.TmplAstTextAttribute[]) => {
       for (const attribute of list) {
         if (!CLASS_ATTRIBUTE.test(attribute.name) || !attribute.valueSpan) continue;
+        const from = reader.run.tokens.length;
         reader.add(file, fileText, attribute.value, offset(attribute.valueSpan), where, offset(attribute.sourceSpan));
+        use(attribute.name, from);
       }
     };
     const inputs = (list: readonly ng.TmplAstBoundAttribute[]) => {
       for (const input of list) {
         const start = offset(input.sourceSpan);
+        const from = reader.run.tokens.length;
         if (input.type === ng.BindingType.Class) {
           const key = offset(input.keySpan);
           const found = key >= 0 ? fileText.indexOf(input.name, key) : -1;
@@ -667,18 +715,31 @@ class Reader {
           reader.add(file, fileText, input.name, inKey ? found : -1, where, start >= 0 ? start : at);
         } else if (CLASS_ATTRIBUTE.test(input.name) && input.type !== ng.BindingType.Style) {
           reader.expression(input.value, file, fileText, base, owner, where, start >= 0 ? start : at);
+          use(input.name, from);
         }
       }
+    };
+    const record = (node: ng.TmplAstElement | ng.TmplAstTemplate, tag: string) => {
+      const start = node.sourceSpan.start.offset;
+      reader.run.elements?.push({
+        file,
+        line: base >= 0 ? lineIn(fileText, base + start) : lineIn(fileText, at) + lineIn(template, start) - 1,
+        tag,
+        attributes: [...node.attributes.map((entry) => [entry.name, entry.value] as const), ...node.inputs.map((entry) => [entry.name, ''] as const)],
+        classes: uses.splice(0),
+      });
     };
     class Visitor extends ng.TmplAstRecursiveVisitor {
       override visitElement(element: ng.TmplAstElement): void {
         attributes(element.attributes);
         inputs(element.inputs);
+        record(element, element.name);
         super.visitElement(element);
       }
       override visitTemplate(node: ng.TmplAstTemplate): void {
         attributes(node.attributes);
         inputs(node.inputs);
+        record(node, node.tagName ?? 'ng-template');
         super.visitTemplate(node);
       }
       override visitContent(content: ng.TmplAstContent): void {
@@ -761,11 +822,19 @@ export function ownerOf(path: string, read: Read): string | undefined {
   return read(beside)?.includes(name) ? beside : undefined;
 }
 
+/** Every element of every template of one source file, with the class tokens written on it. */
+export function extractElements(path: string, read: Read): ElementUse[] {
+  const elements: ElementUse[] = [];
+  extract(path, read, {}, elements);
+  return elements;
+}
+
 /** Every class token of one source file. `path` is from the repo root. */
-export function extract(path: string, read: Read, options: Options = {}): Extracted {
+export function extract(path: string, read: Read, options: Options = {}, elements?: ElementUse[]): Extracted {
   const text = read(path);
   if (text === undefined) throw new Error(`${path} does not exist.`);
   const run = new Run(read, options);
+  run.elements = elements;
 
   if (path.endsWith('.html')) {
     new Reader(path, text, run).template(text, path, text, 0, undefined, 'the template', 0);
@@ -890,4 +959,108 @@ export function extractUnits(path: string, read: Read, options: Options = {}): U
   }
   for (const [where, tokens] of loose) units.push({ name: where, kind: 'loose', segments: { '': tokens } });
   return units;
+}
+
+const decoratorConfig = (node: ts.ClassDeclaration) => {
+  for (const decorator of ts.getDecorators(node) ?? []) {
+    const call = decorator.expression;
+    if (!ts.isCallExpression(call) || !['Component', 'Directive'].includes(call.expression.getText())) continue;
+    const config = call.arguments[0];
+    if (config && ts.isObjectLiteralExpression(config)) return config;
+  }
+  return undefined;
+};
+
+/** The class inputs of a part: member name to the attribute its consumer writes. */
+function classInputs(node: ts.ClassDeclaration): Map<string, string> {
+  const found = new Map<string, string>();
+  for (const member of node.members) {
+    if (!ts.isPropertyDeclaration(member) || !member.initializer || !ts.isCallExpression(member.initializer)) continue;
+    if (!['input', 'input.required', 'model', 'model.required'].includes(member.initializer.expression.getText())) continue;
+    let attribute = member.name.getText();
+    for (const argument of member.initializer.arguments) {
+      if (!ts.isObjectLiteralExpression(argument)) continue;
+      for (const option of argument.properties) {
+        if (ts.isPropertyAssignment(option) && option.name.getText() === 'alias' && isString(option.initializer)) attribute = option.initializer.text;
+      }
+    }
+    if (CLASS_ATTRIBUTE.test(attribute)) found.set(member.name.getText(), attribute);
+  }
+  return found;
+}
+
+/** A host directive that a part gives the consumer's class to. */
+export interface Forward {
+  /** The class name of the part that has the host directive. */
+  readonly part: string;
+  /** The `selector` of that part's decorator. */
+  readonly selector: string;
+  /** The class name of the host directive. */
+  readonly to: string;
+  /** The attribute the consumer writes, and the attribute of the host directive it sets. */
+  readonly attribute: string;
+  readonly as: string;
+}
+
+export interface Merges {
+  readonly merges: readonly Merge[];
+  readonly forwards: readonly Forward[];
+  /** `Part.attribute` of each class input that no `cn()` call of the part takes as an argument. */
+  readonly unmerged: readonly string[];
+}
+
+/**
+ * Every call of a class function, by any name in `functions`, of every part of one `.ts` file
+ * that takes the class its consumer passes: `this.userClass()`, or any other input whose
+ * attribute ends in `class`.
+ */
+export function extractMerges(path: string, read: Read, functions: ReadonlySet<string> = CLASS_FUNCTIONS): Merges {
+  const text = read(path);
+  if (text === undefined) throw new Error(`${path} does not exist.`);
+  const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+  const merges: Merge[] = [];
+  const forwards: Forward[] = [];
+  const unmerged: string[] = [];
+  const property = (object: ts.ObjectLiteralExpression, name: string) => {
+    const found = object.properties.find((member) => ts.isPropertyAssignment(member) && member.name.getText() === name);
+    return found && ts.isPropertyAssignment(found) ? found.initializer : undefined;
+  };
+  for (const statement of source.statements) {
+    if (!ts.isClassDeclaration(statement) || !statement.name) continue;
+    const config = decoratorConfig(statement);
+    if (!config) continue;
+    const selectorNode = property(config, 'selector');
+    const selector = selectorNode && isString(selectorNode) ? selectorNode.text : '';
+    const hosts = property(config, 'hostDirectives');
+    for (const host of hosts && ts.isArrayLiteralExpression(hosts) ? hosts.elements : []) {
+      if (!ts.isObjectLiteralExpression(host)) continue;
+      const [directive, given] = [property(host, 'directive'), property(host, 'inputs')];
+      if (!directive || !given || !ts.isArrayLiteralExpression(given)) continue;
+      for (const entry of given.elements) {
+        if (!isString(entry)) continue;
+        const [as, attribute = as] = entry.text.split(':').map((name) => name.trim()) as [string, string?];
+        if (CLASS_ATTRIBUTE.test(attribute)) forwards.push({ part: statement.name.text, selector, to: directive.getText(), attribute, as });
+      }
+    }
+    const inputs = classInputs(statement);
+    const merged = new Set<string>();
+    const consumer = (node: ts.Expression) =>
+      ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.expression.kind === ts.SyntaxKind.ThisKeyword ? inputs.get(node.expression.name.text) : undefined;
+    const visit = (node: ts.Node): void => {
+      if (ts.isCallExpression(node) && functions.has(node.expression.getText())) {
+        const attribute = node.arguments.map(consumer).find((name) => name !== undefined);
+        if (attribute !== undefined) {
+          const run = new Run(read, { cvaWhole: true });
+          const reader = run.reader(path, source)!;
+          for (const argument of node.arguments) if (consumer(argument) === undefined) reader.collect(argument);
+          merges.push({ part: statement.name!.text, file: path, line: lineIn(text, node.getStart()), selector, attribute, callee: node.expression.getText(), tokens: run.tokens });
+          merged.add(attribute);
+        }
+      }
+      node.forEachChild(visit);
+    };
+    statement.forEachChild(visit);
+    for (const attribute of inputs.values()) if (!merged.has(attribute)) unmerged.push(`${statement.name.text}.${attribute}`);
+  }
+  return { merges, forwards, unmerged };
 }

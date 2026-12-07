@@ -1,6 +1,6 @@
 import { Directive, computed, input } from '@angular/core';
 import type { ClassValue } from 'clsx';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 @Directive({
   selector: '[t0TableContainer]',
@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 export class TableContainer {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('relative w-full overflow-x-auto', this.userClass()));
+  protected readonly classes = computed(() => override('relative w-full overflow-x-auto', this.userClass()));
 }
 
 @Directive({
@@ -19,7 +19,7 @@ export class TableContainer {
 export class Table {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('w-full caption-bottom text-sm', this.userClass()));
+  protected readonly classes = computed(() => override('w-full caption-bottom text-sm', this.userClass()));
 }
 
 @Directive({
@@ -29,7 +29,7 @@ export class Table {
 export class TableHeader {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('[&_tr]:border-b', this.userClass()));
+  protected readonly classes = computed(() => override('[&_tr]:border-b', this.userClass()));
 }
 
 @Directive({
@@ -39,7 +39,7 @@ export class TableHeader {
 export class TableBody {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('[&_tr:last-child]:border-0', this.userClass()));
+  protected readonly classes = computed(() => override('[&_tr:last-child]:border-0', this.userClass()));
 }
 
 @Directive({
@@ -50,7 +50,7 @@ export class TableFooter {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('border-t bg-muted/50 font-medium [&>tr]:last:border-b-0', this.userClass()),
+    override('border-t bg-muted/50 font-medium [&>tr]:last:border-b-0', this.userClass()),
   );
 }
 
@@ -62,7 +62,7 @@ export class TableRow {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'border-b transition-colors duration-motion-effects ease-motion-effects hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted',
       this.userClass(),
     ),
@@ -77,7 +77,7 @@ export class TableHead {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0',
       this.userClass(),
     ),
@@ -92,7 +92,7 @@ export class TableCell {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0', this.userClass()),
+    override('p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0', this.userClass()),
   );
 }
 
@@ -103,5 +103,5 @@ export class TableCell {
 export class TableCaption {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('mt-4 text-sm text-muted-foreground', this.userClass()));
+  protected readonly classes = computed(() => override('mt-4 text-sm text-muted-foreground', this.userClass()));
 }

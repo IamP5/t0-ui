@@ -3,7 +3,7 @@
 // wins over the class it replaces.
 // Harm when it breaks: a box with no height, so the image inside it collapses or shifts the page
 // when it loads.
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 import { attrs, forkPart, withHost } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { checkVariants, type Combination, type PartContract } from '../../../testing/variants';
@@ -35,7 +35,7 @@ const parts = ({ element, ratio, userClass }: Inputs): PartContract[] => [
     selector: `${element}[t0AspectRatio]`,
     slot: 'aspect-ratio',
     attributes: { style: `--ratio: ${ratio};`, role: null, 'aria-label': null },
-    classes: cn(BASE, userClass).split(' '),
+    classes: override(BASE, userClass).split(' '),
     absent: REPLACED[userClass ?? ''] ?? [],
   },
 ];

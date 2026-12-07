@@ -22,7 +22,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton/skeleton';
 import { FormTouch } from '@/lib/form-touch';
 import { injectIsMobile } from '@/lib/use-mobile';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 
 export const SIDEBAR_COOKIE_NAME = 'sidebar_state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
@@ -193,7 +193,7 @@ export class SidebarProvider {
   readonly state = usePart(this.handle, 'wrapper').state;
 
   protected readonly classes = computed(() =>
-    cn('group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar', this.userClass()),
+    override('group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar', this.userClass()),
   );
 
   setOpen(open: boolean): void {
@@ -277,11 +277,11 @@ export class Sidebar {
 
   protected readonly classes = computed(() => {
     if (this.collapsible() === 'none') {
-      return cn('flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground', this.userClass());
+      return override('flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground', this.userClass());
     }
     return this.provider.state().isMobile
-      ? cn('contents', this.userClass())
-      : cn('group peer hidden text-sidebar-foreground md:block', this.userClass());
+      ? override('contents', this.userClass())
+      : override('group peer hidden text-sidebar-foreground md:block', this.userClass());
   });
   protected readonly gapClasses = computed(() =>
     cn(
@@ -292,11 +292,13 @@ export class Sidebar {
     ),
   );
   protected readonly containerClasses = computed(() =>
-    cn(
-      'fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-motion-moderate ease-motion-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] md:flex',
-      this.variant() === 'floating' || this.variant() === 'inset'
-        ? 'p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]'
-        : 'group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l',
+    override(
+      cn(
+        'fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-motion-moderate ease-motion-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] md:flex',
+        this.variant() === 'floating' || this.variant() === 'inset'
+          ? 'p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]'
+          : 'group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l',
+      ),
       this.containerClass(),
     ),
   );
@@ -330,7 +332,7 @@ export class SidebarTrigger {
   readonly state = inject(ButtonPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(buttonVariants({ variant: this.variant(), size: this.size() }), this.userClass()),
+    override(buttonVariants({ variant: this.variant(), size: this.size() }), this.userClass()),
   );
 
   constructor() {
@@ -372,13 +374,15 @@ export class SidebarRail {
   }
 
   protected readonly classes = computed(() =>
-    cn(
-      'absolute inset-y-0 z-20 hidden w-4 transition-all ease-motion-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2',
-      'in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize',
-      '[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize',
-      'group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full hover:group-data-[collapsible=offcanvas]:bg-sidebar',
-      '[[data-side=left][data-collapsible=offcanvas]_&]:-right-2',
-      '[[data-side=right][data-collapsible=offcanvas]_&]:-left-2',
+    override(
+      cn(
+        'absolute inset-y-0 z-20 hidden w-4 transition-all ease-motion-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2',
+        'in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize',
+        '[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize',
+        'group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:left-full hover:group-data-[collapsible=offcanvas]:bg-sidebar',
+        '[[data-side=left][data-collapsible=offcanvas]_&]:-right-2',
+        '[[data-side=right][data-collapsible=offcanvas]_&]:-left-2',
+      ),
       this.userClass(),
     ),
   );
@@ -392,7 +396,7 @@ export class SidebarInset {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'relative flex w-full flex-1 flex-col bg-background md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2',
       this.userClass(),
     ),
@@ -418,7 +422,7 @@ export class SidebarInput {
   readonly state = inject(InputPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(inputClasses, 'h-8 w-full bg-background shadow-none', this.userClass()),
+    override(cn(inputClasses, 'h-8 w-full bg-background shadow-none'), this.userClass()),
   );
 }
 
@@ -429,7 +433,7 @@ export class SidebarInput {
 export class SidebarHeader {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('flex flex-col gap-2 p-2', this.userClass()));
+  protected readonly classes = computed(() => override('flex flex-col gap-2 p-2', this.userClass()));
 }
 
 @Directive({
@@ -439,7 +443,7 @@ export class SidebarHeader {
 export class SidebarFooter {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('flex flex-col gap-2 p-2', this.userClass()));
+  protected readonly classes = computed(() => override('flex flex-col gap-2 p-2', this.userClass()));
 }
 
 @Directive({
@@ -451,9 +455,11 @@ export class SidebarSeparator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
-      'shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch',
-      'mx-2 w-auto bg-sidebar-border',
+    override(
+      cn(
+        'shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch',
+        'mx-2 w-auto bg-sidebar-border',
+      ),
       this.userClass(),
     ),
   );
@@ -467,7 +473,7 @@ export class SidebarContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'no-scrollbar flex min-h-0 flex-1 flex-col gap-0 overflow-auto group-data-[collapsible=icon]:overflow-hidden',
       this.userClass(),
     ),
@@ -482,7 +488,7 @@ export class SidebarGroup {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('relative flex w-full min-w-0 flex-col p-2', this.userClass()),
+    override('relative flex w-full min-w-0 flex-col p-2', this.userClass()),
   );
 }
 
@@ -494,7 +500,7 @@ export class SidebarGroupLabel {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-motion-moderate ease-motion-linear group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0 focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0',
       this.userClass(),
     ),
@@ -518,7 +524,7 @@ export class SidebarGroupAction {
   readonly state = inject(ButtonPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'absolute top-3.5 right-3 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground ring-sidebar-ring outline-hidden transition-transform group-data-[collapsible=icon]:hidden after:absolute after:-inset-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 md:after:hidden [&>svg]:size-4 [&>svg]:shrink-0',
       this.userClass(),
     ),
@@ -532,7 +538,7 @@ export class SidebarGroupAction {
 export class SidebarGroupContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('w-full text-sm', this.userClass()));
+  protected readonly classes = computed(() => override('w-full text-sm', this.userClass()));
 }
 
 @Directive({
@@ -542,7 +548,7 @@ export class SidebarGroupContent {
 export class SidebarMenu {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('flex w-full min-w-0 flex-col gap-0', this.userClass()));
+  protected readonly classes = computed(() => override('flex w-full min-w-0 flex-col gap-0', this.userClass()));
 }
 
 @Directive({
@@ -552,7 +558,7 @@ export class SidebarMenu {
 export class SidebarMenuItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('group/menu-item relative', this.userClass()));
+  protected readonly classes = computed(() => override('group/menu-item relative', this.userClass()));
 }
 
 export const sidebarMenuButtonVariants = cva(
@@ -611,7 +617,7 @@ export class SidebarMenuButton {
   readonly state = inject(ButtonPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(sidebarMenuButtonVariants({ variant: this.variant(), size: this.size() }), this.userClass()),
+    override(sidebarMenuButtonVariants({ variant: this.variant(), size: this.size() }), this.userClass()),
   );
 }
 
@@ -641,7 +647,7 @@ export class SidebarMenuAction {
   readonly state = inject(ButtonPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(sidebarMenuActionClasses, this.showOnHover() && sidebarMenuActionHoverClasses, this.userClass()),
+    override(cn(sidebarMenuActionClasses, this.showOnHover() && sidebarMenuActionHoverClasses), this.userClass()),
   );
 }
 
@@ -653,7 +659,7 @@ export class SidebarMenuBadge {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'pointer-events-none absolute right-1 flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-xs font-medium text-sidebar-foreground tabular-nums select-none group-data-[collapsible=icon]:hidden peer-hover/menu-button:text-sidebar-accent-foreground peer-data-active/menu-button:text-sidebar-accent-foreground peer-data-[size=default]/menu-button:top-1.5 peer-data-[size=lg]/menu-button:top-2.5 peer-data-[size=sm]/menu-button:top-1',
       this.userClass(),
     ),
@@ -684,7 +690,7 @@ export class SidebarMenuSkeleton {
   protected readonly width = `${Math.floor(Math.random() * 40) + 50}%`;
 
   protected readonly classes = computed(() =>
-    cn('flex h-8 items-center gap-2 rounded-md px-2', this.userClass()),
+    override('flex h-8 items-center gap-2 rounded-md px-2', this.userClass()),
   );
 }
 
@@ -696,7 +702,7 @@ export class SidebarMenuSub {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-l border-sidebar-border px-2.5 py-0.5 group-data-[collapsible=icon]:hidden',
       this.userClass(),
     ),
@@ -710,7 +716,7 @@ export class SidebarMenuSub {
 export class SidebarMenuSubItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('group/menu-sub-item relative', this.userClass()));
+  protected readonly classes = computed(() => override('group/menu-sub-item relative', this.userClass()));
 }
 
 export type SidebarMenuSubButtonSize = 'sm' | 'md';
@@ -739,7 +745,7 @@ export class SidebarMenuSubButton {
   readonly state = inject(ButtonPrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-sidebar-foreground ring-sidebar-ring outline-hidden group-data-[collapsible=icon]:hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-[size=md]:text-sm data-[size=sm]:text-xs [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground',
       this.userClass(),
     ),

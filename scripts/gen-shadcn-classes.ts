@@ -46,6 +46,11 @@ export interface ShadcnClasses {
   readonly style: string;
   /** Each `cn-*` name a component writes, with the tokens of its `@apply` list in the style. */
   readonly rules: Readonly<Record<string, readonly string[]>>;
+  /**
+   * The names of `rules` in the order the style writes them. Two `cn-*` names on one element sit
+   * in one cascade layer, so for one property the rule that comes later here wins.
+   */
+  readonly ruleOrder: readonly string[];
   /** `cn-*` names a component writes that the style has no rule for. They draw nothing. */
   readonly noRule: readonly string[];
   /** Class positions the generator could not read. Each one is a hole in the oracle. */
@@ -334,6 +339,7 @@ function main(): number {
     source: `shadcn-ui/ui at ${commit}, apps/v4/${UI}`,
     style: `apps/v4/${STYLE}`,
     rules: Object.fromEntries(names.filter((name) => style.has(name)).map((name) => [name, style.get(name)!])),
+    ruleOrder: [...style.keys()].filter((name) => written.has(name)),
     noRule: names.filter((name) => !style.has(name)),
     unread,
     components,

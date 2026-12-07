@@ -44,15 +44,15 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the QuestionnaireDescription draws its text at 50% opacity',
     file: FILE,
-    find: "cn('text-sm text-pretty text-muted-foreground'",
-    replace: "cn('text-sm text-pretty text-muted-foreground/50'",
+    find: "override('text-sm text-pretty text-muted-foreground'",
+    replace: "override('text-sm text-pretty text-muted-foreground/50'",
     expect: 'NEW',
   },
   {
     name: 'the QuestionnaireError names a text color that is not a theme token',
     file: FILE,
-    find: "cn('mt-2 text-sm text-destructive'",
-    replace: "cn('mt-2 text-sm text-brand'",
+    find: "override('mt-2 text-sm text-destructive'",
+    replace: "override('mt-2 text-sm text-brand'",
     expect: 'OUT OF STEP',
   },
 ];

@@ -8,7 +8,7 @@ import {
   FieldLabel as FieldLabelPrimitive,
 } from '@ui-sdk/angular/field';
 import { Input } from '@/components/ui/input/input';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 import { attrs, forkPart, swap, withHost, withTemplate, withoutHostDirective, withoutInput } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
@@ -69,7 +69,7 @@ const fieldParts = ({ orientation = 'vertical', invalid, disabled, userClass }: 
       selector: '[data-slot="field"]',
       slot: 'field',
       attributes: { 'data-orientation': orientation, ...state },
-      classes: cn(fieldVariants({ orientation }), userClass).split(' '),
+      classes: override(fieldVariants({ orientation }), userClass).split(' '),
       absent: userClass ? ['gap-2'] : [],
     },
     {
@@ -77,7 +77,7 @@ const fieldParts = ({ orientation = 'vertical', invalid, disabled, userClass }: 
       selector: 'label[data-slot="field-label"]',
       slot: 'field-label',
       attributes: state,
-      classes: ['group/field-label', 'peer/field-label', 'flex', 'w-fit', 'text-sm', 'leading-snug', 'font-medium', userClass ?? 'gap-2'],
+      classes: ['group/field-label', 'peer/field-label', 'flex', 'w-fit', 'text-sm', 'leading-none', 'font-medium', userClass ?? 'gap-2'],
       absent: userClass ? ['gap-2'] : [],
     },
     {

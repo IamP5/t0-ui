@@ -2,7 +2,7 @@ import { Directive, computed, inject, input } from '@angular/core';
 import { Toggle as TogglePrimitive } from '@ui-sdk/angular/toggle';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 export const toggleVariants = cva(
   "group/toggle motion-press inline-flex items-center justify-center gap-1 rounded-lg text-sm font-medium whitespace-nowrap outline-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-disabled:pointer-events-none data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-pressed:bg-muted data-pressed:bg-muted [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -49,6 +49,6 @@ export class Toggle {
   readonly state = inject(TogglePrimitive).state;
 
   protected readonly classes = computed(() =>
-    cn(toggleVariants({ variant: this.variant(), size: this.size() }), this.userClass()),
+    override(toggleVariants({ variant: this.variant(), size: this.size() }), this.userClass()),
   );
 }

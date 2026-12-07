@@ -56,6 +56,16 @@
       "reason": "K1: a checked choice card in an invalid Field draws its label in text-destructive on the tint has-data-checked:bg-primary/5, which measures 4.31:1 at worst (neutral/base, light) and is below 4.5:1 in 112 of 126 palettes. Mixing 20% of --foreground in reaches 4.5:1."
     },
     {
+      "part": "FieldLabel",
+      "shadcn": [
+        "leading-snug"
+      ],
+      "t0": [
+        "leading-none"
+      ],
+      "reason": "shadcn's FieldLabel renders its Label component, so its `<label>` has `cn-field-label` and `cn-label` at once. Both rules sit in one cascade layer, and style-nova.css writes `.cn-label` after `.cn-field-label`, so the label's `leading-none` wins over `leading-snug`. t0FieldLabel writes the one that wins. scripts/class-override.ts checks the order."
+    },
+    {
       "part": "FieldError",
       "shadcn": [
         "ml-4",

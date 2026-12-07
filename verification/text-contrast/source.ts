@@ -658,7 +658,7 @@ export function alternatives(
   if (ts.isCallExpression(expr)) {
     const callee = expr.expression.getText();
     if (callee === 'computed' && expr.arguments[0]) return follow(expr.arguments[0]);
-    if (callee === 'cn') {
+    if (callee === 'cn' || callee === 'override') {
       let product: Alternative[] = none;
       for (const arg of expr.arguments) {
         const next = follow(arg);

@@ -3,7 +3,7 @@
 // class wins over the class it replaces.
 // Harm when it breaks: a key that draws as plain text, a key the tooltip's own selector
 // (`**:data-[slot=kbd]`) no longer finds, or a user class that cannot restyle a part.
-import { cn } from '@/lib/utils';
+import { override } from '@/lib/utils';
 import { attrs, forkPart, swap, withHost } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { checkVariants, type Combination, type PartContract } from '../../../testing/variants';
@@ -39,7 +39,7 @@ const parts = ({ grouped, keyClass, groupClass }: Inputs): PartContract[] => [
     selector: 'kbd[data-slot="kbd"]',
     slot: 'kbd',
     count: grouped ? 2 : 1,
-    classes: cn(KEY, keyClass).split(' '),
+    classes: override(KEY, keyClass).split(' '),
     absent: keyClass ? ['h-5', 'bg-muted', 'px-1', 'text-muted-foreground'] : [],
   },
   ...(grouped
@@ -48,7 +48,7 @@ const parts = ({ grouped, keyClass, groupClass }: Inputs): PartContract[] => [
           part: 'KbdGroup',
           selector: 'kbd[data-slot="kbd-group"]',
           slot: 'kbd-group',
-          classes: cn(GROUP, groupClass).split(' '),
+          classes: override(GROUP, groupClass).split(' '),
           absent: groupClass ? ['gap-1'] : [],
         },
       ]

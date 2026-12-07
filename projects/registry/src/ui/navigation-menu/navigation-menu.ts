@@ -14,7 +14,7 @@ import type { NavigationMenuViewportProps } from '@ui-sdk/angular/navigation-men
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
 import { POPUP_CONTENT } from '@/lib/popup';
-import { cn } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 
 export const navigationMenuTriggerStyle = cva(
   'group/navigation-menu-trigger inline-flex h-9 w-max items-center justify-center rounded-lg px-2.5 py-1.5 text-sm font-medium transition-all outline-none hover:bg-muted focus:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-1 data-disabled:pointer-events-none data-disabled:opacity-50 data-open:bg-muted/50 data-open:hover:bg-muted data-open:focus:bg-muted',
@@ -37,7 +37,7 @@ export class NavigationMenuViewport {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'relative h-(--viewport-height) w-(--viewport-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-lg bg-popover text-popover-foreground shadow ring-1 ring-foreground/10 transition-all transition-[opacity,transform,width,height,scale,translate] duration-motion-spatial ease-motion-spatial outline-none data-ending-style:scale-90 data-ending-style:opacity-0 data-ending-style:duration-motion-exit data-starting-style:scale-90 data-starting-style:opacity-0',
       this.userClass(),
     ),
@@ -79,7 +79,7 @@ export class NavigationMenu {
   readonly sideOffset = input<NavigationMenuViewportProps['sideOffset']>();
 
   protected readonly classes = computed(() =>
-    cn('group/navigation-menu relative flex max-w-max flex-1 items-center justify-center', this.userClass()),
+    override('group/navigation-menu relative flex max-w-max flex-1 items-center justify-center', this.userClass()),
   );
 }
 
@@ -92,7 +92,7 @@ export class NavigationMenuList {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn('group flex flex-1 list-none items-center justify-center gap-0', this.userClass()),
+    override('group flex flex-1 list-none items-center justify-center gap-0', this.userClass()),
   );
 }
 
@@ -104,7 +104,7 @@ export class NavigationMenuList {
 export class NavigationMenuItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn('relative', this.userClass()));
+  protected readonly classes = computed(() => override('relative', this.userClass()));
 }
 
 @Component({
@@ -123,7 +123,7 @@ export class NavigationMenuItem {
 export class NavigationMenuTrigger {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => cn(navigationMenuTriggerStyle(), 'group', this.userClass()));
+  protected readonly classes = computed(() => override(cn(navigationMenuTriggerStyle(), 'group'), this.userClass()));
 }
 
 @Directive({
@@ -158,7 +158,7 @@ export class NavigationMenuContent {
   // and takes no size from it. A content moves only while another item takes over, which ui-sdk
   // marks with data-motion. The `!` lets its direction win over the side motion-slide reads.
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'motion-presence absolute start-0 top-0 w-max p-1 group-data-[viewport=false]/navigation-menu:rounded-lg group-data-[viewport=false]/navigation-menu:bg-popover group-data-[viewport=false]/navigation-menu:text-popover-foreground group-data-[viewport=false]/navigation-menu:shadow group-data-[viewport=false]/navigation-menu:ring-1 group-data-[viewport=false]/navigation-menu:ring-foreground/10 group-data-[viewport=false]/navigation-menu:motion-fade group-data-[viewport=false]/navigation-menu:motion-zoom data-[motion]:motion-fade data-[motion]:motion-slide data-[motion]:[--motion-slide-distance:13rem] data-[motion$=end]:motion-slide-from-right! data-[motion$=start]:motion-slide-from-left! **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none',
       this.userClass(),
     ),
@@ -174,7 +174,7 @@ export class NavigationMenuLink {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       "flex items-center gap-2 rounded-lg p-2 text-sm transition-all outline-none hover:bg-muted focus:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-1 data-current:bg-muted/50 data-current:hover:bg-muted data-current:focus:bg-muted in-data-[slot=navigation-menu-content]:rounded-md [&_svg:not([class*='size-'])]:size-4",
       this.userClass(),
     ),
@@ -191,7 +191,7 @@ export class NavigationMenuIndicator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    cn(
+    override(
       'motion-effects absolute top-full left-(--active-item-left) z-1 flex h-1.5 w-(--active-item-width) items-end justify-center overflow-hidden opacity-0 data-visible:opacity-100',
       this.userClass(),
     ),
