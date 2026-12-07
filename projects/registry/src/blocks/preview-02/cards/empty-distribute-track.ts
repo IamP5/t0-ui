@@ -1,0 +1,49 @@
+import { Component } from '@angular/core';
+import { LucidePlus } from '@lucide/angular';
+import { Button } from '@/components/ui/button/button';
+import { Card, CardContent } from '@/components/ui/card/card';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty/empty';
+
+@Component({
+  selector: 't0-empty-distribute-track',
+  imports: [
+    Button,
+    Card,
+    CardContent,
+    Empty,
+    EmptyContent,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+    LucidePlus,
+  ],
+  template: `
+    <div t0Card>
+      <div t0CardContent>
+        <div t0Empty class="p-4">
+          <div t0EmptyMedia variant="icon">
+            <svg lucidePlus />
+          </div>
+          <div t0EmptyHeader>
+            <div t0EmptyTitle>Distribute Track</div>
+            <div t0EmptyDescription>
+              Upload your first master to start reaching listeners on Spotify, Apple Music, and more.
+            </div>
+          </div>
+          <div t0EmptyContent>
+            <button t0Button>Create Release</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `,
+})
+export class EmptyDistributeTrack {}
