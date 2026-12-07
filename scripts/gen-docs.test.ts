@@ -153,29 +153,27 @@ describe('headings', () => {
 });
 
 describe('neighbours and the page tree', () => {
-  it('links each page to the pages around it in meta.json, and skips a slug with no file', () => {
+  it('links each page to the planned pages around it in meta.json, written or not', () => {
     const order = meta.sections.flatMap((section) => section.pages);
-    expect(order.indexOf('installation') + 1).toBeLessThan(order.indexOf('theming'));
-    expect(docs.pages.map((entry) => [entry.previous?.slug ?? null, entry.slug, entry.next?.slug ?? null])).toEqual([
-      [null, 'components/button', 'installation'],
-      ['components/button', 'installation', 'theming'],
-      ['installation', 'theming', null],
-    ]);
-    expect(page('installation').next).toEqual({ slug: 'theming', url: '/docs/theming', title: 'Theming' });
+    const around = (slug: string) => [order[order.indexOf(slug) - 1] ?? null, slug, order[order.indexOf(slug) + 1] ?? null];
+    expect(docs.pages.map((entry) => [entry.previous?.slug ?? null, entry.slug, entry.next?.slug ?? null])).toEqual(
+      ['components/button', 'installation', 'theming'].map(around),
+    );
+    expect(page('installation').previous).toEqual({ slug: 'index', url: '/docs', title: 'Introduction' });
+    expect(page('installation').next).toEqual({ slug: 'components-json', url: '/docs/components-json', title: 'components.json' });
   });
 
-  it('lists in the tree only the sections and pages that have a file', () => {
-    expect(docs.tree).toEqual([
-      { id: 'components', title: 'Components', pages: [{ slug: 'components/button', url: '/docs/components/button', title: 'Button' }] },
-      {
-        id: 'get-started',
-        title: 'Get Started',
-        pages: [
-          { slug: 'installation', url: '/docs/installation', title: 'Installation' },
-          { slug: 'theming', url: '/docs/theming', title: 'Theming' },
-        ],
-      },
-    ]);
+  it('lists in the tree every page meta.json plans, with the title of its file or one made from its slug', () => {
+    expect(docs.tree.map((section) => [section.id, section.pages.map((entry) => entry.slug)])).toEqual(
+      meta.sections.map((section) => [section.id, section.pages]),
+    );
+    const links = new Map(docs.tree.flatMap((section) => section.pages).map((entry) => [entry.slug, entry]));
+    expect(links.get('installation')).toEqual({ slug: 'installation', url: '/docs/installation', title: 'Installation' });
+    expect(links.get('index')).toEqual({ slug: 'index', url: '/docs', title: 'Introduction' });
+    expect(links.get('components/input-otp')).toEqual({ slug: 'components/input-otp', url: '/docs/components/input-otp', title: 'Input OTP' });
+    expect(links.get('components/alert-dialog')!.title).toBe('Alert Dialog');
+    expect(links.get('components-json')!.title).toBe('components.json');
+    expect(docs.pages.some((entry) => entry.slug === 'components/alert-dialog')).toBe(false);
   });
 
   it('walks the pages in the upstream order, for the pages both sites have', () => {

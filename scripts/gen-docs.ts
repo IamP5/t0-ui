@@ -6,8 +6,10 @@
 //   content/<slug>/index.md    the same page, for a slug that also has pages under it
 //   content/index.md           the page at /docs, slug `index`
 //
-// A slug in meta.json with no file yet is skipped, so a new page is one new file. A file whose slug
-// is not in meta.json is an error. A page starts with YAML frontmatter: `title`, `description`, and
+// A slug in meta.json with no file yet compiles to no page, so a new page is one new file. The tree
+// still lists it, under a title made from its slug, so the sidebar shows every planned page, and the
+// pages beside it link to it as previous and next. A file
+// whose slug is not in meta.json is an error. A page starts with YAML frontmatter: `title`, `description`, and
 // optionally `links` with `doc` and `api`. The body is markdown plus these directives, each on a
 // line of its own:
 //
@@ -54,6 +56,7 @@ export interface DocsMeta {
 export interface Docs {
   /** The pages that have a file, in the order of meta.json. */
   readonly pages: readonly DocPage[];
+  /** Every section with every slug meta.json plans, written or not. */
   readonly tree: readonly DocSection[];
 }
 
@@ -75,6 +78,23 @@ export function slugOfFile(path: string): string {
     fail(path, 'a page path is lower-case words joined by hyphens, such as components/button-group.md.');
   }
   return slug;
+}
+
+const PLANNED_TITLES: Readonly<Record<string, string>> = {
+  index: 'Introduction',
+  cli: 'CLI',
+  rtl: 'RTL',
+  faq: 'FAQ',
+  'input-otp': 'Input OTP',
+  'components-json': 'components.json',
+  'registry-json': 'registry.json',
+  'registry-item-json': 'registry-item.json',
+};
+
+/** The title of a planned page until its file gives one: the last segment of the slug in title case. */
+export function plannedTitle(slug: string): string {
+  const name = slug.split('/').at(-1)!;
+  return PLANNED_TITLES[name] ?? name.replace(/(^|-)([a-z0-9])/g, (_, dash: string, letter: string) => (dash ? ' ' : '') + letter.toUpperCase());
 }
 
 export function parseMeta(text: string): DocsMeta {
@@ -392,7 +412,8 @@ export function buildDocs(meta: DocsMeta, files: readonly DocFile[]): Docs {
     bySlug.set(slug, file);
   }
 
-  const compiled = [...planned].flatMap((slug) => {
+  const order = [...planned];
+  const compiled = order.flatMap((slug) => {
     const file = bySlug.get(slug);
     if (!file) return [];
     const { title, description, links, body, bodyLine } = parseFrontmatter(file);
@@ -401,23 +422,26 @@ export function buildDocs(meta: DocsMeta, files: readonly DocFile[]): Docs {
     return [{ link, description, links, nodes, headings, markdown: `# ${title}\n\n${description}\n${body ? `\n${body}\n` : ''}` }];
   });
 
+  const links = new Map(compiled.map(({ link }) => [link.slug, link]));
+  const linkOf = (slug: string): DocLink => links.get(slug) ?? { slug, url: docUrl(slug), title: plannedTitle(slug) };
+  const neighbour = (slug: string, step: number): DocLink | null => {
+    const other = order[order.indexOf(slug) + step];
+    return other === undefined ? null : linkOf(other);
+  };
   const pages = compiled.map(
-    ({ link, description, links, nodes, headings, markdown }, index): DocPage => ({
+    ({ link, description, links: pageLinks, nodes, headings, markdown }): DocPage => ({
       ...link,
       description,
-      links,
+      links: pageLinks,
       nodes,
       headings,
       toc: tableOfContents(headings),
-      previous: compiled[index - 1]?.link ?? null,
-      next: compiled[index + 1]?.link ?? null,
+      previous: neighbour(link.slug, -1),
+      next: neighbour(link.slug, 1),
       markdown,
     }),
   );
-  const links = new Map(compiled.map(({ link }) => [link.slug, link]));
-  const tree = meta.sections
-    .map(({ id, title, pages }): DocSection => ({ id, title, pages: pages.flatMap((slug) => links.get(slug) ?? []) }))
-    .filter((section) => section.pages.length);
+  const tree = meta.sections.map(({ id, title, pages: slugs }): DocSection => ({ id, title, pages: slugs.map(linkOf) }));
   return { pages, tree };
 }
 
@@ -440,7 +464,7 @@ export function renderDocs({ pages, tree }: Docs): Map<string, string> {
     `${HEADER}
 import type { DocPage, DocSection } from '../content/types';
 
-/** The sidebar: every section that has a page, with its pages in order. */
+/** The sidebar: every section with every planned page in order. A page with no file yet has a title made from its slug. */
 export const docsTree: readonly DocSection[] = ${JSON.stringify(tree, null, 2)};
 
 /** One dynamic import for each page, by slug. */

@@ -1,0 +1,220 @@
+// The docs layout as a reader and an agent meet it: the sidebar, the title block, the body, the
+// previous and next links and the table of contents, around a fixture page and around real content.
+import '../../../testing/jsdom';
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { checkAgentReady, probeBridge, type AgentReadyMeta } from '../../../../../registry/testing/agent';
+import { routes } from '../../app.routes';
+import { docsTree } from '../content';
+import type { DocPage as DocPageData } from '../content/types';
+import { DocsLayout } from './docs-layout';
+import { DocsArticle, DocsPage, type DocView } from './docs-page';
+
+// Each test pays for its lazy imports, which take over 5s when other suites run beside it.
+const TIMEOUT_MS = 20_000;
+
+// One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
+const bridge = probeBridge();
+
+const page: DocPageData = {
+  slug: 'fixture',
+  url: '/docs/fixture',
+  title: 'Fixture',
+  description: 'A page with every kind of node.',
+  links: { doc: null, api: null },
+  nodes: [
+    { type: 'html', html: '<p>Lead paragraph.</p><h2 id="usage">Usage</h2><p>Import it.</p><h3 id="sizes">Sizes</h3><p>Three sizes.</p>' },
+    { type: 'code', source: { kind: 'inline', lang: 'ts', code: 'const answer = 42;' }, title: null, lineNumbers: false },
+    { type: 'code-tabs', tabs: [{ value: 'cli', label: 'Command', nodes: [{ type: 'html', html: '<p>Run it.</p>' }] }] },
+    { type: 'steps', steps: [{ title: 'First', nodes: [{ type: 'html', html: '<p>Do this.</p>' }] }] },
+    { type: 'callout', variant: 'info', title: null, nodes: [{ type: 'html', html: '<p>Mind this.</p>' }] },
+    { type: 'table', columns: [{ html: 'Prop', align: null }], rows: [['variant']] },
+    { type: 'html', html: '<h2 id="api-reference">API Reference</h2><h5 id="deep">Deep</h5>' },
+  ],
+  headings: [
+    { id: 'usage', depth: 2, text: 'Usage' },
+    { id: 'sizes', depth: 3, text: 'Sizes' },
+    { id: 'api-reference', depth: 2, text: 'API Reference' },
+    { id: 'deep', depth: 5, text: 'Deep' },
+  ],
+  toc: [],
+  previous: { slug: 'installation', url: '/docs/installation', title: 'Installation' },
+  next: { slug: 'theming', url: '/docs/theming', title: 'Theming' },
+  markdown: '# Fixture\n\nA page with every kind of node.\n',
+};
+
+@Component({ imports: [DocsArticle], template: `<docs-article [view]="view" />` })
+class FixturePage {
+  readonly view: DocView = { kind: 'page', page };
+}
+
+@Component({ imports: [DocsArticle], template: `<docs-article [view]="view" />` })
+class BarePage {
+  readonly view: DocView = { kind: 'page', page: { ...page, nodes: [{ type: 'html', html: '<p>Only prose.</p>' }], headings: [], previous: null, next: null } };
+}
+
+async function open(url: string): Promise<{ harness: RouterTestingHarness; root: HTMLElement }> {
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([
+        {
+          path: 'docs',
+          component: DocsLayout,
+          resolve: { tree: () => docsTree },
+          children: [
+            { path: 'fixture', component: FixturePage },
+            { path: 'bare', component: BarePage },
+            { path: '**', component: DocsPage },
+          ],
+        },
+      ]),
+    ],
+  });
+  const harness = await RouterTestingHarness.create(url);
+  await harness.fixture.whenStable();
+  harness.detectChanges();
+  return { harness, root: harness.fixture.nativeElement as HTMLElement };
+}
+
+const text = (element: Element | null | undefined) => element?.textContent?.replace(/\s+/g, ' ').trim();
+const frame = (root: HTMLElement) => root.querySelector('[data-slot="sidebar-wrapper"] [data-slot="docs"]');
+
+describe('the docs layout', () => {
+  beforeEach(() => sessionStorage.clear());
+
+  it('is agent-ready: an agent finds every control of the layout by a name of its own', { timeout: TIMEOUT_MS }, async ({ task }) => {
+    const { harness } = await open('/docs/fixture');
+    const ready = await checkAgentReady(bridge, harness.fixture, 'docs layout');
+    const meta: AgentReadyMeta = {
+      kind: 'K5',
+      proof: false,
+      summary:
+        `K5 docs layout: ${ready.entries} entries of the bridge, ${ready.probes} steps sent by label, one for each action an entry offers and each refused before it ran, ` +
+        `${ready.natives} native interactive elements, and ${ready.claimed} other elements that act as a control. First render in jsdom of the sidebar with the whole page tree ` +
+        'around a fixture page that has a title block, every node type, previous and next, and a table of contents. ' +
+        (ready.failures.length ? `${ready.failures.length} failed.` : 'Every entry has a name that means it alone, and every one of those elements is a ui-sdk part.'),
+      failures: ready.failures,
+    };
+    (task.meta as { t0?: AgentReadyMeta }).t0 = meta;
+    expect(ready.failures, meta.summary).toEqual([]);
+    expect(ready.natives).toBeGreaterThan(80);
+  });
+
+  it('names its three navigation landmarks', async () => {
+    const { root } = await open('/docs/fixture');
+    expect([...root.querySelectorAll('nav')].map((nav) => nav.getAttribute('aria-label'))).toEqual(['Docs', 'Previous and next page', 'On This Page']);
+  });
+
+  it('puts the sidebar and the page where the parity regions look for them', async () => {
+    const { root } = await open('/docs/fixture');
+    expect(root.querySelector('[data-slot=sidebar-wrapper]:has([data-slot=docs]) > [data-slot=sidebar]')).not.toBeNull();
+    expect(root.querySelector('[data-slot=docs] div:has(> div > .docs-nav) > p')?.textContent).toBe(page.description);
+    expect(root.querySelector('[data-slot=docs] > div + div nav')?.getAttribute('aria-label')).toBe('On This Page');
+    expect(root.querySelector('.typeset')?.textContent).toContain('Lead paragraph.');
+  });
+
+  it('marks the section and the page of the route as active, and moves the mark when the route changes', async () => {
+    const { harness, root } = await open('/docs/components/button');
+    const active = () => [...root.querySelectorAll('[data-docs-sidebar-content] a[data-active]')].map((link) => [text(link), link.getAttribute('aria-current')]);
+    expect(active()).toEqual([
+      ['Components', 'page'],
+      ['Button', 'page'],
+    ]);
+    await harness.navigateByUrl('/docs/installation');
+    harness.detectChanges();
+    expect(active()).toEqual([
+      ['Installation', 'page'],
+      ['Installation', 'page'],
+    ]);
+    expect(JSON.parse(sessionStorage.getItem('docs-sidebar-scroll')!)).toEqual({ pathname: '/docs/installation', scrollTop: 0 });
+  });
+
+  it('shows a dot on a new page', async () => {
+    const { root } = await open('/docs/fixture');
+    const marked = [...root.querySelectorAll('[data-docs-sidebar-content] a')].filter((link) => link.querySelector('[title="New"]'));
+    expect(marked.map(text)).toEqual(['Code Block', 'Trace']);
+  });
+
+  it('links the title block and the bottom of the page to the previous and the next page', async () => {
+    const { root } = await open('/docs/fixture');
+    const hrefs = (scope: string) => [...root.querySelectorAll(`${scope} a`)].map((link) => [link.getAttribute('aria-label'), link.getAttribute('href')]);
+    expect(text(root.querySelector('h1'))).toBe('Fixture');
+    expect(hrefs('.docs-nav')).toEqual([
+      ['Previous page', '/docs/installation'],
+      ['Next page', '/docs/theming'],
+    ]);
+    expect(hrefs('nav[aria-label="Previous and next page"]')).toEqual([
+      ['Previous: Installation', '/docs/installation'],
+      ['Next: Theming', '/docs/theming'],
+    ]);
+    expect([...root.querySelectorAll('nav[aria-label="Previous and next page"] a')].map(text)).toEqual(['Installation', 'Theming']);
+  });
+
+  it('lists the headings down to depth 4 in the table of contents, each linked to its heading', async () => {
+    const { root } = await open('/docs/fixture');
+    const links = [...root.querySelectorAll('nav[aria-label="On This Page"] a')];
+    expect(links.map((link) => [text(link), link.getAttribute('href'), link.getAttribute('data-depth')])).toEqual([
+      ['Usage', '/docs/fixture#usage', '2'],
+      ['Sizes', '/docs/fixture#sizes', '3'],
+      ['API Reference', '/docs/fixture#api-reference', '2'],
+    ]);
+    for (const link of links) expect(root.querySelector(`#${link.getAttribute('href')!.split('#')[1]}`)).not.toBeNull();
+  });
+
+  it('leaves the rail empty and draws no previous or next link for a page with no headings and no neighbours', async () => {
+    const { root } = await open('/docs/bare');
+    expect(root.querySelector('nav[aria-label="On This Page"]')).toBeNull();
+    expect(root.querySelector('[data-slot=docs] > div + div')).not.toBeNull();
+    expect(root.querySelectorAll('.docs-nav a, nav[aria-label="Previous and next page"] a').length).toBe(0);
+  });
+
+  it('lets an agent copy the page as markdown', async () => {
+    const written: string[] = [];
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (value: string) => void written.push(value) } });
+    const { harness } = await open('/docs/fixture');
+    const result = await bridge.agent.act({ steps: [{ ref: 'Copy Page', action: 'press' }] });
+    expect(result.ok, result.error?.message).toBe(true);
+    await harness.fixture.whenStable();
+    expect(written).toEqual([page.markdown]);
+  });
+});
+
+describe('a docs route', () => {
+  it('shows a written page with its title block, its body and its table of contents', { timeout: TIMEOUT_MS }, async () => {
+    const { root } = await open('/docs/installation');
+    await vi.waitFor(() => expect(text(root.querySelector('h1'))).toBe('Installation'));
+    expect(frame(root)).not.toBeNull();
+    expect(root.querySelector('.typeset h2')?.id).toBe('requirements');
+    expect(root.querySelector('.typeset pre')?.textContent).toContain('"paths"');
+    expect(text(root.querySelector('nav[aria-label="On This Page"] a'))).toBe('Requirements');
+    expect(root.querySelector('a[aria-label="Previous page"]')?.getAttribute('href')).toBe('/docs');
+    expect(root.querySelector('a[aria-label="Next page"]')?.getAttribute('href')).toBe('/docs/components-json');
+    expect(root.textContent).not.toContain('"type"');
+  });
+
+  it('says that a planned page is not written yet', { timeout: TIMEOUT_MS }, async () => {
+    const { root } = await open('/docs/theming');
+    await vi.waitFor(() => expect(text(root.querySelector('h1'))).toBe('Theming'));
+    expect(frame(root)?.textContent).toContain('This page is not written yet.');
+    expect(root.querySelector('nav[aria-label="On This Page"]')).toBeNull();
+  });
+
+  it('says that nothing is at an unknown path, inside the layout', { timeout: TIMEOUT_MS }, async () => {
+    const { root } = await open('/docs/no/such-page');
+    await vi.waitFor(() => expect(text(root.querySelector('h1'))).toBe('Page not found'));
+    expect(frame(root)?.textContent).toContain('No docs page is at /docs/no/such-page.');
+    expect(root.querySelector('[data-slot=docs] a')?.getAttribute('href')).toBe('/docs/installation');
+    expect(root.querySelector('[data-docs-sidebar-content] a')).not.toBeNull();
+  });
+
+  it('sends a planned component that has no example yet to the not-written page, in the routes of the app', { timeout: TIMEOUT_MS }, async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const harness = await RouterTestingHarness.create('/docs/components/data-table');
+    const root = harness.fixture.nativeElement as HTMLElement;
+    await vi.waitFor(() => expect(text(root.querySelector('[data-slot=docs] h1'))).toBe('Data Table'));
+    expect(frame(root)?.textContent).toContain('This page is not written yet.');
+    expect(root.querySelector('[data-docs-sidebar-content] a[data-active][aria-label="Open the Data Table page"]')).not.toBeNull();
+  });
+});

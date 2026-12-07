@@ -1,0 +1,131 @@
+import { ViewportScroller } from '@angular/common';
+import { Component, afterRenderEffect, computed, inject, input, resource, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Button } from '@/components/ui/button/button';
+import type { DocLink, DocPage as DocPageData } from '../content/types';
+import { CopyPage } from '../copy-page/copy-page';
+import { DocsFrame } from './docs-frame';
+import { DocsPager } from './docs-pager';
+import { DocsTitleBlock } from './docs-title-block';
+import { DocsToc } from './docs-toc';
+import { DocNodes } from './nodes/doc-nodes';
+
+/** What a docs route shows: a written page, a page meta.json plans that has no file yet, nothing at this path, or a page whose data did not load. */
+export type DocView =
+  | { readonly kind: 'page'; readonly page: DocPageData }
+  | { readonly kind: 'planned'; readonly link: DocLink }
+  | { readonly kind: 'missing'; readonly path: string }
+  | { readonly kind: 'failed' };
+
+export async function resolveDocView(slug: string): Promise<DocView> {
+  const { findDocLink, loadDocPage } = await import('../content');
+  const page = await loadDocPage(slug);
+  if (page) return { kind: 'page', page };
+  const link = findDocLink(slug);
+  return link ? { kind: 'planned', link } : { kind: 'missing', path: slug === 'index' ? '/docs' : `/docs/${slug}` };
+}
+
+// One docs page in its frame: upstream's app/(app)/docs/[[...slug]]/page.tsx.
+@Component({
+  selector: 'docs-article',
+  imports: [Button, CopyPage, DocNodes, DocsFrame, DocsPager, DocsTitleBlock, DocsToc, RouterLink],
+  host: { class: 'contents' },
+  template: `
+    <div docsFrame>
+      @let view = this.view();
+      @switch (view.kind) {
+        @case ('page') {
+          <div
+            docsTitleBlock
+            [title]="view.page.title"
+            [description]="view.page.description"
+            [previous]="view.page.previous"
+            [next]="view.page.next"
+          >
+            <docs-copy-page [markdown]="view.page.markdown" />
+          </div>
+          <div class="typeset w-full flex-1 pb-16 *:data-[slot=alert]:first:mt-0 sm:pb-0" [docsNodes]="view.page.nodes"></div>
+          <nav docsPager [previous]="view.page.previous" [next]="view.page.next"></nav>
+        }
+        @case ('planned') {
+          <div docsTitleBlock [title]="view.link.title" description="This page is not written yet."></div>
+          <div class="typeset w-full flex-1 pb-16 sm:pb-0">
+            <p>The page is planned, so the sidebar lists it. Its content has not been written.</p>
+          </div>
+        }
+        @case ('missing') {
+          <div docsTitleBlock [title]="'Page not found'" [description]="'No docs page is at ' + view.path + '.'"></div>
+          <div class="typeset w-full flex-1 pb-16 sm:pb-0">
+            <p>
+              Pick a page from the sidebar, or start with
+              <a
+                t0Button
+                variant="link"
+                routerLink="/docs/installation"
+                aria-label="Read the installation guide"
+                class="inline h-auto rounded-none border-0 p-0 text-[length:inherit] leading-[inherit] select-auto"
+                >Installation</a
+              >.
+            </p>
+          </div>
+        }
+        @case ('failed') {
+          <div docsTitleBlock [title]="'This page did not load'" description="Reload the page to try again."></div>
+        }
+      }
+      @if (headings(); as headings) {
+        <div docsRail class="flex scroll-fade scrollbar-none flex-col gap-8 overflow-y-auto px-8">
+          <nav [docsToc]="headings"></nav>
+        </div>
+      }
+    </div>
+  `,
+})
+export class DocsArticle {
+  readonly view = input.required<DocView>();
+
+  /** The rail shows the table of contents only for a page that has headings. */
+  protected readonly headings = computed(() => {
+    const view = this.view();
+    return view.kind === 'page' && view.page.headings.length ? view.page.headings : undefined;
+  });
+}
+
+// The route of every page the content pipeline serves, and of every path under /docs that it does not.
+@Component({
+  selector: 'docs-doc-page',
+  imports: [DocsArticle, DocsFrame],
+  host: { class: 'contents' },
+  template: `
+    @if (view(); as view) {
+      <docs-article [view]="view" />
+    } @else {
+      <div docsFrame></div>
+    }
+  `,
+})
+export class DocsPage {
+  readonly #route = inject(ActivatedRoute);
+  readonly #segments = toSignal(this.#route.url, { requireSync: true });
+  readonly #fragment = toSignal(this.#route.fragment);
+  readonly #resolved = resource({
+    params: () => this.#segments().map((segment) => segment.path).join('/') || 'index',
+    loader: ({ params }) => resolveDocView(params),
+  });
+
+  protected readonly view = computed((): DocView | undefined => {
+    if (this.#resolved.error()) return { kind: 'failed' };
+    return this.#resolved.hasValue() ? this.#resolved.value() : undefined;
+  });
+
+  constructor() {
+    const scroller = inject(ViewportScroller);
+    // The router scrolls to a fragment before the page has loaded, so scroll again once its headings are in the document.
+    afterRenderEffect(() => {
+      if (this.view()?.kind !== 'page') return;
+      const fragment = untracked(this.#fragment);
+      if (fragment) scroller.scrollToAnchor(fragment);
+    });
+  }
+}
