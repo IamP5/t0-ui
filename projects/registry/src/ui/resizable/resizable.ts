@@ -1,0 +1,82 @@
+import { Component, Directive, booleanAttribute, computed, inject, input } from '@angular/core';
+import {
+  Resizable as ResizablePrimitive,
+  ResizableHandle as ResizableHandlePrimitive,
+  ResizablePanel as ResizablePanelPrimitive,
+} from '@ui-sdk/angular/resizable';
+import type { ClassValue } from 'clsx';
+import { cn } from '@/lib/utils';
+
+@Directive({
+  selector: '[t0Resizable]',
+  exportAs: 't0Resizable',
+  hostDirectives: [
+    {
+      directive: ResizablePrimitive,
+      inputs: [
+        'layout',
+        'defaultLayout',
+        'orientation',
+        'disabled',
+        'step',
+        'largeStep',
+        'autoSaveId',
+        'storage',
+        'controller',
+        'debug',
+      ],
+      outputs: ['layoutChange', 'beforeLayoutChange', 'layoutCommit'],
+    },
+  ],
+  host: { '[class]': 'classes()' },
+})
+export class Resizable {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  readonly state = inject(ResizablePrimitive).state;
+
+  protected readonly classes = computed(() =>
+    cn('flex h-full w-full data-[orientation=vertical]:flex-col', this.userClass()),
+  );
+}
+
+@Directive({
+  selector: '[t0ResizablePanel]',
+  exportAs: 't0ResizablePanel',
+  hostDirectives: [
+    {
+      directive: ResizablePanelPrimitive,
+      inputs: ['id', 'defaultSize', 'minSize', 'maxSize', 'collapsible', 'collapsedSize'],
+    },
+  ],
+})
+export class ResizablePanel {
+  readonly state = inject(ResizablePanelPrimitive).state;
+}
+
+@Component({
+  selector: '[t0ResizableHandle]',
+  exportAs: 't0ResizableHandle',
+  hostDirectives: [{ directive: ResizableHandlePrimitive, inputs: ['disabled'] }],
+  host: { '[class]': 'classes()' },
+  template: `
+    @if (withHandle()) {
+      <div data-slot="resizable-handle-icon" [class]="gripClasses"></div>
+    }
+    <ng-content />
+  `,
+})
+export class ResizableHandle {
+  readonly withHandle = input(false, { transform: booleanAttribute });
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  readonly state = inject(ResizableHandlePrimitive).state;
+
+  protected readonly gripClasses = 'z-10 flex h-6 w-1 shrink-0 rounded-lg bg-border';
+  protected readonly classes = computed(() =>
+    cn(
+      'relative flex w-px items-center justify-center bg-border ring-offset-background after:absolute after:inset-y-0 after:left-1/2 after:w-1 after:-translate-x-1/2 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden aria-[orientation=horizontal]:h-px aria-[orientation=horizontal]:w-full aria-[orientation=horizontal]:after:left-0 aria-[orientation=horizontal]:after:h-1 aria-[orientation=horizontal]:after:w-full aria-[orientation=horizontal]:after:translate-x-0 aria-[orientation=horizontal]:after:-translate-y-1/2 [&[aria-orientation=horizontal]>div]:rotate-90',
+      this.userClass(),
+    ),
+  );
+}

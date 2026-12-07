@@ -1,0 +1,17 @@
+{
+  "title": "Resizable",
+  "description": "Panels in a row or a column that a person resizes with a handle, by pointer or keyboard.",
+  "shadcnNames": [
+    {
+      "shadcn": "`ResizablePanelGroup`",
+      "t0": "`t0Resizable`"
+    }
+  ],
+  "classDifferences": [
+    {
+      "shadcn": "data-vertical:flex-col",
+      "t0": "data-[orientation=vertical]:flex-col",
+      "reason": "The Angular ui-sdk Resizable sets data-orientation=\"vertical\" and no data-vertical attribute, so shadcn's variant would never match"
+    }
+  ]
+}
