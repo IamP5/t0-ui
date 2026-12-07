@@ -1,4 +1,16 @@
 {
   "title": "Separator",
-  "description": "A line that divides content, horizontally or vertically."
+  "description": "A line that divides content, horizontally or vertically.",
+  "classDifferences": [
+    {
+      "shadcn": "data-horizontal:h-px data-horizontal:w-full",
+      "t0": "data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full",
+      "reason": "The Angular ui-sdk Separator sets data-orientation=\"horizontal\" and no data-horizontal attribute, so shadcn's variant would never match"
+    },
+    {
+      "shadcn": "data-vertical:w-px data-vertical:self-stretch",
+      "t0": "data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch",
+      "reason": "The Angular ui-sdk Separator sets data-orientation=\"vertical\" and no data-vertical attribute, so shadcn's variant would never match"
+    }
+  ]
 }
