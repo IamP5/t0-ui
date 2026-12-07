@@ -96,6 +96,37 @@ const NATIVE_INTERACTIVE = 'button, a[href], input:not([type="hidden"]), select,
 const HIDDEN_FROM_AGENTS = '[aria-hidden="true"], [data-agent-hidden]';
 
 /**
+ * The roles WAI-ARIA 1.2 places under its abstract `widget` role, sections 5.3.2 and 5.3.3: the
+ * standalone widgets and the composite ones that hold them. Every other role is document
+ * structure, a landmark, a live region or a window, and makes no control. Compared on 2026-12-06
+ * with aria-query 5.3.2: its concrete roles with `widget` in a superclass chain are these 30.
+ */
+const WIDGET_ROLES: ReadonlySet<string> = new Set(
+  (
+    'button checkbox columnheader combobox grid gridcell link listbox menu menubar menuitem menuitemcheckbox ' +
+    'menuitemradio option progressbar radio radiogroup row rowheader scrollbar searchbox slider spinbutton ' +
+    'switch tab tablist textbox tree treegrid treeitem'
+  ).split(' '),
+);
+
+/**
+ * How an element that is not a native control presents itself as one, or `undefined`. A widget
+ * role does, and so does a place in the tab order with no role to say what it is. A link that
+ * states it is disabled cannot be used, as the current page of a breadcrumb.
+ */
+function claim(element: Element): string | undefined {
+  // The first token is the role. The rest are fallbacks for a browser that does not know it.
+  const role = element.getAttribute('role')?.trim().split(/\s+/)[0]?.toLowerCase();
+  if (role) {
+    if (!WIDGET_ROLES.has(role)) return undefined;
+    if (role === 'link' && element.getAttribute('aria-disabled') === 'true') return undefined;
+    return `has role="${role}"`;
+  }
+  const tabindex = element.getAttribute('tabindex');
+  return tabindex !== null && Number.parseInt(tabindex, 10) >= 0 ? `takes focus with tabindex="${tabindex}" and has no role` : undefined;
+}
+
+/**
  * Every directive and component class `@ui-sdk/angular` exports. An element that carries one is a
  * ui-sdk part. A component, such as SliderThumb, has `ɵcmp` and no `ɵdir`.
  */
@@ -173,6 +204,8 @@ export interface AgentReady {
   readonly probes: number;
   /** `button`, `a[href]`, `input`, `select` and `textarea` elements outside hidden regions. */
   readonly natives: number;
+  /** Other elements outside hidden regions that have a widget role, or a place in the tab order and no role. */
+  readonly claimed: number;
   readonly failures: readonly string[];
   readonly parts: readonly BoundPart[];
 }
@@ -208,7 +241,8 @@ const sameWords =(a: string, b: string) => a.localeCompare(b, undefined, { sensi
  * 2. Every label names its entry alone, for every action the entry offers. The bridge decides.
  * 3. Every native interactive element is a ui-sdk part, or one a ui-sdk component renders in its own
  *    template, or the element of an entry of the bridge that has a name and takes an action, or sits
- *    in a region hidden from agents.
+ *    in a region hidden from agents. The same is asked of every other element with a widget role,
+ *    and of one with a place in the tab order and no role.
  *
  * It also lists the t0 attributes on ui-sdk parts with the entry kind each belongs to, so the
  * caller can tell whether a component's own parts reached the bridge in the demo or the lab.
@@ -270,6 +304,22 @@ export async function checkAgentReady(bridge: ProbeBridge, fixture: ComponentFix
         : `${describeElement(element)} ${refused}, so an agent cannot use it.`;
     plain.set(message, (plain.get(message) ?? 0) + 1);
   }
+  // An element that says it is a control without being a native one: a hand-written widget.
+  let claimed = 0;
+  for (const element of root.querySelectorAll('[role], [tabindex]')) {
+    if (element.matches(NATIVE_INTERACTIVE) || element.closest(HIDDEN_FROM_AGENTS)) continue;
+    const says = claim(element);
+    if (says === undefined) continue;
+    claimed++;
+    if (uiSdkDirectives(element).some((directive) => !NOT_A_CONTROL.has(directive)) || writtenByUiSdk(element)) continue;
+    const refused = shownByBridge(element);
+    if (refused === undefined) continue;
+    const message =
+      refused === null
+        ? `${describeElement(element)} ${says} and is not a ui-sdk part, so an agent cannot see it.`
+        : `${describeElement(element)} ${refused}, so an agent cannot use it.`;
+    plain.set(message, (plain.get(message) ?? 0) + 1);
+  }
   for (const [message, count] of plain) fail(count > 1 ? `${count} elements: ${message}` : message);
 
   // Which entry kind a data-slot belongs to: `dialog-trigger` belongs to `dialog`.
@@ -298,5 +348,5 @@ export async function checkAgentReady(bridge: ProbeBridge, fixture: ComponentFix
     }
   }
 
-  return { entries: entries.length, probes, natives: natives.length, failures, parts: [...parts.values()] };
+  return { entries: entries.length, probes, natives: natives.length, claimed, failures, parts: [...parts.values()] };
 }

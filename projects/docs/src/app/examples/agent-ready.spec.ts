@@ -5,10 +5,12 @@
 import '../../testing/jsdom';
 import { Component, Directive, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Button as UiButton } from '@ui-sdk/angular/button';
 import { Field, FieldControl } from '@ui-sdk/angular/field';
 import { usePart, usePrimitive } from '@ui-sdk/angular/primitive';
 import { Slider, SliderControl, SliderThumb } from '@ui-sdk/angular/slider';
 import { definePrimitive } from '@ui-sdk/core';
+import { BreadcrumbPage } from '@/components/ui/breadcrumb/breadcrumb';
 import { Button } from '@/components/ui/button/button';
 import { Input } from '@/components/ui/input/input';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select/native-select';
@@ -51,10 +53,10 @@ describe('K5 agent-ready', () => {
       summary:
         `K5 ${name}: ${demo.entries} entries of the bridge in the demo and ${lab?.entries ?? 0} in the lab, ` +
         `${demo.probes + (lab?.probes ?? 0)} steps sent by label, one for each action an entry offers and each refused before it ran, ` +
-        `and ${demo.natives + (lab?.natives ?? 0)} native interactive elements. First render in jsdom. ` +
+        `${demo.natives + (lab?.natives ?? 0)} native interactive elements, and ${demo.claimed + (lab?.claimed ?? 0)} other elements with a widget role or a place in the tab order. First render in jsdom. ` +
         (failures.length
           ? `${failures.length} failed.`
-          : 'Every entry has a name that means it alone, and every native interactive element is a ui-sdk part, one that ui-sdk renders itself, or the element of an entry that has a name and takes an action.'),
+          : 'Every entry has a name that means it alone, and every one of those elements is a ui-sdk part, one that ui-sdk renders itself, or the element of an entry that has a name and takes an action.'),
       failures,
       parts: shownParts(demo, lab),
     });
@@ -122,6 +124,16 @@ class MuteSelect {
   readonly state = usePart(this.handle, 'root').state;
 }
 
+// Elements with a role or a tabindex that are no hand-written control: a ui-sdk part that renders
+// the role itself, a link that says it is disabled, a live region, and an element out of the tab order.
+const Roles = broken(
+  `<div uiButton>Open</div>
+   <span t0BreadcrumbPage>Settings</span>
+   <div role="status">Saved</div>
+   <div tabindex="-1">Panel</div>`,
+  [UiButton, BreadcrumbPage],
+);
+
 const BREAKS: readonly (readonly [what: string, fixture: Type<unknown>, expected: RegExp])[] = [
   ['an unnamed control', broken(`<button t0Button></button>`), /^page: 1 button entry has no name/],
   [
@@ -161,6 +173,16 @@ const BREAKS: readonly (readonly [what: string, fixture: Type<unknown>, expected
     'a select whose primitive has no agent key and no method the bridge takes for an action',
     broken(`<select muteSelect aria-label="Plan">${PLANS}</select>`, [MuteSelect]),
     /^page: <select> "Plan" is the element of a mute-select entry that offers no action/,
+  ],
+  [
+    'a div that writes the role of a button by hand',
+    broken(`<button t0Button>Save</button> <div role="button" tabindex="0">Plain</div>`),
+    /^page: <div> "Plain" has role="button" and is not a ui-sdk part/,
+  ],
+  [
+    'a span in the tab order with no role',
+    broken(`<button t0Button>Save</button> <span tabindex="0">Hint</span>`),
+    /^page: <span> "Hint" takes focus with tabindex="0" and has no role and is not a ui-sdk part/,
   ],
   [
     'a select of our own primitive with no name',
@@ -234,6 +256,26 @@ describe('K5 fail proofs', () => {
       const result = await checkAgentReady(bridge, fixture, 'page');
       expect(result.failures).toEqual([]);
       expect([result.entries, result.natives]).toEqual([2, 2]);
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('passes a ui-sdk part that renders a role, a disabled link, a live region and an element out of the tab order', async () => {
+    TestBed.resetTestingModule();
+    const fixture = TestBed.createComponent(Roles);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    try {
+      const page = fixture.nativeElement as HTMLElement;
+      expect([...page.querySelectorAll('[role]')].map((element) => [element.getAttribute('role'), element.getAttribute('aria-disabled')])).toEqual([
+        ['button', null],
+        ['link', 'true'],
+        ['status', null],
+      ]);
+      const result = await checkAgentReady(bridge, fixture, 'page');
+      expect(result.failures).toEqual([]);
+      expect([result.natives, result.claimed]).toEqual([0, 1]);
     } finally {
       fixture.destroy();
     }
