@@ -101,7 +101,7 @@ const miniChart =
           }),
         ],
         crosshair: new Crosshair<Row>({
-          color,
+          getCircles: () => [],
           template: (row) =>
             chart.tooltipContent({
               hideLabel: true,

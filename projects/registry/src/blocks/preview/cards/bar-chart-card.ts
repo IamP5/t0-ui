@@ -182,7 +182,7 @@ export class BarChartCard {
             tickFormat: () => '',
           }),
           crosshair: new Crosshair<Row>({
-            color: colors,
+            getCircles: () => [],
             template: (row) =>
               chart.tooltipContent({
                 indicator: 'dashed',

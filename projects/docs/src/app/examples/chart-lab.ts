@@ -117,9 +117,9 @@ const axes = () => ({
   yAxis: new Axis<Month>({ type: 'y', domainLine: false, tickLine: false, tickFormat: () => '' }),
 });
 
-const crosshair = (chart: ChartContext, indicator: ChartIndicator) =>
+const crosshair = (chart: ChartContext, indicator: ChartIndicator, bars = false) =>
   new Crosshair<Month>({
-    color: colors,
+    ...(bars ? { getCircles: () => [] } : { color: colors }),
     template: (row) =>
       chart.tooltipContent({ indicator, label: row.month, payload: seriesPayload(row) }),
   });
@@ -207,7 +207,7 @@ const kinds: readonly Kind[] = [
   },
   {
     title: 'Bar chart',
-    description: 'Two grouped series, the legend above, no cursor line',
+    description: 'Two grouped series, the legend above, no cursor line and no circle on a hovered bar',
     label: 'Bar chart of desktop and mobile visitors, January to June',
     config: seriesConfig,
     legend: seriesPayload(),
@@ -224,7 +224,7 @@ const kinds: readonly Kind[] = [
           components: [
             new GroupedBar<Month>({ x, y, color: colors, roundedCorners: 4, groupPadding: 0.2 }),
           ],
-          crosshair: crosshair(chart, 'dashed'),
+          crosshair: crosshair(chart, 'dashed', true),
         },
         months,
       ),

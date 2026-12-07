@@ -142,7 +142,7 @@ export class PowerUsage {
             tickFormat: (index) => chartData[Number(index)]?.hour ?? '',
           }),
           crosshair: new Crosshair<Row>({
-            color,
+            getCircles: () => [],
             template: (row) =>
               chart.tooltipContent({
                 hideLabel: true,

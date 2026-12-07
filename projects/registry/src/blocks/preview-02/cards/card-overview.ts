@@ -61,7 +61,7 @@ const chart: ChartFactory = (element, context) =>
         tickFormat: (index) => activityData[Number(index)]?.month.slice(0, 1) ?? '',
       }),
       crosshair: new Crosshair<Row>({
-        color,
+        getCircles: () => [],
         template: (row) =>
           context.tooltipContent({
             hideLabel: true,
