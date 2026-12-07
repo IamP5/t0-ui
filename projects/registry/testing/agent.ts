@@ -5,6 +5,7 @@ import { getDebugNode, type DebugElement } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import * as uiSdk from '@ui-sdk/angular';
 import { createAgent, type AgentAction, type AgentComponent } from '@ui-sdk/angular/agent';
+import { elementOf } from '@ui-sdk/angular/observe';
 
 type Agent = ReturnType<typeof createAgent>;
 
@@ -121,6 +122,36 @@ function writtenByUiSdk(element: Element): boolean {
   return typeof owner === 'object' && owner !== null && UI_SDK_DIRECTIVES.has(owner.constructor);
 }
 
+const usable = (entry: AgentComponent): boolean => Boolean(entry.label) && entry.actions.length > 0;
+
+/**
+ * Says which native elements the bridge itself shows to an agent, for a control built on a primitive
+ * this repo defines. `elementOf` is ui-sdk's own answer to which element an entry stands for. The
+ * element passes when its entry has a name and takes an action now. A disabled entry takes none, so
+ * it passes only when another entry of the same kind on the page shows that the kind takes one.
+ * Returns `undefined` for a pass, and why not otherwise. `null` means no entry stands for the element.
+ */
+function bridgeView(entries: readonly AgentComponent[]): (element: Element) => string | null | undefined {
+  const byElement = new Map<Element, AgentComponent[]>();
+  for (const entry of entries) {
+    const element: Element | undefined = elementOf(entry.ref);
+    if (element) byElement.set(element, [...(byElement.get(element) ?? []), entry]);
+  }
+  const takesActions = new Set(entries.filter(usable).map((entry) => entry.component));
+  return (element) => {
+    const own = byElement.get(element);
+    if (!own) return null;
+    if (own.some((entry) => usable(entry) || (Boolean(entry.label) && entry['disabled'] === true && takesActions.has(entry.component)))) {
+      return undefined;
+    }
+    const entry = own[0]!;
+    if (!entry.label) return `is the element of a ${entry.component} entry with no name`;
+    return entry['disabled'] === true
+      ? `is the element of a disabled ${entry.component} entry, and no ${entry.component} entry on the page takes an action`
+      : `is the element of a ${entry.component} entry that offers no action`;
+  };
+}
+
 const describeElement = (element: Element): string => {
   const tag = element.tagName.toLowerCase();
   const named = ['aria-label', 'placeholder', 'name', 'id'].map((name) => element.getAttribute(name)).find(Boolean);
@@ -176,7 +207,8 @@ const sameWords =(a: string, b: string) => a.localeCompare(b, undefined, { sensi
  * 1. Every entry an agent can use has a label.
  * 2. Every label names its entry alone, for every action the entry offers. The bridge decides.
  * 3. Every native interactive element is a ui-sdk part, or one a ui-sdk component renders in its own
- *    template, or sits in a region hidden from agents.
+ *    template, or the element of an entry of the bridge that has a name and takes an action, or sits
+ *    in a region hidden from agents.
  *
  * It also lists the t0 attributes on ui-sdk parts with the entry kind each belongs to, so the
  * caller can tell whether a component's own parts reached the bridge in the demo or the lab.
@@ -225,12 +257,17 @@ export async function checkAgentReady(bridge: ProbeBridge, fixture: ComponentFix
 
   const natives = [...root.querySelectorAll(NATIVE_INTERACTIVE)].filter((element) => !element.closest(HIDDEN_FROM_AGENTS));
   const plain = new Map<string, number>();
+  const shownByBridge = bridgeView(entries);
   for (const element of natives) {
     const directives = uiSdkDirectives(element);
     if (directives.some((directive) => !NOT_A_CONTROL.has(directive)) || writtenByUiSdk(element)) continue;
+    const refused = shownByBridge(element);
+    if (refused === undefined) continue;
     const message =
-      `${describeElement(element)} is a plain ${element.tagName.toLowerCase()}, which an agent cannot see.` +
-      (directives.length ? ' FieldControl alone is not a control.' : '');
+      refused === null
+        ? `${describeElement(element)} is a plain ${element.tagName.toLowerCase()}, which an agent cannot see.` +
+          (directives.length ? ' FieldControl alone is not a control.' : '')
+        : `${describeElement(element)} ${refused}, so an agent cannot use it.`;
     plain.set(message, (plain.get(message) ?? 0) + 1);
   }
   for (const [message, count] of plain) fail(count > 1 ? `${count} elements: ${message}` : message);
