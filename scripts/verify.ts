@@ -573,10 +573,20 @@ async function verifyPaths(paths: readonly string[], prove: boolean): Promise<nu
   const start = performance.now();
   console.log(`verify --paths ${paths.join(' ')}${prove ? ' --prove' : ''}\n`);
   const results: StepResult[] = [];
-  results.push(await step('K2 class tokens', () => check(K2_CHECK, ['--paths', ...paths], K2_LINES, false)));
-  if (prove) results.push(await step('K2 fail proofs', () => check(K2_CHECK, ['--prove', '--paths', ...paths], K2_LINES, false)));
-
+  // K2 reads class tokens from sources: .ts files that are not specs, and .html files.
+  const sources = pathFiles(paths);
   const specs = pathFiles(paths, (path) => path.endsWith('.spec.ts') || path.endsWith('.test.ts'));
+  if (sources.length === 0 && specs.length === 0) {
+    console.log(`OUT OF STEP: --paths ${paths.join(' ')} matches no source file and no spec, so nothing was checked.`);
+    return EXIT['OUT OF STEP'];
+  }
+  if (sources.length === 0) {
+    results.push(await skip('K2 class tokens', 'no .ts or .html source file is under these paths, so there is no class token to check.'));
+  } else {
+    results.push(await step('K2 class tokens', () => check(K2_CHECK, ['--paths', ...paths], K2_LINES, false)));
+    if (prove) results.push(await step('K2 fail proofs', () => check(K2_CHECK, ['--prove', '--paths', ...paths], K2_LINES, false)));
+  }
+
   const groups: [string, 'registry' | 'docs' | 'packages', string[]][] = [
     ['registry', 'registry', specs.filter((path) => path.startsWith('projects/registry/'))],
     ['docs', 'docs', specs.filter((path) => path.startsWith('projects/docs/'))],
