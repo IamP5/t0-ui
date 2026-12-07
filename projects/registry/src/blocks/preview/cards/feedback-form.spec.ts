@@ -34,7 +34,9 @@ describe('FeedbackForm', () => {
       'placeholder',
       'Your feedback helps us improve...',
     );
-    const submit = screen.getByRole<HTMLButtonElement>('button', { name: 'Submit' });
+    // "Submit feedback" would collide with the Feedback field, so the name says where it goes.
+    const submit = screen.getByRole<HTMLButtonElement>('button', { name: 'Submit to the team' });
+    expect(submit).toHaveTextContent(/^Submit$/);
     expect(submit).toHaveAttribute('type', 'submit');
     expect(submit.form).toBe(container.querySelector('form#feedback-form'));
   });
@@ -47,7 +49,7 @@ describe('FeedbackForm', () => {
     expect(agentEntries(bridge.agent).map((entry) => [entry.component, entry.label, entry['confirm']])).toEqual([
       ['native-select', 'Topic', undefined],
       ['textarea', 'Feedback', undefined],
-      ['button', 'Submit', 'Sends your feedback to the team'],
+      ['button', 'Submit to the team', 'Sends your feedback to the team'],
     ]);
   });
 
@@ -79,7 +81,7 @@ describe('FeedbackForm', () => {
     const { container } = await render(FeedbackForm);
     const events: boolean[] = [];
     container.querySelector('form')!.addEventListener('submit', (event) => events.push(event.defaultPrevented));
-    const result = await bridge.agent.act({ steps: [{ ref: 'Submit', action: 'press' }] });
+    const result = await bridge.agent.act({ steps: [{ ref: 'Submit to the team', action: 'press' }] });
     expect(result.ok, result.error?.message).toBe(true);
     expect(events).toEqual([true]);
   });

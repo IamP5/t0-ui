@@ -28,7 +28,7 @@ describe('UiElements', () => {
   it('shows every element with shadcn text, variant and starting state', async () => {
     const { container } = await render(UiElements);
     expect(
-      ['Default button', 'Secondary', 'Outline', 'Ghost', 'Enable'].map((name) => {
+      ['Default button', 'Secondary', 'Outline', 'Ghost', 'Enable two-factor authentication'].map((name) => {
         const button = screen.getByRole('button', { name });
         return [button.textContent?.trim(), button.getAttribute('data-variant'), button.getAttribute('data-size')];
       }),
@@ -48,7 +48,7 @@ describe('UiElements', () => {
       '10',
     ]);
     expect(slider).toHaveValue('500');
-    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAttribute('placeholder', 'Name');
+    expect(screen.getByRole('textbox', { name: 'Search by name' })).toHaveAttribute('placeholder', 'Name');
     expect(screen.getByRole('textbox', { name: 'Message' })).toHaveAttribute('placeholder', 'Message');
     expect(
       [...container.querySelectorAll('[data-slot="badge"]')].map((badge) => [
@@ -89,9 +89,9 @@ describe('UiElements', () => {
       ['button', 'Secondary'],
       ['button', 'Outline'],
       ['button', 'Ghost'],
-      ['button', 'Enable'],
+      ['button', 'Enable two-factor authentication'],
       ['slider', 'Slider'],
-      ['input', 'Name'],
+      ['input', 'Search by name'],
       ['textarea', 'Message'],
       ['radio', 'Fruit'],
       ['checkbox', 'First checkbox'],
@@ -103,7 +103,7 @@ describe('UiElements', () => {
     ]);
   });
 
-  it.for(['Default button', 'Secondary', 'Outline', 'Ghost', 'Enable', 'Button Group'])(
+  it.for(['Default button', 'Secondary', 'Outline', 'Ghost', 'Enable two-factor authentication', 'Button Group'])(
     'lets an agent press %s by its name',
     async (label) => {
       const { fixture } = await render(UiElements);
@@ -133,11 +133,11 @@ describe('UiElements', () => {
     const { fixture } = await render(UiElements);
     const result = await act(
       fixture,
-      { ref: 'Name', action: 'setValue', args: ['Ada'] },
+      { ref: 'Search by name', action: 'setValue', args: ['Ada'] },
       { ref: 'Message', action: 'setValue', args: ['Hello there'] },
     );
     expect(result.ok, result.error?.message).toBe(true);
-    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Ada');
+    expect(screen.getByRole('textbox', { name: 'Search by name' })).toHaveValue('Ada');
     expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('Hello there');
   });
 

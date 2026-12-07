@@ -55,8 +55,10 @@ describe('SleepReport', () => {
     await render();
     const entries = agentEntries(bridge.agent);
     expect(unnamedEntries(entries)).toEqual([]);
-    expect(entries.map((entry) => entry.label)).toEqual(['Details']);
-    expect(screen.getByRole('button', { name: 'Details' })).toHaveAttribute('data-variant', 'outline');
+    expect(entries.map((entry) => entry.label)).toEqual(['Sleep details']);
+    const details = screen.getByRole('button', { name: 'Sleep details' });
+    expect(details).toHaveTextContent(/^Details$/);
+    expect(details).toHaveAttribute('data-variant', 'outline');
   });
 
   it('is agent-ready', async () => {
@@ -66,9 +68,9 @@ describe('SleepReport', () => {
     expect(ready.entries).toBe(1);
   });
 
-  it('lets an agent press Details', async () => {
+  it('lets an agent press Sleep details', async () => {
     await render();
-    const result = await bridge.agent.act({ steps: [{ ref: 'Details', action: 'press' }] });
+    const result = await bridge.agent.act({ steps: [{ ref: 'Sleep details', action: 'press' }] });
     expect(result.ok, result.error?.message).toBe(true);
   });
 

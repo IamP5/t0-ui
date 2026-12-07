@@ -102,7 +102,7 @@ import { PopupLazy } from '@/lib/popup';
         </div>
       </div>
       <div t0CardFooter>
-        <button t0Button variant="outline" size="sm">Cancel</button>
+        <button t0Button variant="outline" size="sm" aria-label="Cancel shipping address">Cancel</button>
         <button t0Button size="sm" class="ml-auto">Save Address</button>
       </div>
     </div>

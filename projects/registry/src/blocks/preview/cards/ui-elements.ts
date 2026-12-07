@@ -100,7 +100,7 @@ import { PopupLazy } from '@/lib/popup';
               <p t0ItemDescription class="text-pretty xl:hidden 2xl:block">Verify via email or phone number.</p>
             </div>
             <div t0ItemActions class="hidden md:flex">
-              <button t0Button size="sm" variant="secondary">Enable</button>
+              <button t0Button size="sm" variant="secondary" aria-label="Enable two-factor authentication">Enable</button>
             </div>
           </div>
         </div>
@@ -117,7 +117,7 @@ import { PopupLazy } from '@/lib/popup';
         <div t0FieldGroup>
           <div t0Field>
             <div t0InputGroup>
-              <input t0InputGroupInput placeholder="Name" aria-label="Name" />
+              <input t0InputGroupInput placeholder="Name" aria-label="Search by name" />
               <div t0InputGroupAddon align="inline-end">
                 <span t0InputGroupText>
                   <svg lucideSearch />

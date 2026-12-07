@@ -25,7 +25,8 @@ describe('ShippingAddress', () => {
     expect(screen.getByRole('combobox', { name: 'State' })).toHaveTextContent('California');
     expect(screen.getByRole('combobox', { name: 'Country' })).toHaveTextContent('United States');
     expect(screen.getByRole('checkbox', { name: 'Save as default address' })).toHaveAttribute('aria-checked', 'true');
-    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    const cancel = screen.getByRole('button', { name: 'Cancel shipping address' });
+    expect(cancel).toHaveTextContent(/^Cancel$/);
     expect([cancel.getAttribute('data-variant'), cancel.getAttribute('data-size')]).toEqual(['outline', 'sm']);
     const save = screen.getByRole('button', { name: 'Save Address' });
     expect([save.getAttribute('data-variant'), save.getAttribute('data-size')]).toEqual(['default', 'sm']);
@@ -44,7 +45,7 @@ describe('ShippingAddress', () => {
       ['input', 'ZIP Code'],
       ['select', 'Country'],
       ['checkbox', 'Save as default address'],
-      ['button', 'Cancel'],
+      ['button', 'Cancel shipping address'],
       ['button', 'Save Address'],
     ]);
   });
@@ -105,7 +106,7 @@ describe('ShippingAddress', () => {
     expect(box).toHaveAttribute('aria-checked', 'true');
   });
 
-  it.for(['Cancel', 'Save Address'])('lets an agent press %s by its text, and the box keeps its state', async (label) => {
+  it.for(['Cancel shipping address', 'Save Address'])('lets an agent press %s by its name, and the box keeps its state', async (label) => {
     await render(ShippingAddress);
     const result = await bridge.agent.act({ steps: [{ ref: label, action: 'press' }] });
     expect(result.ok, result.error?.message).toBe(true);

@@ -38,7 +38,8 @@ import { Textarea } from '@/components/ui/textarea/textarea';
         <form id="profile" (submit)="$event.preventDefault()">
           <div t0FieldGroup>
             <div t0Field>
-              <label t0FieldLabel>Name</label>
+              <!-- Field points the input's aria-labelledby here, which outranks an aria-label on the input. -->
+              <label t0FieldLabel>Name <span class="sr-only">on your profile</span></label>
               <input t0Input placeholder="shadcn" />
               <p t0FieldDescription>
                 Your name may appear around GitHub where you contribute or are mentioned. You can remove it at any time.
