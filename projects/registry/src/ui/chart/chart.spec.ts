@@ -7,6 +7,7 @@ import { GroupedBar } from '@unovis/ts/components/grouped-bar';
 import { RadialBar } from '@unovis/ts/components/radial-bar';
 import { SingleContainer } from '@unovis/ts/containers/single-container';
 import { XYContainer } from '@unovis/ts/containers/xy-container';
+import { stubChartLayout } from '../../../testing/chart-layout';
 import {
   ChartContainer,
   ChartLegendContent,
@@ -40,31 +41,6 @@ const payload = [
   { dataKey: 'desktop', name: 'desktop', value: 1305, color: 'var(--color-desktop)', payload: rows[1] },
   { dataKey: 'mobile', name: 'mobile', value: 200, color: 'var(--color-mobile)', payload: rows[1] },
 ];
-
-// jsdom has no layout and no SVG text measuring. Unovis reads both before it draws.
-function withLayout() {
-  const svg = SVGElement.prototype as unknown as Record<string, unknown>;
-  const html = HTMLElement.prototype;
-  const saved = {
-    width: Object.getOwnPropertyDescriptor(html, 'clientWidth'),
-    height: Object.getOwnPropertyDescriptor(html, 'clientHeight'),
-    length: svg['getComputedTextLength'],
-    box: svg['getBBox'],
-  };
-  beforeAll(() => {
-    Object.defineProperty(html, 'clientWidth', { configurable: true, get: () => 400 });
-    Object.defineProperty(html, 'clientHeight', { configurable: true, get: () => 250 });
-    svg['getComputedTextLength'] = () => 0;
-    svg['getBBox'] = () => ({ x: 0, y: 0, width: 0, height: 0 });
-  });
-  afterAll(() => {
-    for (const [key, descriptor] of [['clientWidth', saved.width], ['clientHeight', saved.height]] as const)
-      if (descriptor) Object.defineProperty(html, key, descriptor);
-      else delete (html as unknown as Record<string, unknown>)[key];
-    svg['getComputedTextLength'] = saved.length;
-    svg['getBBox'] = saved.box;
-  });
-}
 
 describe('ChartContainer', () => {
   it('names the chart and gives each config key its color for light and dark', async () => {
@@ -123,7 +99,7 @@ describe('chartStyle', () => {
 });
 
 describe('ChartContainer with a size', () => {
-  withLayout();
+  stubChartLayout();
 
   it('draws in the plot, draws again when the factory changes, and destroys what it drew', async () => {
     const destroyed: string[] = [];
