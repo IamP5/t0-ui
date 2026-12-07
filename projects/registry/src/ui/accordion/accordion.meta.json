@@ -4,13 +4,17 @@
   "shadcnNames": [
     {
       "shadcn": "`AccordionContent`",
-      "t0": "`t0AccordionPanel`. The `t0AccordionTrigger` button goes inside a heading that has `t0AccordionHeader`"
+      "t0": "`t0AccordionPanel`. The t0AccordionTrigger button goes inside a heading that has t0AccordionHeader"
     }
   ],
   "classDifferences": [
     {
-      "part": "AccordionPanel",
-      "shadcn": [],
+      "part": "AccordionContent",
+      "shadcn": [
+        "h-(--accordion-panel-height)",
+        "data-ending-style:h-0",
+        "data-starting-style:h-0"
+      ],
       "t0": [
         "motion-collapse"
       ],

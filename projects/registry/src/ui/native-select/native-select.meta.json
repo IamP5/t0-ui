@@ -9,8 +9,12 @@
   ],
   "classDifferences": [
     {
-      "shadcn": "transition-colors",
-      "t0": "transition-colors duration-motion-effects ease-motion-effects",
+      "part": "NativeSelect",
+      "shadcn": [],
+      "t0": [
+        "duration-motion-effects",
+        "ease-motion-effects"
+      ],
       "reason": "House motion convention: durations and easings come from the motion tokens"
     }
   ]
