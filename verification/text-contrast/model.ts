@@ -43,6 +43,12 @@ export interface Part {
   readonly cls: string;
   /** The property holding the class string. Defaults to `classes`. */
   readonly member?: string;
+  /**
+   * The part's `data-slot`, for a part whose host does not set it because a ui-sdk primitive
+   * does. The check needs it to decide an `in-data-[slot=…]:` class on a part inside this one.
+   * Take it from the component's K3 rule, which asserts it on the rendered element.
+   */
+  readonly slot?: string;
   readonly under?: readonly Under[];
   /** Parts placed inside this one. They inherit its text color and sit on its background. */
   readonly children?: readonly Part[];
@@ -187,5 +193,160 @@ export const ENGINE_MUTATIONS: readonly Mutation[] = [
 `,
     replace: '',
     expect: 'NEW',
+  },
+];
+
+// ---- The reader --------------------------------------------------------------------------
+
+/**
+ * One way of writing a class that the reader in source.ts and check.ts must either read or
+ * refuse. `--prove` rewrites a copy of a real component to use it and runs the whole check.
+ */
+export interface ReaderMutation extends Mutation {
+  /** Source text added at the end of `file`, such as the const the replaced text names. */
+  readonly declare?: string;
+  /** Files that exist for this case only: path from the repo root to source text. */
+  readonly files?: Readonly<Record<string, string>>;
+}
+
+const KBD = 'kbd/kbd.ts';
+/** `text-muted` on the `bg-muted` of a Kbd is near 1:1, so a form that is read gives `NEW`. */
+const FAILS = 'text-muted';
+
+/** Adds `use` to the classes of Kbd, with `declare` at the end of the file. */
+const kbdReads = (
+  name: string,
+  declare: string,
+  expect: Mutation['expect'],
+  rest: { readonly use?: string; readonly files?: ReaderMutation['files'] } = {},
+): ReaderMutation => ({
+  name,
+  file: KBD,
+  find: '      this.userClass(),\n    ),',
+  replace: `      ${rest.use ?? 'probe'},\n      this.userClass(),\n    ),`,
+  declare,
+  files: rest.files,
+  expect,
+});
+
+export const READER_MUTATIONS: readonly ReaderMutation[] = [
+  // Forms the reader follows. The class is measured, so the pair shows up as NEW.
+  kbdReads('a top-level const built by cn()', `const probe = cn('${FAILS}');`, 'NEW'),
+  kbdReads(
+    'a top-level const that is a ternary',
+    `const probe = Math.random() > 0.5 ? '${FAILS}' : 'text-foreground';`,
+    'NEW',
+  ),
+  kbdReads('a top-level const written `as const`', `const probe = '${FAILS}' as const;`, 'NEW'),
+  kbdReads(
+    'a top-level const that names another const',
+    `const inner = '${FAILS}';\nconst probe = cn(inner);`,
+    'NEW',
+  ),
+  kbdReads('a class behind &&', '', 'NEW', { use: `this.userClass() && '${FAILS}'` }),
+  // `text-sm/relaxed` is a font size with a line height. It must not stop the check, and the
+  // color with an opacity beside it must still be read.
+  kbdReads('a color with an opacity beside a font size with a line height', '', 'NEW', {
+    use: `'text-sm/relaxed text-[13px]/6 ${FAILS}/70'`,
+  }),
+  kbdReads(
+    'a const imported by a relative path',
+    `import { probe } from './probe-styles';`,
+    'NEW',
+    {
+      files: { 'projects/registry/src/ui/kbd/probe-styles.ts': `export const probe = '${FAILS}';` },
+    },
+  ),
+  kbdReads(
+    'a const imported under another name',
+    `import { tone as probe } from '@/components/ui/kbd/probe-styles';`,
+    'NEW',
+    {
+      files: { 'projects/registry/src/ui/kbd/probe-styles.ts': `export const tone = '${FAILS}';` },
+    },
+  ),
+  kbdReads('a const imported from lib', `import { probe } from '@/lib/probe-styles';`, 'NEW', {
+    files: { 'projects/registry/src/lib/probe-styles.ts': `export const probe = '${FAILS}';` },
+  }),
+
+  // Forms the reader does not follow. Each must stop the check and never pass unread.
+  kbdReads(
+    'a top-level template literal with a substitution',
+    `const pad = 'px-1';\nconst probe = \`${FAILS} \${pad}\`;`,
+    'OUT OF STEP',
+  ),
+  kbdReads(
+    'a top-level array joined into a string',
+    `const probe = ['${FAILS}', 'px-1'].join(' ');`,
+    'OUT OF STEP',
+  ),
+  kbdReads(
+    'a top-level string concatenation',
+    `const probe = '${FAILS} ' + 'px-1';`,
+    'OUT OF STEP',
+  ),
+  kbdReads(
+    'a variants object indexed by a value',
+    `const tone: 'a' | 'b' = 'a';\nconst probe = { a: '${FAILS}', b: 'text-foreground' };`,
+    'OUT OF STEP',
+    { use: 'probe[tone]' },
+  ),
+  kbdReads(
+    'a property of a top-level object',
+    `const probe = { root: '${FAILS}' };`,
+    'OUT OF STEP',
+    { use: 'probe.root' },
+  ),
+  kbdReads(
+    'a helper function that returns the class',
+    `function probe() {\n  return '${FAILS}';\n}`,
+    'OUT OF STEP',
+    { use: 'probe()' },
+  ),
+  kbdReads(
+    'a helper function imported from lib',
+    `import { probe } from '@/lib/probe-styles';`,
+    'OUT OF STEP',
+    {
+      use: 'probe()',
+      files: {
+        'projects/registry/src/lib/probe-styles.ts': `export function probe() {\n  return '${FAILS}';\n}`,
+      },
+    },
+  ),
+  kbdReads(
+    'a cva call with an array as its base',
+    `const probe = cva(['${FAILS}', 'px-1']);`,
+    'OUT OF STEP',
+    { use: 'probe()' },
+  ),
+  kbdReads(
+    'a cva call with the class in compoundVariants',
+    `const probe = cva('px-1', {\n  variants: { tone: { a: 'px-1', b: 'px-2' } },\n  compoundVariants: [{ tone: 'a', class: '${FAILS}' }],\n});`,
+    'OUT OF STEP',
+    { use: `probe({ tone: 'a' })` },
+  ),
+  {
+    name: 'a getter that returns the class',
+    file: KBD,
+    find: '  protected readonly classes = computed(() =>\n    cn(\n',
+    replace: `  protected get tone() {\n    return '${FAILS}';\n  }\n\n  protected readonly classes = computed(() =>\n    cn(\n      this.tone,\n`,
+    expect: 'OUT OF STEP',
+  },
+
+  // `in-data-[slot=…]:` is decided by the parts above, and a class no root turns on is reported.
+  {
+    name: 'an in-data-[slot] class that no root places inside that slot',
+    file: KBD,
+    find: 'in-data-[slot=tooltip-content]:text-background ',
+    replace: 'in-data-[slot=menu-content]:text-background ',
+    expect: 'OUT OF STEP',
+  },
+  {
+    name: 'a host data-slot that differs from the slot a fragment gives the part',
+    file: 'tooltip/tooltip.ts',
+    find: `  host: { '[class]': 'classes()' },\n  template:`,
+    replace: `  host: { 'data-slot': 'tip', '[class]': 'classes()' },\n  template:`,
+    expect: 'OUT OF STEP',
   },
 ];

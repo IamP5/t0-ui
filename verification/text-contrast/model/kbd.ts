@@ -1,16 +1,29 @@
-import { ANYWHERE, part, type Confirmed, type Mutation, type Root } from '../model';
+import { ANYWHERE, PAGE, part, type Confirmed, type Mutation, type Root } from '../model';
 
 const FILE = 'kbd/kbd.ts';
 
-export const roots: readonly Root[] = [{ ...part(FILE, 'Kbd'), on: ANYWHERE }];
-
-// `in-data-[slot=tooltip-content]:` holds only inside a TooltipContent, never on the page, a card
-// or a popover. The check reads it as a state of the Kbd itself and cannot tie it to a parent, so
-// the Kbd inside a tooltip is not measured here. Measured once by hand with TooltipContent as the
-// parent: 10.96:1 at worst in light and 15.25:1 in dark.
-export const impossible: readonly (readonly string[])[] = [['in-data-[slot=tooltip-content]']];
+// A key reads differently inside a tooltip: `in-data-[slot=tooltip-content]:` swaps its colors
+// there. TooltipContent gets its data-slot from the ui-sdk primitive, not from its host, so the
+// fragment states it. tooltip.verify.spec.ts asserts it on the rendered element.
+export const roots: readonly Root[] = [
+  { ...part(FILE, 'Kbd'), on: ANYWHERE },
+  {
+    ...part('tooltip/tooltip.ts', 'TooltipContent', {
+      slot: 'tooltip-content',
+      children: [part(FILE, 'Kbd')],
+    }),
+    on: [PAGE],
+  },
+];
 
 export const mutations: readonly Mutation[] = [
+  {
+    name: 'Kbd inside a tooltip takes the page text color',
+    file: FILE,
+    find: 'in-data-[slot=tooltip-content]:text-background ',
+    replace: 'in-data-[slot=tooltip-content]:text-foreground ',
+    expect: 'NEW',
+  },
   {
     name: 'Kbd text at 50% opacity',
     file: FILE,
@@ -27,4 +40,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '915cd8aecda3', commit: 'efc806c' };
+export const confirmed: Confirmed = { fingerprint: 'e491c0bbf22c', commit: 'a340ccd' };
