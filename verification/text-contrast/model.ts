@@ -349,4 +349,20 @@ export const READER_MUTATIONS: readonly ReaderMutation[] = [
     replace: `  host: { 'data-slot': 'tip', '[class]': 'classes()' },\n  template:`,
     expect: 'OUT OF STEP',
   },
+
+  // A background on `::before` or `::after`. A hairline that is a flex item of the part sits
+  // beside the text and is accepted, so the text color beside it is still measured. Anything
+  // that can lie under the text, or that the classes do not decide, stops the check.
+  kbdReads('a background on a ::before hairline that is a flex item of the part', '', 'NEW', {
+    use: `'before:h-px before:flex-1 before:bg-border ${FAILS}'`,
+  }),
+  kbdReads('a background on a ::before that covers the part', '', 'OUT OF STEP', {
+    use: `'relative before:absolute before:inset-0 before:bg-border'`,
+  }),
+  kbdReads('a ::after hairline that a negative margin pulls over the text', '', 'OUT OF STEP', {
+    use: `'after:-ml-4 after:h-px after:flex-1 after:bg-border'`,
+  }),
+  kbdReads('a background on a ::before that is not one pixel thick', '', 'OUT OF STEP', {
+    use: `'before:h-4 before:flex-1 before:bg-border'`,
+  }),
 ];

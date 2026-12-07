@@ -98,6 +98,40 @@ interface Chosen {
   readonly under: readonly { readonly when: string; readonly choice: Choice }[];
 }
 
+// ---- Pseudo-elements ---------------------------------------------------------------------
+
+/**
+ * Utilities a `::before` or `::after` can carry and stay a hairline beside the text: a size of
+ * one pixel, flex sizing, margins that are not negative, a radius and a color.
+ */
+const LINE_UTILITY =
+  /^(h-px|w-px|min-[wh]-0|flex-(1|auto|none)|grow|grow-0|shrink|shrink-0|self-(auto|start|end|center|stretch)|m[trblxyse]?-(\d+(\.\d+)?|px|auto)|rounded(-[a-z]+)?|bg-.+)$/;
+
+/**
+ * Whether the `::before` or `::after` that a class colors is a line beside the text and not a
+ * surface under it: the part is a flex container, so the pseudo-element is a flex item in flow,
+ * it is one pixel thick, and no class on it can move or stretch it over the text. Returns why not
+ * when that cannot be decided from the classes in `raw`.
+ */
+function besideText(pseudo: string, raw: string): { readonly beside: true } | string {
+  const plain = raw
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((c) => c.replace(/^!|!$/g, ''));
+  if (!plain.includes('flex') && !plain.includes('inline-flex'))
+    return 'the part is not a flex container, so the pseudo-element is not a flex item beside the text';
+  const on = plain
+    .map((c) => splitVariants(c))
+    .filter((parts) => parts.slice(0, -1).includes(pseudo));
+  const misplaced = on.find((parts) => parts.at(-2) !== pseudo);
+  if (misplaced) return `${misplaced.join(':')} has a variant after ${pseudo}:`;
+  const unknown = on.find((parts) => !LINE_UTILITY.test(parts.at(-1)!));
+  if (unknown) return `${unknown.join(':')} may move or stretch it over the text`;
+  if (!on.some((parts) => ['h-px', 'w-px'].includes(parts.at(-1)!)))
+    return `it has no ${pseudo}:h-px or ${pseudo}:w-px, so it is not a hairline`;
+  return { beside: true };
+}
+
 /** A state of one part in the chain, such as `1:data-highlighted`. */
 type Atom = string;
 
@@ -328,6 +362,8 @@ interface Result {
   readonly pairs: readonly Pair[];
   readonly measurements: number;
   readonly skippedIcons: readonly string[];
+  /** Backgrounds on a `::before` or `::after` that is a line beside the text. */
+  readonly lines: readonly string[];
   readonly problems: readonly string[];
   readonly found: readonly Owned[];
   readonly recorded: readonly Owned[];
@@ -371,6 +407,7 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
   const problems: Problem[] = mathProblems.map((text) => ({ owner: undefined, text }));
   const pairs = new Map<string, Pair>();
   const skippedIcons = new Set<string>();
+  const lines = new Set<string>();
   let measurements = 0;
 
   /** The component the work in hand belongs to: a fragment, or a folder under ui/. */
@@ -542,10 +579,19 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
         continue;
       }
       if (cls.property === 'bg') {
-        if (cls.paint.kind !== 'transparent')
-          problem(
-            `${where}: ${cls.raw} puts a background on an inner element, which the check does not model.`,
-          );
+        if (cls.paint.kind === 'transparent') continue;
+        if (target === 'before' || target === 'after') {
+          const decided = besideText(target, leaf.choice.raw);
+          if (typeof decided === 'string')
+            problem(
+              `${where}: ${cls.raw} puts a background on the part's ::${target}, and the check cannot tell that it stays beside the text: ${decided}. The check accepts a ${target}: hairline (h-px or w-px) that is a flex item of the part, and models no surface a pseudo-element draws under the text.`,
+            );
+          else lines.add(`${where}: ${cls.raw}`);
+          continue;
+        }
+        problem(
+          `${where}: ${cls.raw} puts a background on an inner element, which the check does not model.`,
+        );
         continue;
       }
       const onHost = candidates([cls], leafIndex, (c) => c.variants.slice(0, at));
@@ -864,6 +910,7 @@ function run(fragments: readonly Fragment[], options: RunOptions = {}): Result {
     pairs: [...pairs.values()],
     measurements,
     skippedIcons: [...skippedIcons].sort(),
+    lines: [...lines].sort(),
     problems: inScope,
     found,
     recorded,
@@ -945,6 +992,7 @@ function report(
         `${p.min.toFixed(2).padStart(6)}  ${p.mode.padEnd(5)}  ${p.where} | ${p.text} | ${p.on}  (worst: ${p.minPalette})`,
       );
     for (const icon of result.skippedIcons) console.log(`  icon, not measured: ${icon}`);
+    for (const line of result.lines) console.log(`  line beside the text, not measured: ${line}`);
     console.log('');
   }
 
