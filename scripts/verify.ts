@@ -8,7 +8,7 @@
 //   pnpm exec tsx scripts/verify.ts                   everything, and which shadcn names are still missing
 //   pnpm exec tsx scripts/verify.ts --expect-all      the same, and fail while one of the names is missing
 //
-// T0_SHARED=1 skips the steps that compile other components' files (the demo render and the
+// T0_SHARED=1 skips the steps that compile other components' files (the demo render, K5 and the
 // registry dry build), for a worker whose neighbors are half done.
 //
 // Exit 0: every step passed. Exit 1: a rule found a defect. Exit 2: a rule or the harness no
@@ -20,7 +20,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { pathFiles } from '../verification/class-tokens/check';
-import { checkRepo } from './conventions';
+import { checkRepo, componentTraits } from './conventions';
 import { MAP_PATH, readModule, type Kind, type ShadcnComponent, type ShadcnMap } from './gen-shadcn-map';
 import { dryBuild } from './registry-dry';
 
@@ -29,6 +29,8 @@ const UI_DIR = 'projects/registry/src/ui';
 const EXAMPLES_DIR = 'projects/docs/src/app/examples';
 const K1_CHECK = 'verification/text-contrast/check.ts';
 const K2_CHECK = 'verification/class-tokens/check.ts';
+const K5_SPEC = `${EXAMPLES_DIR}/agent-ready.spec.ts`;
+const K5_RECORD = 'verification/agent-ready/recorded.ts';
 const PROOF_TITLE = /^catches a broken/;
 
 export type Outcome = 'PASS' | 'FAIL' | 'OUT OF STEP' | 'SKIP';
@@ -186,9 +188,13 @@ export function portedBy(folder: string, map: ShadcnMap, locals: readonly LocalC
 // ---- The K3 and K4 rules, as the JSON report of a test run tells them -----------------------
 
 export interface RuleMeta {
-  readonly kind: 'K3' | 'K4';
+  readonly kind: 'K3' | 'K4' | 'K5';
   readonly proof: boolean;
   readonly summary: string;
+  /** K5 only: what the rule found. A test that passed with failures found exactly the recorded ones. */
+  readonly failures?: readonly string[];
+  /** K5 only: each t0 attribute on a ui-sdk part of the demo, with the kind of bridge entry it belongs to. */
+  readonly demoParts?: readonly { readonly attribute: string; readonly kind: string | null }[];
 }
 
 export interface Reported {
@@ -257,6 +263,56 @@ export function judge(tests: readonly Reported[], required: readonly Kind[], pro
       problems.push(`no ${kind} fail proof: no passing test titled "catches a broken ..." gives a ${kind} result to catches(). A rule nobody has seen fail proves nothing.`);
   }
   return { lines, problems };
+}
+
+// ---- K5, agent-ready ---------------------------------------------------------------------------
+
+/**
+ * Says why the demo of a component does not show its own parts to an agent, or `undefined` when it
+ * does. `attributes` are the t0 attributes of the parts that host a ui-sdk directive. One of them
+ * must sit on a ui-sdk part of the demo whose `data-slot` belongs to an entry of the bridge.
+ */
+export function missingEntry(folder: string, attributes: readonly string[], demoParts: NonNullable<RuleMeta['demoParts']>): string | undefined {
+  const own = new Set(attributes.map((attribute) => attribute.toLowerCase()));
+  const shown = demoParts.filter((part) => own.has(part.attribute));
+  if (shown.some((part) => part.kind !== null)) return undefined;
+  return (
+    `demo: no entry of the bridge belongs to a part of ${folder}. Its parts that host a ui-sdk directive are ${attributes.join(', ')}, and the demo ` +
+    (shown.length ? `renders ${shown.map((part) => part.attribute).join(', ')} with no entry behind them.` : 'renders none of them as a ui-sdk part.') +
+    ` Use the part in ${EXAMPLES_DIR}/${folder}-demo.ts, and keep its ui-sdk directive in hostDirectives.`
+  );
+}
+
+export interface K5Judgement {
+  readonly outcome: Outcome;
+  readonly lines: readonly string[];
+}
+
+/**
+ * The verdict of K5 for one component, from the tests of the K5 spec that ran. `interactive` and
+ * `attributes` come from the component's source. With `prove`, every fail proof must have passed,
+ * and the entry check must fail on a demo with no parts.
+ */
+export function judgeK5(folder: string, tests: readonly Reported[], interactive: boolean, attributes: readonly string[], prove: boolean): K5Judgement {
+  const rule = tests.find((test) => test.rule?.kind === 'K5' && !test.rule.proof && test.title.startsWith(`${folder} is agent-ready`));
+  if (!rule?.rule) return { outcome: 'OUT OF STEP', lines: [`no test named "${folder} is agent-ready ..." ran in ${K5_SPEC}.`] };
+  const failures = rule.rule.failures ?? [];
+  const recorded = failures.map((failure) => `RECORDED in ${K5_RECORD}, still to fix: ${failure}`);
+  const missing = interactive ? missingEntry(folder, attributes, rule.rule.demoParts ?? []) : undefined;
+  const lines = [rule.rule.summary, ...(interactive ? [] : [`${folder} forwards no ui-sdk output, so its demo owes no entry of its own.`]), ...recorded];
+  if (missing) return { outcome: 'FAIL', lines: [...lines, missing] };
+  if (!prove) return { outcome: 'PASS', lines };
+
+  const proofs = tests.filter((test) => test.rule?.kind === 'K5' && test.rule.proof && PROOF_TITLE.test(test.title));
+  const caught = proofs.filter((test) => test.status === 'passed').map((test) => test.rule!.summary);
+  let total = proofs.length;
+  if (interactive) {
+    total++;
+    const broken = missingEntry(folder, attributes, []);
+    if (broken) caught.push(`caught a demo that renders no part of ${folder}: ${broken}`);
+  }
+  const proved = `PROVED ${caught.length}/${total}: K5 failed on each broken page.`;
+  return { outcome: total > 0 && caught.length === total ? 'PASS' : 'FAIL', lines: [...lines, ...caught.map((line) => `K5 proof, ${line}`), proved] };
 }
 
 // ---- Steps -----------------------------------------------------------------------------------
@@ -393,8 +449,12 @@ function conclude(label: string, results: readonly StepResult[], start: number):
   const skipped = results.filter((result) => result.outcome === 'SKIP').map((result) => result.name);
   const seconds = ((performance.now() - start) / 1000).toFixed(1);
   console.log('');
+  const recorded = results.flatMap((result) => result.lines).filter((line) => line.startsWith('RECORDED')).length;
   if (code === 0)
-    console.log(`VERIFIED ${label} in ${seconds}s: ${results.length - skipped.length} steps passed${skipped.length ? `, ${skipped.length} skipped (${skipped.join(', ')})` : ''}.`);
+    console.log(
+      `VERIFIED ${label} in ${seconds}s: ${results.length - skipped.length} steps passed${skipped.length ? `, ${skipped.length} skipped (${skipped.join(', ')})` : ''}` +
+        `${recorded ? `, with ${recorded} recorded ${recorded > 1 ? 'failures' : 'failure'} still to fix` : ''}.`,
+    );
   else console.log(`${code === 1 ? 'FAILED' : 'OUT OF STEP'} ${label} in ${seconds}s: ${bad.join(', ')}.`);
   return code;
 }
@@ -446,15 +506,26 @@ async function verifyOne(asked: string, prove: boolean): Promise<number> {
     }),
   );
 
-  if (shared) results.push(await skip('demo render', 'T0_SHARED=1: the docs test build compiles every component.'));
-  else
+  if (shared) {
+    results.push(await skip('demo render', 'T0_SHARED=1: the docs test build compiles every component.'));
+    results.push(await skip('K5 agent-ready', 'T0_SHARED=1: the docs test build compiles every component.'));
+  } else {
+    // One docs test run serves both steps: the build is most of its time.
+    let docs: TestRun | undefined;
+    const fromSpec = (spec: string): TestRun => {
+      const tests = docs!.tests!.filter((test) => test.file.split('\\').join('/').endsWith(spec));
+      return { out: docs!.out, tests, code: tests.some((test) => test.status === 'failed') ? 1 : 0 };
+    };
     results.push(
       await step('demo render', () => {
         if (!existsSync(join(ROOT, EXAMPLES_DIR, `${folder}-demo.ts`)))
           return { outcome: 'FAIL', lines: [`there is no ${EXAMPLES_DIR}/${folder}-demo.ts.`] };
         const gen = exec('tsx', ['scripts/gen-examples.ts']);
         if (gen.code !== 0) return { outcome: 'OUT OF STEP', lines: tail(gen.out) };
-        const run = runTests('docs', ['--include', `${EXAMPLES_DIR}/examples.spec.ts`, '--filter', ` ${folder} demo `]);
+        const filter = `( ${folder} demo | ${folder} is agent-ready|K5 fail proofs )`;
+        docs = runTests('docs', ['--include', `${EXAMPLES_DIR}/examples.spec.ts`, '--include', K5_SPEC, '--filter', filter]);
+        if (docs.tests === undefined) return testVerdict(docs, 'the docs tests')!;
+        const run = fromSpec('/examples.spec.ts');
         const verdict = testVerdict(run, 'the demo test');
         if (verdict) return verdict;
         const ran = run.tests!.filter((test) => test.status === 'passed' && test.title.startsWith(`${folder} demo `));
@@ -463,14 +534,29 @@ async function verifyOne(asked: string, prove: boolean): Promise<number> {
           : { outcome: 'OUT OF STEP', lines: [`no test named "${folder} demo renders ..." ran in ${EXAMPLES_DIR}/examples.spec.ts.`] };
       }),
     );
+    results.push(
+      await step('K5 agent-ready', () => {
+        if (docs?.tests === undefined) return { outcome: 'OUT OF STEP', lines: ['the docs tests did not run, so K5 checked nothing. See the demo render step.'] };
+        const run = fromSpec('/agent-ready.spec.ts');
+        const verdict = testVerdict(run, 'the K5 spec');
+        if (verdict) return verdict;
+        const traits = componentTraits({ path: `${UI_DIR}/${folder}/${folder}.ts`, text: readFileSync(join(ROOT, UI_DIR, folder, `${folder}.ts`), 'utf8') });
+        return judgeK5(folder, run.tests!, traits.interactive, traits.sdkAttributes, prove);
+      }),
+    );
+  }
 
   results.push(
     await step('conventions', () => {
       // The same call scripts/conventions.test.ts makes under T0_ONLY, in process so each violation prints whole.
       const violations = checkRepo(ROOT, folder);
-      return violations.length
-        ? { outcome: 'FAIL', lines: violations.map((violation) => `${violation.file}: ${violation.message}`) }
-        : { outcome: 'PASS', lines: [`every convention of scripts/conventions.ts holds in ${folder}.`] };
+      const recorded = violations
+        .filter((violation) => violation.recorded)
+        .map((violation) => `RECORDED in scripts/conventions.ts, still to fix: ${violation.file}: ${violation.message}`);
+      const fresh = violations.filter((violation) => !violation.recorded);
+      return fresh.length
+        ? { outcome: 'FAIL', lines: [...fresh.map((violation) => `${violation.file}: ${violation.message}`), ...recorded] }
+        : { outcome: 'PASS', lines: [`every ${recorded.length ? 'other ' : ''}convention of scripts/conventions.ts holds in ${folder}.`, ...recorded] };
     }),
   );
 

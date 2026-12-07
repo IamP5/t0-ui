@@ -6,6 +6,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 
 import {
   RULES,
+  agentTestGaps,
   checkRegistrySource,
   checkRepo,
   primitiveLookup,
@@ -21,7 +22,9 @@ describe('this repo', () => {
   const only = process.env['T0_ONLY'] || undefined;
 
   it(only ? `follows every convention in ${only}` : 'follows every convention', () => {
-    expect(checkRepo(ROOT, only).map((violation) => `${violation.file}: ${violation.message}`)).toEqual([]);
+    // A recorded violation was on main when its rule landed. `pnpm verify <name>` prints it.
+    const fresh = checkRepo(ROOT, only).filter((violation) => !violation.recorded);
+    expect(fresh.map((violation) => `${violation.file}: ${violation.message}`)).toEqual([]);
   });
 
   it('reads the inputs and outputs ui-sdk declares, which forward-all compares against', () => {
@@ -199,7 +202,12 @@ describe('checkRepo', () => {
       'projects/registry/src/ui/sheet/sheet.ts',
       `import { Switch as SwitchPrimitive } from '@ui-sdk/angular/switch';\n@Directive({ selector: '[t0Sheet]', ${popup}, ${outputs} })\nexport class Sheet {}`,
     );
-    write('projects/registry/src/ui/sheet/sheet.spec.ts', `it('renders', () => {});`);
+    // Imports the agent entry and names every call in a comment and a string, and calls none.
+    write(
+      'projects/registry/src/ui/sheet/sheet.spec.ts',
+      `import { createAgent } from '@ui-sdk/angular/agent';\n// createAgent() agent.snapshot() agent.act()\nit('agent.act( works', () => {});`,
+    );
+    write('projects/registry/src/ui/sheet/sheet.verify.spec.ts', `await checkVariants({ component: 'sheet', axes, pattern: 'dialog' });\nawait checkPattern(root, 'dialog');`);
     write('projects/docs/src/app/examples/sheet-demo.ts', `@Component({ selector: 'docs-drawer-demo' }) export class SheetDemo {}`);
     write('projects/docs/src/app/examples/sheet-lab.ts', `import { Switch } from '@/components/ui/switch/switch';`);
     write('projects/registry/src/lib/utils.ts', '');
@@ -214,11 +222,31 @@ describe('checkRepo', () => {
       'demo-registered projects/docs/src/app/examples/sheet-demo.ts',
       'lab-coverage projects/docs/src/app/examples/sheet-lab.ts',
       'agent-test projects/registry/src/ui/sheet/sheet.spec.ts',
+      'pattern-check projects/registry/src/ui/sheet/sheet.verify.spec.ts',
       'component-files projects/registry/src/ui/widget',
       'demo-registered projects/docs/src/app/examples/widget-demo.ts',
       'theme-framework-free packages/theme/src/index.ts',
       'css-namespace projects/registry/src/styles/motion.css',
     ]);
+  });
+
+  it('says what an agent test lacks, from the calls a spec makes', () => {
+    const gaps = (text: string) => agentTestGaps({ path: 'x.spec.ts', text });
+    expect(gaps(`import { createAgent } from '@ui-sdk/angular/agent';`)).toEqual([
+      'builds no bridge with createAgent()',
+      'never reads snapshot()',
+      'never calls act()',
+    ]);
+    expect(gaps(`const agent = createAgent(); agent.snapshot();`)).toEqual(['never calls act()']);
+    expect(gaps(`const agent = createAgent(); agent.snapshot(); await agent.act({ steps: [] });`)).toEqual([]);
+    expect(gaps(`const bridge = probeBridge(); agentEntries(bridge.agent); await bridge.agent.act({ steps: [] });`)).toEqual([]);
+  });
+
+  it('lets a primitive the repo defines itself run the pattern check', () => {
+    write('projects/registry/src/ui/stepper/stepper.ts', `export const stepper = definePrimitive({ name: 'stepper' });`);
+    write('projects/registry/src/ui/stepper/stepper.spec.ts', `await checkPattern(root, 'toolbar');`);
+    expect(checkRepo(root, 'stepper').map((violation) => violation.rule)).not.toContain('pattern-check');
+    rmSync(join(root, 'projects/registry/src/ui/stepper'), { recursive: true });
   });
 
   it('checks one component when given its name', () => {
@@ -238,6 +266,7 @@ describe('RULES', () => {
       'demo-registered',
       'lab-coverage',
       'agent-test',
+      'pattern-check',
       'theme-framework-free',
       'css-namespace',
     ];

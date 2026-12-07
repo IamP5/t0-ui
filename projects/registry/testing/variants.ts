@@ -64,7 +64,12 @@ export interface VariantCheck<A extends Axes> {
   readonly parts: (inputs: Combination<A>) => readonly PartContract[];
   /** Runs after the render and before the checks, for a part that shows only once opened. */
   readonly prepare?: (mounted: Mounted, inputs: Combination<A>) => Promise<void>;
-  /** A WAI-ARIA pattern ui-sdk can check. It activates items, so give it a fixture with safe actions. */
+  /**
+   * A WAI-ARIA pattern for ui-sdk's `checkPattern`. Only for a primitive this repo defines itself
+   * with `definePrimitive`. A part that wraps a ui-sdk directive must not pass it: ui-sdk tests its
+   * own components, and the `pattern-check` convention flags the option there. The check activates
+   * items, so give it a fixture with safe actions.
+   */
   readonly pattern?: Pattern;
 }
 
