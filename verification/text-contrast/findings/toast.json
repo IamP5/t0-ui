@@ -1,0 +1,20 @@
+[
+  {
+    "where": "toast/toast.ts ToastAction [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-popover over page",
+    "mode": "dark",
+    "palettes": 14,
+    "worst": 3.08,
+    "worstPalette": "mauve/lime"
+  },
+  {
+    "where": "toast/toast.ts ToastAction [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-popover over page",
+    "mode": "light",
+    "palettes": 77,
+    "worst": 3.35,
+    "worstPalette": "neutral/green"
+  }
+]

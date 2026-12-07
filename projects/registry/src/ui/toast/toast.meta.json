@@ -1,0 +1,45 @@
+{
+  "title": "Toast",
+  "description": "A short message that slides in at the corner of the screen and leaves on its own, with an icon for its type, an action and a close button.",
+  "shadcnNames": [
+    {
+      "shadcn": "`<ToastRegion>{(toast) => <Toast />}</ToastRegion>`, a function as the region's child",
+      "t0": "`<div t0ToastRegion><ng-template let-toast><li [t0Toast]=\"toast\">`. The ui-sdk region is an Angular component, so `t0ToastRegion` renders it one element below itself and draws your template once per toast inside it"
+    },
+    {
+      "shadcn": "The `render` prop of `ToastAction` and `ToastClose`, a `Button` by default",
+      "t0": "`variant` and `size` on `t0ToastAction`, `outline` and `sm` by default. `t0ToastClose` is always the ghost `icon-sm` button: restyle it with `class`"
+    }
+  ],
+  "classDifferences": [
+    {
+      "part": "ToastRegion",
+      "shadcn": [],
+      "t0": [
+        "contents"
+      ],
+      "reason": "ui-sdk's Angular `ToastRegion` is a component (`ɵcmp` in `node_modules/@ui-sdk/angular/dist/toast.d.ts`), which Angular cannot compose as a host directive. `t0ToastRegion` renders it one element below itself, and `contents` keeps that extra element out of the layout. The spec checks that the region's classes are on the element with `data-slot=\"toast-region\"`."
+    },
+    {
+      "part": "Toaster",
+      "shadcn": [],
+      "t0": [
+        "contents"
+      ],
+      "reason": "shadcn's `Toaster` is a fragment around `children` and the region. An Angular component has a host element, and `contents` keeps it out of the layout."
+    },
+    {
+      "part": "ToastContent",
+      "shadcn": [
+        "duration-250",
+        "ease-[cubic-bezier(0.22,1,0.36,1)]"
+      ],
+      "t0": [
+        "duration-motion-slow",
+        "ease-motion-decelerate"
+      ],
+      "reason": "The Motion section of guide.md: do not write a duration or an easing value in a component, use a token. The fade of the content then follows `--motion-speed` and `data-motion`."
+    }
+  ],
+  "defaultDifferences": []
+}
