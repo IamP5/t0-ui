@@ -67,7 +67,7 @@ const WITH_DISABLED = LISTS.filter((list) => list.disabled);
 const setup = async () => {
   const user = userEvent.setup();
   const view = await render(TabsExample);
-  return { user, fixture: view.fixture };
+  return { user, fixture: view.fixture, container: view.container };
 };
 
 const act = async (ref: string, action: string, ...args: unknown[]) => {
@@ -97,8 +97,8 @@ const expectSelected = (list: TabList, name: string) => {
 
 describe('TabsExample', () => {
   it('renders twelve titled frames, and every tab list and tab has a name', async () => {
-    await setup();
-    expect([...document.querySelectorAll('[data-slot="example"] > div:first-child')].map((title) => title.textContent)).toEqual([
+    const { container } = await setup();
+    expect([...container.querySelectorAll('[data-slot="example"] > div:first-child')].map((title) => title.textContent)).toEqual([
       'Basic',
       'Line',
       'Variants Alignment',
@@ -132,7 +132,7 @@ describe('TabsExample', () => {
     }
 
     // Every icon is decorative: the icon-only tabs take their names from text a person does not see.
-    const icons = [...document.querySelectorAll('svg')];
+    const icons = [...container.querySelectorAll('svg')];
     expect(icons).toHaveLength(6);
     for (const icon of icons) expect(icon).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getAllByRole('button')).toHaveLength(1);

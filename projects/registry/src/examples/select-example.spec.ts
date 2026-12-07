@@ -49,7 +49,7 @@ const FRUITS = ['Select a fruit', 'Apple', 'Banana', 'Blueberry', 'Grapes', 'Pin
 
 const frame = (title: string) => screen.getByText(title, { selector: '[data-slot="example"] > div:first-child' }).parentElement!;
 // Each select also keeps a hidden input for a form, and the closed dialog keeps its Close button.
-const controls = () => [...document.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea')].filter((control) => !isInaccessible(control));
+const controls = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea')].filter((control) => !isInaccessible(control));
 const select = (name: string) => screen.getByRole('combobox', { name });
 const options = () => screen.getAllByRole('option').map((option) => option.textContent!.trim());
 
@@ -79,11 +79,11 @@ async function act(...steps: { ref: string; action: string; args?: unknown[] }[]
 
 describe('SelectExample', () => {
   it('draws the eleven frames in shadcn order, and every control shows its text with its list closed', async () => {
-    await setup();
-    expect([...document.querySelectorAll('[data-slot="example"] > div:first-child')].map((title) => title.textContent)).toEqual(TITLES);
+    const { container } = await setup();
+    expect([...container.querySelectorAll('[data-slot="example"] > div:first-child')].map((title) => title.textContent)).toEqual(TITLES);
     expect(frame('Sides')).toHaveClass('col-span-2');
 
-    expect(controls().map((control) => [control.getAttribute('aria-label') ?? control.textContent!.trim(), control.textContent!.trim()])).toEqual(CONTROLS);
+    expect(controls(container).map((control) => [control.getAttribute('aria-label') ?? control.textContent!.trim(), control.textContent!.trim()])).toEqual(CONTROLS);
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     for (const trigger of screen.getAllByRole('combobox')) {
@@ -94,22 +94,22 @@ describe('SelectExample', () => {
   });
 
   it('gives every control a name that no other control has, and hides every icon from the name', async () => {
-    await setup();
+    const { container } = await setup();
     // The name option of a role query is called with the name it computed for each element.
     const computed = new Map<Element, string>();
     for (const role of ['combobox', 'button']) {
       screen.queryAllByRole(role, { name: (name, element) => (computed.set(element, name), true) });
     }
-    const names = controls().map((control) => computed.get(control));
+    const names = controls(container).map((control) => computed.get(control));
     expect(names).toHaveLength(21);
     expect(new Set(names).size).toBe(21);
     expect(names).toEqual(CONTROLS.map(([name]) => name));
-    for (const icon of document.querySelectorAll('svg')) expect(icon).toHaveAttribute('aria-hidden', 'true');
+    for (const icon of container.querySelectorAll('svg')) expect(icon).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('draws the small and the default size, and an outline button of the same size beside each select', async () => {
-    await setup();
-    const sizes = (title: string) => controls().filter((control) => frame(title).contains(control)).map((control) => control.dataset['size']);
+    const { container } = await setup();
+    const sizes = (title: string) => controls(container).filter((control) => frame(title).contains(control)).map((control) => control.dataset['size']);
     expect(sizes('With Icons')).toEqual(['sm', 'default']);
     expect(sizes('Sizes')).toEqual(['sm', 'default']);
     expect(sizes('With Button')).toEqual(['sm', 'sm', 'default', 'default']);

@@ -42,7 +42,7 @@ const CASES: readonly Case[] = [
 const setup = async () => {
   const user = userEvent.setup();
   const view = await render(DialogExample);
-  return { user, fixture: view.fixture };
+  return { user, fixture: view.fixture, container: view.container };
 };
 
 const trigger = (name: string) => screen.getByRole('button', { name });
@@ -54,8 +54,8 @@ const act = async (ref: string, action: string, ...args: unknown[]) => {
 
 describe('DialogExample', () => {
   it('renders three titled frames, each with an outline trigger named for its frame, and no dialog', async () => {
-    await setup();
-    expect([...document.querySelectorAll('[data-slot="example"] > div:first-child')].map((title) => title.textContent)).toEqual([
+    const { container } = await setup();
+    expect([...container.querySelectorAll('[data-slot="example"] > div:first-child')].map((title) => title.textContent)).toEqual([
       'Scrollable Content',
       'With Sticky Footer',
       'No Close Button',

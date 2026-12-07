@@ -15,12 +15,12 @@ const setup = async () => {
   const user = userEvent.setup();
   const { fixture } = await render(AssignIssue);
   await settle();
-  return { user, fixture };
+  return { user, fixture, root: fixture.nativeElement as HTMLElement };
 };
 
 const input = () => screen.getByRole<HTMLInputElement>('combobox', { name: 'Assignees' });
-const chips = () =>
-  [...document.querySelectorAll('[data-slot="combobox-chip"]')].map((chip) => [
+const chips = (root: HTMLElement) =>
+  [...root.querySelectorAll('[data-slot="combobox-chip"]')].map((chip) => [
     chip.textContent?.replace(/\s+/g, ' ').trim(),
     chip.querySelector('img')?.getAttribute('src'),
     chip.querySelector('img')?.getAttribute('alt'),
@@ -38,14 +38,14 @@ const act = async (ref: string, action: string, ...args: unknown[]) => {
 
 describe('AssignIssue', () => {
   it('shows the heading, an add button named by its tooltip, and shadcn assigned as a chip with an avatar', async () => {
-    await setup();
+    const { root } = await setup();
     expect(screen.getByText('Assign Issue')).toBeVisible();
     expect(screen.getByText('Select users to assign to this issue.')).toBeVisible();
     const add = screen.getByRole('button', { name: 'Add user' });
     expect(add).toHaveAttribute('data-variant', 'outline');
     expect(add).toHaveAttribute('data-size', 'icon-xs');
     expect(screen.getByRole('tooltip', { hidden: true })).toHaveTextContent('Add user');
-    expect(chips()).toEqual([chip('shadcn')]);
+    expect(chips(root)).toEqual([chip('shadcn')]);
     expect(screen.getByRole('button', { name: 'Remove' })).toBeVisible();
     expect(input()).toHaveAttribute('placeholder', '');
   });
@@ -74,20 +74,20 @@ describe('AssignIssue', () => {
   });
 
   it('adds a chip for each user an agent assigns', async () => {
-    await setup();
+    const { root } = await setup();
     await act('Assignees', 'setValue', ['shadcn', 'rauchg', 'shuding']);
-    expect(chips()).toEqual([chip('shadcn'), chip('rauchg'), chip('shuding')]);
+    expect(chips(root)).toEqual([chip('shadcn'), chip('rauchg'), chip('shuding')]);
   });
 
   it('filters the list as a person types, and Enter assigns the first match', async () => {
-    const { user } = await setup();
+    const { user, root } = await setup();
     await user.click(input());
     await user.keyboard('max');
     await settle();
     expect(options()).toEqual(['m maxleiter']);
     await user.keyboard('{Enter}');
     await settle();
-    expect(chips()).toEqual([chip('shadcn'), chip('maxleiter')]);
+    expect(chips(root)).toEqual([chip('shadcn'), chip('maxleiter')]);
   });
 
   it('says so when no user matches what was typed', async () => {
@@ -100,26 +100,26 @@ describe('AssignIssue', () => {
   });
 
   it('removes the last chip on Backspace, and the empty field shows its placeholder', async () => {
-    const { user } = await setup();
+    const { user, root } = await setup();
     await user.click(input());
     await user.keyboard('{Backspace}');
     await settle();
-    expect(chips()).toEqual([]);
+    expect(chips(root)).toEqual([]);
     expect(input()).toHaveAttribute('placeholder', 'Select a item...');
   });
 
   it("removes a user with the chip's remove button", async () => {
-    const { user } = await setup();
+    const { user, root } = await setup();
     await act('Assignees', 'setValue', ['shadcn', 'evilrabbit']);
     await user.click(screen.getAllByRole('button', { name: 'Remove' })[0]!);
     await settle();
-    expect(chips()).toEqual([chip('evilrabbit')]);
+    expect(chips(root)).toEqual([chip('evilrabbit')]);
   });
 
   it('unassigns everyone when an agent clears the field', async () => {
-    await setup();
+    const { root } = await setup();
     await act('Assignees', 'clear');
-    expect(chips()).toEqual([]);
+    expect(chips(root)).toEqual([]);
     expect(input()).toHaveAttribute('placeholder', 'Select a item...');
   });
 

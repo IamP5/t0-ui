@@ -34,7 +34,7 @@ const TRIGGERS = [
 const setup = async () => {
   const user = userEvent.setup();
   const view = await render(DropdownMenuExample);
-  return { user, fixture: view.fixture };
+  return { user, fixture: view.fixture, container: view.container };
 };
 
 const act = async (ref: string, action: string, ...args: unknown[]) => {
@@ -69,8 +69,8 @@ const openWithKeys = async (user: ReturnType<typeof userEvent.setup>, name: stri
 
 describe('DropdownMenuExample', () => {
   it('renders thirteen titled frames, and every control has a name', async () => {
-    await setup();
-    expect([...document.querySelectorAll('[data-slot="example"] > div:first-child')].map((title) => title.textContent)).toEqual([
+    const { container } = await setup();
+    expect([...container.querySelectorAll('[data-slot="example"] > div:first-child')].map((title) => title.textContent)).toEqual([
       'Basic',
       'Complex',
       'Sides',
