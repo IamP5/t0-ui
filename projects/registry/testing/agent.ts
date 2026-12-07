@@ -41,13 +41,18 @@ export interface ProbeBridge {
 /** A value `expect` never matches, so the step fails after the bridge resolved its label. */
 const NO_VALUE = '\u0000k5';
 
-/** A `set<Key>` step needs its value. The value the entry has now changes nothing even if it ran. */
+/**
+ * A `set<Key>` step needs its value. The value the entry has now changes nothing even if it ran.
+ * A secret entry shows `[redacted]` in its place, so the step takes the empty value: `allow`
+ * refuses it before it runs, and `send` reports a step that ran without asking.
+ */
 function probeArgs(entry: AgentComponent, action: string): unknown[] | undefined {
   if (action === 'expect') return [NO_VALUE];
   const key = /^set([A-Z]\w*)$/.exec(action)?.[1];
   if (key === undefined) return [];
   const value = entry[key[0]!.toLowerCase() + key.slice(1)];
-  return value === undefined || value === '[redacted]' ? undefined : [value];
+  if (value === '[redacted]') return [''];
+  return value === undefined ? undefined : [value];
 }
 
 /** Builds the one bridge of a spec file. A bridge has no `destroy`, so never build a second. */

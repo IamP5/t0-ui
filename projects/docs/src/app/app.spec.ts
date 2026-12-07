@@ -98,6 +98,20 @@ describe('App shell', () => {
     expect(themeColor()).toBe('#ffffff');
   });
 
+  it('writes the chrome color to the tag index.html ships, and adds no second one', async () => {
+    document.querySelectorAll('meta[name="theme-color"]').forEach((tag) => tag.remove());
+    const shipped = document.createElement('meta');
+    shipped.setAttribute('name', 'theme-color');
+    shipped.setAttribute('content', '#ffffff');
+    document.head.append(shipped);
+
+    const view = await open();
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle theme' }));
+    view.detectChanges();
+    expect([...document.querySelectorAll('meta[name="theme-color"]')]).toEqual([shipped]);
+    expect(shipped.getAttribute('content')).toBe('#0a0a0a');
+  });
+
   it('switches the theme on D, and leaves the key alone in a text field or with a modifier', async () => {
     const view = await open();
     fireEvent.keyDown(document.body, { key: 'd', code: 'KeyD' });

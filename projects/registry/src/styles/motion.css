@@ -619,3 +619,16 @@
   --_motion-fx-e: var(--motion-exit-ease, var(--motion-ease-exit));
   animation: motion-leave-fade calc(var(--_motion-fx-t) * var(--motion-speed)) var(--_motion-fx-e) both, motion-leave-move calc(var(--_motion-sp-t) * var(--motion-speed)) var(--_motion-sp-e) both;
 }
+
+@keyframes caret-blink {
+  0%, 70%, 100% {
+    opacity: 1;
+  }
+  20%, 50% {
+    opacity: 0;
+  }
+}
+
+@utility animate-caret-blink {
+  animation: caret-blink calc(1.25s * var(--motion-speed)) ease-out infinite;
+}

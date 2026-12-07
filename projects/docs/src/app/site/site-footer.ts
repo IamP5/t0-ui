@@ -7,7 +7,7 @@ import { siteConfig } from './config';
   imports: [Button],
   host: {
     class:
-      'group-has-[.docs-nav]/layout:pb-20 group-has-[.section-soft]/layout:bg-surface/40 group-has-[[data-slot=designer]]/layout:hidden group-has-[[data-slot=docs]]/layout:hidden group-has-[.docs-nav]/layout:sm:pb-0 dark:bg-transparent dark:group-has-[.section-soft]/layout:bg-surface/40 3xl:fixed:bg-transparent',
+      'group-has-[.docs-nav]/body:pb-20 group-has-[.section-soft]/body:bg-surface/40 group-has-[[data-slot=designer]]/body:hidden group-has-[[data-slot=docs]]/body:hidden group-has-[.docs-nav]/body:sm:pb-0 dark:bg-transparent dark:group-has-[.section-soft]/body:bg-surface/40 3xl:fixed:bg-transparent',
   },
   template: `
     <div class="container-wrapper px-4 xl:px-6">

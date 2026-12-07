@@ -27,7 +27,7 @@ describe('motion.css compiled by Tailwind', () => {
 
   beforeAll(() => {
     dir = mkdtempSync(join(tmpdir(), 't0-motion-'));
-    const probe = [...utilities, 'ease-motion-standard', 'ease-motion-spring-bouncy', 'duration-motion-fast', 'transition-colors'];
+    const probe = [...utilities, 'animate-caret-blink', 'ease-motion-standard', 'ease-motion-spring-bouncy', 'duration-motion-fast', 'transition-colors'];
     writeFileSync(join(dir, 'probe.html'), `<div class="${probe.join(' ')}"></div>`);
     writeFileSync(join(dir, 'motion.css'), compileMotion());
     writeFileSync(
@@ -64,6 +64,13 @@ describe('motion.css compiled by Tailwind', () => {
       const durations = ruleBody(out, `.${name}`).match(/transition-duration: ([^;]+);/)![1]!;
       for (const d of durations.split(/,\s(?![^()]*\))/)) expect(d).toContain('var(--motion-speed)');
     }
+  });
+
+  it('blinks the caret of an OTP input as tw-animate-css does, at the speed of the motion level', () => {
+    expect(ruleBody(out, '.animate-caret-blink')).toContain('animation: caret-blink calc(1.25s * var(--motion-speed)) ease-out infinite');
+    const frames = ruleBody(out, '@keyframes caret-blink').replace(/\s+/g, ' ');
+    expect(frames).toContain('0%, 70%, 100% { opacity: 1; }');
+    expect(frames).toContain('20%, 50% { opacity: 0; }');
   });
 
   it('maps tokens into Tailwind ease and duration utilities', () => {
