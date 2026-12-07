@@ -10,6 +10,7 @@ import {
   mirrorDarkClass,
   toggleColorScheme,
 } from './shell/color-scheme';
+import { keepFragmentLinksOnPage } from './shell/in-page-links';
 
 @Component({
   imports: [Preferences, RouterOutlet],
@@ -23,6 +24,7 @@ export class App {
 
   constructor() {
     inject(DestroyRef).onDestroy(mirrorDarkClass());
+    inject(DestroyRef).onDestroy(keepFragmentLinksOnPage());
     useShortcut(THEME_SHORTCUT, toggleColorScheme, { description: 'Toggle theme' });
     const meta = inject(Meta);
     effect(() => {
