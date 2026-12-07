@@ -1,0 +1,32 @@
+{
+  "title": "Scroll Area",
+  "description": "A scrolling region with styled scrollbars over native scrolling.",
+  "shadcnNames": [
+    {
+      "shadcn": "`ScrollBar`",
+      "t0": "`t0ScrollAreaScrollbar`"
+    }
+  ],
+  "classDifferences": [
+    {
+      "shadcn": "data-horizontal:h-2.5 data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent",
+      "t0": "data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col data-[orientation=horizontal]:border-t data-[orientation=horizontal]:border-t-transparent",
+      "reason": "The Angular ui-sdk ScrollAreaScrollbar sets data-orientation=\"horizontal\" and no data-horizontal attribute, so shadcn's variant would never match"
+    },
+    {
+      "shadcn": "data-vertical:h-full data-vertical:w-2.5 data-vertical:border-l data-vertical:border-l-transparent",
+      "t0": "data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2.5 data-[orientation=vertical]:border-l data-[orientation=vertical]:border-l-transparent",
+      "reason": "The Angular ui-sdk ScrollAreaScrollbar sets data-orientation=\"vertical\" and no data-vertical attribute, so shadcn's variant would never match"
+    },
+    {
+      "shadcn": "transition-[color,box-shadow]",
+      "t0": "transition-[color,box-shadow] duration-motion-effects ease-motion-effects",
+      "reason": "House motion convention: durations and easings come from the motion tokens"
+    },
+    {
+      "shadcn": "transition-colors",
+      "t0": "transition-colors duration-motion-effects ease-motion-effects",
+      "reason": "House motion convention: durations and easings come from the motion tokens"
+    }
+  ]
+}
