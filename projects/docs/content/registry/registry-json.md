@@ -9,7 +9,7 @@ The `registry.json` schema is used to define your custom component registry. In 
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "t0",
-  "homepage": "http://localhost:4200",
+  "homepage": "<registry-url>",
   "items": [
     {
       "name": "tooltip-example",
@@ -22,9 +22,9 @@ The `registry.json` schema is used to define your custom component registry. In 
         "@ui-sdk/core@0.1.0-beta.24"
       ],
       "registryDependencies": [
-        "http://localhost:4200/r/button.json",
-        "http://localhost:4200/r/example.json",
-        "http://localhost:4200/r/tooltip.json"
+        "<registry-url>/r/button.json",
+        "<registry-url>/r/example.json",
+        "<registry-url>/r/tooltip.json"
       ],
       "files": [
         {
@@ -72,7 +72,7 @@ The homepage of your registry. This is used for data attributes and other metada
 
 ```json title="registry.json" showLineNumbers
 {
-  "homepage": "http://localhost:4200"
+  "homepage": "<registry-url>"
 }
 ```
 

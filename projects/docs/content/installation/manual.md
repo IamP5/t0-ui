@@ -240,7 +240,7 @@ export function override(own: ClassValue, consumer: ClassValue): string {
 
 ### Create a `components.json` file
 
-Create a `components.json` file in the root of your project. Replace `<registry-url>` with the site that serves the registry.
+Create a `components.json` file in the root of your project. The `@t0` entry points at the site that serves the registry.
 
 ```json title="components.json" showLineNumbers
 {

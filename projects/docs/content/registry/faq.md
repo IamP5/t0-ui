@@ -86,7 +86,7 @@ A GitHub item address takes `#ref`, a branch, tag or commit SHA, such as `acme/u
 
 ```bash
 git checkout <tag-or-sha>
-T0_REGISTRY_URL=<registry-url> pnpm registry:build
+T0_REGISTRY_URL=<your-registry-url> pnpm registry:build
 ```
 
 ### Can GitHub registry addresses use private repositories?

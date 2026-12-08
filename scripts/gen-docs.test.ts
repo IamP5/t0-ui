@@ -34,7 +34,7 @@ const SCRIPTS = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(SCRIPTS, '..');
 
 const meta = readMeta(ROOT);
-const env: CodeEnv = { highlight: await createHighlight(), source: registrySource(ROOT) };
+const env: CodeEnv = { highlight: await createHighlight(), source: registrySource(ROOT), registryUrl: 'https://t0.example' };
 const compile = (files: readonly DocFile[]) => buildDocs(meta, files, env);
 const fixture = (path: string): DocFile => ({ path, text: readFileSync(join(SCRIPTS, 'gen-docs.fixture', path), 'utf8') });
 const installation = fixture('installation/index.md');
