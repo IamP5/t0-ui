@@ -13,8 +13,8 @@ async function heroActions(url: string) {
   await harness.fixture.whenStable();
   const page: HTMLElement = harness.fixture.nativeElement;
   return {
-    heading: page.querySelector<HTMLElement>('section h1')!,
-    actions: [...page.querySelectorAll<HTMLAnchorElement>('section [data-slot=button]')],
+    heading: page.querySelector<HTMLElement>('section[sitePageHeader] h1')!,
+    actions: [...page.querySelectorAll<HTMLAnchorElement>('section[sitePageHeader] [data-slot=button]')],
   };
 }
 
