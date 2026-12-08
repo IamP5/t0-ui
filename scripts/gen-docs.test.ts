@@ -25,7 +25,7 @@ import {
   type CodeEnv,
   type DocFile,
 } from './gen-docs';
-import { KBD_OPEN, headingAnchor, imageHtml } from '../projects/docs/src/app/docs/prose/html';
+import { CARD_ICONS, KBD_OPEN, headingAnchor, imageHtml } from '../projects/docs/src/app/docs/prose/html';
 import upstreamOrder from './gen-docs.upstream-order.json';
 
 const SCRIPTS = dirname(fileURLToPath(import.meta.url));
@@ -363,11 +363,19 @@ describe('the prose directives', () => {
       {
         type: 'linked-cards',
         cards: [
-          { href: '/docs/installation', title: 'Installation' },
-          { href: 'https://ui.shadcn.com', title: 'shadcn/ui' },
+          { href: '/docs/installation', title: 'Installation', icon: null },
+          { href: 'https://ui.shadcn.com', title: 'shadcn/ui', icon: null },
         ],
       },
     ]);
+  });
+
+  it('draws the logo a ::linked-card names, and refuses a name with no logo', () => {
+    expect(nodesOf(':::linked-cards\n::linked-card href="/docs/installation/angular" title="Angular" icon="angular"\n:::\n')).toEqual([
+      { type: 'linked-cards', cards: [{ href: '/docs/installation/angular', title: 'Angular', icon: CARD_ICONS['angular'] }] },
+    ]);
+    expect(CARD_ICONS['angular']).toMatch(/^<svg aria-hidden="true" [^>]*class="size-10"/);
+    expect(() => nodesOf(':::linked-cards\n::linked-card href="/x" title="X" icon="vue"\n:::\n')).toThrow('::linked-card has no icon "vue". The icons: angular,');
   });
 });
 
@@ -459,8 +467,9 @@ describe('the stylesheet of the docs app', () => {
           return [node.title ?? '', ...drawn(node.nodes)];
         case 'table':
           return [...node.columns.map((column) => column.html), ...node.rows.flat()];
-        case 'code':
         case 'linked-cards':
+          return node.cards.flatMap((card) => (card.icon === null ? [] : [card.icon]));
+        case 'code':
         case 'components-list':
           return [];
       }

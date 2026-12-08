@@ -154,9 +154,11 @@ export interface LinkedCard {
   /** A route of this site, such as `/docs/installation`, or a whole URL. */
   readonly href: string;
   readonly title: string;
+  /** The logo over the title, as SVG markup from `CARD_ICONS` in docs/prose/html.ts, or null for a card with none. */
+  readonly icon: string | null;
 }
 
-/** A grid of cards that each link to a page, from `:::linked-cards` with one `::linked-card href="..." title="..."` for each. */
+/** A grid of cards that each link to a page, from `:::linked-cards` with one `::linked-card href="..." title="..." [icon="..."]` for each. */
 export interface LinkedCardsNode {
   readonly type: 'linked-cards';
   readonly cards: readonly [LinkedCard, ...LinkedCard[]];

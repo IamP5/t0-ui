@@ -12,7 +12,7 @@ t0-ui components follow the direction of the page for languages like Arabic, Heb
 Select your framework to get started with RTL support.
 
 :::linked-cards
-::linked-card href="/docs/rtl/angular" title="Angular"
+::linked-card href="/docs/rtl/angular" title="Angular" icon="angular"
 :::
 
 ## How it works

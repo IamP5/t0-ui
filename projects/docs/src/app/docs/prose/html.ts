@@ -32,3 +32,29 @@ export interface ProseImage {
 /** Upstream's Image. The width and the height keep the space of the image while it loads. */
 export const imageHtml = ({ src, alt, width, height }: ProseImage) =>
   `<img class="mt-6 rounded-2xl border" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}" loading="lazy" decoding="async">`;
+
+const cardIcon = (viewBox: string, paint: string, paths: string) =>
+  `<svg aria-hidden="true" viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg" class="size-10" ${paint}>${paths}</svg>`;
+const LUCIDE = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+
+/**
+ * The logos and icons a `::linked-card icon="..."` draws over its title, as upstream's LinkedCard holds a logo.
+ * The Angular logo is the one the Angular card of the installation page draws. The others are Lucide icons.
+ */
+export const CARD_ICONS: Readonly<Record<string, string>> = {
+  angular: cardIcon(
+    '0 0 250 250',
+    'fill="currentColor" fill-rule="evenodd"',
+    '<path d="M125 30 31.9 63.2l14.2 123.1L125 230l78.9-43.7 14.2-123.1L125 30Zm0 22.1-58.2 130.5h21.7l11.7-29.2h49.4l11.7 29.2H183L125 52.1Zm17 83.3h-34l17-40.9 17 40.9Z"/>',
+  ),
+  'clipboard-list': cardIcon(
+    '0 0 24 24',
+    LUCIDE,
+    '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+  ),
+  'file-input': cardIcon(
+    '0 0 24 24',
+    LUCIDE,
+    '<path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M2 15h10"/><path d="m9 18 3-3-3-3"/>',
+  ),
+};

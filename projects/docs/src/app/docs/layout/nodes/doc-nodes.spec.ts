@@ -52,8 +52,8 @@ const EVERY: Record<DocNode['type'], DocNode> = {
   'linked-cards': {
     type: 'linked-cards',
     cards: [
-      { href: '/docs/installation', title: 'Installation' },
-      { href: 'https://ui.shadcn.com', title: 'shadcn/ui' },
+      { href: '/docs/installation', title: 'Installation', icon: '<svg aria-hidden="true" class="size-10"></svg>' },
+      { href: 'https://ui.shadcn.com', title: 'shadcn/ui', icon: null },
     ],
   },
   'components-list': { type: 'components-list', variant: 'all' },
@@ -213,6 +213,11 @@ describe('the docs node renderer', () => {
       ['Installation', '/docs/installation'],
       ['shadcn/ui', 'https://ui.shadcn.com'],
     ]);
+    // The logo's wrapper draws no box, so the logo is a flex item of the card, as upstream's is.
+    const logo = cards[0]!.querySelector('svg')!;
+    expect([logo.parentElement!.className, logo.parentElement!.parentElement]).toEqual(['contents', cards[0]]);
+    expect(cards[1]!.querySelector('svg')).toBeNull();
+    expect(cards.map((card) => card.querySelector('p')!.classList.contains('mt-2'))).toEqual([true, false]);
   });
 
   it('puts no element between the page body and its prose, so the typeset rules for children and neighbours apply', async () => {

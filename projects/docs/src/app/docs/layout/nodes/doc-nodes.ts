@@ -140,10 +140,16 @@ export class NodeList {
             <!-- Upstream's pages write this grid around their cards by hand. -->
             <div class="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-6">
               @for (card of node.cards; track card.href) {
+                <ng-template #content>
+                  @if (card.icon; as icon) {
+                    <span class="contents" [docsTrustedHtml]="icon"></span>
+                  }
+                  <p class="font-medium" [class.mt-2]="card.icon !== null">{{ card.title }}</p>
+                </ng-template>
                 @if (card.href.startsWith('/')) {
-                  <a docsLinkedCard [routerLink]="card.href"><p class="font-medium">{{ card.title }}</p></a>
+                  <a docsLinkedCard [routerLink]="card.href"><ng-container [ngTemplateOutlet]="content" /></a>
                 } @else {
-                  <a docsLinkedCard [href]="card.href"><p class="font-medium">{{ card.title }}</p></a>
+                  <a docsLinkedCard [href]="card.href"><ng-container [ngTemplateOutlet]="content" /></a>
                 }
               }
             </div>
