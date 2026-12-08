@@ -212,6 +212,12 @@ export function shadcnAddCommand(state: BuilderState, origin: string): string | 
   return url && `npx shadcn@4.24.1 add ${url}`;
 }
 
+/** The link that opens a published theme item in v0, else null. v0 fetches the item from `origin`. */
+export function v0Url(state: BuilderState, origin: string): string | null {
+  const url = themeItemUrl(state, origin);
+  return url && `https://v0.dev/chat/api/open?${new URLSearchParams({ url, title: 't0-ui theme' })}`;
+}
+
 /** What a previewed block reads from the builder. The registry draws one style, Nova. */
 export function previewContext({ preset }: BuilderState): PreviewContext {
   return {

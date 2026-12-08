@@ -8,6 +8,7 @@ import {
   shadcnAddCommand,
   themeStyle,
   toUrl,
+  v0Url,
   type BuilderState,
 } from './builder';
 
@@ -76,6 +77,15 @@ describe('theme builder state', () => {
     expect(add(setAxis(DEFAULT_STATE, 'radius', 'large'))).toBeNull();
     expect(add(setAxis(setAxis(DEFAULT_STATE, 'accent', 'blue'), 'motion', 'subtle'))).toBeNull();
     expect(add(setPrimary('oklch(0.6 0.2 30)'))).toBeNull();
+  });
+
+  it('opens in v0 only a preset the registry publishes', () => {
+    const open = (state: BuilderState) => v0Url(state, 'https://t0.dev');
+    const url = new URL(open(setAxis(DEFAULT_STATE, 'accent', 'blue'))!);
+    expect(url.origin + url.pathname).toBe('https://v0.dev/chat/api/open');
+    expect(url.searchParams.get('url')).toBe('https://t0.dev/r/theme-blue.json');
+    expect(open(setAxis(DEFAULT_STATE, 'radius', 'large'))).toBeNull();
+    expect(open(setPrimary('oklch(0.6 0.2 30)'))).toBeNull();
   });
 
   it('tells a previewed block the fonts and the corners of the preset', () => {
