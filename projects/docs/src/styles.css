@@ -9,5 +9,7 @@
 
 @source './';
 @source '../../registry/src';
+/* A page's markdown holds the classes of its `::preview previewClass="..."`. Git ignores the pages compiled from it, so Tailwind does not read them. */
+@source '../content';
 @source not './**/*.spec.ts';
 @source not '../../registry/src/**/*.spec.ts';

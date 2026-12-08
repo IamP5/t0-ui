@@ -91,7 +91,7 @@ export class NodeList {
           @case ('preview') {
             <ng-container [docsExample]="node.name" #example="docsExample" />
             @if (example.found(); as found) {
-              <div docsComponentPreviewTabs [align]="node.align" [code]="node.hideCode ? null : found.code" [direction]="node.direction" [label]="node.label">
+              <div docsComponentPreviewTabs [align]="node.align" [code]="node.hideCode ? null : found.code" [direction]="node.direction" [label]="node.label" [previewClass]="node.previewClass ?? ''">
                 <ng-container *ngComponentOutlet="found.component" />
               </div>
             } @else if (example.missing()) {

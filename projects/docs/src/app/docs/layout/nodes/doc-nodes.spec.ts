@@ -32,7 +32,7 @@ const EVERY: Record<DocNode['type'], DocNode> = {
       { value: 'manual', label: 'Manual', nodes: [html('<p>Copy the file by hand.</p>')] },
     ],
   },
-  preview: { type: 'preview', name: 'no-such-example', align: 'start', hideCode: false, direction: 'ltr', label: 'preview 1' },
+  preview: { type: 'preview', name: 'no-such-example', align: 'start', hideCode: false, direction: 'ltr', previewClass: null, label: 'preview 1' },
   steps: {
     type: 'steps',
     steps: [
@@ -111,7 +111,7 @@ describe('the docs node renderer', () => {
   });
 
   it('draws an example in the preview frame, as a child of the body, with its source under it', async () => {
-    const root = await render([{ type: 'preview', name: 'button-outline', align: 'start', hideCode: false, direction: 'ltr', label: 'preview 3' }]);
+    const root = await render([{ type: 'preview', name: 'button-outline', align: 'start', hideCode: false, direction: 'ltr', previewClass: null, label: 'preview 3' }]);
     await vi.waitFor(() => expect(root.querySelector('[data-slot="component-preview"]')).not.toBeNull());
     const frame = root.querySelector('.typeset > [data-slot="component-preview"]')!;
     expect(frame, 'the frame is a child of the body').not.toBeNull();
@@ -124,7 +124,7 @@ describe('the docs node renderer', () => {
   });
 
   it('draws the language bar of a right-to-left preview, and the example in the language it starts with', async () => {
-    const root = await render([{ type: 'preview', name: 'button-rtl', align: 'center', hideCode: false, direction: 'rtl', label: 'preview 2' }]);
+    const root = await render([{ type: 'preview', name: 'button-rtl', align: 'center', hideCode: false, direction: 'rtl', previewClass: null, label: 'preview 2' }]);
     await vi.waitFor(() => expect(root.querySelector('[role="combobox"][aria-label="Language of preview 2"]')).not.toBeNull());
     const preview = root.querySelector('[data-slot="preview"]')!;
     expect(preview.getAttribute('dir')).toBe('rtl');
@@ -132,8 +132,16 @@ describe('the docs node renderer', () => {
     expect(preview.querySelector('button')?.textContent?.trim()).toBe('زر');
   });
 
+  it('gives the preview area the classes of the node, over the height of the frame', async () => {
+    const root = await render([{ type: 'preview', name: 'button-outline', align: 'center', hideCode: true, direction: 'ltr', previewClass: 'h-[450px]', label: 'preview 1' }]);
+    await vi.waitFor(() => expect(root.querySelector('[data-slot="component-preview"]')).not.toBeNull());
+    const area = root.querySelector('[data-slot="preview"] > [data-align]')!;
+    expect([...area.classList]).toContain('h-[450px]');
+    expect([...area.classList]).not.toContain('h-72');
+  });
+
   it('leaves the source out of a preview that hides its code', async () => {
-    const root = await render([{ type: 'preview', name: 'button-outline', align: 'center', hideCode: true, direction: 'ltr', label: 'preview 1' }]);
+    const root = await render([{ type: 'preview', name: 'button-outline', align: 'center', hideCode: true, direction: 'ltr', previewClass: null, label: 'preview 1' }]);
     await vi.waitFor(() => expect(root.querySelector('[data-slot="component-preview"]')).not.toBeNull());
     expect(root.querySelector('[data-slot="code"]')).toBeNull();
   });
