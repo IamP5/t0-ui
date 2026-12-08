@@ -228,6 +228,15 @@ describe('a docs route', () => {
     expect(root.textContent).not.toContain('"type"');
   });
 
+  it('starts the docs at /docs: its previous arrow is disabled, and the next one goes on to Installation', { timeout: TIMEOUT_MS }, async () => {
+    const { root } = await open('/docs');
+    await vi.waitFor(() => expect(text(root.querySelector('h1'))).toBe('Introduction'));
+    expect(root.querySelectorAll('a[aria-label="Previous page"], a[aria-label^="Previous:"]').length).toBe(0);
+    expect(root.querySelector<HTMLButtonElement>('button[aria-label="Previous page"]')?.disabled).toBe(true);
+    expect(root.querySelector('a[aria-label="Next page"]')?.getAttribute('href')).toBe('/docs/installation');
+    expect(root.querySelector('a[aria-label="Next: Installation"]')?.getAttribute('href')).toBe('/docs/installation');
+  });
+
   it('says that a planned page is not written yet', { timeout: TIMEOUT_MS }, async () => {
     const { root } = await open(unwritten.url);
     await vi.waitFor(() => expect(text(root.querySelector('h1'))).toBe('Unwritten'));
