@@ -1,0 +1,231 @@
+/* The themes of the ThemeSelector on /examples/:name, from upstream's app/legacy-themes.css.
+   The page puts theme-<name> on <body> while it is shown, as upstream's ActiveThemeProvider does.
+   Neutral and Blue restyle the whole page, the others only the framed example. A whole-page
+   theme lists only the tokens whose value differs from the site's (site-tokens.css).
+   Tailwind palette values are written out, since this file loads with the page and not through
+   the site's Tailwind entry: each carries the name of its Tailwind color. */
+
+.theme-blue .theme-container {
+  --primary: oklch(48.8% 0.243 264.376); /* blue-700 */
+  --primary-foreground: oklch(97% 0.014 254.604); /* blue-50 */
+  --sidebar-primary: oklch(54.6% 0.245 262.881); /* blue-600 */
+  --sidebar-primary-foreground: oklch(97% 0.014 254.604); /* blue-50 */
+  --chart-1: oklch(80.9% 0.105 251.813); /* blue-300 */
+  --chart-2: oklch(62.3% 0.214 259.815); /* blue-500 */
+  --chart-3: oklch(54.6% 0.245 262.881); /* blue-600 */
+  --chart-4: oklch(48.8% 0.243 264.376); /* blue-700 */
+  --chart-5: oklch(42.4% 0.199 265.638); /* blue-800 */
+}
+
+.dark .theme-blue .theme-container {
+  --primary: oklch(48.8% 0.243 264.376); /* blue-700 */
+  --primary-foreground: oklch(97% 0.014 254.604); /* blue-50 */
+  --sidebar-primary: oklch(62.3% 0.214 259.815); /* blue-500 */
+  --sidebar-primary-foreground: oklch(97% 0.014 254.604); /* blue-50 */
+}
+
+.theme-green .theme-container {
+  --primary: oklch(64.8% 0.2 131.684); /* lime-600 */
+  --primary-foreground: oklch(98.6% 0.031 120.757); /* lime-50 */
+  --ring: oklch(84.1% 0.238 128.85); /* lime-400 */
+  --chart-1: oklch(87.1% 0.15 154.449); /* green-300 */
+  --chart-2: oklch(72.3% 0.219 149.579); /* green-500 */
+  --chart-3: oklch(62.7% 0.194 149.214); /* green-600 */
+  --chart-4: oklch(52.7% 0.154 150.069); /* green-700 */
+  --chart-5: oklch(44.8% 0.119 151.328); /* green-800 */
+  --sidebar-primary: oklch(64.8% 0.2 131.684); /* lime-600 */
+  --sidebar-primary-foreground: oklch(98.6% 0.031 120.757); /* lime-50 */
+  --sidebar-ring: oklch(84.1% 0.238 128.85); /* lime-400 */
+}
+
+.dark .theme-green .theme-container {
+  --primary: oklch(64.8% 0.2 131.684); /* lime-600 */
+  --primary-foreground: oklch(98.6% 0.031 120.757); /* lime-50 */
+  --ring: oklch(40.5% 0.101 131.063); /* lime-900 */
+  --sidebar-primary: oklch(76.8% 0.233 130.85); /* lime-500 */
+  --sidebar-primary-foreground: oklch(98.6% 0.031 120.757); /* lime-50 */
+  --sidebar-ring: oklch(40.5% 0.101 131.063); /* lime-900 */
+}
+
+.theme-rose .theme-container {
+  --primary: oklch(58.6% 0.253 17.585); /* rose-600 */
+  --primary-foreground: oklch(96.9% 0.015 12.422); /* rose-50 */
+  --ring: oklch(71.2% 0.194 13.428); /* rose-400 */
+  --chart-1: oklch(81% 0.117 11.638); /* rose-300 */
+  --chart-2: oklch(64.5% 0.246 16.439); /* rose-500 */
+  --chart-3: oklch(58.6% 0.253 17.585); /* rose-600 */
+  --chart-4: oklch(51.4% 0.222 16.935); /* rose-700 */
+  --chart-5: oklch(45.5% 0.188 13.697); /* rose-800 */
+  --sidebar-primary: oklch(58.6% 0.253 17.585); /* rose-600 */
+  --sidebar-primary-foreground: oklch(96.9% 0.015 12.422); /* rose-50 */
+  --sidebar-ring: oklch(71.2% 0.194 13.428); /* rose-400 */
+}
+
+.dark .theme-rose .theme-container {
+  --primary: oklch(64.5% 0.246 16.439); /* rose-500 */
+  --primary-foreground: oklch(96.9% 0.015 12.422); /* rose-50 */
+  --ring: oklch(41% 0.159 10.272); /* rose-900 */
+  --sidebar-primary: oklch(64.5% 0.246 16.439); /* rose-500 */
+  --sidebar-primary-foreground: oklch(96.9% 0.015 12.422); /* rose-50 */
+  --sidebar-ring: oklch(41% 0.159 10.272); /* rose-900 */
+}
+
+.theme-orange .theme-container {
+  --primary: oklch(64.6% 0.222 41.116); /* orange-600 */
+  --primary-foreground: oklch(98% 0.016 73.684); /* orange-50 */
+  --ring: oklch(75% 0.183 55.934); /* orange-400 */
+  --chart-1: oklch(83.7% 0.128 66.29); /* orange-300 */
+  --chart-2: oklch(70.5% 0.213 47.604); /* orange-500 */
+  --chart-3: oklch(64.6% 0.222 41.116); /* orange-600 */
+  --chart-4: oklch(55.3% 0.195 38.402); /* orange-700 */
+  --chart-5: oklch(47% 0.157 37.304); /* orange-800 */
+  --sidebar-primary: oklch(64.6% 0.222 41.116); /* orange-600 */
+  --sidebar-primary-foreground: oklch(98% 0.016 73.684); /* orange-50 */
+  --sidebar-ring: oklch(75% 0.183 55.934); /* orange-400 */
+}
+
+.dark .theme-orange .theme-container {
+  --primary: oklch(70.5% 0.213 47.604); /* orange-500 */
+  --primary-foreground: oklch(98% 0.016 73.684); /* orange-50 */
+  --ring: oklch(40.8% 0.123 38.172); /* orange-900 */
+  --sidebar-primary: oklch(70.5% 0.213 47.604); /* orange-500 */
+  --sidebar-primary-foreground: oklch(98% 0.016 73.684); /* orange-50 */
+  --sidebar-ring: oklch(40.8% 0.123 38.172); /* orange-900 */
+}
+
+.theme-red .theme-container {
+  --primary: oklch(57.7% 0.245 27.325); /* red-600 */
+  --primary-foreground: oklch(97.1% 0.013 17.38); /* red-50 */
+  --ring: oklch(70.4% 0.191 22.216); /* red-400 */
+  --chart-1: oklch(80.8% 0.114 19.571); /* red-300 */
+  --chart-2: oklch(63.7% 0.237 25.331); /* red-500 */
+  --chart-3: oklch(57.7% 0.245 27.325); /* red-600 */
+  --chart-4: oklch(50.5% 0.213 27.518); /* red-700 */
+  --chart-5: oklch(44.4% 0.177 26.899); /* red-800 */
+  --sidebar-primary: oklch(57.7% 0.245 27.325); /* red-600 */
+  --sidebar-primary-foreground: oklch(97.1% 0.013 17.38); /* red-50 */
+  --sidebar-ring: oklch(70.4% 0.191 22.216); /* red-400 */
+}
+
+.dark .theme-red .theme-container {
+  --primary: oklch(63.7% 0.237 25.331); /* red-500 */
+  --primary-foreground: oklch(97.1% 0.013 17.38); /* red-50 */
+  --ring: oklch(39.6% 0.141 25.723); /* red-900 */
+  --sidebar-primary: oklch(63.7% 0.237 25.331); /* red-500 */
+  --sidebar-primary-foreground: oklch(97.1% 0.013 17.38); /* red-50 */
+  --sidebar-ring: oklch(39.6% 0.141 25.723); /* red-900 */
+}
+
+.theme-yellow .theme-container {
+  --primary: oklch(85.2% 0.199 91.936); /* yellow-400 */
+  --primary-foreground: oklch(42.1% 0.095 57.708); /* yellow-900 */
+  --ring: oklch(85.2% 0.199 91.936); /* yellow-400 */
+  --chart-1: oklch(90.5% 0.182 98.111); /* yellow-300 */
+  --chart-2: oklch(79.5% 0.184 86.047); /* yellow-500 */
+  --chart-3: oklch(68.1% 0.162 75.834); /* yellow-600 */
+  --chart-4: oklch(55.4% 0.135 66.442); /* yellow-700 */
+  --chart-5: oklch(47.6% 0.114 61.907); /* yellow-800 */
+  --sidebar-primary: oklch(68.1% 0.162 75.834); /* yellow-600 */
+  --sidebar-primary-foreground: oklch(98.7% 0.026 102.212); /* yellow-50 */
+  --sidebar-ring: oklch(85.2% 0.199 91.936); /* yellow-400 */
+}
+
+.dark .theme-yellow .theme-container {
+  --primary: oklch(79.5% 0.184 86.047); /* yellow-500 */
+  --primary-foreground: oklch(42.1% 0.095 57.708); /* yellow-900 */
+  --ring: oklch(42.1% 0.095 57.708); /* yellow-900 */
+  --sidebar-primary: oklch(79.5% 0.184 86.047); /* yellow-500 */
+  --sidebar-primary-foreground: oklch(98.7% 0.026 102.212); /* yellow-50 */
+  --sidebar-ring: oklch(42.1% 0.095 57.708); /* yellow-900 */
+}
+
+.theme-violet .theme-container {
+  --primary: oklch(54.1% 0.281 293.009); /* violet-600 */
+  --primary-foreground: oklch(96.9% 0.016 293.756); /* violet-50 */
+  --ring: oklch(70.2% 0.183 293.541); /* violet-400 */
+  --chart-1: oklch(81.1% 0.111 293.571); /* violet-300 */
+  --chart-2: oklch(60.6% 0.25 292.717); /* violet-500 */
+  --chart-3: oklch(54.1% 0.281 293.009); /* violet-600 */
+  --chart-4: oklch(49.1% 0.27 292.581); /* violet-700 */
+  --chart-5: oklch(43.2% 0.232 292.759); /* violet-800 */
+  --sidebar-primary: oklch(54.1% 0.281 293.009); /* violet-600 */
+  --sidebar-primary-foreground: oklch(96.9% 0.016 293.756); /* violet-50 */
+  --sidebar-ring: oklch(70.2% 0.183 293.541); /* violet-400 */
+}
+
+.dark .theme-violet .theme-container {
+  --primary: oklch(60.6% 0.25 292.717); /* violet-500 */
+  --primary-foreground: oklch(96.9% 0.016 293.756); /* violet-50 */
+  --ring: oklch(38% 0.189 293.745); /* violet-900 */
+  --sidebar-primary: oklch(60.6% 0.25 292.717); /* violet-500 */
+  --sidebar-primary-foreground: oklch(96.9% 0.016 293.756); /* violet-50 */
+  --sidebar-ring: oklch(38% 0.189 293.745); /* violet-900 */
+}
+
+.theme-neutral {
+  --foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+}
+
+.dark .theme-neutral {
+  --foreground: oklch(0.985 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --accent: oklch(0.269 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+.theme-blue {
+  --foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.488 0.243 264.376);
+  --primary-foreground: oklch(0.97 0.014 254.604);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --chart-1: oklch(0.809 0.105 251.813);
+  --chart-2: oklch(0.623 0.214 259.815);
+  --chart-3: oklch(0.546 0.245 262.881);
+  --chart-4: oklch(0.488 0.243 264.376);
+  --chart-5: oklch(0.424 0.199 265.638);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.546 0.245 262.881);
+  --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
+  --selection: oklch(0.93 0.03 256);
+  --selection-foreground: oklch(0.145 0 0);
+}
+
+.dark .theme-blue {
+  --foreground: oklch(0.985 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.424 0.199 265.638);
+  --primary-foreground: oklch(0.97 0.014 254.604);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --accent: oklch(0.269 0 0);
+  --chart-1: oklch(0.809 0.105 251.813);
+  --chart-2: oklch(0.623 0.214 259.815);
+  --chart-3: oklch(0.546 0.245 262.881);
+  --chart-4: oklch(0.488 0.243 264.376);
+  --chart-5: oklch(0.424 0.199 265.638);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.623 0.214 259.815);
+  --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
+  --sidebar-ring: oklch(0.556 0 0);
+}
