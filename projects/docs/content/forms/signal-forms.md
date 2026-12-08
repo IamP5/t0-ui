@@ -7,9 +7,9 @@ This guide builds forms with [Signal Forms](https://angular.dev/guide/forms/sign
 
 ## Demo
 
-The Field demo binds its first input, Name on Card, to a Signal Form. Focus it and leave it empty to see the error.
+The bug report form this guide builds. Submit it empty to see the errors.
 
-::preview name="field" hideCode previewClass="h-auto"
+::preview name="signal-forms-bug-report" previewClass="h-auto"
 
 ## Approach
 
