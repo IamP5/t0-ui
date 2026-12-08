@@ -161,7 +161,7 @@ describe('/', () => {
       child.tagName === 'SITE-ANNOUNCEMENT' ? [...child.children] : [child],
     );
     expect(items.map((item) => item.tagName)).toEqual(['A', 'H1', 'P', 'DIV']);
-    expect(items[0].getAttribute('data-slot')).toBe('badge');
+    expect(items[0].parentElement!.tagName).toBe('SITE-ANNOUNCEMENT');
     expect(items[1].textContent).toBe('The Foundation for your Design System');
     expect(items[1].classList).toContain('max-w-4xl');
     expect(items[2].textContent!.trim()).toBe(

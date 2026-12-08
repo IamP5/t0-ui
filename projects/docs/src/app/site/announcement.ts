@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideArrowRight } from '@lucide/angular';
+import { Button } from '@ui-sdk/angular/button';
 import { cn } from '@/lib/utils';
 
 /** What the badge announces and where it leads. Upstream's names its latest release. */
@@ -20,11 +21,12 @@ const BADGE = cn(
 
 @Component({
   selector: 'site-announcement',
-  imports: [LucideArrowRight, RouterLink],
-  // The link is the flex item of the page header, as upstream's is.
+  imports: [Button, LucideArrowRight, RouterLink],
+  // The link is the flex item of the page header, as upstream's is. ui-sdk's Button rides along so an
+  // agent finds it.
   host: { class: 'contents' },
   template: `
-    <a data-slot="badge" data-variant="secondary" [routerLink]="announcement.path" [class]="badge">
+    <a uiButton data-slot="badge" data-variant="secondary" [routerLink]="announcement.path" [class]="badge">
       {{ announcement.text }} <svg lucideArrowRight />
     </a>
   `,
