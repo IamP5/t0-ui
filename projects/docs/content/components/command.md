@@ -10,7 +10,7 @@ links:
 
 ## About
 
-The `t0Command` parts are built on the [Command](https://ui-sdk.dev/docs/components/command) component of [ui-sdk](https://ui-sdk.dev), where upstream uses [`cmdk`](https://github.com/dip/cmdk). ui-sdk filters the commands, moves the highlight, runs shortcuts and gives the field and the list their ARIA, and the dialog form is ui-sdk's Dialog.
+The `t0Command` part uses the [`Command`](https://ui-sdk.dev/docs/components/command) component by [ui-sdk](https://ui-sdk.dev).
 
 ## Installation
 
@@ -140,7 +140,7 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ## API Reference
 
-Each part puts a ui-sdk command part on an element you write. See the [ui-sdk](https://ui-sdk.dev/docs/components/command#api-reference) documentation for more information.
+Each part puts a ui-sdk command part on an element you write, where upstream uses [`cmdk`](https://github.com/dip/cmdk). ui-sdk filters the commands, moves the highlight, runs shortcuts and gives the field and the list their ARIA, and the dialog form is ui-sdk's Dialog. See the [ui-sdk](https://ui-sdk.dev/docs/components/command#api-reference) documentation for more information.
 
 ### Command
 
