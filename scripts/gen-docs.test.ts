@@ -26,8 +26,8 @@ import {
   type DocFile,
   type Docs,
 } from './gen-docs';
-import { namesTheme } from '../projects/docs/src/app/docs/preview/names-theme';
 import { CARD_ICONS,KBD_OPEN, headingAnchor, imageHtml } from '../projects/docs/src/app/docs/prose/html';
+import { styledByTheme, themeRuled } from '../verification/class-tokens/preview-themes';
 import upstreamOrder from './gen-docs.upstream-order.json';
 
 const SCRIPTS = dirname(fileURLToPath(import.meta.url));
@@ -527,26 +527,9 @@ describe('the stylesheet of the docs app', () => {
     return applied;
   }
 
-  // A preview frame whose previewClass names a theme loads the stylesheet of ThemeClasses, which the site's
-  // stylesheet does not hold. A frame has no .theme-container in it, so that file styles a class of the
-  // frame only where the class alone is the selector of a rule: `.theme-blue`, and not `.theme-green .theme-container`.
-  const PREVIEW = 'projects/docs/src/app/docs/preview';
-  function themeRuled(): Set<string> {
-    const styleUrl = /styleUrl: '([^']+)'/.exec(readFileSync(join(ROOT, PREVIEW, 'theme-classes.ts'), 'utf8'))?.[1];
-    if (!styleUrl) throw new Error(`${PREVIEW}/theme-classes.ts names no styleUrl`);
-    const classes = new Set<string>();
-    postcss.parse(readFileSync(join(ROOT, PREVIEW, styleUrl), 'utf8')).walkRules((rule) => {
-      for (const selector of rule.selectors) {
-        const alone = /^\.([\w-]+)$/.exec(selector.trim());
-        if (alone) classes.add(alone[1]!);
-      }
-    });
-    return classes;
-  }
-
   /** The classes of `applied` with no rule in a stylesheet their page loads, each with its page. */
   const unstyled = (applied: ReadonlyMap<string, string>, site: ReadonlySet<string>, themes: ReadonlySet<string>): string[] =>
-    [...applied].filter(([name]) => !site.has(name) && !MARKER.test(name) && !(namesTheme(name) && themes.has(name))).map(([name, slug]) => `${name} (${slug})`);
+    [...applied].filter(([name]) => !site.has(name) && !MARKER.test(name) && !styledByTheme(name, themes)).map(([name, slug]) => `${name} (${slug})`);
 
   it('has a rule for every class a page draws, and no rule that only the pages as text would give it', async () => {
     const real = checkedInDocs();
@@ -559,7 +542,7 @@ describe('the stylesheet of the docs app', () => {
     expect(applied.size).toBeGreaterThan(0);
 
     const withPages = await ruled(css);
-    expect(unstyled(applied, withPages, themeRuled()), 'a class a docs page draws has no rule in the stylesheet').toEqual([]);
+    expect(unstyled(applied, withPages, themeRuled(ROOT)), 'a class a docs page draws has no rule in the stylesheet').toEqual([]);
 
     const withoutPages = await ruled(css.replace(MARKUP_SOURCE, ''));
     const fromText = [...withPages].filter((name) => !withoutPages.has(name) && !applied.has(name));
@@ -567,7 +550,7 @@ describe('the stylesheet of the docs app', () => {
   }, 60_000);
 
   it('counts a theme class of a preview as ruled only where the stylesheet its frame loads has a rule for that class', () => {
-    const themes = themeRuled();
+    const themes = themeRuled(ROOT);
     const page = (previewClass: string) =>
       appliedBy(compile([{ path: 'theming.md', text: `---\ntitle: T\ndescription: D\n---\n::preview name="button" previewClass="${previewClass}"\n` }]).pages);
     const site = new Set(['h-auto']);
