@@ -67,7 +67,7 @@ Open an issue on [the t0-ui repository on GitHub](https://github.com/IamP5/t0-ui
 
 ### Menubar
 
-- Menus sit 4 px off shadcn/ui's position.
+- Menus sit 4 px off shadcn/ui's position, because they keep ui-sdk's default offsets.
 
 ### Message Scroller
 
@@ -109,4 +109,5 @@ Open an issue on [the t0-ui repository on GitHub](https://github.com/IamP5/t0-ui
 ### This Site
 
 - The pickers of [Create](/create) are not ported.
+- [Create](/create) keeps an "Open in v0" button. It opens v0.dev with the theme's address, and t0-ui has no tie to that product.
 - Typography has no shadcn/ui page to compare with.
