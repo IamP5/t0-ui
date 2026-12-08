@@ -5,7 +5,7 @@ description: A versatile component for displaying content with media, title, des
 
 ::preview name="item"
 
-The `t0Item` directive turns an element into a straightforward flex container that can house nearly any type of content. Use it to display a title, description, and actions. Group items with the `t0ItemGroup` directive to create a list of items.
+The `t0Item` directive is a straightforward flex container that can house nearly any type of content. Use it to display a title, description, and actions. Group it with `t0ItemGroup` to create a list of items.
 
 ## Installation
 

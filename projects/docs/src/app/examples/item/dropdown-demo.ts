@@ -38,7 +38,7 @@ const people = [
           <div t0MenuGroup>
             @for (person of people; track person.username) {
               <div t0MenuItem [value]="person.username">
-                <div t0Item size="xs" class="w-full p-2">
+                <div t0Item size="xs" class="w-full">
                   <div t0ItemMedia>
                     <span t0Avatar class="size-[--spacing(6.5)]">
                       <img t0AvatarImage [src]="person.avatar" [alt]="person.username" class="grayscale" />
