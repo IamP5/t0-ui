@@ -82,7 +82,7 @@ describe('the three sample pages', () => {
     });
     const button = readFileSync(join(ROOT, 'projects/registry/src/ui/button/button.ts'), 'utf8').replace(/\n+$/, '');
     expect(nodes).toEqual([
-      { type: 'preview', name: 'button', align: 'center', hideCode: false, direction: 'ltr', label: 'preview 1' },
+      { type: 'preview', name: 'button', align: 'center', hideCode: false, direction: 'ltr', previewClass: null, label: 'preview 1' },
       { type: 'html', html: headings('<h2 id="installation">Installation</h2>') },
       {
         type: 'code-tabs',
@@ -124,7 +124,7 @@ describe('the three sample pages', () => {
       { type: 'html', html: headings('<h2 id="usage">Usage</h2>') },
       code('code 4, save-button.ts', 'ts', "import { Button } from '@/components/ui/button/button';", { title: 'save-button.ts', lineNumbers: true }),
       { type: 'html', html: headings('<h2 id="examples">Examples</h2>\n<h3 id="size">Size</h3>') },
-      { type: 'preview', name: 'button-size', align: 'start', hideCode: true, direction: 'ltr', label: 'preview 2' },
+      { type: 'preview', name: 'button-size', align: 'start', hideCode: true, direction: 'ltr', previewClass: '*:data-[slot=accordion]:max-w-sm h-[300px]', label: 'preview 2' },
       { type: 'html', html: headings('<h3 id="outline">Outline</h3>') },
       code('code 5', 'html', ':::callout\n<button t0Button variant="outline">Outline</button>'),
       { type: 'html', html: headings('<h2 id="api-reference">API Reference</h2>\n<h3 id="button">Button</h3>') },
@@ -275,6 +275,8 @@ describe('errors name the file', () => {
     ['::preview align="start"\n', ':5: ::preview needs name="..."'],
     ['::preview name="a" size="lg"\n', ':5: ::preview does not take "size=\\"lg\\""'],
     ['::preview name="a" direction="up"\n', ':5: ::preview takes direction="ltr" or "rtl", got "up"'],
+    ['::preview name="a" previewClass=""\n', ':5: ::preview needs previewClass="..."'],
+    ['::preview name="a" previewClass\n', ':5: ::preview does not take "previewClass"'],
     ['::step Alone\n', ':5: ::step belongs inside :::steps'],
     [':::code-tabs\ntext\n:::\n', ':5: :::code-tabs holds only :::tab blocks'],
     [':::steps\n:::\n', ':5: :::steps needs at least one ::step'],
@@ -285,6 +287,7 @@ describe('errors name the file', () => {
     [':::linked-cards\n::linked-card href="/docs"\n:::\n', ':6: ::linked-card needs title="..."'],
     [':::linked-cards\ntext\n:::\n', ':5: :::linked-cards holds only ::linked-card lines'],
     [':::linked-cards\n:::\n', ':5: :::linked-cards needs at least one ::linked-card'],
+    ['::components-list variant="old"\n', ':5: ::components-list takes variant="all" or "new", got "old"'],
   ])('fails on %j with its line', (body, message) => {
     expect(build('theming.md', `---\ntitle: T\ndescription: D\n---\n${body}`)).toThrow(`${CONTENT_DIR}/theming.md${message}`);
   });
@@ -313,6 +316,16 @@ describe('the prose directives', () => {
           { href: 'https://ui.shadcn.com', title: 'shadcn/ui' },
         ],
       },
+    ]);
+  });
+});
+
+describe('::components-list', () => {
+  it('compiles to a list of every component, or of the new ones', () => {
+    const page = compile([{ path: 'theming.md', text: '---\ntitle: T\ndescription: D\n---\n::components-list variant="new"\n\n::components-list\n' }]).pages.find((candidate) => candidate.slug === 'theming')!;
+    expect(page.nodes).toEqual([
+      { type: 'components-list', variant: 'new' },
+      { type: 'components-list', variant: 'all' },
     ]);
   });
 });

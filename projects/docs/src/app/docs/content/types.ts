@@ -52,6 +52,8 @@ export interface PreviewNode {
   readonly hideCode: boolean;
   /** `rtl` draws the frame's language bar, and the example follows the chosen language. */
   readonly direction: 'ltr' | 'rtl';
+  /** Classes for the preview area, which win over the frame's own, such as `h-[450px]` for a demo taller than 288 px. Upstream's `previewClassName`. */
+  readonly previewClass: string | null;
   /** What the frame's controls act on, in words no other preview of the page uses, such as `preview 2`. */
   readonly label: string;
 }
@@ -155,7 +157,13 @@ export interface LinkedCardsNode {
   readonly cards: readonly [LinkedCard, ...LinkedCard[]];
 }
 
-export type DocNode = HtmlNode | PreviewNode | CodeNode | CodeTabsNode | StepsNode | CalloutNode | TableNode | LinkedCardsNode;
+/** A link to every page of the Components section, from `::components-list`. `new` lists only the new ones. */
+export interface ComponentsListNode {
+  readonly type: 'components-list';
+  readonly variant: 'all' | 'new';
+}
+
+export type DocNode = HtmlNode | PreviewNode | CodeNode | CodeTabsNode | StepsNode | CalloutNode | TableNode | LinkedCardsNode | ComponentsListNode;
 
 export interface DocPage extends DocLink {
   readonly description: string;
