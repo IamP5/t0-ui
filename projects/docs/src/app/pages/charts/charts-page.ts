@@ -16,7 +16,7 @@ const COLUMNS = 3;
     <docs-page-frame
       class="grow-0"
       heading="Beautiful Charts &amp; Graphs"
-      description="A collection of ready-to-use chart components built with Unovis. From basic charts to rich data displays, copy and paste into your apps."
+      description="A collection of ready-to-use chart components built using Unovis. From basic charts to rich data displays, copy and paste into your apps."
     />
     <div sitePageNav id="charts">
       <docs-charts-nav [active]="type()" />
