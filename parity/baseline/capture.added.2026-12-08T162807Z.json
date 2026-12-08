@@ -1,0 +1,114 @@
+{
+ "addedTo": "capture.json",
+ "routes": [
+  "docs-component-data-table",
+  "docs-component-date-picker",
+  "docs-component-direction"
+ ],
+ "capturedOn": "2026-12-08",
+ "startedAt": "2026-12-08T16:28:15.050Z",
+ "finishedAt": "2026-12-08T16:29:18.146Z",
+ "upstreamOrigin": "https://ui.shadcn.com",
+ "chromium": "159.0.8154.6",
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+ "platform": "darwin 25.5.0",
+ "deviceScaleFactor": 1,
+ "shotCount": 9,
+ "unstable": [],
+ "noiseFloor": {
+  "how": "Each sample is a second capture of the same upstream URL, judged against the first like a local page.",
+  "maxShotRatio": 0,
+  "maxRegionRatio": 0,
+  "samples": [
+   {
+    "route": "docs-component-data-table",
+    "shot": "1440-light",
+    "shotRatio": 0,
+    "worstRegion": "header",
+    "worstRegionRatio": 0,
+    "rectFailures": []
+   },
+   {
+    "route": "docs-component-date-picker",
+    "shot": "1440-light",
+    "shotRatio": 0,
+    "worstRegion": "header",
+    "worstRegionRatio": 0,
+    "rectFailures": []
+   },
+   {
+    "route": "docs-component-direction",
+    "shot": "1440-light",
+    "shotRatio": 0,
+    "worstRegion": "header",
+    "worstRegionRatio": 0,
+    "rectFailures": []
+   }
+  ]
+ },
+ "shots": [
+  {
+   "route": "docs-component-data-table",
+   "shot": "1440-light",
+   "url": "https://ui.shadcn.com/docs/components/base/data-table",
+   "capturedAt": "2026-12-08T16:28:15.050Z",
+   "stable": true
+  },
+  {
+   "route": "docs-component-data-table",
+   "shot": "1440-dark",
+   "url": "https://ui.shadcn.com/docs/components/base/data-table",
+   "capturedAt": "2026-12-08T16:28:23.269Z",
+   "stable": true
+  },
+  {
+   "route": "docs-component-data-table",
+   "shot": "390-light",
+   "url": "https://ui.shadcn.com/docs/components/base/data-table",
+   "capturedAt": "2026-12-08T16:28:30.114Z",
+   "stable": true
+  },
+  {
+   "route": "docs-component-date-picker",
+   "shot": "1440-light",
+   "url": "https://ui.shadcn.com/docs/components/base/date-picker",
+   "capturedAt": "2026-12-08T16:28:35.326Z",
+   "stable": true
+  },
+  {
+   "route": "docs-component-date-picker",
+   "shot": "1440-dark",
+   "url": "https://ui.shadcn.com/docs/components/base/date-picker",
+   "capturedAt": "2026-12-08T16:28:40.518Z",
+   "stable": true
+  },
+  {
+   "route": "docs-component-date-picker",
+   "shot": "390-light",
+   "url": "https://ui.shadcn.com/docs/components/base/date-picker",
+   "capturedAt": "2026-12-08T16:28:44.614Z",
+   "stable": true
+  },
+  {
+   "route": "docs-component-direction",
+   "shot": "1440-light",
+   "url": "https://ui.shadcn.com/docs/components/base/direction",
+   "capturedAt": "2026-12-08T16:28:49.217Z",
+   "stable": true
+  },
+  {
+   "route": "docs-component-direction",
+   "shot": "1440-dark",
+   "url": "https://ui.shadcn.com/docs/components/base/direction",
+   "capturedAt": "2026-12-08T16:28:54.317Z",
+   "stable": true
+  },
+  {
+   "route": "docs-component-direction",
+   "shot": "390-light",
+   "url": "https://ui.shadcn.com/docs/components/base/direction",
+   "capturedAt": "2026-12-08T16:28:58.333Z",
+   "stable": true
+  }
+ ]
+}
