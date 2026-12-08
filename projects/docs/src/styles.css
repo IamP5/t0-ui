@@ -17,22 +17,34 @@
 @source not '../../registry/src/**/*.meta.json';
 @source not '../../registry/src/**/*.md';
 
-/* The RTL demos' languages, from upstream's app/globals.css and lib/fonts.ts. Only the Arabic subset of Noto Sans Arabic and the Hebrew subset of Noto Sans Hebrew are declared, with the ranges @fontsource-variable gives them, so the browser fetches a file only when it draws a glyph in that range. The other characters of a line, its spaces and digits, fall to next/font's fallback: local Arial with Noto's metrics, which keeps Noto's line height. */
+/* The RTL demos' languages, from upstream's app/globals.css and lib/fonts.ts. Each family declares its script subset and its latin subset, with the ranges @fontsource-variable gives them, as Google Fonts serves them to the live site: a line's Latin letters, digits and spaces draw in Noto, not in the fallback. The latin face comes last so that it wins the ranges both faces list, as on the live site. The browser fetches a file only when it draws a glyph in its range. Other characters fall to next/font's fallback: local Arial with Noto's metrics. */
 @font-face {
   font-family: 'Noto Sans Arabic';
-  font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url('../../../node_modules/@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2') format('woff2-variations');
+  src: url('../../../node_modules/@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2');
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EEF1;
 }
 @font-face {
-  font-family: 'Noto Sans Hebrew';
-  font-style: normal;
+  font-family: 'Noto Sans Arabic';
   font-display: swap;
   font-weight: 100 900;
-  src: url('../../../node_modules/@fontsource-variable/noto-sans-hebrew/files/noto-sans-hebrew-hebrew-wght-normal.woff2') format('woff2-variations');
+  src: url('../../../node_modules/@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-latin-wght-normal.woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Noto Sans Hebrew';
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../../node_modules/@fontsource-variable/noto-sans-hebrew/files/noto-sans-hebrew-hebrew-wght-normal.woff2');
   unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: 'Noto Sans Hebrew';
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../../node_modules/@fontsource-variable/noto-sans-hebrew/files/noto-sans-hebrew-latin-wght-normal.woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'Noto Sans Arabic Fallback';
