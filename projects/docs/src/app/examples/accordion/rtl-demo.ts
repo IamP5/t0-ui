@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/accordion/accordion';
 import { injectTranslation, type Translations } from '../../docs/preview/language';
 
-type Words = Readonly<Record<'label' | `${'question' | 'answer'}${1 | 2 | 3}`, string>>;
+type Words = Readonly<Record<'label' | 'question1' | 'answer1' | 'question2' | 'answer2' | 'question3' | 'answer3', string>>;
 
 const translations: Translations<Words> = {
   en: {
