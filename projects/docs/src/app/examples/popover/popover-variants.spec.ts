@@ -15,10 +15,10 @@ import { PopoverFormDemo } from './form-demo';
 import { PopoverRtlDemo } from './rtl-demo';
 
 // jsdom hides every `[popover]` element, as its UA sheet has no `:popover-open`. The registry's test setup
-// adds this rule; the docs target does not load it.
-document.head.append(
-  Object.assign(document.createElement('style'), { textContent: '[popover] { display: block !important }' }),
-);
+// adds this rule; the docs target does not load it, so this file adds it while it runs.
+const shown = Object.assign(document.createElement('style'), { textContent: '[popover] { display: block !important }' });
+beforeAll(() => document.head.append(shown));
+afterAll(() => shown.remove());
 
 // Each demo, the name of a trigger, and the name of the popover it opens.
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, trigger: string, title: string])[] = [
