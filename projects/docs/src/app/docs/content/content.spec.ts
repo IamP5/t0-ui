@@ -15,8 +15,8 @@ describe('docs content', () => {
   });
 
   it('lists a planned page that has no file yet, and loads no page for it', async () => {
-    expect(findDocLink('theming')).toEqual({ slug: 'theming', url: '/docs/theming', title: 'Theming' });
-    expect(await loadDocPage('theming')).toBeNull();
+    expect(findDocLink('components/direction')).toEqual({ slug: 'components/direction', url: '/docs/components/direction', title: 'Direction' });
+    expect(await loadDocPage('components/direction')).toBeNull();
     expect(findDocLink('no-such-page')).toBeUndefined();
   });
 
