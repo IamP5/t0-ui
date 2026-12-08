@@ -11,7 +11,7 @@ t0-ui is a registry in the shadcn format. The shadcn CLI copies each component i
 
 ## Requirements
 
-Your app needs Angular 21 or later and Tailwind CSS 4.
+Your app needs Angular 21 or 22 and Tailwind CSS 4.
 
 ## Set up the app
 
