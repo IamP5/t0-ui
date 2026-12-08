@@ -13,7 +13,9 @@ Choose the setup that matches your starting point.
 
 Build your theme visually, preview your choices on live components, and get its setup command or its CSS.
 
-<a data-not-typeset href="/create" class="mt-6 inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-[min(var(--radius-md),12px)] border border-transparent bg-primary px-2.5 text-[0.8rem] font-medium whitespace-nowrap text-primary-foreground outline-none select-none hover:bg-primary/80 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">Open Create</a>
+<a data-not-typeset href="/create" class="mt-6 inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-transparent bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground outline-none select-none hover:bg-primary/80 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
+Open Create
+</a>
 
 Available for Angular 21 or later with Tailwind CSS 4.
 
