@@ -64,8 +64,21 @@ const fromDisk: Read = (path) => {
   return existsSync(full) && statSync(full).isFile() ? readFileSync(full, 'utf8') : undefined;
 };
 
+/**
+ * scripts/gen-docs.ts and scripts/gen-examples.ts write their .ts modules here: pages and highlighted code as JSON
+ * that the app renders, with no class position in them. gen-docs.ts also writes every class those pages draw,
+ * the `class` of each tag and each `previewClass`, to tailwind/markup.html in this folder, and that file is read
+ * here as a template. The modules are left out, because a `previewClass` of two or more tokens in their JSON reads
+ * as a loose class list that no class position reaches, and the place to fix a token is the markdown, not them.
+ */
+const GENERATED_DOCS = 'projects/docs/src/app/docs/generated/';
+
 const isSource = (path: string) =>
-  (path.endsWith('.ts') && !path.endsWith('.spec.ts') && !path.endsWith('.test.ts') && !path.endsWith('.d.ts')) ||
+  (path.endsWith('.ts') &&
+    !path.endsWith('.spec.ts') &&
+    !path.endsWith('.test.ts') &&
+    !path.endsWith('.d.ts') &&
+    !path.startsWith(GENERATED_DOCS)) ||
   path.endsWith('.html');
 
 function walk(dir: string): string[] {
@@ -210,7 +223,7 @@ export function run(files: readonly string[], sheets: Sheets, allowFiles: readon
 }
 
 const SCOPE =
-  'Scope: every string in cn(), clsx(), twMerge() and cva(), every class, [class], [class.x] and [ngClass] in a host binding or template, and every const, member and table they name, in the file or in the file of this repo it is imported from. Bound: none, every token is compiled.';
+  'Scope: every string in cn(), clsx(), twMerge() and cva(), every class, [class], [class.x] and [ngClass] in a host binding or template, and every const, member and table they name, in the file or in the file of this repo it is imported from. The generated docs pages are read through their tailwind/markup.html, not their .ts modules. Bound: none, every token is compiled.';
 const LEFT_OUT =
   'Not covered: classes an app passes in at run time, whether the CSS a token compiles to is the CSS meant, and a single class token written outside those places.';
 
