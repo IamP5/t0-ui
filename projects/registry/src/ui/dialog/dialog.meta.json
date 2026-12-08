@@ -7,6 +7,13 @@
       "t0": "`t0DialogBackdrop`. You write it next to `t0DialogContent`"
     }
   ],
+  "differences": [
+    {
+      "shadcn": "The close button `DialogContent` draws is always named \"Close\" by its `sr-only` text",
+      "t0": "`closeLabel` on `t0DialogContent` names it, and is \"Close\" when you leave it out",
+      "reason": "A view with a \"Close\" button of its own, such as one in the footer, gives the corner button another name, such as \"Close dialog\", so an agent can tell the two apart"
+    }
+  ],
   "classDifferences": [
     {
       "part": "DialogOverlay",

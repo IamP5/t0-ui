@@ -57,14 +57,15 @@ const SIZES = [undefined, ...allOf<ButtonSize>()(['default', 'xs', 'sm', 'lg', '
 const contentAxes = {
   side: [undefined, ...allOf<SheetSide>()(['top', 'right', 'bottom', 'left'])],
   showCloseButton: [undefined, true, false],
+  closeLabel: [undefined, 'Close sheet'],
   userClass: [undefined, 'gap-6'],
 } as const;
 type Content = Combination<typeof contentAxes>;
-const contentTemplate = ({ side, showCloseButton, userClass }: Content) => `
+const contentTemplate = ({ side, showCloseButton, closeLabel, userClass }: Content) => `
   <ng-container t0Sheet [defaultOpen]="true">
     <button t0SheetTrigger>Edit profile</button>
     <div t0SheetBackdrop></div>
-    <div t0SheetContent ${attrs({ side, showCloseButton, class: userClass })}>
+    <div t0SheetContent ${attrs({ side, showCloseButton, closeLabel, class: userClass })}>
       <div t0SheetHeader>
         <h2 t0SheetTitle>Profile</h2>
         <p t0SheetDescription>Change your details.</p>
@@ -72,7 +73,7 @@ const contentTemplate = ({ side, showCloseButton, userClass }: Content) => `
       <div t0SheetFooter><button t0SheetClose>Cancel</button></div>
     </div>
   </ng-container>`;
-const contentParts = ({ side = 'right', showCloseButton = true, userClass }: Content): PartContract[] => [
+const contentParts = ({ side = 'right', showCloseButton = true, closeLabel, userClass }: Content): PartContract[] => [
   {
     part: 'SheetContent',
     selector: '[data-slot="dialog-content"]',
@@ -88,7 +89,7 @@ const contentParts = ({ side = 'right', showCloseButton = true, userClass }: Con
     selector: '[data-slot="dialog-content"] > button[uiDialogClose]',
     count: showCloseButton ? 1 : 0,
     role: 'button',
-    name: 'Close',
+    name: closeLabel ?? 'Close',
     slot: 'dialog-close',
     classes: cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'absolute top-3 end-3').split(' '),
   },
@@ -179,6 +180,21 @@ describe('Sheet rules: K3', () => {
       parts: contentParts,
     });
     catches(task, result, /showCloseButton=false, .*1 elements match \[data-slot="dialog-content"\] > button\[uiDialogClose\], expected 0/);
+  });
+
+  it('catches a broken close label: a SheetContent that ignores `closeLabel`', async ({ task }) => {
+    const Broken = forkPart(
+      SheetContent,
+      withTemplate((template) => template.replace('{{ closeLabel() }}', 'Close')),
+    );
+    const result = await checkVariants({
+      component: 'sheet',
+      axes: contentAxes,
+      imports: swap(imports, SheetContent, Broken),
+      template: contentTemplate,
+      parts: contentParts,
+    });
+    catches(task, result, /SheetContent close button \[.*closeLabel=Close sheet, .*accessible name is not Close sheet/);
   });
 });
 

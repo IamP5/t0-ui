@@ -7,6 +7,13 @@
       "t0": "`t0SheetBackdrop`. You write it next to `t0SheetContent`"
     }
   ],
+  "differences": [
+    {
+      "shadcn": "The close button `SheetContent` draws is always named \"Close\" by its `sr-only` text",
+      "t0": "`closeLabel` on `t0SheetContent` names it, and is \"Close\" when you leave it out",
+      "reason": "A view with a \"Close\" button of its own, such as one in the footer, gives the corner button another name, such as \"Close sheet\", so an agent can tell the two apart"
+    }
+  ],
   "classDifferences": [
     {
       "part": "SheetContent",
