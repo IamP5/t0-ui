@@ -28,6 +28,8 @@ const ROUTES: readonly (readonly [path: string, settled: string, heading: string
   ['/docs/installation', '/docs/installation', 'Installation'],
   // Upstream has this page outside its sidebar, and so does meta.json, under "unlisted".
   ['/docs/directory', '/docs/directory', 'Directory'],
+  // Unlisted too: the beta announcement is the only link to it.
+  ['/docs/known-issues', '/docs/known-issues', 'Known Issues'],
   ['/docs/registry/getting-started', '/docs/registry/getting-started', 'Getting Started'],
   ['/docs/components', '/docs/components', 'Components'],
   ['/docs/components/button', '/docs/components/button', /button/i],
