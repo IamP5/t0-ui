@@ -245,7 +245,7 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="carousel-rtl" direction="rtl" previewClass="h-80 sm:h-[32rem]"
 
-The carousel reads the direction from the page, so it needs no `direction` option. Set `dir` on the carousel or on an element around it, and the slides scroll and the arrow keys page right to left. The buttons keep their places in both directions, Previous on the left and Next on the right.
+The carousel reads the direction from the page, so it needs no `direction` option. Set `dir` on the carousel or on an element around it, and the slides scroll and the arrow keys page right to left. The buttons follow the direction: right to left, Previous sits on the right and Next on the left, and each chevron turns to point the way its button pages.
 
 ```angular-html showLineNumbers {3}
 <div
