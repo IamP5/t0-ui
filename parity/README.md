@@ -35,7 +35,7 @@ Exit codes: 0 every shot passed, 1 a shot failed or its page is missing, 2 the c
 
 Without `--region` a shot passes when all of these hold:
 
-1. No more than 1% of the unmasked pixels of the viewport image differ (`maxDiffPixelRatio` 0.01), unless the route does not claim the viewport image.
+1. No more than 1% of the unmasked pixels of the viewport image differ (`maxDiffPixelRatio` 0.01), unless the route does not claim the viewport image at this shot's viewport.
 2. Every region of the route has its box within 2px of the upstream box, on each rect field the route claims.
 3. Every region whose pixels the route claims has its own image, cut from the page at the region's box and at most 2000px tall, differ in no more than 1% of its unmasked pixels.
 4. A region that upstream hides at this shot is hidden locally, and one that it shows is shown. No claim turns this rule off.
@@ -64,14 +64,20 @@ A region that is really a row taller measures 1px or more apart, so step 2 does 
 | `pixels` | a region in `regions` | `false` when the region's own image is not compared on any route. |
 | `claims.<region>.rect` | a route | Replaces the region's `rect` on this route. |
 | `claims.<region>.pixels` | a route | Replaces the region's `pixels` on this route. |
+| `claims.<region>.viewports` | a route | Optional. The viewport widths the claim applies at, such as `[390]`. At every other viewport the region is judged as it is defined. |
 | `claims.<region>.why` | a route | Required. Why this route claims less. |
 | `viewportImage` | a route | `{"claimed": false, "why": "..."}` when rule 1 does not run on this route. A route that claims the viewport image has no such field. |
+| `viewportImage.viewports` | a route | Optional. The viewport widths at which rule 1 does not run. At every other viewport it runs. |
+
+A claim or a `viewportImage` without `viewports` applies at every viewport. Give `viewports` when the difference shows at some widths only, so the other shots stay judged in full. Both color schemes of a listed width are covered.
 
 Every check is printed, also one that claims less. A region claimed in part prints what it still claims, and a viewport image that is not claimed says so:
 
 ```
 PASS        docs-component-bubble 1440-light  shot not claimed, header, footer, sidebar, title-block, toc, prose[x,y,width], preview[x,y,width], code-chrome[x,width,height,pixels]
 ```
+
+A claim scoped to viewports prints that way only at its viewports. The chart page prints `preview[x,y,width,height]` at `390-light` and plain `preview` at both 1440 shots.
 
 The claims that are less than full:
 
@@ -83,12 +89,16 @@ The claims that are less than full:
 | `docs-component-attachment`, `-bubble`, `-code-block`, `-drawer`, `-marker`, `-message`, `-message-scroller`, `-trace` | `preview` | x, y, width | Upstream draws these eight demos in rhea, and bubble and message in theme-blue as well. |
 | the same eight | `code-chrome` | x, width, height, pixels | The strip's y is the height of the demo frame above it, which these pages do not claim. The operator took it out of the claim on 2026-12-08. |
 | the same eight, `blocks`, `charts-area`, `examples-dashboard`, `create` | viewport image | not claimed | The demo or the body that is not ported is in the first viewport at every shot. |
+| `docs-component-sidebar` | viewport image | not claimed at 390 | Below `md` upstream shows a cropped picture of its desktop demo, and the local page draws the working demo. Every region is judged at 390, and the image is claimed at 1440. The operator accepted this on 2026-12-08. |
+| `docs-component-chart` | `preview` | x, y, width, height at 390 | Upstream's lead demo uses the new-york-v4 card, whose title is larger and semibold, and the local demo uses the registry card. The pixels are claimed at 1440. The operator accepted this on 2026-12-08. |
+
+`docs-component-direction` does not list `code-chrome`. Upstream's page has install tabs for a `direction` item, and the local registry has no such item, so the local page has no tabbed code block.
 
 A region can also list `upstreamOnlyRows`: rows upstream draws that the local page does not have. Each names a mask and a `top`, and the row is the rect that mask recorded in the baseline `top` px below the region's top. Before the region's pixels are compared, the upstream image loses the rows from that rect's top to the top of the mask's next rect, so the rows below line up, and the local image loses as many rows at its bottom. A shot whose baseline has no rect there is compared whole. The box and rule 1 are judged as before. The one such row is the AI Elements row of the sidebar's Sections group, which the operator took out of the claim on 2026-12-08. The tests are in `verification/parity/upstream-only-rows.test.ts`.
 
 `create` claims its header and that the footer is hidden, as upstream hides it. A page with no route here, such as `/typeset`, `/view/<name>` or `/preview/ui-sdk/preview`, has no baseline and no parity claim.
 
-routes.json does not load when it would judge less than it says. A claim must name a region of its route, give a `why`, change `rect` or `pixels`, and leave at least one rect field or the pixels claimed. To drop a region, take it out of the route's `regions`. A field name the harness does not know is an error, on a route, on a claim and on `viewportImage`, so a misspelled field cannot fall back to a default. The tests are in `verification/parity/claims.test.ts`, and `pnpm test:packages` runs them.
+routes.json does not load when it would judge less than it says. A claim must name a region of its route, give a `why`, change `rect` or `pixels`, and leave at least one rect field or the pixels claimed. To drop a region, take it out of the route's `regions`. A `viewports` list must name widths the route has shots at, must not be empty, and must not name every width of the route, which is what leaving the field out means. A field name the harness does not know is an error, on a route, on a claim and on `viewportImage`, so a misspelled field cannot fall back to a default. The tests are in `verification/parity/claims.test.ts`, and `pnpm test:packages` runs them.
 
 ## Read a failure
 

@@ -19,7 +19,7 @@ const route = {
   claims: { footer: { rect: ['x', 'width', 'height'], why: 'The body above is not ported.' } },
 } as Route;
 const config: Config = { ...base, routes: [...base.routes, route] };
-const claim = claimOf(config, route, 'footer');
+const claim = claimOf(config, route, 'footer', 768);
 const PAGE = { width: 768, height: 9000 };
 const CAP = config.thresholds.regionCropMaxHeight;
 
