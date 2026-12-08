@@ -1,16 +1,17 @@
 // The docs layout as a reader and an agent meet it: the sidebar, the title block, the body, the
 // previous and next links and the table of contents, around a fixture page and around real content.
 import '../../../testing/jsdom';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { checkAgentReady, probeBridge, type AgentReadyMeta } from '../../../../../registry/testing/agent';
 import { routes } from '../../app.routes';
-import { docsTree } from '../content';
-import type { DocPage as DocPageData } from '../content/types';
+import { componentNames } from '../../examples';
+import { docsTree, loadDocPage } from '../content';
+import type { DocPage as DocPageData, DocSection } from '../content/types';
 import { DocsLayout } from './docs-layout';
-import { DocsArticle, DocsPage, type DocView } from './docs-page';
+import { DocsArticle, DocsPage, resolveDocView, type DocView } from './docs-page';
 
 // Each test pays for its lazy imports, which take over 5s when other suites run beside it.
 const TIMEOUT_MS = 20_000;
@@ -65,6 +66,24 @@ class BarePage {
   readonly view: DocView = { kind: 'page', page: { ...page, nodes: [{ type: 'html', html: '<p>Only prose.</p>' }], headings: [], previous: null, next: null } };
 }
 
+// The view resolveDocView finds for the route, drawn by the article every docs route draws.
+@Component({ imports: [DocsArticle], template: `<docs-article [view]="view" />` })
+class ResolvedPage {
+  readonly view: DocView = inject(ActivatedRoute).snapshot.data['view'];
+}
+
+// A planned page that no page file will ever back: this spec's own tree lists it.
+const unwritten = { slug: 'components/unwritten', url: '/docs/components/unwritten', title: 'Unwritten' };
+const plannedTree: readonly DocSection[] = [{ id: 'components', title: 'Components', pages: [unwritten] }];
+
+// A real component page that meets `wanted` and has no page file yet, for the routes of the app,
+// which read the generated content. Once every such page is written this throws: the branch of
+// drawnByExamplePage in app.routes.ts that the test guards can no longer be reached, so delete both.
+async function firstUnwritten(names: readonly string[], wanted: string): Promise<string> {
+  for (const name of names) if (!(await loadDocPage(`components/${name}`))) return name;
+  throw new Error(`Every ${wanted} has a page file.`);
+}
+
 async function open(url: string): Promise<{ harness: RouterTestingHarness; root: HTMLElement }> {
   TestBed.configureTestingModule({
     providers: [
@@ -76,6 +95,11 @@ async function open(url: string): Promise<{ harness: RouterTestingHarness; root:
           children: [
             { path: 'fixture', component: FixturePage },
             { path: 'bare', component: BarePage },
+            {
+              path: unwritten.url.slice('/docs/'.length),
+              component: ResolvedPage,
+              resolve: { view: () => resolveDocView(unwritten.slug, { tree: plannedTree, pages: {} }) },
+            },
             { path: '**', component: DocsPage },
           ],
         },
@@ -205,8 +229,8 @@ describe('a docs route', () => {
   });
 
   it('says that a planned page is not written yet', { timeout: TIMEOUT_MS }, async () => {
-    const { root } = await open('/docs/components/direction');
-    await vi.waitFor(() => expect(text(root.querySelector('h1'))).toBe('Direction'));
+    const { root } = await open(unwritten.url);
+    await vi.waitFor(() => expect(text(root.querySelector('h1'))).toBe('Unwritten'));
     expect(frame(root)?.textContent).toContain('This page is not written yet.');
     expect(root.querySelector('nav[aria-label="On This Page"]')).toBeNull();
   });
@@ -220,12 +244,18 @@ describe('a docs route', () => {
   });
 
   it('sends a planned component that has no example yet to the not-written page, in the routes of the app', { timeout: TIMEOUT_MS }, async () => {
+    const planned = docsTree
+      .flatMap((section) => section.pages)
+      .flatMap((page) => (page.slug.startsWith('components/') ? [page.slug.slice('components/'.length)] : []))
+      .filter((name) => !(componentNames as readonly string[]).includes(name));
+    const name = await firstUnwritten(planned, 'planned component with no demo');
+    const title = docsTree.flatMap((section) => section.pages).find((page) => page.slug === `components/${name}`)!.title;
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
-    const harness = await RouterTestingHarness.create('/docs/components/data-table');
+    const harness = await RouterTestingHarness.create(`/docs/components/${name}`);
     const root = harness.fixture.nativeElement as HTMLElement;
-    await vi.waitFor(() => expect(text(root.querySelector('[data-slot=docs] h1'))).toBe('Data Table'));
+    await vi.waitFor(() => expect(text(root.querySelector('[data-slot=docs] h1'))).toBe(title));
     expect(frame(root)?.textContent).toContain('This page is not written yet.');
-    expect(root.querySelector('[data-docs-sidebar-content] a[data-active][aria-label="Open the Data Table page"]')).not.toBeNull();
+    expect(root.querySelector(`[data-docs-sidebar-content] a[data-active][aria-label="Open the ${title} page"]`)).not.toBeNull();
   });
 
   const openInApp = async (url: string): Promise<HTMLElement> => {
@@ -249,9 +279,10 @@ describe('a docs route', () => {
   });
 
   it('keeps the example page for a component that has a demo and no page file', { timeout: TIMEOUT_MS }, async () => {
-    const root = await openInApp('/docs/components/slider');
+    const name = await firstUnwritten(componentNames, 'component with a demo');
+    const root = await openInApp(`/docs/components/${name}`);
     await vi.waitFor(() => expect(root.querySelector('#lab-heading')).not.toBeNull());
-    expect(text(root.querySelector('[data-slot=docs] h1'))).toBe('Slider');
+    expect(text(root.querySelector('[data-slot=docs] h1'))).toBe(name.split('-').map((word) => word[0]!.toUpperCase() + word.slice(1)).join(' '));
   });
 
   it('draws no page for a variant demo, which is an example and not a component', { timeout: TIMEOUT_MS }, async () => {

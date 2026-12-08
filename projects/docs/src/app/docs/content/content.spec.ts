@@ -1,4 +1,9 @@
 import { docSlug, docsTree, findDocLink, loadDocPage } from './index';
+import type { DocSection } from './types';
+
+// A planned page that no page file will ever back: the spec's own tree lists it.
+const unwritten = { slug: 'components/unwritten', url: '/docs/components/unwritten', title: 'Unwritten' };
+const tree: readonly DocSection[] = [{ id: 'components', title: 'Components', pages: [unwritten] }];
 
 describe('docs content', () => {
   it('reads the slug from the route segments under /docs', () => {
@@ -15,8 +20,9 @@ describe('docs content', () => {
   });
 
   it('lists a planned page that has no file yet, and loads no page for it', async () => {
-    expect(findDocLink('components/direction')).toEqual({ slug: 'components/direction', url: '/docs/components/direction', title: 'Direction' });
-    expect(await loadDocPage('components/direction')).toBeNull();
+    expect(findDocLink(unwritten.slug, tree)).toEqual(unwritten);
+    expect(await loadDocPage(unwritten.slug)).toBeNull();
+    expect(findDocLink('no-such-page', tree)).toBeUndefined();
     expect(findDocLink('no-such-page')).toBeUndefined();
   });
 

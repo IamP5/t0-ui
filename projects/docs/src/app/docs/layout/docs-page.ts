@@ -4,7 +4,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Button } from '@/components/ui/button/button';
 import { cn } from '@/lib/utils';
-import type { DocLink, DocPage as DocPageData } from '../content/types';
+import type { DocPages } from '../content';
+import type { DocLink, DocPage as DocPageData, DocSection } from '../content/types';
 import { CopyPage } from '../copy-page/copy-page';
 import { DocsFrame } from './docs-frame';
 import { DocsPager } from './docs-pager';
@@ -19,11 +20,12 @@ export type DocView =
   | { readonly kind: 'missing'; readonly path: string }
   | { readonly kind: 'failed' };
 
-export async function resolveDocView(slug: string): Promise<DocView> {
+/** A spec passes `content` to resolve against a tree and pages of its own instead of the generated ones. */
+export async function resolveDocView(slug: string, content?: { tree: readonly DocSection[]; pages: DocPages }): Promise<DocView> {
   const { findDocLink, loadDocPage } = await import('../content');
-  const page = await loadDocPage(slug);
+  const page = await loadDocPage(slug, content?.pages);
   if (page) return { kind: 'page', page };
-  const link = findDocLink(slug);
+  const link = findDocLink(slug, content?.tree);
   return link ? { kind: 'planned', link } : { kind: 'missing', path: slug === 'index' ? '/docs' : `/docs/${slug}` };
 }
 

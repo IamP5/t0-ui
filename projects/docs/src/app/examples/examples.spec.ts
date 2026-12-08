@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { queryAllByRole, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { routes } from '../app.routes';
+import { ExamplePage } from './example-page';
 import { componentNames, exampleNames, examples, findExample } from './index';
 
 const CONTROL_ROLES = [
@@ -63,9 +63,11 @@ describe('component labs', () => {
   }, RENDER_TIMEOUT_MS);
 });
 
-describe('/components/:name', () => {
+// The example page on a route of its own, so a component keeps it here after its docs page is written.
+// Which route draws it, the example page or the docs page, is in docs/layout/docs-layout.spec.ts.
+describe('the example page', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'components/:name', component: ExamplePage }])] });
   });
 
   it('shows the demo in the preview frame, its source under View Code, and the install command', async () => {
@@ -83,7 +85,6 @@ describe('/components/:name', () => {
   });
 
   it('shows the lab in a frame of its own under the demo, with no code', async () => {
-    // The slider has a demo and no page file. A component with a file, such as the button, is a docs page.
     const harness = await RouterTestingHarness.create('/components/slider');
     await harness.fixture.whenStable();
 
