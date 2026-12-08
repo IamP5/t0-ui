@@ -1,10 +1,17 @@
-// Class override: a class token a consumer passes to a registry part must win over the part's own
-// token for the same property, in every state the consumer's token applies in. shadcn's site gets
-// that from the cascade: a part's style rules sit in `@layer base` and a consumer's utility in
-// `@layer utilities`. t0 writes both as utilities on one element, so the merge step has to give it.
+// Class override: a part merges the class its consumer passes with `override(own, consumer)`, so a
+// consumer's token replaces each token of the part that sets the same property in a state the
+// consumer's token covers. This file finds each place where a consumer's token still loses to a
+// token of the part, and sorts it by what shadcn's built output does there.
 //
-// This file finds each place where it does not hold. It has no file access of its own: `read`
-// gives each source, `sheet` is Tailwind's design system, and `merge` is the function a part calls.
+// The built files write every `cn-*` rule into the class list and merge with tailwind-merge, so a
+// token of a rule and a token of the `.tsx` are one kind of thing in them. Where the part's token
+// needs a state or sets a property that the consumer's token does not have, no merge call drops
+// it, shadcn's own render loses in the same way, and t0 draws what the built output draws. What
+// is left is a conflict: a token that only t0 writes, or a part whose merge call keeps a token
+// that `override` drops. order.ts says why the built files are the ones t0 follows.
+//
+// It has no file access of its own: `read` gives each source, `sheet` is Tailwind's design system,
+// and `merge` is the function a part calls.
 import * as ng from '@angular/compiler';
 import { extendTailwindMerge } from 'tailwind-merge';
 
@@ -14,6 +21,9 @@ import type { Sheet } from '../class-tokens/stylesheet';
 
 /** What a part's `cn()` call, or the helper that stands in for it, does with the two class lists. */
 export type MergeFunction = (part: string, consumer: string) => string;
+
+/** Where shadcn's built class list has a token from: its `.tsx`, or a `cn-*` rule its build writes in. `undefined`: only t0 writes it. */
+export type Origin = 'tsx' | 'rule';
 
 export interface Beaten {
   /** The part's own token that wins over the consumer's. */
@@ -49,8 +59,8 @@ export interface Conflict {
 export interface Found {
   readonly conflicts: readonly Conflict[];
   /**
-   * The same shape, where the part's token is one shadcn writes in its `.tsx` and not in a `cn-*`
-   * rule of the style. React merges those as t0 does, so shadcn's own render loses there too.
+   * The same shape, where shadcn's own render loses too: the part's token is one of shadcn's
+   * `.tsx`, or one of a `cn-*` rule that no merge call can drop (`partial`, `crossed`).
    */
   readonly asReact: readonly Conflict[];
   /**
@@ -59,6 +69,12 @@ export interface Found {
    * consumer's `!important` token is not listed, because it wins in React's render as well.
    */
   readonly overReact: readonly Conflict[];
+  /**
+   * The same difference for a token of a `cn-*` rule. `override` is how t0 merges a consumer's
+   * class, so these do not fail the check. They are the places where t0 draws another thing than
+   * the built output, for a state or a line height.
+   */
+  readonly overRule: readonly Conflict[];
   /** How many elements of the consumer files are a registry part and pass it a class. */
   readonly uses: number;
   /** How many consumer tokens were compared with a part's tokens. */
@@ -76,8 +92,8 @@ export interface Input {
   readonly sheet: Sheet;
   /** The function each merge call runs, by the name it is called by. */
   readonly merge: Readonly<Record<string, MergeFunction>>;
-  /** Whether shadcn writes `token` of the unit `where` of `file` in its `.tsx`. Left out: never. */
-  readonly inline?: (token: Token) => boolean;
+  /** Where shadcn's built class list has `token` of a part from. Left out: every token is t0's own. */
+  readonly origin?: (token: Token) => Origin | undefined;
   /** The merge of shadcn's own parts, to list where a part's merge call and React's differ. */
   readonly react?: MergeFunction;
 }
@@ -269,7 +285,7 @@ function exclusive(a: string, b: string): boolean {
 }
 
 /**
- * What the cascade of shadcn's site gives for one consumer token and one token of the part, and
+ * What the stylesheet gives when one consumer token and one token of the part are both on the element, and
  * what the part's merge call gives. `undefined`: the two agree, or the tokens do not meet.
  */
 function judge(consumer: string, given: string, token: string, call: MergeFunction, shapes: Shapes): Beaten['kind'] | undefined {
@@ -282,7 +298,7 @@ function judge(consumer: string, given: string, token: string, call: MergeFuncti
   }
   // Another token of the consumer's may be the one that replaces the part's token.
   if (!words(call(token, given)).includes(token)) return undefined;
-  // `!important` in a lower layer wins over a normal declaration in a higher one, on shadcn's site too.
+  // The part's `!important` token wins over a normal one of the consumer's, in shadcn's render too.
   if (same || (theirs.important && !mine.important)) return undefined;
   if (mine.conditions.some((a) => theirs.conditions.some((b) => exclusive(a, b)))) return undefined;
   if (shapes.values(consumer) === shapes.values(token)) return undefined;
@@ -295,7 +311,8 @@ function judge(consumer: string, given: string, token: string, call: MergeFuncti
 /** Compares one consumer token with every token of one merge call. */
 function beatenBy(consumer: string, given: string, merge: Merge, call: MergeFunction, shapes: Shapes): { token: Token; kind: Beaten['kind'] }[] {
   const out: { token: Token; kind: Beaten['kind'] }[] = [];
-  const seen = new Set<string>();
+  // A token of the part that the consumer writes too is the consumer's own: it asked for it.
+  const seen = new Set<string>(words(given));
   for (const token of merge.tokens) {
     if (seen.has(token.token)) continue;
     seen.add(token.token);
@@ -339,6 +356,7 @@ export function find(input: Input): Found {
   const conflicts: Conflict[] = [];
   const asReact: Conflict[] = [];
   const overReact: Conflict[] = [];
+  const overRule: Conflict[] = [];
   // A const that two elements name is one place to fix.
   const listed = new Set<string>();
   let [uses, compared] = [0, 0];
@@ -363,12 +381,17 @@ export function find(input: Input): Found {
             if (!call) throw new Error(`${merge.file}:${merge.line} merges with ${merge.callee}(), which the check was given no function for.`);
             for (const token of use.tokens) {
               // A token of another part's own classes, passed on as `[class]="triggerStyle()"`, is not a
-              // consumer's utility: on shadcn's site it sits in the same layer as this part's tokens.
+              // consumer's utility: it is one of the registry's own, as this part's tokens are.
               if (token.file !== element.file && sources.has(token.file)) continue;
               compared++;
               const beaten = beatenBy(token.token, given, merge, call, shapes);
-              const split = (react: boolean): Beaten[] =>
-                beaten.filter((entry) => (input.inline?.(entry.token) ?? false) === react).map((entry) => ({ token: entry.token.token, file: entry.token.file, line: entry.token.line, kind: entry.kind }));
+              const listing = (entries: readonly { token: Token; kind: Beaten['kind'] }[]): Beaten[] => entries.map((entry) => ({ token: entry.token.token, file: entry.token.file, line: entry.token.line, kind: entry.kind }));
+              // shadcn's render loses to a token of its `.tsx` whatever the merge call does, and to a token of a rule where no merge call can drop it.
+              const lost = (entry: { token: Token; kind: Beaten['kind'] }) => {
+                const origin = input.origin?.(entry.token);
+                return origin === 'tsx' || (origin === 'rule' && (entry.kind === 'partial' || entry.kind === 'crossed'));
+              };
+              const split = (react: boolean): Beaten[] => listing(beaten.filter((entry) => lost(entry) === react));
               const row = { file: token.file, line: token.line, token: token.token, attribute: use.attribute, part: merge.part, element: `${element.file}:${element.line}` };
               const key = `${row.file}:${token.start >= 0 ? token.start : row.line}:${row.token}:${row.part}:${merge.line}`;
               if (listed.has(key)) continue;
@@ -376,10 +399,10 @@ export function find(input: Input): Found {
               if (split(false).length) conflicts.push({ ...row, beaten: split(false) });
               if (split(true).length) asReact.push({ ...row, beaten: split(true) });
               if (input.react && !shapes.of(token.token)?.important) {
-                const kept = beatenBy(token.token, given, merge, input.react, shapes)
-                  .filter((entry) => input.inline?.(entry.token) && !beaten.some((other) => other.token.token === entry.token.token))
-                  .map((entry) => ({ token: entry.token.token, file: entry.token.file, line: entry.token.line, kind: entry.kind }));
-                if (kept.length) overReact.push({ ...row, beaten: kept });
+                const kept = beatenBy(token.token, given, merge, input.react, shapes).filter((entry) => !beaten.some((other) => other.token.token === entry.token.token));
+                const from = (origin: Origin) => listing(kept.filter((entry) => input.origin?.(entry.token) === origin));
+                if (from('tsx').length) overReact.push({ ...row, beaten: from('tsx') });
+                if (from('rule').length) overRule.push({ ...row, beaten: from('rule') });
               }
             }
           }
@@ -387,7 +410,7 @@ export function find(input: Input): Found {
       }
     }
   }
-  return { conflicts, asReact, overReact, uses, compared, unmerged };
+  return { conflicts, asReact, overReact, overRule, uses, compared, unmerged };
 }
 
 export const line = (conflict: Conflict) =>

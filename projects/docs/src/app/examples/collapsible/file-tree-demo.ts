@@ -35,7 +35,7 @@ type FileTreeItem = { name: string } | { name: string; items: FileTreeItem[] };
               t0CollapsibleTrigger
               variant="ghost"
               size="sm"
-              class="group w-full justify-start transition-none"
+              class="group w-full justify-start transition-none hover:bg-accent hover:text-accent-foreground dark:hover:bg-muted/50"
             >
               <svg lucideChevronRight class="transition-transform group-data-open/button:rotate-90" />
               <svg lucideFolder />

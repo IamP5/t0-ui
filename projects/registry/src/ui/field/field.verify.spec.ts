@@ -77,8 +77,9 @@ const fieldParts = ({ orientation = 'vertical', invalid, disabled, userClass }: 
       selector: 'label[data-slot="field-label"]',
       slot: 'field-label',
       attributes: state,
-      classes: ['group/field-label', 'peer/field-label', 'flex', 'w-fit', 'text-sm', 'leading-none', 'font-medium', userClass ?? 'gap-2'],
-      absent: userClass ? ['gap-2'] : [],
+      // shadcn's FieldLabel passes `leading-snug` to its Label, which takes Label's `leading-none` out.
+      classes: ['group/field-label', 'peer/field-label', 'flex', 'w-fit', 'text-sm', 'leading-snug', 'font-medium', userClass ?? 'gap-2'],
+      absent: userClass ? ['gap-2', 'leading-none'] : ['leading-none'],
     },
     {
       part: 'Input',
@@ -180,8 +181,9 @@ const plainParts = ({ content, userClass }: PlainInputs): PartContract[] => [
     part: 'FieldTitle',
     selector: 'div[data-slot="field-label"]',
     slot: 'field-label',
-    classes: ['flex', 'w-fit', 'items-center', 'text-sm', 'leading-snug', 'font-medium', userClass ?? 'gap-2'],
-    absent: userClass ? ['gap-2'] : [],
+    // shadcn's built FieldTitle has no leading class: `text-sm` takes the rule's `leading-snug` out.
+    classes: ['flex', 'w-fit', 'items-center', 'text-sm', 'font-medium', userClass ?? 'gap-2'],
+    absent: userClass ? ['gap-2', 'leading-snug'] : ['leading-snug'],
   },
   {
     part: 'FieldSeparator',
