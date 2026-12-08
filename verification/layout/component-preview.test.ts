@@ -1,13 +1,14 @@
-// The property: on every page ExamplePage draws, at a desktop and a phone width, the preview frame
-// of the demo and the frame of the lab show all of the example. No content is cut off at the edge
-// of the preview area, no box collapses to a sliver, and the code strip under the demo covers none
-// of its controls.
+// The property: on every /docs/components/<name> page, at a desktop and a phone width, every preview
+// frame shows all of its example: on a page ExamplePage draws, the frame of the demo and the frame
+// of the lab, and on a written docs page, each frame a `::preview` node draws. No content is cut off
+// at the edge of the preview area, no box collapses to a sliver, and the code strip under a frame
+// covers none of its controls.
 // The harm: a demo taller than the frame loses its title above the frame and its buttons under the
 // code strip, where a click lands on the fade over the code. jsdom lays nothing out, so only a
 // browser sees it.
 // Set T0_DOCS_DIST to the `browser` folder of a docs build to check that build instead of a new one.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,11 +17,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { serve, type Served } from '../../parity/lib/serve';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const content = join(repo, 'projects/docs/content/components');
 const WIDTHS = [1440, 390] as const;
 // A carousel slide narrower than this shows only the edge of its card.
 const MIN_SLIDE_PX = 48;
 
-type Frame = 'demo' | 'lab';
+/** `demo` and `lab` on a page ExamplePage draws, and `preview <n>` on a docs page, the label gen-docs gives its nth `::preview`. */
+type Frame = 'demo' | 'lab' | `preview ${number}`;
 
 /**
  * Frames that break for a cause inside the example or a ui part, not the frame, keyed
@@ -37,6 +40,15 @@ interface Problem {
   detail: string;
 }
 
+const FRAME = '[data-slot="component-preview"]';
+
+/** Runs in the page. Names the preview frames of the page in document order. */
+function frames(selector: string): Frame[] {
+  const all = [...document.querySelectorAll(selector)];
+  if (!document.querySelector('docs-example-page')) return all.map((_, i) => `preview ${i + 1}` as const);
+  return all.map((el) => (el.closest('[aria-labelledby="lab-heading"]') ? 'lab' : 'demo'));
+}
+
 /**
  * Runs in the page. Checks one preview area for the three rules, and says what breaks each.
  * - cut off: the box around every painted element, each clipped by the scroll containers of the
@@ -47,11 +59,8 @@ interface Problem {
  * - covered: the element at the centre of a control is outside the preview area, so the frame's
  *   code strip, its fade, or the page around the frame takes the click.
  */
-function check({ frame, minSlide }: { frame: Frame; minSlide: number }): Problem[] {
-  const root =
-    frame === 'demo'
-      ? document.querySelector('[data-slot="component-preview"]')
-      : document.querySelector('[aria-labelledby="lab-heading"] [data-slot="component-preview"]');
+function check({ selector, index, frame, minSlide }: { selector: string; index: number; frame: Frame; minSlide: number }): Problem[] {
+  const root = document.querySelectorAll(selector)[index];
   const area = root?.querySelector<HTMLElement>('[data-slot="preview"] > div');
   if (!area) return [{ frame, rule: 'cut off', detail: 'HARNESS: no preview area' }];
   const problems: Problem[] = [];
@@ -156,10 +165,10 @@ describe('the preview frames of /docs/components/<name> in Chromium', () => {
       run(['exec', 'ng', 'build', 'docs', '--output-path', out]);
       dist = join(out, 'browser');
     }
-    // ExamplePage draws every name with a demo that has no page file yet. A name with a file is a
-    // docs page, which has no lab frame.
+    // ExamplePage draws every name with a demo that has no page file yet, and DocsPage every name with one.
     const { componentNames } = await import('../../projects/docs/src/app/examples/index');
-    names = componentNames.filter((name) => !existsSync(join(repo, 'projects/docs/content/components', `${name}.md`)));
+    const written = readdirSync(content).filter((file) => file.endsWith('.md')).map((file) => file.slice(0, -3));
+    names = [...new Set([...componentNames, ...written])].sort();
     served = await serve(resolve(dist));
     browser = await chromium.launch();
   }, 600_000);
@@ -170,18 +179,33 @@ describe('the preview frames of /docs/components/<name> in Chromium', () => {
     if (out) rmSync(out, { recursive: true, force: true });
   });
 
-  it.each(WIDTHS)('show every demo and lab whole at %ipx wide', async (width) => {
+  it.each(WIDTHS)('show every preview frame whole at %ipx wide', async (width) => {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const failures: string[] = [];
     const known = new Set<string>();
     for (const name of names) {
       await page.goto(`${served.url}/docs/components/${name}`, { waitUntil: 'networkidle' });
-      await page.locator('[aria-labelledby="lab-heading"] [data-slot="preview"] > div > *').first().waitFor();
-      await page.locator('[data-slot="component-preview"] [data-slot="preview"] > div > * > *').first().waitFor();
+      // A docs page draws one frame per `::preview` of its file, each once its example loads. ExamplePage draws a demo and a lab.
+      const file = join(content, `${name}.md`);
+      const want = existsSync(file) ? (readFileSync(file, 'utf8').match(/^::preview\b/gm) ?? []).length : 2;
+      try {
+        await page.waitForFunction(
+          ({ selector, want }) => {
+            const all = [...document.querySelectorAll(selector)];
+            return all.length >= want && all.every((frame) => frame.querySelector('[data-slot="preview"] > div > * > *'));
+          },
+          { selector: FRAME, want },
+          { timeout: 15_000 },
+        );
+      } catch {
+        failures.push(`${name}: HARNESS: ${await page.locator(FRAME).count()} of ${want} frames drew their example`);
+        continue;
+      }
       // Let entry motion settle before measuring.
       await page.waitForTimeout(300);
-      for (const frame of ['demo', 'lab'] as const) {
-        const problems = await page.evaluate(check, { frame, minSlide: MIN_SLIDE_PX });
+      const named = await page.evaluate(frames, FRAME);
+      for (const [index, frame] of named.entries()) {
+        const problems = await page.evaluate(check, { selector: FRAME, index, frame, minSlide: MIN_SLIDE_PX });
         const key = `${name} ${frame} ${width}`;
         if (key in KNOWN) {
           if (problems.length) known.add(key);
