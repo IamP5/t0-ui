@@ -113,12 +113,17 @@ export interface CodeTabsNode {
 }
 
 export interface Step {
-  /** Inline HTML. A step title is drawn as an `<h3>` with no id, as upstream draws it, and is not in the table of contents. */
+  /** Inline HTML, drawn as an `<h3>`. A title with an id holds the link to itself, as a heading of the prose does. */
   readonly title: string;
+  /**
+   * The id of the `<h3>` for a `### Title` step, upstream's `###` in its Steps: it is then in the headings and the
+   * table of contents. Null for a `::step Title` step, upstream's `<Step>`, which has no id and is in neither.
+   */
+  readonly id: string | null;
   readonly nodes: readonly DocNode[];
 }
 
-/** Numbered steps, from `:::steps` with one `::step Title` for each. */
+/** Numbered steps, from `:::steps` with one `### Title` or `::step Title` for each. */
 export interface StepsNode {
   readonly type: 'steps';
   readonly steps: readonly [Step, ...Step[]];

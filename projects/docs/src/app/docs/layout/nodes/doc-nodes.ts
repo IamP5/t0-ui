@@ -104,7 +104,7 @@ export class NodeList {
             <!-- Upstream writes these two classes on every Steps that a tab holds. -->
             <div docsSteps [class]="inTab ? 'mb-0 pt-2' : ''">
               @for (step of node.steps; track $index) {
-                <h3 [docsTrustedHtml]="step.title"></h3>
+                <h3 [attr.id]="step.id" [docsTrustedHtml]="step.title"></h3>
                 <ng-container *ngTemplateOutlet="list; context: { $implicit: step.nodes, inTab: false }" />
               }
             </div>

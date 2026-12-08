@@ -13,11 +13,11 @@ The layout on this page is checked with `npx shadcn@4.24.1 add --dry-run`, which
 
 :::steps
 
-::step Create a new monorepo project
+### Create a new monorepo project
 
 `npx shadcn@4.24.1 init --monorepo` scaffolds React templates only, so t0-ui has no monorepo template. Create the two workspaces yourself: an Angular app in `apps/web`, and a shared package in `packages/ui` named `@workspace/ui`. Then give each workspace the `components.json` file that [Requirements](#requirements) shows.
 
-::step Add components to your project
+### Add components to your project
 
 To add components to your project, run the `add` command **in the path of your app**.
 
@@ -33,7 +33,7 @@ The CLI will figure out what type of component you are adding and install the co
 
 For example, `npx shadcn@4.24.1 add @t0/button` installs the button under `packages/ui/src/components/ui/button/`, and the `cn` and `override` helpers it imports under `packages/ui/src/lib/`.
 
-::step Importing components
+### Importing components
 
 You can import components from the `@workspace/ui` package as follows:
 

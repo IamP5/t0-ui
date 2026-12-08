@@ -105,10 +105,12 @@ describe('the three sample pages', () => {
                 steps: [
                   {
                     title: 'Install the following dependencies:',
+                    id: null,
                     nodes: [code('code 2', 'bash', 'npm install @ui-sdk/angular', { commands: packageCommands('npm install @ui-sdk/angular') })],
                   },
                   {
                     title: 'Copy and paste the following code into your project.',
+                    id: null,
                     nodes: [
                       code('code 3, components/ui/button/button.ts', 'ts', button, {
                         title: 'components/ui/button/button.ts',
@@ -117,7 +119,7 @@ describe('the three sample pages', () => {
                       }),
                     ],
                   },
-                  { title: 'Update the import paths to match your project setup.', nodes: [] },
+                  { title: 'Update the import paths to match your project setup.', id: null, nodes: [] },
                 ],
               },
             ],
@@ -191,6 +193,39 @@ describe('headings', () => {
       },
       { id: 'convention', text: 'Convention', items: [leaf('example-2', 'Example')] },
       leaf('--radius-and-größe', '--radius and Größe!'),
+    ]);
+  });
+
+  it('gives a ### step title an id and a place in the table of contents, and leaves a ::step title out of both', () => {
+    const text = [
+      '---\ntitle: T\ndescription: D\n---',
+      '## Set up',
+      ':::steps',
+      '### Create `app`',
+      'One.',
+      '```md\n### Not a step\n```',
+      '### Add components',
+      '#### Option A',
+      ':::',
+      ':::steps',
+      '::step Plain title',
+      'Two.',
+      '### Add components',
+      ':::',
+    ].join('\n\n');
+    const { headings, toc, nodes } = compile([{ path: 'theming.md', text }]).pages[0];
+    expect(headings.map(({ id, depth }) => `${depth} ${id}`)).toEqual(['2 set-up', '3 create-app', '3 add-components', '4 option-a', '3 add-components-1']);
+    expect(toc.map((item) => [item.id, item.items.map((child) => child.id)])).toEqual([['set-up', ['create-app', 'add-components', 'add-components-1']]]);
+    const steps = nodes.flatMap((node) => (node.type === 'steps' ? [node.steps.map(({ title, id, nodes: inner }) => ({ title, id, inner: types(inner) }))] : []));
+    expect(steps).toEqual([
+      [
+        { title: headingAnchor('/docs/theming#create-app', 'Create <code>app</code>'), id: 'create-app', inner: ['html', 'code'] },
+        { title: headingAnchor('/docs/theming#add-components', 'Add components'), id: 'add-components', inner: ['html'] },
+      ],
+      [
+        { title: 'Plain title', id: null, inner: ['html'] },
+        { title: headingAnchor('/docs/theming#add-components-1', 'Add components'), id: 'add-components-1', inner: [] },
+      ],
     ]);
   });
 

@@ -36,8 +36,8 @@ const EVERY: Record<DocNode['type'], DocNode> = {
   steps: {
     type: 'steps',
     steps: [
-      { title: 'Add the <code>alias</code>', nodes: [html('<p>Edit the config.</p>')] },
-      { title: 'Add components', nodes: [html('<p>Run the command.</p>')] },
+      { title: 'Add the <code>alias</code>', id: null, nodes: [html('<p>Edit the config.</p>')] },
+      { title: '<a href="/docs/x#add-components">Add components</a>', id: 'add-components', nodes: [html('<p>Run the command.</p>')] },
     ],
   },
   callout: { type: 'callout', variant: 'warning', title: 'Heads up', nodes: [html('<p>The registry is local.</p>')] },
@@ -166,7 +166,7 @@ describe('the docs node renderer', () => {
     expect(root.querySelector('[role="tabpanel"] > figure')).not.toBeNull();
   });
 
-  it('draws each step as a heading with no id and the nodes of the step after it, all direct children of the steps', async () => {
+  it('draws each step as a heading, with the id of a step that has one, and the nodes of the step after it, all direct children of the steps', async () => {
     const root = await render([EVERY.steps]);
     const steps = root.querySelector('.typeset > .steps')!;
     expect([...steps.children].map((child) => [child.tagName, child.textContent])).toEqual([
@@ -176,7 +176,8 @@ describe('the docs node renderer', () => {
       ['P', 'Run the command.'],
     ]);
     expect(steps.querySelector('h3 code')?.textContent).toBe('alias');
-    expect(steps.querySelector('h3[id]')).toBeNull();
+    expect([...steps.querySelectorAll('h3')].map((heading) => heading.id)).toEqual(['', 'add-components']);
+    expect(steps.querySelector('#add-components a')?.getAttribute('href')).toBe('/docs/x#add-components');
     expect(steps.classList.contains('mb-12')).toBe(true);
   });
 

@@ -19,7 +19,9 @@
 //   ::source name="button" [title="..."] [maxLines="3"] [expanded]
 //   :::callout [variant="info|warning"] [title="..."]     closed by :::
 //   :::code-tabs, holding :::tab value="cli" label="Command" blocks, each closed by :::
-//   :::steps, holding one `::step Title` line before the content of each step
+//   :::steps, holding one `### Title` or `::step Title` line before the content of each step. `### Title` is
+//                              upstream's `###` in its Steps: a heading with an id, in the table of contents.
+//                              `::step Title` is upstream's `<Step>`: a plain h3, as on the component pages
 //   ::image src="/images/theme.png" alt="..." width="1432" height="960"
 //   :::linked-cards, holding one `::linked-card href="/docs/installation" title="Installation"` line for each card
 //   ::components-list [variant="all|new"]                 a link to every page of the Components section
@@ -210,12 +212,12 @@ function parseFrontmatter(file: DocFile): Frontmatter {
 
 type Block =
   | { readonly kind: 'markdown'; readonly text: string }
-  | { readonly kind: 'leaf'; readonly name: string; readonly rest: string; readonly line: number }
+  | { readonly kind: 'leaf'; readonly name: string; readonly rest: string; readonly line: number; readonly heading?: true }
   | { readonly kind: 'container'; readonly name: string; readonly rest: string; readonly line: number; readonly children: Block[] };
 
 function parseBlocks(path: string, body: string, firstLine: number): Block[] {
   const root: Block[] = [];
-  const open: { readonly line: number; readonly children: Block[] }[] = [{ line: 0, children: root }];
+  const open: { readonly name: string; readonly line: number; readonly children: Block[] }[] = [{ name: '', line: 0, children: root }];
   let markdown: string[] = [];
   let fence: { readonly char: string; readonly length: number } | undefined;
   const flush = () => {
@@ -236,7 +238,11 @@ function parseBlocks(path: string, body: string, firstLine: number): Block[] {
       return;
     }
     const directive = /^(:::?)([a-z][a-z-]*)(?:[ \t]+(.*?))?[ \t]*$/.exec(text);
-    if (directive) {
+    const stepHeading = open.at(-1)!.name === 'steps' ? /^###[ \t]+(.+?)[ \t]*$/.exec(text) : null;
+    if (stepHeading) {
+      flush();
+      open.at(-1)!.children.push({ kind: 'leaf', name: 'step', rest: stepHeading[1], line, heading: true });
+    } else if (directive) {
       flush();
       const [, colons, name, rest = ''] = directive;
       if (colons === '::') {
@@ -244,7 +250,7 @@ function parseBlocks(path: string, body: string, firstLine: number): Block[] {
       } else {
         const children: Block[] = [];
         open.at(-1)!.children.push({ kind: 'container', name, rest, line, children });
-        open.push({ line, children });
+        open.push({ name, line, children });
       }
     } else if (/^:::[ \t]*$/.test(text)) {
       flush();
@@ -381,16 +387,21 @@ function compileBody(path: string, url: string, body: string, firstLine: number,
   let tabBlocksSeen = 0;
   const headings: DocHeading[] = [];
   const ids = new Set<string>();
+  /** Records a heading in page order and returns its id, unique in the page. */
+  const addHeading = (depth: number, tokens: readonly Token[]): string => {
+    const text = plainText(tokens);
+    const base = slugify(text);
+    let id = base;
+    for (let n = 1; ids.has(id); n++) id = `${base}-${n}`;
+    ids.add(id);
+    headings.push({ id, depth: depth as DocHeading['depth'], text });
+    return id;
+  };
   const markdown = new Marked({
     gfm: true,
     renderer: {
       heading({ tokens, depth }) {
-        const text = plainText(tokens);
-        const base = slugify(text);
-        let id = base;
-        for (let n = 1; ids.has(id); n++) id = `${base}-${n}`;
-        ids.add(id);
-        headings.push({ id, depth: depth as DocHeading['depth'], text });
+        const id = addHeading(depth, tokens);
         return `<h${depth} id="${id}">${headingAnchor(`${url}#${id}`, this.parser.parseInline(tokens))}</h${depth}>\n`;
       },
       html({ text }) {
@@ -562,18 +573,23 @@ function compileBody(path: string, url: string, body: string, firstLine: number,
     }
     if (name === 'steps') {
       attributes([]);
-      const steps: { title: string; blocks: Block[] }[] = [];
+      const steps: { title: string; heading: boolean; blocks: Block[] }[] = [];
       for (const child of block.children) {
         if (child.kind === 'leaf' && child.name === 'step') {
           if (!child.rest) fail(path, '::step needs a title after it.', child.line);
-          steps.push({ title: markdown.parseInline(child.rest) as string, blocks: [] });
+          steps.push({ title: child.rest, heading: child.heading === true, blocks: [] });
         } else if (steps.length) {
           steps.at(-1)!.blocks.push(child);
         } else {
-          fail(path, ':::steps starts with a ::step Title line.', line);
+          fail(path, ':::steps starts with a ### Title or ::step Title line.', line);
         }
       }
-      const compiled = steps.map(({ title, blocks }): Step => ({ title, nodes: fromBlocks(blocks) }));
+      // Each title is read before the content of its step, so the headings stay in page order.
+      const compiled = steps.map(({ title, heading, blocks }): Step => {
+        const html = markdown.parseInline(title) as string;
+        const id = heading ? addHeading(3, (markdown.lexer(`### ${title}`)[0] as Tokens.Heading).tokens) : null;
+        return { title: id ? headingAnchor(`${url}#${id}`, html) : html, id, nodes: fromBlocks(blocks) };
+      });
       return [{ type: 'steps', steps: nonEmpty(compiled, path, line, ':::steps needs at least one ::step.') }];
     }
     if (name === 'linked-cards') {
