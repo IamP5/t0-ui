@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewEncapsulation } from '@angular/core';
 import { AnalyticsCard } from '@/blocks/preview/cards/analytics-card';
 import { UiElements } from '@/blocks/preview/cards/ui-elements';
 import { AccountAccess } from '@/blocks/preview-02/cards/account-access';
@@ -21,6 +21,41 @@ import { LandingSavingsTargets } from './savings-targets';
 // registry's preview and preview-02 cards under the same names, in the style of the site, but for
 // Savings Targets, which is the landing's own one-card form.
 // The skeleton rails upstream adds from 2200px are not drawn: the registry has no skeleton cards.
+//
+// Upstream's wrapper takes theme-neutral from app/legacy-themes.css. Here that file is theme-classes.css,
+// which loads with the ThemeSelector of /examples only, so the landing carries its own copy of the
+// neutral rule: the grey charts and primary of upstream's cards. landing.spec.ts checks the copy against
+// theme-classes.css.
+export const NEUTRAL_THEME = `
+.theme-neutral {
+  --foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+}
+
+.dark .theme-neutral {
+  --foreground: oklch(0.985 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --accent: oklch(0.269 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+`;
+
 @Component({
   selector: 'docs-cards-demo',
   imports: [
@@ -41,6 +76,8 @@ import { LandingSavingsTargets } from './savings-targets';
     SidebarNav,
     UiElements,
   ],
+  encapsulation: ViewEncapsulation.None,
+  styles: NEUTRAL_THEME,
   host: {
     'data-slot': 'demo',
     class:

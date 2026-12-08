@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
+import { ThemeSelector } from '../examples/theme-selector';
 import { CardsDemo } from './cards-demo';
 
 // jsdom applies no stylesheet and answers no media query, so these read the responsive class
@@ -120,6 +121,32 @@ describe('landing card grid', () => {
     const wrapper = host.querySelector('docs-message-scroller-demo')!.parentElement!;
     expect(wrapper.classList).toContain('**:[.text-center.text-xs]:hidden');
     expect(wrapper.querySelector('.text-center.text-xs')).not.toBeNull();
+  });
+});
+
+describe('the neutral theme of the landing', () => {
+  // The compiled styles of a component: its CSS as the build left it, with Angular's %NS% marker
+  // where the renderer puts the namespace of a custom property.
+  const stylesOf = (type: object) => (type as { ɵcmp: { styles: string[] } }).ɵcmp.styles.join('\n').replaceAll('%NS%', '');
+
+  /** The declarations of the rule with exactly this selector, as a map from property to value. */
+  function rule(css: string, selector: string): Record<string, string> {
+    const flat = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ');
+    const blocks = [...flat.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, head]) => head.trim() === selector);
+    expect(blocks, `one rule for ${selector}`).toHaveLength(1);
+    return Object.fromEntries(
+      blocks[0][2]
+        .split(';')
+        .map((declaration) => declaration.split(':').map((part) => part.trim()))
+        .filter(([property]) => property)
+        .map(([property, ...value]) => [property, value.join(':')]),
+    );
+  }
+
+  it.each(['.theme-neutral', '.dark .theme-neutral'])('carries the %s rule of theme-classes.css unchanged', (selector) => {
+    const landing = rule(stylesOf(CardsDemo), selector);
+    expect(landing['--chart-2']).toBeDefined();
+    expect(landing).toEqual(rule(stylesOf(ThemeSelector), selector));
   });
 });
 
