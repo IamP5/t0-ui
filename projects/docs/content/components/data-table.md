@@ -92,7 +92,7 @@ src/app
     └── payments-page.ts
 ```
 
-I'm using a standalone Angular app here, but this works in any Angular 19 or newer app.
+I'm using a standalone Angular app here, but this works in any Angular 21 or 22 app.
 
 - `columns.ts` will contain our column definitions, and the small components that draw a header or a cell.
 - `data-table-features.ts` will contain the shared `features` object that tells TanStack Table which behavior to enable.

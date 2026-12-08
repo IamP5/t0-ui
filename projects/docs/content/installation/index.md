@@ -17,7 +17,7 @@ Build your theme visually, preview your choices on live components, and get its 
 Open Create
 </a>
 
-Available for Angular 21 or later with Tailwind CSS 4.
+Available for Angular 21 or 22 with Tailwind CSS 4.
 
 ## Use the CLI
 

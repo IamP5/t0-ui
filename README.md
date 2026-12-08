@@ -17,7 +17,7 @@ The site and the docs are at [t0-ui.vercel.app](https://t0-ui.vercel.app). The r
 
 t0-ui is a beta. [Known issues](https://t0-ui.vercel.app/docs/known-issues) lists what it does not do yet.
 
-Your app needs Angular 21 or later and Tailwind CSS 4. To start a new app, run `npx @angular/cli@22.3.0 new my-app --style=tailwind --ssr=false`.
+Your app needs Angular 21 or 22 and Tailwind CSS 4. To start a new app, run `npx @angular/cli@22.3.0 new my-app --style=tailwind --ssr=false`.
 
 1. Add the path alias to `compilerOptions` in `tsconfig.json`:
 

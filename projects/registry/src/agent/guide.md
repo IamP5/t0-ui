@@ -6,7 +6,7 @@ The registry is served from {{url}}.
 
 ## Set up an app
 
-The app needs Angular 21 or later and Tailwind CSS 4.
+The app needs Angular 21 or 22 and Tailwind CSS 4.
 
 1. Add the path alias to `compilerOptions` in `tsconfig.json`: `"paths": { "@/*": ["./src/*"] }`.
 2. Run `npx shadcn@{{shadcn}} add {{url}}/r/init.json --overwrite`.
