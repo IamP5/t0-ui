@@ -164,7 +164,7 @@ A `registry:ui` item is a reusable UI component. It can have dependencies, regis
     "class-variance-authority@^0.7.1",
     "clsx@^2.1.1"
   ],
-  "registryDependencies": ["http://localhost:4200/r/utils.json"],
+  "registryDependencies": ["<registry-url>/r/utils.json"],
   "files": [
     {
       "path": "projects/registry/src/ui/button/button.ts",
@@ -184,13 +184,13 @@ No t0 component carries CSS variables. The `sidebar-*` colors that upstream's si
   "name": "sidebar",
   "type": "registry:ui",
   "registryDependencies": [
-    "http://localhost:4200/r/button.json",
-    "http://localhost:4200/r/form-touch.json",
-    "http://localhost:4200/r/input.json",
-    "http://localhost:4200/r/sheet.json",
-    "http://localhost:4200/r/skeleton.json",
-    "http://localhost:4200/r/use-mobile.json",
-    "http://localhost:4200/r/utils.json"
+    "<registry-url>/r/button.json",
+    "<registry-url>/r/form-touch.json",
+    "<registry-url>/r/input.json",
+    "<registry-url>/r/sheet.json",
+    "<registry-url>/r/skeleton.json",
+    "<registry-url>/r/use-mobile.json",
+    "<registry-url>/r/utils.json"
   ],
   "files": [
     {
@@ -256,7 +256,7 @@ A `registry:hook` item is a custom hook. Angular has no hooks, so a t0 hook is a
 {
   "name": "use-highlighted-code",
   "type": "registry:hook",
-  "registryDependencies": ["http://localhost:4200/r/highlighter.json"],
+  "registryDependencies": ["<registry-url>/r/highlighter.json"],
   "files": [
     {
       "path": "projects/registry/src/lib/use-highlighted-code.ts",

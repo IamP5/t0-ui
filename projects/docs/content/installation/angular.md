@@ -4,7 +4,7 @@ description: Install and configure t0-ui for Angular.
 ---
 
 :::callout variant="info"
-The registry is not deployed yet. Serve it from a clone of the repo with `pnpm registry:build` and `pnpm start`, and use `http://localhost:4200` as `<registry-url>` below.
+The commands below install from `<registry-url>`, the site that serves the t0-ui registry.
 :::
 
 Choose the setup that matches your starting point.

@@ -1,5 +1,7 @@
 // Installs t0 into a fresh Angular app the way a user would, then builds it.
-// Usage: pnpm registry:check. Needs network access for `ng new`, npm packages and `npx shadcn`.
+// Usage: pnpm registry:check [--url https://<host>]. Needs network access for `ng new`, npm packages
+// and `npx shadcn`. With no option it builds the registry and serves it from this process. With
+// --url it installs from the registry that host serves under /r/, and builds and serves nothing.
 import { spawn } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
@@ -11,6 +13,7 @@ import postcss, { type AtRule, type Root, type Rule } from 'postcss';
 
 import { COLOR_TOKENS, DEFAULT_PRESET } from '../packages/theme/src';
 import { buildStaticRegistry } from './build-registry';
+import { parseOptions, type CheckOptions } from './check-install-options';
 import { dryBuild } from './registry-dry';
 import { APP_LAYOUT, SHADCN_VERSION, UI_DIR, themeCss, type CssTree, type Registry } from './registry-manifest';
 
@@ -194,16 +197,29 @@ function checkBuiltCss(app: string): void {
   for (const needle of BUILT_CSS_MUST_CONTAIN) check(css.includes(needle), `built CSS contains ${needle}`);
 }
 
-async function main(): Promise<void> {
-  mkdirSync(WORK, { recursive: true });
-  for (const old of readdirSync(WORK).filter((d) => d.startsWith('run-'))) rmSync(join(WORK, old), { recursive: true, force: true });
-  const work = mkdtempSync(join(WORK, 'run-'));
+/** Serves a freshly built registry from this process, unless the options name a site that serves one. */
+async function registry(options: CheckOptions, work: string): Promise<{ url: string; server: Server | null }> {
+  if (options.registryUrl) {
+    const url = options.registryUrl;
+    // A host that answers a missing file with its app shell would fail later, inside the shadcn CLI.
+    const response = await fetch(`${url}/r/init.json`);
+    const type = response.headers.get('content-type') ?? '';
+    if (!response.ok || !type.includes('json')) throw new Error(`${url}/r/init.json answered ${response.status} ${type}, not a registry item.`);
+    console.log(`installing from ${url}, which serves the registry`);
+    return { url, server: null };
+  }
   const port = await freePort();
   const url = `http://127.0.0.1:${port}`;
   const registryDir = join(work, 'r');
-
   buildStaticRegistry(url, registryDir);
-  const server = await serve(registryDir, port);
+  return { url, server: await serve(registryDir, port) };
+}
+
+async function main(options: CheckOptions): Promise<void> {
+  mkdirSync(WORK, { recursive: true });
+  for (const old of readdirSync(WORK).filter((d) => d.startsWith('run-'))) rmSync(join(WORK, old), { recursive: true, force: true });
+  const work = mkdtempSync(join(WORK, 'run-'));
+  const { url, server } = await registry(options, work);
   try {
     await run('create the app', 'npx', ['-y', ANGULAR_CLI, 'new', 'consumer', '--style=tailwind', '--ssr=false', '--ai-config=none', '--package-manager=pnpm', '--skip-git', '--defaults'], work, true);
     const app = join(work, 'consumer');
@@ -231,7 +247,7 @@ async function main(): Promise<void> {
     checkComponentFiles(app);
     checkBuiltCss(app);
   } finally {
-    server.close();
+    server?.close();
     console.log('\nSteps');
     for (const s of steps) console.log(`${s.manual ? 'user ' : 'check'}  exit ${s.exit}  ${s.label}: ${s.command}`);
   }
@@ -242,7 +258,15 @@ async function main(): Promise<void> {
   console.log(`\nPASS (${work})`);
 }
 
-main().catch((error: unknown) => {
+let options: CheckOptions;
+try {
+  options = parseOptions(process.argv.slice(2));
+} catch (error) {
+  console.error((error as Error).message);
+  process.exit(2);
+}
+
+main(options).catch((error: unknown) => {
   console.error(`\nFAIL: ${error instanceof Error ? error.message : String(error)}`);
   process.exit(1);
 });

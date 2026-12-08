@@ -6,10 +6,10 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { agentGuide, buildRegistry, generatedFiles, type SourceTree } from './registry-manifest';
+import { DEFAULT_REGISTRY_URL } from './registry-url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_OUT = join(ROOT, 'projects/docs/public/r');
-export const DEFAULT_URL = 'http://localhost:4200';
 
 export function buildStaticRegistry(url: string, out: string): void {
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
@@ -34,5 +34,5 @@ export function buildStaticRegistry(url: string, out: string): void {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const outFlag = process.argv.indexOf('--out');
   const out = outFlag === -1 ? DEFAULT_OUT : resolve(process.argv[outFlag + 1]);
-  buildStaticRegistry(process.env['T0_REGISTRY_URL'] ?? DEFAULT_URL, out);
+  buildStaticRegistry(process.env['T0_REGISTRY_URL'] ?? DEFAULT_REGISTRY_URL, out);
 }

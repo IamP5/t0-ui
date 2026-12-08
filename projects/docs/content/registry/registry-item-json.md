@@ -12,7 +12,7 @@ The `registry-item.json` schema is used to define your custom registry items. `s
   "title": "Highlighter",
   "description": "Syntax highlighting on shiki core. The engine, each language and both themes load on first use.",
   "dependencies": ["shiki@^4.6.0"],
-  "registryDependencies": ["http://localhost:4200/r/utils.json"],
+  "registryDependencies": ["<registry-url>/r/utils.json"],
   "files": [
     {
       "path": "projects/registry/src/lib/highlighter.ts",
@@ -152,9 +152,9 @@ t0 writes the URL of each item. That way an item installs by URL even in a proje
 ```json title="registry-item.json" showLineNumbers
 {
   "registryDependencies": [
-    "http://localhost:4200/r/button.json",
-    "http://localhost:4200/r/example.json",
-    "http://localhost:4200/r/tooltip.json"
+    "<registry-url>/r/button.json",
+    "<registry-url>/r/example.json",
+    "<registry-url>/r/tooltip.json"
   ]
 }
 ```

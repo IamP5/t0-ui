@@ -28,6 +28,8 @@ const ROUTES: readonly (readonly [path: string, settled: string, heading: string
   ['/docs/installation', '/docs/installation', 'Installation'],
   // Upstream has this page outside its sidebar, and so does meta.json, under "unlisted".
   ['/docs/directory', '/docs/directory', 'Directory'],
+  // Unlisted too: the beta announcement is the only link to it.
+  ['/docs/known-issues', '/docs/known-issues', 'Known Issues'],
   ['/docs/registry/getting-started', '/docs/registry/getting-started', 'Getting Started'],
   ['/docs/components', '/docs/components', 'Components'],
   ['/docs/components/button', '/docs/components/button', /button/i],
@@ -138,15 +140,15 @@ describe('App shell', () => {
     await open();
     const footer = screen.getByRole('contentinfo');
     expect(footer.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Built on ui-sdk in the shadcn format. The source code is available on GitHub.',
+      'An Angular port of shadcn/ui, built on ui-sdk. The source code is available on GitHub.',
     );
     expect(
       within(footer)
         .getAllByRole('link')
         .map((link) => [link.textContent, link.getAttribute('href')]),
     ).toEqual([
+      ['shadcn/ui', 'https://ui.shadcn.com'],
       ['ui-sdk', 'https://ui-sdk.dev'],
-      ['shadcn', 'https://ui.shadcn.com'],
       ['GitHub', 'https://github.com/'],
     ]);
   });

@@ -460,9 +460,9 @@ Resources can have dependencies across different registries. Every t0 item lists
   "name": "tooltip-example",
   "type": "registry:example",
   "registryDependencies": [
-    "http://localhost:4200/r/button.json",
-    "http://localhost:4200/r/example.json",
-    "http://localhost:4200/r/tooltip.json"
+    "<registry-url>/r/button.json",
+    "<registry-url>/r/example.json",
+    "<registry-url>/r/tooltip.json"
   ]
 }
 ```
@@ -771,7 +771,7 @@ The CLI then suggests setting them in your `.env` or `.env.local` file.
 404 Not Found:
 
 ```txt
-The item at http://localhost:4200/r/no-such-item.json was not found. It may not exist at the registry.
+The item at <registry-url>/r/no-such-item.json was not found. It may not exist at the registry.
 ```
 
 This usually means:

@@ -27,7 +27,7 @@ In this repo you do not write `registry.json` by hand. `pnpm registry:build` gen
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "t0",
-  "homepage": "http://localhost:4200",
+  "homepage": "<registry-url>",
   "items": [
     {
       "name": "accordion",
@@ -40,7 +40,7 @@ In this repo you do not write `registry.json` by hand. `pnpm registry:build` gen
         "@ui-sdk/core@0.1.0-beta.24",
         "clsx@^2.1.1"
       ],
-      "registryDependencies": ["http://localhost:4200/r/utils.json"],
+      "registryDependencies": ["<registry-url>/r/utils.json"],
       "files": [
         {
           "path": "projects/registry/src/ui/accordion/accordion.ts",
@@ -140,7 +140,7 @@ In a hand-written registry you would now add an item definition to `registry.jso
   "title": "Skeleton",
   "description": "A placeholder that shows where content will be while it loads.",
   "dependencies": ["clsx@^2.1.1"],
-  "registryDependencies": ["http://localhost:4200/r/utils.json"],
+  "registryDependencies": ["<registry-url>/r/utils.json"],
   "files": [
     {
       "path": "projects/registry/src/ui/skeleton/skeleton.ts",

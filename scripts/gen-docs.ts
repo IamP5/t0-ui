@@ -28,6 +28,10 @@
 //                              card. `icon` names a logo in CARD_ICONS of docs/prose/html.ts
 //   ::components-list [variant="all|new"]                 a link to every page of the Components section
 //
+// `<registry-url>` anywhere in a page is replaced with the address the registry was built for: the
+// `homepage` of projects/docs/public/r/registry.json, which `T0_REGISTRY_URL` sets in `pnpm registry:build`,
+// else `http://localhost:4200`, the default of that build. So the pages show the address the build serves.
+//
 // A heading links to itself, and `<kbd>Ctrl</kbd>` in the markdown is drawn as the registry's Kbd part.
 // `previewClass` is upstream's `previewClassName`: classes for the preview area of the frame, which win
 // over its own, so `h-[450px]` fits a demo taller than the frame's 288 px. Tailwind compiles them because
@@ -67,6 +71,7 @@ import {
   type Step,
   type TocItem,
 } from '../projects/docs/src/app/docs/content/types';
+import { DEFAULT_REGISTRY_URL } from './registry-url';
 import { CARD_ICONS, KBD_OPEN, escapeHtml, headingAnchor, imageHtml } from '../projects/docs/src/app/docs/prose/html';
 
 export const CONTENT_DIR = 'projects/docs/content';
@@ -92,6 +97,20 @@ export interface CodeEnv {
   readonly highlight: (code: string, lang: string) => string[];
   /** The source file of a registry item, by the name of the item. */
   readonly source: (name: string) => { readonly path: string; readonly text: string } | undefined;
+  /** The address the registry was built for, with no trailing slash. It replaces `<registry-url>` in every page. */
+  readonly registryUrl: string;
+}
+
+export const REGISTRY_URL_TOKEN = '<registry-url>';
+const SERVED_REGISTRY = 'projects/docs/public/r/registry.json';
+
+/** The `homepage` of the registry the docs app serves, else the default of `pnpm registry:build`. */
+export function servedRegistryUrl(root: string): string {
+  const file = join(root, SERVED_REGISTRY);
+  if (!existsSync(file)) return DEFAULT_REGISTRY_URL;
+  const homepage: unknown = JSON.parse(readFileSync(file, 'utf8')).homepage;
+  if (typeof homepage !== 'string' || !/^https?:\/\/[^/]+$/.test(homepage)) throw new Error(`${SERVED_REGISTRY} has no homepage that is an origin: ${String(homepage)}`);
+  return homepage;
 }
 
 export interface Docs {
@@ -666,7 +685,7 @@ export function buildDocs(meta: DocsMeta, files: readonly DocFile[], env: CodeEn
   const compiled = [...planned].flatMap((slug) => {
     const file = bySlug.get(slug);
     if (!file) return meta.unlisted.includes(slug) ? [unwritten(slug)] : [];
-    const { title, navTitle, description, links, body, bodyLine } = parseFrontmatter(file);
+    const { title, navTitle, description, links, body, bodyLine } = parseFrontmatter({ ...file, text: file.text.replaceAll(REGISTRY_URL_TOKEN, env.registryUrl) });
     const link: DocLink = { slug, url: docUrl(slug), title };
     const { nodes, headings } = compileBody(file.path, link.url, body, bodyLine, env);
     return [{ link, navLink: { ...link, title: navTitle }, description, links, nodes, headings, markdown: `# ${title}\n\n${description}\n${body ? `\n${body}\n` : ''}` }];
@@ -816,7 +835,7 @@ export function syncGenerated(root: string, files: ReadonlyMap<string, string>, 
 async function main(): Promise<void> {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const check = process.argv.includes('--check');
-  const env: CodeEnv = { highlight: await createHighlight(), source: registrySource(root) };
+  const env: CodeEnv = { highlight: await createHighlight(), source: registrySource(root), registryUrl: servedRegistryUrl(root) };
   const differed = syncGenerated(root, renderDocs(buildDocs(readMeta(root), docFiles(root), env)), check);
   if (check && differed.length) throw new Error(`${GENERATED_DIR} is out of date. Run tsx scripts/gen-docs.ts.`);
   if (differed.length) console.log(`wrote ${differed.length} file(s) under ${GENERATED_DIR}`);

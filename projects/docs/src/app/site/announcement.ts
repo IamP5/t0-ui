@@ -4,10 +4,13 @@ import { LucideArrowRight } from '@lucide/angular';
 import { Button } from '@ui-sdk/angular/button';
 import { cn } from '@/lib/utils';
 
-/** What the badge announces and where it leads. Upstream's names its latest release. */
+/**
+ * What the badge announces and where it leads. Upstream's names its latest release. During the beta
+ * it leads to the known-issues page, which no other link on the site names.
+ */
 export const ANNOUNCEMENT = {
-  text: 'Message Scroller, Bubble and Attachment',
-  path: '/docs/components',
+  text: 't0-ui is in beta. Known issues',
+  path: '/docs/known-issues',
 } as const;
 
 // Upstream's components/announcement.tsx: the new-york-v4 Badge, variant secondary, as a link, with
