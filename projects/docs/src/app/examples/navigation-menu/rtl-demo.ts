@@ -169,7 +169,7 @@ const COMPONENTS: readonly Link[] = [
     NavigationMenuTrigger,
   ],
   template: `
-    <nav t0NavigationMenu [attr.aria-label]="t().main" [attr.dir]="dir()" [align]="dir() === 'rtl' ? 'end' : 'start'">
+    <nav t0NavigationMenu [attr.aria-label]="t().main" [attr.dir]="dir()">
       <ul t0NavigationMenuList>
         <li t0NavigationMenuItem>
           <button t0NavigationMenuTrigger>{{ t().gettingStarted }}</button>

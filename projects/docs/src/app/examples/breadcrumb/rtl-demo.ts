@@ -67,7 +67,7 @@ const translations: Translations<{
             </button>
             <div
               t0MenuContent
-              [align]="dir() === 'rtl' ? 'end' : 'start'"
+              align="start"
               [attr.data-lang]="dir() === 'rtl' ? language() : null"
             >
               <ng-container *t0PopupLazy>

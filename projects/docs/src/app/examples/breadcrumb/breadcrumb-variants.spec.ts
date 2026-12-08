@@ -110,9 +110,11 @@ describe('breadcrumb variant demos', () => {
     expect(trigger.className).toBe('flex items-center gap-1');
   });
 
-  it('draws the RTL demo right to left in Arabic', async () => {
+  it('draws the RTL demo right to left in Arabic, its menu lined up with the start of the trigger', async () => {
     await render(BreadcrumbRtlDemo);
     expect(screen.getByRole('navigation').getAttribute('dir')).toBe('rtl');
+    const { menu } = await openMenu('المكونات');
+    expect(menu.getAttribute('data-align')).toBe('start');
   });
 
   it('draws the RTL demo in the language of the frame around it, and follows a new choice', async () => {

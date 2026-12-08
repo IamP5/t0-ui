@@ -166,7 +166,7 @@ describe('button group variant demos', () => {
     expect((task as HTMLTextAreaElement).value).toBe('Fix the build');
   });
 
-  it('draws the RTL demo right to left in Arabic, the menu included', async () => {
+  it('draws the RTL demo right to left in Arabic, the menu included and lined up with the end of the trigger', async () => {
     const user = userEvent.setup();
     const { container } = await render(ButtonGroupRtlDemo);
     expect(container.querySelector('div')!.getAttribute('dir')).toBe('rtl');
@@ -176,6 +176,7 @@ describe('button group variant demos', () => {
     await settle();
     const menu = screen.getByRole('menu');
     expect(menu.getAttribute('data-lang')).toBe('ar');
+    expect(menu.getAttribute('data-align')).toBe('end');
     expect(within(menu).getByRole('menuitem', { name: 'سلة المهملات' })).toBeTruthy();
   });
 
