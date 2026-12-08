@@ -41,6 +41,6 @@ export class ItemImageDemo {
   protected readonly music = music;
 
   protected cover(title: string): string {
-    return `https://avatar.vercel.sh/${encodeURIComponent(title)}`;
+    return 'https://avatar.vercel.sh/' + encodeURIComponent(title);
   }
 }
