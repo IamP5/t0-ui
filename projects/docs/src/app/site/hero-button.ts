@@ -1,4 +1,5 @@
 import { Directive, computed, input } from '@angular/core';
+import { Button } from '@ui-sdk/angular/button';
 import type { ClassValue } from 'clsx';
 import { cn } from '@/lib/utils';
 
@@ -6,11 +7,12 @@ import { cn } from '@/lib/utils';
 // new-york-v4 one the rest of the site uses. These are that button's classes token for token: the
 // radix base (registry/bases/radix/ui/button.tsx) with luma's `cn-button*` rules from
 // registry/styles/style-luma.css, in that order: base, `cn-button`, size default, variant. Site code
-// only; the registry button stays nova.
+// only; the registry button stays nova. ui-sdk's Button rides along so an agent finds each action.
 export type HeroButtonVariant = 'default' | 'secondary';
 
 @Directive({
   selector: 'a[siteHeroButton]',
+  hostDirectives: [Button],
   host: { 'data-slot': 'button', '[attr.data-variant]': 'variant()', 'data-size': 'default', '[class]': 'classes()' },
 })
 export class HeroButton {
