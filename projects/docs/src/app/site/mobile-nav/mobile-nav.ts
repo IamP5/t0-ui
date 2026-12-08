@@ -1,25 +1,44 @@
-import { Component } from '@angular/core';
+import { Component, ViewContainerRef, afterNextRender, signal, viewChild } from '@angular/core';
 import { Button } from '@/components/ui/button/button';
+import { MobileNavLabel, TRIGGER_CLASS } from './trigger';
 
-// The trigger only. The full-screen menu and the open state are the mobile nav unit's.
+// The header is in the initial script and the popover part may not be, so the popover and the page tree load
+// when the browser is idle. A press on the placeholder before then opens the menu once it arrives.
+// Not @defer: its runtime added 11.8 kB to the initial script, and this costs a few hundred bytes.
 @Component({
   selector: 'site-mobile-nav',
-  imports: [Button],
+  imports: [Button, MobileNavLabel],
   template: `
-    <button
-      t0Button
-      variant="ghost"
-      class="extend-touch-target h-8 touch-manipulation items-center justify-start gap-2.5 border-0 p-0! hover:bg-transparent focus-visible:bg-transparent focus-visible:ring-0 active:bg-transparent dark:hover:bg-transparent"
-    >
-      <div class="relative flex h-8 w-4 items-center justify-center">
-        <div class="relative size-4">
-          <span class="absolute top-1 left-0 block h-0.5 w-4 bg-foreground"></span>
-          <span class="absolute top-2.5 left-0 block h-0.5 w-4 bg-foreground"></span>
-        </div>
-        <span class="sr-only">Toggle Menu</span>
-      </div>
-      <span class="flex h-8 items-center text-lg leading-none font-medium">Menu</span>
-    </button>
+    @if (!loaded()) {
+      <button t0Button variant="ghost" [class]="trigger" (click)="load(true)">
+        <site-mobile-nav-label />
+      </button>
+    }
+    <ng-container #menu />
   `,
 })
-export class MobileNav {}
+export class MobileNav {
+  protected readonly trigger = TRIGGER_CLASS;
+  protected readonly loaded = signal(false);
+
+  private readonly menu = viewChild.required('menu', { read: ViewContainerRef });
+  #loading?: Promise<void>;
+  #pressed = false;
+
+  constructor() {
+    afterNextRender(() => {
+      const load = () => void this.load(false);
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(load);
+      else setTimeout(load);
+    });
+  }
+
+  protected load(pressed: boolean): Promise<void> {
+    this.#pressed ||= pressed;
+    this.#loading ??= import('./mobile-nav-menu').then(({ MobileNavMenu }) => {
+      this.menu().createComponent(MobileNavMenu).setInput('open', this.#pressed);
+      this.loaded.set(true);
+    });
+    return this.#loading;
+  }
+}
