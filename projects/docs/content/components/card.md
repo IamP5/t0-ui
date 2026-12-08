@@ -3,7 +3,7 @@ title: Card
 description: Displays a card with header, content, and footer.
 ---
 
-::preview name="card"
+::preview name="card" previewClass="h-[30rem]"
 
 ## Installation
 
@@ -87,29 +87,29 @@ t0Card
 
 Use `size="sm"` on `t0Card` to set the size of the card to small. The small size variant uses smaller spacing.
 
-::preview name="card-small"
+::preview name="card-small" previewClass="h-96"
 
 ## Spacing
 
 In addition to the `size` input, you can use the `--card-spacing` CSS variable to control the spacing between sections and the inset of card parts.
 
-::preview name="card-spacing"
+::preview name="card-spacing" previewClass="h-[34rem]"
 
 Use negative margins with `-mx-(--card-spacing)` to make content go edge to edge while keeping it aligned with the card inset. When the edge-to-edge content sits above a footer, use `-mb-(--card-spacing)` on `t0CardContent` to remove the section gap.
 
-::preview name="card-edge-to-edge"
+::preview name="card-edge-to-edge" previewClass="h-[24rem]"
 
 ## Image
 
 Add an `<img>` before `t0CardHeader` to create a card with an image. The card drops its top padding and rounds the image's top corners.
 
-::preview name="card-image"
+::preview name="card-image" previewClass="h-[32rem]"
 
 ## RTL
 
 To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
-::preview name="card-rtl" direction="rtl"
+::preview name="card-rtl" direction="rtl" previewClass="h-[30rem]"
 
 ## API Reference
 
