@@ -296,3 +296,19 @@ export function cropBox(rect: Rect, page: DomCapture['page'], maxHeight: number)
   const bottom = Math.min(page.height, Math.ceil(rect.y + rect.height), y + maxHeight);
   return right > x && bottom > y ? { x, y, width: right - x, height: bottom - y } : null;
 }
+
+/**
+ * The part of `cropBox` that the element's own box paints. Chromium paints a box from the nearest
+ * whole pixel of each edge, and `cropBox` cuts from the floor to the ceiling, so at a fractional
+ * edge the crop holds one row or column that belongs to the neighbor.
+ */
+export function paintedBox(rect: Rect, page: DomCapture['page'], maxHeight: number): Rect | null {
+  const crop = cropBox(rect, page, maxHeight);
+  if (!crop) return null;
+  const x = Math.max(crop.x, Math.round(rect.x));
+  const y = Math.max(crop.y, Math.round(rect.y));
+  const right = Math.min(crop.x + crop.width, Math.round(rect.x + rect.width));
+  const bottom = Math.min(crop.y + crop.height, Math.round(rect.y + rect.height));
+  // A box thinner than half a pixel paints no whole row, and the crop is all there is of it.
+  return right > x && bottom > y ? { x, y, width: right - x, height: bottom - y } : crop;
+}
