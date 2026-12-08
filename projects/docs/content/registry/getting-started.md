@@ -195,6 +195,8 @@ Your files will now be served at `http://localhost:4200/r/[NAME].json` eg. `http
 
 Upstream's guide serves the registry at request time with the loader APIs of `shadcn/registry`, from route handlers in a server framework. The docs app is a static Angular app with no server routes, so this repo does not do that.
 
+**Content negotiation:** the CLI supports HTTP content negotiation, so one URL can serve HTML to a browser and JSON to the CLI. t0 does not use it, for the same reason.
+
 #### Request headers
 
 When the CLI makes a request to a registry, it sends the following headers:
