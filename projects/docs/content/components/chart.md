@@ -119,7 +119,7 @@ Let's build your first chart. We'll build a bar chart, add a grid, axis, tooltip
 
 The following data represents the number of desktop and mobile users for each month.
 
-:::callout
+:::callout class="mt-4"
 **Note:** Your data can be in any shape. You are not limited to the shape of the data below. Use the `x` and `y` accessors of a Unovis component to map your data to the chart.
 :::
 
@@ -163,7 +163,7 @@ const chartConfig = {
 
 You can now build your chart using Unovis components. Bind a function that draws it to `[chart]`. `t0ChartContainer` runs it once the element has a width, and destroys what it returns when the function changes. `chartBands` gives every bar an equal share of the width, and `chartTicks` ends the y scale on a round number above the data, as Recharts does. Import each Unovis piece from its own path, since the root `@unovis/ts` entry also loads map and graph code.
 
-:::callout variant="warning"
+:::callout class="mt-4 bg-amber-50 border-amber-200 dark:bg-amber-950/50 dark:border-amber-950"
 **Important:** Remember to give `t0ChartContainer` a size, such as `min-h-[200px] w-full`. Unovis takes the size of the element it draws in.
 :::
 

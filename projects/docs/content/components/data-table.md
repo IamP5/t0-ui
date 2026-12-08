@@ -17,7 +17,7 @@ So instead of a data-table component, I thought it would be more helpful to prov
 
 We'll start with the basic `t0Table` component and build a complex data table from scratch.
 
-:::callout
+:::callout class="mt-4"
 **Tip:** If you find yourself using the same table in multiple places in your app, you can always extract it into a reusable component.
 :::
 
@@ -140,7 +140,7 @@ export const features = tableFeatures({
 export type DataTableFeatures = typeof features;
 ```
 
-:::callout
+:::callout class="mt-4"
 **Note:** The core row model is always included, so you never register it yourself. Row models for optional features are created with `create*RowModel()` and registered on the features object. There are no `get*RowModel` table options.
 :::
 
@@ -182,7 +182,7 @@ export const columns = columnHelper.columns([
 ]);
 ```
 
-:::callout
+:::callout class="mt-4"
 **Note:** Columns are where you define the core of what your table will look like. They define the data that will be displayed, how it will be formatted, sorted and filtered.
 :::
 
@@ -254,7 +254,7 @@ export class DataTable<TData extends RowData> {
 `<app-data-table [columns]="columns" [data]="data" />`
 :::
 
-:::callout
+:::callout class="mt-4"
 **`injectTable` and `FlexRender`:** `injectTable` creates the table in an injection context and reruns its options function when a signal it reads changes, here the `columns` and `data` inputs. The table keeps its own state, such as sorting, filters and selection, in signals, so the template draws again when that state changes. `*flexRenderHeader` and `*flexRenderCell` come from `FlexRender`: they pick the header or cell definition and its context for you. A definition can return a string, a number, an Angular component class or `flexRenderComponent(Component, { inputs })`, and a component it renders reads its context with `injectFlexRenderContext()`.
 :::
 
