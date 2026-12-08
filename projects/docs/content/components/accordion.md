@@ -3,7 +3,7 @@ title: Accordion
 description: A vertically stacked set of interactive headings that each reveal a section of content.
 ---
 
-::preview name="accordion" align="start"
+::preview name="accordion" align="start" previewClass="*:*:data-[slot=accordion]:max-w-sm h-[300px]"
 
 ## Installation
 
@@ -84,31 +84,31 @@ Each part is a directive on an element you write. Put the trigger button inside 
 
 A basic accordion that shows one item at a time. The first item is open by default.
 
-::preview name="accordion-basic" align="start"
+::preview name="accordion-basic" align="start" previewClass="*:*:data-[slot=accordion]:max-w-sm h-[300px]"
 
 ## Multiple
 
 Use the `multiple` input to allow multiple items to be open at the same time.
 
-::preview name="accordion-multiple" align="start"
+::preview name="accordion-multiple" align="start" previewClass="*:*:data-[slot=accordion]:max-w-sm h-[450px]"
 
 ## Disabled
 
 Use the `disabled` input on `t0AccordionItem` to disable individual items. The trigger of a disabled item stays focusable.
 
-::preview name="accordion-disabled" align="start"
+::preview name="accordion-disabled" align="start" previewClass="*:*:data-[slot=accordion]:max-w-sm h-[300px]"
 
 ## Borders
 
 Add `border` to the `t0Accordion` and `border-b last:border-b-0` to the `t0AccordionItem` to add borders to the items.
 
-::preview name="accordion-borders" align="start"
+::preview name="accordion-borders" align="start" previewClass="*:*:data-[slot=accordion]:max-w-sm h-auto min-h-[300px]"
 
 ## Card
 
 Wrap the `t0Accordion` in a `t0Card`.
 
-::preview name="accordion-card" align="start"
+::preview name="accordion-card" align="start" previewClass="*:*:data-[slot=accordion]:max-w-sm h-auto min-h-[435px]"
 
 ## RTL
 
