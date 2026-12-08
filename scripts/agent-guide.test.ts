@@ -93,8 +93,8 @@ describe('renderAgentGuide', () => {
   });
 
   it('fails on an item type it has no group for', () => {
-    const items = [{ name: 'x', type: 'registry:block', description: 'A block.' }];
-    expect(() => renderAgentGuide({ ...input, template: '{{items}}', items })).toThrow(/no group for item type "registry:block"/);
+    const items = [{ name: 'x', type: 'registry:page', description: 'A block.' }];
+    expect(() => renderAgentGuide({ ...input, template: '{{items}}', items })).toThrow(/no group for item type "registry:page"/);
   });
 });
 

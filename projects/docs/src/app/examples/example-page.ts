@@ -19,14 +19,16 @@ import { componentNames, findExample } from './index';
     @if (example()) {
       <div docsTitleBlock [title]="title()"></div>
       <div class="typeset w-full flex-1 pb-16 sm:pb-0">
-        <docs-component-preview [name]="name()" label="the demo" />
+        <!-- The frame's height is a floor: a demo taller than its padded box grows it, as a previewClassName per demo does upstream. -->
+        <docs-component-preview [name]="name()" label="the demo" previewClass="h-auto min-h-72" />
         <h2>Installation</h2>
         <docs-plain-code label="Install" [code]="install()" [wrap]="true" />
         @if (lab.hasValue()) {
           @if (lab.value(); as component) {
             <section aria-labelledby="lab-heading">
               <h2 id="lab-heading">Every variant</h2>
-              <div docsComponentPreviewTabs previewClass="h-auto">
+              <!-- A block, not a row of flex items: the lab's root takes the frame's width, and scrolls when wider. -->
+              <div docsComponentPreviewTabs previewClass="block h-auto overflow-x-auto">
                 <ng-container *ngComponentOutlet="component" />
               </div>
             </section>

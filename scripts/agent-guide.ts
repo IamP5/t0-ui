@@ -153,6 +153,10 @@ function componentSection({ name, description, parts, example }: GuideComponent,
 const GROUPS: readonly (readonly [type: string, heading: string])[] = [
   ['registry:ui', 'Components'],
   ['registry:lib', 'Helpers'],
+  ['registry:hook', 'Hooks'],
+  ['registry:component', 'Example frame'],
+  ['registry:example', 'Examples'],
+  ['registry:block', 'Blocks'],
   ['registry:item', 'Setup and stylesheets'],
   ['registry:theme', 'Themes'],
 ];

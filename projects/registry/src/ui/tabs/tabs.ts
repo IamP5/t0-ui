@@ -59,7 +59,7 @@ const tabsIndicatorVariants = cva(
       variant: {
         default:
           'rounded-md bg-background shadow-sm dark:border dark:border-input dark:bg-input/30',
-        line: 'bg-foreground data-[orientation=horizontal]:top-auto data-[orientation=horizontal]:bottom-[-5px] data-[orientation=horizontal]:[--motion-indicator-top:0px] data-[orientation=horizontal]:[--motion-indicator-height:2px] data-[orientation=vertical]:left-auto data-[orientation=vertical]:-right-1 data-[orientation=vertical]:[--motion-indicator-left:0px] data-[orientation=vertical]:[--motion-indicator-width:2px]',
+        line: 'bg-foreground data-[orientation=horizontal]:[--motion-indicator-left:calc(var(--active-tab-left)+1px)] data-[orientation=horizontal]:[--motion-indicator-top:calc(var(--active-tab-top)+var(--active-tab-height)+2px)] data-[orientation=horizontal]:[--motion-indicator-width:calc(var(--active-tab-width)-2px)] data-[orientation=horizontal]:[--motion-indicator-height:2px] data-[orientation=vertical]:[--motion-indicator-left:calc(var(--active-tab-left)+var(--active-tab-width)+1px)] data-[orientation=vertical]:[--motion-indicator-top:calc(var(--active-tab-top)+1px)] data-[orientation=vertical]:[--motion-indicator-width:2px] data-[orientation=vertical]:[--motion-indicator-height:calc(var(--active-tab-height)-2px)]',
       },
     },
     defaultVariants: { variant: 'default' },

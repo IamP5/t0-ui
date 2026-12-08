@@ -1,5 +1,6 @@
 import { NgComponentOutlet } from '@angular/common';
 import { Component, Directive, booleanAttribute, computed, inject, input, resource } from '@angular/core';
+import type { ClassValue } from 'clsx';
 import { ComponentPreviewTabs, type PreviewAlign } from './component-preview-tabs';
 import type { Direction } from './language';
 
@@ -49,7 +50,15 @@ export class ExampleMissing {
   host: { class: 'contents' },
   template: `
     @if (example.found(); as found) {
-      <div docsComponentPreviewTabs [align]="align()" [chromeless]="chromeless()" [code]="hideCode() ? null : found.code" [direction]="direction()" [label]="label()">
+      <div
+        docsComponentPreviewTabs
+        [align]="align()"
+        [chromeless]="chromeless()"
+        [code]="hideCode() ? null : found.code"
+        [direction]="direction()"
+        [label]="label()"
+        [previewClass]="previewClass()"
+      >
         <ng-container *ngComponentOutlet="found.component" />
       </div>
     } @else if (example.missing()) {
@@ -67,6 +76,8 @@ export class ComponentPreview {
    * The example's name is a poor choice: a demo of the button often holds a button named "Button".
    */
   readonly label = input.required<string>();
+  /** Classes for the preview area, merged over its own, such as a height for a tall example. */
+  readonly previewClass = input<ClassValue>('');
 
   protected readonly example = inject(ExampleLoader);
 }
