@@ -5,10 +5,12 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { DEFAULT_PRESET, encodePreset } from '@t0/theme';
-import { routes } from '../app.routes';
+import { CreatePage } from './create-page';
 
+// The page alone, without app.routes: the site shell starts lazy imports of the command menu and
+// the mobile nav on an idle timer, which can still be loading when the file's environment closes.
 async function open(url: string) {
-  TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+  TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'create', component: CreatePage }])] });
   const harness = await RouterTestingHarness.create(url);
   await harness.fixture.whenStable();
   return harness;
