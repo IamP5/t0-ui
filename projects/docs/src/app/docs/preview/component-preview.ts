@@ -1,7 +1,7 @@
 import { NgComponentOutlet } from '@angular/common';
 import { Component, Directive, booleanAttribute, computed, inject, input, resource } from '@angular/core';
-import { plainCode } from '../code/plain-code';
 import { ComponentPreviewTabs, type PreviewAlign } from './component-preview-tabs';
+import type { Direction } from './language';
 
 // A live example and its source, by its name in the generated examples index. The index loads with
 // the first example a page asks for, never with the shell.
@@ -15,8 +15,8 @@ export class ExampleLoader {
     loader: async ({ params: name }) => {
       const example = (await import('../../examples')).findExample(name);
       if (!example) return null;
-      const [component, source] = await Promise.all([example.component(), example.source()]);
-      return { component, code: plainCode(source, 'ts') };
+      const [component, code] = await Promise.all([example.component(), example.source()]);
+      return { component, code };
     },
   });
 
@@ -49,7 +49,7 @@ export class ExampleMissing {
   host: { class: 'contents' },
   template: `
     @if (example.found(); as found) {
-      <div docsComponentPreviewTabs [align]="align()" [chromeless]="chromeless()" [code]="hideCode() ? null : found.code" [label]="label()">
+      <div docsComponentPreviewTabs [align]="align()" [chromeless]="chromeless()" [code]="hideCode() ? null : found.code" [direction]="direction()" [label]="label()">
         <ng-container *ngComponentOutlet="found.component" />
       </div>
     } @else if (example.missing()) {
@@ -60,6 +60,7 @@ export class ExampleMissing {
 export class ComponentPreview {
   readonly align = input<PreviewAlign>('center');
   readonly chromeless = input(false, { transform: booleanAttribute });
+  readonly direction = input<Direction>('ltr');
   readonly hideCode = input(false, { transform: booleanAttribute });
   /**
    * The words that tell this preview's controls from every other control of the page, such as "preview 2".

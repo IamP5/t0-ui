@@ -50,6 +50,8 @@ export interface PreviewNode {
   readonly name: string;
   readonly align: 'center' | 'start' | 'end';
   readonly hideCode: boolean;
+  /** `rtl` draws the frame's language bar, and the example follows the chosen language. */
+  readonly direction: 'ltr' | 'rtl';
   /** What the frame's controls act on, in words no other preview of the page uses, such as `preview 2`. */
   readonly label: string;
 }
@@ -59,7 +61,8 @@ export const PACKAGE_MANAGERS = ['pnpm', 'npm', 'yarn', 'bun'] as const;
 export type PackageManager = (typeof PACKAGE_MANAGERS)[number];
 
 /**
- * Code as every code component takes it. scripts/gen-docs.ts highlights it at build time, and
+ * Code as every code component takes it. scripts/gen-docs.ts highlights it at build time, scripts/gen-examples.ts
+ * does the same for the source of each demo, and
  * `plainCode` in docs/code/plain-code.ts makes the same shape, with no colors, from text a page builds at run time.
  */
 export interface HighlightedCode {

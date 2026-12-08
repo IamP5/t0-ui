@@ -136,7 +136,7 @@ You can put `t0Button` on an `<a>` element to make a link look like a button.
 
 To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
-::preview name="button-rtl"
+::preview name="button-rtl" direction="rtl"
 
 ## API Reference
 
