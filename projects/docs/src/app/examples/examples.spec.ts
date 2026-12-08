@@ -83,12 +83,12 @@ describe('/components/:name', () => {
   });
 
   it('shows the lab in a frame of its own under the demo, with no code', async () => {
-    // The toggle has a demo and no page file. A component with a file, such as the button, is a docs page.
-    const harness = await RouterTestingHarness.create('/components/toggle');
+    // The slider has a demo and no page file. A component with a file, such as the button, is a docs page.
+    const harness = await RouterTestingHarness.create('/components/slider');
     await harness.fixture.whenStable();
 
     const lab = await screen.findByRole('region', { name: 'Every variant' });
-    const frame = within(lab).getByRole('button', { name: 'Locked on' }).closest<HTMLElement>('[data-slot="component-preview"]')!;
+    const frame = within(lab).getByRole('slider', { name: 'Brightness' }).closest<HTMLElement>('[data-slot="component-preview"]')!;
     expect(lab.contains(frame)).toBe(true);
     expect(frame.querySelector('[data-slot="code"]')).toBeNull();
     expect(document.querySelectorAll('[data-slot="component-preview"]')).toHaveLength(2);
