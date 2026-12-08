@@ -6,9 +6,10 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { run } from '../verification/class-tokens/check';
+import { run, type Sheets } from '../verification/class-tokens/check';
 import { extract, type Read } from '../verification/class-tokens/extract';
-import { docsSheet, registrySheet, type Sheet } from '../verification/class-tokens/stylesheet';
+import { themeRuled } from '../verification/class-tokens/preview-themes';
+import { docsSheet, registrySheet } from '../verification/class-tokens/stylesheet';
 import { IMPORT_BREAKS, INPUT, INPUT_GROUP, LIB, TABLE, withImport, withInputChanged, withRowMoved } from './class-imports.fixture';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -229,9 +230,9 @@ describe('an imported name that is not followed', () => {
 // ---- K2 on this repo ---------------------------------------------------------------------
 
 describe('K2 on this repo, through an import', () => {
-  let sheets: { registry: Sheet; docs: Sheet };
+  let sheets: Sheets;
   beforeAll(async () => {
-    sheets = { registry: await registrySheet(ROOT), docs: await docsSheet(ROOT) };
+    sheets = { registry: await registrySheet(ROOT), docs: await docsSheet(ROOT), themes: themeRuled(ROOT) };
   });
   const LIST = 'p-12 rounded-none gap-9';
   const TYPO = 'p-12 rounded-nonee gap-9';
@@ -301,5 +302,32 @@ describe('K2 on this repo, through an import', () => {
       return real.startsWith(`${ROOT}/`) && !real.startsWith(`${ROOT}/node_modules/`);
     });
     expect(inside).toEqual([]);
+  });
+});
+
+describe('K2 on a theme class of a preview', () => {
+  const MARKUP = 'projects/docs/src/app/docs/generated/tailwind/markup.html';
+  const PAGE = 'projects/docs/src/app/pages/themed.ts';
+  let sheets: Sheets;
+  beforeAll(async () => {
+    sheets = { registry: await registrySheet(ROOT), docs: await docsSheet(ROOT), themes: themeRuled(ROOT) };
+  });
+  const dead = (file: string, text: string) => run([file], sheets, [], (path) => (path === file ? text : disk(path))).dead.map((entry) => entry.token);
+
+  it('passes a class that the stylesheet a themed frame loads has a rule for, where a previewClass is written', () => {
+    expect(sheets.docs.kind('theme-blue')).toBeUndefined();
+    expect(dead(MARKUP, '<i class="h-auto theme-blue p-4">\n')).toEqual([]);
+  });
+
+  it('reports a made-up theme, a theme that only styles a .theme-container under it, and a broken name', () => {
+    expect(dead(MARKUP, '<i class="h-auto theme-nope theme-green zz-theme-blue">\n')).toEqual(['theme-nope', 'theme-green', 'zz-theme-blue']);
+  });
+
+  it('reports the same class in a file that is not a previewClass, where no frame loads that stylesheet', () => {
+    expect(dead(PAGE, "export const classes = cn('h-auto theme-blue');")).toEqual(['theme-blue']);
+  });
+
+  it('reports every theme class when that stylesheet has no rule for it', () => {
+    expect(run([MARKUP], { ...sheets, themes: new Set() }, [], (path) => (path === MARKUP ? '<i class="theme-blue">\n' : disk(path))).dead.map((entry) => entry.token)).toEqual(['theme-blue']);
   });
 });

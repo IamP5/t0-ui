@@ -17,6 +17,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { extract, ownerOf, type Extracted, type Read, type Token, type Via } from './extract';
 import type { Allow, AllowFile, Mutation, NotClasses, Unfollowed } from './model';
+import { styledByTheme, themeRuled } from './preview-themes';
 import { docsSheet, registrySheet, sheetFor, type Sheet } from './stylesheet';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -54,9 +55,11 @@ export interface Result {
   readonly problems: readonly string[];
 }
 
-interface Sheets {
+export interface Sheets {
   readonly registry: Sheet;
   readonly docs: Sheet;
+  /** The classes the stylesheet of ThemeClasses styles on a preview frame: `themeRuled` of preview-themes.ts. */
+  readonly themes: ReadonlySet<string>;
 }
 
 const fromDisk: Read = (path) => {
@@ -72,6 +75,13 @@ const fromDisk: Read = (path) => {
  * as a loose class list that no class position reaches, and the place to fix a token is the markdown, not them.
  */
 const GENERATED_DOCS = 'projects/docs/src/app/docs/generated/';
+
+/** Every `previewClass` is written here and nowhere else the check reads, so a theme class is styled only in this file. */
+const PREVIEW_CLASSES = `${GENERATED_DOCS}tailwind/markup.html`;
+
+/** What styles a token in a file: the stylesheet of the file, or for a theme class of a preview the one its frame loads. */
+const kindOf = (sheets: Sheets, token: string, file: string): ReturnType<Sheet['kind']> | 'theme' =>
+  sheets[sheetFor(file)].kind(token) ?? (file === PREVIEW_CLASSES && styledByTheme(token, sheets.themes) ? 'theme' : undefined);
 
 const isSource = (path: string) =>
   (path.endsWith('.ts') &&
@@ -178,7 +188,7 @@ export function run(files: readonly string[], sheets: Sheets, allowFiles: readon
   const reached = new Set(read1.flatMap((found) => found.reached));
   const place = (token: Token) => `${token.file}:${token.start >= 0 ? token.start : `${token.line}:${token.token}`}`;
   const missed = new Set<string>();
-  const compiles = (token: Token, file: string) => sheets[sheetFor(file)].kind(token.token) !== undefined;
+  const compiles = (token: Token, file: string) => kindOf(sheets, token.token, file) !== undefined;
 
   for (const found of read1) {
     for (const token of found.tokens) {
@@ -232,7 +242,7 @@ const reachedBy = (via: Via | undefined) => (via ? `, which ${via.file}:${via.li
 function report(result: Result, label: string, sheets: Sheets, listTokens: boolean): number {
   if (listTokens) {
     for (const token of result.tokens) {
-      const kind = sheets[sheetFor(token.file)].kind(token.token) ?? 'DEAD';
+      const kind = kindOf(sheets, token.token, token.file) ?? 'DEAD';
       console.log(`  ${kind.padEnd(8)} ${token.file}:${token.line}  ${token.token}  (${token.where}${reachedBy(token.via)})`);
     }
     console.log('');
@@ -246,11 +256,13 @@ function report(result: Result, label: string, sheets: Sheets, listTokens: boole
     console.log(`DEAD (${result.dead.length}): these class tokens compile to no CSS.`);
     for (const dead of result.dead) {
       console.log(`  ${dead.file}:${dead.line}  ${dead.token}`);
-      console.log(`    in ${dead.where}${reachedBy(dead.via)}, under ${sheets[sheetFor(dead.via && sheets[sheetFor(dead.file)].kind(dead.token) !== undefined ? dead.via.file : dead.file)].describe}`);
+      console.log(`    in ${dead.where}${reachedBy(dead.via)}, under ${sheets[sheetFor(dead.via && kindOf(sheets, dead.token, dead.file) !== undefined ? dead.via.file : dead.file)].describe}`);
     }
     console.log('');
   }
   const used = [...new Set(result.files.map(sheetFor))].map((kind) => sheets[kind].describe);
+  const themed = new Set(result.tokens.filter((token) => kindOf(sheets, token.token, token.file) === 'theme').map((token) => token.token));
+  if (themed.size > 0) used.push(`the stylesheet of ThemeClasses for ${[...themed].sort().join(', ')}, which a preview frame loads`);
   const count = `${result.distinct} class tokens in ${result.positions} class positions of ${result.files.length} files (${label})`;
   if (result.outcome === 'PASS') {
     console.log(`PASS: ${count} all compile under ${used.join(' and ')}.`);
@@ -409,7 +421,7 @@ async function main(): Promise<number> {
     label = `every component and ${LIB_DIR}`;
   }
 
-  const sheets: Sheets = { registry: await registrySheet(ROOT), docs: await docsSheet(ROOT) };
+  const sheets: Sheets = { registry: await registrySheet(ROOT), docs: await docsSheet(ROOT), themes: themeRuled(ROOT) };
   const allowFiles = await loadAllowFiles();
   if (flags.has('--prove')) return prove(files, label, sheets, allowFiles);
   return report(run(files, sheets, allowFiles), label, sheets, flags.has('--tokens'));
