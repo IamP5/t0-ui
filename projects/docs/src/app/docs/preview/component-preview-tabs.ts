@@ -7,6 +7,7 @@ import { override } from '@/lib/utils';
 import { CodeFigure } from '../code/code-figure';
 import type { HighlightedCode } from '../content/types';
 import { LANGUAGES, PreviewLanguage, type Direction } from './language';
+import { namesTheme } from './names-theme';
 
 export type PreviewAlign = 'center' | 'start' | 'end';
 
@@ -94,7 +95,7 @@ export class ComponentPreviewTabs {
   protected readonly languageBar = computed(() => (this.#languageBar.hasValue() ? this.#languageBar.value() : null));
   // The theme rules load with the first frame that names a theme, so no other page pays for them.
   readonly #themeClasses = resource({
-    params: () => /(^|\s)theme-/.test(clsx(this.previewClass())),
+    params: () => namesTheme(clsx(this.previewClass())),
     loader: async ({ params: themed }) => (themed ? (await import('./theme-classes')).ThemeClasses : null),
   });
   protected readonly themeClasses = computed(() => (this.#themeClasses.hasValue() ? this.#themeClasses.value() : null));
