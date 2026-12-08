@@ -1,5 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Announcement } from '../site/announcement';
 import { HeroButton } from '../site/hero-button';
 import { PageActions, PageHeader, PageHeaderDescription, PageHeaderHeading } from '../site/page-header';
 
@@ -50,10 +51,11 @@ const HEROES: Readonly<Record<string, SectionHero>> = {
 // What a routed page shows until its own unit builds it: the hero every upstream section page opens with.
 @Component({
   selector: 'docs-page-frame',
-  imports: [HeroButton, PageActions, PageHeader, PageHeaderDescription, PageHeaderHeading, RouterLink],
+  imports: [Announcement, HeroButton, PageActions, PageHeader, PageHeaderDescription, PageHeaderHeading, RouterLink],
   host: { class: 'flex flex-1 flex-col' },
   template: `
     <section sitePageHeader>
+      <site-announcement />
       <h1 sitePageHeaderHeading [class]="hero?.wideHeading ? 'max-w-4xl' : ''">{{ heading() }}</h1>
       <p sitePageHeaderDescription>{{ description() }}</p>
       @if (hero; as hero) {
