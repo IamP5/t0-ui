@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, ViewEncapsulation, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { PopupLazy } from '@/lib/popup';
 import {
   Select,
@@ -10,17 +10,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select/select';
+import { ThemeClasses } from '../../docs/preview/theme-classes';
 import { THEMES, themeClass, type ActiveTheme, type ThemeName } from './themes';
 
 // Upstream's ActiveThemeProvider keeps theme-<name> on <body> for the whole site. Here it stays
-// while the examples page is shown, and theme-classes.css loads with this component only.
+// while the examples page is shown, and ThemeClasses holds the rules of theme-classes.css.
 @Component({
   selector: 'docs-theme-selector',
-  imports: [PopupLazy, Select, SelectContent, SelectGroup, SelectGroupLabel, SelectItem, SelectTrigger, SelectValue],
-  encapsulation: ViewEncapsulation.None,
-  styleUrl: '../../../theme-classes.css',
+  imports: [PopupLazy, Select, SelectContent, SelectGroup, SelectGroupLabel, SelectItem, SelectTrigger, SelectValue, ThemeClasses],
   host: { class: 'flex items-center gap-2' },
   template: `
+    <docs-theme-classes />
     <ng-container t0Select [items]="items" [value]="value()" (valueChange)="pick($event)">
       <button t0SelectTrigger aria-label="Theme" class="w-36"><span t0SelectValue placeholder="Select a theme"></span></button>
       <div t0SelectContent>

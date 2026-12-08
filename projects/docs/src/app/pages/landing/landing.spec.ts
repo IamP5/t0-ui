@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
-import { ThemeSelector } from '../examples/theme-selector';
+import { ThemeClasses } from '../../docs/preview/theme-classes';
 import { CardsDemo } from './cards-demo';
 
 // jsdom applies no stylesheet and answers no media query, so these read the responsive class
@@ -146,7 +146,7 @@ describe('the neutral theme of the landing', () => {
   it.each(['.theme-neutral', '.dark .theme-neutral'])('carries the %s rule of theme-classes.css unchanged', (selector) => {
     const landing = rule(stylesOf(CardsDemo), selector);
     expect(landing['--chart-2']).toBeDefined();
-    expect(landing).toEqual(rule(stylesOf(ThemeSelector), selector));
+    expect(landing).toEqual(rule(stylesOf(ThemeClasses), selector));
   });
 });
 
