@@ -167,8 +167,9 @@ export class DrawerContent {
   protected readonly swipeAxis = computed(() =>
     this.swipeDirection() === 'down' || this.swipeDirection() === 'up' ? 'y' : 'x',
   );
+  // ui-sdk renders a nested drawer inside its parent, so the fade names this wrapper's own popup.
   protected readonly innerClasses =
-    'flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-motion-slow ease-motion-decelerate select-text group-data-dragging/drawer-popup:select-none group-data-nested-open/drawer-popup:opacity-0';
+    'flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-motion-slow ease-motion-decelerate select-text group-data-dragging/drawer-popup:select-none [[data-nested-open]>&]:opacity-0';
   protected readonly classes = computed(() =>
     override(
       'group/drawer-popup flex min-h-0 flex-col bg-popover text-sm text-popover-foreground outline-none data-nested-open:overflow-hidden data-nested-open:brightness-95 data-[swipe-axis=x]:h-full data-[swipe-axis=x]:w-3/4 data-[swipe-axis=x]:flex-row data-[swipe-axis=x]:sm:max-w-sm data-[swipe-axis=y]:max-h-[calc(100dvh-6rem)] data-[swipe-axis=y]:w-full data-[swipe-direction=down]:rounded-t-xl data-[swipe-direction=down]:border-t data-[swipe-direction=left]:rounded-e-xl data-[swipe-direction=left]:border-e data-[swipe-direction=right]:rounded-s-xl data-[swipe-direction=right]:border-s data-[swipe-direction=up]:rounded-b-xl data-[swipe-direction=up]:border-b',

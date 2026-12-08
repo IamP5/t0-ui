@@ -23,6 +23,16 @@
         "ease-motion-decelerate"
       ],
       "reason": "A component writes no duration or easing of its own. The motion tokens give the same 300 milliseconds and a decelerating curve, and they follow `--motion-speed` and the motion level."
+    },
+    {
+      "part": "DrawerContent",
+      "shadcn": [
+        "group-data-nested-open/drawer-popup:opacity-0"
+      ],
+      "t0": [
+        "[[data-nested-open]>&]:opacity-0"
+      ],
+      "reason": "ui-sdk renders a nested drawer inside its parent's popup, so a group variant also matches the parent from inside the nested drawer and fades the nested drawer's own content to nothing. The fade names the wrapper's own popup, its parent element, instead: the parent's content still fades and the nested drawer's stays visible."
     }
   ]
 }

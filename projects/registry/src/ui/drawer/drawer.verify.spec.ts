@@ -17,7 +17,7 @@
 //   handle is asked, so the handle's Enter, Space, arrows, Home and End have nowhere to go here.
 //   They are steps below all the same: the model says they change nothing and never close the drawer.
 // - The scroll-snap driver, the on-screen keyboard, `modalAbove`, `modal` other than `true`,
-//   nested drawers, a controlled `open`, typing, scroll lock, and the backdrop really covering the
+//   nested drawers beyond the fade of their content, a controlled `open`, typing, scroll lock, and the backdrop really covering the
 //   page (the trigger is clicked only while the drawer is closed).
 import {
   DrawerClose as DrawerClosePrimitive,
@@ -27,8 +27,10 @@ import { Button, buttonVariants, type ButtonSize, type ButtonVariant } from '@/c
 import { override } from '@/lib/utils';
 import { click, clickOutside, explore, press, type Model } from '../../../testing/explore';
 import { COMMON, isHidden, type Invariant } from '../../../testing/invariants';
-import { attrs, forkPart, mount, swap, withHost, withoutHostDirective, withTemplate } from '../../../testing/mount';
-import { catches, holds } from '../../../testing/rule';
+import userEvent from '@testing-library/user-event';
+import { compile } from 'tailwindcss';
+import { attrs, forkMounts, forkPart, mount, swap, withHost, withoutHostDirective, withTemplate } from '../../../testing/mount';
+import { catches, holds, type RuleResult } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import {
   Drawer,
@@ -117,7 +119,7 @@ const contentParts = ({ side = 'bottom', showSwipeHandle = false, snapPoints, us
       part: 'DrawerContent inner wrapper',
       selector: '[data-slot="drawer-content"]:not([role])',
       slot: 'drawer-content',
-      classes: ['flex-1', 'overflow-hidden', 'group-data-nested-open/drawer-popup:opacity-0'],
+      classes: ['flex-1', 'overflow-hidden', '[[data-nested-open]>&]:opacity-0'],
     },
     {
       part: 'DrawerContent swipe handle',
@@ -391,9 +393,76 @@ const exploration = (parts: readonly unknown[]) => ({
   invariants: [...COMMON, openDrawerIsNamed, handleControlsTheDrawer],
 });
 
+// K4 property: with a nested drawer open, the parent's content fades out and the nested drawer's
+// content stays fully visible. Harm: the nested drawer opens blank. ui-sdk renders a nested drawer
+// inside its parent's popup, so a fade written as a group variant reaches into the nested drawer.
+// jsdom has no stylesheet, so the check compiles the wrapper's own class tokens with Tailwind and
+// reads the opacity the browser would compute from them.
+const nestedFixture = `
+  <ng-container t0Drawer>
+    <button t0DrawerTrigger>Open parent</button>
+    <div t0DrawerContent>
+      <h2 t0DrawerTitle>Parent</h2>
+      <ng-container t0Drawer>
+        <button t0DrawerTrigger>Open nested</button>
+        <div t0DrawerContent><h2 t0DrawerTitle>Nested</h2></div>
+      </ng-container>
+    </div>
+  </ng-container>`;
+
+const nestedFade = async (parts: readonly unknown[]): Promise<RuleResult> => {
+  const forks = forkMounts.count;
+  const { fixture } = await mount(nestedFixture, parts);
+  const user = userEvent.setup();
+  for (const name of ['Open parent', 'Open nested']) {
+    await user.click([...document.body.querySelectorAll('button')].find((button) => button.textContent?.trim() === name)!);
+    await fixture.whenStable();
+  }
+  const dialogs = [...document.body.querySelectorAll('[data-slot="drawer-content"][role="dialog"]')];
+  const wrapperOf = (dialog: Element) => [...dialog.children].find((child) => child.matches('[data-slot="drawer-content"]:not([role])'))!;
+  const tokens = [...new Set(dialogs.flatMap((dialog) => [...wrapperOf(dialog).classList]))];
+  const style = document.createElement('style');
+  style.textContent = (await compile('@tailwind utilities;')).build(tokens);
+  document.head.append(style);
+  const opacityOf = (title: string) => {
+    const dialog = dialogs.find((element) => element.querySelector('[data-slot="drawer-title"]')?.textContent?.trim() === title)!;
+    return Number(getComputedStyle(wrapperOf(dialog)).opacity || 1);
+  };
+  const failures: string[] = [];
+  if (dialogs.length !== 2) failures.push(`${dialogs.length} drawers are open, expected the parent and the nested one`);
+  else {
+    if (!dialogs[0]!.hasAttribute('data-nested-open')) failures.push('the parent drawer has no data-nested-open while the nested one is open');
+    if (opacityOf('Parent') !== 0) failures.push(`the parent drawer's content has opacity ${opacityOf('Parent')} under the open nested drawer, expected 0`);
+    if (opacityOf('Nested') !== 1) failures.push(`the nested drawer's content has opacity ${opacityOf('Nested')}, expected 1`);
+  }
+  style.remove();
+  return {
+    kind: 'K4',
+    component: 'drawer',
+    failures,
+    summary: 'a parent drawer with a nested drawer open: the parent content fades to 0 and the nested content stays at 1, in jsdom with the wrapper tokens compiled by Tailwind',
+    complete: true,
+    forked: forkMounts.count > forks,
+  };
+};
+
 describe('Drawer rules: K4', () => {
   it('K4: every reachable state agrees with the model and keeps the focus and ARIA invariants', async ({ task }) => {
     holds(task, await explore(exploration(imports)));
+  });
+
+  it('K4: an open nested drawer fades its parent and keeps its own content visible', async ({ task }) => {
+    holds(task, await nestedFade(imports));
+  });
+
+  it('catches a broken fade: a DrawerContent whose content fades whenever any drawer around it has one open above', async ({ task }) => {
+    const Broken = forkPart(
+      DrawerContent,
+      withTemplate((template) =>
+        template.replace('[class]="innerClasses"', 'class="flex-1 group-data-nested-open/drawer-popup:opacity-0"'),
+      ),
+    );
+    catches(task, await nestedFade(swap(imports, DrawerContent, Broken)), /nested drawer's content has opacity 0, expected 1/);
   });
 
   it('catches a broken close: a DrawerClose that does not compose the ui-sdk DrawerClose', async ({ task }) => {
