@@ -120,27 +120,68 @@ function sharedLength(painted: readonly [number, number], measured: readonly [nu
 }
 
 /**
+ * The rows of the upstream painted box that `region.upstreamOnlyRows` takes out, as [top, bottom)
+ * pairs from the top of the box, in order.
+ */
+function upstreamOnlyBands(region: Region, dom: DomCapture, rect: Rect, painted: Rect): Array<readonly [number, number]> {
+  const bands: Array<readonly [number, number]> = [];
+  for (const row of region.upstreamOnlyRows ?? []) {
+    const rects = dom.masks[row.mask] ?? [];
+    const at = rects.findIndex((mask) => Math.abs(mask.y - rect.y - row.top) < 0.5);
+    const next = rects[at + 1];
+    if (at < 0 || !next || next.y <= rects[at]!.y) continue;
+    bands.push([Math.round(rects[at]!.y) - painted.y, Math.round(next.y) - painted.y]);
+  }
+  return bands.sort((a, b) => a[0] - b[0]);
+}
+
+/** `image` without the rows of `bands`. */
+function withoutRows(image: Image, bands: ReadonlyArray<readonly [number, number]>): Image {
+  const kept = [...Array(image.height).keys()].filter((y) => !bands.some(([top, bottom]) => y >= top && y < bottom));
+  const data = Buffer.alloc(kept.length * image.width * 4);
+  kept.forEach((y, i) => image.data.copy(data, i * image.width * 4, y * image.width * 4, (y + 1) * image.width * 4));
+  return { width: image.width, height: kept.length, data };
+}
+
+/** `mask` where it lands once the rows of `bands` are gone, or null when it lay inside them. */
+function liftMask(mask: Rect, bands: ReadonlyArray<readonly [number, number]>): Rect | null {
+  const removedAbove = (y: number) => bands.reduce((sum, [top, bottom]) => sum + Math.max(0, Math.min(y, bottom) - top), 0);
+  const top = mask.y - removedAbove(mask.y);
+  const bottom = mask.y + mask.height - removedAbove(mask.y + mask.height);
+  return bottom > top ? { ...mask, y: top, height: bottom - top } : null;
+}
+
+/**
  * The pixels of one region on both sides, and the masks over them. Each side is cut down from its
  * crop to the box its element paints, so a region at a fractional position is the same size as it
- * is at a whole one, and the two are compared from the same corner.
+ * is at a whole one, and the two are compared from the same corner. Rows only upstream draws are
+ * taken out of the upstream image, and the local image loses as many rows at its bottom: the region
+ * is a window of fixed height, and those rows show what upstream draws below its own bottom edge.
  */
-function regionImages(baseline: Capture, local: Capture, name: string, maxHeight: number): { a: Image; b: Image; masks: Rect[] } {
+function regionImages(baseline: Capture, local: Capture, name: string, region: Region, maxHeight: number): { a: Image; b: Image; masks: Rect[] } {
   const side = (capture: Capture) => {
     const rect = capture.dom.regions[name]!.rect!;
     const crop = cropBox(rect, capture.dom.page, maxHeight)!;
     const painted = paintedBox(rect, capture.dom.page, maxHeight)!;
     const image = cut(PNG.sync.read(capture.crops[name]!), shift(painted, crop));
-    return { rect, image, masks: allMasks(capture.dom).map((mask) => shift(mask, painted)) };
+    return { rect, painted, image, masks: allMasks(capture.dom).map((mask) => shift(mask, painted)) };
   };
   const up = side(baseline);
   const here = side(local);
-  const [upWidth, hereWidth] = sharedLength([up.image.width, here.image.width], [up.rect.width, here.rect.width]);
+  const bands = upstreamOnlyBands(region, baseline.dom, up.rect, up.painted);
+  const removed = bands.reduce((sum, [top, bottom]) => sum + bottom - top, 0);
+  const upImage = withoutRows(up.image, bands);
+  const upMasks = up.masks.map((mask) => liftMask(mask, bands)).filter((mask): mask is Rect => mask !== null);
+  const [upWidth, hereWidth] = sharedLength([upImage.width, here.image.width], [up.rect.width, here.rect.width]);
   // Past the cap nothing is compared, so a region taller than the cap measures the cap.
-  const [upHeight, hereHeight] = sharedLength([up.image.height, here.image.height], [Math.min(up.rect.height, maxHeight), Math.min(here.rect.height, maxHeight)]);
+  const [upHeight, hereHeight] = sharedLength(
+    [upImage.height, here.image.height - removed],
+    [Math.min(up.rect.height, maxHeight) - removed, Math.min(here.rect.height, maxHeight) - removed],
+  );
   return {
-    a: cut(up.image, { x: 0, y: 0, width: upWidth, height: upHeight }),
+    a: cut(upImage, { x: 0, y: 0, width: upWidth, height: upHeight }),
     b: cut(here.image, { x: 0, y: 0, width: hereWidth, height: hereHeight }),
-    masks: [...up.masks, ...here.masks],
+    masks: [...upMasks, ...here.masks],
   };
 }
 
@@ -193,7 +234,7 @@ export function judgeRegion(config: Config, name: string, baseline: Capture, loc
     if (!a) failures.push(`the baseline holds no image of ${name} for this shot`);
     else if (!b) failures.push(`${name} has no pixels to capture locally`);
     else {
-      const images = regionImages(baseline, local, name, config.thresholds.regionCropMaxHeight);
+      const images = regionImages(baseline, local, name, region, config.thresholds.regionCropMaxHeight);
       pixels = compareImages(images.a, images.b, images.masks, config.thresholds);
       if (!pixels.pass) failures.push(`${name} pixels: ${pixels.reason}`);
     }

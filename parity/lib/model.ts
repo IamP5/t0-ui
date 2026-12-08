@@ -33,6 +33,21 @@ export interface Region {
   readonly rect: readonly RectField[];
   /** Whether the region's own image is compared. False for `tokens`, and for a box whose content differs on purpose. */
   readonly pixels: boolean;
+  /** Rows upstream draws in this region that the local page does not have. Only the pixel comparison reads it. */
+  readonly upstreamOnlyRows?: readonly UpstreamOnlyRow[];
+  readonly why: string;
+}
+
+/**
+ * A row of a region that only upstream draws, found in the baseline by a rect its mask recorded: the
+ * rect whose top is `top` px below the region's top. Before the region's pixels are compared, the
+ * upstream image loses the rows from that rect's top to the top of the next rect of the same mask,
+ * so the rows below it line up with the local page. A shot whose baseline has no such rect, such as
+ * a sidebar scrolled to its active item, is compared whole.
+ */
+export interface UpstreamOnlyRow {
+  readonly mask: string;
+  readonly top: number;
   readonly why: string;
 }
 
@@ -92,6 +107,7 @@ export const TOKENS_REGION = 'tokens';
 const ROUTE_KEYS = ['id', 'local', 'upstream', 'shots', 'regions', 'claims', 'viewportImage', 'note'];
 const CLAIM_KEYS = ['rect', 'pixels', 'why'];
 const VIEWPORT_IMAGE_KEYS = ['claimed', 'why'];
+const UPSTREAM_ONLY_ROW_KEYS = ['mask', 'top', 'why'];
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const hasWhy = (value: { readonly why?: unknown }) => typeof value.why === 'string' && value.why.trim() !== '';
@@ -119,6 +135,13 @@ export function checkConfig(config: Config, source = ROUTES_PATH): Config {
     rectFields(region.rect, `region ${name}`);
     if (typeof region.pixels !== 'boolean') fail(`region ${name} pixels is not true or false.`);
     if (name !== TOKENS_REGION && region.rect.length === 0 && !region.pixels) fail(`region ${name} claims no rect field and no pixels, so nothing of it would be judged.`);
+    for (const row of region.upstreamOnlyRows ?? []) {
+      const what = `region ${name} upstreamOnlyRows`;
+      unknownKeys(row, UPSTREAM_ONLY_ROW_KEYS, what);
+      if (!config.masks[row.mask]) fail(`${what} names the mask ${row.mask}, which is not defined.`);
+      if (typeof row.top !== 'number') fail(`${what} top is not a number.`);
+      if (!hasWhy(row)) fail(`${what} has no why.`);
+    }
   }
 
   const ids = new Set<string>();

@@ -191,6 +191,13 @@
         "height"
       ],
       "pixels": true,
+      "upstreamOnlyRows": [
+        {
+          "mask": "sidebar-items",
+          "top": 148,
+          "why": "The AI Elements row, third in the Sections group upstream. t0 has no AI Elements page and will not add one, and the operator took the row out of the parity claim on 2026-12-08 (decisions.tsv, 11:55Z). Its rect is the sidebar-items rect 148px below the sidebar's top, which the baseline holds only where the sidebar is not scrolled. The upstream image loses that row and its gap, 34px, so every row and group label below it lines up with the local sidebar and stays claimed."
+        }
+      ],
       "why": "The docs sidebar column."
     },
     "title-block": {
