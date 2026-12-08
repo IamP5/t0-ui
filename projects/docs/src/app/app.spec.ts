@@ -138,15 +138,15 @@ describe('App shell', () => {
     await open();
     const footer = screen.getByRole('contentinfo');
     expect(footer.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Built on ui-sdk in the shadcn format. The source code is available on GitHub.',
+      'An Angular port of shadcn/ui, built on ui-sdk. The source code is available on GitHub.',
     );
     expect(
       within(footer)
         .getAllByRole('link')
         .map((link) => [link.textContent, link.getAttribute('href')]),
     ).toEqual([
+      ['shadcn/ui', 'https://ui.shadcn.com'],
       ['ui-sdk', 'https://ui-sdk.dev'],
-      ['shadcn', 'https://ui.shadcn.com'],
       ['GitHub', 'https://github.com/'],
     ]);
   });

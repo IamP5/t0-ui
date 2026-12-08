@@ -13,11 +13,11 @@ import { siteConfig } from './config';
     <div class="container-wrapper px-4 xl:px-6">
       <div class="flex h-(--footer-height) items-center justify-between">
         <div class="w-full px-1 text-center text-xs leading-loose text-muted-foreground sm:text-sm">
-          Built on
-          <a t0Button variant="link" [href]="links.uiSdk" target="_blank" rel="noreferrer" [class]="link">ui-sdk</a>
-          in the
-          <a t0Button variant="link" [href]="links.shadcn" target="_blank" rel="noreferrer" [class]="link">shadcn</a>
-          format. The source code is available on
+          An Angular port of
+          <a t0Button variant="link" [href]="links.shadcn" target="_blank" rel="noreferrer" [class]="link">shadcn/ui</a>,
+          built on
+          <a t0Button variant="link" [href]="links.uiSdk" target="_blank" rel="noreferrer" [class]="link">ui-sdk</a>. The
+          source code is available on
           <a t0Button variant="link" [href]="links.github" target="_blank" rel="noreferrer" [class]="link">GitHub</a
           >.
         </div>
