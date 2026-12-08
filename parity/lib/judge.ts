@@ -3,7 +3,7 @@ import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 
 import { cropBox } from './capture';
-import type { Capture, Config, DomCapture, Rect, RegionCapture } from './model';
+import type { Capture, Config, DomCapture, Rect, Region, RegionCapture } from './model';
 
 export interface PixelVerdict {
   readonly pass: boolean;
@@ -106,8 +106,11 @@ function cropMasks(baseline: DomCapture, local: DomCapture, name: string, maxHei
   return masks;
 }
 
-export function judgeRegion(config: Config, name: string, baseline: Capture, local: Capture): RegionVerdict {
-  const region = config.regions[name]!;
+/**
+ * `region` is what the route claims of the region, from `claimOf`. Without it the region is judged
+ * as it is defined. Hidden or shown is judged whatever the claim.
+ */
+export function judgeRegion(config: Config, name: string, baseline: Capture, local: Capture, region: Region = config.regions[name]!): RegionVerdict {
   const up: RegionCapture | undefined = baseline.dom.regions[name];
   const here: RegionCapture | undefined = local.dom.regions[name];
   const failures: string[] = [];

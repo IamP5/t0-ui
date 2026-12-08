@@ -21,7 +21,7 @@ import { PNG } from 'pngjs';
 import { checkSeal } from './baseline';
 import { capture, launch, userAgent } from './lib/capture';
 import { comparePixels, judgeRegion, judgeShot, percent, type RegionVerdict } from './lib/judge';
-import { BASELINE_DIR, OUT_DIR, ROOT, loadConfig, shotFiles, shotId, shotsOf, type Capture, type Config, type Route, type Shot } from './lib/model';
+import { BASELINE_DIR, OUT_DIR, ROOT, claimLabel, claimOf, claimsViewportImage, loadConfig, shotFiles, shotId, shotsOf, type Capture, type Config, type Route, type Shot } from './lib/model';
 import { serve, type Served } from './lib/serve';
 import { readCapture } from './lib/store';
 
@@ -88,7 +88,8 @@ async function checkShot(browser: Browser, config: Config, origin: string, route
     lines.push(`    upstream ${rel(base)}`, `    local    ${rel(localPath)}`, `    diff     ${rel(diffPath)}`);
   };
 
-  if (!options.regions) {
+  if (!options.regions && !claimsViewportImage(route)) checks.push('shot not claimed');
+  else if (!options.regions) {
     const verdict = judgeShot(config, baseline, local);
     checks.push(`shot ${percent(verdict.ratio)}${verdict.pass ? '' : ' FAIL'}`);
     if (!verdict.pass) {
@@ -97,8 +98,9 @@ async function checkShot(browser: Browser, config: Config, origin: string, route
     }
   }
   for (const name of regions) {
-    const verdict: RegionVerdict = judgeRegion(config, name, baseline, local);
-    checks.push(`${name}${verdict.pass ? '' : ' FAIL'}`);
+    const claim = claimOf(config, route, name);
+    const verdict: RegionVerdict = judgeRegion(config, name, baseline, local, claim);
+    checks.push(`${claimLabel(name, claim)}${verdict.pass ? '' : ' FAIL'}`);
     if (verdict.pass) continue;
     for (const failure of verdict.failures) lines.push(`  ${failure}`);
     for (const hint of verdict.hints.slice(0, 12)) lines.push(`    hint: ${hint}`);
@@ -267,7 +269,7 @@ async function selfTest(config: Config, route: Route, baselineDir: string, build
   }
   const self = judgeShot(config, baseline, baseline);
   expect(self.pass && self.diffPixels === 0, 'an image against itself passes', `${self.diffPixels} pixels differ`);
-  const regionsSelf = route.regions.map((name) => judgeRegion(config, name, baseline, baseline));
+  const regionsSelf = route.regions.map((name) => judgeRegion(config, name, baseline, baseline, claimOf(config, route, name)));
   expect(regionsSelf.every((verdict) => verdict.pass), `every region of the baseline against itself passes (${route.regions.join(', ')})`);
 
   const { width, height } = PNG.sync.read(baseline.shot);
