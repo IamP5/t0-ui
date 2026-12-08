@@ -24,7 +24,7 @@ import { Menu, MenuContent, MenuGroup, MenuItem, MenuSeparator, MenuTrigger } fr
   ],
   template: `
     <ng-container t0Menu>
-      <button t0MenuTrigger variant="ghost" size="icon" class="rounded-full" aria-label="Open account menu">
+      <button t0MenuTrigger variant="ghost" size="icon" class="rounded-full border-0" aria-label="Open account menu">
         <span t0Avatar>
           <img t0AvatarImage src="https://github.com/shadcn.png" alt="shadcn" />
           <span t0AvatarFallback>LR</span>
