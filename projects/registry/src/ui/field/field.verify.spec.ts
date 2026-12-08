@@ -93,7 +93,7 @@ const fieldParts = ({ orientation = 'vertical', invalid, disabled, userClass }: 
       selector: '[data-slot="field-description"]',
       slot: 'field-description',
       attributes: state,
-      classes: ['text-left', 'text-sm', 'leading-normal', 'font-normal', 'text-muted-foreground', 'last:mt-0', 'nth-last-2:-mt-1', ...user],
+      classes: ['text-start', 'text-sm', 'leading-normal', 'font-normal', 'text-muted-foreground', 'last:mt-0', 'nth-last-2:-mt-1', ...user],
     },
     {
       part: 'FieldError',

@@ -88,7 +88,7 @@ const ICONS: Readonly<Record<ToastType, string | null>> = {
 };
 const REGION = '[data-slot="toast-region"]';
 const TOAST = '[data-slot="toast"]';
-const REGION_CLASSES = ['pointer-events-none', 'fixed', 'inset-x-4', 'bottom-4', 'z-50', 'bg-transparent', 'sm:right-4', 'sm:w-full'];
+const REGION_CLASSES = ['pointer-events-none', 'fixed', 'inset-x-4', 'bottom-4', 'z-50', 'bg-transparent', 'sm:end-4', 'sm:w-full'];
 const TOAST_CLASSES = ['group/toast', 'pointer-events-auto', 'absolute', 'bg-popover', 'text-popover-foreground', 'shadow-lg', 'h-(--height)', 'data-swiping:transition-none'];
 const CONTENT_CLASSES = ['flex', 'h-full', 'items-center', 'gap-3', 'overflow-hidden', 'group-not-data-front/toast:opacity-0', 'group-data-expanded/toast:opacity-100'];
 const closeClasses = (userClass?: string) =>

@@ -19,7 +19,7 @@
         "absolute",
         "select-none",
         "top-1/2",
-        "right-2.5",
+        "end-2.5",
         "size-4",
         "-translate-y-1/2",
         "text-muted-foreground"
@@ -39,7 +39,7 @@
         "absolute",
         "select-none",
         "top-1/2",
-        "right-2.5",
+        "end-2.5",
         "size-4",
         "-translate-y-1/2",
         "text-muted-foreground"

@@ -29,7 +29,7 @@ describe('Bubble', () => {
     expect(reactions).toHaveAttribute('data-slot', 'bubble-reactions');
     expect(reactions).toHaveAttribute('data-side', 'bottom');
     expect(reactions).toHaveAttribute('data-align', 'end');
-    expect(reactions).toHaveClass('bottom-0', 'right-3');
+    expect(reactions).toHaveClass('bottom-0', 'end-3');
   });
 
   it('writes the variant and the side a bubble is given, and the classes that color its content', async () => {
@@ -49,9 +49,9 @@ describe('Bubble', () => {
     const reactions = screen.getByTestId('reactions');
     expect(reactions).toHaveAttribute('data-side', 'top');
     expect(reactions).toHaveAttribute('data-align', 'start');
-    expect(reactions).toHaveClass('top-0', 'left-3');
+    expect(reactions).toHaveClass('top-0', 'start-3');
     expect(reactions).not.toHaveClass('bottom-0');
-    expect(reactions).not.toHaveClass('right-3');
+    expect(reactions).not.toHaveClass('end-3');
   });
 
   it('keeps the element the content is written on', async () => {
@@ -92,7 +92,7 @@ describe('Bubble', () => {
     expect(button).toHaveClass(
       'group-data-[variant=tinted]/bubble:data-[slot=button]:text-foreground',
       'group-data-[variant=tinted]/bubble:data-[slot=button]:bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)]',
-      '[button]:text-left',
+      '[button]:text-start',
     );
 
     const reply = screen.getByRole('status', { name: 'Reply' });

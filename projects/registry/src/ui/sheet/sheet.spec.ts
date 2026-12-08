@@ -126,7 +126,7 @@ describe('Sheet', () => {
     await render(profile(), { imports });
     await user.click(screen.getByRole('button', { name: 'Edit profile' }));
     const close = screen.getByRole('button', { name: 'Close' });
-    expect(close).toHaveClass('absolute', 'top-3', 'right-3', 'size-7');
+    expect(close).toHaveClass('absolute', 'top-3', 'end-3', 'size-7');
     expect(close.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 

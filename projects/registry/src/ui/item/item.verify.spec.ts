@@ -129,7 +129,7 @@ const PLAIN = {
   ItemDescription: {
     slot: 'item-description',
     classes:
-      'line-clamp-2 text-left text-sm leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
+      'line-clamp-2 text-start text-sm leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
     replaced: ['text-sm', 'group-data-[size=xs]/item:text-xs'],
   },
   ItemActions: { slot: 'item-actions', classes: 'flex items-center gap-2', replaced: ['gap-2'] },

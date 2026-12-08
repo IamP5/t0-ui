@@ -32,8 +32,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'CommandShortcut text at 50% opacity',
     file: FILE,
-    find: "'ml-auto text-xs tracking-widest text-muted-foreground group-data-highlighted",
-    replace: "'ml-auto text-xs tracking-widest text-muted-foreground/50 group-data-highlighted",
+    find: "'ms-auto text-xs tracking-widest text-muted-foreground group-data-highlighted",
+    replace: "'ms-auto text-xs tracking-widest text-muted-foreground/50 group-data-highlighted",
     expect: 'NEW',
   },
   {

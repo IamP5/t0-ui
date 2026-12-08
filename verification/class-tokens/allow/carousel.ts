@@ -6,8 +6,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the row of slides pulls back by a margin the scale does not have',
     file: FILE,
-    find: "'flex group-data-[orientation=horizontal]/carousel:-ml-4",
-    replace: "'flex group-data-[orientation=horizontal]/carousel:-ml-gap",
+    find: "'flex group-data-[orientation=horizontal]/carousel:-ms-4",
+    replace: "'flex group-data-[orientation=horizontal]/carousel:-ms-gap",
   },
   {
     name: 'a CarouselItem names a flex basis that compiles to nothing',

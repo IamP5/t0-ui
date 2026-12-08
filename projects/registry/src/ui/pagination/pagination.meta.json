@@ -6,18 +6,5 @@
       "shadcn": "`<PaginationLink href>`, `<PaginationPrevious href>` and `<PaginationNext href>`",
       "t0": "`<a t0PaginationLink href>`, `<a t0PaginationPrevious href>` and `<a t0PaginationNext href>`. Each is a ui-sdk `Button`, so an agent can press it, and it carries `data-slot=\"button\"` where shadcn's has `data-slot=\"pagination-link\"`"
     }
-  ],
-  "classDifferences": [
-    {
-      "part": [
-        "PaginationPrevious",
-        "PaginationNext"
-      ],
-      "shadcn": [],
-      "t0": [
-        "rtl:-scale-x-100"
-      ],
-      "reason": "The same mirror of the previous and next chevrons in right to left, written as the utility. `cn-rtl-flip` is a hook that shadcn's CLI rewrites."
-    }
   ]
 }

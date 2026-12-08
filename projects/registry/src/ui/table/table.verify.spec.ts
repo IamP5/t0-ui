@@ -69,8 +69,8 @@ const BASE = {
   body: '[&_tr:last-child]:border-0',
   footer: 'border-t bg-muted/50 font-medium [&>tr]:last:border-b-0',
   row: 'border-b transition-colors duration-motion-effects ease-motion-effects hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted',
-  head: 'h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0',
-  cell: 'p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0',
+  head: 'h-10 px-2 text-start align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pe-0',
+  cell: 'p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0',
   caption: 'mt-4 text-sm text-muted-foreground',
 } as const;
 type Key = keyof typeof BASE;
@@ -83,8 +83,8 @@ const REPLACED: Record<Key, readonly string[]> = {
   body: [],
   footer: ['border-t', 'bg-muted/50'],
   row: ['border-b', 'hover:bg-muted/50', 'has-aria-expanded:bg-muted/50', 'data-[state=selected]:bg-muted'],
-  head: ['h-10', 'px-2', 'text-left', '[&:has([role=checkbox])]:pr-0'],
-  cell: ['p-2', '[&:has([role=checkbox])]:pr-0'],
+  head: ['h-10', 'px-2', 'text-start', '[&:has([role=checkbox])]:pe-0'],
+  cell: ['p-2', '[&:has([role=checkbox])]:pe-0'],
   caption: ['mt-4', 'text-sm'],
 };
 

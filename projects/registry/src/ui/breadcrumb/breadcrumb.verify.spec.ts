@@ -141,7 +141,7 @@ const parts = ({ userClass, disabled, separator }: Inputs): PartContract[] => [
   // An empty separator draws the chevron, and one with content draws only that content.
   {
     part: 'BreadcrumbSeparator chevron',
-    selector: '[t0BreadcrumbSeparator] > svg.lucide-chevron-right.rtl\\:-scale-x-100',
+    selector: '[t0BreadcrumbSeparator] > svg.lucide-chevron-right.rtl\\:rotate-180',
     count: separator === 'custom' ? 0 : 2,
   },
   { part: 'BreadcrumbSeparator content', selector: '[t0BreadcrumbSeparator] > b', count: separator === 'custom' ? 2 : 0 },
@@ -196,7 +196,7 @@ describe('Breadcrumb rules', () => {
   it('catches a broken separator: a BreadcrumbSeparator that draws its chevron beside its own content', async ({ task }) => {
     const Broken = forkPart(
       BreadcrumbSeparator,
-      withTemplate(() => `<ng-content /><svg lucideChevronRight class="rtl:-scale-x-100" />`),
+      withTemplate(() => `<ng-content /><svg lucideChevronRight class="rtl:rotate-180" />`),
     );
     catches(task, await check(swap(imports, BreadcrumbSeparator, Broken)), /separator=custom\]: 2 elements match .*expected 0/);
   });

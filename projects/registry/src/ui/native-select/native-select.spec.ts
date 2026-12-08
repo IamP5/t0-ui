@@ -164,7 +164,7 @@ describe('NativeSelect', () => {
   it('lets a user class win on each part', async () => {
     await render(
       `<div t0NativeSelectWrapper class="w-full">
-         <select t0NativeSelect aria-label="Wide" class="h-12 pl-4">
+         <select t0NativeSelect aria-label="Wide" class="h-12 ps-4">
            <optgroup t0NativeSelectOptGroup label="Open" class="bg-muted">
              <option t0NativeSelectOption value="todo" class="text-primary">Todo</option>
            </optgroup>
@@ -173,9 +173,9 @@ describe('NativeSelect', () => {
       { imports: PARTS },
     );
     const box = select('Wide');
-    expect(box).toHaveClass('h-12', 'pl-4');
+    expect(box).toHaveClass('h-12', 'ps-4');
     expect(box).not.toHaveClass('h-8');
-    expect(box).not.toHaveClass('pl-2.5');
+    expect(box).not.toHaveClass('ps-2.5');
     expect(box.parentElement).toHaveClass('w-full');
     expect(box.parentElement).not.toHaveClass('w-fit');
     expect(screen.getByRole('group', { name: 'Open' })).toHaveClass('bg-muted');

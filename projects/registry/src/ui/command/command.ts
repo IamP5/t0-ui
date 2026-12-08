@@ -179,7 +179,7 @@ export class CommandInput {
 
   protected readonly wrapperClasses = 'p-1 pb-0';
   protected readonly groupClasses =
-    'h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:pl-2!';
+    'h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:ps-2!';
   protected readonly classes = computed(() =>
     override(
       'w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50',
@@ -272,7 +272,7 @@ export class CommandSeparator {
     <ng-content />
     <svg
       lucideCheck
-      class="ml-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100"
+      class="ms-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100"
     />
   `,
 })
@@ -302,7 +302,7 @@ export class CommandShortcut {
 
   protected readonly classes = computed(() =>
     override(
-      'ml-auto text-xs tracking-widest text-muted-foreground group-data-highlighted/command-item:text-foreground group-data-selected/command-item:text-foreground',
+      'ms-auto text-xs tracking-widest text-muted-foreground group-data-highlighted/command-item:text-foreground group-data-selected/command-item:text-foreground',
       this.userClass(),
     ),
   );

@@ -12,12 +12,12 @@ const SEPARATOR_CLASSES =
 // ui-sdk renders a popup in place, as a child of the group. It has `hidden` and no `popover`
 // until its first open, so the joins skip both, or a menu trigger at the end stays square.
 export const buttonGroupVariants = cva(
-  "flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-lg [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
+  "flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-e-lg [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
   {
     variants: {
       orientation: {
         horizontal:
-          '[&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-lg! [&>[data-slot]:not([popover]):not([hidden])]:rounded-r-none [&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-r-lg! [&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-l-none [&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-l-0',
+          '[&>[data-slot]:not(:has(~[data-slot]))]:rounded-e-lg! [&>[data-slot]:not([popover]):not([hidden])]:rounded-e-none [&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg! [&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-s-none [&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-s-0',
         vertical:
           'flex-col [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-lg! [&>[data-slot]:not([popover]):not([hidden])]:rounded-b-none [&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg! [&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-t-none [&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-t-0',
       },

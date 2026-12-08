@@ -95,7 +95,7 @@ const contentParts = ({ size = 'default', userClass }: Combination<typeof conten
     part: 'AlertDialogHeader',
     selector: '[data-slot="alert-dialog-header"]',
     slot: 'alert-dialog-header',
-    classes: ['grid', 'place-items-center', 'text-center', 'sm:group-data-[size=default]/alert-dialog-content:text-left'],
+    classes: ['grid', 'place-items-center', 'text-center', 'sm:group-data-[size=default]/alert-dialog-content:text-start'],
   },
   {
     part: 'AlertDialogMedia',

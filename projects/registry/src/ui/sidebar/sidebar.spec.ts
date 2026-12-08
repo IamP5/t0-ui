@@ -234,9 +234,9 @@ describe('Sidebar', () => {
 
   it('draws a fixed panel with `collapsible="none"`', async () => {
     const user = userEvent.setup();
-    await render(page('', 'collapsible="none" class="border-r"'), { imports });
+    await render(page('', 'collapsible="none" class="border-e"'), { imports });
     expect(root()).not.toHaveAttribute('data-state');
-    expect(root()).toHaveClass('bg-sidebar', 'w-(--sidebar-width)', 'border-r');
+    expect(root()).toHaveClass('bg-sidebar', 'w-(--sidebar-width)', 'border-e');
     expect(document.querySelector('[data-slot="sidebar-container"]')).toBeNull();
     expect(root()).toContainElement(screen.getByRole('link', { name: 'Inbox' }));
     await user.click(trigger());

@@ -48,7 +48,7 @@ const GROUP =
   'flex items-center has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:ring-destructive/40 has-aria-invalid:border-destructive rounded-lg has-aria-invalid:ring-3';
 const SLOT =
   'relative flex items-center justify-center data-active:z-10 ' +
-  'dark:bg-input/30 border-input data-active:border-ring data-active:ring-ring/50 data-active:aria-invalid:ring-destructive/20 dark:data-active:aria-invalid:ring-destructive/40 aria-invalid:border-destructive data-active:aria-invalid:border-destructive size-8 border-y border-r text-sm transition-all outline-none first:rounded-l-lg first:border-l last:rounded-r-lg data-active:ring-3 ' +
+  'dark:bg-input/30 border-input data-active:border-ring data-active:ring-ring/50 data-active:aria-invalid:ring-destructive/20 dark:data-active:aria-invalid:ring-destructive/40 aria-invalid:border-destructive data-active:aria-invalid:border-destructive size-8 border-y border-e text-sm transition-all outline-none first:rounded-s-lg first:border-s last:rounded-e-lg data-active:ring-3 ' +
   'duration-motion-effects ease-motion-effects';
 const SEPARATOR = "flex items-center [&_svg:not([class*='size-'])]:size-4";
 

@@ -154,7 +154,7 @@ export class OTPInputSlot {
 
   protected readonly classes = computed(() =>
     override(
-      'relative flex size-8 items-center justify-center border-y border-r border-input text-sm transition-all duration-motion-effects ease-motion-effects outline-none first:rounded-l-lg first:border-l last:rounded-r-lg aria-invalid:border-destructive data-active:z-10 data-active:border-ring data-active:ring-3 data-active:ring-ring/50 data-active:aria-invalid:border-destructive data-active:aria-invalid:ring-destructive/20 dark:bg-input/30 dark:data-active:aria-invalid:ring-destructive/40',
+      'relative flex size-8 items-center justify-center border-y border-e border-input text-sm transition-all duration-motion-effects ease-motion-effects outline-none first:rounded-s-lg first:border-s last:rounded-e-lg aria-invalid:border-destructive data-active:z-10 data-active:border-ring data-active:ring-3 data-active:ring-ring/50 data-active:aria-invalid:border-destructive data-active:aria-invalid:ring-destructive/20 dark:bg-input/30 dark:data-active:aria-invalid:ring-destructive/40',
       this.userClass(),
     ),
   );

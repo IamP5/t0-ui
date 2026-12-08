@@ -23,7 +23,7 @@ const SHADCN = {
   track: 'relative flex w-full items-center overflow-x-hidden ' + 'bg-muted h-1 rounded-full',
   indicator: 'h-full transition-all ' + 'bg-primary',
   label: 'text-sm font-medium',
-  value: 'text-muted-foreground ml-auto text-sm tabular-nums',
+  value: 'text-muted-foreground ms-auto text-sm tabular-nums',
 } as const;
 
 const flag = (on: boolean) => (on ? '' : null);

@@ -166,8 +166,8 @@ const itemParts = ({ variant, destructive, inset, disabled, userClass }: ItemInp
       'aria-disabled': disabled ? 'true' : null,
       'data-disabled': present(disabled),
     },
-    classes: ['group/menubar-item', 'data-[variant=destructive]:text-destructive', ...(userClass ? [userClass] : ['px-1.5', 'data-inset:pl-7'])],
-    absent: userClass ? ['px-1.5', 'data-inset:pl-7'] : [],
+    classes: ['group/menubar-item', 'data-[variant=destructive]:text-destructive', ...(userClass ? [userClass] : ['px-1.5', 'data-inset:ps-7'])],
+    absent: userClass ? ['px-1.5', 'data-inset:ps-7'] : [],
   },
 ];
 
@@ -215,7 +215,7 @@ const menuParts = ({ inset, checked, profile, userClass }: MenuInputs): PartCont
     name: label,
     slot: 'menu-radio-item',
     attributes: { ...insetOf, 'aria-checked': String(profile === value) },
-    classes: ['relative', 'pr-1.5', 'pl-7', 'data-inset:pl-7', 'data-disabled:opacity-50'],
+    classes: ['relative', 'pe-1.5', 'ps-7', 'data-inset:ps-7', 'data-disabled:opacity-50'],
   });
   return [
     { part: 'Menubar', selector: BAR, role: 'menubar', name: 'Main', slot: 'menubar', attributes: { 'data-open': '' } },
@@ -243,7 +243,7 @@ const menuParts = ({ inset, checked, profile, userClass }: MenuInputs): PartCont
       selector: '[data-slot="menu-group-label"]',
       slot: 'menu-group-label',
       attributes: insetOf,
-      classes: ['text-sm', 'font-medium', 'text-muted-foreground', 'data-inset:pl-7'],
+      classes: ['text-sm', 'font-medium', 'text-muted-foreground', 'data-inset:ps-7'],
     },
     { part: 'MenubarSeparator', selector: '[data-slot="menu-separator"]', role: 'separator', slot: 'menu-separator', classes: ['bg-border', 'h-px', '-mx-1', 'my-1'] },
     {
@@ -251,7 +251,7 @@ const menuParts = ({ inset, checked, profile, userClass }: MenuInputs): PartCont
       selector: '[data-slot="menu-shortcut"]',
       slot: 'menu-shortcut',
       attributes: { 'aria-hidden': 'true' },
-      classes: ['ml-auto', 'text-muted-foreground', 'group-focus/menubar-item:text-accent-foreground'],
+      classes: ['ms-auto', 'text-muted-foreground', 'group-focus/menubar-item:text-accent-foreground'],
     },
     {
       part: 'MenubarCheckboxItem',
@@ -260,12 +260,12 @@ const menuParts = ({ inset, checked, profile, userClass }: MenuInputs): PartCont
       name: 'Full URLs',
       slot: 'menu-checkbox-item',
       attributes: { ...insetOf, 'aria-checked': String(!!checked) },
-      classes: ['relative', 'pr-1.5', 'pl-7', 'data-inset:pl-7', 'data-disabled:opacity-50'],
+      classes: ['relative', 'pe-1.5', 'ps-7', 'data-inset:ps-7', 'data-disabled:opacity-50'],
     },
     {
       part: 'MenubarCheckboxItem indicator',
       selector: '[data-slot="menu-checkbox-item"] > span',
-      classes: ['pointer-events-none', 'absolute', 'left-1.5', 'size-4'],
+      classes: ['pointer-events-none', 'absolute', 'start-1.5', 'size-4'],
     },
     {
       part: 'MenubarCheckboxItem check icon',
@@ -291,13 +291,13 @@ const menuParts = ({ inset, checked, profile, userClass }: MenuInputs): PartCont
       name: 'Share',
       slot: 'menu-trigger',
       attributes: { ...insetOf, 'aria-haspopup': 'menu', 'aria-expanded': 'false' },
-      classes: ['px-1.5', 'data-inset:pl-7', 'data-open:bg-accent', 'data-open:text-accent-foreground'],
+      classes: ['px-1.5', 'data-inset:ps-7', 'data-open:bg-accent', 'data-open:text-accent-foreground'],
     },
     {
       part: 'MenubarSubTrigger chevron icon',
       selector: `${SUB_TRIGGER} > svg`,
       attributes: { 'aria-hidden': 'true' },
-      classes: ['lucide-chevron-right', 'ml-auto'],
+      classes: ['lucide-chevron-right', 'ms-auto'],
     },
   ];
 };

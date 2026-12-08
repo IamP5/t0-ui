@@ -5,8 +5,10 @@
 //
 //   pnpm exec tsx verification/class-fidelity/check.ts                  every component
 //   pnpm exec tsx verification/class-fidelity/check.ts --only <name>    one component, each difference with the row that records it
-//   pnpm exec tsx verification/class-fidelity/check.ts --prove          change and drop every token in turn, in memory,
-//                                                                       and require each break to fail the rule
+//   pnpm exec tsx verification/class-fidelity/check.ts --prove          change and drop every token in turn, in memory, and
+//                                                                       write back the physical side of each token that
+//                                                                       `shadcn add` rewrites for right to left, and
+//                                                                       require each break to fail the rule
 //   pnpm exec tsx verification/class-fidelity/check.ts --write-findings write findings/<name>.md for each component that fails
 //
 // Exit 0: every component matches, or fails exactly as recorded.ts says. Exit 1: a difference
@@ -22,6 +24,7 @@ import { extractUnits, type Read, type Token, type Unit } from '../class-tokens/
 import { compare, label, type Comparison, type Row } from './compare';
 import { HOUSE } from './house';
 import { RECORDED } from './recorded';
+import { physicalOf } from './rtl';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -140,7 +143,7 @@ export function verdict(folder: string, findings: readonly string[], record: Rea
 }
 
 const SCOPE =
-  'Scope: every class token of every part of the folder, per part and per cva variant value, counted, against the tokens shadcn writes for the part it stands in for, each cn-* name expanded to its nova rule. Bound: none.';
+  'Scope: every class token of every part of the folder, per part and per cva variant value, counted, against the tokens shadcn writes for the part it stands in for, each cn-* name expanded to its nova rule and each token as `shadcn add` writes it with rtl: true. Bound: none.';
 const LEFT_OUT =
   'Not covered: the demo and the lab, which element inside a part a token is on, the order of tokens, a shadcn part with no local stand-in (part coverage judges it), and whether a recorded reason is a good one.';
 
@@ -194,8 +197,10 @@ const BREAK = 'zz-';
 function prove(folders: readonly string[], context: Context): number {
   console.log(
     `class-fidelity --prove: each break is made in a copy of the source in memory. No file changes.\n` +
-      `Every class token is broken twice, once by writing ${BREAK} before it and once by dropping it, and the rule must fail both times.`,
+      `Every class token is broken twice, once by writing ${BREAK} before it and once by dropping it, and the rule must fail both times.\n` +
+      `A token that \`shadcn add\` rewrites for right to left, such as ps-2 for pl-2, is broken a third time by writing shadcn's physical token back.`,
   );
+  let physical = 0;
   let caught = 0;
   let total = 0;
   let unplaced = 0;
@@ -217,6 +222,11 @@ function prove(folders: readonly string[], context: Context): number {
       const text = fromDisk(token.file)!;
       const end = token.start + token.token.length;
       const broken = [text.slice(0, token.start) + BREAK + text.slice(token.start), text.slice(0, token.start) + text.slice(end)];
+      const back = physicalOf(token.token);
+      if (back !== undefined) {
+        broken.push(text.slice(0, token.start) + back + text.slice(end));
+        physical++;
+      }
       const fails = broken.every((copy) => {
         try {
           const result = checkFolder(folder, context, (path) => (path === token.file ? copy : fromDisk(path)));
@@ -227,12 +237,13 @@ function prove(folders: readonly string[], context: Context): number {
         }
       });
       if (fails) tally.caught++;
-      else missed.push(`${token.file}:${token.line}: a change or a drop of ${token.token} in ${token.where} did not fail the rule`);
+      else missed.push(`${token.file}:${token.line}: a change or a drop of ${token.token}${back === undefined ? '' : `, or ${back} in its place,`} in ${token.where} did not fail the rule`);
     }
     caught += tally.caught;
     total += tally.total;
     console.log(`  ${tally.caught === tally.total ? 'caught    ' : 'NOT CAUGHT'}  ${folder}: ${tally.caught}/${tally.total} tokens, changed and dropped`);
   }
+  if (physical > 0) console.log(`  ${physical} of the tokens are a rewrite for right to left, and were also broken by writing the physical token back.`);
   if (unplaced > 0) console.log(`  ${unplaced} tokens sit in strings with escapes or in class maps, where the break cannot be placed. They are compared, not broken.`);
   const what = folders.length === 1 ? folders[0] : `${folders.length} components`;
   if (total === 0) {

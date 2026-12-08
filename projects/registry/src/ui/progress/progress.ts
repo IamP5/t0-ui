@@ -58,7 +58,7 @@ export class ProgressValue {
   readonly state = inject(ProgressValuePrimitive).state;
 
   protected readonly classes = computed(() =>
-    override('ml-auto text-sm text-muted-foreground tabular-nums', this.userClass()),
+    override('ms-auto text-sm text-muted-foreground tabular-nums', this.userClass()),
   );
 }
 

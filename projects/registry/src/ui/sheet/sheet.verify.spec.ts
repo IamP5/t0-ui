@@ -90,7 +90,7 @@ const contentParts = ({ side = 'right', showCloseButton = true, userClass }: Con
     role: 'button',
     name: 'Close',
     slot: 'dialog-close',
-    classes: cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'absolute top-3 right-3').split(' '),
+    classes: cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'absolute top-3 end-3').split(' '),
   },
   {
     part: 'SheetContent close icon',

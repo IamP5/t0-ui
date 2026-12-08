@@ -104,7 +104,7 @@ describe('badge variant demos', () => {
     const [verified, bookmark] = badgesOf(container);
     expect(verified.firstElementChild?.getAttribute('data-icon')).toBe('inline-start');
     expect(bookmark.lastElementChild?.getAttribute('data-icon')).toBe('inline-end');
-    expect(verified.className).toContain('has-data-[icon=inline-start]:pl-1.5');
+    expect(verified.className).toContain('has-data-[icon=inline-start]:ps-1.5');
   });
 
   it('draws the spinners before and after their text, each announced as loading', async () => {

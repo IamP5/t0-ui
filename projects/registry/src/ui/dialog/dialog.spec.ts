@@ -118,7 +118,7 @@ describe('Dialog', () => {
     await render(profile(), { imports });
     await user.click(screen.getByRole('button', { name: 'Edit profile' }));
     const close = screen.getByRole('button', { name: 'Close' });
-    expect(close).toHaveClass('absolute', 'top-2', 'right-2');
+    expect(close).toHaveClass('absolute', 'top-2', 'end-2');
     expect(close.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 

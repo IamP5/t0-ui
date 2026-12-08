@@ -76,7 +76,7 @@ export class BubbleContent {
   protected readonly classes = computed(() =>
     override(
       cn(
-        'w-fit max-w-full min-w-0 overflow-hidden rounded-xl border border-transparent px-3 py-2 text-sm leading-relaxed wrap-break-word group-data-[align=end]/bubble:self-end [button]:text-left [button,a]:transition-colors [button,a]:duration-motion-effects [button,a]:ease-motion-effects [button,a]:outline-none [button,a]:focus-visible:border-ring [button,a]:focus-visible:ring-3 [button,a]:focus-visible:ring-ring/50',
+        'w-fit max-w-full min-w-0 overflow-hidden rounded-xl border border-transparent px-3 py-2 text-sm leading-relaxed wrap-break-word group-data-[align=end]/bubble:self-end [button]:text-start [button,a]:transition-colors [button,a]:duration-motion-effects [button,a]:ease-motion-effects [button,a]:outline-none [button,a]:focus-visible:border-ring [button,a]:focus-visible:ring-3 [button,a]:focus-visible:ring-ring/50',
         'group-data-[variant=default]/bubble:data-[slot=button]:bg-primary group-data-[variant=default]/bubble:data-[slot=button]:text-primary-foreground group-data-[variant=default]/bubble:data-[slot=button]:hover:bg-primary/80',
         'group-data-[variant=secondary]/bubble:data-[slot=button]:bg-secondary group-data-[variant=secondary]/bubble:data-[slot=button]:text-secondary-foreground group-data-[variant=secondary]/bubble:data-[slot=button]:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]',
         'group-data-[variant=muted]/bubble:data-[slot=button]:bg-muted group-data-[variant=muted]/bubble:data-[slot=button]:hover:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)]',
@@ -95,7 +95,7 @@ export const bubbleReactionsVariants = cva(
   {
     variants: {
       side: { top: 'top-0 -translate-y-3/4', bottom: 'bottom-0 translate-y-3/4' },
-      align: { start: 'left-3', end: 'right-3' },
+      align: { start: 'start-3', end: 'end-3' },
     },
     defaultVariants: { side: 'bottom', align: 'end' },
   },

@@ -53,7 +53,7 @@
     {
       "part": "MenubarSubTrigger",
       "shadcn": [],
-      "t0": ["[&_svg]:pointer-events-none", "[&_svg]:shrink-0", "cursor-default", "flex", "items-center", "ml-auto", "not-data-[variant=destructive]:focus:**:text-accent-foreground", "outline-hidden", "select-none"],
+      "t0": ["[&_svg]:pointer-events-none", "[&_svg]:shrink-0", "cursor-default", "flex", "items-center", "ms-auto", "not-data-[variant=destructive]:focus:**:text-accent-foreground", "outline-hidden", "select-none"],
       "reason": "The structure differs. shadcn's `MenubarSubTrigger` renders its `DropdownMenuSubTrigger`, which writes these tokens and the chevron with `ml-auto` in dropdown-menu.tsx. The t0 part hosts ui-sdk's `MenuSubTrigger` itself and writes them."
     }
   ],

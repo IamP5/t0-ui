@@ -126,7 +126,7 @@ describe('InputGroup', () => {
     const start = screen.getByText('$');
     expect(start).toHaveAttribute('data-slot', 'input-group-addon');
     expect(start).toHaveAttribute('data-align', 'inline-start');
-    expect(start).toHaveClass('order-first', 'pl-2');
+    expect(start).toHaveClass('order-first', 'ps-2');
     const end = screen.getByText('USD');
     expect(end).toHaveAttribute('data-align', 'block-end');
     expect(end).toHaveClass('order-last', 'w-full');

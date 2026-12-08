@@ -47,8 +47,8 @@ const SCROLLBAR = [
   'data-[orientation=horizontal]:border-t-transparent',
   'data-[orientation=vertical]:h-full',
   'data-[orientation=vertical]:w-2.5',
-  'data-[orientation=vertical]:border-l',
-  'data-[orientation=vertical]:border-l-transparent',
+  'data-[orientation=vertical]:border-s',
+  'data-[orientation=vertical]:border-s-transparent',
 ];
 const THUMB = ['relative', 'flex-1', 'rounded-full', 'bg-border'];
 const VIEWPORT = [

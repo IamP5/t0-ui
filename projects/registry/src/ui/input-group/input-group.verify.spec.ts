@@ -31,7 +31,7 @@ const imports = [InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput,
 // input-group.meta.json records under classDifferences.
 const GROUP = (
   'group/input-group relative flex w-full min-w-0 items-center outline-none has-[>textarea]:h-auto ' +
-  'border-input dark:bg-input/30 has-[:is(input,textarea):focus-visible]:border-ring has-[:is(input,textarea):focus-visible]:ring-ring/50 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:border-destructive dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-disabled:bg-input/50 dark:has-disabled:bg-input/80 h-8 rounded-lg border transition-colors in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-disabled:opacity-50 has-[:is(input,textarea):focus-visible]:ring-3 has-[[data-slot][aria-invalid=true]]:ring-3 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5 ' +
+  'border-input dark:bg-input/30 has-[:is(input,textarea):focus-visible]:border-ring has-[:is(input,textarea):focus-visible]:ring-ring/50 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:border-destructive dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-disabled:bg-input/50 dark:has-disabled:bg-input/80 h-8 rounded-lg border transition-colors in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-disabled:opacity-50 has-[:is(input,textarea):focus-visible]:ring-3 has-[[data-slot][aria-invalid=true]]:ring-3 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5 ' +
   'duration-motion-effects ease-motion-effects'
 ).split(' ');
 
@@ -42,8 +42,8 @@ const ADDON =
     ' ',
   );
 const ADDON_ALIGN: Record<InputGroupAddonAlign, readonly string[]> = {
-  'inline-start': ['order-first', 'pl-2', 'has-[>button]:ml-[-0.3rem]', 'has-[>kbd]:ml-[-0.15rem]'],
-  'inline-end': ['order-last', 'pr-2', 'has-[>button]:mr-[-0.3rem]', 'has-[>kbd]:mr-[-0.15rem]'],
+  'inline-start': ['order-first', 'ps-2', 'has-[>button]:ms-[-0.3rem]', 'has-[>kbd]:ms-[-0.15rem]'],
+  'inline-end': ['order-last', 'pe-2', 'has-[>button]:me-[-0.3rem]', 'has-[>kbd]:me-[-0.15rem]'],
   'block-start': ['order-first', 'w-full', 'px-2.5', 'pt-2', 'group-has-[>input]/input-group:pt-2', '[.border-b]:pb-2'],
   'block-end': ['order-last', 'w-full', 'px-2.5', 'pb-2', 'group-has-[>input]/input-group:pb-2', '[.border-t]:pt-2'],
 };

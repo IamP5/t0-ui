@@ -192,13 +192,13 @@ describe('Trace', () => {
   });
 
   it('puts the content and a bound user class on the element inside the panel, so the panel can collapse to nothing', async () => {
-    await render(step('defaultOpen', '[class]="\'pl-8 whitespace-pre-wrap\'"'), { imports });
+    await render(step('defaultOpen', '[class]="\'ps-8 whitespace-pre-wrap\'"'), { imports });
     expect(panel()).toContainElement(inner());
     expect(inner()).toContainElement(screen.getByRole('link', { name: 'Open the log' }));
-    expect(inner()).toHaveClass('pl-8', 'whitespace-pre-wrap', 'border-l');
-    expect(inner()).not.toHaveClass('pl-4');
+    expect(inner()).toHaveClass('ps-8', 'whitespace-pre-wrap', 'border-s');
+    expect(inner()).not.toHaveClass('ps-4');
     expect(panel()).toHaveClass('motion-collapse', 'overflow-hidden');
-    expect(panel()).not.toHaveClass('pl-8');
+    expect(panel()).not.toHaveClass('ps-8');
   });
 
   it('lets a user class win on every part', async () => {

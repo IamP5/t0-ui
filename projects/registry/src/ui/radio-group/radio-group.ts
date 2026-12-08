@@ -72,5 +72,5 @@ export class Radio {
   protected readonly indicatorClasses = 'flex size-4 items-center justify-center';
 
   protected readonly dotClasses =
-    'absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground';
+    'absolute top-1/2 start-1/2 size-2 -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground';
 }

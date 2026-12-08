@@ -27,7 +27,7 @@ const groupTemplate = ({ orientation, userClass }: GroupInputs) =>
   `<div t0ButtonGroup ${attrs({ orientation, class: userClass })}><span>One</span><span>Two</span></div>`;
 
 const JOINS = {
-  horizontal: ['[&>[data-slot]:not([popover]):not([hidden])]:rounded-r-none', '[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-l-0'],
+  horizontal: ['[&>[data-slot]:not([popover]):not([hidden])]:rounded-e-none', '[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-s-0'],
   vertical: ['flex-col', '[&>[data-slot]:not([popover]):not([hidden])]:rounded-b-none', '[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-t-0'],
 } as const;
 

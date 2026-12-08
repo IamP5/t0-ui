@@ -70,26 +70,29 @@ export const label = (segment: Pick<Segment, 'part' | 'segment'>) => (segment.se
  * shadcn's tokens of one element as t0 must write them: `cn-*` names expanded, then the house
  * table, then each token once. One element's class list is a set: shadcn writes `bg-popover` on a
  * submenu twice, through two `cn-*` names, and it draws once. A token of shadcn's that t0 writes
- * as it is stays as it is: a native input keeps `disabled:`.
+ * as it is stays as it is: a native input keeps `disabled:`. A row marked `always` still rewrites
+ * it, so a part cannot keep `pl-2` where `shadcn add` writes `ps-2`.
  */
 export function housed(written: readonly string[], rules: Input['rules'], ours: ReadonlySet<string> = new Set(), house: readonly HouseRow[] = HOUSE): string[] {
-  const rewrite = (token: string, part: readonly string[]) => {
+  /** What the house table writes for `token`, `undefined` when no row applies. `kept` is a token t0 writes as shadcn does. */
+  const rewrite = (token: string, part: readonly string[], kept = false): string[] | undefined => {
+    let result: string[] | undefined;
     for (const row of house) {
-      const result = row.rewrite(token, part);
-      if (result !== undefined) return { result };
+      if (!row.always && (kept || result !== undefined)) continue;
+      const turned = (result ?? [token]).map((entry) => row.rewrite(entry, part));
+      if (turned.every((entry) => entry === undefined)) continue;
+      result = (result ?? [token]).flatMap((entry, index) => {
+        const next = turned[index];
+        return next === undefined ? [entry] : next === null ? [] : typeof next === 'string' ? [next] : next;
+      });
     }
-    return undefined;
+    return result;
   };
-  const expanded = written.flatMap((token) => {
-    if (!/^cn-[a-z0-9-]+$/.test(token)) return [token];
-    const hit = rewrite(token, written);
-    return hit ? (hit.result === null ? [] : [hit.result]) : (rules[token] ?? []);
-  });
+  const expanded = written.flatMap((token) => (/^cn-[a-z0-9-]+$/.test(token) ? (rewrite(token, written) ?? rules[token] ?? []) : [token]));
   const kept = new Set<string>();
   for (const token of expanded) {
-    const hit = ours.has(token) ? undefined : rewrite(token, expanded);
-    if (!hit) kept.add(token);
-    else if (hit.result !== null) kept.add(hit.result);
+    const same = rewrite(token, expanded, true) ?? [token];
+    for (const entry of same.every((written) => ours.has(written)) ? same : (rewrite(token, expanded) ?? [token])) kept.add(entry);
   }
   return [...kept];
 }

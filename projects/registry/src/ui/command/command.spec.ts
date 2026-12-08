@@ -168,7 +168,7 @@ describe('Command', () => {
     await render(
       `<div t0Command class="rounded-none!">
         <div t0CommandInput placeholder="Search" class="text-base"></div>
-        <div t0CommandEmpty class="text-left">None</div>
+        <div t0CommandEmpty class="text-start">None</div>
         <div t0CommandList class="max-h-40">
           <div t0CommandGroup heading="One" class="p-2">
             <div t0CommandItem value="a" class="px-4">A <span t0CommandShortcut class="text-sm">⌘A</span></div>
@@ -183,7 +183,7 @@ describe('Command', () => {
     expect(slot('command')).not.toHaveClass('rounded-xl!');
     expect(field()).toHaveClass('text-base', 'w-full');
     expect(field()).not.toHaveClass('text-sm');
-    expect(slot('command-empty')).toHaveClass('text-left');
+    expect(slot('command-empty')).toHaveClass('text-start');
     expect(slot('command-empty')).not.toHaveClass('text-center');
     expect(slot('command-list')).toHaveClass('max-h-40');
     expect(slot('command-list')).not.toHaveClass('max-h-72');

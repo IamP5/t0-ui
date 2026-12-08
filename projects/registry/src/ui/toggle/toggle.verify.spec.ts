@@ -45,18 +45,18 @@ const VARIANTS: Record<ToggleVariant, string> = {
 const ICON_4 = "[&_svg:not([class*='size-'])]:size-4";
 const SIZES: Record<ToggleSize, { classes: string; padding: string; absent: string[] }> = {
   default: {
-    classes: `h-8 min-w-8 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 rounded-lg text-sm ${ICON_4}`,
+    classes: `h-8 min-w-8 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2 rounded-lg text-sm ${ICON_4}`,
     padding: 'px-2.5',
     absent: [],
   },
   sm: {
     classes:
-      "h-7 min-w-7 rounded-[min(var(--radius-md),12px)] text-[0.8rem] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+      "h-7 min-w-7 rounded-[min(var(--radius-md),12px)] text-[0.8rem] has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg:not([class*='size-'])]:size-3.5",
     padding: 'px-2.5',
     absent: ['rounded-lg', 'text-sm', ICON_4],
   },
   lg: {
-    classes: `h-9 min-w-9 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 rounded-lg text-sm ${ICON_4}`,
+    classes: `h-9 min-w-9 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2 rounded-lg text-sm ${ICON_4}`,
     padding: 'px-2.5',
     absent: [],
   },

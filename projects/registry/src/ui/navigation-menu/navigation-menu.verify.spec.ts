@@ -227,7 +227,7 @@ const triggerParts = ({ disabled, userClass }: Trigger): PartContract[] => [
     selector: '[data-slot="navigation-menu-trigger"] > svg',
     attributes: { 'aria-hidden': 'true' },
     classes: [
-      'relative', 'top-px', 'ml-1', 'size-3', 'transition', 'duration-motion-slow',
+      'relative', 'top-px', 'ms-1', 'size-3', 'transition', 'duration-motion-slow',
       'group-data-open/navigation-menu-trigger:rotate-180',
     ],
     absent: ['group-data-popup-open/navigation-menu-trigger:rotate-180'],
@@ -313,7 +313,7 @@ const indicatorParts = ({ current, userClass }: Indicator): PartContract[] => [
   {
     part: 'NavigationMenuIndicator arrow',
     selector: '[data-slot="navigation-menu-indicator"] > div',
-    classes: ['relative', 'top-[60%]', 'h-2', 'w-2', 'rotate-45', 'rounded-tl-sm', 'bg-border', 'shadow-md'],
+    classes: ['relative', 'top-[60%]', 'h-2', 'w-2', 'rotate-45', 'rounded-ss-sm', 'bg-border', 'shadow-md'],
   },
 ];
 

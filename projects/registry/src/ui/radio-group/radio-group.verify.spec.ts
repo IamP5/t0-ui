@@ -40,7 +40,7 @@ const SHADCN_RADIO =
 const T0_RADIO = 'data-disabled:cursor-not-allowed data-disabled:opacity-50';
 // The .cn-radio-group-indicator and .cn-radio-group-indicator-icon rules.
 const SHADCN_INDICATOR = 'flex size-4 items-center justify-center';
-const SHADCN_DOT = 'bg-primary-foreground absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full';
+const SHADCN_DOT = 'bg-primary-foreground absolute top-1/2 start-1/2 size-2 -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 rounded-full';
 
 const imports = [RadioGroup, Radio];
 const VALUES = ['default', 'compact'] as const;
