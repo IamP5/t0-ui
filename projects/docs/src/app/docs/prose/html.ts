@@ -39,14 +39,11 @@ const LUCIDE = 'fill="none" stroke="currentColor" stroke-width="2" stroke-lineca
 
 /**
  * The logos and icons a `::linked-card icon="..."` draws over its title, as upstream's LinkedCard holds a logo.
- * The Angular logo is the one the Angular card of the installation page draws. The others are Lucide icons.
+ * The Angular logo is the official mark that https://angular.dev/press-kit draws, in currentColor as upstream draws
+ * its framework logos, and the same one the Angular card of the installation page draws. The others are Lucide icons.
  */
 export const CARD_ICONS: Readonly<Record<string, string>> = {
-  angular: cardIcon(
-    '0 0 250 250',
-    'fill="currentColor" fill-rule="evenodd"',
-    '<path d="M125 30 31.9 63.2l14.2 123.1L125 230l78.9-43.7 14.2-123.1L125 30Zm0 22.1-58.2 130.5h21.7l11.7-29.2h49.4l11.7 29.2H183L125 52.1Zm17 83.3h-34l17-40.9 17 40.9Z"/>',
-  ),
+  angular: cardIcon('0 0 223 236', 'fill="currentColor"', '<path d="m222.077 39.192-8.019 125.923L137.387 0l84.69 39.192Zm-53.105 162.825-57.933 33.056-57.934-33.056 11.783-28.556h92.301l11.783 28.556ZM111.039 62.675l30.357 73.803H80.681l30.358-73.803ZM7.937 165.115 0 39.192 84.69 0 7.937 165.115Z"/>'),
   'clipboard-list': cardIcon(
     '0 0 24 24',
     LUCIDE,

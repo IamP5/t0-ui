@@ -29,3 +29,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Angular logo
+
+The Angular logo on the installation, dark mode and RTL pages is the mark drawn on https://angular.dev/press-kit, filled with the page's text color. The press kit provides its logo graphics under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Angular is a trademark of Google LLC. t0-ui is not affiliated with or endorsed by Google or the Angular team.
