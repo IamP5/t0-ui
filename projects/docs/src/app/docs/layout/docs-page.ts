@@ -1,8 +1,9 @@
-import { ViewportScroller } from '@angular/common';
-import { Component, afterRenderEffect, computed, inject, input, resource, untracked } from '@angular/core';
+import { DOCUMENT, ViewportScroller } from '@angular/common';
+import { Component, DestroyRef, afterRenderEffect, computed, inject, input, resource, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Button } from '@/components/ui/button/button';
+import { cn } from '@/lib/utils';
 import type { DocLink, DocPage as DocPageData } from '../content/types';
 import { CopyPage } from '../copy-page/copy-page';
 import { DocsFrame } from './docs-frame';
@@ -45,7 +46,14 @@ export async function resolveDocView(slug: string): Promise<DocView> {
           >
             <docs-copy-page [markdown]="view.page.markdown" />
           </div>
-          <div class="typeset w-full flex-1 pb-16 *:data-[slot=alert]:first:mt-0 sm:pb-0" [docsNodes]="view.page.nodes"></div>
+          <div class="typeset w-full flex-1 pb-16 *:data-[slot=alert]:first:mt-0 sm:pb-0" [docsNodes]="view.page.nodes">
+            @if (view.page.slug.startsWith('components/')) {
+              <!-- Upstream's DocsBaseSwitcher. It lists Base UI, React Aria and Radix UI, and this site has the one base. -->
+              <div class="not-typeset mb-4 inline-flex w-full items-center gap-6">
+                <a t0Button variant="link" [routerLink]="view.page.url" data-active="true" aria-current="page" [class]="base">UI SDK</a>
+              </div>
+            }
+          </div>
           <nav docsPager [previous]="view.page.previous" [next]="view.page.next"></nav>
         }
         @case ('planned') {
@@ -85,6 +93,12 @@ export async function resolveDocView(slug: string): Promise<DocView> {
 export class DocsArticle {
   readonly view = input.required<DocView>();
 
+  // Upstream's link is a plain anchor. The first line undoes the button box so the registry part reads as text.
+  protected readonly base = cn(
+    'h-auto rounded-none border-0 px-0 select-auto hover:no-underline',
+    'relative inline-flex items-center justify-center gap-1 pt-1 pb-0.5 text-base font-medium text-muted-foreground transition-colors after:absolute after:inset-x-0 after:bottom-[-4px] after:h-0.5 after:bg-foreground after:opacity-0 after:transition-opacity hover:text-foreground data-[active=true]:text-foreground data-[active=true]:after:opacity-100',
+  );
+
   /** The rail shows the table of contents only for a page that has headings. */
   protected readonly headings = computed(() => {
     const view = this.view();
@@ -121,6 +135,16 @@ export class DocsPage {
 
   constructor() {
     const scroller = inject(ViewportScroller);
+    const document = inject(DOCUMENT);
+    // Upstream's CSS keeps a heading clear of the sticky header: scroll-padding-top on the page and the
+    // typeset's scroll-margin on the heading. The router's scroller reads neither, so it gets the sum.
+    scroller.setOffset(() => {
+      const fragment = untracked(this.#fragment);
+      const heading = fragment ? document.getElementById(fragment) : null;
+      const margin = heading ? parseFloat(getComputedStyle(heading).scrollMarginTop) || 0 : 0;
+      return [0, (document.querySelector('header')?.getBoundingClientRect().height ?? 0) + margin];
+    });
+    inject(DestroyRef).onDestroy(() => scroller.setOffset([0, 0]));
     // The router scrolls to a fragment before the page has loaded, so scroll again once its headings are in the document.
     afterRenderEffect(() => {
       if (this.view()?.kind !== 'page') return;

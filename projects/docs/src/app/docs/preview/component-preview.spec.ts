@@ -1,8 +1,9 @@
 // The preview frame as a reader and an agent meet it. K3 property: for every combination of align,
-// chromeless, code, preview class and frame class, the frame, the preview area and the code strip
-// carry the attributes and classes upstream's ComponentPreviewTabs gives them, and a consumer's
-// class replaces the frame's own. Harm when it breaks: an example drawn at the wrong height or
-// against the wrong edge, or a whole source file drawn where three lines belong.
+// chromeless, code, direction, preview class and frame class, the frame, the language bar, the
+// preview area and the code strip carry the attributes and classes upstream's ComponentPreviewTabs
+// gives them, and a consumer's class replaces the frame's own. Harm when it breaks: an example drawn
+// at the wrong height or against the wrong edge, a right-to-left example with no way to change its
+// language, or a whole source file drawn where three lines belong.
 import '../../../testing/jsdom';
 import { Directive } from '@angular/core';
 import { render, screen, within } from '@testing-library/angular';
@@ -14,6 +15,10 @@ import { checkVariants, type Combination, type PartContract } from '../../../../
 import { plainCode } from '../code/plain-code';
 import { ComponentPreview } from './component-preview';
 import { ComponentPreviewTabs } from './component-preview-tabs';
+
+// jsdom hides every popover, open or not, so a test could not reach the options of the language selector.
+// projects/registry/test-setup.ts does the same for the registry specs.
+document.head.append(Object.assign(document.createElement('style'), { textContent: '[popover] { display: block !important }' }));
 
 // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
 const bridge = probeBridge();
@@ -30,6 +35,7 @@ const axes = {
   align: [undefined, 'center', 'start', 'end'],
   chromeless: [undefined, true],
   code: [false, true],
+  direction: [undefined, 'ltr', 'rtl'],
   previewClass: [undefined, 'h-96'],
   userClass: [undefined, 'mb-0'],
 } as const;
@@ -37,13 +43,13 @@ type Inputs = Combination<typeof axes>;
 
 const imports = [ComponentPreviewTabs, Sample];
 
-const template = ({ align, chromeless, code, previewClass, userClass }: Inputs) => `
+const template = ({ align, chromeless, code, direction, previewClass, userClass }: Inputs) => `
   <ng-container sample #sample="sample" />
-  <div docsComponentPreviewTabs label="sample" ${attrs({ align, chromeless, previewClass, class: userClass })} ${code ? '[code]="sample.code"' : ''}>
+  <div docsComponentPreviewTabs label="sample" ${attrs({ align, chromeless, direction, previewClass, class: userClass })} ${code ? '[code]="sample.code"' : ''}>
     <p>Example</p>
   </div>`;
 
-const parts = ({ align = 'center', chromeless, code, previewClass, userClass }: Inputs): PartContract[] => [
+const parts = ({ align = 'center', chromeless, code, direction, previewClass, userClass }: Inputs): PartContract[] => [
   {
     part: 'frame',
     selector: '[docsComponentPreviewTabs]',
@@ -52,9 +58,16 @@ const parts = ({ align = 'center', chromeless, code, previewClass, userClass }: 
     classes: ['relative', 'mt-4', 'flex', 'flex-col', 'overflow-hidden', 'rounded-2xl', 'border', userClass ?? 'mb-12'],
     absent: userClass ? ['mb-12'] : [],
   },
+  direction === 'rtl'
+    ? { part: 'language bar', selector: '[data-slot="component-preview"] > [data-slot="preview-language"]:first-child', classes: ['flex', 'h-16', 'items-center', 'border-b', 'px-4'] }
+    : { part: 'language bar', selector: '[data-slot="preview-language"]', count: 0 },
+  // A right-to-left frame starts in Arabic.
+  direction === 'rtl'
+    ? { part: 'preview', selector: '[data-slot="preview"]', attributes: { dir: 'rtl', 'data-lang': 'ar' } }
+    : { part: 'preview', selector: '[data-slot="preview"]:not([data-lang])', attributes: { dir: 'ltr' } },
   {
     part: 'preview area',
-    selector: '[data-slot="preview"][dir="ltr"] > div',
+    selector: '[data-slot="preview"] > div',
     attributes: { 'data-align': align, 'data-chromeless': String(chromeless ?? false) },
     classes: [
       'flex',
@@ -101,6 +114,14 @@ describe('ComponentPreviewTabs rules', () => {
     catches(task, await check(broken((html) => html.replace('[attr.data-chromeless]="chromeless()"', ''))), /chromeless=true, .*data-chromeless is null, expected "true"/);
   });
 
+  it('catches a broken direction option: a frame that draws no language bar', async ({ task }) => {
+    catches(task, await check(broken((html) => html.replace("@if (direction() === 'rtl') {", '@if (false) {'))), /language bar \[.*direction=rtl, .*0 elements match/);
+  });
+
+  it('catches a broken direction option: a preview that stays left to right', async ({ task }) => {
+    catches(task, await check(broken((html) => html.replace('[attr.dir]="previewDir()"', 'dir="ltr"'))), /preview \[.*direction=rtl, .*dir is "ltr", expected "rtl"/);
+  });
+
   it('catches a broken collapsed view: a strip that draws the whole source', async ({ task }) => {
     catches(task, await check(broken((html) => html.replace('[maxLines]="3"', ''))), /collapsed lines \[.*code=true, .*12 elements match .* expected 3/);
   });
@@ -135,7 +156,79 @@ describe('the code of a preview', () => {
   });
 });
 
+describe('a right-to-left preview', () => {
+  const rtl = `<docs-component-preview name="button-rtl" direction="rtl" label="preview 1" />`;
+  const languageOf = () => screen.findByRole('combobox', { name: 'Language of preview 1' });
+
+  async function choose(user: ReturnType<typeof userEvent.setup>, language: string) {
+    await user.click(await languageOf());
+    await user.click(await screen.findByRole('option', { name: language }));
+  }
+
+  it('starts in Arabic, and the demo takes the words and the direction of each language its selector offers', async () => {
+    const { user } = await open(rtl);
+    const selector = await languageOf();
+    const preview = frameOf(selector).querySelector<HTMLElement>('[data-slot="preview"]')!;
+    const demo = () => preview.querySelector('[data-align] [dir]')!.getAttribute('dir');
+    expect(selector.textContent?.trim()).toBe('Arabic (العربية)');
+    expect([preview.getAttribute('dir'), preview.getAttribute('data-lang'), demo()]).toEqual(['rtl', 'ar', 'rtl']);
+    expect(within(preview).getByRole('button', { name: 'إرسال' })).toBeTruthy();
+
+    await user.click(selector);
+    expect((await screen.findAllByRole('option')).map((option) => option.textContent?.trim())).toEqual(['English', 'Arabic (العربية)', 'Hebrew (עברית)']);
+    await user.click(screen.getByRole('option', { name: 'English' }));
+    await vi.waitFor(() => expect(within(preview).getByRole('button', { name: 'Submit' })).toBeTruthy());
+    expect([preview.getAttribute('dir'), preview.getAttribute('data-lang'), demo()]).toEqual(['ltr', null, 'ltr']);
+    expect(selector.textContent?.trim()).toBe('English');
+
+    await choose(user, 'Hebrew (עברית)');
+    await vi.waitFor(() => expect(within(preview).getByRole('button', { name: 'שלח' })).toBeTruthy());
+    expect([preview.getAttribute('dir'), preview.getAttribute('data-lang'), demo()]).toEqual(['rtl', 'he', 'rtl']);
+  });
+
+  it('keeps the choice of one frame out of the next', async () => {
+    const { user } = await open(`${rtl}<docs-component-preview name="button-rtl" direction="rtl" label="preview 2" />`);
+    await choose(user, 'English');
+    const other = frameOf(await screen.findByRole('combobox', { name: 'Language of preview 2' }));
+    await vi.waitFor(() => expect(within(frameOf(screen.getByRole('combobox', { name: 'Language of preview 1' }))).getByRole('button', { name: 'Submit' })).toBeTruthy());
+    expect(within(other).getByRole('button', { name: 'إرسال' })).toBeTruthy();
+  });
+
+  it('says what the translations are behind a button of its own name', async () => {
+    const { user } = await open(rtl);
+    await user.click(await screen.findByRole('button', { name: 'About the translations of preview 1' }));
+    expect(await screen.findByText(/I used AI to translate the text for demonstration purposes/)).toBeTruthy();
+  });
+
+  it('puts the note on dir and data-lang over the whole source', async () => {
+    const { user } = await open(rtl);
+    const frame = frameOf(await languageOf());
+    expect(frame.textContent).not.toContain('this site is not RTL by default');
+    await user.click(within(frame).getByRole('button', { name: 'View Code of preview 1' }));
+    await vi.waitFor(() => expect(frame.querySelector('[data-slot="code"]')!.textContent).toContain('this site is not RTL by default'));
+    expect(within(frame).getByRole('link', { name: 'RTL guide' }).getAttribute('href')).toBe('/docs/rtl');
+  });
+
+  it('draws no bar and no selector for a preview with no direction, and the demo stays in Arabic', async () => {
+    await open(`<docs-component-preview name="button-rtl" label="preview 1" />`);
+    const frame = frameOf(await screen.findByRole('button', { name: 'إرسال' }));
+    expect(frame.querySelector('[data-slot="preview-language"]')).toBeNull();
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(frame.querySelector('[data-slot="preview"]')!.getAttribute('dir')).toBe('ltr');
+  });
+});
+
 describe('a preview by name', () => {
+  it('draws the source of the demo with the colors the build gave it', async () => {
+    await open(`<docs-component-preview name="button" label="preview 1" />`);
+    const frame = frameOf(await screen.findByRole('button', { name: 'Submit' }));
+    const tokens = [...frame.querySelectorAll<HTMLElement>('[data-slot="code"] [data-line] span[style]')];
+    expect(tokens.length).toBeGreaterThan(3);
+    expect(tokens[0].textContent).toBe('import');
+    expect(tokens[0].style.getPropertyValue('--shiki-light')).toMatch(/^#[0-9A-F]{6}$/);
+    expect(tokens[0].style.getPropertyValue('--shiki-dark')).toMatch(/^#[0-9A-F]{6}$/);
+  });
+
   it('draws the demo of a known name in the frame, with the first lines of its source', async () => {
     await open(`<docs-component-preview name="button" label="preview 1" align="start" />`);
     const frame = frameOf(await screen.findByRole('button', { name: 'Submit' }));
@@ -168,20 +261,21 @@ describe('a preview by name', () => {
   });
 });
 
-describe('a page with two previews', () => {
-  const page = `<docs-component-preview name="button" label="preview 1" /><docs-component-preview name="input" label="preview 2" />`;
+describe('a page with three previews', () => {
+  const page = `<docs-component-preview name="button" label="preview 1" /><docs-component-preview name="input" label="preview 2" /><docs-component-preview name="button-rtl" direction="rtl" label="preview 3" />`;
 
   it('is agent-ready: an agent finds every control of both frames by a name of its own', async ({ task }) => {
     const { view } = await open(page);
     await screen.findByRole('button', { name: 'View Code of preview 2' });
     await screen.findByRole('button', { name: 'View Code of preview 1' });
+    await screen.findByRole('combobox', { name: 'Language of preview 3' });
     const ready = await checkAgentReady(bridge, view.fixture, 'component preview');
     const meta: AgentReadyMeta = {
       kind: 'K5',
       proof: false,
       summary:
         `K5 component preview: ${ready.entries} entries of the bridge, ${ready.probes} steps sent by label, ${ready.natives} native interactive elements, ` +
-        `and ${ready.claimed} other elements that act as a control. First render in jsdom of the button demo and the input demo, each in a frame with its code cut to three lines. ` +
+        `and ${ready.claimed} other elements that act as a control. First render in jsdom of the button demo, the input demo and the right-to-left button demo under its language bar, each in a frame with its code cut to three lines. ` +
         (ready.failures.length ? `${ready.failures.length} failed.` : 'Every entry has a name that means it alone, and every one of those elements is a ui-sdk part.'),
       failures: ready.failures,
     };

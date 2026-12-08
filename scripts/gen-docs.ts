@@ -15,12 +15,15 @@
 // optionally `links` with `doc` and `api`. The body is markdown plus these directives, each on a
 // line of its own:
 //
-//   ::preview name="button" [align="start|center|end"] [hideCode]
+//   ::preview name="button" [align="start|center|end"] [direction="rtl"] [hideCode]
 //   ::source name="button" [title="..."] [maxLines="3"] [expanded]
 //   :::callout [variant="info|warning"] [title="..."]     closed by :::
 //   :::code-tabs, holding :::tab value="cli" label="Command" blocks, each closed by :::
 //   :::steps, holding one `::step Title` line before the content of each step
+//   ::image src="/images/theme.png" alt="..." width="1432" height="960"
+//   :::linked-cards, holding one `::linked-card href="/docs/installation" title="Installation"` line for each card
 //
+// A heading links to itself, and `<kbd>Ctrl</kbd>` in the markdown is drawn as the registry's Kbd part.
 // A fence takes `title="..."`, `showLineNumbers` and the lines to mark, such as `{2,4-6}`, after its language.
 //
 // Code is highlighted here, with Shiki and its github-light and github-dark themes, so the docs app
@@ -42,11 +45,13 @@ import {
   type DocNode,
   type DocPage,
   type DocSection,
+  type LinkedCard,
   type PackageManager,
   type PreviewNode,
   type Step,
   type TocItem,
 } from '../projects/docs/src/app/docs/content/types';
+import { KBD_OPEN, escapeHtml, headingAnchor, imageHtml } from '../projects/docs/src/app/docs/prose/html';
 
 export const CONTENT_DIR = 'projects/docs/content';
 export const META_FILE = `${CONTENT_DIR}/meta.json`;
@@ -291,8 +296,6 @@ function tableOfContents(headings: readonly DocHeading[]): TocItem[] {
 
 const nonEmpty = <T>(items: T[], path: string, line: number, message: string): [T, ...T[]] => (items.length ? (items as [T, ...T[]]) : fail(path, message, line));
 
-const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
 const GRAMMARS = ['angular-html', 'angular-ts', 'bash', 'css', 'diff', 'html', 'javascript', 'json', 'jsx', 'markdown', 'tsx', 'typescript', 'yaml'] as const;
 const PLAIN_LANGUAGES: readonly string[] = ['text', 'plaintext', 'txt'];
 
@@ -364,10 +367,11 @@ function parseLineRanges(text: string): number[] | undefined {
 const countBlocks = (blocks: readonly Block[], name: string): number =>
   blocks.reduce((count, block) => count + (block.kind === 'container' ? Number(block.name === name) + countBlocks(block.children, name) : 0), 0);
 
-function compileBody(path: string, body: string, firstLine: number, env: CodeEnv): { nodes: DocNode[]; headings: DocHeading[] } {
+function compileBody(path: string, url: string, body: string, firstLine: number, env: CodeEnv): { nodes: DocNode[]; headings: DocHeading[] } {
   const blocks = parseBlocks(path, body, firstLine);
   const tabBlocks = countBlocks(blocks, 'code-tabs');
   let codeBlocks = 0;
+  let previews = 0;
   let tabBlocksSeen = 0;
   const headings: DocHeading[] = [];
   const ids = new Set<string>();
@@ -381,7 +385,10 @@ function compileBody(path: string, body: string, firstLine: number, env: CodeEnv
         for (let n = 1; ids.has(id); n++) id = `${base}-${n}`;
         ids.add(id);
         headings.push({ id, depth: depth as DocHeading['depth'], text });
-        return `<h${depth} id="${id}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
+        return `<h${depth} id="${id}">${headingAnchor(`${url}#${id}`, this.parser.parseInline(tokens))}</h${depth}>\n`;
+      },
+      html({ text }) {
+        return text.replaceAll('<kbd>', KBD_OPEN);
       },
     },
   });
@@ -422,8 +429,8 @@ function compileBody(path: string, body: string, firstLine: number, env: CodeEnv
         const { header, rows } = token as Tokens.Table;
         nodes.push({
           type: 'table',
-          columns: header.map((cell) => ({ html: markdown.Parser.parseInline(cell.tokens), align: cell.align })),
-          rows: rows.map((row) => row.map((cell) => markdown.Parser.parseInline(cell.tokens))),
+          columns: header.map((cell) => ({ html: markdown.Parser.parseInline(cell.tokens, markdown.defaults), align: cell.align })),
+          rows: rows.map((row) => row.map((cell) => markdown.Parser.parseInline(cell.tokens, markdown.defaults))),
         });
       } else {
         prose.push(token);
@@ -481,9 +488,11 @@ function compileBody(path: string, body: string, firstLine: number, env: CodeEnv
     const attributes = (strings: readonly string[], flags: readonly string[] = []) => parseAttributes(path, line, what, rest, strings, flags);
     if (block.kind === 'leaf') {
       if (name === 'preview') {
-        const given = attributes(['name', 'align'], ['hideCode']);
+        const given = attributes(['name', 'align', 'direction'], ['hideCode']);
         const align: PreviewNode['align'] = oneOf(given, 'align', ['center', 'start', 'end'], what, line);
-        return [{ type: 'preview', name: required(given, 'name', what, line), align, hideCode: given.has('hideCode') }];
+        const direction: PreviewNode['direction'] = oneOf(given, 'direction', ['ltr', 'rtl'], what, line);
+        // The example's name is a poor label: a demo of the button often holds a button named "Button".
+        return [{ type: 'preview', name: required(given, 'name', what, line), align, hideCode: given.has('hideCode'), direction, label: `preview ${++previews}` }];
       }
       if (name === 'source') {
         const given = attributes(['name', 'title', 'maxLines'], ['expanded']);
@@ -501,8 +510,18 @@ function compileBody(path: string, body: string, firstLine: number, env: CodeEnv
           }),
         ];
       }
+      if (name === 'image') {
+        const given = attributes(['src', 'alt', 'width', 'height']);
+        const size = (key: 'width' | 'height'): number => {
+          const value = required(given, key, what, line);
+          return /^[1-9]\d*$/.test(value) ? Number(value) : fail(path, `${what} takes ${key} as a whole number of pixels above 0, got "${value}".`, line);
+        };
+        const image = { src: required(given, 'src', what, line), alt: required(given, 'alt', what, line), width: size('width'), height: size('height') };
+        return [{ type: 'html', html: imageHtml(image) }];
+      }
       if (name === 'step') return fail(path, '::step belongs inside :::steps.', line);
-      return fail(path, `unknown directive ${what}. The one-line directives are ::preview, ::source and ::step.`, line);
+      if (name === 'linked-card') return fail(path, '::linked-card belongs inside :::linked-cards.', line);
+      return fail(path, `unknown directive ${what}. The one-line directives are ::preview, ::source, ::image, ::step and ::linked-card.`, line);
     }
     if (name === 'callout') {
       const given = attributes(['variant', 'title']);
@@ -549,8 +568,19 @@ function compileBody(path: string, body: string, firstLine: number, env: CodeEnv
       const compiled = steps.map(({ title, blocks }): Step => ({ title, nodes: fromBlocks(blocks) }));
       return [{ type: 'steps', steps: nonEmpty(compiled, path, line, ':::steps needs at least one ::step.') }];
     }
+    if (name === 'linked-cards') {
+      attributes([]);
+      const cards = block.children.map((child): LinkedCard => {
+        if (child.kind !== 'leaf' || child.name !== 'linked-card') {
+          return fail(path, ':::linked-cards holds only ::linked-card lines.', child.kind === 'markdown' ? line : child.line);
+        }
+        const given = parseAttributes(path, child.line, '::linked-card', child.rest, ['href', 'title'], []);
+        return { href: required(given, 'href', '::linked-card', child.line), title: required(given, 'title', '::linked-card', child.line) };
+      });
+      return [{ type: 'linked-cards', cards: nonEmpty(cards, path, line, ':::linked-cards needs at least one ::linked-card.') }];
+    }
     if (name === 'tab') return fail(path, ':::tab belongs inside :::code-tabs.', line);
-    return fail(path, `unknown block ${what}. The blocks are :::callout, :::code-tabs and :::steps.`, line);
+    return fail(path, `unknown block ${what}. The blocks are :::callout, :::code-tabs, :::steps and :::linked-cards.`, line);
   };
 
   return { nodes: fromBlocks(blocks), headings };
@@ -586,8 +616,8 @@ export function buildDocs(meta: DocsMeta, files: readonly DocFile[], env: CodeEn
     const file = bySlug.get(slug);
     if (!file) return meta.unlisted.includes(slug) ? [unwritten(slug)] : [];
     const { title, description, links, body, bodyLine } = parseFrontmatter(file);
-    const { nodes, headings } = compileBody(file.path, body, bodyLine, env);
     const link: DocLink = { slug, url: docUrl(slug), title };
+    const { nodes, headings } = compileBody(file.path, link.url, body, bodyLine, env);
     return [{ link, description, links, nodes, headings, markdown: `# ${title}\n\n${description}\n${body ? `\n${body}\n` : ''}` }];
   });
 
@@ -661,13 +691,19 @@ export function readMeta(root: string): DocsMeta {
   return parseMeta(readFileSync(join(root, META_FILE), 'utf8'));
 }
 
-/** Makes the generated folder under `root` hold exactly `files`. Returns the paths that differed, and writes nothing under `check`. */
-export function syncGenerated(root: string, files: ReadonlyMap<string, string>, check = false): string[] {
-  const dir = join(root, GENERATED_DIR);
+/** The folder under the generated one that scripts/gen-examples.ts fills with the highlighted source of each demo. */
+export const EXAMPLE_SOURCES_DIR = `${GENERATED_DIR}/examples`;
+
+/**
+ * Makes `dir` hold exactly `files`. Returns the paths that differed, and writes nothing under `check`.
+ * A path that `foreign` accepts belongs to another generator and stays as it is.
+ */
+export function syncFolder(dir: string, files: ReadonlyMap<string, string>, check = false, foreign: (path: string) => boolean = () => false): string[] {
   const existing = existsSync(dir)
     ? (readdirSync(dir, { recursive: true, withFileTypes: true }) as Dirent[])
         .filter((entry) => entry.isFile())
         .map((entry) => join(entry.parentPath, entry.name).slice(dir.length + 1).split('\\').join('/'))
+        .filter((path) => !foreign(path))
     : [];
   const stale = existing.filter((path) => !files.has(path));
   const changed = [...files].filter(([path, text]) => !existing.includes(path) || readFileSync(join(dir, path), 'utf8') !== text).map(([path]) => path);
@@ -679,6 +715,12 @@ export function syncGenerated(root: string, files: ReadonlyMap<string, string>, 
     }
   }
   return [...stale, ...changed].sort();
+}
+
+/** Makes the generated folder under `root` hold exactly `files`, beside the demo sources of scripts/gen-examples.ts. */
+export function syncGenerated(root: string, files: ReadonlyMap<string, string>, check = false): string[] {
+  const examples = `${EXAMPLE_SOURCES_DIR.slice(GENERATED_DIR.length + 1)}/`;
+  return syncFolder(join(root, GENERATED_DIR), files, check, (path) => path.startsWith(examples));
 }
 
 async function main(): Promise<void> {

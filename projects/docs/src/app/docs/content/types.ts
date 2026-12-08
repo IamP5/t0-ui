@@ -35,7 +35,10 @@ export interface TocItem {
   readonly items: readonly TocItem[];
 }
 
-/** Rendered prose. A heading in it carries its `id`. Bind it as HTML. */
+/**
+ * Rendered prose. Bind it as HTML. A heading in it carries its `id` and holds the link to itself, a `<kbd>` is
+ * the registry part, and `::image` is an `<img>`: docs/prose/html.ts writes all three.
+ */
 export interface HtmlNode {
   readonly type: 'html';
   readonly html: string;
@@ -47,6 +50,10 @@ export interface PreviewNode {
   readonly name: string;
   readonly align: 'center' | 'start' | 'end';
   readonly hideCode: boolean;
+  /** `rtl` draws the frame's language bar, and the example follows the chosen language. */
+  readonly direction: 'ltr' | 'rtl';
+  /** What the frame's controls act on, in words no other preview of the page uses, such as `preview 2`. */
+  readonly label: string;
 }
 
 /** The package managers of a command block, in tab order. */
@@ -54,7 +61,8 @@ export const PACKAGE_MANAGERS = ['pnpm', 'npm', 'yarn', 'bun'] as const;
 export type PackageManager = (typeof PACKAGE_MANAGERS)[number];
 
 /**
- * Code as every code component takes it. scripts/gen-docs.ts highlights it at build time, and
+ * Code as every code component takes it. scripts/gen-docs.ts highlights it at build time, scripts/gen-examples.ts
+ * does the same for the source of each demo, and
  * `plainCode` in docs/code/plain-code.ts makes the same shape, with no colors, from text a page builds at run time.
  */
 export interface HighlightedCode {
@@ -103,7 +111,7 @@ export interface CodeTabsNode {
 }
 
 export interface Step {
-  /** Inline HTML. A step title is not a heading, so it has no id and is not in the table of contents. */
+  /** Inline HTML. A step title is drawn as an `<h3>` with no id, as upstream draws it, and is not in the table of contents. */
   readonly title: string;
   readonly nodes: readonly DocNode[];
 }
@@ -135,7 +143,19 @@ export interface TableNode {
   readonly rows: readonly (readonly string[])[];
 }
 
-export type DocNode = HtmlNode | PreviewNode | CodeNode | CodeTabsNode | StepsNode | CalloutNode | TableNode;
+export interface LinkedCard {
+  /** A route of this site, such as `/docs/installation`, or a whole URL. */
+  readonly href: string;
+  readonly title: string;
+}
+
+/** A grid of cards that each link to a page, from `:::linked-cards` with one `::linked-card href="..." title="..."` for each. */
+export interface LinkedCardsNode {
+  readonly type: 'linked-cards';
+  readonly cards: readonly [LinkedCard, ...LinkedCard[]];
+}
+
+export type DocNode = HtmlNode | PreviewNode | CodeNode | CodeTabsNode | StepsNode | CalloutNode | TableNode | LinkedCardsNode;
 
 export interface DocPage extends DocLink {
   readonly description: string;

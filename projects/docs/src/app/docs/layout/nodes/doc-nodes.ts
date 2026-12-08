@@ -1,49 +1,158 @@
-import { Component, input } from '@angular/core';
+import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
+import { Component, Directive, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { CodeCommand } from '../../code/code-command';
+import { CodeFigure } from '../../code/code-figure';
+import { CodeTabPanel, CodeTabs } from '../../code/code-tabs';
+import { ComponentSource } from '../../code/component-source';
 import type { DocNode } from '../../content/types';
-import { CalloutNodeView } from './callout-node';
-import { CodeNodeView } from './code-node';
-import { CodeTabsNodeView } from './code-tabs-node';
-import { HtmlNodeView } from './html-node';
-import { PreviewNodeView } from './preview-node';
-import { StepsNodeView } from './steps-node';
-import { TableNodeView } from './table-node';
+import { ExampleLoader, ExampleMissing } from '../../preview/component-preview';
+import { ComponentPreviewTabs } from '../../preview/component-preview-tabs';
+import { Callout } from '../../prose/callout';
+import { LinkedCard } from '../../prose/linked-card';
+import { Prose } from '../../prose/prose';
+import { Steps } from '../../prose/steps';
+import { TableScroll } from '../../prose/table-scroll';
+import { TrustedHtml } from './trusted-html';
 
-// The one renderer of a page body. Each node type has one case, and each case is the component
-// of one file in this folder: its selector and its `node` input are the whole contract. A case
-// that holds nodes of its own renders them with `<div class="contents" [docsNodes]="...">`
-// and imports this class through `forwardRef`, because the two files import each other.
+/** Types the list template below: its context is the nodes to draw and whether a tab holds them. */
+@Directive({ selector: 'ng-template[docsNodeList]' })
+export class NodeList {
+  static ngTemplateContextGuard(_directive: NodeList, context: unknown): context is { $implicit: readonly DocNode[]; inTab: boolean } {
+    return true;
+  }
+}
+
+// The one renderer of a page body. Each node type has one case. Every case draws its elements as
+// direct children of the element that holds the nodes, with no wrapper, because the typeset styles
+// and upstream's own rules select by child and by neighbour. A node that holds nodes of its own
+// draws them with the same template, so the whole tree is one view.
 @Component({
   selector: '[docsNodes]',
-  imports: [CalloutNodeView, CodeNodeView, CodeTabsNodeView, HtmlNodeView, PreviewNodeView, StepsNodeView, TableNodeView],
+  imports: [
+    Callout,
+    CodeCommand,
+    CodeFigure,
+    CodeTabPanel,
+    CodeTabs,
+    ComponentPreviewTabs,
+    ComponentSource,
+    ExampleLoader,
+    ExampleMissing,
+    LinkedCard,
+    NgComponentOutlet,
+    NgTemplateOutlet,
+    NodeList,
+    Prose,
+    RouterLink,
+    Steps,
+    TableScroll,
+    TrustedHtml,
+  ],
   template: `
-    @for (node of nodes(); track $index) {
-      @switch (node.type) {
-        @case ('html') {
-          <docs-html-node [node]="node" />
-        }
-        @case ('code') {
-          <docs-code-node [node]="node" />
-        }
-        @case ('code-tabs') {
-          <docs-code-tabs-node [node]="node" />
-        }
-        @case ('preview') {
-          <docs-preview-node [node]="node" />
-        }
-        @case ('steps') {
-          <docs-steps-node [node]="node" />
-        }
-        @case ('callout') {
-          <docs-callout-node [node]="node" />
-        }
-        @case ('table') {
-          <docs-table-node [node]="node" />
-        }
-        @default {
-          {{ unknownNode(node) }}
+    <!-- What the page puts over its body, such as the base row of a component page. -->
+    <ng-content />
+    <ng-template docsNodeList #list let-nodes let-inTab="inTab">
+      @for (node of nodes; track $index) {
+        @switch (node.type) {
+          @case ('html') {
+            <ng-container [docsProse]="node.html" />
+          }
+          @case ('code') {
+            @if (node.commands; as commands) {
+              <figure [docsCodeCommand]="commands" [label]="node.label"></figure>
+            } @else if (node.collapsed || node.maxLines !== null) {
+              <docs-component-source
+                [code]="node.code"
+                [title]="node.title"
+                [label]="node.label"
+                [lineNumbers]="node.lineNumbers"
+                [highlight]="node.highlight"
+                [maxLines]="node.maxLines"
+                [collapsible]="node.collapsed"
+              />
+            } @else {
+              <figure
+                [docsCodeFigure]="node.code"
+                [title]="node.title"
+                [label]="node.label"
+                [lineNumbers]="node.lineNumbers"
+                [highlight]="node.highlight"
+              ></figure>
+            }
+          }
+          @case ('code-tabs') {
+            <docs-code-tabs [tabs]="node.tabs" [label]="node.label">
+              <ng-template docsCodeTabPanel let-tab>
+                <ng-container *ngTemplateOutlet="list; context: { $implicit: tab.nodes, inTab: true }" />
+              </ng-template>
+            </docs-code-tabs>
+          }
+          @case ('preview') {
+            <ng-container [docsExample]="node.name" #example="docsExample" />
+            @if (example.found(); as found) {
+              <div docsComponentPreviewTabs [align]="node.align" [code]="node.hideCode ? null : found.code" [direction]="node.direction" [label]="node.label">
+                <ng-container *ngComponentOutlet="found.component" />
+              </div>
+            } @else if (example.missing()) {
+              <p [docsExampleMissing]="node.name"></p>
+            }
+          }
+          @case ('steps') {
+            <!-- Upstream writes these two classes on every Steps that a tab holds. -->
+            <div docsSteps [class]="inTab ? 'mb-0 pt-2' : ''">
+              @for (step of node.steps; track $index) {
+                <h3 [docsTrustedHtml]="step.title"></h3>
+                <ng-container *ngTemplateOutlet="list; context: { $implicit: step.nodes, inTab: false }" />
+              }
+            </div>
+          }
+          @case ('callout') {
+            <div docsCallout [variant]="node.variant" [title]="node.title">
+              <ng-container *ngTemplateOutlet="list; context: { $implicit: node.nodes, inTab: false }" />
+            </div>
+          }
+          @case ('table') {
+            <div docsTableScroll>
+              <table>
+                <thead>
+                  <tr>
+                    @for (column of node.columns; track $index) {
+                      <th [attr.align]="column.align" [docsTrustedHtml]="column.html"></th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of node.rows; track $index) {
+                    <tr>
+                      @for (cell of row; track $index) {
+                        <td [attr.align]="node.columns[$index]?.align" [docsTrustedHtml]="cell"></td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+          @case ('linked-cards') {
+            <!-- Upstream's pages write this grid around their cards by hand. -->
+            <div class="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-6">
+              @for (card of node.cards; track card.href) {
+                @if (card.href.startsWith('/')) {
+                  <a docsLinkedCard [routerLink]="card.href"><p class="font-medium">{{ card.title }}</p></a>
+                } @else {
+                  <a docsLinkedCard [href]="card.href"><p class="font-medium">{{ card.title }}</p></a>
+                }
+              }
+            </div>
+          }
+          @default {
+            {{ unknownNode(node) }}
+          }
         }
       }
-    }
+    </ng-template>
+    <ng-container *ngTemplateOutlet="list; context: { $implicit: nodes(), inTab: false }" />
   `,
 })
 export class DocNodes {
