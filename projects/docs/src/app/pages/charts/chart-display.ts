@@ -33,6 +33,8 @@ const VIEW_CODE =
 // Upstream's ChartDisplay with its ChartToolbar: the type of the chart, a copy button and the code view over the card.
 // Upstream draws the card in an iframe 460px tall. Here the card draws in the page, in a box at least that tall,
 // so a taller card grows its row and is not cut.
+// The registry card draws its outline as a ring outside its box, which the box's overflow-hidden cuts at full width.
+// Upstream's card in the iframe has a border inside its box, so the box gives its card that border in place of the ring.
 @Component({
   selector: 'docs-chart-display',
   imports: [
@@ -128,7 +130,7 @@ const VIEW_CODE =
         }
       </div>
     </div>
-    <div class="relative z-10 min-h-[460px] overflow-hidden rounded-xl bg-background **:data-[slot=card]:has-[[data-slot=chart]]:shadow-none">
+    <div class="relative z-10 min-h-[460px] overflow-hidden rounded-xl bg-background **:data-[slot=card]:has-[[data-slot=chart]]:border **:data-[slot=card]:has-[[data-slot=chart]]:shadow-none **:data-[slot=card]:has-[[data-slot=chart]]:ring-0">
       @if (component.value(); as type) {
         <ng-container *ngComponentOutlet="type" />
       } @else if (component.error()) {

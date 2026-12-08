@@ -225,7 +225,12 @@ const sameTypeset = (a: Typeset, b: Typeset) =>
             Add this class next to <code class="font-mono">typeset.css</code>, then write
             <code class="font-mono">&lt;article class="typeset typeset-custom"&gt;</code>.
           </p>
-          <docs-plain-code label="typeset-custom.css" [code]="css()" />
+          <!-- The block scrolls, so it takes focus from the keyboard. Upstream's block shows the browser's ring; here it goes on the figure, which would cut it on the block. -->
+          <docs-plain-code
+            label="typeset-custom.css"
+            [code]="css()"
+            class="[&_figure]:has-[pre:focus-visible]:[outline:auto_1px]"
+          />
         </div>
       </div>
     </ng-template>
