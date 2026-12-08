@@ -87,8 +87,14 @@ describe('toast variant demos', () => {
     expect(toast.getAttribute('data-type')).toBe('loading');
     expect(within(toast).getByText('Creating event…')).toBeTruthy();
 
-    await vi.waitFor(() => expect(toast.getAttribute('data-type')).toBe('success'), { timeout: 5000 });
-    expect(within(toast).getByText('Event created.')).toBeTruthy();
+    // ui-sdk sets the type on the toast a few milliseconds before Angular draws the new title.
+    await vi.waitFor(
+      () => {
+        expect(toast.getAttribute('data-type')).toBe('success');
+        expect(within(toast).getByText('Event created.')).toBeTruthy();
+      },
+      { timeout: 5000 },
+    );
     expect(showing()).toEqual([toast]);
   }, 10_000);
 
