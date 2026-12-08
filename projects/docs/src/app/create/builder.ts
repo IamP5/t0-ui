@@ -18,6 +18,7 @@ import {
   type ThemeOverrides,
   type ThemePreset,
 } from '@t0/theme';
+import type { PreviewContext } from '@/blocks/preview-context';
 
 /** Everything the builder holds. The compiled theme, CSS, code and contrast issues derive from it. */
 export interface BuilderState {
@@ -187,8 +188,8 @@ const THEME_ITEM_PREFIX: Partial<Record<keyof ThemePreset, string>> = {
   motion: 'theme-motion-',
 };
 
-/** The `shadcn add` command for a state the registry publishes as an item, else null. */
-export function shadcnAddCommand(state: BuilderState, origin: string): string | null {
+/** The registry's theme item for a state it publishes, else null. */
+export function themeItemName(state: BuilderState): string | null {
   if (state.primary) return null;
   const changed = (Object.keys(DEFAULT_PRESET) as (keyof ThemePreset)[]).filter(
     (key) => state.preset[key] !== DEFAULT_PRESET[key],
@@ -197,6 +198,32 @@ export function shadcnAddCommand(state: BuilderState, origin: string): string | 
   const [key] = changed;
   const prefix = key ? THEME_ITEM_PREFIX[key] : undefined;
   if (key && !prefix) return null;
-  const name = key ? `${prefix}${state.preset[key]}` : 'theme';
-  return `npx shadcn@4.24.1 add ${origin}/r/${name}.json`;
+  return key ? `${prefix}${state.preset[key]}` : 'theme';
+}
+
+const themeItemUrl = (state: BuilderState, origin: string): string | null => {
+  const name = themeItemName(state);
+  return name && `${origin}/r/${name}.json`;
+};
+
+/** The `shadcn add` command for a state the registry publishes as an item, else null. */
+export function shadcnAddCommand(state: BuilderState, origin: string): string | null {
+  const url = themeItemUrl(state, origin);
+  return url && `npx shadcn@4.24.1 add ${url}`;
+}
+
+/** The link that opens a published theme item in v0, else null. v0 fetches the item from `origin`. */
+export function v0Url(state: BuilderState, origin: string): string | null {
+  const url = themeItemUrl(state, origin);
+  return url && `https://v0.dev/chat/api/open?${new URLSearchParams({ url, title: 't0-ui theme' })}`;
+}
+
+/** What a previewed block reads from the builder. The registry draws one style, Nova. */
+export function previewContext({ preset }: BuilderState): PreviewContext {
+  return {
+    styleTitle: 'Nova',
+    font: FONT_DEFINITIONS[preset.font].title,
+    fontHeading: preset.fontHeading === 'inherit' ? null : FONT_DEFINITIONS[preset.fontHeading].title,
+    rounded: preset.radius !== 'none',
+  };
 }

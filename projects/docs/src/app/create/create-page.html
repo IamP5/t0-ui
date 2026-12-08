@@ -1,46 +1,61 @@
-<div class="motion-enter grid gap-8">
-  <header class="grid gap-4">
-    <div class="grid gap-2">
-      <h1 class="text-3xl font-semibold tracking-tight">Create a theme</h1>
-      <p class="max-w-2xl text-muted-foreground">
-        Pick a value for each setting and the components below restyle as you go. The preset code
-        holds every setting, so the link in the address bar recreates this theme.
-      </p>
-    </div>
-    <div class="flex flex-wrap items-center gap-2">
-      <span class="text-sm text-muted-foreground" id="preset-code-label">Preset code</span>
-      <code
-        class="rounded-md border bg-muted/50 px-2 py-1 font-mono text-sm"
-        aria-labelledby="preset-code-label"
-        data-testid="preset-code"
-        >{{ code() }}</code
-      >
-      @if (state().primary) {
-        <span class="text-xs text-muted-foreground">plus a custom primary</span>
-      }
-      <button t0Button variant="outline" size="sm" type="button" (click)="copyLink()">
-        {{ copiedLink() ? 'Link copied' : 'Copy link' }}
-      </button>
-      <button t0Button variant="ghost" size="sm" type="button" (click)="reset()">Reset</button>
-      <span class="sr-only" aria-live="polite">{{ copiedLink() ? 'Link copied' : '' }}</span>
-    </div>
-    @if (errorMessage(); as message) {
-      <div
-        role="alert"
-        class="motion-enter rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-      >
-        <p class="font-medium">This link's preset could not be read.</p>
-        <p>{{ message }} The default theme is shown instead.</p>
-      </div>
-    }
-  </header>
+<h1 class="sr-only">Create a theme</h1>
 
-  <div class="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)]">
-    <section
-      aria-labelledby="settings-heading"
-      class="grid content-start gap-5 self-start lg:sticky lg:top-24"
-    >
+<div data-slot="designer" class="flex min-h-0 flex-1 flex-col-reverse gap-4 p-4 pt-1 md:flex-row md:gap-6 md:p-6 md:pt-1.5">
+  <aside
+    t0Card
+    size="sm"
+    aria-labelledby="settings-heading"
+    class="dark isolate z-10 min-h-0 w-full shrink-0 rounded-2xl max-md:max-h-1/2 md:w-80"
+  >
+    <div t0CardHeader class="border-b">
       <h2 id="settings-heading" class="sr-only">Settings</h2>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs text-muted-foreground" id="preset-code-label">Preset code</span>
+        <code
+          class="rounded-md border bg-muted/50 px-1.5 py-0.5 font-mono text-xs"
+          aria-labelledby="preset-code-label"
+          data-testid="preset-code"
+          >{{ code() }}</code
+        >
+        @if (state().primary) {
+          <span class="text-xs text-muted-foreground">plus a custom primary</span>
+        }
+      </div>
+      @if (errorMessage(); as message) {
+        <div
+          role="alert"
+          class="motion-enter rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+        >
+          <p class="font-medium">This link's preset could not be read.</p>
+          <p>{{ message }} The default theme is shown instead.</p>
+        </div>
+      }
+    </div>
+
+    <div t0CardContent class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+      <div class="grid gap-2">
+        <span class="text-sm font-medium" id="item-label">Preview</span>
+        <ng-container t0Select [items]="items" [value]="item()" (valueChange)="setItem($event)">
+          <button t0SelectTrigger type="button" size="sm" class="w-full" aria-labelledby="item-label">
+            <span t0SelectValue></span>
+          </button>
+          <div t0SelectContent [alignItemWithTrigger]="false">
+            <ng-container *t0PopupLazy>
+              @for (group of groups; track group.label) {
+                <div t0SelectGroup>
+                  <div t0SelectGroupLabel>{{ group.label }}</div>
+                  @for (option of group.items; track option.value) {
+                    <div t0SelectItem [value]="option.value">{{ option.label }}</div>
+                  }
+                </div>
+              }
+            </ng-container>
+          </div>
+        </ng-container>
+      </div>
+
+      <div t0Separator></div>
+
       @for (control of controls(); track control.key) {
         @if (control.segmented) {
           <div class="grid gap-2">
@@ -61,13 +76,15 @@
           />
         }
         @if (control.key === 'accent' && state().primary) {
-          <p class="-mt-3 text-xs text-muted-foreground">
+          <p class="text-xs text-muted-foreground">
             A custom primary is set below and takes precedence.
           </p>
         }
       }
 
-      <div class="grid gap-3 border-t pt-5">
+      <div t0Separator></div>
+
+      <div class="grid gap-3">
         <div class="flex items-center justify-between gap-2">
           <span class="text-sm font-medium" id="custom-primary-label">Custom primary</span>
           @if (state().primary) {
@@ -113,30 +130,20 @@
           />
         </div>
       </div>
-    </section>
 
-    <div class="grid min-w-0 content-start gap-8">
-      <section aria-labelledby="preview-heading" class="grid gap-3">
-        <div class="flex items-baseline justify-between gap-2">
-          <h2 id="preview-heading" class="text-lg font-semibold">Preview</h2>
-          <span class="text-xs text-muted-foreground"
-            >{{ mode() === 'dark' ? 'Dark' : 'Light' }} mode, from the switch in the header</span
-          >
-        </div>
-        <docs-theme-preview [vars]="previewVars()" />
-      </section>
+      <div t0Separator></div>
 
-      <section aria-labelledby="contrast-heading" class="grid gap-3">
-        <h2 id="contrast-heading" class="text-lg font-semibold">Contrast</h2>
+      <section aria-labelledby="contrast-heading" class="grid gap-2">
+        <h2 id="contrast-heading" class="text-sm font-medium">Contrast</h2>
         @if (issues().length === 0) {
-          <p class="text-sm text-muted-foreground" data-testid="contrast-ok">
+          <p class="text-xs text-muted-foreground" data-testid="contrast-ok">
             All {{ pairCount }} text and surface pairs reach 4.5:1 in light and dark mode.
           </p>
         } @else {
-          <p class="text-sm text-muted-foreground">
+          <p class="text-xs text-muted-foreground">
             {{ issues().length }} of {{ pairCount }} text and surface pairs fall below 4.5:1.
           </p>
-          <ul class="divide-y rounded-lg border text-sm" aria-label="Contrast issues">
+          <ul class="divide-y rounded-lg border text-xs" aria-label="Contrast issues">
             @for (issue of issues(); track issue.mode + issue.text + issue.surface) {
               <li class="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                 <span>
@@ -152,35 +159,118 @@
           </ul>
         }
       </section>
+    </div>
 
-      <section aria-labelledby="export-heading" class="grid gap-3">
-        <h2 id="export-heading" class="text-lg font-semibold">Export</h2>
-        <div t0Tabs defaultValue="css">
-          <div t0TabsList aria-label="Export format">
-            <button t0TabsTab value="css">CSS</button>
-            <button t0TabsTab value="cli">CLI</button>
-          </div>
-          <div t0TabsPanel value="css" class="grid gap-2 pt-2">
-            <p class="text-muted-foreground">
-              Replace your <code class="font-mono text-xs">theme.css</code> with this file. It sets
-              the color tokens for light and dark, fonts, shadows and letter spacing.
-            </p>
-            <docs-plain-code label="theme.css" [code]="css()" />
-          </div>
-          <div t0TabsPanel value="cli" class="grid gap-3 pt-2">
-            @if (addCommand(); as command) {
-              <p class="text-muted-foreground">This preset is published as a registry item.</p>
-              <docs-plain-code label="Install command" [code]="command" [wrap]="true" />
-            } @else {
-              <p class="text-muted-foreground">
-                This combination is not published as a registry item. Copy the CSS instead.
-              </p>
-            }
-            <p class="text-muted-foreground">The fonts this theme uses:</p>
-            <docs-plain-code label="Font install command" [code]="fontInstall()" [wrap]="true" />
-          </div>
-        </div>
-      </section>
+    <div t0CardFooter class="gap-2">
+      <button t0Button variant="outline" type="button" class="min-w-0 flex-1" (click)="copyLink()">
+        {{ copiedLink() ? 'Link copied' : 'Copy link' }}
+      </button>
+      <button t0Button variant="outline" type="button" class="min-w-0 flex-1" (click)="reset()">
+        Reset
+      </button>
+      <button t0Button type="button" class="min-w-0 flex-1" (click)="codeOpen.set(true)">
+        Get Code
+      </button>
+      <span class="sr-only" aria-live="polite">{{ copiedLink() ? 'Link copied' : '' }}</span>
+    </div>
+  </aside>
+
+  <section
+    aria-labelledby="preview-heading"
+    class="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl ring-1 ring-foreground/10"
+  >
+    <h2 id="preview-heading" class="sr-only">
+      Preview in {{ mode() }} mode, from the switch in the header
+    </h2>
+    <div
+      data-slot="theme-preview"
+      class="relative flex-1 overflow-auto bg-background text-foreground [font-family:var(--font-sans)] tracking-[var(--tracking-normal)]"
+      [style]="previewVars()"
+    >
+      @if (item() === sample) {
+        <docs-theme-preview />
+      } @else {
+        <docs-view [name]="item()" />
+      }
+    </div>
+    @if (switched()) {
+      <div
+        role="group"
+        aria-label="Preview block"
+        class="dark absolute right-3 bottom-4 z-20 flex items-center gap-1 rounded-xl bg-card p-1 text-card-foreground shadow-xl"
+      >
+        @for (option of switcher; track option.value) {
+          <button
+            t0Button
+            [variant]="item() === option.value ? 'secondary' : 'ghost'"
+            size="sm"
+            type="button"
+            class="min-w-8 text-xs"
+            [attr.aria-pressed]="item() === option.value"
+            (click)="setItem(option.value)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+<ng-template #headerActions>
+  <div class="flex items-center gap-2">
+    <div t0Separator orientation="vertical" class="data-[orientation=vertical]:self-center"></div>
+    @for (variant of ['default', 'outline']; track variant) {
+      <a
+        t0Button
+        [variant]="$any(variant)"
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Open in v0"
+        [class]="['h-[31px] gap-1 rounded-lg', variant === 'outline' ? 'hidden md:flex' : 'md:hidden']"
+        [attr.href]="v0Url()"
+        [attr.aria-disabled]="v0Url() ? null : 'true'"
+        [attr.title]="v0Url() ? null : 'Only a theme the registry publishes opens in v0. Copy the CSS instead.'"
+      >
+        <span>Open in</span>
+        <svg [siteIcon]="v0" data-icon="inline-end" class="size-5" />
+      </a>
+    }
+    <button t0Button type="button" class="hidden md:flex" (click)="codeOpen.set(true)">Get Code</button>
+  </div>
+</ng-template>
+
+<ng-container t0Dialog [open]="codeOpen()" (openChange)="codeOpen.set($event)">
+  <div t0DialogBackdrop></div>
+  <div t0DialogContent class="max-h-[80vh] overflow-y-auto sm:max-w-lg">
+    <div t0DialogHeader>
+      <h2 t0DialogTitle>Get Code</h2>
+      <p t0DialogDescription>Copy the theme as a CSS file, or install it with the shadcn CLI.</p>
+    </div>
+    <div t0Tabs defaultValue="css" class="min-w-0">
+      <div t0TabsList aria-label="Export format">
+        <button t0TabsTab value="css">CSS</button>
+        <button t0TabsTab value="cli">CLI</button>
+      </div>
+      <div t0TabsPanel value="css" class="grid gap-2 pt-2">
+        <p class="text-muted-foreground">
+          Replace your <code class="font-mono text-xs">theme.css</code> with this file. It sets the
+          color tokens for light and dark, fonts, shadows and letter spacing.
+        </p>
+        <docs-plain-code label="theme.css" [code]="css()" />
+      </div>
+      <div t0TabsPanel value="cli" class="grid gap-3 pt-2">
+        @if (addCommand(); as command) {
+          <p class="text-muted-foreground">This preset is published as a registry item.</p>
+          <docs-plain-code label="Install command" [code]="command" [wrap]="true" />
+        } @else {
+          <p class="text-muted-foreground">
+            This combination is not published as a registry item. Copy the CSS instead.
+          </p>
+        }
+        <p class="text-muted-foreground">The fonts this theme uses:</p>
+        <docs-plain-code label="Font install command" [code]="fontInstall()" [wrap]="true" />
+      </div>
     </div>
   </div>
-</div>
+</ng-container>
