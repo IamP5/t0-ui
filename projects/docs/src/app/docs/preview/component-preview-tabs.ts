@@ -1,7 +1,7 @@
 import { NgComponentOutlet } from '@angular/common';
 import { Component, booleanAttribute, computed, inject, input, linkedSignal, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { ClassValue } from 'clsx';
+import { clsx, type ClassValue } from 'clsx';
 import { Button } from '@/components/ui/button/button';
 import { override } from '@/lib/utils';
 import { CodeFigure } from '../code/code-figure';
@@ -68,6 +68,9 @@ export type PreviewAlign = 'center' | 'start' | 'end';
         }
       </div>
     }
+    @if (themeClasses(); as themes) {
+      <ng-container *ngComponentOutlet="themes" />
+    }
   `,
 })
 export class ComponentPreviewTabs {
@@ -89,6 +92,12 @@ export class ComponentPreviewTabs {
     loader: async ({ params: rtl }) => (rtl ? (await import('./language-bar')).PreviewLanguageBar : null),
   });
   protected readonly languageBar = computed(() => (this.#languageBar.hasValue() ? this.#languageBar.value() : null));
+  // The theme rules load with the first frame that names a theme, so no other page pays for them.
+  readonly #themeClasses = resource({
+    params: () => /(^|\s)theme-/.test(clsx(this.previewClass())),
+    loader: async ({ params: themed }) => (themed ? (await import('./theme-classes')).ThemeClasses : null),
+  });
+  protected readonly themeClasses = computed(() => (this.#themeClasses.hasValue() ? this.#themeClasses.value() : null));
   protected readonly language = inject(PreviewLanguage).language;
   protected readonly previewDir = computed(() => (this.direction() === 'rtl' ? LANGUAGES.find(({ value }) => value === this.language())!.dir : 'ltr'));
   protected readonly rtlNote = `// You will notice this example uses dir and data-lang attributes.
