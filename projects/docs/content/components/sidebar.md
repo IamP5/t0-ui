@@ -3,7 +3,7 @@ title: Sidebar
 description: A composable, themeable and customizable sidebar component.
 ---
 
-::preview name="sidebar" hideCode previewClass="h-auto p-0 *:*:aspect-[4/2.5] *:*:h-auto *:*:rounded-none *:*:border-0" caption="A sidebar that collapses to icons."
+::preview name="sidebar" type="block" previewClass="h-auto p-0 *:*:aspect-[4/2.5] *:*:h-auto *:*:rounded-none *:*:border-0" caption="A sidebar that collapses to icons."
 
 Sidebars are one of the most complex components to build. They are central to any application and often contain a lot of moving parts.
 

@@ -3,7 +3,7 @@ title: Native Select
 description: A styled native HTML select element with consistent design system integration.
 ---
 
-:::callout variant="info"
+:::callout variant="info" icon="info" iconClass="translate-y-[3px]!"
 For a styled select component, see the [Select](/docs/components/select) component.
 :::
 

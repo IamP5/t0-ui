@@ -19,4 +19,9 @@ export const unfollowed: readonly Unfollowed[] = [
     text: 'node.className',
     why: 'the classes are page data: the `class` of a `:::callout` line in projects/docs/content, which Tailwind reads through the `@source` of projects/docs/src/styles.css',
   },
+  {
+    file: 'projects/docs/src/app/docs/prose/callout.ts',
+    text: 'icon.className',
+    why: 'the classes are page data: the `iconClass` of a `:::callout` line in projects/docs/content, which Tailwind reads through the `@source` of projects/docs/src/styles.css',
+  },
 ];

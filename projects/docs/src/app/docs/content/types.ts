@@ -140,8 +140,14 @@ export interface CalloutNode {
   readonly title: string | null;
   /** Classes for the callout, which win over its own, such as `mt-4`. Upstream's `className`. */
   readonly className: string | null;
+  /** The icon before the text, upstream's `icon`, with classes for it such as `translate-y-[3px]!`. */
+  readonly icon: { readonly name: CalloutIcon; readonly className: string | null } | null;
   readonly nodes: readonly DocNode[];
 }
+
+/** The lucide icons a callout can draw, by the name `:::callout icon="..."` gives. */
+export const CALLOUT_ICONS = ['info'] as const;
+export type CalloutIcon = (typeof CALLOUT_ICONS)[number];
 
 export interface TableColumn {
   /** Inline HTML. */

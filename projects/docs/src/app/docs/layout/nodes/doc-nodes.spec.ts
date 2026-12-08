@@ -40,7 +40,7 @@ const EVERY: Record<DocNode['type'], DocNode> = {
       { title: '<a href="/docs/x#add-components">Add components</a>', id: 'add-components', nodes: [html('<p>Run the command.</p>')] },
     ],
   },
-  callout: { type: 'callout', variant: 'warning', title: 'Heads up', className: 'mt-4', nodes: [html('<p>The registry is local.</p>')] },
+  callout: { type: 'callout', variant: 'warning', title: 'Heads up', className: 'mt-4', icon: { name: 'info', className: 'translate-y-[3px]!' }, nodes: [html('<p>The registry is local.</p>')] },
   table: {
     type: 'table',
     columns: [
@@ -218,6 +218,11 @@ describe('the docs node renderer', () => {
     // The class the directive passes wins over the callout's own margin.
     expect(note.classList).toContain('mt-4');
     expect(note.classList).not.toContain('mt-6');
+    // The icon comes first, with the class the directive gives it.
+    const icon = note.firstElementChild!;
+    expect(icon.tagName.toLowerCase()).toBe('svg');
+    expect(icon.classList).toContain('lucide-info');
+    expect(icon.classList).toContain('translate-y-[3px]!');
   });
 
   it('renders a table in its scroller with its header, its cells and their alignment', async () => {

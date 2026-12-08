@@ -69,11 +69,45 @@ type Series = 'desktop' | 'mobile';
 const day = (value: string | number | undefined, options: Intl.DateTimeFormatOptions) =>
   new Date(String(value)).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
 
+const tickLabels = chartData.map((row) => day(row.date, { month: 'short', day: 'numeric' }));
+
+// Recharts' `preserveEnd`, the interval of upstream's XAxis: from the last label back, a label shows when it fits
+// between the start of the chart and the label after it less `minTickGap`, and the last one moves in to fit the chart.
+// Each label stands at the middle of its band, inside the 12 px margins.
+export function preserveEnd(width: number, sizes: readonly number[], minTickGap: number, margin = 12): Set<number> {
+  const band = (width - 2 * margin) / sizes.length;
+  const shown = new Set<number>();
+  let end = width;
+  for (let index = sizes.length - 1; index >= 0; index--) {
+    const half = sizes[index]! / 2;
+    let at = margin + (index + 0.5) * band;
+    if (index === sizes.length - 1) at -= Math.max(0, at + half - end);
+    if (at - half >= 0 && at + half <= end) {
+      shown.add(index);
+      end = at - half - minTickGap;
+    }
+  }
+  return shown;
+}
+
+// The labels that show in a chart `element` wide, each label measured in the 12 px of the chart's font.
+let shown = { width: -1, ticks: new Set<number>() };
+const shownTicks = (element: HTMLElement) => {
+  if (shown.width !== element.clientWidth) {
+    const context = document.createElement('canvas').getContext('2d');
+    if (context) context.font = '12px ' + getComputedStyle(element).fontFamily;
+    const sizes = tickLabels.map((label) => context?.measureText(label).width ?? 0);
+    shown = { width: element.clientWidth, ticks: preserveEnd(element.clientWidth, sizes, 32) };
+  }
+  return shown.ticks;
+};
+
 @Component({
   selector: 'docs-chart-demo',
   imports: [Button, Card, CardContent, CardDescription, CardHeader, CardTitle, ChartContainer],
   template: `
-    <div t0Card class="w-full py-0 pb-4">
+    <!-- Upstream draws this card in its new-york-v4 style, whose gap is 24 px. -->
+    <div t0Card class="w-full gap-6 py-0 pb-4">
       <div t0CardHeader class="flex flex-col items-stretch border-b p-0! sm:flex-row">
         <div class="flex flex-1 flex-col justify-center gap-1 px-6 pt-4 pb-3 sm:py-0!">
           <div t0CardTitle>Bar Chart - Interactive</div>
@@ -146,7 +180,10 @@ export class ChartDemo {
       new XYContainer<Row>(
         element,
         {
-          margin: { left: 12, right: 12 },
+          // Recharts' box: the 12 px margins upstream gives, the bars to the top, and its 30 px x axis under them.
+          // Unovis would widen the margins to fit the axes, and upstream moves the last label in instead.
+          autoMargin: false,
+          margin: { top: 0, right: 12, bottom: 30, left: 12 },
           xDomain: bands.xDomain,
           yDomain: [0, yTicks.at(-1)],
           components: [
@@ -162,11 +199,11 @@ export class ChartDemo {
             gridLine: false,
             domainLine: false,
             tickLine: false,
-            numTicks: 8,
-            tickFormat: (index) => {
-              const row = chartData[Number(index)];
-              return row ? day(row.date, { month: 'short', day: 'numeric' }) : '';
-            },
+            tickValues: chartData.map((_, index) => index),
+            // Unovis draws every tick and asks for its label on each render, so the labels follow the width of the chart.
+            // It would wrap a label to the width of one band, so a label may be as wide as the gap it keeps.
+            tickTextWidth: 80,
+            tickFormat: (index) => (shownTicks(element).has(Number(index)) ? tickLabels[Number(index)]! : ''),
           }),
           yAxis: new Axis<Row>({
             type: 'y',

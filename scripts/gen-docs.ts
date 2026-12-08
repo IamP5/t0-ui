@@ -18,7 +18,7 @@
 //
 //   ::preview name="button" [align="start|center|end"] [direction="rtl"] [previewClass="h-[450px]"] [caption="..."] [type="block"] [hideCode]
 //   ::source name="button" [title="..."] [maxLines="3"] [expanded]
-//   :::callout [variant="info|warning"] [title="..."] [class="mt-4"]     closed by :::
+//   :::callout [variant="info|warning"] [title="..."] [class="mt-4"] [icon="info"] [iconClass="..."]     closed by :::
 //   :::code-tabs, holding :::tab value="cli" label="Command" blocks, each closed by :::
 //   :::steps, holding one `### Title` or `::step Title` line before the content of each step. `### Title` is
 //                              upstream's `###` in its Steps: a heading with an id, in the table of contents.
@@ -36,6 +36,8 @@
 // `type="block"` is upstream's ComponentPreview of a block, which only the sidebar page uses: the frame takes the block's
 // margins, shows no code, and its caption sits under it as that page's figure draws it.
 // A callout's `class` is upstream's `className` on its Callout, merged over the callout's own classes and compiled the same way.
+// Its `icon` is upstream's `icon`: a lucide icon by a name in CALLOUT_ICONS of docs/content/types.ts, drawn before the text,
+// and `iconClass` is the `className` upstream gives that icon.
 //
 // A fence takes `title="..."`, `showLineNumbers` and the lines to mark, such as `{2,4-6}`, after its language.
 //
@@ -50,6 +52,7 @@ import { Marked, type Token, type Tokens } from 'marked';
 import { parse as parseYaml } from 'yaml';
 
 import {
+  CALLOUT_ICONS,
   PACKAGE_MANAGERS,
   type CodeNode,
   type CodeTab,
@@ -555,10 +558,14 @@ function compileBody(path: string, url: string, body: string, firstLine: number,
       return fail(path, `unknown directive ${what}. The one-line directives are ::preview, ::source, ::image, ::components-list, ::step and ::linked-card.`, line);
     }
     if (name === 'callout') {
-      const given = attributes(['variant', 'title', 'class']);
+      const given = attributes(['variant', 'title', 'class', 'icon', 'iconClass']);
       const variant = oneOf(given, 'variant', ['default', 'info', 'warning'], what, line);
       const className = given.has('class') ? required(given, 'class', what, line) : null;
-      return [{ type: 'callout', variant, title: (given.get('title') as string | undefined) ?? null, className, nodes: fromBlocks(block.children) }];
+      if (given.has('iconClass') && !given.has('icon')) fail(path, `${what} has iconClass="..." but no icon="...".`, line);
+      const icon = given.has('icon')
+        ? { name: oneOf(given, 'icon', CALLOUT_ICONS, what, line), className: given.has('iconClass') ? required(given, 'iconClass', what, line) : null }
+        : null;
+      return [{ type: 'callout', variant, title: (given.get('title') as string | undefined) ?? null, className, icon, nodes: fromBlocks(block.children) }];
     }
     if (name === 'code-tabs') {
       attributes([]);
