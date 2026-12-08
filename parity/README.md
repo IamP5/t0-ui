@@ -131,6 +131,32 @@ A mask added after the baseline was sealed covers only the box the element has l
 - `pnpm parity:baseline` refuses to capture over a sealed baseline.
 - If a baseline image looks wrong, stop and report it. Do not edit it, do not capture it again, and do not restructure a component so that a diff passes.
 
+### Add a route the baseline does not have
+
+A page that got its route in routes.json after the seal has no baseline folder. Only the orchestrator adds one, with the operator's approval:
+
+```sh
+pnpm parity:baseline --add docs-component-typography docs-component-direction
+```
+
+`--add` captures the named routes from their `upstream` paths with the capture code, clock, viewports, shot sets, regions and masks of routes.json, into a temp folder. When every named route is captured it moves the folders into `parity/baseline/`, makes the files read-only, and appends one line per new file to the end of `SHA256SUMS`. It changes no file that was there and no line of the sums, so `git diff parity/baseline/SHA256SUMS` shows added lines only. It also saves an image of every region that has a box, as the first capture did, whether or not its pixels are claimed today.
+
+It only adds. It refuses, and writes nothing for any named route, when:
+
+| Case | Exit |
+| --- | --- |
+| The baseline fails its sums check. Nothing is captured. | 3 |
+| A route id is not in routes.json, or no route is named. | 2 |
+| A named route has a folder in the baseline or a line in `SHA256SUMS`. An existing route is never captured again. | 1 |
+| Upstream answers a named route with an error status or sends the browser to another path. No other page is captured in its place. | 1 |
+| A region of a named route matches nothing upstream at any shot, which is what a not-found page served with status 200 looks like. | 1 |
+
+A run that fails or is stopped while it captures leaves the baseline as it was. The move and the append at the end run without a pause, and if one of them fails the run takes its files and lines out again.
+
+`capture.json` has a line in `SHA256SUMS`, so it is never rewritten. Each `--add` run writes its own record beside it, `parity/baseline/capture.added.<start time>.json`, sealed by a line of its own. It has the fields of `capture.json` and a `routes` list: the date, the URL and time of every new shot, the browser, and the noise floor of the new pages, measured by capturing the first shot of each a second time. To learn when a route was captured, look for its id in `capture.json` first and then in the `capture.added.*.json` files.
+
+`--dir <folder>` and `--routes <file>` point the command at another baseline and another routes file. The tests in `verification/parity/baseline-add.test.ts` use them to run it on a small baseline in a temp folder against a server of their own.
+
 The code follows the clone of the upstream repository and the pixels follow the baseline. Where the two disagree, report it.
 
 ## How a capture is made deterministic
@@ -167,6 +193,6 @@ It proves that the harness can pass and can fail. An image against itself passes
 | `lib/judge.ts` | Pixel, box and token verdicts |
 | `lib/sums.ts` | The seal |
 | `lib/serve.ts` | The static server for the local build |
-| `baseline/` | The sealed upstream captures. Never edited. |
+| `baseline/` | The sealed upstream captures. Never edited. `--add` puts new routes beside them. |
 | `starting-score.txt` | The `--all` summary from the day the harness was built, before routes.json held claims |
 | `out/` | Output of the last run. Not committed. |

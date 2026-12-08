@@ -181,6 +181,11 @@ export interface CaptureOptions {
   readonly shot: Shot;
   /** The regions to record. */
   readonly regions: readonly string[];
+  /**
+   * Also cut the image of a region that has a box and whose pixels no route claims today. A baseline
+   * records what upstream drew, and the claim decides later what is judged.
+   */
+  readonly everyCrop?: boolean;
   /** Run before the page is measured, for the self-test. */
   readonly beforeMeasure?: (page: Page) => Promise<void>;
 }
@@ -269,7 +274,9 @@ export async function capture(browser: Browser, options: CaptureOptions): Promis
     const crops: Record<string, Buffer> = {};
     for (const name of options.regions) {
       const region = facts.regions[name]!;
-      if (!config.regions[name]!.pixels || !region.visible || !region.rect) continue;
+      const defined = config.regions[name]!;
+      const wanted = defined.pixels || (options.everyCrop === true && defined.rect.length > 0);
+      if (!wanted || !region.visible || !region.rect) continue;
       const clip = cropBox(region.rect, facts.page, config.thresholds.regionCropMaxHeight);
       if (clip) crops[name] = await page.screenshot({ fullPage: true, clip, animations: 'disabled', caret: 'hide' });
     }
