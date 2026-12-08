@@ -16,7 +16,7 @@
 // the page when it differs from its title, as upstream's `[CLI](/docs/cli)` in its meta.json names the page titled shadcn. The body is markdown plus these directives, each on a
 // line of its own:
 //
-//   ::preview name="button" [align="start|center|end"] [direction="rtl"] [previewClass="h-[450px]"] [caption="..."] [hideCode]
+//   ::preview name="button" [align="start|center|end"] [direction="rtl"] [previewClass="h-[450px]"] [caption="..."] [type="block"] [hideCode]
 //   ::source name="button" [title="..."] [maxLines="3"] [expanded]
 //   :::callout [variant="info|warning"] [title="..."] [class="mt-4"]     closed by :::
 //   :::code-tabs, holding :::tab value="cli" label="Command" blocks, each closed by :::
@@ -33,6 +33,8 @@
 // over its own, so `h-[450px]` fits a demo taller than the frame's 288 px. Tailwind compiles them because
 // projects/docs/src/styles.css names the generated tailwind/markup.html as a source. The example's host element stands between the area
 // and the example's root, so upstream's `*:data-[slot=accordion]:max-w-sm` is `*:*:data-[slot=accordion]:max-w-sm` here.
+// `type="block"` is upstream's ComponentPreview of a block, which only the sidebar page uses: the frame takes the block's
+// margins, shows no code, and its caption sits under it as that page's figure draws it.
 // A callout's `class` is upstream's `className` on its Callout, merged over the callout's own classes and compiled the same way.
 //
 // A fence takes `title="..."`, `showLineNumbers` and the lines to mark, such as `{2,4-6}`, after its language.
@@ -512,13 +514,15 @@ function compileBody(path: string, url: string, body: string, firstLine: number,
     const attributes = (strings: readonly string[], flags: readonly string[] = []) => parseAttributes(path, line, what, rest, strings, flags);
     if (block.kind === 'leaf') {
       if (name === 'preview') {
-        const given = attributes(['name', 'align', 'direction', 'previewClass', 'caption'], ['hideCode']);
+        const given = attributes(['name', 'align', 'direction', 'previewClass', 'caption', 'type'], ['hideCode']);
         const align: PreviewNode['align'] = oneOf(given, 'align', ['center', 'start', 'end'], what, line);
+        const block = oneOf(given, 'type', ['component', 'block'], what, line) === 'block';
         const direction: PreviewNode['direction'] = oneOf(given, 'direction', ['ltr', 'rtl'], what, line);
         const previewClass = given.has('previewClass') ? required(given, 'previewClass', what, line) : null;
         const caption = given.has('caption') ? required(given, 'caption', what, line) : null;
         // The example's name is a poor label: a demo of the button often holds a button named "Button".
-        return [{ type: 'preview', name: required(given, 'name', what, line), align, hideCode: given.has('hideCode'), direction, previewClass, caption, label: `preview ${++previews}` }];
+        // A block shows no code, as upstream's block preview has none.
+        return [{ type: 'preview', name: required(given, 'name', what, line), align, hideCode: block || given.has('hideCode'), direction, previewClass, caption, block, label: `preview ${++previews}` }];
       }
       if (name === 'source') {
         const given = attributes(['name', 'title', 'maxLines'], ['expanded']);

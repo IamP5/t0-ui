@@ -56,6 +56,8 @@ export interface PreviewNode {
   readonly previewClass: string | null;
   /** A line of text under the frame, upstream's `caption`. */
   readonly caption: string | null;
+  /** Upstream's `type="block"`: a frame with a block's margins and no code, whose caption sits under it as on upstream's sidebar page. */
+  readonly block: boolean;
   /** What the frame's controls act on, in words no other preview of the page uses, such as `preview 2`. */
   readonly label: string;
 }

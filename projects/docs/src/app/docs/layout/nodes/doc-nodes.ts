@@ -94,7 +94,7 @@ export class NodeList {
             <ng-container [docsExample]="node.name" #example="docsExample" />
             @if (example.found(); as found) {
               <ng-template #frame>
-                <!-- A captioned frame takes the bottom margin that upstream's one captioned preview passes. -->
+                <!-- A block takes the classes of upstream's block frame. A captioned frame takes the bottom margin that upstream's one captioned preview passes. -->
                 <div
                   docsComponentPreviewTabs
                   [align]="node.align"
@@ -102,12 +102,18 @@ export class NodeList {
                   [direction]="node.direction"
                   [label]="node.label"
                   [previewClass]="node.previewClass ?? ''"
-                  [class]="node.caption === null ? '' : 'mb-8'"
+                  [class]="node.block ? 'mt-6 mb-0 aspect-[4/2.5] w-full md:-mx-1' : node.caption === null ? '' : 'mb-8'"
                 >
                   <ng-container *ngComponentOutlet="found.component" />
                 </div>
               </ng-template>
-              @if (node.caption; as caption) {
+              @if (node.block && node.caption) {
+                <!-- Upstream's sidebar page: its own figure around the block, whose markdown puts the caption's text in a paragraph. -->
+                <figure class="flex flex-col gap-4">
+                  <ng-container [ngTemplateOutlet]="frame" />
+                  <figcaption class="text-center text-sm text-gray-500"><p>{{ node.caption }}</p></figcaption>
+                </figure>
+              } @else if (node.caption; as caption) {
                 <!-- Upstream's ComponentPreview with a caption. -->
                 <figure [attr.data-hide-code]="node.hideCode" class="flex flex-col data-[hide-code=true]:gap-4">
                   <ng-container [ngTemplateOutlet]="frame" />

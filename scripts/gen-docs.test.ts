@@ -85,7 +85,7 @@ describe('the three sample pages', () => {
     });
     const button = readFileSync(join(ROOT, 'projects/registry/src/ui/button/button.ts'), 'utf8').replace(/\n+$/, '');
     expect(nodes).toEqual([
-      { type: 'preview', name: 'button', align: 'center', hideCode: false, direction: 'ltr', previewClass: null, caption: null, label: 'preview 1' },
+      { type: 'preview', name: 'button', align: 'center', hideCode: false, direction: 'ltr', previewClass: null, caption: null, block: false, label: 'preview 1' },
       { type: 'html', html: headings('<h2 id="installation">Installation</h2>') },
       {
         type: 'code-tabs',
@@ -129,7 +129,7 @@ describe('the three sample pages', () => {
       { type: 'html', html: headings('<h2 id="usage">Usage</h2>') },
       code('code 4, save-button.ts', 'ts', "import { Button } from '@/components/ui/button/button';", { title: 'save-button.ts', lineNumbers: true }),
       { type: 'html', html: headings('<h2 id="examples">Examples</h2>\n<h3 id="size">Size</h3>') },
-      { type: 'preview', name: 'button-size', align: 'start', hideCode: true, direction: 'ltr', previewClass: '*:data-[slot=accordion]:max-w-sm h-[300px]', caption: null, label: 'preview 2' },
+      { type: 'preview', name: 'button-size', align: 'start', hideCode: true, direction: 'ltr', previewClass: '*:data-[slot=accordion]:max-w-sm h-[300px]', caption: null, block: false, label: 'preview 2' },
       { type: 'html', html: headings('<h3 id="outline">Outline</h3>') },
       code('code 5', 'html', ':::callout\n<button t0Button variant="outline">Outline</button>'),
       { type: 'html', html: headings('<h2 id="api-reference">API Reference</h2>\n<h3 id="button">Button</h3>') },
@@ -328,6 +328,7 @@ describe('errors name the file', () => {
     ['::preview name="a" direction="up"\n', ':5: ::preview takes direction="ltr" or "rtl", got "up"'],
     ['::preview name="a" previewClass=""\n', ':5: ::preview needs previewClass="..."'],
     [':::callout class=""\nA note.\n:::\n', ':5: :::callout needs class="..."'],
+    ['::preview name="a" type="iframe"\n', ':5: ::preview takes type="component" or "block", got "iframe".'],
     ['::preview name="a" previewClass\n', ':5: ::preview does not take "previewClass"'],
     ['::step Alone\n', ':5: ::step belongs inside :::steps'],
     [':::code-tabs\ntext\n:::\n', ':5: :::code-tabs holds only :::tab blocks'],
@@ -375,6 +376,13 @@ describe('the prose directives', () => {
     expect(nodesOf(':::callout class="mt-4 bg-amber-50"\nA note.\n:::\n\n:::callout\nAnother.\n:::\n')).toMatchObject([
       { type: 'callout', className: 'mt-4 bg-amber-50' },
       { type: 'callout', className: null },
+    ]);
+  });
+
+  it('reads type="block" of a ::preview as a block with no code, and any other preview as no block', () => {
+    expect(nodesOf('::preview name="sidebar" type="block" caption="A sidebar."\n\n::preview name="card"\n')).toMatchObject([
+      { type: 'preview', name: 'sidebar', block: true, hideCode: true, caption: 'A sidebar.' },
+      { type: 'preview', name: 'card', block: false, hideCode: false },
     ]);
   });
 
