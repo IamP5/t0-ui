@@ -15,7 +15,7 @@
 // optionally `links` with `doc` and `api`. The body is markdown plus these directives, each on a
 // line of its own:
 //
-//   ::preview name="button" [align="start|center|end"] [direction="rtl"] [hideCode]
+//   ::preview name="button" [align="start|center|end"] [direction="rtl"] [previewClass="h-[450px]"] [hideCode]
 //   ::source name="button" [title="..."] [maxLines="3"] [expanded]
 //   :::callout [variant="info|warning"] [title="..."]     closed by :::
 //   :::code-tabs, holding :::tab value="cli" label="Command" blocks, each closed by :::
@@ -25,6 +25,11 @@
 //   ::components-list [variant="all|new"]                 a link to every page of the Components section
 //
 // A heading links to itself, and `<kbd>Ctrl</kbd>` in the markdown is drawn as the registry's Kbd part.
+// `previewClass` is upstream's `previewClassName`: classes for the preview area of the frame, which win
+// over its own, so `h-[450px]` fits a demo taller than the frame's 288 px. Tailwind compiles them because
+// projects/docs/src/styles.css names the content folder as a source. The example's host element stands between the area
+// and the example's root, so upstream's `*:data-[slot=accordion]:max-w-sm` is `*:*:data-[slot=accordion]:max-w-sm` here.
+//
 // A fence takes `title="..."`, `showLineNumbers` and the lines to mark, such as `{2,4-6}`, after its language.
 //
 // Code is highlighted here, with Shiki and its github-light and github-dark themes, so the docs app
@@ -489,11 +494,12 @@ function compileBody(path: string, url: string, body: string, firstLine: number,
     const attributes = (strings: readonly string[], flags: readonly string[] = []) => parseAttributes(path, line, what, rest, strings, flags);
     if (block.kind === 'leaf') {
       if (name === 'preview') {
-        const given = attributes(['name', 'align', 'direction'], ['hideCode']);
+        const given = attributes(['name', 'align', 'direction', 'previewClass'], ['hideCode']);
         const align: PreviewNode['align'] = oneOf(given, 'align', ['center', 'start', 'end'], what, line);
         const direction: PreviewNode['direction'] = oneOf(given, 'direction', ['ltr', 'rtl'], what, line);
+        const previewClass = given.has('previewClass') ? required(given, 'previewClass', what, line) : null;
         // The example's name is a poor label: a demo of the button often holds a button named "Button".
-        return [{ type: 'preview', name: required(given, 'name', what, line), align, hideCode: given.has('hideCode'), direction, label: `preview ${++previews}` }];
+        return [{ type: 'preview', name: required(given, 'name', what, line), align, hideCode: given.has('hideCode'), direction, previewClass, label: `preview ${++previews}` }];
       }
       if (name === 'source') {
         const given = attributes(['name', 'title', 'maxLines'], ['expanded']);
