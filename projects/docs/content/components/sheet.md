@@ -159,11 +159,12 @@ The `t0SheetContent` component goes on the element that holds the sheet's conten
 | ----------------- | -------------------------------------------------------- | --------- |
 | `side`            | `"top" \| "right" \| "bottom" \| "left"`                 | `"right"` |
 | `showCloseButton` | `boolean`                                                | `true`    |
+| `closeLabel`      | `string`                                                 | `"Close"` |
 | `initialFocus`    | `"auto" \| "content" \| "none" \| string \| HTMLElement` | `"auto"`  |
 | `finalFocus`      | `"trigger" \| "none" \| string \| HTMLElement`           | -         |
 | `class`           | `ClassValue`                                             | -         |
 
-The close button sits in the top-right corner and is named "Close". Give your own `t0SheetClose` other text, such as "Cancel", so that a screen reader or an agent can tell the two apart.
+The close button sits in the top-right corner and is named "Close", or the text of `closeLabel`. Give your own `t0SheetClose` other text, such as "Cancel", or give the corner button another name, such as "Close sheet", so that a screen reader or an agent can tell the two apart.
 
 ### SheetHeader and SheetFooter
 

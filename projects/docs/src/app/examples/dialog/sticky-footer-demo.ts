@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/dialog/dialog';
 import { PopupLazy } from '@/lib/popup';
 
-// The footer's Close button replaces the content's own, so one button answers to "Close".
+// The corner button is named "Close dialog", so its name and the footer's "Close" stay apart.
 @Component({
   selector: 'docs-dialog-sticky-footer-demo',
   imports: [
@@ -31,7 +31,7 @@ import { PopupLazy } from '@/lib/popup';
     <ng-container t0Dialog>
       <button t0DialogTrigger variant="outline">Sticky Footer</button>
       <div t0DialogBackdrop></div>
-      <div t0DialogContent [showCloseButton]="false">
+      <div t0DialogContent closeLabel="Close dialog">
         <ng-container *t0PopupLazy>
           <div t0DialogHeader>
             <h2 t0DialogTitle>Sticky Footer</h2>

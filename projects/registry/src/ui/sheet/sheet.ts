@@ -111,7 +111,7 @@ export class SheetBackdrop {
     @if (showCloseButton()) {
       <button uiDialogClose [class]="closeClasses">
         <svg lucideX />
-        <span class="sr-only">Close</span>
+        <span class="sr-only">{{ closeLabel() }}</span>
       </button>
     }
   `,
@@ -119,6 +119,7 @@ export class SheetBackdrop {
 export class SheetContent {
   readonly side = input<SheetSide>('right');
   readonly showCloseButton = input(true, { transform: booleanAttribute });
+  readonly closeLabel = input('Close');
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   readonly state = inject(DialogContentPrimitive).state;

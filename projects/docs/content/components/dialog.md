@@ -95,7 +95,7 @@ t0Dialog
 
 ## Custom Close Button
 
-Replace the default close control with your own button: set `[showCloseButton]="false"` on `t0DialogContent` and put a `t0DialogClose` button in the footer.
+Add your own close button: put a `t0DialogClose` button in the footer. The corner button stays, so give it another name with `closeLabel`, such as "Close dialog", and the two buttons keep names of their own.
 
 ::preview name="dialog-close-button"
 
@@ -173,17 +173,18 @@ The `t0DialogBackdrop` directive goes on an empty `div` beside the content and d
 
 ### DialogContent
 
-The `t0DialogContent` component goes on the element that holds the dialog's content. It opens in the browser's top layer, centered in the viewport, and is `sm:max-w-sm` with `p-4`: pass a `class` such as `sm:max-w-md` to change them. It draws a ghost icon button in its top-right corner that closes the dialog. Closed content stays in the page, hidden. Wrap what it holds in `*t0PopupLazy` to render it the first time the dialog opens.
+The `t0DialogContent` component goes on the element that holds the dialog's content. It opens in the browser's top layer, centered in the viewport, and is `sm:max-w-sm` with `p-4`: pass a `class` such as `sm:max-w-md` to change them. It draws a ghost icon button in its top-right corner that closes the dialog, named "Close" or the text of `closeLabel`. Closed content stays in the page, hidden. Wrap what it holds in `*t0PopupLazy` to render it the first time the dialog opens.
 
-| Input             | Type                                                       | Default  |
-| ----------------- | ---------------------------------------------------------- | -------- |
-| `showCloseButton` | `boolean`                                                  | `true`   |
-| `initialFocus`    | `"auto" \| "content" \| "none" \| string \| HTMLElement`   | `"auto"` |
-| `finalFocus`      | `"trigger" \| "none" \| string \| HTMLElement`             | -        |
-| `keepMounted`     | `boolean`                                                  | `false`  |
-| `inline`          | `boolean`                                                  | `false`  |
-| `container`       | `Element \| DocumentFragment \| null`                      | -        |
-| `class`           | `ClassValue`                                               | -        |
+| Input             | Type                                                       | Default   |
+| ----------------- | ---------------------------------------------------------- | --------- |
+| `showCloseButton` | `boolean`                                                  | `true`    |
+| `closeLabel`      | `string`                                                   | `"Close"` |
+| `initialFocus`    | `"auto" \| "content" \| "none" \| string \| HTMLElement`   | `"auto"`  |
+| `finalFocus`      | `"trigger" \| "none" \| string \| HTMLElement`             | -         |
+| `keepMounted`     | `boolean`                                                  | `false`   |
+| `inline`          | `boolean`                                                  | `false`   |
+| `container`       | `Element \| DocumentFragment \| null`                      | -         |
+| `class`           | `ClassValue`                                               | -         |
 
 Put a form inside the content, not around the dialog: ui-sdk warns about a dialog rendered inside a form.
 
@@ -200,7 +201,7 @@ The `t0DialogFooter` component lays its buttons out in a row on wide screens and
 | `showCloseButton` | `boolean`    | `false` |
 | `class`           | `ClassValue` | -       |
 
-`showCloseButton` draws an outline Close button after the footer's content. Set `[showCloseButton]="false"` on the content when the footer draws one, or two buttons answer to "Close".
+`showCloseButton` draws an outline Close button after the footer's content. When the footer draws one, set `[showCloseButton]="false"` on the content or give its corner button another name with `closeLabel`, or two buttons answer to "Close".
 
 ### DialogClose
 

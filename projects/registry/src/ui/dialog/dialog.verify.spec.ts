@@ -51,12 +51,16 @@ const imports = [
 const VARIANTS = [undefined, ...allOf<ButtonVariant>()(['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'])] as const;
 const SIZES = [undefined, ...allOf<ButtonSize>()(['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg'])] as const;
 
-const contentAxes = { showCloseButton: [undefined, true, false], userClass: [undefined, 'p-6'] } as const;
-const contentTemplate = ({ showCloseButton, userClass }: Combination<typeof contentAxes>) => `
+const contentAxes = {
+  showCloseButton: [undefined, true, false],
+  closeLabel: [undefined, 'Close dialog'],
+  userClass: [undefined, 'p-6'],
+} as const;
+const contentTemplate = ({ showCloseButton, closeLabel, userClass }: Combination<typeof contentAxes>) => `
   <ng-container t0Dialog [defaultOpen]="true">
     <button t0DialogTrigger>Edit profile</button>
     <div t0DialogBackdrop></div>
-    <div t0DialogContent ${attrs({ showCloseButton, class: userClass })}>
+    <div t0DialogContent ${attrs({ showCloseButton, closeLabel, class: userClass })}>
       <div t0DialogHeader>
         <h2 t0DialogTitle>Profile</h2>
         <p t0DialogDescription>Change your details.</p>
@@ -64,7 +68,7 @@ const contentTemplate = ({ showCloseButton, userClass }: Combination<typeof cont
     </div>
   </ng-container>`;
 const CONTENT_CLOSE = '[data-slot="dialog-content"] > [data-slot="dialog-close"]';
-const contentParts = ({ showCloseButton = true, userClass }: Combination<typeof contentAxes>): PartContract[] => [
+const contentParts = ({ showCloseButton = true, closeLabel, userClass }: Combination<typeof contentAxes>): PartContract[] => [
   {
     part: 'DialogContent',
     selector: '[data-slot="dialog-content"]',
@@ -80,7 +84,7 @@ const contentParts = ({ showCloseButton = true, userClass }: Combination<typeof 
     selector: CONTENT_CLOSE,
     count: showCloseButton ? 1 : 0,
     role: 'button',
-    name: 'Close',
+    name: closeLabel ?? 'Close',
     slot: 'dialog-close',
     classes: cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'absolute top-2 end-2').split(' '),
   },
@@ -190,6 +194,21 @@ describe('Dialog rules: K3', () => {
       parts: contentParts,
     });
     catches(task, result, /DialogContent close button \[showCloseButton=false, .*1 elements match .*, expected 0/);
+  });
+
+  it('catches a broken close label: a DialogContent that ignores `closeLabel`', async ({ task }) => {
+    const Broken = forkPart(
+      DialogContent,
+      withTemplate((template) => template.replace('{{ closeLabel() }}', 'Close')),
+    );
+    const result = await checkVariants({
+      component: 'dialog',
+      axes: contentAxes,
+      imports: swap(imports, DialogContent, Broken),
+      template: contentTemplate,
+      parts: contentParts,
+    });
+    catches(task, result, /DialogContent close button \[.*closeLabel=Close dialog, .*accessible name is not Close dialog/);
   });
 
   it('K3: DialogFooter holds its contract for every combination of inputs', async ({ task }) => {

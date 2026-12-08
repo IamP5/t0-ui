@@ -96,6 +96,18 @@ describe('dialog variant demos', () => {
   });
 
   it.each([
+    ['close button', DialogCloseButtonDemo, 'Share', 'Share link'],
+    ['sticky footer', DialogStickyFooterDemo, 'Sticky Footer', 'Sticky Footer'],
+  ] as const)('keeps the corner button of the %s dialog, named Close dialog, and it closes the dialog', async (_name, demo, trigger, title) => {
+    const { user, button, dialog } = await open(demo, trigger, title);
+    const corner = within(dialog).getByRole('button', { name: 'Close dialog' });
+    expect(corner.querySelector('svg')).toBeTruthy();
+    await user.click(corner);
+    await settle();
+    expect(button.hasAttribute('data-closed')).toBe(true);
+  });
+
+  it.each([
     ['sticky footer', DialogStickyFooterDemo, 'Sticky Footer'],
     ['scrollable content', DialogScrollableContentDemo, 'Scrollable Content'],
   ] as const)('scrolls the ten paragraphs of the %s dialog in a region of their own', async (_name, demo, title) => {
