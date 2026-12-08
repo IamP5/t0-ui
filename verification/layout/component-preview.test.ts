@@ -7,7 +7,7 @@
 // browser sees it.
 // Set T0_DOCS_DIST to the `browser` folder of a docs build to check that build instead of a new one.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -156,8 +156,10 @@ describe('the preview frames of /docs/components/<name> in Chromium', () => {
       run(['exec', 'ng', 'build', 'docs', '--output-path', out]);
       dist = join(out, 'browser');
     }
-    // The generated index lists the pages ExamplePage draws: every name with a demo.
-    names = (await import('../../projects/docs/src/app/examples/index')).componentNames;
+    // ExamplePage draws every name with a demo that has no page file yet. A name with a file is a
+    // docs page, which has no lab frame.
+    const { componentNames } = await import('../../projects/docs/src/app/examples/index');
+    names = componentNames.filter((name) => !existsSync(join(repo, 'projects/docs/content/components', `${name}.md`)));
     served = await serve(resolve(dist));
     browser = await chromium.launch();
   }, 600_000);
