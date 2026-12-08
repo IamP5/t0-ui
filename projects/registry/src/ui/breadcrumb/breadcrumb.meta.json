@@ -16,14 +16,6 @@
         "ease-motion-effects"
       ],
       "reason": "House motion convention: durations and easings come from the motion tokens"
-    },
-    {
-      "part": "BreadcrumbSeparator",
-      "shadcn": [],
-      "t0": [
-        "rtl:-scale-x-100"
-      ],
-      "reason": "The same mirror in right to left, written as the utility the other t0 chevrons use"
     }
   ]
 }

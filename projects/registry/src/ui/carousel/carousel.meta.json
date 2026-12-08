@@ -21,8 +21,8 @@
       "shadcn": [],
       "t0": [
         "[clip-path:content-box]",
-        "group-data-[orientation=horizontal]/carousel:-ml-4",
-        "group-data-[orientation=horizontal]/carousel:pl-4",
+        "group-data-[orientation=horizontal]/carousel:-ms-4",
+        "group-data-[orientation=horizontal]/carousel:ps-4",
         "group-data-[orientation=vertical]/carousel:-mt-4",
         "group-data-[orientation=vertical]/carousel:pt-4"
       ],

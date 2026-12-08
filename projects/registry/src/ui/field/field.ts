@@ -99,7 +99,7 @@ export class FieldDescription {
 
   protected readonly classes = computed(() =>
     override(
-      'text-left text-sm leading-normal font-normal text-muted-foreground group-has-data-[orientation=horizontal]/field:text-balance last:mt-0 nth-last-2:-mt-1 [[data-variant=legend]+&]:-mt-1.5 group-has-data-checked/field-label:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)] [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
+      'text-start text-sm leading-normal font-normal text-muted-foreground group-has-data-[orientation=horizontal]/field:text-balance last:mt-0 nth-last-2:-mt-1 [[data-variant=legend]+&]:-mt-1.5 group-has-data-checked/field-label:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)] [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
       this.userClass(),
     ),
   );

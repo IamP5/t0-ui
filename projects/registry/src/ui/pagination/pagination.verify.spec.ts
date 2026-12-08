@@ -162,19 +162,19 @@ const linkParts = ({ isActive, size, disabled, userClass }: LinkInputs): PartCon
     };
   };
   return [
-    link('PaginationPrevious', 'Go to previous page', '/page/1', 'default', 'pl-1.5!'),
+    link('PaginationPrevious', 'Go to previous page', '/page/1', 'default', 'ps-1.5!'),
     {
       part: 'PaginationPrevious icon',
-      selector: '[t0PaginationPrevious] > svg.lucide-chevron-left.rtl\\:-scale-x-100:first-child',
+      selector: '[t0PaginationPrevious] > svg.lucide-chevron-left.rtl\\:rotate-180:first-child',
       attributes: { 'data-icon': 'inline-start', 'aria-hidden': 'true' },
     },
     { part: 'PaginationPrevious text', selector: '[t0PaginationPrevious] > span.hidden.sm\\:block:last-child' },
     link('PaginationLink', '2', '/page/2', 'icon', ''),
-    link('PaginationNext', 'Go to next page', '/page/3', 'default', 'pr-1.5!'),
+    link('PaginationNext', 'Go to next page', '/page/3', 'default', 'pe-1.5!'),
     { part: 'PaginationNext text', selector: '[t0PaginationNext] > span.hidden.sm\\:block:first-child' },
     {
       part: 'PaginationNext icon',
-      selector: '[t0PaginationNext] > svg.lucide-chevron-right.rtl\\:-scale-x-100:last-child',
+      selector: '[t0PaginationNext] > svg.lucide-chevron-right.rtl\\:rotate-180:last-child',
       attributes: { 'data-icon': 'inline-end', 'aria-hidden': 'true' },
     },
   ];
@@ -231,7 +231,7 @@ describe('Pagination rules', () => {
     const Broken = forkPart(
       PaginationNext,
       withTemplate(
-        () => `<svg lucideChevronRight data-icon="inline-end" class="rtl:-scale-x-100" /><span class="hidden sm:block">{{ text() }}</span>`,
+        () => `<svg lucideChevronRight data-icon="inline-end" class="rtl:rotate-180" /><span class="hidden sm:block">{{ text() }}</span>`,
       ),
     );
     catches(task, await checkLinks(swap(imports, PaginationNext, Broken)), /PaginationNext icon \[.*0 elements match/);

@@ -41,12 +41,12 @@ describe('Button', () => {
       { imports: [Button] },
     );
     expect(screen.getByRole('button', { name: 'Default' })).toHaveClass(
-      'has-data-[icon=inline-start]:pl-2',
-      'has-data-[icon=inline-end]:pr-2',
+      'has-data-[icon=inline-start]:ps-2',
+      'has-data-[icon=inline-end]:pe-2',
     );
     expect(screen.getByRole('button', { name: 'Small' })).toHaveClass(
-      'has-data-[icon=inline-start]:pl-1.5',
-      'has-data-[icon=inline-end]:pr-1.5',
+      'has-data-[icon=inline-start]:ps-1.5',
+      'has-data-[icon=inline-end]:pe-1.5',
       'in-data-[slot=button-group]:rounded-lg',
     );
     expect(screen.getByRole('button', { name: 'Add' })).toHaveClass('in-data-[slot=button-group]:rounded-lg');

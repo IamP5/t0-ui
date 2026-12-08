@@ -29,9 +29,9 @@ const template = ({ variant, icon, markerClass, iconClass, contentClass }: Input
 
 // Written from the .cn-marker* rules of shadcn's style-nova.css, not read from the component.
 const MARKER =
-  "group/marker relative flex w-full items-center text-sm text-muted-foreground [a]:hover:text-foreground [a]:underline-offset-3 [a]:underline [&_svg:not([class*='size-'])]:size-4 min-h-4 text-left";
+  "group/marker relative flex w-full items-center text-sm text-muted-foreground [a]:hover:text-foreground [a]:underline-offset-3 [a]:underline [&_svg:not([class*='size-'])]:size-4 min-h-4 text-start";
 const SEPARATOR =
-  'before:h-px before:min-w-0 before:flex-1 before:bg-border after:h-px after:min-w-0 after:flex-1 after:bg-border before:mr-1 after:ml-1';
+  'before:h-px before:min-w-0 before:flex-1 before:bg-border after:h-px after:min-w-0 after:flex-1 after:bg-border before:me-1 after:ms-1';
 const BORDER = 'border-b border-border pb-2';
 const VARIANT: Record<MarkerVariant, { has: string[]; lacks: string[] }> = {
   default: { has: [], lacks: ['before:h-px', 'border-b'] },

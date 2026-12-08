@@ -99,7 +99,7 @@ const triggerParts = ({ size = 'default', defaultValue, disabled, userClass }: T
     selector: '[data-slot="select-trigger"] > [data-slot="select-value"]',
     slot: 'select-value',
     attributes: { 'data-placeholder': defaultValue ? null : '' },
-    classes: ['flex', 'flex-1', 'text-left'],
+    classes: ['flex', 'flex-1', 'text-start'],
   },
   {
     part: 'SelectTrigger icon',
@@ -115,7 +115,7 @@ const listAxes = {
   defaultValue: [undefined, 'apple', 'cherry'],
 } as const;
 // The user classes do not depend on the placement or the value, so they are their own product.
-const listClassAxes = { contentClass: [undefined, 'min-w-48'], itemClass: [undefined, 'pr-2'] } as const;
+const listClassAxes = { contentClass: [undefined, 'min-w-48'], itemClass: [undefined, 'pe-2'] } as const;
 type ListInputs = Partial<Combination<typeof listAxes> & Combination<typeof listClassAxes>>;
 const listTemplate = ({ alignItemWithTrigger, defaultValue, contentClass, itemClass }: ListInputs) => `
   <ng-container t0Select [defaultOpen]="true" ${attrs({ defaultValue })}>
@@ -160,7 +160,7 @@ const item = (value: string, name: string, selected: boolean, disabled = false):
     selector: `[value="${value}"] > [data-slot="select-item-indicator"]`,
     count: selected ? 1 : 0,
     slot: 'select-item-indicator',
-    classes: ['absolute', 'right-2', 'size-4'],
+    classes: ['absolute', 'end-2', 'size-4'],
   },
   {
     part: `SelectItem ${name} indicator icon`,
@@ -198,8 +198,8 @@ const listParts = ({ alignItemWithTrigger, defaultValue, contentClass, itemClass
   {
     part: 'SelectItem Apple classes',
     selector: '[data-slot="select-item"][value="apple"]',
-    classes: [itemClass ?? 'pr-8'],
-    absent: itemClass ? ['pr-8'] : [],
+    classes: [itemClass ?? 'pe-8'],
+    absent: itemClass ? ['pe-8'] : [],
   },
   ...item('banana', 'Banana', false, true),
   ...item('cherry', 'Cherry', defaultValue === 'cherry'),

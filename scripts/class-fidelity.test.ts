@@ -111,7 +111,7 @@ describe('the house table', () => {
 
   it("drops the hooks of shadcn's theme builder, with or without a rule, and expands every other cn-* name", () => {
     const rules = { 'cn-menu-translucent': ['bg-popover/70'], 'cn-card': ['border'] };
-    expect(housed(['cn-menu-target', 'cn-menu-translucent', 'cn-rtl-flip', 'cn-card', 'cn-no-rule', 'cn-font-heading'], rules)).toEqual(['border', 'font-heading']);
+    expect(housed(['cn-menu-target', 'cn-menu-translucent', 'cn-card', 'cn-no-rule', 'cn-font-heading'], rules)).toEqual(['border', 'font-heading']);
   });
 
   it('gives every row a reason', () => {
@@ -163,7 +163,7 @@ describe('the comparison', () => {
   });
 
   it('does not name a shadcn part whose classes draw nothing: a cn-* name with no rule, a hook of the theme builder', () => {
-    const result = compare({ ...input('cn-no-rule cn-rtl-flip', ''), standIn: () => undefined, units: [] });
+    const result = compare({ ...input('cn-no-rule cn-menu-target', ''), standIn: () => undefined, units: [] });
     expect(result.uncompared).toEqual([]);
   });
 });
@@ -197,11 +197,11 @@ describe('classDifferences rows', () => {
   it('accounts for the same difference in several parts with one row, by a list of parts or by *', () => {
     const two = (rows: unknown): Input => ({
       ...input('', '', rows),
-      parts: { A: { exported: true, elements: [{ tag: 'div', tokens: ['pl-7'] }] }, B: { exported: true, elements: [{ tag: 'div', tokens: ['pl-7'] }] } },
-      units: [part('A', 'ps-7'), part('B', 'ps-7')],
+      parts: { A: { exported: true, elements: [{ tag: 'div', tokens: ['h-7'] }] }, B: { exported: true, elements: [{ tag: 'div', tokens: ['h-7'] }] } },
+      units: [part('A', 'h-8'), part('B', 'h-8')],
     });
-    expect(compare(two([{ part: ['A', 'B'], shadcn: ['pl-7'], t0: ['ps-7'], reason: 'logical' }])).findings).toEqual([]);
-    expect(compare(two([{ part: '*', shadcn: ['pl-7'], t0: ['ps-7'], reason: 'logical' }])).findings).toEqual([]);
+    expect(compare(two([{ part: ['A', 'B'], shadcn: ['h-7'], t0: ['h-8'], reason: 'taller' }])).findings).toEqual([]);
+    expect(compare(two([{ part: '*', shadcn: ['h-7'], t0: ['h-8'], reason: 'taller' }])).findings).toEqual([]);
   });
 
   it('fails a row that accounts for nothing, so a fixed difference takes its row with it', () => {

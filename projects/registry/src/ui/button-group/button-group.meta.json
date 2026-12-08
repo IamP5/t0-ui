@@ -25,10 +25,10 @@
       "part": "buttonGroupVariants",
       "variant": "orientation=horizontal",
       "shadcn": [
-        "[&>[data-slot]:not([popover])]:rounded-r-none"
+        "[&>[data-slot]:not([popover])]:rounded-e-none"
       ],
       "t0": [
-        "[&>[data-slot]:not([popover]):not([hidden])]:rounded-r-none"
+        "[&>[data-slot]:not([popover]):not([hidden])]:rounded-e-none"
       ],
       "reason": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom."
     },
@@ -36,14 +36,14 @@
       "part": "buttonGroupVariants",
       "variant": "orientation=horizontal",
       "shadcn": [
-        "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-r-lg!",
-        "[&>[data-slot]~[data-slot]:not([popover])]:border-l-0",
-        "[&>[data-slot]~[data-slot]:not([popover])]:rounded-l-none"
+        "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!",
+        "[&>[data-slot]~[data-slot]:not([popover])]:border-s-0",
+        "[&>[data-slot]~[data-slot]:not([popover])]:rounded-s-none"
       ],
       "t0": [
-        "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-r-lg!",
-        "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-l-0",
-        "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-l-none"
+        "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!",
+        "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-s-0",
+        "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-s-none"
       ],
       "reason": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom."
     },

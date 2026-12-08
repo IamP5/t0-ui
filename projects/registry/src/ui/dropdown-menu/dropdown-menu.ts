@@ -48,11 +48,11 @@ const contentClasses =
   'motion-presence motion-fade motion-zoom motion-slide max-h-(--available-height) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg border-0 bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none data-closed:overflow-hidden';
 
 const rowClasses =
-  "flex cursor-default items-center gap-1.5 rounded-md py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:pl-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "flex cursor-default items-center gap-1.5 rounded-md py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:ps-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 
 const disabledClasses = 'data-disabled:pointer-events-none data-disabled:opacity-50';
 
-const checkableClasses = 'relative pr-8 pl-1.5 focus:**:text-accent-foreground';
+const checkableClasses = 'relative pe-8 ps-1.5 focus:**:text-accent-foreground';
 
 export type MenuItemVariant = 'default' | 'destructive';
 
@@ -162,7 +162,7 @@ export class MenuItem {
 }
 
 const indicator = `
-  <span class="pointer-events-none absolute right-2 flex items-center justify-center">
+  <span class="pointer-events-none absolute end-2 flex items-center justify-center">
     <svg *uiMenuItemIndicator lucideCheck />
   </span>
   <ng-content />
@@ -240,7 +240,7 @@ export class MenuGroupLabel {
 
   protected readonly classes = computed(() =>
     override(
-      'px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:pl-7',
+      'px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:ps-7',
       this.userClass(),
     ),
   );
@@ -267,7 +267,7 @@ export class MenuShortcut {
 
   protected readonly classes = computed(() =>
     override(
-      'ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground',
+      'ms-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground',
       this.userClass(),
     ),
   );
@@ -292,7 +292,7 @@ export class MenuSub {}
   host: { '[attr.data-inset]': 'inset() ? "" : null', '[class]': 'classes()' },
   template: `
     <ng-content />
-    <svg lucideChevronRight class="ml-auto" />
+    <svg lucideChevronRight class="ms-auto rtl:rotate-180" />
   `,
 })
 export class MenuSubTrigger {

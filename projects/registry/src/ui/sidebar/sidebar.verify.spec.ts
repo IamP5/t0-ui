@@ -160,10 +160,10 @@ const rootParts = (inputs: RootInputs): PartContract[] => {
         'h-svh',
         'duration-motion-moderate',
         'ease-motion-linear',
-        ...(padded ? ['p-2'] : ['group-data-[side=left]:border-r', 'group-data-[side=right]:border-l']),
+        ...(padded ? ['p-2'] : ['group-data-[side=left]:border-e', 'group-data-[side=right]:border-s']),
         ...user,
       ],
-      absent: padded ? ['group-data-[side=left]:border-r'] : ['p-2'],
+      absent: padded ? ['group-data-[side=left]:border-e'] : ['p-2'],
     },
     {
       part: 'Sidebar inner',
@@ -198,7 +198,7 @@ const rootParts = (inputs: RootInputs): PartContract[] => {
 
 const VARIANTS = [undefined, ...allOf<ButtonVariant>()(['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'])] as const;
 const SIZES = [undefined, ...allOf<ButtonSize>()(['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg'])] as const;
-const triggerAxes = { variant: VARIANTS, size: SIZES, userClass: [undefined, '-ml-1'] } as const;
+const triggerAxes = { variant: VARIANTS, size: SIZES, userClass: [undefined, '-ms-1'] } as const;
 type TriggerInputs = Combination<typeof triggerAxes>;
 const triggerTemplate = ({ variant, size, userClass }: TriggerInputs) => `
   <div t0SidebarProvider>
@@ -313,7 +313,7 @@ const smallParts = ({ showOnHover = false, size = 'md', isActive = false, showIc
       name: 'Add project',
       slot: 'button',
       attributes: { type: 'button' },
-      classes: ['absolute', 'top-3.5', 'right-3', 'w-5', 'text-sidebar-foreground', ...user],
+      classes: ['absolute', 'top-3.5', 'end-3', 'w-5', 'text-sidebar-foreground', ...user],
     },
     {
       part: 'SidebarInput',
@@ -345,9 +345,9 @@ const smallParts = ({ showOnHover = false, size = 'md', isActive = false, showIc
       selector: '[data-slot="sidebar-menu-badge"]',
       slot: 'sidebar-menu-badge',
       attributes: { 'data-sidebar': 'menu-badge' },
-      classes: ['pointer-events-none', 'absolute', 'right-1', 'text-xs', 'text-sidebar-foreground', 'tabular-nums', ...user],
+      classes: ['pointer-events-none', 'absolute', 'end-1', 'text-xs', 'text-sidebar-foreground', 'tabular-nums', ...user],
     },
-    { part: 'SidebarMenuSub', selector: '[data-slot="sidebar-menu-sub"]', role: 'list', slot: 'sidebar-menu-sub', attributes: { 'data-sidebar': 'menu-sub' }, classes: ['mx-3.5', 'flex', 'flex-col', 'border-l', 'border-sidebar-border', ...user] },
+    { part: 'SidebarMenuSub', selector: '[data-slot="sidebar-menu-sub"]', role: 'list', slot: 'sidebar-menu-sub', attributes: { 'data-sidebar': 'menu-sub' }, classes: ['mx-3.5', 'flex', 'flex-col', 'border-s', 'border-sidebar-border', ...user] },
     { part: 'SidebarMenuSubItem', selector: '[data-slot="sidebar-menu-sub-item"]', role: 'listitem', slot: 'sidebar-menu-sub-item', classes: ['group/menu-sub-item', 'relative', ...user] },
     {
       part: 'SidebarMenuSubButton',

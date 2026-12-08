@@ -70,12 +70,12 @@ export class CarouselViewport {
   readonly state = inject(CarouselViewportPrimitive).state;
 
   protected readonly classes = computed(() => override(
-      'overflow-hidden outline-none [clip-path:content-box] group-data-[orientation=horizontal]/carousel:-ml-4 group-data-[orientation=horizontal]/carousel:pl-4 group-data-[orientation=vertical]/carousel:-mt-4 group-data-[orientation=vertical]/carousel:pt-4',
+      'overflow-hidden outline-none [clip-path:content-box] group-data-[orientation=horizontal]/carousel:-ms-4 group-data-[orientation=horizontal]/carousel:ps-4 group-data-[orientation=vertical]/carousel:-mt-4 group-data-[orientation=vertical]/carousel:pt-4',
       this.userClass(),
     ));
   protected readonly contentClasses = computed(() =>
     override(
-      'flex group-data-[orientation=horizontal]/carousel:-ml-4 group-data-[orientation=vertical]/carousel:-mt-4 group-data-[orientation=vertical]/carousel:flex-col',
+      'flex group-data-[orientation=horizontal]/carousel:-ms-4 group-data-[orientation=vertical]/carousel:-mt-4 group-data-[orientation=vertical]/carousel:flex-col',
       this.contentClass(),
     ),
   );
@@ -94,7 +94,7 @@ export class CarouselItem {
 
   protected readonly classes = computed(() =>
     override(
-      'min-w-0 shrink-0 grow-0 basis-full group-data-[orientation=horizontal]/carousel:pl-4 group-data-[orientation=vertical]/carousel:pt-4',
+      'min-w-0 shrink-0 grow-0 basis-full group-data-[orientation=horizontal]/carousel:ps-4 group-data-[orientation=vertical]/carousel:pt-4',
       this.userClass(),
     ),
   );
@@ -110,7 +110,7 @@ export class CarouselItem {
     '[attr.data-size]': 'size()',
     '[class]': 'classes()',
   },
-  template: `<svg lucideChevronLeft /><span class="sr-only">Previous slide</span>`,
+  template: `<svg lucideChevronLeft class="rtl:rotate-180" /><span class="sr-only">Previous slide</span>`,
 })
 export class CarouselPrevious {
   readonly variant = input<ButtonVariant>('outline');
@@ -123,7 +123,7 @@ export class CarouselPrevious {
     override(
       cn(
         buttonVariants({ variant: this.variant(), size: this.size() }),
-        'absolute touch-manipulation rounded-full group-data-[orientation=horizontal]/carousel:inset-y-0 group-data-[orientation=horizontal]/carousel:-left-12 group-data-[orientation=horizontal]/carousel:my-auto group-data-[orientation=vertical]/carousel:-top-12 group-data-[orientation=vertical]/carousel:left-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 group-data-[orientation=vertical]/carousel:rotate-90 data-disabled:pointer-events-none data-disabled:opacity-50',
+        'absolute touch-manipulation rounded-full group-data-[orientation=horizontal]/carousel:inset-y-0 group-data-[orientation=horizontal]/carousel:-start-12 group-data-[orientation=horizontal]/carousel:my-auto group-data-[orientation=vertical]/carousel:-top-12 group-data-[orientation=vertical]/carousel:start-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 rtl:group-data-[orientation=vertical]/carousel:translate-x-1/2 group-data-[orientation=vertical]/carousel:rotate-90 data-disabled:pointer-events-none data-disabled:opacity-50',
       ),
       this.userClass(),
     ),
@@ -140,7 +140,7 @@ export class CarouselPrevious {
     '[attr.data-size]': 'size()',
     '[class]': 'classes()',
   },
-  template: `<svg lucideChevronRight /><span class="sr-only">Next slide</span>`,
+  template: `<svg lucideChevronRight class="rtl:rotate-180" /><span class="sr-only">Next slide</span>`,
 })
 export class CarouselNext {
   readonly variant = input<ButtonVariant>('outline');
@@ -153,7 +153,7 @@ export class CarouselNext {
     override(
       cn(
         buttonVariants({ variant: this.variant(), size: this.size() }),
-        'absolute touch-manipulation rounded-full group-data-[orientation=horizontal]/carousel:inset-y-0 group-data-[orientation=horizontal]/carousel:-right-12 group-data-[orientation=horizontal]/carousel:my-auto group-data-[orientation=vertical]/carousel:-bottom-12 group-data-[orientation=vertical]/carousel:left-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 group-data-[orientation=vertical]/carousel:rotate-90 data-disabled:pointer-events-none data-disabled:opacity-50',
+        'absolute touch-manipulation rounded-full group-data-[orientation=horizontal]/carousel:inset-y-0 group-data-[orientation=horizontal]/carousel:-end-12 group-data-[orientation=horizontal]/carousel:my-auto group-data-[orientation=vertical]/carousel:-bottom-12 group-data-[orientation=vertical]/carousel:start-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 rtl:group-data-[orientation=vertical]/carousel:translate-x-1/2 group-data-[orientation=vertical]/carousel:rotate-90 data-disabled:pointer-events-none data-disabled:opacity-50',
       ),
       this.userClass(),
     ),

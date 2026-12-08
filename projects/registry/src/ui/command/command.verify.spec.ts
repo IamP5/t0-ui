@@ -139,7 +139,7 @@ const listParts = ({ heading, disabled = false, shortcut, userClass }: ListInput
     part: 'CommandItem indicator',
     selector: `${CALENDAR} > svg:last-child`,
     attributes: { 'aria-hidden': 'true' },
-    classes: ['ml-auto', 'opacity-0', 'group-has-data-[slot=command-shortcut]/command-item:hidden', 'group-data-[checked=true]/command-item:opacity-100'],
+    classes: ['ms-auto', 'opacity-0', 'group-has-data-[slot=command-shortcut]/command-item:hidden', 'group-data-[checked=true]/command-item:opacity-100'],
   },
   {
     part: 'CommandShortcut',
@@ -147,7 +147,7 @@ const listParts = ({ heading, disabled = false, shortcut, userClass }: ListInput
     slot: 'command-shortcut',
     attributes: { 'aria-hidden': 'true' },
     classes: [
-      'ml-auto', 'text-xs', 'tracking-widest', 'text-muted-foreground', 'group-data-highlighted/command-item:text-foreground',
+      'ms-auto', 'text-xs', 'tracking-widest', 'text-muted-foreground', 'group-data-highlighted/command-item:text-foreground',
       ...(userClass ? [userClass] : []),
     ],
   },
@@ -184,7 +184,7 @@ const inputParts = ({ placeholder, ariaLabel, disabled = false, userClass }: Inp
     part: 'CommandInput group',
     selector: '[data-slot="command-input-wrapper"] > [data-slot="input-group"]',
     slot: 'input-group',
-    classes: ['h-8!', 'rounded-lg!', 'border-input/30', 'bg-input/30', 'shadow-none!', '*:data-[slot=input-group-addon]:pl-2!'],
+    classes: ['h-8!', 'rounded-lg!', 'border-input/30', 'bg-input/30', 'shadow-none!', '*:data-[slot=input-group-addon]:ps-2!'],
   },
   {
     part: 'CommandInput field',

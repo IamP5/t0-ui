@@ -78,7 +78,7 @@ export class TableHead {
 
   protected readonly classes = computed(() =>
     override(
-      'h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0',
+      'h-10 px-2 text-start align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pe-0',
       this.userClass(),
     ),
   );
@@ -92,7 +92,7 @@ export class TableCell {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0', this.userClass()),
+    override('p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0', this.userClass()),
   );
 }
 

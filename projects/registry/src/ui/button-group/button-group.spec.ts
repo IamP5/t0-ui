@@ -80,13 +80,13 @@ describe('ButtonGroup', () => {
 
     expect(content.parentElement).toBe(group);
     expect(content).toHaveAttribute('hidden');
-    expect(reached('rounded-r-lg!')).toEqual([trigger]);
-    expect(reached('rounded-r-none')).not.toContain(content);
+    expect(reached('rounded-e-lg!')).toEqual([trigger]);
+    expect(reached('rounded-e-none')).not.toContain(content);
 
     await userEvent.click(trigger);
     expect(content).toHaveAttribute('popover');
-    expect(reached('rounded-r-lg!')).toEqual([trigger]);
-    expect(reached('border-l-0')).toEqual([trigger]);
+    expect(reached('rounded-e-lg!')).toEqual([trigger]);
+    expect(reached('border-s-0')).toEqual([trigger]);
   });
 
   it('lets a user class win on every part', async () => {

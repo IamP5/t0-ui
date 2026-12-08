@@ -6,7 +6,7 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the inset padding of a menu row is a token that compiles to nothing',
     file: FILE,
-    find: 'data-inset:pl-7 [&_svg]:pointer-events-none',
+    find: 'data-inset:ps-7 [&_svg]:pointer-events-none',
     replace: 'data-inset:pll-7 [&_svg]:pointer-events-none',
   },
   {

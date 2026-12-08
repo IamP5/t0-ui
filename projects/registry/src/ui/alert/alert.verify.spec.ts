@@ -30,8 +30,8 @@ const template = ({ variant, alertClass, titleClass, descriptionClass, actionCla
 
 // Written from the .cn-alert* rules of shadcn's style-nova.css, not read from the component.
 const ALERT =
-  "group/alert relative grid w-full gap-0.5 rounded-lg border py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4";
-const ACTION_PADDING = 'has-data-[slot=alert-action]:pr-18';
+  "group/alert relative grid w-full gap-0.5 rounded-lg border py-2 text-start text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pe-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4";
+const ACTION_PADDING = 'has-data-[slot=alert-action]:pe-18';
 const VARIANT: Record<AlertVariant, { has: string; lacks: string[] }> = {
   default: { has: 'bg-card text-card-foreground', lacks: ['text-destructive'] },
   destructive: {
@@ -77,7 +77,7 @@ const parts = ({ variant = 'default', alertClass, titleClass, descriptionClass, 
     part: 'AlertAction',
     selector: '[t0AlertAction]',
     slot: 'alert-action',
-    classes: ['absolute', 'right-2', actionClass ?? 'top-2'],
+    classes: ['absolute', 'end-2', actionClass ?? 'top-2'],
     absent: actionClass ? ['top-2'] : [],
   },
 ];

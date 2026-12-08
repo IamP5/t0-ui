@@ -12,7 +12,7 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the Marker text names a color the theme does not have',
     file: FILE,
-    find: 'text-left text-sm text-muted-foreground [a]:underline',
-    replace: 'text-left text-sm text-muted-foregound [a]:underline',
+    find: 'text-start text-sm text-muted-foreground [a]:underline',
+    replace: 'text-start text-sm text-muted-foregound [a]:underline',
   },
 ];

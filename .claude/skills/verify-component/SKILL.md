@@ -188,7 +188,7 @@ Write shadcn's tokens as the failure prints them, which is after the house table
 
 | shadcn | t0 |
 | ------ | -- |
-| `cn-menu-target`, `cn-menu-translucent`, `cn-rtl-flip` | nothing |
+| `cn-menu-target`, `cn-menu-translucent` | nothing |
 | `disabled:` and `aria-disabled:` variants | `data-disabled:` |
 | `data-horizontal`, `data-vertical` in a variant | `data-[orientation=horizontal]`, `data-[orientation=vertical]` |
 | `cn-font-heading` | `font-heading` |
@@ -197,8 +197,9 @@ Write shadcn's tokens as the failure prints them, which is after the house table
 | `zoom-in-*`, `zoom-out-*` | `motion-zoom` |
 | `slide-in-from-*`, `slide-out-to-*` | `motion-slide` |
 | `duration-*` on a part that has `animate-in` or `animate-out` | nothing |
+| A class that names a physical side (`pl-2`, `right-3`, `rounded-r-md`, `border-l-0`, `text-left`, `ml-auto`), `translate-x-*`, `space-x-*`, `divide-x-*`, `cursor-w-resize`, `cn-rtl-flip` | What `shadcn add` writes for it with `rtl: true`: `ps-2`, `end-3`, `rounded-e-md`, `border-s-0`, `text-start`, `ms-auto`; the same token with an `rtl:` token beside it; `rtl:rotate-180` |
 
-A token of shadcn's that the part writes as it is stays as it is: a native input may keep `disabled:`. The table never excuses a token of t0's, so dropping `motion-fade` from a popup still fails. A row there hides a difference in every component. Add one only when three or more components need it and the decision is already written in `projects/registry/src/agent/guide.md`, `AGENTS.md` or a meta.json. Everything else is a row of the component.
+A token of shadcn's that the part writes as it is stays as it is: a native input may keep `disabled:`. The last row is the exception: a part that keeps `pl-2` fails, because it must lay out right to left too. `verification/class-fidelity/rtl.ts` is shadcn's transform, and `pnpm exec tsx verification/class-fidelity/rtl-apply.ts <name>` writes it into the parts and the `classDifferences` rows of a folder. `--prove` also writes the physical token back in place of each rewritten one and requires the rule to fail. The table never excuses a token of t0's, so dropping `motion-fade` from a popup still fails. A row there hides a difference in every component. Add one only when three or more components need it and the decision is already written in `projects/registry/src/agent/guide.md`, `AGENTS.md` or a meta.json. Everything else is a row of the component.
 
 A line that starts with `RECORDED` is a failure that was on `main` when K6 landed. `verification/class-fidelity/recorded.ts` lists them by component, and `verification/class-fidelity/findings/<name>.md` has them per part. The step passes while the component fails exactly as recorded, and fails on any other difference and on a recorded line that no longer happens. A component that is not listed must pass, so a new port is never added there. Never add a line to get a pass. When you fix a difference, delete or shorten its line in the same change.
 
@@ -294,7 +295,7 @@ Tool versions come from `pnpm-lock.yaml`. Nothing here needs a browser or the ne
 - K3: the first render only, and only the axes and attributes the contract lists.
 - K4: only states reachable with the listed steps from the one fixture. Pointer steps are clicks and hovers on listed elements, not drags or touch. Screen reader announcements are not read, only roles, names and states.
 - K2: classes an app passes in at run time, classes a package of `node_modules` writes, and whether a token's CSS is the CSS meant.
-- K6: the demo and the lab, which element inside a part a token is on, the order of tokens, a shadcn part with no local part, classes ui-sdk or the browser adds at run time, and whether a recorded reason is a good one. It compares tokens as text, so `pl-2` and `ps-2` differ and need a row.
+- K6: the demo and the lab, which element inside a part a token is on, the order of tokens, a shadcn part with no local part, classes ui-sdk or the browser adds at run time, and whether a recorded reason is a good one. It compares tokens as text. It does not open a page in right to left.
 - K5: the first render only, so a control that shows after a click is checked only if the demo or the lab renders it closed in the page. It runs no action: the component's own agent test does. An entry that offers no action, such as a disabled control, is not asked what its name means. An element that no Angular template made has no directives, so it counts as plain. A click listener that code adds with `addEventListener` is not in the debug node, so the rule does not see it. A label the bridge takes from outside the entry's element, such as a heading above it, is not told from a name of its own.
 - Right to left, server rendering and hydration.
 

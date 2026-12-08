@@ -173,7 +173,7 @@ const listAxes = { defaultValue: [undefined, 'apple', 'cherry'] } as const;
 const listClassAxes = {
   contentClass: [undefined, 'min-w-48'],
   listClass: [undefined, 'p-2'],
-  itemClass: [undefined, 'pr-2'],
+  itemClass: [undefined, 'pe-2'],
 } as const;
 type ListInputs = Partial<Combination<typeof listAxes> & Combination<typeof listClassAxes>>;
 const listTemplate = ({ defaultValue, contentClass, listClass, itemClass }: ListInputs) => `
@@ -217,7 +217,7 @@ const item = (value: string, name: string, selected: boolean, disabled = false):
     count: selected ? 1 : 0,
     slot: 'combobox-item-indicator',
     attributes: { 'aria-hidden': 'true' },
-    classes: ['absolute', 'right-2', 'size-4'],
+    classes: ['absolute', 'end-2', 'size-4'],
   },
   {
     part: `ComboboxItem ${name} indicator icon`,
@@ -286,8 +286,8 @@ const listParts = ({ defaultValue, contentClass, listClass, itemClass }: ListInp
   {
     part: 'ComboboxItem Apple classes',
     selector: '[data-slot="combobox-item"][value="apple"]',
-    classes: [itemClass ?? 'pr-8'],
-    absent: itemClass ? ['pr-8'] : [],
+    classes: [itemClass ?? 'pe-8'],
+    absent: itemClass ? ['pe-8'] : [],
   },
   ...item('banana', 'Banana', false, true),
   ...item('cherry', 'Cherry', defaultValue === 'cherry'),
@@ -333,7 +333,7 @@ const chipsParts = ({ showRemove, disabled, chipsClass, chipClass }: ChipsInputs
     name: 'Apple',
     slot: 'combobox-chip',
     attributes: { 'data-value': 'apple', 'aria-disabled': disabled ? 'true' : null },
-    classes: ['text-xs', 'text-foreground', 'has-data-[slot=combobox-chip-remove]:pr-0', 'has-disabled:opacity-50', chipClass ?? 'bg-muted'],
+    classes: ['text-xs', 'text-foreground', 'has-data-[slot=combobox-chip-remove]:pe-0', 'has-disabled:opacity-50', chipClass ?? 'bg-muted'],
     absent: chipClass ? ['bg-muted'] : [],
   },
   {
@@ -344,7 +344,7 @@ const chipsParts = ({ showRemove, disabled, chipsClass, chipClass }: ChipsInputs
     name: 'Remove',
     slot: 'combobox-chip-remove',
     attributes: { 'data-variant': 'ghost', 'data-size': 'icon-xs', type: 'button', disabled: disabled ? '' : null },
-    classes: ['size-6', '-ml-1', 'opacity-50', 'hover:opacity-100'],
+    classes: ['size-6', '-ms-1', 'opacity-50', 'hover:opacity-100'],
   },
   {
     part: 'ComboboxChip remove icon',

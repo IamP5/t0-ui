@@ -116,7 +116,7 @@ export class NavigationMenuItem {
     <ng-content />
     <svg
       lucideChevronDown
-      class="relative top-px ml-1 size-3 transition duration-motion-slow group-data-open/navigation-menu-trigger:rotate-180"
+      class="relative top-px ms-1 size-3 transition duration-motion-slow group-data-open/navigation-menu-trigger:rotate-180"
     />
   `,
 })
@@ -185,7 +185,7 @@ export class NavigationMenuLink {
   selector: '[t0NavigationMenuIndicator]',
   hostDirectives: [{ directive: NavigationMenuIndicatorPrimitive, inputs: ['followHover'] }],
   host: { '[class]': 'classes()' },
-  template: `<div class="relative top-[60%] h-2 w-2 rotate-45 rounded-tl-sm bg-border shadow-md"></div>`,
+  template: `<div class="relative top-[60%] h-2 w-2 rotate-45 rounded-ss-sm bg-border shadow-md"></div>`,
 })
 export class NavigationMenuIndicator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });

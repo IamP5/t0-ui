@@ -35,8 +35,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the PaginationPrevious draws its text at 50% opacity',
     file: FILE,
-    find: "'pl-1.5!',",
-    replace: "'pl-1.5! text-muted-foreground/50',",
+    find: "'ps-1.5!',",
+    replace: "'ps-1.5! text-muted-foreground/50',",
     expect: 'NEW',
   },
   {

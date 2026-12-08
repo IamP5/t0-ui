@@ -43,17 +43,17 @@ const imports = [Trace, TraceCollapsible, TraceCollapsiblePanel, TraceCollapsibl
 // Written from shadcn's trace.tsx and the .cn-trace* rules of its style-nova.css, not read from
 // the component. The differences are the rows of `classDifferences` in trace.meta.json.
 const TRACE =
-  'flex w-full min-w-0 flex-col *:has-[>[data-slot=trace-line]]:flex *:has-[>[data-slot=trace-line]]:w-fit *:has-[>[data-slot=trace-line]]:max-w-full *:has-[>[data-slot=trace-line]]:min-w-0 *:has-[>[data-slot=trace-line]]:text-left *:has-[>[data-slot=trace-line]]:outline-none *:has-[>[data-slot=trace-line]]:rounded-md *:has-[>[data-slot=trace-line]]:focus-visible:ring-3 *:has-[>[data-slot=trace-line]]:focus-visible:ring-ring/50';
+  'flex w-full min-w-0 flex-col *:has-[>[data-slot=trace-line]]:flex *:has-[>[data-slot=trace-line]]:w-fit *:has-[>[data-slot=trace-line]]:max-w-full *:has-[>[data-slot=trace-line]]:min-w-0 *:has-[>[data-slot=trace-line]]:text-start *:has-[>[data-slot=trace-line]]:outline-none *:has-[>[data-slot=trace-line]]:rounded-md *:has-[>[data-slot=trace-line]]:focus-visible:ring-3 *:has-[>[data-slot=trace-line]]:focus-visible:ring-ring/50';
 const LINE =
   'flex w-fit max-w-full min-w-0 items-center text-muted-foreground transition-colors in-[a,button]:cursor-pointer in-[a:hover,button:hover]:text-foreground data-[status=error]:text-destructive data-[status=error]:in-[a:hover,button:hover]:text-destructive data-[status=pending]:opacity-60 data-[status=running]:*:data-[slot=trace-title]:shimmer text-sm';
-const ICON = "flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [[data-slot=trace-title]~&]:-ml-1";
+const ICON = "flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [[data-slot=trace-title]~&]:-ms-1";
 const TITLE = 'truncate';
 const DESCRIPTION = 'text-muted-foreground tabular-nums';
 const COLLAPSIBLE = 'flex min-w-0 flex-col';
 const TRIGGER =
-  'group/trace-collapsible-trigger flex w-fit max-w-full min-w-0 cursor-pointer items-center text-left text-muted-foreground transition-colors outline-none hover:text-foreground has-[[data-status=error]]:text-destructive rounded-md focus-visible:ring-3 focus-visible:ring-ring/50';
+  'group/trace-collapsible-trigger flex w-fit max-w-full min-w-0 cursor-pointer items-center text-start text-muted-foreground transition-colors outline-none hover:text-foreground has-[[data-status=error]]:text-destructive rounded-md focus-visible:ring-3 focus-visible:ring-ring/50';
 const PANEL = 'motion-collapse min-w-0 overflow-hidden';
-const INNER = 'min-w-0 wrap-break-word text-muted-foreground mt-2 mb-1 ml-[calc(--spacing(2)-1px)] border-l pr-1 leading-relaxed';
+const INNER = 'min-w-0 wrap-break-word text-muted-foreground mt-2 mb-1 ms-[calc(--spacing(2)-1px)] border-s pe-1 leading-relaxed';
 
 const BOOLEAN = [undefined, true, false] as const;
 const flag = (on: boolean | undefined) => (on ? '' : null);
@@ -173,13 +173,13 @@ const stepParts = ({ open, disabled = false, status, closedPanel = { kept: false
       },
       classes: PANEL.split(' '),
       // Padding and margin on the panel itself would stop it collapsing to nothing.
-      absent: ['pl-4', 'mt-2', 'mb-1', 'border-l'],
+      absent: ['ps-4', 'mt-2', 'mb-1', 'border-s'],
     },
     {
       part: 'the element inside TraceCollapsiblePanel',
       selector: '[t0TraceCollapsiblePanel] > [data-slot="trace-collapsible-content-inner"]',
       slot: 'trace-collapsible-content-inner',
-      ...withUser(INNER, 'pl-4', panelClass),
+      ...withUser(INNER, 'ps-4', panelClass),
     },
   ];
 };
@@ -210,7 +210,7 @@ const rootParts = ({ start, disabled, status, rootClass, triggerClass }: Root): 
   stepParts({ open: start?.endsWith('true') ?? false, disabled: disabled === true, status, rootClass, triggerClass });
 
 // The panel's user class is bound, not static: Angular also leaves a static `class` attribute on the host.
-const panelAxes = { keepMounted: BOOLEAN, hiddenUntilFound: BOOLEAN, defaultOpen: [false, true], disabled: [false, true], panelClass: [undefined, 'pl-8'] } as const;
+const panelAxes = { keepMounted: BOOLEAN, hiddenUntilFound: BOOLEAN, defaultOpen: [false, true], disabled: [false, true], panelClass: [undefined, 'ps-8'] } as const;
 type Panel = Combination<typeof panelAxes>;
 const panelTemplate = ({ keepMounted, hiddenUntilFound, defaultOpen, disabled, panelClass }: Panel) => `
   <div t0Trace>

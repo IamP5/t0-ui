@@ -33,7 +33,7 @@ const BOOLEAN = [undefined, true, false] as const;
 const FIRST = '[data-slot="accordion-item"][data-index="0"]';
 const flag = (on: boolean | undefined) => (on ? '' : null);
 
-const TRIGGER_CLASSES = ['group/accordion-trigger', 'flex', 'flex-1', 'items-start', 'justify-between', 'rounded-lg', 'text-left', 'text-sm', 'font-medium', 'transition-all', 'hover:underline', 'aria-disabled:opacity-50'];
+const TRIGGER_CLASSES = ['group/accordion-trigger', 'flex', 'flex-1', 'items-start', 'justify-between', 'rounded-lg', 'text-start', 'text-sm', 'font-medium', 'transition-all', 'hover:underline', 'aria-disabled:opacity-50'];
 const ICON_CLASSES = ['pointer-events-none', 'shrink-0'];
 const PANEL_INNER_CLASSES = ['pt-0', '[&_a]:underline', '[&_a]:underline-offset-3', '[&_a]:hover:text-foreground', '[&_p:not(:last-child)]:mb-4'];
 

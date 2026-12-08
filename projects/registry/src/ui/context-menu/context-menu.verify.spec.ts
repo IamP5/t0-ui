@@ -108,8 +108,8 @@ const itemParts = ({ variant, destructive, inset, disabled, userClass }: ItemInp
       'aria-disabled': disabled ? 'true' : null,
       'data-disabled': present(disabled),
     },
-    classes: ['group/context-menu-item', 'data-[variant=destructive]:text-destructive', ...(userClass ? [userClass] : ['px-1.5', 'data-inset:pl-7'])],
-    absent: userClass ? ['px-1.5', 'data-inset:pl-7'] : [],
+    classes: ['group/context-menu-item', 'data-[variant=destructive]:text-destructive', ...(userClass ? [userClass] : ['px-1.5', 'data-inset:ps-7'])],
+    absent: userClass ? ['px-1.5', 'data-inset:ps-7'] : [],
   },
 ];
 
@@ -155,7 +155,7 @@ const menuParts = ({ inset, checked, zoom, userClass }: MenuInputs): PartContrac
     name: label,
     slot: 'menu-radio-item',
     attributes: { ...insetOf, 'aria-checked': String(zoom === value) },
-    classes: ['pr-8', 'pl-1.5', 'data-inset:pl-7'],
+    classes: ['pe-8', 'ps-1.5', 'data-inset:ps-7'],
   });
   return [
     {
@@ -181,7 +181,7 @@ const menuParts = ({ inset, checked, zoom, userClass }: MenuInputs): PartContrac
       selector: '[data-slot="menu-group-label"]',
       slot: 'menu-group-label',
       attributes: insetOf,
-      classes: ['text-muted-foreground', 'data-inset:pl-7'],
+      classes: ['text-muted-foreground', 'data-inset:ps-7'],
     },
     {
       part: 'ContextMenuSeparator',
@@ -195,7 +195,7 @@ const menuParts = ({ inset, checked, zoom, userClass }: MenuInputs): PartContrac
       selector: '[data-slot="menu-shortcut"]',
       slot: 'menu-shortcut',
       attributes: { 'aria-hidden': 'true' },
-      classes: ['ml-auto', 'text-muted-foreground', 'group-focus/context-menu-item:text-accent-foreground'],
+      classes: ['ms-auto', 'text-muted-foreground', 'group-focus/context-menu-item:text-accent-foreground'],
     },
     {
       part: 'ContextMenuCheckboxItem',
@@ -204,7 +204,7 @@ const menuParts = ({ inset, checked, zoom, userClass }: MenuInputs): PartContrac
       name: 'Show grid',
       slot: 'menu-checkbox-item',
       attributes: { ...insetOf, 'aria-checked': String(!!checked) },
-      classes: ['pr-8', 'pl-1.5', 'data-inset:pl-7'],
+      classes: ['pe-8', 'ps-1.5', 'data-inset:ps-7'],
     },
     {
       part: 'ContextMenuCheckboxItem check icon',
@@ -229,13 +229,13 @@ const menuParts = ({ inset, checked, zoom, userClass }: MenuInputs): PartContrac
       name: 'Arrange',
       slot: 'menu-trigger',
       attributes: { ...insetOf, 'aria-haspopup': 'menu', 'aria-expanded': 'false' },
-      classes: ['px-1.5', 'data-inset:pl-7', 'data-open:bg-accent'],
+      classes: ['px-1.5', 'data-inset:ps-7', 'data-open:bg-accent'],
     },
     {
       part: 'ContextMenuSubTrigger chevron icon',
       selector: `${SUB_TRIGGER} > svg`,
       attributes: { 'aria-hidden': 'true' },
-      classes: ['lucide-chevron-right', 'ml-auto'],
+      classes: ['lucide-chevron-right', 'ms-auto'],
     },
   ];
 };

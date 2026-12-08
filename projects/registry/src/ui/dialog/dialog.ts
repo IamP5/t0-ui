@@ -122,11 +122,11 @@ export class DialogContent {
 
   protected readonly closeClasses = cn(
     buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
-    'absolute top-2 right-2',
+    'absolute top-2 end-2',
   );
   protected readonly classes = computed(() =>
     override(
-      'motion-presence motion-fade motion-zoom fixed top-1/2 left-1/2 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none sm:max-w-sm',
+      'motion-presence motion-fade motion-zoom fixed top-1/2 start-1/2 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none sm:max-w-sm',
       this.userClass(),
     ),
   );

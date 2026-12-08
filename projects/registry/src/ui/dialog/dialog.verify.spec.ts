@@ -82,7 +82,7 @@ const contentParts = ({ showCloseButton = true, userClass }: Combination<typeof 
     role: 'button',
     name: 'Close',
     slot: 'dialog-close',
-    classes: cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'absolute top-2 right-2').split(' '),
+    classes: cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'absolute top-2 end-2').split(' '),
   },
   { part: 'DialogContent close icon', selector: `${CONTENT_CLOSE} > svg`, count: showCloseButton ? 1 : 0, attributes: { 'aria-hidden': 'true' } },
   { part: 'DialogBackdrop', selector: '[data-slot="dialog-backdrop"]', slot: 'dialog-backdrop', attributes: { hidden: null }, classes: ['fixed', 'inset-0', 'bg-black/10'] },

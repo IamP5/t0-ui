@@ -88,7 +88,7 @@ export class PaginationLink {
     },
   ],
   template: `
-    <svg lucideChevronLeft data-icon="inline-start" class="rtl:-scale-x-100" />
+    <svg lucideChevronLeft data-icon="inline-start" class="rtl:rotate-180" />
     <span class="hidden sm:block">{{ text() }}</span>
   `,
 })
@@ -104,7 +104,7 @@ export class PaginationPrevious {
         this.isActive()
           ? buttonVariants({ variant: 'outline', size: this.size() })
           : buttonVariants({ variant: 'ghost', size: this.size() }),
-        'pl-1.5!',
+        'ps-1.5!',
       ),
       this.userClass(),
     ),
@@ -131,7 +131,7 @@ export class PaginationPrevious {
   ],
   template: `
     <span class="hidden sm:block">{{ text() }}</span>
-    <svg lucideChevronRight data-icon="inline-end" class="rtl:-scale-x-100" />
+    <svg lucideChevronRight data-icon="inline-end" class="rtl:rotate-180" />
   `,
 })
 export class PaginationNext {
@@ -146,7 +146,7 @@ export class PaginationNext {
         this.isActive()
           ? buttonVariants({ variant: 'outline', size: this.size() })
           : buttonVariants({ variant: 'ghost', size: this.size() }),
-        'pr-1.5!',
+        'pe-1.5!',
       ),
       this.userClass(),
     ),

@@ -38,15 +38,6 @@
         "w-6"
       ],
       "reason": "The same four lengths. A plain `h-*` or `w-*` class is one that tailwind-merge can replace, so a height or width passed with `class` wins, as the guide promises. A `data-[size=…]:` class would beat it."
-    },
-    {
-      "part": "Switch",
-      "shadcn": [],
-      "t0": [
-        "rtl:group-data-[size=default]/switch:data-checked:-translate-x-[calc(100%-2px)]",
-        "rtl:group-data-[size=sm]/switch:data-checked:-translate-x-[calc(100%-2px)]"
-      ],
-      "reason": "The ui-sdk Switch page says to reverse the thumb's slide under `dir=\"rtl\"`, and shadcn's style leaves that out. Each class repeats the size selector of the class of shadcn's it reverses. Without it the class would have the lower specificity and lose."
     }
   ],
   "defaultDifferences": [

@@ -125,13 +125,13 @@ export class SheetContent {
 
   protected readonly closeClasses = cn(
     buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
-    'absolute top-3 right-3',
+    'absolute top-3 end-3',
   );
   // `motion-slide` reads `data-side` as the side of an anchor and slides toward it. A sheet slides
   // in from its own edge, so each side names its direction.
   protected readonly classes = computed(() =>
     override(
-      'motion-presence motion-fade motion-slide fixed flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg [--motion-slide-distance:2.5rem] data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=bottom]:motion-slide-from-bottom data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r data-[side=left]:motion-slide-from-left data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l data-[side=right]:motion-slide-from-right data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=top]:motion-slide-from-top data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm',
+      'motion-presence motion-fade motion-slide fixed flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg [--motion-slide-distance:2.5rem] data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t data-[side=bottom]:motion-slide-from-bottom data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-e data-[side=left]:motion-slide-from-left data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-s data-[side=right]:motion-slide-from-right data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b data-[side=top]:motion-slide-from-top data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm',
       this.userClass(),
     ),
   );

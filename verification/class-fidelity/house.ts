@@ -6,6 +6,7 @@
 //
 // A row never excuses a token of t0's. It turns shadcn's token into the token t0 must write, so
 // dropping that token from a part still fails the rule.
+import { rtlTokens, turns } from './rtl';
 
 export interface HouseRow {
   /** What shadcn writes, for a reader. */
@@ -14,10 +15,17 @@ export interface HouseRow {
   readonly t0: string;
   readonly reason: string;
   /**
-   * The token t0 must write for `token`, `null` when t0 writes nothing for it, `undefined` when the
-   * row does not apply. `part` holds every token of shadcn's part, `cn-*` names expanded.
+   * The token t0 must write for `token`, or the tokens when it writes several, `null` when t0 writes
+   * nothing for it, `undefined` when the row does not apply. `part` holds every token of shadcn's
+   * part, `cn-*` names expanded.
    */
-  readonly rewrite: (token: string, part: readonly string[]) => string | null | undefined;
+  readonly rewrite: (token: string, part: readonly string[]) => string | readonly string[] | null | undefined;
+  /**
+   * The row also rewrites what a row above it wrote, and a token t0 writes just as shadcn does. The
+   * other rows stop at the first that applies, and leave alone a token t0 kept, as a native input
+   * keeps `disabled:`.
+   */
+  readonly always?: true;
 }
 
 /** Splits `dark:data-[side=top]:h-4` into its variants and its utility, at each `:` outside brackets. */
@@ -47,10 +55,10 @@ const TW_ANIMATE = 'tw-animate-css is not installed. The motion foundation of pr
 
 export const HOUSE: readonly HouseRow[] = [
   {
-    shadcn: '`cn-menu-target`, `cn-menu-translucent`, `cn-rtl-flip`',
+    shadcn: '`cn-menu-target`, `cn-menu-translucent`',
     t0: 'nothing',
-    reason: "Hooks of shadcn's theme builder. It rewrites them when a user picks a menu color or right to left, and they draw nothing in the nova style as shipped.",
-    rewrite: (token) => (/^cn-(menu-target|menu-translucent|rtl-flip)$/.test(token) ? null : undefined),
+    reason: "Hooks of shadcn's theme builder. It rewrites them when a user picks a menu color, and they draw nothing in the nova style as shipped.",
+    rewrite: (token) => (/^cn-(menu-target|menu-translucent)$/.test(token) ? null : undefined),
   },
   {
     shadcn: '`disabled:` and `aria-disabled:` variants',
@@ -94,5 +102,13 @@ export const HOUSE: readonly HouseRow[] = [
     t0: 'nothing',
     reason: `${TW_ANIMATE} \`motion-presence\` sets the duration.`,
     rewrite: (token, part) => (/^duration-/.test(utility(token)) && animates(part) ? null : undefined),
+  },
+  {
+    shadcn: 'a class that names a physical side, such as `pl-2`, `right-3`, `rounded-r-md`, `border-l-0`, `text-left` and `ml-auto`; `translate-x-*`, `space-x-*`, `divide-x-*` and `cursor-w-resize`; `cn-rtl-flip`',
+    t0: 'what `shadcn add` writes for it in a project with `rtl: true`: `ps-2`, `end-3`, `rounded-e-md`, `border-s-0`, `text-start`, `ms-auto`; the same token and an `rtl:` token beside it; `rtl:rotate-180`',
+    reason:
+      "shadcn's source is written left to right and its CLI rewrites it for a project that reads right to left. A registry part serves both, so it carries the rewritten classes, which draw the same left to right. rtl.ts is shadcn's transform, and `rtl-apply.ts <name>` writes it into a part.",
+    always: true,
+    rewrite: (token) => (turns(token) ? rtlTokens(token) : undefined),
   },
 ];

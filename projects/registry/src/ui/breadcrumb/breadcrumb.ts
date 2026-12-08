@@ -77,7 +77,7 @@ export class BreadcrumbPage {
   selector: 'li[t0BreadcrumbSeparator]',
   imports: [LucideChevronRight],
   host: { 'data-slot': 'breadcrumb-separator', role: 'presentation', 'aria-hidden': 'true', '[class]': 'classes()' },
-  template: `<ng-content><svg lucideChevronRight class="rtl:-scale-x-100" /></ng-content>`,
+  template: `<ng-content><svg lucideChevronRight class="rtl:rotate-180" /></ng-content>`,
 })
 export class BreadcrumbSeparator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });

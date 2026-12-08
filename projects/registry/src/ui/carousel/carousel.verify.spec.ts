@@ -73,7 +73,7 @@ const structureParts = ({ orientation = 'horizontal', userClass, viewportClass, 
     attributes: { 'data-orientation': orientation, 'aria-live': 'polite' },
     classes: present(
       'flex',
-      'group-data-[orientation=horizontal]/carousel:-ml-4',
+      'group-data-[orientation=horizontal]/carousel:-ms-4',
       'group-data-[orientation=vertical]/carousel:-mt-4',
       'group-data-[orientation=vertical]/carousel:flex-col',
       contentClass,
@@ -93,7 +93,7 @@ const structureParts = ({ orientation = 'horizontal', userClass, viewportClass, 
       'shrink-0',
       'grow-0',
       itemClass ?? 'basis-full',
-      'group-data-[orientation=horizontal]/carousel:pl-4',
+      'group-data-[orientation=horizontal]/carousel:ps-4',
       'group-data-[orientation=vertical]/carousel:pt-4',
     ),
     absent: itemClass ? ['basis-full'] : [],
@@ -130,8 +130,9 @@ const stepParts =
         'rounded-full',
         'group-data-[orientation=horizontal]/carousel:inset-y-0',
         'group-data-[orientation=horizontal]/carousel:my-auto',
-        'group-data-[orientation=vertical]/carousel:left-1/2',
+        'group-data-[orientation=vertical]/carousel:start-1/2',
         'group-data-[orientation=vertical]/carousel:-translate-x-1/2',
+        'rtl:group-data-[orientation=vertical]/carousel:translate-x-1/2',
         'group-data-[orientation=vertical]/carousel:rotate-90',
         'data-disabled:pointer-events-none',
         'data-disabled:opacity-50',
@@ -145,14 +146,14 @@ const stepParts =
 const previous = {
   template: stepTemplate('t0CarouselPrevious'),
   parts: stepParts('CarouselPrevious', 'carousel-previous', 'Previous slide', [
-    'group-data-[orientation=horizontal]/carousel:-left-12',
+    'group-data-[orientation=horizontal]/carousel:-start-12',
     'group-data-[orientation=vertical]/carousel:-top-12',
   ]),
 };
 const next = {
   template: stepTemplate('t0CarouselNext'),
   parts: stepParts('CarouselNext', 'carousel-next', 'Next slide', [
-    'group-data-[orientation=horizontal]/carousel:-right-12',
+    'group-data-[orientation=horizontal]/carousel:-end-12',
     'group-data-[orientation=vertical]/carousel:-bottom-12',
   ]),
 };

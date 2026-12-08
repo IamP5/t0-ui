@@ -17,22 +17,22 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the rule before a separator Marker is stretched over the whole Marker',
     file: FILE,
-    find: 'before:mr-1 before:h-px ',
+    find: 'before:me-1 before:h-px ',
     replace: 'before:absolute before:inset-0 ',
     expect: 'OUT OF STEP',
   },
   {
     name: 'Marker text at 50% opacity',
     file: FILE,
-    find: 'text-left text-sm text-muted-foreground [a]:underline',
-    replace: 'text-left text-sm text-muted-foreground/50 [a]:underline',
+    find: 'text-start text-sm text-muted-foreground [a]:underline',
+    replace: 'text-start text-sm text-muted-foreground/50 [a]:underline',
     expect: 'NEW',
   },
   {
     name: 'Marker names a text color that is not a theme token',
     file: FILE,
-    find: 'text-left text-sm text-muted-foreground [a]:underline',
-    replace: 'text-left text-sm text-brand [a]:underline',
+    find: 'text-start text-sm text-muted-foreground [a]:underline',
+    replace: 'text-start text-sm text-brand [a]:underline',
     expect: 'OUT OF STEP',
   },
 ];
