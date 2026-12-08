@@ -249,9 +249,9 @@ describe('a docs route', () => {
   });
 
   it('keeps the example page for a component that has a demo and no page file', { timeout: TIMEOUT_MS }, async () => {
-    const root = await openInApp('/docs/components/badge');
+    const root = await openInApp('/docs/components/slider');
     await vi.waitFor(() => expect(root.querySelector('#lab-heading')).not.toBeNull());
-    expect(text(root.querySelector('[data-slot=docs] h1'))).toBe('Badge');
+    expect(text(root.querySelector('[data-slot=docs] h1'))).toBe('Slider');
   });
 
   it('draws no page for a variant demo, which is an example and not a component', { timeout: TIMEOUT_MS }, async () => {
