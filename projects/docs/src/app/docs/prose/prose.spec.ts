@@ -37,8 +37,14 @@ const checkCallout = (imports: readonly unknown[] = [Callout]) =>
         role: 'note',
         slot: 'alert',
         attributes: { 'data-variant': variant ?? 'default' },
-        classes: ['not-typeset', 'grid', 'w-auto', 'rounded-2xl', 'border', 'border-surface', 'bg-surface', 'px-4', 'py-3', 'text-sm', 'text-surface-foreground', 'md:-mx-1', '**:[code]:border', userClass ?? 'mt-6'],
-        absent: ['rounded-lg', 'bg-card', 'text-card-foreground', 'px-2.5', 'py-2', ...(userClass ? ['mt-6'] : [])],
+        classes: [
+          'not-typeset', 'grid', 'w-auto', 'rounded-2xl', 'border', 'px-4', 'py-3', 'text-sm', 'text-surface-foreground', 'md:-mx-1', '**:[code]:border', userClass ?? 'mt-6',
+          ...(variant === 'warning' ? ['bg-amber-50', 'border-amber-200', 'dark:bg-amber-950/50', 'dark:border-amber-950'] : ['border-surface', 'bg-surface']),
+        ],
+        absent: [
+          'rounded-lg', 'bg-card', 'text-card-foreground', 'px-2.5', 'py-2', ...(userClass ? ['mt-6'] : []),
+          ...(variant === 'warning' ? ['border-surface', 'bg-surface'] : ['bg-amber-50', 'border-amber-200']),
+        ],
       },
       title
         ? { part: 'title', selector: '[docsCallout] > [data-slot="alert-title"]', classes: ['font-medium', 'line-clamp-1', 'min-h-4', 'tracking-tight'] }
@@ -60,6 +66,11 @@ describe('Callout rules', () => {
 
   it('catches a broken variant: a callout that does not write `data-variant`', async ({ task }) => {
     catches(task, await checkCallout([forkPart(Callout, withHost('[attr.data-variant]', undefined))]), /callout \[variant=info, .*data-variant is null, expected "info"/);
+  });
+
+  it('catches a broken warning: a warning callout drawn like the default', async ({ task }) => {
+    const Broken = forkPart(Callout, withHost('[class]', 'classes().replace("bg-amber-50", "bg-surface")'));
+    catches(task, await checkCallout([Broken]), /callout \[variant=warning, .*bg-amber-50/);
   });
 
   it('catches a broken role: a callout that announces itself as an alert', async ({ task }) => {

@@ -32,7 +32,7 @@ const EVERY: Record<DocNode['type'], DocNode> = {
       { value: 'manual', label: 'Manual', nodes: [html('<p>Copy the file by hand.</p>')] },
     ],
   },
-  preview: { type: 'preview', name: 'no-such-example', align: 'start', hideCode: false, direction: 'ltr', previewClass: null, caption: null, label: 'preview 1' },
+  preview: { type: 'preview', name: 'no-such-example', align: 'start', hideCode: false, direction: 'ltr', previewClass: null, caption: null, block: false, label: 'preview 1' },
   steps: {
     type: 'steps',
     steps: [
@@ -40,7 +40,7 @@ const EVERY: Record<DocNode['type'], DocNode> = {
       { title: '<a href="/docs/x#add-components">Add components</a>', id: 'add-components', nodes: [html('<p>Run the command.</p>')] },
     ],
   },
-  callout: { type: 'callout', variant: 'warning', title: 'Heads up', nodes: [html('<p>The registry is local.</p>')] },
+  callout: { type: 'callout', variant: 'warning', title: 'Heads up', className: 'mt-4', nodes: [html('<p>The registry is local.</p>')] },
   table: {
     type: 'table',
     columns: [
@@ -112,7 +112,7 @@ describe('the docs node renderer', () => {
   });
 
   it('draws an example in the preview frame, as a child of the body, with its source under it', async () => {
-    const root = await render([{ type: 'preview', name: 'button-outline', align: 'start', hideCode: false, direction: 'ltr', previewClass: null, caption: null, label: 'preview 3' }]);
+    const root = await render([{ type: 'preview', name: 'button-outline', align: 'start', hideCode: false, direction: 'ltr', previewClass: null, caption: null, block: false, label: 'preview 3' }]);
     await vi.waitFor(() => expect(root.querySelector('[data-slot="component-preview"]')).not.toBeNull());
     const frame = root.querySelector('.typeset > [data-slot="component-preview"]')!;
     expect(frame, 'the frame is a child of the body').not.toBeNull();
@@ -125,7 +125,7 @@ describe('the docs node renderer', () => {
   });
 
   it('draws the language bar of a right-to-left preview, and the example in the language it starts with', async () => {
-    const root = await render([{ type: 'preview', name: 'button-rtl', align: 'center', hideCode: false, direction: 'rtl', previewClass: null, caption: null, label: 'preview 2' }]);
+    const root = await render([{ type: 'preview', name: 'button-rtl', align: 'center', hideCode: false, direction: 'rtl', previewClass: null, caption: null, block: false, label: 'preview 2' }]);
     await vi.waitFor(() => expect(root.querySelector('[role="combobox"][aria-label="Language of preview 2"]')).not.toBeNull());
     const preview = root.querySelector('[data-slot="preview"]')!;
     expect(preview.getAttribute('dir')).toBe('rtl');
@@ -134,7 +134,7 @@ describe('the docs node renderer', () => {
   });
 
   it('gives the preview area the classes of the node, over the height of the frame', async () => {
-    const root = await render([{ type: 'preview', name: 'button-outline', align: 'center', hideCode: true, direction: 'ltr', previewClass: 'h-[450px]', caption: null, label: 'preview 1' }]);
+    const root = await render([{ type: 'preview', name: 'button-outline', align: 'center', hideCode: true, direction: 'ltr', previewClass: 'h-[450px]', caption: null, block: false, label: 'preview 1' }]);
     await vi.waitFor(() => expect(root.querySelector('[data-slot="component-preview"]')).not.toBeNull());
     const area = root.querySelector('[data-slot="preview"] > [data-align]')!;
     expect([...area.classList]).toContain('h-[450px]');
@@ -142,9 +142,28 @@ describe('the docs node renderer', () => {
   });
 
   it('leaves the source out of a preview that hides its code', async () => {
-    const root = await render([{ type: 'preview', name: 'button-outline', align: 'center', hideCode: true, direction: 'ltr', previewClass: null, caption: null, label: 'preview 1' }]);
+    const root = await render([{ type: 'preview', name: 'button-outline', align: 'center', hideCode: true, direction: 'ltr', previewClass: null, caption: null, block: false, label: 'preview 1' }]);
     await vi.waitFor(() => expect(root.querySelector('[data-slot="component-preview"]')).not.toBeNull());
     expect(root.querySelector('[data-slot="code"]')).toBeNull();
+  });
+
+  it('draws a captioned block as upstream sidebar page does, and a captioned component frame as its ComponentPreview does', async () => {
+    const preview = { type: 'preview', name: 'button-outline', align: 'center', hideCode: true, direction: 'ltr', previewClass: null, label: 'preview 1' } as const;
+    const root = await render([
+      { ...preview, caption: 'A block.', block: true },
+      { ...preview, caption: 'A card.', block: false, label: 'preview 2' },
+    ]);
+    await vi.waitFor(() => expect(root.querySelectorAll('[data-slot="component-preview"]')).toHaveLength(2));
+    const [block, component] = [...root.querySelectorAll('figure')];
+    expect([...block!.classList]).toEqual(['flex', 'flex-col', 'gap-4']);
+    expect(block!.querySelector('[data-slot="component-preview"]')!.classList).toContain('mt-6');
+    expect(block!.querySelector('[data-slot="component-preview"]')!.classList).not.toContain('mt-4');
+    expect(block!.querySelector('figcaption > p')?.textContent).toBe('A block.');
+    expect(block!.querySelector('figcaption')!.classList).not.toContain('-mt-8');
+    expect(component!.querySelector('[data-slot="component-preview"]')!.classList).toContain('mt-4');
+    expect(component!.querySelector('[data-slot="component-preview"]')!.classList).toContain('mb-8');
+    expect(component!.querySelector('figcaption')!.classList).toContain('-mt-8');
+    expect(component!.querySelector('figcaption > p')).toBeNull();
   });
 
   it('shows the tabs as a tab list named by the node, with the nodes of the selected tab', async () => {
@@ -196,6 +215,9 @@ describe('the docs node renderer', () => {
     expect(note.getAttribute('data-slot')).toBe('alert');
     expect(note.querySelector('[data-slot="alert-title"]')?.textContent).toBe('Heads up');
     expect(note.querySelector('[data-slot="alert-description"] > p')?.textContent).toBe('The registry is local.');
+    // The class the directive passes wins over the callout's own margin.
+    expect(note.classList).toContain('mt-4');
+    expect(note.classList).not.toContain('mt-6');
   });
 
   it('renders a table in its scroller with its header, its cells and their alignment', async () => {

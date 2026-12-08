@@ -56,6 +56,8 @@ export interface PreviewNode {
   readonly previewClass: string | null;
   /** A line of text under the frame, upstream's `caption`. */
   readonly caption: string | null;
+  /** Upstream's `type="block"`: a frame with a block's margins and no code, whose caption sits under it as on upstream's sidebar page. */
+  readonly block: boolean;
   /** What the frame's controls act on, in words no other preview of the page uses, such as `preview 2`. */
   readonly label: string;
 }
@@ -136,6 +138,8 @@ export interface CalloutNode {
   readonly type: 'callout';
   readonly variant: 'default' | 'info' | 'warning';
   readonly title: string | null;
+  /** Classes for the callout, which win over its own, such as `mt-4`. Upstream's `className`. */
+  readonly className: string | null;
   readonly nodes: readonly DocNode[];
 }
 
