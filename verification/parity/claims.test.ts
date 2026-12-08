@@ -149,10 +149,11 @@ describe('the committed routes.json', () => {
       ...(route.id === 'home' ? ['home cards[x,width]'] : []),
       ...(['home', ...BODY_NOT_PORTED].includes(route.id) ? [`${route.id} footer[x,width,height,pixels]`] : []),
       ...(route.regions.includes('prose') ? [`${route.id} prose[x,y,width]`] : []),
-      ...(RHEA.includes(route.id) ? [`${route.id} preview[x,y,width]`] : []),
+      ...(RHEA.includes(route.id) ? [`${route.id} preview[x,y,width]`, `${route.id} code-chrome[x,width,height,pixels]`] : []),
     ]);
     expect(partial.sort()).toEqual(expected.sort());
-    expect(partial).toHaveLength(1 + 4 + 67 + 8);
+    const prose = config.routes.filter((route) => route.regions.includes('prose')).length;
+    expect(partial).toHaveLength(1 + 4 + prose + RHEA.length + RHEA.length);
   });
 
   it('leaves the viewport image unclaimed on the routes whose first screen is not ported, and on no other', () => {
