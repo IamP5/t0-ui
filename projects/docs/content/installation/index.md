@@ -3,7 +3,7 @@ title: Installation
 description: How to add t0-ui to an Angular app with the shadcn CLI.
 ---
 
-<div data-slot="alert" role="note" class="not-typeset relative mt-6 mb-6 grid w-auto gap-0.5 rounded-2xl border border-emerald-600 bg-emerald-100 px-4 py-3 text-left text-sm text-surface-foreground md:-mx-1 dark:border-emerald-400 dark:bg-emerald-900 **:[a]:font-medium **:[a]:underline **:[a]:decoration-current/30 **:[a]:hover:decoration-current"><div data-slot="alert-description" class="grid justify-items-start gap-1 text-sm text-balance text-card-foreground/80 md:text-pretty [&_p]:leading-relaxed"><p><strong>Recommended for new projects:</strong> Use <a href="/create">Create</a> to build your theme visually, preview it, and generate the right setup command for your Angular app.</p></div></div>
+<div data-slot="alert" role="note" class="not-typeset relative mt-6 mb-6 grid w-auto gap-0.5 rounded-2xl border border-emerald-600 bg-emerald-100 px-4 py-3 text-left text-sm text-surface-foreground md:-mx-1 dark:border-emerald-400 dark:bg-emerald-900 **:[a]:font-medium **:[a]:underline **:[a]:decoration-current/30 **:[a]:hover:decoration-current"><div data-slot="alert-description" class="grid justify-items-start gap-1 text-sm text-card-foreground/80 [&_p]:leading-relaxed"><p><strong>Recommended for new projects:</strong> Use <a href="/create">Create</a> to build your theme visually, preview it, and generate the right setup command for your Angular app.</p></div></div>
 
 Choose the setup that matches your starting point.
 

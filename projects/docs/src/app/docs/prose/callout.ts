@@ -15,6 +15,7 @@ const CALLOUT = override(
 // content. Upstream gives the three variants one look and writes the variant as `data-variant`.
 // It is a note and not an alert: the page draws it with the rest of the prose, and a screen
 // reader would announce `role="alert"` the moment the page renders.
+// Upstream's description wraps its text plainly, so `text-wrap` replaces the part's balanced and pretty wrapping.
 @Component({
   selector: '[docsCallout]',
   imports: [AlertDescription, AlertTitle],
@@ -23,7 +24,7 @@ const CALLOUT = override(
     @if (title(); as title) {
       <div t0AlertTitle class="line-clamp-1 min-h-4 tracking-tight">{{ title }}</div>
     }
-    <div t0AlertDescription class="grid justify-items-start gap-1 text-card-foreground/80 [&_p]:leading-relaxed [&_p:not(:last-child)]:mb-0">
+    <div t0AlertDescription class="grid justify-items-start gap-1 text-wrap text-card-foreground/80 md:text-wrap [&_p]:leading-relaxed [&_p:not(:last-child)]:mb-0">
       <ng-content />
     </div>
   `,

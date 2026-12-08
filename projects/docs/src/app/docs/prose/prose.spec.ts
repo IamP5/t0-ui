@@ -46,8 +46,8 @@ const checkCallout = (imports: readonly unknown[] = [Callout]) =>
       {
         part: 'content',
         selector: '[docsCallout] > [data-slot="alert-description"]',
-        classes: ['grid', 'justify-items-start', 'gap-1', 'text-sm', 'text-card-foreground/80', '[&_p]:leading-relaxed'],
-        absent: ['text-muted-foreground', '[&_p:not(:last-child)]:mb-4'],
+        classes: ['grid', 'justify-items-start', 'gap-1', 'text-sm', 'text-wrap', 'md:text-wrap', 'text-card-foreground/80', '[&_p]:leading-relaxed'],
+        absent: ['text-muted-foreground', '[&_p:not(:last-child)]:mb-4', 'text-balance', 'md:text-pretty'],
       },
       { part: 'paragraph', selector: '[docsCallout] > [data-slot="alert-description"] > p' },
     ],
