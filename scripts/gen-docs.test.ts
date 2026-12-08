@@ -24,6 +24,7 @@ import {
   syncGenerated,
   type CodeEnv,
   type DocFile,
+  type Docs,
 } from './gen-docs';
 import { namesTheme } from '../projects/docs/src/app/docs/preview/names-theme';
 import { CARD_ICONS,KBD_OPEN, headingAnchor, imageHtml } from '../projects/docs/src/app/docs/prose/html';
@@ -38,6 +39,10 @@ const compile = (files: readonly DocFile[]) => buildDocs(meta, files, env);
 const fixture = (path: string): DocFile => ({ path, text: readFileSync(join(SCRIPTS, 'gen-docs.fixture', path), 'utf8') });
 const installation = fixture('installation/index.md');
 const stub = (path: string, title = path): DocFile => ({ path, text: `---\ntitle: ${title}\ndescription: About ${title}.\n---\n` });
+
+/** Every page under projects/docs/content, built on first use and shared by the tests that read it. */
+let checkedIn: Docs | undefined;
+const checkedInDocs = (): Docs => (checkedIn ??= compile(docFiles(ROOT)));
 
 const samples = [fixture('theming.md'), installation, fixture('components/button.md')];
 const docs = compile(samples);
@@ -435,10 +440,12 @@ describe('the generated folder', () => {
     }
   });
 
+  // One build of every checked-in page, which the stylesheet test below reuses. Shiki colors each block
+  // in two themes, and that is nearly all of it: 97 pages took 5.0 to 7.6 s wall and 4.5 to 6.6 s CPU
+  // at load 16 to 20 on 2026-12-08, and the pages keep growing.
   it('builds from the content that is checked in', () => {
-    const real = compile(docFiles(ROOT));
-    expect(real.pages.map((entry) => entry.slug)).toContain('installation');
-  });
+    expect(checkedInDocs().pages.map((entry) => entry.slug)).toContain('installation');
+  }, 30_000);
 });
 
 describe('the stylesheet of the docs app', () => {
@@ -516,7 +523,7 @@ describe('the stylesheet of the docs app', () => {
     [...applied].filter(([name]) => !site.has(name) && !MARKER.test(name) && !(namesTheme(name) && themes.has(name))).map(([name, slug]) => `${name} (${slug})`);
 
   it('has a rule for every class a page draws, and no rule that only the pages as text would give it', async () => {
-    const real = compile(docFiles(ROOT));
+    const real = checkedInDocs();
     syncGenerated(ROOT, renderDocs(real));
     const css = readFileSync(join(ROOT, STYLES), 'utf8');
     expect(css).toContain(MARKUP_SOURCE);
