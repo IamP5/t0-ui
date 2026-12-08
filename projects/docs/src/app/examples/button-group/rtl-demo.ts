@@ -134,7 +134,7 @@ const translations: Translations<{
             <button t0MenuTrigger variant="outline" size="icon" aria-label="More Options"><svg lucideEllipsis /></button>
             <div
               t0MenuContent
-              [align]="dir() === 'rtl' ? 'start' : 'end'"
+              align="end"
               [attr.data-lang]="dir() === 'rtl' ? language() : null"
               class="w-40"
             >

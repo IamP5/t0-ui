@@ -80,7 +80,7 @@ describe('navigation menu demos', () => {
     await settle();
   });
 
-  it('draws the RTL demo right to left in Arabic, its panels included, lined up with the end of the trigger', async () => {
+  it('draws the RTL demo right to left in Arabic, its panels included, lined up with the start of the trigger', async () => {
     const user = userEvent.setup();
     const { container } = await render(NavigationMenuRtlDemo);
     const nav = container.querySelector('nav')!;
@@ -94,7 +94,7 @@ describe('navigation menu demos', () => {
     expect(panel.getAttribute('dir')).toBe('rtl');
     expect(panel.getAttribute('data-lang')).toBe('ar');
     expect(within(panel).getAllByRole('link')).toHaveLength(6);
-    expect(container.ownerDocument.querySelector('[data-slot="navigation-menu-viewport"]')!.getAttribute('data-align')).toBe('end');
+    expect(container.ownerDocument.querySelector('[data-slot="navigation-menu-viewport"]')!.getAttribute('data-align')).toBe('start');
     await user.keyboard('{Escape}');
     await settle();
   });
