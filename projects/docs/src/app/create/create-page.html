@@ -219,23 +219,7 @@
 
 <ng-template #headerActions>
   <div class="flex items-center gap-2">
-    <div t0Separator orientation="vertical" class="data-[orientation=vertical]:self-center"></div>
-    @for (variant of ['default', 'outline']; track variant) {
-      <a
-        t0Button
-        [variant]="$any(variant)"
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Open in v0"
-        [class]="['h-[31px] gap-1 rounded-lg', variant === 'outline' ? 'hidden md:flex' : 'md:hidden']"
-        [attr.href]="v0Url()"
-        [attr.aria-disabled]="v0Url() ? null : 'true'"
-        [attr.title]="v0Url() ? null : 'Only a theme the registry publishes opens in v0. Copy the CSS instead.'"
-      >
-        <span>Open in</span>
-        <svg [siteIcon]="v0" data-icon="inline-end" class="size-5" />
-      </a>
-    }
+    <div t0Separator orientation="vertical" class="hidden data-[orientation=vertical]:self-center md:block"></div>
     <button t0Button type="button" class="hidden md:flex" (click)="codeOpen.set(true)">Get Code</button>
   </div>
 </ng-template>

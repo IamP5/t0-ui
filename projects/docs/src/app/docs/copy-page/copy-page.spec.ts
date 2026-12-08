@@ -44,7 +44,6 @@ describe('docs copy page', () => {
     const items = within(menu).getAllByRole('menuitem');
     expect(items.map((item) => item.textContent?.trim())).toEqual([
       'View as Markdown',
-      'Open in v0',
       'Open in ChatGPT',
       'Open in Claude',
       'Open in Scira',
@@ -64,7 +63,6 @@ describe('docs copy page', () => {
     const href = (name: string) => within(menu).getByRole('menuitem', { name }).getAttribute('href');
     const chatGpt = prompt(href('Open in ChatGPT'), 'https://chatgpt.com/');
     expect(chatGpt).toContain(`t0-ui documentation: ${page}.`);
-    expect(prompt(href('Open in v0'), 'https://v0.dev/')).toBe(chatGpt);
     expect(prompt(href('Open in Claude'), 'https://claude.ai/new')).toBe(chatGpt);
     expect(prompt(href('Open in Scira'), 'https://scira.ai/')).toBe(chatGpt);
   });
@@ -76,7 +74,7 @@ describe('docs copy page', () => {
     await settle();
     const first = await screen.findByRole('menuitem', { name: 'View as Markdown' });
     await vi.waitFor(() => expect(document.activeElement).toBe(first));
-    for (const name of ['Open in v0', 'Open in ChatGPT', 'Open in Claude', 'Open in Scira']) {
+    for (const name of ['Open in ChatGPT', 'Open in Claude', 'Open in Scira']) {
       await user.keyboard('{ArrowDown}');
       expect(document.activeElement).toBe(screen.getByRole('menuitem', { name }));
     }

@@ -59,7 +59,6 @@ import { colorScheme } from '../shell/color-scheme';
 import { PlainCode } from '../docs/code/plain-code';
 import { ViewOutlet } from '../pages/preview/view';
 import { HeaderActions } from '../site/header-actions';
-import { SiteIcon, type SiteIconData } from '../site/icons';
 import { DocsSegmented } from '../ui/segmented';
 import { DocsSelect } from '../ui/select';
 import {
@@ -76,7 +75,6 @@ import {
   shadcnAddCommand,
   themeStyle,
   toUrl,
-  v0Url,
   type AxisKey,
   type BuilderState,
 } from './builder';
@@ -84,15 +82,6 @@ import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, PREVIEW_SWITCH, SAMPLE, 
 import { ThemePreview } from './theme-preview';
 
 const PICKER_START = 'oklch(0.55 0.2 260)';
-
-// Upstream's Icons.v0.
-const v0Icon: SiteIconData = {
-  viewBox: '0 0 40 20',
-  paths: [
-    'M23.3919 0H32.9188C36.7819 0 39.9136 3.13165 39.9136 6.99475V16.0805H36.0006V6.99475C36.0006 6.90167 35.9969 6.80925 35.9898 6.71766L26.4628 16.079C26.4949 16.08 26.5272 16.0805 26.5595 16.0805H36.0006V19.7762H26.5595C22.6964 19.7762 19.4788 16.6139 19.4788 12.7508V3.68923H23.3919V12.7508C23.3919 12.9253 23.4054 13.0977 23.4316 13.2668L33.1682 3.6995C33.0861 3.6927 33.003 3.68923 32.9188 3.68923H23.3919V0Z',
-    'M13.7688 19.0956L0 3.68759H5.53933L13.6231 12.7337V3.68759H17.7535V17.5746C17.7535 19.6705 15.1654 20.6584 13.7688 19.0956Z',
-  ],
-};
 
 /** The builder's state, held where the provider of the preview context can read it. */
 const BUILDER_STATE = new InjectionToken<WritableSignal<BuilderState>>('BUILDER_STATE');
@@ -133,7 +122,6 @@ const BUILDER_STATE = new InjectionToken<WritableSignal<BuilderState>>('BUILDER_
     SelectTrigger,
     SelectValue,
     Separator,
-    SiteIcon,
     Tabs,
     TabsList,
     TabsPanel,
@@ -184,7 +172,6 @@ export class CreatePage {
   readonly previewVars = computed(() => themeStyle(this.compiled(), this.mode()));
   readonly shareUrl = computed(() => `${this.origin}/create?${new URLSearchParams(this.query())}`);
   readonly addCommand = computed(() => shadcnAddCommand(this.state(), this.origin));
-  readonly v0Url = computed(() => v0Url(this.state(), this.origin));
   readonly fontInstall = computed(() => {
     const { font, fontHeading } = this.state().preset;
     const packages = new Set([FONT_DEFINITIONS[font].package]);
@@ -220,7 +207,6 @@ export class CreatePage {
   protected readonly sample = SAMPLE;
   protected readonly switcher = PREVIEW_SWITCH;
   protected readonly switched = computed(() => PREVIEW_SWITCH.some((item) => item.value === this.item()));
-  protected readonly v0 = v0Icon;
 
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {

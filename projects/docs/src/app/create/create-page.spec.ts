@@ -116,12 +116,11 @@ describe('/create', () => {
   it('draws its actions in the site header and takes them away when it leaves', async () => {
     const harness = await open('/create');
     const banner = () => within(screen.getByTestId('header-actions'));
-    const link = banner().getAllByRole('link', { name: 'Open in v0' })[0] as HTMLAnchorElement;
-    expect(new URL(link.href).searchParams.get('url')).toMatch(/\/r\/theme\.json$/);
     expect(banner().getByRole('button', { name: 'Get Code' })).toBeTruthy();
+    // t0-ui has no tie to v0, so the header has no "Open in v0" link where upstream's has one.
+    expect(banner().queryByRole('link', { name: 'Open in v0' })).toBeNull();
 
     await harness.navigateByUrl('/other');
-    expect(banner().queryByRole('link', { name: 'Open in v0' })).toBeNull();
     expect(banner().queryByRole('button', { name: 'Get Code' })).toBeNull();
   });
 });
