@@ -29,10 +29,7 @@ type Frame = 'demo' | 'lab' | `preview ${number}`;
  * Frames that break for a cause inside the example or a ui part, not the frame, keyed
  * `<name> <frame> <width>`. Each needs its reason. The test fails when one of them passes again.
  */
-const KNOWN: Readonly<Record<string, string>> = {
-  'pagination lab 390':
-    'The Pagination part centres its row with `justify-center`, as upstream does, so a row wider than the phone spills past the start edge, where no scroll reaches.',
-};
+const KNOWN: Readonly<Record<string, string>> = {};
 
 interface Problem {
   frame: Frame;
