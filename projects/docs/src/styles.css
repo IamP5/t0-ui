@@ -13,3 +13,6 @@
 @source './app/docs/generated/tailwind/markup.html';
 @source not './**/*.spec.ts';
 @source not '../../registry/src/**/*.spec.ts';
+/* A registry item's meta.json lists the classes of shadcn that the item leaves out, and its .md is prose for agents. Neither draws an element. */
+@source not '../../registry/src/**/*.meta.json';
+@source not '../../registry/src/**/*.md';
