@@ -285,6 +285,7 @@ describe('errors name the file', () => {
     [':::linked-cards\n::linked-card href="/docs"\n:::\n', ':6: ::linked-card needs title="..."'],
     [':::linked-cards\ntext\n:::\n', ':5: :::linked-cards holds only ::linked-card lines'],
     [':::linked-cards\n:::\n', ':5: :::linked-cards needs at least one ::linked-card'],
+    ['::components-list variant="old"\n', ':5: ::components-list takes variant="all" or "new", got "old"'],
   ])('fails on %j with its line', (body, message) => {
     expect(build('theming.md', `---\ntitle: T\ndescription: D\n---\n${body}`)).toThrow(`${CONTENT_DIR}/theming.md${message}`);
   });
@@ -313,6 +314,16 @@ describe('the prose directives', () => {
           { href: 'https://ui.shadcn.com', title: 'shadcn/ui' },
         ],
       },
+    ]);
+  });
+});
+
+describe('::components-list', () => {
+  it('compiles to a list of every component, or of the new ones', () => {
+    const page = compile([{ path: 'theming.md', text: '---\ntitle: T\ndescription: D\n---\n::components-list variant="new"\n\n::components-list\n' }]).pages.find((candidate) => candidate.slug === 'theming')!;
+    expect(page.nodes).toEqual([
+      { type: 'components-list', variant: 'new' },
+      { type: 'components-list', variant: 'all' },
     ]);
   });
 });

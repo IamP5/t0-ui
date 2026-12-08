@@ -5,6 +5,7 @@ import { CodeCommand } from '../../code/code-command';
 import { CodeFigure } from '../../code/code-figure';
 import { CodeTabPanel, CodeTabs } from '../../code/code-tabs';
 import { ComponentSource } from '../../code/component-source';
+import { ComponentsList } from '../../components-list/components-list';
 import type { DocNode } from '../../content/types';
 import { ExampleLoader, ExampleMissing } from '../../preview/component-preview';
 import { ComponentPreviewTabs } from '../../preview/component-preview-tabs';
@@ -37,6 +38,7 @@ export class NodeList {
     CodeTabs,
     ComponentPreviewTabs,
     ComponentSource,
+    ComponentsList,
     ExampleLoader,
     ExampleMissing,
     LinkedCard,
@@ -145,6 +147,9 @@ export class NodeList {
                 }
               }
             </div>
+          }
+          @case ('components-list') {
+            <div docsComponentsList [variant]="node.variant"></div>
           }
           @default {
             {{ unknownNode(node) }}
