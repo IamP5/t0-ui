@@ -11,7 +11,7 @@ pnpm parity docs-installation                                  # every shot of o
 pnpm parity home --viewport 1440 --scheme light                # one shot
 pnpm parity home docs-installation --region header,footer      # two regions of two routes
 pnpm parity docs-component-button --region preview --viewport 1440
-pnpm parity --all                                              # all 296 shots
+pnpm parity --all                                              # all 305 shots
 ```
 
 The command builds the docs app with `pnpm build`, serves `dist/docs/browser` from its own process on a free port, and stops the server when it ends. Nothing is left running and no port is fixed.
@@ -29,7 +29,7 @@ Exit codes: 0 every shot passed, 1 a shot failed or its page is missing, 2 the c
 
 `parity/routes.json` lists all of it.
 
-- **Route.** An id, the local path, and the upstream path that stands for it. The 11 main routes are `home`, `docs`, `docs-installation`, `docs-components`, `docs-theming`, `docs-cli`, `blocks`, `charts-area`, `colors`, `create` and `examples-dashboard`. The 62 component routes are `docs-component-<name>`. Upstream has no ui-sdk docs, so the local `/docs/components/<name>` is judged against the Base UI page `/docs/components/base/<name>`.
+- **Route.** An id, the local path, and the upstream path that stands for it. The 11 main routes are `home`, `docs`, `docs-installation`, `docs-components`, `docs-theming`, `docs-cli`, `blocks`, `charts-area`, `colors`, `create` and `examples-dashboard`. The 65 component routes are `docs-component-<name>`. Upstream has no ui-sdk docs, so the local `/docs/components/<name>` is judged against the Base UI page `/docs/components/base/<name>`.
 - **Shot.** One viewport width in one color scheme, named `1440-light`. A main route has ten: 390, 768, 1024, 1440 and 1920 wide, each in light and dark. A component route has three: `1440-light`, `1440-dark`, `390-light`. The image is the viewport at the top of the page, at device scale factor 1.
 - **Region.** A named element, found with one selector on both sites: `header`, `hero`, `cards`, `footer`, `sidebar`, `title-block`, `toc`, `preview`, `code-chrome`, `prose`, `tokens`. Each route lists the regions it has. Your page must render an element that the region's selector matches, so port the upstream classes and `data-slot` attributes as they are.
 
@@ -70,7 +70,7 @@ A region that is really a row taller measures 1px or more apart, so step 2 does 
 Every check is printed, also one that claims less. A region claimed in part prints what it still claims, and a viewport image that is not claimed says so:
 
 ```
-PASS        docs-component-bubble 1440-light  shot not claimed, header, footer, sidebar, title-block, toc, prose[x,y,width], preview[x,y,width], code-chrome
+PASS        docs-component-bubble 1440-light  shot not claimed, header, footer, sidebar, title-block, toc, prose[x,y,width], preview[x,y,width], code-chrome[x,width,height,pixels]
 ```
 
 The claims that are less than full:
@@ -81,6 +81,7 @@ The claims that are less than full:
 | `home` | `cards` | x, width | Upstream draws the landing cards in the rhea style. The `landing-cards` mask takes them out of the viewport image. A spec of the landing page owns the card count and order, because a capture holds neither. |
 | `home`, `blocks`, `charts-area`, `examples-dashboard` | `footer` | x, width, height, pixels | The footer's y is the length of a body that is not ported. |
 | `docs-component-attachment`, `-bubble`, `-code-block`, `-drawer`, `-marker`, `-message`, `-message-scroller`, `-trace` | `preview` | x, y, width | Upstream draws these eight demos in rhea, and bubble and message in theme-blue as well. |
+| the same eight | `code-chrome` | x, width, height, pixels | The strip's y is the height of the demo frame above it, which these pages do not claim. The operator took it out of the claim on 2026-12-08. |
 | the same eight, `blocks`, `charts-area`, `examples-dashboard`, `create` | viewport image | not claimed | The demo or the body that is not ported is in the first viewport at every shot. |
 
 A region can also list `upstreamOnlyRows`: rows upstream draws that the local page does not have. Each names a mask and a `top`, and the row is the rect that mask recorded in the baseline `top` px below the region's top. Before the region's pixels are compared, the upstream image loses the rows from that rect's top to the top of the mask's next rect, so the rows below line up, and the local image loses as many rows at its bottom. A shot whose baseline has no rect there is compared whole. The box and rule 1 are judged as before. The one such row is the AI Elements row of the sidebar's Sections group, which the operator took out of the claim on 2026-12-08. The tests are in `verification/parity/upstream-only-rows.test.ts`.
