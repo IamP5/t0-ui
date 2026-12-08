@@ -42,7 +42,13 @@ describe('docs copy page', () => {
     await user.click(trigger);
     const menu = await screen.findByRole('menu', { name: 'Open this page in' });
     const items = within(menu).getAllByRole('menuitem');
-    expect(items.map((item) => item.textContent?.trim())).toEqual(['View as Markdown', 'Open in ChatGPT', 'Open in Claude']);
+    expect(items.map((item) => item.textContent?.trim())).toEqual([
+      'View as Markdown',
+      'Open in v0',
+      'Open in ChatGPT',
+      'Open in Claude',
+      'Open in Scira',
+    ]);
     for (const item of items) {
       expect(item.tagName).toBe('A');
       expect(item.getAttribute('target')).toEqual('_blank');
@@ -55,11 +61,12 @@ describe('docs copy page', () => {
     expect(await blob.text()).toBe(MARKDOWN);
 
     const page = location.href;
-    const chatGpt = prompt(within(menu).getByRole('menuitem', { name: 'Open in ChatGPT' }).getAttribute('href'), 'https://chatgpt.com/');
-    const claude = prompt(within(menu).getByRole('menuitem', { name: 'Open in Claude' }).getAttribute('href'), 'https://claude.ai/new');
+    const href = (name: string) => within(menu).getByRole('menuitem', { name }).getAttribute('href');
+    const chatGpt = prompt(href('Open in ChatGPT'), 'https://chatgpt.com/');
     expect(chatGpt).toContain(`t0-ui documentation: ${page}.`);
-    expect(claude).toBe(chatGpt);
-    expect(within(menu).queryByRole('menuitem', { name: /v0/ })).toBeNull();
+    expect(prompt(href('Open in v0'), 'https://v0.dev/')).toBe(chatGpt);
+    expect(prompt(href('Open in Claude'), 'https://claude.ai/new')).toBe(chatGpt);
+    expect(prompt(href('Open in Scira'), 'https://scira.ai/')).toBe(chatGpt);
   });
 
   it('opens by keyboard, moves with arrows, and Escape returns focus to the trigger', async () => {
@@ -69,10 +76,10 @@ describe('docs copy page', () => {
     await settle();
     const first = await screen.findByRole('menuitem', { name: 'View as Markdown' });
     await vi.waitFor(() => expect(document.activeElement).toBe(first));
-    await user.keyboard('{ArrowDown}');
-    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Open in ChatGPT' }));
-    await user.keyboard('{ArrowDown}');
-    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Open in Claude' }));
+    for (const name of ['Open in v0', 'Open in ChatGPT', 'Open in Claude', 'Open in Scira']) {
+      await user.keyboard('{ArrowDown}');
+      expect(document.activeElement).toBe(screen.getByRole('menuitem', { name }));
+    }
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('menu')).toBeNull();
     expect(document.activeElement).toBe(trigger);
@@ -87,10 +94,31 @@ describe('docs copy page', () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledWith(BLOB_URL);
   });
 
-  it('still copies the page as markdown', async () => {
+  it('copies the page as markdown and shows a check until the copy is old', async () => {
     const { user, written } = await setup();
-    await user.click(screen.getByRole('button', { name: 'Copy Page' }));
-    expect(written).toEqual([MARKDOWN]);
+    const copy = screen.getByRole('button', { name: 'Copy Page' });
+    const icon = () => copy.querySelector('svg')!.innerHTML;
+    const idle = icon();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      await user.click(copy);
+      expect(written).toEqual([MARKDOWN]);
+      await vi.waitFor(() => expect(icon()).not.toBe(idle));
+      await vi.advanceTimersByTimeAsync(2000);
+      await vi.waitFor(() => expect(icon()).toBe(idle));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows no check when the browser refuses the copy', async () => {
+    const { user } = await setup();
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('denied')) } });
+    const copy = screen.getByRole('button', { name: 'Copy Page' });
+    const idle = copy.querySelector('svg')!.innerHTML;
+    await user.click(copy);
+    await settle();
+    expect(copy.querySelector('svg')!.innerHTML).toBe(idle);
   });
 
   it('lets an agent find the copy button and open the menu by name', async () => {

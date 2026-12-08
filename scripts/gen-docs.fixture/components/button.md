@@ -51,7 +51,7 @@ import { Button } from '@/components/ui/button/button';
 
 ### Size
 
-::preview name="button-size" align="start" hideCode
+::preview name="button-size" align="start" previewClass="*:data-[slot=accordion]:max-w-sm h-[300px]" hideCode
 
 ### Outline
 
