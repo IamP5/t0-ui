@@ -63,17 +63,6 @@ describe('component labs', () => {
   }, RENDER_TIMEOUT_MS);
 });
 
-describe('/components', () => {
-  it('links every component and no variant demo', async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
-    const harness = await RouterTestingHarness.create('/components');
-    await harness.fixture.whenStable();
-
-    const links = within(screen.getByRole('list', { name: 'Components' })).getAllByRole('link');
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(componentNames.map((name) => `/components/${name}`));
-  });
-});
-
 describe('/components/:name', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });

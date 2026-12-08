@@ -47,14 +47,10 @@ export const routes: Routes = [
           {
             // These two draw their own content until the content pipeline serves them.
             path: 'components',
+            // /docs/components itself is a written page, so it goes on to the docs page route below.
+            canMatch: [(_route, segments) => segments.length > 1],
             loadComponent: () => import('./docs/layout/docs-frame').then((m) => m.DocsOutletFrame),
             children: [
-              {
-                path: '',
-                pathMatch: 'full',
-                title: title('Components'),
-                loadComponent: () => import('./pages/components-page').then((m) => m.ComponentsPage),
-              },
               {
                 path: ':name',
                 canMatch: [drawnByExamplePage],

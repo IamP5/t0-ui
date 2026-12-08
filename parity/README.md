@@ -35,14 +35,47 @@ Exit codes: 0 every shot passed, 1 a shot failed or its page is missing, 2 the c
 
 Without `--region` a shot passes when all of these hold:
 
-1. No more than 1% of the unmasked pixels of the viewport image differ (`maxDiffPixelRatio` 0.01).
-2. Every region of the route has its box within 2px of the upstream box, on each rect field the region lists.
-3. Every region's own image, cut from the page at the region's box and at most 2000px tall, differs in no more than 1% of its unmasked pixels.
-4. A region that upstream hides at this shot is hidden locally, and one that it shows is shown.
+1. No more than 1% of the unmasked pixels of the viewport image differ (`maxDiffPixelRatio` 0.01), unless the route does not claim the viewport image.
+2. Every region of the route has its box within 2px of the upstream box, on each rect field the route claims.
+3. Every region whose pixels the route claims has its own image, cut from the page at the region's box and at most 2000px tall, differ in no more than 1% of its unmasked pixels.
+4. A region that upstream hides at this shot is hidden locally, and one that it shows is shown. No claim turns this rule off.
 
 With `--region a,b` only rules 2 to 4 run, for those regions. The `tokens` region has no box. It passes when every design token in the `tokens` list of routes.json, and the body text styles, resolve to the upstream values.
 
-Below 2000px from the top of a region nothing is compared in pixels. A long docs page is judged there by the `prose` box only.
+Below 2000px from the top of a region nothing is compared in pixels.
+
+## What a route claims
+
+`pnpm parity` judges the claim written in routes.json and nothing else. The operator confirmed the claim on 2026-12-08. A route claims every region it lists in full, which is all four rect fields and the pixels, except where one of these fields says otherwise:
+
+| Field | Where | Meaning |
+| --- | --- | --- |
+| `rect` | a region in `regions` | The rect fields judged on every route: some of `x`, `y`, `width`, `height`. |
+| `pixels` | a region in `regions` | `false` when the region's own image is not compared on any route. |
+| `claims.<region>.rect` | a route | Replaces the region's `rect` on this route. |
+| `claims.<region>.pixels` | a route | Replaces the region's `pixels` on this route. |
+| `claims.<region>.why` | a route | Required. Why this route claims less. |
+| `viewportImage` | a route | `{"claimed": false, "why": "..."}` when rule 1 does not run on this route. A route that claims the viewport image has no such field. |
+
+Every check is printed, also one that claims less. A region claimed in part prints what it still claims, and a viewport image that is not claimed says so:
+
+```
+PASS        docs-component-bubble 1440-light  shot not claimed, header, footer, sidebar, title-block, toc, prose[x,y,width], preview[x,y,width], code-chrome
+```
+
+The claims that are less than full:
+
+| Routes | Region | Claimed | Why |
+| --- | --- | --- | --- |
+| every docs route | `prose` | x, y, width | Angular wording, examples and API tables change the article's length and text. |
+| `home` | `cards` | x, width | Upstream draws the landing cards in the rhea style. The `landing-cards` mask takes them out of the viewport image. A spec of the landing page owns the card count and order, because a capture holds neither. |
+| `home`, `blocks`, `charts-area`, `examples-dashboard` | `footer` | x, width, height, pixels | The footer's y is the length of a body that is not ported. |
+| `docs-component-attachment`, `-bubble`, `-code-block`, `-drawer`, `-marker`, `-message`, `-message-scroller`, `-trace` | `preview` | x, y, width | Upstream draws these eight demos in rhea, and bubble and message in theme-blue as well. |
+| the same eight, `blocks`, `charts-area`, `examples-dashboard`, `create` | viewport image | not claimed | The demo or the body that is not ported is in the first viewport at every shot. |
+
+`create` claims its header and that the footer is hidden, as upstream hides it. A page with no route here, such as `/typeset`, `/view/<name>` or `/preview/ui-sdk/preview`, has no baseline and no parity claim.
+
+routes.json does not load when it would judge less than it says. A claim must name a region of its route, give a `why`, change `rect` or `pixels`, and leave at least one rect field or the pixels claimed. To drop a region, take it out of the route's `regions`. A field name the harness does not know is an error, on a route, on a claim and on `viewportImage`, so a misspelled field cannot fall back to a default. The tests are in `verification/parity/claims.test.ts`, and `pnpm test:packages` runs them.
 
 ## Read a failure
 
@@ -73,9 +106,9 @@ Everything goes to `parity/out/`, which git ignores: `<route>/<shot>.local.png`,
 
 A mask is a selector for a part of the page that differs on purpose, such as code samples, the star count and prose that names React. The pixels under a mask are left out on both sides: the harness masks the box the element has upstream and the box it has locally. The share of masked pixels is printed with every failed shot. The masks and the reason for each are in the `masks` object of routes.json.
 
-**Only the orchestrator adds or changes a mask, a region, a selector or a threshold in routes.json, and it logs each one in `decisions.tsv`.** If your page cannot pass without a new mask, do not add it. Report the route, the shot, the element and why it must differ.
+**Only the orchestrator adds or changes a mask, a region, a claim, a selector or a threshold in routes.json, and it logs each one in `decisions.tsv`.** If your page cannot pass without a new mask or a smaller claim, do not add it. Report the route, the shot, the element and why it must differ.
 
-A mask added after the baseline was sealed covers only the box the element has locally, because the upstream boxes were recorded at capture time.
+A mask added after the baseline was sealed covers only the box the element has locally, because the upstream boxes were recorded at capture time. To claim less of a region, prefer a `claims` entry, which needs no box. `landing-cards` is the one mask added after the seal.
 
 ## The baseline is never edited
 
@@ -114,13 +147,14 @@ It proves that the harness can pass and can fail. An image against itself passes
 
 | Path | What it is |
 | --- | --- |
-| `routes.json` | Routes, shots, regions, masks, tokens, thresholds. Orchestrator only. |
+| `routes.json` | Routes, shots, regions, claims, masks, tokens, thresholds. Orchestrator only. |
 | `check.ts` | `pnpm parity` |
 | `baseline.ts` | `pnpm parity:baseline` |
 | `lib/capture.ts` | One deterministic capture |
+| `lib/model.ts` | The shape of routes.json, its validation, and what a route claims of a region |
 | `lib/judge.ts` | Pixel, box and token verdicts |
 | `lib/sums.ts` | The seal |
 | `lib/serve.ts` | The static server for the local build |
 | `baseline/` | The sealed upstream captures. Never edited. |
-| `starting-score.txt` | The `--all` summary from the day the harness was built |
+| `starting-score.txt` | The `--all` summary from the day the harness was built, before routes.json held claims |
 | `out/` | Output of the last run. Not committed. |
