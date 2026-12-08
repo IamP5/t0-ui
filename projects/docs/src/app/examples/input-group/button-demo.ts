@@ -14,7 +14,8 @@ import { cn } from '@/lib/utils';
 
 // Upstream draws tabler's IconCopy, IconCheck, IconInfoCircle and IconStar. t0-ui draws lucide only, so these are
 // lucide's glyphs of the same names. A popover trigger is a ui-sdk part, so it takes the input group button's classes
-// instead of being a t0InputGroupButton: one element holds one ui-sdk part.
+// instead of being a t0InputGroupButton: one element holds one ui-sdk part. Its content sits outside the group, which
+// upstream portals it out of, so it does not take the group's --radius.
 @Component({
   selector: 'docs-input-group-button-demo',
   imports: [
@@ -45,38 +46,38 @@ import { cn } from '@/lib/utils';
           </button>
         </div>
       </div>
-      <div t0InputGroup class="[--radius:9999px]">
-        <ng-container t0Popover>
+      <ng-container t0Popover>
+        <div t0InputGroup class="[--radius:9999px]">
           <div t0InputGroupAddon>
             <button t0PopoverTrigger [class]="infoButton" aria-label="Connection info">
               <svg lucideInfo />
             </button>
           </div>
-          <div t0PopoverContent align="start" class="flex flex-col gap-1 rounded-xl text-sm">
-            <ng-container *t0PopupLazy>
-              <p class="font-medium">Your connection is not secure.</p>
-              <p>You should not enter any sensitive information on this site.</p>
-            </ng-container>
+          <div t0InputGroupAddon class="pl-1.5 text-muted-foreground">https://</div>
+          <input t0InputGroupInput aria-label="Secure address" />
+          <div t0InputGroupAddon align="inline-end">
+            <button
+              t0InputGroupButton
+              size="icon-xs"
+              aria-label="Favorite"
+              [attr.aria-pressed]="favorite()"
+              (action)="favorite.set(!favorite())"
+            >
+              <svg
+                lucideStar
+                [attr.data-favorite]="favorite()"
+                class="data-[favorite=true]:fill-blue-600 data-[favorite=true]:stroke-blue-600"
+              />
+            </button>
           </div>
-        </ng-container>
-        <div t0InputGroupAddon class="pl-1.5 text-muted-foreground">https://</div>
-        <input t0InputGroupInput aria-label="Secure address" />
-        <div t0InputGroupAddon align="inline-end">
-          <button
-            t0InputGroupButton
-            size="icon-xs"
-            aria-label="Favorite"
-            [attr.aria-pressed]="favorite()"
-            (action)="favorite.set(!favorite())"
-          >
-            <svg
-              lucideStar
-              [attr.data-favorite]="favorite()"
-              class="data-[favorite=true]:fill-blue-600 data-[favorite=true]:stroke-blue-600"
-            />
-          </button>
         </div>
-      </div>
+        <div t0PopoverContent align="start" class="flex flex-col gap-1 rounded-xl text-sm">
+          <ng-container *t0PopupLazy>
+            <p class="font-medium">Your connection is not secure.</p>
+            <p>You should not enter any sensitive information on this site.</p>
+          </ng-container>
+        </div>
+      </ng-container>
       <div t0InputGroup>
         <input t0InputGroupInput aria-label="Keywords" placeholder="Type to search..." />
         <div t0InputGroupAddon align="inline-end">

@@ -127,7 +127,9 @@ describe('input group variant demos', () => {
     await user.click(trigger);
     await settle();
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByRole('dialog').textContent).toContain('Your connection is not secure.');
+    const popover = screen.getByRole('dialog');
+    expect(popover.textContent).toContain('Your connection is not secure.');
+    expect(popover.closest('.group\\/input-group')).toBeNull();
   });
 
   it.each([
