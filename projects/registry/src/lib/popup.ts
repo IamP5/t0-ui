@@ -1,4 +1,5 @@
 import {
+  DestroyRef,
   Directive,
   InjectionToken,
   TemplateRef,
@@ -22,10 +23,24 @@ export class PopupLazy {
   readonly #container = inject(ViewContainerRef);
 
   constructor() {
+    const popup: HTMLElement | null = this.#container.element.nativeElement.parentElement;
+    const stop = () => {
+      popup?.removeEventListener('beforetoggle', onToggle);
+      watch.destroy();
+    };
+    // The browser fires beforetoggle inside showPopover, and ui-sdk measures the popup to place it
+    // right after, before any effect runs. Content that arrives later is measured as an empty box.
+    const onToggle = (event: Event) => {
+      if ((event as ToggleEvent).newState !== 'open') return;
+      stop();
+      this.#container.createEmbeddedView(this.#template).detectChanges();
+    };
+    popup?.addEventListener('beforetoggle', onToggle);
     const watch = effect(() => {
       if (!this.#state().open) return;
+      stop();
       this.#container.createEmbeddedView(this.#template);
-      watch.destroy();
     });
+    inject(DestroyRef).onDestroy(stop);
   }
 }
