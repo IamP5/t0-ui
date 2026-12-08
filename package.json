@@ -46,6 +46,8 @@
     "@angular/compiler-cli": "^22.3.0",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/noto-sans-arabic": "^5.3.1",
+    "@fontsource-variable/noto-sans-hebrew": "^5.3.1",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/cli": "^4.3.5",
     "@tailwindcss/postcss": "^4.1.12",
