@@ -95,7 +95,7 @@ let nextId = 0;
 export class CodeBlockShowMoreScrollDemo {
   protected readonly code = code;
   protected readonly tokenClass = HIGHLIGHT_TOKEN_CLASS;
-  protected readonly id = `code-block-show-more-scroll-${nextId++}`;
+  protected readonly id = 'code-block-show-more-scroll-' + nextId++;
   protected readonly expanded = signal(false);
   protected readonly lines = highlightedCode(
     () => code,
