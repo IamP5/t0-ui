@@ -3,7 +3,7 @@ title: Alert
 description: Displays a callout for user attention.
 ---
 
-::preview name="alert"
+::preview name="alert" previewClass="h-auto sm:h-72 p-6"
 
 ## Installation
 
@@ -72,31 +72,31 @@ t0Alert
 
 A basic alert with an icon, title and description.
 
-::preview name="alert-basic"
+::preview name="alert-basic" previewClass="h-auto sm:h-72 p-6"
 
 ## Destructive
 
 Use `variant="destructive"` to create a destructive alert.
 
-::preview name="alert-destructive"
+::preview name="alert-destructive" previewClass="h-auto sm:h-72 p-6"
 
 ## Action
 
 Use `t0AlertAction` to add a button or other action element to the alert.
 
-::preview name="alert-action"
+::preview name="alert-action" previewClass="h-auto sm:h-72 p-6"
 
 ## Custom Colors
 
 You can customize the alert colors by adding custom classes such as `bg-amber-50 dark:bg-amber-950` to the `t0Alert` element.
 
-::preview name="alert-colors"
+::preview name="alert-colors" previewClass="h-auto sm:h-72 p-6"
 
 ## RTL
 
 To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
-::preview name="alert-rtl" direction="rtl"
+::preview name="alert-rtl" direction="rtl" previewClass="h-auto sm:h-72 p-6"
 
 ## API Reference
 
