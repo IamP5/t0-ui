@@ -1,0 +1,161 @@
+---
+title: Tabs
+description: A set of layered sections of content—known as tab panels—that are displayed one at a time.
+links:
+  doc: https://ui-sdk.dev/docs/components/tabs
+  api: https://ui-sdk.dev/docs/components/tabs#api-reference
+---
+
+::preview name="tabs-lead" previewClass="h-96"
+
+## Installation
+
+:::code-tabs
+
+:::tab value="cli" label="Command"
+
+```bash
+npx shadcn@4.24.1 add @t0/tabs
+```
+
+:::
+
+:::tab value="manual" label="Manual"
+
+:::steps
+
+::step Install the following dependencies:
+
+```bash
+npm install @ui-sdk/angular@0.1.0-beta.24 @ui-sdk/core@0.1.0-beta.24 class-variance-authority clsx tailwind-merge
+```
+
+::step Copy and paste the following code into your project.
+
+::source name="tabs" title="components/ui/tabs/tabs.ts"
+
+::step Update the import paths to match your project setup.
+
+:::
+
+:::
+
+:::
+
+## Usage
+
+```ts
+import {
+  Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTab,
+} from '@/components/ui/tabs/tabs';
+```
+
+```angular-html
+<div t0Tabs defaultValue="account" class="w-[400px]">
+  <div t0TabsList aria-label="Account settings">
+    <button t0TabsTab value="account">Account</button>
+    <button t0TabsTab value="password">Password</button>
+  </div>
+  <div t0TabsPanel value="account">Make changes to your account here.</div>
+  <div t0TabsPanel value="password">Change your password here.</div>
+</div>
+```
+
+`t0TabsTab` and `t0TabsPanel` are shadcn/ui's `TabsTrigger` and `TabsContent`, named after the ui-sdk parts they wrap. A tab and its panel take the same `value`. The first enabled tab starts selected unless you set `defaultValue` or bind `[(value)]`. Give `t0TabsList` an `aria-label`: a screen reader and an agent name the tabs by it.
+
+The arrow keys move along the list and select each tab they reach, and wrap from the last tab to the first. Set `activation="manual"` on `t0Tabs` to wait for <kbd>Enter</kbd> or <kbd>Space</kbd>, and `[loop]="false"` to stop at either end.
+
+## Composition
+
+Use the following composition to build `Tabs`:
+
+```text
+t0Tabs
+├── t0TabsList
+│   ├── t0TabsTab
+│   └── t0TabsTab
+├── t0TabsPanel
+└── t0TabsPanel
+```
+
+## Line
+
+Use `variant="line"` on `t0TabsList` for a line style.
+
+::preview name="tabs-line"
+
+## Vertical
+
+Use `orientation="vertical"` on `t0Tabs` for vertical tabs. The list sits beside the panels, and the up and down arrows move the selection.
+
+::preview name="tabs-vertical"
+
+## Disabled
+
+A `disabled` tab stays focusable, as the tabs pattern asks, and cannot be selected.
+
+::preview name="tabs-disabled"
+
+## Icons
+
+::preview name="tabs-icons"
+
+## RTL
+
+To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
+
+::preview name="tabs-rtl" direction="rtl"
+
+## API Reference
+
+Each part is a directive that puts a ui-sdk tabs part on an element you write. See the [ui-sdk](https://ui-sdk.dev/docs/components/tabs#api-reference) documentation for every input.
+
+### Tabs
+
+The `t0Tabs` directive holds the selected value and lays out the list and the panels. Put it on an element, not on an `ng-container`.
+
+| Input or output       | Type                                  | Default        |
+| --------------------- | ------------------------------------- | -------------- |
+| `value`               | `T \| null`                           | -              |
+| `defaultValue`        | `T \| null`                           | -              |
+| `orientation`         | `"horizontal" \| "vertical"`          | `"horizontal"` |
+| `activation`          | `"automatic" \| "manual"`             | `"automatic"`  |
+| `loop`                | `boolean`                             | `true`         |
+| `hiddenUntilFound`    | `boolean`                             | `false`        |
+| `controller`          | `TabsController`                      | -              |
+| `class`               | `ClassValue`                          | -              |
+| `(valueChange)`       | `T \| null`                           | -              |
+| `(beforeValueChange)` | `{ value, reason, cancel() }`         | -              |
+
+### TabsList
+
+The `t0TabsList` component holds the tabs and draws the selected tab's pill, or its line with `variant="line"`, as one indicator that slides from tab to tab. Add no background to the selected tab.
+
+| Input     | Type                  | Default     |
+| --------- | --------------------- | ----------- |
+| `variant` | `"default" \| "line"` | `"default"` |
+| `class`   | `ClassValue`          | -           |
+
+### TabsTab
+
+The `t0TabsTab` directive goes on a `button` element. Name it with its text. Give a tab that shows only an icon an `aria-label`.
+
+| Input      | Type         | Default |
+| ---------- | ------------ | ------- |
+| `value`    | `string`     | -       |
+| `disabled` | `boolean`    | `false` |
+| `class`    | `ClassValue` | -       |
+
+### TabsPanel
+
+The `t0TabsPanel` directive goes on the element that shows while the tab of the same `value` is selected.
+
+| Input              | Type         | Default |
+| ------------------ | ------------ | ------- |
+| `value`            | `string`     | -       |
+| `keepMounted`      | `boolean`    | `false` |
+| `hiddenUntilFound` | `boolean`    | `false` |
+| `class`            | `ClassValue` | -       |
