@@ -6,8 +6,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip/tooltip';
 
 // Upstream renders the input group button as the tooltip's trigger. Here both directives share the
-// button element. `dark:hover:bg-muted/50` is the ghost button's own hover, written out so that
-// scripts/class-override.ts sees the destructive variant's hover replaced.
+// button element.
 @Component({
   selector: 'docs-button-group-input-group-demo',
   imports: [
@@ -45,7 +44,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
                 aria-label="Voice Mode"
                 [attr.data-active]="voiceEnabled()"
                 [attr.aria-pressed]="voiceEnabled()"
-                class="dark:hover:bg-muted/50 data-[active=true]:bg-orange-100 data-[active=true]:text-orange-700 dark:data-[active=true]:bg-orange-800 dark:data-[active=true]:text-orange-100"
+                class="data-[active=true]:bg-orange-100 data-[active=true]:text-orange-700 dark:data-[active=true]:bg-orange-800 dark:data-[active=true]:text-orange-100"
                 (click)="voiceEnabled.set(!voiceEnabled())"
               >
                 <svg lucideAudioLines />
