@@ -44,6 +44,16 @@ With `--region a,b` only rules 2 to 4 run, for those regions. The `tokens` regio
 
 Below 2000px from the top of a region nothing is compared in pixels.
 
+### Which pixels are a region's own
+
+A region's image on disk is cut from the floor of the element's top and left edges to the ceiling of its bottom and right edges. An element 56px tall at y 1753.75 gets an image of 57 rows, and the same element at y 1876 gets one of 56. Chromium paints the element's box from the nearest whole pixel of each edge, so the extra row belongs to whatever is above the element. Rule 3 judges the element's pixels, not the fraction in its position:
+
+1. Each side's image is cut down to the box its element paints, from `round(edge)` to `round(edge)`. This drops at most one row or column at each edge, and only one that the element covers less than half of.
+2. If the two painted boxes then differ by exactly one row and the two elements measure less than 1px apart in height, the last row of the taller one is left out. A height of 410.5px paints 410 rows at one fraction and 411 at another. The same holds for columns and width.
+3. Any other difference in size is compared as before: on the larger canvas, with every pixel that only one side has counted as different.
+
+A region that is really a row taller measures 1px or more apart, so step 2 does not apply and the row counts against it. The ratio is taken over the painted box, which is never larger than the image on disk, so a differing pixel weighs as much as before or more. The tests are in `verification/parity/painted-box.test.ts`.
+
 ## What a route claims
 
 `pnpm parity` judges the claim written in routes.json and nothing else. The operator confirmed the claim on 2026-12-08. A route claims every region it lists in full, which is all four rect fields and the pixels, except where one of these fields says otherwise:

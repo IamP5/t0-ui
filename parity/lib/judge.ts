@@ -2,7 +2,7 @@
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 
-import { cropBox } from './capture';
+import { cropBox, paintedBox } from './capture';
 import type { Capture, Config, DomCapture, Rect, Region, RegionCapture } from './model';
 
 export interface PixelVerdict {
@@ -21,7 +21,7 @@ const PAD_A = [255, 0, 255, 255] as const;
 const PAD_B = [0, 255, 0, 255] as const;
 
 /** A copy of `image` on a `width` by `height` canvas. The part the image does not cover gets `pad`. */
-function onCanvas(image: PNG, width: number, height: number, pad: readonly number[]): Buffer {
+function onCanvas(image: Image, width: number, height: number, pad: readonly number[]): Buffer {
   const data = Buffer.alloc(width * height * 4);
   for (let i = 0; i < width * height; i++) data.set(pad, i * 4);
   for (let y = 0; y < image.height; y++) {
@@ -35,14 +35,14 @@ function onCanvas(image: PNG, width: number, height: number, pad: readonly numbe
  * different sizes are compared on the larger canvas, and every pixel only one of them has counts
  * as different.
  */
-export function comparePixels(
-  baseline: Buffer,
-  local: Buffer,
-  masks: readonly Rect[],
-  thresholds: Pick<Config['thresholds'], 'maxDiffPixelRatio' | 'pixelThreshold'>,
-): PixelVerdict {
-  const a = PNG.sync.read(baseline);
-  const b = PNG.sync.read(local);
+export function comparePixels(baseline: Buffer, local: Buffer, masks: readonly Rect[], thresholds: PixelThresholds): PixelVerdict {
+  return compareImages(PNG.sync.read(baseline), PNG.sync.read(local), masks, thresholds);
+}
+
+type PixelThresholds = Pick<Config['thresholds'], 'maxDiffPixelRatio' | 'pixelThreshold'>;
+type Image = Pick<PNG, 'width' | 'height' | 'data'>;
+
+function compareImages(a: Image, b: Image, masks: readonly Rect[], thresholds: PixelThresholds): PixelVerdict {
   const width = Math.max(a.width, b.width);
   const height = Math.max(a.height, b.height);
   const left = onCanvas(a, width, height, PAD_A);
@@ -95,15 +95,53 @@ export interface RegionVerdict {
 const shift = (rect: Rect, origin: Rect): Rect => ({ ...rect, x: rect.x - origin.x, y: rect.y - origin.y });
 const allMasks = (dom: DomCapture) => Object.values(dom.masks).flat();
 
-/** The mask rects of both sides, each moved into the pixel space of its own crop of the region. */
-function cropMasks(baseline: DomCapture, local: DomCapture, name: string, maxHeight: number): Rect[] {
-  const masks: Rect[] = [];
-  for (const dom of [baseline, local]) {
-    const rect = dom.regions[name]?.rect;
-    const box = rect && cropBox(rect, dom.page, maxHeight);
-    if (box) masks.push(...allMasks(dom).map((mask) => shift(mask, box)));
+/** The rows and columns of `image` that `box` covers. `box` is in the pixel space of the image. */
+function cut(image: Image, box: Rect): Image {
+  const width = Math.min(box.width, image.width - box.x);
+  const height = Math.min(box.height, image.height - box.y);
+  const data = Buffer.alloc(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    const from = ((box.y + y) * image.width + box.x) * 4;
+    image.data.copy(data, y * width * 4, from, from + width * 4);
   }
-  return masks;
+  return { width, height, data };
+}
+
+/**
+ * The length each side is compared over along one axis. `painted` is the whole pixels each side
+ * paints and `measured` is the length each element has. Two elements less than one pixel apart in
+ * length can still paint one pixel apart, because an edge at a fraction rounds either way. Then
+ * neither element is a pixel longer, and the last pixel of the longer one is left out. Any other
+ * difference stays, and `compareImages` counts it.
+ */
+function sharedLength(painted: readonly [number, number], measured: readonly [number, number]): readonly [number, number] {
+  const rounding = Math.abs(painted[0] - painted[1]) === 1 && Math.abs(measured[0] - measured[1]) < 1;
+  return rounding ? [Math.min(...painted), Math.min(...painted)] : painted;
+}
+
+/**
+ * The pixels of one region on both sides, and the masks over them. Each side is cut down from its
+ * crop to the box its element paints, so a region at a fractional position is the same size as it
+ * is at a whole one, and the two are compared from the same corner.
+ */
+function regionImages(baseline: Capture, local: Capture, name: string, maxHeight: number): { a: Image; b: Image; masks: Rect[] } {
+  const side = (capture: Capture) => {
+    const rect = capture.dom.regions[name]!.rect!;
+    const crop = cropBox(rect, capture.dom.page, maxHeight)!;
+    const painted = paintedBox(rect, capture.dom.page, maxHeight)!;
+    const image = cut(PNG.sync.read(capture.crops[name]!), shift(painted, crop));
+    return { rect, image, masks: allMasks(capture.dom).map((mask) => shift(mask, painted)) };
+  };
+  const up = side(baseline);
+  const here = side(local);
+  const [upWidth, hereWidth] = sharedLength([up.image.width, here.image.width], [up.rect.width, here.rect.width]);
+  // Past the cap nothing is compared, so a region taller than the cap measures the cap.
+  const [upHeight, hereHeight] = sharedLength([up.image.height, here.image.height], [Math.min(up.rect.height, maxHeight), Math.min(here.rect.height, maxHeight)]);
+  return {
+    a: cut(up.image, { x: 0, y: 0, width: upWidth, height: upHeight }),
+    b: cut(here.image, { x: 0, y: 0, width: hereWidth, height: hereHeight }),
+    masks: [...up.masks, ...here.masks],
+  };
 }
 
 /**
@@ -155,7 +193,8 @@ export function judgeRegion(config: Config, name: string, baseline: Capture, loc
     if (!a) failures.push(`the baseline holds no image of ${name} for this shot`);
     else if (!b) failures.push(`${name} has no pixels to capture locally`);
     else {
-      pixels = comparePixels(a, b, cropMasks(baseline.dom, local.dom, name, config.thresholds.regionCropMaxHeight), config.thresholds);
+      const images = regionImages(baseline, local, name, config.thresholds.regionCropMaxHeight);
+      pixels = compareImages(images.a, images.b, images.masks, config.thresholds);
       if (!pixels.pass) failures.push(`${name} pixels: ${pixels.reason}`);
     }
   }
