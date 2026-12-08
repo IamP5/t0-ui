@@ -21,6 +21,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 })
 export class SelectDisabledDemo {
   protected readonly fruits = [
+    { label: 'Select a fruit', value: null, disabled: false },
     { label: 'Apple', value: 'apple', disabled: false },
     { label: 'Banana', value: 'banana', disabled: false },
     { label: 'Blueberry', value: 'blueberry', disabled: false },

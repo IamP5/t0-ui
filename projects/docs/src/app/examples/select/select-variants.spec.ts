@@ -8,6 +8,7 @@ import userEvent from '@testing-library/user-event';
 import { settle } from '@ui-sdk/core/testing';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { PreviewLanguage } from '../../docs/preview/language';
+import { SelectDemo } from '../select-demo';
 import { SelectAlignItemDemo } from './align-item-demo';
 import { SelectDisabledDemo } from './disabled-demo';
 import { SelectGroupsDemo } from './groups-demo';
@@ -78,6 +79,29 @@ describe('select variant demos', () => {
     await user.click(toggle);
     expect(toggle.getAttribute('aria-checked')).toBe('false');
     expect(content().getAttribute('data-align-trigger')).toBe('false');
+  });
+
+  // Upstream's lead, Align Item and Invalid lists open on a "Select a fruit" row whose value is null.
+  it.each<readonly [key: string, demo: Type<unknown>, option: string]>([
+    ['select-demo', SelectDemo, 'Grapes'],
+    ['select-align-item', SelectAlignItemDemo, 'Grapes'],
+    ['select-invalid', SelectInvalidDemo, 'Banana'],
+  ])('%s lists a "Select a fruit" row first that clears the choice', async (_key, demo, option) => {
+    const user = userEvent.setup();
+    await render(demo);
+    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    await user.click(trigger);
+    await settle();
+    expect(screen.getAllByRole('option')[0].textContent?.trim()).toBe('Select a fruit');
+    await user.click(screen.getByRole('option', { name: option }));
+    await settle();
+    expect(trigger.hasAttribute('data-placeholder')).toBe(false);
+    await user.click(trigger);
+    await settle();
+    await user.click(screen.getByRole('option', { name: 'Select a fruit' }));
+    await settle();
+    expect(trigger.hasAttribute('data-placeholder')).toBe(true);
+    expect(trigger.textContent).toContain('Select a fruit');
   });
 
   it('chooses from the keyboard and by typing, and closes on Escape with focus on the trigger', async () => {
