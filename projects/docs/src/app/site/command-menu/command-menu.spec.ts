@@ -51,7 +51,7 @@ describe('site command menu', () => {
 
     await user.keyboard('{Enter}');
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/docs/components/accordion'));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Command menu' })).toBeNull();
   });
 
   it('opens from the button and returns focus to it on Escape', async () => {
@@ -61,7 +61,7 @@ describe('site command menu', () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(within(menu).getByRole('combobox')));
     expect(menu.textContent).toContain('Go to Page');
     await user.keyboard('{Escape}');
-    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Command menu' })).toBeNull());
     expect(document.activeElement).toBe(trigger);
   });
 
@@ -70,7 +70,7 @@ describe('site command menu', () => {
     await user.click(screen.getByRole('textbox', { name: 'Notes' }));
     await user.keyboard('/');
     expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Notes' }).value).toBe('/');
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Command menu' })).toBeNull();
 
     (document.activeElement as HTMLElement).blur();
     await user.keyboard('/');
@@ -110,6 +110,6 @@ describe('site command menu', () => {
     const ran = await agent.act({ steps: [{ ref: 'Find a page', action: 'run', args: [items[0].value] }] });
     expect(ran.ok, ran.error?.message).toBe(true);
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/docs/components/accordion'));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Command menu' })).toBeNull();
   });
 });

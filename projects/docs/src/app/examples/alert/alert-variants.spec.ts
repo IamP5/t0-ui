@@ -3,7 +3,7 @@
 import '../../../testing/jsdom';
 import { type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { render, screen } from '@testing-library/angular';
+import { render, within } from '@testing-library/angular';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { PreviewLanguage } from '../../docs/preview/language';
 import { AlertActionDemo } from './action-demo';
@@ -56,7 +56,7 @@ describe('alert variant demos', () => {
     const { container } = await render(demo);
     const found = [...container.querySelectorAll<HTMLElement>('[data-slot="alert"]')];
     expect(found.map(drawn)).toEqual(alerts);
-    expect(screen.getAllByRole('alert')).toHaveLength(alerts.length);
+    expect(within(container).getAllByRole('alert')).toHaveLength(alerts.length);
   });
 
   // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
@@ -77,7 +77,7 @@ describe('alert variant demos', () => {
 
   it('gives the action demo an Enable button an agent can press, in the top corner of the alert', async () => {
     const { container } = await render(AlertActionDemo);
-    const button = screen.getByRole('button', { name: 'Enable' });
+    const button = within(container).getByRole('button', { name: 'Enable' });
     expect(button.getAttribute('data-size')).toBe('xs');
     expect(button.getAttribute('data-variant')).toBe('default');
     expect(container.querySelector('[data-slot="alert"]')!.lastElementChild!.getAttribute('data-slot')).toBe('alert-action');

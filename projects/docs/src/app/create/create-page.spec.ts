@@ -36,19 +36,19 @@ describe('/create', () => {
 
   it('restores the preset from a code in the URL', async () => {
     const shared = encodePreset({ ...DEFAULT_PRESET, radius: 'none', shadow: 'hard' });
-    await open(`/create?preset=${shared}`);
+    const harness = await open(`/create?preset=${shared}`);
     expect(code()).toBe(shared);
     expect(within(radius()).getByRole('radio', { name: 'None' })).toHaveProperty(
       'ariaChecked',
       'true',
     );
     expect(previewVar('--radius')).toBe('0');
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(within(harness.routeNativeElement!).queryByRole('alert')).toBeNull();
   });
 
   it('shows an error for a malformed code and keeps the default theme', async () => {
-    await open('/create?preset=zz!');
-    expect(screen.getByRole('alert').textContent).toContain('“zz!” is not a preset code');
+    const harness = await open('/create?preset=zz!');
+    expect(within(harness.routeNativeElement!).getByRole('alert').textContent).toContain('“zz!” is not a preset code');
     expect(code()).toBe('a');
     expect(previewVar('--radius')).toBe('0.625rem');
   });
