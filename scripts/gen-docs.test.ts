@@ -3,6 +3,8 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import tailwind from '@tailwindcss/postcss';
+import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
 
 import type { CodeNode, DocNode, DocPage } from '../projects/docs/src/app/docs/content/types';
@@ -13,6 +15,7 @@ import {
   docFiles,
   EXAMPLE_SOURCES_DIR,
   GENERATED_DIR,
+  MARKUP_FILE,
   packageCommands,
   parseMeta,
   readMeta,
@@ -333,7 +336,7 @@ describe('::components-list', () => {
 describe('the generated folder', () => {
   it('has one module and one dynamic import for each page, and an index that imports no page statically', () => {
     const files = renderDocs(docs);
-    expect([...files.keys()].sort()).toEqual(['index.ts', 'pages/components.button.ts', 'pages/directory.ts', 'pages/installation.ts', 'pages/theming.ts']);
+    expect([...files.keys()].sort()).toEqual(['index.ts', 'pages/components.button.ts', 'pages/directory.ts', 'pages/installation.ts', 'pages/theming.ts', MARKUP_FILE]);
     const index = files.get('index.ts')!;
     expect(index).toContain(`  'components/button': () => import('./pages/components.button').then((m) => m.page),`);
     expect(index.match(/import\('\.\/pages\//g)).toHaveLength(4);
@@ -348,7 +351,7 @@ describe('the generated folder', () => {
           .filter((path) => path.endsWith('.ts'))
           .sort()
           .map((path) => [path, readFileSync(join(root, GENERATED_DIR, path), 'utf8')]);
-      expect(syncGenerated(root, renderDocs(compile(samples)))).toHaveLength(5);
+      expect(syncGenerated(root, renderDocs(compile(samples)))).toHaveLength(6);
       const first = read();
       expect(syncGenerated(root, renderDocs(compile([...samples].reverse())))).toEqual([]);
       expect(read()).toEqual(first);
@@ -372,6 +375,72 @@ describe('the generated folder', () => {
     const real = compile(docFiles(ROOT));
     expect(real.pages.map((entry) => entry.slug)).toContain('installation');
   });
+});
+
+describe('the stylesheet of the docs app', () => {
+  const STYLES = 'projects/docs/src/styles.css';
+  const MARKUP_SOURCE = `@source './${GENERATED_DIR.slice('projects/docs/src/'.length)}/${MARKUP_FILE}';`;
+  /** `group` and `peer` only mark an element for the `group-*:` and `peer-*:` variants, so Tailwind writes no rule for them. */
+  const MARKER = /^(?:group|peer)(?:\/[\w-]+)?$/;
+  const CLASS = /\.((?:\\[0-9a-f]{1,6} ?|\\.|[\w-])+)/gi;
+  const unescaped = (name: string) => name.replace(/\\([0-9a-f]{1,6}) ?/gi, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16))).replace(/\\(.)/g, '$1');
+
+  /** The classes that have a rule in the stylesheet Tailwind builds from `css`, with the plugin the Angular build runs. */
+  async function ruled(css: string): Promise<Set<string>> {
+    const built = await postcss([tailwind()]).process(css, { from: join(ROOT, STYLES) });
+    const classes = new Set<string>();
+    built.root.walkRules((rule) => {
+      for (const [, name] of rule.selector.matchAll(CLASS)) classes.add(unescaped(name!));
+    });
+    return classes;
+  }
+
+  /** The HTML a node draws. The switch names every kind of node, so a new kind does not compile until it is placed here. */
+  const drawn = (nodes: readonly DocNode[]): string[] =>
+    nodes.flatMap((node): string[] => {
+      switch (node.type) {
+        case 'html':
+          return [node.html];
+        case 'preview':
+          return node.previewClass === null ? [] : [`<i class="${node.previewClass}">`];
+        case 'code-tabs':
+          return node.tabs.flatMap((tab) => drawn(tab.nodes));
+        case 'steps':
+          return node.steps.flatMap((step) => [step.title, ...drawn(step.nodes)]);
+        case 'callout':
+          return [node.title ?? '', ...drawn(node.nodes)];
+        case 'table':
+          return [...node.columns.map((column) => column.html), ...node.rows.flat()];
+        case 'code':
+        case 'linked-cards':
+        case 'components-list':
+          return [];
+      }
+    });
+
+  it('has a rule for every class a page draws, and no rule that only the pages as text would give it', async () => {
+    const real = compile(docFiles(ROOT));
+    syncGenerated(ROOT, renderDocs(real));
+    const css = readFileSync(join(ROOT, STYLES), 'utf8');
+    expect(css).toContain(MARKUP_SOURCE);
+    expect(css).not.toMatch(new RegExp(`@source\\s+['"][^'"]*${CONTENT_DIR.split('/').pop()}['"/]`));
+
+    const applied = new Map<string, string>();
+    for (const { slug, nodes } of real.pages) {
+      for (const html of drawn(nodes)) {
+        for (const [, value] of html.matchAll(/\sclass="([^"]*)"/g)) for (const name of value!.replaceAll('&amp;', '&').split(/\s+/).filter(Boolean)) applied.set(name, slug);
+      }
+    }
+    expect(applied.size).toBeGreaterThan(0);
+
+    const withPages = await ruled(css);
+    const unstyled = [...applied].filter(([name]) => !withPages.has(name) && !MARKER.test(name)).map(([name, slug]) => `${name} (${slug})`);
+    expect(unstyled, 'a class a docs page draws has no rule in the stylesheet').toEqual([]);
+
+    const withoutPages = await ruled(css.replace(MARKUP_SOURCE, ''));
+    const fromText = [...withPages].filter((name) => !withoutPages.has(name) && !applied.has(name));
+    expect(fromText, `${MARKUP_FILE} gives the stylesheet a rule for a class no page draws`).toEqual([]);
+  }, 60_000);
 });
 
 describe('code', () => {
