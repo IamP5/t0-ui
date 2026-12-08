@@ -7,9 +7,9 @@ import { ActivatedRoute, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { checkAgentReady, probeBridge, type AgentReadyMeta } from '../../../../../registry/testing/agent';
 import { routes } from '../../app.routes';
-import { componentNames } from '../../examples';
-import { docsTree, loadDocPage } from '../content';
-import type { DocPage as DocPageData, DocSection } from '../content/types';
+import { docsTree } from '../content';
+import type { DocLink, DocPage as DocPageData, DocSection } from '../content/types';
+import { docPages } from '../generated';
 import { DocsLayout } from './docs-layout';
 import { DocsArticle, DocsPage, resolveDocView, type DocView } from './docs-page';
 
@@ -76,13 +76,31 @@ class ResolvedPage {
 const unwritten = { slug: 'components/unwritten', url: '/docs/components/unwritten', title: 'Unwritten' };
 const plannedTree: readonly DocSection[] = [{ id: 'components', title: 'Components', pages: [unwritten] }];
 
-// A real component page that meets `wanted` and has no page file yet, for the routes of the app,
-// which read the generated content. Once every such page is written this throws: the branch of
-// drawnByExamplePage in app.routes.ts that the test guards can no longer be reached, so delete both.
-async function firstUnwritten(names: readonly string[], wanted: string): Promise<string> {
-  for (const name of names) if (!(await loadDocPage(`components/${name}`))) return name;
-  throw new Error(`Every ${wanted} has a page file.`);
+// The routes of the app read the generated content, so a test of them edits it for its own run:
+// `edit` changes it and returns what puts it back. The tests then hold whichever pages are written.
+async function withContent(edit: () => () => void, run: () => Promise<void>): Promise<void> {
+  const undo = edit();
+  try {
+    await run();
+  } finally {
+    undo();
+  }
 }
+
+// The planned page above, listed in the generated tree as a component with no demo and no file.
+const planUnwritten = () => {
+  const pages = docsTree.find((section) => section.id === 'components')!.pages as DocLink[];
+  pages.push(unwritten);
+  return () => void pages.splice(pages.indexOf(unwritten), 1);
+};
+
+// The button has a demo. With its page file taken away, it is a component with a demo and no file.
+const unwriteButton = () => {
+  const pages = docPages as Record<string, () => Promise<DocPageData>>;
+  const button = pages['components/button']!;
+  delete pages['components/button'];
+  return () => void (pages['components/button'] = button);
+};
 
 async function open(url: string): Promise<{ harness: RouterTestingHarness; root: HTMLElement }> {
   TestBed.configureTestingModule({
@@ -252,20 +270,15 @@ describe('a docs route', () => {
     expect(root.querySelector('[data-docs-sidebar-content] a')).not.toBeNull();
   });
 
-  it('sends a planned component that has no example yet to the not-written page, in the routes of the app', { timeout: TIMEOUT_MS }, async () => {
-    const planned = docsTree
-      .flatMap((section) => section.pages)
-      .flatMap((page) => (page.slug.startsWith('components/') ? [page.slug.slice('components/'.length)] : []))
-      .filter((name) => !(componentNames as readonly string[]).includes(name));
-    const name = await firstUnwritten(planned, 'planned component with no demo');
-    const title = docsTree.flatMap((section) => section.pages).find((page) => page.slug === `components/${name}`)!.title;
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
-    const harness = await RouterTestingHarness.create(`/docs/components/${name}`);
-    const root = harness.fixture.nativeElement as HTMLElement;
-    await vi.waitFor(() => expect(text(root.querySelector('[data-slot=docs] h1'))).toBe(title));
-    expect(frame(root)?.textContent).toContain('This page is not written yet.');
-    expect(root.querySelector(`[data-docs-sidebar-content] a[data-active][aria-label="Open the ${title} page"]`)).not.toBeNull();
-  });
+  it('sends a planned component that has no example yet to the not-written page, in the routes of the app', { timeout: TIMEOUT_MS }, () =>
+    withContent(planUnwritten, async () => {
+      TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+      const harness = await RouterTestingHarness.create(unwritten.url);
+      const root = harness.fixture.nativeElement as HTMLElement;
+      await vi.waitFor(() => expect(text(root.querySelector('[data-slot=docs] h1'))).toBe('Unwritten'));
+      expect(frame(root)?.textContent).toContain('This page is not written yet.');
+      expect(root.querySelector('[data-docs-sidebar-content] a[data-active][aria-label="Open the Unwritten page"]')).not.toBeNull();
+    }));
 
   const openInApp = async (url: string): Promise<HTMLElement> => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
@@ -287,12 +300,12 @@ describe('a docs route', () => {
     expect(root.querySelector('#lab-heading')).toBeNull();
   });
 
-  it('keeps the example page for a component that has a demo and no page file', { timeout: TIMEOUT_MS }, async () => {
-    const name = await firstUnwritten(componentNames, 'component with a demo');
-    const root = await openInApp(`/docs/components/${name}`);
-    await vi.waitFor(() => expect(root.querySelector('#lab-heading')).not.toBeNull());
-    expect(text(root.querySelector('[data-slot=docs] h1'))).toBe(name.split('-').map((word) => word[0]!.toUpperCase() + word.slice(1)).join(' '));
-  });
+  it('keeps the example page for a component that has a demo and no page file', { timeout: TIMEOUT_MS }, () =>
+    withContent(unwriteButton, async () => {
+      const root = await openInApp('/docs/components/button');
+      await vi.waitFor(() => expect(root.querySelector('#lab-heading')).not.toBeNull());
+      expect(text(root.querySelector('[data-slot=docs] h1'))).toBe('Button');
+    }));
 
   it('draws no page for a variant demo, which is an example and not a component', { timeout: TIMEOUT_MS }, async () => {
     const root = await openInApp('/docs/components/button-outline');
