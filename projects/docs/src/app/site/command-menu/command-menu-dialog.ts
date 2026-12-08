@@ -98,7 +98,7 @@ const HINTS = { page: 'Go to Page', component: 'Go to Page', color: 'Copy OKLCH'
             {{ hint() }}
           </div>
           @if (highlightedItem()?.copy; as copy) {
-            <div t0Separator orientation="vertical" class="h-4!"></div>
+            <div t0Separator orientation="vertical" class="h-4! data-[orientation=vertical]:self-center"></div>
             <div class="flex items-center gap-1">
               <kbd [class]="kbdClass">⌘</kbd>
               <kbd [class]="kbdClass">C</kbd>
