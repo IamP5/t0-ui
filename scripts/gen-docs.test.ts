@@ -247,6 +247,19 @@ describe('neighbours and the page tree', () => {
     expect(page('installation').next).toEqual({ slug: 'components-json', url: '/docs/components-json', title: 'components.json' });
   });
 
+  it('names a page by its navTitle in the sidebar and in the links of the pages around it, and by its title on itself', () => {
+    const order = meta.sections.flatMap((section) => section.pages);
+    const [before, after] = [order[order.indexOf('cli') - 1]!, order[order.indexOf('cli') + 1]!];
+    const built = compile([{ path: 'cli.md', text: '---\ntitle: shadcn\nnavTitle: CLI\ndescription: D\n---\n' }, stub(`${before}.md`), stub(`${after}.md`)]);
+    const cli = built.pages.find((entry) => entry.slug === 'cli')!;
+    expect([cli.title, cli.markdown.split('\n')[0]]).toEqual(['shadcn', '# shadcn']);
+    expect(built.tree.flatMap((section) => section.pages).find((entry) => entry.slug === 'cli')).toEqual({ slug: 'cli', url: '/docs/cli', title: 'CLI' });
+    const of = (slug: string) => built.pages.find((entry) => entry.slug === slug)!;
+    const neighbours = [of(before).next, of(after).previous];
+    expect(neighbours).toEqual([{ slug: 'cli', url: '/docs/cli', title: 'CLI' }, { slug: 'cli', url: '/docs/cli', title: 'CLI' }]);
+    expect(() => compile([{ path: 'cli.md', text: '---\ntitle: shadcn\nnavTitle: ""\ndescription: D\n---\n' }])).toThrow('the frontmatter needs "navTitle" as text');
+  });
+
   it('lists in the tree every page meta.json plans, with the title of its file or one made from its slug', () => {
     expect(docs.tree.map((section) => [section.id, section.pages.map((entry) => entry.slug)])).toEqual(
       meta.sections.map((section) => [section.id, section.pages]),

@@ -12,7 +12,8 @@
 // pages beside it link to it as previous and next. An unlisted page is in no section, so the sidebar and the
 // previous and next links leave it out, and until it has a file it compiles to a page that says it is not written. A file
 // whose slug is not in meta.json is an error. A page starts with YAML frontmatter: `title`, `description`, and
-// optionally `links` with `doc` and `api`. The body is markdown plus these directives, each on a
+// optionally `links` with `doc` and `api`, and `navTitle`, the name the sidebar and the previous and next links give
+// the page when it differs from its title, as upstream's `[CLI](/docs/cli)` in its meta.json names the page titled shadcn. The body is markdown plus these directives, each on a
 // line of its own:
 //
 //   ::preview name="button" [align="start|center|end"] [direction="rtl"] [previewClass="h-[450px]"] [hideCode]
@@ -164,6 +165,8 @@ export function parseMeta(text: string): DocsMeta {
 
 interface Frontmatter {
   readonly title: string;
+  /** The title of the page where another page or the sidebar links to it. */
+  readonly navTitle: string;
   readonly description: string;
   readonly links: DocPage['links'];
   readonly body: string;
@@ -192,12 +195,14 @@ function parseFrontmatter(file: DocFile): Frontmatter {
     if (key) fail(file.path, `unknown key "${key}" in ${where}. The keys are ${allowed.join(', ')}.`);
   };
   const rest = text.slice(match[0].length);
-  unknown(data, ['title', 'description', 'links'], 'the frontmatter');
+  unknown(data, ['title', 'description', 'links', 'navTitle'], 'the frontmatter');
   const links = data['links'] ?? {};
   if (!isRecord(links)) return fail(file.path, 'the frontmatter "links" is a mapping with "doc" and "api".');
   unknown(links, ['doc', 'api'], 'the frontmatter "links"');
+  const title = textOf(data, 'title');
   return {
-    title: textOf(data, 'title'),
+    title,
+    navTitle: 'navTitle' in data ? textOf(data, 'navTitle') : title,
     description: textOf(data, 'description'),
     links: {
       doc: 'doc' in links ? textOf(links, 'doc', 'links.doc') : null,
@@ -616,6 +621,7 @@ function unwritten(slug: string) {
   const description = 'This page is not written yet.';
   return {
     link: { slug, url: docUrl(slug), title } satisfies DocLink,
+    navLink: { slug, url: docUrl(slug), title } satisfies DocLink,
     description,
     links: { doc: null, api: null },
     nodes: [{ type: 'html', html: '<p>The page is planned. Its content has not been written.</p>' }] satisfies DocNode[],
@@ -639,13 +645,13 @@ export function buildDocs(meta: DocsMeta, files: readonly DocFile[], env: CodeEn
   const compiled = [...planned].flatMap((slug) => {
     const file = bySlug.get(slug);
     if (!file) return meta.unlisted.includes(slug) ? [unwritten(slug)] : [];
-    const { title, description, links, body, bodyLine } = parseFrontmatter(file);
+    const { title, navTitle, description, links, body, bodyLine } = parseFrontmatter(file);
     const link: DocLink = { slug, url: docUrl(slug), title };
     const { nodes, headings } = compileBody(file.path, link.url, body, bodyLine, env);
-    return [{ link, description, links, nodes, headings, markdown: `# ${title}\n\n${description}\n${body ? `\n${body}\n` : ''}` }];
+    return [{ link, navLink: { ...link, title: navTitle }, description, links, nodes, headings, markdown: `# ${title}\n\n${description}\n${body ? `\n${body}\n` : ''}` }];
   });
 
-  const links = new Map(compiled.map(({ link }) => [link.slug, link]));
+  const links = new Map(compiled.map(({ navLink }) => [navLink.slug, navLink]));
   const linkOf = (slug: string): DocLink => links.get(slug) ?? { slug, url: docUrl(slug), title: plannedTitle(slug) };
   const neighbour = (slug: string, step: number): DocLink | null => {
     const at = listed.indexOf(slug);
