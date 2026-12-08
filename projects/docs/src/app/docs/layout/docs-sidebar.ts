@@ -26,7 +26,7 @@ const pathOf = (url: string) => url.split(/[?#]/)[0];
       <div t0SidebarGroup [class]="$first ? 'pt-12' : ''">
         <div t0SidebarGroupLabel class="font-medium text-muted-foreground">{{ group.title }}</div>
         <div t0SidebarGroupContent>
-          <ul t0SidebarMenu [class]="$first ? '' : 'gap-0.5'">
+          <ul t0SidebarMenu [class]="$first ? 'gap-1' : 'gap-0.5'">
             @for (item of group.items; track item.url) {
               <li t0SidebarMenuItem>
                 <a
