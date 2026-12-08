@@ -1,4 +1,4 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { Input } from '@ui-sdk/angular/input';
 import { Field, FieldLabel } from '@ui-sdk/angular/field';
 import {
@@ -24,7 +24,7 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/ui/tabs/tabs';
 import { DocsSlider } from '../ui/slider';
 import { DocsSwitch } from '../ui/switch';
 
-/** Real components on a surface restyled by inline theme variables. */
+/** Real components, drawn on the surface the builder restyles with inline theme variables. */
 @Component({
   selector: 'docs-theme-preview',
   imports: [
@@ -53,12 +53,7 @@ import { DocsSwitch } from '../ui/switch';
     TabsPanel,
     TabsTab,
   ],
-  host: {
-    'data-slot': 'theme-preview',
-    class:
-      'block rounded-xl border bg-background p-4 text-foreground [font-family:var(--font-sans)] tracking-[var(--tracking-normal)] sm:p-6',
-    '[style]': 'vars()',
-  },
+  host: { class: 'block p-4 sm:p-6' },
   template: `
     <div class="grid gap-4 lg:grid-cols-2">
       <section
@@ -203,7 +198,6 @@ import { DocsSwitch } from '../ui/switch';
   `,
 })
 export class ThemePreview {
-  readonly vars = input.required<Record<string, string>>();
   protected readonly news = signal(true);
   protected readonly seats = signal(5);
   protected readonly outline = buttonVariants({ variant: 'outline', class: 'w-fit' });
