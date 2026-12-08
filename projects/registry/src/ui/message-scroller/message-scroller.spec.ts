@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/angular';
+import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
 import {
@@ -163,6 +163,8 @@ const growing = (provider = '', viewport = '') => `
   <output>shows {{ chat.visibility().visibleMessageIds.join(' ') }}</output>`;
 
 const view = () => screen.getByRole('region', { name: 'Messages' });
+// The page's `<output>`, looked for in the fixture: ui-sdk's shared live regions sit on the body beside it.
+const shown = () => within(view().closest<HTMLElement>('body > *')!).getByRole('status');
 const rowTop = (id: string) => screen.getByText(id).getBoundingClientRect().top;
 const at = (top: number) => waitFor(() => expect(view().scrollTop).toBe(top), { timeout: 4_000 });
 const edges = (sides: string) => waitFor(() => expect(view()).toHaveAttribute('data-scrollable', sides));
@@ -174,7 +176,7 @@ const settled = (top: number, shows: string) =>
   waitFor(
     () => {
       expect(view().scrollTop).toBe(top);
-      expect(screen.getByRole('status')).toHaveTextContent(shows);
+      expect(shown()).toHaveTextContent(shows);
     },
     { timeout: 4_000 },
   );
@@ -344,7 +346,7 @@ describe('MessageScroller', () => {
     height = 300;
     await render(growing(), { imports, componentProperties: { messages: saved() } });
     await at(100);
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('shows m2 m3 m4'));
+    await waitFor(() => expect(shown()).toHaveTextContent('shows m2 m3 m4'));
     expect(rowTop('m2')).toBe(0);
 
     await user.click(screen.getByRole('button', { name: 'Earlier' }));

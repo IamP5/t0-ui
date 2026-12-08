@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import { agentEntries, checkAgentReady, probeBridge } from '../../../../testing/agent';
 import { ActivateAgentDialog } from './activate-agent-dialog';
 
@@ -38,7 +38,7 @@ describe('ActivateAgentDialog', () => {
     ]);
     expect(container.querySelectorAll('[data-slot="item-media"] svg[aria-hidden="true"]')).toHaveLength(3);
 
-    expect(screen.getByRole('alert')).toHaveTextContent(
+    expect(within(container).getByRole('alert')).toHaveTextContent(
       'Pro teams get $100 in Vercel Agent trial credit for 2 weeks after activation.',
     );
     const cancel = screen.getByRole('button', { name: 'Cancel agent activation' });

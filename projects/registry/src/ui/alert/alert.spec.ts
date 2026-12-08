@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import { createAgent } from '@ui-sdk/angular/agent';
 import { Button } from '@/components/ui/button/button';
 import { Alert, AlertAction, AlertDescription, AlertTitle } from './alert';
@@ -57,8 +57,8 @@ describe('Alert', () => {
   });
 
   it('has the alert role, so an alert that appears later is announced', async () => {
-    await render(`<div t0Alert><div t0AlertTitle>Connection lost</div></div>`, { imports });
-    expect(screen.getByRole('alert')).toHaveTextContent('Connection lost');
+    const { container } = await render(`<div t0Alert><div t0AlertTitle>Connection lost</div></div>`, { imports });
+    expect(within(container).getByRole('alert')).toHaveTextContent('Connection lost');
   });
 
   it('lets a user class win on every part', async () => {

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/angular';
+import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
 import type { CarouselPageChange } from '@ui-sdk/angular/carousel';
@@ -227,7 +227,7 @@ describe('Carousel', () => {
 
   it('exposes the state of the carousel and of a button to the template', async () => {
     const user = userEvent.setup();
-    await render(
+    const { container } = await render(
       `<div t0Carousel #featured="t0Carousel" aria-label="Featured">
          <div t0CarouselViewport>
            <div t0CarouselItem>One</div>
@@ -240,9 +240,9 @@ describe('Carousel', () => {
       { imports },
     );
     await measured();
-    expect(screen.getByRole('status')).toHaveTextContent('1 of 2, back off');
+    expect(within(container).getByRole('status')).toHaveTextContent('1 of 2, back off');
     await user.click(next());
-    expect(screen.getByRole('status')).toHaveTextContent('2 of 2, back on');
+    expect(within(container).getByRole('status')).toHaveTextContent('2 of 2, back on');
   });
 
   it('is no carousel while `disabled`: no region, no slide roles, and the buttons hide', async () => {

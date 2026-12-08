@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import { createAgent } from '@ui-sdk/angular/agent';
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { Marker, MarkerContent, MarkerIcon } from './marker';
@@ -41,13 +41,13 @@ describe('Marker', () => {
   });
 
   it('hides the icon from a screen reader, so the content alone is read', async () => {
-    await render(
+    const { container } = await render(
       `<div t0Marker role="status"><span t0MarkerIcon>*</span><span t0MarkerContent>Thinking</span></div>`,
       { imports },
     );
-    expect(screen.getByRole('status')).toHaveAccessibleName('');
+    expect(within(container).getByRole('status')).toHaveAccessibleName('');
     expect(screen.getByText('*')).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.getByRole('status')).toHaveTextContent('Thinking');
+    expect(within(container).getByRole('status')).toHaveTextContent('Thinking');
   });
 
   it('draws a rule on both sides of a separator and a border under a border marker', async () => {
@@ -67,8 +67,8 @@ describe('Marker', () => {
   });
 
   it('works on the element the app writes and keeps its role', async () => {
-    await render(`<p t0Marker role="status"><span t0MarkerContent>Saved</span></p>`, { imports });
-    const status = screen.getByRole('status');
+    const { container } = await render(`<p t0Marker role="status"><span t0MarkerContent>Saved</span></p>`, { imports });
+    const status = within(container).getByRole('status');
     expect(status.tagName).toBe('P');
     expect(status).toHaveAttribute('data-slot', 'marker');
   });
