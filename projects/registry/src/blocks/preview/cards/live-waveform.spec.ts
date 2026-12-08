@@ -10,7 +10,7 @@
 // Not covered: real audio and the browser's permission prompt, what the canvas paints (colors,
 // the faded edges, the rounded bars), the frame rate, real layout and a real resize, and server
 // rendering, where `afterNextRender` never runs.
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { agentEntries, checkAgentReady, probeBridge } from '../../../../testing/agent';
@@ -140,8 +140,11 @@ afterEach(() => {
   delete (navigator as { mediaDevices?: unknown }).mediaDevices;
 });
 
+let card: HTMLElement;
+
 const setup = async () => {
   const { fixture } = await render(LiveWaveform);
+  card = fixture.nativeElement;
   const flush = async () => {
     await fixture.whenStable();
     await new Promise((resolve) => setTimeout(resolve));
@@ -195,6 +198,8 @@ const buttons = () =>
     .getAllByRole('button')
     .map((button) => [button.textContent?.trim(), button.getAttribute('data-variant')]);
 const waveform = () => screen.getByRole('img');
+/** The card's own live region. ui-sdk's shared regions sit on the body, outside the card. */
+const status = () => within(card).getByRole('status');
 const dottedLine = () => waveform().querySelector('.border-dotted');
 
 /** Presses Start Listening and lets the browser hand over a microphone. */
@@ -221,7 +226,7 @@ describe('LiveWaveform', () => {
       expect(button).toHaveAttribute('data-size', 'sm');
     expect(waveform()).toHaveAccessibleName('Processing audio');
     expect(waveform().querySelector('canvas')).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.getByRole('status').textContent).toBe('');
+    expect(status().textContent).toBe('');
     expect(dottedLine()).toBeNull();
     expect(getUserMedia).not.toHaveBeenCalled();
     expect(contexts).toEqual([]);
@@ -329,14 +334,14 @@ describe('LiveWaveform', () => {
       ['Static', 'outline'],
     ]);
     expect(waveform()).toHaveAccessibleName('Waiting for microphone access');
-    expect(screen.getByRole('status')).toHaveTextContent('Waiting for microphone access');
+    expect(status()).toHaveTextContent('Waiting for microphone access');
     expect(contexts).toEqual([]);
 
     const { stream } = fakeStream();
     grant(stream);
     await flush();
     expect(waveform()).toHaveAccessibleName('Live audio waveform');
-    expect(screen.getByRole('status')).toHaveTextContent('Live audio waveform');
+    expect(status()).toHaveTextContent('Live audio waveform');
     expect(dottedLine()).toBeNull();
     expect(contexts).toHaveLength(1);
     const [context] = contexts;
@@ -384,7 +389,7 @@ describe('LiveWaveform', () => {
     await press('Start Listening', flush);
     expect(buttons()[0]).toEqual(['Stop Listening', 'default']);
     expect(waveform()).toHaveAccessibleName('Microphone unavailable');
-    expect(screen.getByRole('status')).toHaveTextContent('Microphone unavailable');
+    expect(status()).toHaveTextContent('Microphone unavailable');
     expect(dottedLine()).not.toBeNull();
     expect(contexts).toEqual([]);
     frames(40);
@@ -394,7 +399,7 @@ describe('LiveWaveform', () => {
     await press('Stop Listening', flush);
     expect(buttons()[0]).toEqual(['Start Listening', 'outline']);
     expect(waveform()).toHaveAccessibleName('Audio waveform idle');
-    expect(screen.getByRole('status').textContent).toBe('');
+    expect(status().textContent).toBe('');
   });
 
   it('ends the tracks it was given when the audio context cannot start', async () => {

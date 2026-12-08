@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import { createAgent } from '@ui-sdk/angular/agent';
 import { Spinner } from './spinner';
 
@@ -15,8 +15,8 @@ describe('Spinner', () => {
   });
 
   it('draws the icon inside the element it sits on', async () => {
-    await render(`<svg t0Spinner />`, { imports });
-    const spinner = screen.getByRole('status');
+    const { container } = await render(`<svg t0Spinner />`, { imports });
+    const spinner = within(container).getByRole('status');
     expect(spinner.tagName).toBe('svg');
     expect(spinner).toHaveAttribute('viewBox', '0 0 24 24');
     expect(spinner.querySelectorAll('path')).toHaveLength(1);
@@ -29,16 +29,16 @@ describe('Spinner', () => {
   });
 
   it('leaves the accessibility tree when the text next to it already says what is loading', async () => {
-    await render(`<span>Saving <svg t0Spinner aria-hidden="true" data-testid="spinner" /></span>`, {
+    const { container } = await render(`<span>Saving <svg t0Spinner aria-hidden="true" data-testid="spinner" /></span>`, {
       imports,
     });
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(within(container).queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByTestId('spinner')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('lets a user class win and keeps turning', async () => {
-    await render(`<svg t0Spinner class="size-8 text-muted-foreground" />`, { imports });
-    const spinner = screen.getByRole('status');
+    const { container } = await render(`<svg t0Spinner class="size-8 text-muted-foreground" />`, { imports });
+    const spinner = within(container).getByRole('status');
     expect(spinner).toHaveClass('size-8', 'text-muted-foreground', 'animate-spin');
     expect(spinner).not.toHaveClass('size-4');
   });

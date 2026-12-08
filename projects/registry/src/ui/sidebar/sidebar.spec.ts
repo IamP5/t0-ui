@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
 import { agentEntries } from '../../../testing/agent';
@@ -79,6 +79,8 @@ const page = (provider = '', sidebar = 'collapsible="icon"') => `
 const root = () => document.querySelector<HTMLElement>('[data-slot="sidebar"]')!;
 const trigger = () => document.querySelector<HTMLElement>('[data-sidebar="trigger"]')!;
 const rail = () => document.querySelector<HTMLElement>('[data-sidebar="rail"]')!;
+/** The page's `<output>`. ui-sdk's shared live regions sit on the body, outside the inset. */
+const state = () => within(document.querySelector<HTMLElement>('main')!).getByRole('status');
 const cookie = () => document.cookie.split('; ').find((entry) => entry.startsWith(`${SIDEBAR_COOKIE_NAME}=`));
 
 /** jsdom has no `matchMedia`. The sidebar asks it once whether the viewport is narrower than 768px. */
@@ -99,12 +101,12 @@ describe('Sidebar', () => {
     expect(root()).toHaveAttribute('data-collapsible', '');
     expect(root()).toHaveAttribute('data-side', 'left');
     expect(root()).toHaveAttribute('data-variant', 'sidebar');
-    expect(screen.getByRole('status')).toHaveTextContent('expanded');
+    expect(state()).toHaveTextContent('expanded');
 
     await user.click(trigger());
     expect(root()).toHaveAttribute('data-state', 'collapsed');
     expect(root()).toHaveAttribute('data-collapsible', 'icon');
-    expect(screen.getByRole('status')).toHaveTextContent('collapsed');
+    expect(state()).toHaveTextContent('collapsed');
 
     await user.click(trigger());
     expect(root()).toHaveAttribute('data-state', 'expanded');
@@ -423,7 +425,7 @@ describe('Sidebar', () => {
     expect(toggled.ok).toBe(false);
     await user.keyboard('{Control>}b{/Control}');
     await user.click(trigger());
-    expect(screen.getByRole('status')).toHaveTextContent('expanded');
+    expect(state()).toHaveTextContent('expanded');
     expect(cookie()).toBeUndefined();
     expect(changes).toEqual([]);
   });

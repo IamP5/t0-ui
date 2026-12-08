@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { afterEach, vi } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 
 import { removeAnnouncers } from './testing/announcers';
 
@@ -32,4 +32,7 @@ document.head.append(
 );
 
 // A test that renders without `mount`, such as one that uses Testing Library, leaves them too.
+// An announcement on a timer, such as a listbox's typeahead count, can land after `afterEach`,
+// even after the last test of a file, so each test also starts by clearing them.
+beforeEach(() => removeAnnouncers());
 afterEach(() => removeAnnouncers());
