@@ -1,6 +1,7 @@
 import '../../testing/jsdom';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
+import { createAgent } from '@ui-sdk/angular/agent';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../app.routes';
 
@@ -15,8 +16,11 @@ async function heroActions(url: string) {
   return {
     heading: page.querySelector<HTMLElement>('section h1')!,
     actions: [...page.querySelectorAll<HTMLAnchorElement>('section [data-slot=button]')],
+    harness,
   };
 }
+
+const agent = createAgent();
 
 const links = (actions: HTMLAnchorElement[]) => actions.map((a) => [a.textContent!.trim(), a.getAttribute('href')]);
 
@@ -29,6 +33,27 @@ describe('section hero', () => {
   ])('%s links to upstream actions', async (url, expected) => {
     const { actions } = await heroActions(url);
     expect(links(actions)).toEqual(expected);
+  }, 60_000);
+
+  it.each([
+    ['/', [['Get Started', '/docs/installation'], ['View Components', '/docs/components']]],
+    ['/blocks', [['Browse Blocks', '/blocks#blocks'], ['View Components', '/docs/components']]],
+    ['/charts/area', [['Browse Charts', '/charts/area#charts'], ['Documentation', '/docs/components/chart']]],
+    ['/colors', [['Browse Colors', '/colors#colors'], ['Documentation', '/docs/theming']]],
+    ['/examples/dashboard', [['Get Started', '/docs/installation'], ['View Components', '/docs/components']]],
+  ])('lets an agent find and press each action on %s', async (url, expected) => {
+    for (const [label, href] of expected) {
+      const { harness } = await heroActions(url);
+      // By ref: the header's "Search documentation..." also holds the word "Documentation".
+      const entry = agent.snapshot().find((entry) => !entry.offPage && entry.label === label);
+      expect(entry, `${label} is missing from the snapshot`).toBeDefined();
+
+      const result = await agent.act({ steps: [{ ref: entry!.ref, action: 'press' }] });
+      await harness.fixture.whenStable();
+      expect(result.ok, result.error?.message).toBe(true);
+      expect(TestBed.inject(Router).url).toBe(href);
+      TestBed.resetTestingModule();
+    }
   }, 60_000);
 
   it('draws a 35px primary pill and a 36px secondary pill', async () => {

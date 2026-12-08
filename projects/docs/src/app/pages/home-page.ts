@@ -1,7 +1,6 @@
 import { NgComponentOutlet, DOCUMENT } from '@angular/common';
 import { Component, DestroyRef, inject, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Button } from '@ui-sdk/angular/button';
 import { Announcement } from '../site/announcement';
 import { HeroButton } from '../site/hero-button';
 import { PageActions, PageHeader, PageHeaderDescription, PageHeaderHeading } from '../site/page-header';
@@ -9,11 +8,10 @@ import { PageActions, PageHeader, PageHeaderDescription, PageHeaderHeading } fro
 // Upstream's app/(app)/(root)/page.tsx. Below md it shows a picture of the cards and not the cards,
 // so the grid's code loads once the viewport is md or wider: a phone never fetches it.
 // The hero's description is upstream's sentence and not siteConfig.description, because parity
-// claims the hero's pixels and masks only the announcement. `uiButton` makes each action a ui-sdk
-// part, which is how an agent finds it: siteHeroButton alone is only the look.
+// claims the hero's pixels and masks only the announcement.
 @Component({
   selector: 'docs-home-page',
-  imports: [Announcement, Button, HeroButton, NgComponentOutlet, PageActions, PageHeader, PageHeaderDescription, PageHeaderHeading, RouterLink],
+  imports: [Announcement, HeroButton, NgComponentOutlet, PageActions, PageHeader, PageHeaderDescription, PageHeaderHeading, RouterLink],
   host: { class: 'flex flex-1 flex-col' },
   template: `
     <section sitePageHeader class="md:**:[.container]:pb-8 lg:**:[.container]:pb-12">
@@ -24,8 +22,8 @@ import { PageActions, PageHeader, PageHeaderDescription, PageHeaderHeading } fro
         customize, extend, and make your own.
       </p>
       <div sitePageActions>
-        <a siteHeroButton uiButton routerLink="/docs/installation" class="h-[35px]">Get Started</a>
-        <a siteHeroButton uiButton variant="secondary" routerLink="/docs/components">View Components</a>
+        <a siteHeroButton routerLink="/docs/installation" class="h-[35px]">Get Started</a>
+        <a siteHeroButton variant="secondary" routerLink="/docs/components">View Components</a>
       </div>
     </section>
     <div class="container-wrapper flex-1 p-0">
