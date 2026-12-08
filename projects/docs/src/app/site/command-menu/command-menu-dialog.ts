@@ -36,6 +36,8 @@ const HINTS = { page: 'Go to Page', component: 'Go to Page', color: 'Copy OKLCH'
     SiteIcon,
   ],
   host: { class: 'contents', '(document:keydown)': 'copyHighlighted($event)' },
+  // The command clears a typed search on Escape and keeps the dialog open; upstream's cmdk closes on that Escape, so the
+  // search's own escape-key change closes the dialog too.
   template: `
     <ng-container t0Dialog [open]="open()()" (openChange)="open().set($event)">
       <div
@@ -55,6 +57,7 @@ const HINTS = { page: 'Go to Page', component: 'Go to Page', color: 'Copy OKLCH'
             [filter]="matches"
             [defaultValue]="first"
             (valueChange)="highlighted.set($event)"
+            (beforeQueryChange)="$event.reason === 'escape-key' && open().set(false)"
             (action)="run($event.value)"
             class="rounded-none! bg-transparent p-0 **:data-[slot=command-input]:h-9! **:data-[slot=command-input]:py-0 **:data-[slot=command-input-wrapper]:mb-0 **:data-[slot=command-input-wrapper]:h-9! **:data-[slot=command-input-wrapper]:rounded-md **:data-[slot=command-input-wrapper]:border **:data-[slot=command-input-wrapper]:border-input **:data-[slot=command-input-wrapper]:bg-input/50 **:data-[slot=command-input-wrapper]:p-0 **:data-[slot=input-group]:h-full! **:data-[slot=input-group]:border-0 **:data-[slot=input-group]:bg-transparent! **:data-[slot=input-group]:ring-0! **:data-[slot=input-group-addon]:pl-3! **:data-[slot=command-input]:pl-2!"
           >
