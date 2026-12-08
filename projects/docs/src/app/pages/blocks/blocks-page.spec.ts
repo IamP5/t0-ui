@@ -251,8 +251,7 @@ describe('/blocks', () => {
   it('lets an agent find every control by name, open the code of a block and choose a file', async () => {
     const { harness, page } = await open();
     const ready = await checkAgentReady(bridge, harness.fixture, 'blocks');
-    // The hero's two buttons are plain links of page-frame.ts, which this page does not own.
-    expect(ready.failures.filter((failure) => !/"(Browse Blocks|View Components)" is a plain a/.test(failure))).toEqual([]);
+    expect(ready.failures).toEqual([]);
 
     const result = await bridge.agent.act({
       steps: [
