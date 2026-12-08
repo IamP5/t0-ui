@@ -247,7 +247,7 @@ describe('neighbours and the page tree', () => {
     const order = meta.sections.flatMap((section) => section.pages);
     const around = (slug: string) => [order[order.indexOf(slug) - 1] ?? null, slug, order[order.indexOf(slug) + 1] ?? null];
     expect(docs.pages.map((entry) => [entry.previous?.slug ?? null, entry.slug, entry.next?.slug ?? null])).toEqual(
-      [...['components/button', 'installation', 'theming'].map(around), [null, 'directory', null]],
+      [...['components/button', 'installation', 'theming'].map(around), [null, 'directory', null], [null, 'known-issues', null]],
     );
     expect(page('installation').previous).toEqual({ slug: 'index', url: '/docs', title: 'Introduction' });
     expect(page('installation').next).toEqual({ slug: 'components-json', url: '/docs/components-json', title: 'components.json' });
@@ -431,10 +431,10 @@ describe('::components-list', () => {
 describe('the generated folder', () => {
   it('has one module and one dynamic import for each page, and an index that imports no page statically', () => {
     const files = renderDocs(docs);
-    expect([...files.keys()].sort()).toEqual(['index.ts', 'pages/components.button.ts', 'pages/directory.ts', 'pages/installation.ts', 'pages/theming.ts', MARKUP_FILE]);
+    expect([...files.keys()].sort()).toEqual(['index.ts', 'pages/components.button.ts', 'pages/directory.ts', 'pages/installation.ts', 'pages/known-issues.ts', 'pages/theming.ts', MARKUP_FILE]);
     const index = files.get('index.ts')!;
     expect(index).toContain(`  'components/button': () => import('./pages/components.button').then((m) => m.page),`);
-    expect(index.match(/import\('\.\/pages\//g)).toHaveLength(4);
+    expect(index.match(/import\('\.\/pages\//g)).toHaveLength(5);
     expect(index).not.toMatch(/from '\.\/pages/);
   });
 
@@ -446,7 +446,7 @@ describe('the generated folder', () => {
           .filter((path) => path.endsWith('.ts'))
           .sort()
           .map((path) => [path, readFileSync(join(root, GENERATED_DIR, path), 'utf8')]);
-      expect(syncGenerated(root, renderDocs(compile(samples)))).toHaveLength(6);
+      expect(syncGenerated(root, renderDocs(compile(samples)))).toHaveLength(7);
       const first = read();
       expect(syncGenerated(root, renderDocs(compile([...samples].reverse())))).toEqual([]);
       expect(read()).toEqual(first);
@@ -654,7 +654,7 @@ describe('code', () => {
 
 describe('a page outside the sidebar', () => {
   it('is built from the "unlisted" list of meta.json, with a placeholder until its file exists', () => {
-    expect(meta.unlisted).toEqual(['directory']);
+    expect(meta.unlisted).toEqual(['directory', 'known-issues']);
     const directory = page('directory');
     expect([directory.url, directory.title, directory.previous, directory.next]).toEqual(['/docs/directory', 'Directory', null, null]);
     expect(directory.nodes).toEqual([{ type: 'html', html: '<p>The page is planned. Its content has not been written.</p>' }]);
