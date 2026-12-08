@@ -2,7 +2,14 @@ import { Component, signal } from '@angular/core';
 import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
-import type { SnapPoint } from '@ui-sdk/angular/drawer';
+import {
+  Drawer as UiDrawer,
+  DrawerClose as UiDrawerClose,
+  DrawerContent as UiDrawerContent,
+  DrawerTitle as UiDrawerTitle,
+  DrawerTrigger as UiDrawerTrigger,
+  type SnapPoint,
+} from '@ui-sdk/angular/drawer';
 import { Button } from '@/components/ui/button/button';
 import {
   Drawer,
@@ -196,6 +203,35 @@ describe('Drawer', () => {
     const drawer = screen.getByRole('dialog', { name: 'Delivery' });
     expect(drawer).not.toHaveAttribute('aria-modal');
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  // ui-sdk's non-modal dialog closes on Escape only while focus is inside it (its Dialog page, `modal`). Base UI's
+  // closes on an Escape anywhere, so shadcn's Non Modal demo closes after a press on the page and this one stays open.
+  // ui-sdk's own parts do the same, so the part keeps the default.
+  it.each([
+    ['the part', delivery('[modal]="false"')],
+    [
+      "ui-sdk's own parts",
+      `<ng-container uiDrawer [modal]="false">
+        <button uiDrawerTrigger>Open drawer</button>
+        <div uiDrawerContent><h2 uiDrawerTitle>Delivery</h2><button uiDrawerClose>Cancel</button></div>
+      </ng-container>`,
+    ],
+  ])('keeps a non-modal drawer open on Escape once focus has left it, with %s', async (_, template) => {
+    const user = userEvent.setup();
+    await render(`${template}<p>Page</p>`, {
+      imports: [...imports, UiDrawer, UiDrawerTrigger, UiDrawerContent, UiDrawerTitle, UiDrawerClose],
+    });
+    await user.click(screen.getByRole('button', { name: 'Open drawer' }));
+    await user.click(screen.getByText('Page'));
+    expect(document.activeElement).toBe(document.body);
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog', { name: 'Delivery' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user.click(screen.getByRole('button', { name: 'Open drawer' }));
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it('lets a user class win over the content class', async () => {

@@ -101,6 +101,29 @@ describe('chart variant demos', () => {
     expect(drawn(axis.fixture).template).toBeUndefined();
   });
 
+  it('labels every month on a chart as narrow as a phone draws it', async () => {
+    // A 390 px page gives the chart 260 px. Unovis would keep only the two ends of an axis under 250 px.
+    const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')!;
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 240 });
+    try {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+      const demos: [Type<unknown>, string[]][] = [
+        [ChartExampleAxisDemo, months],
+        [ChartExampleTooltipDemo, months],
+        [ChartExampleLegendDemo, months],
+        [ChartRtlDemo, ['يون', 'ماي', 'أبر', 'مار', 'فبر', 'ينا']],
+      ];
+      for (const [demo, labels] of demos) {
+        TestBed.resetTestingModule();
+        const { container, fixture } = await render(demo);
+        await waitFor(() => expect(ticks(container)).toEqual(labels));
+        fixture.destroy();
+      }
+    } finally {
+      Object.defineProperty(HTMLElement.prototype, 'clientWidth', width);
+    }
+  });
+
   it('shows the month and both series in the tooltip of the tooltip step', async () => {
     const { container, fixture } = await render(ChartExampleTooltipDemo);
     await waitFor(() => expect(bars(container)).toHaveLength(12));

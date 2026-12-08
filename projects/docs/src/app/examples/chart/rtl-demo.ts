@@ -174,6 +174,8 @@ export class ChartRtlDemo {
             tickLine: false,
             tickPadding: 10,
             numTicks: rows.length,
+            // Unovis keeps only the two ends of the axis on a chart under 250 px, and upstream labels every month there too.
+            minMaxTicksOnlyWhenWidthIsLess: 0,
             tickFormat: (index) => {
               const row = rows[Number(index)];
               return row ? t[row.month].slice(0, 3) : '';

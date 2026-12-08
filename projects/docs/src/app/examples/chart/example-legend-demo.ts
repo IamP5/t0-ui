@@ -77,6 +77,8 @@ const barChart: ChartFactory = (element, chart) =>
         tickLine: false,
         tickPadding: 10,
         numTicks: chartData.length,
+        // Unovis keeps only the two ends of the axis on a chart under 250 px, and upstream labels every month there too.
+        minMaxTicksOnlyWhenWidthIsLess: 0,
         tickFormat: (index) => chartData[Number(index)]?.month.slice(0, 3) ?? '',
       }),
       yAxis: new Axis<Row>({

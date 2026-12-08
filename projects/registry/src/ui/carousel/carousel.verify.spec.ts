@@ -56,7 +56,14 @@ const structureParts = ({ orientation = 'horizontal', userClass, viewportClass, 
     name: 'Featured',
     slot: 'carousel',
     attributes: { 'aria-roledescription': 'carousel', 'data-orientation': orientation },
-    classes: present('group/carousel', 'relative', userClass),
+    // ui-sdk makes the viewport a Tab stop for the arrow keys. The root draws its focus ring, which the viewport would clip.
+    classes: present(
+      'group/carousel',
+      'relative',
+      'has-[[data-slot=carousel-viewport]:focus-visible]:ring-3',
+      'has-[[data-slot=carousel-viewport]:focus-visible]:ring-ring/50',
+      userClass,
+    ),
   },
   {
     part: 'CarouselViewport',
