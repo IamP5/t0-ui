@@ -3,7 +3,7 @@
 import '../../../testing/jsdom';
 import { type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { PreviewLanguage } from '../../docs/preview/language';
 import { BadgeColorsDemo } from './colors-demo';
@@ -112,7 +112,7 @@ describe('badge variant demos', () => {
     const [deleting, generating] = badgesOf(container);
     expect(deleting.firstElementChild?.getAttribute('data-slot')).toBe('spinner');
     expect(generating.lastElementChild?.getAttribute('data-slot')).toBe('spinner');
-    expect(screen.getAllByRole('status', { name: 'Loading' })).toHaveLength(2);
+    expect(within(container).getAllByRole('status', { name: 'Loading' })).toHaveLength(2);
   });
 
   it('draws the link demo as a real link to its href', async () => {

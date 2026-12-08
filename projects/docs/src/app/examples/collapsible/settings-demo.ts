@@ -33,20 +33,20 @@ import { Input } from '@/components/ui/input/input';
         <div t0Collapsible [(open)]="open" class="flex items-start gap-2">
           <div t0FieldGroup class="grid w-full grid-cols-2 gap-2">
             <div t0Field>
-              <label t0FieldLabel class="sr-only">Top radius X</label>
+              <label t0FieldLabel class="sr-only has-[>[data-slot=field]]:w-full">Top radius X</label>
               <input t0Input placeholder="0" defaultValue="0" />
             </div>
             <div t0Field>
-              <label t0FieldLabel class="sr-only">Top radius Y</label>
+              <label t0FieldLabel class="sr-only has-[>[data-slot=field]]:w-full">Top radius Y</label>
               <input t0Input placeholder="0" defaultValue="0" />
             </div>
             <div t0CollapsiblePanel class="col-span-full grid grid-cols-subgrid gap-2">
               <div t0Field>
-                <label t0FieldLabel class="sr-only">Bottom radius X</label>
+                <label t0FieldLabel class="sr-only has-[>[data-slot=field]]:w-full">Bottom radius X</label>
                 <input t0Input placeholder="0" defaultValue="0" />
               </div>
               <div t0Field>
-                <label t0FieldLabel class="sr-only">Bottom radius Y</label>
+                <label t0FieldLabel class="sr-only has-[>[data-slot=field]]:w-full">Bottom radius Y</label>
                 <input t0Input placeholder="0" defaultValue="0" />
               </div>
             </div>

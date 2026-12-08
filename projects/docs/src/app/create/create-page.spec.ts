@@ -1,20 +1,51 @@
 import '../../testing/jsdom';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterOutlet, provideRouter, type Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { DEFAULT_PRESET, encodePreset } from '@t0/theme';
 import { viewNames } from '../pages/preview/views';
 import { removeAnnouncers } from '../../../../registry/testing/announcers';
-import { routes } from '../app.routes';
+import { HeaderActions } from '../site/header-actions';
+import { CreatePage } from './create-page';
 import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, SAMPLE, parseItem } from './items';
 
 // A lazy import takes over 5s when other suites run beside it.
 const LOAD_TIMEOUT_MS = 30_000;
 
+// Stands for the site header: it draws what a page puts in the header's slot.
+@Component({
+  imports: [NgTemplateOutlet, RouterOutlet],
+  template: `
+    <div data-testid="header-actions"><ng-container [ngTemplateOutlet]="actions.template()" /></div>
+    <router-outlet />
+  `,
+})
+class Shell {
+  protected readonly actions = inject(HeaderActions);
+}
+
+@Component({ template: 'Another page' })
+class OtherPage {}
+
+const routes: Routes = [
+  {
+    path: '',
+    component: Shell,
+    children: [
+      { path: 'create', component: CreatePage },
+      { path: 'other', component: OtherPage },
+    ],
+  },
+];
+
+// The page alone, without app.routes: the site shell starts lazy imports of the command menu and
+// the mobile nav on an idle timer, which can still be loading when the file's environment closes.
 async function open(url: string) {
-  TestBed.configureTestingModule({ providers: [provideRouter(routes, withComponentInputBinding())] });
+  TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
   const harness = await RouterTestingHarness.create(url);
   await harness.fixture.whenStable();
   return harness;
@@ -23,7 +54,8 @@ async function open(url: string) {
 const code = () => screen.getByTestId('preset-code').textContent?.trim();
 const radius = () => screen.getByRole('radiogroup', { name: 'Radius' });
 // A previewed block draws alerts of its own, so the builder's alert is looked for in its card.
-const settings = () => within(screen.getByRole('complementary', { name: 'Settings' }));
+const settings = (harness: RouterTestingHarness) =>
+  within(within(harness.routeNativeElement!).getByRole('complementary', { name: 'Settings' }));
 const surface = () => document.querySelector('[data-slot="theme-preview"]') as HTMLElement;
 const previewVar = (name: string) => surface().style.getPropertyValue(name);
 
@@ -47,19 +79,19 @@ describe('/create', () => {
 
   it('restores the preset from a code in the URL', async () => {
     const shared = encodePreset({ ...DEFAULT_PRESET, radius: 'none', shadow: 'hard' });
-    await open(`/create?preset=${shared}`);
+    const harness = await open(`/create?preset=${shared}`);
     expect(code()).toBe(shared);
     expect(within(radius()).getByRole('radio', { name: 'None' })).toHaveProperty(
       'ariaChecked',
       'true',
     );
     expect(previewVar('--radius')).toBe('0');
-    expect(settings().queryByRole('alert')).toBeNull();
+    expect(settings(harness).queryByRole('alert')).toBeNull();
   });
 
   it('shows an error for a malformed code and keeps the default theme', async () => {
-    await open('/create?preset=zz!');
-    expect(settings().getByRole('alert').textContent).toContain('“zz!” is not a preset code');
+    const harness = await open('/create?preset=zz!');
+    expect(settings(harness).getByRole('alert').textContent).toContain('“zz!” is not a preset code');
     expect(code()).toBe('a');
     expect(previewVar('--radius')).toBe('0.625rem');
   });
@@ -83,12 +115,12 @@ describe('/create', () => {
 
   it('draws its actions in the site header and takes them away when it leaves', async () => {
     const harness = await open('/create');
-    const banner = () => within(document.querySelector('header[siteHeader]') as HTMLElement);
+    const banner = () => within(screen.getByTestId('header-actions'));
     const link = banner().getAllByRole('link', { name: 'Open in v0' })[0] as HTMLAnchorElement;
     expect(new URL(link.href).searchParams.get('url')).toMatch(/\/r\/theme\.json$/);
     expect(banner().getByRole('button', { name: 'Get Code' })).toBeTruthy();
 
-    await harness.navigateByUrl('/typeset');
+    await harness.navigateByUrl('/other');
     expect(banner().queryByRole('link', { name: 'Open in v0' })).toBeNull();
     expect(banner().queryByRole('button', { name: 'Get Code' })).toBeNull();
   });

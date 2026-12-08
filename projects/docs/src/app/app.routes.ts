@@ -84,6 +84,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/examples/examples-page').then((m) => m.ExamplesPage),
       },
       {
+        path: 'typeset',
+        title: title('Typeset'),
+        loadComponent: () => import('./typeset/typeset-page').then((m) => m.TypesetPage),
+      },
+      {
         path: 'sink',
         title: title('Kitchen Sink'),
         loadComponent: () => import('./pages/sink/sink-page').then((m) => m.SinkPage),
@@ -101,11 +106,6 @@ export const routes: Routes = [
             path: 'motion',
             title: title('Motion'),
             loadComponent: () => import('./motion/motion-page').then((m) => m.MotionPage),
-          },
-          {
-            path: 'typeset',
-            title: title('Typeset'),
-            loadComponent: () => import('./typeset/typeset-page').then((m) => m.TypesetPage),
           },
         ],
       },
