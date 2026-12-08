@@ -113,8 +113,8 @@ describe('a planted break', () => {
   it('a consumer`s class that override() lets win over a token of a rule of shadcn`s is listed, and fails nothing', () => {
     const TREE = 'projects/docs/src/app/examples/collapsible/file-tree-demo.ts';
     const found = search(sheet, planted(TREE, (text) => text.replace(' dark:hover:bg-muted/50', '')), MERGE, origin);
-    // One for the outline variant of the button and one for the ghost variant, which the tree draws.
-    expect(kinds(found.overRule, TREE, 'hover:bg-accent')).toEqual(['nested dark:hover:bg-input/50', 'nested dark:hover:bg-muted/50']);
+    // The tree draws the ghost variant of the button, so the token of its outline variant is not on the element.
+    expect(kinds(found.overRule, TREE, 'hover:bg-accent')).toEqual(['nested dark:hover:bg-muted/50']);
     expect(settle(found.overReact, OVER_REACT, KINDS).open.map(line)).toEqual([]);
     expect(settle(found.conflicts, ACCEPTED).open.map(line)).toEqual([]);
   }, 120_000);
@@ -139,6 +139,47 @@ describe('a planted break', () => {
   it('a part whose own order takes out a token that shadcn`s built class list keeps', () => {
     const read = planted(FIELD, (text) => text.replace('flex-col gap-0.5 leading-snug', 'flex-col gap-0.5 leading-snug text-sm'));
     expect(order(read)).toEqual(['FieldContent dropped leading-snug text-sm']);
+  }, 120_000);
+});
+
+// A merge call holds every value of every axis of a cva function, and an element takes one of
+// each. `dark:hover:bg-destructive/25` is a token of the destructive button that only t0 writes.
+describe('a token of a variant value', () => {
+  const DEMO = 'projects/docs/src/app/examples/button-group/input-group-demo.ts';
+  const ADD = '<button t0Button variant="outline" size="icon" aria-label="Add">';
+  const TOKEN = 'data-open:bg-sidebar-accent';
+  const DESTRUCTIVE = ['crossed dark:hover:bg-destructive/25'];
+  const against = (element: string) => kinds(open(planted(DEMO, (text) => text.replace(ADD, element))), DEMO, TOKEN);
+
+  it('is no conflict on an element that writes another value', () => {
+    expect(against(`<button t0Button variant="outline" class="${TOKEN}">`)).toEqual([]);
+  }, 120_000);
+
+  it('is a conflict on an element that writes that value', () => {
+    expect(against(`<button t0Button variant="destructive" class="${TOKEN}">`)).toEqual(DESTRUCTIVE);
+  }, 120_000);
+
+  it('is a conflict on an element that binds the value', () => {
+    expect(against(`<button t0Button [variant]="variant" class="${TOKEN}">`)).toEqual(DESTRUCTIVE);
+  }, 120_000);
+
+  it('is no conflict on an element that writes no value, where a part of the element provides the default', () => {
+    expect(against(`<button t0Button class="${TOKEN}">`)).toEqual([]);
+  }, 120_000);
+
+  it('is no conflict on a trigger that writes no value and has no default, so it has no button look', () => {
+    expect(against(`<button t0MenuTrigger class="${TOKEN}">`)).toEqual([]);
+  }, 120_000);
+
+  it('is a conflict on that trigger after an element that provides a default, which may be around it', () => {
+    expect(against(`<button t0Button><span t0MenuTrigger class="${TOKEN}"></span>`)).toEqual(DESTRUCTIVE);
+  }, 120_000);
+
+  it('is no conflict where the part calls the cva function with another value', () => {
+    // InputGroupButton passes `size: 'default'` to buttonVariants, whatever `size` the element writes.
+    const LAB = 'projects/docs/src/app/examples/input-group-lab.ts';
+    const found = search(sheet, disk, MERGE, origin);
+    expect(kinds([...found.conflicts, ...found.asReact, ...found.overReact, ...found.overRule], LAB, 'rounded-full')).toEqual([]);
   }, 120_000);
 });
 
