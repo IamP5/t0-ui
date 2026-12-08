@@ -93,9 +93,29 @@ export class NodeList {
           @case ('preview') {
             <ng-container [docsExample]="node.name" #example="docsExample" />
             @if (example.found(); as found) {
-              <div docsComponentPreviewTabs [align]="node.align" [code]="node.hideCode ? null : found.code" [direction]="node.direction" [label]="node.label" [previewClass]="node.previewClass ?? ''">
-                <ng-container *ngComponentOutlet="found.component" />
-              </div>
+              <ng-template #frame>
+                <!-- A captioned frame takes the bottom margin that upstream's one captioned preview passes. -->
+                <div
+                  docsComponentPreviewTabs
+                  [align]="node.align"
+                  [code]="node.hideCode ? null : found.code"
+                  [direction]="node.direction"
+                  [label]="node.label"
+                  [previewClass]="node.previewClass ?? ''"
+                  [class]="node.caption === null ? '' : 'mb-8'"
+                >
+                  <ng-container *ngComponentOutlet="found.component" />
+                </div>
+              </ng-template>
+              @if (node.caption; as caption) {
+                <!-- Upstream's ComponentPreview with a caption. -->
+                <figure [attr.data-hide-code]="node.hideCode" class="flex flex-col data-[hide-code=true]:gap-4">
+                  <ng-container [ngTemplateOutlet]="frame" />
+                  <figcaption class="-mt-8 text-center text-sm text-muted-foreground data-[hide-code=true]:mt-0" [attr.data-hide-code]="node.hideCode">{{ caption }}</figcaption>
+                </figure>
+              } @else {
+                <ng-container [ngTemplateOutlet]="frame" />
+              }
             } @else if (example.missing()) {
               <p [docsExampleMissing]="node.name"></p>
             }

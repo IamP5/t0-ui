@@ -54,6 +54,8 @@ export interface PreviewNode {
   readonly direction: 'ltr' | 'rtl';
   /** Classes for the preview area, which win over the frame's own, such as `h-[450px]` for a demo taller than 288 px. Upstream's `previewClassName`. */
   readonly previewClass: string | null;
+  /** A line of text under the frame, upstream's `caption`. */
+  readonly caption: string | null;
   /** What the frame's controls act on, in words no other preview of the page uses, such as `preview 2`. */
   readonly label: string;
 }

@@ -85,7 +85,7 @@ describe('the three sample pages', () => {
     });
     const button = readFileSync(join(ROOT, 'projects/registry/src/ui/button/button.ts'), 'utf8').replace(/\n+$/, '');
     expect(nodes).toEqual([
-      { type: 'preview', name: 'button', align: 'center', hideCode: false, direction: 'ltr', previewClass: null, label: 'preview 1' },
+      { type: 'preview', name: 'button', align: 'center', hideCode: false, direction: 'ltr', previewClass: null, caption: null, label: 'preview 1' },
       { type: 'html', html: headings('<h2 id="installation">Installation</h2>') },
       {
         type: 'code-tabs',
@@ -129,7 +129,7 @@ describe('the three sample pages', () => {
       { type: 'html', html: headings('<h2 id="usage">Usage</h2>') },
       code('code 4, save-button.ts', 'ts', "import { Button } from '@/components/ui/button/button';", { title: 'save-button.ts', lineNumbers: true }),
       { type: 'html', html: headings('<h2 id="examples">Examples</h2>\n<h3 id="size">Size</h3>') },
-      { type: 'preview', name: 'button-size', align: 'start', hideCode: true, direction: 'ltr', previewClass: '*:data-[slot=accordion]:max-w-sm h-[300px]', label: 'preview 2' },
+      { type: 'preview', name: 'button-size', align: 'start', hideCode: true, direction: 'ltr', previewClass: '*:data-[slot=accordion]:max-w-sm h-[300px]', caption: null, label: 'preview 2' },
       { type: 'html', html: headings('<h3 id="outline">Outline</h3>') },
       code('code 5', 'html', ':::callout\n<button t0Button variant="outline">Outline</button>'),
       { type: 'html', html: headings('<h2 id="api-reference">API Reference</h2>\n<h3 id="button">Button</h3>') },
@@ -367,6 +367,13 @@ describe('the prose directives', () => {
           { href: 'https://ui.shadcn.com', title: 'shadcn/ui', icon: null },
         ],
       },
+    ]);
+  });
+
+  it('reads the caption of a ::preview, and gives a preview with none a null caption', () => {
+    expect(nodesOf('::preview name="card-rtl" caption="A card component in RTL mode." hideCode\n\n::preview name="card"\n')).toMatchObject([
+      { type: 'preview', name: 'card-rtl', hideCode: true, caption: 'A card component in RTL mode.' },
+      { type: 'preview', name: 'card', caption: null },
     ]);
   });
 
