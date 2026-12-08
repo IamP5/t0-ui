@@ -1,4 +1,5 @@
-// The class a consumer passes to a registry part wins as it does on shadcn's site. These tests run
+// The class a consumer passes to a registry part wins wherever a merge call can make it win, and a
+// part's own classes resolve as shadcn's built class list does. These tests run
 // scripts/class-override.ts on this repo, and plant each kind of break to show that it is caught.
 // They live here because `pnpm test:packages` runs packages/** and scripts/** only.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -10,21 +11,22 @@ import { override } from '../projects/registry/src/lib/utils';
 import { variantsOf } from '../verification/class-fidelity/house';
 import { ACCEPTED, OVER_REACT } from '../verification/class-override/accepted';
 import { line, matchesHost, selectorOf, settle, specificity, type Conflict } from '../verification/class-override/find';
-import { orderLine } from '../verification/class-override/order';
+import { builtLists, orderLine, review } from '../verification/class-override/order';
 import { extract, type Read } from '../verification/class-tokens/extract';
 import { docsSheet, type Sheet } from '../verification/class-tokens/stylesheet';
-import { CONSUMERS, disk, inlineOracle, KINDS, MERGE, search, searchOrder } from './class-override';
+import { CONSUMERS, disk, originOracle, KINDS, MERGE, search, searchOrder } from './class-override';
 import { rewrite } from './codemod-override';
+import type { ShadcnPart } from './gen-shadcn-classes';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const UI = 'projects/registry/src/ui';
 const USAGE = 'projects/registry/src/blocks/preview/cards/usage-card.ts';
 
 let sheet: Sheet;
-let inline: ReturnType<typeof inlineOracle>;
+let origin: ReturnType<typeof originOracle>;
 beforeAll(async () => {
   sheet = await docsSheet(ROOT);
-  inline = inlineOracle();
+  origin = originOracle();
 }, 60_000);
 
 /** The repo with one file changed. */
@@ -34,13 +36,13 @@ const planted = (path: string, change: (text: string) => string): Read => {
   expect(after, `the planted break changes ${path}`).not.toBe(before);
   return (file) => (file === path ? after : disk(file));
 };
-const open = (read: Read = disk): Conflict[] => settle(search(sheet, read, MERGE, inline).conflicts, ACCEPTED).open;
+const open = (read: Read = disk): Conflict[] => settle(search(sheet, read, MERGE, origin).conflicts, ACCEPTED).open;
 const kinds = (conflicts: readonly Conflict[], file: string, token: string) =>
   conflicts.filter((conflict) => conflict.file === file && conflict.token === token).flatMap((conflict) => conflict.beaten.map((entry) => `${entry.kind} ${entry.token}`));
 
 describe('the repo', () => {
   it('has no class of a consumer that loses to a class of the part', () => {
-    const found = search(sheet, disk, MERGE, inline);
+    const found = search(sheet, disk, MERGE, origin);
     const { open, stale } = settle(found.conflicts, ACCEPTED);
     expect(open.map(line)).toEqual([]);
     expect(stale, 'each row of accepted.ts accepts a conflict that is there').toEqual([]);
@@ -49,12 +51,12 @@ describe('the repo', () => {
   }, 120_000);
 
   it('drops a token React keeps only where the state of the token does not occur', () => {
-    const { open, stale } = settle(search(sheet, disk, MERGE, inline).overReact, OVER_REACT, KINDS);
+    const { open, stale } = settle(search(sheet, disk, MERGE, origin).overReact, OVER_REACT, KINDS);
     expect(open.map(line)).toEqual([]);
     expect(stale, 'each row of OVER_REACT accepts a difference that is there').toEqual([]);
   }, 120_000);
 
-  it('has no part whose own classes resolve in another order than shadcn`s stylesheet', () => {
+  it('has no part whose own classes resolve to another token than shadcn`s built class list', () => {
     expect(searchOrder().map(orderLine)).toEqual([]);
   }, 120_000);
 
@@ -84,29 +86,91 @@ describe('a planted break', () => {
     expect(kinds(open(read), 'projects/registry/src/blocks/preview-02/cards/claimable-balance.ts', 'text-5xl')).toEqual(['dropped leading-snug', 'nested group-data-[size=sm]/card:text-sm']);
   }, 120_000);
 
-  it('a consumer`s class for one state against a class of the part for another', () => {
-    const read = planted(USAGE, (text) => text.replace(' [a]:hover:bg-transparent', ''));
-    expect(kinds(open(read), USAGE, 'group-hover/item-group:bg-transparent')).toEqual(['crossed [a]:hover:bg-muted']);
+  it('a consumer`s class for one state against a class that only t0 writes for another', () => {
+    const DEMO = 'projects/docs/src/app/examples/field-demo.ts';
+    const read = planted(DEMO, (text) => text.replace('<label t0FieldLabel class="font-normal">', '<label t0FieldLabel class="font-normal hover:text-primary">'));
+    expect(kinds(open(read), DEMO, 'hover:text-primary')).toEqual(['crossed group-data-invalid/field:has-data-checked:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]']);
   }, 120_000);
 
-  it('a consumer`s class that sets one side of what a class of the part sets', () => {
-    const read = planted('projects/docs/src/app/examples/sidebar-demo.ts', (text) => text.replace('<span t0Avatar class="size-8 rounded-lg">', '<span t0Avatar class="h-8 w-8 rounded-lg">'));
-    expect(kinds(open(read), 'projects/docs/src/app/examples/sidebar-demo.ts', 'h-8')).toEqual(['partial data-[size=lg]:size-10', 'partial data-[size=sm]:size-6']);
-  }, 120_000);
+  // shadcn's build writes the rule's token into the class list, so its own render loses in the same way and t0 draws what it draws.
+  it('a class of a rule of shadcn`s that no merge call can drop is no conflict', () => {
+    const SIDEBAR = 'projects/docs/src/app/examples/sidebar-demo.ts';
+    const crossed = search(sheet, planted(USAGE, (text) => text.replace(' [a]:hover:bg-transparent', '')), MERGE, origin);
+    expect(kinds(settle(crossed.conflicts, ACCEPTED).open, USAGE, 'group-hover/item-group:bg-transparent')).toEqual([]);
+    expect(kinds(crossed.asReact, USAGE, 'group-hover/item-group:bg-transparent')).toEqual(['crossed [a]:hover:bg-muted']);
+    const partial = search(sheet, planted(SIDEBAR, (text) => text.replace('<span t0Avatar class="size-8 rounded-lg">', '<span t0Avatar class="h-8 w-8 rounded-lg">')), MERGE, origin);
+    expect(kinds(settle(partial.conflicts, ACCEPTED).open, SIDEBAR, 'h-8')).toEqual([]);
+    expect(kinds(partial.asReact, SIDEBAR, 'h-8')).toEqual(['partial data-[size=lg]:size-10', 'partial data-[size=sm]:size-6']);
+  }, 240_000);
 
   it('a consumer`s class that override() lets win over a token shadcn writes in its .tsx', () => {
     const CARD = 'projects/registry/src/blocks/preview/cards/codespaces-card.ts';
     const read = planted(CARD, (text) => text.replaceAll('w-auto!', 'w-auto'));
-    const { open } = settle(search(sheet, read, MERGE, inline).overReact, OVER_REACT, KINDS);
+    const { open } = settle(search(sheet, read, MERGE, origin).overReact, OVER_REACT, KINDS);
     expect([...new Set(kinds(open, CARD, 'w-auto'))]).toEqual(['nested data-[orientation=horizontal]:w-full', 'nested data-[orientation=vertical]:w-px']);
   }, 120_000);
 
-  it('a part that writes the token of the earlier of two rules of shadcn`s', () => {
-    const alone = planted(`${UI}/field/field.ts`, (text) => text.replace('text-sm leading-none font-medium select-none', 'text-sm leading-snug font-medium select-none'));
-    expect(searchOrder(alone).map((entry) => `${entry.local} ${entry.how} ${entry.loser} ${entry.winner}`)).toEqual(['FieldLabel alone leading-snug leading-none']);
-    const after = planted(`${UI}/field/field.ts`, (text) => text.replace('text-sm leading-none font-medium select-none', 'text-sm leading-none leading-snug font-medium select-none'));
-    expect(searchOrder(after).map((entry) => `${entry.local} ${entry.how} ${entry.loser} ${entry.winner}`)).toEqual(['FieldLabel after leading-snug leading-none']);
+  it('a consumer`s class that override() lets win over a token of a rule of shadcn`s is listed, and fails nothing', () => {
+    const TREE = 'projects/docs/src/app/examples/collapsible/file-tree-demo.ts';
+    const found = search(sheet, planted(TREE, (text) => text.replace(' dark:hover:bg-muted/50', '')), MERGE, origin);
+    // One for the outline variant of the button and one for the ghost variant, which the tree draws.
+    expect(kinds(found.overRule, TREE, 'hover:bg-accent')).toEqual(['nested dark:hover:bg-input/50', 'nested dark:hover:bg-muted/50']);
+    expect(settle(found.overReact, OVER_REACT, KINDS).open.map(line)).toEqual([]);
+    expect(settle(found.conflicts, ACCEPTED).open.map(line)).toEqual([]);
   }, 120_000);
+
+  const FIELD = `${UI}/field/field.ts`;
+  const order = (read: Read) => searchOrder(read).map((entry) => `${entry.local} ${entry.how} ${entry.loser} ${entry.winner}`);
+
+  // shadcn's FieldLabel passes `leading-snug` to its Label, whose rule has `leading-none`. The style writes Label's rule later, and the merge ends with FieldLabel's.
+  it('a part that writes the token that tailwind-merge takes out of shadcn`s built class list', () => {
+    const alone = planted(FIELD, (text) => text.replace('text-sm leading-snug font-medium select-none', 'text-sm leading-none font-medium select-none'));
+    expect(order(alone)).toEqual(['FieldLabel alone leading-none leading-snug']);
+    const after = planted(FIELD, (text) => text.replace('text-sm leading-snug font-medium select-none', 'text-sm leading-snug leading-none font-medium select-none'));
+    expect(order(after)).toEqual(['FieldLabel after leading-none leading-snug', 'FieldLabel dropped leading-snug leading-none']);
+  }, 120_000);
+
+  // The `cn-field-title` rule writes `leading-snug text-sm`, so the built FieldTitle has no leading class.
+  it('a part that keeps a line height that a font size takes out of shadcn`s built class list', () => {
+    const read = planted(FIELD, (text) => text.replace("'flex w-fit items-center gap-2 text-sm font-medium", "'flex w-fit items-center gap-2 text-sm leading-snug font-medium"));
+    expect(order(read)).toEqual(['FieldTitle after leading-snug text-sm']);
+  }, 120_000);
+
+  it('a part whose own order takes out a token that shadcn`s built class list keeps', () => {
+    const read = planted(FIELD, (text) => text.replace('flex-col gap-0.5 leading-snug', 'flex-col gap-0.5 leading-snug text-sm'));
+    expect(order(read)).toEqual(['FieldContent dropped leading-snug text-sm']);
+  }, 120_000);
+});
+
+describe('the merge order of a part', () => {
+  // Label writes a rule and a utility. FieldLabel renders Label and passes it a rule and a utility of its own.
+  const parts: Record<string, ShadcnPart> = {
+    Label: { exported: true, elements: [{ tag: 'label', tokens: ['cn-label', 'flex'] }] },
+    FieldLabel: { exported: true, elements: [{ tag: 'Label', tokens: ['cn-field-label', 'w-fit'] }] },
+  };
+  const classes = { rules: { 'cn-label': ['text-sm', 'leading-none'], 'cn-field-label': ['gap-2', 'leading-snug'] } };
+  const check = (tokens: string, unmerged = false) =>
+    review({ classes, parts, part: 'FieldLabel', local: 'FieldLabel', sequences: [tokens.split(' ').map((token) => ({ token }))], unmerged, rewrite: (token) => token }).found.map((entry) => `${entry.how} ${entry.loser} ${entry.winner}`);
+
+  it('is the component it renders, then the rule its build writes in, then its own utilities', () => {
+    expect(builtLists({ classes, parts }, 'FieldLabel').map((list) => list.map((entry) => entry.token).join(' '))).toEqual(['text-sm leading-none flex gap-2 leading-snug w-fit']);
+    expect(check('text-sm leading-none flex gap-2 leading-snug w-fit')).toEqual([]);
+    expect(check('flex text-sm gap-2 leading-snug w-fit')).toEqual([]);
+  });
+
+  it('finds the loser written after the winner, without it, and in a class that no merge call resolves', () => {
+    expect(check('text-sm leading-snug flex gap-2 leading-none w-fit')).toEqual(['after leading-none leading-snug', 'dropped leading-snug leading-none']);
+    expect(check('text-sm leading-none flex gap-2 w-fit')).toEqual(['alone leading-none leading-snug']);
+    expect(check('text-sm leading-none flex gap-2 leading-snug w-fit', true)).toEqual(['both leading-none leading-snug']);
+  });
+
+  it('finds a font size that takes out a line height the built list keeps', () => {
+    expect(check('leading-snug text-sm flex gap-2 w-fit')).toEqual(['dropped leading-snug text-sm']);
+  });
+
+  it('leaves a list alone that holds less than half of what the element writes', () => {
+    expect(check('leading-none border')).toEqual([]);
+  });
 });
 
 describe('override() and Tailwind', () => {
