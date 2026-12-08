@@ -56,6 +56,7 @@ const EVERY: Record<DocNode['type'], DocNode> = {
       { href: 'https://ui.shadcn.com', title: 'shadcn/ui' },
     ],
   },
+  'components-list': { type: 'components-list', variant: 'all' },
 };
 
 @Component({
@@ -81,7 +82,7 @@ describe('the docs node renderer', () => {
   it('renders something readable for every node type, in page order, and never the data itself', async () => {
     const root = await render();
     expect(root.textContent).not.toContain('"type"');
-    const order = ['Usage', 'const answer = 42;', 'Command', 'Manual', 'echo button', 'not found in registry', 'Add components', 'Heads up', 'Prop', 'shadcn/ui'];
+    const order = ['Usage', 'const answer = 42;', 'Command', 'Manual', 'echo button', 'not found in registry', 'Add components', 'Heads up', 'Prop', 'shadcn/ui', 'Accordion'];
     const at = order.map((text) => root.textContent!.indexOf(text));
     expect(at.every((index) => index >= 0), at.join(' ')).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);

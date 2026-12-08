@@ -22,6 +22,7 @@
 //   :::steps, holding one `::step Title` line before the content of each step
 //   ::image src="/images/theme.png" alt="..." width="1432" height="960"
 //   :::linked-cards, holding one `::linked-card href="/docs/installation" title="Installation"` line for each card
+//   ::components-list [variant="all|new"]                 a link to every page of the Components section
 //
 // A heading links to itself, and `<kbd>Ctrl</kbd>` in the markdown is drawn as the registry's Kbd part.
 // A fence takes `title="..."`, `showLineNumbers` and the lines to mark, such as `{2,4-6}`, after its language.
@@ -519,9 +520,10 @@ function compileBody(path: string, url: string, body: string, firstLine: number,
         const image = { src: required(given, 'src', what, line), alt: required(given, 'alt', what, line), width: size('width'), height: size('height') };
         return [{ type: 'html', html: imageHtml(image) }];
       }
+      if (name === 'components-list') return [{ type: 'components-list', variant: oneOf(attributes(['variant']), 'variant', ['all', 'new'], what, line) }];
       if (name === 'step') return fail(path, '::step belongs inside :::steps.', line);
       if (name === 'linked-card') return fail(path, '::linked-card belongs inside :::linked-cards.', line);
-      return fail(path, `unknown directive ${what}. The one-line directives are ::preview, ::source, ::image, ::step and ::linked-card.`, line);
+      return fail(path, `unknown directive ${what}. The one-line directives are ::preview, ::source, ::image, ::components-list, ::step and ::linked-card.`, line);
     }
     if (name === 'callout') {
       const given = attributes(['variant', 'title']);

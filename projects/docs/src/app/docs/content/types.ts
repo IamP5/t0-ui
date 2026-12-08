@@ -155,7 +155,13 @@ export interface LinkedCardsNode {
   readonly cards: readonly [LinkedCard, ...LinkedCard[]];
 }
 
-export type DocNode = HtmlNode | PreviewNode | CodeNode | CodeTabsNode | StepsNode | CalloutNode | TableNode | LinkedCardsNode;
+/** A link to every page of the Components section, from `::components-list`. `new` lists only the new ones. */
+export interface ComponentsListNode {
+  readonly type: 'components-list';
+  readonly variant: 'all' | 'new';
+}
+
+export type DocNode = HtmlNode | PreviewNode | CodeNode | CodeTabsNode | StepsNode | CalloutNode | TableNode | LinkedCardsNode | ComponentsListNode;
 
 export interface DocPage extends DocLink {
   readonly description: string;
