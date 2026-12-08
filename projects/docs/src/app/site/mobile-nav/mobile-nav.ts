@@ -1,4 +1,4 @@
-import { Component, ViewContainerRef, afterNextRender, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ViewContainerRef, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { Button } from '@/components/ui/button/button';
 import { MobileNavLabel, TRIGGER_CLASS } from './trigger';
 
@@ -24,18 +24,25 @@ export class MobileNav {
   private readonly menu = viewChild.required('menu', { read: ViewContainerRef });
   #loading?: Promise<void>;
   #pressed = false;
+  readonly #destroyRef = inject(DestroyRef);
 
   constructor() {
     afterNextRender(() => {
       const load = () => void this.load(false);
-      if (typeof requestIdleCallback === 'function') requestIdleCallback(load);
-      else setTimeout(load);
+      if (typeof requestIdleCallback === 'function') {
+        const id = requestIdleCallback(load);
+        this.#destroyRef.onDestroy(() => cancelIdleCallback(id));
+      } else {
+        const id = setTimeout(load);
+        this.#destroyRef.onDestroy(() => clearTimeout(id));
+      }
     });
   }
 
   protected load(pressed: boolean): Promise<void> {
     this.#pressed ||= pressed;
     this.#loading ??= import('./mobile-nav-menu').then(({ MobileNavMenu }) => {
+      if (this.#destroyRef.destroyed) return;
       this.menu().createComponent(MobileNavMenu).setInput('open', this.#pressed);
       this.loaded.set(true);
     });
