@@ -180,7 +180,7 @@ The `t0InputGroup` directive goes on the `div` that wraps the field and its addo
 
 The `t0InputGroupAddon` directive displays icons, text, buttons, or other content alongside the field. It sets `role="group"`.
 
-:::callout title="Focus Navigation"
+:::callout icon="info" title="Focus Navigation"
 For proper focus navigation, place `t0InputGroupAddon` after the field. Set the `align` input to position the addon.
 :::
 

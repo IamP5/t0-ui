@@ -38,11 +38,11 @@ const checkCallout = (imports: readonly unknown[] = [Callout]) =>
         slot: 'alert',
         attributes: { 'data-variant': variant ?? 'default' },
         classes: [
-          'not-typeset', 'grid', 'w-auto', 'rounded-2xl', 'border', 'px-4', 'py-3', 'text-sm', 'text-surface-foreground', 'md:-mx-1', '**:[code]:border', userClass ?? 'mt-6',
+          'not-typeset', 'grid', 'w-auto', 'rounded-2xl', 'border', 'px-4', 'py-3', 'text-sm', 'text-surface-foreground', 'md:-mx-1', '**:[code]:border', 'has-[>svg]:gap-x-3', userClass ?? 'mt-6',
           ...(variant === 'warning' ? ['bg-amber-50', 'border-amber-200', 'dark:bg-amber-950/50', 'dark:border-amber-950'] : ['border-surface', 'bg-surface']),
         ],
         absent: [
-          'rounded-lg', 'bg-card', 'text-card-foreground', 'px-2.5', 'py-2', ...(userClass ? ['mt-6'] : []),
+          'rounded-lg', 'bg-card', 'text-card-foreground', 'px-2.5', 'py-2', 'has-[>svg]:gap-x-2', ...(userClass ? ['mt-6'] : []),
           ...(variant === 'warning' ? ['border-surface', 'bg-surface'] : ['bg-amber-50', 'border-amber-200']),
         ],
       },

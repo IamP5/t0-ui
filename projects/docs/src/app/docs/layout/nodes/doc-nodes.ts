@@ -137,7 +137,7 @@ export class NodeList {
             </div>
           }
           @case ('callout') {
-            <div docsCallout [variant]="node.variant" [title]="node.title" [class]="node.className ?? ''">
+            <div docsCallout [variant]="node.variant" [title]="node.title" [icon]="node.icon" [class]="node.className ?? ''">
               <ng-container *ngTemplateOutlet="list; context: { $implicit: node.nodes, inTab: false }" />
             </div>
           }

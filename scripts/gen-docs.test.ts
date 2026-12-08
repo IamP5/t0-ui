@@ -334,6 +334,8 @@ describe('errors name the file', () => {
     ['::preview name="a" direction="up"\n', ':5: ::preview takes direction="ltr" or "rtl", got "up"'],
     ['::preview name="a" previewClass=""\n', ':5: ::preview needs previewClass="..."'],
     [':::callout class=""\nA note.\n:::\n', ':5: :::callout needs class="..."'],
+    [':::callout icon="alert"\nA note.\n:::\n', ':5: :::callout takes icon="info", got "alert".'],
+    [':::callout iconClass="size-5"\nA note.\n:::\n', ':5: :::callout has iconClass="..." but no icon="...".'],
     ['::preview name="a" type="iframe"\n', ':5: ::preview takes type="component" or "block", got "iframe".'],
     ['::preview name="a" previewClass\n', ':5: ::preview does not take "previewClass"'],
     ['::step Alone\n', ':5: ::step belongs inside :::steps'],
@@ -382,6 +384,14 @@ describe('the prose directives', () => {
     expect(nodesOf(':::callout class="mt-4 bg-amber-50"\nA note.\n:::\n\n:::callout\nAnother.\n:::\n')).toMatchObject([
       { type: 'callout', className: 'mt-4 bg-amber-50' },
       { type: 'callout', className: null },
+    ]);
+  });
+
+  it('reads the icon of a :::callout with its class, and gives a callout with none a null icon', () => {
+    expect(nodesOf(':::callout icon="info" iconClass="translate-y-[3px]!"\nA note.\n:::\n\n:::callout icon="info"\nOne.\n:::\n\n:::callout\nAnother.\n:::\n')).toMatchObject([
+      { type: 'callout', icon: { name: 'info', className: 'translate-y-[3px]!' } },
+      { type: 'callout', icon: { name: 'info', className: null } },
+      { type: 'callout', icon: null },
     ]);
   });
 
