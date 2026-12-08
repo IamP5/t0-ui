@@ -42,6 +42,7 @@ import {
 })
 export class SelectDemo {
   protected readonly fruits = [
+    { label: 'Select a fruit', value: null },
     { label: 'Apple', value: 'apple' },
     { label: 'Banana', value: 'banana' },
     { label: 'Blueberry', value: 'blueberry' },
