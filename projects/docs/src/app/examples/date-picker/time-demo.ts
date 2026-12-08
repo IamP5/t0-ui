@@ -8,6 +8,8 @@ import { Input } from '@/components/ui/input/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover/popover';
 import { PopupLazy } from '@/lib/popup';
 
+// Upstream's time input also takes bg-background. override() would let it drop the input's
+// dark:bg-input/30, which React's merge keeps, so it is left out.
 @Component({
   selector: 'docs-date-picker-time-demo',
   imports: [Calendar, Field, FieldControl, FieldGroup, FieldLabel, Input, LucideChevronDown, Popover, PopoverContent, PopoverTrigger, PopupLazy],
@@ -42,7 +44,7 @@ import { PopupLazy } from '@/lib/popup';
           type="time"
           step="1"
           defaultValue="10:30:00"
-          class="appearance-none bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+          class="appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
         />
       </div>
     </div>

@@ -15,13 +15,14 @@ import { PopupLazy } from '@/lib/popup';
 
 const long = (date: string) => formatDate(date, 'en-US', { day: '2-digit', month: 'long', year: 'numeric' });
 
-// A popover trigger is a ui-sdk part, so it takes the input group button's classes instead of being a
+// Upstream's field is w-48. max-w-48 draws it at the same 192 px without setting a width narrower than
+// the input's own. A popover trigger is a ui-sdk part, so it takes the input group button's classes instead of being a
 // t0InputGroupButton: one element holds one ui-sdk part.
 @Component({
   selector: 'docs-date-picker-input-demo',
   imports: [Calendar, Field, FieldLabel, InputGroup, InputGroupAddon, InputGroupInput, LucideCalendar, Popover, PopoverContent, PopoverTrigger, PopupLazy],
   template: `
-    <div t0Field class="mx-auto w-48">
+    <div t0Field class="mx-auto max-w-48">
       <label t0FieldLabel>Subscription Date</label>
       <div t0InputGroup>
         <input
@@ -33,7 +34,7 @@ const long = (date: string) => formatDate(date, 'en-US', { day: '2-digit', month
         />
         <div t0InputGroupAddon align="inline-end">
           <ng-container t0Popover [(open)]="open">
-            <button t0PopoverTrigger variant="ghost" size="icon-xs" [class]="iconButton" aria-label="Select date">
+            <button t0PopoverTrigger variant="ghost" [class]="iconButton" aria-label="Select date">
               <svg lucideCalendar />
             </button>
             <div t0PopoverContent align="end" [alignOffset]="-8" [sideOffset]="10" class="w-auto overflow-hidden p-0">

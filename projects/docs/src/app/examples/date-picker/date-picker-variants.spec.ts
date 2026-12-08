@@ -100,9 +100,11 @@ describe('date picker demos', () => {
     expect(trigger.textContent!.trim()).toBe('Jan 05, 2026 - Feb 14, 2026');
   });
 
-  it('turns the date of birth calendar with its dropdowns, and closes once a day is picked', async () => {
+  it('turns the date of birth calendar with its dropdowns over a hundred years, and closes once a day is picked', async () => {
     await render(DatePickerDobDemo);
     const { user, trigger } = await open('Date of birth Select date');
+    const years = [...(screen.getByRole('combobox', { name: 'Year' }) as HTMLSelectElement).options].map((option) => option.text);
+    expect([years[0], years.at(-1)]).toEqual(['1926', '2026']);
     await user.selectOptions(screen.getByRole('combobox', { name: 'Month' }), '3');
     await user.selectOptions(screen.getByRole('combobox', { name: 'Year' }), '2020');
     expect(months()).toEqual(['March 2020']);

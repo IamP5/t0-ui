@@ -50,7 +50,7 @@ function parseNatural(text: string): string | undefined {
         />
         <div t0InputGroupAddon align="inline-end">
           <ng-container t0Popover [(open)]="open">
-            <button t0PopoverTrigger variant="ghost" size="icon-xs" [class]="iconButton" aria-label="Select date">
+            <button t0PopoverTrigger variant="ghost" [class]="iconButton" aria-label="Select date">
               <svg lucideCalendar />
             </button>
             <div t0PopoverContent align="end" [sideOffset]="8" class="w-auto overflow-hidden p-0">

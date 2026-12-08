@@ -80,7 +80,7 @@ A date picker component for selecting a range of dates. Use `mode="range"` on th
 
 ## Date of Birth
 
-A date picker component for selecting a date of birth. This component includes a dropdown caption layout for date and month selection, and closes the popover with `[(open)]` once a date is chosen.
+A date picker component for selecting a date of birth. This component includes a dropdown caption layout for date and month selection, and closes the popover with `[(open)]` once a date is chosen. `min` and `max` set the years the dropdown lists, here the last hundred years up to today.
 
 ::preview name="date-picker-dob"
 

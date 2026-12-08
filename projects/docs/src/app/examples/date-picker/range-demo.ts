@@ -9,6 +9,8 @@ import { PopupLazy } from '@/lib/popup';
 
 const short = (date: string) => formatDate(date, 'en-US', { month: 'short', day: '2-digit', year: 'numeric' });
 
+// Upstream's trigger also takes px-2.5, the button's own padding. override() would let it drop the
+// button's pl-2 beside the icon, which React's merge keeps, so it is left out.
 @Component({
   selector: 'docs-date-picker-range-demo',
   imports: [Calendar, Field, FieldControl, FieldLabel, LucideCalendar, Popover, PopoverContent, PopoverTrigger, PopupLazy],
@@ -16,7 +18,7 @@ const short = (date: string) => formatDate(date, 'en-US', { month: 'short', day:
     <div t0Field class="mx-auto w-60">
       <label t0FieldLabel>Date Picker Range</label>
       <ng-container t0Popover>
-        <button t0PopoverTrigger t0FieldControl variant="outline" class="justify-start px-2.5 font-normal">
+        <button t0PopoverTrigger t0FieldControl variant="outline" class="justify-start font-normal">
           <svg lucideCalendar data-icon="inline-start" />
           @if (label(); as label) {
             {{ label }}

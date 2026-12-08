@@ -1,5 +1,5 @@
 import { Component, computed, signal } from '@angular/core';
-import { formatDate } from '@ui-sdk/core/date';
+import { formatDate, isoDate, todayDate } from '@ui-sdk/core/date';
 import type { CalendarValue } from '@ui-sdk/angular/calendar';
 import { Calendar } from '@/components/ui/calendar/calendar';
 import { Field, FieldControl, FieldLabel } from '@/components/ui/field/field';
@@ -24,6 +24,8 @@ import { PopupLazy } from '@/lib/popup';
               mode="single"
               captionLayout="dropdown"
               monthFormat="short"
+              [min]="min"
+              [max]="max"
               [(value)]="date"
               (valueChange)="open.set(false)"
             ></div>
@@ -34,6 +36,8 @@ import { PopupLazy } from '@/lib/popup';
   `,
 })
 export class DatePickerDobDemo {
+  protected readonly max = todayDate();
+  protected readonly min = isoDate(Number(this.max.slice(0, 4)) - 100, 1, 1)!;
   protected readonly open = signal(false);
   protected readonly date = signal<CalendarValue>(null);
   protected readonly label = computed(() => {
