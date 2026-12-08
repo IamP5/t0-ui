@@ -11,7 +11,7 @@ import { viewNames } from '../pages/preview/views';
 import { removeAnnouncers } from '../../../../registry/testing/announcers';
 import { HeaderActions } from '../site/header-actions';
 import { CreatePage } from './create-page';
-import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, SAMPLE, parseItem } from './items';
+import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, PREVIEW_SWITCH, SAMPLE, parseItem } from './items';
 
 // A lazy import takes over 5s when other suites run beside it.
 const LOAD_TIMEOUT_MS = 30_000;
@@ -129,10 +129,10 @@ describe('/create', () => {
 describe('the item explorer', () => {
   it('lists every block and example of the registry, then the sample', () => {
     expect(EXPLORER_GROUPS.map((group) => group.label)).toEqual(['Blocks', 'Examples', 'Theme']);
-    expect(EXPLORER_ITEMS.map((item) => item.value)).toEqual([...viewNames, SAMPLE]);
+    expect(EXPLORER_ITEMS.map((item) => item.value).sort()).toEqual([...viewNames, SAMPLE].sort());
     expect(EXPLORER_ITEMS.map((item) => item.label)).toEqual([
-      'Preview 02',
       'Preview 01',
+      'Preview 02',
       'Button',
       'Dialog',
       'Dropdown Menu',
@@ -141,6 +141,12 @@ describe('the item explorer', () => {
       'Tooltip',
       'Components',
     ]);
+  });
+
+  it("lists the switcher's blocks first, in its order and under its numbers", () => {
+    const blocks = EXPLORER_GROUPS[0].items.slice(0, PREVIEW_SWITCH.length);
+    expect(blocks).toEqual(PREVIEW_SWITCH.map((item) => ({ value: item.value, label: `Preview ${item.label}` })));
+    expect(blocks[0].value).toBe(DEFAULT_ITEM);
   });
 
   it('opens on the block upstream opens on, also for a name it does not know', () => {

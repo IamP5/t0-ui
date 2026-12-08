@@ -37,8 +37,17 @@ const label = (name: ItemName): string => {
   return switched ? `Preview ${switched.label}` : title(name);
 };
 
+// The blocks in the switcher come first and in its order, so Preview 01 lists above Preview 02.
+const switchOrder = (name: ItemName): number => {
+  const index = PREVIEW_SWITCH.findIndex((item) => item.value === name);
+  return index === -1 ? PREVIEW_SWITCH.length : index;
+};
+
 const ofKind = (kind: 'block' | 'example'): ExplorerItem[] =>
-  viewNames.filter((name) => VIEWS[name].kind === kind).map((value) => ({ value, label: label(value) }));
+  viewNames
+    .filter((name) => VIEWS[name].kind === kind)
+    .sort((a, b) => switchOrder(a) - switchOrder(b))
+    .map((value) => ({ value, label: label(value) }));
 
 /** Every block and example the registry ships, then the builder's own sample. */
 export const EXPLORER_GROUPS: readonly ExplorerGroup[] = [
