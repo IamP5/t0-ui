@@ -32,7 +32,7 @@ const meta = readMeta(ROOT);
 const env: CodeEnv = { highlight: await createHighlight(), source: registrySource(ROOT) };
 const compile = (files: readonly DocFile[]) => buildDocs(meta, files, env);
 const fixture = (path: string): DocFile => ({ path, text: readFileSync(join(SCRIPTS, 'gen-docs.fixture', path), 'utf8') });
-const installation: DocFile = { path: 'installation/index.md', text: readFileSync(join(ROOT, CONTENT_DIR, 'installation/index.md'), 'utf8') };
+const installation = fixture('installation/index.md');
 const stub = (path: string, title = path): DocFile => ({ path, text: `---\ntitle: ${title}\ndescription: About ${title}.\n---\n` });
 
 const samples = [fixture('theming.md'), installation, fixture('components/button.md')];
@@ -44,7 +44,7 @@ const headings = (html: string) =>
   html.replace(/<(h[2-6]) id="([^"]+)">([^<]+)<\/h[2-6]>/g, (_, tag: string, id: string, text: string) => `<${tag} id="${id}">${headingAnchor(`/docs/components/button#${id}`, text)}</${tag}>`);
 
 describe('the three sample pages', () => {
-  it('compiles the checked-in installation page', () => {
+  it('compiles the installation sample page', () => {
     const { title, url, nodes } = page('installation');
     expect([title, url]).toEqual(['Installation', '/docs/installation']);
     expect(types(nodes)).toEqual(['callout', 'html', 'steps', 'html', 'code', 'html']);
