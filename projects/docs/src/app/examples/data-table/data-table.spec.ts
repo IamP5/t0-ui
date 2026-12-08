@@ -161,7 +161,7 @@ describe('the basic table of the first steps', () => {
 
 // The reusable components, on a table with enough rows to page through.
 const columnHelper = createColumnHelper<DataTableFeatures, Payment>();
-const reusableColumns = columnHelper.columns([
+const columns = columnHelper.columns([
   columnHelper.accessor('email', {
     header: ({ column }) => flexRenderComponent(DataTableColumnHeader<Payment, string>, { inputs: { column, title: 'Email' } }),
   }),
@@ -200,7 +200,7 @@ const manyPayments: Payment[] = Array.from({ length: 25 }, (_, index) => ({
   `,
 })
 class ReusableHost {
-  protected readonly table = injectTable(() => ({ features, columns: reusableColumns, data: manyPayments }));
+  protected readonly table = injectTable(() => ({ features, columns, data: manyPayments }));
 }
 
 describe('the reusable components', () => {

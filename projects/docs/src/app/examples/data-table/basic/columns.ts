@@ -1,5 +1,5 @@
 import { createColumnHelper } from '@tanstack/angular-table';
-import { type DataTableFeatures } from '../data-table-features';
+import { type DataTableFeatures } from './data-table-features';
 
 // This type is used to define the shape of our data.
 export type Payment = {

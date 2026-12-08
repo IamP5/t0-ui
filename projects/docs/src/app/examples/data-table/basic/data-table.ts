@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { FlexRender, injectTable, type ColumnDef, type RowData } from '@tanstack/angular-table';
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow } from '@/components/ui/table/table';
-import { features, type DataTableFeatures } from '../data-table-features';
+import { features, type DataTableFeatures } from './data-table-features';
 
 @Component({
   selector: 'app-data-table',
