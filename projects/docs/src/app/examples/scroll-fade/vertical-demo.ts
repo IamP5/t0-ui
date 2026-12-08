@@ -15,5 +15,5 @@ import { Component } from '@angular/core';
   `,
 })
 export class ScrollFadeVerticalDemo {
-  protected readonly items = Array.from({ length: 12 }, (_, index) => `Item ${index + 1}`);
+  protected readonly items = Array.from({ length: 12 }, (_, index) => 'Item ' + (index + 1));
 }

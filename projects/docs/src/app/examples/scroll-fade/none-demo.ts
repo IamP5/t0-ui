@@ -32,5 +32,5 @@ import { Component } from '@angular/core';
   `,
 })
 export class ScrollFadeNoneDemo {
-  protected readonly items = Array.from({ length: 8 }, (_, index) => `Item ${index + 1}`);
+  protected readonly items = Array.from({ length: 8 }, (_, index) => 'Item ' + (index + 1));
 }
