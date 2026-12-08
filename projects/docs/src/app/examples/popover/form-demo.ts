@@ -37,11 +37,11 @@ import { PopupLazy } from '@/lib/popup';
           </div>
           <div t0FieldGroup class="gap-4">
             <div t0Field orientation="horizontal">
-              <label t0FieldLabel class="w-1/2">Width</label>
+              <label t0FieldLabel class="w-1/2 has-[>[data-slot=field]]:w-full">Width</label>
               <input t0Input defaultValue="100%" />
             </div>
             <div t0Field orientation="horizontal">
-              <label t0FieldLabel class="w-1/2">Height</label>
+              <label t0FieldLabel class="w-1/2 has-[>[data-slot=field]]:w-full">Height</label>
               <input t0Input defaultValue="25px" />
             </div>
           </div>
