@@ -152,6 +152,14 @@ describe('a preview by name', () => {
     expect(frame.querySelector('[data-slot="preview"] > div')!.getAttribute('data-chromeless')).toBe('true');
   });
 
+  it('gives the preview area the height a tall demo asks for, in place of its own', async () => {
+    await open(`<docs-component-preview name="button" label="preview 1" previewClass="h-auto min-h-72" />`);
+    const area = frameOf(await screen.findByRole('button', { name: 'Submit' })).querySelector('[data-slot="preview"] > div')!;
+    expect(area.classList).toContain('min-h-72');
+    expect(area.classList).toContain('h-auto');
+    expect(area.classList).not.toContain('h-72');
+  });
+
   it('says so for an unknown name, and draws no frame', async () => {
     await open(`<docs-component-preview name="no-such-example" label="preview 1" />`);
     const message = await screen.findByText(/not found in registry/);

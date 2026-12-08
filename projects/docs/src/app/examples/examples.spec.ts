@@ -103,6 +103,29 @@ describe('/components/:name', () => {
     expect(document.querySelectorAll('[data-slot="component-preview"]')).toHaveLength(2);
   });
 
+  // jsdom lays nothing out, so these read the classes; verification/layout/component-preview.test.ts
+  // measures the frames in Chromium.
+  it('lets a tall demo grow the frame, and keeps the frame at least as tall as upstream', async () => {
+    const harness = await RouterTestingHarness.create('/components/questionnaire');
+    await harness.fixture.whenStable();
+
+    const frame = (await screen.findByRole('button', { name: 'View Code of the demo' })).closest<HTMLElement>('[data-slot="component-preview"]')!;
+    const area = frame.querySelector('[data-slot="preview"] > div')!;
+    expect(area.classList).toContain('min-h-72');
+    expect(area.classList).not.toContain('h-72');
+  });
+
+  it('lays the lab out as a block that scrolls sideways, so its root takes the width of the frame', async () => {
+    const harness = await RouterTestingHarness.create('/components/carousel');
+    await harness.fixture.whenStable();
+
+    const lab = await screen.findByRole('region', { name: 'Every variant' });
+    const area = lab.querySelector('[data-slot="preview"] > div')!;
+    expect(area.classList).toContain('block');
+    expect(area.classList).toContain('overflow-x-auto');
+    expect(area.classList).not.toContain('flex');
+  });
+
   it('names a page of two words by both', async () => {
     const harness = await RouterTestingHarness.create('/components/alert-dialog');
     await harness.fixture.whenStable();

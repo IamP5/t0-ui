@@ -1,5 +1,6 @@
 import { NgComponentOutlet } from '@angular/common';
 import { Component, booleanAttribute, input, resource } from '@angular/core';
+import type { ClassValue } from 'clsx';
 import { plainCode } from '../code/plain-code';
 import { ComponentPreviewTabs, type PreviewAlign } from './component-preview-tabs';
 
@@ -18,6 +19,7 @@ import { ComponentPreviewTabs, type PreviewAlign } from './component-preview-tab
           [chromeless]="chromeless()"
           [code]="hideCode() ? null : found.code"
           [label]="label()"
+          [previewClass]="previewClass()"
         >
           <ng-container *ngComponentOutlet="found.component" />
         </div>
@@ -42,6 +44,8 @@ export class ComponentPreview {
    * The example's name is a poor choice: a demo of the button often holds a button named "Button".
    */
   readonly label = input.required<string>();
+  /** Classes for the preview area, merged over its own, such as a height for a tall example. */
+  readonly previewClass = input<ClassValue>('');
 
   protected readonly example = resource({
     params: () => this.name(),
