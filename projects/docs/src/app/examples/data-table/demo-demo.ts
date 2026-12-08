@@ -5,7 +5,7 @@ import { DataTable } from './data-table';
 @Component({
   selector: 'docs-data-table-demo-demo',
   imports: [DataTable],
-  template: `<app-data-table [columns]="columns" [data]="data" />`,
+  template: `<app-data-table class="w-full" [columns]="columns" [data]="data" />`,
 })
 export class DataTableDemoDemo {
   protected readonly columns = columns;

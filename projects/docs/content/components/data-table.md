@@ -15,7 +15,7 @@ It doesn't make sense to combine all of these variations into a single component
 
 So instead of a data-table component, I thought it would be more helpful to provide a guide on how to build your own.
 
-We'll start with the basic table parts, `t0Table` and the parts that go inside it, and build a complex data table from scratch.
+We'll start with the basic `t0Table` component and build a complex data table from scratch.
 
 :::callout
 **Tip:** If you find yourself using the same table in multiple places in your app, you can always extract it into a reusable component.
@@ -23,7 +23,7 @@ We'll start with the basic table parts, `t0Table` and the parts that go inside i
 
 ## Table of Contents
 
-This guide will show you how to use [TanStack Table](https://tanstack.com/table) and the table parts to build your own custom data table. We'll cover the following topics:
+This guide will show you how to use [TanStack Table](https://tanstack.com/table) and the `t0Table` component to build your own custom data table. We'll cover the following topics:
 
 - [Set up Table Features](#set-up-table-features)
 - [Basic Table](#basic-table)
