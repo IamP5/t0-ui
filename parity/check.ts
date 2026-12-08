@@ -88,7 +88,7 @@ async function checkShot(browser: Browser, config: Config, origin: string, route
     lines.push(`    upstream ${rel(base)}`, `    local    ${rel(localPath)}`, `    diff     ${rel(diffPath)}`);
   };
 
-  if (!options.regions && !claimsViewportImage(route)) checks.push('shot not claimed');
+  if (!options.regions && !claimsViewportImage(route, shot.viewport)) checks.push('shot not claimed');
   else if (!options.regions) {
     const verdict = judgeShot(config, baseline, local);
     checks.push(`shot ${percent(verdict.ratio)}${verdict.pass ? '' : ' FAIL'}`);
@@ -98,7 +98,7 @@ async function checkShot(browser: Browser, config: Config, origin: string, route
     }
   }
   for (const name of regions) {
-    const claim = claimOf(config, route, name);
+    const claim = claimOf(config, route, name, shot.viewport);
     const verdict: RegionVerdict = judgeRegion(config, name, baseline, local, claim);
     checks.push(`${claimLabel(name, claim)}${verdict.pass ? '' : ' FAIL'}`);
     if (verdict.pass) continue;
@@ -269,7 +269,7 @@ async function selfTest(config: Config, route: Route, baselineDir: string, build
   }
   const self = judgeShot(config, baseline, baseline);
   expect(self.pass && self.diffPixels === 0, 'an image against itself passes', `${self.diffPixels} pixels differ`);
-  const regionsSelf = route.regions.map((name) => judgeRegion(config, name, baseline, baseline, claimOf(config, route, name)));
+  const regionsSelf = route.regions.map((name) => judgeRegion(config, name, baseline, baseline, claimOf(config, route, name, shot.viewport)));
   expect(regionsSelf.every((verdict) => verdict.pass), `every region of the baseline against itself passes (${route.regions.join(', ')})`);
 
   const { width, height } = PNG.sync.read(baseline.shot);

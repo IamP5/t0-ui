@@ -64,6 +64,8 @@ export interface RegionClaim {
   readonly rect?: readonly RectField[];
   /** Replaces the region's pixels on this route. */
   readonly pixels?: boolean;
+  /** The viewport widths the claim applies at. Every viewport when absent. At any other one the region is judged as defined. */
+  readonly viewports?: readonly number[];
   readonly why: string;
 }
 
@@ -77,8 +79,11 @@ export interface Route {
   readonly regions: readonly string[];
   /** Region name to what this route claims of it. A region without an entry is claimed as it is defined. */
   readonly claims?: Readonly<Record<string, RegionClaim>>;
-  /** Present only on a route that does not claim the viewport image. Its regions are still judged. */
-  readonly viewportImage?: { readonly claimed: false; readonly why: string };
+  /**
+   * Present only on a route that does not claim the viewport image, at every viewport or at the
+   * widths in `viewports`. Its regions are still judged.
+   */
+  readonly viewportImage?: { readonly claimed: false; readonly viewports?: readonly number[]; readonly why: string };
   readonly note?: string;
 }
 
@@ -105,8 +110,8 @@ export interface Config {
 export const TOKENS_REGION = 'tokens';
 
 const ROUTE_KEYS = ['id', 'local', 'upstream', 'shots', 'regions', 'claims', 'viewportImage', 'note'];
-const CLAIM_KEYS = ['rect', 'pixels', 'why'];
-const VIEWPORT_IMAGE_KEYS = ['claimed', 'why'];
+const CLAIM_KEYS = ['rect', 'pixels', 'viewports', 'why'];
+const VIEWPORT_IMAGE_KEYS = ['claimed', 'viewports', 'why'];
 const UPSTREAM_ONLY_ROW_KEYS = ['mask', 'top', 'why'];
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -155,6 +160,16 @@ export function checkConfig(config: Config, source = ROUTES_PATH): Config {
     for (const shot of config.shotSets[route.shots]) {
       if (!config.viewports[String(shot.viewport)]) fail(`no viewport ${shot.viewport}.`);
     }
+    const widths = [...new Set(config.shotSets[route.shots].map((shot) => shot.viewport))];
+    const scope = (viewports: unknown, what: string) => {
+      if (viewports === undefined) return;
+      if (!Array.isArray(viewports)) return fail(`${what} viewports is not a list.`);
+      if (viewports.length === 0) fail(`${what} viewports is empty, so it would apply at no shot. Leave the field out to apply at every viewport.`);
+      const bad = viewports.filter((width) => !widths.includes(width));
+      if (bad.length > 0) fail(`${what} viewports names ${bad.join(', ')}. The route's shots are ${widths.join(', ')} wide.`);
+      if (new Set(viewports).size !== viewports.length) fail(`${what} viewports names a width twice.`);
+      if (viewports.length === widths.length) fail(`${what} viewports names every viewport of the route. Leave the field out to apply at every viewport.`);
+    };
 
     if (route.claims !== undefined && !isRecord(route.claims)) fail(`route ${route.id} claims is not an object of region name to claim.`);
     for (const [name, claim] of Object.entries(route.claims ?? {})) {
@@ -167,7 +182,8 @@ export function checkConfig(config: Config, source = ROUTES_PATH): Config {
       if (claim.rect === undefined && claim.pixels === undefined) fail(`${what} changes neither rect nor pixels.`);
       if (claim.rect !== undefined) rectFields(claim.rect, what);
       if (claim.pixels !== undefined && typeof claim.pixels !== 'boolean') fail(`${what} pixels is not true or false.`);
-      const claimed = claimOf(config, route, name);
+      scope(claim.viewports, what);
+      const claimed = claimOf(config, route, name, claim.viewports?.[0] ?? widths[0]!);
       if (claimed.rect.length === 0 && !claimed.pixels) fail(`${what} claims no rect field and no pixels, so nothing of the region would be judged. To drop a region, take it out of the route's regions.`);
     }
 
@@ -177,6 +193,7 @@ export function checkConfig(config: Config, source = ROUTES_PATH): Config {
       unknownKeys(route.viewportImage, VIEWPORT_IMAGE_KEYS, what);
       if (route.viewportImage.claimed !== false) fail(`${what} claimed must be false. A route that claims the viewport image has no viewportImage field.`);
       if (!hasWhy(route.viewportImage)) fail(`${what} has no why.`);
+      scope(route.viewportImage.viewports, what);
     }
   }
   return config;
@@ -186,9 +203,15 @@ export const loadConfig = (path = ROUTES_PATH): Config => checkConfig(JSON.parse
 
 export const shotsOf = (config: Config, route: Route): readonly Shot[] => config.shotSets[route.shots];
 
-/** What `route` claims of the region `name`: the region as defined, with the route's claim over it. */
-export function claimOf(config: Config, route: Route, name: string): Region {
-  const { rect, pixels, why } = route.claims?.[name] ?? {};
+const appliesAt = (scoped: { readonly viewports?: readonly number[] } | undefined, viewport: number): boolean => scoped !== undefined && (scoped.viewports?.includes(viewport) ?? true);
+
+/**
+ * What `route` claims of the region `name` in a shot `viewport` wide: the region as defined, with
+ * the route's claim over it where the claim applies at that viewport.
+ */
+export function claimOf(config: Config, route: Route, name: string, viewport: number): Region {
+  const claim = route.claims?.[name];
+  const { rect, pixels, why } = appliesAt(claim, viewport) ? claim! : ({} as Partial<RegionClaim>);
   const region = config.regions[name]!;
   return { ...region, rect: rect ?? region.rect, pixels: pixels ?? region.pixels, why: why ?? region.why };
 }
@@ -200,7 +223,8 @@ export function claimLabel(name: string, claim: Region): string {
   return parts.length === RECT_FIELDS.length + 1 ? name : `${name}[${parts.join(',')}]`;
 }
 
-export const claimsViewportImage = (route: Route): boolean => route.viewportImage === undefined;
+/** Whether rule 1, the whole viewport image, is judged on `route` in a shot `viewport` wide. */
+export const claimsViewportImage = (route: Route, viewport: number): boolean => !appliesAt(route.viewportImage, viewport);
 
 export interface RegionCapture {
   /** How many elements the selector matches. The first one is the region. */

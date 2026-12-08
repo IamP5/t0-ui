@@ -212,9 +212,9 @@ describe('adding a route the sealed baseline does not have', () => {
         const local = await capture(browser, { config, url: origin + added.local, path: added.local, route: added.id, shot, regions: added.regions });
         if (local.kind !== 'captured') throw new Error(local.reason);
         expect(judgeShot(config, upstream!, local.capture).pass).toBe(true);
-        for (const name of added.regions) expect(judgeRegion(config, name, upstream!, local.capture, claimOf(config, added, name)).failures).toEqual([]);
+        for (const name of added.regions) expect(judgeRegion(config, name, upstream!, local.capture, claimOf(config, added, name, shot.viewport)).failures).toEqual([]);
         const darker = { ...local.capture, crops: { ...local.capture.crops, header: png(shot.viewport, 56, 0) } };
-        expect(judgeRegion(config, 'header', upstream!, darker, claimOf(config, added, 'header')).failures).toEqual([expect.stringContaining('header pixels')]);
+        expect(judgeRegion(config, 'header', upstream!, darker, claimOf(config, added, 'header', shot.viewport)).failures).toEqual([expect.stringContaining('header pixels')]);
       }
     } finally {
       await browser.close();

@@ -5,7 +5,7 @@ import { PNG } from 'pngjs';
 import { describe, expect, it } from 'vitest';
 
 import { judgeRegion } from '../../parity/lib/judge';
-import { ROUTES_PATH, checkConfig, claimLabel, claimOf, claimsViewportImage, loadConfig, type Capture, type Config, type Rect, type Route } from '../../parity/lib/model';
+import { ROUTES_PATH, checkConfig, claimLabel, claimOf, claimsViewportImage, loadConfig, shotsOf, type Capture, type Config, type Rect, type Route } from '../../parity/lib/model';
 
 const committed = (): Config => JSON.parse(readFileSync(ROUTES_PATH, 'utf8')) as Config;
 
@@ -50,14 +50,14 @@ describe('a route claim on a region', () => {
 
   it('judges the region as it is defined when the route has no claim on it', () => {
     const { config, route } = withRoute({});
-    const verdict = judgeRegion(config, 'footer', upstream, longerPage, claimOf(config, route, 'footer'));
+    const verdict = judgeRegion(config, 'footer', upstream, longerPage, claimOf(config, route, 'footer', 1440));
     expect(verdict.pass).toBe(false);
     expect(verdict.failures).toEqual([expect.stringContaining('footer rect.y: 6131 upstream, 804 local')]);
   });
 
   it('stops judging a rect field the claim leaves out, and still judges the ones it keeps', () => {
     const { config, route } = withRoute({ claims: { footer: { rect: ['x', 'width', 'height'], why: 'The body above is not ported.' } } });
-    const claim = claimOf(config, route, 'footer');
+    const claim = claimOf(config, route, 'footer', 1440);
     expect(judgeRegion(config, 'footer', upstream, longerPage, claim).pass).toBe(true);
 
     const tall = judgeRegion(config, 'footer', upstream, captureOf({ x: 0, y: 804, width: 1440, height: 99 }, 255), claim);
@@ -66,13 +66,13 @@ describe('a route claim on a region', () => {
 
   it('keeps judging pixels when the claim changes only the rect', () => {
     const { config, route } = withRoute({ claims: { footer: { rect: ['x', 'width', 'height'], why: 'The body above is not ported.' } } });
-    const verdict = judgeRegion(config, 'footer', upstream, otherPixels, claimOf(config, route, 'footer'));
+    const verdict = judgeRegion(config, 'footer', upstream, otherPixels, claimOf(config, route, 'footer', 1440));
     expect(verdict.failures).toEqual([expect.stringContaining('footer pixels:')]);
   });
 
   it('overrides rect and pixels together', () => {
     const { config, route } = withRoute({ claims: { footer: { rect: ['x', 'width'], pixels: false, why: 'Drawn in another style upstream.' } } });
-    const claim = claimOf(config, route, 'footer');
+    const claim = claimOf(config, route, 'footer', 1440);
     const shorterAndDarker = captureOf({ x: 0, y: 804, width: 1440, height: 40 }, 0);
     expect(judgeRegion(config, 'footer', upstream, shorterAndDarker, claim)).toMatchObject({ pass: true, pixels: undefined });
 
@@ -82,7 +82,7 @@ describe('a route claim on a region', () => {
 
   it('judges hidden or shown whatever the claim', () => {
     const { config, route } = withRoute({ claims: { footer: { rect: ['x'], pixels: false, why: 'Drawn in another style upstream.' } } });
-    const claim = claimOf(config, route, 'footer');
+    const claim = claimOf(config, route, 'footer', 1440);
     const hidden = captureOf(null, 255);
     expect(judgeRegion(config, 'footer', upstream, hidden, claim).failures).toEqual([expect.stringContaining('shown upstream at this shot and hidden locally')]);
     expect(judgeRegion(config, 'footer', hidden, upstream, claim).failures).toEqual([expect.stringContaining('hidden upstream at this shot and shown locally')]);
@@ -93,11 +93,53 @@ describe('a route claim on a region', () => {
       regions: ['header', 'footer', 'prose', 'tokens'],
       claims: { footer: { rect: ['x', 'width', 'height'], why: 'The body above is not ported.' } },
     });
-    const label = (name: string) => claimLabel(name, claimOf(config, route, name));
+    const label = (name: string) => claimLabel(name, claimOf(config, route, name, 1440));
     expect(label('header')).toBe('header');
     expect(label('footer')).toBe('footer[x,width,height,pixels]');
     expect(label('prose')).toBe('prose[x,y,width]');
     expect(label('tokens')).toBe('tokens');
+  });
+});
+
+describe('a claim scoped to viewports', () => {
+  const longerPage = captureOf({ x: 0, y: 804, width: 1440, height: 96 }, 255);
+  const otherPixels = captureOf({ x: 0, y: 6131, width: 1440, height: 96 }, 0);
+  const label = (config: Config, route: Route, viewport: number) => claimLabel('footer', claimOf(config, route, 'footer', viewport));
+
+  it('applies a region claim at the viewports it lists and judges the region as defined at every other', () => {
+    const { config, route } = withRoute({ claims: { footer: { pixels: false, viewports: [390], why: 'Another card style at 390.' } } });
+    expect(judgeRegion(config, 'footer', upstream, otherPixels, claimOf(config, route, 'footer', 390))).toMatchObject({ pass: true, pixels: undefined });
+    expect(label(config, route, 390)).toBe('footer[x,y,width,height]');
+    for (const viewport of [768, 1024, 1440, 1920]) {
+      expect(judgeRegion(config, 'footer', upstream, otherPixels, claimOf(config, route, 'footer', viewport)).failures).toEqual([expect.stringContaining('footer pixels:')]);
+      expect(label(config, route, viewport)).toBe('footer');
+    }
+  });
+
+  it('keeps judging at its viewport what the scoped claim leaves claimed', () => {
+    const { config, route } = withRoute({ claims: { footer: { pixels: false, viewports: [390], why: 'Another card style at 390.' } } });
+    const verdict = judgeRegion(config, 'footer', upstream, longerPage, claimOf(config, route, 'footer', 390));
+    expect(verdict.failures).toEqual([expect.stringContaining('footer rect.y: 6131 upstream, 804 local')]);
+  });
+
+  it('scopes a rect claim the same way', () => {
+    const { config, route } = withRoute({ claims: { footer: { rect: ['x', 'width', 'height'], viewports: [390, 768], why: 'The body above is shorter below md.' } } });
+    expect(judgeRegion(config, 'footer', upstream, longerPage, claimOf(config, route, 'footer', 768)).pass).toBe(true);
+    expect(judgeRegion(config, 'footer', upstream, longerPage, claimOf(config, route, 'footer', 1024)).pass).toBe(false);
+  });
+
+  it('leaves the viewport image unclaimed only at the viewports it lists', () => {
+    const { route } = withRoute({ viewportImage: { claimed: false, viewports: [390], why: 'A picture upstream below md.' } });
+    expect([390, 768, 1024, 1440, 1920].map((viewport) => claimsViewportImage(route, viewport))).toEqual([false, true, true, true, true]);
+  });
+
+  it('applies an unscoped claim and an unscoped viewport image at every viewport, as before', () => {
+    const { config, route } = withRoute({ claims: { footer: { pixels: false, why: 'Another card style.' } }, viewportImage: { claimed: false, why: 'The body is not ported.' } });
+    for (const viewport of [390, 768, 1024, 1440, 1920]) {
+      expect(label(config, route, viewport)).toBe('footer[x,y,width,height]');
+      expect(claimsViewportImage(route, viewport)).toBe(false);
+    }
+    expect(claimsViewportImage(withRoute({}).route, 390)).toBe(true);
   });
 });
 
@@ -106,6 +148,10 @@ describe('routes.json validation', () => {
 
   it('accepts a claim that narrows a region and a route that does not claim the viewport image', () => {
     expect(load({ claims: { footer: { rect: ['x', 'width'], pixels: false, why: 'Another style.' } }, viewportImage: { claimed: false, why: 'The body is not ported.' } })).not.toThrow();
+  });
+
+  it('accepts a claim and a viewport image scoped to some of the viewports of the route', () => {
+    expect(load({ claims: { footer: { pixels: false, viewports: [390, 768], why: 'Another style.' } }, viewportImage: { claimed: false, viewports: [390], why: 'A picture upstream.' } })).not.toThrow();
   });
 
   it.each([
@@ -121,7 +167,16 @@ describe('routes.json validation', () => {
     ['a misspelled route field', { claim: { footer: { pixels: false, why: 'Not ours.' } } }, /unknown field claim\b/],
     ['a viewport image without a why', { viewportImage: { claimed: false } }, /viewportImage has no why/],
     ['a viewport image that is claimed in a field', { viewportImage: { claimed: true, why: 'Ours.' } }, /claimed must be false/],
-    ['a misspelled viewport image field', { viewportImage: { claimed: false, why: 'Not ours.', viewports: [1440] } }, /unknown field viewports/],
+    ['a misspelled viewport image field', { viewportImage: { claimed: false, why: 'Not ours.', viewport: [1440] } }, /unknown field viewport\b/],
+    ['a claim scoped to a viewport the route has no shot at', { shots: 'component', claims: { footer: { pixels: false, viewports: [768], why: 'Not ours.' } } }, /viewports names 768\. The route's shots are 1440, 390 wide/],
+    ['a claim scoped to no viewport', { claims: { footer: { pixels: false, viewports: [], why: 'Not ours.' } } }, /viewports is empty/],
+    ['a claim scoped to every viewport of the route', { shots: 'component', claims: { footer: { pixels: false, viewports: [390, 1440], why: 'Not ours.' } } }, /names every viewport of the route/],
+    ['a claim scoped to a viewport twice', { claims: { footer: { pixels: false, viewports: [390, 390], why: 'Not ours.' } } }, /names a width twice/],
+    ['a claim whose viewports is not a list', { claims: { footer: { pixels: false, viewports: 390, why: 'Not ours.' } } }, /viewports is not a list/],
+    ['a scoped claim with nothing claimed', { claims: { footer: { rect: [], pixels: false, viewports: [390], why: 'Not ours.' } } }, /claims no rect field and no pixels/],
+    ['a viewport image scoped to a viewport the route has no shot at', { shots: 'component', viewportImage: { claimed: false, viewports: [1920], why: 'Not ours.' } }, /viewportImage viewports names 1920/],
+    ['a viewport image scoped to no viewport', { viewportImage: { claimed: false, viewports: [], why: 'Not ours.' } }, /viewportImage viewports is empty/],
+    ['a viewport image scoped to every viewport of the route', { viewportImage: { claimed: false, viewports: [390, 768, 1024, 1440, 1920], why: 'Not ours.' } }, /viewportImage viewports names every viewport/],
   ])('rejects %s', (_name, route, message) => {
     expect(load(route)).toThrow(message);
   });
@@ -138,13 +193,18 @@ describe('the committed routes.json', () => {
   const RHEA = ['attachment', 'bubble', 'code-block', 'drawer', 'marker', 'message', 'message-scroller', 'trace'].map((name) => `docs-component-${name}`);
   const BODY_NOT_PORTED = ['blocks', 'charts-area', 'examples-dashboard'];
 
+  const partialAt = (viewport: number) =>
+    config.routes
+      .filter((route) => shotsOf(config, route).some((shot) => shot.viewport === viewport))
+      .flatMap((route) =>
+        route.regions
+          .map((name) => claimLabel(name, claimOf(config, route, name, viewport)))
+          .filter((label) => label.includes('['))
+          .map((label) => `${route.id} ${label}`),
+      );
+
   it('claims in part exactly the regions the operator confirmed on 2026-12-08', () => {
-    const partial = config.routes.flatMap((route) =>
-      route.regions
-        .map((name) => claimLabel(name, claimOf(config, route, name)))
-        .filter((label) => label.includes('['))
-        .map((label) => `${route.id} ${label}`),
-    );
+    const partial = partialAt(1440);
     const expected = config.routes.flatMap((route) => [
       ...(route.id === 'home' ? ['home cards[x,width]'] : []),
       ...(['home', ...BODY_NOT_PORTED].includes(route.id) ? [`${route.id} footer[x,width,height,pixels]`] : []),
@@ -156,9 +216,32 @@ describe('the committed routes.json', () => {
     expect(partial).toHaveLength(1 + 4 + prose + RHEA.length + RHEA.length);
   });
 
-  it('leaves the viewport image unclaimed on the routes whose first screen is not ported, and on no other', () => {
-    const unclaimed = config.routes.filter((route) => !claimsViewportImage(route)).map((route) => route.id);
-    expect(unclaimed.sort()).toEqual([...BODY_NOT_PORTED, 'create', ...RHEA].sort());
+  it("claims at 390 what it claims at 1440, less the pixels of the chart page's first preview", () => {
+    expect(partialAt(390).sort()).toEqual([...partialAt(1440), 'docs-component-chart preview[x,y,width,height]'].sort());
+  });
+
+  it('claims at 768, 1024 and 1920 what it claims at 1440', () => {
+    const ofMainRoutes = (labels: readonly string[]) => labels.filter((label) => config.routes.some((route) => route.shots === 'main' && label.startsWith(`${route.id} `))).sort();
+    for (const viewport of [768, 1024, 1920]) expect(partialAt(viewport).sort()).toEqual(ofMainRoutes(partialAt(1440)));
+  });
+
+  it('leaves the viewport image unclaimed on the routes whose first screen is not ported, at 390 on the sidebar page, and on no other', () => {
+    const unclaimedAt = (viewport: number) => config.routes.filter((route) => !claimsViewportImage(route, viewport)).map((route) => route.id).sort();
+    const everywhere = [...BODY_NOT_PORTED, 'create', ...RHEA].sort();
+    expect(unclaimedAt(390)).toEqual([...everywhere, 'docs-component-sidebar'].sort());
+    for (const viewport of [768, 1024, 1440, 1920]) expect(unclaimedAt(viewport)).toEqual(everywhere);
+  });
+
+  it('scopes to viewports only the two claims the operator accepted on 2026-12-08', () => {
+    const scoped = config.routes.flatMap((route) => [
+      ...Object.entries(route.claims ?? {}).flatMap(([name, claim]) => (claim.viewports ? [`${route.id} ${name} ${claim.viewports.join(',')}`] : [])),
+      ...(route.viewportImage?.viewports ? [`${route.id} viewportImage ${route.viewportImage.viewports.join(',')}`] : []),
+    ]);
+    expect(scoped.sort()).toEqual(['docs-component-chart preview 390', 'docs-component-sidebar viewportImage 390']);
+  });
+
+  it('lists no code-chrome region on the direction page, where only upstream has a tabbed code block', () => {
+    expect(config.routes.find((route) => route.id === 'docs-component-direction')!.regions).toEqual(['header', 'footer', 'sidebar', 'title-block', 'toc', 'prose', 'preview']);
   });
 
   it('gives every claim and every unclaimed viewport image a reason', () => {
