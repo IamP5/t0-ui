@@ -136,6 +136,8 @@ export interface CalloutNode {
   readonly type: 'callout';
   readonly variant: 'default' | 'info' | 'warning';
   readonly title: string | null;
+  /** Classes for the callout, which win over its own, such as `mt-4`. Upstream's `className`. */
+  readonly className: string | null;
   readonly nodes: readonly DocNode[];
 }
 

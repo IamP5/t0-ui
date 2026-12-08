@@ -14,4 +14,9 @@ export const unfollowed: readonly Unfollowed[] = [
     text: 'node.previewClass',
     why: 'the classes are page data: the `previewClass` of a `::preview` line in projects/docs/content, which Tailwind reads through the `@source` of projects/docs/src/styles.css',
   },
+  {
+    file: 'projects/docs/src/app/docs/layout/nodes/doc-nodes.ts',
+    text: 'node.className',
+    why: 'the classes are page data: the `class` of a `:::callout` line in projects/docs/content, which Tailwind reads through the `@source` of projects/docs/src/styles.css',
+  },
 ];

@@ -11,8 +11,13 @@ const CALLOUT = override(
   'px-4 py-3 not-typeset mt-6 w-auto rounded-2xl border-surface bg-surface text-surface-foreground md:-mx-1 **:[a]:font-medium **:[a]:underline **:[a]:decoration-current/30 **:[a]:hover:decoration-current **:[code]:border',
 );
 
+// The amber that upstream's chart page passes to its one warning callout, the Important note.
+const WARNING = 'bg-amber-50 border-amber-200 dark:bg-amber-950/50 dark:border-amber-950';
+
 // Upstream's Callout: the registry's alert on the surface color, with an optional title over its
-// content. Upstream gives the three variants one look and writes the variant as `data-variant`.
+// content. Upstream's component gives the three variants one look and writes the variant as
+// `data-variant`, and its one warning callout takes the amber through its class. Here the warning
+// variant draws that amber, so a page says `variant="warning"` and gets the look upstream shows.
 // It is a note and not an alert: the page draws it with the rest of the prose, and a screen
 // reader would announce `role="alert"` the moment the page renders.
 // Upstream's description wraps its text plainly, so `text-wrap` replaces the part's balanced and pretty wrapping.
@@ -34,5 +39,5 @@ export class Callout {
   readonly title = input<string | null>(null);
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override(CALLOUT, this.userClass()));
+  protected readonly classes = computed(() => override(override(CALLOUT, this.variant() === 'warning' ? WARNING : ''), this.userClass()));
 }

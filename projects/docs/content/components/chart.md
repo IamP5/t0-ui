@@ -3,7 +3,7 @@ title: Chart
 description: Beautiful charts. Built using Unovis. Copy and paste into your apps.
 ---
 
-:::callout
+:::callout class="mt-4"
 **Unovis:** The `chart` component uses Unovis, not Recharts. If you're porting shadcn chart code, see [Coming from Recharts](#coming-from-recharts).
 :::
 

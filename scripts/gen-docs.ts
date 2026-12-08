@@ -18,7 +18,7 @@
 //
 //   ::preview name="button" [align="start|center|end"] [direction="rtl"] [previewClass="h-[450px]"] [caption="..."] [hideCode]
 //   ::source name="button" [title="..."] [maxLines="3"] [expanded]
-//   :::callout [variant="info|warning"] [title="..."]     closed by :::
+//   :::callout [variant="info|warning"] [title="..."] [class="mt-4"]     closed by :::
 //   :::code-tabs, holding :::tab value="cli" label="Command" blocks, each closed by :::
 //   :::steps, holding one `### Title` or `::step Title` line before the content of each step. `### Title` is
 //                              upstream's `###` in its Steps: a heading with an id, in the table of contents.
@@ -33,6 +33,7 @@
 // over its own, so `h-[450px]` fits a demo taller than the frame's 288 px. Tailwind compiles them because
 // projects/docs/src/styles.css names the generated tailwind/markup.html as a source. The example's host element stands between the area
 // and the example's root, so upstream's `*:data-[slot=accordion]:max-w-sm` is `*:*:data-[slot=accordion]:max-w-sm` here.
+// A callout's `class` is upstream's `className` on its Callout, merged over the callout's own classes and compiled the same way.
 //
 // A fence takes `title="..."`, `showLineNumbers` and the lines to mark, such as `{2,4-6}`, after its language.
 //
@@ -550,9 +551,10 @@ function compileBody(path: string, url: string, body: string, firstLine: number,
       return fail(path, `unknown directive ${what}. The one-line directives are ::preview, ::source, ::image, ::components-list, ::step and ::linked-card.`, line);
     }
     if (name === 'callout') {
-      const given = attributes(['variant', 'title']);
+      const given = attributes(['variant', 'title', 'class']);
       const variant = oneOf(given, 'variant', ['default', 'info', 'warning'], what, line);
-      return [{ type: 'callout', variant, title: (given.get('title') as string | undefined) ?? null, nodes: fromBlocks(block.children) }];
+      const className = given.has('class') ? required(given, 'class', what, line) : null;
+      return [{ type: 'callout', variant, title: (given.get('title') as string | undefined) ?? null, className, nodes: fromBlocks(block.children) }];
     }
     if (name === 'code-tabs') {
       attributes([]);
@@ -699,6 +701,8 @@ const ENTITIES: Readonly<Record<string, string>> = { '&amp;': '&', '&lt;': '<', 
 const ENTITY = /&(?:amp|lt|gt|quot|#39);/g;
 /** The fields that hold a page as its author wrote it. The app shows them as text and copies them, and draws no element from them. */
 const AS_WRITTEN: ReadonlySet<string> = new Set(['markdown', 'text']);
+/** The fields that hold classes a directive passes, which the app writes on an element. */
+const CLASS_FIELDS: ReadonlySet<string> = new Set(['previewClass', 'className']);
 
 /**
  * What Tailwind has to read of the compiled pages: the `class` of every element they draw, and each `style` that reads a
@@ -709,7 +713,7 @@ export function drawnMarkup(pages: readonly DocPage[]): string[] {
   const tags = new Set<string>();
   const visit = (value: unknown, key: string): void => {
     if (typeof value === 'string') {
-      if (key === 'previewClass') tags.add(`<i class="${value}">`);
+      if (CLASS_FIELDS.has(key)) tags.add(`<i class="${value}">`);
       else if (!AS_WRITTEN.has(key)) for (const tag of value.match(TAG) ?? []) for (const [attribute] of tag.matchAll(STYLED)) tags.add(`<i${attribute.replace(ENTITY, (entity) => ENTITIES[entity]!)}>`);
     } else if (Array.isArray(value)) {
       for (const item of value) visit(item, key);

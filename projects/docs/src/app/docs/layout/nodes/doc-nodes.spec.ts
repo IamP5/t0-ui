@@ -40,7 +40,7 @@ const EVERY: Record<DocNode['type'], DocNode> = {
       { title: '<a href="/docs/x#add-components">Add components</a>', id: 'add-components', nodes: [html('<p>Run the command.</p>')] },
     ],
   },
-  callout: { type: 'callout', variant: 'warning', title: 'Heads up', nodes: [html('<p>The registry is local.</p>')] },
+  callout: { type: 'callout', variant: 'warning', title: 'Heads up', className: 'mt-4', nodes: [html('<p>The registry is local.</p>')] },
   table: {
     type: 'table',
     columns: [
@@ -196,6 +196,9 @@ describe('the docs node renderer', () => {
     expect(note.getAttribute('data-slot')).toBe('alert');
     expect(note.querySelector('[data-slot="alert-title"]')?.textContent).toBe('Heads up');
     expect(note.querySelector('[data-slot="alert-description"] > p')?.textContent).toBe('The registry is local.');
+    // The class the directive passes wins over the callout's own margin.
+    expect(note.classList).toContain('mt-4');
+    expect(note.classList).not.toContain('mt-6');
   });
 
   it('renders a table in its scroller with its header, its cells and their alignment', async () => {
