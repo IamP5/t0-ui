@@ -74,6 +74,34 @@ describe('dialog variant demos', () => {
     }
   });
 
+  // The bridge sends a press by label. "Close" and "Close dialog" share a word, so each must still
+  // name one button: the footer's and the corner's.
+  it.each([
+    ['close button', DialogCloseButtonDemo, 'Share', 'Share link'],
+    ['sticky footer', DialogStickyFooterDemo, 'Sticky Footer', 'Sticky Footer'],
+  ] as const)('the %s dialog: a press on "Close" and one on "Close dialog" each reach one button through the bridge', async (_name, demo, trigger, title) => {
+    const { user, button, dialog } = await open(demo, trigger, title);
+    const footer = dialog.querySelector('[data-slot=dialog-footer] button')!;
+    const corner = within(dialog).getByRole('button', { name: 'Close dialog' });
+    const pressed: string[] = [];
+    footer.addEventListener('click', () => pressed.push('footer'));
+    corner.addEventListener('click', () => pressed.push('corner'));
+
+    for (const [label, expected] of [['Close', 'footer'], ['Close dialog', 'corner']] as const) {
+      if (button.hasAttribute('data-closed')) {
+        await user.click(button);
+        await settle();
+      }
+      pressed.length = 0;
+      const result = await bridge.agent.act({ steps: [{ ref: label, action: 'press' }] });
+      await settle();
+      expect(result.error?.message ?? '').toBe('');
+      expect(result.ok).toBe(true);
+      expect(pressed).toEqual([expected]);
+      expect(button.hasAttribute('data-closed')).toBe(true);
+    }
+  });
+
   it('keeps the profile form inside the lead dialog, and Cancel closes it', async () => {
     const { user, button, dialog } = await open(DialogLeadDemo, 'Open Dialog', 'Edit profile');
     const name = within(dialog).getByRole('textbox', { name: 'Name' }) as HTMLInputElement;
