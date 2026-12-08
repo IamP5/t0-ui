@@ -111,7 +111,8 @@ export class NodeList {
                 <!-- Upstream's ComponentPreview with a caption. -->
                 <figure [attr.data-hide-code]="node.hideCode" class="flex flex-col data-[hide-code=true]:gap-4">
                   <ng-container [ngTemplateOutlet]="frame" />
-                  <figcaption class="-mt-8 text-center text-sm text-muted-foreground data-[hide-code=true]:mt-0" [attr.data-hide-code]="node.hideCode">{{ caption }}</figcaption>
+                  <!-- Upstream writes data-hide-code on the figure only, so its caption's mt-0 never applies: live draws it 16 px under the frame. -->
+                  <figcaption class="-mt-8 text-center text-sm text-muted-foreground">{{ caption }}</figcaption>
                 </figure>
               } @else {
                 <ng-container [ngTemplateOutlet]="frame" />
