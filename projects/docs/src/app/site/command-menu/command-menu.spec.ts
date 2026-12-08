@@ -65,6 +65,18 @@ describe('site command menu', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it('closes on the first Escape with a search typed, as upstream does', async () => {
+    const { user, trigger } = await setup();
+    await user.click(trigger);
+    const menu = await dialog();
+    const input = within(menu).getByRole('combobox');
+    await vi.waitFor(() => expect(document.activeElement).toBe(input));
+    await user.type(input, 'button');
+    await user.keyboard('{Escape}');
+    await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Command menu' })).toBeNull());
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it('opens on "/" but not while the reader types in a field', async () => {
     const { user } = await setup();
     await user.click(screen.getByRole('textbox', { name: 'Notes' }));

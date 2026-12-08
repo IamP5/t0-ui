@@ -29,6 +29,18 @@ import type { DocLink } from '../content/types';
               >
                 <svg [siteIcon]="arrowLeft" />
               </a>
+            } @else if (first()) {
+              <!-- Upstream's pages before this one are not on this site. The disabled arrow says so and keeps upstream's row. -->
+              <button
+                t0Button
+                variant="secondary"
+                size="icon"
+                disabled
+                aria-label="Previous page"
+                [class]="['extend-touch-target size-8 shadow-none md:size-7', chrome]"
+              >
+                <svg [siteIcon]="arrowLeft" />
+              </button>
             }
             @if (next(); as link) {
               <a
@@ -56,6 +68,8 @@ export class DocsTitleBlock {
   readonly description = input('');
   readonly previous = input<DocLink | null>(null);
   readonly next = input<DocLink | null>(null);
+  /** The first page of the docs, which shows its previous arrow disabled. */
+  readonly first = input(false);
 
   protected readonly arrowLeft = tablerArrowLeft;
   protected readonly arrowRight = tablerArrowRight;

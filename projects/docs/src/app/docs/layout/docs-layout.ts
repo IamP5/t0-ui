@@ -33,7 +33,7 @@ import { DocsSidebar } from './docs-sidebar';
           <div
             t0SidebarContent
             [docsSidebar]="tree()"
-            class="w-(--sidebar-menu-width) scroll-fade scrollbar-none overflow-x-hidden pl-2.5"
+            class="w-(--sidebar-menu-width) scroll-fade scrollbar-none gap-2 overflow-x-hidden pl-2.5"
           ></div>
         </nav>
         <div class="h-full w-full"><router-outlet /></div>

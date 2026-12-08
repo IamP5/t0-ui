@@ -18,7 +18,7 @@ import type { DocLink } from '../content/types';
         size="sm"
         [routerLink]="link.url"
         [attr.aria-label]="'Previous: ' + link.title"
-        [class]="['shadow-none', chrome]"
+        [class]="[sm, 'shadow-none', chrome]"
       >
         <svg [siteIcon]="arrowLeft" /> {{ link.title }}
       </a>
@@ -30,7 +30,7 @@ import type { DocLink } from '../content/types';
         size="sm"
         [routerLink]="link.url"
         [attr.aria-label]="'Next: ' + link.title"
-        [class]="['ml-auto shadow-none', chrome]"
+        [class]="[sm, 'ml-auto shadow-none', chrome]"
       >
         {{ link.title }} <svg [siteIcon]="arrowRight" />
       </a>
@@ -44,4 +44,6 @@ export class DocsPager {
   protected readonly arrowLeft = tablerArrowLeft;
   protected readonly arrowRight = tablerArrowRight;
   protected readonly chrome = CHROME_BUTTON;
+  // Upstream's new-york-v4 `sm` size, which is taller and has larger text and icons than the registry's.
+  protected readonly sm = "h-8 gap-1.5 px-2.5 text-sm [&_svg:not([class*='size-'])]:size-4";
 }
