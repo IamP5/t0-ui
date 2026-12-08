@@ -9,7 +9,10 @@
 
 @source './';
 @source '../../registry/src';
-/* A page's markdown holds the classes of its `::preview previewClass="..."`. Git ignores the pages compiled from it, so Tailwind does not read them. */
-@source '../content';
+/* The elements the docs pages draw from projects/docs/content, as scripts/gen-docs.ts writes them. Git ignores the file, so it is named here. The markdown is not a source: Tailwind would write a rule for each class a page only shows as text. */
+@source './app/docs/generated/tailwind/markup.html';
 @source not './**/*.spec.ts';
 @source not '../../registry/src/**/*.spec.ts';
+/* A registry item's meta.json lists the classes of shadcn that the item leaves out, and its .md is prose for agents. Neither draws an element. */
+@source not '../../registry/src/**/*.meta.json';
+@source not '../../registry/src/**/*.md';
