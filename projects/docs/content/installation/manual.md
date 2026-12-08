@@ -5,13 +5,13 @@ description: Add dependencies to your project manually.
 
 :::steps
 
-::step Add Tailwind CSS
+### Add Tailwind CSS
 
 Components are styled using Tailwind CSS 4. You need to install Tailwind CSS in your project.
 
 [Follow the Tailwind CSS installation instructions for Angular to get started.](https://tailwindcss.com/docs/installation/framework-guides/angular)
 
-::step Add dependencies
+### Add dependencies
 
 Add the following dependencies to your project:
 
@@ -21,11 +21,11 @@ npm install @ui-sdk/angular@0.1.0-beta.24 @ui-sdk/core@0.1.0-beta.24 class-varia
 
 `@ui-sdk/angular` is a beta, and its API can change between releases, so pin the exact version. Components that draw icons also need `@lucide/angular`. The Manual tab of each component page lists what that component needs.
 
-::step Configure import aliases
+### Configure import aliases
 
 Choose one of the following alias setups.
 
-**Option A: `tsconfig.json` paths**
+#### Option A: `tsconfig.json` paths
 
 ```json {3-5} title="tsconfig.json" showLineNumbers
 {
@@ -37,7 +37,7 @@ Choose one of the following alias setups.
 }
 ```
 
-**Option B: `package.json#imports`**
+#### Option B: `package.json#imports`
 
 ```json title="package.json" showLineNumbers
 {
@@ -60,7 +60,7 @@ Choose one of the following alias setups.
 
 The `@` alias is a preference. You can use other aliases if you want. If you use `package.json#imports`, keep the matching alias roots in `components.json`. See the [package imports guide](/docs/package-imports) for the full setup.
 
-::step Configure styles
+### Configure styles
 
 Add the following to your `src/styles.css` file. It is the file the `init` item writes, with the default theme. You can learn more about using CSS variables for theming in the [theming section](/docs/theming).
 
@@ -219,7 +219,7 @@ Copy `motion.css` and `typeset.css` from `projects/registry/src/styles/` in the 
 
 `@ui-sdk/core/layer.css` declares the order of the cascade layers, so it comes before Tailwind CSS.
 
-::step Add a cn helper
+### Add a cn helper
 
 Copy `projects/registry/src/lib/utils.ts` from the t0-ui repo to `src/app/lib/utils.ts`. It exports `cn` and `override`. Every component merges its own classes with the classes you pass through `override`, so a class you pass replaces the component's class for the same property.
 
@@ -238,7 +238,7 @@ export function override(own: ClassValue, consumer: ClassValue): string {
 }
 ```
 
-::step Create a `components.json` file
+### Create a `components.json` file
 
 Create a `components.json` file in the root of your project. Replace `<registry-url>` with the site that serves the registry.
 
@@ -281,7 +281,7 @@ If you're using `package.json#imports`, use the corresponding `#...` aliases ins
 }
 ```
 
-::step That's it
+### That's it
 
 You can now start adding components to your project, with `npx shadcn@4.24.1 add @t0/button` or by hand from the Manual tab of each component page.
 

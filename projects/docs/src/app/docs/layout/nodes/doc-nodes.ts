@@ -93,9 +93,30 @@ export class NodeList {
           @case ('preview') {
             <ng-container [docsExample]="node.name" #example="docsExample" />
             @if (example.found(); as found) {
-              <div docsComponentPreviewTabs [align]="node.align" [code]="node.hideCode ? null : found.code" [direction]="node.direction" [label]="node.label" [previewClass]="node.previewClass ?? ''">
-                <ng-container *ngComponentOutlet="found.component" />
-              </div>
+              <ng-template #frame>
+                <!-- A captioned frame takes the bottom margin that upstream's one captioned preview passes. -->
+                <div
+                  docsComponentPreviewTabs
+                  [align]="node.align"
+                  [code]="node.hideCode ? null : found.code"
+                  [direction]="node.direction"
+                  [label]="node.label"
+                  [previewClass]="node.previewClass ?? ''"
+                  [class]="node.caption === null ? '' : 'mb-8'"
+                >
+                  <ng-container *ngComponentOutlet="found.component" />
+                </div>
+              </ng-template>
+              @if (node.caption; as caption) {
+                <!-- Upstream's ComponentPreview with a caption. -->
+                <figure [attr.data-hide-code]="node.hideCode" class="flex flex-col data-[hide-code=true]:gap-4">
+                  <ng-container [ngTemplateOutlet]="frame" />
+                  <!-- Upstream writes data-hide-code on the figure only, so its caption's mt-0 never applies: live draws it 16 px under the frame. -->
+                  <figcaption class="-mt-8 text-center text-sm text-muted-foreground">{{ caption }}</figcaption>
+                </figure>
+              } @else {
+                <ng-container [ngTemplateOutlet]="frame" />
+              }
             } @else if (example.missing()) {
               <p [docsExampleMissing]="node.name"></p>
             }
@@ -104,7 +125,7 @@ export class NodeList {
             <!-- Upstream writes these two classes on every Steps that a tab holds. -->
             <div docsSteps [class]="inTab ? 'mb-0 pt-2' : ''">
               @for (step of node.steps; track $index) {
-                <h3 [docsTrustedHtml]="step.title"></h3>
+                <h3 [attr.id]="step.id" [docsTrustedHtml]="step.title"></h3>
                 <ng-container *ngTemplateOutlet="list; context: { $implicit: step.nodes, inTab: false }" />
               }
             </div>
@@ -140,10 +161,16 @@ export class NodeList {
             <!-- Upstream's pages write this grid around their cards by hand. -->
             <div class="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-6">
               @for (card of node.cards; track card.href) {
+                <ng-template #content>
+                  @if (card.icon; as icon) {
+                    <span class="contents" [docsTrustedHtml]="icon"></span>
+                  }
+                  <p class="font-medium" [class.mt-2]="card.icon !== null">{{ card.title }}</p>
+                </ng-template>
                 @if (card.href.startsWith('/')) {
-                  <a docsLinkedCard [routerLink]="card.href"><p class="font-medium">{{ card.title }}</p></a>
+                  <a docsLinkedCard [routerLink]="card.href"><ng-container [ngTemplateOutlet]="content" /></a>
                 } @else {
-                  <a docsLinkedCard [href]="card.href"><p class="font-medium">{{ card.title }}</p></a>
+                  <a docsLinkedCard [href]="card.href"><ng-container [ngTemplateOutlet]="content" /></a>
                 }
               }
             </div>

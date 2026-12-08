@@ -12,16 +12,20 @@
 // pages beside it link to it as previous and next. An unlisted page is in no section, so the sidebar and the
 // previous and next links leave it out, and until it has a file it compiles to a page that says it is not written. A file
 // whose slug is not in meta.json is an error. A page starts with YAML frontmatter: `title`, `description`, and
-// optionally `links` with `doc` and `api`. The body is markdown plus these directives, each on a
+// optionally `links` with `doc` and `api`, and `navTitle`, the name the sidebar and the previous and next links give
+// the page when it differs from its title, as upstream's `[CLI](/docs/cli)` in its meta.json names the page titled shadcn. The body is markdown plus these directives, each on a
 // line of its own:
 //
-//   ::preview name="button" [align="start|center|end"] [direction="rtl"] [previewClass="h-[450px]"] [hideCode]
+//   ::preview name="button" [align="start|center|end"] [direction="rtl"] [previewClass="h-[450px]"] [caption="..."] [hideCode]
 //   ::source name="button" [title="..."] [maxLines="3"] [expanded]
 //   :::callout [variant="info|warning"] [title="..."]     closed by :::
 //   :::code-tabs, holding :::tab value="cli" label="Command" blocks, each closed by :::
-//   :::steps, holding one `::step Title` line before the content of each step
+//   :::steps, holding one `### Title` or `::step Title` line before the content of each step. `### Title` is
+//                              upstream's `###` in its Steps: a heading with an id, in the table of contents.
+//                              `::step Title` is upstream's `<Step>`: a plain h3, as on the component pages
 //   ::image src="/images/theme.png" alt="..." width="1432" height="960"
-//   :::linked-cards, holding one `::linked-card href="/docs/installation" title="Installation"` line for each card
+//   :::linked-cards, holding one `::linked-card href="/docs/installation" title="Installation" [icon="angular"]` line for each
+//                              card. `icon` names a logo in CARD_ICONS of docs/prose/html.ts
 //   ::components-list [variant="all|new"]                 a link to every page of the Components section
 //
 // A heading links to itself, and `<kbd>Ctrl</kbd>` in the markdown is drawn as the registry's Kbd part.
@@ -57,7 +61,7 @@ import {
   type Step,
   type TocItem,
 } from '../projects/docs/src/app/docs/content/types';
-import { KBD_OPEN, escapeHtml, headingAnchor, imageHtml } from '../projects/docs/src/app/docs/prose/html';
+import { CARD_ICONS, KBD_OPEN, escapeHtml, headingAnchor, imageHtml } from '../projects/docs/src/app/docs/prose/html';
 
 export const CONTENT_DIR = 'projects/docs/content';
 export const META_FILE = `${CONTENT_DIR}/meta.json`;
@@ -162,6 +166,8 @@ export function parseMeta(text: string): DocsMeta {
 
 interface Frontmatter {
   readonly title: string;
+  /** The title of the page where another page or the sidebar links to it. */
+  readonly navTitle: string;
   readonly description: string;
   readonly links: DocPage['links'];
   readonly body: string;
@@ -190,12 +196,14 @@ function parseFrontmatter(file: DocFile): Frontmatter {
     if (key) fail(file.path, `unknown key "${key}" in ${where}. The keys are ${allowed.join(', ')}.`);
   };
   const rest = text.slice(match[0].length);
-  unknown(data, ['title', 'description', 'links'], 'the frontmatter');
+  unknown(data, ['title', 'description', 'links', 'navTitle'], 'the frontmatter');
   const links = data['links'] ?? {};
   if (!isRecord(links)) return fail(file.path, 'the frontmatter "links" is a mapping with "doc" and "api".');
   unknown(links, ['doc', 'api'], 'the frontmatter "links"');
+  const title = textOf(data, 'title');
   return {
-    title: textOf(data, 'title'),
+    title,
+    navTitle: 'navTitle' in data ? textOf(data, 'navTitle') : title,
     description: textOf(data, 'description'),
     links: {
       doc: 'doc' in links ? textOf(links, 'doc', 'links.doc') : null,
@@ -210,12 +218,12 @@ function parseFrontmatter(file: DocFile): Frontmatter {
 
 type Block =
   | { readonly kind: 'markdown'; readonly text: string }
-  | { readonly kind: 'leaf'; readonly name: string; readonly rest: string; readonly line: number }
+  | { readonly kind: 'leaf'; readonly name: string; readonly rest: string; readonly line: number; readonly heading?: true }
   | { readonly kind: 'container'; readonly name: string; readonly rest: string; readonly line: number; readonly children: Block[] };
 
 function parseBlocks(path: string, body: string, firstLine: number): Block[] {
   const root: Block[] = [];
-  const open: { readonly line: number; readonly children: Block[] }[] = [{ line: 0, children: root }];
+  const open: { readonly name: string; readonly line: number; readonly children: Block[] }[] = [{ name: '', line: 0, children: root }];
   let markdown: string[] = [];
   let fence: { readonly char: string; readonly length: number } | undefined;
   const flush = () => {
@@ -236,7 +244,11 @@ function parseBlocks(path: string, body: string, firstLine: number): Block[] {
       return;
     }
     const directive = /^(:::?)([a-z][a-z-]*)(?:[ \t]+(.*?))?[ \t]*$/.exec(text);
-    if (directive) {
+    const stepHeading = open.at(-1)!.name === 'steps' ? /^###[ \t]+(.+?)[ \t]*$/.exec(text) : null;
+    if (stepHeading) {
+      flush();
+      open.at(-1)!.children.push({ kind: 'leaf', name: 'step', rest: stepHeading[1], line, heading: true });
+    } else if (directive) {
       flush();
       const [, colons, name, rest = ''] = directive;
       if (colons === '::') {
@@ -244,7 +256,7 @@ function parseBlocks(path: string, body: string, firstLine: number): Block[] {
       } else {
         const children: Block[] = [];
         open.at(-1)!.children.push({ kind: 'container', name, rest, line, children });
-        open.push({ line, children });
+        open.push({ name, line, children });
       }
     } else if (/^:::[ \t]*$/.test(text)) {
       flush();
@@ -381,16 +393,21 @@ function compileBody(path: string, url: string, body: string, firstLine: number,
   let tabBlocksSeen = 0;
   const headings: DocHeading[] = [];
   const ids = new Set<string>();
+  /** Records a heading in page order and returns its id, unique in the page. */
+  const addHeading = (depth: number, tokens: readonly Token[]): string => {
+    const text = plainText(tokens);
+    const base = slugify(text);
+    let id = base;
+    for (let n = 1; ids.has(id); n++) id = `${base}-${n}`;
+    ids.add(id);
+    headings.push({ id, depth: depth as DocHeading['depth'], text });
+    return id;
+  };
   const markdown = new Marked({
     gfm: true,
     renderer: {
       heading({ tokens, depth }) {
-        const text = plainText(tokens);
-        const base = slugify(text);
-        let id = base;
-        for (let n = 1; ids.has(id); n++) id = `${base}-${n}`;
-        ids.add(id);
-        headings.push({ id, depth: depth as DocHeading['depth'], text });
+        const id = addHeading(depth, tokens);
         return `<h${depth} id="${id}">${headingAnchor(`${url}#${id}`, this.parser.parseInline(tokens))}</h${depth}>\n`;
       },
       html({ text }) {
@@ -494,12 +511,13 @@ function compileBody(path: string, url: string, body: string, firstLine: number,
     const attributes = (strings: readonly string[], flags: readonly string[] = []) => parseAttributes(path, line, what, rest, strings, flags);
     if (block.kind === 'leaf') {
       if (name === 'preview') {
-        const given = attributes(['name', 'align', 'direction', 'previewClass'], ['hideCode']);
+        const given = attributes(['name', 'align', 'direction', 'previewClass', 'caption'], ['hideCode']);
         const align: PreviewNode['align'] = oneOf(given, 'align', ['center', 'start', 'end'], what, line);
         const direction: PreviewNode['direction'] = oneOf(given, 'direction', ['ltr', 'rtl'], what, line);
         const previewClass = given.has('previewClass') ? required(given, 'previewClass', what, line) : null;
+        const caption = given.has('caption') ? required(given, 'caption', what, line) : null;
         // The example's name is a poor label: a demo of the button often holds a button named "Button".
-        return [{ type: 'preview', name: required(given, 'name', what, line), align, hideCode: given.has('hideCode'), direction, previewClass, label: `preview ${++previews}` }];
+        return [{ type: 'preview', name: required(given, 'name', what, line), align, hideCode: given.has('hideCode'), direction, previewClass, caption, label: `preview ${++previews}` }];
       }
       if (name === 'source') {
         const given = attributes(['name', 'title', 'maxLines'], ['expanded']);
@@ -562,18 +580,23 @@ function compileBody(path: string, url: string, body: string, firstLine: number,
     }
     if (name === 'steps') {
       attributes([]);
-      const steps: { title: string; blocks: Block[] }[] = [];
+      const steps: { title: string; heading: boolean; blocks: Block[] }[] = [];
       for (const child of block.children) {
         if (child.kind === 'leaf' && child.name === 'step') {
           if (!child.rest) fail(path, '::step needs a title after it.', child.line);
-          steps.push({ title: markdown.parseInline(child.rest) as string, blocks: [] });
+          steps.push({ title: child.rest, heading: child.heading === true, blocks: [] });
         } else if (steps.length) {
           steps.at(-1)!.blocks.push(child);
         } else {
-          fail(path, ':::steps starts with a ::step Title line.', line);
+          fail(path, ':::steps starts with a ### Title or ::step Title line.', line);
         }
       }
-      const compiled = steps.map(({ title, blocks }): Step => ({ title, nodes: fromBlocks(blocks) }));
+      // Each title is read before the content of its step, so the headings stay in page order.
+      const compiled = steps.map(({ title, heading, blocks }): Step => {
+        const html = markdown.parseInline(title) as string;
+        const id = heading ? addHeading(3, (markdown.lexer(`### ${title}`)[0] as Tokens.Heading).tokens) : null;
+        return { title: id ? headingAnchor(`${url}#${id}`, html) : html, id, nodes: fromBlocks(blocks) };
+      });
       return [{ type: 'steps', steps: nonEmpty(compiled, path, line, ':::steps needs at least one ::step.') }];
     }
     if (name === 'linked-cards') {
@@ -582,8 +605,14 @@ function compileBody(path: string, url: string, body: string, firstLine: number,
         if (child.kind !== 'leaf' || child.name !== 'linked-card') {
           return fail(path, ':::linked-cards holds only ::linked-card lines.', child.kind === 'markdown' ? line : child.line);
         }
-        const given = parseAttributes(path, child.line, '::linked-card', child.rest, ['href', 'title'], []);
-        return { href: required(given, 'href', '::linked-card', child.line), title: required(given, 'title', '::linked-card', child.line) };
+        const given = parseAttributes(path, child.line, '::linked-card', child.rest, ['href', 'title', 'icon'], []);
+        const icon = given.has('icon') ? required(given, 'icon', '::linked-card', child.line) : null;
+        if (icon !== null && !Object.hasOwn(CARD_ICONS, icon)) fail(path, `::linked-card has no icon "${icon}". The icons: ${Object.keys(CARD_ICONS).join(', ')}.`, child.line);
+        return {
+          href: required(given, 'href', '::linked-card', child.line),
+          title: required(given, 'title', '::linked-card', child.line),
+          icon: icon === null ? null : CARD_ICONS[icon]!,
+        };
       });
       return [{ type: 'linked-cards', cards: nonEmpty(cards, path, line, ':::linked-cards needs at least one ::linked-card.') }];
     }
@@ -600,6 +629,7 @@ function unwritten(slug: string) {
   const description = 'This page is not written yet.';
   return {
     link: { slug, url: docUrl(slug), title } satisfies DocLink,
+    navLink: { slug, url: docUrl(slug), title } satisfies DocLink,
     description,
     links: { doc: null, api: null },
     nodes: [{ type: 'html', html: '<p>The page is planned. Its content has not been written.</p>' }] satisfies DocNode[],
@@ -623,13 +653,13 @@ export function buildDocs(meta: DocsMeta, files: readonly DocFile[], env: CodeEn
   const compiled = [...planned].flatMap((slug) => {
     const file = bySlug.get(slug);
     if (!file) return meta.unlisted.includes(slug) ? [unwritten(slug)] : [];
-    const { title, description, links, body, bodyLine } = parseFrontmatter(file);
+    const { title, navTitle, description, links, body, bodyLine } = parseFrontmatter(file);
     const link: DocLink = { slug, url: docUrl(slug), title };
     const { nodes, headings } = compileBody(file.path, link.url, body, bodyLine, env);
-    return [{ link, description, links, nodes, headings, markdown: `# ${title}\n\n${description}\n${body ? `\n${body}\n` : ''}` }];
+    return [{ link, navLink: { ...link, title: navTitle }, description, links, nodes, headings, markdown: `# ${title}\n\n${description}\n${body ? `\n${body}\n` : ''}` }];
   });
 
-  const links = new Map(compiled.map(({ link }) => [link.slug, link]));
+  const links = new Map(compiled.map(({ navLink }) => [navLink.slug, navLink]));
   const linkOf = (slug: string): DocLink => links.get(slug) ?? { slug, url: docUrl(slug), title: plannedTitle(slug) };
   const neighbour = (slug: string, step: number): DocLink | null => {
     const at = listed.indexOf(slug);

@@ -32,12 +32,12 @@ const EVERY: Record<DocNode['type'], DocNode> = {
       { value: 'manual', label: 'Manual', nodes: [html('<p>Copy the file by hand.</p>')] },
     ],
   },
-  preview: { type: 'preview', name: 'no-such-example', align: 'start', hideCode: false, direction: 'ltr', previewClass: null, label: 'preview 1' },
+  preview: { type: 'preview', name: 'no-such-example', align: 'start', hideCode: false, direction: 'ltr', previewClass: null, caption: null, label: 'preview 1' },
   steps: {
     type: 'steps',
     steps: [
-      { title: 'Add the <code>alias</code>', nodes: [html('<p>Edit the config.</p>')] },
-      { title: 'Add components', nodes: [html('<p>Run the command.</p>')] },
+      { title: 'Add the <code>alias</code>', id: null, nodes: [html('<p>Edit the config.</p>')] },
+      { title: '<a href="/docs/x#add-components">Add components</a>', id: 'add-components', nodes: [html('<p>Run the command.</p>')] },
     ],
   },
   callout: { type: 'callout', variant: 'warning', title: 'Heads up', nodes: [html('<p>The registry is local.</p>')] },
@@ -52,8 +52,8 @@ const EVERY: Record<DocNode['type'], DocNode> = {
   'linked-cards': {
     type: 'linked-cards',
     cards: [
-      { href: '/docs/installation', title: 'Installation' },
-      { href: 'https://ui.shadcn.com', title: 'shadcn/ui' },
+      { href: '/docs/installation', title: 'Installation', icon: '<svg aria-hidden="true" class="size-10"></svg>' },
+      { href: 'https://ui.shadcn.com', title: 'shadcn/ui', icon: null },
     ],
   },
   'components-list': { type: 'components-list', variant: 'all' },
@@ -112,7 +112,7 @@ describe('the docs node renderer', () => {
   });
 
   it('draws an example in the preview frame, as a child of the body, with its source under it', async () => {
-    const root = await render([{ type: 'preview', name: 'button-outline', align: 'start', hideCode: false, direction: 'ltr', previewClass: null, label: 'preview 3' }]);
+    const root = await render([{ type: 'preview', name: 'button-outline', align: 'start', hideCode: false, direction: 'ltr', previewClass: null, caption: null, label: 'preview 3' }]);
     await vi.waitFor(() => expect(root.querySelector('[data-slot="component-preview"]')).not.toBeNull());
     const frame = root.querySelector('.typeset > [data-slot="component-preview"]')!;
     expect(frame, 'the frame is a child of the body').not.toBeNull();
@@ -125,7 +125,7 @@ describe('the docs node renderer', () => {
   });
 
   it('draws the language bar of a right-to-left preview, and the example in the language it starts with', async () => {
-    const root = await render([{ type: 'preview', name: 'button-rtl', align: 'center', hideCode: false, direction: 'rtl', previewClass: null, label: 'preview 2' }]);
+    const root = await render([{ type: 'preview', name: 'button-rtl', align: 'center', hideCode: false, direction: 'rtl', previewClass: null, caption: null, label: 'preview 2' }]);
     await vi.waitFor(() => expect(root.querySelector('[role="combobox"][aria-label="Language of preview 2"]')).not.toBeNull());
     const preview = root.querySelector('[data-slot="preview"]')!;
     expect(preview.getAttribute('dir')).toBe('rtl');
@@ -134,7 +134,7 @@ describe('the docs node renderer', () => {
   });
 
   it('gives the preview area the classes of the node, over the height of the frame', async () => {
-    const root = await render([{ type: 'preview', name: 'button-outline', align: 'center', hideCode: true, direction: 'ltr', previewClass: 'h-[450px]', label: 'preview 1' }]);
+    const root = await render([{ type: 'preview', name: 'button-outline', align: 'center', hideCode: true, direction: 'ltr', previewClass: 'h-[450px]', caption: null, label: 'preview 1' }]);
     await vi.waitFor(() => expect(root.querySelector('[data-slot="component-preview"]')).not.toBeNull());
     const area = root.querySelector('[data-slot="preview"] > [data-align]')!;
     expect([...area.classList]).toContain('h-[450px]');
@@ -142,7 +142,7 @@ describe('the docs node renderer', () => {
   });
 
   it('leaves the source out of a preview that hides its code', async () => {
-    const root = await render([{ type: 'preview', name: 'button-outline', align: 'center', hideCode: true, direction: 'ltr', previewClass: null, label: 'preview 1' }]);
+    const root = await render([{ type: 'preview', name: 'button-outline', align: 'center', hideCode: true, direction: 'ltr', previewClass: null, caption: null, label: 'preview 1' }]);
     await vi.waitFor(() => expect(root.querySelector('[data-slot="component-preview"]')).not.toBeNull());
     expect(root.querySelector('[data-slot="code"]')).toBeNull();
   });
@@ -166,7 +166,7 @@ describe('the docs node renderer', () => {
     expect(root.querySelector('[role="tabpanel"] > figure')).not.toBeNull();
   });
 
-  it('draws each step as a heading with no id and the nodes of the step after it, all direct children of the steps', async () => {
+  it('draws each step as a heading, with the id of a step that has one, and the nodes of the step after it, all direct children of the steps', async () => {
     const root = await render([EVERY.steps]);
     const steps = root.querySelector('.typeset > .steps')!;
     expect([...steps.children].map((child) => [child.tagName, child.textContent])).toEqual([
@@ -176,7 +176,8 @@ describe('the docs node renderer', () => {
       ['P', 'Run the command.'],
     ]);
     expect(steps.querySelector('h3 code')?.textContent).toBe('alias');
-    expect(steps.querySelector('h3[id]')).toBeNull();
+    expect([...steps.querySelectorAll('h3')].map((heading) => heading.id)).toEqual(['', 'add-components']);
+    expect(steps.querySelector('#add-components a')?.getAttribute('href')).toBe('/docs/x#add-components');
     expect(steps.classList.contains('mb-12')).toBe(true);
   });
 
@@ -212,6 +213,11 @@ describe('the docs node renderer', () => {
       ['Installation', '/docs/installation'],
       ['shadcn/ui', 'https://ui.shadcn.com'],
     ]);
+    // The logo's wrapper draws no box, so the logo is a flex item of the card, as upstream's is.
+    const logo = cards[0]!.querySelector('svg')!;
+    expect([logo.parentElement!.className, logo.parentElement!.parentElement]).toEqual(['contents', cards[0]]);
+    expect(cards[1]!.querySelector('svg')).toBeNull();
+    expect(cards.map((card) => card.querySelector('p')!.classList.contains('mt-2'))).toEqual([true, false]);
   });
 
   it('puts no element between the page body and its prose, so the typeset rules for children and neighbours apply', async () => {

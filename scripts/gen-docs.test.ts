@@ -25,7 +25,7 @@ import {
   type CodeEnv,
   type DocFile,
 } from './gen-docs';
-import { KBD_OPEN, headingAnchor, imageHtml } from '../projects/docs/src/app/docs/prose/html';
+import { CARD_ICONS, KBD_OPEN, headingAnchor, imageHtml } from '../projects/docs/src/app/docs/prose/html';
 import upstreamOrder from './gen-docs.upstream-order.json';
 
 const SCRIPTS = dirname(fileURLToPath(import.meta.url));
@@ -85,7 +85,7 @@ describe('the three sample pages', () => {
     });
     const button = readFileSync(join(ROOT, 'projects/registry/src/ui/button/button.ts'), 'utf8').replace(/\n+$/, '');
     expect(nodes).toEqual([
-      { type: 'preview', name: 'button', align: 'center', hideCode: false, direction: 'ltr', previewClass: null, label: 'preview 1' },
+      { type: 'preview', name: 'button', align: 'center', hideCode: false, direction: 'ltr', previewClass: null, caption: null, label: 'preview 1' },
       { type: 'html', html: headings('<h2 id="installation">Installation</h2>') },
       {
         type: 'code-tabs',
@@ -105,10 +105,12 @@ describe('the three sample pages', () => {
                 steps: [
                   {
                     title: 'Install the following dependencies:',
+                    id: null,
                     nodes: [code('code 2', 'bash', 'npm install @ui-sdk/angular', { commands: packageCommands('npm install @ui-sdk/angular') })],
                   },
                   {
                     title: 'Copy and paste the following code into your project.',
+                    id: null,
                     nodes: [
                       code('code 3, components/ui/button/button.ts', 'ts', button, {
                         title: 'components/ui/button/button.ts',
@@ -117,7 +119,7 @@ describe('the three sample pages', () => {
                       }),
                     ],
                   },
-                  { title: 'Update the import paths to match your project setup.', nodes: [] },
+                  { title: 'Update the import paths to match your project setup.', id: null, nodes: [] },
                 ],
               },
             ],
@@ -127,7 +129,7 @@ describe('the three sample pages', () => {
       { type: 'html', html: headings('<h2 id="usage">Usage</h2>') },
       code('code 4, save-button.ts', 'ts', "import { Button } from '@/components/ui/button/button';", { title: 'save-button.ts', lineNumbers: true }),
       { type: 'html', html: headings('<h2 id="examples">Examples</h2>\n<h3 id="size">Size</h3>') },
-      { type: 'preview', name: 'button-size', align: 'start', hideCode: true, direction: 'ltr', previewClass: '*:data-[slot=accordion]:max-w-sm h-[300px]', label: 'preview 2' },
+      { type: 'preview', name: 'button-size', align: 'start', hideCode: true, direction: 'ltr', previewClass: '*:data-[slot=accordion]:max-w-sm h-[300px]', caption: null, label: 'preview 2' },
       { type: 'html', html: headings('<h3 id="outline">Outline</h3>') },
       code('code 5', 'html', ':::callout\n<button t0Button variant="outline">Outline</button>'),
       { type: 'html', html: headings('<h2 id="api-reference">API Reference</h2>\n<h3 id="button">Button</h3>') },
@@ -194,6 +196,39 @@ describe('headings', () => {
     ]);
   });
 
+  it('gives a ### step title an id and a place in the table of contents, and leaves a ::step title out of both', () => {
+    const text = [
+      '---\ntitle: T\ndescription: D\n---',
+      '## Set up',
+      ':::steps',
+      '### Create `app`',
+      'One.',
+      '```md\n### Not a step\n```',
+      '### Add components',
+      '#### Option A',
+      ':::',
+      ':::steps',
+      '::step Plain title',
+      'Two.',
+      '### Add components',
+      ':::',
+    ].join('\n\n');
+    const { headings, toc, nodes } = compile([{ path: 'theming.md', text }]).pages[0];
+    expect(headings.map(({ id, depth }) => `${depth} ${id}`)).toEqual(['2 set-up', '3 create-app', '3 add-components', '4 option-a', '3 add-components-1']);
+    expect(toc.map((item) => [item.id, item.items.map((child) => child.id)])).toEqual([['set-up', ['create-app', 'add-components', 'add-components-1']]]);
+    const steps = nodes.flatMap((node) => (node.type === 'steps' ? [node.steps.map(({ title, id, nodes: inner }) => ({ title, id, inner: types(inner) }))] : []));
+    expect(steps).toEqual([
+      [
+        { title: headingAnchor('/docs/theming#create-app', 'Create <code>app</code>'), id: 'create-app', inner: ['html', 'code'] },
+        { title: headingAnchor('/docs/theming#add-components', 'Add components'), id: 'add-components', inner: ['html'] },
+      ],
+      [
+        { title: 'Plain title', id: null, inner: ['html'] },
+        { title: headingAnchor('/docs/theming#add-components-1', 'Add components'), id: 'add-components-1', inner: [] },
+      ],
+    ]);
+  });
+
   it('refuses a # heading, since the title comes from the frontmatter', () => {
     expect(() => compile([{ path: 'theming.md', text: '---\ntitle: T\ndescription: D\n---\n# Again\n' }])).toThrow(
       `${CONTENT_DIR}/theming.md: the title comes from the frontmatter`,
@@ -210,6 +245,19 @@ describe('neighbours and the page tree', () => {
     );
     expect(page('installation').previous).toEqual({ slug: 'index', url: '/docs', title: 'Introduction' });
     expect(page('installation').next).toEqual({ slug: 'components-json', url: '/docs/components-json', title: 'components.json' });
+  });
+
+  it('names a page by its navTitle in the sidebar and in the links of the pages around it, and by its title on itself', () => {
+    const order = meta.sections.flatMap((section) => section.pages);
+    const [before, after] = [order[order.indexOf('cli') - 1]!, order[order.indexOf('cli') + 1]!];
+    const built = compile([{ path: 'cli.md', text: '---\ntitle: shadcn\nnavTitle: CLI\ndescription: D\n---\n' }, stub(`${before}.md`), stub(`${after}.md`)]);
+    const cli = built.pages.find((entry) => entry.slug === 'cli')!;
+    expect([cli.title, cli.markdown.split('\n')[0]]).toEqual(['shadcn', '# shadcn']);
+    expect(built.tree.flatMap((section) => section.pages).find((entry) => entry.slug === 'cli')).toEqual({ slug: 'cli', url: '/docs/cli', title: 'CLI' });
+    const of = (slug: string) => built.pages.find((entry) => entry.slug === slug)!;
+    const neighbours = [of(before).next, of(after).previous];
+    expect(neighbours).toEqual([{ slug: 'cli', url: '/docs/cli', title: 'CLI' }, { slug: 'cli', url: '/docs/cli', title: 'CLI' }]);
+    expect(() => compile([{ path: 'cli.md', text: '---\ntitle: shadcn\nnavTitle: ""\ndescription: D\n---\n' }])).toThrow('the frontmatter needs "navTitle" as text');
   });
 
   it('lists in the tree every page meta.json plans, with the title of its file or one made from its slug', () => {
@@ -315,11 +363,26 @@ describe('the prose directives', () => {
       {
         type: 'linked-cards',
         cards: [
-          { href: '/docs/installation', title: 'Installation' },
-          { href: 'https://ui.shadcn.com', title: 'shadcn/ui' },
+          { href: '/docs/installation', title: 'Installation', icon: null },
+          { href: 'https://ui.shadcn.com', title: 'shadcn/ui', icon: null },
         ],
       },
     ]);
+  });
+
+  it('reads the caption of a ::preview, and gives a preview with none a null caption', () => {
+    expect(nodesOf('::preview name="card-rtl" caption="A card component in RTL mode." hideCode\n\n::preview name="card"\n')).toMatchObject([
+      { type: 'preview', name: 'card-rtl', hideCode: true, caption: 'A card component in RTL mode.' },
+      { type: 'preview', name: 'card', caption: null },
+    ]);
+  });
+
+  it('draws the logo a ::linked-card names, and refuses a name with no logo', () => {
+    expect(nodesOf(':::linked-cards\n::linked-card href="/docs/installation/angular" title="Angular" icon="angular"\n:::\n')).toEqual([
+      { type: 'linked-cards', cards: [{ href: '/docs/installation/angular', title: 'Angular', icon: CARD_ICONS['angular'] }] },
+    ]);
+    expect(CARD_ICONS['angular']).toMatch(/^<svg aria-hidden="true" [^>]*class="size-10"/);
+    expect(() => nodesOf(':::linked-cards\n::linked-card href="/x" title="X" icon="vue"\n:::\n')).toThrow('::linked-card has no icon "vue". The icons: angular,');
   });
 });
 
@@ -411,8 +474,9 @@ describe('the stylesheet of the docs app', () => {
           return [node.title ?? '', ...drawn(node.nodes)];
         case 'table':
           return [...node.columns.map((column) => column.html), ...node.rows.flat()];
-        case 'code':
         case 'linked-cards':
+          return node.cards.flatMap((card) => (card.icon === null ? [] : [card.icon]));
+        case 'code':
         case 'components-list':
           return [];
       }

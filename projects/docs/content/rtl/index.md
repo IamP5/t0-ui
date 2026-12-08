@@ -5,14 +5,14 @@ description: Right-to-left support for t0-ui components.
 
 t0-ui components follow the direction of the page for languages like Arabic, Hebrew, and Persian. Keyboard navigation and popup placement come from ui-sdk and always follow it. The styles follow it where a part uses logical classes, and several parts still use physical ones, listed under [Known Issues](#known-issues).
 
-::preview name="card-rtl" direction="rtl" previewClass="h-auto" hideCode
+::preview name="card-rtl" direction="rtl" previewClass="h-auto" caption="A card component in RTL mode." hideCode
 
 ## Get Started
 
 Select your framework to get started with RTL support.
 
 :::linked-cards
-::linked-card href="/docs/rtl/angular" title="Angular"
+::linked-card href="/docs/rtl/angular" title="Angular" icon="angular"
 :::
 
 ## How it works

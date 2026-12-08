@@ -54,6 +54,8 @@ export interface PreviewNode {
   readonly direction: 'ltr' | 'rtl';
   /** Classes for the preview area, which win over the frame's own, such as `h-[450px]` for a demo taller than 288 px. Upstream's `previewClassName`. */
   readonly previewClass: string | null;
+  /** A line of text under the frame, upstream's `caption`. */
+  readonly caption: string | null;
   /** What the frame's controls act on, in words no other preview of the page uses, such as `preview 2`. */
   readonly label: string;
 }
@@ -113,12 +115,17 @@ export interface CodeTabsNode {
 }
 
 export interface Step {
-  /** Inline HTML. A step title is drawn as an `<h3>` with no id, as upstream draws it, and is not in the table of contents. */
+  /** Inline HTML, drawn as an `<h3>`. A title with an id holds the link to itself, as a heading of the prose does. */
   readonly title: string;
+  /**
+   * The id of the `<h3>` for a `### Title` step, upstream's `###` in its Steps: it is then in the headings and the
+   * table of contents. Null for a `::step Title` step, upstream's `<Step>`, which has no id and is in neither.
+   */
+  readonly id: string | null;
   readonly nodes: readonly DocNode[];
 }
 
-/** Numbered steps, from `:::steps` with one `::step Title` for each. */
+/** Numbered steps, from `:::steps` with one `### Title` or `::step Title` for each. */
 export interface StepsNode {
   readonly type: 'steps';
   readonly steps: readonly [Step, ...Step[]];
@@ -149,9 +156,11 @@ export interface LinkedCard {
   /** A route of this site, such as `/docs/installation`, or a whole URL. */
   readonly href: string;
   readonly title: string;
+  /** The logo over the title, as SVG markup from `CARD_ICONS` in docs/prose/html.ts, or null for a card with none. */
+  readonly icon: string | null;
 }
 
-/** A grid of cards that each link to a page, from `:::linked-cards` with one `::linked-card href="..." title="..."` for each. */
+/** A grid of cards that each link to a page, from `:::linked-cards` with one `::linked-card href="..." title="..." [icon="..."]` for each. */
 export interface LinkedCardsNode {
   readonly type: 'linked-cards';
   readonly cards: readonly [LinkedCard, ...LinkedCard[]];

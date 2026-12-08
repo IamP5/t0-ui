@@ -1,5 +1,6 @@
 ---
 title: shadcn
+navTitle: CLI
 description: Use the shadcn CLI to add components to your project.
 ---
 

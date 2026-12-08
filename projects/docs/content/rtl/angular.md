@@ -9,7 +9,7 @@ description: Add RTL support to an Angular app that uses t0-ui.
 
 :::steps
 
-::step Set the direction
+### Set the direction
 
 Add the `dir="rtl"` and `lang="ar"` attributes to the `html` tag in your `src/index.html`. Update `lang="ar"` to your target language.
 
@@ -30,7 +30,7 @@ Add the `dir="rtl"` and `lang="ar"` attributes to the `html` tag in your `src/in
 
 There is no provider to add. ui-sdk reads the direction from the page. To switch it while the app runs, set `document.documentElement.dir`. To make one part of a page right-to-left, set `dir="rtl"` on an element around it.
 
-::step Add Font
+### Add Font
 
 For the best RTL experience, we recommend using fonts that have proper support for your target language. [Noto](https://fonts.google.com/noto) is a great font family for this and it pairs well with Inter and Geist.
 
@@ -54,7 +54,7 @@ Import the font in your `src/styles.css`, after Tailwind. Then change `--font-sa
 
 For other languages, eg. Hebrew, you can use `@fontsource-variable/noto-sans-hebrew`.
 
-::step Add Components
+### Add Components
 
 You are now ready to add components to your project.
 

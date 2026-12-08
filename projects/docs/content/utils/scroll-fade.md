@@ -3,6 +3,8 @@ title: scroll-fade
 description: Utilities for adding a fade effect to the edges of a scroll container.
 ---
 
+::preview name="scroll-fade-vertical" previewClass="h-auto"
+
 ## Installation
 
 If your app was set up with the `init` item, you already have `scroll-fade`. It ships in `motion.css`, which `init` copies to `src/styles/motion.css` and imports in `src/styles.css`.
@@ -59,9 +61,13 @@ The `MessageScroller` part puts `scroll-fade-b` on its scrolling viewport.
 
 If the content does not overflow, no fade is shown. You can apply `scroll-fade` to any list without checking whether it scrolls.
 
+::preview name="scroll-fade-overflow" previewClass="h-auto"
+
 ## Horizontal Scrolling
 
 Use `scroll-fade-x` on containers that scroll horizontally, i.e. the element that has `overflow-x-auto`.
+
+::preview name="scroll-fade-horizontal" previewClass="h-64"
 
 ```angular-html
 <div class="flex scroll-fade-x overflow-x-auto">...</div>
@@ -73,6 +79,8 @@ The horizontal fade is direction-aware. Under `dir="rtl"`, the crisp edge and th
 
 Use edge utilities when only one edge should track the scroll position.
 
+::preview name="scroll-fade-edge" previewClass="h-auto"
+
 ```angular-html
 <div class="scroll-fade-b overflow-y-auto">...</div>
 ```
@@ -82,6 +90,8 @@ The edge utilities are scroll-aware. Start edges fade in after you scroll away f
 ## Fade Size
 
 The fade depth defaults to `12%` of the container, capped at `40px` so tall scrollers stay subtle. Use `scroll-fade-<number>` to set a fixed size on the spacing scale instead, the same way `scroll-mt-<number>` works.
+
+::preview name="scroll-fade-size" previewClass="h-auto"
 
 ```angular-html
 <div class="scroll-fade overflow-y-auto scroll-fade-24">...</div>
@@ -115,6 +125,8 @@ Use `scroll-fade-none` to remove the fade. On `scroll-fade`, `scroll-fade-y` and
 <div class="scroll-fade overflow-y-auto md:scroll-fade-none">...</div>
 ```
 
+::preview name="scroll-fade-none" previewClass="h-auto"
+
 ## Fallback
 
 The scroll-aware behavior is implemented with [CSS scroll-driven animations](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations), with no JavaScript and no scroll listeners. In browsers that do not support scroll-driven animations, `scroll-fade` falls back to a static fade on both edges, and edge utilities fall back to a static fade on the selected edge.
@@ -126,3 +138,5 @@ Since the mask is applied to the scroll container itself, a visible scrollbar fa
 To set up RTL, see the [RTL guide](/docs/rtl).
 
 `scroll-fade-x` follows the reading direction. At rest, the start edge is crisp and the end edge fades. Under `dir="rtl"` that means a crisp right edge and a fade on the left, mirrored from LTR. The mirrored mask reads the `dir` attribute on the scroller or an element around it.
+
+::preview name="scroll-fade-rtl" direction="rtl"

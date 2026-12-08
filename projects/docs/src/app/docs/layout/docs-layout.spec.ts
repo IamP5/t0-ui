@@ -39,7 +39,7 @@ const page: DocPageData = {
       label: 'code 1',
     },
     { type: 'code-tabs', label: 'Command', tabs: [{ value: 'cli', label: 'Command', nodes: [{ type: 'html', html: '<p>Run it.</p>' }] }] },
-    { type: 'steps', steps: [{ title: 'First', nodes: [{ type: 'html', html: '<p>Do this.</p>' }] }] },
+    { type: 'steps', steps: [{ title: 'First', id: null, nodes: [{ type: 'html', html: '<p>Do this.</p>' }] }] },
     { type: 'callout', variant: 'info', title: null, nodes: [{ type: 'html', html: '<p>Mind this.</p>' }] },
     { type: 'table', columns: [{ html: 'Prop', align: null }], rows: [['variant']] },
     { type: 'html', html: '<h2 id="api-reference">API Reference</h2><h5 id="deep">Deep</h5>' },

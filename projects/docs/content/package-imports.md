@@ -42,7 +42,7 @@ For an Angular app that installs components into its own workspace.
 
 :::steps
 
-::step Configure `package.json`
+### Configure `package.json`
 
 Add imports for the t0-ui install targets. The `init` item puts the helpers in `src/app/lib`, and components go under `src/app/components`.
 
@@ -56,7 +56,7 @@ Add imports for the t0-ui install targets. The `init` item puts the helpers in `
 }
 ```
 
-::step Configure TypeScript
+### Configure TypeScript
 
 Enable package import resolution.
 
@@ -71,7 +71,7 @@ Enable package import resolution.
 
 You do not need `compilerOptions.paths` for these aliases.
 
-::step Configure `components.json`
+### Configure `components.json`
 
 Use the same `#...` roots in `components.json`. The `init` item writes `@/app/...` aliases, so replace them after you add it.
 

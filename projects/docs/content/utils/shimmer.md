@@ -3,6 +3,8 @@ title: shimmer
 description: Utilities for adding a shimmer effect to text elements.
 ---
 
+::preview name="shimmer-text"
+
 ## Installation
 
 If your app was set up with the `init` item, you already have `shimmer`. It ships in `motion.css`, which `init` copies to `src/styles/motion.css` and imports in `src/styles.css`.
@@ -52,6 +54,8 @@ The effect is pure CSS. The text is painted with `background-clip: text`, and th
 
 The shimmer composes with any part that renders text. A common pattern is a `Marker` showing a live status while the assistant is working:
 
+::preview name="shimmer-marker"
+
 ```angular-html
 <div t0Marker role="status">
   <span t0MarkerIcon><svg t0Spinner></svg></span>
@@ -63,6 +67,8 @@ The shimmer composes with any part that renders text. A common pattern is a `Mar
 
 Set `--shimmer-color` to choose the highlight color. It takes a theme color or any color value.
 
+::preview name="shimmer-color"
+
 ```angular-html
 <p class="shimmer [--shimmer-color:var(--color-blue-500)]">Generating response&hellip;</p>
 <p class="shimmer [--shimmer-color:#378ADD]">Generating response&hellip;</p>
@@ -72,6 +78,8 @@ Set `--shimmer-color` to choose the highlight color. It takes a theme color or a
 
 Set `--shimmer-duration` to the time of one sweep. The default is `2s`. The time is multiplied by `--motion-speed`, which the motion level of your theme sets, and the `none` level and a reduced-motion preference stop the sweep.
 
+::preview name="shimmer-duration"
+
 ```angular-html
 <p class="shimmer [--shimmer-duration:1s]">Generating response&hellip;</p>
 ```
@@ -79,6 +87,8 @@ Set `--shimmer-duration` to the time of one sweep. The default is `2s`. The time
 ## Spread
 
 Set `--shimmer-spread` to the width of the highlight band. The default is `calc(3ch + 40px)`: a fixed base plus a `3ch` term that scales with the font size.
+
+::preview name="shimmer-spread"
 
 ```angular-html
 <p class="shimmer [--shimmer-spread:--spacing(24)]">Generating response&hellip;</p>
@@ -93,6 +103,8 @@ For one-off values, use any length or percentage:
 ## Angle
 
 Set `--shimmer-angle` to the tilt of the highlight band. The default is `20deg`.
+
+::preview name="shimmer-angle"
 
 ```angular-html
 <p class="shimmer [--shimmer-angle:45deg]">Generating response&hellip;</p>
@@ -126,6 +138,8 @@ There is no `shimmer-once` class either. A class of your own plays a single swee
 
 Set `--shimmer-image` to `none` and `--shimmer-text-fill` to `currentColor` to turn the effect off and render the text normally. Variables do not depend on class order, so the typical use is responsive or stateful:
 
+::preview name="shimmer-none"
+
 ```angular-html
 <p class="shimmer md:[--shimmer-image:none] md:[--shimmer-text-fill:currentColor]">Generating response&hellip;</p>
 ```
@@ -147,3 +161,5 @@ When the user prefers reduced motion, the sweep stops and the text renders in it
 To set up RTL, see the [RTL guide](/docs/rtl).
 
 The sweep follows the reading direction, left to right in LTR and right to left under `dir="rtl"`, with no extra classes.
+
+::preview name="shimmer-rtl"
