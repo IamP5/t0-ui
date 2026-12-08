@@ -196,9 +196,9 @@ describe('a docs route', () => {
     const { root } = await open('/docs/installation');
     await vi.waitFor(() => expect(text(root.querySelector('h1'))).toBe('Installation'));
     expect(frame(root)).not.toBeNull();
-    expect(root.querySelector('.typeset h2')?.id).toBe('requirements');
-    expect(root.querySelector('.typeset pre')?.textContent).toContain('"paths"');
-    expect(text(root.querySelector('nav[aria-label="On This Page"] a'))).toBe('Requirements');
+    expect(root.querySelector('.typeset h2')?.id).toBe('use-create');
+    expect(root.querySelector('.typeset pre')?.textContent).toContain('@angular/cli@22.3.0 new');
+    expect(text(root.querySelector('nav[aria-label="On This Page"] a'))).toBe('Use Create');
     expect(root.querySelector('a[aria-label="Previous page"]')?.getAttribute('href')).toBe('/docs');
     expect(root.querySelector('a[aria-label="Next page"]')?.getAttribute('href')).toBe('/docs/components-json');
     expect(root.textContent).not.toContain('"type"');
