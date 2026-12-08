@@ -205,8 +205,8 @@ describe('a docs route', () => {
   });
 
   it('says that a planned page is not written yet', { timeout: TIMEOUT_MS }, async () => {
-    const { root } = await open('/docs/theming');
-    await vi.waitFor(() => expect(text(root.querySelector('h1'))).toBe('Theming'));
+    const { root } = await open('/docs/components/direction');
+    await vi.waitFor(() => expect(text(root.querySelector('h1'))).toBe('Direction'));
     expect(frame(root)?.textContent).toContain('This page is not written yet.');
     expect(root.querySelector('nav[aria-label="On This Page"]')).toBeNull();
   });
