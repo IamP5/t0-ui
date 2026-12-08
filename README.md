@@ -13,9 +13,11 @@ t0-ui is an Angular design system in the shadcn style. You copy a component into
 
 ## Use t0-ui in an app
 
-The registry is not deployed yet. Serve it from this repo with `pnpm registry:build` and `pnpm start`, and use `http://localhost:4200` as the registry URL below.
+The site and the docs are at [t0-ui.vercel.app](https://t0-ui.vercel.app). The registry is served from the same address, so the shadcn CLI installs from it directly.
 
-Your app needs Angular 21 or later and Tailwind CSS 4.
+t0-ui is a beta. [Known issues](https://t0-ui.vercel.app/docs/known-issues) lists what it does not do yet.
+
+Your app needs Angular 21 or later and Tailwind CSS 4. To start a new app, run `npx @angular/cli@22.3.0 new my-app --style=tailwind --ssr=false`.
 
 1. Add the path alias to `compilerOptions` in `tsconfig.json`:
 
@@ -26,10 +28,10 @@ Your app needs Angular 21 or later and Tailwind CSS 4.
 2. Set up the app. This command replaces `src/styles.css`, so move any styles you need to keep into another file first.
 
 	```bash
-	npx shadcn@4.24.1 add <registry-url>/r/init.json --overwrite
+	npx shadcn@4.24.1 add https://t0-ui.vercel.app/r/init.json --overwrite
 	```
 
-3. Add components by name:
+3. Add components by name. The `@t0` namespace comes from the `components.json` that step 2 writes.
 
 	```bash
 	npx shadcn@4.24.1 add @t0/button @t0/dialog
@@ -47,18 +49,18 @@ Your app needs Angular 21 or later and Tailwind CSS 4.
 	export class SaveButton {}
 	```
 
-The components are in `projects/registry/src/ui/`, one folder for each.
+[Installation](https://t0-ui.vercel.app/docs/installation/angular) has the full setup for a new app and for an existing one.
 
 ## Customize
 
-- **Theme.** Open `/create` in the docs app. Pick a base color, accent, radius, fonts, shadow, tracking, and motion level, or set your own primary color. The page shows the result on live components and gives you the CSS to paste into `src/styles.css`. The link in the address bar restores the same theme. A theme made for shadcn also works, because the variable names are the same.
+- **Theme.** Open [Create](https://t0-ui.vercel.app/create). Pick a base color, accent, radius, fonts, shadow, tracking, and motion level, or set your own primary color. The page shows the result on live components and gives you the CSS to paste into `src/styles.css`. The link in the address bar restores the same theme. A theme made for shadcn also works, because the variable names are the same.
 - **Ready themes.** Run `npx shadcn@4.24.1 add @t0/theme-blue`. Every base color and accent has an item.
-- **Motion.** Set `data-motion` to `none`, `subtle`, `default`, or `expressive` on any element to change the motion inside it. For finer control, set `--motion-speed` or `--motion-intensity`. Open `/motion` in the docs app to try every setting.
-- **Typeset.** Add `class="typeset typeset-docs"` to a container of rendered markdown. Open `/typeset` to compare the presets.
+- **Motion.** Set `data-motion` to `none`, `subtle`, `default`, or `expressive` on any element to change the motion inside it. For finer control, set `--motion-speed` or `--motion-intensity`. Open [Motion](https://t0-ui.vercel.app/motion) to try every setting.
+- **Typeset.** Add `class="typeset typeset-docs"` to a container of rendered markdown. Open [Typeset](https://t0-ui.vercel.app/typeset) to compare the presets.
 
 ## Use t0-ui with a coding agent
 
-The registry serves a guide for agents at `<registry-url>/llms.txt`. The guide lists every component, selector, and rule, and the build generates it from the source.
+The registry serves a guide for agents at [t0-ui.vercel.app/llms.txt](https://t0-ui.vercel.app/llms.txt). The guide lists every component, selector, and rule, and the build generates it from the source.
 
 To install the same guide into your app as a skill, run:
 
@@ -79,6 +81,10 @@ You need Node.js 22.22 or later and pnpm.
 | `pnpm tokens` | Regenerate the stylesheets in `projects/registry/src/styles/` |
 | `pnpm registry:build` | Build the registry into `projects/docs/public/r/` and write `llms.txt` |
 | `pnpm registry:check` | Install the registry into a new Angular app and build that app |
+
+The components are in `projects/registry/src/ui/`, one folder for each.
+
+To install into an app from a clone instead of the public registry, run `pnpm registry:build` and `pnpm start`, then use `http://localhost:4200` in place of `https://t0-ui.vercel.app` in the commands above. `pnpm registry:build` writes `http://localhost:4200` into the items unless `T0_REGISTRY_URL` names another address.
 
 The rules for components, themes, and motion are checks in [scripts/conventions.ts](scripts/conventions.ts). `pnpm test` runs them, and each failure says what to do.
 
