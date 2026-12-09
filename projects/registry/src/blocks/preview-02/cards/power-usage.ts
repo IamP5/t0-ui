@@ -77,25 +77,27 @@ const yTicks = chartTicks(0, Math.max(...chartData.map((row) => row.usage)));
           label="Whole home power usage in kilowatts by hour, 6 a.m. to 8 p.m., bar chart"
           class="h-[140px] w-full"
         >
-          <table class="sr-only">
-            <caption>
-              Whole home power usage by hour, 6 a.m. to 8 p.m.
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Hour</th>
-                <th scope="col">Usage (kW)</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of data; track row.hour) {
+          <div class="sr-only">
+            <table>
+              <caption>
+                Whole home power usage by hour, 6 a.m. to 8 p.m.
+              </caption>
+              <thead>
                 <tr>
-                  <th scope="row">{{ row.hour }}</th>
-                  <td>{{ row.usage }}</td>
+                  <th scope="col">Hour</th>
+                  <th scope="col">Usage (kW)</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (row of data; track row.hour) {
+                  <tr>
+                    <th scope="row">{{ row.hour }}</th>
+                    <td>{{ row.usage }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
         <div t0Separator></div>
         <div class="grid grid-cols-2 gap-4">

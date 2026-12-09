@@ -574,16 +574,18 @@ This will use `Chrome` and `Safari` for the legend names.
 
 ## Accessibility
 
-Unovis draws no keyboard layer and no text for a screen reader. Set `label` on `t0ChartContainer` to name the drawing as an image, and put the data inside the container as a table that only a screen reader reads.
+Unovis draws no keyboard layer and no text for a screen reader. Set `label` on `t0ChartContainer` to name the drawing as an image, and put the data inside the container as a table that only a screen reader reads. A table does not shrink below its content, so the hiding class goes on a wrapper around it.
 
 Without `label`, the drawing is hidden from assistive technology.
 
 ```angular-html title="components/example-chart.ts"
 <div t0ChartContainer [config]="chartConfig" [chart]="barChart" label="Desktop and mobile users per month, bar chart">
-  <table class="sr-only">
-    <caption>Desktop and mobile users per month</caption>
-    ...
-  </table>
+  <div class="sr-only">
+    <table>
+      <caption>Desktop and mobile users per month</caption>
+      ...
+    </table>
+  </div>
 </div>
 ```
 
