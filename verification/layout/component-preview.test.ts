@@ -217,4 +217,40 @@ describe('the preview frames of /docs/components/<name> in Chromium', () => {
     }
     expect(failures, failures.join('\n')).toEqual([]);
   }, 600_000);
+
+  // A table is never narrower than its content, so `sr-only` on the table itself leaves a box as
+  // wide as its caption on one line. That box reached 4px short of the frame's edge in the text
+  // metrics of macOS and 3px past it in those of Linux. This holds in either.
+  it('keeps the data table of every chart on /docs/components/chart inside its chart at 390px wide', async () => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+    await page.goto(`${served.url}/docs/components/chart`, { waitUntil: 'networkidle' });
+    await page.waitForFunction((selector) => document.querySelectorAll(`${selector} [data-slot="chart"] table`).length >= 7, FRAME, { timeout: 15_000 });
+    const outside = await page.evaluate(tablesOutsideTheirChart, FRAME);
+    await page.close();
+    expect(outside, outside.join('\n')).toEqual([]);
+  }, 60_000);
 });
+
+/**
+ * Runs in the page. Names each table whose box, clipped by the boxes between it and its chart that
+ * clip, reaches more than a pixel outside the chart.
+ */
+function tablesOutsideTheirChart(selector: string): string[] {
+  const outside: string[] = [];
+  for (const [index, table] of [...document.querySelectorAll(`${selector} [data-slot="chart"] table`)].entries()) {
+    const chart = table.closest('[data-slot="chart"]')!;
+    const c = chart.getBoundingClientRect();
+    const r = table.getBoundingClientRect();
+    const box = { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+    for (let p = table.parentElement; p && p !== chart; p = p.parentElement) {
+      const style = getComputedStyle(p);
+      if (style.overflowX === 'visible' && style.overflowY === 'visible') continue;
+      const q = p.getBoundingClientRect();
+      box.top = Math.max(box.top, q.top); box.bottom = Math.min(box.bottom, q.bottom); box.left = Math.max(box.left, q.left); box.right = Math.min(box.right, q.right);
+    }
+    const over = { top: c.top - box.top, bottom: box.bottom - c.bottom, left: c.left - box.left, right: box.right - c.right };
+    const past = Object.entries(over).filter(([, px]) => px > 1).map(([edge, px]) => `${Math.round(px)}px past the ${edge}`);
+    if (past.length) outside.push(`table ${index + 1}, ${Math.round(r.width)}px wide in a chart ${Math.round(c.width)}px wide: ${past.join(', ')}`);
+  }
+  return outside;
+}

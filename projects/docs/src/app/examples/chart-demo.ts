@@ -135,23 +135,25 @@ const shownTicks = (element: HTMLElement) => {
           [label]="config[active()].label + ' visitors per day in April 2024, bar chart'"
           class="aspect-auto h-[250px] w-full"
         >
-          <table class="sr-only">
-            <caption>{{ config[active()].label }} visitors per day in April 2024</caption>
-            <thead>
-              <tr>
-                <th scope="col">Date</th>
-                <th scope="col">{{ config[active()].label }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of data; track row.date) {
+          <div class="sr-only">
+            <table>
+              <caption>{{ config[active()].label }} visitors per day in April 2024</caption>
+              <thead>
                 <tr>
-                  <th scope="row">{{ long(row.date) }}</th>
-                  <td>{{ row[active()] }}</td>
+                  <th scope="col">Date</th>
+                  <th scope="col">{{ config[active()].label }}</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (row of data; track row.date) {
+                  <tr>
+                    <th scope="row">{{ long(row.date) }}</th>
+                    <td>{{ row[active()] }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
