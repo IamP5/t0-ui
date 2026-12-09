@@ -72,3 +72,17 @@ Import a chart part from its own path, such as `@unovis/ts/components/line`, and
 ## Initial bundle
 
 `scripts/initial-chunk.test.ts` builds the docs app inside `pnpm test` and fails when a file under `projects/registry/src/ui/` or `projects/docs/src/app/examples/` ships in the initial script. The shell's own components are listed in `ALLOWED` in `scripts/initial-chunk.ts`, each with a reason. Load anything else with `loadComponent`, a dynamic `import()` or a `@defer` block. `pnpm exec tsx scripts/initial-chunk.ts` runs the check alone and prints the import chain of each leak. Import from `packages/theme/src/<file>` in code the shell loads eagerly, because the `@t0/theme` barrel adds 57 kB.
+
+## Lazy files and deploys
+
+A build renames every script it changed, so a tab opened before a deploy asks for files the new build does not have. Two things keep that tab working.
+
+Every lazy load of the docs app goes through `lazy()` in `projects/docs/src/app/shell/lazy.ts`. Write `lazy(() => import('./x'))`, or `page(() => import('./x'), 'Name')` for a route in `app.routes.ts`. A load that fails reloads the tab once per build, to the address the visitor was going to. When the file is still missing, the shell draws an alert with a Reload button, and a preview draws its own. `verification/layout/stale-build.test.ts` checks it in Chromium.
+
+Before each deploy, stage the build and deploy the folder it writes:
+
+```bash
+pnpm exec tsx scripts/stage-public-build.ts --new dist/docs/browser --earlier <browser folder of an earlier deployed build>... --out <empty folder>
+```
+
+It adds every content-hashed script, style and font of the earlier builds that the new one lacks. It never overwrites a file and copies no file whose name has no hash.
