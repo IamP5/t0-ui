@@ -1,6 +1,6 @@
-import { Component, DestroyRef, ViewContainerRef, afterNextRender, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ViewContainerRef, inject, signal, viewChild } from '@angular/core';
 import { Button } from '@/components/ui/button/button';
-import { lazy } from '../../shell/lazy';
+import { lazy, whenIdle } from '../../shell/lazy';
 import { MobileNavLabel, TRIGGER_CLASS } from './trigger';
 
 // The header is in the initial script and the popover part may not be, so the popover and the page tree load
@@ -29,16 +29,15 @@ export class MobileNav {
 
   constructor() {
     // Nothing cancels it: load() draws nothing once the header is gone.
-    afterNextRender(() => (window.requestIdleCallback ?? setTimeout)(() => void this.load(false)));
+    whenIdle(() => this.load(false));
   }
 
-  protected load(pressed: boolean): Promise<void> {
+  protected load(pressed: boolean): void {
     this.#pressed ||= pressed;
     this.#loading ??= lazy(() => import('./mobile-nav-menu')).then(({ MobileNavMenu }) => {
       if (this.#destroyRef.destroyed) return;
       this.menu().createComponent(MobileNavMenu).setInput('open', this.#pressed);
       this.loaded.set(true);
     });
-    return this.#loading;
   }
 }

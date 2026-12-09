@@ -12,7 +12,7 @@ import {
   toggleColorScheme,
 } from './shell/color-scheme';
 import { keepFragmentLinksOnPage } from './shell/in-page-links';
-import { lazyFailed, tab } from './shell/lazy';
+import { tab } from './shell/lazy';
 
 @Component({
   imports: [Button, Preferences, RouterOutlet],
@@ -22,7 +22,6 @@ import { lazyFailed, tab } from './shell/lazy';
 })
 export class App {
   protected readonly colorScheme = colorScheme;
-  protected readonly lazyFailed = lazyFailed;
   protected readonly tab = tab;
   readonly #scheme = usePreference(colorScheme);
 

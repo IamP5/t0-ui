@@ -53,10 +53,12 @@ export class ExampleMissing {
   host: { role: 'alert', 'aria-label': 'Loading failed', class: 'mt-6 flex items-center gap-3 text-sm text-muted-foreground' },
   template: `
     This preview did not load.
-    <button t0Button variant="outline" size="sm" (action)="tab.reload()">Reload</button>
+    <button t0Button variant="outline" size="sm" [attr.aria-label]="'Reload ' + name()" (action)="tab.reload()">Reload</button>
   `,
 })
 export class ExampleFailed {
+  /** The example's name, which tells this Reload from the one of the next preview. */
+  readonly name = input.required<string>({ alias: 'docsExampleFailed' });
   protected readonly tab = tab;
 }
 
@@ -83,7 +85,7 @@ export class ExampleFailed {
     } @else if (example.missing()) {
       <p [docsExampleMissing]="example.name()"></p>
     } @else if (example.failed()) {
-      <p docsExampleFailed></p>
+      <p [docsExampleFailed]="example.name()"></p>
     }
   `,
 })

@@ -1,7 +1,7 @@
 import '../../testing/jsdom';
 import type { Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { lazy, lazyFailed, tab } from './lazy';
+import { lazy, tab } from './lazy';
 
 // lazy() is the one place a lazy file of the docs app loads through. A tab that was open before a
 // deploy asks for files the server no longer has, so the first load that fails reloads the tab, once.
@@ -16,7 +16,7 @@ let reload: ReturnType<typeof vi.fn<() => void>>;
 
 beforeEach(() => {
   sessionStorage.clear();
-  lazyFailed.set(false);
+  tab.failed.set(false);
   history.replaceState(null, '', '/docs/installation');
   reload = vi.fn<() => void>();
   tab.reload = reload;
@@ -35,7 +35,7 @@ describe('lazy', () => {
   it('gives what the load gives, and reloads nothing', async () => {
     await expect(lazy(() => Promise.resolve('page'))).resolves.toBe('page');
     expect(reload).not.toHaveBeenCalled();
-    expect(lazyFailed()).toBe(false);
+    expect(tab.failed()).toBe(false);
   });
 
   it('reloads the tab once when a load fails, and settles nothing while the tab reloads', async () => {
@@ -43,7 +43,7 @@ describe('lazy', () => {
     expect(await settled(load)).toBe('pending');
     expect(reload).toHaveBeenCalledTimes(1);
     expect(location.pathname).toBe('/docs/installation');
-    expect(lazyFailed()).toBe(false);
+    expect(tab.failed()).toBe(false);
   });
 
   it('reloads to the address the router was on its way to', async () => {
@@ -71,7 +71,7 @@ describe('lazy', () => {
     await expect(lazy(fails)).rejects.toBe(gone);
     await expect(lazy(fails)).rejects.toBe(gone);
     expect(reload).toHaveBeenCalledTimes(1);
-    expect(lazyFailed()).toBe(true);
+    expect(tab.failed()).toBe(true);
   });
 
   it('keeps the guard when another load succeeds, so a page with one missing file cannot reload for ever', async () => {
@@ -88,13 +88,13 @@ describe('lazy', () => {
     });
     await expect(lazy(fails)).rejects.toBe(gone);
     expect(reload).not.toHaveBeenCalled();
-    expect(lazyFailed()).toBe(true);
+    expect(tab.failed()).toBe(true);
   });
 
   it('does not reload offline, where a reload would lose the page', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     await expect(lazy(fails)).rejects.toBe(gone);
     expect(reload).not.toHaveBeenCalled();
-    expect(lazyFailed()).toBe(true);
+    expect(tab.failed()).toBe(true);
   });
 });

@@ -7,7 +7,7 @@ import { vi } from 'vitest';
 import { App } from './app';
 import { routes } from './app.routes';
 import { colorScheme } from './shell/color-scheme';
-import { lazyFailed, tab } from './shell/lazy';
+import { tab } from './shell/lazy';
 import { scaled } from '../../../registry/testing/timeouts';
 
 // Each navigation pays for a lazy import, which is slow when other suites run beside this one.
@@ -94,7 +94,8 @@ describe('App shell', () => {
     try {
       const view = await open();
       expect(screen.queryByRole('alert', { name: 'Loading failed' })).toBeNull();
-      lazyFailed.set(true);
+      expect(document.querySelector<HTMLElement>('[role="alert"][aria-label="Loading failed"]')?.hidden).toBe(true);
+      tab.failed.set(true);
       view.detectChanges();
       const alert = screen.getByRole('alert', { name: 'Loading failed' });
       expect(alert.textContent?.replace(/\s+/g, ' ').trim()).toBe('This page did not load. Reload');
@@ -102,7 +103,7 @@ describe('App shell', () => {
       expect(reload).toHaveBeenCalledTimes(1);
     } finally {
       tab.reload = real;
-      lazyFailed.set(false);
+      tab.failed.set(false);
     }
   });
 

@@ -77,7 +77,7 @@ Import a chart part from its own path, such as `@unovis/ts/components/line`, and
 
 A build renames every script it changed, so a tab opened before a deploy asks for files the new build does not have. Two things keep that tab working.
 
-Every lazy load of the docs app goes through `lazy()` in `projects/docs/src/app/shell/lazy.ts`. Write `lazy(() => import('./x'))`, or `page(() => import('./x'), 'Name')` for a route in `app.routes.ts`. A load that fails reloads the tab once per build, to the address the visitor was going to. When the file is still missing, the shell draws an alert with a Reload button, and a preview draws its own. `verification/layout/stale-build.test.ts` checks it in Chromium.
+Every lazy load of the docs app goes through `lazy()` in `projects/docs/src/app/shell/lazy.ts`. Write `lazy(() => import('./x'))`, or `page()` and `titled()` for a route in `app.routes.ts`. A load that fails reloads the tab once per build, to the address the visitor was going to. When the file is still missing, the shell draws an alert with a Reload button, and a preview draws its own. `verification/layout/stale-build.test.ts` checks it in Chromium.
 
 Before each deploy, stage the build and deploy the folder it writes:
 

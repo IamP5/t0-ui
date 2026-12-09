@@ -14,7 +14,7 @@ import { attrs, forkPart, swap, withHost, withTemplate } from '../../../../../re
 import { catches, holds } from '../../../../../registry/testing/rule';
 import { checkVariants, type Combination, type PartContract } from '../../../../../registry/testing/variants';
 import { examples } from '../../examples';
-import { lazy, lazyFailed, tab } from '../../shell/lazy';
+import { lazy, tab } from '../../shell/lazy';
 import { plainCode } from '../code/plain-code';
 import { ComponentPreview } from './component-preview';
 import { ComponentPreviewTabs } from './component-preview-tabs';
@@ -277,13 +277,13 @@ describe('a preview by name', () => {
       expect(alert.textContent?.replace(/\s+/g, ' ').trim()).toBe('This preview did not load. Reload');
       expect(document.querySelector('[data-slot="component-preview"]')).toBeNull();
       expect(reload).toHaveBeenCalledTimes(1);
-      await userEvent.click(within(alert).getByRole('button', { name: 'Reload' }));
+      await userEvent.click(within(alert).getByRole('button', { name: 'Reload button' }));
       expect(reload).toHaveBeenCalledTimes(2);
     } finally {
       tab.reload = real;
       vi.restoreAllMocks();
       sessionStorage.clear();
-      lazyFailed.set(false);
+      tab.failed.set(false);
     }
   });
 });

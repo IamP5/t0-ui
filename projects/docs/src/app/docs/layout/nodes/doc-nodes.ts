@@ -127,7 +127,7 @@ export class NodeList {
             } @else if (example.missing()) {
               <p [docsExampleMissing]="node.name"></p>
             } @else if (example.failed()) {
-              <p docsExampleFailed></p>
+              <p [docsExampleFailed]="node.name"></p>
             }
           }
           @case ('steps') {

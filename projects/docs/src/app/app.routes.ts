@@ -11,7 +11,21 @@ const page =
   () =>
     lazy(() => load().then((module) => module[name]));
 
-const previewPage = page(() => import('./pages/preview/preview-page'), 'PreviewPage');
+/** A route with a fixed title, in one call: eight of them spell the same three keys. */
+const titled = <M, K extends keyof M>(path: string, name: string, load: () => Promise<M>, component: K) => ({
+  path,
+  title: title(name),
+  loadComponent: page(load, component),
+});
+
+const redirect = (path: string, redirectTo: string, pathMatch?: 'full'): Routes[number] => ({ path, redirectTo, pathMatch });
+
+// Bare: an iframe or a screenshot shows one block or example with no chrome around it.
+const bare = (path: string): Routes[number] => ({
+  path,
+  title: (route) => title(route.paramMap.get('name')!),
+  loadComponent: page(() => import('./pages/preview/preview-page'), 'PreviewPage'),
+});
 
 // The docs content loads with the docs, never with the shell, so every use of it is a dynamic import.
 const docsContent = () => lazy(() => import('./docs/content'));
@@ -33,9 +47,8 @@ const drawnByExamplePage: CanMatchFn = async (_route, segments) => {
 };
 
 export const routes: Routes = [
-  // Bare: an iframe or a screenshot shows one block or example with no chrome around it.
-  { path: 'preview/:name', title: (route) => title(route.paramMap.get('name')!), loadComponent: previewPage },
-  { path: 'view/:name', title: (route) => title(route.paramMap.get('name')!), loadComponent: previewPage },
+  bare('preview/:name'),
+  bare('view/:name'),
   {
     path: '',
     component: SiteLayout,
@@ -69,57 +82,25 @@ export const routes: Routes = [
           { path: '**', title: docTitle, loadComponent: page(() => import('./docs/layout/docs-page'), 'DocsPage') },
         ],
       },
-      {
-        path: 'blocks',
-        title: title('Blocks'),
-        loadComponent: page(() => import('./pages/blocks/blocks-page'), 'BlocksPage'),
-      },
-      { path: 'charts', pathMatch: 'full', redirectTo: 'charts/area' },
-      {
-        path: 'charts/:type',
-        title: title('Charts'),
-        loadComponent: page(() => import('./pages/charts/charts-page'), 'ChartsPage'),
-      },
-      {
-        path: 'colors',
-        title: title('Colors'),
-        loadComponent: page(() => import('./pages/colors/colors-page'), 'ColorsPage'),
-      },
-      {
-        path: 'examples/:name',
-        title: title('Examples'),
-        loadComponent: page(() => import('./pages/examples/examples-page'), 'ExamplesPage'),
-      },
-      {
-        path: 'typeset',
-        title: title('Typeset'),
-        loadComponent: page(() => import('./typeset/typeset-page'), 'TypesetPage'),
-      },
-      {
-        path: 'sink',
-        title: title('Kitchen Sink'),
-        loadComponent: page(() => import('./pages/sink/sink-page'), 'SinkPage'),
-      },
+      titled('blocks', 'Blocks', () => import('./pages/blocks/blocks-page'), 'BlocksPage'),
+      redirect('charts', 'charts/area', 'full'),
+      titled('charts/:type', 'Charts', () => import('./pages/charts/charts-page'), 'ChartsPage'),
+      titled('colors', 'Colors', () => import('./pages/colors/colors-page'), 'ColorsPage'),
+      titled('examples/:name', 'Examples', () => import('./pages/examples/examples-page'), 'ExamplesPage'),
+      titled('typeset', 'Typeset', () => import('./typeset/typeset-page'), 'TypesetPage'),
+      titled('sink', 'Kitchen Sink', () => import('./pages/sink/sink-page'), 'SinkPage'),
       {
         path: '',
         component: PageContainer,
         children: [
-          {
-            path: 'create',
-            title: title('Create a theme'),
-            loadComponent: page(() => import('./create/create-page'), 'CreatePage'),
-          },
-          {
-            path: 'motion',
-            title: title('Motion'),
-            loadComponent: page(() => import('./motion/motion-page'), 'MotionPage'),
-          },
+          titled('create', 'Create a theme', () => import('./create/create-page'), 'CreatePage'),
+          titled('motion', 'Motion', () => import('./motion/motion-page'), 'MotionPage'),
         ],
       },
-      { path: 'themes', redirectTo: 'create' },
-      { path: 'components', pathMatch: 'full', redirectTo: 'docs/components' },
-      { path: 'components/:name', redirectTo: 'docs/components/:name' },
-      { path: '**', redirectTo: '' },
+      redirect('themes', 'create'),
+      redirect('components', 'docs/components', 'full'),
+      redirect('components/:name', 'docs/components/:name'),
+      redirect('**', ''),
     ],
   },
 ];

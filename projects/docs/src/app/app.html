@@ -1,9 +1,8 @@
 <!-- Applies the color scheme to <html>. Not a wrapper: typeset skips everything inside a [data-slot]. -->
 <div uiPreferences [preferences]="[colorScheme]"></div>
 <router-outlet />
-@if (lazyFailed()) {
-  <div role="alert" aria-label="Loading failed" class="fixed inset-x-0 bottom-0 z-50 border-t bg-background p-3 text-center text-sm">
-    This page did not load.
-    <button t0Button (action)="tab.reload()">Reload</button>
-  </div>
-}
+<!-- Hidden and not @if: an embedded view costs the initial script more, and showing a hidden alert announces it too. -->
+<div role="alert" aria-label="Loading failed" class="fixed inset-x-0 bottom-0 z-50 border-t bg-background p-3 text-center" [hidden]="!tab.failed()">
+  This page did not load.
+  <button t0Button (action)="tab.reload()">Reload</button>
+</div>
