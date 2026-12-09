@@ -91,25 +91,27 @@ const barChart: ChartFactory = (element) =>
       label="Desktop and mobile users per month, January to June, bar chart"
       class="min-h-[200px] w-full"
     >
-      <table class="sr-only">
-        <caption>Desktop and mobile users per month, January to June</caption>
-        <thead>
-          <tr>
-            <th scope="col">Month</th>
-            <th scope="col">Desktop</th>
-            <th scope="col">Mobile</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of data; track row.month) {
+      <div class="sr-only">
+        <table>
+          <caption>Desktop and mobile users per month, January to June</caption>
+          <thead>
             <tr>
-              <th scope="row">{{ row.month }}</th>
-              <td>{{ row.desktop }}</td>
-              <td>{{ row.mobile }}</td>
+              <th scope="col">Month</th>
+              <th scope="col">Desktop</th>
+              <th scope="col">Mobile</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (row of data; track row.month) {
+              <tr>
+                <th scope="row">{{ row.month }}</th>
+                <td>{{ row.desktop }}</td>
+                <td>{{ row.mobile }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
   `,
 })

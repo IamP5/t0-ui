@@ -108,25 +108,27 @@ const payload = (row?: Row): ChartPayloadItem[] =>
       class="min-h-[200px] w-full"
     >
       <div t0ChartLegendContent [payload]="legend"></div>
-      <table class="sr-only">
-        <caption>{{ t().caption }}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{{ t().month }}</th>
-            <th scope="col">{{ t().desktop }}</th>
-            <th scope="col">{{ t().mobile }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of data; track row.month) {
+      <div class="sr-only">
+        <table>
+          <caption>{{ t().caption }}</caption>
+          <thead>
             <tr>
-              <th scope="row">{{ t()[row.month] }}</th>
-              <td>{{ row.desktop }}</td>
-              <td>{{ row.mobile }}</td>
+              <th scope="col">{{ t().month }}</th>
+              <th scope="col">{{ t().desktop }}</th>
+              <th scope="col">{{ t().mobile }}</th>
             </tr>
-          }
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            @for (row of data; track row.month) {
+              <tr>
+                <th scope="row">{{ t()[row.month] }}</th>
+                <td>{{ row.desktop }}</td>
+                <td>{{ row.mobile }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
   `,
 })
