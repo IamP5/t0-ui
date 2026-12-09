@@ -75,25 +75,27 @@ const chart: ChartFactory = (element, context) =>
           label="Savings goal, $24,000 saved of $30,000, donut chart"
           class="mx-auto aspect-square max-h-[220px] [--vis-donut-central-label-font-size:1.5rem] [--vis-donut-central-label-font-weight:700] [--vis-donut-central-sub-label-font-size:0.75rem]"
         >
-          <table class="sr-only">
-            <caption>
-              Savings goal of $30,000
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Share</th>
-                <th scope="col">Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of data; track row.name) {
+          <div class="sr-only">
+            <table>
+              <caption>
+                Savings goal of $30,000
+              </caption>
+              <thead>
                 <tr>
-                  <th scope="row">{{ config[row.name].label }}</th>
-                  <td>{{ row.value }}</td>
+                  <th scope="col">Share</th>
+                  <th scope="col">Amount</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (row of data; track row.name) {
+                  <tr>
+                    <th scope="row">{{ config[row.name].label }}</th>
+                    <td>{{ row.value }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
       <div t0CardFooter class="flex-col gap-0">

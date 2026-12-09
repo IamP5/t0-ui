@@ -136,25 +136,27 @@ const chart: ChartFactory = (element, context) =>
           class="mx-auto aspect-square max-h-[190px] [--vis-donut-central-label-font-size:1.5rem] [--vis-donut-central-label-font-weight:700] [--vis-donut-central-sub-label-font-size:0.75rem]"
         >
           <div t0ChartLegendContent [payload]="legend" nameKey="browser" class="translate-y-2"></div>
-          <table class="sr-only">
-            <caption>
-              Visitors by browser, January to June 2026
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Browser</th>
-                <th scope="col">Visitors</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of data; track row.browser) {
+          <div class="sr-only">
+            <table>
+              <caption>
+                Visitors by browser, January to June 2026
+              </caption>
+              <thead>
                 <tr>
-                  <th scope="row">{{ config[row.browser].label }}</th>
-                  <td>{{ row.visitors }}</td>
+                  <th scope="col">Browser</th>
+                  <th scope="col">Visitors</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (row of data; track row.browser) {
+                  <tr>
+                    <th scope="row">{{ config[row.browser].label }}</th>
+                    <td>{{ row.visitors }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
       <div t0CardFooter class="flex-col items-stretch gap-2">

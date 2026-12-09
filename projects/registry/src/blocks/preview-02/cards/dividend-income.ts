@@ -165,23 +165,25 @@ const miniChart =
                 [label]="holding.name + ' dividend per quarter, Q1 to Q4, bar chart'"
                 class="hidden h-8 w-24 md:block"
               >
-                <table class="sr-only">
-                  <caption>{{ holding.name }} dividend per quarter, Q1 to Q4</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Quarter</th>
-                      <th scope="col">Dividend</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (row of holding.data; track row.q) {
+                <div class="sr-only">
+                  <table>
+                    <caption>{{ holding.name }} dividend per quarter, Q1 to Q4</caption>
+                    <thead>
                       <tr>
-                        <th scope="row">{{ row.q }}</th>
-                        <td>{{ row.value }}</td>
+                        <th scope="col">Quarter</th>
+                        <th scope="col">Dividend</th>
                       </tr>
-                    }
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      @for (row of holding.data; track row.q) {
+                        <tr>
+                          <th scope="row">{{ row.q }}</th>
+                          <td>{{ row.value }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
               </div>
               <span class="hidden text-sm font-semibold tabular-nums md:block">{{ holding.amount }}</span>
             </div>

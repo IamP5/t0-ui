@@ -126,25 +126,27 @@ const chart: ChartFactory = (element, context) =>
             label="Card activity per month, Jan to Dec, bar chart"
             class="h-20 w-full [--vis-axis-tick-label-font-size:10px]"
           >
-            <table class="sr-only">
-              <caption>
-                Card activity per month, Jan to Dec
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Month</th>
-                  <th scope="col">Activity</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (row of data; track row.month) {
+            <div class="sr-only">
+              <table>
+                <caption>
+                  Card activity per month, Jan to Dec
+                </caption>
+                <thead>
                   <tr>
-                    <th scope="row">{{ row.month }}</th>
-                    <td>{{ row.amount }}</td>
+                    <th scope="col">Month</th>
+                    <th scope="col">Activity</th>
                   </tr>
-                }
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  @for (row of data; track row.month) {
+                    <tr>
+                      <th scope="row">{{ row.month }}</th>
+                      <td>{{ row.amount }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>

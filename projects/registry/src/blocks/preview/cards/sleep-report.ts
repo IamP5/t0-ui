@@ -108,29 +108,31 @@ const chart: ChartFactory = (element) =>
           label="Minutes of deep, light and REM sleep per hour, 10pm to 6am, stacked bar chart"
           class="h-32 w-full"
         >
-          <table class="sr-only">
-            <caption>
-              Minutes of deep, light and REM sleep per hour, 10pm to 6am
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Hour</th>
-                <th scope="col">Deep</th>
-                <th scope="col">Light</th>
-                <th scope="col">REM</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of data; track row.hour) {
+          <div class="sr-only">
+            <table>
+              <caption>
+                Minutes of deep, light and REM sleep per hour, 10pm to 6am
+              </caption>
+              <thead>
                 <tr>
-                  <th scope="row">{{ row.hour }}</th>
-                  <td>{{ row.deep }}</td>
-                  <td>{{ row.light }}</td>
-                  <td>{{ row.rem }}</td>
+                  <th scope="col">Hour</th>
+                  <th scope="col">Deep</th>
+                  <th scope="col">Light</th>
+                  <th scope="col">REM</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (row of data; track row.hour) {
+                  <tr>
+                    <th scope="row">{{ row.hour }}</th>
+                    <td>{{ row.deep }}</td>
+                    <td>{{ row.light }}</td>
+                    <td>{{ row.rem }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
         <div class="grid grid-cols-4 gap-2">
           @for (s of stats; track s.label) {

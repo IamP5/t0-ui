@@ -398,29 +398,31 @@ const switches = [
                 [verticalAlign]="kind.legendAlign"
                 class="flex-wrap gap-x-4 gap-y-1"
               ></div>
-              <table class="sr-only">
-                <caption>{{ kind.label }}</caption>
-                <thead>
-                  <tr>
-                    @for (column of kind.columns; track column) {
-                      <th scope="col">{{ column }}</th>
-                    }
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (row of kind.rows; track row[0]) {
+              <div class="sr-only">
+                <table>
+                  <caption>{{ kind.label }}</caption>
+                  <thead>
                     <tr>
-                      @for (cell of row; track $index) {
-                        @if ($first) {
-                          <th scope="row">{{ cell }}</th>
-                        } @else {
-                          <td>{{ cell }}</td>
-                        }
+                      @for (column of kind.columns; track column) {
+                        <th scope="col">{{ column }}</th>
                       }
                     </tr>
-                  }
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    @for (row of kind.rows; track row[0]) {
+                      <tr>
+                        @for (cell of row; track $index) {
+                          @if ($first) {
+                            <th scope="row">{{ cell }}</th>
+                          } @else {
+                            <td>{{ cell }}</td>
+                          }
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -440,23 +442,25 @@ const switches = [
             label="Desktop visitors, January to June, small bar chart"
             class="block h-8 w-24"
           >
-            <table class="sr-only">
-              <caption>Desktop visitors, January to June</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Month</th>
-                  <th scope="col">Desktop</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (row of months; track row.month) {
+            <div class="sr-only">
+              <table>
+                <caption>Desktop visitors, January to June</caption>
+                <thead>
                   <tr>
-                    <th scope="row">{{ row.month }}</th>
-                    <td>{{ row.desktop }}</td>
+                    <th scope="col">Month</th>
+                    <th scope="col">Desktop</th>
                   </tr>
-                }
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  @for (row of months; track row.month) {
+                    <tr>
+                      <th scope="row">{{ row.month }}</th>
+                      <td>{{ row.desktop }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -477,23 +481,25 @@ const switches = [
           label="Desktop visitors, January to June, area chart"
           class="aspect-[1/0.35]"
         >
-          <table class="sr-only">
-            <caption>Desktop visitors, January to June, as an area</caption>
-            <thead>
-              <tr>
-                <th scope="col">Month</th>
-                <th scope="col">Desktop</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of months; track row.month) {
+          <div class="sr-only">
+            <table>
+              <caption>Desktop visitors, January to June, as an area</caption>
+              <thead>
                 <tr>
-                  <th scope="row">{{ row.month }}</th>
-                  <td>{{ row.desktop }}</td>
+                  <th scope="col">Month</th>
+                  <th scope="col">Desktop</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (row of months; track row.month) {
+                  <tr>
+                    <th scope="row">{{ row.month }}</th>
+                    <td>{{ row.desktop }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 

@@ -102,27 +102,29 @@ const payload = (row?: Row): ChartPayloadItem[] =>
           class="max-h-[180px] w-full [--vis-axis-grid-line-dasharray:3_3]"
         >
           <div t0ChartLegendContent [payload]="legend"></div>
-          <table class="sr-only">
-            <caption>
-              Desktop and mobile traffic per month, January to June
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Month</th>
-                <th scope="col">Desktop</th>
-                <th scope="col">Mobile</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of data; track row.month) {
+          <div class="sr-only">
+            <table>
+              <caption>
+                Desktop and mobile traffic per month, January to June
+              </caption>
+              <thead>
                 <tr>
-                  <th scope="row">{{ row.month }}</th>
-                  <td>{{ row.desktop }}</td>
-                  <td>{{ row.mobile }}</td>
+                  <th scope="col">Month</th>
+                  <th scope="col">Desktop</th>
+                  <th scope="col">Mobile</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (row of data; track row.month) {
+                  <tr>
+                    <th scope="row">{{ row.month }}</th>
+                    <td>{{ row.desktop }}</td>
+                    <td>{{ row.mobile }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
         <div class="grid w-full grid-cols-3 divide-x divide-border/60">
           <div class="px-2 text-center">

@@ -139,25 +139,27 @@ const svgDefs = `
           [label]="ticker() + ' price per month, January to June, area chart'"
           class="h-[200px] w-full [--vis-axis-grid-line-dasharray:3_3]"
         >
-          <table class="sr-only">
-            <caption>
-              {{ ticker() }} price per month, January to June
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Month</th>
-                <th scope="col">Price</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of data(); track row.month) {
+          <div class="sr-only">
+            <table>
+              <caption>
+                {{ ticker() }} price per month, January to June
+              </caption>
+              <thead>
                 <tr>
-                  <th scope="row">{{ row.month }}</th>
-                  <td>{{ row.price }}</td>
+                  <th scope="col">Month</th>
+                  <th scope="col">Price</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (row of data(); track row.month) {
+                  <tr>
+                    <th scope="row">{{ row.month }}</th>
+                    <td>{{ row.price }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

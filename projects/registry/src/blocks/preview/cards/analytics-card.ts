@@ -96,25 +96,27 @@ const chart: ChartFactory = (element, context) =>
         label="Visitors per month, January to June, area chart"
         class="aspect-[1/0.35]"
       >
-        <table class="sr-only">
-          <caption>
-            Visitors per month, January to June
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Month</th>
-              <th scope="col">Visitors</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of data; track row.month) {
+        <div class="sr-only">
+          <table>
+            <caption>
+              Visitors per month, January to June
+            </caption>
+            <thead>
               <tr>
-                <th scope="row">{{ row.month }}</th>
-                <td>{{ row.visitors }}</td>
+                <th scope="col">Month</th>
+                <th scope="col">Visitors</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @for (row of data; track row.month) {
+                <tr>
+                  <th scope="row">{{ row.month }}</th>
+                  <td>{{ row.visitors }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   `,

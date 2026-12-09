@@ -77,25 +77,27 @@ const yTicks = chartTicks(0, Math.max(...chartData.map((row) => row.amount)));
           label="Contributions per month, Dec to May, bar chart"
           class="h-[200px] w-full"
         >
-          <table class="sr-only">
-            <caption>
-              Contributions per month, Dec to May
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Month</th>
-                <th scope="col">Contribution</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of data; track row.month) {
+          <div class="sr-only">
+            <table>
+              <caption>
+                Contributions per month, Dec to May
+              </caption>
+              <thead>
                 <tr>
-                  <th scope="row">{{ row.month }}</th>
-                  <td>{{ row.amount }}</td>
+                  <th scope="col">Month</th>
+                  <th scope="col">Contribution</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (row of data; track row.month) {
+                  <tr>
+                    <th scope="row">{{ row.month }}</th>
+                    <td>{{ row.amount }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
       <div t0CardContent>
