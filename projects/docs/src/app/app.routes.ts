@@ -1,13 +1,20 @@
 import type { CanMatchFn, ResolveFn, Routes } from '@angular/router';
+import { lazy } from './shell/lazy';
 import { PageContainer } from './site/page-container';
 import { SiteLayout } from './site/site-layout';
 
 const title = (page: string) => `${page} · t0-ui`;
 
-const previewPage = () => import('./pages/preview/preview-page').then((m) => m.PreviewPage);
+/** A route's component: the export `name` of a file that loads through lazy(). Shorter in the initial script than a `.then` per route. */
+const page =
+  <M, K extends keyof M>(load: () => Promise<M>, name: K) =>
+  () =>
+    lazy(() => load().then((module) => module[name]));
+
+const previewPage = page(() => import('./pages/preview/preview-page'), 'PreviewPage');
 
 // The docs content loads with the docs, never with the shell, so every use of it is a dynamic import.
-const docsContent = () => import('./docs/content');
+const docsContent = () => lazy(() => import('./docs/content'));
 const docTitle: ResolveFn<string> = async (route) => {
   const { docSlug, findDocLink } = await docsContent();
   // Every segment under /docs, whichever child route matched.
@@ -20,8 +27,8 @@ const docTitle: ResolveFn<string> = async (route) => {
 const drawnByExamplePage: CanMatchFn = async (_route, segments) => {
   const name = segments[0]?.path ?? '';
   const slug = `components/${name}`;
-  const [{ componentNames }, { findDocLink, loadDocPage }] = await Promise.all([import('./examples'), docsContent()]);
-  if (await loadDocPage(slug)) return false;
+  const [{ componentNames }, { findDocLink, loadDocPage }] = await Promise.all([lazy(() => import('./examples')), docsContent()]);
+  if (await lazy(() => loadDocPage(slug))) return false;
   return (componentNames as readonly string[]).includes(name) || findDocLink(slug) === undefined;
 };
 
@@ -37,11 +44,11 @@ export const routes: Routes = [
         path: '',
         pathMatch: 'full',
         title: 't0-ui',
-        loadComponent: () => import('./pages/home-page').then((m) => m.HomePage),
+        loadComponent: page(() => import('./pages/home-page'), 'HomePage'),
       },
       {
         path: 'docs',
-        loadComponent: () => import('./docs/layout/docs-layout').then((m) => m.DocsLayout),
+        loadComponent: page(() => import('./docs/layout/docs-layout'), 'DocsLayout'),
         resolve: { tree: () => docsContent().then((m) => m.docsTree) },
         children: [
           {
@@ -49,49 +56,49 @@ export const routes: Routes = [
             path: 'components',
             // /docs/components itself is a written page, so it goes on to the docs page route below.
             canMatch: [(_route, segments) => segments.length > 1],
-            loadComponent: () => import('./docs/layout/docs-frame').then((m) => m.DocsOutletFrame),
+            loadComponent: page(() => import('./docs/layout/docs-frame'), 'DocsOutletFrame'),
             children: [
               {
                 path: ':name',
                 canMatch: [drawnByExamplePage],
                 title: docTitle,
-                loadComponent: () => import('./examples/example-page').then((m) => m.ExamplePage),
+                loadComponent: page(() => import('./examples/example-page'), 'ExamplePage'),
               },
             ],
           },
-          { path: '**', title: docTitle, loadComponent: () => import('./docs/layout/docs-page').then((m) => m.DocsPage) },
+          { path: '**', title: docTitle, loadComponent: page(() => import('./docs/layout/docs-page'), 'DocsPage') },
         ],
       },
       {
         path: 'blocks',
         title: title('Blocks'),
-        loadComponent: () => import('./pages/blocks/blocks-page').then((m) => m.BlocksPage),
+        loadComponent: page(() => import('./pages/blocks/blocks-page'), 'BlocksPage'),
       },
       { path: 'charts', pathMatch: 'full', redirectTo: 'charts/area' },
       {
         path: 'charts/:type',
         title: title('Charts'),
-        loadComponent: () => import('./pages/charts/charts-page').then((m) => m.ChartsPage),
+        loadComponent: page(() => import('./pages/charts/charts-page'), 'ChartsPage'),
       },
       {
         path: 'colors',
         title: title('Colors'),
-        loadComponent: () => import('./pages/colors/colors-page').then((m) => m.ColorsPage),
+        loadComponent: page(() => import('./pages/colors/colors-page'), 'ColorsPage'),
       },
       {
         path: 'examples/:name',
         title: title('Examples'),
-        loadComponent: () => import('./pages/examples/examples-page').then((m) => m.ExamplesPage),
+        loadComponent: page(() => import('./pages/examples/examples-page'), 'ExamplesPage'),
       },
       {
         path: 'typeset',
         title: title('Typeset'),
-        loadComponent: () => import('./typeset/typeset-page').then((m) => m.TypesetPage),
+        loadComponent: page(() => import('./typeset/typeset-page'), 'TypesetPage'),
       },
       {
         path: 'sink',
         title: title('Kitchen Sink'),
-        loadComponent: () => import('./pages/sink/sink-page').then((m) => m.SinkPage),
+        loadComponent: page(() => import('./pages/sink/sink-page'), 'SinkPage'),
       },
       {
         path: '',
@@ -100,12 +107,12 @@ export const routes: Routes = [
           {
             path: 'create',
             title: title('Create a theme'),
-            loadComponent: () => import('./create/create-page').then((m) => m.CreatePage),
+            loadComponent: page(() => import('./create/create-page'), 'CreatePage'),
           },
           {
             path: 'motion',
             title: title('Motion'),
-            loadComponent: () => import('./motion/motion-page').then((m) => m.MotionPage),
+            loadComponent: page(() => import('./motion/motion-page'), 'MotionPage'),
           },
         ],
       },

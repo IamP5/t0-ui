@@ -34,6 +34,7 @@ import {
 import { Tabs, TabsList, TabsTab } from '@/components/ui/tabs/tabs';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group/toggle-group';
 import { Highlighter } from '@/lib/highlighter';
+import { lazy } from '../../shell/lazy';
 import { cn } from '@/lib/utils';
 import { CodeLines } from '../../docs/code/code-lines';
 import { languageIcon } from '../../docs/code/language-icon';
@@ -364,7 +365,7 @@ export class BlockViewer {
   });
   protected readonly files = resource({
     params: () => (this.#wantsFiles() ? this.block().name : undefined),
-    loader: ({ params: name }) => loadBlockFiles(name),
+    loader: ({ params: name }) => lazy(() => loadBlockFiles(name)),
   });
   protected readonly tree = computed(() => fileTree((this.files.value() ?? []).map((file) => file.target)));
   protected readonly activeTarget = linkedSignal(() => entryTarget(this.block().name));
@@ -375,7 +376,7 @@ export class BlockViewer {
   readonly #highlighted = resource({
     params: () => this.file(),
     loader: async ({ params: file }) =>
-      highlightedCode(file.text, await this.#highlighter.highlight(file.text, 'typescript').catch(() => null)),
+      highlightedCode(file.text, await lazy(() => this.#highlighter.highlight(file.text, 'typescript')).catch(() => null)),
   });
   protected readonly code = computed(() => this.#highlighted.value() ?? highlightedCode(this.file()?.text ?? '', null));
 

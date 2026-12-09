@@ -1,5 +1,6 @@
 import { NgComponentOutlet } from '@angular/common';
 import { Component, computed, input, resource } from '@angular/core';
+import { lazy } from '../../shell/lazy';
 import { findView } from './views';
 
 // Draws one block or example by its registry name, and loads its code when it is first drawn.
@@ -28,6 +29,6 @@ export class ViewOutlet {
   protected readonly view = computed(() => findView(this.name()));
   protected readonly component = resource({
     params: () => this.view(),
-    loader: ({ params }) => params.load(),
+    loader: ({ params }) => lazy(() => params.load()),
   });
 }

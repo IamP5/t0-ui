@@ -1,5 +1,6 @@
 import { Component, DestroyRef, ElementRef, ViewContainerRef, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { Button } from '@/components/ui/button/button';
+import { lazy } from '../../shell/lazy';
 
 const isTyping = (target: EventTarget | null) =>
   (target instanceof HTMLElement && target.isContentEditable) ||
@@ -53,7 +54,7 @@ export class CommandMenu {
 
   private load(): Promise<void> {
     if (this.destroyed) return Promise.resolve();
-    return (this.loading ??= import('./command-menu-dialog').then(({ CommandMenuDialog }) => {
+    return (this.loading ??= lazy(() => import('./command-menu-dialog')).then(({ CommandMenuDialog }) => {
       if (this.destroyed) return;
       const dialog = this.outlet().createComponent(CommandMenuDialog);
       dialog.setInput('open', this.open);

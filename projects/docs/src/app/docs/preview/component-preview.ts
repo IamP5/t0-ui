@@ -1,6 +1,8 @@
 import { NgComponentOutlet } from '@angular/common';
 import { Component, Directive, booleanAttribute, computed, inject, input, resource } from '@angular/core';
 import type { ClassValue } from 'clsx';
+import { Button } from '@/components/ui/button/button';
+import { lazy, tab } from '../../shell/lazy';
 import { ComponentPreviewTabs, type PreviewAlign } from './component-preview-tabs';
 import type { Direction } from './language';
 
@@ -13,18 +15,21 @@ export class ExampleLoader {
 
   readonly #example = resource({
     params: () => this.name(),
-    loader: async ({ params: name }) => {
-      const example = (await import('../../examples')).findExample(name);
-      if (!example) return null;
-      const [component, code] = await Promise.all([example.component(), example.source()]);
-      return { component, code };
-    },
+    loader: ({ params: name }) =>
+      lazy(async () => {
+        const example = (await import('../../examples')).findExample(name);
+        if (!example) return null;
+        const [component, code] = await Promise.all([example.component(), example.source()]);
+        return { component, code };
+      }),
   });
 
   /** The example once it has loaded. */
   readonly found = computed(() => (this.#example.hasValue() ? (this.#example.value() ?? undefined) : undefined));
   /** True once the index has loaded and holds no example of this name. */
   readonly missing = computed(() => this.#example.hasValue() && this.#example.value() === null);
+  /** True when the files of the example did not load. */
+  readonly failed = computed(() => this.#example.error() !== undefined);
 }
 
 /** What upstream's ComponentPreview draws for a name its registry does not hold. */
@@ -41,11 +46,25 @@ export class ExampleMissing {
   readonly name = input.required<string>({ alias: 'docsExampleMissing' });
 }
 
+/** What a preview draws when its files did not load, after lazy() has reloaded the tab once. */
+@Component({
+  selector: 'p[docsExampleFailed]',
+  imports: [Button],
+  host: { role: 'alert', 'aria-label': 'Loading failed', class: 'mt-6 flex items-center gap-3 text-sm text-muted-foreground' },
+  template: `
+    This preview did not load.
+    <button t0Button variant="outline" size="sm" (action)="tab.reload()">Reload</button>
+  `,
+})
+export class ExampleFailed {
+  protected readonly tab = tab;
+}
+
 // Upstream's ComponentPreview, for a page that writes its own template: the example in the preview
 // frame with its source. A docs page draws the same frame from a `::preview` node, in doc-nodes.ts.
 @Component({
   selector: 'docs-component-preview',
-  imports: [ComponentPreviewTabs, ExampleMissing, NgComponentOutlet],
+  imports: [ComponentPreviewTabs, ExampleFailed, ExampleMissing, NgComponentOutlet],
   hostDirectives: [{ directive: ExampleLoader, inputs: ['docsExample: name'] }],
   host: { class: 'contents' },
   template: `
@@ -63,6 +82,8 @@ export class ExampleMissing {
       </div>
     } @else if (example.missing()) {
       <p [docsExampleMissing]="example.name()"></p>
+    } @else if (example.failed()) {
+      <p docsExampleFailed></p>
     }
   `,
 })

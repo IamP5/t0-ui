@@ -7,6 +7,7 @@ import { PlainCode } from '../docs/code/plain-code';
 import { DocsTitleBlock } from '../docs/layout/docs-title-block';
 import { ComponentPreview } from '../docs/preview/component-preview';
 import { ComponentPreviewTabs } from '../docs/preview/component-preview-tabs';
+import { lazy } from '../shell/lazy';
 import { componentNames, findExample } from './index';
 
 // A component's page until its docs page is written: the demo in the preview frame, the install
@@ -59,6 +60,6 @@ export class ExamplePage {
   protected readonly install = computed(() => `npx shadcn@4.24.1 add @t0/${this.name()}`);
   protected readonly lab = resource({
     params: () => this.example()?.lab,
-    loader: ({ params }) => params(),
+    loader: ({ params }) => lazy(params),
   });
 }

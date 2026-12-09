@@ -3,9 +3,11 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { fireEvent, render, screen, within } from '@testing-library/angular';
 import { createAgent } from '@ui-sdk/angular/agent';
+import { vi } from 'vitest';
 import { App } from './app';
 import { routes } from './app.routes';
 import { colorScheme } from './shell/color-scheme';
+import { lazyFailed, tab } from './shell/lazy';
 import { scaled } from '../../../registry/testing/timeouts';
 
 // Each navigation pays for a lazy import, which is slow when other suites run beside this one.
@@ -83,6 +85,25 @@ describe('App shell', () => {
     expect(within(header).getByRole('button', { name: 'Toggle Menu Menu' })).toBeTruthy();
     expect(within(header).getByRole('link', { name: 'GitHub' }).getAttribute('href')).toContain('github.com');
     expect(within(header).getByRole('link', { name: 'New' }).getAttribute('href')).toBe('/create');
+  });
+
+  it('says that the page did not load, with a button that reloads the tab, once a lazy file is still missing after the reload', async () => {
+    const reload = vi.fn<() => void>();
+    const real = tab.reload;
+    tab.reload = reload;
+    try {
+      const view = await open();
+      expect(screen.queryByRole('alert', { name: 'Loading failed' })).toBeNull();
+      lazyFailed.set(true);
+      view.detectChanges();
+      const alert = screen.getByRole('alert', { name: 'Loading failed' });
+      expect(alert.textContent?.replace(/\s+/g, ' ').trim()).toBe('This page did not load. Reload');
+      fireEvent.click(within(alert).getByRole('button', { name: 'Reload' }));
+      expect(reload).toHaveBeenCalledTimes(1);
+    } finally {
+      tab.reload = real;
+      lazyFailed.set(false);
+    }
   });
 
   it('switches the theme and the browser chrome color from the mode switch', async () => {
