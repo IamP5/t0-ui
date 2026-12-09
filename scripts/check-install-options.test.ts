@@ -12,8 +12,8 @@ describe('the options of the install check', () => {
   });
 
   it('installs from the origin --url names, without a trailing slash', () => {
-    expect(parseOptions(['--url', 'https://t0-ui.vercel.app'])).toEqual({ registryUrl: 'https://t0-ui.vercel.app' });
-    expect(parseOptions(['--url', 'https://t0-ui.vercel.app/'])).toEqual({ registryUrl: 'https://t0-ui.vercel.app' });
+    expect(parseOptions(['--url', 'https://t0.example'])).toEqual({ registryUrl: 'https://t0.example' });
+    expect(parseOptions(['--url', 'https://t0.example/'])).toEqual({ registryUrl: 'https://t0.example' });
     expect(parseOptions(['--url', 'http://127.0.0.1:6260'])).toEqual({ registryUrl: 'http://127.0.0.1:6260' });
   });
 
