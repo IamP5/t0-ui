@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
 import type { CarouselPageChange } from '@ui-sdk/angular/carousel';
 import { Carousel, CarouselItem, CarouselNext, CarouselPrevious, CarouselViewport, createCarouselController } from './carousel';
+import { scaled } from '../../../testing/timeouts';
 
 // `more` and `closed` summarize components the snapshot left out; they are not controls.
 const summaries = ['more', 'closed'];
@@ -130,7 +131,7 @@ describe('Carousel', () => {
     await user.click(next());
     await waitFor(
       () => expect(screen.getAllByRole('group').map((slide) => slide.textContent?.trim())).toEqual(['Two']),
-      { timeout: 5_000 },
+      { timeout: scaled(5_000) },
     );
     expect(screen.getByText('One')).toHaveAttribute('inert');
   });

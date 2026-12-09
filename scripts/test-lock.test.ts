@@ -1,9 +1,10 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { maxWorkers } from './test-lock';
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'test-lock.ts');
 const LOCKED = [process.execPath, '--import', 'tsx', SCRIPT];
@@ -31,7 +32,7 @@ interface Finished {
 }
 
 /** Starts `command` under the lock of this test, with no lock inherited from the run of this suite. */
-function locked(command: readonly string[], env: Readonly<Record<string, string>> = {}): { child: ChildProcess; done: Promise<Finished> } {
+function locked(command: readonly string[], env: Readonly<Record<string, string | undefined>> = {}): { child: ChildProcess; done: Promise<Finished> } {
   const { T0_TEST_LOCK: _inherited, ...rest } = process.env;
   const child = spawn(LOCKED[0]!, [...LOCKED.slice(1), ...command], {
     env: { ...rest, T0_TEST_LOCK_DIR: lock, T0_TEST_LOCK_WAIT_S: '90', ...env },
@@ -113,5 +114,22 @@ describe('the test lock', () => {
     expect(run.err).toContain('Nothing was run.');
     expect(lines()).toEqual([]);
     expect(existsSync(lock)).toBe(true);
+  });
+
+  it('gives the command one vitest worker per core but one, at most 8, unless it names its own', { timeout: TIMEOUT }, async () => {
+    const workers = ['sh', '-c', `echo "$VITEST_MAX_WORKERS" >> "${log}"`];
+    expect((await locked(workers, { VITEST_MAX_WORKERS: undefined }).done).code).toBe(0);
+    expect((await locked(workers, { VITEST_MAX_WORKERS: '2' }).done).code).toBe(0);
+    expect(lines()).toEqual([String(maxWorkers(availableParallelism())), '2']);
+  });
+});
+
+describe('the workers of a run under the lock', () => {
+  it('are one per core but one, as vitest gives, so the 4 cores of a GitHub runner get 3', () => {
+    expect([1, 2, 4, 8].map(maxWorkers)).toEqual([1, 1, 3, 7]);
+  });
+
+  it('are at most 8, the performance cores of the Mac that other agents share', () => {
+    expect([9, 12, 32].map(maxWorkers)).toEqual([8, 8, 8]);
   });
 });

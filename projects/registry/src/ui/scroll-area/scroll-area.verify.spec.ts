@@ -19,6 +19,7 @@ import { attrs, forkPart, swap, withHost, withTemplate, withoutInput } from '../
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import { ScrollArea, ScrollAreaScrollbar } from './scroll-area';
+import { scaled } from '../../../testing/timeouts';
 
 const imports = [ScrollArea, ScrollAreaScrollbar, ScrollAreaPrimitive, ScrollAreaContentPrimitive, ScrollAreaViewportPrimitive];
 
@@ -195,7 +196,7 @@ describe('ScrollArea rules', () => {
 
   it('K3: the ScrollArea holds its contract for every combination of inputs', async ({ task }) => {
     holds(task, await checkArea(imports));
-  }, 30_000);
+  }, scaled(30_000));
 
   it('K3: the ScrollAreaScrollbar holds its contract for every combination of inputs', async ({ task }) => {
     holds(task, await checkBar(imports));
@@ -204,12 +205,12 @@ describe('ScrollArea rules', () => {
   it('catches a broken type input: a ScrollArea that does not forward `type` to the ui-sdk ScrollArea', async ({ task }) => {
     const Broken = forkPart(ScrollArea, withoutInput(ScrollAreaPrimitive, 'type'));
     catches(task, await checkArea(swap(imports, ScrollArea, Broken)), /\[type=auto, .*data-visible is null, expected ""/);
-  }, 30_000);
+  }, scaled(30_000));
 
   it('catches a broken stickToEnd input: a ScrollArea that does not forward `stickToEnd`', async ({ task }) => {
     const Broken = forkPart(ScrollArea, withoutInput(ScrollAreaPrimitive, 'stickToEnd'));
     catches(task, await checkArea(swap(imports, ScrollArea, Broken)), /stickToEnd=true, .*data-sticking is null, expected ""/);
-  }, 30_000);
+  }, scaled(30_000));
 
   it('catches a broken label: a ScrollArea that does not name its viewport', async ({ task }) => {
     const Broken = forkPart(
@@ -217,7 +218,7 @@ describe('ScrollArea rules', () => {
       withTemplate((template) => template.replace(`[attr.aria-label]="label() || null"`, '')),
     );
     catches(task, await checkArea(swap(imports, ScrollArea, Broken)), /label=Tags, .*does not have the role region/);
-  }, 30_000);
+  }, scaled(30_000));
 
   it('catches a broken viewport: a ScrollArea that projects its content beside the viewport', async ({ task }) => {
     const Broken = forkPart(
@@ -229,12 +230,12 @@ describe('ScrollArea rules', () => {
       ),
     );
     catches(task, await checkArea(swap(imports, ScrollArea, Broken)), /the projected content .*0 elements match/);
-  }, 30_000);
+  }, scaled(30_000));
 
   it('catches a broken class binding: a ScrollArea that does not bind its classes to the host', async ({ task }) => {
     const Broken = forkPart(ScrollArea, withHost('[class]', undefined));
     catches(task, await checkArea(swap(imports, ScrollArea, Broken)), /ScrollArea \[.*lacks the class relative/);
-  }, 30_000);
+  }, scaled(30_000));
 
   it('catches a broken orientation input: a ScrollAreaScrollbar that does not forward `orientation`', async ({ task }) => {
     const Broken = forkPart(ScrollAreaScrollbar, withoutInput(ScrollAreaScrollbarPrimitive, 'orientation'));

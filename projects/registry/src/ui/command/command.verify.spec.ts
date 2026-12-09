@@ -38,6 +38,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from './command';
+import { scaled } from '../../../testing/timeouts';
 
 const imports = [
   Command,
@@ -250,7 +251,7 @@ const dialogParts = ({ title, description, showCloseButton = false, userClass }:
   { part: 'Command in the dialog', selector: `${CONTENT} > [data-slot="command"]`, slot: 'command' },
 ];
 
-describe('Command rules: K3', { timeout: 120_000 }, () => {
+describe('Command rules: K3', { timeout: scaled(120_000) }, () => {
   it('K3: the list parts hold their contract for every combination of inputs', async ({ task }) => {
     holds(task, await checkVariants({ component: 'command', axes: listAxes, imports, template: listTemplate, parts: listParts }));
   });
@@ -457,7 +458,7 @@ const exploration = (parts: readonly unknown[]) => ({
   invariants: [...invariants, fieldNamesTheHighlightedCommand, fieldControlsAShownList],
 });
 
-describe('Command rules: K4', { timeout: 120_000 }, () => {
+describe('Command rules: K4', { timeout: scaled(120_000) }, () => {
   it('K4: every reachable state agrees with the model and keeps the focus and ARIA invariants', async ({ task }) => {
     holds(task, await explore(exploration(imports)));
   });

@@ -30,10 +30,11 @@ import { attrs, forkPart, mount, swap, withHost, withTemplate } from '../../../t
 import { catches, holds } from '../../../testing/rule';
 import { checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import { OTPInput, OTPInputGroup, OTPInputSeparator, OTPInputSlot } from './input-otp';
+import { scaled } from '../../../testing/timeouts';
 
 // A K3 test renders up to 192 inputs, and the K4 test mounts its fixture several hundred times.
 // Beside other suites both pass the default five seconds, so they get more.
-const RULE_TIMEOUT_MS = 120_000;
+const RULE_TIMEOUT_MS = scaled(120_000);
 
 const imports = [OTPInput, OTPInputGroup, OTPInputSeparator, OTPInputSlot];
 

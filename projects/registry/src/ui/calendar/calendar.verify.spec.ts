@@ -41,10 +41,11 @@ import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import type { ButtonVariant } from '@/components/ui/button/button';
 import { Calendar, CalendarDay, CalendarGrid } from './calendar';
+import { scaled } from '../../../testing/timeouts';
 
 // A K3 test renders up to 192 calendars of 35 to 70 days, and a K4 test mounts its fixture
 // several hundred times. Beside other suites both pass the default five seconds, so they get more.
-const RULE_TIMEOUT_MS = 120_000;
+const RULE_TIMEOUT_MS = scaled(120_000);
 
 const TODAY = '2026-10-28';
 const FIXED = `today="${TODAY}" defaultMonth="2026-10"`;

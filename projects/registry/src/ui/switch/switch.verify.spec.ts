@@ -23,10 +23,11 @@ import { attrs, forkPart, mount, withHost, withoutInput, withTemplate } from '..
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import { Switch, type SwitchSize } from './switch';
+import { scaled } from '../../../testing/timeouts';
 
 // A K3 test renders 288 switches, and a K4 test mounts the form about 400 times and replays up to
 // four steps on each. Beside other suites both pass the default five seconds, so they get more.
-const RULE_TIMEOUT_MS = 60_000;
+const RULE_TIMEOUT_MS = scaled(60_000);
 
 // ---- K3 ----------------------------------------------------------------------------------
 

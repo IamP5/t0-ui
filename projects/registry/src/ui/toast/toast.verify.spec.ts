@@ -38,11 +38,12 @@ import {
   Toaster,
   createToaster,
 } from './toast';
+import { scaled } from '../../../testing/timeouts';
 
 // ---- K3 ----------------------------------------------------------------------------------
 
 // Both suites take seconds on a quiet machine. The K4 search passed 120 seconds at a load average of 40.
-const RULE_TIMEOUT_MS = 300_000;
+const RULE_TIMEOUT_MS = scaled(300_000);
 
 // A queue of its own for each render, with one toast that stays, so the first render shows it.
 @Directive({ selector: '[seed]', exportAs: 'seed' })

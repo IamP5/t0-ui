@@ -36,6 +36,7 @@ import {
   type CodeBlockSize,
   type CodeBlockVariant,
 } from './code-block';
+import { scaled } from '../../../testing/timeouts';
 
 const imports = [
   CodeBlock,
@@ -195,7 +196,7 @@ const copyParts = ({ variant = 'ghost', size = 'icon-xs', disabled, label, userC
   },
 ];
 
-describe('CodeBlock rules: K3', { timeout: 120_000 }, () => {
+describe('CodeBlock rules: K3', { timeout: scaled(120_000) }, () => {
   it('K3: the block holds its contract for every combination of variant, size and user class', async ({ task }) => {
     holds(task, await checkVariants({ component: 'code-block', axes: blockAxes, imports, template: blockTemplate, parts: blockParts }));
   });
@@ -319,7 +320,7 @@ const exploration = (parts: readonly unknown[]) => ({
   invariants: [...COMMON, theCopyButtonShowsWhatItSays],
 });
 
-describe('CodeBlock rules: K4', { timeout: 120_000 }, () => {
+describe('CodeBlock rules: K4', { timeout: scaled(120_000) }, () => {
   it('K4: every reachable state agrees with the model and keeps the focus and ARIA invariants', async ({ task }) => {
     holds(task, await explore(exploration(imports)));
   });

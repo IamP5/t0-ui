@@ -2,9 +2,10 @@ import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../testing/agent';
 import { ButtonExample } from './button-example';
+import { scaled } from '../../testing/timeouts';
 
 // The probes and queries of K5 take a few seconds when other suites run beside this one.
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = scaled(30_000);
 
 // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
 const bridge = probeBridge();

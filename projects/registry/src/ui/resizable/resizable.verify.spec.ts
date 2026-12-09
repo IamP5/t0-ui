@@ -27,6 +27,7 @@ import { attrs, forkPart, mount, swap, withHost, withoutInput, withTemplate } fr
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import { Resizable, ResizableHandle, ResizablePanel } from './resizable';
+import { scaled } from '../../../testing/timeouts';
 
 const imports = [Resizable, ResizableHandle, ResizablePanel];
 
@@ -358,7 +359,7 @@ const exploration = (parts: readonly unknown[]) => ({
 
 // The search mounts the fixture about 580 times. That takes 4 seconds alone and more beside other
 // suites, so these tests get more than the default 5 seconds.
-const SEARCH_TIMEOUT = 60_000;
+const SEARCH_TIMEOUT = scaled(60_000);
 
 describe('Resizable rules: K4', () => {
   it('K4: every reachable state agrees with the model and keeps the focus and ARIA invariants', { timeout: SEARCH_TIMEOUT }, async ({ task }) => {

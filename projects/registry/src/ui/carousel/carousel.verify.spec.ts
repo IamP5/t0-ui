@@ -26,6 +26,7 @@ import { attrs, forkPart, mount, swap, withHost, withoutInput, withTemplate } fr
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import { Carousel, CarouselItem, CarouselNext, CarouselPrevious, CarouselViewport } from './carousel';
+import { scaled } from '../../../testing/timeouts';
 
 const imports = [Carousel, CarouselItem, CarouselNext, CarouselPrevious, CarouselViewport];
 
@@ -165,7 +166,7 @@ const next = {
   ]),
 };
 
-describe('Carousel rules: K3', { timeout: 120_000 }, () => {
+describe('Carousel rules: K3', { timeout: scaled(120_000) }, () => {
   it('K3: the carousel, its viewport, its row and its slides hold their contract for every combination of inputs', async ({ task }) => {
     holds(task, await checkVariants({ component: 'carousel', axes: structureAxes, imports, template: structureTemplate, parts: structureParts }));
   });
@@ -358,7 +359,7 @@ const exploration = (parts: readonly unknown[]) => ({
   invariants: [...COMMON, oneSlideShows, stepsAreDisabledAtTheEnds],
 });
 
-describe('Carousel rules: K4', { timeout: 120_000 }, () => {
+describe('Carousel rules: K4', { timeout: scaled(120_000) }, () => {
   beforeEach(stubLayout);
   afterEach(() => vi.restoreAllMocks());
 

@@ -11,6 +11,7 @@ import { checkAgentReady, probeBridge } from '../../../../../registry/testing/ag
 import { Toaster, toast as appToast } from '@/components/ui/toast/toast';
 import { ToastPromiseDemo } from './promise-demo';
 import { ToastTypesDemo } from './types-demo';
+import { scaled } from '../../../../../registry/testing/timeouts';
 
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, buttons: readonly string[]])[] = [
   ['toast-types', ToastTypesDemo, ['Default', 'Success', 'Info', 'Warning', 'Error']],
@@ -76,7 +77,7 @@ describe('toast variant demos', () => {
     await user.click(screen.getByRole('button', { name: 'Info' }));
     await user.click(within(await oneShowing()).getByRole('button', { name: 'Close toast' }));
 
-    await vi.waitFor(() => expect(showing()).toHaveLength(0), { timeout: 3000 });
+    await vi.waitFor(() => expect(showing()).toHaveLength(0), { timeout: scaled(3000) });
   });
 
   it('shows one toast that turns from loading into success when the promise resolves', async () => {
@@ -93,10 +94,10 @@ describe('toast variant demos', () => {
         expect(toast.getAttribute('data-type')).toBe('success');
         expect(within(toast).getByText('Event created.')).toBeTruthy();
       },
-      { timeout: 5000 },
+      { timeout: scaled(5000) },
     );
     expect(showing()).toEqual([toast]);
-  }, 10_000);
+  }, scaled(10_000));
 
   // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
   const bridge = probeBridge();

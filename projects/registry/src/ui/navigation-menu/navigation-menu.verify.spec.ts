@@ -31,6 +31,7 @@ import {
   NavigationMenuViewport,
   navigationMenuTriggerStyle,
 } from './navigation-menu';
+import { scaled } from '../../../testing/timeouts';
 
 const imports = [
   NavigationMenu,
@@ -640,7 +641,7 @@ const exploration = (parts: readonly unknown[]) => ({
   invariants: [...COMMON, viewportHoldsTheOpenPanel, aKeyThatClosesThePanelReturnsFocus],
 });
 
-describe('NavigationMenu rules: K4', { timeout: 300_000 }, () => {
+describe('NavigationMenu rules: K4', { timeout: scaled(300_000) }, () => {
   it('K4: every reachable state agrees with the model and keeps the focus and ARIA invariants', async ({ task }) => {
     holds(task, await explore(exploration(imports)));
   });

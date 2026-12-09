@@ -29,6 +29,7 @@ import { CodeBlockTabsDemo } from './tabs-demo';
 import { CodeBlockTraceDemo } from './trace-demo';
 import { CodeBlockTypesetDemo } from './typeset-demo';
 import { CodeBlockWrapDemo } from './wrap-demo';
+import { scaled } from '../../../../../registry/testing/timeouts';
 
 // Each demo, the number of code blocks it draws, and the name of every button in it, in order.
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, blocks: number, buttons: readonly string[]])[] = [
@@ -247,7 +248,7 @@ describe('code block variant demos', () => {
         fixture.detectChanges();
         expect(container.querySelector('[data-slot=code-block-line] span[style]')).not.toBeNull();
       },
-      { timeout: 10_000 },
+      { timeout: scaled(10_000) },
     );
     expect(content(container).textContent).toContain('"location": "San Francisco"');
   });
@@ -259,7 +260,7 @@ describe('code block variant demos', () => {
         fixture.detectChanges();
         expect(content(container).textContent).not.toContain('\x1b');
       },
-      { timeout: 10_000 },
+      { timeout: scaled(10_000) },
     );
     expect(content(container).textContent).toContain('✗ src/stream.test.ts');
   });
@@ -278,7 +279,7 @@ describe('code block variant demos', () => {
         expect(container.querySelectorAll('[data-slot=code-block]')).toHaveLength(1);
         expect(screen.getByRole('button', { name: 'Copy hooks/use-debounce.ts' }).hasAttribute('disabled')).toBe(true);
       },
-      { timeout: 5_000 },
+      { timeout: scaled(5_000) },
     );
   });
 });

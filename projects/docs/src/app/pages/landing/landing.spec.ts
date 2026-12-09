@@ -5,6 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { ThemeClasses } from '../../docs/preview/theme-classes';
 import { CardsDemo } from './cards-demo';
+import { scaled } from '../../../../../registry/testing/timeouts';
 
 // jsdom applies no stylesheet and answers no media query, so these read the responsive class
 // tokens the way Tailwind orders them. `pnpm parity home` judges the boxes in a browser: the hero
@@ -205,7 +206,7 @@ describe('/', () => {
     expect(actions[0].classList).not.toContain('h-9');
     expect(actions[1].classList).toContain('h-9');
     expect(actions.every((a) => a.classList.contains('rounded-4xl'))).toBe(true);
-  }, 60_000);
+  }, scaled(60_000));
 
   it('below md shows the picture of the cards and loads no card', async () => {
     const { page } = await open(false);
@@ -222,19 +223,19 @@ describe('/', () => {
     ]);
     expect(page.querySelector('main .theme-neutral')).toBeNull();
     expect(page.querySelector('[data-slot=card]')).toBeNull();
-  }, 60_000);
+  }, scaled(60_000));
 
   it('from md draws the grid where the parity mask looks for it', async () => {
     const { page } = await open(true);
     const demo = page.querySelector('main section.border-grid ~ div section + section > .theme-neutral');
     expect(demo).not.toBeNull();
     expect(demo!.querySelectorAll(':scope > .grid > div')).toHaveLength(5);
-  }, 60_000);
+  }, scaled(60_000));
 
   it('loads the grid when a narrow viewport grows to md', async () => {
     const { page, resize } = await open(false);
     expect(page.querySelector('main .theme-neutral')).toBeNull();
     await resize(true);
     expect(page.querySelector('main .theme-neutral')).not.toBeNull();
-  }, 60_000);
+  }, scaled(60_000));
 });

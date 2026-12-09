@@ -5,6 +5,7 @@ import type { HoverCardOpenChange } from '@ui-sdk/angular/hover-card';
 import { settle } from '@ui-sdk/core/testing';
 import { PopupLazy } from '@/lib/popup';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from './hover-card';
+import { scaled } from '../../../testing/timeouts';
 
 const imports = [HoverCard, HoverCardContent, HoverCardTrigger, PopupLazy];
 
@@ -68,7 +69,7 @@ describe('HoverCard', () => {
     await user.hover(screen.getByRole('link', { name: '@nextjs' }));
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(card()).not.toBeVisible();
-    await waitFor(() => expect(card()).toBeVisible(), { timeout: 3000 });
+    await waitFor(() => expect(card()).toBeVisible(), { timeout: scaled(3000) });
   });
 
   it('never opens when disabled', async () => {

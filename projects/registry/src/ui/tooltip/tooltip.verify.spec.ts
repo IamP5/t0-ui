@@ -19,6 +19,7 @@ import { attrs, forkPart, mount, swap, withHost, withoutHostDirective, withoutIn
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip';
+import { scaled } from '../../../testing/timeouts';
 
 const imports = [Tooltip, TooltipContent, TooltipTrigger];
 const TIP = 'Anyone with the link can view';
@@ -349,7 +350,7 @@ const exploration = (parts: readonly unknown[]) => ({
   invariants: [...COMMON, triggerIsDescribed, focusStaysOutOfTheTooltip],
 });
 
-describe('Tooltip rules: K4', { timeout: 90_000 }, () => {
+describe('Tooltip rules: K4', { timeout: scaled(90_000) }, () => {
   it('K4: every reachable state agrees with the model and keeps the focus and ARIA invariants', async ({ task }) => {
     holds(task, await explore(exploration(imports)));
   });

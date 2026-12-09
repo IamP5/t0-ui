@@ -1,10 +1,14 @@
 import '@testing-library/jest-dom/vitest';
+import { configure } from '@testing-library/dom';
 import { afterEach, beforeEach, vi } from 'vitest';
 
 import { removeAnnouncers } from './testing/announcers';
+import { scaled } from './testing/timeouts';
 
 // A K4 search or a first render can pass the 5s default when other suites run beside this one.
-vi.setConfig({ testTimeout: 30_000 });
+vi.setConfig({ testTimeout: scaled(30_000) });
+// Testing Library's waits, 1s unless a spec gives its own, which is scaled too.
+configure({ asyncUtilTimeout: scaled(1000) });
 
 declare global {
   var __UI_SDK_STRICT__: boolean | undefined;

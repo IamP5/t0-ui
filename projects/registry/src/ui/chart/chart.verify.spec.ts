@@ -25,6 +25,7 @@ import {
   type ChartIndicator,
   type ChartPayloadItem,
 } from './chart';
+import { scaled } from '../../../testing/timeouts';
 
 const CONFIGS = {
   none: { desktop: { label: 'Desktop' }, mobile: { label: 'Mobile' } },
@@ -293,7 +294,7 @@ const legendPrepare = async (_: Mounted, { nameKey, series }: LegendInputs) => {
 
 const legendCheck = { component: 'chart', axes: legendAxes, imports, template: legendTemplate, parts: legendParts, prepare: legendPrepare };
 
-describe('Chart rules', { timeout: 120_000 }, () => {
+describe('Chart rules', { timeout: scaled(120_000) }, () => {
   it('K3: the container and its style hold their contract for every combination of inputs', async ({ task }) => {
     holds(task, await checkVariants(containerCheck));
   });

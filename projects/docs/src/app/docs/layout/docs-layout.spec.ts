@@ -12,9 +12,10 @@ import type { DocLink, DocPage as DocPageData, DocSection } from '../content/typ
 import { docPages } from '../generated';
 import { DocsLayout } from './docs-layout';
 import { DocsArticle, DocsPage, resolveDocView, type DocView } from './docs-page';
+import { scaled } from '../../../../../registry/testing/timeouts';
 
 // Each test pays for its lazy imports, which take over 5s when other suites run beside it.
-const TIMEOUT_MS = 20_000;
+const TIMEOUT_MS = scaled(20_000);
 
 // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
 const bridge = probeBridge();

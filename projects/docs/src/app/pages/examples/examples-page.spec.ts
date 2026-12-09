@@ -6,12 +6,13 @@ import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { settle } from '@ui-sdk/core/testing';
 import { routes } from '../../app.routes';
+import { scaled } from '../../../../../registry/testing/timeouts';
 
 // jsdom's popover stubs never open, so the UA sheet hides the list.
 document.head.append(Object.assign(document.createElement('style'), { textContent: '[popover] { display: block !important }' }));
 
 // A lazy import takes over 5s when other suites run beside it.
-const LOAD_TIMEOUT_MS = 30_000;
+const LOAD_TIMEOUT_MS = scaled(30_000);
 
 async function open(url: string) {
   TestBed.configureTestingModule({ providers: [provideRouter(routes, withComponentInputBinding())] });

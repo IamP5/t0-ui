@@ -42,7 +42,7 @@ It took 1.7 to 2.0 seconds in three runs on the maintainer's Mac with a warm pnp
 
 ## Tests on a shared machine
 
-Several agents test on one Mac, each in its own worktree, so a whole `ng test` project runs one at a time across all worktrees. `pnpm test:registry`, `pnpm test:docs`, both of them inside `pnpm test`, and the registry and docs steps of `pnpm verify` with no name wait for a lock that `scripts/test-lock.ts` keeps under the system temp folder. `pnpm test:packages`, `pnpm verify <name>` and `pnpm verify --paths` do not wait, because they run a few files. A run that holds the lock uses 8 vitest workers unless `VITEST_MAX_WORKERS` is set. A command that waits prints two lines on stderr, and a command that does not wait prints neither:
+Several agents test on one Mac, each in its own worktree, so a whole `ng test` project runs one at a time across all worktrees. `pnpm test:registry`, `pnpm test:docs`, both of them inside `pnpm test`, and the registry and docs steps of `pnpm verify` with no name wait for a lock that `scripts/test-lock.ts` keeps under the system temp folder. `pnpm test:packages`, `pnpm verify <name>` and `pnpm verify --paths` do not wait, because they run a few files. A run that holds the lock uses one vitest worker per core but one, at most 8, unless `VITEST_MAX_WORKERS` is set. A command that waits prints two lines on stderr, and a command that does not wait prints neither:
 
 ```text
 test-lock: waiting for pid 49965 (ng test registry --watch=false in /path/to/worktree), which has held the test lock for 12s. This is a queue, not a hang.
@@ -50,6 +50,10 @@ test-lock: got the test lock after waiting 95s.
 ```
 
 Wait for the second line and do not start the command again. After 45 minutes the command exits 2 with `test-lock: gave up after waiting`, and has run nothing. `T0_TEST_LOCK_WAIT_S` sets another limit in seconds.
+
+## Test timeouts
+
+A timeout in a spec is what the test may take on the maintainer's Mac. Write it as `scaled(ms)` from `projects/registry/testing/timeouts.ts`, which multiplies it by `T0_TEST_TIMEOUT_SCALE`. CI sets that to 3, because GitHub's runner is 2.4 to 2.8 times slower per core. Unset, it is 1.
 
 ## Dependencies and aliases
 

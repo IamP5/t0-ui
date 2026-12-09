@@ -26,6 +26,7 @@ import { attrs, forkPart, mount, swap, withHost, withoutInput, withTemplate } fr
 import { catches, holds } from '../../../testing/rule';
 import { checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import { Radio, RadioGroup } from './radio-group';
+import { scaled } from '../../../testing/timeouts';
 
 // ---- K3 ----------------------------------------------------------------------------------
 
@@ -416,7 +417,7 @@ const exploration = (parts: readonly unknown[], withSteps: readonly Step[] = ste
 
 // Each exploration mounts the fixture a few hundred times. That passed the default 5 seconds while
 // other workers loaded the machine, so these tests get more time.
-describe('RadioGroup rules: K4', { timeout: 60_000 }, () => {
+describe('RadioGroup rules: K4', { timeout: scaled(60_000) }, () => {
   it('K4: every reachable state agrees with the model and keeps the focus and ARIA invariants', async ({ task }) => {
     holds(task, await explore(exploration(imports)));
   });

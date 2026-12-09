@@ -40,12 +40,13 @@ import { SyncingState } from './cards/syncing-state';
 import { TransferFunds } from './cards/transfer-funds';
 import { UpcomingPayments } from './cards/upcoming-payments';
 import { Preview02 } from './index';
+import { scaled } from '../../../testing/timeouts';
 
 const bridge = probeBridge();
 
 stubChartLayout();
 
-const TIMEOUT_MS = 60_000;
+const TIMEOUT_MS = scaled(60_000);
 
 const NESTED = 'nested grid';
 

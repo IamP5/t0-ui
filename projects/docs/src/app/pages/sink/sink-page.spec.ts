@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
+import { scaled } from '../../../../../registry/testing/timeouts';
 
 describe('/sink', () => {
   it("stacks the six examples in shadcn's order", async () => {
@@ -20,5 +21,5 @@ describe('/sink', () => {
       't0-tabs-example',
       't0-tooltip-example',
     ]);
-  }, 60_000);
+  }, scaled(60_000));
 });

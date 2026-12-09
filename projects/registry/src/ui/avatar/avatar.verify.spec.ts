@@ -23,8 +23,9 @@ import { attrs, forkPart, mount, swap, withHost, withoutInput, type Mounted } fr
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import { Avatar, AvatarBadge, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage, type AvatarSize } from './avatar';
+import { scaled } from '../../../testing/timeouts';
 
-const RULE_TIMEOUT_MS = 60_000;
+const RULE_TIMEOUT_MS = scaled(60_000);
 
 // ---- K3 ----------------------------------------------------------------------------------
 
