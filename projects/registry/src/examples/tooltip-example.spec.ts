@@ -7,6 +7,7 @@ import userEvent from '@testing-library/user-event';
 import { settle } from '@ui-sdk/core/testing';
 import { agentEntries, checkAgentReady, probeBridge } from '../../testing/agent';
 import { TooltipExample } from './tooltip-example';
+import { scaled } from '../../testing/timeouts';
 
 // One bridge for the file: it has no `destroy`. Outside a probe its `allow` lets every step run.
 const bridge = probeBridge();
@@ -123,7 +124,7 @@ describe('TooltipExample', () => {
     expect(wrapper).toHaveAttribute('data-slot', 'tooltip-trigger');
 
     await user.hover(wrapper);
-    expect(await screen.findByRole('tooltip', {}, { timeout: 3000 })).toHaveTextContent('This feature is currently unavailable');
+    expect(await screen.findByRole('tooltip', {}, { timeout: scaled(3000) })).toHaveTextContent('This feature is currently unavailable');
     expect((await checkAgentReady(bridge, fixture, 'Disabled tooltip open')).failures).toEqual([]);
     await user.unhover(wrapper);
   });

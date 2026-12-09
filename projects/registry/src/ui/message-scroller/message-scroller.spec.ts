@@ -9,6 +9,7 @@ import {
   MessageScrollerProvider,
   ScrollAreaViewport,
 } from './message-scroller';
+import { scaled } from '../../../testing/timeouts';
 
 // `more` and `closed` summarize components the snapshot left out; they are not controls.
 const summaries = ['more', 'closed'];
@@ -166,7 +167,7 @@ const view = () => screen.getByRole('region', { name: 'Messages' });
 // The page's `<output>`, looked for in the fixture: ui-sdk's shared live regions sit on the body beside it.
 const shown = () => within(view().closest<HTMLElement>('body > *')!).getByRole('status');
 const rowTop = (id: string) => screen.getByText(id).getBoundingClientRect().top;
-const at = (top: number) => waitFor(() => expect(view().scrollTop).toBe(top), { timeout: 4_000 });
+const at = (top: number) => waitFor(() => expect(view().scrollTop).toBe(top), { timeout: scaled(4_000) });
 const edges = (sides: string) => waitFor(() => expect(view()).toHaveAttribute('data-scrollable', sides));
 // Long enough for a scroll that should not happen to have started.
 const pause = () => new Promise((resolve) => setTimeout(resolve, 150));
@@ -178,7 +179,7 @@ const settled = (top: number, shows: string) =>
       expect(view().scrollTop).toBe(top);
       expect(shown()).toHaveTextContent(shows);
     },
-    { timeout: 4_000 },
+    { timeout: scaled(4_000) },
   );
 const active = (name: string, value: 'true' | 'false') => waitFor(() => expect(jump(name)).toHaveAttribute('data-active', value));
 // ui-sdk measures the overflow when the content resizes. jsdom never resizes it, and a scroll event makes it measure too.

@@ -22,6 +22,7 @@ import { attrs, forkPart, mount, withHost, withoutInput, withTemplate } from '..
 import { catches, holds } from '../../../testing/rule';
 import { checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import { Checkbox } from './checkbox';
+import { scaled } from '../../../testing/timeouts';
 
 // ---- K3 ----------------------------------------------------------------------------------
 
@@ -284,7 +285,7 @@ const exploration = (parts: readonly unknown[]) => ({
 
 // Each exploration mounts the fixture 360 times. That is 2 to 3 seconds alone and passed the
 // default 5 seconds while other workers loaded the machine, so these tests get more time.
-describe('Checkbox rules: K4', { timeout: 30_000 }, () => {
+describe('Checkbox rules: K4', { timeout: scaled(30_000) }, () => {
   it('K4: every reachable state agrees with the model and keeps the focus and ARIA invariants', async ({ task }) => {
     holds(task, await explore(exploration([Checkbox])));
   });

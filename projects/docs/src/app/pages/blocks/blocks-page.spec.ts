@@ -14,9 +14,10 @@ import { highlightedCode } from './block-code';
 import { blockImports, entryTarget, fileTree, loadBlockFiles, readBlockSource, type ReadSource } from './block-files';
 import { BLOCKS, installCommand } from './blocks';
 import { BlocksPage } from './blocks-page';
+import { scaled } from '../../../../../registry/testing/timeouts';
 
 // A lazy import takes over 5s when other suites run beside it.
-const LOAD_TIMEOUT_MS = 60_000;
+const LOAD_TIMEOUT_MS = scaled(60_000);
 
 // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
 const bridge = probeBridge();

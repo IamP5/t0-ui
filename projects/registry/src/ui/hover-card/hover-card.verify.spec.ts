@@ -22,6 +22,7 @@ import { attrs, forkPart, mount, swap, withHost, withoutHostDirective, withoutIn
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from './hover-card';
+import { scaled } from '../../../testing/timeouts';
 
 const imports = [HoverCard, HoverCardContent, HoverCardTrigger];
 const LINK = '@nextjs';
@@ -431,7 +432,7 @@ const exploration = (parts: readonly unknown[]) => ({
   bound: { depth: DEPTH },
 });
 
-describe('HoverCard rules: K4', { timeout: 120_000 }, () => {
+describe('HoverCard rules: K4', { timeout: scaled(120_000) }, () => {
   it('K4: every reachable state agrees with the model and keeps the focus and ARIA invariants', async ({ task }) => {
     holds(task, await explore(exploration(imports)));
   });

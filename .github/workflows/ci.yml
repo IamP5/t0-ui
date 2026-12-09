@@ -6,6 +6,10 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      # The runner is 2.4 to 2.8 times slower per core than the Mac that set the test timeouts.
+      # projects/registry/testing/timeouts.ts scales every one of them by this factor.
+      T0_TEST_TIMEOUT_SCALE: 3
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

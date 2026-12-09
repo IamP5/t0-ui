@@ -8,9 +8,10 @@ import { routes } from '../../app.routes';
 import { PreviewPage } from './preview-page';
 import { STOCK_PRESET_ATTRIBUTE } from './stock-preset';
 import { VIEWS, exampleNames, viewNames } from './views';
+import { scaled } from '../../../../../registry/testing/timeouts';
 
 // A lazy import takes over 5s when other suites run beside it.
-const LOAD_TIMEOUT_MS = 30_000;
+const LOAD_TIMEOUT_MS = scaled(30_000);
 
 async function open(url: string): Promise<HTMLElement> {
   TestBed.configureTestingModule({ providers: [provideRouter(routes, withComponentInputBinding())] });

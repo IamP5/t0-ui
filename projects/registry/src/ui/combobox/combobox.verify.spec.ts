@@ -39,6 +39,7 @@ import {
   ComboboxTrigger,
   ComboboxValue,
 } from './combobox';
+import { scaled } from '../../../testing/timeouts';
 
 const imports = [
   Combobox,
@@ -429,7 +430,7 @@ const triggerParts = ({ variant, size, userClass }: TriggerInputs): PartContract
   },
 ];
 
-describe('Combobox rules: K3', { timeout: 120_000 }, () => {
+describe('Combobox rules: K3', { timeout: scaled(120_000) }, () => {
   it('K3: the input group, its input and its two buttons hold their contract for every button, value and disabled state', async ({ task }) => {
     holds(task, await checkVariants({ component: 'combobox', axes: fieldAxes, imports, template: fieldTemplate, parts: fieldParts }));
   });
@@ -651,7 +652,7 @@ const exploration = (parts: readonly unknown[]) => ({
   invariants: [...COMMON.filter((invariant) => invariant !== oneTabStop), openListKeepsFocusInTheInput, inputShowsTheValue],
 });
 
-describe('Combobox rules: K4', { timeout: 120_000 }, () => {
+describe('Combobox rules: K4', { timeout: scaled(120_000) }, () => {
   it('K4: every reachable state agrees with the model and keeps the focus and ARIA invariants', async ({ task }) => {
     holds(task, await explore(exploration(imports)));
   });

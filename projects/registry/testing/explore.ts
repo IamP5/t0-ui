@@ -12,6 +12,7 @@
 // stated bound, in jsdom. Not covered: layout, positioning and collision, the top layer, real
 // focus rings, CSS that hides, animation frames in between (getAnimations is stubbed empty).
 import userEvent from '@testing-library/user-event';
+import { onTestFinished } from 'vitest';
 
 import { describe as describeElement, isHidden, type Invariant } from './invariants';
 import { forkMounts, unmount } from './mount';
@@ -235,6 +236,17 @@ export async function explore<S>(config: Exploration<S>): Promise<ExploreResult>
   };
   const keyOf = (model: S | undefined) => `${observe(body)}\n#model ${JSON.stringify(model)}`;
 
+  // A test that times out does not stop this search: vitest goes on to the next test while the
+  // search still drives the page and holds the fake clock. So the end of the test stops the search
+  // at its next mount, and the next test waits until the clock is restored and the page is empty.
+  let stopped = false;
+  let settled!: () => void;
+  const finished = new Promise<void>((resolve) => (settled = resolve));
+  onTestFinished(async () => {
+    stopped = true;
+    await finished;
+  });
+
   startFakeClock();
   const user = userEvent.setup({ delay: null, pointerEventsCheck: 0, advanceTimers: (ms) => vi.advanceTimersByTimeAsync(ms) });
   const settle = () => vi.advanceTimersByTimeAsync(SETTLE_MS);
@@ -244,6 +256,7 @@ export async function explore<S>(config: Exploration<S>): Promise<ExploreResult>
   };
   /** A fresh mount brought to the state `trace` reaches. Returns the model state there. */
   const reach = async (trace: readonly Step[]): Promise<S | undefined> => {
+    if (stopped) throw new Error(`K4 ${config.component}: the test ended before the search did, so the search stopped`);
     unmount();
     await vi.advanceTimersByTimeAsync(BETWEEN_MOUNTS_MS);
     await config.mount();
@@ -331,7 +344,11 @@ export async function explore<S>(config: Exploration<S>): Promise<ExploreResult>
       }
     }
   } finally {
-    await stopFakeClock();
+    try {
+      await stopFakeClock();
+    } finally {
+      settled();
+    }
   }
 
   const failures = violations.map(

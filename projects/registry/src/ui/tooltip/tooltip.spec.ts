@@ -4,6 +4,7 @@ import { createAgent } from '@ui-sdk/angular/agent';
 import { settle } from '@ui-sdk/core/testing';
 import { Button } from '@/components/ui/button/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip';
+import { scaled } from '../../../testing/timeouts';
 
 const imports = [Button, Tooltip, TooltipContent, TooltipTrigger];
 
@@ -70,7 +71,7 @@ describe('Tooltip', () => {
     await user.hover(screen.getByRole('button', { name: 'Share' }));
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
-    expect(await screen.findByRole('tooltip', undefined, { timeout: 3000 })).toHaveTextContent(
+    expect(await screen.findByRole('tooltip', undefined, { timeout: scaled(3000) })).toHaveTextContent(
       'Anyone with the link can view',
     );
 

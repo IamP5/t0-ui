@@ -6,6 +6,7 @@ import { queryAllByRole, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { ExamplePage } from './example-page';
 import { componentNames, exampleNames, examples, findExample } from './index';
+import { scaled } from '../../../../registry/testing/timeouts';
 
 const CONTROL_ROLES = [
   'button',
@@ -23,7 +24,7 @@ const CONTROL_ROLES = [
 ] as const;
 
 // Each render test pays for its lazy import, which takes over 5s when other suites run beside it.
-const RENDER_TIMEOUT_MS = 20_000;
+const RENDER_TIMEOUT_MS = scaled(20_000);
 
 describe('component demos', () => {
   it.each(exampleNames)('%s demo renders with a name on every control', async (name) => {

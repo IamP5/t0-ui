@@ -25,6 +25,7 @@ import {
   type AttachmentSize,
   type AttachmentState,
 } from './attachment';
+import { scaled } from '../../../testing/timeouts';
 
 const tokens = (classes: string) => classes.split(' ').filter(Boolean);
 
@@ -313,7 +314,7 @@ const checkTrigger = (imports: readonly unknown[]) =>
     parts: triggerParts,
   });
 
-describe('Attachment rules', { timeout: 120_000 }, () => {
+describe('Attachment rules', { timeout: scaled(120_000) }, () => {
   it('K3: the attachment holds its contract for every combination of inputs', async ({ task }) => {
     holds(task, await checkRoot([Attachment]));
   });

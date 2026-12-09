@@ -13,6 +13,7 @@ import { TooltipDisabledDemo } from './disabled-demo';
 import { TooltipKeyboardDemo } from './keyboard-demo';
 import { TooltipRtlDemo } from './rtl-demo';
 import { TooltipSidesDemo } from './sides-demo';
+import { scaled } from '../../../../../registry/testing/timeouts';
 
 // jsdom hides every `[popover]` element, as its UA sheet has no `:popover-open`. The registry's test setup
 // adds this rule; the docs target does not load it, so this file adds it while it runs.
@@ -66,7 +67,7 @@ describe('tooltip variant demos', () => {
       expect(trigger.getAttribute('aria-describedby')).toBe(tooltip.id);
       expect(tooltip.textContent!.trim()).toBe('Add to library');
       await user.hover(trigger);
-      await within(container).findByRole('tooltip', undefined, { timeout: 3000 });
+      await within(container).findByRole('tooltip', undefined, { timeout: scaled(3000) });
       expect(tooltip.getAttribute('data-side')).toBe(side);
       await user.unhover(trigger);
       await settle();
@@ -92,7 +93,7 @@ describe('tooltip variant demos', () => {
     expect(tooltip.hidden).toBe(true);
     await forget();
     await user.hover(span);
-    await within(container).findByRole('tooltip', undefined, { timeout: 3000 });
+    await within(container).findByRole('tooltip', undefined, { timeout: scaled(3000) });
     expect(tooltip.textContent!.trim()).toBe('This feature is currently unavailable');
     await user.unhover(span);
     await settle();

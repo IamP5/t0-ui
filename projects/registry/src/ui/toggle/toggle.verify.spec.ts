@@ -24,10 +24,11 @@ import { attrs, forkPart, mount, withHost, withoutInput } from '../../../testing
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import { Toggle, type ToggleSize, type ToggleVariant } from './toggle';
+import { scaled } from '../../../testing/timeouts';
 
 // A K3 test renders 384 toggles, and a K4 test mounts the form once per state and step. Beside
 // other suites both pass the default five seconds, so they get more.
-const RULE_TIMEOUT_MS = 60_000;
+const RULE_TIMEOUT_MS = scaled(60_000);
 
 // ---- K3 ----------------------------------------------------------------------------------
 

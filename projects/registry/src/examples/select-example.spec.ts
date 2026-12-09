@@ -5,9 +5,10 @@ import userEvent from '@testing-library/user-event';
 import { settle } from '@ui-sdk/core/testing';
 import { checkAgentReady, probeBridge } from '../../testing/agent';
 import { SelectExample } from './select-example';
+import { scaled } from '../../testing/timeouts';
 
 // The probes of K5 take a few seconds when other suites run beside this one.
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = scaled(30_000);
 
 // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
 const bridge = probeBridge();

@@ -6,9 +6,10 @@ import { screen, waitFor, within } from '@testing-library/angular';
 import { userEvent } from '@testing-library/user-event';
 import { routes } from '../../app.routes';
 import { CHART_GROUPS, findChartGroup } from './charts';
+import { scaled } from '../../../../../registry/testing/timeouts';
 
 // A lazy import takes over 5s when other suites run beside it.
-const LOAD_TIMEOUT_MS = 30_000;
+const LOAD_TIMEOUT_MS = scaled(30_000);
 
 async function open(url: string): Promise<HTMLElement> {
   TestBed.configureTestingModule({ providers: [provideRouter(routes, withComponentInputBinding())] });

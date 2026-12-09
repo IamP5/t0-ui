@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
+import { scaled } from '../../../../../registry/testing/timeouts';
 
 async function open() {
   TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
@@ -43,7 +44,7 @@ describe('/colors', () => {
     for (const name of palettes) {
       expect(page.querySelectorAll(`#${name} button[aria-label^="Copy "]`)).toHaveLength(11);
     }
-  }, 60_000);
+  }, scaled(60_000));
 
   it.each([
     ['className', 'red-500'],
@@ -65,7 +66,7 @@ describe('/colors', () => {
     expect(swatch('red', 500).dataset['lastCopied']).toBe('true');
     expect(swatch('red', 400).dataset['lastCopied']).toBe('false');
     expect(JSON.parse(localStorage.getItem('colors')!)).toEqual({ format, lastCopied: text });
-  }, 60_000);
+  }, scaled(60_000));
 
   it("lists upstream's formats in its order and switches every palette to the one picked", async () => {
     const { page, settle, swatch, trigger } = await open();
@@ -91,5 +92,5 @@ describe('/colors', () => {
     await settle();
     expect(writes).toEqual(['#0a0a0a']);
     expect(page.textContent).toContain('Copied #0a0a0a to clipboard.');
-  }, 60_000);
+  }, scaled(60_000));
 });

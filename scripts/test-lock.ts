@@ -10,13 +10,14 @@
 // The holder puts its token in T0_TEST_LOCK. A process that finds its own T0_TEST_LOCK in
 // owner.json runs under the holder, so it does not wait.
 //
-// A run under the lock also gets VITEST_MAX_WORKERS=8 unless the variable is already set.
+// A run under the lock also gets VITEST_MAX_WORKERS unless the variable is already set: one worker
+// per core but one, and at most 8. See maxWorkers.
 //
 // T0_TEST_LOCK_WAIT_S sets the longest wait in seconds. T0_TEST_LOCK_DIR sets the directory.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, realpathSync, rmdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { constants, tmpdir } from 'node:os';
+import { availableParallelism, constants, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,8 +26,13 @@ const ENV = 'T0_TEST_LOCK';
 const POLL_MS = 500;
 /** Five agents, each holding the lock for a full `pnpm verify`, wait less than this. */
 const WAIT_S = 45 * 60;
-/** The workers of one vitest run under the lock, unless VITEST_MAX_WORKERS is already set. This Mac has 8 performance cores. */
-const MAX_WORKERS = '8';
+/**
+ * The workers of one vitest run under the lock, unless VITEST_MAX_WORKERS is already set: one per
+ * core but one, as vitest's own default, and at most 8, the performance cores of the maintainer's
+ * Mac, which other agents share. More workers than cores slow every test by the ratio: a fixed 8 on
+ * the 4 cores of GitHub's runner timed out five K4 and K5 tests.
+ */
+export const maxWorkers = (cores: number): number => Math.min(8, Math.max(1, cores - 1));
 /** A lock directory with no readable owner.json this long after it was made is left over from a crash. */
 const HALF_MADE_MS = 10_000;
 
@@ -158,7 +164,7 @@ export function acquireTestLock(what: string, { signals = true }: { readonly sig
   if (waited) console.error(`test-lock: got the test lock after waiting ${seconds(Date.now() - begin)}.`);
   held = { dir, token };
   process.env[ENV] = token;
-  process.env['VITEST_MAX_WORKERS'] ??= MAX_WORKERS;
+  process.env['VITEST_MAX_WORKERS'] ??= String(maxWorkers(availableParallelism()));
   if (!hooked) {
     hooked = true;
     process.on('exit', release);

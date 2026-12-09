@@ -4,6 +4,7 @@ import { Router, provideRouter, withComponentInputBinding } from '@angular/route
 import { createAgent } from '@ui-sdk/angular/agent';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../app.routes';
+import { scaled } from '../../../../registry/testing/timeouts';
 
 // The hero of each section page carries upstream's two actions, drawn with radix-luma's button
 // (upstream's app/(app)/<section>/layout.tsx), not the registry's nova button.
@@ -33,7 +34,7 @@ describe('section hero', () => {
   ])('%s links to upstream actions', async (url, expected) => {
     const { actions } = await heroActions(url);
     expect(links(actions)).toEqual(expected);
-  }, 60_000);
+  }, scaled(60_000));
 
   it.each([
     ['/', [['Get Started', '/docs/installation'], ['View Components', '/docs/components']]],
@@ -54,7 +55,7 @@ describe('section hero', () => {
       expect(TestBed.inject(Router).url).toBe(href);
       TestBed.resetTestingModule();
     }
-  }, 60_000);
+  }, scaled(60_000));
 
   it('draws a 35px primary pill and a 36px secondary pill', async () => {
     const [primary, secondary] = (await heroActions('/blocks')).actions;
@@ -69,11 +70,11 @@ describe('section hero', () => {
     expect(secondary.classList).toContain('rounded-4xl');
     expect(secondary.classList).toContain('bg-secondary');
     expect(secondary.classList).toContain('h-9');
-  }, 60_000);
+  }, scaled(60_000));
 
   it('keeps the examples heading on one line as upstream does', async () => {
     const { heading } = await heroActions('/examples/dashboard');
     expect(heading.classList).toContain('max-w-4xl');
     expect(heading.classList).not.toContain('max-w-3xl');
-  }, 60_000);
+  }, scaled(60_000));
 });

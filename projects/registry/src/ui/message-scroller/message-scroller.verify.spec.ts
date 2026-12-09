@@ -47,6 +47,7 @@ import {
   type MessageScrollerDirection,
   type MessageScrollerPosition,
 } from './message-scroller';
+import { scaled } from '../../../testing/timeouts';
 
 const imports = [
   MessageScroller,
@@ -344,7 +345,7 @@ const edgeParts = ({ scrollEdgeThreshold }: Edges): PartContract[] => {
   ];
 };
 
-describe('MessageScroller rules: K3', { timeout: 120_000 }, () => {
+describe('MessageScroller rules: K3', { timeout: scaled(120_000) }, () => {
   beforeEach(stubLayout);
   afterEach(restoreLayout);
 
@@ -668,7 +669,7 @@ const exploration = (parts: readonly unknown[]) => ({
   invariants: [...COMMON, jumpButtonsMatchTheEdges, theProviderReportsTheRowInView],
 });
 
-describe('MessageScroller rules: K4', { timeout: 120_000 }, () => {
+describe('MessageScroller rules: K4', { timeout: scaled(120_000) }, () => {
   beforeEach(stubLayout);
   afterEach(restoreLayout);
 

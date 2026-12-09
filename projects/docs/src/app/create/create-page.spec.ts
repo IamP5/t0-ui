@@ -12,9 +12,10 @@ import { removeAnnouncers } from '../../../../registry/testing/announcers';
 import { HeaderActions } from '../site/header-actions';
 import { CreatePage } from './create-page';
 import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, PREVIEW_SWITCH, SAMPLE, parseItem } from './items';
+import { scaled } from '../../../../registry/testing/timeouts';
 
 // A lazy import takes over 5s when other suites run beside it.
-const LOAD_TIMEOUT_MS = 30_000;
+const LOAD_TIMEOUT_MS = scaled(30_000);
 
 // Stands for the site header: it draws what a page puts in the header's slot.
 @Component({

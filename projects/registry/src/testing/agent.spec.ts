@@ -6,8 +6,9 @@ import { Button } from '@/components/ui/button/button';
 import { Field, FieldLabel } from '@/components/ui/field/field';
 import { Input } from '@/components/ui/input/input';
 import { agentEntries, checkAgentReady, pageEntries, probeBridge, type AgentReady } from '../../testing/agent';
+import { scaled } from '../../testing/timeouts';
 
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = scaled(30_000);
 
 // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
 const bridge = probeBridge();

@@ -57,6 +57,7 @@ import {
   type SidebarSide,
   type SidebarVariant,
 } from './sidebar';
+import { scaled } from '../../../testing/timeouts';
 
 const imports = [
   Sidebar,
@@ -381,7 +382,7 @@ const smallParts = ({ showOnHover = false, size = 'md', isActive = false, showIc
   ];
 };
 
-describe('Sidebar rules: K3', { timeout: 120_000 }, () => {
+describe('Sidebar rules: K3', { timeout: scaled(120_000) }, () => {
   beforeEach(() => viewport(false));
   afterEach(() => vi.unstubAllGlobals());
 
@@ -589,7 +590,7 @@ const narrow = (parts: readonly unknown[]) => ({
   invariants: COMMON,
 });
 
-describe('Sidebar rules: K4', { timeout: 120_000 }, () => {
+describe('Sidebar rules: K4', { timeout: scaled(120_000) }, () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     clearCookie();

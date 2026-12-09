@@ -26,10 +26,11 @@ import { attrs, forkPart, mount, swap, withHost, withoutInput } from '../../../t
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import { ToggleGroup, ToggleGroupItem } from './toggle-group';
+import { scaled } from '../../../testing/timeouts';
 
 // A K3 test renders up to 216 groups, and a K4 test mounts its fixture once per state and step.
 // Beside other suites both pass the default five seconds, so they get more.
-const RULE_TIMEOUT_MS = 120_000;
+const RULE_TIMEOUT_MS = scaled(120_000);
 
 const imports = [ToggleGroup, ToggleGroupItem];
 

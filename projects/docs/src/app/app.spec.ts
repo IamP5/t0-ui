@@ -6,9 +6,10 @@ import { createAgent } from '@ui-sdk/angular/agent';
 import { App } from './app';
 import { routes } from './app.routes';
 import { colorScheme } from './shell/color-scheme';
+import { scaled } from '../../../registry/testing/timeouts';
 
 // Each navigation pays for a lazy import, which is slow when other suites run beside this one.
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = scaled(30_000);
 
 const NAV: readonly (readonly [label: string, href: string])[] = [
   ['Home', '/'],

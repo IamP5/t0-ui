@@ -44,6 +44,7 @@ import {
   QuestionnaireTitle,
   type QuestionnaireShortcuts,
 } from './questionnaire';
+import { scaled } from '../../../testing/timeouts';
 
 const imports = [
   Questionnaire,
@@ -428,7 +429,7 @@ const actionParts = ({ at, variant, size = 'default', userClass }: ActionInputs)
     };
   });
 
-describe('Questionnaire rules: K3', { timeout: 120_000 }, () => {
+describe('Questionnaire rules: K3', { timeout: scaled(120_000) }, () => {
   it('K3: the parts of an item with one answer hold their contract for every shortcut, required, invalid, first answer, disabled choice and user class', async ({ task }) => {
     holds(task, await checkVariants({ component: 'questionnaire', axes: singleAxes, imports, template: singleTemplate, parts: singleParts }));
   });
@@ -753,7 +754,7 @@ const byKeys = (parts: readonly unknown[]) => ({
   bound: { depth: 12, states: 400 },
 });
 
-describe('Questionnaire rules: K4', { timeout: 120_000 }, () => {
+describe('Questionnaire rules: K4', { timeout: scaled(120_000) }, () => {
   it('K4: by pointer and by the field, every reachable state agrees with the model of the steps, the answers, the errors and what is sent', async ({ task }) => {
     holds(task, await explore(byPointer(imports)));
   });
