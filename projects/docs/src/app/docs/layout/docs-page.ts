@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import type { DocPages } from '../content';
 import type { DocLink, DocPage as DocPageData, DocSection } from '../content/types';
 import { CopyPage } from '../copy-page/copy-page';
+import { lazy } from '../../shell/lazy';
 import { DocsFrame } from './docs-frame';
 import { DocsPager } from './docs-pager';
 import { DocsTitleBlock } from './docs-title-block';
@@ -22,8 +23,8 @@ export type DocView =
 
 /** A spec passes `content` to resolve against a tree and pages of its own instead of the generated ones. */
 export async function resolveDocView(slug: string, content?: { tree: readonly DocSection[]; pages: DocPages }): Promise<DocView> {
-  const { findDocLink, loadDocPage } = await import('../content');
-  const page = await loadDocPage(slug, content?.pages);
+  const { findDocLink, loadDocPage } = await lazy(() => import('../content'));
+  const page = await lazy(() => loadDocPage(slug, content?.pages));
   if (page) return { kind: 'page', page };
   const link = findDocLink(slug, content?.tree);
   return link ? { kind: 'planned', link } : { kind: 'missing', path: slug === 'index' ? '/docs' : `/docs/${slug}` };

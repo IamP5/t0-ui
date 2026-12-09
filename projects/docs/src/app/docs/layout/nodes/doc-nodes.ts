@@ -7,7 +7,7 @@ import { CodeTabPanel, CodeTabs } from '../../code/code-tabs';
 import { ComponentSource } from '../../code/component-source';
 import { ComponentsList } from '../../components-list/components-list';
 import type { DocNode } from '../../content/types';
-import { ExampleLoader, ExampleMissing } from '../../preview/component-preview';
+import { ExampleFailed, ExampleLoader, ExampleMissing } from '../../preview/component-preview';
 import { ComponentPreviewTabs } from '../../preview/component-preview-tabs';
 import { Callout } from '../../prose/callout';
 import { LinkedCard } from '../../prose/linked-card';
@@ -40,6 +40,7 @@ export class NodeList {
     ComponentSource,
     ComponentsList,
     ExampleLoader,
+    ExampleFailed,
     ExampleMissing,
     LinkedCard,
     NgComponentOutlet,
@@ -125,6 +126,8 @@ export class NodeList {
               }
             } @else if (example.missing()) {
               <p [docsExampleMissing]="node.name"></p>
+            } @else if (example.failed()) {
+              <p [docsExampleFailed]="node.name"></p>
             }
           }
           @case ('steps') {

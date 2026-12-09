@@ -3,6 +3,7 @@ import { Highlighter, type HighlightLine } from '@/lib/highlighter';
 import type { HighlightedCode } from '../../docs/content/types';
 import { CodeFigure } from '../../docs/code/code-figure';
 import { plainCode } from '../../docs/code/plain-code';
+import { lazy } from '../../shell/lazy';
 
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escapeAttribute = (text: string) => escapeHtml(text).replace(/"/g, '&quot;');
@@ -40,7 +41,7 @@ export class ChartCode {
   readonly #highlighter = inject(Highlighter);
   readonly #lines = resource({
     params: () => this.source() || undefined,
-    loader: ({ params }) => this.#highlighter.highlight(params.replace(/\n+$/, ''), 'typescript'),
+    loader: ({ params }) => lazy(() => this.#highlighter.highlight(params.replace(/\n+$/, ''), 'typescript')),
   });
 
   protected readonly code = computed<HighlightedCode>(() => {

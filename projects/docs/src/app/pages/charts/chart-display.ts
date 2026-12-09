@@ -24,6 +24,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip/tooltip';
 import { PopupLazy } from '@/lib/popup';
 import { injectIsMobile } from '@/lib/use-mobile';
+import { lazy } from '../../shell/lazy';
 import { ChartCode } from './chart-code';
 import type { ChartCard, ChartGroup } from './charts';
 
@@ -145,6 +146,6 @@ export class ChartDisplay {
 
   protected readonly viewCode = VIEW_CODE;
   protected readonly isMobile = injectIsMobile();
-  protected readonly component = resource({ params: () => this.card(), loader: ({ params }) => params.load() });
-  protected readonly source = resource({ params: () => this.card(), loader: ({ params }) => params.source() });
+  protected readonly component = resource({ params: () => this.card(), loader: ({ params }) => lazy(() => params.load()) });
+  protected readonly source = resource({ params: () => this.card(), loader: ({ params }) => lazy(() => params.source()) });
 }

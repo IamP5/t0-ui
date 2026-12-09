@@ -1,5 +1,6 @@
-import { Component, DestroyRef, ElementRef, ViewContainerRef, afterNextRender, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, ViewContainerRef, inject, signal, viewChild } from '@angular/core';
 import { Button } from '@/components/ui/button/button';
+import { lazy, whenIdle } from '../../shell/lazy';
 
 const isTyping = (target: EventTarget | null) =>
   (target instanceof HTMLElement && target.isContentEditable) ||
@@ -32,32 +33,30 @@ export class CommandMenu {
   private readonly trigger = viewChild.required<ElementRef<HTMLElement>>('trigger');
   private readonly outlet = viewChild.required('dialog', { read: ViewContainerRef });
   private loading?: Promise<void>;
-  private destroyed = false;
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
-    afterNextRender(() => (window.requestIdleCallback ?? setTimeout)(() => void this.load()));
-    inject(DestroyRef).onDestroy(() => (this.destroyed = true));
+    whenIdle(() => this.load());
   }
 
   protected show(): void {
     this.open.set(true);
-    void this.load();
+    this.load();
   }
 
   protected toggle(event: KeyboardEvent): void {
     if (!((event.key === 'k' && (event.metaKey || event.ctrlKey)) || event.key === '/') || isTyping(event.target)) return;
     event.preventDefault();
     this.open.update((open) => !open);
-    void this.load();
+    this.load();
   }
 
-  private load(): Promise<void> {
-    if (this.destroyed) return Promise.resolve();
-    return (this.loading ??= import('./command-menu-dialog').then(({ CommandMenuDialog }) => {
-      if (this.destroyed) return;
+  private load(): void {
+    this.loading ??= lazy(() => import('./command-menu-dialog')).then(({ CommandMenuDialog }) => {
+      if (this.destroyRef.destroyed) return;
       const dialog = this.outlet().createComponent(CommandMenuDialog);
       dialog.setInput('open', this.open);
       dialog.setInput('returnFocus', this.trigger().nativeElement);
-    }));
+    });
   }
 }

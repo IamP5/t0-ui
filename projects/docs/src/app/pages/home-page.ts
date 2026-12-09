@@ -1,6 +1,7 @@
 import { NgComponentOutlet, DOCUMENT } from '@angular/common';
 import { Component, DestroyRef, inject, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { lazy } from '../shell/lazy';
 import { Announcement } from '../site/announcement';
 import { HeroButton } from '../site/hero-button';
 import { PageActions, PageHeader, PageHeaderDescription, PageHeaderHeading } from '../site/page-header';
@@ -49,7 +50,7 @@ export class HomePage {
   readonly #wide = signal(this.#md.matches);
   protected readonly cards = resource({
     params: () => this.#wide() || undefined,
-    loader: () => import('./landing/cards-demo').then((m) => m.CardsDemo),
+    loader: () => lazy(() => import('./landing/cards-demo').then((m) => m.CardsDemo)),
   });
 
   constructor() {

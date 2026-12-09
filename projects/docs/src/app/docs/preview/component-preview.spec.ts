@@ -8,10 +8,13 @@ import '../../../testing/jsdom';
 import { Directive } from '@angular/core';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { vi } from 'vitest';
 import { checkAgentReady, probeBridge, type AgentReadyMeta } from '../../../../../registry/testing/agent';
 import { attrs, forkPart, swap, withHost, withTemplate } from '../../../../../registry/testing/mount';
 import { catches, holds } from '../../../../../registry/testing/rule';
 import { checkVariants, type Combination, type PartContract } from '../../../../../registry/testing/variants';
+import { examples } from '../../examples';
+import { lazy, tab } from '../../shell/lazy';
 import { plainCode } from '../code/plain-code';
 import { ComponentPreview } from './component-preview';
 import { ComponentPreviewTabs } from './component-preview-tabs';
@@ -258,6 +261,30 @@ describe('a preview by name', () => {
     const message = await screen.findByText(/not found in registry/);
     expect(message.textContent?.replace(/\s+/g, ' ').trim()).toBe('Component no-such-example not found in registry.');
     expect(document.querySelector('[data-slot="component-preview"]')).toBeNull();
+  });
+
+  // Before this, a preview whose files the server no longer had drew nothing at all.
+  it('says that it did not load, with a button that reloads the tab, when its files are still gone after the one reload', async () => {
+    const reload = vi.fn<() => void>();
+    const real = tab.reload;
+    tab.reload = reload;
+    try {
+      // The one reload a tab gets for a file that does not load.
+      void lazy(() => Promise.reject(new Error('gone')));
+      vi.spyOn(examples.button, 'component').mockRejectedValue(new Error('gone'));
+      await open(`<docs-component-preview name="button" label="preview 1" />`);
+      const alert = await screen.findByRole('alert', { name: 'Loading failed' });
+      expect(alert.textContent?.replace(/\s+/g, ' ').trim()).toBe('This preview did not load. Reload');
+      expect(document.querySelector('[data-slot="component-preview"]')).toBeNull();
+      expect(reload).toHaveBeenCalledTimes(1);
+      await userEvent.click(within(alert).getByRole('button', { name: 'Reload button' }));
+      expect(reload).toHaveBeenCalledTimes(2);
+    } finally {
+      tab.reload = real;
+      vi.restoreAllMocks();
+      sessionStorage.clear();
+      tab.failed.set(false);
+    }
   });
 });
 

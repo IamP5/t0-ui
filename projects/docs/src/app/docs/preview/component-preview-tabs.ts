@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button/button';
 import { override } from '@/lib/utils';
 import { CodeFigure } from '../code/code-figure';
 import type { HighlightedCode } from '../content/types';
+import { lazy } from '../../shell/lazy';
 import { LANGUAGES, PreviewLanguage, type Direction } from './language';
 import { namesTheme } from './names-theme';
 
@@ -90,13 +91,13 @@ export class ComponentPreviewTabs {
   // The selector and its popups load with the first right-to-left frame, so no other page pays for them.
   readonly #languageBar = resource({
     params: () => this.direction() === 'rtl',
-    loader: async ({ params: rtl }) => (rtl ? (await import('./language-bar')).PreviewLanguageBar : null),
+    loader: async ({ params: rtl }) => (rtl ? (await lazy(() => import('./language-bar'))).PreviewLanguageBar : null),
   });
   protected readonly languageBar = computed(() => (this.#languageBar.hasValue() ? this.#languageBar.value() : null));
   // The theme rules load with the first frame that names a theme, so no other page pays for them.
   readonly #themeClasses = resource({
     params: () => namesTheme(clsx(this.previewClass())),
-    loader: async ({ params: themed }) => (themed ? (await import('./theme-classes')).ThemeClasses : null),
+    loader: async ({ params: themed }) => (themed ? (await lazy(() => import('./theme-classes'))).ThemeClasses : null),
   });
   protected readonly themeClasses = computed(() => (this.#themeClasses.hasValue() ? this.#themeClasses.value() : null));
   protected readonly language = inject(PreviewLanguage).language;
