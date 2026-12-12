@@ -191,7 +191,8 @@ describe('routes.json validation', () => {
 describe('the committed routes.json', () => {
   const config = loadConfig();
   const RHEA = ['attachment', 'bubble', 'code-block', 'drawer', 'marker', 'message', 'message-scroller', 'trace'].map((name) => `docs-component-${name}`);
-  const BODY_NOT_PORTED = ['blocks', 'charts-area', 'examples-dashboard'];
+  // charts-area claims its page in full since 2026-12-12: its body, upstream's chart gallery, is ported.
+  const BODY_NOT_PORTED = ['blocks', 'examples-dashboard'];
 
   const partialAt = (viewport: number) =>
     config.routes
@@ -213,7 +214,7 @@ describe('the committed routes.json', () => {
     ]);
     expect(partial.sort()).toEqual(expected.sort());
     const prose = config.routes.filter((route) => route.regions.includes('prose')).length;
-    expect(partial).toHaveLength(1 + 4 + prose + RHEA.length + RHEA.length);
+    expect(partial).toHaveLength(1 + 3 + prose + RHEA.length + RHEA.length);
   });
 
   it("claims at 390 what it claims at 1440, less the pixels of the chart page's first preview", () => {

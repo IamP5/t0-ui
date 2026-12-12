@@ -85,10 +85,10 @@ The claims that are less than full:
 | --- | --- | --- | --- |
 | every docs route | `prose` | x, y, width | Angular wording, examples and API tables change the article's length and text. |
 | `home` | `cards` | x, width | Upstream draws the landing cards in the rhea style. The `landing-cards` mask takes them out of the viewport image. A spec of the landing page owns the card count and order, because a capture holds neither. |
-| `home`, `blocks`, `charts-area`, `examples-dashboard` | `footer` | x, width, height, pixels | The footer's y is the length of a body that is not ported. |
+| `home`, `blocks`, `examples-dashboard` | `footer` | x, width, height, pixels | The footer's y is the length of a body that is not ported. |
 | `docs-component-attachment`, `-bubble`, `-code-block`, `-drawer`, `-marker`, `-message`, `-message-scroller`, `-trace` | `preview` | x, y, width | Upstream draws these eight demos in rhea, and bubble and message in theme-blue as well. |
 | the same eight | `code-chrome` | x, width, height, pixels | The strip's y is the height of the demo frame above it, which these pages do not claim. The operator took it out of the claim on 2026-12-08. |
-| the same eight, `blocks`, `charts-area`, `examples-dashboard`, `create` | viewport image | not claimed | The demo or the body that is not ported is in the first viewport at every shot. |
+| the same eight, `blocks`, `examples-dashboard`, `create` | viewport image | not claimed | The demo or the body that is not ported is in the first viewport at every shot. |
 | `docs-component-sidebar` | viewport image | not claimed at 390 | Below `md` upstream shows a cropped picture of its desktop demo, and the local page draws the working demo. Every region is judged at 390, and the image is claimed at 1440. The operator accepted this on 2026-12-08. |
 | `docs-component-chart` | `preview` | x, y, width, height at 390 | Upstream's lead demo uses the new-york-v4 card, whose title is larger and semibold, and the local demo uses the registry card. The pixels are claimed at 1440. The operator accepted this on 2026-12-08. |
 
