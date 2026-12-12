@@ -5,16 +5,13 @@
 // Noto face put where every page reaches it, or preloaded as upstream's next/font does, costs each
 // reader up to 166 kB they never use. jsdom loads no font, so only a browser sees either.
 // Set T0_DOCS_DIST to the `browser` folder of a docs build to check that build instead of a new one.
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, resolve } from 'node:path';
 import { chromium, type Browser, type Page } from '@playwright/test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { docsBuild, type DocsBuild } from '../../scripts/docs-build';
 import { serve, type Served } from '../../parity/lib/serve';
 
-const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const NOTO = /noto-sans-(arabic|hebrew)-/;
 const FAMILY = { ar: 'Noto Sans Arabic', he: 'Noto Sans Hebrew' } as const;
 const OPTION = { ar: /Arabic/, he: /Hebrew/ } as const;
@@ -46,21 +43,15 @@ async function drawnWith(page: Page): Promise<string[]> {
 }
 
 describe('the fonts of the right-to-left demos in Chromium', () => {
-  let out: string | undefined;
+  let build: DocsBuild | undefined;
   let served: Served;
   let browser: Browser;
 
   beforeAll(async () => {
-    const run = (args: string[]) => {
-      const result = spawnSync('pnpm', args, { cwd: repo, encoding: 'utf8' });
-      if (result.status !== 0) throw new Error(`pnpm ${args.join(' ')} failed:\n${result.stdout}\n${result.stderr}`);
-    };
     let dist = process.env['T0_DOCS_DIST'];
     if (!dist) {
-      run(['gen']);
-      out = mkdtempSync(join(tmpdir(), 't0-rtl-fonts-'));
-      run(['exec', 'ng', 'build', 'docs', '--output-path', out]);
-      dist = join(out, 'browser');
+      build = docsBuild();
+      dist = join(build.out, 'browser');
     }
     served = await serve(resolve(dist));
     browser = await chromium.launch();
@@ -69,7 +60,7 @@ describe('the fonts of the right-to-left demos in Chromium', () => {
   afterAll(async () => {
     await browser?.close();
     await served?.close();
-    if (out) rmSync(out, { recursive: true, force: true });
+    build?.done();
   });
 
   it.each(['/docs/installation', '/docs/components'])('requests no Noto file on %s, which has no Arabic or Hebrew text', async (path) => {

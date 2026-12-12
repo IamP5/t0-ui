@@ -6,13 +6,13 @@
 // ui.shadcn.com draws them blue, until the reader has opened /examples. jsdom resolves no
 // cascade and loads no lazy chunk, so only a browser sees it.
 // Set T0_DOCS_DIST to the `browser` folder of a docs build to check that build instead of a new one.
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser } from '@playwright/test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { docsBuild, type DocsBuild } from '../../scripts/docs-build';
 import { serve, type Served } from '../../parity/lib/serve';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -67,22 +67,16 @@ function drawn(expected: Record<string, string>) {
 }
 
 describe('a preview frame with a theme class in Chromium', () => {
-  let out: string | undefined;
+  let build: DocsBuild | undefined;
   let served: Served;
   let browser: Browser;
   const pages = themedPages();
 
   beforeAll(async () => {
-    const run = (args: string[]) => {
-      const result = spawnSync('pnpm', args, { cwd: repo, encoding: 'utf8' });
-      if (result.status !== 0) throw new Error(`pnpm ${args.join(' ')} failed:\n${result.stdout}\n${result.stderr}`);
-    };
     let dist = process.env['T0_DOCS_DIST'];
     if (!dist) {
-      run(['gen']);
-      out = mkdtempSync(join(tmpdir(), 't0-preview-theme-'));
-      run(['exec', 'ng', 'build', 'docs', '--output-path', out]);
-      dist = join(out, 'browser');
+      build = docsBuild();
+      dist = join(build.out, 'browser');
     }
     served = await serve(resolve(dist));
     browser = await chromium.launch();
@@ -91,7 +85,7 @@ describe('a preview frame with a theme class in Chromium', () => {
   afterAll(async () => {
     await browser?.close();
     await served?.close();
-    if (out) rmSync(out, { recursive: true, force: true });
+    build?.done();
   });
 
   it('finds the pages that theme a preview', () => {
