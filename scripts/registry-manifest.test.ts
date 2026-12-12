@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { DEFAULT_PRESET, MOTION_LEVEL_SELECTOR } from '../packages/theme/src';
+import { BLOCKS } from '../projects/docs/src/app/pages/blocks/blocks';
 import {
   BLOCKS_DIR,
   COMPONENTS_DIR,
@@ -263,20 +264,8 @@ describe('the registry of this repo', () => {
   const needs = (name: string) => item(items, name).registryDependencies?.map((url) => /\/r\/(.+)\.json$/.exec(url)![1]);
 
   it("holds shadcn's blocks, examples, example frame and hooks next to the ui items", () => {
-    expect(names('registry:block')).toEqual(expect.arrayContaining([
-      'preview',
-      'preview-02',
-      'login-01',
-      'login-02',
-      'login-03',
-      'login-04',
-      'login-05',
-      'signup-01',
-      'signup-02',
-      'signup-03',
-      'signup-04',
-      'signup-05',
-    ]));
+    // Every block the blocks page shows, and no other.
+    expect(names('registry:block').sort()).toEqual(BLOCKS.map(({ name }) => name).sort());
     expect(names('registry:example')).toEqual([
       'button-example',
       'dialog-example',
