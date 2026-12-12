@@ -107,7 +107,59 @@ const area: readonly ChartCard[] = [
 
 const bar: readonly ChartCard[] = [];
 
-const line: readonly ChartCard[] = [];
+const line: readonly ChartCard[] = [
+  card(
+    'chart-line-interactive',
+    () => import('./line/chart-line-interactive').then((m) => m.ChartLineInteractive),
+    () => import('./line/chart-line-interactive', { with: { loader: 'text' } }),
+    { fullWidth: true },
+  ),
+  card(
+    'chart-line-default',
+    () => import('./line/chart-line-default').then((m) => m.ChartLineDefault),
+    () => import('./line/chart-line-default', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-line-linear',
+    () => import('./line/chart-line-linear').then((m) => m.ChartLineLinear),
+    () => import('./line/chart-line-linear', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-line-step',
+    () => import('./line/chart-line-step').then((m) => m.ChartLineStep),
+    () => import('./line/chart-line-step', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-line-multiple',
+    () => import('./line/chart-line-multiple').then((m) => m.ChartLineMultiple),
+    () => import('./line/chart-line-multiple', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-line-dots',
+    () => import('./line/chart-line-dots').then((m) => m.ChartLineDots),
+    () => import('./line/chart-line-dots', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-line-dots-custom',
+    () => import('./line/chart-line-dots-custom').then((m) => m.ChartLineDotsCustom),
+    () => import('./line/chart-line-dots-custom', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-line-dots-colors',
+    () => import('./line/chart-line-dots-colors').then((m) => m.ChartLineDotsColors),
+    () => import('./line/chart-line-dots-colors', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-line-label',
+    () => import('./line/chart-line-label').then((m) => m.ChartLineLabel),
+    () => import('./line/chart-line-label', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-line-label-custom',
+    () => import('./line/chart-line-label-custom').then((m) => m.ChartLineLabelCustom),
+    () => import('./line/chart-line-label-custom', { with: { loader: 'text' } }),
+  ),
+];
 
 const pie: readonly ChartCard[] = [];
 
