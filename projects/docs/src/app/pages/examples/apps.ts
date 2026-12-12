@@ -11,6 +11,7 @@ export const EXAMPLE_APPS: Record<string, ExampleApp> = {
   authentication: { load: () => import('./authentication/authentication').then((m) => m.AuthenticationExample) },
   playground: { load: () => import('./playground/playground').then((m) => m.PlaygroundExample) },
   rtl: { load: () => import('./rtl/rtl').then((m) => m.RtlExample) },
+  tasks: { load: () => import('./tasks/tasks').then((m) => m.TasksExample) },
 };
 
 export function findExampleApp(name: string): ExampleApp | undefined {
