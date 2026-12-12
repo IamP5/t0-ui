@@ -177,6 +177,9 @@ const formatDate = (value: string | undefined) =>
       })
     : '';
 
+// Upstream gives the header `py-5`, and the rule of its CardHeader for a header with a border, the card's
+// spacing under it, still wins there. Here a class given to a part replaces the part's own, so the header
+// names that padding itself.
 @Component({
   selector: 'docs-chart-area-interactive',
   imports: [
@@ -196,7 +199,10 @@ const formatDate = (value: string | undefined) =>
   ],
   template: `
     <div t0Card class="pt-0">
-      <div t0CardHeader class="flex items-center gap-2 space-y-0 border-b py-5 sm:flex-row">
+      <div
+        t0CardHeader
+        class="flex items-center gap-2 space-y-0 border-b pt-5 pb-(--card-spacing) sm:flex-row"
+      >
         <div class="grid flex-1 gap-1">
           <div t0CardTitle>Area Chart - Interactive</div>
           <div t0CardDescription>Showing total visitors for the last 3 months</div>

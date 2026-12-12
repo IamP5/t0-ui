@@ -24,12 +24,20 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip/tooltip';
 import { PopupLazy } from '@/lib/popup';
 import { injectIsMobile } from '@/lib/use-mobile';
+import { cn } from '@/lib/utils';
 import { lazy } from '../../shell/lazy';
 import { ChartCode } from './chart-code';
 import type { ChartCard, ChartGroup } from './charts';
 
 const VIEW_CODE =
   'h-6 rounded-[6px] border bg-transparent px-2 text-xs text-foreground shadow-none hover:bg-muted dark:text-foreground';
+
+// Upstream draws each chart in an iframe of its new-york-v4 style, and the registry card is nova. Inside the box
+// of a chart the card takes new-york-v4's measures: 24px of spacing where nova has 16px, a header gap of 8px,
+// a semibold title one line high, and a footer with no rule, no fill and the card's padding under it.
+const NEW_YORK_V4_CARD = cn(
+  '**:data-[slot=card]:[--card-spacing:--spacing(6)] **:data-[slot=card]:pb-(--card-spacing)! **:data-[slot=card-header]:gap-2 **:data-[slot=card-title]:leading-none **:data-[slot=card-title]:font-semibold **:data-[slot=card-footer]:border-t-0 **:data-[slot=card-footer]:bg-transparent **:data-[slot=card-footer]:py-0',
+);
 
 // Upstream's ChartDisplay with its ChartToolbar: the type of the chart, a copy button and the code view over the card.
 // Upstream draws the card in an iframe 460px tall. Here the card draws in the page, in a box at least that tall,
@@ -119,7 +127,7 @@ const VIEW_CODE =
         }
       </div>
     </div>
-    <div class="relative z-10 min-h-[460px] overflow-hidden rounded-xl bg-background **:data-[slot=card]:has-[[data-slot=chart]]:border **:data-[slot=card]:has-[[data-slot=chart]]:shadow-none **:data-[slot=card]:has-[[data-slot=chart]]:ring-0">
+    <div [class]="frame">
       @if (component.value(); as type) {
         <ng-container *ngComponentOutlet="type" />
       } @else if (component.error()) {
@@ -133,6 +141,10 @@ export class ChartDisplay {
   readonly card = input.required<ChartCard>();
 
   protected readonly viewCode = VIEW_CODE;
+  protected readonly frame = cn(
+    'relative z-10 min-h-[460px] overflow-hidden rounded-xl bg-background **:data-[slot=card]:has-[[data-slot=chart]]:border **:data-[slot=card]:has-[[data-slot=chart]]:shadow-none **:data-[slot=card]:has-[[data-slot=chart]]:ring-0',
+    NEW_YORK_V4_CARD,
+  );
   protected readonly isMobile = injectIsMobile();
   protected readonly component = resource({ params: () => this.card(), loader: ({ params }) => lazy(() => params.load()) });
   protected readonly source = resource({ params: () => this.card(), loader: ({ params }) => lazy(() => params.source()) });
