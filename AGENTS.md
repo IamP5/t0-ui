@@ -9,12 +9,13 @@ An Angular design system in the shadcn style, built on ui-sdk (`@ui-sdk/angular`
 | `pnpm tokens` | Regenerate `projects/registry/src/styles/*.css` |
 | `pnpm registry:build` | Build the registry |
 | `pnpm registry:dry <name>` | Build one registry item in memory and write nothing |
+| `pnpm registry:check` | Install the registry into a new Angular app as a user does, and build the app. It builds and serves the registry itself, or installs from a deployed one with `--url <address>`. Needs the network |
 | `pnpm typecheck` | Type-check without emitting. Never run `tsc -b` |
 | `pnpm gen` | Write the generated files a build needs. `start`, `build`, `test:docs` and `typecheck` run it first |
 | `pnpm verify <name>` | Run every rule of one registry component. Add `--prove` to check that each rule kind catches a break |
 | `pnpm verify --paths <globs>` | Run the class-token rule and the specs under those paths, for code outside `src/ui` |
 | `pnpm verify` | Verify everything. A shadcn name with no folder yet does not fail it. Add `--expect-all` to exit 1 until every name of the shadcn map is ported |
-| `pnpm parity <route>` | Compare a docs route with its ui.shadcn.com baseline. `pnpm parity:baseline` captures the baseline |
+| `pnpm parity <route>` | Compare a docs route with its ui.shadcn.com baseline. `--all` runs every route, and `--no-build` serves `dist/docs/browser` as it is. The baseline is sealed: `pnpm parity:baseline --check` checks it, and `--add <route>` adds a route |
 
 The verify-component skill explains the rule kinds and how to write one.
 
@@ -28,7 +29,7 @@ Before you use ui-sdk, follow the ui-sdk skill in `.agents/skills/ui-sdk/SKILL.m
 
 ## Generators
 
-`pnpm gen` runs every `scripts/gen-<name>.ts` in name order and passes its own arguments on. A new generator needs no edit to `package.json`. A generator writes only files that git ignores and reads nothing outside the repo. One that cannot keep to that is run by hand and is listed in `MANUAL` in `scripts/gen.ts`. Two of them read a clone of shadcn-ui/ui and write a file that is checked in: `scripts/gen-shadcn-map.ts` writes `projects/registry/shadcn-map.json`, and `scripts/gen-shadcn-classes.ts` writes `projects/registry/shadcn-classes.json`, the class tokens that K6 compares each part with. `scripts/gen-icon-map.ts` is the third.
+`pnpm gen` runs every `scripts/gen-<name>.ts` in name order and passes its own arguments on. A new generator needs no edit to `package.json`. A generator writes only files that git ignores and reads nothing outside the repo. One that cannot keep to that is run by hand and is listed in `MANUAL` in `scripts/gen.ts`. Three of them read a clone of shadcn-ui/ui and write a file that is checked in: `scripts/gen-shadcn-map.ts` writes `projects/registry/shadcn-map.json`, `scripts/gen-shadcn-classes.ts` writes `projects/registry/shadcn-classes.json`, the class tokens that K6 compares each part with, and `scripts/gen-icon-map.ts` writes `projects/registry/icon-map.json`.
 
 ## Worktrees
 
@@ -71,7 +72,7 @@ Import a chart part from its own path, such as `@unovis/ts/components/line`, and
 
 ## Initial bundle
 
-`scripts/initial-chunk.test.ts` builds the docs app inside `pnpm test` and fails when a file under `projects/registry/src/ui/` or `projects/docs/src/app/examples/` ships in the initial script. The shell's own components are listed in `ALLOWED` in `scripts/initial-chunk.ts`, each with a reason. Load anything else with `loadComponent`, a dynamic `import()` or a `@defer` block. `pnpm exec tsx scripts/initial-chunk.ts` runs the check alone and prints the import chain of each leak. Import from `packages/theme/src/<file>` in code the shell loads eagerly, because the `@t0/theme` barrel adds 57 kB.
+`scripts/initial-chunk.test.ts` builds the docs app inside `pnpm test` and fails when a file under `projects/registry/src/ui/` or `projects/docs/src/app/examples/` ships in the initial script. The shell's own components are listed in `ALLOWED` in `scripts/initial-chunk.ts`, each with a reason. Load anything else with `lazy()`, as the next section says. A part the shell needs on every page, such as the command menu, the mobile nav or the toaster, loads after first render through `whenIdle()` from the same file. Do not use `@defer`: its runtime adds about 11 kB to the initial script. `pnpm exec tsx scripts/initial-chunk.ts` runs the check alone and prints the import chain of each leak. Import from `packages/theme/src/<file>` in code the shell loads eagerly, because the `@t0/theme` barrel adds 57 kB.
 
 The docs app has two stylesheets. `projects/docs/src/styles.css` is in the initial bundle and reads only the sources the shell draws before a route loads, so a shell file in a new folder needs an `@source` there. `content.css` holds every rule, those of `styles.css` among them. `angular.json` builds it with `inject: false`, which keeps it out of the initial bundle, and `index.html` links it in `<body>`, after the link the build adds to `<head>`. Both start with `shared.css`. `scripts/stylesheets.ts` checks a build inside `pnpm test`: the content link follows the shell link, every class of the shell sheet has a rule in the content sheet, and the content sheet is at most `CONTENT_LIMIT`, 400,000 bytes. `pnpm exec tsx scripts/stylesheets.ts dist/docs/browser` runs it alone.
 
@@ -81,12 +82,15 @@ A build renames every script it changed, so a tab opened before a deploy asks fo
 
 Every lazy load of the docs app goes through `lazy()` in `projects/docs/src/app/shell/lazy.ts`. Write `lazy(() => import('./x'))`, or `page()` and `titled()` for a route in `app.routes.ts`. A load that fails reloads the tab once per build, to the address the visitor was going to. When the file is still missing, the shell draws an alert with a Reload button, and a preview draws its own. `verification/layout/stale-build.test.ts` checks it in Chromium.
 
-Before each deploy, stage the build and deploy the folder it writes:
+A deploy builds for the public address, checks the build, and stages it:
 
 ```bash
-pnpm exec tsx scripts/stage-public-build.ts --new dist/docs/browser --earlier <browser folder of an earlier deployed build>... --out <empty folder>
+T0_REGISTRY_URL=https://t0-ui.dev pnpm registry:build
+pnpm build
+pnpm exec tsx scripts/check-public-build.ts --url https://t0-ui.dev
+pnpm exec tsx scripts/stage-public-build.ts --new dist/docs/browser --earlier <staging folder of an earlier deploy>... --out <empty folder>
 ```
 
-It adds every content-hashed script, style and font of the earlier builds that the new one lacks. It never overwrites a file and copies no file whose name has no hash.
+`check-public-build.ts` fails when the registry or `llms.txt` names a local server, when `r/registry.json` names another address, or when a page or a script says the registry is not deployed. `stage-public-build.ts` copies the new build and adds every content-hashed script, style and font of the earlier deploys that it lacks. It never overwrites a file and copies no file whose name has no hash. Deploy the folder it writes.
 
 The build writes `content.css` with no hash in its name. The staging folder holds it as `content-<hash>.css`, and its `index.html` links that name. So each `--earlier` is the staging folder of a deploy, not the build it was made from, and the script refuses a folder whose `index.html` links a stylesheet with no hash.
