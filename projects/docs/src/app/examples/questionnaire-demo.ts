@@ -17,8 +17,9 @@ import {
   QuestionnaireTitle,
   type QuestionnaireSubmission,
 } from '@/components/ui/questionnaire/questionnaire';
-import { Toaster, toast } from '@/components/ui/toast/toast';
+import { toast } from '@/components/ui/toast/toast';
 
+// The toast shows in the page's toaster, the one `<div t0Toaster>` near the root of the app.
 @Component({
   selector: 'docs-questionnaire-demo',
   imports: [
@@ -37,7 +38,6 @@ import { Toaster, toast } from '@/components/ui/toast/toast';
     QuestionnaireSkip,
     QuestionnaireSubmit,
     QuestionnaireTitle,
-    Toaster,
   ],
   template: `
     <form
@@ -98,7 +98,6 @@ import { Toaster, toast } from '@/components/ui/toast/toast';
         <button t0QuestionnaireSubmit>Save plan</button>
       </div>
     </form>
-    <div t0Toaster></div>
   `,
 })
 export class QuestionnaireDemo {

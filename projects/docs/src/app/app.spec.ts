@@ -8,6 +8,7 @@ import { App } from './app';
 import { routes } from './app.routes';
 import { colorScheme } from './shell/color-scheme';
 import { tab } from './shell/lazy';
+import { toast } from '@/components/ui/toast/toast';
 import { scaled } from '../../../registry/testing/timeouts';
 
 // Each navigation pays for a lazy import, which is slow when other suites run beside this one.
@@ -104,6 +105,42 @@ describe('App shell', () => {
     } finally {
       tab.reload = real;
       tab.failed.set(false);
+    }
+  });
+
+  it('mounts one toaster once idle, shows a toast a page raises in it, and keeps one across pages', { timeout: TIMEOUT_MS }, async () => {
+    const regions = () => document.querySelectorAll<HTMLElement>('[data-slot="toast-region"]');
+    // jsdom has requestIdleCallback, but its callbacks never run.
+    vi.stubGlobal('requestIdleCallback', (run: () => void) => setTimeout(run));
+    try {
+      const view = await open('/docs/components/toast');
+      await vi.waitFor(() => expect(regions()).toHaveLength(1), { timeout: TIMEOUT_MS });
+      // Mounting announces nothing.
+      for (const live of document.querySelectorAll('[aria-live]')) expect(live.textContent?.trim()).toBe('');
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Show Toast' }, { timeout: TIMEOUT_MS }));
+      const region = await screen.findByRole('region', { name: 'Notifications' });
+      expect(within(region).getByText('Event created')).toBeTruthy();
+      expect(regions()).toHaveLength(1);
+
+      // Toasts move up off the Reload button of the "Loading failed" bar.
+      tab.failed.set(true);
+      view.detectChanges();
+      expect(regions()[0].classList).toContain('bottom-20');
+      tab.failed.set(false);
+      view.detectChanges();
+      expect(regions()[0].classList).toContain('bottom-4');
+
+      await view.navigate('/colors');
+      await screen.findByRole('heading', { level: 1, name: 'Tailwind Colors in Every Format' }, { timeout: TIMEOUT_MS });
+      expect(regions()).toHaveLength(1);
+      await view.navigate('/docs/components/toast');
+      await screen.findByRole('button', { name: 'Show Toast' }, { timeout: TIMEOUT_MS });
+      expect(regions()).toHaveLength(1);
+    } finally {
+      vi.unstubAllGlobals();
+      tab.failed.set(false);
+      toast.dismiss();
     }
   });
 

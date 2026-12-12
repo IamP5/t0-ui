@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { Toaster } from '@/components/ui/toast/toast';
 import { PageFrame } from '../page-frame';
 import { ColorFormatSelector } from './color-format-selector';
 import { ColorSwatch } from './color-swatch';
@@ -7,12 +6,12 @@ import { PALETTES } from './colors-data';
 import { ColorsState } from './colors';
 
 // Upstream's app/(app)/colors: layout.tsx draws the hero and the section, page.tsx and
-// components/color-palette.tsx the palettes. The site has no toaster of its own, so the page brings
-// one. Upstream's sonner sits at top-center, and the registry toast stacks from the bottom only, so
-// this one keeps its bottom-right place.
+// components/color-palette.tsx the palettes. A copied color toasts in the site's toaster. Upstream's
+// sonner sits at top-center, and the registry toast stacks from the bottom only, so it keeps its
+// bottom-right place.
 @Component({
   selector: 'docs-colors-page',
-  imports: [ColorFormatSelector, ColorSwatch, PageFrame, Toaster],
+  imports: [ColorFormatSelector, ColorSwatch, PageFrame],
   providers: [ColorsState],
   host: { class: 'contents' },
   template: `
@@ -43,7 +42,6 @@ import { ColorsState } from './colors';
         </section>
       </div>
     </div>
-    <div t0Toaster></div>
   `,
 })
 export class ColorsPage {

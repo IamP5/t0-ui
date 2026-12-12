@@ -13,7 +13,7 @@ import {
   MessageScrollerProvider,
   ScrollAreaViewport,
 } from '@/components/ui/message-scroller/message-scroller';
-import { Toaster, toast } from '@/components/ui/toast/toast';
+import { toast } from '@/components/ui/toast/toast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip/tooltip';
 import { turnMessages, type ChatTurn } from './chat';
 
@@ -46,6 +46,7 @@ const HISTORY = turnMessages(
 
 const INITIAL_VISIBLE_COUNT = 5;
 
+// The toast shows in the page's toaster, the one `<div t0Toaster>` near the root of the app.
 @Component({
   selector: 'docs-message-scroller-load-history-demo',
   imports: [
@@ -70,7 +71,6 @@ const INITIAL_VISIBLE_COUNT = 5;
     MessageScrollerItem,
     MessageScrollerProvider,
     ScrollAreaViewport,
-    Toaster,
     Tooltip,
     TooltipContent,
     TooltipTrigger,
@@ -136,7 +136,6 @@ const INITIAL_VISIBLE_COUNT = 5;
       <div class="mx-auto max-w-sm px-0.5 text-center text-xs text-balance text-muted-foreground">
         Click Load History to load the entire conversation
       </div>
-      <div t0Toaster></div>
     </div>
   `,
 })
