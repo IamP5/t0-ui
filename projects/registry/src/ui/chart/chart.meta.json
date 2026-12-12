@@ -31,6 +31,14 @@
       "t0": "`chartBands(count)`, which returns the `xDomain` and the `groupPadding` of that layout, and `chartTicks(min, max, count)`, which returns Recharts' ticks. Unovis alone centers the first and the last bar on the edges of its range, so the outer half of each has no tooltip, and ends the y axis on the largest value"
     },
     {
+      "shadcn": "Recharts' layout of a cartesian chart: the `margin` of the chart, 30px under the plot for `<XAxis>` and 60px left of it for `<YAxis>`, with `tickLine={false} axisLine={false} tickMargin={8}` on both and `<CartesianGrid vertical={false} />`",
+      "t0": "`chartFrame(margin, axes)`, spread into the config of an `XYContainer`, and `chartXAxis(config)`, `chartYAxis(ticks, config)` and `chartGrid(ticks)`, which return a Unovis `Axis`. Unovis alone sizes the margins from the labels and widens them for a first or last label that hangs over the edge of the plot. `chartGrid` is the y axis with empty labels, since Unovis draws its grid lines from an axis"
+    },
+    {
+      "shadcn": "The `payload` Recharts fills in for `ChartTooltipContent` and `ChartLegendContent`",
+      "t0": "`chartPayload(keys, row)`: one item for each series key, colored `var(--color-<key>)`. Give the row for a tooltip and leave it out for a legend"
+    },
+    {
       "shadcn": "`formatter` and `labelFormatter` of `ChartTooltipContent`, which return a React node, and `labelClassName`",
       "t0": "The same inputs, returning a string, and `labelClass`"
     },

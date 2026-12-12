@@ -1,113 +1,142 @@
 import type { Type } from '@angular/core';
+import {
+  LucideChartArea,
+  LucideChartColumnBig,
+  LucideChartLine,
+  LucideChartPie,
+  LucideHexagon,
+  LucideMousePointer2,
+  LucideRadar,
+  type LucideIconInput,
+} from '@lucide/angular';
 
-/** A chart card the base ships, drawn in upstream's ChartDisplay. */
+/** One of upstream's charts, drawn in upstream's ChartDisplay. */
 export interface ChartCard {
-  /** The name of the file the card lives in, without `.ts`. The code view shows it. */
+  /** Upstream's id of the chart, which is the name of its file without `.ts`. The code view shows it. */
   readonly name: string;
   /** Spans the whole row, as upstream's first, interactive chart of a type does. */
   readonly fullWidth?: boolean;
   readonly load: () => Promise<Type<unknown>>;
-  /** The card's source file as text, for the copy button and the code view. */
+  /** The chart's source file as text, for the copy button and the code view. */
   readonly source: () => Promise<string>;
 }
 
 export interface ChartGroup {
   /** The `:type` segment of the route. */
-  readonly type: 'area' | 'bar' | 'pie';
+  readonly type: ChartType;
   /** The link in the nav. */
   readonly label: string;
-  /** The name over each card of the group. */
+  /** The name over each chart of the group. */
   readonly title: string;
+  /** The icon beside that name. */
+  readonly icon: LucideIconInput;
   readonly cards: readonly ChartCard[];
 }
 
-// The text loader is the Angular build's import attribute: the file comes in as a string, in a chunk of its own.
-const text = (load: Promise<unknown>) => (load as Promise<{ default: string }>).then((m) => m.default);
+/** Upstream's chart types, in the order of its nav. */
+export const CHART_TYPES = ['area', 'bar', 'line', 'pie', 'radar', 'radial', 'tooltip'] as const;
+export type ChartType = (typeof CHART_TYPES)[number];
 
-// Upstream lists seven types. The base ships area, bar and pie cards only, and upstream has no empty state for a
-// type with no charts, so line, radar, radial and tooltip are left out of the nav.
+// The text loader is the Angular build's import attribute: the file comes in as a string, in a chunk of its own.
+const text = (load: Promise<unknown>) =>
+  (load as Promise<{ default: string }>).then((m) => m.default);
+
+// To add a chart, write `<type>/<name>.ts` next to this file and append one `card()` to the list of its type,
+// at the place the chart has in upstream's `app/(app)/charts/charts.tsx`. Both imports must be literal: the build
+// reads them.
+const card = (
+  name: string,
+  load: () => Promise<Type<unknown>>,
+  source: () => Promise<unknown>,
+  options: { fullWidth?: boolean } = {},
+): ChartCard => ({ name, load, source: () => text(source()), ...options });
+
+const area: readonly ChartCard[] = [
+  card(
+    'chart-area-interactive',
+    () => import('./area/chart-area-interactive').then((m) => m.ChartAreaInteractive),
+    () => import('./area/chart-area-interactive', { with: { loader: 'text' } }),
+    { fullWidth: true },
+  ),
+  card(
+    'chart-area-default',
+    () => import('./area/chart-area-default').then((m) => m.ChartAreaDefault),
+    () => import('./area/chart-area-default', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-area-linear',
+    () => import('./area/chart-area-linear').then((m) => m.ChartAreaLinear),
+    () => import('./area/chart-area-linear', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-area-step',
+    () => import('./area/chart-area-step').then((m) => m.ChartAreaStep),
+    () => import('./area/chart-area-step', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-area-legend',
+    () => import('./area/chart-area-legend').then((m) => m.ChartAreaLegend),
+    () => import('./area/chart-area-legend', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-area-stacked',
+    () => import('./area/chart-area-stacked').then((m) => m.ChartAreaStacked),
+    () => import('./area/chart-area-stacked', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-area-stacked-expand',
+    () => import('./area/chart-area-stacked-expand').then((m) => m.ChartAreaStackedExpand),
+    () => import('./area/chart-area-stacked-expand', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-area-icons',
+    () => import('./area/chart-area-icons').then((m) => m.ChartAreaIcons),
+    () => import('./area/chart-area-icons', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-area-gradient',
+    () => import('./area/chart-area-gradient').then((m) => m.ChartAreaGradient),
+    () => import('./area/chart-area-gradient', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-area-axes',
+    () => import('./area/chart-area-axes').then((m) => m.ChartAreaAxes),
+    () => import('./area/chart-area-axes', { with: { loader: 'text' } }),
+  ),
+];
+
+const bar: readonly ChartCard[] = [];
+
+const line: readonly ChartCard[] = [];
+
+const pie: readonly ChartCard[] = [];
+
+const radar: readonly ChartCard[] = [];
+
+const radial: readonly ChartCard[] = [];
+
+const tooltip: readonly ChartCard[] = [];
+
+// Upstream's ChartsNav and the ChartTitle of its ChartToolbar.
 export const CHART_GROUPS: readonly ChartGroup[] = [
+  { type: 'area', label: 'Area Charts', title: 'Area Chart', icon: LucideChartArea, cards: area },
+  { type: 'bar', label: 'Bar Charts', title: 'Bar Chart', icon: LucideChartColumnBig, cards: bar },
+  { type: 'line', label: 'Line Charts', title: 'Line Chart', icon: LucideChartLine, cards: line },
+  { type: 'pie', label: 'Pie Charts', title: 'Pie Chart', icon: LucideChartPie, cards: pie },
+  { type: 'radar', label: 'Radar Charts', title: 'Radar Chart', icon: LucideHexagon, cards: radar },
   {
-    type: 'area',
-    label: 'Area Charts',
-    title: 'Area Chart',
-    cards: [
-      {
-        name: 'visitors',
-        load: () => import('@/blocks/preview/cards/visitors').then((m) => m.Visitors),
-        source: () => text(import('@/blocks/preview/cards/visitors', { with: { loader: 'text' } })),
-      },
-      {
-        name: 'analytics-card',
-        load: () => import('@/blocks/preview/cards/analytics-card').then((m) => m.AnalyticsCard),
-        source: () => text(import('@/blocks/preview/cards/analytics-card', { with: { loader: 'text' } })),
-      },
-      {
-        name: 'stock-performance',
-        load: () => import('@/blocks/preview-02/cards/stock-performance').then((m) => m.StockPerformance),
-        source: () => text(import('@/blocks/preview-02/cards/stock-performance', { with: { loader: 'text' } })),
-      },
-    ],
+    type: 'radial',
+    label: 'Radial Charts',
+    title: 'Radial Chart',
+    icon: LucideRadar,
+    cards: radial,
   },
   {
-    type: 'bar',
-    label: 'Bar Charts',
-    title: 'Bar Chart',
-    cards: [
-      {
-        name: 'chart-demo',
-        fullWidth: true,
-        load: () => import('../../examples/chart-demo').then((m) => m.ChartDemo),
-        source: () => text(import('../../examples/chart-demo', { with: { loader: 'text' } })),
-      },
-      {
-        name: 'bar-chart-card',
-        load: () => import('@/blocks/preview/cards/bar-chart-card').then((m) => m.BarChartCard),
-        source: () => text(import('@/blocks/preview/cards/bar-chart-card', { with: { loader: 'text' } })),
-      },
-      {
-        name: 'contribution-history',
-        load: () => import('@/blocks/preview-02/cards/contribution-history').then((m) => m.ContributionHistory),
-        source: () => text(import('@/blocks/preview-02/cards/contribution-history', { with: { loader: 'text' } })),
-      },
-      {
-        name: 'power-usage',
-        load: () => import('@/blocks/preview-02/cards/power-usage').then((m) => m.PowerUsage),
-        source: () => text(import('@/blocks/preview-02/cards/power-usage', { with: { loader: 'text' } })),
-      },
-      {
-        name: 'card-overview',
-        load: () => import('@/blocks/preview-02/cards/card-overview').then((m) => m.CardOverview),
-        source: () => text(import('@/blocks/preview-02/cards/card-overview', { with: { loader: 'text' } })),
-      },
-      {
-        name: 'dividend-income',
-        load: () => import('@/blocks/preview-02/cards/dividend-income').then((m) => m.DividendIncome),
-        source: () => text(import('@/blocks/preview-02/cards/dividend-income', { with: { loader: 'text' } })),
-      },
-      {
-        name: 'sleep-report',
-        load: () => import('@/blocks/preview/cards/sleep-report').then((m) => m.SleepReport),
-        source: () => text(import('@/blocks/preview/cards/sleep-report', { with: { loader: 'text' } })),
-      },
-    ],
-  },
-  {
-    type: 'pie',
-    label: 'Pie Charts',
-    title: 'Pie Chart',
-    cards: [
-      {
-        name: 'pie-chart-card',
-        load: () => import('@/blocks/preview/cards/pie-chart-card').then((m) => m.PieChartCard),
-        source: () => text(import('@/blocks/preview/cards/pie-chart-card', { with: { loader: 'text' } })),
-      },
-      {
-        name: 'savings-progress',
-        load: () => import('@/blocks/preview-02/cards/savings-progress').then((m) => m.SavingsProgress),
-        source: () => text(import('@/blocks/preview-02/cards/savings-progress', { with: { loader: 'text' } })),
-      },
-    ],
+    type: 'tooltip',
+    label: 'Tooltips',
+    title: 'Tooltip',
+    icon: LucideMousePointer2,
+    cards: tooltip,
   },
 ];
 
