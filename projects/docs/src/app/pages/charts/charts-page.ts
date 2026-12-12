@@ -5,7 +5,8 @@ import { ChartDisplay } from './chart-display';
 import { ChartsNav } from './charts-nav';
 import { findChartGroup } from './charts';
 
-const COLUMNS = 3;
+// Upstream draws twelve slots for every type: a chart in each slot it has one for, a dashed box in the others.
+const SLOTS = 12;
 
 // Upstream's charts layout and page: the hero, the nav of chart types, then a grid of the type's charts.
 @Component({
@@ -26,6 +27,9 @@ const COLUMNS = 3;
         <section class="theme-container">
           <div class="grid flex-1 gap-12 lg:gap-24">
             <h2 class="sr-only">{{ heading() }}</h2>
+            @if (!group()?.cards?.length) {
+              <p class="text-center text-sm text-muted-foreground">There are no {{ type() }} charts yet.</p>
+            }
             @if (group(); as group) {
               <div class="grid flex-1 scroll-mt-20 items-stretch gap-10 md:grid-cols-2 md:gap-6 lg:grid-cols-3 xl:gap-10">
                 @for (card of group.cards; track card.name) {
@@ -35,8 +39,6 @@ const COLUMNS = 3;
                   <div class="hidden aspect-square w-full rounded-lg border border-dashed xl:block"></div>
                 }
               </div>
-            } @else {
-              <p class="py-12 text-center text-sm text-muted-foreground">There are no {{ type() }} charts yet.</p>
             }
           </div>
         </section>
@@ -50,9 +52,7 @@ export class ChartsPage {
 
   protected readonly group = computed(() => findChartGroup(this.type()));
   protected readonly heading = computed(() => this.type().charAt(0).toUpperCase() + this.type().slice(1) + ' Charts');
-  // Upstream pads its grid with dashed boxes on wide screens. Here they fill out the last row only.
-  protected readonly emptySlots = computed(() => {
-    const narrow = this.group()?.cards.filter((card) => !card.fullWidth).length ?? 0;
-    return Array.from({ length: (COLUMNS - (narrow % COLUMNS)) % COLUMNS }, (_, index) => index);
-  });
+  protected readonly emptySlots = computed(() =>
+    Array.from({ length: Math.max(0, SLOTS - (this.group()?.cards.length ?? 0)) }, (_, index) => index),
+  );
 }

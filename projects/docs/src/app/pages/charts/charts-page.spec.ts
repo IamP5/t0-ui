@@ -26,21 +26,63 @@ describe('the charts page', () => {
     expect(await card.source()).toMatch(/^import .*\n[\s\S]*@Component\(/);
   }, LOAD_TIMEOUT_MS);
 
-  it('lists the types the base has cards for, in upstream order, and marks the current one', async () => {
+  it("lists upstream's seven types in upstream's order and marks the current one", async () => {
     await open('/charts/bar');
     const nav = screen.getByRole('navigation', { name: 'Chart types' });
     const links = within(nav).getAllByRole('link');
-    expect(links.map((link) => link.textContent?.trim())).toEqual(['Area Charts', 'Bar Charts', 'Pie Charts']);
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/charts/area#charts', '/charts/bar#charts', '/charts/pie#charts']);
+    expect(links.map((link) => link.textContent?.trim())).toEqual([
+      'Area Charts',
+      'Bar Charts',
+      'Line Charts',
+      'Pie Charts',
+      'Radar Charts',
+      'Radial Charts',
+      'Tooltips',
+    ]);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      ['area', 'bar', 'line', 'pie', 'radar', 'radial', 'tooltip'].map((type) => `/charts/${type}#charts`),
+    );
     expect(within(nav).getByRole('link', { current: 'page' }).textContent?.trim()).toBe('Bar Charts');
   }, LOAD_TIMEOUT_MS);
+
+  it("lists upstream's area charts in upstream's order, the interactive one across the row", () => {
+    const area = findChartGroup('area')!.cards;
+    expect(area.map((card) => card.name)).toEqual([
+      'chart-area-interactive',
+      'chart-area-default',
+      'chart-area-linear',
+      'chart-area-step',
+      'chart-area-legend',
+      'chart-area-stacked',
+      'chart-area-stacked-expand',
+      'chart-area-icons',
+      'chart-area-gradient',
+      'chart-area-axes',
+    ]);
+    expect(area.filter((card) => card.fullWidth).map((card) => card.name)).toEqual(['chart-area-interactive']);
+  });
+
+  it('names every chart after its type', () => {
+    for (const group of CHART_GROUPS) {
+      for (const card of group.cards) expect(card.name).toMatch(new RegExp(`^chart-${group.type}-[a-z-]+$`));
+    }
+  });
 
   it('draws one display for each card of the type, under the name of the type', async () => {
     const page = await open('/charts/area');
     const displays = [...page.querySelectorAll<HTMLElement>('docs-chart-display')];
     expect(displays.map((display) => display.dataset['chartName'])).toEqual(findChartGroup('area')!.cards.map((card) => card.name));
     for (const display of displays) expect(display.textContent).toContain('Area Chart');
-    await waitFor(() => expect(page.querySelector('t0-visitors [data-slot="card"]')).not.toBeNull(), { timeout: LOAD_TIMEOUT_MS });
+    expect(displays.map((display) => display.classList.contains('md:col-span-2'))).toEqual([true, ...Array(9).fill(false)]);
+    await waitFor(() => expect(page.querySelector('docs-chart-area-default [data-slot="card"]')).not.toBeNull(), { timeout: LOAD_TIMEOUT_MS });
+  }, LOAD_TIMEOUT_MS);
+
+  it.each(CHART_GROUPS.map((group) => [group.type, group] as const))('fills the twelve slots of %s with charts and dashed boxes', async (type, group) => {
+    const page = await open(`/charts/${type}`);
+    const displays = page.querySelectorAll('docs-chart-display').length;
+    expect(displays).toBe(group.cards.length);
+    expect(displays + page.querySelectorAll('.theme-container .border-dashed').length).toBe(Math.max(12, displays));
+    expect(page.querySelector('h2')?.textContent).toBe(`${type.charAt(0).toUpperCase()}${type.slice(1)} Charts`);
   }, LOAD_TIMEOUT_MS);
 
   it('carries the id the hero button scrolls to, on the nav', async () => {
@@ -52,9 +94,9 @@ describe('the charts page', () => {
   it('copies the source of a card', async () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    await open('/charts/pie');
-    const source = await findChartGroup('pie')!.cards[1].source();
-    const copy = screen.getByRole('button', { name: 'Copy the code of savings-progress' });
+    await open('/charts/area');
+    const source = await findChartGroup('area')!.cards[1].source();
+    const copy = screen.getByRole('button', { name: 'Copy the code of chart-area-default' });
     // The source arrives after the page draws, so click until the copy holds it.
     for (let attempt = 0; attempt < 100 && writeText.mock.lastCall?.at(0) !== source; attempt++) {
       await userEvent.click(copy);
@@ -65,7 +107,7 @@ describe('the charts page', () => {
 
   it('opens the code of a card in a panel', async () => {
     await open('/charts/area');
-    await userEvent.click(screen.getByRole('button', { name: 'View the code of visitors' }));
+    await userEvent.click(screen.getByRole('button', { name: 'View the code of chart-area-default' }));
     // A role query over the whole page, charts included, is too slow in jsdom: look up the panel by its role attribute.
     const dialog = await waitFor(
       () => {
@@ -76,13 +118,23 @@ describe('the charts page', () => {
       { timeout: LOAD_TIMEOUT_MS },
     );
     expect(dialog.getAttribute('aria-labelledby') && document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe('Code');
-    await waitFor(() => expect(dialog.querySelector('figcaption')?.textContent?.trim()).toBe('visitors'), { timeout: LOAD_TIMEOUT_MS });
-    await waitFor(() => expect(dialog.textContent).toContain('export class Visitors'), { timeout: LOAD_TIMEOUT_MS });
+    await waitFor(() => expect(dialog.querySelector('figcaption')?.textContent?.trim()).toBe('chart-area-default'), { timeout: LOAD_TIMEOUT_MS });
+    await waitFor(() => expect(dialog.textContent).toContain('export class ChartAreaDefault'), { timeout: LOAD_TIMEOUT_MS });
   }, LOAD_TIMEOUT_MS);
 
-  it('says so for a type with no cards', async () => {
-    const page = await open('/charts/line');
-    expect(screen.getByText('There are no line charts yet.')).toBeTruthy();
+  it('says so for a type upstream does not have', async () => {
+    const page = await open('/charts/scatter');
+    expect(screen.getByText('There are no scatter charts yet.')).toBeTruthy();
     expect(page.querySelector('docs-chart-display')).toBeNull();
+    expect(page.querySelector('.theme-container .border-dashed')).toBeNull();
+  }, LOAD_TIMEOUT_MS);
+
+  // Passes with nothing to check once every type has a chart.
+  it('says so for a type with no chart yet, over its dashed boxes', async () => {
+    for (const group of CHART_GROUPS.filter((group) => group.cards.length === 0).slice(0, 1)) {
+      const page = await open(`/charts/${group.type}`);
+      expect(screen.getByText(`There are no ${group.type} charts yet.`)).toBeTruthy();
+      expect(page.querySelectorAll('.theme-container .border-dashed')).toHaveLength(12);
+    }
   }, LOAD_TIMEOUT_MS);
 });

@@ -19,6 +19,8 @@ import {
   type ComponentRef,
 } from '@angular/core';
 import { LucideDynamicIcon, type LucideIconInput } from '@lucide/angular';
+import { Axis } from '@unovis/ts/components/axis';
+import type { AxisConfigInterface } from '@unovis/ts/components/axis/config';
 import { Crosshair } from '@unovis/ts/components/crosshair';
 import { Tooltip } from '@unovis/ts/components/tooltip';
 import type { TooltipConfigInterface } from '@unovis/ts/components/tooltip/config';
@@ -337,6 +339,88 @@ export function chartTicks(min: number, max: number, count = 5): number[] {
       Number((middle + (index - below) * step).toPrecision(12)),
     );
   }
+}
+
+/**
+ * Recharts' room around the plot: the `margin` of the chart, 30px under it for an x axis and 60px
+ * left of it for a y axis. Spread it into the config of an `XYContainer`. A chart with no `margin`
+ * has 5px on each side, and a side left out of `margin` has none. Unovis alone sizes the room from
+ * the labels, and widens it for a first or last label that hangs over the edge of the plot.
+ */
+export function chartFrame(
+  margin?: { top?: number; right?: number; bottom?: number; left?: number },
+  axes: { x?: boolean; y?: boolean } = { x: true },
+): {
+  autoMargin: false;
+  margin: { top: number; right: number; bottom: number; left: number };
+  bleed: { top: number; right: number; bottom: number; left: number };
+} {
+  const { top = 0, right = 0, bottom = 0, left = 0 } = margin ?? { top: 5, right: 5, bottom: 5, left: 5 };
+  return {
+    autoMargin: false,
+    margin: { top, right, bottom: bottom + (axes.x ? 30 : 0), left: left + (axes.y ? 60 : 0) },
+    // An area with a line keeps half the width of the line free above it. Recharts draws to the edge.
+    bleed: { top: 0, right: 0, bottom: 0, left: 0 },
+  };
+}
+
+/**
+ * shadcn's `<XAxis tickLine={false} axisLine={false} tickMargin={8} />`: the labels alone, on every
+ * width. `config` adds to it or replaces a part of it.
+ */
+export function chartXAxis<Datum>(config: AxisConfigInterface<Datum> = {}): Axis<Datum> {
+  return new Axis<Datum>({
+    type: 'x',
+    gridLine: false,
+    domainLine: false,
+    tickLine: false,
+    // Recharts hangs a label 0.71em under its 6px tick and the 8px of `tickMargin`. Unovis centers the
+    // label on a line half the font size under tick and padding, which is 1.5px lower at 12px.
+    tickPadding: 6.5,
+    // Unovis keeps only the two ends of the axis on a chart under 250px.
+    minMaxTicksOnlyWhenWidthIsLess: 0,
+    ...config,
+  });
+}
+
+/**
+ * shadcn's `<CartesianGrid vertical={false} />` with `<YAxis tickLine={false} axisLine={false} tickMargin={8} />`:
+ * a line across the plot and a label at each of `ticks`, which `chartTicks` returns.
+ */
+export function chartYAxis<Datum>(
+  ticks: readonly number[],
+  config: AxisConfigInterface<Datum> = {},
+): Axis<Datum> {
+  return new Axis<Datum>({
+    type: 'y',
+    domainLine: false,
+    tickLine: false,
+    tickPadding: 8,
+    tickValues: [...ticks],
+    ...config,
+  });
+}
+
+/** shadcn's `<CartesianGrid vertical={false} />` in a chart with no y axis: the lines of `chartYAxis` and no labels. */
+export function chartGrid<Datum>(ticks: readonly number[]): Axis<Datum> {
+  return chartYAxis<Datum>(ticks, { tickFormat: () => '' });
+}
+
+/**
+ * The payload Recharts builds for a tooltip or a legend: one item for each of `keys`, colored
+ * `var(--color-<key>)`. Give `row` for a tooltip, and leave it out for a legend.
+ */
+export function chartPayload<Row extends object>(
+  keys: readonly (keyof Row & string)[],
+  row?: Row,
+): ChartPayloadItem[] {
+  return keys.map((key) => ({
+    dataKey: key,
+    name: key,
+    value: row?.[key] as ChartPayloadItem['value'],
+    color: `var(--color-${key})`,
+    payload: row,
+  }));
 }
 
 interface TooltipRow {

@@ -1,6 +1,6 @@
 import { NgComponentOutlet } from '@angular/common';
 import { Component, input, resource } from '@angular/core';
-import { LucideChartArea, LucideChartColumnBig, LucideChartPie } from '@lucide/angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 import { CodeBlockCopyButton } from '@/components/ui/code-block/code-block';
 import {
   Drawer,
@@ -48,9 +48,7 @@ const VIEW_CODE =
     DrawerHeader,
     DrawerTitle,
     DrawerTrigger,
-    LucideChartArea,
-    LucideChartColumnBig,
-    LucideChartPie,
+    LucideDynamicIcon,
     NgComponentOutlet,
     PopupLazy,
     Separator,
@@ -72,17 +70,7 @@ const VIEW_CODE =
   template: `
     <div class="relative z-20 flex items-center justify-end gap-2 px-3 py-2.5">
       <div class="flex items-center gap-1.5 pl-1 text-[13px] text-muted-foreground [&>svg]:h-[0.9rem] [&>svg]:w-[0.9rem]">
-        @switch (group().type) {
-          @case ('area') {
-            <svg lucideChartArea aria-hidden="true" />
-          }
-          @case ('bar') {
-            <svg lucideChartColumnBig aria-hidden="true" />
-          }
-          @case ('pie') {
-            <svg lucideChartPie aria-hidden="true" />
-          }
-        }
+        <svg [lucideIcon]="group().icon" aria-hidden="true" />
         {{ group().title }}
       </div>
       <div class="ml-auto flex items-center gap-2">

@@ -15,8 +15,13 @@ import {
   ChartTooltip,
   ChartTooltipContent,
   chartBands,
+  chartFrame,
+  chartGrid,
+  chartPayload,
   chartStyle,
   chartTicks,
+  chartXAxis,
+  chartYAxis,
   type ChartConfig,
   type ChartContext,
   type ChartFactory,
@@ -142,6 +147,57 @@ describe('chartTicks', () => {
   it('returns as many ticks as it is asked for, and one for a range with no extent', () => {
     expect(chartTicks(0, 305, 3)).toEqual([0, 200, 400]);
     expect(chartTicks(7, 7)).toEqual([7]);
+  });
+});
+
+describe('chartFrame', () => {
+  it("adds Recharts' 30px for an x axis and 60px for a y axis to the margin, and takes the margins from Unovis", () => {
+    expect(chartFrame({ left: 12, right: 12 })).toEqual({
+      autoMargin: false,
+      margin: { top: 0, right: 12, bottom: 30, left: 12 },
+      bleed: { top: 0, right: 0, bottom: 0, left: 0 },
+    });
+    expect(chartFrame({ left: -20, right: 12 }, { x: true, y: true }).margin).toEqual({ top: 0, right: 12, bottom: 30, left: 40 });
+    expect(chartFrame({ top: 20 }, {}).margin).toEqual({ top: 20, right: 0, bottom: 0, left: 0 });
+  });
+
+  it("has Recharts' 5px on each side for a chart with no margin", () => {
+    expect(chartFrame().margin).toEqual({ top: 5, right: 5, bottom: 35, left: 5 });
+  });
+});
+
+describe('chartXAxis, chartYAxis and chartGrid', () => {
+  it('draws the labels of an x axis alone, and takes what a chart adds', () => {
+    const axis = chartXAxis<object>({ numTicks: 6, tickPadding: 10 });
+    expect(axis).toBeInstanceOf(Axis);
+    expect(axis.config).toMatchObject({ type: 'x', gridLine: false, domainLine: false, tickLine: false, numTicks: 6, tickPadding: 10 });
+    expect(chartXAxis<object>().config).toMatchObject({ tickPadding: 6.5, minMaxTicksOnlyWhenWidthIsLess: 0 });
+  });
+
+  it('draws a grid line and a label at each tick of a y axis, and no label for a grid', () => {
+    const axis = chartYAxis<object>([0, 300, 600]);
+    expect(axis.config).toMatchObject({ type: 'y', gridLine: true, domainLine: false, tickLine: false, tickPadding: 8, tickValues: [0, 300, 600] });
+    expect(axis.config.tickFormat).toBeUndefined();
+    const grid = chartGrid<object>([0, 300, 600]);
+    expect(grid.config.tickValues).toEqual([0, 300, 600]);
+    expect(grid.config.tickFormat?.(300, 1, [0, 300, 600])).toBe('');
+  });
+});
+
+describe('chartPayload', () => {
+  const row = { month: 'March', desktop: 237, mobile: 120 };
+
+  it('has an item for each key in the order given, with the value of the row', () => {
+    expect(chartPayload<typeof row>(['mobile', 'desktop'], row)).toEqual([
+      { dataKey: 'mobile', name: 'mobile', value: 120, color: 'var(--color-mobile)', payload: row },
+      { dataKey: 'desktop', name: 'desktop', value: 237, color: 'var(--color-desktop)', payload: row },
+    ]);
+  });
+
+  it('has no value without a row, which is the payload of a legend', () => {
+    expect(chartPayload<typeof row>(['desktop'])).toEqual([
+      { dataKey: 'desktop', name: 'desktop', value: undefined, color: 'var(--color-desktop)', payload: undefined },
+    ]);
   });
 });
 
