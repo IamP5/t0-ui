@@ -73,7 +73,8 @@ async function load(root: string, entry: string, css: string, describe: string):
 }
 
 const STYLES = 'projects/registry/src/styles';
-const DOCS = 'projects/docs/src/styles.css';
+// content.css and not styles.css: it holds every rule a page of the docs app draws with, typeset among them.
+const DOCS = 'projects/docs/src/content.css';
 const version = (root: string) =>
   (JSON.parse(readFileSync(join(root, 'node_modules/tailwindcss/package.json'), 'utf8')) as { version: string })
     .version;
@@ -90,7 +91,7 @@ export function registrySheet(root: string): Promise<Sheet> {
   );
 }
 
-/** What the docs app builds: its own entry stylesheet, which imports the registry's. */
+/** What the docs app builds: the stylesheet of its pages, which imports the registry's. */
 export function docsSheet(root: string): Promise<Sheet> {
   const entry = join(root, DOCS);
   return load(root, entry, readFileSync(entry, 'utf8'), `tailwindcss ${version(root)} with ${DOCS}`);

@@ -17,7 +17,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { STOCK_PRESET_ATTRIBUTE } from '../../projects/docs/src/app/pages/preview/stock-preset';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const DOCS_STYLES = 'projects/docs/src/styles.css';
+const DOCS_STYLES = 'projects/docs/src/content.css';
 const THEME = 'projects/registry/src/styles/theme.css';
 
 /** The tokens the registry theme sets on `:root`, read from the generated file. */

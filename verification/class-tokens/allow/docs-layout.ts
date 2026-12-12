@@ -12,16 +12,16 @@ export const unfollowed: readonly Unfollowed[] = [
   {
     file: 'projects/docs/src/app/docs/layout/nodes/doc-nodes.ts',
     text: 'node.previewClass',
-    why: 'the classes are page data: the `previewClass` of a `::preview` line in projects/docs/content, which Tailwind reads through the `@source` of projects/docs/src/styles.css',
+    why: 'the classes are page data: the `previewClass` of a `::preview` line in projects/docs/content, which Tailwind reads through the `@source` of projects/docs/src/content.css',
   },
   {
     file: 'projects/docs/src/app/docs/layout/nodes/doc-nodes.ts',
     text: 'node.className',
-    why: 'the classes are page data: the `class` of a `:::callout` line in projects/docs/content, which Tailwind reads through the `@source` of projects/docs/src/styles.css',
+    why: 'the classes are page data: the `class` of a `:::callout` line in projects/docs/content, which Tailwind reads through the `@source` of projects/docs/src/content.css',
   },
   {
     file: 'projects/docs/src/app/docs/prose/callout.ts',
     text: 'icon.className',
-    why: 'the classes are page data: the `iconClass` of a `:::callout` line in projects/docs/content, which Tailwind reads through the `@source` of projects/docs/src/styles.css',
+    why: 'the classes are page data: the `iconClass` of a `:::callout` line in projects/docs/content, which Tailwind reads through the `@source` of projects/docs/src/content.css',
   },
 ];

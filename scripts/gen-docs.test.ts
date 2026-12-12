@@ -475,7 +475,7 @@ describe('the generated folder', () => {
 });
 
 describe('the stylesheet of the docs app', () => {
-  const STYLES = 'projects/docs/src/styles.css';
+  const STYLES = 'projects/docs/src/content.css';
   const MARKUP_SOURCE = `@source './${GENERATED_DIR.slice('projects/docs/src/'.length)}/${MARKUP_FILE}';`;
   /** `group` and `peer` only mark an element for the `group-*:` and `peer-*:` variants, so Tailwind writes no rule for them. */
   const MARKER = /^(?:group|peer)(?:\/[\w-]+)?$/;
