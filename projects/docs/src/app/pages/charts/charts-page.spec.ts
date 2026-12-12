@@ -102,8 +102,9 @@ describe('the charts page', () => {
   it.each(CHART_GROUPS.map((group) => [group.type, group] as const))('fills the twelve slots of %s with charts and dashed boxes', async (type, group) => {
     const page = await open(`/charts/${type}`);
     const displays = page.querySelectorAll('docs-chart-display').length;
-    expect(displays).toBe(group.cards.length);
-    expect(displays + page.querySelectorAll('.theme-container .border-dashed').length).toBe(Math.max(12, displays));
+    // Upstream's page stops at twelve: two of its fourteen radar charts are not on it.
+    expect(displays).toBe(Math.min(12, group.cards.length));
+    expect(displays + page.querySelectorAll('.theme-container .border-dashed').length).toBe(12);
     expect(page.querySelector('h2')?.textContent).toBe(`${type.charAt(0).toUpperCase()}${type.slice(1)} Charts`);
   }, LOAD_TIMEOUT_MS);
 
