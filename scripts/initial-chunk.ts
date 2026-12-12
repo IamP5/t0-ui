@@ -8,11 +8,11 @@
 //
 // It reads the build's metafile and not the import statements, because Angular turns the imports
 // of a `@defer` block into dynamic ones, which only the build knows.
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { docsBuild } from './docs-build';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ENTRY = 'projects/docs/src/main.ts';
@@ -124,19 +124,15 @@ export function report({ initial, leaks, stale }: InitialCheck): string {
 export const readMetafile = (out: string) => JSON.parse(readFileSync(join(out, 'browser-stats.json'), 'utf8')) as Metafile;
 
 /**
- * Builds the docs app into a temp folder and returns what `read` takes from it. The site is in the
- * `browser` folder of `out`. The folder is gone once this returns.
+ * Builds the docs app and returns what `read` takes from the build. The site is in the `browser`
+ * folder of `out`. A build made for this call alone is gone once this returns.
  */
 export function buildDocs<T>(read: (out: string) => T, root: string = ROOT): T {
-  const out = mkdtempSync(join(tmpdir(), 't0-initial-chunk-'));
+  const build = docsBuild(root);
   try {
-    for (const command of [['gen'], ['exec', 'ng', 'build', 'docs', '--stats-json', '--output-path', out]]) {
-      const result = spawnSync('pnpm', command, { cwd: root, encoding: 'utf8' });
-      if (result.status !== 0) throw new Error(`pnpm ${command.join(' ')} failed:\n${result.stdout}\n${result.stderr}`);
-    }
-    return read(out);
+    return read(build.out);
   } finally {
-    rmSync(out, { recursive: true, force: true });
+    build.done();
   }
 }
 

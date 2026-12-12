@@ -8,12 +8,13 @@
 // browser sees it.
 // Set T0_DOCS_DIST to the `browser` folder of a docs build to check that build instead of a new one.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser } from '@playwright/test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { docsBuild, type DocsBuild } from '../../scripts/docs-build';
 import { serve, type Served } from '../../parity/lib/serve';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -145,7 +146,7 @@ function check({ selector, index, frame, minSlide }: { selector: string; index: 
 }
 
 describe('the preview frames of /docs/components/<name> in Chromium', () => {
-  let out: string | undefined;
+  let build: DocsBuild | undefined;
   let served: Served;
   let browser: Browser;
   let names: readonly string[];
@@ -158,9 +159,8 @@ describe('the preview frames of /docs/components/<name> in Chromium', () => {
     run(['gen']);
     let dist = process.env['T0_DOCS_DIST'];
     if (!dist) {
-      out = mkdtempSync(join(tmpdir(), 't0-preview-frame-'));
-      run(['exec', 'ng', 'build', 'docs', '--output-path', out]);
-      dist = join(out, 'browser');
+      build = docsBuild();
+      dist = join(build.out, 'browser');
     }
     // ExamplePage draws every name with a demo that has no page file yet, and DocsPage every name with one.
     const { componentNames } = await import('../../projects/docs/src/app/examples/index');
@@ -173,7 +173,7 @@ describe('the preview frames of /docs/components/<name> in Chromium', () => {
   afterAll(async () => {
     await browser?.close();
     await served?.close();
-    if (out) rmSync(out, { recursive: true, force: true });
+    build?.done();
   });
 
   it.each(WIDTHS)('show every preview frame whole at %ipx wide', async (width) => {

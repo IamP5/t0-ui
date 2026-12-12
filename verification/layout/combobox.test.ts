@@ -3,17 +3,15 @@
 // `autofocus` element at that moment and scrolls it into view, before ui-sdk has placed the list.
 // jsdom shows no popover, moves no focus on `autofocus` and lays nothing out, so K3 and K4 cannot
 // see where focus goes or whether the page moves.
-import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { tmpdir } from 'node:os';
-import { dirname, extname, join, normalize, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { extname, join, normalize } from 'node:path';
 import { chromium, type Browser, type Page } from '@playwright/test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+import { docsBuild, type DocsBuild } from '../../scripts/docs-build';
+
 const ROUTE = '/docs/components/combobox';
 const TYPES: Record<string, string> = {
   '.css': 'text/css',
@@ -32,18 +30,14 @@ interface Seen {
 }
 
 describe('combobox opened by a button', () => {
-  let dir: string;
+  let build: DocsBuild | undefined;
   let server: Server;
   let origin: string;
   let browser: Browser;
 
   beforeAll(async () => {
-    dir = mkdtempSync(join(tmpdir(), 't0-combobox-'));
-    for (const command of [['gen'], ['exec', 'ng', 'build', 'docs', '--output-path', dir]]) {
-      const result = spawnSync('pnpm', command, { cwd: repo, encoding: 'utf8' });
-      if (result.status !== 0) throw new Error(`HARNESS: pnpm ${command.join(' ')} failed:\n${result.stdout}\n${result.stderr}`);
-    }
-    const root = join(dir, 'browser');
+    build = docsBuild();
+    const root = join(build.out, 'browser');
     server = createServer((request, response) => {
       const path = normalize(join(root, decodeURIComponent(new URL(request.url!, 'http://localhost').pathname)));
       const file = path.startsWith(root) && extname(path) && existsSync(path) ? path : join(root, 'index.html');
@@ -58,7 +52,7 @@ describe('combobox opened by a button', () => {
   afterAll(async () => {
     await browser?.close();
     server?.close();
-    rmSync(dir, { recursive: true, force: true });
+    build?.done();
   });
 
   /** The lab's combobox, with the page scrolled so that a jump to the top would show. */
