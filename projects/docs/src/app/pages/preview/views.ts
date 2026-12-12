@@ -19,6 +19,14 @@ export const VIEWS = {
   'select-example': { kind: 'example', load: () => import('@/examples/select-example').then((m) => m.SelectExample) },
   'tabs-example': { kind: 'example', load: () => import('@/examples/tabs-example').then((m) => m.TabsExample) },
   'tooltip-example': { kind: 'example', load: () => import('@/examples/tooltip-example').then((m) => m.TooltipExample) },
+  'sidebar-01': { kind: 'block', load: () => import('@/blocks/sidebar-01/index').then((m) => m.Sidebar01) },
+  'sidebar-02': { kind: 'block', load: () => import('@/blocks/sidebar-02/index').then((m) => m.Sidebar02) },
+  'sidebar-03': { kind: 'block', load: () => import('@/blocks/sidebar-03/index').then((m) => m.Sidebar03) },
+  'sidebar-04': { kind: 'block', load: () => import('@/blocks/sidebar-04/index').then((m) => m.Sidebar04) },
+  'sidebar-05': { kind: 'block', load: () => import('@/blocks/sidebar-05/index').then((m) => m.Sidebar05) },
+  'sidebar-06': { kind: 'block', load: () => import('@/blocks/sidebar-06/index').then((m) => m.Sidebar06) },
+  'sidebar-07': { kind: 'block', load: () => import('@/blocks/sidebar-07/index').then((m) => m.Sidebar07) },
+  'sidebar-08': { kind: 'block', load: () => import('@/blocks/sidebar-08/index').then((m) => m.Sidebar08) },
 } satisfies Record<string, View>;
 
 export type ViewName = keyof typeof VIEWS;
