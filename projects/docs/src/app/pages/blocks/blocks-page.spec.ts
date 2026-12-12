@@ -97,6 +97,25 @@ describe('the files of a block', () => {
     expect(await readBlockSource(`${name}/index`)).toContain(`selector: 't0-${name}'`);
   }, LOAD_TIMEOUT_MS);
 
+  it('reads the source of dashboard-01 from the registry: its index, its data and its ten components', async () => {
+    const targets = (await loadBlockFiles('dashboard-01')).map((file) => file.target);
+    expect(targets).toEqual([
+      'components/dashboard-01/components/app-sidebar.ts',
+      'components/dashboard-01/components/chart-area-interactive.ts',
+      'components/dashboard-01/components/data-table.ts',
+      'components/dashboard-01/components/icons.ts',
+      'components/dashboard-01/components/nav-documents.ts',
+      'components/dashboard-01/components/nav-main.ts',
+      'components/dashboard-01/components/nav-secondary.ts',
+      'components/dashboard-01/components/nav-user.ts',
+      'components/dashboard-01/components/section-cards.ts',
+      'components/dashboard-01/components/site-header.ts',
+      'components/dashboard-01/data.ts',
+      'components/dashboard-01/index.ts',
+    ]);
+    expect(await readBlockSource('dashboard-01/index')).toContain("selector: 't0-dashboard-01'");
+  }, LOAD_TIMEOUT_MS);
+
   it.each(sidebars)('reads the source of $name from the registry: its index and its own components', async ({ name }) => {
     const files = await loadBlockFiles(name);
     const targets = files.map((file) => file.target);

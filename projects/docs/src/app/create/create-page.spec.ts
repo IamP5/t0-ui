@@ -134,6 +134,8 @@ describe('the item explorer', () => {
     expect(EXPLORER_ITEMS.map((item) => item.label)).toEqual([
       'Preview 01',
       'Preview 02',
+      'Dashboard 01',
+      ...Array.from({ length: 16 }, (_, index) => `Sidebar ${String(index + 1).padStart(2, '0')}`),
       'Login 01',
       'Login 02',
       'Login 03',
