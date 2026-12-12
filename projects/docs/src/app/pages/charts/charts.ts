@@ -222,9 +222,86 @@ const pie: readonly ChartCard[] = [
 
 const radar: readonly ChartCard[] = [];
 
-const radial: readonly ChartCard[] = [];
+const radial: readonly ChartCard[] = [
+  card(
+    'chart-radial-simple',
+    () => import('./radial/chart-radial-simple').then((m) => m.ChartRadialSimple),
+    () => import('./radial/chart-radial-simple', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-radial-label',
+    () => import('./radial/chart-radial-label').then((m) => m.ChartRadialLabel),
+    () => import('./radial/chart-radial-label', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-radial-grid',
+    () => import('./radial/chart-radial-grid').then((m) => m.ChartRadialGrid),
+    () => import('./radial/chart-radial-grid', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-radial-text',
+    () => import('./radial/chart-radial-text').then((m) => m.ChartRadialText),
+    () => import('./radial/chart-radial-text', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-radial-shape',
+    () => import('./radial/chart-radial-shape').then((m) => m.ChartRadialShape),
+    () => import('./radial/chart-radial-shape', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-radial-stacked',
+    () => import('./radial/chart-radial-stacked').then((m) => m.ChartRadialStacked),
+    () => import('./radial/chart-radial-stacked', { with: { loader: 'text' } }),
+  ),
+];
 
-const tooltip: readonly ChartCard[] = [];
+const tooltip: readonly ChartCard[] = [
+  card(
+    'chart-tooltip-default',
+    () => import('./tooltip/chart-tooltip-default').then((m) => m.ChartTooltipDefault),
+    () => import('./tooltip/chart-tooltip-default', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-tooltip-indicator-line',
+    () => import('./tooltip/chart-tooltip-indicator-line').then((m) => m.ChartTooltipIndicatorLine),
+    () => import('./tooltip/chart-tooltip-indicator-line', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-tooltip-indicator-none',
+    () => import('./tooltip/chart-tooltip-indicator-none').then((m) => m.ChartTooltipIndicatorNone),
+    () => import('./tooltip/chart-tooltip-indicator-none', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-tooltip-label-custom',
+    () => import('./tooltip/chart-tooltip-label-custom').then((m) => m.ChartTooltipLabelCustom),
+    () => import('./tooltip/chart-tooltip-label-custom', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-tooltip-label-formatter',
+    () => import('./tooltip/chart-tooltip-label-formatter').then((m) => m.ChartTooltipLabelFormatter),
+    () => import('./tooltip/chart-tooltip-label-formatter', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-tooltip-label-none',
+    () => import('./tooltip/chart-tooltip-label-none').then((m) => m.ChartTooltipLabelNone),
+    () => import('./tooltip/chart-tooltip-label-none', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-tooltip-formatter',
+    () => import('./tooltip/chart-tooltip-formatter').then((m) => m.ChartTooltipFormatter),
+    () => import('./tooltip/chart-tooltip-formatter', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-tooltip-icons',
+    () => import('./tooltip/chart-tooltip-icons').then((m) => m.ChartTooltipIcons),
+    () => import('./tooltip/chart-tooltip-icons', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-tooltip-advanced',
+    () => import('./tooltip/chart-tooltip-advanced').then((m) => m.ChartTooltipAdvanced),
+    () => import('./tooltip/chart-tooltip-advanced', { with: { loader: 'text' } }),
+  ),
+];
 
 // Upstream's ChartsNav and the ChartTitle of its ChartToolbar.
 export const CHART_GROUPS: readonly ChartGroup[] = [

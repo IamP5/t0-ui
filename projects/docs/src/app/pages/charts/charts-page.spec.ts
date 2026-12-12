@@ -62,6 +62,28 @@ describe('the charts page', () => {
     expect(area.filter((card) => card.fullWidth).map((card) => card.name)).toEqual(['chart-area-interactive']);
   });
 
+  it("lists upstream's radial charts and tooltips in upstream's order", () => {
+    expect(findChartGroup('radial')!.cards.map((card) => card.name)).toEqual([
+      'chart-radial-simple',
+      'chart-radial-label',
+      'chart-radial-grid',
+      'chart-radial-text',
+      'chart-radial-shape',
+      'chart-radial-stacked',
+    ]);
+    expect(findChartGroup('tooltip')!.cards.map((card) => card.name)).toEqual([
+      'chart-tooltip-default',
+      'chart-tooltip-indicator-line',
+      'chart-tooltip-indicator-none',
+      'chart-tooltip-label-custom',
+      'chart-tooltip-label-formatter',
+      'chart-tooltip-label-none',
+      'chart-tooltip-formatter',
+      'chart-tooltip-icons',
+      'chart-tooltip-advanced',
+    ]);
+  });
+
   it('names every chart after its type', () => {
     for (const group of CHART_GROUPS) {
       for (const card of group.cards) expect(card.name).toMatch(new RegExp(`^chart-${group.type}-[a-z-]+$`));
