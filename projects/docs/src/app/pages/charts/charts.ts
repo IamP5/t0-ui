@@ -109,7 +109,64 @@ const bar: readonly ChartCard[] = [];
 
 const line: readonly ChartCard[] = [];
 
-const pie: readonly ChartCard[] = [];
+// Upstream draws its interactive pie chart last, in a box as wide as the others.
+const pie: readonly ChartCard[] = [
+  card(
+    'chart-pie-simple',
+    () => import('./pie/chart-pie-simple').then((m) => m.ChartPieSimple),
+    () => import('./pie/chart-pie-simple', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-pie-separator-none',
+    () => import('./pie/chart-pie-separator-none').then((m) => m.ChartPieSeparatorNone),
+    () => import('./pie/chart-pie-separator-none', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-pie-label',
+    () => import('./pie/chart-pie-label').then((m) => m.ChartPieLabel),
+    () => import('./pie/chart-pie-label', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-pie-label-custom',
+    () => import('./pie/chart-pie-label-custom').then((m) => m.ChartPieLabelCustom),
+    () => import('./pie/chart-pie-label-custom', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-pie-label-list',
+    () => import('./pie/chart-pie-label-list').then((m) => m.ChartPieLabelList),
+    () => import('./pie/chart-pie-label-list', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-pie-legend',
+    () => import('./pie/chart-pie-legend').then((m) => m.ChartPieLegend),
+    () => import('./pie/chart-pie-legend', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-pie-donut',
+    () => import('./pie/chart-pie-donut').then((m) => m.ChartPieDonut),
+    () => import('./pie/chart-pie-donut', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-pie-donut-active',
+    () => import('./pie/chart-pie-donut-active').then((m) => m.ChartPieDonutActive),
+    () => import('./pie/chart-pie-donut-active', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-pie-donut-text',
+    () => import('./pie/chart-pie-donut-text').then((m) => m.ChartPieDonutText),
+    () => import('./pie/chart-pie-donut-text', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-pie-stacked',
+    () => import('./pie/chart-pie-stacked').then((m) => m.ChartPieStacked),
+    () => import('./pie/chart-pie-stacked', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-pie-interactive',
+    () => import('./pie/chart-pie-interactive').then((m) => m.ChartPieInteractive),
+    () => import('./pie/chart-pie-interactive', { with: { loader: 'text' } }),
+  ),
+];
 
 const radar: readonly ChartCard[] = [];
 
