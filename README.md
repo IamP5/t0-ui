@@ -70,21 +70,21 @@ npx shadcn@4.24.1 add @t0/skill
 
 ## Work on this repo
 
-You need Node.js 22.22 or later and pnpm.
+You need pnpm and a Node.js that Angular CLI 22 supports: 22.22.3 or a later 22, 24.15 or a later 24, or 26 and later.
 
 | Command | What it does |
 | --- | --- |
 | `pnpm install` | Install the dependencies |
 | `pnpm start` | Serve the docs app at `http://localhost:4200` |
-| `pnpm test` | Run every unit test |
-| `pnpm typecheck` | Type-check the docs app and the component tests |
+| `pnpm test` | Run every test |
+| `pnpm typecheck` | Type-check the docs app and the specs |
 | `pnpm tokens` | Regenerate the stylesheets in `projects/registry/src/styles/` |
 | `pnpm registry:build` | Build the registry into `projects/docs/public/r/` and write `llms.txt` |
-| `pnpm registry:check` | Install the registry into a new Angular app and build that app |
+| `pnpm registry:check` | Install the registry into a new Angular app and build that app. With `--url <address>`, install from a deployed registry |
 
 The components are in `projects/registry/src/ui/`, one folder for each.
 
-To install into an app from a clone instead of the public registry, run `pnpm registry:build` and `pnpm start`, then use `http://localhost:4200` in place of `https://t0-ui.dev` in the commands above. `pnpm registry:build` writes `http://localhost:4200` into the items unless `T0_REGISTRY_URL` names another address.
+To try a change to the registry in an app, run `pnpm registry:build` and `pnpm start`, then use `http://localhost:4200` in place of `https://t0-ui.dev` in the commands above. `pnpm registry:build` writes `http://localhost:4200` into the items unless `T0_REGISTRY_URL` names another address.
 
 The rules for components, themes, and motion are checks in [scripts/conventions.ts](scripts/conventions.ts). `pnpm test` runs them, and each failure says what to do.
 

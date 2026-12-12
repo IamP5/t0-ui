@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
 import { Button } from '@/components/ui/button/button';
-import { Toaster, toast } from '@/components/ui/toast/toast';
+import { toast } from '@/components/ui/toast/toast';
 
+// The toast shows in the page's toaster, the one `<div t0Toaster>` near the root of the app.
 @Component({
   selector: 'docs-toast-demo',
-  imports: [Button, Toaster],
+  imports: [Button],
   template: `
     <button t0Button variant="outline" (action)="showToast()">Show Toast</button>
-    <div t0Toaster></div>
   `,
 })
 export class ToastDemo {

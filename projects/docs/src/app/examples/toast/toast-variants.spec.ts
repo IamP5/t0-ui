@@ -1,7 +1,7 @@
-// The variant demos of the toast page, as a reader sees them: each type button raises a toast of
-// that type with its icon, the promise toast turns from loading into success, and each demo is
-// usable by an agent through ui-sdk's bridge (K5). The demos call the app's `toast`, so each test
-// renders one beside a toaster, as the page does with the lead demo's, and clears the queue after.
+// The demos of the toast page, as a reader sees them: each type button raises a toast of that type
+// with its icon, the promise toast turns from loading into success, and each demo is usable by an
+// agent through ui-sdk's bridge (K5). The demos call the app's `toast`, so each test renders one
+// beside a toaster, as the shell mounts one, and clears the queue after.
 import '../../../testing/jsdom';
 import { type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -9,11 +9,13 @@ import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { Toaster, toast as appToast } from '@/components/ui/toast/toast';
+import { ToastDemo } from '../toast-demo';
 import { ToastPromiseDemo } from './promise-demo';
 import { ToastTypesDemo } from './types-demo';
 import { scaled } from '../../../../../registry/testing/timeouts';
 
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, buttons: readonly string[]])[] = [
+  ['toast', ToastDemo, ['Show Toast']],
   ['toast-types', ToastTypesDemo, ['Default', 'Success', 'Info', 'Warning', 'Error']],
   ['toast-promise', ToastPromiseDemo, ['Create Event']],
 ];

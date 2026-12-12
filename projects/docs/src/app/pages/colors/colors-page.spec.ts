@@ -1,19 +1,25 @@
 import '../../../testing/jsdom';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { RouterTestingHarness } from '@angular/router/testing';
+import { Router, RouterOutlet, provideRouter } from '@angular/router';
+import { Toaster, toast } from '@/components/ui/toast/toast';
 import { routes } from '../../app.routes';
 import { scaled } from '../../../../../registry/testing/timeouts';
 
+// A copied color toasts in the toaster the shell mounts, so the page renders beside one.
+@Component({ imports: [RouterOutlet, Toaster], template: '<router-outlet /><div t0Toaster></div>' })
+class Shell {}
+
 async function open() {
   TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
-  const harness = await RouterTestingHarness.create('/colors');
-  await harness.fixture.whenStable();
-  const page: HTMLElement = harness.fixture.nativeElement;
+  const fixture = TestBed.createComponent(Shell);
+  await TestBed.inject(Router).navigateByUrl('/colors');
+  await fixture.whenStable();
+  const page: HTMLElement = fixture.nativeElement;
   const settle = async () => {
     await new Promise((resolve) => setTimeout(resolve));
-    harness.fixture.detectChanges();
-    await harness.fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
   };
   const swatch = (palette: string, scale: number) =>
     page.querySelector<HTMLButtonElement>(`#${palette} button[aria-label="Copy ${palette}-${scale}"]`)!;
@@ -22,6 +28,8 @@ async function open() {
 }
 
 const writes: string[] = [];
+
+afterEach(() => toast.dismiss());
 
 beforeEach(() => {
   writes.length = 0;

@@ -5,6 +5,7 @@ import { type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { Toaster, toast } from '@/components/ui/toast/toast';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { MarkerBorderDemo } from './border-demo';
 import { MarkerIconDemo } from './icon-demo';
@@ -124,9 +125,11 @@ describe('marker variant demos', () => {
     expect(link.getAttribute('data-variant')).toBe('default');
   });
 
+  // The toast shows in the app's toaster, so the test renders one beside the demo, as the shell does.
   it('shows a toast when the revert button marker is pressed', async () => {
-    await render(MarkerLinkButtonDemo);
+    await render('<docs-marker-link-button-demo /><div t0Toaster></div>', { imports: [MarkerLinkButtonDemo, Toaster] });
     await userEvent.click(screen.getByRole('button', { name: 'Revert this change' }));
     expect(await screen.findByText('You clicked the revert button')).toBeTruthy();
+    toast.dismiss();
   });
 });
