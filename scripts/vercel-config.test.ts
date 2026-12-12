@@ -31,6 +31,6 @@ describe('vercel.json', () => {
   });
 
   it('asks search engines not to index any file, not only the pages', () => {
-    expect(config.headers).toEqual([{ source: '/(.*)', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] }]);
+    expect(config.headers).toContainEqual({ source: '/(.*)', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] });
   });
 });

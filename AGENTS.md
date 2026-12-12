@@ -94,3 +94,5 @@ pnpm exec tsx scripts/stage-public-build.ts --new dist/docs/browser --earlier <s
 `check-public-build.ts` fails when the registry or `llms.txt` names a local server, when `r/registry.json` names another address, or when a page or a script says the registry is not deployed. `stage-public-build.ts` copies the new build and adds every content-hashed script, style and font of the earlier deploys that it lacks. It never overwrites a file and copies no file whose name has no hash. Deploy the folder it writes.
 
 The build writes `content.css` with no hash in its name. The staging folder holds it as `content-<hash>.css`, and its `index.html` links that name. So each `--earlier` is the staging folder of a deploy, not the build it was made from, and the script refuses a folder whose `index.html` links a stylesheet with no hash.
+
+`vercel.json` caches each file whose name has a hash for a year as immutable, and every other file revalidates. `scripts/vercel-cache.test.ts` stages a build and fails when that rule and `isContentHashed` in `stage-public-build.ts` disagree on any file, or when a rewrite would answer a missing hashed file with `index.html`.
