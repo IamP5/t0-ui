@@ -25,7 +25,12 @@
               }
             ],
             "styles": [
-              "projects/docs/src/styles.css"
+              "projects/docs/src/styles.css",
+              {
+                "input": "projects/docs/src/content.css",
+                "bundleName": "content",
+                "inject": false
+              }
             ]
           },
           "configurations": {
