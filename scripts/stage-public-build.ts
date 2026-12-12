@@ -111,7 +111,8 @@ export function refusal(next: string, earlier: readonly string[], out: string, o
   return inside ? `--out ${out} is inside ${inside}.` : undefined;
 }
 
-function readFiles(dir: string): Map<string, number> {
+/** The files of the folder `dir`, as `BuildFiles`. */
+export function readFiles(dir: string): Map<string, number> {
   const files = new Map<string, number>();
   for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue;
@@ -119,6 +120,22 @@ function readFiles(dir: string): Map<string, number> {
     files.set(relative(dir, path).split(sep).join('/'), statSync(path).size);
   }
   return files;
+}
+
+/**
+ * Writes the staging folder `out`: a copy of the build `next`, its unhashed stylesheets renamed, and the
+ * files `filesToAdd` takes from the `earlier` staging folders. Every path is absolute; the caller checks them.
+ */
+export function stage(next: string, earlier: readonly string[], out: string): { renamed: Map<string, string>; added: Added[] } {
+  cpSync(next, out, { recursive: true });
+  const renamed = hashStylesheets(out);
+  const added = filesToAdd(readFiles(out), earlier.map((dir) => ({ name: dir, files: readFiles(dir) })));
+  for (const file of added) {
+    mkdirSync(dirname(join(out, file.path)), { recursive: true });
+    // errorOnExist: the plan never names a file the staging folder has, and a copy must not prove it wrong in silence.
+    cpSync(join(file.from, file.path), join(out, file.path), { force: false, errorOnExist: true });
+  }
+  return { renamed, added };
 }
 
 function fail(message: string): never {
@@ -145,14 +162,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const no = refusal(next, earlier, out, existsSync(out) && readdirSync(out).length > 0 ? 'files' : 'nothing');
   if (no) fail(no);
 
-  cpSync(next, out, { recursive: true });
-  const renamed = hashStylesheets(out);
-  const added = filesToAdd(readFiles(out), earlier.map((dir) => ({ name: dir, files: readFiles(dir) })));
-  for (const file of added) {
-    mkdirSync(dirname(join(out, file.path)), { recursive: true });
-    // errorOnExist: the plan never names a file the staging folder has, and a copy must not prove it wrong in silence.
-    cpSync(join(file.from, file.path), join(out, file.path), { force: false, errorOnExist: true });
-  }
+  const { renamed, added } = stage(next, earlier, out);
   console.log(`staged ${next} into ${out}`);
   for (const [from, to] of renamed) console.log(`renamed ${from} to ${to}, and index.html links it`);
   for (const line of summary(earlier, added)) console.log(line);
