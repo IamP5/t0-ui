@@ -104,3 +104,34 @@ describe('the stock preset scope of a bare route', () => {
     expect(root.hasAttribute(STOCK_PRESET_ATTRIBUTE)).toBe(false);
   });
 });
+
+describe('a block of shadcn\'s on /view/:name', () => {
+  const root = document.documentElement;
+  const sheets = () => document.querySelectorAll('style[data-style="style-new-york-v4"]');
+
+  it('draws in the new-york-v4 style and the site\'s colors, as ui.shadcn.com draws it', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([...routes, { path: 'site', component: SitePage }], withComponentInputBinding())] });
+    const harness = await RouterTestingHarness.create('/view/login-01');
+    const page: HTMLElement = harness.fixture.nativeElement;
+    expect(await screen.findByText('Login to your account', undefined, { timeout: LOAD_TIMEOUT_MS })).toBeTruthy();
+    expect(page.querySelector('.style-new-york-v4 [data-slot="card"]')).not.toBeNull();
+    expect(root.hasAttribute(STOCK_PRESET_ATTRIBUTE)).toBe(false);
+    // The rules come after the app's stylesheet, and every one is under the class. The block is hidden until they are in.
+    expect(page.querySelector<HTMLElement>('.style-new-york-v4')!.style.visibility).toBe(sheets().length ? '' : 'hidden');
+    await vi.waitFor(() => expect(sheets()).toHaveLength(1), { timeout: LOAD_TIMEOUT_MS });
+    expect(sheets()[0]!.parentElement).toBe(document.body);
+    expect(sheets()[0]!.textContent).toContain('.style-new-york-v4 [data-slot=card]');
+    await vi.waitFor(() => expect(page.querySelector<HTMLElement>('.style-new-york-v4')!.style.visibility).toBe(''));
+
+    await harness.navigateByUrl('/site');
+    expect(sheets()).toHaveLength(0);
+  }, LOAD_TIMEOUT_MS);
+
+  it.each(['/preview/login-01', '/view/preview', '/view/button-example'])('%s stays in nova and the stock preset', async (url) => {
+    const page = await open(url);
+    await vi.waitFor(() => expect(page.querySelector('docs-view')?.childElementCount).toBeGreaterThan(0), { timeout: LOAD_TIMEOUT_MS });
+    expect(page.querySelector('.style-new-york-v4')).toBeNull();
+    expect(sheets()).toHaveLength(0);
+    expect(root.hasAttribute(STOCK_PRESET_ATTRIBUTE)).toBe(true);
+  }, LOAD_TIMEOUT_MS);
+});
