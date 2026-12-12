@@ -72,15 +72,38 @@ describe('the files of a block', () => {
     await expect(loadBlockFiles('demo', async (path) => (path === 'demo/cards/c' ? Promise.reject(new Error('gone')) : read(path)))).rejects.toThrow('gone');
   });
 
-  it.each(BLOCKS)('reads the source of $name from the registry: its index, its cards and the shared context', async ({ name }) => {
-    const files = await loadBlockFiles(name);
-    const targets = files.map((file) => file.target);
-    expect(targets).toContain(entryTarget(name));
-    expect(targets).toContain('components/preview-context.ts');
-    expect(targets.filter((target) => target.startsWith(`components/${name}/cards/`)).length).toBeGreaterThan(20);
-    expect(targets.every((target) => target === 'components/preview-context.ts' || target.startsWith(`components/${name}/`))).toBe(true);
-    for (const file of files) expect(file.text, file.target).toContain('import ');
-    expect(await readBlockSource(`${name}/index`)).toContain(`selector: 't0-${name}'`);
+  it.each(BLOCKS.filter((block) => block.name.startsWith('preview')))(
+    'reads the source of $name from the registry: its index, its cards and the shared context',
+    async ({ name }) => {
+      const files = await loadBlockFiles(name);
+      const targets = files.map((file) => file.target);
+      expect(targets).toContain(entryTarget(name));
+      expect(targets).toContain('components/preview-context.ts');
+      expect(targets.filter((target) => target.startsWith(`components/${name}/cards/`)).length).toBeGreaterThan(20);
+      expect(targets.every((target) => target === 'components/preview-context.ts' || target.startsWith(`components/${name}/`))).toBe(true);
+      for (const file of files) expect(file.text, file.target).toContain('import ');
+      expect(await readBlockSource(`${name}/index`)).toContain(`selector: 't0-${name}'`);
+    },
+    LOAD_TIMEOUT_MS,
+  );
+
+  it('reads the source of dashboard-01 from the registry: its index, its data and its ten components', async () => {
+    const targets = (await loadBlockFiles('dashboard-01')).map((file) => file.target);
+    expect(targets).toEqual([
+      'components/dashboard-01/components/app-sidebar.ts',
+      'components/dashboard-01/components/chart-area-interactive.ts',
+      'components/dashboard-01/components/data-table.ts',
+      'components/dashboard-01/components/icons.ts',
+      'components/dashboard-01/components/nav-documents.ts',
+      'components/dashboard-01/components/nav-main.ts',
+      'components/dashboard-01/components/nav-secondary.ts',
+      'components/dashboard-01/components/nav-user.ts',
+      'components/dashboard-01/components/section-cards.ts',
+      'components/dashboard-01/components/site-header.ts',
+      'components/dashboard-01/data.ts',
+      'components/dashboard-01/index.ts',
+    ]);
+    expect(await readBlockSource('dashboard-01/index')).toContain("selector: 't0-dashboard-01'");
   }, LOAD_TIMEOUT_MS);
 
   it('draws the tree with the folders of each level before its files', () => {

@@ -8,6 +8,7 @@ export interface View {
 
 /** Every block and example a bare route can draw, under the name of its registry item. */
 export const VIEWS = {
+  'dashboard-01': { kind: 'block', load: () => import('@/blocks/dashboard-01/index').then((m) => m.Dashboard01) },
   preview: { kind: 'block', load: () => import('@/blocks/preview/index').then((m) => m.Preview) },
   'preview-02': { kind: 'block', load: () => import('@/blocks/preview-02/index').then((m) => m.Preview02) },
   'button-example': { kind: 'example', load: () => import('@/examples/button-example').then((m) => m.ButtonExample) },

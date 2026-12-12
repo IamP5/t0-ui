@@ -134,6 +134,7 @@ describe('the item explorer', () => {
     expect(EXPLORER_ITEMS.map((item) => item.label)).toEqual([
       'Preview 01',
       'Preview 02',
+      'Dashboard 01',
       'Button',
       'Dialog',
       'Dropdown Menu',

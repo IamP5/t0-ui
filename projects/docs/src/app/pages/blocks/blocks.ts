@@ -8,6 +8,10 @@ export interface Block {
 /** The blocks the page shows, in order. */
 export const BLOCKS: readonly Block[] = [
   {
+    name: 'dashboard-01',
+    description: 'A dashboard with sidebar, charts and data table.',
+  },
+  {
     name: 'preview',
     description: 'A wall of cards that shows the components together: forms, charts, dialogs, menus and empty states.',
   },
