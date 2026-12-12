@@ -73,6 +73,8 @@ Import a chart part from its own path, such as `@unovis/ts/components/line`, and
 
 `scripts/initial-chunk.test.ts` builds the docs app inside `pnpm test` and fails when a file under `projects/registry/src/ui/` or `projects/docs/src/app/examples/` ships in the initial script. The shell's own components are listed in `ALLOWED` in `scripts/initial-chunk.ts`, each with a reason. Load anything else with `loadComponent`, a dynamic `import()` or a `@defer` block. `pnpm exec tsx scripts/initial-chunk.ts` runs the check alone and prints the import chain of each leak. Import from `packages/theme/src/<file>` in code the shell loads eagerly, because the `@t0/theme` barrel adds 57 kB.
 
+The docs app has two stylesheets. `projects/docs/src/styles.css` is in the initial bundle and reads only the sources the shell draws before a route loads, so a shell file in a new folder needs an `@source` there. `content.css` holds every rule, those of `styles.css` among them. `angular.json` builds it with `inject: false`, which keeps it out of the initial bundle, and `index.html` links it in `<body>`, after the link the build adds to `<head>`. Both start with `shared.css`. `scripts/stylesheets.ts` checks a build inside `pnpm test`: the content link follows the shell link, every class of the shell sheet has a rule in the content sheet, and the content sheet is at most `CONTENT_LIMIT`, 400,000 bytes. `pnpm exec tsx scripts/stylesheets.ts dist/docs/browser` runs it alone.
+
 ## Lazy files and deploys
 
 A build renames every script it changed, so a tab opened before a deploy asks for files the new build does not have. Two things keep that tab working.
@@ -86,3 +88,5 @@ pnpm exec tsx scripts/stage-public-build.ts --new dist/docs/browser --earlier <b
 ```
 
 It adds every content-hashed script, style and font of the earlier builds that the new one lacks. It never overwrites a file and copies no file whose name has no hash.
+
+The build writes `content.css` with no hash in its name. The staging folder holds it as `content-<hash>.css`, and its `index.html` links that name. So each `--earlier` is the staging folder of a deploy, not the build it was made from, and the script refuses a folder whose `index.html` links a stylesheet with no hash.

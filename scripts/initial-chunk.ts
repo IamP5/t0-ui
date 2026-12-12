@@ -120,15 +120,21 @@ export function report({ initial, leaks, stale }: InitialCheck): string {
   return lines.join('\n');
 }
 
-/** Builds the docs app into a temp folder and returns the metafile of the browser bundle. */
-export function buildMetafile(root: string = ROOT): Metafile {
+/** The metafile of the browser bundle that a build with `--stats-json` wrote into `out`. */
+export const readMetafile = (out: string) => JSON.parse(readFileSync(join(out, 'browser-stats.json'), 'utf8')) as Metafile;
+
+/**
+ * Builds the docs app into a temp folder and returns what `read` takes from it. The site is in the
+ * `browser` folder of `out`. The folder is gone once this returns.
+ */
+export function buildDocs<T>(read: (out: string) => T, root: string = ROOT): T {
   const out = mkdtempSync(join(tmpdir(), 't0-initial-chunk-'));
   try {
     for (const command of [['gen'], ['exec', 'ng', 'build', 'docs', '--stats-json', '--output-path', out]]) {
       const result = spawnSync('pnpm', command, { cwd: root, encoding: 'utf8' });
       if (result.status !== 0) throw new Error(`pnpm ${command.join(' ')} failed:\n${result.stdout}\n${result.stderr}`);
     }
-    return JSON.parse(readFileSync(join(out, 'browser-stats.json'), 'utf8')) as Metafile;
+    return read(out);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
@@ -136,7 +142,7 @@ export function buildMetafile(root: string = ROOT): Metafile {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const stats = process.argv[2];
-  const check = checkInitial(stats ? (JSON.parse(readFileSync(resolve(stats), 'utf8')) as Metafile) : buildMetafile());
+  const check = checkInitial(stats ? (JSON.parse(readFileSync(resolve(stats), 'utf8')) as Metafile) : buildDocs(readMetafile));
   console.log(report(check));
   process.exit(check.leaks.length || check.stale.length ? 1 : 0);
 }

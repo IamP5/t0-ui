@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { filesToAdd, isContentHashed, refusal, summary, type BuildFiles } from './stage-public-build';
+import { filesToAdd, hashedName, isContentHashed, refusal, relinked, summary, unhashedStylesheets, type BuildFiles } from './stage-public-build';
 
 const files = (...paths: string[]): BuildFiles => new Map(paths.map((path) => [path, path.length]));
 
 describe('the files a staged build takes from earlier builds', () => {
   it('counts the names the build gives a hashed file, and no other', () => {
-    const hashed = ['main-MZYKCPVI.js', 'styles-VOYNQZBI.css', 'chunk-DmVgvWZ8.js', 'chunk-woXpYk--.js', 'chunk-yi_LIUJX.js', 'media/geist-latin-wght-normal-T72VVCUW.woff2'];
+    const hashed = ['main-MZYKCPVI.js', 'styles-VOYNQZBI.css', 'content-4K2N0QXZ.css', 'chunk-DmVgvWZ8.js', 'chunk-woXpYk--.js', 'chunk-yi_LIUJX.js', 'media/geist-latin-wght-normal-T72VVCUW.woff2'];
     const plain = [
       'index.html',
       'llms.txt',
       'favicon.ico',
       'main.js',
       'styles.css',
+      'content.css',
       'chunk-polyfill.css',
       'main-polyfill.js',
       'chunk-DmVgvWZ8.js.map',
@@ -50,6 +51,31 @@ describe('the files a staged build takes from earlier builds', () => {
   it('adds nothing from a build with the same files, and says so', () => {
     const next = files('index.html', 'main-AAAAAAAA.js');
     expect(summary(['same'], filesToAdd(next, [{ name: 'same', files: next }]))).toEqual(['same: added 0 file(s), 0 bytes']);
+  });
+
+  // The two links and the <noscript> copy are what the build writes for a stylesheet: see dist/docs/browser/index.html.
+  const link = (name: string) => `<link rel="stylesheet" href="${name}" media="print" data-beasties-media="all"><noscript><link rel="stylesheet" href="${name}"></noscript>`;
+  const index = (...names: string[]) => `<head><link rel="icon" href="favicon.ico">${link(names[0]!)}</head><body>${names.slice(1).map(link).join('')}<app-root></app-root><script src="main-AAAAAAAA.js"></script></body>`;
+
+  it('finds the stylesheets index.html links with no hash, and none in a staging folder', () => {
+    expect(unhashedStylesheets(index('styles-VOYNQZBI.css', 'content.css'))).toEqual(['content.css']);
+    expect(unhashedStylesheets(index('styles-VOYNQZBI.css'))).toEqual([]);
+    expect(unhashedStylesheets(index('styles-VOYNQZBI.css', 'content-4K2N0QXZ.css'))).toEqual([]);
+    expect(unhashedStylesheets(index('styles-VOYNQZBI.css', 'https://example.com/a.css', 'media/a.css'))).toEqual([]);
+  });
+
+  it('names a stylesheet by its content, with a name that counts as hashed', () => {
+    const [one, same, other] = [hashedName('content.css', Buffer.from('a{}')), hashedName('content.css', Buffer.from('a{}')), hashedName('content.css', Buffer.from('b{}'))];
+    expect(one).toMatch(/^content-[A-Z0-9]{8}\.css$/);
+    expect(isContentHashed(one)).toBe(true);
+    expect(same).toBe(one);
+    expect(other).not.toBe(one);
+  });
+
+  it('points every link of a renamed stylesheet at its new name, and leaves the others', () => {
+    const html = relinked(index('styles-VOYNQZBI.css', 'content.css'), new Map([['content.css', 'content-4K2N0QXZ.css']]));
+    expect(html).toBe(index('styles-VOYNQZBI.css', 'content-4K2N0QXZ.css'));
+    expect(html).toContain('href="favicon.ico"');
   });
 
   it('refuses a staging folder that holds files, or that is inside a build it reads', () => {
