@@ -4,22 +4,16 @@
   "installCommand": "",
   "buildCommand": "test -f dist/docs/browser/index.html && test -f dist/docs/browser/llms.txt && test -f dist/docs/browser/r/registry.json",
   "outputDirectory": "dist/docs/browser",
-  "cleanUrls": false,
-  "trailingSlash": false,
-  "rewrites": [
+  "routes": [
+    { "src": "/(.*)", "headers": { "X-Robots-Tag": "noindex" }, "continue": true },
+    { "src": "/((?:[^/]+/)*[^/]+)/", "status": 308, "headers": { "Location": "/$1" } },
+    { "handle": "filesystem" },
+    { "src": "/((?!r/)(?![^?]*\\.[A-Za-z0-9]+$).*)", "dest": "/index.html" },
+    { "handle": "hit" },
     {
-      "source": "/((?!r/)(?![^?]*\\.[A-Za-z0-9]+$).*)",
-      "destination": "/index.html"
-    }
-  ],
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
-    },
-    {
-      "source": "/((?:[a-z][a-z0-9-]*-[A-Z0-9]{8}\\.(?:js|css)|chunk-[A-Za-z0-9_-]{8}\\.js|media/[^/]+-[A-Z0-9]{8}\\.[a-z0-9]+))",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "src": "/((?:[a-z][a-z0-9-]*-[A-Z0-9]{8}\\.(?:js|css)|chunk-[A-Za-z0-9_-]{8}\\.js|media/[^/]+-[A-Z0-9]{8}\\.[a-z0-9]+))",
+      "headers": { "Cache-Control": "public, max-age=31536000, immutable" },
+      "continue": true
     }
   ]
 }
