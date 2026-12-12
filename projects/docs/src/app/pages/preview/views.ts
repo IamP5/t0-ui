@@ -19,6 +19,16 @@ export const VIEWS = {
   'select-example': { kind: 'example', load: () => import('@/examples/select-example').then((m) => m.SelectExample) },
   'tabs-example': { kind: 'example', load: () => import('@/examples/tabs-example').then((m) => m.TabsExample) },
   'tooltip-example': { kind: 'example', load: () => import('@/examples/tooltip-example').then((m) => m.TooltipExample) },
+  'login-01': { kind: 'block', load: () => import('@/blocks/login-01/index').then((m) => m.Login01) },
+  'login-02': { kind: 'block', load: () => import('@/blocks/login-02/index').then((m) => m.Login02) },
+  'login-03': { kind: 'block', load: () => import('@/blocks/login-03/index').then((m) => m.Login03) },
+  'login-04': { kind: 'block', load: () => import('@/blocks/login-04/index').then((m) => m.Login04) },
+  'login-05': { kind: 'block', load: () => import('@/blocks/login-05/index').then((m) => m.Login05) },
+  'signup-01': { kind: 'block', load: () => import('@/blocks/signup-01/index').then((m) => m.Signup01) },
+  'signup-02': { kind: 'block', load: () => import('@/blocks/signup-02/index').then((m) => m.Signup02) },
+  'signup-03': { kind: 'block', load: () => import('@/blocks/signup-03/index').then((m) => m.Signup03) },
+  'signup-04': { kind: 'block', load: () => import('@/blocks/signup-04/index').then((m) => m.Signup04) },
+  'signup-05': { kind: 'block', load: () => import('@/blocks/signup-05/index').then((m) => m.Signup05) },
 } satisfies Record<string, View>;
 
 export type ViewName = keyof typeof VIEWS;

@@ -83,6 +83,15 @@ export const routes: Routes = [
         ],
       },
       titled('blocks', 'Blocks', () => import('./pages/blocks/blocks-page'), 'BlocksPage'),
+      {
+        // Upstream titles a category page "<Category> Blocks". Each slug is one word, so it capitalizes to the name.
+        path: 'blocks/:category',
+        title: (route) => {
+          const slug = route.paramMap.get('category')!;
+          return title(`${slug.charAt(0).toUpperCase()}${slug.slice(1)} Blocks`);
+        },
+        loadComponent: page(() => import('./pages/blocks/blocks-page'), 'BlocksPage'),
+      },
       redirect('charts', 'charts/area', 'full'),
       titled('charts/:type', 'Charts', () => import('./pages/charts/charts-page'), 'ChartsPage'),
       titled('colors', 'Colors', () => import('./pages/colors/colors-page'), 'ColorsPage'),
