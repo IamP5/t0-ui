@@ -21,8 +21,21 @@ async function open(url: string): Promise<HTMLElement> {
 }
 
 describe('the bare routes', () => {
-  it('know the two blocks and the six examples by their registry names', () => {
-    expect(viewNames.filter((name) => VIEWS[name].kind === 'block')).toEqual(['preview', 'preview-02']);
+  it('know the blocks and the six examples by their registry names', () => {
+    expect(viewNames.filter((name) => VIEWS[name].kind === 'block')).toEqual([
+      'preview',
+      'preview-02',
+      'login-01',
+      'login-02',
+      'login-03',
+      'login-04',
+      'login-05',
+      'signup-01',
+      'signup-02',
+      'signup-03',
+      'signup-04',
+      'signup-05',
+    ]);
     expect(exampleNames).toEqual([
       'button-example',
       'dialog-example',

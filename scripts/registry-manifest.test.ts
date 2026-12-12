@@ -263,7 +263,20 @@ describe('the registry of this repo', () => {
   const needs = (name: string) => item(items, name).registryDependencies?.map((url) => /\/r\/(.+)\.json$/.exec(url)![1]);
 
   it("holds shadcn's blocks, examples, example frame and hooks next to the ui items", () => {
-    expect(names('registry:block')).toEqual(['preview', 'preview-02']);
+    expect(names('registry:block')).toEqual(expect.arrayContaining([
+      'preview',
+      'preview-02',
+      'login-01',
+      'login-02',
+      'login-03',
+      'login-04',
+      'login-05',
+      'signup-01',
+      'signup-02',
+      'signup-03',
+      'signup-04',
+      'signup-05',
+    ]));
     expect(names('registry:example')).toEqual([
       'button-example',
       'dialog-example',

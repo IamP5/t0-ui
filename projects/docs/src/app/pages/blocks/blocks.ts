@@ -3,6 +3,8 @@ export interface Block {
   readonly name: string;
   /** The item's description in its `<name>.meta.json`. A spec holds the two together. */
   readonly description: string;
+  /** The slugs of the categories it is listed under, as upstream's `_registry.ts` gives them. */
+  readonly categories: readonly string[];
 }
 
 /** The blocks the page shows, in order. */
@@ -10,12 +12,49 @@ export const BLOCKS: readonly Block[] = [
   {
     name: 'preview',
     description: 'A wall of cards that shows the components together: forms, charts, dialogs, menus and empty states.',
+    categories: [],
   },
   {
     name: 'preview-02',
     description: 'A second wall of cards: finance, music and smart-home screens built from the components.',
+    categories: [],
   },
+  { name: 'login-01', description: 'A simple login form.', categories: ['authentication', 'login'] },
+  { name: 'login-02', description: 'A two column login page with a cover image.', categories: ['authentication', 'login'] },
+  { name: 'login-03', description: 'A login page with a muted background color.', categories: ['authentication', 'login'] },
+  { name: 'login-04', description: 'A login page with form and image.', categories: ['authentication', 'login'] },
+  { name: 'login-05', description: 'A simple email-only login page.', categories: ['authentication', 'login'] },
+  { name: 'signup-01', description: 'A simple signup form.', categories: ['authentication', 'signup'] },
+  { name: 'signup-02', description: 'A two column signup page with a cover image.', categories: ['authentication', 'signup'] },
+  { name: 'signup-03', description: 'A signup page with a muted background color.', categories: ['authentication', 'signup'] },
+  { name: 'signup-04', description: 'A signup page with form and image.', categories: ['authentication', 'signup'] },
+  { name: 'signup-05', description: 'A simple signup form with social providers.', categories: ['authentication', 'signup'] },
 ];
+
+export interface BlockCategory {
+  readonly name: string;
+  /** The route `/blocks/<slug>` that lists the category. */
+  readonly slug: string;
+}
+
+/** Upstream's categories with a link in the nav, in its order. Its hidden ones, dashboard and authentication, have none. */
+export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
+  { name: 'Sidebar', slug: 'sidebar' },
+  { name: 'Login', slug: 'login' },
+  { name: 'Signup', slug: 'signup' },
+];
+
+export const findCategory = (slug: string): BlockCategory | undefined => BLOCK_CATEGORIES.find((category) => category.slug === slug);
+
+/** Upstream's FEATURED_BLOCKS, in its order: what `/blocks` shows. */
+export const FEATURED_BLOCKS: readonly string[] = ['dashboard-01', 'sidebar-07', 'sidebar-03', 'login-03', 'login-04'];
+
+/** The featured blocks this port has, so the page draws before every one of them is ported. */
+export const featuredBlocks = (): Block[] =>
+  FEATURED_BLOCKS.flatMap((name) => BLOCKS.filter((block) => block.name === name));
+
+/** The blocks of a category, in the order of `BLOCKS`. */
+export const blocksIn = (slug: string): Block[] => BLOCKS.filter((block) => block.categories.includes(slug));
 
 /** The CLI version every printed command pins, as scripts/registry-manifest.ts has it. */
 const SHADCN_VERSION = '4.24.1';

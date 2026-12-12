@@ -3,7 +3,7 @@
 // what the viewer shows, and the code view lists the files the registry ships and shows the one chosen.
 import '../../../testing/jsdom';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -12,7 +12,7 @@ import { routes } from '../../app.routes';
 import { VIEWS, viewNames } from '../preview/views';
 import { highlightedCode } from './block-code';
 import { blockImports, entryTarget, fileTree, loadBlockFiles, readBlockSource, type ReadSource } from './block-files';
-import { BLOCKS, installCommand } from './blocks';
+import { BLOCKS, FEATURED_BLOCKS, blocksIn, featuredBlocks, installCommand } from './blocks';
 import { BlocksPage } from './blocks-page';
 import { scaled } from '../../../../../registry/testing/timeouts';
 
@@ -35,6 +35,17 @@ describe('the list of blocks', () => {
   it.each(BLOCKS)('describes $name as its registry item does', async ({ name, description }) => {
     expect(description).toBe((await readMeta(name)).description);
   }, LOAD_TIMEOUT_MS);
+
+  it('features the blocks of upstream\'s FEATURED_BLOCKS that are ported, in its order', () => {
+    expect(featuredBlocks().map((block) => block.name)).toEqual(FEATURED_BLOCKS.filter((name) => BLOCKS.some((block) => block.name === name)));
+    expect(featuredBlocks().map((block) => block.name)).toEqual(expect.arrayContaining(['login-03', 'login-04']));
+  });
+
+  it('lists the blocks of a category under its slug', () => {
+    expect(blocksIn('login').map((block) => block.name)).toEqual(['login-01', 'login-02', 'login-03', 'login-04', 'login-05']);
+    expect(blocksIn('signup').map((block) => block.name)).toEqual(['signup-01', 'signup-02', 'signup-03', 'signup-04', 'signup-05']);
+    expect(blocksIn('nothing')).toEqual([]);
+  });
 
   it('prints the command that installs a block from this registry', () => {
     expect(installCommand('preview')).toMatch(/^npx shadcn@\d+\.\d+\.\d+ add @t0\/preview$/);
@@ -72,7 +83,7 @@ describe('the files of a block', () => {
     await expect(loadBlockFiles('demo', async (path) => (path === 'demo/cards/c' ? Promise.reject(new Error('gone')) : read(path)))).rejects.toThrow('gone');
   });
 
-  it.each(BLOCKS)('reads the source of $name from the registry: its index, its cards and the shared context', async ({ name }) => {
+  it.each(BLOCKS.filter((block) => block.name.startsWith('preview')))('reads the source of $name from the registry: its index, its cards and the shared context', async ({ name }) => {
     const files = await loadBlockFiles(name);
     const targets = files.map((file) => file.target);
     expect(targets).toContain(entryTarget(name));
@@ -81,6 +92,12 @@ describe('the files of a block', () => {
     expect(targets.every((target) => target === 'components/preview-context.ts' || target.startsWith(`components/${name}/`))).toBe(true);
     for (const file of files) expect(file.text, file.target).toContain('import ');
     expect(await readBlockSource(`${name}/index`)).toContain(`selector: 't0-${name}'`);
+  }, LOAD_TIMEOUT_MS);
+
+  it.each(BLOCKS.filter((block) => !block.name.startsWith('preview')))('reads the source of $name: its page and its form', async ({ name }) => {
+    const form = name.startsWith('login') ? 'login-form' : 'signup-form';
+    const files = await loadBlockFiles(name);
+    expect(files.map((file) => file.target)).toEqual([`components/${name}/components/${form}.ts`, entryTarget(name)]);
   }, LOAD_TIMEOUT_MS);
 
   it('draws the tree with the folders of each level before its files', () => {
@@ -133,8 +150,21 @@ describe('/blocks', () => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
     const harness = await RouterTestingHarness.create('/blocks');
     await harness.fixture.whenStable();
-    expect(harness.fixture.nativeElement.querySelectorAll('docs-blocks-page docs-block-viewer').length).toBe(BLOCKS.length);
+    expect(harness.fixture.nativeElement.querySelectorAll('docs-blocks-page docs-block-viewer').length).toBe(featuredBlocks().length);
     expect(screen.getByRole('banner')).toBeTruthy();
+  }, LOAD_TIMEOUT_MS);
+
+  it('routes /blocks/<category> to the same page, which lists that category and marks it in the nav', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes, withComponentInputBinding())] });
+    const harness = await RouterTestingHarness.create('/blocks/signup');
+    await harness.fixture.whenStable();
+    const page: HTMLElement = harness.fixture.nativeElement;
+    expect([...page.querySelectorAll('docs-block-viewer')].map((element) => element.id)).toEqual(blocksIn('signup').map((block) => block.name));
+    const nav = within(page.querySelector<HTMLElement>('#blocks')!);
+    expect(nav.getByRole('link', { name: 'Signup blocks' }).getAttribute('aria-current')).toBe('page');
+    expect(nav.getByRole('link', { name: 'Featured blocks' }).getAttribute('aria-current')).toBeNull();
+    expect(within(page).queryByRole('link', { name: 'Browse more blocks' })).toBeNull();
+    expect(document.title).toBe('Signup Blocks · t0-ui');
   }, LOAD_TIMEOUT_MS);
 
   async function open() {
@@ -146,7 +176,14 @@ describe('/blocks', () => {
     });
     written.length = 0;
     // The page alone, so an agent's snapshot holds its controls and not the site chrome's.
-    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'blocks', component: BlocksPage }])] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'blocks', component: BlocksPage },
+          { path: 'blocks/:category', component: BlocksPage },
+        ], withComponentInputBinding()),
+      ],
+    });
     const harness = await RouterTestingHarness.create('/blocks');
     await harness.fixture.whenStable();
     const page: HTMLElement = harness.fixture.nativeElement;
@@ -158,15 +195,27 @@ describe('/blocks', () => {
     const { page } = await open();
     expect(screen.getByRole('link', { name: 'Browse Blocks' }).getAttribute('href')).toBe('/blocks#blocks');
     const nav = within(page.querySelector<HTMLElement>('#blocks')!);
-    const featured = nav.getByRole('link', { name: 'Featured' });
-    expect(featured.getAttribute('href')).toBe('/blocks');
-    expect(featured.getAttribute('aria-current')).toBe('page');
+    expect(nav.getAllByRole('link').map((link) => [link.textContent!.replace(/\s+/g, ' ').trim(), link.getAttribute('href')])).toEqual([
+      ['Featured blocks', '/blocks'],
+      ['Sidebar blocks', '/blocks/sidebar'],
+      ['Login blocks', '/blocks/login'],
+      ['Signup blocks', '/blocks/signup'],
+      ['Browse all blocks', '/blocks/sidebar'],
+    ]);
+    expect(nav.getByRole('link', { name: 'Featured blocks' }).getAttribute('aria-current')).toBe('page');
+    expect(nav.getByRole('link', { name: 'Login blocks' }).getAttribute('aria-current')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Open in v0' })).toBeNull();
+  }, LOAD_TIMEOUT_MS);
+
+  it('shows the featured blocks, then a link to more', async () => {
+    const { page } = await open();
+    expect([...page.querySelectorAll('docs-block-viewer')].map((element) => element.id)).toEqual(featuredBlocks().map((block) => block.name));
+    expect(within(page).getByRole('link', { name: 'Browse more blocks' }).getAttribute('href')).toBe('/blocks/sidebar');
   }, LOAD_TIMEOUT_MS);
 
   it('shows each block in a frame on its bare route, with a link to the same route in a new tab', async () => {
     const { page, viewer } = await open();
-    expect([...page.querySelectorAll('docs-block-viewer')].map((element) => element.id)).toEqual(BLOCKS.map((block) => block.name));
-    for (const { name, description } of BLOCKS) {
+    for (const { name, description } of featuredBlocks()) {
       const frames = [...page.querySelectorAll<HTMLIFrameElement>(`#${name} iframe`)];
       expect(frames.map((frame) => frame.getAttribute('src'))).toEqual([`/view/${name}`, `/view/${name}`]);
       expect(frames.map((frame) => frame.getAttribute('loading'))).toEqual(['lazy', 'lazy']);
@@ -181,10 +230,10 @@ describe('/blocks', () => {
 
   it('makes the preview as wide as the chosen viewport, and marks that viewport alone', async () => {
     const { harness, viewer, user } = await open();
-    const preview = viewer('preview');
-    const toggle = (name: string, of = preview) => of.getByRole('button', { name: `${name} width for the preview block` });
+    const preview = viewer('login-03');
+    const toggle = (name: string, of = preview) => of.getByRole('button', { name: `${name} width for the login-03 block` });
     const pressed = () => ['Desktop', 'Tablet', 'Mobile'].filter((name) => toggle(name).getAttribute('aria-pressed') === 'true');
-    const width = () => preview.getByRole('separator', { name: 'Resize the preview block' }).getAttribute('aria-valuenow');
+    const width = () => preview.getByRole('separator', { name: 'Resize the login-03 block' }).getAttribute('aria-valuenow');
     expect(pressed()).toEqual(['Desktop']);
     expect(width()).toBe('100');
 
@@ -202,51 +251,52 @@ describe('/blocks', () => {
     await user.click(toggle('Mobile'));
     await harness.fixture.whenStable();
     expect(pressed()).toEqual(['Mobile']);
-    expect(viewer('preview-02').getByRole('button', { name: 'Desktop width for the preview-02 block' }).getAttribute('aria-pressed')).toBe('true');
+    expect(viewer('login-04').getByRole('button', { name: 'Desktop width for the login-04 block' }).getAttribute('aria-pressed')).toBe('true');
   }, LOAD_TIMEOUT_MS);
 
   it('lists the files in the code view, opens on index.ts, and shows the file that is chosen', async () => {
     const { harness, page, viewer, user } = await open();
-    const host = page.querySelector<HTMLElement>('docs-block-viewer#preview')!;
-    const preview = viewer('preview');
+    const host = page.querySelector<HTMLElement>('docs-block-viewer#login-03')!;
+    const preview = viewer('login-03');
     expect(host.getAttribute('data-view')).toBe('preview');
     expect(host.querySelector('figcaption')).toBeNull();
 
     await user.click(preview.getByRole('tab', { name: 'Code' }));
-    const invoice = await preview.findByRole('button', { name: 'invoice.ts' }, { timeout: LOAD_TIMEOUT_MS });
+    const loginForm = await preview.findByRole('button', { name: 'login-form.ts' }, { timeout: LOAD_TIMEOUT_MS });
     expect(host.getAttribute('data-view')).toBe('code');
-    for (const folder of ['components', 'preview', 'cards']) expect(preview.getByRole('button', { name: folder })).toBeTruthy();
+    expect(preview.getAllByRole('button', { name: 'components' })).toHaveLength(2);
+    expect(preview.getByRole('button', { name: 'login-03' })).toBeTruthy();
     expect(preview.getByRole('button', { name: 'index.ts' }).hasAttribute('data-active')).toBe(true);
-    expect(host.querySelector('figcaption')!.textContent).toContain('components/preview/index.ts');
-    expect(host.querySelector('pre')!.textContent).toContain("selector: 't0-preview'");
-    expect(preview.getByRole('button', { name: 'Copy components/preview/index.ts' })).toBeTruthy();
+    expect(host.querySelector('figcaption')!.textContent).toContain('components/login-03/index.ts');
+    expect(host.querySelector('pre')!.textContent).toContain("selector: 't0-login-03'");
+    expect(preview.getByRole('button', { name: 'Copy components/login-03/index.ts' })).toBeTruthy();
 
-    await user.click(invoice);
+    await user.click(loginForm);
     await harness.fixture.whenStable();
-    expect(invoice.hasAttribute('data-active')).toBe(true);
+    expect(loginForm.hasAttribute('data-active')).toBe(true);
     expect(preview.getByRole('button', { name: 'index.ts' }).hasAttribute('data-active')).toBe(false);
-    expect(host.querySelector('figcaption')!.textContent).toContain('components/preview/cards/invoice.ts');
-    const source = await readBlockSource('preview/cards/invoice');
+    expect(host.querySelector('figcaption')!.textContent).toContain('components/login-03/components/login-form.ts');
+    const source = await readBlockSource('login-03/components/login-form');
     // An empty line is drawn as one space, so it keeps its height.
     const drawn = source.replace(/\n+$/, '').split('\n').map((line) => line || ' ');
     expect(host.querySelector('pre')!.textContent).toBe(drawn.join('\n'));
 
-    await user.click(preview.getByRole('button', { name: 'Copy components/preview/cards/invoice.ts' }));
+    await user.click(preview.getByRole('button', { name: 'Copy components/login-03/components/login-form.ts' }));
     await vi.waitFor(() => expect(written).toEqual([source]));
 
     // A viewport toggle goes back to the preview, and the files are still there on return.
-    await user.click(preview.getByRole('button', { name: 'Tablet width for the preview block' }));
+    await user.click(preview.getByRole('button', { name: 'Tablet width for the login-03 block' }));
     await harness.fixture.whenStable();
     expect(host.getAttribute('data-view')).toBe('preview');
     await user.click(preview.getByRole('tab', { name: 'Code' }));
     await harness.fixture.whenStable();
-    expect(host.querySelector('figcaption')!.textContent).toContain('components/preview/cards/invoice.ts');
+    expect(host.querySelector('figcaption')!.textContent).toContain('components/login-03/components/login-form.ts');
   }, LOAD_TIMEOUT_MS);
 
   it('copies the command that installs the block', async () => {
     const { viewer, user } = await open();
-    await user.click(viewer('preview-02').getByRole('button', { name: 'Copy the command that adds the preview-02 block' }));
-    await vi.waitFor(() => expect(written).toEqual([installCommand('preview-02')]));
+    await user.click(viewer('login-04').getByRole('button', { name: 'Copy the command that adds the login-04 block' }));
+    await vi.waitFor(() => expect(written).toEqual([installCommand('login-04')]));
   }, LOAD_TIMEOUT_MS);
 
   it('lets an agent find every control by name, open the code of a block and choose a file', async () => {
@@ -256,20 +306,20 @@ describe('/blocks', () => {
 
     const result = await bridge.agent.act({
       steps: [
-        { ref: 'Viewport of the preview-02 block', action: 'setValue', args: [['60']] },
-        { ref: 'View of the preview-02 block', action: 'setValue', args: ['Code'] },
+        { ref: 'Viewport of the login-04 block', action: 'setValue', args: [['60']] },
+        { ref: 'View of the login-04 block', action: 'setValue', args: ['Code'] },
       ],
     });
     expect(result.ok, result.error?.message).toBe(true);
     await harness.fixture.whenStable();
-    const host = page.querySelector<HTMLElement>('docs-block-viewer#preview-02')!;
+    const host = page.querySelector<HTMLElement>('docs-block-viewer#login-04')!;
     expect(host.getAttribute('data-view')).toBe('code');
-    expect(within(host).getByRole('separator', { name: 'Resize the preview-02 block' }).getAttribute('aria-valuenow')).toBe('60');
+    expect(within(host).getByRole('separator', { name: 'Resize the login-04 block' }).getAttribute('aria-valuenow')).toBe('60');
 
-    await within(host).findByRole('button', { name: 'faq.ts' }, { timeout: LOAD_TIMEOUT_MS });
-    const chosen = await bridge.agent.act({ steps: [{ ref: 'faq.ts', action: 'press' }] });
+    await within(host).findByRole('button', { name: 'login-form.ts' }, { timeout: LOAD_TIMEOUT_MS });
+    const chosen = await bridge.agent.act({ steps: [{ ref: 'login-form.ts', action: 'press' }] });
     expect(chosen.ok, chosen.error?.message).toBe(true);
     await harness.fixture.whenStable();
-    expect(host.querySelector('figcaption')!.textContent).toContain('components/preview-02/cards/faq.ts');
+    expect(host.querySelector('figcaption')!.textContent).toContain('components/login-04/components/login-form.ts');
   }, LOAD_TIMEOUT_MS);
 });
