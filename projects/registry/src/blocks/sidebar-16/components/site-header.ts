@@ -44,7 +44,7 @@ import { SidebarInput, SidebarProvider } from '@/components/ui/sidebar/sidebar';
         >
           <svg lucidePanelLeft />
         </button>
-        <div t0Separator orientation="vertical" class="mr-2 h-4"></div>
+        <div t0Separator orientation="vertical" class="mr-2 data-[orientation=vertical]:h-4"></div>
         <nav t0Breadcrumb class="hidden sm:block">
           <ol t0BreadcrumbList>
             <li t0BreadcrumbItem>

@@ -169,7 +169,7 @@ const data = {
           <div
             t0Separator
             orientation="vertical"
-            class="mr-2 h-4 data-[orientation=vertical]:self-auto"
+            class="mr-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-auto"
           ></div>
           <nav t0Breadcrumb>
             <ol t0BreadcrumbList>

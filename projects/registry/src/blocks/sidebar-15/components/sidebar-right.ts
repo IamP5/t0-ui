@@ -46,7 +46,7 @@ const data = {
   ],
   host: { class: 'contents' },
   template: `
-    <aside t0Sidebar collapsible="none" class="sticky top-0 hidden h-svh border-l lg:flex" aria-label="Calendars">
+    <aside t0Sidebar collapsible="none" class="sticky top-0 h-svh border-l max-lg:hidden lg:flex" aria-label="Calendars">
       <div t0SidebarHeader class="h-16 border-b border-sidebar-border">
         <t0-nav-user [user]="data.user" />
       </div>
