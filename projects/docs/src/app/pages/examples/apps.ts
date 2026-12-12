@@ -8,6 +8,9 @@ export interface ExampleApp {
 /** The apps of upstream's app/(app)/examples, by the `:name` of /examples/:name. One line each. */
 export const EXAMPLE_APPS: Record<string, ExampleApp> = {
   dashboard: { load: () => import('./dashboard/dashboard').then((m) => m.DashboardExample) },
+  authentication: { load: () => import('./authentication/authentication').then((m) => m.AuthenticationExample) },
+  playground: { load: () => import('./playground/playground').then((m) => m.PlaygroundExample) },
+  rtl: { load: () => import('./rtl/rtl').then((m) => m.RtlExample) },
 };
 
 export function findExampleApp(name: string): ExampleApp | undefined {
