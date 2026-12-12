@@ -8,7 +8,14 @@
 //
 // It never overwrites a file, and it copies no file whose name has no hash: index.html, llms.txt,
 // favicon.ico, r/ and images/ belong to the new build alone.
-import { cpSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
+//
+// The build writes one file that index.html links with no hash in its name: content.css, which
+// angular.json keeps out of the initial bundle with `inject: false`. The staging folder gives it
+// one, content-<hash>.css, and index.html links that. A tab of an earlier deploy then gets the
+// stylesheet of its own build, as it gets its scripts. So each --earlier is a staging folder that
+// was deployed, not the build it was made from.
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,6 +32,42 @@ const MEDIA = /^media\/[^/]+-[A-Z0-9]{8}\.[a-z0-9]+$/;
 
 /** True for a path, relative to the build folder with `/` between its parts, whose name carries the hash of its content. */
 export const isContentHashed = (path: string): boolean => ENTRY.test(path) || CHUNK.test(path) || MEDIA.test(path);
+
+const STYLESHEET_LINK = /<link\b[^>]*\brel="stylesheet"[^>]*>/g;
+const hrefOf = (link: string) => /\bhref="([^"]*)"/.exec(link)?.[1];
+
+/** The stylesheets next to index.html that it links by a name with no hash, each once, in the order of the links. */
+export function unhashedStylesheets(html: string): string[] {
+  const names = [...html.matchAll(STYLESHEET_LINK)].map(([link]) => hrefOf(link));
+  return [...new Set(names.filter((name): name is string => !!name && /^[^/:?#]+\.css$/.test(name) && !isContentHashed(name)))];
+}
+
+/** The name the staging folder gives a file with these bytes: the hash goes where the build puts its own. */
+export function hashedName(name: string, bytes: Uint8Array): string {
+  const hash = BigInt(`0x${createHash('sha256').update(bytes).digest('hex')}`).toString(36).toUpperCase().padStart(8, '0').slice(0, 8);
+  return name.replace(/(\.[a-z0-9]+)$/, `-${hash}$1`);
+}
+
+/** index.html with each stylesheet link of a renamed file pointing at its new name. */
+export const relinked = (html: string, renamed: ReadonlyMap<string, string>): string =>
+  html.replace(STYLESHEET_LINK, (link) => {
+    const to = renamed.get(hrefOf(link) ?? '');
+    return to ? link.replace(/\bhref="[^"]*"/, `href="${to}"`) : link;
+  });
+
+/** Gives each stylesheet that the index.html of `dir` links with no hash its hashed name, and returns old name to new. */
+function hashStylesheets(dir: string): Map<string, string> {
+  const index = join(dir, 'index.html');
+  const html = readFileSync(index, 'utf8');
+  const renamed = new Map<string, string>();
+  for (const name of unhashedStylesheets(html)) {
+    const to = hashedName(name, readFileSync(join(dir, name)));
+    renameSync(join(dir, name), join(dir, to));
+    renamed.set(name, to);
+  }
+  if (renamed.size) writeFileSync(index, relinked(html, renamed));
+  return renamed;
+}
 
 /** The files of one build folder: each path, relative to the folder with `/` between its parts, and its size in bytes. */
 export type BuildFiles = ReadonlyMap<string, number>;
@@ -95,17 +138,23 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const earlier = given['--earlier'];
   if (!next || !out || given['--new'].length !== 1 || given['--out'].length !== 1) fail('Give one --new and one --out.');
   for (const dir of [next, ...earlier]) if (!existsSync(join(dir, 'index.html'))) fail(`${dir} has no index.html, so it is not a build.`);
+  for (const dir of earlier) {
+    const [unhashed] = unhashedStylesheets(readFileSync(join(dir, 'index.html'), 'utf8'));
+    if (unhashed) fail(`${dir} links ${unhashed}, which has no hash, so it is a build and not the staging folder that was deployed. Pass that folder.`);
+  }
   const no = refusal(next, earlier, out, existsSync(out) && readdirSync(out).length > 0 ? 'files' : 'nothing');
   if (no) fail(no);
 
-  const added = filesToAdd(readFiles(next), earlier.map((dir) => ({ name: dir, files: readFiles(dir) })));
   cpSync(next, out, { recursive: true });
+  const renamed = hashStylesheets(out);
+  const added = filesToAdd(readFiles(out), earlier.map((dir) => ({ name: dir, files: readFiles(dir) })));
   for (const file of added) {
     mkdirSync(dirname(join(out, file.path)), { recursive: true });
     // errorOnExist: the plan never names a file the staging folder has, and a copy must not prove it wrong in silence.
     cpSync(join(file.from, file.path), join(out, file.path), { force: false, errorOnExist: true });
   }
   console.log(`staged ${next} into ${out}`);
+  for (const [from, to] of renamed) console.log(`renamed ${from} to ${to}, and index.html links it`);
   for (const line of summary(earlier, added)) console.log(line);
   console.log(`total: added ${added.length} file(s), ${added.reduce((sum, file) => sum + file.bytes, 0)} bytes`);
 }

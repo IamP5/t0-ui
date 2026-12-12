@@ -1,0 +1,7 @@
+/* What both stylesheets of the docs app start with: styles.css, which the shell draws with, and content.css, which every page draws with. One list, so that a token, a font or a motion utility cannot differ between the two. */
+@import '@ui-sdk/core/layer.css';
+@import '@fontsource-variable/geist/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';
+@import 'tailwindcss' source(none);
+@import '../../registry/src/styles/theme.css';
+@import '../../registry/src/styles/motion.css';

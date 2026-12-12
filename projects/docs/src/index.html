@@ -32,6 +32,8 @@
     </script>
   </head>
   <body class="group/body">
+    <!-- Every rule of the app. Here and not in <head>: the build adds the link of styles.css at the end of <head>, and this sheet must follow it. See styles.css. -->
+    <link rel="stylesheet" href="content.css" />
     <app-root></app-root>
   </body>
 </html>

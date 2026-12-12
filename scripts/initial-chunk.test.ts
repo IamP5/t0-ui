@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { join } from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
 
-import { ALLOWED, buildMetafile, checkInitial, report, type Metafile } from './initial-chunk';
+import { scaled } from '../projects/registry/testing/timeouts';
+import { ALLOWED, buildDocs, checkInitial, readMetafile, report, type Metafile } from './initial-chunk';
+import { linkProblem, readSheets, sizeProblem, supersetProblem, type Sheets } from './stylesheets';
 
 const BUTTON = 'projects/registry/src/ui/button/button.ts';
 const DIALOG = 'projects/registry/src/ui/dialog/dialog.ts';
@@ -66,13 +69,33 @@ describe('checkInitial', () => {
 });
 
 describe('the docs app', () => {
+  let meta: Metafile;
+  let sheets: Sheets;
+
+  // One build for the script and the stylesheets: each of them is what the initial bundle is made of.
+  beforeAll(() => {
+    ({ meta, sheets } = buildDocs((out) => ({ meta: readMetafile(out), sheets: readSheets(join(out, 'browser')) })));
+  }, scaled(300_000));
+
   it('gives every allowed file a reason', () => {
     for (const reason of Object.values(ALLOWED)) expect(reason.length).toBeGreaterThan(20);
   });
 
   it('keeps registry components and examples out of its initial bundle', () => {
-    const check = checkInitial(buildMetafile());
+    const check = checkInitial(meta);
     expect(check.initial.size, 'the build put no source file in main').toBeGreaterThan(50);
     expect(check.leaks.length + check.stale.length, report(check)).toBe(0);
-  }, 300_000);
+  });
+
+  it('links the content sheet after the shell sheet', () => {
+    expect(linkProblem(sheets.index)).toBeUndefined();
+  });
+
+  it('has a rule in the content sheet for every class of the shell sheet', () => {
+    expect(supersetProblem(sheets.shell, sheets.content)).toBeUndefined();
+  });
+
+  it('keeps the content sheet under its limit', () => {
+    expect(sizeProblem(sheets.content)).toBeUndefined();
+  });
 });

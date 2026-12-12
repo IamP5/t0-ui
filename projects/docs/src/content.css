@@ -1,0 +1,69 @@
+/* Every rule the docs app draws with. index.html links it after styles.css, and the build keeps it out of the initial bundle: see styles.css. */
+@import './shared.css';
+@import '../../registry/src/styles/typeset.css';
+/* After typeset: its `.typeset a[data-slot]` rule overrides typeset's link rules in the same layer. */
+@import './site-tokens.css';
+
+@source './';
+@source '../../registry/src';
+/* The elements the docs pages draw from projects/docs/content, as scripts/gen-docs.ts writes them. Git ignores the file, so it is named here. The markdown is not a source: Tailwind would write a rule for each class a page only shows as text. */
+@source './app/docs/generated/tailwind/markup.html';
+@source not './**/*.spec.ts';
+@source not '../../registry/src/**/*.spec.ts';
+/* A registry item's meta.json lists the classes of shadcn that the item leaves out, and its .md is prose for agents. Neither draws an element. */
+@source not '../../registry/src/**/*.meta.json';
+@source not '../../registry/src/**/*.md';
+
+/* The RTL demos' languages, from upstream's app/globals.css and lib/fonts.ts. Each family declares its script subset and its latin subset, with the ranges @fontsource-variable gives them, as Google Fonts serves them to the live site: a line's Latin letters, digits and spaces draw in Noto, not in the fallback. The latin face comes last so that it wins the ranges both faces list, as on the live site. The browser fetches a file only when it draws a glyph in its range. Other characters fall to next/font's fallback: local Arial with Noto's metrics. */
+@font-face {
+  font-family: 'Noto Sans Arabic';
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../../node_modules/@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EEF1;
+}
+@font-face {
+  font-family: 'Noto Sans Arabic';
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../../node_modules/@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-latin-wght-normal.woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Noto Sans Hebrew';
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../../node_modules/@fontsource-variable/noto-sans-hebrew/files/noto-sans-hebrew-hebrew-wght-normal.woff2');
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: 'Noto Sans Hebrew';
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../../node_modules/@fontsource-variable/noto-sans-hebrew/files/noto-sans-hebrew-latin-wght-normal.woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Noto Sans Arabic Fallback';
+  src: local('Arial');
+  ascent-override: 113.22%;
+  descent-override: 60.81%;
+  line-gap-override: 0%;
+  size-adjust: 121.35%;
+}
+@font-face {
+  font-family: 'Noto Sans Hebrew Fallback';
+  src: local('Arial');
+  ascent-override: 101.09%;
+  descent-override: 27.64%;
+  line-gap-override: 0%;
+  size-adjust: 105.65%;
+}
+@layer base {
+  [data-lang='ar'] {
+    font-family: 'Noto Sans Arabic', 'Noto Sans Arabic Fallback';
+  }
+  [data-lang='he'] {
+    font-family: 'Noto Sans Hebrew', 'Noto Sans Hebrew Fallback';
+  }
+}
