@@ -105,7 +105,59 @@ const area: readonly ChartCard[] = [
   ),
 ];
 
-const bar: readonly ChartCard[] = [];
+const bar: readonly ChartCard[] = [
+  card(
+    'chart-bar-interactive',
+    () => import('./bar/chart-bar-interactive').then((m) => m.ChartBarInteractive),
+    () => import('./bar/chart-bar-interactive', { with: { loader: 'text' } }),
+    { fullWidth: true },
+  ),
+  card(
+    'chart-bar-default',
+    () => import('./bar/chart-bar-default').then((m) => m.ChartBarDefault),
+    () => import('./bar/chart-bar-default', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-bar-horizontal',
+    () => import('./bar/chart-bar-horizontal').then((m) => m.ChartBarHorizontal),
+    () => import('./bar/chart-bar-horizontal', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-bar-multiple',
+    () => import('./bar/chart-bar-multiple').then((m) => m.ChartBarMultiple),
+    () => import('./bar/chart-bar-multiple', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-bar-stacked',
+    () => import('./bar/chart-bar-stacked').then((m) => m.ChartBarStacked),
+    () => import('./bar/chart-bar-stacked', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-bar-label',
+    () => import('./bar/chart-bar-label').then((m) => m.ChartBarLabel),
+    () => import('./bar/chart-bar-label', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-bar-label-custom',
+    () => import('./bar/chart-bar-label-custom').then((m) => m.ChartBarLabelCustom),
+    () => import('./bar/chart-bar-label-custom', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-bar-mixed',
+    () => import('./bar/chart-bar-mixed').then((m) => m.ChartBarMixed),
+    () => import('./bar/chart-bar-mixed', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-bar-active',
+    () => import('./bar/chart-bar-active').then((m) => m.ChartBarActive),
+    () => import('./bar/chart-bar-active', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-bar-negative',
+    () => import('./bar/chart-bar-negative').then((m) => m.ChartBarNegative),
+    () => import('./bar/chart-bar-negative', { with: { loader: 'text' } }),
+  ),
+];
 
 const line: readonly ChartCard[] = [];
 
