@@ -25,6 +25,7 @@ describe('the bare routes', () => {
     expect(viewNames.filter((name) => VIEWS[name].kind === 'block')).toEqual([
       'preview',
       'preview-02',
+      ...Array.from({ length: 8 }, (_, index) => `sidebar-0${index + 1}`),
       'login-01',
       'login-02',
       'login-03',

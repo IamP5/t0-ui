@@ -83,7 +83,10 @@ describe('the files of a block', () => {
     await expect(loadBlockFiles('demo', async (path) => (path === 'demo/cards/c' ? Promise.reject(new Error('gone')) : read(path)))).rejects.toThrow('gone');
   });
 
-  it.each(BLOCKS.filter((block) => block.name.startsWith('preview')))('reads the source of $name from the registry: its index, its cards and the shared context', async ({ name }) => {
+  const walls = BLOCKS.filter(({ name }) => name.startsWith('preview'));
+  const sidebars = BLOCKS.filter(({ name }) => name.startsWith('sidebar-'));
+
+  it.each(walls)('reads the source of $name from the registry: its index, its cards and the shared context', async ({ name }) => {
     const files = await loadBlockFiles(name);
     const targets = files.map((file) => file.target);
     expect(targets).toContain(entryTarget(name));
@@ -94,7 +97,15 @@ describe('the files of a block', () => {
     expect(await readBlockSource(`${name}/index`)).toContain(`selector: 't0-${name}'`);
   }, LOAD_TIMEOUT_MS);
 
-  it.each(BLOCKS.filter((block) => !block.name.startsWith('preview')))('reads the source of $name: its page and its form', async ({ name }) => {
+  it.each(sidebars)('reads the source of $name from the registry: its index and its own components', async ({ name }) => {
+    const files = await loadBlockFiles(name);
+    const targets = files.map((file) => file.target);
+    expect(targets).toContain(entryTarget(name));
+    expect(targets.every((target) => target.startsWith(`components/${name}/`))).toBe(true);
+    expect(await readBlockSource(`${name}/index`)).toContain(`selector: 't0-${name}'`);
+  }, LOAD_TIMEOUT_MS);
+
+  it.each(BLOCKS.filter(({ name }) => /^(login|signup)-/.test(name)))('reads the source of $name: its page and its form', async ({ name }) => {
     const form = name.startsWith('login') ? 'login-form' : 'signup-form';
     const files = await loadBlockFiles(name);
     expect(files.map((file) => file.target)).toEqual([`components/${name}/components/${form}.ts`, entryTarget(name)]);
