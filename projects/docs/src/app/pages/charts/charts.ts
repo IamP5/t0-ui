@@ -220,7 +220,78 @@ const pie: readonly ChartCard[] = [
   ),
 ];
 
-const radar: readonly ChartCard[] = [];
+const radar: readonly ChartCard[] = [
+  card(
+    'chart-radar-default',
+    () => import('./radar/chart-radar-default').then((m) => m.ChartRadarDefault),
+    () => import('./radar/chart-radar-default', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-radar-dots',
+    () => import('./radar/chart-radar-dots').then((m) => m.ChartRadarDots),
+    () => import('./radar/chart-radar-dots', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-radar-lines-only',
+    () => import('./radar/chart-radar-lines-only').then((m) => m.ChartRadarLinesOnly),
+    () => import('./radar/chart-radar-lines-only', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-radar-label-custom',
+    () => import('./radar/chart-radar-label-custom').then((m) => m.ChartRadarLabelCustom),
+    () => import('./radar/chart-radar-label-custom', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-radar-grid-custom',
+    () => import('./radar/chart-radar-grid-custom').then((m) => m.ChartRadarGridCustom),
+    () => import('./radar/chart-radar-grid-custom', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-radar-grid-none',
+    () => import('./radar/chart-radar-grid-none').then((m) => m.ChartRadarGridNone),
+    () => import('./radar/chart-radar-grid-none', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-radar-grid-circle',
+    () => import('./radar/chart-radar-grid-circle').then((m) => m.ChartRadarGridCircle),
+    () => import('./radar/chart-radar-grid-circle', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-radar-grid-circle-no-lines',
+    () => import('./radar/chart-radar-grid-circle-no-lines').then((m) => m.ChartRadarGridCircleNoLines),
+    () => import('./radar/chart-radar-grid-circle-no-lines', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-radar-grid-circle-fill',
+    () => import('./radar/chart-radar-grid-circle-fill').then((m) => m.ChartRadarGridCircleFill),
+    () => import('./radar/chart-radar-grid-circle-fill', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-radar-grid-fill',
+    () => import('./radar/chart-radar-grid-fill').then((m) => m.ChartRadarGridFill),
+    () => import('./radar/chart-radar-grid-fill', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-radar-multiple',
+    () => import('./radar/chart-radar-multiple').then((m) => m.ChartRadarMultiple),
+    () => import('./radar/chart-radar-multiple', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-radar-legend',
+    () => import('./radar/chart-radar-legend').then((m) => m.ChartRadarLegend),
+    () => import('./radar/chart-radar-legend', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-radar-icons',
+    () => import('./radar/chart-radar-icons').then((m) => m.ChartRadarIcons),
+    () => import('./radar/chart-radar-icons', { with: { loader: 'text' } }),
+  ),
+  card(
+    'chart-radar-radius',
+    () => import('./radar/chart-radar-radius').then((m) => m.ChartRadarRadius),
+    () => import('./radar/chart-radar-radius', { with: { loader: 'text' } }),
+  ),
+];
 
 const radial: readonly ChartCard[] = [
   card(
