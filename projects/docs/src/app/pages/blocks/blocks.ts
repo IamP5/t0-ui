@@ -15,6 +15,14 @@ export const BLOCKS: readonly Block[] = [
     name: 'preview-02',
     description: 'A second wall of cards: finance, music and smart-home screens built from the components.',
   },
+  { name: 'sidebar-09', description: 'Collapsible nested sidebars.' },
+  { name: 'sidebar-10', description: 'A sidebar in a popover.' },
+  { name: 'sidebar-11', description: 'A sidebar with a collapsible file tree.' },
+  { name: 'sidebar-12', description: 'A sidebar with a calendar.' },
+  { name: 'sidebar-13', description: 'A sidebar in a dialog.' },
+  { name: 'sidebar-14', description: 'A sidebar on the right.' },
+  { name: 'sidebar-15', description: 'A left and right sidebar.' },
+  { name: 'sidebar-16', description: 'A sidebar with a sticky site header.' },
 ];
 
 /** The CLI version every printed command pins, as scripts/registry-manifest.ts has it. */

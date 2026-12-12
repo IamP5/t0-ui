@@ -7,6 +7,7 @@ import { screen } from '@testing-library/angular';
 import { routes } from '../../app.routes';
 import { PreviewPage } from './preview-page';
 import { STOCK_PRESET_ATTRIBUTE } from './stock-preset';
+import { BLOCKS } from '../blocks/blocks';
 import { VIEWS, exampleNames, viewNames } from './views';
 import { scaled } from '../../../../../registry/testing/timeouts';
 
@@ -21,8 +22,9 @@ async function open(url: string): Promise<HTMLElement> {
 }
 
 describe('the bare routes', () => {
-  it('know the two blocks and the six examples by their registry names', () => {
-    expect(viewNames.filter((name) => VIEWS[name].kind === 'block')).toEqual(['preview', 'preview-02']);
+  it('know every block of the blocks page and the six examples by their registry names', () => {
+    expect(viewNames.filter((name) => VIEWS[name].kind === 'block')).toEqual(expect.arrayContaining(['preview', 'preview-02']));
+    expect(viewNames.filter((name) => VIEWS[name].kind === 'block').sort()).toEqual(BLOCKS.map(({ name }) => name).sort());
     expect(exampleNames).toEqual([
       'button-example',
       'dialog-example',
