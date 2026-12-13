@@ -69,6 +69,8 @@ On the maintainer's Mac under load the check took 6 seconds for nova and 12 to 1
 
 Add `--pairs` to either form to list every pair it measures, lowest ratio first.
 
+The palettes are measured with the subtle menu accent, the default of a preset. `--menu-accent bold` measures them with the bold one, which draws `--accent` as `--primary`, against the same findings. It is a measurement and not a gate: it cannot be used with `--record` or `--prove`, and `pnpm verify` does not run it. It reports 4 pairs as NEW that no element draws, `not-data-[variant=destructive]:focus:**:text-accent-foreground` of MenuItem and MenubarItem on the tint of a highlighted destructive item, because the reader does not know that the two variants exclude each other. With the subtle accent the same pairs pass. Any other NEW pair it prints is a real one. The check does not measure an inverted or a translucent menu.
+
 ## Read the result
 
 The last line and the exit code say which case you are in.

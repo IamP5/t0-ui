@@ -17,10 +17,15 @@ import {
   decodePreset,
   encodePreset,
   ensureContrast,
+  isInvertedMenu,
+  isTranslucentMenu,
+  menuColorOf,
   parseOklch,
   radiusAllowed,
   settlePreset,
   type CompiledTheme,
+  type MenuAccent,
+  type MenuColor,
   type PresetCodeError,
   type Style,
   type ThemeMode,
@@ -51,6 +56,24 @@ export function setAxis(state: BuilderState, key: AxisKey, value: string): Build
     // Picking a named accent replaces a custom color.
     primary: key === 'accent' ? null : state.primary,
   };
+}
+
+/** The two things upstream's menu picker asks, which make one menu color between them. */
+export const MENU_CHOICES = { color: ['default', 'inverted'], surface: ['solid', 'translucent'] } as const;
+export type MenuChoice = keyof typeof MENU_CHOICES;
+
+/**
+ * Upstream's components/menu-picker.tsx `setColor` and `setSurface`. A translucent menu has the
+ * subtle accent. A menu made solid again takes the accent the solid menu had last, `solidAccent`,
+ * which the page keeps as upstream's picker keeps `lastSolidMenuAccentRef`.
+ */
+export function setMenuChoice(state: BuilderState, choice: MenuChoice, value: string, solidAccent: MenuAccent): BuilderState {
+  if (!(MENU_CHOICES[choice] as readonly string[]).includes(value)) return state;
+  const { menuColor } = state.preset;
+  const inverted = choice === 'color' ? value === 'inverted' : isInvertedMenu(menuColor);
+  const translucent = choice === 'surface' ? value === 'translucent' : isTranslucentMenu(menuColor);
+  const menuAccent = translucent ? 'subtle' : choice === 'surface' ? solidAccent : state.preset.menuAccent;
+  return { ...state, preset: settlePreset({ ...state.preset, menuColor: menuColorOf(inverted, translucent), menuAccent }) };
 }
 
 /** Upstream's hooks/use-reset.tsx: the preset of the style that is chosen, which stays chosen. */
@@ -207,6 +230,11 @@ export interface PickerOption {
 export interface PickerGroup {
   readonly label?: string;
   readonly options: readonly PickerOption[];
+  /**
+   * Set for a group that is a choice of its own, as the two of upstream's menu picker are: its
+   * name, and the option that is chosen in it. A row of such groups says which group was picked in.
+   */
+  readonly choice?: { readonly name: string; readonly value: string };
 }
 
 /**
@@ -218,13 +246,13 @@ export interface PickerGroup {
 export type PickerGlyph =
   | { readonly kind: 'swatch'; readonly color: string }
   | { readonly kind: 'font' }
-  | { readonly kind: 'icon'; readonly name: PickerIcon };
+  | { readonly kind: 'icon'; readonly name: PickerIcon; /** accent-picker.tsx fills its mark: faintly, and in full for the bold accent. */ readonly fill?: 'faint' | 'full' };
 
 export type PickerIcon = `style-${Style}` | 'icons' | 'radius' | 'menu' | 'menu-accent' | 'shadow' | 'tracking' | 'motion';
 
 export interface PickerRow {
   /** The axis the row sets, or a name of upstream's for a row with one value. */
-  readonly key: AxisKey | 'chartColor' | 'iconLibrary' | 'menuColor' | 'menuAccent';
+  readonly key: AxisKey | 'iconLibrary';
   /** False for a row that only shows upstream's value: t0 has no such option. */
   readonly axis: boolean;
   readonly label: string;
@@ -265,8 +293,20 @@ const fixed = (key: PickerRow['key'], label: string, title: string, glyph: Picke
   separated,
 });
 
-/** Upstream's rows in upstream's order with upstream's labels, then Shadow, Tracking and Motion. */
-export function pickerRows({ preset }: BuilderState): PickerRow[] {
+/** menu-picker.tsx's MENU_OPTIONS. */
+const MENU_LABELS: Readonly<Record<MenuColor, string>> = {
+  default: 'Default / Solid',
+  'default-translucent': 'Default / Translucent',
+  inverted: 'Inverted / Solid',
+  'inverted-translucent': 'Inverted / Translucent',
+};
+
+/**
+ * Upstream's rows in upstream's order with upstream's labels, then Shadow, Tracking and Motion.
+ * `darkPage` is whether the page is drawn dark: menu-picker.tsx disables Inverted there, where
+ * every menu is dark already.
+ */
+export function pickerRows({ preset }: BuilderState, darkPage = false): PickerRow[] {
   const baseTitle = valueLabel(preset.baseColor);
   // Upstream's swatches show the dark theme: the panel is dark in both schemes.
   const baseSwatch = dark({ ...preset, accent: 'base' })['muted-foreground'];
@@ -289,7 +329,13 @@ export function pickerRows({ preset }: BuilderState): PickerRow[] {
       [{ options: [{ value: 'base', label: baseTitle }] }, { options: plain(ACCENTS.filter((accent) => accent !== 'base')) }],
       { kind: 'swatch', color: preset.accent === 'base' ? baseSwatch : dark(preset).primary },
     ),
-    fixed('chartColor', 'Chart Color', baseTitle, { kind: 'swatch', color: baseSwatch }),
+    // chart-color-picker.tsx: the same list as the theme's, and the same swatch.
+    axis(
+      'chartColor',
+      'Chart Color',
+      [{ options: [{ value: 'base', label: baseTitle }] }, { options: plain(ACCENTS.filter((accent) => accent !== 'base')) }],
+      { kind: 'swatch', color: preset.chartColor === 'base' ? baseSwatch : dark({ ...preset, accent: preset.chartColor }).primary },
+    ),
     // Upstream names the body font for a heading that inherits it.
     axis('fontHeading', 'Heading', [{ options: [{ value: 'inherit', label: bodyFont.title }] }, ...fontGroups()], { kind: 'font' }, true),
     axis('font', 'Font', fontGroups(), { kind: 'font' }),
@@ -298,8 +344,44 @@ export function pickerRows({ preset }: BuilderState): PickerRow[] {
       ...axis('radius', 'Radius', [{ options: [radius('default')] }, { options: RADII.filter((value) => value !== 'default').map(radius) }], icon('radius')),
       disabled: RADII.every((value) => value === preset.radius || !radiusAllowed(preset.style, value)),
     },
-    fixed('menuColor', 'Menu', 'Default / Solid', icon('menu'), true),
-    fixed('menuAccent', 'Menu Accent', 'Subtle', icon('menu-accent')),
+    {
+      key: 'menuColor',
+      axis: true,
+      label: 'Menu',
+      value: preset.menuColor,
+      valueLabel: MENU_LABELS[preset.menuColor],
+      groups: [
+        {
+          label: 'Color',
+          choice: { name: 'color', value: isInvertedMenu(preset.menuColor) ? 'inverted' : 'default' },
+          options: [
+            { value: 'default', label: 'Default' },
+            { value: 'inverted', label: 'Inverted', disabled: darkPage },
+          ],
+        },
+        {
+          label: 'Appearance',
+          choice: { name: 'surface', value: isTranslucentMenu(preset.menuColor) ? 'translucent' : 'solid' },
+          options: plain(MENU_CHOICES.surface),
+        },
+      ],
+      glyph: icon('menu'),
+      separated: true,
+    },
+    // accent-picker.tsx: a translucent menu has the subtle accent only.
+    axis(
+      'menuAccent',
+      'Menu Accent',
+      [
+        {
+          options: [
+            { value: 'subtle', label: 'Subtle' },
+            { value: 'bold', label: 'Bold', disabled: isTranslucentMenu(preset.menuColor) },
+          ],
+        },
+      ],
+      { kind: 'icon', name: 'menu-accent', fill: preset.menuAccent === 'bold' ? 'full' : 'faint' },
+    ),
     axis('shadow', 'Shadow', [{ options: plain(SHADOWS) }], icon('shadow'), true),
     axis('tracking', 'Tracking', [{ options: plain(TRACKINGS) }], icon('tracking')),
     axis('motion', 'Motion', [{ options: plain(MOTION_LEVELS) }], icon('motion')),

@@ -161,7 +161,7 @@ export class SelectContent {
   // popups, so `border-0 p-0` remove them. A list that opens over its trigger does not animate.
   protected readonly classes = computed(() =>
     override(
-      'cn-select-content relative max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto border-0 p-0 data-[align-trigger=true]:[--motion-duration:0s] data-[align-trigger=true]:[--motion-exit-duration:0s]',
+      'cn-select-content cn-menu-target cn-menu-translucent relative max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto border-0 p-0 data-[align-trigger=true]:[--motion-duration:0s] data-[align-trigger=true]:[--motion-exit-duration:0s]',
       this.userClass(),
     ),
   );

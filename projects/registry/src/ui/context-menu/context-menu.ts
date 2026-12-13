@@ -44,7 +44,7 @@ const contentInputs = [
 // Menu content keeps the browser's popover border, padding and background (ui-sdk's layer
 // resets them only for dialog-like popups), so these classes set all three.
 const contentClasses =
-  'cn-context-menu-content max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto border-0 outline-none';
+  'cn-context-menu-content cn-menu-target cn-menu-translucent max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto border-0 outline-none';
 
 const rowClasses =
   "flex cursor-default items-center outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0";

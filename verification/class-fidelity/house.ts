@@ -56,9 +56,10 @@ const TW_ANIMATE = 'tw-animate-css is not installed. The motion foundation of pr
 export const HOUSE: readonly HouseRow[] = [
   {
     shadcn: '`cn-menu-target`, `cn-menu-translucent`',
-    t0: 'nothing',
-    reason: "Hooks of shadcn's theme builder. It rewrites them when a user picks a menu color, and they draw nothing in the nova style as shipped.",
-    rewrite: (token) => (/^cn-(menu-target|menu-translucent)$/.test(token) ? null : undefined),
+    t0: 'the same two names, which stay in the part as classes',
+    reason:
+      "Hooks of the menu color. shadcn's CLI rewrites them when it adds a part to a project: `cn-menu-target` is `dark` for an inverted menu, `cn-menu-translucent` is the classes of a translucent one, and both are nothing for the default. It finds them in the `className` of JSX, which an Angular part has none of, so a part keeps both as they are and no style writes them out. The theme stylesheet says what they draw: `themeToCss` of packages/theme/src/theme/compile.ts.",
+    rewrite: (token) => (/^cn-(menu-target|menu-translucent)$/.test(token) ? token : undefined),
   },
   {
     shadcn: '`disabled:` and `aria-disabled:` variants',

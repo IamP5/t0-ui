@@ -8,6 +8,9 @@
 //   pnpm exec tsx verification/text-contrast/check.ts --style all      every style, one after the other
 //   pnpm exec tsx verification/text-contrast/check.ts --only <name>    one component's fragment
 //   pnpm exec tsx verification/text-contrast/check.ts --pairs          also list every pair measured
+//   pnpm exec tsx verification/text-contrast/check.ts --menu-accent bold
+//                                                                      measure every palette with the bold
+//                                                                      menu accent, against the same findings
 //   pnpm exec tsx verification/text-contrast/check.ts --record         rewrite findings/<style>/*.json
 //   pnpm exec tsx verification/text-contrast/check.ts --record --only <name>
 //                                                                      rewrite findings/<style>/<name>.json
@@ -91,6 +94,13 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
 /** The style whose tree the check reads. One process reads one style at a time: `useStyle` moves it. */
 let STYLE: StyleName = DOCS_STYLE;
+/**
+ * What every measured palette has beside its base color and its accent. The charts are the
+ * accent's, as they were before a preset had a chart color. `--menu-accent bold` measures the
+ * bold menu accent, which draws `accent` as `primary` (compileTheme): the run compares with the
+ * findings of the subtle one, so it reports the pairs that only the bold accent brings below AA.
+ */
+let MEASURED: { readonly menuAccent?: 'subtle' | 'bold' } = {};
 let UI_DIR = join(REPO, treeUiDir(STYLE));
 export function useStyle(style: StyleName): void {
   STYLE = style;
@@ -539,7 +549,7 @@ function themes(engine: Engine): Theme[] {
   const all: Theme[] = [];
   for (const baseColor of engine.BASE_COLORS) {
     for (const accent of engine.ACCENTS) {
-      const compiled = engine.compileTheme({ ...engine.DEFAULT_PRESET, baseColor, accent });
+      const compiled = engine.compileTheme({ ...engine.DEFAULT_PRESET, baseColor, accent, chartColor: accent, ...MEASURED });
       for (const mode of MODES) {
         const parsed = new Map<ColorToken, Lab>();
         for (const token of engine.COLOR_TOKENS)
@@ -649,7 +659,7 @@ function checkColorMath(engine: Engine): string[] {
     problems.push('color math: a relative oklch() color does not give the channels it names.');
   for (const baseColor of engine.BASE_COLORS) {
     for (const accent of engine.ACCENTS) {
-      const compiled = engine.compileTheme({ ...engine.DEFAULT_PRESET, baseColor, accent });
+      const compiled = engine.compileTheme({ ...engine.DEFAULT_PRESET, baseColor, accent, chartColor: accent, ...MEASURED });
       for (const mode of MODES) {
         for (const [text, surface] of engine.CONTRAST_PAIRS) {
           const theirs = engine.contrastRatio(compiled[mode][text], compiled[mode][surface]);
@@ -1995,6 +2005,11 @@ async function main(): Promise<number> {
     const arg = args[i]!;
     if (arg === '--only') only = args[++i];
     else if (arg === '--style') style = args[++i] ?? '';
+    else if (arg === '--menu-accent') {
+      const accent = args[++i];
+      if (accent !== 'subtle' && accent !== 'bold') return usage('--menu-accent needs subtle or bold');
+      MEASURED = { menuAccent: accent };
+    }
     else if (['--pairs', '--record', '--prove'].includes(arg)) flags.add(arg);
     else return usage(`unknown argument ${arg}`);
   }
@@ -2004,6 +2019,8 @@ async function main(): Promise<number> {
     return usage(`--style needs one of ${STYLES.join(', ')}, or all, not "${style}"`);
   if (flags.has('--prove') && flags.size > 1)
     return usage('--prove runs on its own, or with --only <name> and --style <style>');
+  if (MEASURED.menuAccent === 'bold' && (flags.has('--record') || flags.has('--prove')))
+    return usage('--menu-accent bold measures and compares. The findings and the mutations are those of the subtle accent, the default.');
   if (flags.has('--record') && style === 'all')
     return usage(
       '--record writes the findings of one style. Read what it would accept in each style first, then record that style with --style <style>.',

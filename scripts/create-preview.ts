@@ -28,7 +28,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { THEME_VARS } from '../packages/theme/src/theme/compile';
+import { MENU_TRANSLUCENT_CLASS, THEME_VARS } from '../packages/theme/src/theme/compile';
 import { CONTENT_DIR } from './gen-docs';
 import { EXAMPLES_DIR, entries, exampleFiles } from './gen-examples';
 import { STYLES, STYLE_CSS_DIR, createStyleMap, styleCssPath, type StyleName } from './styles';
@@ -172,12 +172,24 @@ export function framed(css: string, style: string): string {
   });
 }
 
+/**
+ * Every menu part carries `cn-menu-translucent`, and its rule in a style file is what a translucent
+ * menu draws. ui.shadcn.com's preview takes the class off each menu while the menu color is not a
+ * translucent one (design-system-provider.tsx). Here the rule is written to hold only inside an
+ * element that names a translucent menu color, which the preview of the create page does
+ * (create-page.html), so a menu of any other page draws as its style says. `:where()` leaves the
+ * weight of each selector as it was.
+ */
+export const TRANSLUCENT_GATE = `:where([data-menu-color$=translucent] *)`;
+export const gated = (css: string): string => css.replace(new RegExp(`\\.${MENU_TRANSLUCENT_CLASS}(?![\\w-])`, 'g'), (name) => `${name}${TRANSLUCENT_GATE}`);
+
 /** What a compiled stylesheet depends on. The first line of the file holds it, so an unchanged style is not compiled again. */
 function inputsOf(style: StyleName, root: string, page: boolean): string {
   const hash = createHash('sha256');
   hash.update(tailwindVersion(root));
   hash.update(styleSource(style, root, page));
   hash.update(JSON.stringify(FRAMED));
+  hash.update(TRANSLUCENT_GATE);
   for (const path of [styleCssPath(style), `${DOCS_SRC}/shared.css`, `${STYLE_CSS_DIR}/theme.css`, `${STYLE_CSS_DIR}/motion.css`]) hash.update(readFileSync(join(root, path)));
   return hash.digest('hex').slice(0, 16);
 }
@@ -189,7 +201,7 @@ const header = (style: StyleName, inputs: string, page: boolean) =>
 export async function compileStyle(style: StyleName, root: string = ROOT, page = false): Promise<string> {
   const { compile, optimize } = tailwind(root);
   const compiler = await compile(styleSource(style, root, page), { base: join(root, DOCS_SRC), onDependency: () => undefined });
-  const css = optimize(compiler.build([]), { minify: true }).code;
+  const css = gated(optimize(compiler.build([]), { minify: true }).code);
   return `${header(style, inputsOf(style, root, page), page)}${page ? css : framed(css, style)}\n`;
 }
 

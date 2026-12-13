@@ -38,6 +38,8 @@ This is the file it writes:
     "hooks": "@/app/hooks",
     "utils": "@/app/lib/utils"
   },
+  "menuColor": "default",
+  "menuAccent": "subtle",
   "registries": {
     "@t0": "<registry-url>/r/styles/{style}/{name}.json"
   }
@@ -159,6 +161,30 @@ Choose between TypeScript or JavaScript components. t0-ui's components are TypeS
   "tsx": true
 }
 ```
+
+## menuColor
+
+The color of a menu: `default`, `inverted`, `default-translucent` or `inverted-translucent`. An inverted menu is drawn in the dark tokens on a light page, and a translucent one lets the page show through.
+
+```json title="components.json"
+{
+  "menuColor": "default"
+}
+```
+
+The content of a dropdown menu, a context menu, a menubar, a select and a combobox carries two classes for it, `cn-menu-target` and `cn-menu-translucent`. The shadcn CLI rewrites them in a React component when it adds one. It does not rewrite an Angular component, so here the classes stay and the theme stylesheet says what they draw: the CSS that [Create](/create) gives for a preset with such a menu holds the rules.
+
+## menuAccent
+
+How a menu shows the row that has the focus: `subtle` or `bold`. A bold accent is the primary color of the theme. A translucent menu has the subtle accent only.
+
+```json title="components.json"
+{
+  "menuAccent": "subtle"
+}
+```
+
+The accent is two tokens of the theme, `--accent` and `--accent-foreground`, which the CSS of [Create](/create) holds.
 
 ## aliases
 

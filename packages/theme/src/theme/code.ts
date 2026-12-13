@@ -1,4 +1,4 @@
-import { ACCENTS, BASE_COLORS, DEFAULT_PRESET, FONTS, FONT_HEADINGS, PRESET_AXES, RADII, STYLES, type ThemePreset } from './preset';
+import { ACCENTS, BASE_COLORS, CHART_COLORS, DEFAULT_PRESET, FONTS, FONT_HEADINGS, MENU_ACCENTS, MENU_COLORS, PRESET_AXES, RADII, STYLES, type ThemePreset } from './preset';
 
 // A preset has one of two codes.
 //
@@ -13,6 +13,12 @@ import { ACCENTS, BASE_COLORS, DEFAULT_PRESET, FONTS, FONT_HEADINGS, PRESET_AXES
 // index 0. shadcn's decoder reads the letters `a` and `b` only, so it rejects a `t` code instead of
 // reading another preset from it.
 //
+// One digit does not follow that rule. A code written before the chart color had an axis was
+// drawn with the charts of its accent, so a code with no chart color digit decodes to the chart
+// color of its accent, as shadcn reads the chart color of a legacy code from its theme
+// (`V1_CHART_COLOR_MAP`). `encodePreset` therefore keeps the digit, also when it is 0, for every
+// preset whose chart color is not its accent.
+//
 // `a…` is what t0 wrote before 2026-12, in the layout of `t`. `decodePreset` still reads it with
 // the meaning it had: `a` is CODE_ZERO_PRESET and `a0001` is DEFAULT_PRESET. shadcn's legacy codes
 // start with `a` too, and mean something else there. t0 never reads an `a` code as shadcn's.
@@ -24,6 +30,9 @@ export const LEGACY_PRESET_CODE_VERSION = 'a';
 export const SHADCN_PRESET_CODE_VERSION = 'b';
 
 const DIGITS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+
+/** Where the chart color is among the digits of a `t` code. */
+const CHART_COLOR_DIGIT = PRESET_AXES.findIndex((axis) => axis.key === 'chartColor');
 
 // shadcn's layout: `b`, then one base62 number whose bit fields, from the lowest, hold the index
 // of each value. Copied from @shadcn/registry 0.3.1, dist/chunk-POUOXUYL.js, which the `shadcn`
@@ -69,15 +78,14 @@ export type DecodePresetResult =
   | { readonly ok: false; readonly error: PresetCodeError };
 
 /**
- * The preset as shadcn's config when shadcn's format holds all of it, else null. The axes shadcn
- * has and t0 does not are what t0 draws: Lucide icons, the default menu with the subtle accent,
- * and charts in the base color.
+ * The preset as shadcn's config when shadcn's format holds all of it, else null. The one axis
+ * shadcn has and t0 does not is what t0 draws: Lucide icons.
  */
 function toShadcn(preset: ThemePreset): ShadcnConfig | null {
   if (preset.shadow !== DEFAULT_PRESET.shadow || preset.tracking !== DEFAULT_PRESET.tracking || preset.motion !== DEFAULT_PRESET.motion) return null;
   return {
-    menuColor: 'default',
-    menuAccent: 'subtle',
+    menuColor: preset.menuColor,
+    menuAccent: preset.menuAccent,
     radius: preset.radius,
     font: preset.font,
     iconLibrary: 'lucide',
@@ -85,7 +93,8 @@ function toShadcn(preset: ThemePreset): ShadcnConfig | null {
     theme: preset.accent === 'base' ? preset.baseColor : preset.accent,
     baseColor: preset.baseColor,
     style: preset.style,
-    chartColor: preset.baseColor,
+    // As the theme: the chart color of a base color is that base color.
+    chartColor: preset.chartColor === 'base' ? preset.baseColor : preset.chartColor,
     fontHeading: preset.fontHeading,
   };
 }
@@ -97,8 +106,9 @@ const oneOf = <T extends string>(values: readonly T[], value: string, fallback: 
  * shadcn's config on the axes t0 has. A value t0 has no option for becomes the nearest t0 draws:
  * the base color `gray` is neutral, a theme that is not an accent is the base color's own, the
  * radius `medium` is `default`, which is the same 0.625rem, a body font t0 does not list is
- * Inter, and a heading font it does not list inherits. The icon library, the menu and the chart
- * color are not read.
+ * Inter, and a heading font it does not list inherits. A chart color that is not an accent is the
+ * base color's own, as the theme is: shadcn's `normalizeDesignSystemParams` reads a chart color
+ * its base color does not have as the base color too. The icon library is not read.
  */
 function fromShadcn(config: ShadcnConfig): ThemePreset {
   return {
@@ -109,6 +119,9 @@ function fromShadcn(config: ShadcnConfig): ThemePreset {
     font: oneOf(FONTS, config.font, DEFAULT_PRESET.font),
     fontHeading: oneOf(FONT_HEADINGS, config.fontHeading, 'inherit'),
     style: oneOf(STYLES, config.style, DEFAULT_PRESET.style),
+    menuColor: oneOf(MENU_COLORS, config.menuColor, 'default'),
+    menuAccent: oneOf(MENU_ACCENTS, config.menuAccent, 'subtle'),
+    chartColor: oneOf(CHART_COLORS, config.chartColor, 'base'),
   };
 }
 
@@ -155,7 +168,10 @@ export function encodePreset(preset: ThemePreset): string {
     if (index < 0) throw new RangeError(`${axis.key}: unknown value ${String(preset[axis.key])}`);
     return DIGITS[index];
   });
-  return PRESET_CODE_VERSION + digits.join('').replace(/0+$/, '');
+  const trimmed = digits.join('').replace(/0+$/, '');
+  // A code that stops before the chart color digit means the chart color of the accent.
+  const kept = preset.chartColor === preset.accent ? trimmed.length : Math.max(trimmed.length, CHART_COLOR_DIGIT + 1);
+  return PRESET_CODE_VERSION + digits.join('').slice(0, kept);
 }
 
 export function decodePreset(code: string): DecodePresetResult {
@@ -174,6 +190,7 @@ export function decodePreset(code: string): DecodePresetResult {
     if (value === undefined) return fail({ kind: 'unknown-value', axis: axis.key, index });
     preset[axis.key] = value;
   }
+  if (digits.length <= CHART_COLOR_DIGIT) preset['chartColor'] = preset['accent'];
   return { ok: true, preset: preset as ThemePreset };
 }
 

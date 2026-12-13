@@ -229,6 +229,13 @@
       "why": "House convention: ui-sdk marks a disabled Field with a bare `data-disabled`, and the Field's group is named `group/field`, so shadcn's selector would never match."
     },
     {
+      "kind": "tokens",
+      "name": "cn-menu-translucent",
+      "remove": ["animate-none!"],
+      "add": ["transition-none!"],
+      "why": "House motion convention. shadcn stops the enter and exit animation of a translucent menu, which is a keyframe animation of tw-animate-css there. Here a menu enters and leaves with the transition of `motion-presence`, which `animate-none!` does not stop, so the menu would fade and zoom over its own backdrop blur. `transition-none!` stops it, and ui-sdk closes a popup with no running transition at once."
+    },
+    {
       "kind": "look",
       "name": "cn-menubar-item",
       "styles": ["vega", "nova", "maia", "lyra", "mira", "luma", "sera", "rhea"],
@@ -238,6 +245,39 @@
       ],
       "beside": ["data-[variant=destructive]:focus:bg-destructive/10"],
       "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/menubar.ts` puts shadcn's class back and must fail."
+    },
+    {
+      "kind": "look",
+      "name": "cn-dropdown-menu-shortcut",
+      "styles": ["vega", "nova", "maia", "lyra", "mira", "luma", "sera", "rhea"],
+      "remove": [],
+      "add": [
+        "group-data-[variant=destructive]/dropdown-menu-item:group-focus/dropdown-menu-item:text-popover-foreground"
+      ],
+      "beside": ["group-focus/dropdown-menu-item:text-accent-foreground"],
+      "why": "K1 with the bold menu accent (`check.ts --menu-accent bold`). A highlighted destructive item is drawn on `bg-destructive/10`, not on `bg-accent`, and shadcn's shortcut still takes `text-accent-foreground` there. With the bold accent that is `--primary-foreground`: 1.07:1 at worst in light mode, below 4.5:1 in 112 of the 126 built-in palettes, and 1.33:1 in dark mode on `bg-destructive/20`, below in 21. So the shortcut of a highlighted destructive item takes the text of the menu, which the subtle accent draws within a few hundredths of lightness of `--accent-foreground`"
+    },
+    {
+      "kind": "look",
+      "name": "cn-context-menu-shortcut",
+      "styles": ["vega", "nova", "maia", "lyra", "mira", "luma", "sera", "rhea"],
+      "remove": [],
+      "add": [
+        "group-data-[variant=destructive]/context-menu-item:group-focus/context-menu-item:text-popover-foreground"
+      ],
+      "beside": ["group-focus/context-menu-item:text-accent-foreground"],
+      "why": "K1 with the bold menu accent (`check.ts --menu-accent bold`). A highlighted destructive item is drawn on `bg-destructive/10`, not on `bg-accent`, and shadcn's shortcut still takes `text-accent-foreground` there. With the bold accent that is `--primary-foreground`: 1.07:1 at worst in light mode, below 4.5:1 in 112 of the 126 built-in palettes, and 1.33:1 in dark mode on `bg-destructive/20`, below in 21. So the shortcut of a highlighted destructive item takes the text of the menu, which the subtle accent draws within a few hundredths of lightness of `--accent-foreground`"
+    },
+    {
+      "kind": "look",
+      "name": "cn-menubar-shortcut",
+      "styles": ["vega", "nova", "maia", "lyra", "mira", "luma", "sera", "rhea"],
+      "remove": [],
+      "add": [
+        "group-data-[variant=destructive]/menubar-item:group-focus/menubar-item:text-popover-foreground"
+      ],
+      "beside": ["group-focus/menubar-item:text-accent-foreground"],
+      "why": "K1 with the bold menu accent (`check.ts --menu-accent bold`). A highlighted destructive item is drawn on `bg-destructive/10`, not on `bg-accent`, and shadcn's shortcut still takes `text-accent-foreground` there. With the bold accent that is `--primary-foreground`: 1.07:1 at worst in light mode, below 4.5:1 in 112 of the 126 built-in palettes, and 1.33:1 in dark mode on `bg-destructive/20`, below in 21. So the shortcut of a highlighted destructive item takes the text of the menu, which the subtle accent draws within a few hundredths of lightness of `--accent-foreground`"
     },
     {
       "kind": "tokens",

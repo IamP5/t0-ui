@@ -6,10 +6,12 @@ import { dirname, join, relative, resolve } from 'node:path';
 import postcss from 'postcss';
 import { __unstable__loadDesignSystem } from 'tailwindcss';
 
+import { MENU_TARGET_CLASS, MENU_TRANSLUCENT_CLASS } from '../../packages/theme/src/theme/compile';
+
 export interface Sheet {
   /** What was loaded, for the pass line. */
   readonly describe: string;
-  /** `utility`: Tailwind compiles it. `selector`: a loaded stylesheet has a rule for `.token`. `marker`: `group` or `peer`. */
+  /** `utility`: Tailwind compiles it. `selector`: a loaded stylesheet has a rule for `.token`. `marker`: `group`, `peer` or a hook of the menu color. */
   kind(token: string): 'utility' | 'selector' | 'marker' | undefined;
   /** The CSS Tailwind compiles the token to, `undefined` when it compiles to none. */
   css(token: string): string | undefined;
@@ -18,8 +20,10 @@ export interface Sheet {
 }
 
 // `group` and `peer` produce no CSS by design. Tailwind documents them as the hooks that the
-// `group-*:` and `peer-*:` variants select on.
-const MARKER = /^(group|peer)(\/[\w-]+)?$/;
+// `group-*:` and `peer-*:` variants select on. The two hooks of the menu color produce none either
+// under the default theme, which these stylesheets hold: the stylesheet of a theme with an inverted
+// or a translucent menu selects on them (`themeToCss` of packages/theme/src/theme/compile.ts).
+const MARKER = new RegExp(`^(?:(?:group|peer)(?:/[\\w-]+)?|${MENU_TARGET_CLASS}|${MENU_TRANSLUCENT_CLASS})$`);
 
 async function load(root: string, entry: string, css: string, describe: string): Promise<Sheet> {
   const require = createRequire(join(root, 'package.json'));

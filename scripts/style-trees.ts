@@ -14,7 +14,7 @@ import { dirname, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { DOCS_STYLE, SOURCE_UI_DIR, STYLES, TREES_DIR, createStyleMap, styleCssPath, treeUiDir, type StyleName } from './styles';
-import { transformStyle } from './style-transform';
+import { KEPT, transformStyle } from './style-transform';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ALIAS = '@/components/ui/';
@@ -95,7 +95,7 @@ export function writeTree(style: StyleName, root: string = ROOT, source: string 
     const to = `${tree}/${file}`;
     if (isSource(file)) {
       for (const match of readFileSync(join(root, from), 'utf8').matchAll(NAME_IN_SOURCE)) {
-        if (!map.has(match[0])) noRule[match[0]] = [...new Set([...(noRule[match[0]] ?? []), file.split('/')[0]!])];
+        if (!map.has(match[0]) && !KEPT.has(match[0])) noRule[match[0]] = [...new Set([...(noRule[match[0]] ?? []), file.split('/')[0]!])];
       }
     }
     let text = styledSource(style, file, root, source, map);

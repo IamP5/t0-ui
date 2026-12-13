@@ -242,7 +242,7 @@ export class ComboboxContent {
   protected readonly classes = computed(() =>
     override(
       cn(
-        'cn-combobox-content',
+        'cn-combobox-content cn-menu-target cn-menu-translucent',
         'group/combobox-content fixed max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) border-0 p-0 [--list-height:var(--available-height)] data-[chips=true]:min-w-(--anchor-width)',
       ),
       this.userClass(),

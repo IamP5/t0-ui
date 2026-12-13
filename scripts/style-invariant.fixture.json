@@ -48,6 +48,34 @@
   {
    "part": "carousel CarouselItem",
    "why": "shadcn-ui/ui at c666d3c keys the carousel's gutter on orientation and `align`, and puts it on the side away from the edge a slide snaps to, because ui-sdk snaps each slide's own box, padding included. The slide takes its half from the table: `pe-4`, `px-2` or `ps-4`, or `pb-4`, `py-2` or `pt-4`, in place of `ps-4` and `pt-4` behind the orientation."
+  },
+  {
+   "part": "combobox ComboboxContent",
+   "why": "shadcn-ui/ui writes `cn-menu-target cn-menu-translucent` on the popup of every menu, the hooks of the menu color of its theme builder. The part writes both now and the tree keeps them as classes, where the house table dropped them before. With the default menu color no rule names them, so the part draws as it did."
+  },
+  {
+   "part": "context-menu ContextMenuContent",
+   "why": "shadcn-ui/ui writes `cn-menu-target cn-menu-translucent` on the popup of every menu, the hooks of the menu color of its theme builder. The part writes both now and the tree keeps them as classes, where the house table dropped them before. With the default menu color no rule names them, so the part draws as it did."
+  },
+  {
+   "part": "context-menu ContextMenuSubContent",
+   "why": "shadcn-ui/ui writes `cn-menu-target cn-menu-translucent` on the popup of every menu, the hooks of the menu color of its theme builder. The part writes both now and the tree keeps them as classes, where the house table dropped them before. With the default menu color no rule names them, so the part draws as it did."
+  },
+  {
+   "part": "dropdown-menu MenuContent",
+   "why": "shadcn-ui/ui writes `cn-menu-target cn-menu-translucent` on the popup of every menu, the hooks of the menu color of its theme builder. The part writes both now and the tree keeps them as classes, where the house table dropped them before. With the default menu color no rule names them, so the part draws as it did."
+  },
+  {
+   "part": "select SelectContent",
+   "why": "shadcn-ui/ui writes `cn-menu-target cn-menu-translucent` on the popup of every menu, the hooks of the menu color of its theme builder. The part writes both now and the tree keeps them as classes, where the house table dropped them before. With the default menu color no rule names them, so the part draws as it did."
+  },
+  {
+   "part": "dropdown-menu MenuShortcut",
+   "why": "A look patch of style-patches.json: the shortcut of a highlighted destructive item takes text-popover-foreground, because with the bold menu accent shadcn's text-accent-foreground is 1.07:1 on the destructive tint."
+  },
+  {
+   "part": "context-menu ContextMenuShortcut",
+   "why": "A look patch of style-patches.json: the shortcut of a highlighted destructive item takes text-popover-foreground, because with the bold menu accent shadcn's text-accent-foreground is 1.07:1 on the destructive tint."
   }
  ],
  "components": {
@@ -1902,25 +1930,27 @@
    },
    "ComboboxContent": {
     "": [
+     "bg-popover",
+     "text-popover-foreground",
      "motion-presence",
      "motion-fade",
      "motion-zoom",
      "motion-slide",
+     "ring-foreground/10",
+     "*:data-[slot=input-group]:bg-input/30",
+     "*:data-[slot=input-group]:border-input/30",
      "max-h-72",
      "min-w-36",
      "overflow-hidden",
      "rounded-lg",
-     "bg-popover",
-     "text-popover-foreground",
      "shadow-md",
      "ring-1",
-     "ring-foreground/10",
      "*:data-[slot=input-group]:m-1",
      "*:data-[slot=input-group]:mb-0",
      "*:data-[slot=input-group]:h-8",
-     "*:data-[slot=input-group]:border-input/30",
-     "*:data-[slot=input-group]:bg-input/30",
      "*:data-[slot=input-group]:shadow-none",
+     "cn-menu-target",
+     "cn-menu-translucent",
      "group/combobox-content",
      "fixed",
      "max-h-(--available-height)",
@@ -2212,19 +2242,21 @@
      "motion-fade",
      "motion-zoom",
      "motion-slide",
-     "max-h-(--available-height)",
+     "ring-foreground/10",
+     "bg-popover",
+     "text-popover-foreground",
      "min-w-36",
+     "rounded-lg",
+     "p-1",
+     "shadow-md",
+     "ring-1",
+     "cn-menu-target",
+     "cn-menu-translucent",
+     "max-h-(--available-height)",
      "origin-(--transform-origin)",
      "overflow-x-hidden",
      "overflow-y-auto",
-     "rounded-lg",
      "border-0",
-     "bg-popover",
-     "p-1",
-     "text-popover-foreground",
-     "shadow-md",
-     "ring-1",
-     "ring-foreground/10",
      "outline-none"
     ]
    },
@@ -2338,11 +2370,12 @@
    },
    "ContextMenuShortcut": {
     "": [
+     "text-muted-foreground",
+     "group-focus/context-menu-item:text-accent-foreground",
      "ms-auto",
      "text-xs",
      "tracking-widest",
-     "text-muted-foreground",
-     "group-focus/context-menu-item:text-accent-foreground"
+     "group-data-[variant=destructive]/context-menu-item:group-focus/context-menu-item:text-popover-foreground"
     ]
    },
    "ContextMenuSub": {
@@ -2378,19 +2411,21 @@
      "motion-fade",
      "motion-zoom",
      "motion-slide",
-     "max-h-(--available-height)",
+     "ring-foreground/10",
+     "bg-popover",
+     "text-popover-foreground",
      "min-w-36",
+     "rounded-lg",
+     "p-1",
+     "shadow-md",
+     "ring-1",
+     "cn-menu-target",
+     "cn-menu-translucent",
+     "max-h-(--available-height)",
      "origin-(--transform-origin)",
      "overflow-x-hidden",
      "overflow-y-auto",
-     "rounded-lg",
      "border-0",
-     "bg-popover",
-     "p-1",
-     "text-popover-foreground",
-     "shadow-md",
-     "ring-1",
-     "ring-foreground/10",
      "outline-none",
      "shadow-lg"
     ]
@@ -2631,19 +2666,21 @@
      "motion-fade",
      "motion-zoom",
      "motion-slide",
-     "max-h-(--available-height)",
+     "ring-foreground/10",
+     "bg-popover",
+     "text-popover-foreground",
      "min-w-32",
+     "rounded-lg",
+     "p-1",
+     "shadow-md",
+     "ring-1",
+     "cn-menu-target",
+     "cn-menu-translucent",
+     "max-h-(--available-height)",
      "origin-(--transform-origin)",
      "overflow-x-hidden",
      "overflow-y-auto",
-     "rounded-lg",
      "border-0",
-     "bg-popover",
-     "p-1",
-     "text-popover-foreground",
-     "shadow-md",
-     "ring-1",
-     "ring-foreground/10",
      "outline-none",
      "data-closed:overflow-hidden",
      "w-(--anchor-width)"
@@ -2767,11 +2804,12 @@
    },
    "MenuShortcut": {
     "": [
+     "text-muted-foreground",
+     "group-focus/dropdown-menu-item:text-accent-foreground",
      "ms-auto",
      "text-xs",
      "tracking-widest",
-     "text-muted-foreground",
-     "group-focus/dropdown-menu-item:text-accent-foreground"
+     "group-data-[variant=destructive]/dropdown-menu-item:group-focus/dropdown-menu-item:text-popover-foreground"
     ]
    },
    "MenuSub": {
@@ -5001,25 +5039,27 @@
    },
    "SelectContent": {
     "": [
+     "bg-popover",
+     "text-popover-foreground",
      "motion-presence",
      "motion-fade",
      "motion-zoom",
      "motion-slide",
+     "ring-foreground/10",
+     "min-w-36",
+     "rounded-lg",
+     "shadow-md",
+     "ring-1",
+     "cn-menu-target",
+     "cn-menu-translucent",
      "relative",
      "max-h-(--available-height)",
      "w-(--anchor-width)",
-     "min-w-36",
      "origin-(--transform-origin)",
      "overflow-x-hidden",
      "overflow-y-auto",
-     "rounded-lg",
      "border-0",
-     "bg-popover",
      "p-0",
-     "text-popover-foreground",
-     "shadow-md",
-     "ring-1",
-     "ring-foreground/10",
      "data-[align-trigger=true]:[--motion-duration:0s]",
      "data-[align-trigger=true]:[--motion-exit-duration:0s]"
     ]

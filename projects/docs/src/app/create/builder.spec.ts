@@ -1,4 +1,4 @@
-import { DEFAULT_PRESET, STYLE_PRESETS, contrastIssues, encodePreset } from '@t0/theme';
+import { DEFAULT_PRESET, MENU_COLORS, STYLE_PRESETS, contrastIssues, encodePreset } from '@t0/theme';
 import {
   DEFAULT_STATE,
   compileState,
@@ -9,8 +9,10 @@ import {
   previewContext,
   resetState,
   setAxis,
+  setMenuChoice,
   shadcnAddCommand,
   shuffle,
+  themeItemName,
   themeStyle,
   toUrl,
   v0Url,
@@ -116,9 +118,130 @@ describe('theme builder state', () => {
   it("lists upstream's rows first and in upstream's order, each with the axis it stands for", () => {
     const rows = pickerRows(DEFAULT_STATE);
     expect(rows.map((row) => row.label)).toEqual(['Style', 'Base Color', 'Theme', 'Chart Color', 'Heading', 'Font', 'Icon Library', 'Radius', 'Menu', 'Menu Accent', 'Shadow', 'Tracking', 'Motion']);
-    expect(rows.filter((row) => row.axis).map((row) => row.key)).toEqual(['style', 'baseColor', 'accent', 'fontHeading', 'font', 'radius', 'shadow', 'tracking', 'motion']);
+    expect(rows.filter((row) => row.axis).map((row) => row.key)).toEqual([
+      'style',
+      'baseColor',
+      'accent',
+      'chartColor',
+      'fontHeading',
+      'font',
+      'radius',
+      'menuColor',
+      'menuAccent',
+      'shadow',
+      'tracking',
+      'motion',
+    ]);
+    expect(rows.filter((row) => !row.axis).map((row) => row.key)).toEqual(['iconLibrary']);
     // A row with no axis offers its one value.
     for (const row of rows.filter((row) => !row.axis)) expect(row.groups.flatMap((group) => group.options)).toHaveLength(1);
+  });
+
+  // chart-color-picker.tsx.
+  it('offers the charts the colors the theme has, and names the base color first', () => {
+    const row = (state: BuilderState) => pickerRows(state).find((row) => row.key === 'chartColor')!;
+    const theme = (state: BuilderState) => pickerRows(state).find((row) => row.key === 'accent')!;
+    expect(row(DEFAULT_STATE).valueLabel).toBe('Neutral');
+    expect(row(DEFAULT_STATE).groups).toEqual(theme(DEFAULT_STATE).groups);
+    expect(row(DEFAULT_STATE).groups.map((group) => group.options.length)).toEqual([1, 17]);
+    // The charts of the base color follow the base color, as upstream's fall back to it.
+    const stone = setAxis(DEFAULT_STATE, 'baseColor', 'stone');
+    expect(row(stone).valueLabel).toBe('Stone');
+    expect(stone.preset.chartColor).toBe('base');
+    // A chart color is the charts alone: the theme stays, and the swatch is the color's primary, as the theme's row draws it.
+    const emerald = setAxis(setAxis(DEFAULT_STATE, 'accent', 'blue'), 'chartColor', 'emerald');
+    expect(emerald.preset).toMatchObject({ accent: 'blue', chartColor: 'emerald' });
+    expect(row(emerald).valueLabel).toBe('Emerald');
+    expect(row(emerald).glyph).toEqual(theme(setAxis(DEFAULT_STATE, 'accent', 'emerald')).glyph);
+    expect(row(DEFAULT_STATE).glyph).toEqual(theme(DEFAULT_STATE).glyph);
+    const compiled = compileState(emerald);
+    const charts = (state: BuilderState) => compileState(state).light['chart-1'];
+    expect(charts(emerald)).toBe(charts(setAxis(DEFAULT_STATE, 'chartColor', 'emerald')));
+    expect(charts(emerald)).not.toBe(charts(DEFAULT_STATE));
+    expect(compiled.light.primary).toBe(compileState(setAxis(DEFAULT_STATE, 'accent', 'blue')).light.primary);
+    // theme-picker.tsx sets the theme alone: the charts stay in their own color.
+    expect(charts(setAxis(DEFAULT_STATE, 'accent', 'emerald'))).toBe(charts(DEFAULT_STATE));
+  });
+
+  // menu-picker.tsx.
+  it("asks the menu's color and its surface apart, and names the two as one value", () => {
+    const row = (state: BuilderState, dark = false) => pickerRows(state, dark).find((row) => row.key === 'menuColor')!;
+    const menu = (menuColor: BuilderState['preset']['menuColor']): BuilderState => ({ preset: presetWith({ menuColor }), primary: null });
+    expect(MENU_COLORS.map((menuColor) => row(menu(menuColor)).valueLabel)).toEqual(['Default / Solid', 'Inverted / Solid', 'Default / Translucent', 'Inverted / Translucent']);
+    expect(row(DEFAULT_STATE).groups).toEqual([
+      {
+        label: 'Color',
+        choice: { name: 'color', value: 'default' },
+        options: [
+          { value: 'default', label: 'Default' },
+          { value: 'inverted', label: 'Inverted', disabled: false },
+        ],
+      },
+      {
+        label: 'Appearance',
+        choice: { name: 'surface', value: 'solid' },
+        options: [
+          { value: 'solid', label: 'Solid' },
+          { value: 'translucent', label: 'Translucent' },
+        ],
+      },
+    ]);
+    expect(row(menu('inverted-translucent')).groups.map((group) => group.choice?.value)).toEqual(['inverted', 'translucent']);
+    // Every menu of a dark page is dark, so upstream offers no inverted one there.
+    expect(row(DEFAULT_STATE, true).groups[0]!.options[1]).toEqual({ value: 'inverted', label: 'Inverted', disabled: true });
+  });
+
+  it('sets one half of the menu color and keeps the other', () => {
+    const inverted = setMenuChoice(DEFAULT_STATE, 'color', 'inverted', 'subtle');
+    expect(inverted.preset.menuColor).toBe('inverted');
+    const both = setMenuChoice(inverted, 'surface', 'translucent', 'subtle');
+    expect(both.preset.menuColor).toBe('inverted-translucent');
+    expect(setMenuChoice(both, 'color', 'default', 'subtle').preset.menuColor).toBe('default-translucent');
+    expect(setMenuChoice(both, 'surface', 'solid', 'subtle').preset.menuColor).toBe('inverted');
+    expect(setMenuChoice(DEFAULT_STATE, 'surface', 'frosted', 'subtle')).toBe(DEFAULT_STATE);
+    expect(setMenuChoice(DEFAULT_STATE, 'color', 'solid', 'subtle')).toBe(DEFAULT_STATE);
+    expect({ ...both.preset, menuColor: 'default' }).toEqual(DEFAULT_STATE.preset);
+  });
+
+  it('gives a translucent menu the subtle accent, and a menu made solid again the accent it had', () => {
+    const bold = setAxis(DEFAULT_STATE, 'menuAccent', 'bold');
+    expect(bold.preset.menuAccent).toBe('bold');
+    // The page hands in the accent the solid menu had last.
+    const translucent = setMenuChoice(bold, 'surface', 'translucent', 'bold');
+    expect(translucent.preset).toMatchObject({ menuColor: 'default-translucent', menuAccent: 'subtle' });
+    expect(setMenuChoice(translucent, 'color', 'inverted', 'bold').preset).toMatchObject({ menuColor: 'inverted-translucent', menuAccent: 'subtle' });
+    expect(setMenuChoice(translucent, 'surface', 'solid', 'bold').preset).toMatchObject({ menuColor: 'default', menuAccent: 'bold' });
+    // The color of a solid menu leaves its accent.
+    expect(setMenuChoice(bold, 'color', 'inverted', 'subtle').preset).toMatchObject({ menuColor: 'inverted', menuAccent: 'bold' });
+    // accent-picker.tsx: Bold is not offered for a translucent menu, and is not taken for one.
+    const accent = (state: BuilderState) => pickerRows(state).find((row) => row.key === 'menuAccent')!;
+    expect(accent(DEFAULT_STATE).groups).toEqual([{ options: [{ value: 'subtle', label: 'Subtle' }, { value: 'bold', label: 'Bold', disabled: false }] }]);
+    expect(accent(translucent).groups[0]!.options[1]!.disabled).toBe(true);
+    expect(setAxis(translucent, 'menuAccent', 'bold').preset.menuAccent).toBe('subtle');
+    // Its mark is filled for the bold accent.
+    expect(accent(DEFAULT_STATE).glyph).toEqual({ kind: 'icon', name: 'menu-accent', fill: 'faint' });
+    expect(accent(bold).glyph).toEqual({ kind: 'icon', name: 'menu-accent', fill: 'full' });
+    expect(accent(bold).valueLabel).toBe('Bold');
+  });
+
+  it('draws the bold accent as the primary, and carries the three options in the code and the link', () => {
+    const state: BuilderState = { preset: presetWith({ accent: 'violet', menuColor: 'inverted', menuAccent: 'bold', chartColor: 'emerald' }), primary: null };
+    const compiled = compileState(state);
+    expect(compiled.light.accent).toBe(compiled.light.primary);
+    expect(compiled.dark['accent-foreground']).toBe(compiled.dark['primary-foreground']);
+    expect(compiled.menuColor).toBe('inverted');
+    // shadcn's own code for this preset: packages/theme/src/theme/code.test.ts holds where it is from.
+    expect(toUrl(state).preset).toBe('b2DcW8Pcn');
+    expect(parseUrl(toUrl(state))).toEqual({ ok: true, state });
+    expect(parsePresetInput('--preset b2DcW8Pcn', DEFAULT_STATE)).toEqual(state);
+    // A custom primary is the bold accent too.
+    const custom = compileState({ ...state, primary: 'oklch(0.6 0.2 250)' });
+    expect(custom.light.accent).toBe('oklch(0.6 0.2 250)');
+    expect(custom.light['accent-foreground']).toBe(custom.light['primary-foreground']);
+    // The registry publishes no item for a menu or a chart option: the page gives the CSS.
+    expect(themeItemName(state)).toBeNull();
+    expect(themeItemName({ preset: presetWith({ menuColor: 'inverted' }), primary: null })).toBeNull();
+    expect(themeItemName({ preset: presetWith({ chartColor: 'blue' }), primary: null })).toBeNull();
   });
 
   it("draws Aa in the font rows in the card's own font, as upstream's page does at every preset", () => {
@@ -201,6 +324,54 @@ describe('theme builder state', () => {
       const random = Math.random();
       expect(shuffle(applied.state, () => random).preset).not.toEqual(applied.state.preset);
     }
+  });
+
+  it('resets the menu and the charts with the rest', () => {
+    const changed: BuilderState = { preset: presetWith({ style: 'maia', menuColor: 'inverted-translucent', menuAccent: 'subtle', chartColor: 'rose' }), primary: null };
+    expect(resetState(changed).preset).toEqual(STYLE_PRESETS.maia);
+    expect(resetState(changed).preset).toMatchObject({ menuColor: 'default', menuAccent: 'subtle', chartColor: 'base' });
+  });
+
+  // What shadcn's own decoder reads from each code of the list, after its normalizeDesignSystemParams
+  // (apps/v4/app/(app)/(create)/lib/search-params.ts): a chart color the base color does not have is
+  // the base color's own. Read with `s` of @shadcn/registry@0.3.1 dist/chunk-POUOXUYL.js. A chart
+  // color that is the base color is t0's `base`.
+  const UPSTREAM_MENU_AND_CHART: Readonly<Record<string, readonly [string, string, string]>> = {
+    b6sUj34d9: ['inverted-translucent', 'subtle', 'base'],
+    b2tqYzpa88: ['default', 'subtle', 'base'],
+    b1W4tDrk: ['default', 'subtle', 'base'],
+    b1aIuQ2XC: ['default-translucent', 'subtle', 'blue'],
+    b7jsW1RxJ5: ['inverted-translucent', 'subtle', 'base'],
+    b870VEw0in: ['inverted', 'bold', 'lime'],
+    b3Zheoix4U: ['default-translucent', 'subtle', 'cyan'],
+    b1x9M2c4aI: ['default-translucent', 'subtle', 'amber'],
+    b1W7jDEW: ['default', 'subtle', 'base'],
+    b51GFh7y6: ['default-translucent', 'subtle', 'rose'],
+    b2fms620zo: ['default', 'bold', 'violet'],
+    b1Q5GC: ['default', 'subtle', 'base'],
+    buKEvLs: ['default', 'subtle', 'base'],
+    b5rR41Mtnc: ['default', 'subtle', 'orange'],
+    b6tOz2I0x: ['inverted-translucent', 'subtle', 'base'],
+    b2hNTREGRN: ['inverted', 'subtle', 'base'],
+    bdIJ7Sq: ['default', 'subtle', 'base'],
+    b6TqMNb5Wb: ['inverted', 'subtle', 'emerald'],
+    bJIirQ: ['default', 'subtle', 'base'],
+    b4aRK5K0fb: ['inverted-translucent', 'subtle', 'red'],
+    b5HCiD38LI: ['default', 'subtle', 'base'],
+    bdHjvCi: ['default', 'subtle', 'base'],
+    b7QDHijUjj: ['inverted-translucent', 'subtle', 'base'],
+    b4ZVZIPi9h: ['inverted', 'subtle', 'orange'],
+    b1W4bcno: ['default', 'subtle', 'base'],
+  };
+
+  it("shuffles to the menu and the charts of each preset of upstream's list", () => {
+    expect(Object.keys(UPSTREAM_MENU_AND_CHART)).toEqual([...SHUFFLE_PRESETS]);
+    SHUFFLE_PRESETS.forEach((code, i) => {
+      const { menuColor, menuAccent, chartColor } = shuffle(DEFAULT_STATE, () => (i + 0.5) / SHUFFLE_PRESETS.length).preset;
+      expect([menuColor, menuAccent, chartColor], code).toEqual(UPSTREAM_MENU_AND_CHART[code]);
+    });
+    // 15 of the 25 name a menu or a chart option that is not the default.
+    expect(Object.values(UPSTREAM_MENU_AND_CHART).filter((row) => row.join() !== 'default,subtle,base')).toHaveLength(15);
   });
 
   it('decodes the upstream list into presets t0 draws, each different', () => {
