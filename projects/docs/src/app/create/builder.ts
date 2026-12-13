@@ -28,6 +28,7 @@ import {
   type ThemePreset,
 } from '@t0/theme';
 import type { PreviewContext } from '@/blocks/preview-context';
+import { SHUFFLE_PRESETS } from './shuffle-presets';
 
 /** Everything the builder holds. The compiled theme, CSS, code and contrast issues derive from it. */
 export interface BuilderState {
@@ -149,13 +150,27 @@ export function describeCodeError(code: string, error: PresetCodeError): string 
   }
 }
 
-/** A random value of every axis. A custom primary is dropped, as a named accent drops it. */
-export function shuffle(random: () => number = Math.random): BuilderState {
-  const pick = (values: readonly string[]) => values[Math.floor(random() * values.length)];
-  return {
-    preset: settlePreset(Object.fromEntries(PRESET_AXES.map((axis) => [axis.key, pick(axis.values)])) as ThemePreset),
-    primary: null,
-  };
+/** `state` with the preset of a shuffle code: shadow, tracking and motion, which upstream has no axis for, are kept. */
+function applyShuffleCode(state: BuilderState, code: string): BuilderState {
+  const decoded = decodePreset(code);
+  if (!decoded.ok) return state;
+  const { shadow, tracking, motion } = state.preset;
+  // The code sets the theme, so a custom primary is dropped, as a named accent drops it.
+  return { preset: settlePreset({ ...decoded.preset, shadow, tracking, motion }), primary: null };
+}
+
+const samePreset = (a: ThemePreset, b: ThemePreset): boolean => encodePreset(a) === encodePreset(b);
+
+/**
+ * Upstream's hooks/use-random.tsx `randomize`: one preset of SHUFFLE_PRESETS at random, but not the
+ * one applied now, unless every one is. Upstream sets only its own axes, so t0's shadow, tracking
+ * and motion stay. Upstream compares codes; t0 compares what a code decodes to, since a shadcn code
+ * that names a value t0 lacks does not come back from t0's encoder as the same code.
+ */
+export function shuffle(state: BuilderState, random: () => number = Math.random): BuilderState {
+  const available = SHUFFLE_PRESETS.filter((code) => !samePreset(applyShuffleCode(state, code).preset, state.preset));
+  const codes = available.length > 0 ? available : SHUFFLE_PRESETS;
+  return applyShuffleCode(state, codes[Math.floor(random() * codes.length)]);
 }
 
 /** What the preset button shows and copies, and what Open Preset reads back. */

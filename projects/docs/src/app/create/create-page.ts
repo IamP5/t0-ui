@@ -406,7 +406,7 @@ export class CreatePage {
   }
 
   shuffle(): void {
-    this.commit(shuffle());
+    this.commit(shuffle(this.state()));
   }
 
   async copyPreset(): Promise<void> {

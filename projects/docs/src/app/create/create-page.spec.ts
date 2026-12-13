@@ -11,7 +11,7 @@ import { DEFAULT_PRESET, STYLE_PRESETS, encodePreset } from '@t0/theme';
 import { viewNames } from '../pages/preview/views';
 import { removeAnnouncers } from '../../../../registry/testing/announcers';
 import { HeaderActions } from '../site/header-actions';
-import { shuffle } from './builder';
+import { DEFAULT_STATE, parseUrl, shuffle } from './builder';
 import { CreatePage } from './create-page';
 import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, PREVIEW_SWITCH, SAMPLE, parseItem } from './items';
 import { scaled } from '../../../../registry/testing/timeouts';
@@ -263,7 +263,7 @@ describe('/create', () => {
     fireEvent.keyDown(document.body, { key: 'r' });
     await harness.fixture.whenStable();
     random.mockRestore();
-    expect(code()).toBe(encodePreset(shuffle(() => 0.99).preset));
+    expect(code()).toBe(encodePreset(shuffle(DEFAULT_STATE, () => 0.99).preset));
 
     fireEvent.keyDown(document.body, { key: 'o' });
     await harness.fixture.whenStable();
@@ -331,8 +331,29 @@ describe('/create', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Shuffle' }));
     await harness.fixture.whenStable();
     random.mockRestore();
-    expect(code()).toBe(encodePreset(shuffle(() => 0.99).preset));
+    expect(code()).toBe(encodePreset(shuffle(DEFAULT_STATE, () => 0.99).preset));
     expect(code()).not.toBe(DEFAULT_CODE);
+  });
+
+  it('keeps shadow, tracking and motion when it shuffles, and never draws the applied preset again', async () => {
+    const shared = encodePreset({ ...DEFAULT_PRESET, shadow: 'hard', tracking: 'tight', motion: 'subtle' });
+    const harness = await open(`/create?preset=${shared}`);
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    const seen = [code() ?? ''];
+    for (let i = 0; i < 3; i++) {
+      await userEvent.click(screen.getByRole('button', { name: 'Shuffle' }));
+      await harness.fixture.whenStable();
+      seen.push(code() ?? '');
+    }
+    random.mockRestore();
+    // With the same draw each time, a shuffle that could repeat would stay on the first preset.
+    // Upstream leaves out only the applied preset, so the draw of 0 swaps between the first two.
+    expect(seen.slice(1)).toEqual([seen[1], seen[2], seen[1]]);
+    expect(seen[1]).not.toBe(seen[2]);
+    for (const shuffled of seen.slice(1)) {
+      const parsed = parseUrl({ preset: shuffled });
+      expect(parsed.ok && parsed.state.preset).toMatchObject({ shadow: 'hard', tracking: 'tight', motion: 'subtle' });
+    }
   });
 
   it('restores the preset from a code in the URL', async () => {
