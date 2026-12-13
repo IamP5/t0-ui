@@ -313,9 +313,9 @@ A `registry:font` item installs a Google Font through its `font` field. t0 has n
 {
   "cssVars": {
     "theme": {
-      "font-sans": "'Inter Variable', ui-sans-serif, system-ui, sans-serif",
-      "font-heading": "'Inter Variable', ui-sans-serif, system-ui, sans-serif",
-      "font-mono": "'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace"
+      "font-sans": "'Inter Variable', sans-serif",
+      "font-heading": "'Inter Variable', sans-serif",
+      "font-mono": "'Geist Mono Variable', monospace"
     }
   }
 }

@@ -435,7 +435,7 @@
   }
 
   :where(.typeset-article) {
-    --typeset-font-body: 'Lora Variable', ui-serif, Georgia, serif;
+    --typeset-font-body: 'Lora Variable', serif;
     --typeset-font-heading: var(--typeset-font-body);
     --typeset-font-mono: var(--font-mono);
     --typeset-size: 18px;

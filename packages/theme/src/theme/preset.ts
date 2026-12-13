@@ -40,6 +40,24 @@ export const FONTS = [
   'playfair-display',
   'geist-mono',
   'jetbrains-mono',
+  // The rest of shadcn's FONT_DEFINITIONS of apps/v4/lib/font-definitions.ts, in its order.
+  'noto-sans',
+  'nunito-sans',
+  'roboto',
+  'raleway',
+  'public-sans',
+  'outfit',
+  'oxanium',
+  'manrope',
+  'space-grotesk',
+  'montserrat',
+  'source-sans-3',
+  'instrument-sans',
+  'noto-serif',
+  'roboto-slab',
+  'merriweather',
+  'eb-garamond',
+  'instrument-serif',
 ] as const;
 
 export const FONT_HEADINGS = ['inherit', ...FONTS] as const;
@@ -129,9 +147,8 @@ export const DEFAULT_PRESET: ThemePreset = { ...CODE_ZERO_PRESET, style: 'rhea',
 
 /**
  * shadcn's preset of each style on the ui-sdk base, PRESETS of apps/v4/registry/config.ts, on the
- * axes t0 has. t0 draws Lucide icons in every style. Sera's body font upstream is Noto Sans, which
- * t0 does not list: Inter stands for it. The radius is what `settlePreset` leaves of shadcn's
- * `default`.
+ * axes t0 has. t0 draws Lucide icons in every style. The radius is what `settlePreset` leaves of
+ * shadcn's `default`.
  */
 export const STYLE_PRESETS: Readonly<Record<Style, ThemePreset>> = {
   vega: { ...DEFAULT_PRESET, style: 'vega', font: 'inter' },
@@ -141,7 +158,7 @@ export const STYLE_PRESETS: Readonly<Record<Style, ThemePreset>> = {
   mira: { ...DEFAULT_PRESET, style: 'mira', font: 'inter' },
   luma: { ...DEFAULT_PRESET, style: 'luma', font: 'inter' },
   rhea: DEFAULT_PRESET,
-  sera: { ...DEFAULT_PRESET, style: 'sera', baseColor: 'taupe', font: 'inter', fontHeading: 'playfair-display', radius: 'none' },
+  sera: { ...DEFAULT_PRESET, style: 'sera', baseColor: 'taupe', font: 'noto-sans', fontHeading: 'playfair-display', radius: 'none' },
 };
 
 /** The styles with square corners only. shadcn's radius picker is disabled in them. */
@@ -182,72 +199,232 @@ export function settlePreset(preset: ThemePreset): ThemePreset {
   };
 }
 
+/** A font of shadcn's FONT_DEFINITIONS, apps/v4/lib/font-definitions.ts, with its values. */
 export interface FontDefinition {
   readonly title: string;
   readonly type: 'sans' | 'serif' | 'mono';
+  /** shadcn's `family`: the font-family value. */
   readonly stack: string;
-  /** The npm package a user installs to self-host the font. */
+  /** shadcn's `registryVariable`: the variable the font's `registry:font` item sets. */
+  readonly variable: '--font-sans' | '--font-serif' | '--font-mono';
+  /** shadcn's `import`: the font's name in next/font/google. */
+  readonly import: string;
+  /** shadcn's `dependency`: the npm package a user installs to self-host the font. */
   readonly package: string;
+  /** The weights of a font that is not variable. */
+  readonly weight?: readonly string[];
 }
 
-const SANS = 'ui-sans-serif, system-ui, sans-serif';
-const SERIF = 'ui-serif, Georgia, serif';
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
-
+/** In the order of shadcn's FONT_DEFINITIONS. */
 export const FONT_DEFINITIONS: Readonly<Record<Font, FontDefinition>> = {
   geist: {
     title: 'Geist',
     type: 'sans',
-    stack: `'Geist Variable', ${SANS}`,
+    stack: "'Geist Variable', sans-serif",
+    variable: '--font-sans',
+    import: 'Geist',
     package: '@fontsource-variable/geist',
   },
   inter: {
     title: 'Inter',
     type: 'sans',
-    stack: `'Inter Variable', ${SANS}`,
+    stack: "'Inter Variable', sans-serif",
+    variable: '--font-sans',
+    import: 'Inter',
     package: '@fontsource-variable/inter',
+  },
+  'noto-sans': {
+    title: 'Noto Sans',
+    type: 'sans',
+    stack: "'Noto Sans Variable', sans-serif",
+    variable: '--font-sans',
+    import: 'Noto_Sans',
+    package: '@fontsource-variable/noto-sans',
+  },
+  'nunito-sans': {
+    title: 'Nunito Sans',
+    type: 'sans',
+    stack: "'Nunito Sans Variable', sans-serif",
+    variable: '--font-sans',
+    import: 'Nunito_Sans',
+    package: '@fontsource-variable/nunito-sans',
   },
   figtree: {
     title: 'Figtree',
     type: 'sans',
-    stack: `'Figtree Variable', ${SANS}`,
+    stack: "'Figtree Variable', sans-serif",
+    variable: '--font-sans',
+    import: 'Figtree',
     package: '@fontsource-variable/figtree',
+  },
+  roboto: {
+    title: 'Roboto',
+    type: 'sans',
+    stack: "'Roboto Variable', sans-serif",
+    variable: '--font-sans',
+    import: 'Roboto',
+    package: '@fontsource-variable/roboto',
+  },
+  raleway: {
+    title: 'Raleway',
+    type: 'sans',
+    stack: "'Raleway Variable', sans-serif",
+    variable: '--font-sans',
+    import: 'Raleway',
+    package: '@fontsource-variable/raleway',
   },
   'dm-sans': {
     title: 'DM Sans',
     type: 'sans',
-    stack: `'DM Sans Variable', ${SANS}`,
+    stack: "'DM Sans Variable', sans-serif",
+    variable: '--font-sans',
+    import: 'DM_Sans',
     package: '@fontsource-variable/dm-sans',
+  },
+  'public-sans': {
+    title: 'Public Sans',
+    type: 'sans',
+    stack: "'Public Sans Variable', sans-serif",
+    variable: '--font-sans',
+    import: 'Public_Sans',
+    package: '@fontsource-variable/public-sans',
+  },
+  outfit: {
+    title: 'Outfit',
+    type: 'sans',
+    stack: "'Outfit Variable', sans-serif",
+    variable: '--font-sans',
+    import: 'Outfit',
+    package: '@fontsource-variable/outfit',
+  },
+  oxanium: {
+    title: 'Oxanium',
+    type: 'sans',
+    stack: "'Oxanium Variable', sans-serif",
+    variable: '--font-sans',
+    import: 'Oxanium',
+    package: '@fontsource-variable/oxanium',
+  },
+  manrope: {
+    title: 'Manrope',
+    type: 'sans',
+    stack: "'Manrope Variable', sans-serif",
+    variable: '--font-sans',
+    import: 'Manrope',
+    package: '@fontsource-variable/manrope',
+  },
+  'space-grotesk': {
+    title: 'Space Grotesk',
+    type: 'sans',
+    stack: "'Space Grotesk Variable', sans-serif",
+    variable: '--font-sans',
+    import: 'Space_Grotesk',
+    package: '@fontsource-variable/space-grotesk',
+  },
+  montserrat: {
+    title: 'Montserrat',
+    type: 'sans',
+    stack: "'Montserrat Variable', sans-serif",
+    variable: '--font-sans',
+    import: 'Montserrat',
+    package: '@fontsource-variable/montserrat',
   },
   'ibm-plex-sans': {
     title: 'IBM Plex Sans',
     type: 'sans',
-    stack: `'IBM Plex Sans Variable', ${SANS}`,
+    stack: "'IBM Plex Sans Variable', sans-serif",
+    variable: '--font-sans',
+    import: 'IBM_Plex_Sans',
     package: '@fontsource-variable/ibm-plex-sans',
+  },
+  'source-sans-3': {
+    title: 'Source Sans 3',
+    type: 'sans',
+    stack: "'Source Sans 3 Variable', sans-serif",
+    variable: '--font-sans',
+    import: 'Source_Sans_3',
+    package: '@fontsource-variable/source-sans-3',
+  },
+  'instrument-sans': {
+    title: 'Instrument Sans',
+    type: 'sans',
+    stack: "'Instrument Sans Variable', sans-serif",
+    variable: '--font-sans',
+    import: 'Instrument_Sans',
+    package: '@fontsource-variable/instrument-sans',
+  },
+  'jetbrains-mono': {
+    title: 'JetBrains Mono',
+    type: 'mono',
+    stack: "'JetBrains Mono Variable', monospace",
+    variable: '--font-mono',
+    import: 'JetBrains_Mono',
+    package: '@fontsource-variable/jetbrains-mono',
+  },
+  'geist-mono': {
+    title: 'Geist Mono',
+    type: 'mono',
+    stack: "'Geist Mono Variable', monospace",
+    variable: '--font-mono',
+    import: 'Geist_Mono',
+    package: '@fontsource-variable/geist-mono',
+  },
+  'noto-serif': {
+    title: 'Noto Serif',
+    type: 'serif',
+    stack: "'Noto Serif Variable', serif",
+    variable: '--font-serif',
+    import: 'Noto_Serif',
+    package: '@fontsource-variable/noto-serif',
+  },
+  'roboto-slab': {
+    title: 'Roboto Slab',
+    type: 'serif',
+    stack: "'Roboto Slab Variable', serif",
+    variable: '--font-serif',
+    import: 'Roboto_Slab',
+    package: '@fontsource-variable/roboto-slab',
+  },
+  merriweather: {
+    title: 'Merriweather',
+    type: 'serif',
+    stack: "'Merriweather Variable', serif",
+    variable: '--font-serif',
+    import: 'Merriweather',
+    package: '@fontsource-variable/merriweather',
   },
   lora: {
     title: 'Lora',
     type: 'serif',
-    stack: `'Lora Variable', ${SERIF}`,
+    stack: "'Lora Variable', serif",
+    variable: '--font-serif',
+    import: 'Lora',
     package: '@fontsource-variable/lora',
   },
   'playfair-display': {
     title: 'Playfair Display',
     type: 'serif',
-    stack: `'Playfair Display Variable', ${SERIF}`,
+    stack: "'Playfair Display Variable', serif",
+    variable: '--font-serif',
+    import: 'Playfair_Display',
     package: '@fontsource-variable/playfair-display',
   },
-  'geist-mono': {
-    title: 'Geist Mono',
-    type: 'mono',
-    stack: `'Geist Mono Variable', ${MONO}`,
-    package: '@fontsource-variable/geist-mono',
+  'eb-garamond': {
+    title: 'EB Garamond',
+    type: 'serif',
+    stack: "'EB Garamond Variable', serif",
+    variable: '--font-serif',
+    import: 'EB_Garamond',
+    package: '@fontsource-variable/eb-garamond',
   },
-  'jetbrains-mono': {
-    title: 'JetBrains Mono',
-    type: 'mono',
-    stack: `'JetBrains Mono Variable', ${MONO}`,
-    package: '@fontsource-variable/jetbrains-mono',
+  'instrument-serif': {
+    title: 'Instrument Serif',
+    type: 'serif',
+    stack: "'Instrument Serif', serif",
+    variable: '--font-serif',
+    import: 'Instrument_Serif',
+    package: '@fontsource/instrument-serif',
+    weight: ['400'],
   },
 };
 
