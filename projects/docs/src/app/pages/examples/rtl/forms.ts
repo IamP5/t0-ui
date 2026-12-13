@@ -217,16 +217,20 @@ const sliderText = {
         {{ t().description }} ({{ t().currency }}<span class="font-medium tabular-nums">{{ low() }}</span> -
         <span class="font-medium tabular-nums">{{ high() }}</span>).
       </p>
-      <div
-        t0Slider
-        [value]="value()"
-        (valueChange)="setValue($event)"
-        [max]="1000"
-        [min]="0"
-        [step]="10"
-        class="mt-2 w-full"
-        [aria-label]="t().ariaLabel"
-      ></div>
+      <!-- The slider puts a hidden input after itself. This box keeps it out of the field's own
+      children, so the description stays second to last and the field's rule pulls it up 4px. -->
+      <div class="contents">
+        <div
+          t0Slider
+          [value]="value()"
+          (valueChange)="setValue($event)"
+          [max]="1000"
+          [min]="0"
+          [step]="10"
+          class="mt-2 w-full"
+          [aria-label]="t().ariaLabel"
+        ></div>
+      </div>
     </div>
   `,
 })
