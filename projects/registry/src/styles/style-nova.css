@@ -858,7 +858,7 @@
   }
 
   .cn-navigation-menu-link {
-    @apply data-current:bg-muted/50 data-current:hover:bg-muted data-current:focus:bg-muted focus-visible:ring-ring/50 hover:bg-muted focus:bg-muted flex items-center gap-2 rounded-lg p-2 text-sm transition-all outline-none focus-visible:ring-3 focus-visible:outline-1 in-data-[slot=navigation-menu-content]:rounded-md [&_svg:not([class*='size-'])]:size-4;
+    @apply data-current:focus:bg-muted data-current:hover:bg-muted data-current:bg-muted/50 focus-visible:ring-ring/50 hover:bg-muted focus:bg-muted flex items-center gap-2 rounded-lg p-2 text-sm transition-all outline-none focus-visible:ring-3 focus-visible:outline-1 in-data-[slot=navigation-menu-content]:rounded-md [&_svg:not([class*='size-'])]:size-4;
   }
 
   .cn-navigation-menu-trigger-icon {
@@ -1561,7 +1561,7 @@
   }
 
   .cn-questionnaire-choice {
-    @apply border-input dark:bg-input/20 hover:bg-muted/50 data-checked:border-primary/40 data-checked:bg-muted dark:data-checked:bg-muted data-invalid:border-destructive has-[>button:focus-visible]:border-ring has-[>button:focus-visible]:ring-ring/50 has-[>button:focus-visible]:ring-3 gap-2.5 rounded-lg border bg-transparent px-3 py-2.5 text-sm;
+    @apply border-input dark:bg-input/20 hover:bg-muted/50 data-checked:border-primary/40 data-checked:bg-muted dark:data-checked:bg-muted data-invalid:border-destructive has-[>button:focus-visible]:border-ring has-[>button:focus-visible]:ring-ring/50 gap-2.5 rounded-lg border bg-transparent px-3 py-2.5 text-sm has-[>button:focus-visible]:ring-3;
   }
 
   .cn-questionnaire-choice-indicator {

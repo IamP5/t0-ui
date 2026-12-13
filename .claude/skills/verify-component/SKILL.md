@@ -151,7 +151,8 @@ K6 needs no file from you while the part writes shadcn's classes. It compares th
 
 A part writes what shadcn's source writes: the `cn-*` names, which say how the part looks, and the utilities beside them, which say how it is laid out and how it behaves. K6 compares a name with a name and a utility with a utility. What a name draws is not in the component. It is in `projects/registry/src/styles/style-<name>.css`, one file per style, which `scripts/gen-styles.ts --clone <path to apps/v4>` writes from shadcn's file, the house table and `projects/registry/style-patches.json`. So:
 
-- To change how a part looks, add an entry to `style-patches.json` (`name`, `remove`, `add`, `why`) and run `gen-styles.ts`. Never write the utility beside the name, and never edit a style file. `scripts/gen-styles.test.ts` holds the nova file to the nova rules of `shadcn-classes.json` and the patches, and `scripts/style-invariant.test.ts` holds the nova tree to the tokens each part had before the style files.
+- To change how a part looks, add a patch to `style-patches.json` and run `gen-styles.ts`. Never write the utility beside the name, and never edit a style file. `scripts/gen-styles.test.ts` holds the nova file to the nova rules of `shadcn-classes.json` and the patches, and `scripts/style-invariant.test.ts` holds the nova tree to the tokens each part had before the style files.
+- A patch has a `kind`, a `name` or a list of names, and a `why`. When the part differs from shadcn's in structure, write a rewrite, which applies to all eight styles whatever value each carries: `variant` (`from`, `to`) for the attribute a state sets, such as `data-[state=on]` to `data-pressed`, `selector` (`from`, `to`) for text inside a variant, `utility` (`from` as a pattern, `to` as tokens) for a kind of utility, or `tokens` (`remove`, `add`) for exact tokens every style has. When the change is about how one style looks, such as a K1 contrast fix, write `look` with `styles`, `remove`, `add` and, in `beside`, the other tokens the judgement rests on. The generator fails when a patch does not apply in a style it is for. `scripts/style-patches.ts` holds the format.
 - A part writes a name only when one of the eight styles has a rule for it. `projects/registry/style-report.json` lists those under `ruled`. A name the house table rewrites is written as what the table gives: `font-heading` for `cn-font-heading`.
 - The other rules read the components with each name written out, from `projects/registry/styles/ui-sdk-nova/ui/`, which `pnpm gen` writes and git ignores: K1, K2, the specs and the docs app. A K1 mutation and a K2 report name text of that tree.
 
@@ -172,7 +173,7 @@ buttonVariants size=lg: t0 writes, shadcn does not: h-9
     {"part": "buttonVariants", "variant": "size=lg", "shadcn": ["cn-button-size-lg"], "t0": ["h-9"], "reason": ""}
 ```
 
-Fix it one of two ways. Make the part write shadcn's token. Or, when t0 differs on purpose in layout or behaviour, paste the row into `classDifferences` of `<name>.meta.json` and write its reason. A difference in what a name draws is an entry of `style-patches.json`, not a row.
+Fix it one of two ways. Make the part write shadcn's token. Or, when t0 differs on purpose in layout or behaviour, paste the row into `classDifferences` of `<name>.meta.json` and write its reason. A difference in what a name draws is a patch of `style-patches.json`, not a row.
 
 **A `classDifferences` row.**
 

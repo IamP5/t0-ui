@@ -1,18 +1,22 @@
 // The command line of scripts/check-install.ts. With no option the check builds the registry and
-// serves it itself. `--url <origin>` installs from a registry a site already serves under <origin>/r/,
-// such as a deploy, and builds and serves nothing.
+// serves it itself, and sets the app up from the flat `r/init.json`, which is the default style.
+// `--url <origin>` installs from a registry a site already serves under <origin>/r/, such as a
+// deploy, and builds and serves nothing. `--style <name>` sets the app up from the folder of that
+// style, `r/styles/ui-sdk-<name>/init.json`.
+import { STYLE_NAMES } from './style-patches';
+
+type StyleName = (typeof STYLE_NAMES)[number];
 
 export interface CheckOptions {
   /** The origin that serves /r/, with no trailing slash, or null to build and serve the registry locally. */
   readonly registryUrl: string | null;
+  /** The style whose folder the app is set up from, or null to set it up from the flat registry. */
+  readonly style: StyleName | null;
 }
 
-export const USAGE = 'Usage: pnpm registry:check [--url https://<host>]';
+export const USAGE = `Usage: pnpm registry:check [--url https://<host>] [--style ${STYLE_NAMES.join('|')}]`;
 
-export function parseOptions(args: readonly string[]): CheckOptions {
-  if (args.length === 0) return { registryUrl: null };
-  const [flag, value, ...rest] = args;
-  if (flag !== '--url' || value === undefined || rest.length > 0) throw new Error(USAGE);
+function origin(value: string): string {
   let url: URL;
   try {
     url = new URL(value);
@@ -22,5 +26,21 @@ export function parseOptions(args: readonly string[]): CheckOptions {
   if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error(`--url needs http or https, not ${url.protocol}`);
   if (url.pathname !== '/' || url.search || url.hash || url.username || url.password)
     throw new Error(`--url takes the origin that serves /r/, such as https://example.com, not ${value}`);
-  return { registryUrl: url.origin };
+  return url.origin;
+}
+
+export function parseOptions(args: readonly string[]): CheckOptions {
+  let registryUrl: string | null = null;
+  let style: StyleName | null = null;
+  const seen = new Set<string>();
+  for (let at = 0; at < args.length; at += 2) {
+    const flag = args[at]!;
+    const value = args[at + 1];
+    if ((flag !== '--url' && flag !== '--style') || value === undefined || seen.has(flag)) throw new Error(USAGE);
+    seen.add(flag);
+    if (flag === '--url') registryUrl = origin(value);
+    else if ((STYLE_NAMES as readonly string[]).includes(value)) style = value as StyleName;
+    else throw new Error(`--style needs one of ${STYLE_NAMES.join(', ')}, not "${value}". ${USAGE}`);
+  }
+  return { registryUrl, style };
 }

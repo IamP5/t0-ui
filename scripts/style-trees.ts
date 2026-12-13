@@ -48,6 +48,25 @@ export function moved(text: string, from: string, to: string, style: StyleName, 
   });
 }
 
+/**
+ * The file `file` of the source folder in the look of `style`: a component with each `cn-*` name
+ * replaced by the style's tokens, any other file as it is. A tree holds this text with its import
+ * paths moved, and a registry item of the style ships it.
+ */
+export function styledSource(style: StyleName, file: string, root: string = ROOT, source: string = SOURCE_UI_DIR, map: ReadonlyMap<string, readonly string[]> = styleMapOf(style, root)): string {
+  const from = `${source}/${file}`;
+  const text = readFileSync(join(root, from), 'utf8');
+  return isSource(file) ? transformStyle(text, from, map) : text;
+}
+
+const maps = new Map<string, Map<string, string[]>>();
+/** `readStyleMap`, read once per style and root. */
+function styleMapOf(style: StyleName, root: string): Map<string, string[]> {
+  const key = `${root}\n${style}`;
+  if (!maps.has(key)) maps.set(key, readStyleMap(style, root));
+  return maps.get(key)!;
+}
+
 export interface TreeResult {
   readonly style: StyleName;
   readonly files: number;
@@ -74,13 +93,12 @@ export function writeTree(style: StyleName, root: string = ROOT, source: string 
   for (const file of files) {
     const from = `${source}/${file}`;
     const to = `${tree}/${file}`;
-    let text = readFileSync(join(root, from), 'utf8');
     if (isSource(file)) {
-      for (const match of text.matchAll(NAME_IN_SOURCE)) {
+      for (const match of readFileSync(join(root, from), 'utf8').matchAll(NAME_IN_SOURCE)) {
         if (!map.has(match[0])) noRule[match[0]] = [...new Set([...(noRule[match[0]] ?? []), file.split('/')[0]!])];
       }
-      text = transformStyle(text, from, map);
     }
+    let text = styledSource(style, file, root, source, map);
     if (isCode(file)) text = moved(text, from, to, style, source);
     const target = join(root, to);
     if (existsSync(target) && readFileSync(target, 'utf8') === text) continue;

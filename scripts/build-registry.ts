@@ -1,40 +1,124 @@
-// Generates registry.json from the source tree, validates it, and builds the static registry.
+// Builds the static registry: one registry per style under `<out>/styles/ui-sdk-<style>/`, as
+// shadcn serves `r/styles/<base>-<style>/`, and the default style once more in `<out>/` itself.
 // Usage: pnpm registry:build [--out <dir>]. Set T0_REGISTRY_URL to the site that serves /r/.
-import { execFileSync } from 'node:child_process';
+//
+// An item names each file by its path in this repo, such as projects/registry/src/ui/button/button.ts,
+// and ships the text `shippedText` gives for it: a component is written out in the style of the
+// build and formatted. So each build has a staging folder under scripts/.generated/registry/ that
+// holds its registry.json and those texts at those paths, and `shadcn build` runs there. The
+// registry.json at the root of the repo is the manifest of the default style. Do not run
+// `shadcn build` on it by hand: at the root a component's path holds the `cn-*` names, not a style.
+import { execFile } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 
-import { agentGuide, buildRegistry, generatedFiles, type SourceTree } from './registry-manifest';
+import {
+  DEFAULT_STYLE,
+  GENERATED_DIR,
+  STYLES,
+  agentGuide,
+  buildRegistry,
+  generatedFiles,
+  shippedText,
+  styleFolder,
+  styleId,
+  styleLabel,
+  type Registry,
+  type SourceTree,
+  type StyleName,
+} from './registry-manifest';
 import { DEFAULT_REGISTRY_URL } from './registry-url';
-import { ensureTrees } from './style-trees';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_OUT = join(ROOT, 'projects/docs/public/r');
+const run = promisify(execFile);
 
-export function buildStaticRegistry(url: string, out: string): void {
-  ensureTrees();
-  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
-  const tree: SourceTree = { root: ROOT, url: url.replace(/\/+$/, ''), versions: pkg.dependencies };
-  const registry = buildRegistry(tree);
-  for (const file of generatedFiles(registry, tree)) {
+/** One registry of the static build: a style, and the folder under `r/` that serves it. */
+export interface RegistryBuild {
+  readonly style: StyleName;
+  /** The folder under `r/`, with no slash at either end. Empty for the flat registry of the default style. */
+  readonly folder: string;
+  readonly tree: SourceTree;
+  readonly registry: Registry;
+}
+
+/** Every registry `pnpm registry:build` writes: the flat one first, then one per style. Reads the sources and writes nothing. */
+export function registryBuilds(url: string, root: string = ROOT): RegistryBuild[] {
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { dependencies: Record<string, string> };
+  const base = { root, url: url.replace(/\/+$/, ''), versions: pkg.dependencies };
+  const build = (style: StyleName, folder: string): RegistryBuild => {
+    const tree: SourceTree = { ...base, style, folder: folder ? 'style' : 'flat' };
+    return { style, folder, tree, registry: buildRegistry(tree) };
+  };
+  return [build(DEFAULT_STYLE, ''), ...STYLES.map((style) => build(style, styleFolder(style)))];
+}
+
+/** Every file the items of a build name, by path, with the text the registry ships for it. */
+export async function shippedFiles(build: RegistryBuild): Promise<Map<string, string>> {
+  const generated = generatedFiles(build.registry, build.tree);
+  const files = new Map<string, string>();
+  for (const item of build.registry.items)
+    for (const file of item.files ?? []) if (!files.has(file.path)) files.set(file.path, await shippedText(file.path, build.tree, generated));
+  return files;
+}
+
+/** The styles a registry serves, as shadcn lists them in `r/styles/index.json`. */
+export const styleIndex = () => STYLES.map((style) => ({ name: styleId(style), label: styleLabel(style) }));
+
+/** Writes the staging folder of a build under `stages` and runs the CLI in it. */
+async function writeBuild(build: RegistryBuild, out: string, stages: string): Promise<void> {
+  const stage = join(stages, build.folder ? styleId(build.style) : 'flat');
+  rmSync(stage, { recursive: true, force: true });
+  for (const [path, text] of await shippedFiles(build)) {
+    mkdirSync(dirname(join(stage, path)), { recursive: true });
+    writeFileSync(join(stage, path), text);
+  }
+  writeFileSync(join(stage, 'registry.json'), `${JSON.stringify(build.registry, null, 2)}\n`);
+  const shadcn = join(ROOT, 'node_modules/.bin/shadcn');
+  const target = join(out, build.folder);
+  try {
+    await run(shadcn, ['registry', 'validate', 'registry.json', '--cwd', stage], { cwd: stage });
+    await run(shadcn, ['build', 'registry.json', '--output', target, '--cwd', stage], { cwd: stage });
+  } catch (error) {
+    const { stdout = '', stderr = '' } = error as { stdout?: string; stderr?: string };
+    throw new Error(`shadcn failed on the ${build.folder || 'flat'} registry in ${stage}:\n${stdout}${stderr}`);
+  }
+}
+
+/**
+ * Writes every registry into `out`, which it empties first: the flat one in `out` itself, each
+ * style in its folder, and the list of styles. `stages` holds one staging folder per build.
+ */
+export async function writeRegistries(builds: readonly RegistryBuild[], out: string, stages: string = join(ROOT, GENERATED_DIR, 'registry')): Promise<void> {
+  rmSync(out, { recursive: true, force: true });
+  await Promise.all(builds.map((build) => writeBuild(build, out, stages)));
+  writeFileSync(join(out, 'styles/index.json'), `${JSON.stringify(styleIndex(), null, 2)}\n`);
+}
+
+export async function buildStaticRegistry(url: string, out: string): Promise<void> {
+  const builds = registryBuilds(url);
+  const [flat] = builds;
+  // The manifest and the generated files of the default style, where they were before the styles.
+  for (const file of generatedFiles(flat!.registry, flat!.tree)) {
     mkdirSync(dirname(join(ROOT, file.path)), { recursive: true });
     writeFileSync(join(ROOT, file.path), file.content);
   }
-  const manifest = join(ROOT, 'registry.json');
-  writeFileSync(manifest, `${JSON.stringify(registry, null, 2)}\n`);
+  writeFileSync(join(ROOT, 'registry.json'), `${JSON.stringify(flat!.registry, null, 2)}\n`);
 
-  const shadcn = join(ROOT, 'node_modules/.bin/shadcn');
-  execFileSync(shadcn, ['registry', 'validate', manifest], { cwd: ROOT, stdio: 'inherit' });
-  rmSync(out, { recursive: true, force: true });
-  execFileSync(shadcn, ['build', manifest, '--output', out], { cwd: ROOT, stdio: 'inherit' });
-  // Next to /r/, where agents look for it. Written after the build, which empties `out`.
-  writeFileSync(join(out, '..', 'llms.txt'), agentGuide(registry, tree));
-  console.log(`built ${registry.items.length} items for ${registry.homepage} into ${out}`);
+  await writeRegistries(builds, out);
+  // Next to /r/, where agents look for it.
+  writeFileSync(join(out, '..', 'llms.txt'), agentGuide(flat!.registry, flat!.tree));
+  const { registry } = flat!;
+  console.log(`built ${registry.items.length} items in ${STYLES.length} styles for ${registry.homepage} into ${out}: ${DEFAULT_STYLE} in r/, and each style in r/styles/${styleId('<style>' as StyleName)}/`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const outFlag = process.argv.indexOf('--out');
-  const out = outFlag === -1 ? DEFAULT_OUT : resolve(process.argv[outFlag + 1]);
-  buildStaticRegistry(process.env['T0_REGISTRY_URL'] ?? DEFAULT_REGISTRY_URL, out);
+  const out = outFlag === -1 ? DEFAULT_OUT : resolve(process.argv[outFlag + 1]!);
+  buildStaticRegistry(process.env['T0_REGISTRY_URL'] ?? DEFAULT_REGISTRY_URL, out).catch((error: unknown) => {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  });
 }

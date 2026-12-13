@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { pathFiles } from '../verification/class-tokens/check';
 import { checkRepo, componentTraits } from './conventions';
 import { MAP_PATH, readModule, type Kind, type ShadcnComponent, type ShadcnMap } from './gen-shadcn-map';
-import { dryBuild } from './registry-dry';
+import { dryBuild, dryShip } from './registry-dry';
 import { withTestLock } from './test-lock';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -498,12 +498,14 @@ function coverageStep(folders: readonly string[], map: ShadcnMap, locals: readon
   return { outcome: missing ? 'FAIL' : 'PASS', lines };
 }
 
-function dryStep(name?: string): Omit<StepResult, 'name' | 'seconds'> {
+async function dryStep(name?: string): Promise<Omit<StepResult, 'name' | 'seconds'>> {
   try {
     const registry = dryBuild(ROOT);
     if (name !== undefined && !registry.items.some((item) => item.name === name))
       return { outcome: 'FAIL', lines: [`the registry builds, and it has no item named "${name}".`] };
-    return { outcome: 'PASS', lines: [`the registry builds in memory with ${registry.items.length} items${name ? `, ${name} among them` : ''}. Nothing was written.`] };
+    // The item as each style ships it: a name a style cannot write out fails here.
+    if (name !== undefined) await dryShip(registry, name, ROOT);
+    return { outcome: 'PASS', lines: [`the registry builds in memory with ${registry.items.length} items${name ? `, ${name} among them, in every style` : ''}. Nothing was written.`] };
   } catch (error) {
     return { outcome: 'FAIL', lines: [`the registry does not build: ${(error as Error).message}`] };
   }
