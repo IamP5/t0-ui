@@ -26,7 +26,7 @@ import { Message, MessageAvatar, MessageContent, MessageFooter } from '@/compone
       <div t0Message align="end">
         <div t0MessageAvatar>
           <span t0Avatar>
-            <img t0AvatarImage src="https://github.com/shadcn.png" alt="@me" />
+            <img t0AvatarImage src="/avatars/10.png" alt="@me" />
             <span t0AvatarFallback>ME</span>
           </span>
         </div>
@@ -39,7 +39,7 @@ import { Message, MessageAvatar, MessageContent, MessageFooter } from '@/compone
       <div t0Message>
         <div t0MessageAvatar>
           <span t0Avatar>
-            <img t0AvatarImage src="https://github.com/evilrabbit.png" alt="@rabbit" />
+            <img t0AvatarImage src="/avatars/02.png" alt="@rabbit" />
             <span t0AvatarFallback>R</span>
           </span>
         </div>
@@ -52,7 +52,7 @@ import { Message, MessageAvatar, MessageContent, MessageFooter } from '@/compone
       <div t0Message align="end">
         <div t0MessageAvatar>
           <span t0Avatar>
-            <img t0AvatarImage src="https://github.com/shadcn.png" alt="@me" />
+            <img t0AvatarImage src="/avatars/10.png" alt="@me" />
             <span t0AvatarFallback>ME</span>
           </span>
         </div>
@@ -66,7 +66,7 @@ import { Message, MessageAvatar, MessageContent, MessageFooter } from '@/compone
       <div t0Message>
         <div t0MessageAvatar>
           <span t0Avatar>
-            <img t0AvatarImage src="https://github.com/evilrabbit.png" alt="@rabbit" />
+            <img t0AvatarImage src="/avatars/02.png" alt="@rabbit" />
             <span t0AvatarFallback>R</span>
           </span>
         </div>

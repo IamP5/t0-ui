@@ -43,7 +43,7 @@ import { SiteIcon } from '../../site/icons';
 import { highlightedCode } from './block-code';
 import { BlockFrame, viewPath } from './block-frame';
 import { entryTarget, fileTree, loadBlockFiles } from './block-files';
-import { installCommand, type Block } from './blocks';
+import { installCommand, picturePath, type Block } from './blocks';
 
 type View = 'preview' | 'code';
 
@@ -121,11 +121,17 @@ const TREE_ROW = cn(
         </div>
       </div>
       <div t0Separator orientation="vertical" class="mx-2 h-4! self-center"></div>
+      <!--
+        Upstream's toolbar ends with a separator and an Open in v0 button, 119px with their gaps, and its command is
+        35px shorter for having no @t0/. This port has no such button, so the title keeps 88px to its right, which is
+        empty space either way, and wraps at the widths where upstream's does. At 1024 any room from 86 to 92px wraps
+        the same 14 titles of the four blocks pages as upstream.
+      -->
       <a
         uiButton
         [routerLink]="[]"
         [fragment]="block().name"
-        class="flex-1 text-center text-sm font-medium underline-offset-2 hover:underline md:flex-auto md:text-left"
+        class="mr-22 flex-1 text-center text-sm font-medium underline-offset-2 hover:underline md:flex-auto md:text-left"
         >{{ heading() }}</a
       >
       <div class="ml-auto flex items-center gap-2">
@@ -274,18 +280,42 @@ const TREE_ROW = cn(
         <div class="line-clamp-1 text-sm font-medium">{{ block().description }}</div>
         <div class="ml-auto shrink-0 font-mono text-xs text-muted-foreground">{{ block().name }}</div>
       </div>
-      <!-- Upstream shows a 1440 by 900 screenshot here. This is the block itself at that size, scaled to the box and not operable. -->
       <div class="overflow-hidden rounded-xl border">
-        <div class="@container relative aspect-[1440/900]">
-          <iframe
-            [docsBlockFrame]="block().name"
-            [title]="'Picture of ' + label()"
+        @if (block().picture) {
+          <!-- Upstream's stored picture of the block at 1440 by 900, one for each color scheme. -->
+          <img
+            [src]="picture('light')"
+            [alt]="block().name"
+            [attr.data-block]="block().name"
+            width="1440"
+            height="900"
             loading="lazy"
-            inert
-            tabindex="-1"
-            class="absolute top-0 left-0 h-[900px] w-[1440px] max-w-none origin-top-left [transform:scale(tan(atan2(100cqw,1440px)))]"
-          ></iframe>
-        </div>
+            decoding="async"
+            class="object-cover dark:hidden"
+          />
+          <img
+            [src]="picture('dark')"
+            [alt]="block().name"
+            [attr.data-block]="block().name"
+            width="1440"
+            height="900"
+            loading="lazy"
+            decoding="async"
+            class="hidden object-cover dark:block"
+          />
+        } @else {
+          <!-- Upstream has no picture of this block. This is the block itself at that size, scaled to the box and not operable. -->
+          <div class="@container relative aspect-[1440/900]">
+            <iframe
+              [docsBlockFrame]="block().name"
+              [title]="'Picture of ' + label()"
+              loading="lazy"
+              inert
+              tabindex="-1"
+              class="absolute top-0 left-0 h-[900px] w-[1440px] max-w-none origin-top-left [transform:scale(tan(atan2(100cqw,1440px)))]"
+            ></iframe>
+          </div>
+        }
       </div>
     </div>
 
@@ -352,6 +382,10 @@ export class BlockViewer {
     return VIEWPORTS.filter((option) => Math.abs(option.size - size) < 0.5).map((option) => `${option.size}`);
   });
   protected readonly copied = signal(false);
+
+  protected picture(scheme: 'light' | 'dark'): string {
+    return this.#location.prepareExternalUrl(picturePath(this.block().name, scheme));
+  }
 
   protected readonly viewHref = computed(() => this.#location.prepareExternalUrl(viewPath(this.block().name)));
   // What tells this viewer's controls from the next one's. A bare name would not: "preview" is inside "preview-02".
