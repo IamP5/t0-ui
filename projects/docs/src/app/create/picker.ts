@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import {
   Menu,
   MenuContent,
@@ -61,23 +61,42 @@ export interface PickerPlacement {
         [class]="content"
       >
         <ng-container *t0PopupLazy>
-          <div t0MenuRadioGroup [value]="value()" (valueChange)="valueChange.emit($event)">
+          @if (choices()) {
+            <!-- menu-picker.tsx: each group is a choice of its own, a radio group under the group's label. -->
             @for (group of groups(); track $index) {
               @if ($index > 0) {
                 <div t0MenuSeparator [class]="separator"></div>
               }
               <div t0MenuGroup>
-                @if (group.label) {
-                  <div t0MenuGroupLabel [class]="groupLabel">{{ group.label }}</div>
-                }
-                @for (option of group.options; track option.value) {
-                  <div t0MenuRadioItem [value]="option.value" [disabled]="option.disabled ?? false" [closeOnSelect]="placement().mobile" [class]="item">
-                    {{ option.label }}
-                  </div>
-                }
+                <div t0MenuGroupLabel [class]="groupLabel">{{ group.label }}</div>
+                <div t0MenuRadioGroup [value]="group.choice?.value" (valueChange)="choiceChange.emit({ name: group.choice?.name ?? '', value: $event })">
+                  @for (option of group.options; track option.value) {
+                    <div t0MenuRadioItem [value]="option.value" [disabled]="option.disabled ?? false" [closeOnSelect]="placement().mobile" [class]="item">
+                      {{ option.label }}
+                    </div>
+                  }
+                </div>
               </div>
             }
-          </div>
+          } @else {
+            <div t0MenuRadioGroup [value]="value()" (valueChange)="valueChange.emit($event)">
+              @for (group of groups(); track $index) {
+                @if ($index > 0) {
+                  <div t0MenuSeparator [class]="separator"></div>
+                }
+                <div t0MenuGroup>
+                  @if (group.label) {
+                    <div t0MenuGroupLabel [class]="groupLabel">{{ group.label }}</div>
+                  }
+                  @for (option of group.options; track option.value) {
+                    <div t0MenuRadioItem [value]="option.value" [disabled]="option.disabled ?? false" [closeOnSelect]="placement().mobile" [class]="item">
+                      {{ option.label }}
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
         </ng-container>
       </div>
     </ng-container>
@@ -92,6 +111,9 @@ export class CreatePicker {
   /** picker.tsx's `disabled` on PickerTrigger: the row shows its value and opens no list. */
   readonly disabled = input(false);
   readonly valueChange = output<string>();
+  /** For a row whose groups are choices of their own: the name of the group, and the option picked in it. */
+  readonly choiceChange = output<{ name: string; value: string }>();
+  protected readonly choices = computed(() => this.groups().some((group) => group.choice !== undefined));
 
   protected readonly trigger = PICKER_TRIGGER;
   protected readonly content = PICKER_CONTENT;

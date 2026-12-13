@@ -64,6 +64,13 @@ async function pick(harness: RouterTestingHarness, label: string, option: string
   await userEvent.click(await screen.findByRole('menuitemradio', { name: option, hidden: true }));
   await harness.fixture.whenStable();
 }
+/** Closes the list a pick left open. A press outside an open list only closes it, so the next row would not open. */
+async function closeList(harness: RouterTestingHarness) {
+  await userEvent.keyboard('{Escape}');
+  await harness.fixture.whenStable();
+}
+// The row of the menu color by its label and the start of its value: the card's own menu and the row of the menu accent start with `Menu` too.
+const MENU = 'Menu (?:Default|Inverted)';
 // A previewed block draws alerts of its own, so the builder's alert is looked for in its card.
 const settings = (harness: RouterTestingHarness) =>
   within(within(harness.routeNativeElement!).getByRole('complementary', { name: 'Settings' }));
@@ -303,6 +310,109 @@ describe('/create', () => {
     const harness = await open('/create');
     const labels = [...harness.routeNativeElement!.querySelectorAll('aside [data-slot="field-group"] button > div:first-child > div:first-child')].map((label) => label.textContent?.trim());
     expect(labels).toEqual(['Style', 'Base Color', 'Theme', 'Chart Color', 'Heading', 'Font', 'Icon Library', 'Radius', 'Menu', 'Menu Accent', 'Shadow', 'Tracking', 'Motion', 'Custom Primary', 'Contrast', 'Preview']);
+  });
+
+  it('draws the charts in the chart color and leaves the theme', async () => {
+    const harness = await open(`/create?preset=${encodePreset({ ...DEFAULT_PRESET, accent: 'blue' })}`);
+    const primary = previewVar('--primary');
+    const charts = previewVar('--chart-1');
+    expect(row('Chart Color').textContent).toContain('Neutral');
+    await pick(harness, 'Chart Color', 'Emerald');
+    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, accent: 'blue', chartColor: 'emerald' }));
+    expect(row('Chart Color').textContent).toContain('Emerald');
+    expect(previewVar('--chart-1')).not.toBe(charts);
+    expect(previewVar('--primary')).toBe(primary);
+  });
+
+  it("asks the menu's color and its surface apart, and tells the preview the menu color", async () => {
+    const harness = await open('/create');
+    expect(row(MENU).textContent).toContain('Default / Solid');
+    expect(surface().getAttribute('data-menu-color')).toBe('default');
+
+    await pick(harness, MENU, 'Inverted');
+    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, menuColor: 'inverted' }));
+    expect(row(MENU).textContent).toContain('Inverted / Solid');
+    expect(surface().getAttribute('data-menu-color')).toBe('inverted');
+
+    await pick(harness, MENU, 'Translucent');
+    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, menuColor: 'inverted-translucent' }));
+    expect(row(MENU).textContent).toContain('Inverted / Translucent');
+    // The stylesheets of the preview hold the translucent rule under this attribute.
+    expect(surface().getAttribute('data-menu-color')).toBe('inverted-translucent');
+
+    await pick(harness, MENU, 'Default');
+    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, menuColor: 'default-translucent' }));
+    // Each group of the list is a choice of its own, with its label.
+    const list = screen.getByRole('menuitemradio', { name: 'Translucent', hidden: true }).closest('[role="menu"]') as HTMLElement;
+    expect([...list.querySelectorAll('[role="group"] > :not([role]):first-child, [role="menuitemradio"]')].map((item) => `${item.textContent?.trim()}${item.getAttribute('aria-checked') === 'true' ? '*' : ''}`)).toEqual([
+      'Color',
+      'Default*',
+      'Inverted',
+      'Appearance',
+      'Solid',
+      'Translucent*',
+    ]);
+  });
+
+  it('gives a translucent menu the subtle accent and a menu made solid again the accent it had', async () => {
+    const harness = await open('/create');
+    await pick(harness, 'Menu Accent', 'Bold');
+    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, menuAccent: 'bold' }));
+    expect(row('Menu Accent').textContent).toContain('Bold');
+    expect(previewVar('--accent')).toBe(previewVar('--primary'));
+    expect(row('Menu Accent').querySelector('svg')?.getAttribute('data-fill')).toBe('full');
+
+    await closeList(harness);
+    await pick(harness, MENU, 'Translucent');
+    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, menuColor: 'default-translucent' }));
+    expect(row('Menu Accent').textContent).toContain('Subtle');
+    expect(previewVar('--accent')).not.toBe(previewVar('--primary'));
+    await closeList(harness);
+    await userEvent.click(row('Menu Accent'));
+    const bold = await screen.findByRole('menuitemradio', { name: 'Bold', hidden: true });
+    expect(bold.getAttribute('aria-disabled') === 'true' || bold.hasAttribute('data-disabled')).toBe(true);
+
+    await closeList(harness);
+    await pick(harness, MENU, 'Solid');
+    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, menuAccent: 'bold' }));
+    expect(row('Menu Accent').textContent).toContain('Bold');
+  });
+
+  it('carries the three options through the link, undo, reset and a preset that is opened', async () => {
+    // shadcn's own code of maia, olive, lime, large, dm-sans, lora, an inverted translucent menu and rose charts: code.test.ts.
+    const harness = await open('/create?preset=b4GlnvZqCp');
+    expect(row(MENU).textContent).toContain('Inverted / Translucent');
+    expect(row('Menu Accent').textContent).toContain('Subtle');
+    expect(row('Chart Color').textContent).toContain('Rose');
+    expect(code()).toBe('b4GlnvZqCp');
+
+    await pick(harness, 'Chart Color', 'Olive');
+    expect(row('Chart Color').textContent).toContain('Olive');
+    await closeList(harness);
+    fireEvent.keyDown(document.body, { key: 'z', metaKey: true });
+    await harness.fixture.whenStable();
+    expect(code()).toBe('b4GlnvZqCp');
+    expect(row('Chart Color').textContent).toContain('Rose');
+
+    pageOf(harness).reset();
+    await harness.fixture.whenStable();
+    expect(code()).toBe(encodePreset(STYLE_PRESETS.maia));
+    expect(row(MENU).textContent).toContain('Default / Solid');
+    expect(surface().getAttribute('data-menu-color')).toBe('default');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Open Preset' }));
+    const input = await screen.findByRole('textbox', { name: 'Preset code', hidden: true });
+    // shadcn's own code of the default with an inverted menu, the bold accent, violet and emerald charts.
+    fireEvent.input(input, { target: { value: '--preset b2DcW8Pcn' } });
+    await harness.fixture.whenStable();
+    await userEvent.click(within(screen.getByRole('dialog', { hidden: true })).getByRole('button', { name: 'Open', hidden: true }));
+    await harness.fixture.whenStable();
+    expect(code()).toBe('b2DcW8Pcn');
+    expect(row(MENU).textContent).toContain('Inverted / Solid');
+    expect(row('Menu Accent').textContent).toContain('Bold');
+    expect(row('Chart Color').textContent).toContain('Emerald');
+    expect(row('Theme').textContent).toContain('Violet');
+    expect(previewVar('--accent')).toBe(previewVar('--primary'));
   });
 
   it('maps Theme to the accent', async () => {

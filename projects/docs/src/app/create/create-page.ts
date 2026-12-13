@@ -29,8 +29,10 @@ import {
   CONTRAST_PAIRS,
   FONT_DEFINITIONS,
   contrastIssues,
+  isTranslucentMenu,
   parseOklch,
   themeToCss,
+  type MenuAccent,
   type PresetCodeError,
 } from '@t0/theme';
 import { PREVIEW_CONTEXT } from '@/blocks/preview-context';
@@ -80,6 +82,7 @@ import {
   previewContext,
   resetState,
   setAxis,
+  setMenuChoice,
   shadcnAddCommand,
   shuffle,
   themeStyle,
@@ -87,12 +90,14 @@ import {
   v0Url,
   type AxisKey,
   type BuilderState,
+  type MenuChoice,
   type PickerRow,
 } from './builder';
 import { FRAME_STYLES } from './frame';
 import { findView } from './generated/views';
 import { PICKER_ICONS, menuIcon, v0Icon } from './icons';
 import { ActionMenu } from './action-menu';
+import { MenuColorSurface } from './menu-color';
 import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, PREVIEW_SWITCH, SAMPLE, parseItem, type ItemName } from './items';
 import { CreatePicker, PICKER_CONTENT, PICKER_ITEM, PICKER_SEPARATOR, PICKER_TRIGGER, type PickerPlacement } from './picker';
 import { previewStyle } from './preview-style';
@@ -151,6 +156,7 @@ const BUILDER_STATE = new InjectionToken<WritableSignal<BuilderState>>('BUILDER_
     FieldSeparator,
     Input,
     Menu,
+    MenuColorSurface,
     MenuContent,
     MenuGroup,
     MenuItem,
@@ -230,7 +236,9 @@ export class CreatePage {
     return `npm install ${[...packages].join(' ')}`;
   });
 
-  readonly rows = computed(() => pickerRows(this.state()));
+  readonly rows = computed(() => pickerRows(this.state(), this.mode() === 'dark'));
+  /** menu-picker.tsx's `lastSolidMenuAccentRef`: the accent a solid menu had last, which a menu made solid again takes. */
+  private solidAccent: MenuAccent = DEFAULT_STATE.preset.menuAccent;
   readonly presetLabel = computed(() => (this.copied() ? 'Copied' : presetCommand(this.state())));
   /** Starts on the preset's primary; a gray one would leave the hue slider with nothing to show. */
   readonly pickerValue = computed(() => {
@@ -281,6 +289,8 @@ export class CreatePage {
   protected readonly menuTrigger = `${PICKER_TRIGGER} flex items-center justify-between gap-2 rounded-lg px-1.75 ring-1 ring-foreground/10 focus-visible:ring-1`;
   // What each picker draws at its end: a swatch, or the letters Aa or an icon.
   protected readonly swatchGlyph = 'pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 rounded-full bg-(--color) select-none md:right-2.5';
+  // accent-picker.tsx fills the two paths of its mark.
+  protected readonly filledIcon = 'size-4 *:fill-muted-foreground/30 data-[fill=full]:*:fill-foreground';
   protected readonly markGlyph =
     'pointer-events-none absolute top-1/2 right-4 flex size-4 -translate-y-1/2 items-center justify-center text-base text-foreground select-none md:right-2.5';
   // copy-preset.tsx, open-preset.tsx and random-button.tsx give their outline buttons these.
@@ -311,6 +321,11 @@ export class CreatePage {
       inject(DestroyRef).onDestroy(() => media.removeEventListener('change', update));
     }
 
+    effect(() => {
+      const { menuColor, menuAccent } = this.state().preset;
+      if (!isTranslucentMenu(menuColor)) this.solidAccent = menuAccent;
+    });
+
     const slot = inject(HeaderActions).template;
     effect(() => slot.set(this.headerActions()));
     inject(DestroyRef).onDestroy(() => slot.set(null));
@@ -323,6 +338,11 @@ export class CreatePage {
   /** A row with no axis shows upstream's one value and sets nothing. */
   setRow(row: PickerRow, value: string): void {
     if (row.axis) this.setAxis(row.key as AxisKey, value);
+  }
+
+  /** A row whose groups are choices of their own: the menu's color and its surface. */
+  setChoice(row: PickerRow, choice: { name: string; value: string }): void {
+    if (row.key === 'menuColor') this.commit(setMenuChoice(this.state(), choice.name as MenuChoice, choice.value, this.solidAccent));
   }
 
   setItem(value: unknown): void {
