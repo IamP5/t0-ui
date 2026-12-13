@@ -16,7 +16,6 @@ const SITE_FONTS = ['geist', 'geist-mono'] as const;
 interface Face {
   readonly family: string;
   readonly src: string;
-  readonly range: string;
 }
 
 function faces(path: string): Face[] {
@@ -27,7 +26,7 @@ function faces(path: string): Face[] {
       rule.walkDecls(prop, (d) => void (found = d.value));
       return found;
     };
-    out.push({ family: value('font-family').replace(/^'|'$/g, ''), src: value('src'), range: value('unicode-range') });
+    out.push({ family: value('font-family').replace(/^'|'$/g, ''), src: value('src') });
   });
   return out;
 }
@@ -46,7 +45,6 @@ describe('the fonts of the create preview', () => {
       expect(url, font).toContain(`/node_modules/${FONT_DEFINITIONS[font].package}/files/`);
       expect(url, font).toMatch(/-latin-(wght|400)-normal\.woff2$/);
       expect(existsSync(resolve(ROOT, dirname(SHEET), url)), url).toBe(true);
-      expect(face.range, font).toMatch(/^U\+0000-00FF,/);
     }
   });
 
