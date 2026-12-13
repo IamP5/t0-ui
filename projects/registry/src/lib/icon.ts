@@ -16,9 +16,9 @@ import { Directive, ElementRef, Renderer2, effect, inject, input } from '@angula
 //                HugeiconsIcon.tsx of @hugeicons/react (packages/react of hugeicons/hugeicons)
 //   Phosphor     1em, the regular weight, filled in currentColor
 //                lib/IconBase.tsx and lib/context.ts of @phosphor-icons/react 2.1.10
-//   Remix Icon   24px, filled in currentColor (`remixicon`). The source of @remixicon/react is on
-//                no public repository, so this one is not checked against it.
-// Each of the first three writes `xmlns` on the <svg>, and so does this.
+//   Remix Icon   24px, filled in currentColor (`remixicon`)
+//                index.mjs of @remixicon/react 4.7.0, as the package is published
+// Each of the four writes `xmlns` on the <svg>, and so does this.
 // The text of any other SVG file is drawn as it is written.
 // A class sizes it (`size-4`), and a text color colors it. An attribute you write on the <svg>
 // yourself is kept. The icon is hidden from assistive technology unless the <svg> has a `role`,
@@ -81,7 +81,7 @@ function fromSvg(text: string): Drawing {
   }
   // Neither Phosphor nor Remix Icon states a size in its file. Phosphor draws on a 256 grid, and its component is 1em wide.
   if (attributes['width'] === undefined && attributes['viewBox'] === '0 0 256 256') return { attributes: { width: '1em', height: '1em', ...written }, classes: [], children: svg.children };
-  if (attributes['width'] === undefined && attributes['viewBox'] === '0 0 24 24') return { attributes: { width: '24', height: '24', ...attributes }, classes: ['remixicon'], children: svg.children };
+  if (attributes['width'] === undefined && attributes['viewBox'] === '0 0 24 24') return { attributes: { width: '24', height: '24', ...written }, classes: ['remixicon'], children: svg.children };
   // Any other SVG is drawn as it is written.
   return { attributes, classes: className.split(/\s+/).filter(Boolean), children: svg.children };
 }

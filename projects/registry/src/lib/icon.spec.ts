@@ -120,12 +120,12 @@ describe('svg[t0Icon]', () => {
     expect(paths(icon)).toEqual(['M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z']);
   });
 
-  // Not checked against @remixicon/react: its source is on no public repository (Remix-Design/RemixIcon
-  // holds the icons only) and no copy is installed here.
+  // index.mjs of @remixicon/react 4.7.0, as published: every icon is
+  // `<svg viewBox="0 0 24 24" xmlns="…" width={size} height={size} fill={color} {...props} className={"remixicon " + className}>` with one path.
   it('draws a Remix Icon as @remixicon/react does: 24px, filled in the text color, with the class remixicon', async () => {
     const { container } = await render(`<svg [t0Icon]="icon" data-slot="a" class="ms-auto" />`, { imports: [Icon], componentProperties: { icon: RiArrowDownSLine } });
     const icon = svg(container, 'a');
-    expect(attributes(icon)).toEqual({ 'data-slot': 'a', class: 'ms-auto remixicon', width: '24', height: '24', viewBox: '0 0 24 24', fill: 'currentColor', 'aria-hidden': 'true' });
+    expect(attributes(icon)).toEqual({ 'data-slot': 'a', class: 'ms-auto remixicon', width: '24', height: '24', viewBox: '0 0 24 24', fill: 'currentColor', xmlns: 'http://www.w3.org/2000/svg', 'aria-hidden': 'true' });
     expect(icon.children).toHaveLength(1);
   });
 
