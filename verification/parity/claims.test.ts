@@ -190,12 +190,11 @@ describe('routes.json validation', () => {
 
 describe('the committed routes.json', () => {
   const config = loadConfig();
-  // Upstream draws eight demo pages in rhea. Since 2026-12-12 the docs app draws them under its rhea layer and
-  // claims them in full, but for the pixels of two previews at 390.
-  const RHEA_390 = ['message', 'message-scroller'].map((name) => `docs-component-${name}`);
-  // blocks, charts-area and examples-dashboard had no body until 2026-12-12. They are ported now and claim their
-  // pages in full, but for blocks: its image below lg, where upstream shows a stored picture of each block, and
-  // its footer's y at 1024, where upstream's Open in v0 button wraps a toolbar.
+  // Upstream draws eight demo pages in rhea. The docs app draws them in the registry's rhea style and claims them in
+  // full.
+  const RHEA_390: string[] = [];
+  // blocks, charts-area and examples-dashboard claim their pages in full. Below lg the blocks page shows upstream's
+  // stored picture of each block, as upstream does.
 
   const partialAt = (viewport: number) =>
     config.routes
@@ -224,23 +223,23 @@ describe('the committed routes.json', () => {
   it('claims at 768, 1024 and 1920 what it claims at 1440', () => {
     const ofMainRoutes = (labels: readonly string[]) => labels.filter((label) => config.routes.some((route) => route.shots === 'main' && label.startsWith(`${route.id} `))).sort();
     for (const viewport of [768, 1920]) expect(partialAt(viewport).sort()).toEqual(ofMainRoutes(partialAt(1440)));
-    expect(partialAt(1024).sort()).toEqual([...ofMainRoutes(partialAt(1440)), ...['blocks', 'blocks-login', 'blocks-sidebar', 'blocks-signup'].map((id) => `${id} footer[x,width,height,pixels]`)].sort());
+    expect(partialAt(1024).sort()).toEqual(ofMainRoutes(partialAt(1440)).sort());
   });
 
-  it('leaves the viewport image unclaimed below `lg` on the blocks page, at 390 on the sidebar page, and on no other', () => {
+  it('leaves the viewport image unclaimed at 390 on the sidebar page, and on no other', () => {
     const unclaimedAt = (viewport: number) => config.routes.filter((route) => !claimsViewportImage(route, viewport)).map((route) => route.id).sort();
     const everywhere: string[] = [];
-    expect(unclaimedAt(390)).toEqual([...everywhere, 'blocks', 'docs-component-sidebar'].sort());
-    expect(unclaimedAt(768)).toEqual([...everywhere, 'blocks'].sort());
+    expect(unclaimedAt(390)).toEqual([...everywhere, 'docs-component-sidebar'].sort());
+    expect(unclaimedAt(768)).toEqual(everywhere);
     for (const viewport of [1024, 1440, 1920]) expect(unclaimedAt(viewport)).toEqual(everywhere);
   });
 
-  it('scopes to viewports only the two claims the operator accepted on 2026-12-08 and the two of the blocks page', () => {
+  it('scopes to viewports only the two claims the operator accepted on 2026-12-08', () => {
     const scoped = config.routes.flatMap((route) => [
       ...Object.entries(route.claims ?? {}).flatMap(([name, claim]) => (claim.viewports ? [`${route.id} ${name} ${claim.viewports.join(',')}`] : [])),
       ...(route.viewportImage?.viewports ? [`${route.id} viewportImage ${route.viewportImage.viewports.join(',')}`] : []),
     ]);
-    expect(scoped.sort()).toEqual(['blocks footer 1024', 'blocks viewportImage 390,768', 'blocks-login footer 1024', 'blocks-sidebar footer 1024', 'blocks-signup footer 1024', 'docs-component-chart preview 390', ...RHEA_390.map((id) => `${id} preview 390`), 'docs-component-sidebar viewportImage 390'].sort());
+    expect(scoped.sort()).toEqual(['docs-component-chart preview 390', 'docs-component-sidebar viewportImage 390'].sort());
   });
 
   it('lists no code-chrome region on the direction page, where only upstream has a tabbed code block', () => {
