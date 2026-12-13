@@ -28,8 +28,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'AlertDescription text at 70% opacity',
     file: FILE,
-    find: "'text-sm text-balance text-muted-foreground md:text-pretty ",
-    replace: "'text-sm text-balance text-muted-foreground/70 md:text-pretty ",
+    find: 'text-muted-foreground',
+    replace: 'text-muted-foreground/70',
     expect: 'NEW',
   },
   {

@@ -24,9 +24,11 @@ import { extractMerges, extractUnits, type Merge, type Read, type Token } from '
 import { docsSheet, type Sheet } from '../verification/class-tokens/stylesheet';
 import type { ShadcnPart } from './gen-shadcn-classes';
 import { standIn } from './verify';
+import { UI_DIR } from '../verification/ui-dir';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const UI = 'projects/registry/src/ui';
+// The components as an app gets them, with each `cn-*` name written out: a conflict is between utilities.
+const UI = UI_DIR;
 /** The folders whose templates may pass a class to a part. */
 export const CONSUMERS = [UI, 'projects/registry/src/blocks', 'projects/registry/src/examples', 'projects/registry/src/components', 'projects/docs/src/app/examples'];
 

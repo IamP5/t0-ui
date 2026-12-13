@@ -23,8 +23,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the dot names a background that is not a theme token',
     file: FILE,
-    find: 'rounded-full bg-primary-foreground',
-    replace: 'rounded-full bg-surface',
+    find: 'bg-primary-foreground',
+    replace: 'bg-surface',
     expect: 'OUT OF STEP',
   },
 ];

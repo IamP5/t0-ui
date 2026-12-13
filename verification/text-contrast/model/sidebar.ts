@@ -47,23 +47,23 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'SidebarMenuBadge text at 50% opacity',
     file: FILE,
-    find: 'rounded-md px-1 text-xs font-medium text-sidebar-foreground tabular-nums',
-    replace: 'rounded-md px-1 text-xs font-medium text-sidebar-foreground/50 tabular-nums',
+    find: 'text-sidebar-foreground peer-hover/menu-button:text-sidebar-accent-foreground',
+    replace: 'text-sidebar-foreground/50 peer-hover/menu-button:text-sidebar-accent-foreground',
     expect: 'NEW',
   },
   {
     name: 'the active SidebarMenuSubButton draws its label in the accent color itself',
     file: FILE,
-    find: 'data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-[size=md]:text-sm',
+    find: 'data-active:text-sidebar-accent-foreground h-7',
     replace:
-      'data-active:bg-sidebar-accent data-active:text-sidebar-accent data-disabled:pointer-events-none data-disabled:opacity-50 data-[size=md]:text-sm',
+      'data-active:text-sidebar-accent h-7',
     expect: 'NEW',
   },
   {
     name: 'SidebarGroupLabel names a text color that is not a theme token',
     file: FILE,
-    find: 'px-2 text-xs font-medium text-sidebar-foreground/70 ring-sidebar-ring',
-    replace: 'px-2 text-xs font-medium text-brand ring-sidebar-ring',
+    find: 'text-sidebar-foreground/70',
+    replace: 'text-brand',
     expect: 'OUT OF STEP',
   },
 ];

@@ -33,8 +33,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'MenubarShortcut keeps its muted text on a highlighted item',
     file: FILE,
-    find: ' group-focus/dropdown-menu-item:text-accent-foreground group-focus/menubar-item:text-accent-foreground',
-    replace: '',
+    find: 'text-muted-foreground group-focus/menubar-item:text-accent-foreground text-xs tracking-widest ms-auto group-focus/dropdown-menu-item:text-accent-foreground',
+    replace: 'text-muted-foreground text-xs tracking-widest ms-auto',
     expect: 'NEW',
   },
   {

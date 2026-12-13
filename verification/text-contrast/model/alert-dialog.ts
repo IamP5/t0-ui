@@ -36,15 +36,15 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'AlertDialogDescription text at 80% opacity',
     file: FILE,
-    find: "'text-sm text-balance text-muted-foreground md:text-pretty",
-    replace: "'text-sm text-balance text-muted-foreground/80 md:text-pretty",
+    find: 'text-muted-foreground',
+    replace: 'text-muted-foreground/80',
     expect: 'NEW',
   },
   {
     name: 'AlertDialogContent names a text color that is not a theme token',
     file: FILE,
-    find: 'bg-popover p-4 text-popover-foreground ring-1',
-    replace: 'bg-popover p-4 text-brand ring-1',
+    find: 'text-popover-foreground',
+    replace: 'text-brand',
     expect: 'OUT OF STEP',
   },
 ];

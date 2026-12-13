@@ -6,6 +6,14 @@
 
 @source './';
 @source '../../registry/src';
+/* The components are read from the tree of the nova style, where each `cn-*` name of a component is written out as utilities: see scripts/style-trees.ts. Git ignores the tree, so it is named here. */
+@source not '../../registry/src/ui';
+@source '../../registry/styles/ui-sdk-nova/ui';
+@source not '../../registry/styles/**/*.spec.ts';
+@source not '../../registry/styles/**/*.meta.json';
+@source not '../../registry/styles/**/*.md';
+/* What each `cn-*` name draws in each of the eight styles. The tree above holds nova's tokens already, and Tailwind keeps every theme variable that a stylesheet it reads names, so a style file would add the variables of its own style to this sheet. */
+@source not '../../registry/src/styles/style-*.css';
 /* The elements the docs pages draw from projects/docs/content, as scripts/gen-docs.ts writes them. Git ignores the file, so it is named here. The markdown is not a source: Tailwind would write a rule for each class a page only shows as text. */
 @source './app/docs/generated/tailwind/markup.html';
 @source not './**/*.spec.ts';

@@ -16,8 +16,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: "the destructive Badge draws its label in shadcn's plain --destructive",
     file: 'badge/badge.ts',
-    find: "'bg-destructive/10 text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] ",
-    replace: "'bg-destructive/10 text-destructive ",
+    find: 'text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]',
+    replace: 'text-destructive',
     expect: 'NEW',
   },
   {

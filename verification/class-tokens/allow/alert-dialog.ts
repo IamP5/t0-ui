@@ -1,6 +1,7 @@
 import type { Mutation } from '../model';
+import { UI_DIR } from '../../ui-dir';
 
-const FILE = 'projects/registry/src/ui/alert-dialog/alert-dialog.ts';
+const FILE = `${UI_DIR}/alert-dialog/alert-dialog.ts`;
 
 export const mutations: readonly Mutation[] = [
   {

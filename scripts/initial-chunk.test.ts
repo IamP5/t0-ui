@@ -1,3 +1,4 @@
+import { UI_DIR } from '../verification/ui-dir';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
@@ -5,8 +6,8 @@ import { scaled } from '../projects/registry/testing/timeouts';
 import { ALLOWED, buildDocs, checkInitial, readMetafile, report, type Metafile } from './initial-chunk';
 import { linkProblem, readSheets, sizeProblem, supersetProblem, type Sheets } from './stylesheets';
 
-const BUTTON = 'projects/registry/src/ui/button/button.ts';
-const DIALOG = 'projects/registry/src/ui/dialog/dialog.ts';
+const BUTTON = `${UI_DIR}/button/button.ts`;
+const DIALOG = `${UI_DIR}/dialog/dialog.ts`;
 const DEMO = 'projects/docs/src/app/examples/dialog-demo.ts';
 const HEADER = 'projects/docs/src/app/site/site-header.ts';
 const MAIN = 'projects/docs/src/main.ts';

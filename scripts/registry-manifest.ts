@@ -1,5 +1,6 @@
 // Builds the shadcn registry manifest from the source tree. Nothing in it is written by hand
 // except the title and description in each item's `<name>.meta.json`.
+import { UI_DIR } from '../verification/ui-dir';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import postcss, { type AtRule, type Rule } from 'postcss';
@@ -91,7 +92,8 @@ export interface SourceTree {
   readonly versions: Readonly<Record<string, string>>;
 }
 
-export const UI_DIR = 'projects/registry/src/ui';
+/** The components the registry ships: the tree of the style the docs app draws, with every utility written out. */
+export { UI_DIR };
 export const LIB_DIR = 'projects/registry/src/lib';
 export const COMPONENTS_DIR = 'projects/registry/src/components';
 export const EXAMPLES_DIR = 'projects/registry/src/examples';

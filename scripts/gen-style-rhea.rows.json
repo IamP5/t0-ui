@@ -1,0 +1,2091 @@
+{
+  "about": "The classDifferences rows of every meta.json as they were at 8a7c412, before a part wrote cn-* names. scripts/gen-style-rhea.ts derives the docs-only rhea layer from them: a row turned a token of shadcn's nova rule into the token t0 wrote. The differences in what a name draws are entries of projects/registry/style-patches.json now, so the rows are kept here for that script alone, until the docs app draws the rhea tree and the layer goes.",
+  "rows": {
+    "accordion": [
+      {
+        "part": "AccordionContent",
+        "shadcn": [
+          "h-(--accordion-panel-height)",
+          "data-ending-style:h-0",
+          "data-starting-style:h-0"
+        ],
+        "t0": [
+          "motion-collapse"
+        ],
+        "reason": "House motion convention: `motion-collapse` animates the height from the same ui-sdk variable, with the motion tokens' duration and easing"
+      },
+      {
+        "part": "AccordionContent",
+        "shadcn": [
+          "data-open:animate-accordion-down",
+          "data-closed:animate-accordion-up"
+        ],
+        "t0": [],
+        "reason": "House motion convention: the two are keyframe animations of tw-animate-css, which is not installed, so they would compile to nothing. `motion-collapse`, which the guide names for an accordion panel, opens and closes the panel."
+      },
+      {
+        "part": "AccordionTrigger",
+        "shadcn": [
+          "flex"
+        ],
+        "t0": [],
+        "reason": "shadcn's AccordionTrigger renders the heading around its button and puts this `flex` on the heading. A part here is an attribute on an element you write, so the heading is the part `t0AccordionHeader`, which carries it. The button's own `flex` is in place."
+      },
+      {
+        "part": "AccordionHeader",
+        "shadcn": [],
+        "t0": [
+          "flex"
+        ],
+        "reason": "The `flex` of the heading that shadcn's AccordionTrigger renders around its button. Here the heading is a part of its own."
+      }
+    ],
+    "alert-dialog": [
+      {
+        "part": "AlertDialogOverlay",
+        "shadcn": [
+          "motion-fade",
+          "motion-presence"
+        ],
+        "t0": [
+          "motion-effects",
+          "data-starting-style:opacity-0",
+          "data-ending-style:opacity-0"
+        ],
+        "reason": "The motion foundation fades the backdrop with a transition between the states ui-sdk sets. tw-animate-css is not installed."
+      },
+      {
+        "part": [
+          "AlertDialogOverlay",
+          "AlertDialogContent"
+        ],
+        "shadcn": [
+          "data-closed:fill-mode-forwards"
+        ],
+        "t0": [],
+        "reason": "It holds the last frame of a keyframe animation. The motion utilities use transitions, which have no fill mode."
+      },
+      {
+        "part": [
+          "AlertDialogOverlay",
+          "AlertDialogContent"
+        ],
+        "shadcn": [
+          "z-50"
+        ],
+        "t0": [],
+        "reason": "ui-sdk opens both in the browser's top layer, which is above every `z-index`."
+      }
+    ],
+    "attachment": [
+      {
+        "part": "attachmentMediaVariants",
+        "variant": "base",
+        "shadcn": [
+          "group-data-[state=error]/attachment:text-destructive"
+        ],
+        "t0": [
+          "group-data-[state=error]/attachment:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+        ],
+        "reason": "K1: `--destructive` on the media's `bg-destructive/10` tint is 3.77:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes, and the conventions check refuses `text-destructive` on a destructive tint. The mix with 20% of `--foreground` is 5.47:1 at worst."
+      },
+      {
+        "part": "AttachmentDescription",
+        "shadcn": [
+          "group-data-[state=error]/attachment:text-destructive/80"
+        ],
+        "t0": [
+          "group-data-[state=error]/attachment:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+        ],
+        "reason": "K1: `--destructive` at 80% is 4.12:1 at worst on the card and 3.93:1 on a hovered attachment, below 4.5:1 in all 126 built-in palettes. The full color is still 4.50:1 on the hovered surface, below 4.5:1 in 36 palettes. The mix with 20% of `--foreground`, which the destructive `t0Button` and `t0FieldError` use, is 6.52:1 at worst."
+      }
+    ],
+    "badge": [
+      {
+        "part": "badgeVariants",
+        "variant": "variant=destructive",
+        "shadcn": [
+          "text-destructive"
+        ],
+        "t0": [
+          "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+        ],
+        "reason": "K1: plain --destructive on the destructive tint is below 4.5:1 in built-in palettes, so 20% of --foreground is mixed in"
+      },
+      {
+        "part": "badgeVariants",
+        "variant": "variant=link",
+        "shadcn": [
+          "text-primary"
+        ],
+        "t0": [
+          "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
+        ],
+        "reason": "K1: plain --primary on the page is below 4.5:1 in some built-in palettes, so the link variant mixes it with --foreground"
+      },
+      {
+        "part": "badgeVariants",
+        "variant": "base",
+        "shadcn": [
+          "transition-all"
+        ],
+        "t0": [
+          "transition-colors",
+          "duration-motion-effects",
+          "ease-motion-effects"
+        ],
+        "reason": "House motion convention: durations and easings come from the motion tokens, and only colors change on a badge"
+      }
+    ],
+    "breadcrumb": [
+      {
+        "part": "BreadcrumbLink",
+        "shadcn": [],
+        "t0": [
+          "duration-motion-effects",
+          "ease-motion-effects"
+        ],
+        "reason": "House motion convention: durations and easings come from the motion tokens"
+      }
+    ],
+    "bubble": [
+      {
+        "part": "BubbleContent",
+        "shadcn": [],
+        "t0": [
+          "[button,a]:duration-motion-effects",
+          "[button,a]:ease-motion-effects"
+        ],
+        "reason": "House motion convention: durations and easings come from the motion tokens"
+      },
+      {
+        "part": "bubbleVariants",
+        "variant": "variant=destructive",
+        "shadcn": [
+          "*:data-[slot=bubble-content]:text-destructive"
+        ],
+        "t0": [
+          "*:data-[slot=bubble-content]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+        ],
+        "reason": "K1: plain --destructive on the destructive tint is 3.99:1 at worst in light mode and below 4.5:1 in all 126 built-in palettes, so 20% of --foreground is mixed in, as Badge and Button do"
+      },
+      {
+        "part": "bubbleVariants",
+        "variant": "variant=destructive",
+        "shadcn": [
+          "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/30"
+        ],
+        "t0": [
+          "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/25"
+        ],
+        "reason": "K1: the destructive text on the /30 hover tint is 4.49:1 at worst in dark mode. Button uses /25 for the same reason"
+      },
+      {
+        "part": "BubbleContent",
+        "shadcn": [],
+        "t0": [
+          "dark:group-data-[variant=destructive]/bubble:data-[slot=button]:bg-destructive/20",
+          "dark:group-data-[variant=destructive]/bubble:data-[slot=button]:hover:bg-destructive/25",
+          "dark:group-data-[variant=ghost]/bubble:data-[slot=button]:hover:bg-muted/50",
+          "dark:group-data-[variant=outline]/bubble:data-[slot=button]:hover:bg-input/30",
+          "dark:group-data-[variant=tinted]/bubble:data-[slot=button]:bg-[oklch(from_var(--primary)_0.3_calc(c*0.4)_h)]",
+          "dark:group-data-[variant=tinted]/bubble:data-[slot=button]:hover:bg-[oklch(from_var(--primary)_0.35_calc(c*0.5)_h)]",
+          "group-data-[variant=default]/bubble:data-[slot=button]:bg-primary",
+          "group-data-[variant=default]/bubble:data-[slot=button]:hover:bg-primary/80",
+          "group-data-[variant=default]/bubble:data-[slot=button]:text-primary-foreground",
+          "group-data-[variant=destructive]/bubble:data-[slot=button]:bg-destructive/10",
+          "group-data-[variant=destructive]/bubble:data-[slot=button]:hover:bg-destructive/20",
+          "group-data-[variant=destructive]/bubble:data-[slot=button]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
+          "group-data-[variant=ghost]/bubble:data-[slot=button]:bg-transparent",
+          "group-data-[variant=ghost]/bubble:data-[slot=button]:hover:bg-muted",
+          "group-data-[variant=ghost]/bubble:data-[slot=button]:hover:text-foreground",
+          "group-data-[variant=ghost]/bubble:data-[slot=button]:p-0",
+          "group-data-[variant=ghost]/bubble:data-[slot=button]:rounded-none",
+          "group-data-[variant=muted]/bubble:data-[slot=button]:bg-muted",
+          "group-data-[variant=muted]/bubble:data-[slot=button]:hover:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)]",
+          "group-data-[variant=outline]/bubble:data-[slot=button]:bg-background",
+          "group-data-[variant=outline]/bubble:data-[slot=button]:border-border",
+          "group-data-[variant=outline]/bubble:data-[slot=button]:hover:bg-muted",
+          "group-data-[variant=outline]/bubble:data-[slot=button]:hover:text-foreground",
+          "group-data-[variant=secondary]/bubble:data-[slot=button]:bg-secondary",
+          "group-data-[variant=secondary]/bubble:data-[slot=button]:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]",
+          "group-data-[variant=secondary]/bubble:data-[slot=button]:text-secondary-foreground",
+          "group-data-[variant=tinted]/bubble:data-[slot=button]:bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)]",
+          "group-data-[variant=tinted]/bubble:data-[slot=button]:hover:bg-[oklch(from_var(--primary)_0.88_calc(c*0.5)_h)]",
+          "group-data-[variant=tinted]/bubble:data-[slot=button]:text-foreground"
+        ],
+        "reason": "A content that is also a ui-sdk Button has data-slot=\"button\", so the Bubble's *:data-[slot=bubble-content]: classes miss it. The content repeats the colors of each variant for that case"
+      }
+    ],
+    "button": [
+      {
+        "part": "buttonVariants",
+        "variant": "base",
+        "shadcn": [],
+        "t0": [
+          "data-pending:cursor-progress",
+          "data-pending:**:data-[show=idle]:hidden",
+          "not-data-pending:**:data-[show=pending]:hidden"
+        ],
+        "reason": "ui-sdk's Button sets `data-pending` while the Promise given to `waitUntil()` runs. Its docs page says to show a waiting cursor on `data-pending` and to hide content marked `data-show=\"idle\"` or `data-show=\"pending\"` in the other state with one rule each. shadcn's Button styles no pending state."
+      },
+      {
+        "part": "buttonVariants",
+        "variant": "variant=link",
+        "shadcn": [
+          "text-primary"
+        ],
+        "t0": [
+          "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
+        ],
+        "reason": "K1: plain `--primary` is below 4.5:1 on the page in some palettes, so the link variant mixes it with 50% of `--foreground`"
+      },
+      {
+        "part": "buttonVariants",
+        "variant": "variant=destructive",
+        "shadcn": [
+          "text-destructive",
+          "dark:hover:bg-destructive/30"
+        ],
+        "t0": [
+          "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
+          "dark:hover:bg-destructive/25"
+        ],
+        "reason": "K1: shadcn's pair is below 4.5:1 in every palette, so 20% of `--foreground` is mixed in and the dark hover tint is lighter"
+      },
+      {
+        "part": "buttonVariants",
+        "variant": "base",
+        "shadcn": [
+          "transition-all",
+          "active:not-aria-[haspopup]:translate-y-px"
+        ],
+        "t0": [
+          "motion-press"
+        ],
+        "reason": "House motion convention: `motion-press` sets the transition and scales the button while it is pressed"
+      }
+    ],
+    "button-group": [
+      {
+        "part": "ButtonGroupSeparator",
+        "shadcn": [],
+        "t0": [
+          "shrink-0",
+          "bg-border",
+          "data-[orientation=horizontal]:h-px",
+          "data-[orientation=horizontal]:w-full",
+          "data-[orientation=vertical]:w-px",
+          "data-[orientation=vertical]:self-stretch"
+        ],
+        "reason": "shadcn's part renders its `Separator` component, which carries these six classes in `separator.tsx`. An Angular directive cannot render another one, so the part hosts the ui-sdk `Separator` and writes them itself."
+      },
+      {
+        "part": "buttonGroupVariants",
+        "variant": "orientation=horizontal",
+        "shadcn": [
+          "[&>[data-slot]:not([popover])]:rounded-e-none"
+        ],
+        "t0": [
+          "[&>[data-slot]:not([popover]):not([hidden])]:rounded-e-none"
+        ],
+        "reason": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom."
+      },
+      {
+        "part": "buttonGroupVariants",
+        "variant": "orientation=horizontal",
+        "shadcn": [
+          "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!",
+          "[&>[data-slot]~[data-slot]:not([popover])]:border-s-0",
+          "[&>[data-slot]~[data-slot]:not([popover])]:rounded-s-none"
+        ],
+        "t0": [
+          "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!",
+          "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-s-0",
+          "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-s-none"
+        ],
+        "reason": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom."
+      },
+      {
+        "part": "buttonGroupVariants",
+        "variant": "orientation=vertical",
+        "shadcn": [
+          "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!",
+          "[&>[data-slot]:not([popover])]:rounded-b-none",
+          "[&>[data-slot]~[data-slot]:not([popover])]:border-t-0",
+          "[&>[data-slot]~[data-slot]:not([popover])]:rounded-t-none"
+        ],
+        "t0": [
+          "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!",
+          "[&>[data-slot]:not([popover]):not([hidden])]:rounded-b-none",
+          "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-t-0",
+          "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-t-none"
+        ],
+        "reason": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom."
+      }
+    ],
+    "calendar": [
+      {
+        "part": "CalendarMonth",
+        "shadcn": [],
+        "t0": [
+          "[&>tr>td]:aspect-square"
+        ],
+        "reason": "With `fixedWeeks` and `showOutsideDays` false, ui-sdk renders a week of a month that needs five as a row of empty `<td>` cells. shadcn's tokens give them no height, so that row is 0 px high plus its `mt-2`, and the calendar changes height between a five-week and a six-week month, which `fixedWeeks` exists to prevent. Squaring each cell, as `CalendarDay` squares a day, gives the empty week the height of a full one: Oct 2026 and Nov 2026 with a Monday start both measure 297 px in the lab."
+      },
+      {
+        "part": "Calendar",
+        "shadcn": [],
+        "t0": [
+          "contents!"
+        ],
+        "reason": "ui-sdk's Angular `Calendar` is a component (`ɵcmp` in `node_modules/@ui-sdk/angular/dist/calendar.d.ts`), which Angular cannot compose as a host directive. `t0Calendar` renders it one element below itself, and `contents!` keeps that extra element out of the layout, whatever display class the app writes on it. calendar.verify.spec.ts checks that the calendar's classes are on the element with `data-slot=\"calendar\"`."
+      },
+      {
+        "part": "CalendarMonth",
+        "shadcn": [],
+        "t0": [
+          "contents!"
+        ],
+        "reason": "ui-sdk's Angular `CalendarGrid` is a component (`ɵcmp` in `node_modules/@ui-sdk/angular/dist/calendar.d.ts`), which Angular cannot compose as a host directive. `t0CalendarGrid` renders the table one element below itself, and `contents!` keeps that extra element out of the layout, whatever display class the app writes on it. calendar.verify.spec.ts checks that the grid's classes are on the element with `data-slot=\"calendar-grid\"`."
+      }
+    ],
+    "carousel": [
+      {
+        "part": "CarouselContent",
+        "shadcn": [],
+        "t0": [
+          "[clip-path:content-box]",
+          "group-data-[orientation=horizontal]/carousel:-ms-4",
+          "group-data-[orientation=horizontal]/carousel:ps-4",
+          "group-data-[orientation=vertical]/carousel:-mt-4",
+          "group-data-[orientation=vertical]/carousel:pt-4"
+        ],
+        "reason": "On the viewport. ui-sdk rests a page with the slide's box on the viewport's start edge, and shadcn's gap is padding inside that box, so a slide after the first rested one gap late with its far edge cut. The viewport starts one gap earlier, so the slide's box meets the viewport's edge and what the slide shows meets the carousel's. It clips to its content box, so a slide in motion does not paint in that gap."
+      },
+      {
+        "part": "Carousel",
+        "shadcn": [],
+        "t0": [
+          "flow-root"
+        ],
+        "reason": "The viewport's negative top margin would pass through a root that is a plain block, and a vertical carousel would sit one gap higher than its buttons expect."
+      },
+      {
+        "part": "Carousel",
+        "shadcn": [],
+        "t0": [
+          "has-[[data-slot=carousel-viewport]:focus-visible]:ring-3",
+          "has-[[data-slot=carousel-viewport]:focus-visible]:ring-ring/50"
+        ],
+        "reason": "ui-sdk makes the viewport a tab stop for the arrow keys, and shadcn's `outline-none` leaves it with no focus indicator. The ring is on the root because the viewport clips anything it draws outside its content box."
+      }
+    ],
+    "chart": [
+      {
+        "part": "ChartContainer",
+        "shadcn": [
+          "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground"
+        ],
+        "t0": [
+          "text-muted-foreground",
+          "[--vis-axis-tick-label-color:currentColor]",
+          "[--vis-axis-label-color:currentColor]",
+          "[--vis-plotline-label-color:currentColor]",
+          "[--vis-donut-central-sub-label-text-color:currentColor]",
+          "[--vis-radial-bar-central-sub-label-text-color:currentColor]",
+          "[--vis-donut-central-label-text-color:var(--foreground)]",
+          "[--vis-radial-bar-central-label-text-color:var(--foreground)]"
+        ],
+        "reason": "The operator chose Unovis in place of Recharts. Unovis gives its SVG elements hashed class names, such as `unovis-v0z4o3-tick` in 1.8.1, and colors its text through CSS variables. The element around the drawing sets `text-muted-foreground`, and every Unovis text color is `currentColor`, so K1 measures the class that draws the text. The number in the middle of a donut and of a radial bar takes `--foreground`."
+      },
+      {
+        "part": "ChartContainer",
+        "shadcn": [
+          "[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50"
+        ],
+        "t0": [
+          "[--vis-axis-grid-color:color-mix(in_oklab,var(--border)_50%,transparent)]",
+          "[--vis-axis-tick-color:var(--border)]"
+        ],
+        "reason": "The operator chose Unovis in place of Recharts. Unovis colors grid lines with `--vis-axis-grid-color`, and tick and domain lines with `--vis-axis-tick-color`, which Recharts has no class for."
+      },
+      {
+        "part": "ChartContainer",
+        "shadcn": [
+          "[&_.recharts-curve.recharts-tooltip-cursor]:stroke-border",
+          "[&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted"
+        ],
+        "t0": [
+          "[--vis-crosshair-line-stroke-color:var(--border)]"
+        ],
+        "reason": "The operator chose Unovis in place of Recharts. Unovis' cursor is the line of its Crosshair for every chart on two axes, bars included, so there is no rectangle to fill."
+      },
+      {
+        "part": "ChartContainer",
+        "shadcn": [
+          "[&_.recharts-dot[stroke='#fff']]:stroke-transparent"
+        ],
+        "t0": [
+          "[--vis-crosshair-circle-stroke-color:transparent]"
+        ],
+        "reason": "The operator chose Unovis in place of Recharts. The white stroke Unovis draws is on the circles of its Crosshair, colored by this variable."
+      },
+      {
+        "part": "ChartContainer",
+        "shadcn": [
+          "[&_.recharts-sector[stroke='#fff']]:stroke-transparent"
+        ],
+        "t0": [
+          "[--vis-donut-segment-stroke-color:transparent]"
+        ],
+        "reason": "The operator chose Unovis in place of Recharts. A Unovis donut segment takes its stroke from this variable."
+      },
+      {
+        "part": "ChartContainer",
+        "shadcn": [
+          "[&_.recharts-radial-bar-background-sector]:fill-muted"
+        ],
+        "t0": [
+          "[--vis-radial-bar-background-color:var(--muted)]",
+          "[--vis-donut-background-color:var(--muted)]"
+        ],
+        "reason": "The operator chose Unovis in place of Recharts. Unovis fills the track behind a radial bar and behind a donut from these variables."
+      },
+      {
+        "part": "ChartContainer",
+        "shadcn": [
+          "[&_.recharts-reference-line_[stroke='#ccc']]:stroke-border"
+        ],
+        "t0": [
+          "[--vis-plotline-color:var(--border)]"
+        ],
+        "reason": "The operator chose Unovis in place of Recharts. Unovis' reference line is its Plotline, colored by this variable."
+      },
+      {
+        "part": "ChartContainer",
+        "shadcn": [
+          "[&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border"
+        ],
+        "t0": [],
+        "reason": "Unovis 1.8.1 has no radar component, so there is no polar grid to color."
+      },
+      {
+        "part": "ChartContainer",
+        "shadcn": [
+          "[&_.recharts-layer]:outline-hidden",
+          "[&_.recharts-sector]:outline-hidden",
+          "[&_.recharts-surface]:outline-hidden"
+        ],
+        "t0": [],
+        "reason": "Recharts puts its layers in the tab order and shadcn hides their focus outline. Unovis puts nothing in the tab order, which chart.spec.ts checks on a bar, a pie and a radial chart, so no outline can show."
+      },
+      {
+        "part": "ChartContainer",
+        "shadcn": [],
+        "t0": [
+          "[--vis-tooltip-background-color:transparent]",
+          "[--vis-tooltip-border-color:transparent]",
+          "[--vis-tooltip-box-shadow:none]",
+          "[--vis-tooltip-padding:0]",
+          "[--vis-tooltip-text-color:var(--foreground)]"
+        ],
+        "reason": "Unovis draws its own box around what a tooltip shows, with a text color of its own. These clear the box, so `ChartTooltipContent` is the only surface, and set the text to `--foreground`, the color K1 measures the content with. Recharts' wrapper draws nothing."
+      },
+      {
+        "part": "ChartContainer",
+        "shadcn": [],
+        "t0": [
+          "[--vis-font-family:var(--font-sans)]",
+          "[--vis-axis-tick-label-weight:400]"
+        ],
+        "reason": "Unovis sets Inter and a weight of 500 on its SVG text. Recharts' text inherits the font of the page."
+      },
+      {
+        "part": "ChartContainer",
+        "shadcn": [],
+        "t0": [
+          "flex-col",
+          "flex",
+          "relative",
+          "h-full",
+          "min-h-0",
+          "flex-1",
+          "absolute",
+          "inset-0"
+        ],
+        "reason": "Recharts' ResponsiveContainer fills the container and places the legend itself. Here the drawing and `ChartLegendContent` are children of the container in a column. Unovis writes its own role on the element it draws in, so that element sits inside the one named for assistive technology. It is `absolute inset-0` there, so the drawing takes the container's size and never gives it one: Unovis draws 300px tall in an element with no height, which would stretch a container sized by `aspect-[1/0.35]` alone and keep one with `max-h-[180px]` from shrinking. ResponsiveContainer does the same with a wrapper of no size. `h-full` keeps the drawing at the container's height when a class sets the container to `block`, as shadcn's `md:block` does."
+      },
+      {
+        "part": "ChartTooltipContent",
+        "shadcn": [
+          "font-medium"
+        ],
+        "t0": [],
+        "reason": "shadcn writes the label element twice, once with `labelFormatter` and once without. t0 writes it once, with one class member for both."
+      },
+      {
+        "part": "ChartLegendContent",
+        "shadcn": [],
+        "t0": [
+          "order-first"
+        ],
+        "reason": "Recharts' Legend places its content above the drawing for `verticalAlign=\"top\"`. Here the content follows the drawing in the container, so the class moves it first."
+      }
+    ],
+    "checkbox": [
+      {
+        "part": "Checkbox",
+        "shadcn": [],
+        "t0": [
+          "duration-motion-effects",
+          "ease-motion-effects"
+        ],
+        "reason": "The color transition takes its duration and easing from the motion tokens, so `data-motion` and `--motion-speed` apply to it."
+      },
+      {
+        "part": "Checkbox",
+        "shadcn": [],
+        "t0": [
+          "data-indeterminate:border-primary",
+          "data-indeterminate:bg-primary",
+          "data-indeterminate:text-primary-foreground",
+          "dark:data-indeterminate:bg-primary"
+        ],
+        "reason": "ui-sdk has a mixed state. shadcn's file draws it as a check mark on an empty box, which reads as checked. t0-ui fills the box as it does when checked and draws a dash."
+      }
+    ],
+    "code-block": [
+      {
+        "part": "CodeBlockCopyButton",
+        "shadcn": [
+          "sr-only"
+        ],
+        "t0": [],
+        "reason": "shadcn renders a `sr-only` live region beside its Button. `t0CodeBlockCopyButton` is an attribute on the `<button>`, which cannot render an element beside itself, and the Platform section of ui-sdk's `docs/core.md` says a copy button calls `announce(\"Copied\")` from `@ui-sdk/core`, which writes to ui-sdk's shared live region. The spec checks that the region says Copied."
+      }
+    ],
+    "combobox": [
+      {
+        "part": "ComboboxTrigger",
+        "shadcn": [
+          "[&_svg:not([class*='size-'])]:size-4"
+        ],
+        "t0": [],
+        "reason": "House convention, in the section Rules for templates of guide.md: a trigger takes the look of a button from `variant` and `size`, and without `variant` it has no button styles. With a variant, ButtonStyle writes this token, or the smaller one of its size. Without one, the only icon the part draws is its chevron, which has `size-4`."
+      },
+      {
+        "part": "ComboboxInput",
+        "shadcn": [
+          "[&_svg:not([class*='size-'])]:size-4",
+          "data-pressed:bg-transparent",
+          "group-has-data-[slot=combobox-clear]/input-group:hidden",
+          "pointer-events-none",
+          "size-4",
+          "text-muted-foreground",
+          "w-auto"
+        ],
+        "t0": [],
+        "reason": "shadcn's `ComboboxInput` is one part that renders an `InputGroup`, the `input`, the trigger and the clear button. A directive on an `<input>` cannot render an element around it, so the port splits it in two: `t0ComboboxInput` on the `<input>` and `t0ComboboxInputGroup` on the element around it. These are the classes of the group (`w-auto`), of the trigger and of its chevron, and they sit on `t0ComboboxInputGroup`."
+      },
+      {
+        "part": "ComboboxInputGroup",
+        "shadcn": [],
+        "t0": [
+          "[&_svg:not([class*='size-'])]:size-4",
+          "data-pressed:bg-transparent",
+          "group-has-[[data-slot=combobox-clear]:not([hidden])]/input-group:hidden",
+          "pointer-events-none",
+          "size-4",
+          "text-muted-foreground",
+          "w-auto"
+        ],
+        "reason": "The other half of the row above: the group's `w-auto`, the trigger and the chevron of shadcn's `ComboboxInput`, token for token but one. shadcn hides the trigger while a clear button is in the page. ui-sdk's `uiComboboxClear` on an element keeps the button in the page with the `hidden` attribute while there is nothing to clear, which combobox.verify.spec.ts asserts, so the selector asks for a clear button that is not hidden."
+      },
+      {
+        "part": "ComboboxInputGroup",
+        "shadcn": [],
+        "t0": [
+          "pointer-events-none"
+        ],
+        "reason": "The icon of the clear button, which `t0ComboboxInputGroup` draws. shadcn writes it in `ComboboxClear`, a part its file does not export, so no local part stands in for it."
+      },
+      {
+        "part": "ComboboxInputGroup",
+        "shadcn": [],
+        "t0": [
+          "border",
+          "border-input",
+          "dark:bg-input/30",
+          "dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40",
+          "dark:has-disabled:bg-input/80",
+          "duration-motion-effects",
+          "ease-motion-effects",
+          "flex",
+          "group/input-group",
+          "h-8",
+          "has-[:is(input,textarea):focus-visible]:border-ring",
+          "has-[:is(input,textarea):focus-visible]:ring-3",
+          "has-[:is(input,textarea):focus-visible]:ring-ring/50",
+          "has-[>[data-align=block-end]]:[&>input]:pt-3",
+          "has-[>[data-align=block-end]]:flex-col",
+          "has-[>[data-align=block-end]]:h-auto",
+          "has-[>[data-align=block-start]]:[&>input]:pb-3",
+          "has-[>[data-align=block-start]]:flex-col",
+          "has-[>[data-align=block-start]]:h-auto",
+          "has-[>[data-align=inline-end]]:[&>input]:pe-1.5",
+          "has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
+          "has-[[data-slot][aria-invalid=true]]:border-destructive",
+          "has-[[data-slot][aria-invalid=true]]:ring-3",
+          "has-[[data-slot][aria-invalid=true]]:ring-destructive/20",
+          "has-disabled:bg-input/50",
+          "has-disabled:opacity-50",
+          "in-data-[slot=combobox-content]:focus-within:border-inherit",
+          "in-data-[slot=combobox-content]:focus-within:ring-0",
+          "items-center",
+          "min-w-0",
+          "outline-none",
+          "relative",
+          "rounded-lg",
+          "transition-colors",
+          "w-full"
+        ],
+        "reason": "shadcn's `ComboboxInput` renders the `InputGroup` part of input-group.tsx, so shadcn counts these classes there. `t0ComboboxInputGroup` is that element and hosts ui-sdk's InputGroup. It writes the class list of `t0InputGroup` itself, token for token, so that `w-auto` replaces `w-full` in one `cn()` call: the class binding of a host directive cannot be merged with. One token of `t0InputGroup` is left out, `has-[>textarea]:h-auto`: ui-sdk renders a hidden `textarea` with the form value as a child of the group, which combobox.verify.spec.ts asserts, so the token would always match and the group would lose its `h-8`."
+      },
+      {
+        "part": "ComboboxInput",
+        "shadcn": [],
+        "t0": [
+          "duration-motion-effects",
+          "ease-motion-effects"
+        ],
+        "reason": "House motion convention: durations and easings come from the motion tokens"
+      },
+      {
+        "part": "ComboboxChips",
+        "shadcn": [],
+        "t0": [
+          "duration-motion-effects",
+          "ease-motion-effects"
+        ],
+        "reason": "House motion convention: durations and easings come from the motion tokens"
+      },
+      {
+        "part": "ComboboxContent",
+        "shadcn": [],
+        "t0": [
+          "border-0",
+          "p-0"
+        ],
+        "reason": "ui-sdk shows the list as a browser popover, and the browser gives a popover a border and padding. ui-sdk's `styling-and-animation.md` says its layer takes them off Popover and Dialog content and leaves them on Combobox content. shadcn draws the edge with `ring-1` and pads the list, so both are set to 0."
+      },
+      {
+        "part": "ComboboxContent",
+        "shadcn": [
+          "relative"
+        ],
+        "t0": [
+          "fixed"
+        ],
+        "reason": "The browser shows a popover in the top layer, where `relative` computes to `absolute`. ui-sdk shows the list first and writes `position: fixed` on it when it places it, so until then the list sat at the top of the document. With the input inside the list, the browser focuses it while the list is there and scrolls the page to the top: measured in Chromium, from 757 to 0, which verification/layout/combobox.test.ts asserts. `fixed` keeps the unplaced list in the viewport, is what ui-sdk writes once it has placed it, and holds the same absolutely positioned children."
+      },
+      {
+        "part": "ComboboxContent",
+        "shadcn": [],
+        "t0": [
+          "[--list-height:var(--available-height)]"
+        ],
+        "reason": "ui-sdk registers `--available-height` as a custom property that does not inherit, so the list inside the content cannot read it. The Styling section of ui-sdk's combobox.md says to copy it to a custom property on the content and to read that one in the scroller."
+      },
+      {
+        "part": "ComboboxList",
+        "shadcn": [
+          "max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))]"
+        ],
+        "t0": [
+          "max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--list-height)---spacing(9)))]"
+        ],
+        "reason": "The same variable under the name the content copies it to, as the row above says. Read on the list, `--available-height` has no value, which drops the whole `max-height`."
+      },
+      {
+        "part": "ComboboxEmpty",
+        "shadcn": [
+          "group-data-empty/combobox-content:flex"
+        ],
+        "t0": [
+          "data-empty:flex"
+        ],
+        "reason": "ui-sdk sets `data-empty` on the ComboboxEmpty part itself while no option matches, and never on the content. combobox.spec.ts shows both. shadcn's selector reads it from the content, where it would never match."
+      }
+    ],
+    "command": [
+      {
+        "part": "CommandDialog",
+        "shadcn": [],
+        "t0": [
+          "contents"
+        ],
+        "reason": "The structure differs. shadcn's `CommandDialog` is a function that renders `Dialog` and `DialogContent` and no element of its own. An Angular component needs a host element, which stays in the page while the dialog shows in the top layer, so the host takes no box."
+      },
+      {
+        "part": "CommandEmpty",
+        "shadcn": [
+          "py-6"
+        ],
+        "t0": [
+          "data-empty:py-6"
+        ],
+        "reason": "ui-sdk keeps the element in the page as a live region and fills it only while no command matches, when it sets `data-empty`. With shadcn's class the empty element would hold 3rem of padding above every list. command.spec.ts shows the element with no text and no `data-empty` while a command matches, and ui-sdk's own web.css pads the part only when it is not empty."
+      }
+    ],
+    "context-menu": [
+      {
+        "part": "ContextMenuItem",
+        "shadcn": [
+          "data-[variant=destructive]:focus:text-destructive"
+        ],
+        "t0": [
+          "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+        ],
+        "reason": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/context-menu.ts` puts shadcn's class back and must fail. dropdown-menu makes the same change."
+      },
+      {
+        "part": [
+          "ContextMenuContent",
+          "ContextMenuSubContent"
+        ],
+        "shadcn": [],
+        "t0": [
+          "border-0"
+        ],
+        "reason": "ui-sdk shows the menu as a browser popover, and the browser gives a popover a border. ui-sdk's `styling-and-animation.md` says its layer takes that border off Popover and Dialog content and leaves it on Menu content. shadcn draws the edge with `ring-1`, so the border is set to 0. dropdown-menu does the same."
+      }
+    ],
+    "dialog": [
+      {
+        "part": "DialogOverlay",
+        "shadcn": [
+          "motion-fade",
+          "motion-presence"
+        ],
+        "t0": [
+          "motion-effects",
+          "data-starting-style:opacity-0",
+          "data-ending-style:opacity-0"
+        ],
+        "reason": "The motion foundation fades the backdrop with a transition between the states ui-sdk sets. tw-animate-css is not installed."
+      },
+      {
+        "part": [
+          "DialogOverlay",
+          "DialogContent"
+        ],
+        "shadcn": [
+          "data-closed:fill-mode-forwards"
+        ],
+        "t0": [],
+        "reason": "It holds the last frame of a keyframe animation. The motion utilities use transitions, which have no fill mode."
+      }
+    ],
+    "drawer": [
+      {
+        "part": "DrawerContent",
+        "shadcn": [
+          "duration-300",
+          "ease-[cubic-bezier(0.45,1.005,0,1.005)]"
+        ],
+        "t0": [
+          "duration-motion-slow",
+          "ease-motion-decelerate"
+        ],
+        "reason": "A component writes no duration or easing of its own. The motion tokens give the same 300 milliseconds and a decelerating curve, and they follow `--motion-speed` and the motion level."
+      },
+      {
+        "part": "DrawerContent",
+        "shadcn": [
+          "group-data-nested-open/drawer-popup:opacity-0"
+        ],
+        "t0": [
+          "[[data-nested-open]>&]:opacity-0"
+        ],
+        "reason": "ui-sdk renders a nested drawer inside its parent's popup, so a group variant also matches the parent from inside the nested drawer and fades the nested drawer's own content to nothing. The fade names the wrapper's own popup, its parent element, instead: the parent's content still fades and the nested drawer's stays visible."
+      }
+    ],
+    "dropdown-menu": [
+      {
+        "part": [
+          "DropdownMenuContent",
+          "DropdownMenuSubContent"
+        ],
+        "shadcn": [],
+        "t0": [
+          "border-0"
+        ],
+        "reason": "ui-sdk shows the menu as a browser popover, and the browser gives a popover a border. ui-sdk's `styling-and-animation.md` says its layer takes that border off Popover and Dialog content and leaves it on Menu content. shadcn draws the edge with `ring-1`, so the border is set to 0."
+      },
+      {
+        "part": "DropdownMenuItem",
+        "shadcn": [
+          "data-[variant=destructive]:focus:text-destructive"
+        ],
+        "t0": [
+          "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+        ],
+        "reason": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/dropdown-menu.ts` puts shadcn's class back and must fail."
+      }
+    ],
+    "empty": [
+      {
+        "part": "EmptyDescription",
+        "shadcn": [
+          "[&>a:hover]:text-primary"
+        ],
+        "t0": [
+          "[&>a:hover]:text-foreground"
+        ],
+        "reason": "A link in `--primary` on the page is below 4.5:1 in some palettes, 1.54:1 at worst. `t0FieldDescription` makes the same change."
+      }
+    ],
+    "field": [
+      {
+        "part": "fieldVariants",
+        "variant": "base",
+        "shadcn": [
+          "data-[invalid=true]:text-destructive"
+        ],
+        "t0": [
+          "data-invalid:text-destructive"
+        ],
+        "reason": "House convention: ui-sdk marks an invalid Field with a bare data-invalid, so shadcn's selector would never match"
+      },
+      {
+        "part": [
+          "FieldLabel",
+          "FieldTitle"
+        ],
+        "shadcn": [
+          "group-data-[disabled=true]/field:opacity-50"
+        ],
+        "t0": [
+          "group-data-disabled/field:opacity-50"
+        ],
+        "reason": "House convention: ui-sdk marks a disabled Field with a bare data-disabled. On FieldLabel and FieldTitle"
+      },
+      {
+        "part": "FieldLabel",
+        "shadcn": [],
+        "t0": [
+          "group-data-disabled/field:pointer-events-none"
+        ],
+        "reason": "FieldLabel carries the classes of shadcn's Label, which it wraps there. The Field's group is named group/field and its mark is a bare data-disabled, as in t0Label"
+      },
+      {
+        "part": "FieldLabel",
+        "shadcn": [],
+        "t0": [
+          "items-center",
+          "select-none",
+          "peer-disabled:cursor-not-allowed",
+          "text-sm",
+          "font-medium",
+          "peer-disabled:opacity-50"
+        ],
+        "reason": "shadcn's FieldLabel renders its Label component, so its `<label>` carries these six classes of label.tsx as well. K6 reads the classes field.tsx writes. An element takes one t0 part, so t0FieldLabel sits on the `<label>` itself and writes them. Label's `leading-none` is not one of them: FieldLabel passes its `leading-snug` to Label as className, tailwind-merge takes `leading-none` out, and the built label draws a 19.25px line. scripts/class-override.ts checks that t0FieldLabel resolves as the built class list does."
+      },
+      {
+        "part": "FieldLabel",
+        "shadcn": [],
+        "t0": [
+          "group-data-invalid/field:has-data-checked:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+        ],
+        "reason": "K1: a checked choice card in an invalid Field draws its label in text-destructive on the tint has-data-checked:bg-primary/5, which measures 4.31:1 at worst (neutral/base, light) and is below 4.5:1 in 112 of 126 palettes. Mixing 20% of --foreground in reaches 4.5:1."
+      },
+      {
+        "part": "FieldTitle",
+        "shadcn": [
+          "leading-snug"
+        ],
+        "t0": [],
+        "reason": "The `cn-field-title` rule writes `leading-snug` before `text-sm`. shadcn's build writes the rule into the class list, and tailwind-merge takes a line height out for a font size that comes after it. So the built FieldTitle, in ui.shadcn.com/r/styles/ui-sdk-nova/field.json, has `text-sm` and no leading class, and draws a 20px line. t0 follows the built output, not the order of the rules in the style. scripts/class-override.ts checks it."
+      },
+      {
+        "part": "FieldError",
+        "shadcn": [
+          "ms-4",
+          "flex",
+          "list-disc",
+          "flex-col",
+          "gap-1"
+        ],
+        "t0": [],
+        "reason": "The five classes are on the `<ul>` that shadcn's FieldError builds from its `errors` prop. ui-sdk's FieldError takes its message as content and `match` says when it shows, so t0FieldError has no `errors` input and renders no list. For content, shadcn's element draws what this one draws. The guide gives the `<ul>` to write for several messages."
+      },
+      {
+        "part": "FieldDescription",
+        "shadcn": [
+          "[&>a:hover]:text-primary"
+        ],
+        "t0": [
+          "[&>a:hover]:text-foreground"
+        ],
+        "reason": "K1: a link in --primary on the page falls to 1.54:1 in some palettes"
+      },
+      {
+        "part": "FieldError",
+        "shadcn": [],
+        "t0": [
+          "group-has-data-checked/field-label:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+        ],
+        "reason": "K1: on the tint has-data-checked:bg-primary/5, text-destructive and text-muted-foreground fall to 4.31:1, so inside a checked card they mix 20% of --foreground in"
+      },
+      {
+        "part": "FieldGroup",
+        "shadcn": [
+          "data-[slot=checkbox-group]:gap-3"
+        ],
+        "t0": [],
+        "reason": "The ui-sdk FieldGroup always writes data-slot=\"field-group\" on its element, over one an app sets, so the class could never match. FieldSet keeps has-[>[data-slot=checkbox-group]]:gap-3"
+      },
+      {
+        "part": "fieldVariants",
+        "variant": "base",
+        "shadcn": [],
+        "t0": [
+          "group-has-data-checked/field-label:data-invalid:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+        ],
+        "reason": "K1: on the tint has-data-checked:bg-primary/5, text-destructive and text-muted-foreground fall to 4.31:1, so inside a checked card they mix 20% of --foreground in"
+      },
+      {
+        "part": "FieldDescription",
+        "shadcn": [],
+        "t0": [
+          "group-has-data-checked/field-label:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+        ],
+        "reason": "K1: on the tint has-data-checked:bg-primary/5, text-destructive and text-muted-foreground fall to 4.31:1, so inside a checked card they mix 20% of --foreground in"
+      }
+    ],
+    "input": [
+      {
+        "part": "Input",
+        "shadcn": [],
+        "t0": [
+          "duration-motion-effects",
+          "ease-motion-effects"
+        ],
+        "reason": "House motion convention: durations and easings come from the motion tokens"
+      }
+    ],
+    "input-group": [
+      {
+        "part": "inputGroupAddonVariants",
+        "variant": "base",
+        "shadcn": [
+          "group-data-[disabled=true]/input-group:opacity-50"
+        ],
+        "t0": [
+          "group-data-disabled/input-group:opacity-50"
+        ],
+        "reason": "ui-sdk sets `data-disabled` with no value on the group while its field is disabled. shadcn's examples write `data-disabled=\"true\"` on the group by hand"
+      },
+      {
+        "part": "InputGroup",
+        "shadcn": [],
+        "t0": [
+          "duration-motion-effects",
+          "ease-motion-effects"
+        ],
+        "reason": "House motion convention: durations and easings come from the motion tokens"
+      },
+      {
+        "part": "InputGroup",
+        "shadcn": [
+          "has-[[data-slot=input-group-control]:focus-visible]:border-ring",
+          "has-[[data-slot=input-group-control]:focus-visible]:ring-3",
+          "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50"
+        ],
+        "t0": [
+          "has-[:is(input,textarea):focus-visible]:border-ring",
+          "has-[:is(input,textarea):focus-visible]:ring-3",
+          "has-[:is(input,textarea):focus-visible]:ring-ring/50"
+        ],
+        "reason": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part. ui-sdk's Input page styles the group's focus ring by element"
+      },
+      {
+        "part": "InputGroupInput",
+        "shadcn": [],
+        "t0": [
+          "aria-invalid:border-destructive",
+          "aria-invalid:ring-3",
+          "aria-invalid:ring-destructive/20",
+          "bg-transparent",
+          "border",
+          "border-input",
+          "dark:aria-invalid:border-destructive/50",
+          "dark:aria-invalid:ring-destructive/40",
+          "dark:bg-input/30",
+          "dark:disabled:bg-input/80",
+          "disabled:bg-input/50",
+          "disabled:cursor-not-allowed",
+          "disabled:opacity-50",
+          "disabled:pointer-events-none",
+          "duration-motion-effects",
+          "ease-motion-effects",
+          "file:bg-transparent",
+          "file:border-0",
+          "file:font-medium",
+          "file:h-6",
+          "file:inline-flex",
+          "file:text-foreground",
+          "file:text-sm",
+          "focus-visible:border-ring",
+          "focus-visible:ring-3",
+          "focus-visible:ring-ring/50",
+          "h-8",
+          "md:text-sm",
+          "min-w-0",
+          "outline-none",
+          "placeholder:text-muted-foreground",
+          "px-2.5",
+          "py-1",
+          "rounded-lg",
+          "text-base",
+          "transition-colors",
+          "w-full"
+        ],
+        "reason": "shadcn's part renders its `Input` component, which carries these classes in `input.tsx`. An Angular directive cannot render another one, so the part hosts the ui-sdk `Input` and writes `inputClasses` of `input` itself. The differences of those classes from shadcn's `Input` are rows of `input.meta.json`"
+      },
+      {
+        "part": "InputGroupTextarea",
+        "shadcn": [],
+        "t0": [
+          "aria-invalid:border-destructive",
+          "aria-invalid:ring-3",
+          "aria-invalid:ring-destructive/20",
+          "bg-transparent",
+          "border",
+          "border-input",
+          "dark:aria-invalid:border-destructive/50",
+          "dark:aria-invalid:ring-destructive/40",
+          "dark:bg-input/30",
+          "dark:disabled:bg-input/80",
+          "disabled:bg-input/50",
+          "disabled:cursor-not-allowed",
+          "disabled:opacity-50",
+          "duration-motion-effects",
+          "ease-motion-effects",
+          "field-sizing-content",
+          "flex",
+          "focus-visible:border-ring",
+          "focus-visible:ring-3",
+          "focus-visible:ring-ring/50",
+          "md:text-sm",
+          "min-h-16",
+          "outline-none",
+          "placeholder:text-muted-foreground",
+          "px-2.5",
+          "py-2",
+          "rounded-lg",
+          "text-base",
+          "transition-colors",
+          "w-full"
+        ],
+        "reason": "shadcn's part renders its `Textarea` component, which carries these classes in `textarea.tsx`. An Angular directive cannot render another one, so the part hosts the ui-sdk `Textarea` and writes `textareaClasses` of `textarea` itself. The differences of those classes from shadcn's `Textarea` are rows of `textarea.meta.json`"
+      }
+    ],
+    "input-otp": [
+      {
+        "part": "InputOTP",
+        "shadcn": [
+          "data-disabled:cursor-not-allowed",
+          "data-disabled:opacity-50"
+        ],
+        "t0": [
+          "has-data-disabled:cursor-not-allowed",
+          "has-data-disabled:opacity-50"
+        ],
+        "reason": "On the root. The ui-sdk root is a component, so it renders one element below the t0 part and sets data-disabled there. The t0 part draws the box, so it reads the state with a has- variant."
+      },
+      {
+        "part": "InputOTP",
+        "shadcn": [],
+        "t0": [
+          "relative",
+          "contents"
+        ],
+        "reason": "The Angular ui-sdk root is a component, so it renders one element below the t0 part, and shadcn's root is one element. The t0 part takes relative and the ui-sdk root inside it takes contents. The ui-sdk root would be a second box around the slots. With contents it draws none, and its input is placed against the t0 part. The K3 rule in `input-otp.verify.spec.ts` checks both elements."
+      },
+      {
+        "part": "InputOTPSlot",
+        "shadcn": [
+          "data-[active=true]:z-10",
+          "data-[active=true]:border-ring",
+          "data-[active=true]:ring-ring/50",
+          "data-[active=true]:aria-invalid:ring-destructive/20",
+          "data-[active=true]:aria-invalid:border-destructive",
+          "data-[active=true]:ring-3",
+          "dark:data-[active=true]:aria-invalid:ring-destructive/40"
+        ],
+        "t0": [
+          "data-active:z-10",
+          "data-active:border-ring",
+          "data-active:ring-ring/50",
+          "data-active:aria-invalid:ring-destructive/20",
+          "data-active:aria-invalid:border-destructive",
+          "data-active:ring-3",
+          "dark:data-active:aria-invalid:ring-destructive/40"
+        ],
+        "reason": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match."
+      },
+      {
+        "part": "InputOTPSlot",
+        "shadcn": [],
+        "t0": [
+          "duration-motion-effects",
+          "ease-motion-effects"
+        ],
+        "reason": "On the slot, beside transition-all. House motion convention: durations and easings come from the motion tokens."
+      },
+      {
+        "part": "InputOTPSlot",
+        "shadcn": [
+          "duration-1000"
+        ],
+        "t0": [],
+        "reason": "On the caret line. shadcn's `animate-caret-blink` comes from tw-animate-css 1.4.0, and compiled with this repo's Tailwind it is `animation: caret-blink 1.25s ease-out infinite`. `duration-1000` compiles to `--tw-duration: 1000ms` and `transition-duration: 1000ms`, and that animation reads neither. So shadcn's caret blinks every 1.25 seconds, and so does t0's while `--motion-speed` is 1. The motion convention refuses a literal duration."
+      }
+    ],
+    "item": [
+      {
+        "part": "itemVariants",
+        "variant": "base",
+        "shadcn": [
+          "duration-100"
+        ],
+        "t0": [
+          "duration-motion-effects",
+          "ease-motion-effects"
+        ],
+        "reason": "House motion convention: durations and easings come from the motion tokens"
+      },
+      {
+        "part": "ItemDescription",
+        "shadcn": [
+          "[&>a:hover]:text-primary"
+        ],
+        "t0": [
+          "[&>a:hover]:text-foreground"
+        ],
+        "reason": "K1: a link in `--primary` is below 4.5:1 in some palettes, 1.37:1 at worst on a hovered linked item. `t0EmptyDescription` and `t0FieldDescription` make the same change"
+      },
+      {
+        "part": "ItemSeparator",
+        "shadcn": [],
+        "t0": [
+          "shrink-0",
+          "bg-border",
+          "data-[orientation=horizontal]:h-px",
+          "data-[orientation=horizontal]:w-full",
+          "data-[orientation=vertical]:w-px",
+          "data-[orientation=vertical]:self-stretch"
+        ],
+        "reason": "shadcn's `ItemSeparator` renders its `Separator` component, which brings these classes. `t0ItemSeparator` hosts the ui-sdk `Separator` itself, so it writes the classes of `t0Separator` beside its own"
+      }
+    ],
+    "label": [
+      {
+        "part": "Label",
+        "shadcn": [
+          "group-data-[disabled=true]:pointer-events-none",
+          "group-data-[disabled=true]:opacity-50"
+        ],
+        "t0": [
+          "group-data-disabled/field:pointer-events-none",
+          "group-data-disabled/field:opacity-50"
+        ],
+        "reason": "House convention: ui-sdk marks a disabled Field with a bare data-disabled, and the Field's group is named group/field, so shadcn's selector would never match here"
+      },
+      {
+        "part": "Label",
+        "shadcn": [],
+        "t0": [
+          "has-data-disabled:cursor-not-allowed",
+          "has-data-disabled:opacity-50"
+        ],
+        "reason": "House convention: a t0 Label can wrap its control, which peer-disabled cannot see, so the label reads the data-disabled that ui-sdk sets on the control inside it"
+      }
+    ],
+    "menubar": [
+      {
+        "part": [
+          "MenubarContent",
+          "MenubarSubContent"
+        ],
+        "shadcn": [],
+        "t0": [
+          "border-0"
+        ],
+        "reason": "ui-sdk shows the menu as a browser popover, and the browser gives a popover a border. ui-sdk's `styling-and-animation.md` says its layer takes that border off Popover and Dialog content and leaves it on Menu content. shadcn draws the edge with `ring-1`, so the border is set to 0. dropdown-menu has the same row."
+      },
+      {
+        "part": "MenubarItem",
+        "shadcn": [
+          "data-[variant=destructive]:focus:text-destructive"
+        ],
+        "t0": [
+          "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+        ],
+        "reason": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/menubar.ts` puts shadcn's class back and must fail."
+      },
+      {
+        "part": "MenubarContent",
+        "shadcn": [],
+        "t0": [
+          "max-h-(--available-height)",
+          "origin-(--transform-origin)",
+          "outline-none",
+          "overflow-x-hidden",
+          "overflow-y-auto",
+          "w-(--anchor-width)",
+          "data-closed:overflow-hidden"
+        ],
+        "reason": "The structure differs. shadcn's `MenubarContent` renders its `DropdownMenuContent`, which writes these tokens in dropdown-menu.tsx, so shadcn's element carries them. The t0 part hosts ui-sdk's `MenuContent` itself, because an Angular part cannot render another part and merge the two class lists, so it writes them."
+      },
+      {
+        "part": "MenubarSubContent",
+        "shadcn": [],
+        "t0": [
+          "max-h-(--available-height)",
+          "origin-(--transform-origin)",
+          "outline-none",
+          "overflow-x-hidden",
+          "overflow-y-auto",
+          "w-auto",
+          "data-closed:overflow-hidden"
+        ],
+        "reason": "The structure differs. shadcn's `MenubarSubContent` renders its `DropdownMenuSubContent`, which writes these tokens in dropdown-menu.tsx. The t0 part hosts ui-sdk's `MenuContent` itself and writes them."
+      },
+      {
+        "part": "MenubarItem",
+        "shadcn": [],
+        "t0": [
+          "[&_svg]:pointer-events-none",
+          "[&_svg]:shrink-0",
+          "cursor-default",
+          "data-disabled:pointer-events-none",
+          "flex",
+          "group/dropdown-menu-item",
+          "items-center",
+          "outline-hidden",
+          "relative",
+          "select-none"
+        ],
+        "reason": "The structure differs. shadcn's `MenubarItem` renders its `DropdownMenuItem`, which writes these tokens in dropdown-menu.tsx. The t0 part hosts ui-sdk's `MenuItem` itself and writes them."
+      },
+      {
+        "part": "MenubarLabel",
+        "shadcn": [],
+        "t0": [
+          "text-muted-foreground"
+        ],
+        "reason": "The structure differs. shadcn's `MenubarLabel` renders its `DropdownMenuLabel`, whose `cn-dropdown-menu-label` sets this color. The t0 part hosts ui-sdk's `MenuGroupLabel` itself and writes it."
+      },
+      {
+        "part": "MenubarShortcut",
+        "shadcn": [],
+        "t0": [
+          "group-focus/dropdown-menu-item:text-accent-foreground"
+        ],
+        "reason": "The structure differs. shadcn's `MenubarShortcut` renders its `DropdownMenuShortcut`, whose `cn-dropdown-menu-shortcut` sets this color on a highlighted item. The t0 part hosts ui-sdk's `MenuShortcut` itself and writes it."
+      },
+      {
+        "part": "MenubarSubTrigger",
+        "shadcn": [],
+        "t0": [
+          "[&_svg]:pointer-events-none",
+          "[&_svg]:shrink-0",
+          "cursor-default",
+          "flex",
+          "items-center",
+          "ms-auto",
+          "not-data-[variant=destructive]:focus:**:text-accent-foreground",
+          "outline-hidden",
+          "select-none"
+        ],
+        "reason": "The structure differs. shadcn's `MenubarSubTrigger` renders its `DropdownMenuSubTrigger`, which writes these tokens and the chevron with `ml-auto` in dropdown-menu.tsx. The t0 part hosts ui-sdk's `MenuSubTrigger` itself and writes them."
+      }
+    ],
+    "message-scroller": [
+      {
+        "part": "MessageScrollerViewport",
+        "shadcn": [],
+        "t0": [
+          "flex",
+          "flex-col",
+          "min-h-full"
+        ],
+        "reason": "ui-sdk's scroll area measures a content element inside its viewport. The viewport renders that element, and these classes let the log inside it fill the viewport as it does in shadcn"
+      },
+      {
+        "part": "MessageScrollerContent",
+        "shadcn": [],
+        "t0": [
+          "grow"
+        ],
+        "reason": "The log sits in the flex column of ui-sdk's content element, so it grows to fill a viewport taller than its rows"
+      },
+      {
+        "part": "MessageScrollerButton",
+        "shadcn": [
+          "data-[active=false]:duration-400",
+          "data-[active=false]:ease-[cubic-bezier(0.7,0,0.84,0)]",
+          "data-[active=true]:ease-[cubic-bezier(0.23,1,0.32,1)]",
+          "duration-200"
+        ],
+        "t0": [
+          "data-[active=false]:duration-motion-slower",
+          "data-[active=false]:ease-motion-accelerate",
+          "data-[active=true]:ease-motion-decelerate",
+          "duration-motion-moderate"
+        ],
+        "reason": "House motion convention: durations and easings come from the motion tokens. The button comes in over 200ms as in shadcn, and leaves over 450ms, the nearest token to shadcn's 400ms. shadcn's `transition-[translate,scale,opacity]` is kept, so the three properties animate as they do there"
+      }
+    ],
+    "native-select": [
+      {
+        "part": "NativeSelect",
+        "shadcn": [
+          "group/native-select",
+          "relative",
+          "w-fit",
+          "has-[select:disabled]:opacity-50",
+          "pointer-events-none",
+          "absolute",
+          "select-none",
+          "top-1/2",
+          "end-2.5",
+          "size-4",
+          "-translate-y-1/2",
+          "text-muted-foreground"
+        ],
+        "t0": [],
+        "reason": "shadcn's `NativeSelect` is one part that renders the wrapper `div`, the `select` and the chevron. A directive on a `<select>` cannot render an element around it, so the port splits it in two: `t0NativeSelect` on the `<select>` and `t0NativeSelectWrapper` on the element around it. These are the classes of the wrapper and of the chevron, and they sit on `t0NativeSelectWrapper`."
+      },
+      {
+        "part": "NativeSelectWrapper",
+        "shadcn": [],
+        "t0": [
+          "group/native-select",
+          "relative",
+          "w-fit",
+          "has-[select:disabled]:opacity-50",
+          "pointer-events-none",
+          "absolute",
+          "select-none",
+          "top-1/2",
+          "end-2.5",
+          "size-4",
+          "-translate-y-1/2",
+          "text-muted-foreground"
+        ],
+        "reason": "The other half of the row above: the wrapper and the chevron of shadcn's `NativeSelect`, token for token."
+      },
+      {
+        "part": "NativeSelect",
+        "shadcn": [],
+        "t0": [
+          "duration-motion-effects",
+          "ease-motion-effects"
+        ],
+        "reason": "House motion convention: durations and easings come from the motion tokens"
+      }
+    ],
+    "navigation-menu": [
+      {
+        "part": "NavigationMenuContent",
+        "shadcn": [
+          "h-full",
+          "w-auto"
+        ],
+        "t0": [
+          "absolute",
+          "start-0",
+          "top-0",
+          "w-max"
+        ],
+        "reason": "On the content. ui-sdk measures the open content and writes its size to the viewport as `--viewport-width` and `--viewport-height`. With `h-full w-auto` the content takes the viewport's size back, so the measure never changes after the first panel and a larger panel is cut off. ui-sdk's guide places a content at the viewport's corner with a width of its own."
+      },
+      {
+        "part": "NavigationMenuIndicator",
+        "shadcn": [],
+        "t0": [
+          "absolute",
+          "left-(--active-item-left)",
+          "w-(--active-item-width)"
+        ],
+        "reason": "On the indicator. ui-sdk gives the indicator the box of the open trigger as `--active-item-*` variables and leaves the placing to CSS. shadcn's classes place nothing, so the indicator would sit after the list as a flex item and never move."
+      },
+      {
+        "part": "NavigationMenuContent",
+        "shadcn": [
+          "data-[motion^=from-]:fade-in",
+          "data-[motion^=to-]:fade-out",
+          "motion-slide"
+        ],
+        "t0": [
+          "data-[motion]:motion-fade",
+          "data-[motion]:motion-slide",
+          "data-[motion]:[--motion-slide-distance:13rem]",
+          "data-[motion$=end]:motion-slide-from-right!",
+          "data-[motion$=start]:motion-slide-from-left!"
+        ],
+        "reason": "On the content. The motion foundation draws the same fade and the same 13rem slide as a transition between the states ui-sdk sets. tw-animate-css is not installed. The `!` lets the direction win over the side that `motion-slide` reads from `data-side`."
+      },
+      {
+        "part": "NavigationMenuContent",
+        "shadcn": [
+          "motion-fade",
+          "motion-zoom"
+        ],
+        "t0": [
+          "group-data-[viewport=false]/navigation-menu:motion-fade",
+          "group-data-[viewport=false]/navigation-menu:motion-zoom"
+        ],
+        "reason": "On the content. The motion foundation draws the fade and the zoom. tw-animate-css is not installed."
+      },
+      {
+        "part": "NavigationMenuContent",
+        "shadcn": [
+          "ease-[cubic-bezier(0.22,1,0.36,1)]"
+        ],
+        "t0": [],
+        "reason": "On the content. `motion-presence` takes its duration and easing from the theme's motion tokens, and a component writes none of its own."
+      },
+      {
+        "part": "NavigationMenuPositioner",
+        "shadcn": [
+          "duration-[0.35s]",
+          "ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "data-ending-style:duration-150"
+        ],
+        "t0": [
+          "duration-motion-spatial",
+          "ease-motion-spatial",
+          "data-ending-style:duration-motion-exit"
+        ],
+        "reason": "On the popup, which is `t0NavigationMenuViewport` here. The guide says to write no duration or easing value in a component, so the three come from motion tokens, and `--motion-speed` and the motion level scale them. The viewport keeps shadcn's `transition-[opacity,transform,width,height,scale,translate]`, because `motion-presence` does not animate width and height."
+      },
+      {
+        "part": "NavigationMenuTrigger",
+        "shadcn": [
+          "duration-300"
+        ],
+        "t0": [
+          "duration-motion-slow"
+        ],
+        "reason": "On the trigger icon. The 300ms motion token, which `--motion-speed` scales."
+      },
+      {
+        "part": "NavigationMenuIndicator",
+        "shadcn": [
+          "data-[state=hidden]:fade-out",
+          "data-[state=visible]:fade-in",
+          "motion-presence"
+        ],
+        "t0": [
+          "motion-effects",
+          "opacity-0",
+          "data-visible:opacity-100"
+        ],
+        "reason": "On the indicator. The motion foundation fades the indicator with a transition. tw-animate-css is not installed, and ui-sdk marks a shown indicator with `data-visible`, not `data-state`."
+      },
+      {
+        "part": "NavigationMenuLink",
+        "shadcn": [
+          "data-active:bg-muted/50",
+          "data-active:hover:bg-muted",
+          "data-active:focus:bg-muted"
+        ],
+        "t0": [
+          "data-current:bg-muted/50",
+          "data-current:hover:bg-muted",
+          "data-current:focus:bg-muted"
+        ],
+        "reason": "On the link. ui-sdk marks the link of the current page with `data-current` and never sets `data-active`, so shadcn's look for the active link keys on the attribute that is there."
+      },
+      {
+        "part": "navigationMenuTriggerStyle",
+        "variant": "base",
+        "shadcn": [
+          "data-popup-open:bg-muted/50",
+          "data-popup-open:hover:bg-muted"
+        ],
+        "t0": [],
+        "reason": "On the trigger and its icon. ui-sdk marks a trigger whose panel is open with `data-open` and never sets `data-popup-open`. Keyed on `data-open`, these three repeat `data-open:bg-muted/50`, `data-open:hover:bg-muted` and `group-data-open/navigation-menu-trigger:rotate-180`, which shadcn writes too and this port keeps."
+      },
+      {
+        "part": "NavigationMenuTrigger",
+        "shadcn": [
+          "group-data-popup-open/navigation-menu-trigger:rotate-180"
+        ],
+        "t0": [],
+        "reason": "On the trigger and its icon. ui-sdk marks a trigger whose panel is open with `data-open` and never sets `data-popup-open`. Keyed on `data-open`, these three repeat `data-open:bg-muted/50`, `data-open:hover:bg-muted` and `group-data-open/navigation-menu-trigger:rotate-180`, which shadcn writes too and this port keeps."
+      }
+    ],
+    "popover": [
+      {
+        "part": "PopoverArrow",
+        "shadcn": [],
+        "t0": [
+          "bg-popover",
+          "border-foreground/10",
+          "data-[side=bottom]:-top-[5px]",
+          "data-[side=bottom]:border-l",
+          "data-[side=bottom]:border-t",
+          "data-[side=left]:-right-[5px]",
+          "data-[side=left]:border-r",
+          "data-[side=left]:border-t",
+          "data-[side=right]:-left-[5px]",
+          "data-[side=right]:border-b",
+          "data-[side=right]:border-l",
+          "data-[side=top]:-bottom-[5px]",
+          "data-[side=top]:border-b",
+          "data-[side=top]:border-r",
+          "rotate-45",
+          "rounded-[2px]",
+          "size-2.5"
+        ],
+        "reason": "shadcn's popover has no arrow. ui-sdk draws the arrow as a part of its own, `uiPopoverArrow`, which its popover page documents, and it ships no style for it. These classes give that part the popover's background and edge on the side it lands on."
+      }
+    ],
+    "questionnaire": [
+      {
+        "part": "QuestionnaireChoice",
+        "shadcn": [
+          "has-[>input:focus-visible]:border-ring",
+          "has-[>input:focus-visible]:ring-ring/50",
+          "has-[>input:focus-visible]:ring-3"
+        ],
+        "t0": [
+          "has-[>button:focus-visible]:border-ring",
+          "has-[>button:focus-visible]:ring-ring/50",
+          "has-[>button:focus-visible]:ring-3"
+        ],
+        "reason": "The control of a choice is a ui-sdk Radio or Checkbox, which is a `button`. Its native input is hidden and never takes focus, as questionnaire.spec.ts shows."
+      },
+      {
+        "part": [
+          "QuestionnaireChoice",
+          "QuestionnaireInput"
+        ],
+        "shadcn": [],
+        "t0": [
+          "duration-motion-effects",
+          "ease-motion-effects"
+        ],
+        "reason": "House motion convention in guide.md: a duration and an easing come from the motion tokens, so `data-motion` and `--motion-speed` apply."
+      },
+      {
+        "part": "QuestionnaireChoicesMultiple",
+        "shadcn": [],
+        "t0": [
+          "group/questionnaire-choices",
+          "grid",
+          "min-w-0",
+          "gap-2"
+        ],
+        "reason": "The container of an item with several answers, which shadcn draws with `QuestionnaireChoices` and `multiple` on the item. It writes the classes of `QuestionnaireChoices`."
+      }
+    ],
+    "scroll-area": [
+      {
+        "part": [
+          "ScrollBar",
+          "ScrollArea"
+        ],
+        "shadcn": [],
+        "t0": [
+          "duration-motion-effects",
+          "ease-motion-effects"
+        ],
+        "reason": "House motion convention: durations and easings come from the motion tokens"
+      }
+    ],
+    "select": [
+      {
+        "part": "SelectContent",
+        "shadcn": [],
+        "t0": [
+          "border-0",
+          "p-0"
+        ],
+        "reason": "ui-sdk shows the list as a browser popover, and the browser gives a popover a border and padding. ui-sdk's `styling-and-animation.md` says its layer takes them off Popover and Dialog content and leaves them on Select content. shadcn draws the edge with `ring-1` and pads the groups, so both are set to 0."
+      },
+      {
+        "part": "SelectContent",
+        "shadcn": [
+          "data-[align-trigger=true]:animate-none"
+        ],
+        "t0": [
+          "data-[align-trigger=true]:[--motion-duration:0s]",
+          "data-[align-trigger=true]:[--motion-exit-duration:0s]"
+        ],
+        "reason": "House motion convention, in the Motion section of guide.md. `motion-presence` draws enter and exit with a transition, which `animate-none` does not stop, and the guide says to change one element by setting a `--motion-` variable on it. Both durations are 0, so a list that opens over its trigger does not animate, as in shadcn."
+      }
+    ],
+    "sheet": [
+      {
+        "part": "SheetContent",
+        "shadcn": [
+          "duration-200",
+          "ease-in-out",
+          "data-starting-style:opacity-0",
+          "data-ending-style:opacity-0",
+          "data-[side=bottom]:data-ending-style:translate-y-[2.5rem]",
+          "data-[side=bottom]:data-starting-style:translate-y-[2.5rem]",
+          "data-[side=left]:data-ending-style:translate-x-[-2.5rem]",
+          "rtl:data-[side=left]:data-ending-style:-translate-x-[-2.5rem]",
+          "data-[side=left]:data-starting-style:translate-x-[-2.5rem]",
+          "rtl:data-[side=left]:data-starting-style:-translate-x-[-2.5rem]",
+          "data-[side=right]:data-ending-style:translate-x-[2.5rem]",
+          "rtl:data-[side=right]:data-ending-style:-translate-x-[2.5rem]",
+          "data-[side=right]:data-starting-style:translate-x-[2.5rem]",
+          "rtl:data-[side=right]:data-starting-style:-translate-x-[2.5rem]",
+          "data-[side=top]:data-ending-style:translate-y-[-2.5rem]",
+          "data-[side=top]:data-starting-style:translate-y-[-2.5rem]",
+          "transition"
+        ],
+        "t0": [
+          "motion-presence",
+          "motion-fade",
+          "motion-slide",
+          "[--motion-slide-distance:2.5rem]",
+          "data-[side=bottom]:motion-slide-from-bottom",
+          "data-[side=left]:motion-slide-from-left",
+          "data-[side=right]:motion-slide-from-right",
+          "data-[side=top]:motion-slide-from-top"
+        ],
+        "reason": "The motion foundation draws the fade and the slide from the sheet's edge, with shadcn's distance. A component writes no duration or easing of its own."
+      },
+      {
+        "part": "SheetOverlay",
+        "shadcn": [
+          "transition-opacity",
+          "duration-150"
+        ],
+        "t0": [
+          "motion-effects"
+        ],
+        "reason": "`motion-effects` sets the transition from the theme's motion tokens."
+      },
+      {
+        "part": [
+          "SheetOverlay",
+          "SheetContent"
+        ],
+        "shadcn": [
+          "z-50"
+        ],
+        "t0": [],
+        "reason": "ui-sdk opens both in the browser's top layer, which is above every `z-index`."
+      }
+    ],
+    "sidebar": [
+      {
+        "part": "Sidebar",
+        "shadcn": [
+          "duration-200",
+          "duration-200",
+          "ease-linear",
+          "ease-linear"
+        ],
+        "t0": [
+          "contents",
+          "duration-motion-moderate",
+          "duration-motion-moderate",
+          "ease-motion-linear",
+          "ease-motion-linear"
+        ],
+        "reason": "House motion convention: the gap and the container move with the motion tokens' duration and easing. `contents` is on the host while it holds the mobile sheet: Angular keeps the host element, where shadcn renders the sheet alone, and the host must not draw a box of its own."
+      },
+      {
+        "part": "SidebarRail",
+        "shadcn": [
+          "ease-linear"
+        ],
+        "t0": [
+          "ease-motion-linear"
+        ],
+        "reason": "House motion convention: the easing comes from the motion tokens."
+      },
+      {
+        "part": "SidebarGroupLabel",
+        "shadcn": [
+          "duration-200",
+          "ease-linear"
+        ],
+        "t0": [
+          "duration-motion-moderate",
+          "ease-motion-linear"
+        ],
+        "reason": "House motion convention: the label fades with the motion tokens' duration and easing."
+      },
+      {
+        "part": "SidebarSeparator",
+        "shadcn": [],
+        "t0": [
+          "bg-border",
+          "data-[orientation=horizontal]:h-px",
+          "data-[orientation=horizontal]:w-full",
+          "data-[orientation=vertical]:self-stretch",
+          "data-[orientation=vertical]:w-px",
+          "shrink-0"
+        ],
+        "reason": "shadcn renders its `Separator` component here and adds three classes. A part hosts one ui-sdk directive, so this part hosts ui-sdk's `Separator` and writes the tokens of `t0Separator` itself."
+      },
+      {
+        "part": "SidebarInput",
+        "shadcn": [],
+        "t0": [
+          "aria-invalid:border-destructive",
+          "aria-invalid:ring-3",
+          "aria-invalid:ring-destructive/20",
+          "bg-transparent",
+          "border",
+          "border-input",
+          "dark:aria-invalid:border-destructive/50",
+          "dark:aria-invalid:ring-destructive/40",
+          "dark:bg-input/30",
+          "dark:disabled:bg-input/80",
+          "disabled:bg-input/50",
+          "disabled:cursor-not-allowed",
+          "disabled:opacity-50",
+          "disabled:pointer-events-none",
+          "duration-motion-effects",
+          "ease-motion-effects",
+          "file:bg-transparent",
+          "file:border-0",
+          "file:font-medium",
+          "file:h-6",
+          "file:inline-flex",
+          "file:text-foreground",
+          "file:text-sm",
+          "focus-visible:border-ring",
+          "focus-visible:ring-3",
+          "focus-visible:ring-ring/50",
+          "h-8",
+          "md:text-sm",
+          "min-w-0",
+          "outline-none",
+          "placeholder:text-muted-foreground",
+          "px-2.5",
+          "py-1",
+          "rounded-lg",
+          "text-base",
+          "transition-colors",
+          "w-full"
+        ],
+        "reason": "shadcn's part renders its `Input` component, which carries these classes in `input.tsx`. An Angular directive cannot render another one, so the part hosts the ui-sdk `Input` and writes `inputClasses` of `input` itself. The differences of those classes from shadcn's `Input` are rows of `input.meta.json`"
+      }
+    ],
+    "slider": [
+      {
+        "part": "Slider",
+        "shadcn": [],
+        "t0": [
+          "duration-motion-effects",
+          "ease-motion-effects"
+        ],
+        "reason": "House motion convention: durations and easings come from the motion tokens."
+      },
+      {
+        "part": "Slider",
+        "shadcn": [],
+        "t0": [
+          "has-[:focus-visible]:ring-3"
+        ],
+        "reason": "Focus goes to the range input inside the thumb, never to the thumb itself, so shadcn's class alone draws no focus ring. The ui-sdk Slider page asks for `:has(:focus-visible)`. shadcn's class is kept beside it."
+      },
+      {
+        "part": "Slider",
+        "shadcn": [
+          "data-disabled:opacity-50"
+        ],
+        "t0": [],
+        "reason": "House convention: `data-disabled:` in place of `disabled:`. The thumb is a `div`, which `disabled:` never matches, so shadcn's thumb is faded only by the control's `data-disabled:opacity-50`. A second `opacity-50` on the thumb would fade it twice."
+      }
+    ],
+    "switch": [
+      {
+        "part": "Switch",
+        "shadcn": [
+          "transition-all"
+        ],
+        "t0": [
+          "transition-colors",
+          "duration-motion-effects",
+          "ease-motion-effects"
+        ],
+        "reason": "House motion convention: durations and easings come from the motion tokens, and only the colors of the track change."
+      },
+      {
+        "part": "Switch",
+        "shadcn": [],
+        "t0": [
+          "duration-motion-spatial",
+          "ease-motion-spatial"
+        ],
+        "reason": "House motion convention: the thumb moves, so it takes the spatial tokens."
+      },
+      {
+        "part": "Switch",
+        "shadcn": [
+          "data-[size=default]:h-[18.4px]",
+          "data-[size=default]:w-[32px]",
+          "data-[size=sm]:h-[14px]",
+          "data-[size=sm]:w-[24px]"
+        ],
+        "t0": [
+          "h-[18.4px]",
+          "w-8",
+          "h-3.5",
+          "w-6"
+        ],
+        "reason": "The same four lengths. A plain `h-*` or `w-*` class is one that tailwind-merge can replace, so a height or width passed with `class` wins, as the guide promises. A `data-[size=…]:` class would beat it."
+      }
+    ],
+    "table": [
+      {
+        "part": "Table",
+        "shadcn": [
+          "relative",
+          "w-full",
+          "overflow-x-auto"
+        ],
+        "t0": [],
+        "reason": "shadcn's Table renders a `<div data-slot=\"table-container\">` around its `<table>` and puts these three classes on it. A directive cannot add an element around its host, so the div is the part `t0TableContainer`, which carries them."
+      },
+      {
+        "part": "TableContainer",
+        "shadcn": [],
+        "t0": [
+          "relative",
+          "w-full",
+          "overflow-x-auto"
+        ],
+        "reason": "The three classes of the `<div data-slot=\"table-container\">` that shadcn's Table renders around its `<table>`. Here that div is a part of its own, because a directive cannot add an element around its host."
+      },
+      {
+        "part": "TableRow",
+        "shadcn": [],
+        "t0": [
+          "duration-motion-effects",
+          "ease-motion-effects"
+        ],
+        "reason": "House motion convention: durations and easings come from the motion tokens, so the fade of a row under the pointer follows --motion-speed"
+      }
+    ],
+    "tabs": [
+      {
+        "part": "tabsListVariants",
+        "variant": "base",
+        "shadcn": [],
+        "t0": [
+          "relative",
+          "isolate"
+        ],
+        "reason": "House motion convention: the list holds the `motion-indicator` element. The ui-sdk Tabs page says to put the indicator in a relative tab list, and `isolate` keeps its `-z-10` above the list's own background."
+      },
+      {
+        "part": "TabsTrigger",
+        "shadcn": [
+          "after:absolute",
+          "after:bg-foreground",
+          "after:opacity-0",
+          "after:transition-opacity",
+          "group-data-[orientation=horizontal]/tabs:after:inset-x-0",
+          "group-data-[orientation=horizontal]/tabs:after:bottom-[-5px]",
+          "group-data-[orientation=horizontal]/tabs:after:h-0.5",
+          "group-data-[orientation=vertical]/tabs:after:inset-y-0",
+          "group-data-[orientation=vertical]/tabs:after:-end-1",
+          "group-data-[orientation=vertical]/tabs:after:w-0.5",
+          "group-data-[variant=line]/tabs-list:data-[selected]:after:opacity-100"
+        ],
+        "t0": [],
+        "reason": "House motion convention: shadcn draws the line of the line variant as an `::after` of each tab. Here the `motion-indicator` element of the list draws it, with the same color, thickness and offsets, and slides from tab to tab."
+      },
+      {
+        "part": "TabsTrigger",
+        "shadcn": [
+          "data-[selected]:bg-background",
+          "dark:data-[selected]:border-input",
+          "dark:data-[selected]:bg-input/30",
+          "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
+        ],
+        "t0": [],
+        "reason": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it."
+      },
+      {
+        "part": "TabsTrigger",
+        "shadcn": [
+          "group-data-[variant=default]/tabs-list:data-active:shadow-sm",
+          "group-data-[variant=line]/tabs-list:data-active:shadow-none"
+        ],
+        "t0": [],
+        "reason": "ui-sdk's tab sets `data-selected` and never `data-active`, as the Data Attributes of its Tabs page list, so the two could never match. shadcn writes the same two declarations for `data-[selected]`: the indicator draws the first and the tab writes the second."
+      },
+      {
+        "part": "tabsIndicatorVariants",
+        "variant": "base",
+        "shadcn": [],
+        "t0": [
+          "-z-10",
+          "motion-indicator"
+        ],
+        "reason": "House motion convention: one `motion-indicator` element can slide from tab to tab, which a background on each tab cannot"
+      },
+      {
+        "part": "tabsIndicatorVariants",
+        "variant": "variant=default",
+        "shadcn": [],
+        "t0": [
+          "bg-background",
+          "dark:bg-input/30",
+          "dark:border",
+          "dark:border-input",
+          "rounded-md",
+          "shadow-sm"
+        ],
+        "reason": "House motion convention: one `motion-indicator` element can slide from tab to tab, which a background on each tab cannot"
+      },
+      {
+        "part": "tabsIndicatorVariants",
+        "variant": "variant=line",
+        "shadcn": [],
+        "t0": [
+          "bg-foreground",
+          "data-[orientation=horizontal]:[--motion-indicator-height:2px]",
+          "data-[orientation=horizontal]:[--motion-indicator-left:calc(var(--active-tab-left)+1px)]",
+          "data-[orientation=horizontal]:[--motion-indicator-top:calc(var(--active-tab-top)+var(--active-tab-height)+2px)]",
+          "data-[orientation=horizontal]:[--motion-indicator-width:calc(var(--active-tab-width)-2px)]",
+          "data-[orientation=vertical]:[--motion-indicator-height:calc(var(--active-tab-height)-2px)]",
+          "data-[orientation=vertical]:[--motion-indicator-left:calc(var(--active-tab-left)+var(--active-tab-width)+1px)]",
+          "data-[orientation=vertical]:[--motion-indicator-top:calc(var(--active-tab-top)+1px)]",
+          "data-[orientation=vertical]:[--motion-indicator-width:2px]"
+        ],
+        "reason": "House motion convention: one `motion-indicator` element can slide from tab to tab, which a line on each tab cannot. It is placed from ui-sdk's --active-tab-* box where shadcn draws the selected tab's ::after: inside the tab's 1px border, 5px below it in a horizontal list and 4px past its end in a vertical one. verification/layout/tabs.test.ts checks in Chromium that the two boxes match"
+      }
+    ],
+    "textarea": [
+      {
+        "part": "Textarea",
+        "shadcn": [],
+        "t0": [
+          "duration-motion-effects",
+          "ease-motion-effects"
+        ],
+        "reason": "House motion convention: durations and easings come from the motion tokens"
+      }
+    ],
+    "toast": [
+      {
+        "part": "ToastRegion",
+        "shadcn": [],
+        "t0": [
+          "contents"
+        ],
+        "reason": "ui-sdk's Angular `ToastRegion` is a component (`ɵcmp` in `node_modules/@ui-sdk/angular/dist/toast.d.ts`), which Angular cannot compose as a host directive. `t0ToastRegion` renders it one element below itself, and `contents` keeps that extra element out of the layout. The spec checks that the region's classes are on the element with `data-slot=\"toast-region\"`."
+      },
+      {
+        "part": "Toaster",
+        "shadcn": [],
+        "t0": [
+          "contents"
+        ],
+        "reason": "shadcn's `Toaster` is a fragment around `children` and the region. An Angular component has a host element, and `contents` keeps it out of the layout."
+      },
+      {
+        "part": "ToastContent",
+        "shadcn": [
+          "duration-250",
+          "ease-[cubic-bezier(0.22,1,0.36,1)]"
+        ],
+        "t0": [
+          "duration-motion-slow",
+          "ease-motion-decelerate"
+        ],
+        "reason": "The Motion section of guide.md: do not write a duration or an easing value in a component, use a token. The fade of the content then follows `--motion-speed` and `data-motion`."
+      }
+    ],
+    "toggle": [
+      {
+        "part": "toggleVariants",
+        "variant": "base",
+        "shadcn": [
+          "transition-all"
+        ],
+        "t0": [
+          "motion-press"
+        ],
+        "reason": "House motion convention: `motion-press` sets the transition from the motion tokens and scales the control while it is pressed."
+      },
+      {
+        "part": "toggleVariants",
+        "variant": "base",
+        "shadcn": [
+          "data-[state=on]:bg-muted"
+        ],
+        "t0": [
+          "data-pressed:bg-muted"
+        ],
+        "reason": "ui-sdk marks a pressed toggle with `data-pressed` and never sets `data-state`, so shadcn's class would match nothing. `aria-pressed:bg-muted` stays beside it, as in shadcn."
+      }
+    ],
+    "tooltip": [
+      {
+        "part": "TooltipContent",
+        "shadcn": [
+          "motion-fade",
+          "motion-presence"
+        ],
+        "t0": [
+          "motion-effects"
+        ],
+        "reason": "The motion foundation draws the fade, the zoom and the slide from the side the tooltip landed on, with the timing the theme sets. tw-animate-css is not installed."
+      }
+    ],
+    "trace": [
+      {
+        "part": "TraceCollapsibleContent",
+        "shadcn": [
+          "data-ending-style:h-0",
+          "data-starting-style:h-0",
+          "duration-200",
+          "h-(--collapsible-panel-height)",
+          "transition-[height]"
+        ],
+        "t0": [
+          "motion-collapse"
+        ],
+        "reason": "House motion convention, as accordion records it: `motion-collapse` animates the height from the same ui-sdk variable, with the duration and easing of the motion tokens, and a component writes no duration of its own."
+      },
+      {
+        "part": "TraceDescription",
+        "shadcn": [
+          "text-muted-foreground/70"
+        ],
+        "t0": [
+          "text-muted-foreground"
+        ],
+        "reason": "K1: `--muted-foreground` at 70% on the page is 2.77:1 at worst in light mode and 3.95:1 in dark mode, below 4.5:1 in all 126 built-in palettes. The full color is 4.91:1 at worst."
+      },
+      {
+        "part": "TraceTitle",
+        "shadcn": [
+          "motion-reduce:shimmer-none"
+        ],
+        "t0": [],
+        "reason": "guide.md, Motion: do not handle reduced motion in a component, because motion.css does it once. The `motion-timing` convention refuses a `motion-reduce:` variant. The `shimmer` utility of motion.css stops its sweep under reduced motion by itself."
+      }
+    ]
+  }
+}

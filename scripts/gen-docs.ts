@@ -51,6 +51,8 @@
 // ships no highlighter. `::source` reads projects/registry/src/ui/<name>/<name>.ts, numbers its lines
 // and starts collapsed unless it has `expanded`. A fence that holds one `npm` or `npx` command also
 // carries the command of each package manager.
+import { ensureTrees } from './style-trees';
+import { UI_DIR } from '../verification/ui-dir';
 import { type Dirent, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -79,7 +81,8 @@ import { CARD_ICONS, KBD_OPEN, escapeHtml, headingAnchor, imageHtml } from '../p
 export const CONTENT_DIR = 'projects/docs/content';
 export const META_FILE = `${CONTENT_DIR}/meta.json`;
 export const GENERATED_DIR = 'projects/docs/src/app/docs/generated';
-export const REGISTRY_UI_DIR = 'projects/registry/src/ui';
+/** The components as the registry ships them, which `::source` quotes. */
+export const REGISTRY_UI_DIR = UI_DIR;
 
 export interface DocFile {
   /** Path from the content folder, with forward slashes, such as `installation/index.md`. */
@@ -845,7 +848,11 @@ async function main(): Promise<void> {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().catch((error: Error) => {
+  // `::source` quotes a component as the registry ships it, and `pnpm gen` runs this script before gen-style-trees.ts.
+  Promise.resolve()
+    .then(ensureTrees)
+    .then(main)
+    .catch((error: Error) => {
     console.error(error.message);
     process.exit(1);
   });

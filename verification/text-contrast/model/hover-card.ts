@@ -8,8 +8,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'HoverCardContent text at 50% opacity',
     file: FILE,
-    find: 'text-sm text-popover-foreground',
-    replace: 'text-sm text-popover-foreground/50',
+    find: 'text-popover-foreground',
+    replace: 'text-popover-foreground/50',
     expect: 'NEW',
   },
 ];

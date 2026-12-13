@@ -24,8 +24,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'AttachmentDescription text at 60% opacity',
     file: FILE,
-    find: 'truncate text-xs text-muted-foreground group-data-',
-    replace: 'truncate text-xs text-muted-foreground/60 group-data-',
+    find: 'text-muted-foreground',
+    replace: 'text-muted-foreground/60',
     expect: 'NEW',
   },
   {

@@ -13,6 +13,8 @@
 //
 // Exit 0: the pairs below 4.5:1 are exactly the recorded ones. Exit 1: they differ, or `--prove`
 // met a mutation the check did not catch. Exit 2: the check no longer describes the sources.
+import { ensureTrees } from '../../scripts/style-trees';
+import { UI_DIR as TREE_UI_DIR } from '../ui-dir';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -69,7 +71,7 @@ import {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
-const UI_DIR = join(REPO, 'projects/registry/src/ui');
+const UI_DIR = join(REPO, TREE_UI_DIR);
 const THEME_DIR = join(REPO, 'packages/theme/src');
 const MODES: readonly ThemeMode[] = ['light', 'dark'];
 /** WCAG AA for text. The check's own number: the engine's MIN_TEXT_CONTRAST is code under test. */
@@ -1395,7 +1397,7 @@ export function run(fragments: readonly Fragment[], options: RunOptions = {}): R
   } else if (!names.has(only) && !existsSync(join(UI_DIR, only))) {
     problems.push({
       owner: undefined,
-      text: `--only ${only}: there is no ${fragmentPath(only)} and no projects/registry/src/ui/${only}/.`,
+      text: `--only ${only}: there is no ${fragmentPath(only)} and no ${TREE_UI_DIR}/${only}/.`,
     });
   }
 
@@ -1786,7 +1788,10 @@ async function main(): Promise<number> {
 
 // A test imports run() and load(), and must not start the command.
 if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url))
-  main().then(
+  Promise.resolve()
+    .then(ensureTrees)
+    .then(main)
+    .then(
     (code) => process.exit(code),
     (error: Error) => {
       console.log(`\nOUT OF STEP: the check does not describe the code (1):\n  ${error.message}`);

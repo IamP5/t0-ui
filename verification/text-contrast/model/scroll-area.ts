@@ -12,8 +12,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the thumb loses its color, so the noText entry excuses nothing',
     file: FILE,
-    find: "'relative flex-1 rounded-full bg-border'",
-    replace: "'relative flex-1 rounded-full'",
+    find: 'rounded-full relative flex-1 bg-border',
+    replace: 'rounded-full relative flex-1',
     expect: 'OUT OF STEP',
   },
 ];

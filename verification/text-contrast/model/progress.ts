@@ -20,8 +20,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the ProgressValue draws its text in the muted color at 60% opacity',
     file: FILE,
-    find: 'text-sm text-muted-foreground tabular-nums',
-    replace: 'text-sm text-muted-foreground/60 tabular-nums',
+    find: 'text-muted-foreground',
+    replace: 'text-muted-foreground/60',
     expect: 'NEW',
   },
   {
@@ -34,8 +34,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the indicator loses its color, so its noText entry excuses nothing',
     file: FILE,
-    find: "'h-full bg-primary transition-all'",
-    replace: "'h-full transition-all'",
+    find: 'bg-primary h-full transition-all',
+    replace: 'transition-all h-full',
     expect: 'OUT OF STEP',
   },
 ];

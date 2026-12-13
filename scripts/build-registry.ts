@@ -7,11 +7,13 @@ import { fileURLToPath } from 'node:url';
 
 import { agentGuide, buildRegistry, generatedFiles, type SourceTree } from './registry-manifest';
 import { DEFAULT_REGISTRY_URL } from './registry-url';
+import { ensureTrees } from './style-trees';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_OUT = join(ROOT, 'projects/docs/public/r');
 
 export function buildStaticRegistry(url: string, out: string): void {
+  ensureTrees();
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
   const tree: SourceTree = { root: ROOT, url: url.replace(/\/+$/, ''), versions: pkg.dependencies };
   const registry = buildRegistry(tree);

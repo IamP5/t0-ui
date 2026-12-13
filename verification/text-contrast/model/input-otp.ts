@@ -18,8 +18,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the slot draws its character in the color of its dark surface',
     file: FILE,
-    find: 'border-input text-sm transition-all',
-    replace: 'border-input text-sm text-input transition-all',
+    find: 'transition-all',
+    replace: 'text-input transition-all',
     expect: 'NEW',
   },
   {

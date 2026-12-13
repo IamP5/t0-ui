@@ -19,8 +19,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: "the destructive Button takes shadcn's dark hover tint under its label",
     file: 'button/button.ts',
-    find: 'dark:hover:bg-destructive/25 ',
-    replace: 'dark:hover:bg-destructive/30 ',
+    find: 'dark:hover:bg-destructive/25',
+    replace: 'dark:hover:bg-destructive/30',
     expect: 'NEW',
   },
 ];

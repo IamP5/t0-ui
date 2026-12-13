@@ -42,8 +42,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the PaginationEllipsis names a text color that is not a theme token',
     file: FILE,
-    find: '"flex size-8 items-center',
-    replace: '"flex size-8 text-brand items-center',
+    find: 'items-center justify-center',
+    replace: 'text-brand items-center justify-center',
     expect: 'OUT OF STEP',
   },
 ];

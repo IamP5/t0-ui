@@ -18,22 +18,22 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'TraceLine text at 50% opacity',
     file: FILE,
-    find: 'gap-2 text-sm text-muted-foreground transition-colors',
-    replace: 'gap-2 text-sm text-muted-foreground/50 transition-colors',
+    find: 'text-muted-foreground transition-colors in-[a,button]:cursor-pointer',
+    replace: 'text-muted-foreground/50 transition-colors in-[a,button]:cursor-pointer',
     expect: 'NEW',
   },
   {
     name: 'the text in a TraceCollapsiblePanel turns the accent color',
     file: FILE,
-    find: 'leading-relaxed wrap-break-word text-muted-foreground',
-    replace: 'leading-relaxed wrap-break-word text-primary',
+    find: 'wrap-break-word text-muted-foreground',
+    replace: 'wrap-break-word text-primary',
     expect: 'NEW',
   },
   {
     name: 'a hovered TraceCollapsibleTrigger names a text color that is not a theme token',
     file: FILE,
-    find: 'outline-none hover:text-foreground focus-visible:ring-3',
-    replace: 'outline-none hover:text-brand focus-visible:ring-3',
+    find: 'hover:text-foreground',
+    replace: 'hover:text-brand',
     expect: 'OUT OF STEP',
   },
 ];

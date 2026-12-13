@@ -34,8 +34,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'CodeBlockFooter text at 60% opacity',
     file: FILE,
-    find: "'flex min-w-0 shrink-0 items-center gap-2 px-3 pb-3 text-muted-foreground ",
-    replace: "'flex min-w-0 shrink-0 items-center gap-2 px-3 pb-3 text-muted-foreground/60 ",
+    find: 'text-muted-foreground group-data-[size=sm]/code-block:px-2.5',
+    replace: 'text-muted-foreground/60 group-data-[size=sm]/code-block:px-2.5',
     expect: 'NEW',
   },
   {

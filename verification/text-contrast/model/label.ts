@@ -9,15 +9,15 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the Label draws its text in the muted color at 60% opacity',
     file: FILE,
-    find: 'leading-none font-medium select-none',
-    replace: 'leading-none font-medium text-muted-foreground/60 select-none',
+    find: 'select-none',
+    replace: 'text-muted-foreground/60 select-none',
     expect: 'NEW',
   },
   {
     name: 'the Label names a text color that is not a theme token',
     file: FILE,
-    find: 'leading-none font-medium select-none',
-    replace: 'leading-none font-medium text-brand select-none',
+    find: 'select-none',
+    replace: 'text-brand select-none',
     expect: 'OUT OF STEP',
   },
 ];

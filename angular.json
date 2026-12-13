@@ -89,7 +89,9 @@
           "options": {
             "tsConfig": "projects/registry/tsconfig.spec.json",
             "buildTarget": "docs:build:development",
-            "setupFiles": ["projects/registry/test-setup.ts"]
+            "setupFiles": ["projects/registry/test-setup.ts"],
+            "include": ["**/*.spec.ts", "../styles/ui-sdk-nova/ui/**/*.spec.ts"],
+            "exclude": ["ui/**"]
           }
         }
       }

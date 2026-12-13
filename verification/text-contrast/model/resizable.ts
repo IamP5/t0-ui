@@ -13,8 +13,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the grip loses its color, so the noText entry excuses nothing',
     file: FILE,
-    find: 'shrink-0 rounded-lg bg-border',
-    replace: 'shrink-0 rounded-lg',
+    find: 'bg-border h-6 w-1 rounded-lg',
+    replace: 'rounded-lg h-6 w-1',
     expect: 'OUT OF STEP',
   },
 ];

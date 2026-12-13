@@ -17,9 +17,11 @@ import { docsSheet, type Sheet } from '../verification/class-tokens/stylesheet';
 import { CONSUMERS, disk, originOracle, KINDS, MERGE, search, searchOrder } from './class-override';
 import { rewrite } from './codemod-override';
 import type { ShadcnPart } from './gen-shadcn-classes';
+import { UI_DIR } from '../verification/ui-dir';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const UI = 'projects/registry/src/ui';
+// The components as an app gets them, with each `cn-*` name written out: a conflict is between utilities.
+const UI = UI_DIR;
 const USAGE = 'projects/registry/src/blocks/preview/cards/usage-card.ts';
 
 let sheet: Sheet;
@@ -77,12 +79,12 @@ describe('the repo', () => {
 
 describe('a planted break', () => {
   it('a part that merges with cn(): the variant of its own class beats the consumer`s', () => {
-    const read = planted(`${UI}/item/item.ts`, (text) => text.replace(/override\(\s*('group\/item-group[^']*'),/, 'cn($1,'));
+    const read = planted(`${UI}/item/item.ts`, (text) => text.replace(/override\(\s*('[^']*group\/item-group[^']*'),/, 'cn($1,'));
     expect(kinds(open(read), USAGE, 'gap-0')).toEqual(['nested has-data-[size=sm]:gap-2.5', 'nested has-data-[size=xs]:gap-2']);
   }, 120_000);
 
   it('a part that merges with cn(): a font size of the consumer drops the line height of the part', () => {
-    const read = planted(`${UI}/card/card.ts`, (text) => text.replace(/override\(\s*('font-heading text-base leading-snug[^']*'),/, 'cn($1,'));
+    const read = planted(`${UI}/card/card.ts`, (text) => text.replace(/override\(\s*('text-base leading-snug[^']*font-heading'),/, 'cn($1,'));
     expect(kinds(open(read), 'projects/registry/src/blocks/preview-02/cards/claimable-balance.ts', 'text-5xl')).toEqual(['dropped leading-snug', 'nested group-data-[size=sm]/card:text-sm']);
   }, 120_000);
 
@@ -120,24 +122,26 @@ describe('a planted break', () => {
   }, 120_000);
 
   const FIELD = `${UI}/field/field.ts`;
+  /** The end of FieldLabel's class list, as the nova tree has it. */
+  const LABEL_END = "var(--foreground)_20%)] leading-snug'";
   const order = (read: Read) => searchOrder(read).map((entry) => `${entry.local} ${entry.how} ${entry.loser} ${entry.winner}`);
 
   // shadcn's FieldLabel passes `leading-snug` to its Label, whose rule has `leading-none`. The style writes Label's rule later, and the merge ends with FieldLabel's.
   it('a part that writes the token that tailwind-merge takes out of shadcn`s built class list', () => {
-    const alone = planted(FIELD, (text) => text.replace('text-sm leading-snug font-medium select-none', 'text-sm leading-none font-medium select-none'));
+    const alone = planted(FIELD, (text) => text.replace(LABEL_END, LABEL_END.replace('leading-snug', 'leading-none')));
     expect(order(alone)).toEqual(['FieldLabel alone leading-none leading-snug']);
-    const after = planted(FIELD, (text) => text.replace('text-sm leading-snug font-medium select-none', 'text-sm leading-snug leading-none font-medium select-none'));
+    const after = planted(FIELD, (text) => text.replace(LABEL_END, LABEL_END.replace('leading-snug', 'leading-snug leading-none')));
     expect(order(after)).toEqual(['FieldLabel after leading-none leading-snug', 'FieldLabel dropped leading-snug leading-none']);
   }, 120_000);
 
   // The `cn-field-title` rule writes `leading-snug text-sm`, so the built FieldTitle has no leading class.
   it('a part that keeps a line height that a font size takes out of shadcn`s built class list', () => {
-    const read = planted(FIELD, (text) => text.replace("'flex w-fit items-center gap-2 text-sm font-medium", "'flex w-fit items-center gap-2 text-sm leading-snug font-medium"));
+    const read = planted(FIELD, (text) => text.replace("'gap-2 text-sm font-medium group-data-disabled/field:opacity-50 flex w-fit items-center'", "'gap-2 text-sm leading-snug font-medium group-data-disabled/field:opacity-50 flex w-fit items-center'"));
     expect(order(read)).toEqual(['FieldTitle after leading-snug text-sm']);
   }, 120_000);
 
   it('a part whose own order takes out a token that shadcn`s built class list keeps', () => {
-    const read = planted(FIELD, (text) => text.replace('flex-col gap-0.5 leading-snug', 'flex-col gap-0.5 leading-snug text-sm'));
+    const read = planted(FIELD, (text) => text.replace("flex-1 flex-col leading-snug'", "flex-1 flex-col leading-snug text-sm'"));
     expect(order(read)).toEqual(['FieldContent dropped leading-snug text-sm']);
   }, 120_000);
 });

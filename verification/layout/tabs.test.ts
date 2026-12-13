@@ -1,6 +1,7 @@
 // The line variant's underline in Chromium. shadcn draws it as the selected tab's ::after; t0 draws
 // one indicator that slides from tab to tab, placed from the --active-tab-* box ui-sdk writes. jsdom
 // has no layout, so K3 and K4 cannot see where the indicator lands against shadcn's ::after.
+import { UI_DIR } from '../ui-dir';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -11,7 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { extractUnits } from '../class-tokens/extract';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const SOURCE = 'projects/registry/src/ui/tabs/tabs.ts';
+const SOURCE = `${UI_DIR}/tabs/tabs.ts`;
 const STYLES = 'projects/registry/src/styles';
 
 const units = extractUnits(SOURCE, (path) => {

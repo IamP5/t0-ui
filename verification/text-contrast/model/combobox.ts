@@ -87,8 +87,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the ComboboxChip label names a text color that is not a theme token',
     file: FILE,
-    find: 'whitespace-nowrap text-foreground ',
-    replace: 'whitespace-nowrap text-brand ',
+    find: 'text-foreground',
+    replace: 'text-brand',
     expect: 'OUT OF STEP',
   },
 ];

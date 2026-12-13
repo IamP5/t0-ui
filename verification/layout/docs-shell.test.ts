@@ -1,6 +1,7 @@
 // The property: an inset sidebar that a demo nests inside a docs page paints nothing on the docs shell around it.
 // The harm: the shell is the registry SidebarProvider, whose `has-data-[variant=inset]:bg-sidebar` matches any
 // inset sidebar below it, so /docs/components/sidebar turns the whole page bg-sidebar. jsdom computes no Tailwind.
+import { UI_DIR } from '../ui-dir';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,7 +18,7 @@ const SIDEBAR = 'rgb(1, 2, 3)';
 
 /** The classes SidebarProvider writes on its own, read from the source as K2 reads them. */
 function providerClasses(): string {
-  const unit = extractUnits('projects/registry/src/ui/sidebar/sidebar.ts', read).find((each) => each.name === 'SidebarProvider');
+  const unit = extractUnits(`${UI_DIR}/sidebar/sidebar.ts`, read).find((each) => each.name === 'SidebarProvider');
   const tokens = (unit?.segments[''] ?? []).filter((token) => token.where === 'SidebarProvider.classes');
   if (tokens.length === 0) throw new Error('SidebarProvider.classes has no classes.');
   return tokens.map((token) => token.token).join(' ');
