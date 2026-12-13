@@ -89,7 +89,7 @@ const CURRENCIES = [
               <label t0FieldLabel>Minimum Payout Amount</label>
               <span class="text-2xl font-semibold tabular-nums">{{ shownAmount() }}</span>
             </div>
-            <div t0Slider [(value)]="amount" [min]="50" [max]="10000" [step]="50"></div>
+            <div t0Slider [(value)]="amount" [min]="50" [max]="10000" [step]="50" thumbAlignment="edge"></div>
             <div class="flex items-center justify-between">
               <p t0FieldDescription>$50 (MIN)</p>
               <p t0FieldDescription>$10,000 (MAX)</p>
