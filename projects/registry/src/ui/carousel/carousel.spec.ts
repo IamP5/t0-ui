@@ -284,6 +284,38 @@ describe('Carousel', () => {
     expect(next()).not.toHaveClass('rounded-full');
   });
 
+  it('puts the gutter on the side away from the edge a slide snaps to, follows a new alignment, and lets a user gutter win', async () => {
+    const { rerender } = await render(
+      `<div t0Carousel aria-label="Featured" [align]="align" [orientation]="orientation">
+         <div t0CarouselViewport [contentClass]="rowClass">
+           <div t0CarouselItem [class]="slideClass">One</div>
+         </div>
+       </div>`,
+      { imports, componentProperties: { align: 'start', orientation: 'horizontal', rowClass: '', slideClass: '' } },
+    );
+    const row = () => viewport().firstElementChild;
+    const slide = () => screen.getByText('One');
+    expect(row()).toHaveClass('-me-4');
+    expect(slide()).toHaveClass('pe-4');
+    expect(viewport()).not.toHaveClass('-ms-4', 'ps-4');
+
+    await rerender({ componentProperties: { align: 'center' }, partialUpdate: true });
+    expect(row()).toHaveClass('-mx-2');
+    expect(row()).not.toHaveClass('-me-4');
+    expect(slide()).toHaveClass('px-2');
+
+    await rerender({ componentProperties: { align: 'end', orientation: 'vertical' }, partialUpdate: true });
+    expect(row()).toHaveClass('-mt-4', 'flex-col');
+    expect(slide()).toHaveClass('pt-4');
+    expect(slide()).not.toHaveClass('px-2');
+
+    await rerender({ componentProperties: { rowClass: '-mt-1', slideClass: 'pt-1' }, partialUpdate: true });
+    expect(row()).toHaveClass('-mt-1');
+    expect(row()).not.toHaveClass('-mt-4');
+    expect(slide()).toHaveClass('pt-1');
+    expect(slide()).not.toHaveClass('pt-4');
+  });
+
   it('lets an agent find it by name and page it', async () => {
     const change = vi.fn();
     await render(carousel('(pageChange)="change($event)"'), { imports, componentProperties: { change } });

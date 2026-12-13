@@ -100,25 +100,24 @@ describe('carousel variant demos', () => {
     expect(slide.classList).not.toContain('basis-full');
   });
 
-  it('narrows the gap of the spacing demo on the row, the viewport and each slide, in place of the default gap', async () => {
+  it('narrows the gap of the spacing demo on the row and each slide, on the end side, in place of the default gap', async () => {
     const { container } = await render(CarouselSpacingDemo);
-    const gap = 'group-data-[orientation=horizontal]/carousel:';
-    expect(rowOf(container).classList).toContain(`${gap}-ml-1`);
-    expect(rowOf(container).classList).not.toContain(`${gap}-ml-4`);
-    expect(viewportOf(container).classList).toContain(`${gap}-ml-1`);
-    expect(viewportOf(container).classList).toContain(`${gap}pl-1`);
-    expect(viewportOf(container).classList).not.toContain(`${gap}pl-4`);
-    expect(slidesOf(container)[0].classList).toContain(`${gap}pl-1`);
-    expect(slidesOf(container)[0].classList).not.toContain(`${gap}pl-4`);
+    expect(rowOf(container).classList).toContain('-me-1');
+    expect(rowOf(container).classList).not.toContain('-me-4');
+    expect(viewportOf(container).classList).not.toContain('-me-1');
+    expect(slidesOf(container)[0].classList).toContain('pe-1');
+    expect(slidesOf(container)[0].classList).not.toContain('pe-4');
   });
 
-  it('stacks the orientation demo vertically, two slides to a 270 px row, with the narrow gap', async () => {
+  it('stacks the orientation demo vertically, two slides to a 270 px row, with the narrow gap below each slide', async () => {
     const { container } = await render(CarouselOrientationDemo);
     expect(screen.getByRole('region', { name: 'Vertical slides' }).getAttribute('data-orientation')).toBe('vertical');
     expect(rowOf(container).classList).toContain('h-[270px]');
-    expect(rowOf(container).classList).toContain('group-data-[orientation=vertical]/carousel:-mt-1');
+    expect(rowOf(container).classList).toContain('-mb-1');
+    expect(rowOf(container).classList).not.toContain('-mb-4');
     expect(slidesOf(container)[0].classList).toContain('basis-1/2');
-    expect(slidesOf(container)[0].classList).toContain('group-data-[orientation=vertical]/carousel:pt-1');
+    expect(slidesOf(container)[0].classList).toContain('pb-1');
+    expect(slidesOf(container)[0].classList).not.toContain('pb-4');
   });
 
   describe('with layout', () => {

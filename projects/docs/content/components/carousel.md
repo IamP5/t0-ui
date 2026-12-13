@@ -115,29 +115,35 @@ To set the size of the items, you can use the `basis` utility class on the `t0Ca
 
 ## Spacing
 
-The gap between the items is a `pl-4` on each `t0CarouselItem` and a `-ml-4` on the row of slides. The viewport also starts one gap before the carousel, with `-ml-4 pl-4`, so that each slide comes to rest with its content on the carousel's edge. To change the gap, set all three: `contentClass` on `t0CarouselViewport` styles the row, `class` on it styles the viewport, and `class` on each item. Write each one behind `group-data-[orientation=horizontal]/carousel:`, the variant the part's own gap uses, because a plain `-ml-1` loses to it.
+The gap between the items is padding on each `t0CarouselItem` and a negative margin on the row of slides, on the side away from the edge a slide snaps to: `pe-4` and `-me-4` for `align="start"`, the default. To change the gap, set `contentClass` on `t0CarouselViewport`, which styles the row, and `class` on each item.
 
 ::preview name="carousel-spacing"
 
-```angular-html showLineNumbers {4-5,7-9}
+```angular-html showLineNumbers {2-5}
 <div t0Carousel aria-label="Featured">
-  <div
-    t0CarouselViewport
-    class="group-data-[orientation=horizontal]/carousel:-ml-1 group-data-[orientation=horizontal]/carousel:pl-1"
-    contentClass="group-data-[orientation=horizontal]/carousel:-ml-1"
-  >
-    <div t0CarouselItem class="group-data-[orientation=horizontal]/carousel:pl-1">...</div>
-    <div t0CarouselItem class="group-data-[orientation=horizontal]/carousel:pl-1">...</div>
-    <div t0CarouselItem class="group-data-[orientation=horizontal]/carousel:pl-1">...</div>
+  <div t0CarouselViewport contentClass="-me-1">
+    <div t0CarouselItem class="pe-1">...</div>
+    <div t0CarouselItem class="pe-1">...</div>
+    <div t0CarouselItem class="pe-1">...</div>
   </div>
 </div>
 ```
 
-A vertical carousel takes the same three as `pt-*` and `-mt-*` behind `group-data-[orientation=vertical]/carousel:`.
+```angular-html showLineNumbers {2-5}
+<div t0Carousel aria-label="Featured">
+  <div t0CarouselViewport contentClass="-me-2 md:-me-4">
+    <div t0CarouselItem class="pe-2 md:pe-4">...</div>
+    <div t0CarouselItem class="pe-2 md:pe-4">...</div>
+    <div t0CarouselItem class="pe-2 md:pe-4">...</div>
+  </div>
+</div>
+```
+
+The side follows `align`: `-mx-*` and `px-*` for `center`, and `-ms-*` and `ps-*` for `end`. A vertical carousel takes `-mb-*` and `pb-*`, `-my-*` and `py-*`, or `-mt-*` and `pt-*`.
 
 ## Orientation
 
-Use the `orientation` input to set the orientation of the carousel. A vertical carousel needs a height on its row of slides, such as `contentClass="h-[270px]"`, and pages with the up and down arrow keys.
+Use the `orientation` input to set the orientation of the carousel. A vertical carousel needs a height on its row of slides, such as `contentClass="h-[270px]"`, and pages with the up and down arrow keys. Its gap is below each slide for `align="start"`.
 
 ::preview name="carousel-orientation" previewClass="h-[32rem]"
 

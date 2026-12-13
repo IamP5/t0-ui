@@ -36,6 +36,18 @@
   {
    "part": "tabs TabsTab",
    "why": "The other half of `tabs tabsIndicatorVariants`: the tab writes the radius and the shadow of the indicator after it, behind `group-data-[variant=default]/tabs-list:[&~[data-slot=tabs-indicator]]:`."
+  },
+  {
+   "part": "carousel Carousel",
+   "why": "shadcn-ui/ui at c666d3c keys the carousel's gutter on orientation and `align`, and puts it on the side away from the edge a slide snaps to, because ui-sdk snaps each slide's own box, padding included. The root drops `flow-root`, which held the viewport's negative top margin of the start-side gutter, now gone."
+  },
+  {
+   "part": "carousel CarouselViewport",
+   "why": "shadcn-ui/ui at c666d3c keys the carousel's gutter on orientation and `align`, and puts it on the side away from the edge a slide snaps to, because ui-sdk snaps each slide's own box, padding included. The viewport no longer starts one gap early (`-ms-4 ps-4`, `-mt-4 pt-4` and `[clip-path:content-box]` are gone), and the row takes its half from the table: `-me-4`, `-mx-2` or `-ms-4`, or `-mb-4`, `-my-2` or `-mt-4` with `flex-col`."
+  },
+  {
+   "part": "carousel CarouselItem",
+   "why": "shadcn-ui/ui at c666d3c keys the carousel's gutter on orientation and `align`, and puts it on the side away from the edge a slide snaps to, because ui-sdk snaps each slide's own box, padding included. The slide takes its half from the table: `pe-4`, `px-2` or `ps-4`, or `pb-4`, `py-2` or `pt-4`, in place of `ps-4` and `pt-4` behind the orientation."
   }
  ],
  "components": {
@@ -1333,7 +1345,6 @@
     "": [
      "group/carousel",
      "relative",
-     "flow-root",
      "has-[[data-slot=carousel-viewport]:focus-visible]:ring-3",
      "has-[[data-slot=carousel-viewport]:focus-visible]:ring-ring/50"
     ]
@@ -1342,15 +1353,16 @@
     "": [
      "overflow-hidden",
      "outline-none",
-     "[clip-path:content-box]",
-     "group-data-[orientation=horizontal]/carousel:-ms-4",
-     "group-data-[orientation=horizontal]/carousel:ps-4",
-     "group-data-[orientation=vertical]/carousel:-mt-4",
-     "group-data-[orientation=vertical]/carousel:pt-4",
      "flex",
-     "group-data-[orientation=horizontal]/carousel:-ms-4",
-     "group-data-[orientation=vertical]/carousel:-mt-4",
-     "group-data-[orientation=vertical]/carousel:flex-col"
+     "-me-4",
+     "-mx-2",
+     "-ms-4",
+     "-mb-4",
+     "flex-col",
+     "-my-2",
+     "flex-col",
+     "-mt-4",
+     "flex-col"
     ]
    },
    "CarouselItem": {
@@ -1359,8 +1371,12 @@
      "shrink-0",
      "grow-0",
      "basis-full",
-     "group-data-[orientation=horizontal]/carousel:ps-4",
-     "group-data-[orientation=vertical]/carousel:pt-4"
+     "pe-4",
+     "px-2",
+     "ps-4",
+     "pb-4",
+     "py-2",
+     "pt-4"
     ]
    },
    "CarouselPrevious": {
