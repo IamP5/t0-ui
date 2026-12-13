@@ -21,10 +21,15 @@ interface Recorded {
 }
 const recorded = (style: StyleName): Recorded[] => {
   const dir = join(HERE, 'findings', style);
-  return existsSync(dir) ? readdirSync(dir).flatMap((file) => JSON.parse(readFileSync(join(dir, file), 'utf8')) as Recorded[]) : [];
+  return existsSync(dir)
+    ? readdirSync(dir).flatMap(
+        (file) => JSON.parse(readFileSync(join(dir, file), 'utf8')) as Recorded[],
+      )
+    : [];
 };
 /** A finding without its states and without what lies under its surface: the part, the text color and the surface. */
-const kind = (finding: Recorded) => `${finding.where.replace(/ \[.*$/, '')} | ${finding.text} | ${finding.on.split(' over ')[0]}`;
+const kind = (finding: Recorded) =>
+  `${finding.where.replace(/ \[.*$/, '')} | ${finding.text} | ${finding.on.split(' over ')[0]}`;
 
 describe('the recorded findings of a style', () => {
   // nova's record is the list of defects the project keeps on purpose: verify-text-contrast, "Findings
@@ -35,7 +40,10 @@ describe('the recorded findings of a style', () => {
     expect(known.size).toBeGreaterThan(20);
     for (const style of STYLES) {
       const own = [...new Set(recorded(style).map(kind))].filter((entry) => !known.has(entry));
-      expect(own, `${style} records a defect nova does not have. Fix it with a look patch, or record it in nova first`).toEqual([]);
+      expect(
+        own,
+        `${style} records a defect nova does not have. Fix it with a look patch, or record it in nova first`,
+      ).toEqual([]);
     }
   });
 
@@ -55,13 +63,21 @@ describe('a look that fails in one style', () => {
     async () => {
       const file = join(ROOT, treeUiDir('rhea'), 'input/input.ts');
       const text = readFileSync(file, 'utf8');
-      expect(text.split('bg-input/30').length, 'the look patch of rhea is in its tree, once').toBe(2);
+      expect(text.split('bg-input/30').length, 'the look patch of rhea is in its tree, once').toBe(
+        2,
+      );
       useStyle('rhea');
       const fragments = await load();
       expect(run(fragments, { only: 'input' }).outcome).toBe('PASS');
-      const broken = run(fragments, { only: 'input', read: (path) => (path === file ? text.replace('bg-input/30', 'bg-input/50') : readFileSync(path, 'utf8')) });
+      const broken = run(fragments, {
+        only: 'input',
+        read: (path) =>
+          path === file ? text.replace('bg-input/30', 'bg-input/50') : readFileSync(path, 'utf8'),
+      });
       expect(broken.outcome).toBe('FAIL');
-      expect(broken.found.map((finding) => `${finding.text} on ${finding.on.split(' over ')[0]}`)).toContain('placeholder:text-muted-foreground on bg-input/50');
+      expect(
+        broken.found.map((finding) => `${finding.text} on ${finding.on.split(' over ')[0]}`),
+      ).toContain('placeholder:text-muted-foreground on bg-input/50');
     },
     scaled(60_000),
   );
