@@ -10,6 +10,13 @@
 //
 // K6, class fidelity, runs for every folder that ports a shadcn name: verification/class-fidelity/check.ts.
 //
+// A component is written once, with `cn-*` names for its look, and ships in eight styles, each with
+// its own utilities for a name. K1 and K2 read utilities, so they run in every style, on the tree
+// `pnpm gen` writes for it, and each prints one line per style. K6, the conventions, K5 and the
+// registry build read the source, which is the same for every style. The specs run in the tree of
+// nova, the style the docs app draws: a tree differs from another in the class strings alone, which
+// scripts/style-trees.test.ts pins, and the class tokens a spec expects are nova's.
+//
 // T0_SHARED=1 skips the steps that compile other components' files (the demo render, K5 and the
 // registry dry build), for a worker whose neighbors are half done.
 //
@@ -17,6 +24,7 @@
 // longer describes the code (OUT OF STEP), which is not a defect of the component.
 import { SOURCE_UI_DIR, UI_DIR as TREE_UI_DIR } from '../verification/ui-dir';
 import { ensureTrees } from './style-trees';
+import { DOCS_STYLE, STYLES } from './styles';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -398,7 +406,8 @@ export function keptLines(out: string, keep: RegExp, block?: Block): string[] {
     else if (keep.test(line)) kept.push(line.trim());
   }
   if (under) kept.push(block!.note);
-  return kept;
+  // A check that runs in every style says what it covers once per style, in the same words.
+  return kept.filter((line, index) => kept.indexOf(line) === index);
 }
 
 /** The verdict of a check that prints its own and exits 0, 1 or 2: K1 and K2. */
@@ -409,16 +418,22 @@ export function checkVerdict(
   block?: Block,
 ): Omit<StepResult, 'name' | 'seconds'> {
   if (code !== 0) return { outcome: code === 1 ? 'FAIL' : 'OUT OF STEP', lines: tail(out) };
-  const proved = /PROVED (\d+)\/(\d+)/.exec(out);
-  if (needsProof && (!proved || proved[2] === '0'))
+  // A check that runs in every style proves each one, and prints one PROVED line per style.
+  const tried = [...out.matchAll(/PROVED (\d+)\/(\d+)/g)].reduce((sum, match) => sum + Number(match[2]), 0);
+  if (needsProof && tried === 0)
     return { outcome: 'FAIL', lines: [...tail(out, 5), 'No break was tried, so this rule kind has no fail proof for the component.'] };
   return { outcome: 'PASS', lines: keptLines(out, keep, block) };
 }
 
+/** Which styles a run checks, for the first lines of its output. */
+const IN_STYLES = `K1 and K2 run in every style: ${STYLES.join(', ')}. The specs run in ${DOCS_STYLE}, and the other rules read the source, which is one for every style.`;
+
 const check = (script: string, args: readonly string[], keep: RegExp, needsProof: boolean, block?: Block) =>
   checkVerdict(exec('tsx', [script, ...args]), keep, needsProof, block);
 
-export const K1_LINES = /^(text-contrast|UNCHANGED|PROVED|Every covered source)/;
+/** The styles K1 and K2 run in: every style the registry ships. Each check prints one verdict per style. */
+export const EVERY_STYLE = ['--style', 'all'] as const;
+export const K1_LINES = /^(text-contrast|UNCHANGED|PROVED|ALL STYLES|Every covered source)/;
 /**
  * A model whose sources changed since someone last read it against them. verify-text-contrast says
  * this line is about sync and does not change the exit code: the class strings and the palettes are
@@ -428,7 +443,7 @@ export const K1_STALE: Block = {
   heading: /^SOURCES CHANGED/,
   note: 'Not a failure: the colors above were read from the sources as they are now. Re-read each model listed against its sources, as the sync point of the verify-text-contrast skill says, then move its `confirmed` forward.',
 };
-const K2_LINES = /^\s*(PASS|Scope|Not covered|PROVED)/;
+const K2_LINES = /^\s*(PASS|Scope|Not covered|PROVED|ALL STYLES)/;
 /** K6 prints one RECORDED line for each failure its record lists, which `conclude` counts. */
 export const K6_LINES = /^\s*(PASS|RECORDED|NOT COMPARED|Scope|Not covered|PROVED)/;
 
@@ -546,18 +561,18 @@ async function verifyOne(asked: string, prove: boolean): Promise<number> {
   console.log(
     `verify ${folder}${folder === asked ? '' : ` (asked as ${asked})`}${prove ? ' --prove' : ''}: ` +
       (ported.length ? `the port of shadcn ${ported.join(', ')}` : 'not a shadcn name') +
-      `, rule kinds ${required.join(' ')}${shared ? ', T0_SHARED=1' : ''}\n`,
+      `, rule kinds ${required.join(' ')}${shared ? ', T0_SHARED=1' : ''}\n${IN_STYLES}\n`,
   );
   const results: StepResult[] = [];
   const only = ['--only', folder];
 
   if (required.includes('K1') || hasModel) {
-    results.push(await step('K1 text contrast', () => check(K1_CHECK, only, K1_LINES, false, K1_STALE)));
-    if (prove) results.push(await step('K1 fail proofs', () => check(K1_CHECK, ['--prove', ...only], K1_LINES, true)));
+    results.push(await step('K1 text contrast', () => check(K1_CHECK, [...only, ...EVERY_STYLE], K1_LINES, false, K1_STALE)));
+    if (prove) results.push(await step('K1 fail proofs', () => check(K1_CHECK, ['--prove', ...only, ...EVERY_STYLE], K1_LINES, true)));
   } else results.push(await skip('K1 text contrast', `the shadcn map asks ${folder} for ${required.join(', ')} only, and it has no model.`));
 
-  results.push(await step('K2 class tokens', () => check(K2_CHECK, only, K2_LINES, false)));
-  if (prove) results.push(await step('K2 fail proofs', () => check(K2_CHECK, ['--prove', ...only], K2_LINES, true)));
+  results.push(await step('K2 class tokens', () => check(K2_CHECK, [...only, ...EVERY_STYLE], K2_LINES, false)));
+  if (prove) results.push(await step('K2 fail proofs', () => check(K2_CHECK, ['--prove', ...only, ...EVERY_STYLE], K2_LINES, true)));
 
   // A component with no class token has nothing to break, so the check's own exit code is the proof.
   results.push(await step('K6 class fidelity', () => check(K6_CHECK, only, K6_LINES, false)));
@@ -696,13 +711,13 @@ async function verifyAll(prove: boolean, expectAll: boolean): Promise<number> {
   const locals = readLocals(ROOT);
   const shared = process.env['T0_SHARED'] === '1';
   const names = Object.keys(map.components);
-  console.log(`verify everything${prove ? ' --prove' : ''}${expectAll ? ' --expect-all' : ''}: ${locals.length} components under ${UI_DIR}, ${names.length} shadcn names\n`);
+  console.log(`verify everything${prove ? ' --prove' : ''}${expectAll ? ' --expect-all' : ''}: ${locals.length} components under ${UI_DIR}, ${names.length} shadcn names\n${IN_STYLES}\n`);
   const results: StepResult[] = [];
 
-  results.push(await step('K1 text contrast', () => check(K1_CHECK, [], K1_LINES, false, K1_STALE)));
-  if (prove) results.push(await step('K1 fail proofs', () => check(K1_CHECK, ['--prove'], K1_LINES, true)));
-  results.push(await step('K2 class tokens', () => check(K2_CHECK, [], K2_LINES, false)));
-  if (prove) results.push(await step('K2 fail proofs', () => check(K2_CHECK, ['--prove'], K2_LINES, true)));
+  results.push(await step('K1 text contrast', () => check(K1_CHECK, EVERY_STYLE, K1_LINES, false, K1_STALE)));
+  if (prove) results.push(await step('K1 fail proofs', () => check(K1_CHECK, ['--prove', ...EVERY_STYLE], K1_LINES, true)));
+  results.push(await step('K2 class tokens', () => check(K2_CHECK, EVERY_STYLE, K2_LINES, false)));
+  if (prove) results.push(await step('K2 fail proofs', () => check(K2_CHECK, ['--prove', ...EVERY_STYLE], K2_LINES, true)));
   results.push(await step('K6 class fidelity', () => check(K6_CHECK, [], K6_LINES, false)));
   if (prove) results.push(await step('K6 fail proofs', () => check(K6_CHECK, ['--prove'], K6_LINES, true)));
 
