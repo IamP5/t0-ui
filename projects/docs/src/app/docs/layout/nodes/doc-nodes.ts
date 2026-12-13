@@ -103,6 +103,7 @@ export class NodeList {
                   [direction]="node.direction"
                   [label]="node.label"
                   [previewClass]="node.previewClass ?? ''"
+                  [picture]="node.picture ?? null"
                   [styleName]="node.style ?? null"
                   [class]="node.block ? 'mt-6 mb-0 aspect-[4/2.5] w-full md:-mx-1' : node.caption === null ? '' : 'mb-8'"
                 >

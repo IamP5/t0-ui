@@ -60,6 +60,8 @@ export interface PreviewNode {
   readonly caption: string | null;
   /** Upstream's `type="block"`: a frame with a block's margins and no code, whose caption sits under it as on upstream's sidebar page. */
   readonly block: boolean;
+  /** A block's stored picture under `images/blocks/`, drawn in place of the block below `md` as upstream's block preview does. */
+  readonly picture?: string;
   /** What the frame's controls act on, in words no other preview of the page uses, such as `preview 2`. */
   readonly label: string;
 }

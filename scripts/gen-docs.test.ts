@@ -403,6 +403,15 @@ describe('the prose directives', () => {
     ]);
   });
 
+  it('reads the picture of a block ::preview, and refuses one on a preview that is no block', () => {
+    expect(nodesOf('::preview name="sidebar" type="block" picture="sidebar-demo"\n\n::preview name="card"\n')).toMatchObject([
+      { type: 'preview', name: 'sidebar', block: true, picture: 'sidebar-demo' },
+      { type: 'preview', name: 'card', block: false },
+    ]);
+    expect(nodesOf('::preview name="card"\n')[0]).not.toHaveProperty('picture');
+    expect(() => nodesOf('::preview name="card" picture="card"\n')).toThrow('takes picture only with type="block"');
+  });
+
   it('reads the caption of a ::preview, and gives a preview with none a null caption', () => {
     expect(nodesOf('::preview name="card-rtl" caption="A card component in RTL mode." hideCode\n\n::preview name="card"\n')).toMatchObject([
       { type: 'preview', name: 'card-rtl', hideCode: true, caption: 'A card component in RTL mode.' },
