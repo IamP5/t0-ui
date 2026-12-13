@@ -40,8 +40,9 @@ const NEW_YORK_V4_CARD = cn(
 );
 
 // Upstream's ChartDisplay with its ChartToolbar: the type of the chart, a copy button and the code view over the card.
-// Upstream draws the card in an iframe 460px tall. Here the card draws in the page, in a box at least that tall,
-// so a taller card grows its row and is not cut.
+// Upstream draws the card in an iframe 460px tall, which scrolls a taller card and keeps its row at that height:
+// at 1024 a radar card is 465px, or 481px when its title wraps. Here the card draws in the page, in a box of the
+// same height that scrolls the same way.
 // The registry card draws its outline as a ring outside its box, which the box's overflow-hidden cuts at full width.
 // Upstream's card in the iframe has a border inside its box, so the box gives its card that border in place of the ring.
 @Component({
@@ -142,7 +143,7 @@ export class ChartDisplay {
 
   protected readonly viewCode = VIEW_CODE;
   protected readonly frame = cn(
-    'relative z-10 min-h-[460px] overflow-hidden rounded-xl bg-background **:data-[slot=card]:has-[[data-slot=chart]]:border **:data-[slot=card]:has-[[data-slot=chart]]:shadow-none **:data-[slot=card]:has-[[data-slot=chart]]:ring-0',
+    'relative z-10 h-[460px] overflow-x-hidden overflow-y-auto rounded-xl bg-background **:data-[slot=card]:has-[[data-slot=chart]]:border **:data-[slot=card]:has-[[data-slot=chart]]:shadow-none **:data-[slot=card]:has-[[data-slot=chart]]:ring-0',
     NEW_YORK_V4_CARD,
   );
   protected readonly isMobile = injectIsMobile();
