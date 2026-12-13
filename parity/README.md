@@ -86,7 +86,7 @@ The claims that are less than full:
 | every docs route | `prose` | x, y, width | Angular wording, examples and API tables change the article's length and text. |
 | `home` | `cards` | x, width | Upstream draws the landing cards in the rhea style. The `landing-cards` mask takes them out of the viewport image. A spec of the landing page owns the card count and order, because a capture holds neither. |
 | `home` | `footer` | x, width, height, pixels | The footer's y is the length of the card grid above it, which is not claimed. |
-| `blocks` | `footer` | x, width, height, pixels at 1024 | Upstream's Open in v0 button, which is not ported, wraps the toolbar over login-03 at 1024, so the footer sits 8px higher. |
+| `blocks`, `blocks-sidebar`, `blocks-login`, `blocks-signup` | `footer` | x, width, height, pixels at 1024 | Upstream's Open in v0 button, which is not ported, wraps the toolbar over login-03 at 1024, so the footer sits 8px higher. |
 | `blocks` | viewport image | not claimed at 390 and 768 | Below `lg` upstream shows a stored picture of each block and the local page draws the block itself, scaled. |
 | `docs-component-attachment`, `-bubble`, `-code-block`, `-drawer`, `-marker`, `-message`, `-message-scroller`, `-trace` | `preview` | x, y, width | Upstream draws these eight demos in rhea, and bubble and message in theme-blue as well. |
 | the same eight | `code-chrome` | x, width, height, pixels | The strip's y is the height of the demo frame above it, which these pages do not claim. The operator took it out of the claim on 2026-12-08. |

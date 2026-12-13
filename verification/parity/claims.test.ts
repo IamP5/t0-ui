@@ -225,7 +225,7 @@ describe('the committed routes.json', () => {
   it('claims at 768, 1024 and 1920 what it claims at 1440', () => {
     const ofMainRoutes = (labels: readonly string[]) => labels.filter((label) => config.routes.some((route) => route.shots === 'main' && label.startsWith(`${route.id} `))).sort();
     for (const viewport of [768, 1920]) expect(partialAt(viewport).sort()).toEqual(ofMainRoutes(partialAt(1440)));
-    expect(partialAt(1024).sort()).toEqual([...ofMainRoutes(partialAt(1440)), 'blocks footer[x,width,height,pixels]'].sort());
+    expect(partialAt(1024).sort()).toEqual([...ofMainRoutes(partialAt(1440)), ...['blocks', 'blocks-login', 'blocks-sidebar', 'blocks-signup'].map((id) => `${id} footer[x,width,height,pixels]`)].sort());
   });
 
   it('leaves the viewport image unclaimed on the routes whose first screen is not ported, at 390 on the sidebar page, and on no other', () => {
@@ -241,7 +241,7 @@ describe('the committed routes.json', () => {
       ...Object.entries(route.claims ?? {}).flatMap(([name, claim]) => (claim.viewports ? [`${route.id} ${name} ${claim.viewports.join(',')}`] : [])),
       ...(route.viewportImage?.viewports ? [`${route.id} viewportImage ${route.viewportImage.viewports.join(',')}`] : []),
     ]);
-    expect(scoped.sort()).toEqual(['blocks footer 1024', 'blocks viewportImage 390,768', 'docs-component-chart preview 390', 'docs-component-sidebar viewportImage 390']);
+    expect(scoped.sort()).toEqual(['blocks footer 1024', 'blocks viewportImage 390,768', 'blocks-login footer 1024', 'blocks-sidebar footer 1024', 'blocks-signup footer 1024', 'docs-component-chart preview 390', 'docs-component-sidebar viewportImage 390']);
   });
 
   it('lists no code-chrome region on the direction page, where only upstream has a tabbed code block', () => {
