@@ -68,6 +68,14 @@
   {
    "part": "select SelectContent",
    "why": "shadcn-ui/ui writes `cn-menu-target cn-menu-translucent` on the popup of every menu, the hooks of the menu color of its theme builder. The part writes both now and the tree keeps them as classes, where the house table dropped them before. With the default menu color no rule names them, so the part draws as it did."
+  },
+  {
+   "part": "dropdown-menu MenuShortcut",
+   "why": "A look patch of style-patches.json: the shortcut of a highlighted destructive item takes text-popover-foreground, because with the bold menu accent shadcn's text-accent-foreground is 1.07:1 on the destructive tint."
+  },
+  {
+   "part": "context-menu ContextMenuShortcut",
+   "why": "A look patch of style-patches.json: the shortcut of a highlighted destructive item takes text-popover-foreground, because with the bold menu accent shadcn's text-accent-foreground is 1.07:1 on the destructive tint."
   }
  ],
  "components": {
@@ -2362,11 +2370,12 @@
    },
    "ContextMenuShortcut": {
     "": [
+     "text-muted-foreground",
+     "group-focus/context-menu-item:text-accent-foreground",
      "ms-auto",
      "text-xs",
      "tracking-widest",
-     "text-muted-foreground",
-     "group-focus/context-menu-item:text-accent-foreground"
+     "group-data-[variant=destructive]/context-menu-item:group-focus/context-menu-item:text-popover-foreground"
     ]
    },
    "ContextMenuSub": {
@@ -2795,11 +2804,12 @@
    },
    "MenuShortcut": {
     "": [
+     "text-muted-foreground",
+     "group-focus/dropdown-menu-item:text-accent-foreground",
      "ms-auto",
      "text-xs",
      "tracking-widest",
-     "text-muted-foreground",
-     "group-focus/dropdown-menu-item:text-accent-foreground"
+     "group-data-[variant=destructive]/dropdown-menu-item:group-focus/dropdown-menu-item:text-popover-foreground"
     ]
    },
    "MenuSub": {

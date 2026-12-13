@@ -35,7 +35,7 @@ const EXPLAINED: Readonly<Record<string, string>> = {
       "menubar MenubarItem: gained focus:bg-accent focus:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] data-[variant=destructive]:*:[svg]:text-destructive not-data-[variant=destructive]:focus:**:text-accent-foreground gap-1.5 rounded-md px-1.5 py-1 text-sm data-inset:ps-7 [&_svg:not([class*='size-'])]:size-4 data-disabled:opacity-50",
       'menubar MenubarLabel: gained px-1.5 py-1 text-xs font-medium data-inset:ps-7',
       'menubar MenubarSeparator: gained bg-border -mx-1 my-1 h-px',
-      'menubar MenubarShortcut: gained text-muted-foreground ms-auto text-xs tracking-widest',
+      'menubar MenubarShortcut: gained text-muted-foreground ms-auto text-xs tracking-widest group-data-[variant=destructive]/dropdown-menu-item:group-focus/dropdown-menu-item:text-popover-foreground group-data-[variant=destructive]/menubar-item:group-focus/menubar-item:text-popover-foreground',
       "menubar MenubarSubTrigger: gained focus:bg-accent focus:text-accent-foreground gap-1.5 rounded-md px-1.5 py-1 text-sm data-inset:ps-7 [&_svg:not([class*='size-'])]:size-4 data-open:bg-accent data-open:text-accent-foreground",
       'menubar MenubarSubContent: gained motion-presence x2 motion-fade x2 motion-zoom x2 motion-slide x2 ring-foreground/10 x2 bg-popover x2 text-popover-foreground x2 min-w-32 rounded-lg x2 p-1 x2 shadow-md ring-1 x2 cn-menu-target cn-menu-translucent min-w-[96px] shadow-lg',
     ].map((line) => [
@@ -59,6 +59,12 @@ const BESIDE: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   'dropdown-menu MenuSubContent': MENU_HOOKS,
   'menubar MenubarContent': MENU_HOOKS,
   'menubar MenubarSubContent': MENU_HOOKS,
+  'menubar MenubarShortcut': Object.fromEntries(
+    ['dropdown-menu-item', 'menubar-item'].map((item) => [
+      `group-data-[variant=destructive]/${item}:group-focus/${item}:text-popover-foreground`,
+      "A look patch of style-patches.json. With the bold menu accent shadcn's `text-accent-foreground` is 1.07:1 on the tint of a highlighted destructive item, so the shortcut takes the text of the menu there.",
+    ]),
+  ),
   'menubar MenubarItem': {
     'data-[variant=destructive]:*:[svg]:text-destructive':
       'The rule of `cn-dropdown-menu-item` colors the icon of a destructive item, and the rule of `cn-menubar-item` does the same with `!`. tailwind-merge keeps both, and the important one wins in the browser, as it did alone.',

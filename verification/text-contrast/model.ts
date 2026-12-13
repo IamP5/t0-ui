@@ -186,7 +186,7 @@ export const ENGINE_FILES = [
   'projects/registry/src/lib/utils.ts',
 ] as const;
 
-export const ENGINE_CONFIRMED: Confirmed = { fingerprint: '26c585eb4b62', commit: '0ad40d3' };
+export const ENGINE_CONFIRMED: Confirmed = { fingerprint: 'c21a9005b43a', commit: 'c6592a4' };
 
 /** Breaks of the palette guard. They belong to no component, so `--prove` runs the whole check. */
 export const ENGINE_MUTATIONS: readonly Mutation[] = [

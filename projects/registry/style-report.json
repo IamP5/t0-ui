@@ -421,14 +421,14 @@
   ],
   "patches": {
     "structural": 43,
-    "look": 25
+    "look": 28
   },
   "styles": {
     "vega": {
       "names": 410,
       "aria": 32,
       "patches": {
-        "applied": 48,
+        "applied": 51,
         "nothingToRewrite": 4,
         "noRule": 1,
         "otherStyle": 15
@@ -448,7 +448,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 44,
+          "patch": 47,
           "kind": "tokens",
           "names": [
             "cn-tabs-trigger-ui-sdk"
@@ -456,7 +456,7 @@
           "because": "the style has no rule of this name"
         },
         {
-          "patch": 46,
+          "patch": 49,
           "kind": "utility",
           "names": [
             "cn-tabs-trigger"
@@ -464,7 +464,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 48,
+          "patch": 51,
           "kind": "variant",
           "names": [
             "cn-toggle"
@@ -472,7 +472,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 51,
+          "patch": 54,
           "kind": "variant",
           "names": [
             "cn-drawer-popup"
@@ -480,7 +480,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 52,
+          "patch": 55,
           "kind": "utility",
           "names": [
             "cn-combobox-chips",
@@ -499,7 +499,7 @@
       ],
       "lookNotApplied": [
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-input",
           "remove": [
             "bg-input/50"
@@ -516,7 +516,7 @@
           "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-textarea",
           "remove": [
             "bg-input/50"
@@ -533,7 +533,7 @@
           "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-select-trigger",
           "remove": [
             "bg-input/50"
@@ -550,7 +550,7 @@
           "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-native-select",
           "remove": [
             "bg-input/50"
@@ -567,7 +567,7 @@
           "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-combobox-chips",
           "remove": [
             "bg-input/50"
@@ -584,7 +584,7 @@
           "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-input-group",
           "remove": [
             "bg-input/50"
@@ -601,7 +601,7 @@
           "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-input-otp-slot",
           "remove": [
             "bg-input/50"
@@ -618,7 +618,7 @@
           "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-command-input-group",
           "remove": [
             "bg-input/50"
@@ -635,7 +635,7 @@
           "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-questionnaire-input",
           "remove": [
             "bg-input/50"
@@ -652,7 +652,7 @@
           "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 54,
+          "patch": 57,
           "name": "cn-combobox-content",
           "remove": [
             "*:data-[slot=input-group]:bg-input/50"
@@ -669,7 +669,7 @@
           "because": "It is for luma, rhea. The rule of vega has no *:data-[slot=input-group]:bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 55,
+          "patch": 58,
           "name": "cn-sidebar-input",
           "remove": [
             "bg-input/50"
@@ -686,7 +686,7 @@
           "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 56,
+          "patch": 59,
           "name": "cn-field-label",
           "remove": [
             "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40"
@@ -705,7 +705,7 @@
           "because": "It is for maia, mira, luma, rhea. The rule of vega has no has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 57,
+          "patch": 60,
           "name": "cn-questionnaire-choice",
           "remove": [
             "hover:bg-input/40"
@@ -724,7 +724,7 @@
           "because": "It is for maia, mira, luma, rhea. The rule of vega has no hover:bg-input/40, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 58,
+          "patch": 61,
           "name": "cn-questionnaire-choice",
           "remove": [],
           "add": [
@@ -741,7 +741,7 @@
           "because": "It is for maia, mira, luma, rhea. The rule of vega has no data-checked:bg-primary/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 59,
+          "patch": 62,
           "name": "cn-questionnaire-choice",
           "remove": [],
           "add": [
@@ -755,7 +755,7 @@
           "because": "It is for sera. The rule of vega has no data-checked:bg-primary/5, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 60,
+          "patch": 63,
           "name": "cn-input-group-addon",
           "remove": [],
           "add": [
@@ -773,7 +773,7 @@
           "because": "It is for maia, mira, luma, sera, rhea. The rule of vega has no **:data-[slot=kbd]:bg-muted-foreground/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 61,
+          "patch": 64,
           "name": "cn-code-block-actions",
           "remove": [],
           "add": [
@@ -788,7 +788,7 @@
           "because": "It is for luma, rhea. The rule of vega has no *:data-[slot=button]:hover:bg-foreground/5 dark:*:data-[slot=button]:hover:bg-foreground/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 62,
+          "patch": 65,
           "name": "cn-button-variant-outline",
           "remove": [
             "bg-input/30"
@@ -804,7 +804,7 @@
           "because": "It is for maia. The rule of vega has no bg-input/30, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 63,
+          "patch": 66,
           "name": "cn-badge-variant-destructive",
           "remove": [
             "[a]:hover:text-destructive/70"
@@ -820,7 +820,7 @@
           "because": "It is for sera. The rule of vega has no [a]:hover:text-destructive/70, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 64,
+          "patch": 67,
           "name": "cn-code-block-variant-destructive",
           "remove": [
             "text-destructive"
@@ -837,7 +837,7 @@
           "because": "It is for luma, rhea. The rule of vega has no bg-destructive/5 dark:bg-destructive/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 65,
+          "patch": 68,
           "name": "cn-code-block-header",
           "remove": [
             "group-data-[variant=destructive]/code-block:text-destructive"
@@ -854,7 +854,7 @@
           "because": "It is for luma, rhea. The rule of vega has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in vega."
         },
         {
-          "patch": 65,
+          "patch": 68,
           "name": "cn-code-block-title",
           "remove": [
             "group-data-[variant=destructive]/code-block:text-destructive"
@@ -871,7 +871,7 @@
           "because": "It is for luma, rhea. The rule of vega has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in vega."
         },
         {
-          "patch": 66,
+          "patch": 69,
           "name": "cn-code-block-line",
           "remove": [
             "before:text-muted-foreground",
@@ -890,7 +890,7 @@
           "because": "It is for luma, rhea. The rule of vega has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in vega."
         },
         {
-          "patch": 67,
+          "patch": 70,
           "name": "cn-code-block-footer",
           "remove": [],
           "add": [
@@ -940,7 +940,7 @@
       "names": 412,
       "aria": 32,
       "patches": {
-        "applied": 50,
+        "applied": 53,
         "nothingToRewrite": 3,
         "noRule": 0,
         "otherStyle": 15
@@ -948,7 +948,7 @@
       "notApplied": [],
       "unchanged": [
         {
-          "patch": 46,
+          "patch": 49,
           "kind": "utility",
           "names": [
             "cn-tabs-trigger"
@@ -956,7 +956,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 48,
+          "patch": 51,
           "kind": "variant",
           "names": [
             "cn-toggle-group-item"
@@ -964,7 +964,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 51,
+          "patch": 54,
           "kind": "variant",
           "names": [
             "cn-drawer-popup"
@@ -972,7 +972,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 52,
+          "patch": 55,
           "kind": "utility",
           "names": [
             "cn-combobox-chips",
@@ -991,7 +991,7 @@
       ],
       "lookNotApplied": [
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-input",
           "remove": [
             "bg-input/50"
@@ -1008,7 +1008,7 @@
           "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-textarea",
           "remove": [
             "bg-input/50"
@@ -1025,7 +1025,7 @@
           "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-select-trigger",
           "remove": [
             "bg-input/50"
@@ -1042,7 +1042,7 @@
           "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-native-select",
           "remove": [
             "bg-input/50"
@@ -1059,7 +1059,7 @@
           "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-combobox-chips",
           "remove": [
             "bg-input/50"
@@ -1076,7 +1076,7 @@
           "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-input-group",
           "remove": [
             "bg-input/50"
@@ -1093,7 +1093,7 @@
           "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-input-otp-slot",
           "remove": [
             "bg-input/50"
@@ -1110,7 +1110,7 @@
           "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-command-input-group",
           "remove": [
             "bg-input/50"
@@ -1127,7 +1127,7 @@
           "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-questionnaire-input",
           "remove": [
             "bg-input/50"
@@ -1144,7 +1144,7 @@
           "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 54,
+          "patch": 57,
           "name": "cn-combobox-content",
           "remove": [
             "*:data-[slot=input-group]:bg-input/50"
@@ -1161,7 +1161,7 @@
           "because": "It is for luma, rhea. The rule of nova has no *:data-[slot=input-group]:bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 55,
+          "patch": 58,
           "name": "cn-sidebar-input",
           "remove": [
             "bg-input/50"
@@ -1178,7 +1178,7 @@
           "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 56,
+          "patch": 59,
           "name": "cn-field-label",
           "remove": [
             "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40"
@@ -1197,7 +1197,7 @@
           "because": "It is for maia, mira, luma, rhea. The rule of nova has no has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 57,
+          "patch": 60,
           "name": "cn-questionnaire-choice",
           "remove": [
             "hover:bg-input/40"
@@ -1216,7 +1216,7 @@
           "because": "It is for maia, mira, luma, rhea. The rule of nova has no hover:bg-input/40, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 58,
+          "patch": 61,
           "name": "cn-questionnaire-choice",
           "remove": [],
           "add": [
@@ -1233,7 +1233,7 @@
           "because": "It is for maia, mira, luma, rhea. The rule of nova has no data-checked:bg-primary/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 59,
+          "patch": 62,
           "name": "cn-questionnaire-choice",
           "remove": [],
           "add": [
@@ -1247,7 +1247,7 @@
           "because": "It is for sera. The rule of nova has no data-checked:bg-primary/5, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 60,
+          "patch": 63,
           "name": "cn-input-group-addon",
           "remove": [],
           "add": [
@@ -1265,7 +1265,7 @@
           "because": "It is for maia, mira, luma, sera, rhea. The rule of nova has no **:data-[slot=kbd]:bg-muted-foreground/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 61,
+          "patch": 64,
           "name": "cn-code-block-actions",
           "remove": [],
           "add": [
@@ -1280,7 +1280,7 @@
           "because": "It is for luma, rhea. The rule of nova has no *:data-[slot=button]:hover:bg-foreground/5 dark:*:data-[slot=button]:hover:bg-foreground/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 62,
+          "patch": 65,
           "name": "cn-button-variant-outline",
           "remove": [
             "bg-input/30"
@@ -1296,7 +1296,7 @@
           "because": "It is for maia. The rule of nova has no bg-input/30, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 63,
+          "patch": 66,
           "name": "cn-badge-variant-destructive",
           "remove": [
             "[a]:hover:text-destructive/70"
@@ -1312,7 +1312,7 @@
           "because": "It is for sera. The rule of nova has no [a]:hover:text-destructive/70, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 64,
+          "patch": 67,
           "name": "cn-code-block-variant-destructive",
           "remove": [
             "text-destructive"
@@ -1329,7 +1329,7 @@
           "because": "It is for luma, rhea. The rule of nova has no bg-destructive/5 dark:bg-destructive/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 65,
+          "patch": 68,
           "name": "cn-code-block-header",
           "remove": [
             "group-data-[variant=destructive]/code-block:text-destructive"
@@ -1346,7 +1346,7 @@
           "because": "It is for luma, rhea. The rule of nova has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in nova."
         },
         {
-          "patch": 65,
+          "patch": 68,
           "name": "cn-code-block-title",
           "remove": [
             "group-data-[variant=destructive]/code-block:text-destructive"
@@ -1363,7 +1363,7 @@
           "because": "It is for luma, rhea. The rule of nova has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in nova."
         },
         {
-          "patch": 66,
+          "patch": 69,
           "name": "cn-code-block-line",
           "remove": [
             "before:text-muted-foreground",
@@ -1382,7 +1382,7 @@
           "because": "It is for luma, rhea. The rule of nova has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in nova."
         },
         {
-          "patch": 67,
+          "patch": 70,
           "name": "cn-code-block-footer",
           "remove": [],
           "add": [
@@ -1424,7 +1424,7 @@
       "names": 411,
       "aria": 31,
       "patches": {
-        "applied": 52,
+        "applied": 55,
         "nothingToRewrite": 5,
         "noRule": 1,
         "otherStyle": 10
@@ -1444,7 +1444,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 43,
+          "patch": 46,
           "kind": "variant",
           "names": [
             "cn-tabs-trigger"
@@ -1452,7 +1452,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 44,
+          "patch": 47,
           "kind": "tokens",
           "names": [
             "cn-tabs-trigger-ui-sdk"
@@ -1460,7 +1460,7 @@
           "because": "the style has no rule of this name"
         },
         {
-          "patch": 46,
+          "patch": 49,
           "kind": "utility",
           "names": [
             "cn-tabs-trigger"
@@ -1468,7 +1468,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 48,
+          "patch": 51,
           "kind": "variant",
           "names": [
             "cn-toggle"
@@ -1476,7 +1476,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 51,
+          "patch": 54,
           "kind": "variant",
           "names": [
             "cn-drawer-popup"
@@ -1484,7 +1484,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 52,
+          "patch": 55,
           "kind": "utility",
           "names": [
             "cn-combobox-chips",
@@ -1503,7 +1503,7 @@
       ],
       "lookNotApplied": [
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-input",
           "remove": [
             "bg-input/50"
@@ -1520,7 +1520,7 @@
           "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-textarea",
           "remove": [
             "bg-input/50"
@@ -1537,7 +1537,7 @@
           "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-select-trigger",
           "remove": [
             "bg-input/50"
@@ -1554,7 +1554,7 @@
           "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-native-select",
           "remove": [
             "bg-input/50"
@@ -1571,7 +1571,7 @@
           "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-combobox-chips",
           "remove": [
             "bg-input/50"
@@ -1588,7 +1588,7 @@
           "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-input-group",
           "remove": [
             "bg-input/50"
@@ -1605,7 +1605,7 @@
           "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-input-otp-slot",
           "remove": [
             "bg-input/50"
@@ -1622,7 +1622,7 @@
           "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-command-input-group",
           "remove": [
             "bg-input/50"
@@ -1639,7 +1639,7 @@
           "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-questionnaire-input",
           "remove": [
             "bg-input/50"
@@ -1656,7 +1656,7 @@
           "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 54,
+          "patch": 57,
           "name": "cn-combobox-content",
           "remove": [
             "*:data-[slot=input-group]:bg-input/50"
@@ -1673,7 +1673,7 @@
           "because": "It is for luma, rhea. The rule of maia has no *:data-[slot=input-group]:bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 55,
+          "patch": 58,
           "name": "cn-sidebar-input",
           "remove": [
             "bg-input/50"
@@ -1690,7 +1690,7 @@
           "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 59,
+          "patch": 62,
           "name": "cn-questionnaire-choice",
           "remove": [],
           "add": [
@@ -1704,7 +1704,7 @@
           "because": "It is for sera. The rule of maia has no data-checked:bg-primary/5, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 61,
+          "patch": 64,
           "name": "cn-code-block-actions",
           "remove": [],
           "add": [
@@ -1719,7 +1719,7 @@
           "because": "It is for luma, rhea. The rule of maia has no *:data-[slot=button]:hover:bg-foreground/5 dark:*:data-[slot=button]:hover:bg-foreground/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 63,
+          "patch": 66,
           "name": "cn-badge-variant-destructive",
           "remove": [
             "[a]:hover:text-destructive/70"
@@ -1735,7 +1735,7 @@
           "because": "It is for sera. The rule of maia has no [a]:hover:text-destructive/70, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 64,
+          "patch": 67,
           "name": "cn-code-block-variant-destructive",
           "remove": [
             "text-destructive"
@@ -1752,7 +1752,7 @@
           "because": "It is for luma, rhea. The rule of maia has no bg-destructive/5 dark:bg-destructive/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 65,
+          "patch": 68,
           "name": "cn-code-block-header",
           "remove": [
             "group-data-[variant=destructive]/code-block:text-destructive"
@@ -1769,7 +1769,7 @@
           "because": "It is for luma, rhea. The rule of maia has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in maia."
         },
         {
-          "patch": 65,
+          "patch": 68,
           "name": "cn-code-block-title",
           "remove": [
             "group-data-[variant=destructive]/code-block:text-destructive"
@@ -1786,7 +1786,7 @@
           "because": "It is for luma, rhea. The rule of maia has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in maia."
         },
         {
-          "patch": 66,
+          "patch": 69,
           "name": "cn-code-block-line",
           "remove": [
             "before:text-muted-foreground",
@@ -1805,7 +1805,7 @@
           "because": "It is for luma, rhea. The rule of maia has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in maia."
         },
         {
-          "patch": 67,
+          "patch": 70,
           "name": "cn-code-block-footer",
           "remove": [],
           "add": [
@@ -1851,7 +1851,7 @@
       "names": 404,
       "aria": 31,
       "patches": {
-        "applied": 46,
+        "applied": 49,
         "nothingToRewrite": 5,
         "noRule": 2,
         "otherStyle": 15
@@ -1876,7 +1876,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 43,
+          "patch": 46,
           "kind": "variant",
           "names": [
             "cn-tabs-trigger"
@@ -1884,7 +1884,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 44,
+          "patch": 47,
           "kind": "tokens",
           "names": [
             "cn-tabs-trigger-ui-sdk"
@@ -1892,7 +1892,7 @@
           "because": "the style has no rule of this name"
         },
         {
-          "patch": 46,
+          "patch": 49,
           "kind": "utility",
           "names": [
             "cn-tabs-trigger"
@@ -1900,7 +1900,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 48,
+          "patch": 51,
           "kind": "variant",
           "names": [
             "cn-toggle-group-item"
@@ -1908,7 +1908,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 51,
+          "patch": 54,
           "kind": "variant",
           "names": [
             "cn-drawer-popup"
@@ -1916,7 +1916,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 52,
+          "patch": 55,
           "kind": "utility",
           "names": [
             "cn-combobox-chips",
@@ -1935,7 +1935,7 @@
       ],
       "lookNotApplied": [
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-input",
           "remove": [
             "bg-input/50"
@@ -1952,7 +1952,7 @@
           "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-textarea",
           "remove": [
             "bg-input/50"
@@ -1969,7 +1969,7 @@
           "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-select-trigger",
           "remove": [
             "bg-input/50"
@@ -1986,7 +1986,7 @@
           "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-native-select",
           "remove": [
             "bg-input/50"
@@ -2003,7 +2003,7 @@
           "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-combobox-chips",
           "remove": [
             "bg-input/50"
@@ -2020,7 +2020,7 @@
           "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-input-group",
           "remove": [
             "bg-input/50"
@@ -2037,7 +2037,7 @@
           "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-input-otp-slot",
           "remove": [
             "bg-input/50"
@@ -2054,7 +2054,7 @@
           "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-command-input-group",
           "remove": [
             "bg-input/50"
@@ -2071,7 +2071,7 @@
           "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-questionnaire-input",
           "remove": [
             "bg-input/50"
@@ -2088,7 +2088,7 @@
           "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 54,
+          "patch": 57,
           "name": "cn-combobox-content",
           "remove": [
             "*:data-[slot=input-group]:bg-input/50"
@@ -2105,7 +2105,7 @@
           "because": "It is for luma, rhea. The rule of lyra has no *:data-[slot=input-group]:bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 55,
+          "patch": 58,
           "name": "cn-sidebar-input",
           "remove": [
             "bg-input/50"
@@ -2122,7 +2122,7 @@
           "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 56,
+          "patch": 59,
           "name": "cn-field-label",
           "remove": [
             "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40"
@@ -2141,7 +2141,7 @@
           "because": "It is for maia, mira, luma, rhea. The rule of lyra has no has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 57,
+          "patch": 60,
           "name": "cn-questionnaire-choice",
           "remove": [
             "hover:bg-input/40"
@@ -2160,7 +2160,7 @@
           "because": "It is for maia, mira, luma, rhea. The rule of lyra has no hover:bg-input/40, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 58,
+          "patch": 61,
           "name": "cn-questionnaire-choice",
           "remove": [],
           "add": [
@@ -2177,7 +2177,7 @@
           "because": "It is for maia, mira, luma, rhea. The rule of lyra has no data-checked:bg-primary/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 59,
+          "patch": 62,
           "name": "cn-questionnaire-choice",
           "remove": [],
           "add": [
@@ -2191,7 +2191,7 @@
           "because": "It is for sera. The rule of lyra has no data-checked:bg-primary/5, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 60,
+          "patch": 63,
           "name": "cn-input-group-addon",
           "remove": [],
           "add": [
@@ -2209,7 +2209,7 @@
           "because": "It is for maia, mira, luma, sera, rhea. The rule of lyra has no **:data-[slot=kbd]:bg-muted-foreground/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 61,
+          "patch": 64,
           "name": "cn-code-block-actions",
           "remove": [],
           "add": [
@@ -2224,7 +2224,7 @@
           "because": "It is for luma, rhea. The rule of lyra has no *:data-[slot=button]:hover:bg-foreground/5 dark:*:data-[slot=button]:hover:bg-foreground/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 62,
+          "patch": 65,
           "name": "cn-button-variant-outline",
           "remove": [
             "bg-input/30"
@@ -2240,7 +2240,7 @@
           "because": "It is for maia. The rule of lyra has no bg-input/30, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 63,
+          "patch": 66,
           "name": "cn-badge-variant-destructive",
           "remove": [
             "[a]:hover:text-destructive/70"
@@ -2256,7 +2256,7 @@
           "because": "It is for sera. The rule of lyra has no [a]:hover:text-destructive/70, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 64,
+          "patch": 67,
           "name": "cn-code-block-variant-destructive",
           "remove": [
             "text-destructive"
@@ -2273,7 +2273,7 @@
           "because": "It is for luma, rhea. The rule of lyra has no bg-destructive/5 dark:bg-destructive/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 65,
+          "patch": 68,
           "name": "cn-code-block-header",
           "remove": [
             "group-data-[variant=destructive]/code-block:text-destructive"
@@ -2290,7 +2290,7 @@
           "because": "It is for luma, rhea. The rule of lyra has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in lyra."
         },
         {
-          "patch": 65,
+          "patch": 68,
           "name": "cn-code-block-title",
           "remove": [
             "group-data-[variant=destructive]/code-block:text-destructive"
@@ -2307,7 +2307,7 @@
           "because": "It is for luma, rhea. The rule of lyra has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in lyra."
         },
         {
-          "patch": 66,
+          "patch": 69,
           "name": "cn-code-block-line",
           "remove": [
             "before:text-muted-foreground",
@@ -2326,7 +2326,7 @@
           "because": "It is for luma, rhea. The rule of lyra has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in lyra."
         },
         {
-          "patch": 67,
+          "patch": 70,
           "name": "cn-code-block-footer",
           "remove": [],
           "add": [
@@ -2400,7 +2400,7 @@
       "names": 412,
       "aria": 31,
       "patches": {
-        "applied": 50,
+        "applied": 53,
         "nothingToRewrite": 6,
         "noRule": 1,
         "otherStyle": 11
@@ -2428,7 +2428,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 43,
+          "patch": 46,
           "kind": "variant",
           "names": [
             "cn-tabs-trigger"
@@ -2436,7 +2436,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 44,
+          "patch": 47,
           "kind": "tokens",
           "names": [
             "cn-tabs-trigger-ui-sdk"
@@ -2444,7 +2444,7 @@
           "because": "the style has no rule of this name"
         },
         {
-          "patch": 46,
+          "patch": 49,
           "kind": "utility",
           "names": [
             "cn-tabs-trigger"
@@ -2452,7 +2452,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 48,
+          "patch": 51,
           "kind": "variant",
           "names": [
             "cn-toggle-group-item"
@@ -2460,7 +2460,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 51,
+          "patch": 54,
           "kind": "variant",
           "names": [
             "cn-drawer-popup"
@@ -2468,7 +2468,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 52,
+          "patch": 55,
           "kind": "utility",
           "names": [
             "cn-combobox-chips",
@@ -2487,7 +2487,7 @@
       ],
       "lookNotApplied": [
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-input",
           "remove": [
             "bg-input/50"
@@ -2504,7 +2504,7 @@
           "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-textarea",
           "remove": [
             "bg-input/50"
@@ -2521,7 +2521,7 @@
           "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-select-trigger",
           "remove": [
             "bg-input/50"
@@ -2538,7 +2538,7 @@
           "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-native-select",
           "remove": [
             "bg-input/50"
@@ -2555,7 +2555,7 @@
           "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-combobox-chips",
           "remove": [
             "bg-input/50"
@@ -2572,7 +2572,7 @@
           "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-input-group",
           "remove": [
             "bg-input/50"
@@ -2589,7 +2589,7 @@
           "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-input-otp-slot",
           "remove": [
             "bg-input/50"
@@ -2606,7 +2606,7 @@
           "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-command-input-group",
           "remove": [
             "bg-input/50"
@@ -2623,7 +2623,7 @@
           "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-questionnaire-input",
           "remove": [
             "bg-input/50"
@@ -2640,7 +2640,7 @@
           "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 54,
+          "patch": 57,
           "name": "cn-combobox-content",
           "remove": [
             "*:data-[slot=input-group]:bg-input/50"
@@ -2657,7 +2657,7 @@
           "because": "It is for luma, rhea. The rule of mira has no *:data-[slot=input-group]:bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 55,
+          "patch": 58,
           "name": "cn-sidebar-input",
           "remove": [
             "bg-input/50"
@@ -2674,7 +2674,7 @@
           "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 59,
+          "patch": 62,
           "name": "cn-questionnaire-choice",
           "remove": [],
           "add": [
@@ -2688,7 +2688,7 @@
           "because": "It is for sera. The rule of mira has no data-checked:bg-primary/5, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 61,
+          "patch": 64,
           "name": "cn-code-block-actions",
           "remove": [],
           "add": [
@@ -2703,7 +2703,7 @@
           "because": "It is for luma, rhea. The rule of mira has no *:data-[slot=button]:hover:bg-foreground/5 dark:*:data-[slot=button]:hover:bg-foreground/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 62,
+          "patch": 65,
           "name": "cn-button-variant-outline",
           "remove": [
             "bg-input/30"
@@ -2719,7 +2719,7 @@
           "because": "It is for maia. The rule of mira has no bg-input/30, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 63,
+          "patch": 66,
           "name": "cn-badge-variant-destructive",
           "remove": [
             "[a]:hover:text-destructive/70"
@@ -2735,7 +2735,7 @@
           "because": "It is for sera. The rule of mira has no [a]:hover:text-destructive/70, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 64,
+          "patch": 67,
           "name": "cn-code-block-variant-destructive",
           "remove": [
             "text-destructive"
@@ -2752,7 +2752,7 @@
           "because": "It is for luma, rhea. The rule of mira has no bg-destructive/5 dark:bg-destructive/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 65,
+          "patch": 68,
           "name": "cn-code-block-header",
           "remove": [
             "group-data-[variant=destructive]/code-block:text-destructive"
@@ -2769,7 +2769,7 @@
           "because": "It is for luma, rhea. The rule of mira has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in mira."
         },
         {
-          "patch": 65,
+          "patch": 68,
           "name": "cn-code-block-title",
           "remove": [
             "group-data-[variant=destructive]/code-block:text-destructive"
@@ -2786,7 +2786,7 @@
           "because": "It is for luma, rhea. The rule of mira has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in mira."
         },
         {
-          "patch": 66,
+          "patch": 69,
           "name": "cn-code-block-line",
           "remove": [
             "before:text-muted-foreground",
@@ -2805,7 +2805,7 @@
           "because": "It is for luma, rhea. The rule of mira has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in mira."
         },
         {
-          "patch": 67,
+          "patch": 70,
           "name": "cn-code-block-footer",
           "remove": [],
           "add": [
@@ -2847,7 +2847,7 @@
       "names": 412,
       "aria": 31,
       "patches": {
-        "applied": 61,
+        "applied": 64,
         "nothingToRewrite": 3,
         "noRule": 1,
         "otherStyle": 3
@@ -2867,7 +2867,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 43,
+          "patch": 46,
           "kind": "variant",
           "names": [
             "cn-tabs-trigger"
@@ -2875,7 +2875,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 44,
+          "patch": 47,
           "kind": "tokens",
           "names": [
             "cn-tabs-trigger-ui-sdk"
@@ -2883,7 +2883,7 @@
           "because": "the style has no rule of this name"
         },
         {
-          "patch": 48,
+          "patch": 51,
           "kind": "variant",
           "names": [
             "cn-toggle"
@@ -2891,7 +2891,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 52,
+          "patch": 55,
           "kind": "utility",
           "names": [
             "cn-combobox-chips",
@@ -2910,7 +2910,7 @@
       ],
       "lookNotApplied": [
         {
-          "patch": 59,
+          "patch": 62,
           "name": "cn-questionnaire-choice",
           "remove": [],
           "add": [
@@ -2924,7 +2924,7 @@
           "because": "It is for sera. The rule of luma has no data-checked:bg-primary/5, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 62,
+          "patch": 65,
           "name": "cn-button-variant-outline",
           "remove": [
             "bg-input/30"
@@ -2940,7 +2940,7 @@
           "because": "It is for maia. The rule of luma has no bg-input/30, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 63,
+          "patch": 66,
           "name": "cn-badge-variant-destructive",
           "remove": [
             "[a]:hover:text-destructive/70"
@@ -2983,7 +2983,7 @@
       "names": 407,
       "aria": 31,
       "patches": {
-        "applied": 47,
+        "applied": 50,
         "nothingToRewrite": 6,
         "noRule": 1,
         "otherStyle": 14
@@ -3003,7 +3003,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 43,
+          "patch": 46,
           "kind": "variant",
           "names": [
             "cn-tabs-trigger"
@@ -3011,7 +3011,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 44,
+          "patch": 47,
           "kind": "tokens",
           "names": [
             "cn-tabs-trigger-ui-sdk"
@@ -3019,26 +3019,18 @@
           "because": "the style has no rule of this name"
         },
         {
-          "patch": 45,
-          "kind": "utility",
-          "names": [
-            "cn-tabs-trigger"
-          ],
-          "because": "the rule has nothing the patch rewrites"
-        },
-        {
-          "patch": 46,
-          "kind": "utility",
-          "names": [
-            "cn-tabs-trigger"
-          ],
-          "because": "the rule has nothing the patch rewrites"
-        },
-        {
           "patch": 48,
-          "kind": "variant",
+          "kind": "utility",
           "names": [
-            "cn-toggle"
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 49,
+          "kind": "utility",
+          "names": [
+            "cn-tabs-trigger"
           ],
           "because": "the rule has nothing the patch rewrites"
         },
@@ -3046,12 +3038,20 @@
           "patch": 51,
           "kind": "variant",
           "names": [
+            "cn-toggle"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 54,
+          "kind": "variant",
+          "names": [
             "cn-drawer-popup"
           ],
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 52,
+          "patch": 55,
           "kind": "utility",
           "names": [
             "cn-combobox-chips",
@@ -3114,7 +3114,7 @@
           "because": "It is for vega, nova, maia, lyra, mira, luma, rhea. The rule of sera has no text-primary, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-input",
           "remove": [
             "bg-input/50"
@@ -3131,7 +3131,7 @@
           "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-textarea",
           "remove": [
             "bg-input/50"
@@ -3148,7 +3148,7 @@
           "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-select-trigger",
           "remove": [
             "bg-input/50"
@@ -3165,7 +3165,7 @@
           "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-native-select",
           "remove": [
             "bg-input/50"
@@ -3182,7 +3182,7 @@
           "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-combobox-chips",
           "remove": [
             "bg-input/50"
@@ -3199,7 +3199,7 @@
           "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-input-group",
           "remove": [
             "bg-input/50"
@@ -3216,7 +3216,7 @@
           "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-input-otp-slot",
           "remove": [
             "bg-input/50"
@@ -3233,7 +3233,7 @@
           "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-command-input-group",
           "remove": [
             "bg-input/50"
@@ -3250,7 +3250,7 @@
           "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 53,
+          "patch": 56,
           "name": "cn-questionnaire-input",
           "remove": [
             "bg-input/50"
@@ -3267,7 +3267,7 @@
           "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 54,
+          "patch": 57,
           "name": "cn-combobox-content",
           "remove": [
             "*:data-[slot=input-group]:bg-input/50"
@@ -3284,7 +3284,7 @@
           "because": "It is for luma, rhea. The rule of sera has no *:data-[slot=input-group]:bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 55,
+          "patch": 58,
           "name": "cn-sidebar-input",
           "remove": [
             "bg-input/50"
@@ -3301,7 +3301,7 @@
           "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 56,
+          "patch": 59,
           "name": "cn-field-label",
           "remove": [
             "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40"
@@ -3320,7 +3320,7 @@
           "because": "It is for maia, mira, luma, rhea. The rule of sera has no has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 57,
+          "patch": 60,
           "name": "cn-questionnaire-choice",
           "remove": [
             "hover:bg-input/40"
@@ -3339,7 +3339,7 @@
           "because": "It is for maia, mira, luma, rhea. The rule of sera has no hover:bg-input/40, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 58,
+          "patch": 61,
           "name": "cn-questionnaire-choice",
           "remove": [],
           "add": [
@@ -3356,7 +3356,7 @@
           "because": "It is for maia, mira, luma, rhea. The rule of sera has no data-checked:bg-primary/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 61,
+          "patch": 64,
           "name": "cn-code-block-actions",
           "remove": [],
           "add": [
@@ -3371,7 +3371,7 @@
           "because": "It is for luma, rhea. The rule of sera has no *:data-[slot=button]:hover:bg-foreground/5 dark:*:data-[slot=button]:hover:bg-foreground/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 62,
+          "patch": 65,
           "name": "cn-button-variant-outline",
           "remove": [
             "bg-input/30"
@@ -3387,7 +3387,7 @@
           "because": "It is for maia. The rule of sera has no bg-input/30, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 64,
+          "patch": 67,
           "name": "cn-code-block-variant-destructive",
           "remove": [
             "text-destructive"
@@ -3404,7 +3404,7 @@
           "because": "It is for luma, rhea. The rule of sera has no bg-destructive/5 dark:bg-destructive/10, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 65,
+          "patch": 68,
           "name": "cn-code-block-header",
           "remove": [
             "group-data-[variant=destructive]/code-block:text-destructive"
@@ -3421,7 +3421,7 @@
           "because": "It is for luma, rhea. The rule of sera has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in sera."
         },
         {
-          "patch": 65,
+          "patch": 68,
           "name": "cn-code-block-title",
           "remove": [
             "group-data-[variant=destructive]/code-block:text-destructive"
@@ -3438,7 +3438,7 @@
           "because": "It is for luma, rhea. The rule of sera has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in sera."
         },
         {
-          "patch": 66,
+          "patch": 69,
           "name": "cn-code-block-line",
           "remove": [
             "before:text-muted-foreground",
@@ -3457,7 +3457,7 @@
           "because": "It is for luma, rhea. The rule of sera has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in sera."
         },
         {
-          "patch": 67,
+          "patch": 70,
           "name": "cn-code-block-footer",
           "remove": [],
           "add": [
@@ -3519,7 +3519,7 @@
       "names": 412,
       "aria": 31,
       "patches": {
-        "applied": 62,
+        "applied": 65,
         "nothingToRewrite": 2,
         "noRule": 1,
         "otherStyle": 3
@@ -3539,7 +3539,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 43,
+          "patch": 46,
           "kind": "variant",
           "names": [
             "cn-tabs-trigger"
@@ -3547,7 +3547,7 @@
           "because": "the rule has nothing the patch rewrites"
         },
         {
-          "patch": 44,
+          "patch": 47,
           "kind": "tokens",
           "names": [
             "cn-tabs-trigger-ui-sdk"
@@ -3555,7 +3555,7 @@
           "because": "the style has no rule of this name"
         },
         {
-          "patch": 48,
+          "patch": 51,
           "kind": "variant",
           "names": [
             "cn-toggle"
@@ -3565,7 +3565,7 @@
       ],
       "lookNotApplied": [
         {
-          "patch": 59,
+          "patch": 62,
           "name": "cn-questionnaire-choice",
           "remove": [],
           "add": [
@@ -3579,7 +3579,7 @@
           "because": "It is for sera. The rule of rhea has no data-checked:bg-primary/5, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 62,
+          "patch": 65,
           "name": "cn-button-variant-outline",
           "remove": [
             "bg-input/30"
@@ -3595,7 +3595,7 @@
           "because": "It is for maia. The rule of rhea has no bg-input/30, so it draws something else and the change does not carry over."
         },
         {
-          "patch": 63,
+          "patch": 66,
           "name": "cn-badge-variant-destructive",
           "remove": [
             "[a]:hover:text-destructive/70"
