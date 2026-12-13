@@ -29,7 +29,17 @@ Before you use ui-sdk, follow the ui-sdk skill in `.agents/skills/ui-sdk/SKILL.m
 
 ## Generators
 
-`pnpm gen` runs every `scripts/gen-<name>.ts` in name order and passes its own arguments on. A new generator needs no edit to `package.json`. A generator writes only files that git ignores and reads nothing outside the repo. One that cannot keep to that is run by hand and is listed in `MANUAL` in `scripts/gen.ts`. Three of them read a clone of shadcn-ui/ui and write a file that is checked in: `scripts/gen-shadcn-map.ts` writes `projects/registry/shadcn-map.json`, `scripts/gen-shadcn-classes.ts` writes `projects/registry/shadcn-classes.json`, the class tokens that K6 compares each part with, and `scripts/gen-icon-map.ts` writes `projects/registry/icon-map.json`.
+`pnpm gen` runs every `scripts/gen-<name>.ts` in name order and passes its own arguments on. A new generator needs no edit to `package.json`. A generator writes only files that git ignores and reads nothing outside the repo. One that cannot keep to that is run by hand and is listed in `MANUAL` in `scripts/gen.ts`. Four of them read a clone of shadcn-ui/ui and write files that are checked in: `scripts/gen-shadcn-map.ts` writes `projects/registry/shadcn-map.json`, `scripts/gen-shadcn-classes.ts` writes `projects/registry/shadcn-classes.json`, the class tokens that K6 compares each part with, `scripts/gen-icon-map.ts` writes `projects/registry/icon-map.json`, and `scripts/gen-styles.ts` writes the style files of the next section.
+
+## Styles
+
+A component under `projects/registry/src/ui/` names its look as shadcn's source does, with `cn-*` names, and writes its layout and behaviour as utilities. `projects/registry/src/styles/style-<name>.css` holds what each name draws in each of shadcn's eight styles: vega, nova, maia, lyra, mira, luma, rhea and sera.
+
+- `scripts/gen-styles.ts --clone <path to apps/v4>` writes the eight files and `projects/registry/style-report.json` from shadcn's files, the house table of `verification/class-fidelity/house.ts` and `projects/registry/style-patches.json`. It is in `MANUAL`. To change what a name draws, add a patch with its reason and run it. Do not edit a style file.
+- `pnpm gen` runs `scripts/gen-style-trees.ts`, which writes one tree per style under `projects/registry/styles/ui-sdk-<style>/ui/`, with each name replaced by the style's tokens as `scripts/style-transform.ts` says. Git ignores the trees. The nova tree holds the specs and the `meta.json` files too. The other seven hold the component files only.
+- The docs app, the blocks, the examples, the registry tests, the registry build and K1, K2 and the specs of `pnpm verify` read the nova tree. K6, the conventions and the codemods read `src/ui`. `verification/ui-dir.ts` names both folders.
+- `pnpm verify`, `pnpm test`, `pnpm build`, `pnpm registry:build` and `pnpm typecheck` bring the trees in step first. `pnpm start` does so once, when it starts: after an edit under `src/ui`, run `pnpm gen` for the dev server to see it.
+- `scripts/style-invariant.test.ts` fails when a part of the nova tree has other class tokens than the part had before the style files. `scripts/style-trees.test.ts` type-checks the eight trees.
 
 ## Worktrees
 
@@ -62,7 +72,7 @@ Only the orchestrator of a port edits `package.json`, `pnpm-lock.yaml`, `tsconfi
 
 | Alias | Folder |
 | --- | --- |
-| `@/components/ui/*` | `projects/registry/src/ui/*` |
+| `@/components/ui/*` | `projects/registry/styles/ui-sdk-nova/ui/*`, written from `projects/registry/src/ui/*` |
 | `@/components/example` | `projects/registry/src/components/example.ts` |
 | `@/blocks/*` | `projects/registry/src/blocks/*` |
 | `@/examples/*` | `projects/registry/src/examples/*` |

@@ -23,7 +23,7 @@ Everything is under `verification/text-contrast/`.
 | `check.ts`, `source.ts`, `color.ts`, `engine.ts`, `cascade.ts` | The check                                                                                                                                                  | Only a change to the check itself                |
 | `cascade.test.ts`, `model.test.ts`, `check.test.ts` | Tests of `cascade.ts`, of `pairsNamed()`, and of the whole check on a copy of `table/table.ts`. Run them with `pnpm exec vitest run --config vitest.packages.config.ts verification/text-contrast/` | Only a change to the check itself                |
 
-`<name>` is the component's folder under `projects/registry/src/ui/`. The loader reads every file in `model/`, so a new fragment registers by existing. Adding a component touches `model/<name>.ts` and `findings/<name>.json` and no other file here, this skill included.
+`<name>` is the component's folder under `projects/registry/src/ui/`. A component there names its look with shadcn's `cn-*` names, and `pnpm gen` writes it with each name as the utilities of the nova style into `projects/registry/styles/ui-sdk-nova/ui/<name>/`. The check reads that copy, so a color it measures comes from the component's own utilities or from the rule of a name in `projects/registry/src/styles/style-nova.css`. A mutation's `find` is text of the copy, and a line of the check names a file of the copy by `<name>/<file>`. The loader reads every file in `model/`, so a new fragment registers by existing. Adding a component touches `model/<name>.ts` and `findings/<name>.json` and no other file here, this skill included.
 
 A finding belongs to the fragment whose root reaches it, not to the file the class is written in. A Button inside `CardFooter` is measured by `model/card.ts`, so its finding is in `findings/card.json`.
 
@@ -395,7 +395,7 @@ The first run on 2026-12-06 found four causes. Three were fixed the same day. Th
 
 **Sync point.** There is one per fragment, and no hash or commit in this file.
 
-- `confirmed` in `model/<name>.ts` holds the fingerprint and the checked-out commit from the last time someone read that fragment against the source. The fingerprint is a hash of every source file the fragment's parts name, every file their classes read a const or `cva` from, and every non-spec `.ts` file in `projects/registry/src/ui/<name>/`.
+- `confirmed` in `model/<name>.ts` holds the fingerprint and the checked-out commit from the last time someone read that fragment against the source. The fingerprint is a hash of every source file the fragment's parts name, every file their classes read a const or `cva` from, and every non-spec `.ts` file in `projects/registry/styles/ui-sdk-nova/ui/<name>/`, the copy the check reads. A change to the rule of a name in the style file changes the copy, so it lists the fragment too.
 - `ENGINE_CONFIRMED` in `model.ts` does the same for the files in `ENGINE_FILES`.
 - Every run recomputes the fingerprints and lists the ones that differ under `SOURCES CHANGED`.
 

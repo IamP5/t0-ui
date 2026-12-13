@@ -25,7 +25,7 @@ pnpm exec tsx scripts/verify.ts <name> --prove    # also break it on purpose, ab
 | K3 contract | For every combination of the finite inputs, each part has its role, accessible name, `data-slot`, attributes and classes | A variant draws as another, an input is not forwarded, a control has no name | `projects/registry/src/ui/<name>/<name>.verify.spec.ts` | The full product of the axes you list. No bound. First render in jsdom |
 | K4 states | In every state the composed component can reach by keys and clicks, focus and ARIA invariants hold and the page agrees with a small reference model | Focus lost or trapped, a popup that does not close, `aria-expanded` that lies | The same spec file | Every state reachable with the steps you list from your fixture, to depth 8 and 400 states unless you say otherwise. jsdom |
 | K5 agent-ready | In the demo and the lab, an agent finds every control by name through ui-sdk's bridge, each name means one control, and no control is a plain element | An agent cannot fill or press a control, or acts on the wrong one | Nothing to write. `projects/docs/src/app/examples/agent-ready.spec.ts` renders `<name>-demo.ts` and `<name>-lab.ts` | Every entry of the bridge, every native interactive element, and every element with a widget role, a place in the tab order, a `summary` in a `details`, `contenteditable` or a click listener, in the first render of the demo and of the lab. jsdom |
-| K6 class fidelity | Every class token a part writes is the token shadcn writes for the part it stands in for, or a recorded reason says why not | A height, a focus ring or a disabled style differs from shadcn and no test fails, because a spec that takes its expected classes from the part's own cva agrees with any change | Nothing to write when the part matches. A difference on purpose is a row of `classDifferences` in `<name>.meta.json`. `verification/class-fidelity/check.ts` reads the sources | Every token of every part of the folder, per part and per cva variant value, counted, with the tokens a part imports from another file of the repo. No bound |
+| K6 class fidelity | Every class token a part writes, a `cn-*` name or a utility, is the token shadcn writes for the part it stands in for, or a recorded reason says why not | A height, a focus ring or a disabled style differs from shadcn and no test fails, because a spec that takes its expected classes from the part's own cva agrees with any change | Nothing to write when the part matches. A difference on purpose is a row of `classDifferences` in `<name>.meta.json`. `verification/class-fidelity/check.ts` reads the sources | Every token of every part of the folder, per part and per cva variant value, counted, with the tokens a part imports from another file of the repo. No bound |
 
 **Which kinds apply.** `projects/registry/shadcn-map.json` lists them per shadcn name under `rules`. The first line of `verify <name>` prints them. K4 is asked of every component that opens, closes, selects, or moves focus. A folder that is not a shadcn name needs K2 and K3. K1 also runs whenever `verification/text-contrast/model/<name>.ts` exists. K5 runs for every component. K6 runs for every folder that ports a shadcn name.
 
@@ -149,6 +149,12 @@ The `agent-test` convention is separate from K5. It asks the component's own spe
 
 K6 needs no file from you while the part writes shadcn's classes. It compares the class tokens of each part in `projects/registry/src/ui/<name>/` with `projects/registry/shadcn-classes.json`. That file holds every class token of shadcn's 62 components by part and by cva variant value, and under `rules` the tokens each `cn-*` name stands for in the nova style. `scripts/gen-shadcn-classes.ts --clone <path to apps/v4>` wrote it once from shadcn's source. `pnpm verify` reads the file and never the clone.
 
+A part writes what shadcn's source writes: the `cn-*` names, which say how the part looks, and the utilities beside them, which say how it is laid out and how it behaves. K6 compares a name with a name and a utility with a utility. What a name draws is not in the component. It is in `projects/registry/src/styles/style-<name>.css`, one file per style, which `scripts/gen-styles.ts --clone <path to apps/v4>` writes from shadcn's file, the house table and `projects/registry/style-patches.json`. So:
+
+- To change how a part looks, add an entry to `style-patches.json` (`name`, `remove`, `add`, `why`) and run `gen-styles.ts`. Never write the utility beside the name, and never edit a style file. `scripts/gen-styles.test.ts` holds the nova file to the nova rules of `shadcn-classes.json` and the patches, and `scripts/style-invariant.test.ts` holds the nova tree to the tokens each part had before the style files.
+- A part writes a name only when one of the eight styles has a rule for it. `projects/registry/style-report.json` lists those under `ruled`. A name the house table rewrites is written as what the table gives: `font-heading` for `cn-font-heading`.
+- The other rules read the components with each name written out, from `projects/registry/styles/ui-sdk-nova/ui/`, which `pnpm gen` writes and git ignores: K1, K2, the specs and the docs app. A K1 mutation and a K2 report name text of that tree.
+
 How it compares:
 
 - A local part is compared with the shadcn part it stands in for: the same name, or the name a `shadcnNames` row pairs it with. `MenuItem` in `dropdown-menu` is compared with `DropdownMenuItem`.
@@ -156,17 +162,17 @@ How it compares:
 - A const that three parts name gives its tokens to all three.
 - A part gets the tokens of every name it imports, read as K2 reads them: a const, a table or a function of `src/lib`, of another folder under `src/ui`, or of any other file of the repo. Moving a class list to another file changes nothing in the comparison. So a part that writes the classes of another component has them counted against shadcn's part. shadcn's `InputGroupInput` renders its `Input`, whose classes are in `input.tsx`. t0's part writes `inputClasses` of `input` itself, and one `classDifferences` row of `input-group.meta.json` lists those tokens under `t0` with that reason. When `inputClasses` changes, the row no longer says exactly what differs and `input-group` fails until the row is updated.
 - A call of a cva function gives the calling part nothing when K6 compares that function as a part of its own: a function of the same folder, or of another folder that ports a shadcn name, such as `buttonVariants` of `button` called by `InputGroupButton`. A call of a cva function declared anywhere else gives the calling part every token of that function.
-- A shadcn part with classes and no local part is printed as `NOT COMPARED` and does not fail K6. Part coverage judges it. The line says why nothing is paired with it: no `shadcnNames` row names it, or its row holds more backticked names in one cell than in the other, so it pairs none. A row pairs names by position, so keep only the selector of the stand-in in backticks under `t0`. A shadcn part whose classes draw nothing, such as one `cn-*` name with no rule in the nova style, is not printed. A local part that stands in for no shadcn part fails on every token until a row records them.
+- A shadcn part with classes and no local part is printed as `NOT COMPARED` and does not fail K6. Part coverage judges it. The line says why nothing is paired with it: no `shadcnNames` row names it, or its row holds more backticked names in one cell than in the other, so it pairs none. A row pairs names by position, so keep only the selector of the stand-in in backticks under `t0`. A shadcn part whose classes draw nothing, such as one `cn-*` name with no rule in any style, is not printed. A local part that stands in for no shadcn part fails on every token until a row records them.
 
 A failure names the part, the tokens only one side writes, and the row that would record them:
 
 ```text
-buttonVariants size=lg: shadcn writes, t0 does not: h-9
-buttonVariants size=lg: t0 writes, shadcn does not: h-8
-    {"part": "buttonVariants", "variant": "size=lg", "shadcn": ["h-9"], "t0": ["h-8"], "reason": ""}
+buttonVariants size=lg: shadcn writes, t0 does not: cn-button-size-lg
+buttonVariants size=lg: t0 writes, shadcn does not: h-9
+    {"part": "buttonVariants", "variant": "size=lg", "shadcn": ["cn-button-size-lg"], "t0": ["h-9"], "reason": ""}
 ```
 
-Fix it one of two ways. Make the part write shadcn's token. Or, when t0 differs on purpose, paste the row into `classDifferences` of `<name>.meta.json` and write its reason.
+Fix it one of two ways. Make the part write shadcn's token. Or, when t0 differs on purpose in layout or behaviour, paste the row into `classDifferences` of `<name>.meta.json` and write its reason. A difference in what a name draws is an entry of `style-patches.json`, not a row.
 
 **A `classDifferences` row.**
 
@@ -313,6 +319,8 @@ Tool versions come from `pnpm-lock.yaml`. Nothing here needs a browser or the ne
 | `verification/agent-ready/recorded.ts` | The K5 failures on `main` | `projects/docs/src/app/examples/*-demo.ts` and `*-lab.ts` |
 | `scripts/gen-shadcn-classes.ts`, `projects/registry/shadcn-classes.json` | Where shadcn writes class tokens: `className` and `classNames` on JSX, `cn()`, `cva`, and the `@apply` list of each `cn-*` rule | shadcn-ui/ui at `e4734c7`, `apps/v4/registry/bases/ui-sdk/ui/*.tsx` and `registry/styles/style-nova.css` |
 | `extractUnits` in `verification/class-tokens/extract.ts` | Which part reaches which class token: each class and each cva function of a file, read on its own | `projects/registry/src/ui/*/*.ts` |
+| `scripts/gen-styles.ts`, `projects/registry/style-patches.json`, `projects/registry/src/styles/style-*.css` | What each `cn-*` name draws in each style, and where t0's rule differs from shadcn's | shadcn-ui/ui at `c666d3c`, `apps/v4/registry/styles/style-*.css` |
+| `scripts/style-transform.ts`, `scripts/style-trees.ts` | The components with each name written out, one tree per style under `projects/registry/styles/` | `projects/registry/src/ui/*/*.ts` and the style files |
 | `verification/class-fidelity/house.ts` | The differences from shadcn that hold in every component | `projects/registry/src/agent/guide.md`, `projects/registry/src/styles/motion.css`, `@ui-sdk/angular` 0.1.0-beta.24 |
 | `verification/class-fidelity/recorded.ts` | The K6 failures on `main` | `projects/registry/src/ui/*/*.ts` and `*.meta.json` |
 | `judge`, `cover` in `scripts/verify.ts` | Which kinds a component needs and which shadcn parts it covers | `projects/registry/shadcn-map.json`, `<name>.meta.json` |
