@@ -41,6 +41,14 @@ A component under `projects/registry/src/ui/` names its look as shadcn's source 
 - `pnpm verify`, `pnpm test`, `pnpm build`, `pnpm registry:build` and `pnpm typecheck` bring the trees in step first. `pnpm start` does so once, when it starts: after an edit under `src/ui`, run `pnpm gen` for the dev server to see it.
 - `scripts/style-invariant.test.ts` fails when a part of the nova tree has other class tokens than the part had before the style files. `scripts/style-trees.test.ts` type-checks the eight trees.
 
+## The preview of the create page
+
+`/create` draws the chosen style as ui.shadcn.com does: the components as they are written, with their `cn-*` names, under the stylesheet of the style. `scripts/gen-create-preview.ts`, which `pnpm gen` runs, writes both into `projects/docs/src/app/create/generated`, which git ignores: a copy of `ui`, `blocks`, `examples` and `components` of `projects/registry/src`, and `styles/style-<name>.css`, each style file compiled into `@layer base`. `create/preview-style.ts` loads the stylesheet of the chosen style as text through `lazy()` and puts `style-<name>` on the preview, so none of it is in the initial script or in `content.css`.
+
+- A file of the create page that draws inside the preview imports a component from `./generated/ui/...`. `@/components/ui/...` is the nova tree, which the rest of the docs app draws.
+- A breakpoint that a style file uses must be in `FRAMED` of `scripts/create-preview.ts`. It says at which window widths the preview is that wide, because ui.shadcn.com draws the preview in a frame.
+- The default preset is upstream's: the rhea style in Inter. The docs site itself stays in Geist, which `projects/docs/src/site-tokens.css` sets, and the create page fetches Inter in `create/preview-fonts.css`.
+
 ## Worktrees
 
 A new worktree needs one command before `pnpm verify <name>` works:
