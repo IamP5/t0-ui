@@ -202,7 +202,7 @@ const TREE_ROW = cn(
           Upstream's OpenInV0Button. v0 opens React registry items, and these blocks are Angular, so the button keeps
           upstream's look and is a plain link to v0.dev, in a new tab.
         -->
-        <a t0Button size="sm" [class]="v0Button" href="https://v0.dev" target="_blank" rel="noopener noreferrer" aria-label="Open in v0, in a new tab">
+        <a t0Button size="sm" [class]="v0Button" href="https://v0.dev" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Open in v0 for ' + label() + ', in a new tab'">
           Open in <svg [siteIcon]="v0" class="size-5" />
         </a>
       </div>

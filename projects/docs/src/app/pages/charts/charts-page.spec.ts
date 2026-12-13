@@ -141,7 +141,11 @@ describe('the charts page', () => {
       { timeout: LOAD_TIMEOUT_MS },
     );
     expect(dialog.getAttribute('aria-labelledby') && document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe('Code');
-    await waitFor(() => expect(dialog.querySelector('figcaption')?.textContent?.trim()).toBe('chart-area-default'), { timeout: LOAD_TIMEOUT_MS });
+    await waitFor(() => expect(dialog.querySelector('figcaption')?.textContent?.trim()).toMatch(/^chart-area-default\b/), { timeout: LOAD_TIMEOUT_MS });
+    // Upstream's Open in v0 button. These charts are Angular, so it opens v0 itself and nothing of this chart.
+    const v0 = dialog.querySelector<HTMLAnchorElement>('figcaption a[target=_blank]');
+    expect(v0?.getAttribute('href')).toBe('https://v0.dev');
+    expect(v0?.getAttribute('aria-label')).toBe('Open in v0 for chart-area-default, in a new tab');
     await waitFor(() => expect(dialog.textContent).toContain('export class ChartAreaDefault'), { timeout: LOAD_TIMEOUT_MS });
   }, LOAD_TIMEOUT_MS);
 
