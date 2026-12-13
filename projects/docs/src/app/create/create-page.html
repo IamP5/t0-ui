@@ -70,12 +70,28 @@
         <div t0MenuContent side="right" align="start" [sideOffset]="20" [alignOffset]="-8" [class]="pickerContent">
           <ng-container *t0PopupLazy>
             <div t0MenuGroup>
-              <div t0MenuItem [class]="pickerItem" (select)="presetOpen.set(true)">Open Preset...</div>
-              <div t0MenuItem [class]="pickerItem" (select)="shuffle()">Shuffle</div>
-              <div t0MenuItem [class]="pickerItem" (select)="copyLink()">Copy Link</div>
+              <div t0MenuItem [class]="pickerItem" (select)="navigateOpen.set(true)">
+                Navigate... <span t0MenuShortcut [class]="pickerShortcut">{{ mac ? '⌘P' : 'Ctrl+P' }}</span>
+              </div>
+              <div t0MenuItem [class]="pickerItem" (select)="presetOpen.set(true)">
+                Open Preset... <span t0MenuShortcut [class]="pickerShortcut">O</span>
+              </div>
+              <div t0MenuItem [class]="pickerItem" (select)="shuffle()">
+                Shuffle <span t0MenuShortcut [class]="pickerShortcut">R</span>
+              </div>
+              <div t0MenuItem [class]="pickerItem" (select)="toggleTheme()">
+                Light/Dark <span t0MenuShortcut [class]="pickerShortcut">D</span>
+              </div>
             </div>
             <div t0MenuSeparator [class]="pickerSeparator"></div>
             <div t0MenuGroup>
+              <div t0MenuItem [class]="pickerItem" [disabled]="!canUndo()" (select)="undo()">
+                Undo <span t0MenuShortcut [class]="pickerShortcut">{{ mac ? '⌘Z' : 'Ctrl+Z' }}</span>
+              </div>
+              <div t0MenuItem [class]="pickerItem" [disabled]="!canRedo()" (select)="redo()">
+                Redo <span t0MenuShortcut [class]="pickerShortcut">{{ mac ? '⇧⌘Z' : 'Ctrl+Shift+Z' }}</span>
+              </div>
+              <div t0MenuSeparator [class]="pickerSeparator"></div>
               <div t0MenuItem [class]="pickerItem" (select)="resetOpen.set(true)">
                 Reset <span t0MenuShortcut [class]="pickerShortcut">⇧R</span>
               </div>
@@ -284,7 +300,7 @@
       >
         <span class="w-full truncate text-center font-medium">Shuffle</span>
       </button>
-      <span class="sr-only" aria-live="polite">{{ copied() === 'preset' ? 'Preset copied' : copied() === 'link' ? 'Link copied' : '' }}</span>
+      <span class="sr-only" aria-live="polite">{{ copied() ? 'Preset copied' : '' }}</span>
     </div>
     <div t0CardFooter class="-mt-3 hidden min-w-0 gap-2 md:flex md:flex-col md:**:[button,a]:w-full">
       <button t0Button type="button" (click)="codeOpen.set(true)">Get Code</button>
@@ -349,6 +365,8 @@
     </div>
   </div>
 </ng-container>
+
+<docs-create-action-menu [(open)]="navigateOpen" [active]="item()" (chosen)="setItem($event)" />
 
 <!-- Upstream's components/reset-button.tsx. -->
 <ng-container t0AlertDialog [open]="resetOpen()" (openChange)="resetOpen.set($event)">
