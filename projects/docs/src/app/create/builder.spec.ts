@@ -12,6 +12,7 @@ import {
   resetState,
   setAxis,
   setMenuChoice,
+  initCommand,
   shadcnAddCommand,
   shuffle,
   themeItemName,
@@ -91,6 +92,17 @@ describe('theme builder state', () => {
     expect(add(setAxis(DEFAULT_STATE, 'style', 'lyra'))).toBeNull();
     expect(add(setAxis(setAxis(DEFAULT_STATE, 'accent', 'blue'), 'motion', 'subtle'))).toBeNull();
     expect(add(setPrimary('oklch(0.6 0.2 30)'))).toBeNull();
+  });
+
+  it('gives the command that sets an app up in the style and the icon library of the state', () => {
+    const init = (state: BuilderState) => initCommand(state, 'https://t0.dev');
+    expect(init(DEFAULT_STATE)).toBe('npx shadcn@4.24.1 add https://t0.dev/r/styles/ui-sdk-rhea/init.json --overwrite');
+    expect(init(setAxis(DEFAULT_STATE, 'iconLibrary', 'phosphor'))).toBe(
+      'npx shadcn@4.24.1 add https://t0.dev/r/styles/ui-sdk-rhea/phosphor/init.json --overwrite',
+    );
+    const maia = setAxis(DEFAULT_STATE, 'style', 'maia');
+    expect(init(maia)).toContain('/r/styles/ui-sdk-maia/init.json');
+    expect(init(setAxis(maia, 'iconLibrary', 'hugeicons'))).toContain('/r/styles/ui-sdk-maia/hugeicons/init.json');
   });
 
   it('opens in v0 only a preset the registry publishes', () => {

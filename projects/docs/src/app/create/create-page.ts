@@ -86,6 +86,7 @@ import {
   resetState,
   setAxis,
   setMenuChoice,
+  initCommand,
   shadcnAddCommand,
   shuffle,
   themeStyle,
@@ -244,6 +245,7 @@ export class CreatePage {
   protected readonly isLockable = isLockable;
   protected readonly findView = findView;
   readonly addCommand = computed(() => shadcnAddCommand(this.state(), this.origin));
+  readonly initCommand = computed(() => initCommand(this.state(), this.origin));
   readonly v0Url = computed(() => v0Url(this.state(), this.origin));
   readonly fontInstall = computed(() => {
     const { font, fontHeading } = this.state().preset;

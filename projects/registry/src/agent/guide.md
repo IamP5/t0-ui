@@ -22,6 +22,18 @@ A style is the look of the components: their spacing, radius, borders and shadow
 - To set up an app in another style, run step 2 with `{{url}}/r/styles/{{base}}-<style>/init.json`.
 - To change the style of an app later, change `style` in `components.json`, then add each component again with `--overwrite`. That replaces the copied files, so save any edit you made to them first.
 
+## Icons
+
+The components draw their icons with Lucide, from `@lucide/angular`. An icon is an attribute on an `<svg>` that you write: `<svg lucideCheck class="size-4" />`, with `LucideCheck` in the `imports` of your component. The examples in this guide draw Lucide.
+
+The registry also serves every style with the icons of Tabler, Hugeicons, Phosphor and Remix Icon, which are the other icon libraries of shadcn/ui.
+
+- Each library has a folder inside the folder of a style: `{{url}}/r/styles/{{base}}-<style>/<library>/`, where `<library>` is `tabler`, `hugeicons`, `phosphor` or `remixicon`. The folder of the style itself draws Lucide.
+- To set up an app with another library, run step 2 with `{{url}}/r/styles/{{base}}-<style>/<library>/init.json`. It writes `"iconLibrary": "<library>"` in `components.json` and sends `@t0` to that folder, so `@t0/<name>` is the item with those icons.
+- To change the library of an app later, change `iconLibrary` and the address of `@t0` in `components.json`, then add each component again with `--overwrite`. The shadcn CLI does not rewrite the icons of an Angular file.
+- A component of such a folder imports each icon from the package of its library and draws it with `Icon` from `@/app/lib/icon`: `<svg [t0Icon]="IconCheck" class="size-4" />`. To draw another icon of the library, copy an import from a component file, change the file or the name of the icon, and hold the icon in a field of your component. Read `src/app/lib/icon.ts` for what each library draws.
+- A class sizes and colors an icon of any library: `size-4`, `text-muted-foreground`.
+
 ## Add a component
 
 Run `npx shadcn@{{shadcn}} add @t0/<name>`. The CLI writes `src/app/components/ui/<name>/<name>.ts` and installs the npm packages and the other items that the file imports.

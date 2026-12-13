@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { componentParts, demoTemplate, guideExtras, renderAgentGuide, renderSkill } from './agent-guide';
+import { DATA_LIBRARIES } from './icon-libraries';
 import { DEFAULT_STYLE, DEMOS_DIR, STYLES, UI_DIR, agentGuide, buildRegistry, generatedFiles, styleId, type SourceTree } from './registry-manifest';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -124,6 +125,21 @@ describe('the guide for this repo', () => {
     expect(section).toContain('`https://t0.example/r/styles/ui-sdk-<style>/init.json`');
     // The item list names the style item of the build.
     expect(guide).toContain('### Style\n\n- `index`: ');
+  });
+
+  it('says which icon libraries there are, where each is served and how an app names its own', () => {
+    const section = guide.split('## Icons\n\n')[1]!.split('\n## ')[0]!;
+    for (const library of DATA_LIBRARIES) expect(section).toContain(`\`${library}\``);
+    expect(section).toContain('`https://t0.example/r/styles/ui-sdk-<style>/<library>/`');
+    expect(section).toContain('`https://t0.example/r/styles/ui-sdk-<style>/<library>/init.json`');
+    expect(section).toContain('`"iconLibrary": "<library>"`');
+    expect(section).toContain('`<svg [t0Icon]="IconCheck" class="size-4" />`');
+  });
+
+  it('is the same guide in the folder of an icon library, so the skill does not depend on the library installed', () => {
+    const phosphor: SourceTree = { ...tree, style: DEFAULT_STYLE, folder: 'style', iconLibrary: 'phosphor' };
+    const lucide: SourceTree = { ...phosphor, iconLibrary: 'lucide' };
+    expect(agentGuide(buildRegistry(phosphor), phosphor)).toBe(agentGuide(buildRegistry(lucide), lucide));
   });
 
   it('is the same guide in the folder of every style, so the skill does not depend on the style installed', () => {

@@ -492,6 +492,17 @@ export function shadcnAddCommand(state: BuilderState, origin: string): string | 
   return url && `npx shadcn@4.24.1 add ${url}`;
 }
 
+/**
+ * The command that sets a new app up with the components of the state's style, drawn in its icon
+ * library. The registry serves a style in `r/styles/ui-sdk-<style>/`, where it draws Lucide, and
+ * in a folder of that one for each other library: scripts/registry-manifest.ts.
+ */
+export function initCommand(state: BuilderState, origin: string): string {
+  const { style, iconLibrary } = state.preset;
+  const folder = iconLibrary === 'lucide' ? `ui-sdk-${style}` : `ui-sdk-${style}/${iconLibrary}`;
+  return `npx shadcn@4.24.1 add ${origin}/r/styles/${folder}/init.json --overwrite`;
+}
+
 /** The link that opens a published theme item in v0, else null. v0 fetches the item from `origin`. */
 export function v0Url(state: BuilderState, origin: string): string | null {
   const url = themeItemUrl(state, origin);
