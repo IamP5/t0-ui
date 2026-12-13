@@ -19,7 +19,7 @@ Add the following dependencies to your project:
 npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 class-variance-authority clsx tailwind-merge
 ```
 
-`@ui-sdk/angular` is a beta, and its API can change between releases, so pin the exact version. Components that draw icons also need `@lucide/angular`. The Manual tab of each component page lists what that component needs.
+`@ui-sdk/angular` is a beta, and its API can change between releases, so pin the exact version. Components that draw icons also need `@lucide/angular`, or the package of the [icon library](/docs/components-json#iconlibrary) you chose. The Manual tab of each component page lists what that component needs.
 
 ### Configure import aliases
 
@@ -261,6 +261,7 @@ Create a `components.json` file in the root of your project. The `@t0` entry poi
     "hooks": "@/app/hooks",
     "utils": "@/app/lib/utils"
   },
+  "iconLibrary": "lucide",
   "registries": {
     "@t0": "<registry-url>/r/styles/{style}/{name}.json"
   }

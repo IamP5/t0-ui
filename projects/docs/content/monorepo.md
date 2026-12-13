@@ -94,6 +94,7 @@ pnpm-workspace.yaml
     "baseColor": "neutral",
     "cssVariables": true
   },
+  "iconLibrary": "lucide",
   "aliases": {
     "components": "@/app/components",
     "hooks": "@/app/hooks",
@@ -119,6 +120,7 @@ pnpm-workspace.yaml
     "baseColor": "neutral",
     "cssVariables": true
   },
+  "iconLibrary": "lucide",
   "aliases": {
     "components": "@workspace/ui/components",
     "utils": "@workspace/ui/lib/utils",
@@ -133,7 +135,7 @@ pnpm-workspace.yaml
 ```
 
 3. Point the app's `lib` alias at the shared package, as above. The helpers are a `lib` item, so with `"lib": "@/app/lib"` the CLI writes them into the app while the button in `packages/ui` imports them from `@workspace/ui/lib/utils`.
-4. Ensure you have the same `style`, `baseColor` and `registries` in both `components.json` files.
+4. Ensure you have the same `style`, `iconLibrary`, `baseColor` and `registries` in both `components.json` files.
 5. **For Tailwind CSS v4, leave the `tailwind` config empty in the `components.json` file.**
 
 By following these requirements, the CLI will be able to install ui components, libs and hooks to the correct paths and handle imports for you. The app resolves `@workspace/ui/*` through `paths` in its `tsconfig.json` or through the `exports` of the package.
