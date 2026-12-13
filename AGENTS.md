@@ -50,6 +50,7 @@ A component under `projects/registry/src/ui/` names its look as shadcn's source 
 
 - A file of the create page that draws inside the preview imports a component from `./generated/ui/...`. `@/components/ui/...` is the nova tree, which the rest of the docs app draws.
 - A breakpoint that a style file uses must be in `FRAMED` of `scripts/create-preview.ts`. It says at which window widths the preview is that wide, because ui.shadcn.com draws the preview in a frame.
+- ui.shadcn.com draws the demos of eight component pages (`::preview ... style="rhea"`) and the card grid of the home page in rhea, in the page. Those draw from the same tree: the script copies each such demo of `projects/docs/src/app/examples` into `generated/docs-examples`, with its imports pointed into the tree, the landing cards import `generated/ui/...`, and `pages/style-rhea.ts` loads `generated/styles/page/style-rhea.css`, rhea compiled with the breakpoints of the window, through `styleLayer()`.
 - The default preset is upstream's: the rhea style in Inter. The docs site itself stays in Geist, which `projects/docs/src/site-tokens.css` sets, and the create page fetches Inter in `create/preview-fonts.css`.
 
 ## Worktrees

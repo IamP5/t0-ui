@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { Button } from '@/components/ui/button/button';
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card/card';
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field/field';
-import { Progress } from '@/components/ui/progress/progress';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select/select';
-import { Textarea } from '@/components/ui/textarea/textarea';
+import { Button } from '../../../create/generated/ui/button/button';
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../../create/generated/ui/card/card';
+import { Field, FieldDescription, FieldGroup, FieldLabel } from '../../../create/generated/ui/field/field';
+import { Progress } from '../../../create/generated/ui/progress/progress';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../../../create/generated/ui/select/select';
+import { Textarea } from '../../../create/generated/ui/textarea/textarea';
 import { PopupLazy } from '@/lib/popup';
 import { LandingIcon } from './icons';
 

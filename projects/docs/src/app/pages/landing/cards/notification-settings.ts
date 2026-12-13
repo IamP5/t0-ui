@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
-import { Button } from '@/components/ui/button/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card/card';
-import { Checkbox } from '@/components/ui/checkbox/checkbox';
-import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field/field';
+import { Button } from '../../../create/generated/ui/button/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../../create/generated/ui/card/card';
+import { Checkbox } from '../../../create/generated/ui/checkbox/checkbox';
+import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from '../../../create/generated/ui/field/field';
 
 const NOTIFICATIONS = [
   { id: 'transactions', label: 'Transaction alerts', description: 'Deposits, withdrawals, and transfers.', defaultChecked: true },

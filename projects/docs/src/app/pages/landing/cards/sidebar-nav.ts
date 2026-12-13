@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { Card } from '@/components/ui/card/card';
+import { Card } from '../../../create/generated/ui/card/card';
 import {
   Sidebar,
   SidebarContent,
@@ -10,7 +10,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-} from '@/components/ui/sidebar/sidebar';
+} from '../../../create/generated/ui/sidebar/sidebar';
 import { LandingIcon, type LandingIconName } from './icons';
 
 type Items = readonly { readonly title: string; readonly icon: LandingIconName; readonly active?: boolean }[];

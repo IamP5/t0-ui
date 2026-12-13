@@ -9,12 +9,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@/components/ui/alert-dialog/alert-dialog';
-import { Badge } from '@/components/ui/badge/badge';
-import { Button } from '@/components/ui/button/button';
-import { ButtonGroup } from '@/components/ui/button-group/button-group';
-import { Card, CardContent } from '@/components/ui/card/card';
-import { Checkbox } from '@/components/ui/checkbox/checkbox';
+} from '../../../create/generated/ui/alert-dialog/alert-dialog';
+import { Badge } from '../../../create/generated/ui/badge/badge';
+import { Button } from '../../../create/generated/ui/button/button';
+import { ButtonGroup } from '../../../create/generated/ui/button-group/button-group';
+import { Card, CardContent } from '../../../create/generated/ui/card/card';
+import { Checkbox } from '../../../create/generated/ui/checkbox/checkbox';
 import {
   Menu,
   MenuContent,
@@ -23,12 +23,12 @@ import {
   MenuItem,
   MenuSeparator,
   MenuTrigger,
-} from '@/components/ui/dropdown-menu/dropdown-menu';
-import { Field, FieldGroup } from '@/components/ui/field/field';
-import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/components/ui/input-group/input-group';
-import { Radio, RadioGroup } from '@/components/ui/radio-group/radio-group';
-import { Switch } from '@/components/ui/switch/switch';
-import { Textarea } from '@/components/ui/textarea/textarea';
+} from '../../../create/generated/ui/dropdown-menu/dropdown-menu';
+import { Field, FieldGroup } from '../../../create/generated/ui/field/field';
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '../../../create/generated/ui/input-group/input-group';
+import { Radio, RadioGroup } from '../../../create/generated/ui/radio-group/radio-group';
+import { Switch } from '../../../create/generated/ui/switch/switch';
+import { Textarea } from '../../../create/generated/ui/textarea/textarea';
 import { PopupLazy } from '@/lib/popup';
 import { LandingIcon } from './icons';
 

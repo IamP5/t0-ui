@@ -51,7 +51,9 @@ describe('the rhea style of the docs app', () => {
 
     await vi.waitFor(() => expect(sheets()).toHaveLength(1), { timeout: LOAD_TIMEOUT_MS });
     expect(sheets()[0]!.parentElement).toBe(document.body);
-    expect(sheets()[0]!.textContent).toContain('.style-rhea [data-slot=card]');
+    // rhea's own style file, compiled into the base layer, so every utility of a component still beats it.
+    expect(sheets()[0]!.textContent).toContain('@layer base{.style-rhea ');
+    expect(sheets()[0]!.textContent).toContain('.style-rhea .cn-card{');
     await vi.waitFor(() => {
       fixture.detectChanges();
       expect(first.style.visibility).toBe('');

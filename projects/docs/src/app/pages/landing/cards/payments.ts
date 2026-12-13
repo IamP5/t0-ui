@@ -6,10 +6,10 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb/breadcrumb';
-import { Card, CardContent, CardHeader } from '@/components/ui/card/card';
-import { Menu, MenuContent, MenuGroup, MenuItem, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
-import { ItemContent, ItemDescription, ItemGroup, ItemLink, ItemMedia, ItemTitle } from '@/components/ui/item/item';
+} from '../../../create/generated/ui/breadcrumb/breadcrumb';
+import { Card, CardContent, CardHeader } from '../../../create/generated/ui/card/card';
+import { Menu, MenuContent, MenuGroup, MenuItem, MenuTrigger } from '../../../create/generated/ui/dropdown-menu/dropdown-menu';
+import { ItemContent, ItemDescription, ItemGroup, ItemLink, ItemMedia, ItemTitle } from '../../../create/generated/ui/item/item';
 import { PopupLazy } from '@/lib/popup';
 import { LandingIcon, type LandingIconName } from './icons';
 
