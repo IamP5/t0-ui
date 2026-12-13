@@ -12,15 +12,15 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the block loses its color, so the noText entry excuses nothing',
     file: FILE,
-    find: "'animate-pulse rounded-md bg-muted'",
-    replace: "'animate-pulse rounded-md'",
+    find: 'bg-muted rounded-md',
+    replace: 'rounded-md',
     expect: 'OUT OF STEP',
   },
   {
     name: 'the block names a background that is not a theme token',
     file: FILE,
-    find: "'animate-pulse rounded-md bg-muted'",
-    replace: "'animate-pulse rounded-md bg-surface'",
+    find: 'bg-muted',
+    replace: 'bg-surface',
     expect: 'OUT OF STEP',
   },
 ];

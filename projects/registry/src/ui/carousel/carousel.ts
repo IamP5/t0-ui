@@ -123,7 +123,7 @@ export class CarouselPrevious {
     override(
       cn(
         buttonVariants({ variant: this.variant(), size: this.size() }),
-        'absolute touch-manipulation rounded-full group-data-[orientation=horizontal]/carousel:inset-y-0 group-data-[orientation=horizontal]/carousel:-start-12 group-data-[orientation=horizontal]/carousel:my-auto group-data-[orientation=vertical]/carousel:-top-12 group-data-[orientation=vertical]/carousel:start-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 rtl:group-data-[orientation=vertical]/carousel:translate-x-1/2 group-data-[orientation=vertical]/carousel:rotate-90 data-disabled:pointer-events-none data-disabled:opacity-50',
+        'cn-carousel-previous absolute touch-manipulation group-data-[orientation=horizontal]/carousel:inset-y-0 group-data-[orientation=horizontal]/carousel:-start-12 group-data-[orientation=horizontal]/carousel:my-auto group-data-[orientation=vertical]/carousel:-top-12 group-data-[orientation=vertical]/carousel:start-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 rtl:group-data-[orientation=vertical]/carousel:translate-x-1/2 group-data-[orientation=vertical]/carousel:rotate-90 data-disabled:pointer-events-none data-disabled:opacity-50',
       ),
       this.userClass(),
     ),
@@ -153,7 +153,7 @@ export class CarouselNext {
     override(
       cn(
         buttonVariants({ variant: this.variant(), size: this.size() }),
-        'absolute touch-manipulation rounded-full group-data-[orientation=horizontal]/carousel:inset-y-0 group-data-[orientation=horizontal]/carousel:-end-12 group-data-[orientation=horizontal]/carousel:my-auto group-data-[orientation=vertical]/carousel:-bottom-12 group-data-[orientation=vertical]/carousel:start-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 rtl:group-data-[orientation=vertical]/carousel:translate-x-1/2 group-data-[orientation=vertical]/carousel:rotate-90 data-disabled:pointer-events-none data-disabled:opacity-50',
+        'cn-carousel-next absolute touch-manipulation group-data-[orientation=horizontal]/carousel:inset-y-0 group-data-[orientation=horizontal]/carousel:-end-12 group-data-[orientation=horizontal]/carousel:my-auto group-data-[orientation=vertical]/carousel:-bottom-12 group-data-[orientation=vertical]/carousel:start-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 rtl:group-data-[orientation=vertical]/carousel:translate-x-1/2 group-data-[orientation=vertical]/carousel:rotate-90 data-disabled:pointer-events-none data-disabled:opacity-50',
       ),
       this.userClass(),
     ),

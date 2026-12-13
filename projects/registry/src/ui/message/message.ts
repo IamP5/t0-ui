@@ -11,7 +11,7 @@ export type MessageAlign = 'start' | 'end';
 export class MessageGroup {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('flex min-w-0 flex-col gap-2', this.userClass()));
+  protected readonly classes = computed(() => override('cn-message-group flex min-w-0 flex-col', this.userClass()));
 }
 
 // Angular keeps a static `align="end"` on the element as well as reading it as the input, and a
@@ -27,7 +27,7 @@ export class Message {
 
   protected readonly classes = computed(() =>
     override(
-      'group/message relative flex w-full min-w-0 gap-2 text-sm data-[align=end]:flex-row-reverse',
+      'cn-message group/message relative flex w-full min-w-0 data-[align=end]:flex-row-reverse',
       this.userClass(),
     ),
   );
@@ -42,7 +42,7 @@ export class MessageAvatar {
 
   protected readonly classes = computed(() =>
     override(
-      'flex w-fit min-w-8 shrink-0 items-center justify-center self-end overflow-hidden rounded-full bg-muted group-has-data-[slot=message-footer]/message:-translate-y-8',
+      'cn-message-avatar flex w-fit shrink-0 items-center justify-center self-end overflow-hidden rounded-full bg-muted',
       this.userClass(),
     ),
   );
@@ -57,7 +57,7 @@ export class MessageContent {
 
   protected readonly classes = computed(() =>
     override(
-      'flex w-full min-w-0 flex-col gap-2.5 wrap-break-word group-data-[align=end]/message:*:data-slot:self-end',
+      'cn-message-content flex w-full min-w-0 flex-col wrap-break-word',
       this.userClass(),
     ),
   );
@@ -72,7 +72,7 @@ export class MessageHeader {
 
   protected readonly classes = computed(() =>
     override(
-      'flex max-w-full min-w-0 items-center px-3 text-xs font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0',
+      'cn-message-header flex max-w-full min-w-0 items-center',
       this.userClass(),
     ),
   );
@@ -87,7 +87,7 @@ export class MessageFooter {
 
   protected readonly classes = computed(() =>
     override(
-      'flex max-w-full min-w-0 items-center px-3 text-xs font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0 group-data-[align=end]/message:justify-end',
+      'cn-message-footer flex max-w-full min-w-0 items-center group-data-[align=end]/message:justify-end',
       this.userClass(),
     ),
   );

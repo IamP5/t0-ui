@@ -15,34 +15,9 @@
     },
     {
       "part": "buttonVariants",
-      "variant": "variant=link",
-      "shadcn": [
-        "text-primary"
-      ],
-      "t0": [
-        "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
-      ],
-      "reason": "K1: plain `--primary` is below 4.5:1 on the page in some palettes, so the link variant mixes it with 50% of `--foreground`"
-    },
-    {
-      "part": "buttonVariants",
-      "variant": "variant=destructive",
-      "shadcn": [
-        "text-destructive",
-        "dark:hover:bg-destructive/30"
-      ],
-      "t0": [
-        "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
-        "dark:hover:bg-destructive/25"
-      ],
-      "reason": "K1: shadcn's pair is below 4.5:1 in every palette, so 20% of `--foreground` is mixed in and the dark hover tint is lighter"
-    },
-    {
-      "part": "buttonVariants",
       "variant": "base",
       "shadcn": [
-        "transition-all",
-        "active:not-aria-[haspopup]:translate-y-px"
+        "transition-all"
       ],
       "t0": [
         "motion-press"

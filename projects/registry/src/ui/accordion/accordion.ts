@@ -33,7 +33,7 @@ import { override } from '@/lib/utils';
 export class Accordion {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('flex w-full flex-col', this.userClass()));
+  protected readonly classes = computed(() => override('cn-accordion flex w-full flex-col', this.userClass()));
 }
 
 @Directive({
@@ -50,7 +50,7 @@ export class Accordion {
 export class AccordionItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('not-last:border-b', this.userClass()));
+  protected readonly classes = computed(() => override('cn-accordion-item', this.userClass()));
 }
 
 @Directive({
@@ -80,7 +80,7 @@ export class AccordionTrigger {
 
   protected readonly classes = computed(() =>
     override(
-      'group/accordion-trigger relative flex flex-1 items-start justify-between rounded-lg border border-transparent py-2.5 text-start text-sm font-medium transition-all outline-none hover:underline focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:after:border-ring aria-disabled:pointer-events-none aria-disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ms-auto **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground',
+      'cn-accordion-trigger group/accordion-trigger relative flex flex-1 items-start justify-between border border-transparent transition-all outline-none aria-disabled:pointer-events-none aria-disabled:opacity-50',
       this.userClass(),
     ),
   );
@@ -98,11 +98,11 @@ export class AccordionTrigger {
 export class AccordionPanel {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = 'motion-collapse overflow-hidden text-sm';
+  protected readonly classes = 'cn-accordion-content motion-collapse overflow-hidden';
 
   protected readonly innerClasses = computed(() =>
     override(
-      'pt-0 pb-2.5 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4',
+      'cn-accordion-content-inner [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4',
       this.userClass(),
     ),
   );

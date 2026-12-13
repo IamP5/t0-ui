@@ -15,6 +15,8 @@
 //
 // Exit 0: every step passed. Exit 1: a rule found a defect. Exit 2: a rule or the harness no
 // longer describes the code (OUT OF STEP), which is not a defect of the component.
+import { SOURCE_UI_DIR, UI_DIR as TREE_UI_DIR } from '../verification/ui-dir';
+import { ensureTrees } from './style-trees';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -28,7 +30,9 @@ import { dryBuild } from './registry-dry';
 import { withTestLock } from './test-lock';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const UI_DIR = 'projects/registry/src/ui';
+// The parts, their exports and their meta.json are read where they are written. The specs run
+// from the tree of the style the docs app draws, where the `cn-*` names are utilities.
+const UI_DIR = SOURCE_UI_DIR;
 const EXAMPLES_DIR = 'projects/docs/src/app/examples';
 const K1_CHECK = 'verification/text-contrast/check.ts';
 const K2_CHECK = 'verification/class-tokens/check.ts';
@@ -561,7 +565,8 @@ async function verifyOne(asked: string, prove: boolean): Promise<number> {
     await step(`K3 and K4 rules, and the specs of ${folder}`, () => {
       if (!readdirSync(join(ROOT, UI_DIR, folder)).some((file) => file.endsWith('.spec.ts')))
         return { outcome: 'FAIL', lines: [`${UI_DIR}/${folder}/ has no .spec.ts file. The rules go in ${folder}.verify.spec.ts.`] };
-      const run = runTests('registry', ['--include', `${UI_DIR}/${folder}/**/*.spec.ts`]);
+      // The specs run from the nova tree, which is outside the project's source root, so the path is whole.
+      const run = runTests('registry', ['--include', join(ROOT, TREE_UI_DIR, folder, '**/*.spec.ts')]);
       const verdict = testVerdict(run, `the specs under ${UI_DIR}/${folder}/`);
       if (verdict) return verdict;
       const judgement = judge(run.tests!, required, prove);
@@ -710,7 +715,7 @@ async function verifyAll(prove: boolean, expectAll: boolean): Promise<number> {
         const ported = portedBy(local.folder, map, locals);
         const required: Kind[] = ported.length ? [...new Set(ported.flatMap((name) => map.components[name]!.rules))] : ['K2', 'K3'];
         const judgement = judge(
-          run.tests!.filter((test) => test.file.split('\\').join('/').includes(`/${UI_DIR}/${local.folder}/`)),
+          run.tests!.filter((test) => test.file.split('\\').join('/').includes(`/${TREE_UI_DIR}/${local.folder}/`)),
           required,
           prove,
         );
@@ -794,7 +799,10 @@ async function main(): Promise<number> {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().then(
+  Promise.resolve()
+    .then(ensureTrees)
+    .then(main)
+    .then(
     (code) => process.exit(code),
     (error: Error) => {
       console.log(`OUT OF STEP: scripts/verify.ts could not run:\n  ${error.message}`);

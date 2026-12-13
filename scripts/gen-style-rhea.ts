@@ -15,7 +15,7 @@
 // Nova's list is then what the Angular part writes: the house table, and the `classDifferences`
 // rows of the component's meta.json. A row turns a token of shadcn's into the token t0 writes, in
 // rhea's list too when rhea has the same token, so a decision of this repo holds in both styles.
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { housed, readRows, type Row } from '../verification/class-fidelity/compare';
@@ -151,10 +151,9 @@ function selectorOf(component: string, part: string, element: ShadcnElement, ind
   return undefined;
 }
 
-const rowsOf = (name: string): Row[] => {
-  const path = join(ROOT, 'projects/registry/src/ui', name, `${name}.meta.json`);
-  return existsSync(path) ? readRows((JSON.parse(readFileSync(path, 'utf8')) as { classDifferences?: unknown }).classDifferences).rows : [];
-};
+// The rows as they were before a part wrote `cn-*` names: scripts/gen-style-rhea.rows.json says why.
+const ROWS = (JSON.parse(readFileSync(join(ROOT, 'scripts/gen-style-rhea.rows.json'), 'utf8')) as { rows: Record<string, unknown> }).rows;
+const rowsOf = (name: string): Row[] => readRows(ROWS[name]).rows;
 
 /** The tokens with each row applied that holds here: shadcn's tokens of the row give way to t0's. */
 function recorded(tokens: readonly string[], rows: readonly Row[], part: string, segment: string): string[] {

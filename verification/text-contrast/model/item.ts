@@ -33,15 +33,15 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'ItemDescription text at 70% opacity',
     file: FILE,
-    find: 'font-normal text-muted-foreground ',
-    replace: 'font-normal text-muted-foreground/70 ',
+    find: 'text-muted-foreground',
+    replace: 'text-muted-foreground/70',
     expect: 'NEW',
   },
   {
     name: 'the muted Item names a surface that is not a theme token',
     file: FILE,
-    find: "muted: 'border-transparent bg-muted/50'",
-    replace: "muted: 'border-transparent bg-brand/50'",
+    find: 'bg-muted/50',
+    replace: 'bg-brand/50',
     expect: 'OUT OF STEP',
   },
 ];

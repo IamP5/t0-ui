@@ -1,6 +1,7 @@
 // A background on a part's `::before` or `::after`: a hairline beside the text is accepted, an
 // opaque surface inside the part is measured under the text, and anything else stops the check.
 // Each case runs the whole check on a copy of table/table.ts with the classes on TableCaption.
+import { UI_DIR } from '../ui-dir';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +12,9 @@ import { CALENDAR_DAY, CHART_INDICATOR, captionReads, type Fragment } from './mo
 
 const TABLE = join(
   dirname(fileURLToPath(import.meta.url)),
-  '../../projects/registry/src/ui/table/table.ts',
+  '../..',
+  UI_DIR,
+  'table/table.ts',
 );
 const WHERE = 'table/table.ts TableCaption';
 

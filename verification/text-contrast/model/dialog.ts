@@ -34,8 +34,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'DialogDescription text at 80% opacity',
     file: FILE,
-    find: "'text-sm text-muted-foreground *:[a]:underline",
-    replace: "'text-sm text-muted-foreground/80 *:[a]:underline",
+    find: 'text-muted-foreground',
+    replace: 'text-muted-foreground/80',
     expect: 'NEW',
   },
 ];

@@ -112,7 +112,7 @@ export class OTPInput {
   // The ui-sdk root sets `data-disabled` on itself, one element below the host.
   protected readonly classes = computed(() =>
     override(
-      'relative flex items-center gap-2 has-disabled:opacity-50 has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50',
+      'cn-input-otp relative flex items-center has-disabled:opacity-50 has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50',
       this.userClass(),
     ),
   );
@@ -134,7 +134,7 @@ export class OTPInputGroup {
 
   protected readonly classes = computed(() =>
     override(
-      'flex items-center rounded-lg has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:ring-destructive/40',
+      'cn-input-otp-group flex items-center',
       this.userClass(),
     ),
   );
@@ -154,14 +154,14 @@ export class OTPInputSlot {
 
   protected readonly classes = computed(() =>
     override(
-      'relative flex size-8 items-center justify-center border-y border-e border-input text-sm transition-all duration-motion-effects ease-motion-effects outline-none first:rounded-s-lg first:border-s last:rounded-e-lg aria-invalid:border-destructive data-active:z-10 data-active:border-ring data-active:ring-3 data-active:ring-ring/50 data-active:aria-invalid:border-destructive data-active:aria-invalid:ring-destructive/20 dark:bg-input/30 dark:data-active:aria-invalid:ring-destructive/40',
+      'cn-input-otp-slot relative flex items-center justify-center duration-motion-effects ease-motion-effects data-active:z-10',
       this.userClass(),
     ),
   );
 
   protected readonly caretClasses = 'pointer-events-none absolute inset-0 flex items-center justify-center';
 
-  protected readonly caretLineClasses = 'h-4 w-px animate-caret-blink bg-foreground';
+  protected readonly caretLineClasses = 'cn-input-otp-caret-line';
 }
 
 @Component({
@@ -177,5 +177,5 @@ export class OTPInputSeparator {
 
   readonly state = inject(OTPInputSeparatorPrimitive).state;
 
-  protected readonly classes = computed(() => override("flex items-center [&_svg:not([class*='size-'])]:size-4", this.userClass()));
+  protected readonly classes = computed(() => override("cn-input-otp-separator flex items-center", this.userClass()));
 }

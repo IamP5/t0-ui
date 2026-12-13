@@ -1,6 +1,7 @@
 import type { Mutation } from '../model';
+import { UI_DIR } from '../../ui-dir';
 
-const FILE = 'projects/registry/src/ui/input-otp/input-otp.ts';
+const FILE = `${UI_DIR}/input-otp/input-otp.ts`;
 
 export const mutations: readonly Mutation[] = [
   {

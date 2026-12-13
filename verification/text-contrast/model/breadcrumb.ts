@@ -31,22 +31,22 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the BreadcrumbList draws the path at 60% opacity',
     file: FILE,
-    find: 'wrap-break-word text-muted-foreground',
-    replace: 'wrap-break-word text-muted-foreground/60',
+    find: 'text-muted-foreground',
+    replace: 'text-muted-foreground/60',
     expect: 'NEW',
   },
   {
     name: 'a hovered BreadcrumbLink turns the accent color',
     file: FILE,
-    find: 'ease-motion-effects hover:text-foreground',
-    replace: 'ease-motion-effects hover:text-primary',
+    find: 'hover:text-foreground',
+    replace: 'hover:text-primary',
     expect: 'NEW',
   },
   {
     name: 'the BreadcrumbPage names a text color that is not a theme token',
     file: FILE,
-    find: "'font-normal text-foreground'",
-    replace: "'font-normal text-brand'",
+    find: 'text-foreground font-normal',
+    replace: 'text-brand font-normal',
     expect: 'OUT OF STEP',
   },
 ];

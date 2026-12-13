@@ -1,6 +1,7 @@
 import type { Mutation } from '../model';
+import { UI_DIR } from '../../ui-dir';
 
-const FILE = 'projects/registry/src/ui/marker/marker.ts';
+const FILE = `${UI_DIR}/marker/marker.ts`;
 
 export const mutations: readonly Mutation[] = [
   {

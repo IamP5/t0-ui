@@ -49,15 +49,15 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the words on a FieldSeparator at 50% opacity',
     file: FILE,
-    find: 'bg-background px-2 text-muted-foreground',
-    replace: 'bg-background px-2 text-muted-foreground/50',
+    find: 'text-muted-foreground px-2',
+    replace: 'text-muted-foreground/50 px-2',
     expect: 'NEW',
   },
   {
     name: 'FieldError text at 60% opacity',
     file: FILE,
-    find: "'text-sm font-normal text-destructive ",
-    replace: "'text-sm font-normal text-destructive/60 ",
+    find: 'text-destructive text-sm',
+    replace: 'text-destructive/60 text-sm',
     expect: 'NEW',
   },
 ];

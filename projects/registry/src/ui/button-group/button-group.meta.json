@@ -36,12 +36,10 @@
       "part": "buttonGroupVariants",
       "variant": "orientation=horizontal",
       "shadcn": [
-        "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!",
         "[&>[data-slot]~[data-slot]:not([popover])]:border-s-0",
         "[&>[data-slot]~[data-slot]:not([popover])]:rounded-s-none"
       ],
       "t0": [
-        "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!",
         "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-s-0",
         "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-s-none"
       ],
@@ -51,13 +49,11 @@
       "part": "buttonGroupVariants",
       "variant": "orientation=vertical",
       "shadcn": [
-        "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!",
         "[&>[data-slot]:not([popover])]:rounded-b-none",
         "[&>[data-slot]~[data-slot]:not([popover])]:border-t-0",
         "[&>[data-slot]~[data-slot]:not([popover])]:rounded-t-none"
       ],
       "t0": [
-        "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!",
         "[&>[data-slot]:not([popover]):not([hidden])]:rounded-b-none",
         "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-t-0",
         "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-t-none"

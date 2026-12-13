@@ -11,6 +11,7 @@
 //
 // Exit 0: every token compiles. Exit 1: a token compiles to nothing, or `--prove` missed a break.
 // Exit 2: the check does not describe the code, so no result is valid.
+import { ensureTrees } from '../../scripts/style-trees';
 import { existsSync, globSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -19,11 +20,11 @@ import { extract, ownerOf, type Extracted, type Read, type Token, type Via } fro
 import type { Allow, AllowFile, Mutation, NotClasses, Unfollowed } from './model';
 import { styledByTheme, themeRuled } from './preview-themes';
 import { docsSheet, registrySheet, sheetFor, type Sheet } from './stylesheet';
+import { UI_DIR } from '../ui-dir';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
 const ALLOW_DIR = join(HERE, 'allow');
-const UI_DIR = 'projects/registry/src/ui';
 const LIB_DIR = 'projects/registry/src/lib';
 const EXAMPLES_DIR = 'projects/docs/src/app/examples';
 
@@ -428,7 +429,10 @@ async function main(): Promise<number> {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().then(
+  Promise.resolve()
+    .then(ensureTrees)
+    .then(main)
+    .then(
     (code) => process.exit(code),
     (error: Error) => {
       console.log(`OUT OF STEP: the check does not describe the code (1):\n  ${error.message}`);

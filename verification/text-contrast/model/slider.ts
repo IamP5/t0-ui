@@ -14,8 +14,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the track names a background that is not a theme token',
     file: FILE,
-    find: 'rounded-full bg-muted select-none',
-    replace: 'rounded-full bg-surface select-none',
+    find: 'bg-muted',
+    replace: 'bg-surface',
     expect: 'OUT OF STEP',
   },
   {

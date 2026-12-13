@@ -1,6 +1,7 @@
 import type { Mutation } from '../model';
+import { UI_DIR } from '../../ui-dir';
 
-const FILE = 'projects/registry/src/ui/message-scroller/message-scroller.ts';
+const FILE = `${UI_DIR}/message-scroller/message-scroller.ts`;
 
 export const mutations: readonly Mutation[] = [
   {

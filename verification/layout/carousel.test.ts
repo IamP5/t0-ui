@@ -1,5 +1,6 @@
 // The property: on every page, the slide lines up with the box the carousel takes up, and no slide paints outside that box.
 // The harm: a slide rests one gap off, so its far edge is cut, which jsdom cannot see because it lays nothing out.
+import { UI_DIR } from '../ui-dir';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { extractUnits } from '../class-tokens/extract';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const SOURCE = 'projects/registry/src/ui/carousel/carousel.ts';
+const SOURCE = `${UI_DIR}/carousel/carousel.ts`;
 const SLIDES = 5;
 
 /** The classes one member of one part writes, read from the source as K2 reads them. */

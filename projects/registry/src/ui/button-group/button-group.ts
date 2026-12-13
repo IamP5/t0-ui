@@ -12,14 +12,14 @@ const SEPARATOR_CLASSES =
 // ui-sdk renders a popup in place, as a child of the group. It has `hidden` and no `popover`
 // until its first open, so the joins skip both, or a menu trigger at the end stays square.
 export const buttonGroupVariants = cva(
-  "flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-e-lg [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
+  "cn-button-group flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
   {
     variants: {
       orientation: {
         horizontal:
-          '[&>[data-slot]:not(:has(~[data-slot]))]:rounded-e-lg! [&>[data-slot]:not([popover]):not([hidden])]:rounded-e-none [&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg! [&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-s-none [&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-s-0',
+          'cn-button-group-orientation-horizontal cn-button-group-orientation-horizontal-ui-sdk [&>[data-slot]:not([popover]):not([hidden])]:rounded-e-none [&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-s-none [&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-s-0',
         vertical:
-          'flex-col [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-lg! [&>[data-slot]:not([popover]):not([hidden])]:rounded-b-none [&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg! [&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-t-none [&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-t-0',
+          'cn-button-group-orientation-vertical cn-button-group-orientation-vertical-ui-sdk flex-col [&>[data-slot]:not([popover]):not([hidden])]:rounded-b-none [&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-t-none [&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-t-0',
       },
     },
     defaultVariants: { orientation: 'horizontal' },
@@ -59,7 +59,7 @@ export class ButtonGroupText {
 
   protected readonly classes = computed(() =>
     override(
-      "flex items-center gap-2 rounded-lg border bg-muted px-2.5 text-sm font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+      'cn-button-group-text flex items-center [&_svg]:pointer-events-none',
       this.userClass(),
     ),
   );
@@ -77,7 +77,7 @@ export class ButtonGroupSeparator {
     override(
       cn(
         SEPARATOR_CLASSES,
-        'relative self-stretch bg-input data-[orientation=horizontal]:mx-px data-[orientation=horizontal]:w-auto data-[orientation=vertical]:my-px data-[orientation=vertical]:h-auto',
+        'cn-button-group-separator relative self-stretch data-[orientation=horizontal]:mx-px data-[orientation=horizontal]:w-auto data-[orientation=vertical]:my-px data-[orientation=vertical]:h-auto',
       ),
       this.userClass(),
     ),

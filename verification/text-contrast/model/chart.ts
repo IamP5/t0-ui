@@ -67,8 +67,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the tooltip surface in the color of its muted text',
     file: FILE,
-    find: 'border-border/50 bg-background px-2.5',
-    replace: 'border-border/50 bg-muted-foreground px-2.5',
+    find: 'bg-background',
+    replace: 'bg-muted-foreground',
     expect: 'NEW',
   },
 ];

@@ -27,15 +27,15 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'Kbd text at 50% opacity',
     file: FILE,
-    find: 'font-medium text-muted-foreground select-none',
-    replace: 'font-medium text-muted-foreground/50 select-none',
+    find: 'text-muted-foreground',
+    replace: 'text-muted-foreground/50',
     expect: 'NEW',
   },
   {
     name: 'Kbd names a text color that is not a theme token',
     file: FILE,
-    find: 'font-medium text-muted-foreground select-none',
-    replace: 'font-medium text-brand select-none',
+    find: 'text-muted-foreground',
+    replace: 'text-brand',
     expect: 'OUT OF STEP',
   },
 ];

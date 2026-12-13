@@ -11,18 +11,18 @@ const SEPARATOR_CLASSES =
   'shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch';
 
 export const itemVariants = cva(
-  'group/item flex w-full flex-wrap items-center rounded-lg border text-sm transition-colors duration-motion-effects ease-motion-effects outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors [a]:hover:bg-muted',
+  'cn-item group/item flex w-full flex-wrap items-center transition-colors duration-motion-effects ease-motion-effects outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors',
   {
     variants: {
       variant: {
-        default: 'border-transparent',
-        outline: 'border-border',
-        muted: 'border-transparent bg-muted/50',
+        default: 'cn-item-variant-default',
+        outline: 'cn-item-variant-outline',
+        muted: 'cn-item-variant-muted',
       },
       size: {
-        default: 'gap-2.5 px-3 py-2.5',
-        sm: 'gap-2.5 px-3 py-2.5',
-        xs: 'gap-2 px-2.5 py-2 in-data-[slot=dropdown-menu-content]:p-0 in-data-[slot=menu-content]:p-0',
+        default: 'cn-item-size-default',
+        sm: 'cn-item-size-sm',
+        xs: 'cn-item-size-xs',
       },
     },
     defaultVariants: { variant: 'default', size: 'default' },
@@ -34,14 +34,14 @@ export type ItemVariant = NonNullable<ItemVariants['variant']>;
 export type ItemSize = NonNullable<ItemVariants['size']>;
 
 export const itemMediaVariants = cva(
-  'flex shrink-0 items-center justify-center gap-2 group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start [&_svg]:pointer-events-none',
+  'cn-item-media flex shrink-0 items-center justify-center [&_svg]:pointer-events-none',
   {
     variants: {
       variant: {
-        default: 'bg-transparent',
-        icon: "[&_svg:not([class*='size-'])]:size-4",
+        default: 'cn-item-media-variant-default',
+        icon: 'cn-item-media-variant-icon',
         image:
-          'size-10 overflow-hidden rounded-sm group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover',
+          'cn-item-media-variant-image',
       },
     },
     defaultVariants: { variant: 'default' },
@@ -60,7 +60,7 @@ export class ItemGroup {
 
   protected readonly classes = computed(() =>
     override(
-      'group/item-group flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2',
+      'cn-item-group group/item-group flex w-full flex-col',
       this.userClass(),
     ),
   );
@@ -74,7 +74,7 @@ export class ItemGroup {
 export class ItemSeparator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override(cn(SEPARATOR_CLASSES, 'my-2'), this.userClass()));
+  protected readonly classes = computed(() => override(cn(SEPARATOR_CLASSES, 'cn-item-separator'), this.userClass()));
 }
 
 @Directive({
@@ -145,7 +145,7 @@ export class ItemContent {
 
   protected readonly classes = computed(() =>
     override(
-      'flex flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none',
+      'cn-item-content flex flex-1 flex-col [&+[data-slot=item-content]]:flex-none',
       this.userClass(),
     ),
   );
@@ -160,7 +160,7 @@ export class ItemTitle {
 
   protected readonly classes = computed(() =>
     override(
-      'line-clamp-1 flex w-fit items-center gap-2 text-sm leading-snug font-medium underline-offset-4',
+      'cn-item-title line-clamp-1 flex w-fit items-center',
       this.userClass(),
     ),
   );
@@ -175,7 +175,7 @@ export class ItemDescription {
 
   protected readonly classes = computed(() =>
     override(
-      'line-clamp-2 text-start text-sm leading-normal font-normal text-muted-foreground group-data-[size=xs]/item:text-xs [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
+      'cn-item-description line-clamp-2 font-normal [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
       this.userClass(),
     ),
   );
@@ -188,7 +188,7 @@ export class ItemDescription {
 export class ItemActions {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('flex items-center gap-2', this.userClass()));
+  protected readonly classes = computed(() => override('cn-item-actions flex items-center', this.userClass()));
 }
 
 @Directive({
@@ -199,7 +199,7 @@ export class ItemHeader {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('flex basis-full items-center justify-between gap-2', this.userClass()),
+    override('cn-item-header flex basis-full items-center justify-between', this.userClass()),
   );
 }
 
@@ -211,6 +211,6 @@ export class ItemFooter {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('flex basis-full items-center justify-between gap-2', this.userClass()),
+    override('cn-item-footer flex basis-full items-center justify-between', this.userClass()),
   );
 }

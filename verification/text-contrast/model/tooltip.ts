@@ -24,8 +24,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'TooltipContent text at 50% opacity',
     file: FILE,
-    find: 'text-xs text-background',
-    replace: 'text-xs text-background/50',
+    find: 'text-background',
+    replace: 'text-background/50',
     expect: 'NEW',
   },
 ];

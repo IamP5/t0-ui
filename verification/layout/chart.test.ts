@@ -5,6 +5,7 @@
 // covers the marks above the pointer. jsdom lays nothing out, so it sees none of these.
 //
 // Unovis and the chart part run for real here. esbuild, which tsx brings, bundles them for the page.
+import { UI_DIR } from '../ui-dir';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -17,7 +18,7 @@ import { cn } from '../../projects/registry/src/lib/utils';
 import { extractUnits } from '../class-tokens/extract';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const SOURCE = 'projects/registry/src/ui/chart/chart.ts';
+const SOURCE = `${UI_DIR}/chart/chart.ts`;
 const VALUES = [186, 305, 237, 73, 209, 214];
 const TOP_TICK = 320;
 

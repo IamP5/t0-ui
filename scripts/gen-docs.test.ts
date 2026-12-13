@@ -11,6 +11,7 @@ import type { CodeNode, DocNode, DocPage } from '../projects/docs/src/app/docs/c
 import {
   buildDocs,
   CONTENT_DIR,
+  REGISTRY_UI_DIR,
   createHighlight,
   docFiles,
   EXAMPLE_SOURCES_DIR,
@@ -89,7 +90,7 @@ describe('the three sample pages', () => {
       label,
       ...rest,
     });
-    const button = readFileSync(join(ROOT, 'projects/registry/src/ui/button/button.ts'), 'utf8').replace(/\n+$/, '');
+    const button = readFileSync(join(ROOT, REGISTRY_UI_DIR, 'button/button.ts'), 'utf8').replace(/\n+$/, '');
     expect(nodes).toEqual([
       { type: 'preview', name: 'button', align: 'center', hideCode: false, direction: 'ltr', previewClass: null, caption: null, block: false, label: 'preview 1' },
       { type: 'html', html: headings('<h2 id="installation">Installation</h2>') },
@@ -643,7 +644,7 @@ describe('code', () => {
     [fence('rust', 'fn main() {}'), ': the fence ```rust: no highlighter is loaded for the language "rust"'],
     [fence('ts {0}', 'a;'), ' marks lines with numbers and ranges, such as {2,4-6}, got {0}'],
     [fence('ts {3}', 'a;\nb;'), ' marks line 3, and the code has 2 lines'],
-    ['::source name="no-such-item"\n', ':5: ::source names "no-such-item", and projects/registry/src/ui/no-such-item/no-such-item.ts does not exist'],
+    ['::source name="no-such-item"\n', ':5: ::source names "no-such-item", and projects/registry/styles/ui-sdk-nova/ui/no-such-item/no-such-item.ts does not exist'],
     ['::source name="button" maxLines="0"\n', ':5: ::source takes maxLines as a whole number above 0, got "0"'],
     ['::source title="a.ts"\n', ':5: ::source needs name="..."'],
   ])('fails on %j', (text, message) => {

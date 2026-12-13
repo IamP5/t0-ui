@@ -10,7 +10,8 @@ import { run, type Sheets } from '../verification/class-tokens/check';
 import { extract, type Read } from '../verification/class-tokens/extract';
 import { themeRuled } from '../verification/class-tokens/preview-themes';
 import { docsSheet, registrySheet } from '../verification/class-tokens/stylesheet';
-import { IMPORT_BREAKS, INPUT, INPUT_GROUP, LIB, TABLE, withImport, withInputChanged, withRowMoved } from './class-imports.fixture';
+import { UI_DIR } from '../verification/ui-dir';
+import { IMPORT_BREAKS, LIB, breaksIn } from './class-imports.fixture';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const disk: Read = (path) => (existsSync(join(ROOT, path)) && statSync(join(ROOT, path)).isFile() ? readFileSync(join(ROOT, path), 'utf8') : undefined);
@@ -236,6 +237,8 @@ describe('K2 on this repo, through an import', () => {
   });
   const LIST = 'p-12 rounded-none gap-9';
   const TYPO = 'p-12 rounded-nonee gap-9';
+  // K2 reads the components as an app gets them, with each `cn-*` name written out.
+  const { TABLE, INPUT, INPUT_GROUP, withImport, withInputChanged, withRowMoved } = breaksIn(UI_DIR);
 
   it.each(IMPORT_BREAKS)('reads the tokens of $name, as tokens of the part', (entry) => {
     const result = run([TABLE], sheets, [], withImport(entry, LIST, disk));
@@ -276,7 +279,7 @@ describe('K2 on this repo, through an import', () => {
   });
 
   it('fails input-group on a typo in the class list it imports from input', () => {
-    const result = run([INPUT_GROUP], sheets, [], withInputChanged(disk, 'h-8 w-full min-w-0', 'h-8 w-fulll min-w-0'));
+    const result = run([INPUT_GROUP], sheets, [], withInputChanged(disk, ' w-full min-w-0 ', ' w-fulll min-w-0 '));
     expect(result.dead.map((dead) => `${dead.file} ${dead.token} through ${dead.via?.file}`)).toEqual([`${INPUT} w-fulll through ${INPUT_GROUP}`]);
   });
 

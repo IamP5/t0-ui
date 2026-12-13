@@ -44,14 +44,14 @@ const contentInputs = [
 // Menu content keeps the browser's popover border, padding and background (ui-sdk's layer
 // resets them only for dialog-like popups), so these classes set all three.
 const contentClasses =
-  'motion-presence motion-fade motion-zoom motion-slide max-h-(--available-height) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg border-0 bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none';
+  'cn-context-menu-content max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto border-0 outline-none';
 
 const rowClasses =
-  "flex cursor-default items-center gap-1.5 rounded-md py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:ps-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "flex cursor-default items-center outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0";
 
 const disabledClasses = 'data-disabled:pointer-events-none data-disabled:opacity-50';
 
-const checkableClasses = 'relative pe-8 ps-1.5';
+const checkableClasses = 'relative';
 
 export type ContextMenuItemVariant = 'default' | 'destructive';
 
@@ -154,7 +154,7 @@ export class ContextMenuItem {
       cn(
         rowClasses,
         disabledClasses,
-        'group/context-menu-item relative px-1.5 focus:*:[svg]:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:*:[svg]:text-destructive',
+        'cn-context-menu-item group/context-menu-item relative',
       ),
       this.userClass(),
     ),
@@ -162,7 +162,7 @@ export class ContextMenuItem {
 }
 
 const indicator = `
-  <span class="pointer-events-none absolute end-2">
+  <span class="cn-context-menu-item-indicator pointer-events-none">
     <svg *uiMenuItemIndicator lucideCheck />
   </span>
   <ng-content />
@@ -186,7 +186,7 @@ export class ContextMenuCheckboxItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override(cn(rowClasses, disabledClasses, checkableClasses), this.userClass()),
+    override(cn(rowClasses, disabledClasses, checkableClasses, 'cn-context-menu-checkbox-item'), this.userClass()),
   );
 }
 
@@ -219,7 +219,7 @@ export class ContextMenuRadioItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override(cn(rowClasses, disabledClasses, checkableClasses), this.userClass()),
+    override(cn(rowClasses, disabledClasses, checkableClasses, 'cn-context-menu-radio-item'), this.userClass()),
   );
 }
 
@@ -240,7 +240,7 @@ export class ContextMenuLabel {
 
   protected readonly classes = computed(() =>
     override(
-      'px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:ps-7',
+      'cn-context-menu-label',
       this.userClass(),
     ),
   );
@@ -254,7 +254,7 @@ export class ContextMenuLabel {
 export class ContextMenuSeparator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('-mx-1 my-1 h-px bg-border', this.userClass()));
+  protected readonly classes = computed(() => override('cn-context-menu-separator', this.userClass()));
 }
 
 @Directive({
@@ -267,7 +267,7 @@ export class ContextMenuShortcut {
 
   protected readonly classes = computed(() =>
     override(
-      'ms-auto text-xs tracking-widest text-muted-foreground group-focus/context-menu-item:text-accent-foreground',
+      'cn-context-menu-shortcut',
       this.userClass(),
     ),
   );
@@ -303,7 +303,7 @@ export class ContextMenuSubTrigger {
     override(
       cn(
         rowClasses,
-        'px-1.5 data-open:bg-accent data-open:text-accent-foreground',
+        'cn-context-menu-sub-trigger',
       ),
       this.userClass(),
     ),
@@ -322,5 +322,5 @@ export class ContextMenuSubContent {
 
   readonly state = inject(MenuContentPrimitive).state;
 
-  protected readonly classes = computed(() => override(cn(contentClasses, 'shadow-lg'), this.userClass()));
+  protected readonly classes = computed(() => override(cn(contentClasses, 'cn-context-menu-subcontent'), this.userClass()));
 }

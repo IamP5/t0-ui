@@ -3,6 +3,7 @@
 // list, the Popups and Forms name lists and the shadcn name table come from the source tree, so
 // they cannot drift from the code. What is true of one component only is written in
 // projects/registry/src/agent/components/<name>.md and lands in that component's section.
+import { UI_DIR } from '../verification/ui-dir';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +11,7 @@ import ts from 'typescript';
 
 import { componentTraits } from './conventions';
 
-const UI_DIR = 'projects/registry/src/ui';
+
 const PROSE_DIR = 'projects/registry/src/agent/components';
 
 export interface ComponentPart {

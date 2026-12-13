@@ -3,30 +3,6 @@
   "description": "Wraps a form control with its label, description and error message, and groups fields into sets.",
   "classDifferences": [
     {
-      "part": "fieldVariants",
-      "variant": "base",
-      "shadcn": [
-        "data-[invalid=true]:text-destructive"
-      ],
-      "t0": [
-        "data-invalid:text-destructive"
-      ],
-      "reason": "House convention: ui-sdk marks an invalid Field with a bare data-invalid, so shadcn's selector would never match"
-    },
-    {
-      "part": [
-        "FieldLabel",
-        "FieldTitle"
-      ],
-      "shadcn": [
-        "group-data-[disabled=true]/field:opacity-50"
-      ],
-      "t0": [
-        "group-data-disabled/field:opacity-50"
-      ],
-      "reason": "House convention: ui-sdk marks a disabled Field with a bare data-disabled. On FieldLabel and FieldTitle"
-    },
-    {
       "part": "FieldLabel",
       "shadcn": [],
       "t0": [
@@ -54,14 +30,6 @@
         "group-data-invalid/field:has-data-checked:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
       ],
       "reason": "K1: a checked choice card in an invalid Field draws its label in text-destructive on the tint has-data-checked:bg-primary/5, which measures 4.31:1 at worst (neutral/base, light) and is below 4.5:1 in 112 of 126 palettes. Mixing 20% of --foreground in reaches 4.5:1."
-    },
-    {
-      "part": "FieldTitle",
-      "shadcn": [
-        "leading-snug"
-      ],
-      "t0": [],
-      "reason": "The `cn-field-title` rule writes `leading-snug` before `text-sm`. shadcn's build writes the rule into the class list, and tailwind-merge takes a line height out for a font size that comes after it. So the built FieldTitle, in ui.shadcn.com/r/styles/ui-sdk-nova/field.json, has `text-sm` and no leading class, and draws a 20px line. t0 follows the built output, not the order of the rules in the style. scripts/class-override.ts checks it."
     },
     {
       "part": "FieldError",
@@ -92,14 +60,6 @@
         "group-has-data-checked/field-label:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
       ],
       "reason": "K1: on the tint has-data-checked:bg-primary/5, text-destructive and text-muted-foreground fall to 4.31:1, so inside a checked card they mix 20% of --foreground in"
-    },
-    {
-      "part": "FieldGroup",
-      "shadcn": [
-        "data-[slot=checkbox-group]:gap-3"
-      ],
-      "t0": [],
-      "reason": "The ui-sdk FieldGroup always writes data-slot=\"field-group\" on its element, over one an app sets, so the class could never match. FieldSet keeps has-[>[data-slot=checkbox-group]]:gap-3"
     },
     {
       "part": "fieldVariants",

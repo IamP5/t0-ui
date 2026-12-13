@@ -4,6 +4,7 @@
 // holds in a state the check measures. Every expectation is read off the CSS Tailwind compiles
 // for the classes in the source, so dropping or changing a class of the day's button fails here.
 //   pnpm exec vitest run --config vitest.packages.config.ts verification/text-contrast/calendar-model.test.ts
+import { UI_DIR } from '../ui-dir';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -13,7 +14,7 @@ import { colorClasses, type ColorClass } from './source';
 import { impossible } from './model/calendar';
 
 const ROOT = resolve(import.meta.dirname, '../..');
-const UI = resolve(ROOT, 'projects/registry/src/ui');
+const UI = resolve(ROOT, UI_DIR);
 
 const one = (source: string, pattern: RegExp, what: string): string => {
   const found = pattern.exec(source)?.[1];

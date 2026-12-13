@@ -1,6 +1,7 @@
 import type { Mutation, Unfollowed } from '../model';
+import { UI_DIR } from '../../ui-dir';
 
-const FILE = 'projects/registry/src/ui/spinner/spinner.ts';
+const FILE = `${UI_DIR}/spinner/spinner.ts`;
 
 export const unfollowed: readonly Unfollowed[] = [
   {

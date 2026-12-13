@@ -16,22 +16,22 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the AvatarFallback draws its initials in the muted color at 60% opacity',
     file: FILE,
-    find: 'bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs',
-    replace: 'bg-muted text-sm text-muted-foreground/60 group-data-[size=sm]/avatar:text-xs',
+    find: 'text-muted-foreground rounded-full',
+    replace: 'text-muted-foreground/60 rounded-full',
     expect: 'NEW',
   },
   {
     name: 'the AvatarGroupCount names a text color that is not a theme token',
     file: FILE,
-    find: 'bg-muted text-sm text-muted-foreground ring-2',
-    replace: 'bg-muted text-sm text-brand ring-2',
+    find: 'text-muted-foreground size-8',
+    replace: 'text-brand size-8',
     expect: 'OUT OF STEP',
   },
   {
     name: 'the AvatarBadge draws on the muted surface and keeps the primary foreground',
     file: FILE,
-    find: 'rounded-full bg-primary text-primary-foreground bg-blend-color',
-    replace: 'rounded-full bg-muted text-primary-foreground bg-blend-color',
+    find: 'bg-primary',
+    replace: 'bg-muted',
     expect: 'NEW',
   },
 ];

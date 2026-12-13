@@ -78,7 +78,7 @@ export class Command {
 
   protected readonly classes = computed(() =>
     override(
-      'flex size-full flex-col overflow-hidden rounded-xl! bg-popover p-1 text-popover-foreground',
+      'cn-command flex size-full flex-col overflow-hidden',
       this.userClass(),
     ),
   );
@@ -141,7 +141,7 @@ export class CommandDialog {
   readonly state = computed(() => this.content()?.state() ?? { open: false });
 
   protected readonly classes = computed(() =>
-    override('top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0', this.userClass()),
+    override('cn-command-dialog top-1/3 translate-y-0 overflow-hidden p-0', this.userClass()),
   );
 }
 
@@ -166,7 +166,7 @@ export class CommandDialog {
         [class]="classes()"
       />
       <div t0InputGroupAddon>
-        <svg lucideSearch class="size-4 shrink-0 opacity-50" />
+        <svg lucideSearch class="cn-command-input-icon" />
       </div>
     </div>
   `,
@@ -177,12 +177,12 @@ export class CommandInput {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly wrapperClasses = 'p-1 pb-0';
+  protected readonly wrapperClasses = 'cn-command-input-wrapper';
   protected readonly groupClasses =
-    'h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:ps-2!';
+    'cn-command-input-group';
   protected readonly classes = computed(() =>
     override(
-      'w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50',
+      'cn-command-input outline-hidden disabled:cursor-not-allowed disabled:opacity-50',
       this.userClass(),
     ),
   );
@@ -201,7 +201,7 @@ export class CommandList {
 
   protected readonly classes = computed(() =>
     override(
-      'max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none no-scrollbar',
+      'cn-command-list overflow-x-hidden overflow-y-auto',
       this.userClass(),
     ),
   );
@@ -218,7 +218,7 @@ export class CommandEmpty {
 
   readonly state = inject(CommandEmptyPrimitive).state;
 
-  protected readonly classes = computed(() => override('text-center text-sm data-empty:py-6', this.userClass()));
+  protected readonly classes = computed(() => override('cn-command-empty', this.userClass()));
 }
 
 @Component({
@@ -239,7 +239,7 @@ export class CommandGroup {
 
   protected readonly classes = computed(() =>
     override(
-      'overflow-hidden p-1 text-foreground **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground',
+      'cn-command-group',
       this.userClass(),
     ),
   );
@@ -253,7 +253,7 @@ export class CommandGroup {
 export class CommandSeparator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('-mx-1 h-px bg-border', this.userClass()));
+  protected readonly classes = computed(() => override('cn-command-separator', this.userClass()));
 }
 
 @Component({
@@ -283,7 +283,7 @@ export class CommandItem {
 
   protected readonly classes = computed(() =>
     override(
-      "group/command-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none in-data-[slot=dialog-content]:rounded-lg! data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-muted data-highlighted:text-foreground data-selected:bg-muted data-selected:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-highlighted:*:[svg]:text-foreground data-selected:*:[svg]:text-foreground",
+      'cn-command-item cn-command-item-ui-sdk group/command-item data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
       this.userClass(),
     ),
   );
@@ -302,7 +302,7 @@ export class CommandShortcut {
 
   protected readonly classes = computed(() =>
     override(
-      'ms-auto text-xs tracking-widest text-muted-foreground group-data-highlighted/command-item:text-foreground group-data-selected/command-item:text-foreground',
+      'cn-command-shortcut cn-command-shortcut-ui-sdk',
       this.userClass(),
     ),
   );

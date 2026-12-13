@@ -1,0 +1,2291 @@
+{
+  "source": "shadcn-ui/ui at c666d3c, apps/v4/registry/styles",
+  "ruled": [
+    "cn-accordion",
+    "cn-accordion-content",
+    "cn-accordion-content-inner",
+    "cn-accordion-item",
+    "cn-accordion-trigger",
+    "cn-alert",
+    "cn-alert-action",
+    "cn-alert-description",
+    "cn-alert-dialog-content",
+    "cn-alert-dialog-description",
+    "cn-alert-dialog-footer",
+    "cn-alert-dialog-header",
+    "cn-alert-dialog-media",
+    "cn-alert-dialog-overlay",
+    "cn-alert-dialog-title",
+    "cn-alert-title",
+    "cn-alert-variant-default",
+    "cn-alert-variant-destructive",
+    "cn-attachment",
+    "cn-attachment-actions",
+    "cn-attachment-content",
+    "cn-attachment-description",
+    "cn-attachment-group",
+    "cn-attachment-media",
+    "cn-attachment-media-variant-image",
+    "cn-attachment-orientation-horizontal",
+    "cn-attachment-orientation-vertical",
+    "cn-attachment-size-default",
+    "cn-attachment-size-sm",
+    "cn-attachment-size-xs",
+    "cn-attachment-title",
+    "cn-attachment-trigger",
+    "cn-avatar",
+    "cn-avatar-badge",
+    "cn-avatar-fallback",
+    "cn-avatar-group-count",
+    "cn-avatar-image",
+    "cn-badge",
+    "cn-badge-variant-default",
+    "cn-badge-variant-destructive",
+    "cn-badge-variant-ghost",
+    "cn-badge-variant-link",
+    "cn-badge-variant-outline",
+    "cn-badge-variant-secondary",
+    "cn-breadcrumb-ellipsis",
+    "cn-breadcrumb-item",
+    "cn-breadcrumb-link",
+    "cn-breadcrumb-list",
+    "cn-breadcrumb-page",
+    "cn-breadcrumb-separator",
+    "cn-bubble",
+    "cn-bubble-content",
+    "cn-bubble-group",
+    "cn-bubble-reactions",
+    "cn-bubble-reactions-align-end",
+    "cn-bubble-reactions-align-start",
+    "cn-bubble-reactions-side-bottom",
+    "cn-bubble-reactions-side-top",
+    "cn-bubble-variant-default",
+    "cn-bubble-variant-destructive",
+    "cn-bubble-variant-ghost",
+    "cn-bubble-variant-muted",
+    "cn-bubble-variant-outline",
+    "cn-bubble-variant-secondary",
+    "cn-bubble-variant-tinted",
+    "cn-button",
+    "cn-button-group",
+    "cn-button-group-orientation-horizontal",
+    "cn-button-group-orientation-horizontal-ui-sdk",
+    "cn-button-group-orientation-vertical",
+    "cn-button-group-orientation-vertical-ui-sdk",
+    "cn-button-group-separator",
+    "cn-button-group-text",
+    "cn-button-size-default",
+    "cn-button-size-icon",
+    "cn-button-size-icon-lg",
+    "cn-button-size-icon-sm",
+    "cn-button-size-icon-xs",
+    "cn-button-size-lg",
+    "cn-button-size-sm",
+    "cn-button-size-xs",
+    "cn-button-variant-default",
+    "cn-button-variant-destructive",
+    "cn-button-variant-ghost",
+    "cn-button-variant-link",
+    "cn-button-variant-outline",
+    "cn-button-variant-secondary",
+    "cn-calendar",
+    "cn-calendar-caption",
+    "cn-calendar-caption-label",
+    "cn-calendar-dropdown-root",
+    "cn-card",
+    "cn-card-content",
+    "cn-card-description",
+    "cn-card-footer",
+    "cn-card-header",
+    "cn-card-title",
+    "cn-carousel-next",
+    "cn-carousel-previous",
+    "cn-chart-tooltip",
+    "cn-checkbox",
+    "cn-checkbox-indicator",
+    "cn-code-block",
+    "cn-code-block-actions",
+    "cn-code-block-content",
+    "cn-code-block-copy-button",
+    "cn-code-block-footer",
+    "cn-code-block-header",
+    "cn-code-block-line",
+    "cn-code-block-line-variant-added",
+    "cn-code-block-line-variant-highlighted",
+    "cn-code-block-line-variant-removed",
+    "cn-code-block-title",
+    "cn-code-block-variant-default",
+    "cn-code-block-variant-destructive",
+    "cn-combobox-chip",
+    "cn-combobox-chip-remove",
+    "cn-combobox-chips",
+    "cn-combobox-content",
+    "cn-combobox-content-logical",
+    "cn-combobox-empty",
+    "cn-combobox-item",
+    "cn-combobox-item-indicator",
+    "cn-combobox-item-text",
+    "cn-combobox-label",
+    "cn-combobox-list",
+    "cn-combobox-separator",
+    "cn-combobox-trigger",
+    "cn-combobox-trigger-icon",
+    "cn-command",
+    "cn-command-dialog",
+    "cn-command-empty",
+    "cn-command-group",
+    "cn-command-input",
+    "cn-command-input-group",
+    "cn-command-input-icon",
+    "cn-command-input-wrapper",
+    "cn-command-item",
+    "cn-command-item-ui-sdk",
+    "cn-command-list",
+    "cn-command-separator",
+    "cn-command-shortcut",
+    "cn-command-shortcut-ui-sdk",
+    "cn-context-menu-checkbox-item",
+    "cn-context-menu-content",
+    "cn-context-menu-content-logical",
+    "cn-context-menu-item",
+    "cn-context-menu-item-indicator",
+    "cn-context-menu-label",
+    "cn-context-menu-radio-item",
+    "cn-context-menu-separator",
+    "cn-context-menu-shortcut",
+    "cn-context-menu-sub-content",
+    "cn-context-menu-sub-trigger",
+    "cn-context-menu-subcontent",
+    "cn-dialog-close",
+    "cn-dialog-content",
+    "cn-dialog-description",
+    "cn-dialog-footer",
+    "cn-dialog-header",
+    "cn-dialog-overlay",
+    "cn-dialog-title",
+    "cn-drawer-content",
+    "cn-drawer-description",
+    "cn-drawer-footer",
+    "cn-drawer-footer-base",
+    "cn-drawer-handle",
+    "cn-drawer-header",
+    "cn-drawer-header-base",
+    "cn-drawer-overlay",
+    "cn-drawer-popup",
+    "cn-drawer-swipe-handle",
+    "cn-drawer-title",
+    "cn-dropdown-menu-checkbox-item",
+    "cn-dropdown-menu-content",
+    "cn-dropdown-menu-content-logical",
+    "cn-dropdown-menu-item",
+    "cn-dropdown-menu-item-indicator",
+    "cn-dropdown-menu-label",
+    "cn-dropdown-menu-radio-item",
+    "cn-dropdown-menu-separator",
+    "cn-dropdown-menu-shortcut",
+    "cn-dropdown-menu-sub-content",
+    "cn-dropdown-menu-sub-trigger",
+    "cn-dropdown-menu-subcontent",
+    "cn-empty",
+    "cn-empty-content",
+    "cn-empty-description",
+    "cn-empty-header",
+    "cn-empty-media",
+    "cn-empty-media-default",
+    "cn-empty-media-icon",
+    "cn-empty-title",
+    "cn-field",
+    "cn-field-content",
+    "cn-field-description",
+    "cn-field-error",
+    "cn-field-group",
+    "cn-field-label",
+    "cn-field-legend",
+    "cn-field-separator",
+    "cn-field-separator-content",
+    "cn-field-set",
+    "cn-field-title",
+    "cn-hover-card-content",
+    "cn-hover-card-content-logical",
+    "cn-input",
+    "cn-input-group",
+    "cn-input-group-addon",
+    "cn-input-group-addon-align-block-end",
+    "cn-input-group-addon-align-block-start",
+    "cn-input-group-addon-align-inline-end",
+    "cn-input-group-addon-align-inline-start",
+    "cn-input-group-button",
+    "cn-input-group-button-size-icon-sm",
+    "cn-input-group-button-size-icon-xs",
+    "cn-input-group-button-size-sm",
+    "cn-input-group-button-size-xs",
+    "cn-input-group-input",
+    "cn-input-group-text",
+    "cn-input-group-textarea",
+    "cn-input-otp",
+    "cn-input-otp-caret-line",
+    "cn-input-otp-group",
+    "cn-input-otp-separator",
+    "cn-input-otp-slot",
+    "cn-item",
+    "cn-item-actions",
+    "cn-item-content",
+    "cn-item-description",
+    "cn-item-footer",
+    "cn-item-group",
+    "cn-item-header",
+    "cn-item-media",
+    "cn-item-media-variant-default",
+    "cn-item-media-variant-icon",
+    "cn-item-media-variant-image",
+    "cn-item-separator",
+    "cn-item-size-default",
+    "cn-item-size-sm",
+    "cn-item-size-xs",
+    "cn-item-title",
+    "cn-item-variant-default",
+    "cn-item-variant-muted",
+    "cn-item-variant-outline",
+    "cn-kbd",
+    "cn-kbd-group",
+    "cn-label",
+    "cn-marker",
+    "cn-marker-content",
+    "cn-marker-icon",
+    "cn-marker-variant-border",
+    "cn-marker-variant-separator",
+    "cn-menu-translucent",
+    "cn-menubar",
+    "cn-menubar-checkbox-item",
+    "cn-menubar-checkbox-item-indicator",
+    "cn-menubar-content",
+    "cn-menubar-content-logical",
+    "cn-menubar-item",
+    "cn-menubar-label",
+    "cn-menubar-radio-item",
+    "cn-menubar-radio-item-indicator",
+    "cn-menubar-separator",
+    "cn-menubar-shortcut",
+    "cn-menubar-sub-content",
+    "cn-menubar-sub-trigger",
+    "cn-menubar-trigger",
+    "cn-message",
+    "cn-message-avatar",
+    "cn-message-content",
+    "cn-message-footer",
+    "cn-message-group",
+    "cn-message-header",
+    "cn-message-scroller-content",
+    "cn-native-select",
+    "cn-native-select-icon",
+    "cn-navigation-menu",
+    "cn-navigation-menu-content",
+    "cn-navigation-menu-indicator",
+    "cn-navigation-menu-indicator-arrow",
+    "cn-navigation-menu-link",
+    "cn-navigation-menu-list",
+    "cn-navigation-menu-popup",
+    "cn-navigation-menu-positioner",
+    "cn-navigation-menu-trigger",
+    "cn-navigation-menu-trigger-icon",
+    "cn-navigation-menu-viewport",
+    "cn-pagination-content",
+    "cn-pagination-ellipsis",
+    "cn-pagination-next",
+    "cn-pagination-previous",
+    "cn-popover-content",
+    "cn-popover-content-logical",
+    "cn-popover-description",
+    "cn-popover-header",
+    "cn-popover-title",
+    "cn-progress",
+    "cn-progress-indicator",
+    "cn-progress-label",
+    "cn-progress-track",
+    "cn-progress-value",
+    "cn-questionnaire",
+    "cn-questionnaire-actions",
+    "cn-questionnaire-choice",
+    "cn-questionnaire-choice-content",
+    "cn-questionnaire-choice-description",
+    "cn-questionnaire-choice-indicator",
+    "cn-questionnaire-choice-indicator-check",
+    "cn-questionnaire-choice-indicator-dot",
+    "cn-questionnaire-choices",
+    "cn-questionnaire-description",
+    "cn-questionnaire-error",
+    "cn-questionnaire-input",
+    "cn-questionnaire-input-wrapper",
+    "cn-questionnaire-item",
+    "cn-questionnaire-progress",
+    "cn-questionnaire-shortcut",
+    "cn-questionnaire-title",
+    "cn-radio-group",
+    "cn-radio-group-indicator",
+    "cn-radio-group-indicator-icon",
+    "cn-radio-group-item",
+    "cn-resizable-handle-icon",
+    "cn-scroll-area-scrollbar",
+    "cn-scroll-area-thumb",
+    "cn-select-content",
+    "cn-select-content-logical",
+    "cn-select-group",
+    "cn-select-item",
+    "cn-select-item-indicator",
+    "cn-select-item-text",
+    "cn-select-label",
+    "cn-select-scroll-down-button",
+    "cn-select-scroll-up-button",
+    "cn-select-separator",
+    "cn-select-trigger",
+    "cn-select-trigger-icon",
+    "cn-select-value",
+    "cn-separator",
+    "cn-separator-horizontal",
+    "cn-separator-vertical",
+    "cn-sheet-close",
+    "cn-sheet-content",
+    "cn-sheet-description",
+    "cn-sheet-footer",
+    "cn-sheet-header",
+    "cn-sheet-overlay",
+    "cn-sheet-title",
+    "cn-sidebar-content",
+    "cn-sidebar-footer",
+    "cn-sidebar-gap",
+    "cn-sidebar-group",
+    "cn-sidebar-group-action",
+    "cn-sidebar-group-content",
+    "cn-sidebar-group-label",
+    "cn-sidebar-header",
+    "cn-sidebar-inner",
+    "cn-sidebar-input",
+    "cn-sidebar-inset",
+    "cn-sidebar-menu",
+    "cn-sidebar-menu-action",
+    "cn-sidebar-menu-badge",
+    "cn-sidebar-menu-button",
+    "cn-sidebar-menu-button-size-default",
+    "cn-sidebar-menu-button-size-lg",
+    "cn-sidebar-menu-button-size-sm",
+    "cn-sidebar-menu-button-variant-default",
+    "cn-sidebar-menu-button-variant-outline",
+    "cn-sidebar-menu-skeleton",
+    "cn-sidebar-menu-skeleton-icon",
+    "cn-sidebar-menu-skeleton-text",
+    "cn-sidebar-menu-sub",
+    "cn-sidebar-menu-sub-button",
+    "cn-sidebar-rail",
+    "cn-sidebar-separator",
+    "cn-skeleton",
+    "cn-slider",
+    "cn-slider-range",
+    "cn-slider-thumb",
+    "cn-slider-track",
+    "cn-switch",
+    "cn-switch-thumb",
+    "cn-table",
+    "cn-table-body",
+    "cn-table-caption",
+    "cn-table-cell",
+    "cn-table-container",
+    "cn-table-footer",
+    "cn-table-head",
+    "cn-table-header",
+    "cn-table-row",
+    "cn-tabs",
+    "cn-tabs-content",
+    "cn-tabs-list",
+    "cn-tabs-trigger",
+    "cn-tabs-trigger-ui-sdk",
+    "cn-textarea",
+    "cn-toast",
+    "cn-toggle",
+    "cn-toggle-group",
+    "cn-toggle-group-item",
+    "cn-toggle-size-default",
+    "cn-toggle-size-lg",
+    "cn-toggle-size-sm",
+    "cn-toggle-variant-default",
+    "cn-toggle-variant-outline",
+    "cn-tooltip-arrow",
+    "cn-tooltip-arrow-logical",
+    "cn-tooltip-content",
+    "cn-tooltip-content-logical",
+    "cn-trace",
+    "cn-trace-collapsible-content",
+    "cn-trace-collapsible-content-inner",
+    "cn-trace-collapsible-trigger",
+    "cn-trace-icon",
+    "cn-trace-line"
+  ],
+  "styles": {
+    "vega": {
+      "names": 410,
+      "aria": 32,
+      "patchesApplied": 56,
+      "patchesNotApplied": [
+        {
+          "name": "cn-button-group-orientation-horizontal-ui-sdk",
+          "remove": [
+            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
+          ],
+          "add": [
+            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!"
+          ],
+          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
+          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
+        },
+        {
+          "name": "cn-button-group-orientation-vertical-ui-sdk",
+          "remove": [
+            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
+          ],
+          "add": [
+            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!"
+          ],
+          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
+          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
+        },
+        {
+          "name": "cn-input",
+          "remove": [
+            "data-disabled:bg-input/50"
+          ],
+          "add": [
+            "disabled:bg-input/50"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-input/50"
+        },
+        {
+          "name": "cn-input",
+          "remove": [
+            "dark:data-disabled:bg-input/80"
+          ],
+          "add": [
+            "dark:disabled:bg-input/80"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-input/80"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
+          ],
+          "add": [
+            "has-disabled:bg-input/50"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
+          ],
+          "add": [
+            "dark:has-disabled:bg-input/80"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
+          ],
+          "add": [
+            "has-disabled:opacity-50"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
+        },
+        {
+          "name": "cn-input-group-input",
+          "remove": [
+            "data-disabled:bg-transparent"
+          ],
+          "add": [
+            "disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-group-input",
+          "remove": [
+            "dark:data-disabled:bg-transparent"
+          ],
+          "add": [
+            "dark:disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-group-textarea",
+          "remove": [
+            "data-disabled:bg-transparent"
+          ],
+          "add": [
+            "disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-group-textarea",
+          "remove": [
+            "dark:data-disabled:bg-transparent"
+          ],
+          "add": [
+            "dark:disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-navigation-menu-link",
+          "remove": [
+            "data-active:bg-muted/50",
+            "data-active:hover:bg-muted",
+            "data-active:focus:bg-muted"
+          ],
+          "add": [
+            "data-current:bg-muted/50",
+            "data-current:hover:bg-muted",
+            "data-current:focus:bg-muted"
+          ],
+          "why": "On the link. ui-sdk marks the link of the current page with `data-current` and never sets `data-active`, so shadcn's look for the active link keys on the attribute that is there.",
+          "because": "the rule has no data-active:bg-muted/50 data-active:hover:bg-muted data-active:focus:bg-muted"
+        },
+        {
+          "name": "cn-questionnaire-input",
+          "remove": [
+            "data-disabled:bg-input/50"
+          ],
+          "add": [
+            "disabled:bg-input/50"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-input/50"
+        },
+        {
+          "name": "cn-questionnaire-input",
+          "remove": [
+            "dark:data-disabled:bg-input/80"
+          ],
+          "add": [
+            "dark:disabled:bg-input/80"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-input/80"
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "remove": [
+            "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
+          ],
+          "add": [],
+          "why": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it.",
+          "because": "the style has no rule of this name"
+        },
+        {
+          "name": "cn-textarea",
+          "remove": [
+            "data-disabled:bg-input/50"
+          ],
+          "add": [
+            "disabled:bg-input/50"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-input/50"
+        },
+        {
+          "name": "cn-textarea",
+          "remove": [
+            "dark:data-disabled:bg-input/80"
+          ],
+          "add": [
+            "dark:disabled:bg-input/80"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-input/80"
+        },
+        {
+          "name": "cn-toggle",
+          "remove": [
+            "transition-all"
+          ],
+          "add": [
+            "motion-press"
+          ],
+          "why": "House motion convention: `motion-press` sets the transition from the motion tokens and scales the control while it is pressed.",
+          "because": "the rule has no transition-all"
+        },
+        {
+          "name": "cn-toggle",
+          "remove": [
+            "data-[state=on]:bg-muted"
+          ],
+          "add": [
+            "data-pressed:bg-muted"
+          ],
+          "why": "ui-sdk marks a pressed toggle with `data-pressed` and never sets `data-state`, so shadcn's class would match nothing. `aria-pressed:bg-muted` stays beside it, as in shadcn.",
+          "because": "the rule has no data-[state=on]:bg-muted"
+        }
+      ]
+    },
+    "nova": {
+      "names": 412,
+      "aria": 32,
+      "patchesApplied": 75,
+      "patchesNotApplied": []
+    },
+    "maia": {
+      "names": 411,
+      "aria": 31,
+      "patchesApplied": 51,
+      "patchesNotApplied": [
+        {
+          "name": "cn-button-group-orientation-horizontal-ui-sdk",
+          "remove": [
+            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
+          ],
+          "add": [
+            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!"
+          ],
+          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
+          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
+        },
+        {
+          "name": "cn-button-group-orientation-vertical-ui-sdk",
+          "remove": [
+            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
+          ],
+          "add": [
+            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!"
+          ],
+          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
+          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
+        },
+        {
+          "name": "cn-input",
+          "remove": [
+            "data-disabled:bg-input/50"
+          ],
+          "add": [
+            "disabled:bg-input/50"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-input/50"
+        },
+        {
+          "name": "cn-input",
+          "remove": [
+            "dark:data-disabled:bg-input/80"
+          ],
+          "add": [
+            "dark:disabled:bg-input/80"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-input/80"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3"
+          ],
+          "add": [
+            "has-[:is(input,textarea):focus-visible]:ring-3"
+          ],
+          "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does.",
+          "because": "the rule has no has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3"
+          ],
+          "add": [
+            "has-[[data-slot][aria-invalid=true]]:ring-3"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
+          ],
+          "add": [
+            "has-disabled:bg-input/50"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
+          ],
+          "add": [
+            "dark:has-disabled:bg-input/80"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
+          ],
+          "add": [
+            "has-disabled:opacity-50"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
+        },
+        {
+          "name": "cn-input-group-input",
+          "remove": [
+            "data-disabled:bg-transparent"
+          ],
+          "add": [
+            "disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-group-input",
+          "remove": [
+            "dark:data-disabled:bg-transparent"
+          ],
+          "add": [
+            "dark:disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-group-textarea",
+          "remove": [
+            "data-disabled:bg-transparent"
+          ],
+          "add": [
+            "disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-group-textarea",
+          "remove": [
+            "dark:data-disabled:bg-transparent"
+          ],
+          "add": [
+            "dark:disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "data-[active=true]:ring-3"
+          ],
+          "add": [
+            "data-active:ring-3"
+          ],
+          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
+          "because": "the rule has no data-[active=true]:ring-3"
+        },
+        {
+          "name": "cn-navigation-menu-link",
+          "remove": [
+            "data-active:bg-muted/50",
+            "data-active:hover:bg-muted",
+            "data-active:focus:bg-muted"
+          ],
+          "add": [
+            "data-current:bg-muted/50",
+            "data-current:hover:bg-muted",
+            "data-current:focus:bg-muted"
+          ],
+          "why": "On the link. ui-sdk marks the link of the current page with `data-current` and never sets `data-active`, so shadcn's look for the active link keys on the attribute that is there.",
+          "because": "the rule has no data-active:bg-muted/50 data-active:hover:bg-muted data-active:focus:bg-muted"
+        },
+        {
+          "name": "cn-questionnaire-choice",
+          "remove": [
+            "has-[>input:focus-visible]:border-ring",
+            "has-[>input:focus-visible]:ring-ring/50",
+            "has-[>input:focus-visible]:ring-3"
+          ],
+          "add": [
+            "has-[>button:focus-visible]:border-ring",
+            "has-[>button:focus-visible]:ring-ring/50",
+            "has-[>button:focus-visible]:ring-3"
+          ],
+          "why": "The control of a choice is a ui-sdk Radio or Checkbox, which is a `button`. Its native input is hidden and never takes focus, as questionnaire.spec.ts shows.",
+          "because": "the rule has no has-[>input:focus-visible]:ring-3"
+        },
+        {
+          "name": "cn-questionnaire-input",
+          "remove": [
+            "data-disabled:bg-input/50"
+          ],
+          "add": [
+            "disabled:bg-input/50"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-input/50"
+        },
+        {
+          "name": "cn-questionnaire-input",
+          "remove": [
+            "dark:data-disabled:bg-input/80"
+          ],
+          "add": [
+            "dark:disabled:bg-input/80"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-input/80"
+        },
+        {
+          "name": "cn-tabs-trigger",
+          "remove": [
+            "group-data-[variant=default]/tabs-list:data-active:shadow-sm",
+            "group-data-[variant=line]/tabs-list:data-active:shadow-none"
+          ],
+          "add": [],
+          "why": "ui-sdk's tab sets `data-selected` and never `data-active`, as the Data Attributes of its Tabs page list, so the two could never match. shadcn writes the same two declarations for `data-[selected]`: the indicator draws the first and the tab writes the second.",
+          "because": "the rule has no group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none"
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "remove": [
+            "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
+          ],
+          "add": [],
+          "why": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it.",
+          "because": "the style has no rule of this name"
+        },
+        {
+          "name": "cn-textarea",
+          "remove": [
+            "data-disabled:bg-input/50"
+          ],
+          "add": [
+            "disabled:bg-input/50"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-input/50"
+        },
+        {
+          "name": "cn-textarea",
+          "remove": [
+            "dark:data-disabled:bg-input/80"
+          ],
+          "add": [
+            "dark:disabled:bg-input/80"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-input/80"
+        },
+        {
+          "name": "cn-toggle",
+          "remove": [
+            "transition-all"
+          ],
+          "add": [
+            "motion-press"
+          ],
+          "why": "House motion convention: `motion-press` sets the transition from the motion tokens and scales the control while it is pressed.",
+          "because": "the rule has no transition-all"
+        },
+        {
+          "name": "cn-toggle",
+          "remove": [
+            "data-[state=on]:bg-muted"
+          ],
+          "add": [
+            "data-pressed:bg-muted"
+          ],
+          "why": "ui-sdk marks a pressed toggle with `data-pressed` and never sets `data-state`, so shadcn's class would match nothing. `aria-pressed:bg-muted` stays beside it, as in shadcn.",
+          "because": "the rule has no data-[state=on]:bg-muted"
+        }
+      ]
+    },
+    "lyra": {
+      "names": 404,
+      "aria": 31,
+      "patchesApplied": 66,
+      "patchesNotApplied": [
+        {
+          "name": "cn-button-group-orientation-horizontal-ui-sdk",
+          "remove": [
+            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
+          ],
+          "add": [
+            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!"
+          ],
+          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
+          "because": "the style has no rule of this name"
+        },
+        {
+          "name": "cn-button-group-orientation-vertical-ui-sdk",
+          "remove": [
+            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
+          ],
+          "add": [
+            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!"
+          ],
+          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
+          "because": "the style has no rule of this name"
+        },
+        {
+          "name": "cn-field-title",
+          "remove": [
+            "leading-snug"
+          ],
+          "add": [],
+          "why": "The `cn-field-title` rule writes `leading-snug` before `text-sm`. shadcn's build writes the rule into the class list, and tailwind-merge takes a line height out for a font size that comes after it. So the built FieldTitle, in ui.shadcn.com/r/styles/ui-sdk-nova/field.json, has `text-sm` and no leading class, and draws a 20px line. t0 follows the built output, not the order of the rules in the style. scripts/class-override.ts checks it.",
+          "because": "the rule has no leading-snug"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3"
+          ],
+          "add": [
+            "has-[:is(input,textarea):focus-visible]:ring-3"
+          ],
+          "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does.",
+          "because": "the rule has no has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3"
+          ],
+          "add": [
+            "has-[[data-slot][aria-invalid=true]]:ring-3"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3"
+        },
+        {
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "data-[active=true]:ring-3"
+          ],
+          "add": [
+            "data-active:ring-3"
+          ],
+          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
+          "because": "the rule has no data-[active=true]:ring-3"
+        },
+        {
+          "name": "cn-questionnaire-choice",
+          "remove": [
+            "has-[>input:focus-visible]:border-ring",
+            "has-[>input:focus-visible]:ring-ring/50",
+            "has-[>input:focus-visible]:ring-3"
+          ],
+          "add": [
+            "has-[>button:focus-visible]:border-ring",
+            "has-[>button:focus-visible]:ring-ring/50",
+            "has-[>button:focus-visible]:ring-3"
+          ],
+          "why": "The control of a choice is a ui-sdk Radio or Checkbox, which is a `button`. Its native input is hidden and never takes focus, as questionnaire.spec.ts shows.",
+          "because": "the rule has no has-[>input:focus-visible]:ring-3"
+        },
+        {
+          "name": "cn-tabs-trigger",
+          "remove": [
+            "group-data-[variant=default]/tabs-list:data-active:shadow-sm",
+            "group-data-[variant=line]/tabs-list:data-active:shadow-none"
+          ],
+          "add": [],
+          "why": "ui-sdk's tab sets `data-selected` and never `data-active`, as the Data Attributes of its Tabs page list, so the two could never match. shadcn writes the same two declarations for `data-[selected]`: the indicator draws the first and the tab writes the second.",
+          "because": "the rule has no group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none"
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "remove": [
+            "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
+          ],
+          "add": [],
+          "why": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it.",
+          "because": "the style has no rule of this name"
+        }
+      ]
+    },
+    "mira": {
+      "names": 412,
+      "aria": 31,
+      "patchesApplied": 50,
+      "patchesNotApplied": [
+        {
+          "name": "cn-button-group-orientation-horizontal-ui-sdk",
+          "remove": [
+            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
+          ],
+          "add": [
+            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!"
+          ],
+          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
+          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
+        },
+        {
+          "name": "cn-button-group-orientation-vertical-ui-sdk",
+          "remove": [
+            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
+          ],
+          "add": [
+            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!"
+          ],
+          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
+          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
+        },
+        {
+          "name": "cn-field-title",
+          "remove": [
+            "leading-snug"
+          ],
+          "add": [],
+          "why": "The `cn-field-title` rule writes `leading-snug` before `text-sm`. shadcn's build writes the rule into the class list, and tailwind-merge takes a line height out for a font size that comes after it. So the built FieldTitle, in ui.shadcn.com/r/styles/ui-sdk-nova/field.json, has `text-sm` and no leading class, and draws a 20px line. t0 follows the built output, not the order of the rules in the style. scripts/class-override.ts checks it.",
+          "because": "the rule has no leading-snug"
+        },
+        {
+          "name": "cn-input",
+          "remove": [
+            "data-disabled:bg-input/50"
+          ],
+          "add": [
+            "disabled:bg-input/50"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-input/50"
+        },
+        {
+          "name": "cn-input",
+          "remove": [
+            "dark:data-disabled:bg-input/80"
+          ],
+          "add": [
+            "dark:disabled:bg-input/80"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-input/80"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50"
+          ],
+          "add": [
+            "has-[:is(input,textarea):focus-visible]:ring-ring/50"
+          ],
+          "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does.",
+          "because": "the rule has no has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3"
+          ],
+          "add": [
+            "has-[:is(input,textarea):focus-visible]:ring-3"
+          ],
+          "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does.",
+          "because": "the rule has no has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3"
+          ],
+          "add": [
+            "has-[[data-slot][aria-invalid=true]]:ring-3"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
+          ],
+          "add": [
+            "has-disabled:bg-input/50"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
+          ],
+          "add": [
+            "dark:has-disabled:bg-input/80"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
+          ],
+          "add": [
+            "has-disabled:opacity-50"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
+        },
+        {
+          "name": "cn-input-group-input",
+          "remove": [
+            "data-disabled:bg-transparent"
+          ],
+          "add": [
+            "disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-group-input",
+          "remove": [
+            "dark:data-disabled:bg-transparent"
+          ],
+          "add": [
+            "dark:disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-group-textarea",
+          "remove": [
+            "data-disabled:bg-transparent"
+          ],
+          "add": [
+            "disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-group-textarea",
+          "remove": [
+            "dark:data-disabled:bg-transparent"
+          ],
+          "add": [
+            "dark:disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "data-[active=true]:ring-ring/50"
+          ],
+          "add": [
+            "data-active:ring-ring/50"
+          ],
+          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
+          "because": "the rule has no data-[active=true]:ring-ring/50"
+        },
+        {
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "data-[active=true]:ring-3"
+          ],
+          "add": [
+            "data-active:ring-3"
+          ],
+          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
+          "because": "the rule has no data-[active=true]:ring-3"
+        },
+        {
+          "name": "cn-navigation-menu-link",
+          "remove": [
+            "data-active:bg-muted/50",
+            "data-active:hover:bg-muted",
+            "data-active:focus:bg-muted"
+          ],
+          "add": [
+            "data-current:bg-muted/50",
+            "data-current:hover:bg-muted",
+            "data-current:focus:bg-muted"
+          ],
+          "why": "On the link. ui-sdk marks the link of the current page with `data-current` and never sets `data-active`, so shadcn's look for the active link keys on the attribute that is there.",
+          "because": "the rule has no data-active:bg-muted/50 data-active:hover:bg-muted data-active:focus:bg-muted"
+        },
+        {
+          "name": "cn-questionnaire-choice",
+          "remove": [
+            "has-[>input:focus-visible]:border-ring",
+            "has-[>input:focus-visible]:ring-ring/50",
+            "has-[>input:focus-visible]:ring-3"
+          ],
+          "add": [
+            "has-[>button:focus-visible]:border-ring",
+            "has-[>button:focus-visible]:ring-ring/50",
+            "has-[>button:focus-visible]:ring-3"
+          ],
+          "why": "The control of a choice is a ui-sdk Radio or Checkbox, which is a `button`. Its native input is hidden and never takes focus, as questionnaire.spec.ts shows.",
+          "because": "the rule has no has-[>input:focus-visible]:ring-ring/50 has-[>input:focus-visible]:ring-3"
+        },
+        {
+          "name": "cn-questionnaire-input",
+          "remove": [
+            "data-disabled:bg-input/50"
+          ],
+          "add": [
+            "disabled:bg-input/50"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-input/50"
+        },
+        {
+          "name": "cn-questionnaire-input",
+          "remove": [
+            "dark:data-disabled:bg-input/80"
+          ],
+          "add": [
+            "dark:disabled:bg-input/80"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-input/80"
+        },
+        {
+          "name": "cn-tabs-trigger",
+          "remove": [
+            "group-data-[variant=default]/tabs-list:data-active:shadow-sm",
+            "group-data-[variant=line]/tabs-list:data-active:shadow-none"
+          ],
+          "add": [],
+          "why": "ui-sdk's tab sets `data-selected` and never `data-active`, as the Data Attributes of its Tabs page list, so the two could never match. shadcn writes the same two declarations for `data-[selected]`: the indicator draws the first and the tab writes the second.",
+          "because": "the rule has no group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none"
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "remove": [
+            "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
+          ],
+          "add": [],
+          "why": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it.",
+          "because": "the style has no rule of this name"
+        },
+        {
+          "name": "cn-textarea",
+          "remove": [
+            "data-disabled:bg-input/50"
+          ],
+          "add": [
+            "disabled:bg-input/50"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-input/50"
+        },
+        {
+          "name": "cn-textarea",
+          "remove": [
+            "dark:data-disabled:bg-input/80"
+          ],
+          "add": [
+            "dark:disabled:bg-input/80"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-input/80"
+        }
+      ]
+    },
+    "luma": {
+      "names": 412,
+      "aria": 31,
+      "patchesApplied": 51,
+      "patchesNotApplied": [
+        {
+          "name": "cn-button-group-orientation-horizontal-ui-sdk",
+          "remove": [
+            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
+          ],
+          "add": [
+            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!"
+          ],
+          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
+          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
+        },
+        {
+          "name": "cn-button-group-orientation-vertical-ui-sdk",
+          "remove": [
+            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
+          ],
+          "add": [
+            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!"
+          ],
+          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
+          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
+        },
+        {
+          "name": "cn-input",
+          "remove": [
+            "data-disabled:bg-input/50"
+          ],
+          "add": [
+            "disabled:bg-input/50"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-input/50"
+        },
+        {
+          "name": "cn-input",
+          "remove": [
+            "dark:data-disabled:bg-input/80"
+          ],
+          "add": [
+            "dark:disabled:bg-input/80"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-input/80"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50"
+          ],
+          "add": [
+            "has-[:is(input,textarea):focus-visible]:ring-ring/50"
+          ],
+          "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does.",
+          "because": "the rule has no has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
+          ],
+          "add": [
+            "has-disabled:bg-input/50"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
+          ],
+          "add": [
+            "dark:has-disabled:bg-input/80"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
+          ],
+          "add": [
+            "has-disabled:opacity-50"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
+        },
+        {
+          "name": "cn-input-group-input",
+          "remove": [
+            "data-disabled:bg-transparent"
+          ],
+          "add": [
+            "disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-group-input",
+          "remove": [
+            "dark:data-disabled:bg-transparent"
+          ],
+          "add": [
+            "dark:disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-group-textarea",
+          "remove": [
+            "data-disabled:bg-transparent"
+          ],
+          "add": [
+            "disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-group-textarea",
+          "remove": [
+            "dark:data-disabled:bg-transparent"
+          ],
+          "add": [
+            "dark:disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "data-[active=true]:ring-ring/50"
+          ],
+          "add": [
+            "data-active:ring-ring/50"
+          ],
+          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
+          "because": "the rule has no data-[active=true]:ring-ring/50"
+        },
+        {
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "data-[active=true]:aria-invalid:border-destructive"
+          ],
+          "add": [
+            "data-active:aria-invalid:border-destructive"
+          ],
+          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
+          "because": "the rule has no data-[active=true]:aria-invalid:border-destructive"
+        },
+        {
+          "name": "cn-navigation-menu-link",
+          "remove": [
+            "data-active:bg-muted/50",
+            "data-active:hover:bg-muted",
+            "data-active:focus:bg-muted"
+          ],
+          "add": [
+            "data-current:bg-muted/50",
+            "data-current:hover:bg-muted",
+            "data-current:focus:bg-muted"
+          ],
+          "why": "On the link. ui-sdk marks the link of the current page with `data-current` and never sets `data-active`, so shadcn's look for the active link keys on the attribute that is there.",
+          "because": "the rule has no data-active:bg-muted/50 data-active:hover:bg-muted data-active:focus:bg-muted"
+        },
+        {
+          "name": "cn-questionnaire-input",
+          "remove": [
+            "data-disabled:bg-input/50"
+          ],
+          "add": [
+            "disabled:bg-input/50"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-input/50"
+        },
+        {
+          "name": "cn-questionnaire-input",
+          "remove": [
+            "dark:data-disabled:bg-input/80"
+          ],
+          "add": [
+            "dark:disabled:bg-input/80"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-input/80"
+        },
+        {
+          "name": "cn-switch",
+          "remove": [
+            "data-[size=default]:h-[18.4px]",
+            "data-[size=default]:w-[32px]",
+            "data-[size=sm]:h-[14px]",
+            "data-[size=sm]:w-[24px]"
+          ],
+          "add": [],
+          "why": "The same four lengths. A plain `h-*` or `w-*` class is one that tailwind-merge can replace, so a height or width passed with `class` wins, as the guide promises. A `data-[size=…]:` class would beat it.",
+          "because": "the rule has no data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px]"
+        },
+        {
+          "name": "cn-tabs-trigger",
+          "remove": [
+            "group-data-[variant=default]/tabs-list:data-active:shadow-sm",
+            "group-data-[variant=line]/tabs-list:data-active:shadow-none"
+          ],
+          "add": [],
+          "why": "ui-sdk's tab sets `data-selected` and never `data-active`, as the Data Attributes of its Tabs page list, so the two could never match. shadcn writes the same two declarations for `data-[selected]`: the indicator draws the first and the tab writes the second.",
+          "because": "the rule has no group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none"
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "remove": [
+            "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
+          ],
+          "add": [],
+          "why": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it.",
+          "because": "the style has no rule of this name"
+        },
+        {
+          "name": "cn-textarea",
+          "remove": [
+            "data-disabled:bg-input/50"
+          ],
+          "add": [
+            "disabled:bg-input/50"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-input/50"
+        },
+        {
+          "name": "cn-textarea",
+          "remove": [
+            "dark:data-disabled:bg-input/80"
+          ],
+          "add": [
+            "dark:disabled:bg-input/80"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-input/80"
+        },
+        {
+          "name": "cn-toggle",
+          "remove": [
+            "transition-all"
+          ],
+          "add": [
+            "motion-press"
+          ],
+          "why": "House motion convention: `motion-press` sets the transition from the motion tokens and scales the control while it is pressed.",
+          "because": "the rule has no transition-all"
+        },
+        {
+          "name": "cn-toggle",
+          "remove": [
+            "data-[state=on]:bg-muted"
+          ],
+          "add": [
+            "data-pressed:bg-muted"
+          ],
+          "why": "ui-sdk marks a pressed toggle with `data-pressed` and never sets `data-state`, so shadcn's class would match nothing. `aria-pressed:bg-muted` stays beside it, as in shadcn.",
+          "because": "the rule has no data-[state=on]:bg-muted"
+        }
+      ]
+    },
+    "rhea": {
+      "names": 412,
+      "aria": 31,
+      "patchesApplied": 51,
+      "patchesNotApplied": [
+        {
+          "name": "cn-button-group-orientation-horizontal-ui-sdk",
+          "remove": [
+            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
+          ],
+          "add": [
+            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!"
+          ],
+          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
+          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
+        },
+        {
+          "name": "cn-button-group-orientation-vertical-ui-sdk",
+          "remove": [
+            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
+          ],
+          "add": [
+            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!"
+          ],
+          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
+          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
+        },
+        {
+          "name": "cn-input",
+          "remove": [
+            "data-disabled:bg-input/50"
+          ],
+          "add": [
+            "disabled:bg-input/50"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-input/50"
+        },
+        {
+          "name": "cn-input",
+          "remove": [
+            "dark:data-disabled:bg-input/80"
+          ],
+          "add": [
+            "dark:disabled:bg-input/80"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-input/80"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50"
+          ],
+          "add": [
+            "has-[:is(input,textarea):focus-visible]:ring-ring/50"
+          ],
+          "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does.",
+          "because": "the rule has no has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
+          ],
+          "add": [
+            "has-disabled:bg-input/50"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
+          ],
+          "add": [
+            "dark:has-disabled:bg-input/80"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
+          ],
+          "add": [
+            "has-disabled:opacity-50"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
+        },
+        {
+          "name": "cn-input-group-input",
+          "remove": [
+            "data-disabled:bg-transparent"
+          ],
+          "add": [
+            "disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-group-input",
+          "remove": [
+            "dark:data-disabled:bg-transparent"
+          ],
+          "add": [
+            "dark:disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-group-textarea",
+          "remove": [
+            "data-disabled:bg-transparent"
+          ],
+          "add": [
+            "disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-group-textarea",
+          "remove": [
+            "dark:data-disabled:bg-transparent"
+          ],
+          "add": [
+            "dark:disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "data-[active=true]:ring-ring/50"
+          ],
+          "add": [
+            "data-active:ring-ring/50"
+          ],
+          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
+          "because": "the rule has no data-[active=true]:ring-ring/50"
+        },
+        {
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "data-[active=true]:aria-invalid:border-destructive"
+          ],
+          "add": [
+            "data-active:aria-invalid:border-destructive"
+          ],
+          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
+          "because": "the rule has no data-[active=true]:aria-invalid:border-destructive"
+        },
+        {
+          "name": "cn-navigation-menu-link",
+          "remove": [
+            "data-active:bg-muted/50",
+            "data-active:hover:bg-muted",
+            "data-active:focus:bg-muted"
+          ],
+          "add": [
+            "data-current:bg-muted/50",
+            "data-current:hover:bg-muted",
+            "data-current:focus:bg-muted"
+          ],
+          "why": "On the link. ui-sdk marks the link of the current page with `data-current` and never sets `data-active`, so shadcn's look for the active link keys on the attribute that is there.",
+          "because": "the rule has no data-active:bg-muted/50 data-active:hover:bg-muted data-active:focus:bg-muted"
+        },
+        {
+          "name": "cn-questionnaire-input",
+          "remove": [
+            "data-disabled:bg-input/50"
+          ],
+          "add": [
+            "disabled:bg-input/50"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-input/50"
+        },
+        {
+          "name": "cn-questionnaire-input",
+          "remove": [
+            "dark:data-disabled:bg-input/80"
+          ],
+          "add": [
+            "dark:disabled:bg-input/80"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-input/80"
+        },
+        {
+          "name": "cn-switch",
+          "remove": [
+            "data-[size=default]:h-[18.4px]",
+            "data-[size=default]:w-[32px]",
+            "data-[size=sm]:h-[14px]",
+            "data-[size=sm]:w-[24px]"
+          ],
+          "add": [],
+          "why": "The same four lengths. A plain `h-*` or `w-*` class is one that tailwind-merge can replace, so a height or width passed with `class` wins, as the guide promises. A `data-[size=…]:` class would beat it.",
+          "because": "the rule has no data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px]"
+        },
+        {
+          "name": "cn-tabs-trigger",
+          "remove": [
+            "group-data-[variant=default]/tabs-list:data-active:shadow-sm",
+            "group-data-[variant=line]/tabs-list:data-active:shadow-none"
+          ],
+          "add": [],
+          "why": "ui-sdk's tab sets `data-selected` and never `data-active`, as the Data Attributes of its Tabs page list, so the two could never match. shadcn writes the same two declarations for `data-[selected]`: the indicator draws the first and the tab writes the second.",
+          "because": "the rule has no group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none"
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "remove": [
+            "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
+          ],
+          "add": [],
+          "why": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it.",
+          "because": "the style has no rule of this name"
+        },
+        {
+          "name": "cn-textarea",
+          "remove": [
+            "data-disabled:bg-input/50"
+          ],
+          "add": [
+            "disabled:bg-input/50"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-input/50"
+        },
+        {
+          "name": "cn-textarea",
+          "remove": [
+            "dark:data-disabled:bg-input/80"
+          ],
+          "add": [
+            "dark:disabled:bg-input/80"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-input/80"
+        },
+        {
+          "name": "cn-toggle",
+          "remove": [
+            "transition-all"
+          ],
+          "add": [
+            "motion-press"
+          ],
+          "why": "House motion convention: `motion-press` sets the transition from the motion tokens and scales the control while it is pressed.",
+          "because": "the rule has no transition-all"
+        },
+        {
+          "name": "cn-toggle",
+          "remove": [
+            "data-[state=on]:bg-muted"
+          ],
+          "add": [
+            "data-pressed:bg-muted"
+          ],
+          "why": "ui-sdk marks a pressed toggle with `data-pressed` and never sets `data-state`, so shadcn's class would match nothing. `aria-pressed:bg-muted` stays beside it, as in shadcn.",
+          "because": "the rule has no data-[state=on]:bg-muted"
+        }
+      ]
+    },
+    "sera": {
+      "names": 407,
+      "aria": 31,
+      "patchesApplied": 37,
+      "patchesNotApplied": [
+        {
+          "name": "cn-badge",
+          "remove": [
+            "transition-all"
+          ],
+          "add": [
+            "transition-colors",
+            "duration-motion-effects",
+            "ease-motion-effects"
+          ],
+          "why": "House motion convention: durations and easings come from the motion tokens, and only colors change on a badge",
+          "because": "the rule has no transition-all"
+        },
+        {
+          "name": "cn-badge-variant-link",
+          "remove": [
+            "text-primary"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
+          ],
+          "why": "K1: plain --primary on the page is below 4.5:1 in some built-in palettes, so the link variant mixes it with --foreground",
+          "because": "the rule has no text-primary"
+        },
+        {
+          "name": "cn-button-group-orientation-horizontal-ui-sdk",
+          "remove": [
+            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
+          ],
+          "add": [
+            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!"
+          ],
+          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
+          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
+        },
+        {
+          "name": "cn-button-group-orientation-vertical-ui-sdk",
+          "remove": [
+            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
+          ],
+          "add": [
+            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!"
+          ],
+          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
+          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
+        },
+        {
+          "name": "cn-field-title",
+          "remove": [
+            "leading-snug"
+          ],
+          "add": [],
+          "why": "The `cn-field-title` rule writes `leading-snug` before `text-sm`. shadcn's build writes the rule into the class list, and tailwind-merge takes a line height out for a font size that comes after it. So the built FieldTitle, in ui.shadcn.com/r/styles/ui-sdk-nova/field.json, has `text-sm` and no leading class, and draws a 20px line. t0 follows the built output, not the order of the rules in the style. scripts/class-override.ts checks it.",
+          "because": "the rule has no leading-snug"
+        },
+        {
+          "name": "cn-input",
+          "remove": [
+            "data-disabled:bg-input/50"
+          ],
+          "add": [
+            "disabled:bg-input/50"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-input/50"
+        },
+        {
+          "name": "cn-input",
+          "remove": [
+            "dark:data-disabled:bg-input/80"
+          ],
+          "add": [
+            "dark:disabled:bg-input/80"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-input/80"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:border-ring"
+          ],
+          "add": [
+            "has-[:is(input,textarea):focus-visible]:border-ring"
+          ],
+          "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does.",
+          "because": "the rule has no has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:border-ring"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50"
+          ],
+          "add": [
+            "has-[:is(input,textarea):focus-visible]:ring-ring/50"
+          ],
+          "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does.",
+          "because": "the rule has no has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3"
+          ],
+          "add": [
+            "has-[:is(input,textarea):focus-visible]:ring-3"
+          ],
+          "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does.",
+          "because": "the rule has no has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/20"
+          ],
+          "add": [
+            "has-[[data-slot][aria-invalid=true]]:ring-destructive/20"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/20"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive"
+          ],
+          "add": [
+            "has-[[data-slot][aria-invalid=true]]:border-destructive"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/40"
+          ],
+          "add": [
+            "dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/40"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3"
+          ],
+          "add": [
+            "has-[[data-slot][aria-invalid=true]]:ring-3"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
+          ],
+          "add": [
+            "has-disabled:bg-input/50"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
+          ],
+          "add": [
+            "dark:has-disabled:bg-input/80"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
+        },
+        {
+          "name": "cn-input-group",
+          "remove": [
+            "has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
+          ],
+          "add": [
+            "has-disabled:opacity-50"
+          ],
+          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
+          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
+        },
+        {
+          "name": "cn-input-group-input",
+          "remove": [
+            "data-disabled:bg-transparent"
+          ],
+          "add": [
+            "disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-group-input",
+          "remove": [
+            "dark:data-disabled:bg-transparent"
+          ],
+          "add": [
+            "dark:disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-group-textarea",
+          "remove": [
+            "data-disabled:bg-transparent"
+          ],
+          "add": [
+            "disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-group-textarea",
+          "remove": [
+            "dark:data-disabled:bg-transparent"
+          ],
+          "add": [
+            "dark:disabled:bg-transparent"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-transparent"
+        },
+        {
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "data-[active=true]:border-ring"
+          ],
+          "add": [
+            "data-active:border-ring"
+          ],
+          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
+          "because": "the rule has no data-[active=true]:border-ring"
+        },
+        {
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "data-[active=true]:ring-ring/50"
+          ],
+          "add": [
+            "data-active:ring-ring/50"
+          ],
+          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
+          "because": "the rule has no data-[active=true]:ring-ring/50"
+        },
+        {
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "data-[active=true]:aria-invalid:ring-destructive/20"
+          ],
+          "add": [
+            "data-active:aria-invalid:ring-destructive/20"
+          ],
+          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
+          "because": "the rule has no data-[active=true]:aria-invalid:ring-destructive/20"
+        },
+        {
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "data-[active=true]:aria-invalid:border-destructive"
+          ],
+          "add": [
+            "data-active:aria-invalid:border-destructive"
+          ],
+          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
+          "because": "the rule has no data-[active=true]:aria-invalid:border-destructive"
+        },
+        {
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "data-[active=true]:ring-3"
+          ],
+          "add": [
+            "data-active:ring-3"
+          ],
+          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
+          "because": "the rule has no data-[active=true]:ring-3"
+        },
+        {
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "dark:data-[active=true]:aria-invalid:ring-destructive/40"
+          ],
+          "add": [
+            "dark:data-active:aria-invalid:ring-destructive/40"
+          ],
+          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
+          "because": "the rule has no dark:data-[active=true]:aria-invalid:ring-destructive/40"
+        },
+        {
+          "name": "cn-navigation-menu-link",
+          "remove": [
+            "data-active:bg-muted/50",
+            "data-active:hover:bg-muted",
+            "data-active:focus:bg-muted"
+          ],
+          "add": [
+            "data-current:bg-muted/50",
+            "data-current:hover:bg-muted",
+            "data-current:focus:bg-muted"
+          ],
+          "why": "On the link. ui-sdk marks the link of the current page with `data-current` and never sets `data-active`, so shadcn's look for the active link keys on the attribute that is there.",
+          "because": "the rule has no data-active:bg-muted/50 data-active:hover:bg-muted data-active:focus:bg-muted"
+        },
+        {
+          "name": "cn-questionnaire-choice",
+          "remove": [
+            "has-[>input:focus-visible]:border-ring",
+            "has-[>input:focus-visible]:ring-ring/50",
+            "has-[>input:focus-visible]:ring-3"
+          ],
+          "add": [
+            "has-[>button:focus-visible]:border-ring",
+            "has-[>button:focus-visible]:ring-ring/50",
+            "has-[>button:focus-visible]:ring-3"
+          ],
+          "why": "The control of a choice is a ui-sdk Radio or Checkbox, which is a `button`. Its native input is hidden and never takes focus, as questionnaire.spec.ts shows.",
+          "because": "the rule has no has-[>input:focus-visible]:border-ring has-[>input:focus-visible]:ring-ring/50 has-[>input:focus-visible]:ring-3"
+        },
+        {
+          "name": "cn-questionnaire-input",
+          "remove": [
+            "data-disabled:bg-input/50"
+          ],
+          "add": [
+            "disabled:bg-input/50"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-input/50"
+        },
+        {
+          "name": "cn-questionnaire-input",
+          "remove": [
+            "dark:data-disabled:bg-input/80"
+          ],
+          "add": [
+            "dark:disabled:bg-input/80"
+          ],
+          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-input/80"
+        },
+        {
+          "name": "cn-switch",
+          "remove": [
+            "data-[size=default]:h-[18.4px]",
+            "data-[size=default]:w-[32px]",
+            "data-[size=sm]:h-[14px]",
+            "data-[size=sm]:w-[24px]"
+          ],
+          "add": [],
+          "why": "The same four lengths. A plain `h-*` or `w-*` class is one that tailwind-merge can replace, so a height or width passed with `class` wins, as the guide promises. A `data-[size=…]:` class would beat it.",
+          "because": "the rule has no data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px]"
+        },
+        {
+          "name": "cn-tabs-trigger",
+          "remove": [
+            "group-data-[variant=default]/tabs-list:data-active:shadow-sm",
+            "group-data-[variant=line]/tabs-list:data-active:shadow-none"
+          ],
+          "add": [],
+          "why": "ui-sdk's tab sets `data-selected` and never `data-active`, as the Data Attributes of its Tabs page list, so the two could never match. shadcn writes the same two declarations for `data-[selected]`: the indicator draws the first and the tab writes the second.",
+          "because": "the rule has no group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none"
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "remove": [
+            "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
+          ],
+          "add": [],
+          "why": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it.",
+          "because": "the style has no rule of this name"
+        },
+        {
+          "name": "cn-textarea",
+          "remove": [
+            "data-disabled:bg-input/50"
+          ],
+          "add": [
+            "disabled:bg-input/50"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no data-disabled:bg-input/50"
+        },
+        {
+          "name": "cn-textarea",
+          "remove": [
+            "dark:data-disabled:bg-input/80"
+          ],
+          "add": [
+            "dark:disabled:bg-input/80"
+          ],
+          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
+          "because": "the rule has no dark:data-disabled:bg-input/80"
+        },
+        {
+          "name": "cn-toggle",
+          "remove": [
+            "transition-all"
+          ],
+          "add": [
+            "motion-press"
+          ],
+          "why": "House motion convention: `motion-press` sets the transition from the motion tokens and scales the control while it is pressed.",
+          "because": "the rule has no transition-all"
+        },
+        {
+          "name": "cn-toggle",
+          "remove": [
+            "data-[state=on]:bg-muted"
+          ],
+          "add": [
+            "data-pressed:bg-muted"
+          ],
+          "why": "ui-sdk marks a pressed toggle with `data-pressed` and never sets `data-state`, so shadcn's class would match nothing. `aria-pressed:bg-muted` stays beside it, as in shadcn.",
+          "because": "the rule has no data-[state=on]:bg-muted"
+        }
+      ]
+    }
+  }
+}

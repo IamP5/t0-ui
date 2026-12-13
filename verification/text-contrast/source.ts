@@ -2,10 +2,15 @@
 // reads the color out of each Tailwind class. Nothing here is copied by hand from a component.
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 import { COLOR_TOKENS, type ColorToken } from '../../packages/theme/src';
 import { parseChannel, type RelativeOklch } from './color';
+import { SOURCE_UI_DIR } from '../ui-dir';
+
+/** projects/registry/src, which every alias but `@/components/ui/*` names a folder of. */
+const REGISTRY_SRC = resolve(dirname(fileURLToPath(import.meta.url)), '../..', SOURCE_UI_DIR, '..');
 
 // ---- Tailwind color utilities ------------------------------------------------------------
 
@@ -380,15 +385,16 @@ export function hostAxes(cls: ComponentClass, member: ts.Expression): Set<string
 }
 
 /**
- * The project file an import names, or undefined for a package. `@/components/ui/*` is `uiDir`
- * and every other `@/*` is a sibling of it, as the aliases in tsconfig.json have it.
+ * The project file an import names, or undefined for a package. `@/components/ui/*` is `uiDir`,
+ * the components with each `cn-*` name written out, and every other `@/*` is under
+ * projects/registry/src, as the aliases in tsconfig.json have it.
  */
 function projectFile(specifier: string, from: string, uiDir: string): string | undefined {
   if (specifier.startsWith('.')) return `${resolve(dirname(from), specifier)}.ts`;
   const alias = /^@\/(.+)$/.exec(specifier);
   if (!alias) return undefined;
   const ui = /^components\/ui\/(.+)$/.exec(alias[1]!);
-  return ui ? join(uiDir, `${ui[1]}.ts`) : join(uiDir, '..', `${alias[1]}.ts`);
+  return ui ? join(uiDir, `${ui[1]}.ts`) : join(REGISTRY_SRC, `${alias[1]}.ts`);
 }
 
 /** Returns the text of a source file. `--prove` passes one that swaps in a broken copy of one file. */

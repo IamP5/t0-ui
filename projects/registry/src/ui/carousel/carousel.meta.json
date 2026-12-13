@@ -31,7 +31,9 @@
     {
       "part": "Carousel",
       "shadcn": [],
-      "t0": ["flow-root"],
+      "t0": [
+        "flow-root"
+      ],
       "reason": "The viewport's negative top margin would pass through a root that is a plain block, and a vertical carousel would sit one gap higher than its buttons expect."
     },
     {

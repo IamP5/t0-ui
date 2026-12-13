@@ -82,14 +82,14 @@ export class Slider {
   );
 
   protected readonly controlClasses =
-    'relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-40 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col';
+    'cn-slider relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col';
 
   protected readonly trackClasses =
-    'relative grow overflow-hidden rounded-full bg-muted select-none data-[orientation=horizontal]:h-1 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1';
+    'cn-slider-track relative grow overflow-hidden select-none';
 
   protected readonly indicatorClasses =
-    'bg-primary select-none data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full';
+    'cn-slider-range select-none data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full';
 
   protected readonly thumbClasses =
-    'relative block size-3 shrink-0 rounded-full border border-ring bg-white ring-ring/50 transition-[color,box-shadow] duration-motion-effects ease-motion-effects select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden has-[:focus-visible]:ring-3 active:ring-3 data-disabled:pointer-events-none';
+    'cn-slider-thumb block shrink-0 duration-motion-effects ease-motion-effects select-none has-[:focus-visible]:ring-3 data-disabled:pointer-events-none';
 }
