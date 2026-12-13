@@ -210,13 +210,11 @@ describe('the committed routes.json', () => {
   it('claims in part exactly the regions the operator confirmed on 2026-12-08', () => {
     const partial = partialAt(1440);
     const expected = config.routes.flatMap((route) => [
-      ...(route.id === 'home' ? ['home cards[x,width]'] : []),
-      ...(route.id === 'home' ? ['home footer[x,width,height,pixels]'] : []),
       ...(route.regions.includes('prose') ? [`${route.id} prose[x,y,width]`] : []),
     ]);
     expect(partial.sort()).toEqual(expected.sort());
     const prose = config.routes.filter((route) => route.regions.includes('prose')).length;
-    expect(partial).toHaveLength(1 + 1 + prose);
+    expect(partial).toHaveLength(prose);
   });
 
   it("claims at 390 what it claims at 1440, less the pixels of the chart page's first preview", () => {

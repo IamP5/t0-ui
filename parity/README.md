@@ -85,8 +85,6 @@ The claims that are less than full:
 | Routes | Region | Claimed | Why |
 | --- | --- | --- | --- |
 | every docs route | `prose` | x, y, width | Angular wording, examples and API tables change the article's length and text. |
-| `home` | `cards` | x, width | Upstream draws the landing cards in the rhea style. The `landing-cards` mask takes them out of the viewport image. A spec of the landing page owns the card count and order, because a capture holds neither. |
-| `home` | `footer` | x, width, height, pixels | The footer's y is the length of the card grid above it, which is not claimed. |
 | `blocks`, `blocks-sidebar`, `blocks-login`, `blocks-signup` | `footer` | x, width, height, pixels at 1024 | Upstream's Open in v0 button, which is not ported, wraps the toolbar over login-03 at 1024, so the footer sits 8px higher. |
 | `blocks` | viewport image | not claimed at 390 and 768 | Below `lg` upstream shows a stored picture of each block and the local page draws the block itself, scaled. |
 | `docs-component-message`, `-message-scroller` | `preview` | x, y, width, height, at 390 only | Upstream draws eight demos in rhea. The docs app draws them under its rhea layer and claims them in full, but for the pixels of these two at 390: the avatars of the message demo are other pictures than upstream's, and the empty state of the scroller sits about 1px off. |
@@ -133,7 +131,7 @@ A mask is a selector for a part of the page that differs on purpose, such as cod
 
 **Only the orchestrator adds or changes a mask, a region, a claim, a selector or a threshold in routes.json, and it logs each one in `decisions.tsv`.** If your page cannot pass without a new mask or a smaller claim, do not add it. Report the route, the shot, the element and why it must differ.
 
-A mask added after the baseline was sealed covers only the box the element has locally, because the upstream boxes were recorded at capture time. To claim less of a region, prefer a `claims` entry, which needs no box. `landing-cards` is the one mask added after the seal.
+A mask added after the baseline was sealed covers only the box the element has locally, because the upstream boxes were recorded at capture time. To claim less of a region, prefer a `claims` entry, which needs no box. No mask is in that state today.
 
 ## The baseline is never edited
 

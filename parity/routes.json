@@ -301,24 +301,10 @@
     "sidebar-items": {
       "selector": "[data-slot=sidebar-wrapper]:has([data-slot=docs]) > [data-slot=sidebar] [data-slot=sidebar-menu] > li:nth-child(n+2)",
       "why": "Sidebar list bodies: the Angular set has fewer pages. Group labels and the first row of each group stay unmasked."
-    },
-    "mobile-hero-image": {
-      "selector": "main section.border-grid ~ * img",
-      "routes": [
-        "home"
-      ],
-      "why": "The landing image shown below md is a screenshot of the upstream cards."
-    },
-    "landing-cards": {
-      "selector": "main .theme-neutral",
-      "routes": [
-        "home"
-      ],
-      "why": "The landing card grid is rhea upstream and nova here, and it fills the viewport image under the hero. Added after the seal, so it covers the box the grid has locally: the home route claims the grid's x and width, and the hero above it sets its y."
     }
   },
   "routes": [
-    {"id": "home", "local": "/", "upstream": "/", "shots": "main", "regions": ["header", "hero", "cards", "footer", "tokens"], "claims": {"cards": {"rect": ["x", "width"], "pixels": false, "why": "Upstream draws the landing cards in the rhea style and t0 draws nova, so only the grid's column is claimed. The landing-cards mask takes the grid out of the viewport image. The card count and order belong to a spec of the landing page: a capture holds neither."}, "footer": {"rect": ["x", "width", "height"], "why": "The footer's y is the length of the card grid above it, and the grid's height is not claimed. Shown or hidden, height and pixels are."}}},
+    {"id": "home", "local": "/", "upstream": "/", "shots": "main", "regions": ["header", "hero", "cards", "footer", "tokens"]},
     {"id": "docs", "local": "/docs", "upstream": "/docs", "shots": "main", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose"]},
     {"id": "docs-installation", "local": "/docs/installation", "upstream": "/docs/installation", "shots": "main", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose"]},
     {"id": "docs-components", "local": "/docs/components", "upstream": "/docs/components", "shots": "main", "regions": ["header", "footer", "sidebar", "title-block", "toc", "prose"]},
