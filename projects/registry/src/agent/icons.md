@@ -2,11 +2,11 @@
 
 Read this before you port a shadcn file that calls `IconPlaceholder`, or draw any icon in a registry file.
 
-`IconPlaceholder` is not ported. It exists so shadcn's create page can swap icon libraries. t0-ui draws lucide only. Each file imports the icon classes it draws from `@lucide/angular`, one class per icon. There is no shared icon file and no icon registry item. The registry build reads the import and adds `@lucide/angular` to the item's `dependencies`.
+`IconPlaceholder` is not ported. It exists so shadcn's create page can swap icon libraries, and so its CLI can write a file with the icons of the app's library. A file of t0-ui is written with Lucide. It imports the icon classes it draws from `@lucide/angular`, one class per icon, and the registry build reads the import and adds `@lucide/angular` to the item's `dependencies`. The other four libraries of shadcn, Tabler, Hugeicons, Phosphor and Remix Icon, are written from that file by a script: see [The five libraries](#the-five-libraries). So you write Lucide and nothing else.
 
 ## The pattern
 
-Take the `lucide="…"` value of the `IconPlaceholder` call, look it up in `projects/registry/icon-map.json`, and use that row's `import` and `template`. Drop the `tabler`, `hugeicons`, `phosphor` and `remixicon` props.
+Take the `lucide="…"` value of the `IconPlaceholder` call, look it up under `icons` in `projects/registry/icon-map.json`, and use that row's `import` and `template`. Drop the `tabler`, `hugeicons`, `phosphor` and `remixicon` props: the map holds them under `uses`.
 
 ```tsx
 // shadcn
@@ -34,9 +34,41 @@ import { LucideChevronDown } from '@lucide/angular';
 - Import from `@lucide/angular` only, by name. Never `import * as`, never `lucide-angular` (the old package), never `provideLucideIcons` with string names. Each of those pulls in icons the file does not draw.
 - A part that already has a template keeps it and gains the `<svg>`. A part that was a directive with no template becomes a `@Component` with `<ng-content />` and the `<svg>`, as `AccordionTrigger` is today.
 - A structural directive goes on the same element: `<svg *uiMenuItemIndicator lucideCheck />`.
+- Write the `<svg>` self-closed, with no template reference (`#icon`) on it, in a template that has no `${…}`. The script that writes the other libraries stops on each of the three.
 - Use the `import` name in the map, not the name you would guess. 30 of the 210 rows were renamed by lucide: `Loader2Icon` is `LucideLoaderCircle`, `MoreHorizontalIcon` is `LucideEllipsis`, `CircleAlertIcon` is `LucideCircleExclamationPoint`. Those rows carry `renamedFrom`. The old class names still resolve as deprecated aliases, so a guess compiles and hides the drift.
 
 For an icon picked at run time, import `LucideDynamicIcon` and pass the class, not a string: `<svg [lucideIcon]="item.icon" />` with `icon: LucideCopy` in the data. The one such call in the base is `blocks/preview/cards/icon-preview-grid.tsx`.
+
+## The five libraries
+
+`projects/registry/icon-map.json` holds, under `uses`, each file of `ui`, `blocks`, `examples` and `components` that draws a Lucide icon, and for each Lucide class of the file the name of the icon in shadcn's five libraries, read from the `IconPlaceholder` of shadcn's file:
+
+```json
+"ui/select/select.ts": {
+  "from": "ui/select.tsx",
+  "icons": {
+    "LucideChevronDown": { "lucide": "ChevronDownIcon", "tabler": "IconSelector", "hugeicons": "UnfoldMoreIcon", "phosphor": "CaretDownIcon", "remixicon": "RiArrowDownSLine" }
+  }
+}
+```
+
+`scripts/icon-transform.ts` writes a file in another library from those names. Two things read it:
+
+- `pnpm registry:build` builds every style once more for each of the four libraries, into `r/styles/ui-sdk-<style>/<library>/`. A file there imports each icon from the package of its library and draws it with `Icon` of `projects/registry/src/lib/icon.ts`: `<svg [t0Icon]="IconSelector" class="…" />`. The item depends on that package and on the `icon` item, not on `@lucide/angular`.
+- The preview of `/create` draws both icons of each use, and shows the one of the chosen library: `scripts/create-preview.ts`.
+
+`lib/icon.ts` gives the `<svg>` what the React component of the icon's library gives it, so the classes shadcn writes size and color it as they do there. The packages are the ones with plain data: `@tabler/icons`, `@hugeicons/core-free-icons`, `@phosphor-icons/core` and `remixicon`. No file of `src` imports them. Only the script does.
+
+After you add, remove or change an icon in a file under those four folders, run the generator. It is one of the manual ones, because it reads a clone of shadcn-ui/ui:
+
+```bash
+pnpm exec tsx scripts/gen-icon-map.ts <path to apps/v4> .
+```
+
+- It stops on an icon that shadcn's file gives no names for, and prints the file and the icon. If shadcn draws that icon in another file, name that file in `BORROWED` of the script, with the reason, as the checkbox's minus is taken from `ui/input-otp.tsx`. If shadcn draws it nowhere, do not draw it: use an icon shadcn's file has.
+- It stops on a name the installed package of a library does not hold.
+- A block shadcn does not write on a base (`sidebar-01` to `sidebar-16`, `login-02`, `login-03`, `login-05`, `signup-02`, `signup-03`, `signup-05`) imports `lucide-react` in shadcn's file itself. Those files are listed under `lucideOnly` and draw Lucide in every library, as they do in a shadcn app.
+- `projects/registry/src/lib/icons.spec.ts` fails when a file draws a Lucide icon that `uses` has no five names for, and `scripts/icon-transform.test.ts` writes every file in every library.
 
 ## Size and color
 
@@ -77,7 +109,7 @@ The map holds 210 names. 90 are the names shadcn's ui-sdk base uses: 72 across `
 
 1. Strip `Icon`, add `Lucide`: `FooBarIcon` is `LucideFooBar`.
 2. Open `node_modules/@lucide/angular/types/lucide-angular.d.ts` and search for `LucideFooBar`. If the hit is `export declare const LucideFooBar: typeof LucideOther`, the icon was renamed, so use `LucideOther`. The attribute is in the class's `ɵɵComponentDeclaration<LucideOther, "svg[lucideOther]…">` line.
-3. Use it. Do not edit `icon-map.json`. It is generated, and `projects/registry/src/lib/icons.spec.ts` checks every row against the installed package. Name the icon in your report so the map can be regenerated.
+3. Use it. Do not edit `icon-map.json`. It is generated, and `projects/registry/src/lib/icons.spec.ts` checks every row against the installed package. Run the generator as [The five libraries](#the-five-libraries) says, or name the icon in your report so the map can be regenerated.
 
 If lucide has no such glyph (a brand logo, a custom mark), write the inline `<svg viewBox="…" fill="none" stroke="currentColor" aria-hidden="true">` in the template and say so in your report.
 

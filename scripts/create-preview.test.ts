@@ -18,11 +18,13 @@ import {
   pageSheetPath,
   pointed,
   pointedExample,
+  previewIconSets,
   previewSources,
   rheaPreviews,
   styleSheetPath,
   styleSource,
 } from './create-preview';
+import { DATA_LIBRARIES, iconSource, readIconData } from './icon-libraries';
 import { STYLES, createStyleMap, styleCssPath } from './styles';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -116,7 +118,7 @@ describe('the files the preview of the create page draws with', () => {
   });
 
   it('has written what the sources compile to. If not, run: pnpm gen', async () => {
-    for (const [path, text] of [...previewSources(ROOT), ...docsExamples(ROOT)]) expect(read(`${PREVIEW_DIR}/${path}`), path).toBe(text);
+    for (const [path, text] of [...previewSources(ROOT), ...docsExamples(ROOT), ...previewIconSets(ROOT)]) expect(read(`${PREVIEW_DIR}/${path}`), path).toBe(text);
     const compiled = await compileStyle('rhea', ROOT);
     expect(read(`${PREVIEW_DIR}/${styleSheetPath('rhea')}`)).toBe(compiled);
     expect(compiled).toContain('@layer base{.style-rhea ');
@@ -128,6 +130,36 @@ describe('the files the preview of the create page draws with', () => {
       expect(page).toContain('@media (min-width:40rem)');
       expect(page).not.toContain(FRAMED['(min-width:40rem)']);
     }
+  });
+});
+
+describe('the icons the preview of the create page draws', () => {
+  const files = previewSources(ROOT);
+  const sets = previewIconSets(ROOT);
+  /** Every `'<tabler> <hugeicons> <phosphor> <remixicon>'` a file of the tree names an icon by. */
+  const named = [...files.values()].flatMap((text) => [...text.matchAll(/(?:\*previewIcon="'|named\(\w+, ')([\w ]+)'/g)].map((match) => match[1]!.split(' ')));
+
+  it('draws an icon that has names as a pair, and leaves a file shadcn ships with Lucide alone', () => {
+    const select = files.get('ui/select/select.ts')!;
+    expect(select).toContain(`<svg *previewLucide lucideChevronDown class="cn-select-trigger-icon pointer-events-none" />`);
+    expect(select).toContain(`<svg *previewIcon="'IconSelector UnfoldMoreIcon CaretDownIcon RiArrowDownSLine'; let icon" [t0Icon]="icon" class="cn-select-trigger-icon pointer-events-none" />`);
+    expect(select).toContain(`from '../../../preview-icons';`);
+    expect(files.get('ui/spinner/spinner.ts')).toContain(`extends PreviewIconHost`);
+    expect(files.get('blocks/sidebar-07/components/nav-user.ts')).toBe(pointed(read('projects/registry/src/blocks/sidebar-07/components/nav-user.ts'), 'blocks/sidebar-07/components/nav-user.ts'));
+    expect(named.length).toBeGreaterThan(150);
+    for (const names of named) expect(names).toHaveLength(DATA_LIBRARIES.length);
+  });
+
+  it.each(DATA_LIBRARIES.map((library, index) => [library, index] as const))('holds, for %s, the data of every icon a pair names, from the installed package', (library, index) => {
+    const set = sets.get(`icons/${library}.ts`)!;
+    const held = new Set([...set.matchAll(/^  (\w+): /gm)].map((match) => match[1]!));
+    const wanted = new Set(named.map((names) => names[index]!));
+    expect([...wanted].filter((name) => !held.has(name))).toEqual([]);
+    expect([...held].filter((name) => !wanted.has(name))).toEqual([]);
+    const first = [...held][0]!;
+    expect(set).toContain(`  ${first}: ${JSON.stringify(readIconData(iconSource(ROOT, library, first)!))},`);
+    // One file per library, and no file of the tree imports one: create/preview-icons.ts loads the chosen one.
+    for (const [path, text] of files) expect(/icons\/(tabler|hugeicons|phosphor|remixicon)'/.test(text), path).toBe(false);
   });
 });
 

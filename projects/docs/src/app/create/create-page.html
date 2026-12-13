@@ -67,7 +67,7 @@
       <ng-container t0Menu>
         <button t0MenuTrigger type="button" [class]="menuTrigger">
           <span class="font-medium">Menu</span>
-          <svg [siteIcon]="menuIcon" class="size-5" />
+          <svg [t0Icon]="menuIcon" class="size-5" />
         </button>
         <div t0MenuContent side="right" align="start" [sideOffset]="20" [alignOffset]="-8" [class]="pickerContent">
           <ng-container *t0PopupLazy>
@@ -131,6 +131,7 @@
             [disabled]="row.disabled ?? false"
             [lockable]="isLockable(row.key)"
             [locked]="isLockable(row.key) && locks().has(row.key)"
+            [checkIcon]="checkIcon()"
             (valueChange)="setRow(row, $event)"
             (choiceChange)="setChoice(row, $event)"
             (preview)="previewRow(row, $event)"
@@ -150,6 +151,16 @@
               @case ('icon') {
                 <div [class]="markGlyph" [class.rotate-90]="row.glyph.name === 'radius'">
                   <svg [siteIcon]="icons[row.glyph.name]" [class]="row.glyph.fill ? filledIcon : 'size-4'" [attr.data-fill]="row.glyph.fill" />
+                </div>
+              }
+              @case ('logo') {
+                <div [class]="logoGlyph" [attr.data-library]="row.glyph.library">
+                  <svg [t0Icon]="logos[row.glyph.library]" />
+                </div>
+              }
+              @case ('menu') {
+                <div [class]="markGlyph">
+                  <svg [t0Icon]="menuColorIcon" class="size-4" />
                 </div>
               }
             }
@@ -275,6 +286,7 @@
           [valueLabel]="itemLabel()"
           [groups]="itemGroups"
           [placement]="placement()"
+          [checkIcon]="checkIcon()"
           (valueChange)="setItem($event)"
         />
       </div>
@@ -368,6 +380,10 @@
             This combination is not published as a registry item. Copy the CSS instead.
           </p>
         }
+        <p class="text-muted-foreground">
+          A new app with the components of this style, drawn in its icon library:
+        </p>
+        <docs-plain-code label="Setup command" [code]="initCommand()" [wrap]="true" />
         <p class="text-muted-foreground">The fonts this theme uses:</p>
         <docs-plain-code label="Font install command" [code]="fontInstall()" [wrap]="true" />
       </div>

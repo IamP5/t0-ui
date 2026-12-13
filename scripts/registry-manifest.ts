@@ -6,6 +6,12 @@
 // holds. `pnpm registry:build` builds one per style into `r/styles/ui-sdk-<style>/`, as shadcn
 // does, and the default style once more into `r/`. Every item of a build names its dependencies
 // inside the same folder, so a block of the nova folder installs nova's components.
+//
+// A registry is also built for one icon library. The sources draw Lucide. For Tabler, Hugeicons,
+// Phosphor or Remix Icon each file is written with that library's icons (scripts/icon-transform.ts),
+// as shadcn's CLI writes a React file for the `iconLibrary` of components.json. That CLI rewrites
+// JSX only and its registry address takes `{style}` and `{name}` alone, so the registry serves the
+// result: `r/styles/ui-sdk-<style>/<library>/`, and the Lucide build where it always was.
 import { BASE, SOURCE_UI_DIR } from '../verification/ui-dir';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
@@ -27,6 +33,8 @@ import {
   type ThemePreset,
 } from '../packages/theme/src';
 import { componentParts, demoTemplate, renderAgentGuide, renderSkill } from './agent-guide';
+import { ICON_PACKAGES, isDataLibrary, packageVersion, type IconLibrary } from './icon-libraries';
+import { transformIcons, type IconMap } from './icon-transform';
 import { styledSource } from './style-trees';
 import { STYLES, type StyleName } from './styles';
 
@@ -125,6 +133,8 @@ export interface SourceTree {
    * `<url>/r/<name>.json`, `style` is `<url>/r/styles/ui-sdk-<style>/<name>.json`. Left out, it is `flat`.
    */
   readonly folder?: 'flat' | 'style';
+  /** The library the icons are written in. Left out, it is Lucide, which the sources draw. */
+  readonly iconLibrary?: IconLibrary;
 }
 
 /** The style of the flat `r/<name>.json` items, and of an app that runs init: shadcn's `DEFAULT_CONFIG.style`. */
@@ -134,6 +144,12 @@ export const styleId = (style: StyleName) => `${BASE}-${style}`;
 /** The folder of a style's items under `r/`. */
 export const styleFolder = (style: StyleName) => `styles/${styleId(style)}`;
 export const styleOf = (tree: Pick<SourceTree, 'style'>): StyleName => tree.style ?? DEFAULT_STYLE;
+/** The library of the flat items and of each style's own folder: shadcn's `DEFAULT_CONFIG.iconLibrary`, and what the sources draw. */
+export const DEFAULT_ICON_LIBRARY: IconLibrary = 'lucide';
+export const iconLibraryOf = (tree: Pick<SourceTree, 'iconLibrary'>): IconLibrary => tree.iconLibrary ?? DEFAULT_ICON_LIBRARY;
+/** The folder under `r/` of a style's items in an icon library. Lucide's is the folder of the style. */
+export const libraryFolder = (style: StyleName, library: IconLibrary = DEFAULT_ICON_LIBRARY) =>
+  library === DEFAULT_ICON_LIBRARY ? styleFolder(style) : `${styleFolder(style)}/${library}`;
 /** A style as a person reads it, such as `Rhea`. */
 export const styleLabel = (style: StyleName) => `${style[0]!.toUpperCase()}${style.slice(1)}`;
 export { STYLES, type StyleName };
@@ -224,7 +240,7 @@ export interface Dependencies {
 export function deriveDependencies(
   files: readonly { readonly path: string; readonly content: string }[],
   self: string,
-  tree: Pick<SourceTree, 'url' | 'versions' | 'style' | 'folder'>,
+  tree: Pick<SourceTree, 'url' | 'versions' | 'style' | 'folder' | 'iconLibrary'>,
   known: ReadonlySet<string>,
 ): Dependencies {
   const npm = new Set<string>();
@@ -248,7 +264,7 @@ export function deriveDependencies(
   const registryDependencies = [...registry].sort().map((name) => itemUrl(tree, name));
   return {
     dependencies: [...npm].sort().map((pkg) => {
-      const version = tree.versions[pkg];
+      const version = tree.versions[pkg] ?? iconPackageVersion(pkg);
       if (!version) {
         throw new Error(`${self}: imports "${pkg}", which is not in the root package.json dependencies.`);
       }
@@ -258,9 +274,44 @@ export function deriveDependencies(
   };
 }
 
-/** Where the item `name` of this build is served. An item names its dependencies by this address, so they are of its own style. */
-export const itemUrl = (tree: Pick<SourceTree, 'url' | 'style' | 'folder'>, name: string) =>
-  tree.folder === 'style' ? `${tree.url}/r/${styleFolder(styleOf(tree))}/${name}.json` : `${tree.url}/r/${name}.json`;
+/** Where the item `name` of this build is served. An item names its dependencies by this address, so they are of its own style and icon library. */
+export const itemUrl = (tree: Pick<SourceTree, 'url' | 'style' | 'folder' | 'iconLibrary'>, name: string) =>
+  tree.folder === 'style' ? `${tree.url}/r/${libraryFolder(styleOf(tree), iconLibraryOf(tree))}/${name}.json` : `${tree.url}/r/${name}.json`;
+
+const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const SRC_DIR = 'projects/registry/src';
+export const ICON_MAP = 'projects/registry/icon-map.json';
+
+/**
+ * The version an item asks of the package of an icon library: the installed one, whose files the
+ * names of icon-map.json were checked against, and later ones of its major.
+ */
+function iconPackageVersion(pkg: string): string | undefined {
+  const isIconData = (Object.values(ICON_PACKAGES) as string[]).includes(pkg) && pkg !== ICON_PACKAGES.lucide;
+  return isIconData ? `^${packageVersion(HERE, pkg)}` : undefined;
+}
+
+const iconMaps = new Map<string, IconMap>();
+function iconMapOf(root: string): IconMap {
+  let map = iconMaps.get(root);
+  if (!map) {
+    if (!existsSync(join(root, ICON_MAP))) throw new Error(`${ICON_MAP} is missing, and it names the icons of each library. Run scripts/gen-icon-map.ts.`);
+    iconMaps.set(root, (map = JSON.parse(readFileSync(join(root, ICON_MAP), 'utf8')) as IconMap));
+  }
+  return map;
+}
+
+/**
+ * `text`, the text of the file at `path`, with its icons in the library of the build. A file
+ * outside the folders that draw icons, and any file of a Lucide build, is returned as it is.
+ */
+export function withIcons(text: string, path: string, tree: Pick<SourceTree, 'root' | 'iconLibrary'>): string {
+  const library = iconLibraryOf(tree);
+  if (!isDataLibrary(library) || !path.endsWith('.ts') || path.endsWith('.d.ts')) return text;
+  if (![UI_DIR, BLOCKS_DIR, EXAMPLES_DIR, COMPONENTS_DIR].some((dir) => path.startsWith(`${dir}/`))) return text;
+  // The packages are read where this script is installed, also for a tree of files a test wrote somewhere else.
+  return transformIcons(text, path.slice(SRC_DIR.length + 1), iconMapOf(tree.root), { kind: 'library', library, root: HERE });
+}
 
 const META_SUFFIX = '.meta.json';
 
@@ -285,10 +336,10 @@ function componentNames(root: string): string[] {
   return listDir(join(root, UI_DIR)).filter((n) => statSync(join(root, UI_DIR, n)).isDirectory());
 }
 
-/** Every shipped `.ts` file directly in `dir`, without the extension. */
+/** Every shipped `.ts` file directly in `dir`, without the extension. A `.d.ts` file is no module: the item that needs it ships it. */
 function moduleNames(root: string, dir: string): string[] {
   return listDir(join(root, dir))
-    .filter((f) => f.endsWith('.ts') && !isSpec(f))
+    .filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts') && !isSpec(f))
     .map((f) => f.slice(0, -'.ts'.length));
 }
 
@@ -308,9 +359,13 @@ function shippedUnder(root: string, dir: string): string[] {
   });
 }
 
-function read(root: string, path: string) {
-  return { path, content: readFileSync(join(root, path), 'utf8') };
+/** A source file as the build reads it for what it imports: with its icons in the library of the build. */
+function read(tree: Pick<SourceTree, 'root' | 'iconLibrary'>, path: string) {
+  return { path, content: withIcons(readFileSync(join(tree.root, path), 'utf8'), path, tree) };
 }
+
+/** Files an item of the lib folder ships beside its module. `icon` imports an SVG file as text, which `svg.d.ts` types. */
+const LIB_FILES: Readonly<Record<string, readonly string[]>> = { icon: ['svg.d.ts'] };
 
 export function componentItems(tree: SourceTree, known: ReadonlySet<string>): RegistryItem[] {
   return componentNames(tree.root).map((name) => {
@@ -319,7 +374,7 @@ export function componentItems(tree: SourceTree, known: ReadonlySet<string>): Re
     const files = readdirSync(dir)
       .filter((f) => isShipped(f) && statSync(join(dir, f)).isFile())
       .sort()
-      .map((f) => read(tree.root, `${UI_DIR}/${name}/${f}`));
+      .map((f) => read(tree, `${UI_DIR}/${name}/${f}`));
     if (files.length === 0) throw new Error(`${UI_DIR}/${name} has no files.`);
     return {
       name,
@@ -339,7 +394,7 @@ export function componentItems(tree: SourceTree, known: ReadonlySet<string>): Re
 export function libItems(tree: SourceTree, known: ReadonlySet<string>): RegistryItem[] {
   return libNames(tree.root).map((name) => {
     const { title, description } = readMeta(tree.root, `${LIB_DIR}/${name}${META_SUFFIX}`);
-    const file = read(tree.root, `${LIB_DIR}/${name}.ts`);
+    const file = read(tree, `${LIB_DIR}/${name}.ts`);
     return {
       name,
       // shadcn's name for a hook starts with `use-`. The file stays in lib, where its importers look for it.
@@ -347,7 +402,10 @@ export function libItems(tree: SourceTree, known: ReadonlySet<string>): Registry
       title,
       description,
       ...deriveDependencies([file], name, tree, known),
-      files: [{ path: file.path, type: 'registry:lib', target: `@lib/${name}.ts` }],
+      files: [
+        { path: file.path, type: 'registry:lib', target: `@lib/${name}.ts` },
+        ...(LIB_FILES[name] ?? []).map((extra) => ({ path: `${LIB_DIR}/${extra}`, type: 'registry:lib' as const, target: `@lib/${extra}` })),
+      ],
     };
   });
 }
@@ -361,7 +419,7 @@ function moduleItems(
 ): RegistryItem[] {
   return moduleNames(tree.root, dir).map((name) => {
     const { title, description } = readMeta(tree.root, `${dir}/${name}${META_SUFFIX}`);
-    const file = read(tree.root, `${dir}/${name}.ts`);
+    const file = read(tree, `${dir}/${name}.ts`);
     return {
       name,
       type,
@@ -393,7 +451,7 @@ function blockFiles(tree: SourceTree, name: string): SourceFile[] {
   for (let path = queue.shift(); path !== undefined; path = queue.shift()) {
     if (files.has(path)) continue;
     if (!existsSync(join(tree.root, path))) throw new Error(`The ${name} block imports ${path}, which does not exist.`);
-    const file = read(tree.root, path);
+    const file = read(tree, path);
     files.set(path, file);
     if (!path.endsWith('.ts')) continue;
     for (const specifier of parseImports(file.content)) {
@@ -579,10 +637,15 @@ export function stylesheetItems(): RegistryItem[] {
  * is the button of the style components.json names, and changing that one value changes the style
  * of everything installed afterwards.
  */
-export const namespaceUrl = (url: string) => `${url}/r/styles/{style}/{name}.json`;
+export const namespaceUrl = (url: string, library: IconLibrary = DEFAULT_ICON_LIBRARY) =>
+  library === DEFAULT_ICON_LIBRARY ? `${url}/r/styles/{style}/{name}.json` : `${url}/r/styles/{style}/${library}/{name}.json`;
 
-/** `style` is shadcn's name of the base and the style, such as `ui-sdk-rhea`, as in a shadcn project. */
-export function componentsJson(url: string, style: StyleName = DEFAULT_STYLE): string {
+/**
+ * `style` is shadcn's name of the base and the style, such as `ui-sdk-rhea`, as in a shadcn project.
+ * `iconLibrary` is shadcn's key too. The CLI reads it to rewrite the icons of a React file and
+ * leaves an Angular file as it is, so the `@t0` namespace names the folder of the library as well.
+ */
+export function componentsJson(url: string, style: StyleName = DEFAULT_STYLE, library: IconLibrary = DEFAULT_ICON_LIBRARY): string {
   // shadcn's `registry:base` item gives components.json the menu color and the menu accent of its
   // preset (buildRegistryBase of apps/v4/registry/config.ts), and so does the init here.
   const { menuColor, menuAccent } = presetOf(style);
@@ -594,9 +657,10 @@ export function componentsJson(url: string, style: StyleName = DEFAULT_STYLE): s
       tsx: true,
       tailwind: { config: '', css: APP_LAYOUT.css, baseColor: 'neutral', cssVariables: true },
       aliases: APP_LAYOUT.aliases,
+      iconLibrary: library,
       menuColor,
       menuAccent,
-      registries: { '@t0': namespaceUrl(url) },
+      registries: { '@t0': namespaceUrl(url, library) },
     },
     null,
     2,
@@ -644,7 +708,7 @@ const SKILL_FILE = `${GENERATED_DIR}/skill/SKILL.md`;
 /** What an agent needs to build with the installed components. Served as /llms.txt too. */
 export function agentGuide(registry: Registry, tree: SourceTree): string {
   return renderAgentGuide({
-    template: read(tree.root, AGENT_GUIDE).content,
+    template: read(tree, AGENT_GUIDE).content,
     url: tree.url,
     shadcnVersion: SHADCN_VERSION,
     styles: STYLES,
@@ -660,8 +724,8 @@ export function agentGuide(registry: Registry, tree: SourceTree): string {
         return {
           name,
           description,
-          parts: componentParts(read(tree.root, `${UI_DIR}/${name}/${name}.ts`).content),
-          example: demoTemplate(read(tree.root, demo).content, demo),
+          parts: componentParts(read(tree, `${UI_DIR}/${name}/${name}.ts`).content),
+          example: demoTemplate(read(tree, demo).content, demo),
         };
       }),
     items: registry.items.map(({ name, type, title, description }) => ({ name, type, description: description ?? title })),
@@ -671,7 +735,6 @@ export function agentGuide(registry: Registry, tree: SourceTree): string {
 /** Whether the file is a component's code, which an item ships written out in a style and formatted. */
 export const isStyled = (path: string) => path.startsWith(`${UI_DIR}/`) && path.endsWith('.ts');
 
-const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 let prettierOptions: Promise<Options> | undefined;
 
 /**
@@ -680,14 +743,17 @@ let prettierOptions: Promise<Options> | undefined;
  * the same build.
  *
  * A component is formatted with the repo's Prettier options, because the inliner writes each
- * `cn-*` name out where it stood and leaves a line as long as the classes of the style. No other
- * file is touched, so a helper, an example and a block ship as they are written.
+ * `cn-*` name out where it stood and leaves a line as long as the classes of the style. So is a
+ * file whose icons were written for another library than Lucide, which leaves long lines too. No
+ * other file is touched, so a helper, and an example and a block of a Lucide build, ship as they
+ * are written.
  */
 export async function shippedText(path: string, tree: SourceTree, generated: readonly GeneratedFile[]): Promise<string> {
   const made = generated.find((file) => file.path === path);
   if (made) return made.content;
-  if (!isStyled(path)) return read(tree.root, path).content;
-  const text = styledSource(styleOf(tree), path.slice(UI_DIR.length + 1), tree.root, UI_DIR);
+  const source = readFileSync(join(tree.root, path), 'utf8');
+  const text = withIcons(isStyled(path) ? styledSource(styleOf(tree), path.slice(UI_DIR.length + 1), tree.root, UI_DIR) : source, path, tree);
+  if (!isStyled(path) && text === source) return source;
   // The options of this repo, also for a tree of files a test wrote somewhere else.
   prettierOptions ??= resolveConfig(join(HERE, UI_DIR, 'x.ts')).then((options) => options ?? {});
   return format(text, { ...(await prettierOptions), filepath: path });
@@ -695,7 +761,7 @@ export async function shippedText(path: string, tree: SourceTree, generated: rea
 
 export function generatedFiles(registry: Registry, tree: SourceTree): GeneratedFile[] {
   return [
-    { path: `${GENERATED_DIR}/init/components.json`, content: componentsJson(tree.url, styleOf(tree)) },
+    { path: `${GENERATED_DIR}/init/components.json`, content: componentsJson(tree.url, styleOf(tree), iconLibraryOf(tree)) },
     { path: `${GENERATED_DIR}/init/styles.css`, content: initStylesheet(styleOf(tree)) },
     { path: SKILL_FILE, content: renderSkill(agentGuide(registry, tree)) },
   ];
@@ -708,7 +774,7 @@ export function generatedFiles(registry: Registry, tree: SourceTree): GeneratedF
  */
 export function styleIndexItem(tree: SourceTree): RegistryItem {
   const style = styleOf(tree);
-  const utils = read(tree.root, `${LIB_DIR}/utils.ts`);
+  const utils = read(tree, `${LIB_DIR}/utils.ts`);
   const { dependencies } = deriveDependencies([utils], 'utils', tree, new Set());
   return {
     name: 'index',
@@ -743,7 +809,7 @@ Teach your coding agent the conventions with: npx shadcn@${SHADCN_VERSION} add @
  * in the same shape the CLI writes, so later theme installs edit it in place.
  */
 export function initItem(tree: SourceTree): RegistryItem {
-  const utils = read(tree.root, `${LIB_DIR}/utils.ts`);
+  const utils = read(tree, `${LIB_DIR}/utils.ts`);
   const { dependencies } = deriveDependencies([utils], 'utils', tree, new Set());
   const core = `@ui-sdk/core@${tree.versions['@ui-sdk/core']}`;
   return {

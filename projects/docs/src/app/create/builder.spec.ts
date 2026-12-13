@@ -1,4 +1,4 @@
-import { DEFAULT_PRESET, MENU_COLORS, STYLE_PRESETS, contrastIssues, encodePreset, isTranslucentMenu } from '@t0/theme';
+import { DEFAULT_PRESET, MENU_COLORS, STYLE_ORDER, STYLE_PRESETS, contrastIssues, encodePreset, isTranslucentMenu } from '@t0/theme';
 import {
   DEFAULT_STATE,
   LOCKABLE,
@@ -12,6 +12,7 @@ import {
   resetState,
   setAxis,
   setMenuChoice,
+  initCommand,
   shadcnAddCommand,
   shuffle,
   themeItemName,
@@ -93,6 +94,17 @@ describe('theme builder state', () => {
     expect(add(setPrimary('oklch(0.6 0.2 30)'))).toBeNull();
   });
 
+  it('gives the command that sets an app up in the style and the icon library of the state', () => {
+    const init = (state: BuilderState) => initCommand(state, 'https://t0.dev');
+    expect(init(DEFAULT_STATE)).toBe('npx shadcn@4.24.1 add https://t0.dev/r/styles/ui-sdk-rhea/init.json --overwrite');
+    expect(init(setAxis(DEFAULT_STATE, 'iconLibrary', 'phosphor'))).toBe(
+      'npx shadcn@4.24.1 add https://t0.dev/r/styles/ui-sdk-rhea/phosphor/init.json --overwrite',
+    );
+    const maia = setAxis(DEFAULT_STATE, 'style', 'maia');
+    expect(init(maia)).toContain('/r/styles/ui-sdk-maia/init.json');
+    expect(init(setAxis(maia, 'iconLibrary', 'hugeicons'))).toContain('/r/styles/ui-sdk-maia/hugeicons/init.json');
+  });
+
   it('opens in v0 only a preset the registry publishes', () => {
     const open = (state: BuilderState) => v0Url(state, 'https://t0.dev');
     const url = new URL(open(setAxis(DEFAULT_STATE, 'accent', 'blue'))!);
@@ -121,13 +133,14 @@ describe('theme builder state', () => {
   it("lists upstream's rows first and in upstream's order, each with the axis it stands for", () => {
     const rows = pickerRows(DEFAULT_STATE);
     expect(rows.map((row) => row.label)).toEqual(['Style', 'Base Color', 'Theme', 'Chart Color', 'Heading', 'Font', 'Icon Library', 'Radius', 'Menu', 'Menu Accent', 'Shadow', 'Tracking', 'Motion']);
-    expect(rows.filter((row) => row.axis).map((row) => row.key)).toEqual([
+    expect(rows.map((row) => row.key)).toEqual([
       'style',
       'baseColor',
       'accent',
       'chartColor',
       'fontHeading',
       'font',
+      'iconLibrary',
       'radius',
       'menuColor',
       'menuAccent',
@@ -135,9 +148,44 @@ describe('theme builder state', () => {
       'tracking',
       'motion',
     ]);
-    expect(rows.filter((row) => !row.axis).map((row) => row.key)).toEqual(['iconLibrary']);
-    // A row with no axis offers its one value.
-    for (const row of rows.filter((row) => !row.axis)) expect(row.groups.flatMap((group) => group.options)).toHaveLength(1);
+  });
+
+  // icon-library-picker.tsx.
+  it("offers shadcn's five icon libraries in its order, by their titles, and draws the mark of the chosen one", () => {
+    const row = (state: BuilderState) => pickerRows(state).find((row) => row.key === 'iconLibrary')!;
+    expect(row(DEFAULT_STATE).groups).toEqual([
+      {
+        options: [
+          { value: 'lucide', label: 'Lucide' },
+          { value: 'tabler', label: 'Tabler Icons' },
+          { value: 'hugeicons', label: 'HugeIcons' },
+          { value: 'phosphor', label: 'Phosphor Icons' },
+          { value: 'remixicon', label: 'Remix Icon' },
+        ],
+      },
+    ]);
+    expect(row(DEFAULT_STATE)).toMatchObject({ value: 'lucide', valueLabel: 'Lucide', glyph: { kind: 'logo', library: 'lucide' } });
+    const phosphor = setAxis(DEFAULT_STATE, 'iconLibrary', 'phosphor');
+    expect(row(phosphor)).toMatchObject({ value: 'phosphor', valueLabel: 'Phosphor Icons', glyph: { kind: 'logo', library: 'phosphor' } });
+    // The library is in the code, and a highlighted one is previewed as any axis is.
+    expect(parseUrl({ preset: toUrl(phosphor).preset })).toEqual({ ok: true, state: phosphor });
+    expect(previewOf(DEFAULT_STATE, { key: 'iconLibrary', value: 'tabler' }).preset.iconLibrary).toBe('tabler');
+    // registry/config.ts: the preset of maia and of mira draws Hugeicons, and that of lyra Phosphor.
+    expect(STYLE_ORDER.map((style) => resetState(setAxis(phosphor, 'style', style)).preset.iconLibrary)).toEqual(
+      STYLE_ORDER.map((style) => ({ maia: 'hugeicons', mira: 'hugeicons', lyra: 'phosphor' })[style as string] ?? 'lucide'),
+    );
+    // A theme item holds tokens, so the library does not make a state one the registry lacks.
+    expect(themeItemName(phosphor)).toBe(themeItemName(DEFAULT_STATE));
+  });
+
+  it("takes the icon library of each of upstream's Shuffle presets, and writes it back", () => {
+    // What decodePreset of shadcn/preset 4.24.1 reads from each code of SHUFFLE_PRESETS, in order.
+    const upstream = 'lucide,lucide,lucide,remixicon,remixicon,remixicon,phosphor,hugeicons,lucide,phosphor,phosphor,lucide,lucide,hugeicons,hugeicons,remixicon,lucide,phosphor,lucide,hugeicons,lucide,lucide,phosphor,remixicon,lucide'.split(',');
+    const states = SHUFFLE_PRESETS.map((code) => parseUrl({ preset: code }));
+    expect(states.map((parsed) => parsed.ok && parsed.state.preset.iconLibrary)).toEqual(upstream);
+    expect(states.map((parsed) => parsed.ok && parseUrl({ preset: toUrl(parsed.state).preset })).map((parsed) => parsed && parsed.ok && parsed.state.preset.iconLibrary)).toEqual(upstream);
+    // Shuffle draws the library with the rest of the preset.
+    expect(SHUFFLE_PRESETS.map((_, i) => shuffle(DEFAULT_STATE, () => (i + 0.5) / SHUFFLE_PRESETS.length).preset.iconLibrary)).toEqual(upstream);
   });
 
   // chart-color-picker.tsx.
@@ -376,12 +424,11 @@ describe('theme builder state', () => {
 
   it('keeps each locked axis over the drawn preset, as use-random.tsx does, and takes the rest from it', () => {
     const from: BuilderState = {
-      preset: presetWith({ style: 'maia', baseColor: 'stone', accent: 'teal', chartColor: 'rose', font: 'lora', fontHeading: 'geist', radius: 'small', menuColor: 'inverted', menuAccent: 'bold' }),
+      preset: presetWith({ style: 'maia', baseColor: 'stone', accent: 'teal', chartColor: 'rose', font: 'lora', fontHeading: 'geist', radius: 'small', menuColor: 'inverted', menuAccent: 'bold', iconLibrary: 'tabler' }),
       primary: null,
     };
     const unlocked = shuffle(from, () => 0.3);
     for (const key of LOCKABLE) {
-      if (key === 'iconLibrary') continue;
       const locked = shuffle(from, () => 0.3, new Set<LockKey>([key]));
       // A bold accent gives way on a drawn translucent menu, as upstream's normalizeDesignSystemParams has it.
       const kept = key === 'menuAccent' && isTranslucentMenu(unlocked.preset.menuColor) ? 'subtle' : from.preset[key];
@@ -393,8 +440,9 @@ describe('theme builder state', () => {
     // Every axis locked: the state stays, though the draw skipped only the applied preset.
     const all = shuffle(from, () => 0.3, new Set(LOCKABLE));
     expect(all).toEqual(from);
-    // The icon library is one value in t0: its lock changes nothing.
-    expect(shuffle(from, () => 0.3, new Set<LockKey>(['iconLibrary']))).toEqual(unlocked);
+    // The drawn preset has another library than the state, so the lock is what keeps it.
+    expect(unlocked.preset.iconLibrary).not.toBe('tabler');
+    expect(shuffle(from, () => 0.3, new Set<LockKey>(['iconLibrary'])).preset.iconLibrary).toBe('tabler');
   });
 
   it('skips the applied preset before the locks, as upstream compares the code of the state', () => {

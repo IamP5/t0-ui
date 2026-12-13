@@ -38,6 +38,7 @@ This is the file it writes:
     "hooks": "@/app/hooks",
     "utils": "@/app/lib/utils"
   },
+  "iconLibrary": "lucide",
   "menuColor": "default",
   "menuAccent": "subtle",
   "registries": {
@@ -161,6 +162,29 @@ Choose between TypeScript or JavaScript components. t0-ui's components are TypeS
   "tsx": true
 }
 ```
+
+## iconLibrary
+
+The icon library of your components: `lucide`, `tabler`, `hugeicons`, `phosphor` or `remixicon`. The `init` item sets it to `lucide`, and t0-ui's components then draw their icons with `@lucide/angular`.
+
+```json title="components.json"
+{
+  "iconLibrary": "lucide"
+}
+```
+
+The shadcn CLI rewrites the icons of a React component for this library when it adds one. It does not rewrite an Angular component, so the registry serves every style in each library, in a folder of the style. To start with another library, add the `init` item of that folder, such as `<registry-url>/r/styles/ui-sdk-rhea/phosphor/init.json`. It writes the library here and in the address of the `@t0` registry:
+
+```json title="components.json"
+{
+  "iconLibrary": "phosphor",
+  "registries": {
+    "@t0": "<registry-url>/r/styles/{style}/phosphor/{name}.json"
+  }
+}
+```
+
+A component of such a folder imports each icon from the package of its library, `@tabler/icons`, `@hugeicons/core-free-icons`, `@phosphor-icons/core` or `remixicon`, and draws it with the `Icon` directive of `src/app/lib/icon.ts`, which the CLI adds with the component. To change the library of an app later, change both values, then add each component again with `--overwrite`.
 
 ## menuColor
 

@@ -4,6 +4,8 @@ import {
   DEFAULT_PRESET,
   FONTS,
   FONT_DEFINITIONS,
+  ICON_LIBRARY_DEFINITIONS,
+  ICON_LIBRARY_ORDER,
   MIN_TEXT_CONTRAST,
   MOTION_LEVELS,
   PRESET_AXES,
@@ -24,6 +26,7 @@ import {
   radiusAllowed,
   settlePreset,
   type CompiledTheme,
+  type IconLibrary,
   type MenuAccent,
   type MenuColor,
   type PresetCodeError,
@@ -99,7 +102,7 @@ export function previewOf(state: BuilderState, pick: PreviewPick | null): Builde
 
 /**
  * Upstream's hooks/use-locks.tsx LockableParam, by the key of t0's row: upstream's `theme` is
- * t0's `accent`. `iconLibrary` has a lock as upstream's row does, and t0 has one library to keep.
+ * t0's `accent`.
  */
 export const LOCKABLE = ['style', 'baseColor', 'accent', 'chartColor', 'iconLibrary', 'font', 'fontHeading', 'menuAccent', 'menuColor', 'radius'] as const;
 export type LockKey = (typeof LOCKABLE)[number];
@@ -285,15 +288,17 @@ export interface PickerGroup {
 export type PickerGlyph =
   | { readonly kind: 'swatch'; readonly color: string }
   | { readonly kind: 'font' }
-  | { readonly kind: 'icon'; readonly name: PickerIcon; /** accent-picker.tsx fills its mark: faintly, and in full for the bold accent. */ readonly fill?: 'faint' | 'full' };
+  | { readonly kind: 'icon'; readonly name: PickerIcon; /** accent-picker.tsx fills its mark: faintly, and in full for the bold accent. */ readonly fill?: 'faint' | 'full' }
+  /** icon-library-picker.tsx's `logos`: the mark of the chosen library. */
+  | { readonly kind: 'logo'; readonly library: IconLibrary }
+  /** menu-picker.tsx's Menu02Icon, which is an icon of Hugeicons as the lock of a row is. */
+  | { readonly kind: 'menu' };
 
-export type PickerIcon = `style-${Style}` | 'icons' | 'radius' | 'menu' | 'menu-accent' | 'shadow' | 'tracking' | 'motion';
+export type PickerIcon = `style-${Style}` | 'radius' | 'menu-accent' | 'shadow' | 'tracking' | 'motion';
 
 export interface PickerRow {
-  /** The axis the row sets, or a name of upstream's for a row with one value. */
-  readonly key: AxisKey | 'iconLibrary';
-  /** False for a row that only shows upstream's value: t0 has no such option. */
-  readonly axis: boolean;
+  /** The axis the row sets. */
+  readonly key: AxisKey;
   readonly label: string;
   readonly value: string;
   readonly valueLabel: string;
@@ -351,18 +356,6 @@ const fontGroups = (): PickerGroup[] => {
 
 const plain = (values: readonly string[]): PickerOption[] => values.map((value) => ({ value, label: valueLabel(value) }));
 
-/** A row upstream draws that t0 has no option for: the one value t0 is. */
-const fixed = (key: PickerRow['key'], label: string, title: string, glyph: PickerGlyph, separated = false): PickerRow => ({
-  key,
-  axis: false,
-  label,
-  value: key,
-  valueLabel: title,
-  groups: [{ options: [{ value: key, label: title }] }],
-  glyph,
-  separated,
-});
-
 /** menu-picker.tsx's MENU_OPTIONS. */
 const MENU_LABELS: Readonly<Record<MenuColor, string>> = {
   default: 'Default / Solid',
@@ -384,7 +377,7 @@ export function pickerRows({ preset }: BuilderState, darkPage = false): PickerRo
   const axis = (key: AxisKey, label: string, groups: PickerGroup[], glyph: PickerGlyph, separated = false): PickerRow => {
     const value = preset[key] as string;
     const option = groups.flatMap((group) => group.options).find((o) => o.value === value);
-    return { key, axis: true, label, value, valueLabel: option?.label ?? valueLabel(value), groups, glyph, separated };
+    return { key, label, value, valueLabel: option?.label ?? valueLabel(value), groups, glyph, separated };
   };
   const icon = (name: PickerIcon): PickerGlyph => ({ kind: 'icon', name });
   // radius-picker.tsx: a style with square corners only has the picker disabled, and rhea has no large radius.
@@ -409,14 +402,20 @@ export function pickerRows({ preset }: BuilderState, darkPage = false): PickerRo
     // Upstream names the body font for a heading that inherits it.
     axis('fontHeading', 'Heading', [{ options: [{ value: 'inherit', label: bodyFont.title }] }, ...fontGroups()], { kind: 'font' }, true),
     axis('font', 'Font', fontGroups(), { kind: 'font' }),
-    fixed('iconLibrary', 'Icon Library', 'Lucide', icon('icons'), true),
+    // icon-library-picker.tsx: `iconLibraries` of shadcn/icons in its order, each by its title.
+    axis(
+      'iconLibrary',
+      'Icon Library',
+      [{ options: ICON_LIBRARY_ORDER.map((library) => ({ value: library, label: ICON_LIBRARY_DEFINITIONS[library].title })) }],
+      { kind: 'logo', library: preset.iconLibrary },
+      true,
+    ),
     {
       ...axis('radius', 'Radius', [{ options: [radius('default')] }, { options: RADII.filter((value) => value !== 'default').map(radius) }], icon('radius')),
       disabled: RADII.every((value) => value === preset.radius || !radiusAllowed(preset.style, value)),
     },
     {
       key: 'menuColor',
-      axis: true,
       label: 'Menu',
       value: preset.menuColor,
       valueLabel: MENU_LABELS[preset.menuColor],
@@ -435,7 +434,7 @@ export function pickerRows({ preset }: BuilderState, darkPage = false): PickerRo
           options: plain(MENU_CHOICES.surface),
         },
       ],
-      glyph: icon('menu'),
+      glyph: { kind: 'menu' },
       separated: true,
     },
     // accent-picker.tsx: a translucent menu has the subtle accent only.
@@ -467,13 +466,13 @@ const THEME_ITEM_PREFIX: Partial<Record<keyof ThemePreset, string>> = {
 
 /**
  * The registry's theme item for a state it publishes, else null. A theme item holds tokens, which
- * no style changes, so the style is not asked: the item of a state is the item of the same state
- * in another style.
+ * neither a style nor an icon library changes, so neither is asked: the item of a state is the item
+ * of the same state in another style, with other icons.
  */
 export function themeItemName(state: BuilderState): string | null {
   if (state.primary) return null;
   const changed = (Object.keys(DEFAULT_PRESET) as (keyof ThemePreset)[]).filter(
-    (key) => key !== 'style' && state.preset[key] !== DEFAULT_PRESET[key],
+    (key) => key !== 'style' && key !== 'iconLibrary' && state.preset[key] !== DEFAULT_PRESET[key],
   );
   if (changed.length > 1) return null;
   const [key] = changed;
@@ -491,6 +490,17 @@ const themeItemUrl = (state: BuilderState, origin: string): string | null => {
 export function shadcnAddCommand(state: BuilderState, origin: string): string | null {
   const url = themeItemUrl(state, origin);
   return url && `npx shadcn@4.24.1 add ${url}`;
+}
+
+/**
+ * The command that sets a new app up with the components of the state's style, drawn in its icon
+ * library. The registry serves a style in `r/styles/ui-sdk-<style>/`, where it draws Lucide, and
+ * in a folder of that one for each other library: scripts/registry-manifest.ts.
+ */
+export function initCommand(state: BuilderState, origin: string): string {
+  const { style, iconLibrary } = state.preset;
+  const folder = iconLibrary === 'lucide' ? `ui-sdk-${style}` : `ui-sdk-${style}/${iconLibrary}`;
+  return `npx shadcn@4.24.1 add ${origin}/r/styles/${folder}/init.json --overwrite`;
 }
 
 /** The link that opens a published theme item in v0, else null. v0 fetches the item from `origin`. */

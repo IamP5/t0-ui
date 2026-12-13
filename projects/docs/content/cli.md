@@ -347,7 +347,7 @@ Migrates `clsx` and `tailwind-merge` to the `cn` package. t0-ui's `src/app/lib/u
 
 ### migrate icons
 
-Migrates your ui components to a different icon library. t0-ui's components draw their icons with `@lucide/angular`.
+Migrates your ui components to a different icon library. It rewrites React files only. For t0-ui's components, change [`iconLibrary`](/docs/components-json#iconlibrary) and add each component again.
 
 ### migrate base-color
 

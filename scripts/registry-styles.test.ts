@@ -33,7 +33,8 @@ import { ensureTrees } from './style-trees';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const URL = 'https://t0.example';
-const builds = registryBuilds(URL);
+// The registries that draw Lucide. scripts/registry-icons.test.ts holds those of the other icon libraries.
+const builds = registryBuilds(URL, ROOT, []);
 const [flat, ...styled] = builds as [RegistryBuild, ...RegistryBuild[]];
 const of = (style: string) => styled.find((build) => build.style === style)!;
 const label = (build: RegistryBuild) => build.folder || 'flat';
