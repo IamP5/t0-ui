@@ -11,31 +11,11 @@
       "t0": "`contentClass` on `t0CarouselViewport`. The element you write is the scrolling viewport, and the part draws the row of slides inside it. `class` lands on the viewport, and `contentClass` on the row, where shadcn's `className` goes"
     },
     {
-      "shadcn": "`-ml-1` on `CarouselContent` and `pl-1` on `CarouselItem`, to change the gap",
-      "t0": "The same two, as `contentClass` and on the slide, and `-ml-1 pl-1` as `class` on `t0CarouselViewport`, each behind `group-data-[orientation=horizontal]/carousel:`. The viewport starts one gap before the carousel, so it has to know the gap"
+      "shadcn": "`-me-1` on `CarouselContent` and `pe-1` on `CarouselItem`, to change the gap",
+      "t0": "The same two, as `contentClass` on `t0CarouselViewport` and `class` on the slide. The part's gutter is on the side away from the edge a slide snaps to, so the side follows `align`: `-me-* pe-*` for `start`, `-mx-* px-*` for `center`, `-ms-* ps-*` for `end`, and `-mb-*`, `-my-*` or `-mt-*` with `pb-*`, `py-*` or `pt-*` for a vertical carousel"
     }
   ],
   "classDifferences": [
-    {
-      "part": "CarouselContent",
-      "shadcn": [],
-      "t0": [
-        "[clip-path:content-box]",
-        "group-data-[orientation=horizontal]/carousel:-ms-4",
-        "group-data-[orientation=horizontal]/carousel:ps-4",
-        "group-data-[orientation=vertical]/carousel:-mt-4",
-        "group-data-[orientation=vertical]/carousel:pt-4"
-      ],
-      "reason": "On the viewport. ui-sdk rests a page with the slide's box on the viewport's start edge, and shadcn's gap is padding inside that box, so a slide after the first rested one gap late with its far edge cut. The viewport starts one gap earlier, so the slide's box meets the viewport's edge and what the slide shows meets the carousel's. It clips to its content box, so a slide in motion does not paint in that gap."
-    },
-    {
-      "part": "Carousel",
-      "shadcn": [],
-      "t0": [
-        "flow-root"
-      ],
-      "reason": "The viewport's negative top margin would pass through a root that is a plain block, and a vertical carousel would sit one gap higher than its buttons expect."
-    },
     {
       "part": "Carousel",
       "shadcn": [],
@@ -43,7 +23,7 @@
         "has-[[data-slot=carousel-viewport]:focus-visible]:ring-3",
         "has-[[data-slot=carousel-viewport]:focus-visible]:ring-ring/50"
       ],
-      "reason": "ui-sdk makes the viewport a tab stop for the arrow keys, and shadcn's `outline-none` leaves it with no focus indicator. The ring is on the root because the viewport clips anything it draws outside its content box."
+      "reason": "ui-sdk makes the viewport a tab stop for the arrow keys, and shadcn's `outline-none` leaves it with no focus indicator. The ring is on the root because the viewport hides its overflow, which would clip a ring drawn outside it."
     },
     {
       "part": "CarouselPrevious",
@@ -97,20 +77,23 @@
       "part": "CarouselContent",
       "shadcn": [],
       "t0": [
-        "group-data-[orientation=horizontal]/carousel:-ms-4",
-        "group-data-[orientation=vertical]/carousel:-mt-4",
-        "group-data-[orientation=vertical]/carousel:flex-col"
+        "-me-4",
+        "-mx-2",
+        "-ms-4",
+        "-mb-4",
+        "flex-col",
+        "-my-2",
+        "flex-col",
+        "-mt-4",
+        "flex-col"
       ],
-      "reason": "On the row of slides. Since shadcn-ui/ui at c666d3c shadcn picks the gutter in script from a table by orientation and `align`, and puts it on the side away from the edge a slide snaps to: `-me-4` and `pe-4` for `align=\"start\"`. That is its answer to the late rest the first row of this list describes. Here the gutter stays on the start side, where shadcn had it before, and the viewport starts one gap early instead. A slide rests in the same place for `align=\"start\"`, the default. The gutter by `align` is not ported: `center` and `end` keep the start-side gutter."
+      "reason": "On the row of slides: its half of the gutter, from `rowGutters` by orientation and `align`, on the side away from the edge a slide snaps to, because ui-sdk snaps each slide's own box, padding included. A vertical row also takes `flex-col` there, once in each of its three entries. shadcn-ui/ui at c666d3c picks the same tokens in script from its table `carouselGutters`, and `projects/registry/shadcn-classes.json` holds the tokens of class strings only, not of that table. The part keys the table by the orientation of the root's state and the root's `align`, which is `start` unless set."
     },
     {
       "part": "CarouselItem",
       "shadcn": [],
-      "t0": [
-        "group-data-[orientation=horizontal]/carousel:ps-4",
-        "group-data-[orientation=vertical]/carousel:pt-4"
-      ],
-      "reason": "On the slide: its half of the gutter, as the row above says."
+      "t0": ["pe-4", "px-2", "ps-4", "pb-4", "py-2", "pt-4"],
+      "reason": "On the slide: its half of the gutter, from `slideGutters`, as the row of slides has it. shadcn-ui/ui at c666d3c picks it from the same table, which `projects/registry/shadcn-classes.json` does not hold."
     }
   ]
 }
