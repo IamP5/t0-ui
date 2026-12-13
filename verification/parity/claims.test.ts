@@ -192,7 +192,6 @@ describe('the committed routes.json', () => {
   const config = loadConfig();
   // Upstream draws eight demo pages in rhea. The docs app draws them in the registry's rhea style and claims them in
   // full.
-  const RHEA_390: string[] = [];
   // blocks, charts-area and examples-dashboard claim their pages in full. Below lg the blocks page shows upstream's
   // stored picture of each block, as upstream does.
 
@@ -216,8 +215,8 @@ describe('the committed routes.json', () => {
     expect(partial).toHaveLength(prose);
   });
 
-  it("claims at 390 what it claims at 1440, less the pixels of the chart page's first preview", () => {
-    expect(partialAt(390).sort()).toEqual([...partialAt(1440), ...['docs-component-chart', ...RHEA_390].map((id) => `${id} preview[x,y,width,height]`)].sort());
+  it('claims at 390 what it claims at 1440', () => {
+    expect(partialAt(390).sort()).toEqual(partialAt(1440).sort());
   });
 
   it('claims at 768, 1024 and 1920 what it claims at 1440', () => {
@@ -226,20 +225,20 @@ describe('the committed routes.json', () => {
     expect(partialAt(1024).sort()).toEqual(ofMainRoutes(partialAt(1440)).sort());
   });
 
-  it('leaves the viewport image unclaimed at 390 on the sidebar page, and on no other', () => {
+  it('claims the viewport image on every route at every viewport', () => {
     const unclaimedAt = (viewport: number) => config.routes.filter((route) => !claimsViewportImage(route, viewport)).map((route) => route.id).sort();
     const everywhere: string[] = [];
-    expect(unclaimedAt(390)).toEqual([...everywhere, 'docs-component-sidebar'].sort());
+    expect(unclaimedAt(390)).toEqual(everywhere);
     expect(unclaimedAt(768)).toEqual(everywhere);
     for (const viewport of [1024, 1440, 1920]) expect(unclaimedAt(viewport)).toEqual(everywhere);
   });
 
-  it('scopes to viewports only the two claims the operator accepted on 2026-12-08', () => {
+  it('scopes no claim to viewports', () => {
     const scoped = config.routes.flatMap((route) => [
       ...Object.entries(route.claims ?? {}).flatMap(([name, claim]) => (claim.viewports ? [`${route.id} ${name} ${claim.viewports.join(',')}`] : [])),
       ...(route.viewportImage?.viewports ? [`${route.id} viewportImage ${route.viewportImage.viewports.join(',')}`] : []),
     ]);
-    expect(scoped.sort()).toEqual(['docs-component-chart preview 390', 'docs-component-sidebar viewportImage 390'].sort());
+    expect(scoped).toEqual([]);
   });
 
   it('lists no code-chrome region on the direction page, where only upstream has a tabbed code block', () => {

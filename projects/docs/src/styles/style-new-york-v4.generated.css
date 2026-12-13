@@ -183,6 +183,7 @@
   :where(.style-new-york-v4 [data-slot=dialog-close]) { &.end-2 { inset-inline-end: revert-layer; } }
   :where(.style-new-york-v4 [data-slot=dialog-footer]) { &.-mx-4 { margin-inline: revert-layer; } }
   :where(.style-new-york-v4 [data-slot=dialog-footer]) { &.-mb-4 { margin-bottom: revert-layer; } }
+  :where(.style-new-york-v4 [data-slot=drawer-content]) { &.max-h-\(--drawer-content-max-height\,none\) { max-height: revert-layer; } }
   :where(.style-new-york-v4 [data-slot=drawer-content]) { :is(:where(.group\/drawer-popup)[data-nested-open] &.group-data-nested-open\/drawer-popup\:opacity-0) { opacity: revert-layer; } }
   :where(.style-new-york-v4 [data-slot=drawer-header]) { &.pb-0 { padding-bottom: revert-layer; } }
   :where(.style-new-york-v4 [data-slot=drawer-header]) { @media (width >= 48rem) { &.md\:gap-0\.5 { gap: revert-layer; } } }
@@ -215,9 +216,9 @@
   :where(.style-new-york-v4 [data-slot=field-group]) { &.gap-5 { gap: revert-layer; } }
   :where(.style-new-york-v4 [data-slot=field-group]) { :is(&.\*\:data-\[slot\=field-group\]\:gap-4 > *)[data-slot="field-group"] { gap: revert-layer; } }
   :where(.style-new-york-v4 [data-slot=field]) { &.gap-2 { gap: revert-layer; } }
-  :where(.style-new-york-v4 :is([data-slot=field][data-orientation=vertical], [data-slot=field][data-orientation=responsive])) { :is(&.\*\:not-\[\[popover\]\]\:w-full > *):not(:is([popover])) { width: revert-layer; } }
+  :where(.style-new-york-v4 :is([data-slot=field][data-orientation=vertical], [data-slot=field][data-orientation=responsive])) { :is(&.\*\:not-\[\:where\(\[popover\]\)\]\:w-full > *):not(:is(:where([popover]))) { width: revert-layer; } }
   :where(.style-new-york-v4 [data-slot=field][data-orientation=horizontal]) { :is(&.\*\:data-\[slot\=field-label\]\:flex-auto > *)[data-slot="field-label"] { flex: revert-layer; } }
-  :where(.style-new-york-v4 [data-slot=field][data-orientation=responsive]) { @container field-group (width >= 28rem) { :is(&.\@md\/field-group\:\*\:not-\[\[popover\]\]\:w-auto > *):not(:is([popover])) { width: revert-layer; } } }
+  :where(.style-new-york-v4 [data-slot=field][data-orientation=responsive]) { @container field-group (width >= 28rem) { :is(&.\@md\/field-group\:\*\:not-\[\:where\(\[popover\]\)\]\:w-auto > *):not(:is(:where([popover]))) { width: revert-layer; } } }
   :where(.style-new-york-v4 [data-slot=field][data-orientation=responsive]) { @container field-group (width >= 28rem) { :is(&.\@md\/field-group\:\*\:data-\[slot\=field-label\]\:flex-auto > *)[data-slot="field-label"] { flex: revert-layer; } } }
   :where(.style-new-york-v4 :is([data-slot=field-content], [data-slot=popover-header], [data-slot=sheet-header])) { &.gap-0\.5 { gap: revert-layer; } }
   :where(.style-new-york-v4 [data-slot=field-label]) { &.has-data-checked\:border-primary\/30:has([data-checked]) { border-color: revert-layer; @supports (color: color-mix(in lab, red, red)) { border-color: revert-layer; } } }

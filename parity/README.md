@@ -71,22 +71,19 @@ A region that is really a row taller measures 1px or more apart, so step 2 does 
 
 A claim or a `viewportImage` without `viewports` applies at every viewport. Give `viewports` when the difference shows at some widths only, so the other shots stay judged in full. Both color schemes of a listed width are covered.
 
-Every check is printed, also one that claims less. A region claimed in part prints what it still claims, and a viewport image that is not claimed says so:
+Every check is printed, also one that claims less. A region claimed in part prints what it still claims, and a viewport image that is not claimed prints `shot not claimed`:
 
 ```
-PASS        docs-component-sidebar 390-light  shot not claimed, header, footer, sidebar, title-block, toc, prose[x,y,width], code-chrome
-PASS        docs-component-chart 390-light  shot 0.780%, header, footer, sidebar, title-block, toc, prose[x,y,width], preview[x,y,width,height], code-chrome
+PASS        docs-component-chart 390-light  shot 0.132%, header, footer, sidebar, title-block, toc, prose[x,y,width], preview, code-chrome
 ```
 
-A claim scoped to viewports prints that way only at its viewports. The chart page prints `preview[x,y,width,height]` at `390-light` and plain `preview` at both 1440 shots.
+A claim scoped to viewports prints that way only at its viewports. No route has one today.
 
 The claims that are less than full:
 
 | Routes | Region | Claimed | Why |
 | --- | --- | --- | --- |
 | every docs route | `prose` | x, y, width | Angular wording, examples and API tables change the article's length and text. |
-| `docs-component-sidebar` | viewport image | not claimed at 390 | Below `md` upstream shows a cropped picture of its desktop demo, and the local page draws the working demo. Every region is judged at 390, and the image is claimed at 1440. The operator accepted this on 2026-12-08. |
-| `docs-component-chart` | `preview` | x, y, width, height at 390 | Upstream's lead demo uses the new-york-v4 card, whose title is larger and semibold, and the local demo uses the registry card. The pixels are claimed at 1440. The operator accepted this on 2026-12-08. |
 
 `docs-component-direction` does not list `code-chrome`. Upstream's page has install tabs for a `direction` item, and the local registry has no such item, so the local page has no tabbed code block.
 
