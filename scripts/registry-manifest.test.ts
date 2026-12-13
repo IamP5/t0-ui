@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { DEFAULT_PRESET, MOTION_LEVEL_SELECTOR } from '../packages/theme/src';
+import { ACCENTS, CHART_TOKENS, DEFAULT_PRESET, MOTION_LEVEL_SELECTOR, compileTheme } from '../packages/theme/src';
 import { BLOCKS } from '../projects/docs/src/app/pages/blocks/blocks';
 import {
   BLOCKS_DIR,
@@ -19,6 +19,7 @@ import {
   initStylesheet,
   parseImports,
   themeCss,
+  themeItems,
   type RegistryItem,
 } from './registry-manifest';
 
@@ -381,5 +382,21 @@ describe('themeCss', () => {
     const reset = themeCss({ ...DEFAULT_PRESET, accent: 'blue' }).css[MOTION_LEVEL_SELECTOR] as Record<string, string>;
     expect(Object.keys(reset).sort()).toEqual(Object.keys(subtle).sort());
     expect(reset['--motion-speed']).toBe('1');
+  });
+});
+
+describe('themeItems', () => {
+  it('draws the charts of a theme-<accent> item in the accent, and those of the default theme in the base color', () => {
+    const items = new Map(themeItems().map((item) => [item.name, item]));
+    const charts = (vars: Readonly<Record<string, string>> | undefined) => CHART_TOKENS.map((token) => vars?.[token]);
+    const accents = ACCENTS.filter((accent) => accent !== DEFAULT_PRESET.accent);
+    expect(accents).toContain('blue');
+    for (const accent of accents) {
+      const own = compileTheme({ ...DEFAULT_PRESET, accent, chartColor: accent });
+      const { cssVars } = items.get(`theme-${accent}`)!;
+      expect(charts(cssVars?.light), accent).toEqual(charts(own.light));
+      expect(charts(cssVars?.dark), accent).toEqual(charts(own.dark));
+    }
+    expect(charts(items.get('theme-blue')?.cssVars?.light)).not.toEqual(charts(items.get('theme')?.cssVars?.light));
   });
 });

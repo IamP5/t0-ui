@@ -27,11 +27,11 @@ import {
   SHADCN_VERSION,
   UI_DIR,
   namespaceUrl,
-  presetOf,
   shippedText,
   styleFolder,
   styleId,
-  themeCss,
+  type themeCss,
+  themeItems,
   type CssTree,
   type Registry,
   type StyleName,
@@ -148,6 +148,13 @@ function compareCss(sheet: Root, tree: CssTree, path: string[] = []): void {
   }
 }
 
+/** The theme item a run installs, read from the manifest itself. */
+function installedTheme(style: StyleName): ReturnType<typeof themeCss> {
+  const item = themeItems(style).find(({ name }) => name === THEME);
+  if (!item?.cssVars || !item.css) throw new Error(`the manifest has no ${THEME} item with variables and css`);
+  return { cssVars: item.cssVars, css: item.css };
+}
+
 function checkStylesheet(app: string, style: StyleName): void {
   const text = readFileSync(join(app, APP_LAYOUT.css), 'utf8');
   const sheet = postcss.parse(text);
@@ -158,7 +165,7 @@ function checkStylesheet(app: string, style: StyleName): void {
     check(imports.includes(`"./styles/${name}.css"`), `${name}.css is imported`);
     check(existsSync(join(app, APP_LAYOUT.stylesDir, `${name}.css`)), `${name}.css is installed`);
   }
-  const expected = themeCss({ ...presetOf(style), accent: 'blue' });
+  const expected = installedTheme(style);
   compareVars(':root', declsOf(sheet, ':root'), expected.cssVars.light);
   compareVars('.dark', declsOf(sheet, '.dark'), expected.cssVars.dark);
   compareVars('@theme inline', themeDecls(sheet), expected.cssVars.theme);
