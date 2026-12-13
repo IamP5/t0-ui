@@ -39,11 +39,11 @@ import { cn } from '@/lib/utils';
 import { CodeLines } from '../../docs/code/code-lines';
 import { languageIcon } from '../../docs/code/language-icon';
 import { CHROME_BUTTON } from '../../site/config';
-import { SiteIcon } from '../../site/icons';
+import { SiteIcon, v0Icon } from '../../site/icons';
 import { highlightedCode } from './block-code';
 import { BlockFrame, viewPath } from './block-frame';
 import { entryTarget, fileTree, loadBlockFiles } from './block-files';
-import { installCommand, type Block } from './blocks';
+import { installCommand, picturePath, type Block } from './blocks';
 
 type View = 'preview' | 'code';
 
@@ -109,7 +109,7 @@ const TREE_ROW = cn(
   host: {
     '[id]': 'block().name',
     '[attr.data-view]': 'view()',
-    '[style.--height]': '"930px"',
+    '[style.--height]': '(block().height ?? 930) + "px"',
     class: 'group/block-view-wrapper flex min-w-0 scroll-mt-24 flex-col-reverse items-stretch gap-4 overflow-hidden md:flex-col',
   },
   template: `
@@ -179,6 +179,7 @@ const TREE_ROW = cn(
           size="sm"
           [class]="commandButton"
           [attr.aria-label]="'Copy the command that adds ' + label()"
+          [title]="command()"
           (action)="copyCommand()"
         >
           @if (copied()) {
@@ -186,8 +187,24 @@ const TREE_ROW = cn(
           } @else {
             <svg lucideTerminal />
           }
-          <span>npx shadcn add &#64;t0/{{ block().name }}</span>
+          <!--
+            Upstream's label is "npx shadcn add <name>", and this one names the registry too, which makes it wider. The
+            label keeps the box of upstream's text, which the hidden copy sets, so the title has upstream's room, and the
+            command is cut with an ellipsis. The title holds it whole, and the button copies it whole.
+          -->
+          <span class="relative min-w-0">
+            <span class="invisible" aria-hidden="true">npx shadcn add {{ block().name }}</span>
+            <span class="absolute inset-0 truncate">npx shadcn add &#64;t0/{{ block().name }}</span>
+          </span>
         </button>
+        <div t0Separator orientation="vertical" class="mx-1 h-4! self-center"></div>
+        <!--
+          Upstream's OpenInV0Button. v0 opens React registry items, and these blocks are Angular, so the button keeps
+          upstream's look and is a plain link to v0.dev, in a new tab.
+        -->
+        <a t0Button size="sm" [class]="v0Button" href="https://v0.dev" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Open in v0 for ' + label() + ', in a new tab'">
+          Open in <svg [siteIcon]="v0" class="size-5" />
+        </a>
       </div>
     </div>
 
@@ -207,7 +224,7 @@ const TREE_ROW = cn(
               #frame="docsBlockFrame"
               [docsBlockFrame]="block().name"
               [title]="'Preview of ' + label()"
-              height="930"
+              [height]="block().height ?? 930"
               loading="lazy"
               class="scrollbar-none relative z-20 w-full bg-background group-has-data-dragging/panels:pointer-events-none"
             ></iframe>
@@ -274,18 +291,42 @@ const TREE_ROW = cn(
         <div class="line-clamp-1 text-sm font-medium">{{ block().description }}</div>
         <div class="ml-auto shrink-0 font-mono text-xs text-muted-foreground">{{ block().name }}</div>
       </div>
-      <!-- Upstream shows a 1440 by 900 screenshot here. This is the block itself at that size, scaled to the box and not operable. -->
       <div class="overflow-hidden rounded-xl border">
-        <div class="@container relative aspect-[1440/900]">
-          <iframe
-            [docsBlockFrame]="block().name"
-            [title]="'Picture of ' + label()"
+        @if (block().picture) {
+          <!-- Upstream's stored picture of the block at 1440 by 900, one for each color scheme. -->
+          <img
+            [src]="picture('light')"
+            [alt]="block().name"
+            [attr.data-block]="block().name"
+            width="1440"
+            height="900"
             loading="lazy"
-            inert
-            tabindex="-1"
-            class="absolute top-0 left-0 h-[900px] w-[1440px] max-w-none origin-top-left [transform:scale(tan(atan2(100cqw,1440px)))]"
-          ></iframe>
-        </div>
+            decoding="async"
+            class="object-cover dark:hidden"
+          />
+          <img
+            [src]="picture('dark')"
+            [alt]="block().name"
+            [attr.data-block]="block().name"
+            width="1440"
+            height="900"
+            loading="lazy"
+            decoding="async"
+            class="hidden object-cover dark:block"
+          />
+        } @else {
+          <!-- Upstream has no picture of this block. This is the block itself at that size, scaled to the box and not operable. -->
+          <div class="@container relative aspect-[1440/900]">
+            <iframe
+              [docsBlockFrame]="block().name"
+              [title]="'Picture of ' + label()"
+              loading="lazy"
+              inert
+              tabindex="-1"
+              class="absolute top-0 left-0 h-[900px] w-[1440px] max-w-none origin-top-left [transform:scale(tan(atan2(100cqw,1440px)))]"
+            ></iframe>
+          </div>
+        }
       </div>
     </div>
 
@@ -342,6 +383,9 @@ export class BlockViewer {
   protected readonly toolButton = cn(CHROME_BUTTON, 'size-6 rounded-sm p-0');
   protected readonly commandButton = cn(CHROME_BUTTON, 'h-8 w-fit gap-1 border px-2 text-sm shadow-none');
   protected readonly copyButton = cn(CHROME_BUTTON, 'size-7');
+  // Upstream's new-york-v4 Button at size sm with h-[1.8rem] gap-1, which draws no border.
+  protected readonly v0Button = cn(CHROME_BUTTON, 'h-[1.8rem] gap-1 px-2.5 text-sm hover:bg-primary/90');
+  protected readonly v0 = v0Icon;
   protected readonly icon = languageIcon('ts')!;
 
   protected readonly view = signal<View>('preview');
@@ -353,9 +397,14 @@ export class BlockViewer {
   });
   protected readonly copied = signal(false);
 
+  protected picture(scheme: 'light' | 'dark'): string {
+    return this.#location.prepareExternalUrl(picturePath(this.block().name, scheme));
+  }
+
   protected readonly viewHref = computed(() => this.#location.prepareExternalUrl(viewPath(this.block().name)));
   // What tells this viewer's controls from the next one's. A bare name would not: "preview" is inside "preview-02".
   protected readonly label = computed(() => `the ${this.block().name} block`);
+  protected readonly command = computed(() => installCommand(this.block().name));
   protected readonly heading = computed(() => this.block().description.replace(/\.$/, ''));
 
   // The files load when the code view first opens, and stay.

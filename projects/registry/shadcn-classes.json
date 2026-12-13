@@ -1,5 +1,5 @@
 {
-  "source": "shadcn-ui/ui at e4734c7, apps/v4/registry/bases/ui-sdk/ui",
+  "source": "shadcn-ui/ui at c666d3c, apps/v4/registry/bases/ui-sdk/ui",
   "style": "apps/v4/registry/styles/style-nova.css",
   "rules": {
     "cn-accordion-content": [
@@ -1498,22 +1498,22 @@
     "cn-input-group": [
       "border-input",
       "dark:bg-input/30",
-      "has-[[data-slot=input-group-control]:focus-visible]:border-ring",
-      "has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50",
-      "has-[[data-slot][aria-invalid=true]]:ring-destructive/20",
-      "has-[[data-slot][aria-invalid=true]]:border-destructive",
-      "dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40",
-      "has-disabled:bg-input/50",
-      "dark:has-disabled:bg-input/80",
+      "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:border-ring",
+      "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50",
+      "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/20",
+      "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive",
+      "dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/40",
+      "has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50",
+      "dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80",
       "h-8",
       "rounded-lg",
       "border",
       "transition-colors",
       "in-data-[slot=combobox-content]:focus-within:border-inherit",
       "in-data-[slot=combobox-content]:focus-within:ring-0",
-      "has-disabled:opacity-50",
-      "has-[[data-slot=input-group-control]:focus-visible]:ring-3",
-      "has-[[data-slot][aria-invalid=true]]:ring-3",
+      "has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50",
+      "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3",
+      "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3",
       "has-[>[data-align=block-end]]:h-auto",
       "has-[>[data-align=block-end]]:flex-col",
       "has-[>[data-align=block-start]]:h-auto",
@@ -5100,10 +5100,7 @@
             {
               "tag": "CarouselPrimitive.CarouselContent",
               "tokens": [
-                "flex",
-                "group-data-horizontal/carousel:-ml-4",
-                "group-data-vertical/carousel:-mt-4",
-                "group-data-vertical/carousel:flex-col"
+                "flex"
               ]
             }
           ]
@@ -5117,9 +5114,7 @@
                 "min-w-0",
                 "shrink-0",
                 "grow-0",
-                "basis-full",
-                "group-data-horizontal/carousel:pl-4",
-                "group-data-vertical/carousel:pt-4"
+                "basis-full"
               ]
             }
           ]
@@ -5133,15 +5128,15 @@
                 "cn-carousel-previous",
                 "absolute",
                 "touch-manipulation",
-                "group-data-horizontal/carousel:inset-y-0",
-                "group-data-horizontal/carousel:-left-12",
-                "group-data-horizontal/carousel:my-auto",
-                "group-data-vertical/carousel:-top-12",
-                "group-data-vertical/carousel:left-1/2",
-                "group-data-vertical/carousel:-translate-x-1/2",
-                "group-data-vertical/carousel:rotate-90",
                 "data-disabled:pointer-events-none",
-                "data-disabled:opacity-50"
+                "data-disabled:opacity-50",
+                "inset-y-0",
+                "-left-12",
+                "my-auto",
+                "-top-12",
+                "left-1/2",
+                "-translate-x-1/2",
+                "rotate-90"
               ]
             },
             {
@@ -5167,15 +5162,15 @@
                 "cn-carousel-next",
                 "absolute",
                 "touch-manipulation",
-                "group-data-horizontal/carousel:inset-y-0",
-                "group-data-horizontal/carousel:-right-12",
-                "group-data-horizontal/carousel:my-auto",
-                "group-data-vertical/carousel:-bottom-12",
-                "group-data-vertical/carousel:left-1/2",
-                "group-data-vertical/carousel:-translate-x-1/2",
-                "group-data-vertical/carousel:rotate-90",
                 "data-disabled:pointer-events-none",
-                "data-disabled:opacity-50"
+                "data-disabled:opacity-50",
+                "inset-y-0",
+                "-right-12",
+                "my-auto",
+                "-bottom-12",
+                "left-1/2",
+                "-translate-x-1/2",
+                "rotate-90"
               ]
             },
             {
@@ -5757,7 +5752,8 @@
               "tokens": [
                 "cn-combobox-list",
                 "overflow-y-auto",
-                "overscroll-contain"
+                "overscroll-contain",
+                "[--available-height:inherit]"
               ]
             }
           ]
@@ -5861,7 +5857,8 @@
                 "cn-combobox-chip",
                 "has-disabled:pointer-events-none",
                 "has-disabled:cursor-not-allowed",
-                "has-disabled:opacity-50"
+                "has-disabled:opacity-50",
+                "has-data-[slot=button]:pr-0"
               ]
             },
             {
@@ -5989,7 +5986,8 @@
             {
               "tag": "CommandPrimitive.CommandEmpty",
               "tokens": [
-                "cn-command-empty"
+                "cn-command-empty",
+                "not-data-empty:py-0"
               ]
             }
           ]
@@ -6438,6 +6436,7 @@
                 "cn-drawer-popup",
                 "group/drawer-popup",
                 "flex",
+                "max-h-(--drawer-content-max-height,none)",
                 "min-h-0",
                 "flex-col",
                 "outline-none",
@@ -6446,8 +6445,8 @@
                 "data-[swipe-axis=x]:h-full",
                 "data-[swipe-axis=x]:w-3/4",
                 "data-[swipe-axis=x]:flex-row",
-                "data-[swipe-axis=y]:max-h-[calc(100dvh-6rem)]",
                 "data-[swipe-axis=y]:w-full",
+                "data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-6rem)]",
                 "data-[swipe-axis=x]:sm:max-w-sm"
               ]
             },
@@ -6917,7 +6916,7 @@
               "vertical": [
                 "cn-field-orientation-vertical",
                 "flex-col",
-                "*:not-[[popover]]:w-full",
+                "*:not-[:where([popover])]:w-full",
                 "[&>.sr-only]:w-auto"
               ],
               "horizontal": [
@@ -6931,10 +6930,10 @@
               "responsive": [
                 "cn-field-orientation-responsive",
                 "flex-col",
-                "*:not-[[popover]]:w-full",
+                "*:not-[:where([popover])]:w-full",
                 "@md/field-group:flex-row",
                 "@md/field-group:items-center",
-                "@md/field-group:*:not-[[popover]]:w-auto",
+                "@md/field-group:*:not-[:where([popover])]:w-auto",
                 "@md/field-group:has-[>[data-slot=field-content]]:items-start",
                 "@md/field-group:*:data-[slot=field-label]:flex-auto",
                 "[&>.sr-only]:w-auto",
@@ -8510,7 +8509,9 @@
                 "cn-popover-content",
                 "w-72",
                 "origin-(--transform-origin)",
-                "outline-hidden"
+                "outline-hidden",
+                "data-starting-style:opacity-0",
+                "data-closed:fill-mode-forwards"
               ]
             }
           ]
@@ -9218,6 +9219,7 @@
                 "origin-(--transform-origin)",
                 "overflow-x-hidden",
                 "overflow-y-auto",
+                "transition-none",
                 "data-[align-trigger=true]:animate-none"
               ]
             }
@@ -10697,7 +10699,9 @@
                 "max-w-xs",
                 "origin-(--transform-origin)",
                 "bg-foreground",
-                "text-background"
+                "text-background",
+                "data-starting-style:opacity-0",
+                "data-closed:fill-mode-forwards"
               ]
             },
             {

@@ -21,15 +21,6 @@
       "reason": "House motion convention: `motion-collapse` animates the height from the same ui-sdk variable, with the motion tokens' duration and easing"
     },
     {
-      "part": "AccordionContent",
-      "shadcn": [
-        "data-open:animate-accordion-down",
-        "data-closed:animate-accordion-up"
-      ],
-      "t0": [],
-      "reason": "House motion convention: the two are keyframe animations of tw-animate-css, which is not installed, so they would compile to nothing. `motion-collapse`, which the guide names for an accordion panel, opens and closes the panel."
-    },
-    {
       "part": "AccordionTrigger",
       "shadcn": [
         "flex"

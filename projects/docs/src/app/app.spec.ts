@@ -49,8 +49,8 @@ const ROUTES: readonly (readonly [path: string, settled: string, heading: string
   ['/motion', '/motion', /motion/i],
   ['/examples/dashboard', '/examples/dashboard', 'The Foundation for your Design System'],
   ['/sink', '/sink', 'Kitchen Sink'],
-  ['/preview/login-01', '/preview/login-01', 'login-01'],
-  ['/view/login-01', '/view/login-01', 'login-01'],
+  ['/preview/no-such-block', '/preview/no-such-block', 'no-such-block'],
+  ['/view/no-such-block', '/view/no-such-block', 'no-such-block'],
   ['/no-such-page', '/', 'The Foundation for your Design System'],
 ];
 
@@ -220,7 +220,7 @@ describe('App shell', () => {
   });
 
   it('draws a preview with no site chrome around it', async () => {
-    await open('/preview/login-01');
+    await open('/preview/no-such-block');
     expect(screen.queryByRole('banner')).toBeNull();
     expect(screen.queryByRole('contentinfo')).toBeNull();
   });

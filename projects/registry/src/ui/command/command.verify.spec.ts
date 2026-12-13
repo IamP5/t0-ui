@@ -97,7 +97,7 @@ const listParts = ({ heading, disabled = false, shortcut, userClass }: ListInput
     role: 'status',
     slot: 'command-empty',
     attributes: { 'data-empty': null },
-    classes: ['text-center', 'text-sm', 'data-empty:py-6', ...(userClass ? [userClass] : [])],
+    classes: ['text-center', 'text-sm', 'py-6', 'not-data-empty:py-0', ...(userClass ? [userClass] : [])],
   },
   {
     part: 'CommandGroup',

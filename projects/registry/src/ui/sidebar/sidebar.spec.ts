@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { LucidePanelLeft } from '@lucide/angular';
 import { createAgent } from '@ui-sdk/angular/agent';
 import { agentEntries } from '../../../testing/agent';
 import {
@@ -339,6 +340,22 @@ describe('Sidebar', () => {
       expect(tokens).toHaveAttribute('data-active');
       expect(tokens).toHaveAttribute('data-size', 'sm');
       expect(screen.getByText('24')).toHaveAttribute('data-slot', 'sidebar-menu-badge');
+    });
+
+    // A style can read where the icon of a button is: rhea's `cn-sidebar-menu-button` has
+    // `has-[>svg:first-child]:ps-2.5` and `has-[>svg:last-child]:pe-2.5`. An icon here is the
+    // `<svg>` the Lucide directive is on, with no element around it, so the selector finds it as
+    // it does in shadcn's render. `:first-child` counts elements, so the text after it is no matter.
+    it('holds an icon as the svg itself, a child of the button', async () => {
+      await render(
+        `<div t0SidebarProvider><aside t0Sidebar aria-label="Workspace"><ul t0SidebarMenu><li t0SidebarMenuItem>
+          <a t0SidebarMenuButton href="#inbox"><svg lucidePanelLeft /> <span>Inbox</span></a>
+        </li></ul></aside></div>`,
+        { imports: [...imports, LucidePanelLeft] },
+      );
+      const inbox = screen.getByRole('link', { name: 'Inbox' });
+      expect(inbox.firstElementChild?.tagName.toLowerCase()).toBe('svg');
+      expect(inbox.querySelector(':scope > svg:first-child')).not.toBeNull();
     });
 
     it('presses its actions, and not a disabled button', async () => {

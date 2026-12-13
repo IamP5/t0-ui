@@ -679,7 +679,7 @@ export class Questionnaire {
   /** The active item, its place among the enabled items and its status. */
   readonly state = usePart(this.handle, 'root').state;
 
-  protected readonly classes = computed(() => override('flex w-full min-w-0 flex-col gap-4', this.userClass()));
+  protected readonly classes = computed(() => override('cn-questionnaire flex w-full min-w-0 flex-col', this.userClass()));
 
   /** The answers and statuses as they are now, in the shape `(submitted)` emits. */
   submission(): QuestionnaireSubmission {
@@ -729,7 +729,7 @@ export class QuestionnaireProgress {
   protected readonly label = (): string => `Question ${this.state().current} of ${this.state().total}`;
 
   protected readonly classes = computed(() =>
-    override('min-h-[1lh] w-fit min-w-[14ch] text-xs font-medium text-muted-foreground tabular-nums', this.userClass()),
+    override('cn-questionnaire-progress min-h-[1lh] w-fit min-w-[14ch] font-medium text-muted-foreground tabular-nums', this.userClass()),
   );
 }
 
@@ -759,7 +759,7 @@ export class QuestionnaireItem {
   radios: RadioGroupPrimitive | null = null;
   clearText: (() => void) | null = null;
 
-  protected readonly classes = computed(() => override('flex min-w-0 flex-col gap-4 border-0 p-0 outline-none', this.userClass()));
+  protected readonly classes = computed(() => override('cn-questionnaire-item min-w-0 border-0 p-0 outline-none', this.userClass()));
 
   constructor() {
     const { api } = this.root.handle;
@@ -788,7 +788,7 @@ export class QuestionnaireTitle {
 
   protected readonly classes = computed(() =>
     override(
-      'font-heading text-base leading-snug font-medium text-pretty [&:not(:has(~[data-slot=questionnaire-description]))]:mb-4',
+      'cn-questionnaire-title font-heading text-pretty',
       this.userClass(),
     ),
   );
@@ -806,7 +806,7 @@ export class QuestionnaireTitle {
 export class QuestionnaireDescription {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('text-sm text-pretty text-muted-foreground', this.userClass()));
+  protected readonly classes = computed(() => override('cn-questionnaire-description text-pretty text-muted-foreground', this.userClass()));
 
   constructor() {
     const item = inject(QuestionnaireItem);
@@ -842,7 +842,7 @@ export class QuestionnaireChoices {
   protected readonly item = inject(QuestionnaireItem);
 
   protected readonly titleId = computed(() => `${this.item.root.handle.instance.id}-${idPart(this.item.name())}-title`);
-  protected readonly classes = computed(() => override('group/questionnaire-choices grid min-w-0 gap-2', this.userClass()));
+  protected readonly classes = computed(() => override('cn-questionnaire-choices group/questionnaire-choices grid min-w-0', this.userClass()));
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly touch = inject(FormTouch).touch;
@@ -875,7 +875,7 @@ export class QuestionnaireChoices {
 export class QuestionnaireChoicesMultiple {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('group/questionnaire-choices grid min-w-0 gap-2', this.userClass()));
+  protected readonly classes = computed(() => override('cn-questionnaire-choices group/questionnaire-choices grid min-w-0', this.userClass()));
 
   constructor() {
     const item = inject(QuestionnaireItem);
@@ -926,10 +926,10 @@ const choiceInputClasses = 'absolute inset-0 z-10 size-full cursor-pointer opaci
       <svg
         lucideCheck
         data-slot="questionnaire-choice-indicator-check"
-        class="hidden size-3.5 group-data-checked/questionnaire-choice:block group-data-[type=radio]/questionnaire-choice:hidden"
+        class="cn-questionnaire-choice-indicator-check hidden group-data-checked/questionnaire-choice:block group-data-[type=radio]/questionnaire-choice:hidden"
       />
     </span>
-    <span data-slot="questionnaire-choice-label" [id]="labelId" class="flex min-w-0 flex-1 flex-col gap-0.5 leading-snug">
+    <span data-slot="questionnaire-choice-label" [id]="labelId" class="cn-questionnaire-choice-content flex min-w-0 flex-1 flex-col leading-snug">
       <ng-content />
     </span>
     <span
@@ -963,15 +963,15 @@ export class QuestionnaireChoice {
   protected readonly labelId = `${this.item.root.handle.instance.id}-choice-${nextChoice++}`;
   protected readonly inputClasses = choiceInputClasses;
   protected readonly indicatorClasses =
-    'pointer-events-none relative flex size-4 shrink-0 translate-y-[--spacing(0.45)] items-center justify-center rounded-[4px] border border-input group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5 group-data-checked/questionnaire-choice:border-primary group-data-checked/questionnaire-choice:bg-primary group-data-checked/questionnaire-choice:text-primary-foreground group-data-[type=radio]/questionnaire-choice:rounded-full dark:bg-input/30 dark:group-data-checked/questionnaire-choice:bg-primary';
+    'cn-questionnaire-choice-indicator pointer-events-none relative flex shrink-0 items-center justify-center border group-data-[type=radio]/questionnaire-choice:rounded-full';
   protected readonly dotClasses =
-    'hidden size-2 rounded-full bg-primary-foreground group-data-checked/questionnaire-choice:block group-data-[type=checkbox]/questionnaire-choice:hidden';
+    'cn-questionnaire-choice-indicator-dot hidden rounded-full group-data-checked/questionnaire-choice:block group-data-[type=checkbox]/questionnaire-choice:hidden';
   protected readonly shortcutClasses =
-    'pointer-events-none ms-auto hidden size-5 shrink-0 translate-y-[--spacing(0.45)] items-center justify-center rounded-md border border-input bg-background font-mono text-[0.625rem] leading-none font-medium text-muted-foreground group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5 group-data-[shortcut]/questionnaire-choice:inline-flex';
+    'cn-questionnaire-shortcut pointer-events-none ms-auto hidden shrink-0 group-data-[shortcut]/questionnaire-choice:inline-flex';
 
   protected readonly classes = computed(() =>
     override(
-      'group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start gap-2.5 rounded-lg border border-input bg-transparent px-3 py-2.5 text-start text-sm transition-colors duration-motion-effects ease-motion-effects outline-none select-none hover:bg-muted/50 has-[>button:focus-visible]:border-ring has-[>button:focus-visible]:ring-3 has-[>button:focus-visible]:ring-ring/50 data-checked:border-primary/40 data-checked:bg-muted data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-invalid:border-destructive dark:bg-input/20 dark:data-checked:bg-muted',
+      'cn-questionnaire-choice group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start text-start transition-colors duration-motion-effects ease-motion-effects outline-none select-none data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-50',
       this.userClass(),
     ),
   );
@@ -1009,7 +1009,7 @@ let nextChoice = 0;
 export class QuestionnaireChoiceDescription {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('text-muted-foreground', this.userClass()));
+  protected readonly classes = computed(() => override('cn-questionnaire-choice-description', this.userClass()));
 }
 
 // The freeform answer. The host is shadcn's wrapper, and the field inside it is a ui-sdk Input.
@@ -1068,10 +1068,10 @@ export class QuestionnaireInput {
   private readonly text = signal('');
   protected readonly filled = computed(() => this.text() !== '');
 
-  protected readonly classes = computed(() => override('group/questionnaire-input relative w-full min-w-0', this.userClass()));
+  protected readonly classes = computed(() => override('cn-questionnaire-input-wrapper group/questionnaire-input relative min-w-0', this.userClass()));
   protected readonly fieldClasses = computed(() =>
     override(
-      'h-8 min-h-11 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-[color,box-shadow,background-color] duration-motion-effects ease-motion-effects outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 sm:min-h-0 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40',
+      'cn-questionnaire-input min-h-11 w-full min-w-0 transition-[color,box-shadow,background-color] duration-motion-effects ease-motion-effects outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0',
       this.inputClass(),
     ),
   );
@@ -1110,7 +1110,7 @@ export class QuestionnaireInput {
 export class QuestionnaireError {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('mt-2 text-sm text-destructive', this.userClass()));
+  protected readonly classes = computed(() => override('cn-questionnaire-error text-destructive', this.userClass()));
 
   constructor() {
     const item = inject(QuestionnaireItem);
@@ -1126,7 +1126,7 @@ export class QuestionnaireActions {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 sm:min-h-8', this.userClass()),
+    override('cn-questionnaire-actions grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center', this.userClass()),
   );
 }
 

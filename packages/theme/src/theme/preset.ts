@@ -1,5 +1,6 @@
-// Every axis is an append-only value array. Index 0 is the default. Never reorder or
-// remove a value: preset codes store indexes, so old codes must keep their meaning.
+// Every axis is an append-only value array. Never reorder or remove a value: preset codes store
+// indexes, so old codes must keep their meaning. Index 0 is what a code that leaves the axis out
+// decodes to. It was the default when the axis was added, and DEFAULT_PRESET names today's.
 
 import type { MotionLevel } from '../motion';
 
@@ -54,6 +55,30 @@ export const MOTION_LEVELS = [
   'none',
 ] as const satisfies readonly MotionLevel[];
 
+/**
+ * shadcn's styles: what each `cn-*` name of a component draws. Rhea is first, and not in shadcn's
+ * order, because a code written before this axis was made on a page that drew rhea. STYLE_ORDER
+ * is the order to list them in.
+ */
+export const STYLES = ['rhea', 'vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera'] as const;
+
+/**
+ * shadcn's MENU_COLORS of apps/v4/registry/config.ts, in the order of its preset code. `inverted`
+ * draws a menu in the dark tokens on a light page, and `-translucent` draws it over a blur of what
+ * is behind it.
+ */
+export const MENU_COLORS = ['default', 'inverted', 'default-translucent', 'inverted-translucent'] as const;
+
+/** shadcn's MENU_ACCENTS. `bold` highlights a menu item in the primary color: `--accent` is `--primary`. */
+export const MENU_ACCENTS = ['subtle', 'bold'] as const;
+
+/**
+ * The colors a chart is drawn in, `--chart-1` to `--chart-5`: `base` is the base color's own
+ * grays, and the rest are the charts of an accent. shadcn's chart color is one of its themes, as
+ * its theme is, so the values are those of ACCENTS.
+ */
+export const CHART_COLORS = ACCENTS;
+
 /** Axis order is the preset code layout. Append new axes at the end. */
 export const PRESET_AXES = [
   { key: 'baseColor', values: BASE_COLORS },
@@ -64,6 +89,10 @@ export const PRESET_AXES = [
   { key: 'shadow', values: SHADOWS },
   { key: 'tracking', values: TRACKINGS },
   { key: 'motion', values: MOTION_LEVELS },
+  { key: 'style', values: STYLES },
+  { key: 'menuColor', values: MENU_COLORS },
+  { key: 'menuAccent', values: MENU_ACCENTS },
+  { key: 'chartColor', values: CHART_COLORS },
 ] as const;
 
 type Axis = (typeof PRESET_AXES)[number];
@@ -78,10 +107,80 @@ export type FontHeading = ThemePreset['fontHeading'];
 export type Shadow = ThemePreset['shadow'];
 export type Tracking = ThemePreset['tracking'];
 export type Motion = ThemePreset['motion'];
+export type Style = ThemePreset['style'];
+export type MenuColor = ThemePreset['menuColor'];
+export type MenuAccent = ThemePreset['menuAccent'];
+export type ChartColor = ThemePreset['chartColor'];
 
-export const DEFAULT_PRESET = Object.fromEntries(
+/** The styles in the order of shadcn's registry/styles.tsx, which its style picker lists them in. */
+export const STYLE_ORDER = ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'] as const satisfies readonly Style[];
+
+/** What a preset code that names no value for an axis decodes to: index 0 of every axis. */
+export const CODE_ZERO_PRESET = Object.fromEntries(
   PRESET_AXES.map((axis) => [axis.key, axis.values[0]]),
 ) as ThemePreset;
+
+/**
+ * The default preset: shadcn's DEFAULT_CONFIG of apps/v4/registry/config.ts on every axis t0 has.
+ * It differs from CODE_ZERO_PRESET in the font, which was Geist until the default became Inter.
+ * The menu is shadcn's `default` with the accent `subtle`, and the charts are in the base color.
+ */
+export const DEFAULT_PRESET: ThemePreset = { ...CODE_ZERO_PRESET, style: 'rhea', font: 'inter' };
+
+/**
+ * shadcn's preset of each style on the ui-sdk base, PRESETS of apps/v4/registry/config.ts, on the
+ * axes t0 has. t0 draws Lucide icons in every style. Sera's body font upstream is Noto Sans, which
+ * t0 does not list: Inter stands for it. The radius is what `settlePreset` leaves of shadcn's
+ * `default`.
+ */
+export const STYLE_PRESETS: Readonly<Record<Style, ThemePreset>> = {
+  vega: { ...DEFAULT_PRESET, style: 'vega', font: 'inter' },
+  nova: { ...DEFAULT_PRESET, style: 'nova', font: 'geist' },
+  maia: { ...DEFAULT_PRESET, style: 'maia', font: 'figtree' },
+  lyra: { ...DEFAULT_PRESET, style: 'lyra', font: 'jetbrains-mono', radius: 'none' },
+  mira: { ...DEFAULT_PRESET, style: 'mira', font: 'inter' },
+  luma: { ...DEFAULT_PRESET, style: 'luma', font: 'inter' },
+  rhea: DEFAULT_PRESET,
+  sera: { ...DEFAULT_PRESET, style: 'sera', baseColor: 'taupe', font: 'inter', fontHeading: 'playfair-display', radius: 'none' },
+};
+
+/** The styles with square corners only. shadcn's radius picker is disabled in them. */
+export const SQUARE_STYLES: readonly Style[] = ['lyra', 'sera'];
+
+/** shadcn's `isTranslucentMenuColor` of app/(app)/(create)/lib/search-params.ts. */
+export const isTranslucentMenu = (menuColor: MenuColor): boolean => menuColor === 'default-translucent' || menuColor === 'inverted-translucent';
+
+/** Whether the menu is drawn in the dark tokens on a light page. */
+export const isInvertedMenu = (menuColor: MenuColor): boolean => menuColor === 'inverted' || menuColor === 'inverted-translucent';
+
+/** shadcn's `getMenuColorValue` of components/menu-picker.tsx: the menu color of the two things its picker asks. */
+export const menuColorOf = (inverted: boolean, translucent: boolean): MenuColor =>
+  inverted ? (translucent ? 'inverted-translucent' : 'inverted') : translucent ? 'default-translucent' : 'default';
+
+/** Whether a menu color draws a menu accent. shadcn's accent picker has no `bold` on a translucent menu. */
+export const menuAccentAllowed = (menuColor: MenuColor, menuAccent: MenuAccent): boolean => menuAccent === 'subtle' || !isTranslucentMenu(menuColor);
+
+/** Whether a style draws a radius. shadcn's rhea has no `large`. */
+export const radiusAllowed = (style: Style, radius: Radius): boolean =>
+  SQUARE_STYLES.includes(style) ? radius === 'none' : !(style === 'rhea' && radius === 'large');
+
+/**
+ * A preset as shadcn's create page leaves it. design-system-provider.tsx: lyra and sera have the
+ * radius `none`, and rhea's `large` is `default`. `normalizeDesignSystemParams` of
+ * lib/search-params.ts: a translucent menu has the accent `subtle`. Every other preset is
+ * returned as it is. shadcn also checks the theme and the chart color against the base color,
+ * which no preset here can fail: `base` is the base color's own, whatever it is.
+ */
+export function settlePreset(preset: ThemePreset): ThemePreset {
+  const radius = radiusAllowed(preset.style, preset.radius);
+  const menuAccent = menuAccentAllowed(preset.menuColor, preset.menuAccent);
+  if (radius && menuAccent) return preset;
+  return {
+    ...preset,
+    ...(radius ? {} : { radius: SQUARE_STYLES.includes(preset.style) ? 'none' : 'default' }),
+    ...(menuAccent ? {} : { menuAccent: 'subtle' }),
+  };
+}
 
 export interface FontDefinition {
   readonly title: string;

@@ -25,22 +25,22 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'InputGroupAddon text at 50% opacity',
     file: FILE,
-    find: 'py-1.5 text-sm font-medium text-muted-foreground select-none',
-    replace: 'py-1.5 text-sm font-medium text-muted-foreground/50 select-none',
+    find: 'text-muted-foreground h-auto',
+    replace: 'text-muted-foreground/50 h-auto',
     expect: 'NEW',
   },
   {
     name: 'InputGroupText names a text color that is not a theme token',
     file: FILE,
-    find: '"flex items-center gap-2 text-sm text-muted-foreground [&_svg]:pointer-events-none',
-    replace: '"flex items-center gap-2 text-sm text-brand [&_svg]:pointer-events-none',
+    find: 'text-muted-foreground gap-2',
+    replace: 'text-brand gap-2',
     expect: 'OUT OF STEP',
   },
   {
     name: 'the InputGroupInput placeholder at 70% opacity',
     file: FILE,
-    find: "'flex-1 rounded-none border-0 bg-transparent",
-    replace: "'flex-1 rounded-none border-0 bg-transparent placeholder:text-muted-foreground/70",
+    find: 'bg-transparent shadow-none',
+    replace: 'bg-transparent placeholder:text-muted-foreground/70 shadow-none',
     expect: 'NEW',
   },
 ];

@@ -9,7 +9,7 @@ import { override } from '@/lib/utils';
 export class TableContainer {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('relative w-full overflow-x-auto', this.userClass()));
+  protected readonly classes = computed(() => override('cn-table-container', this.userClass()));
 }
 
 @Directive({
@@ -19,7 +19,7 @@ export class TableContainer {
 export class Table {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('w-full caption-bottom text-sm', this.userClass()));
+  protected readonly classes = computed(() => override('cn-table', this.userClass()));
 }
 
 @Directive({
@@ -29,7 +29,7 @@ export class Table {
 export class TableHeader {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('[&_tr]:border-b', this.userClass()));
+  protected readonly classes = computed(() => override('cn-table-header', this.userClass()));
 }
 
 @Directive({
@@ -39,7 +39,7 @@ export class TableHeader {
 export class TableBody {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('[&_tr:last-child]:border-0', this.userClass()));
+  protected readonly classes = computed(() => override('cn-table-body', this.userClass()));
 }
 
 @Directive({
@@ -50,7 +50,7 @@ export class TableFooter {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('border-t bg-muted/50 font-medium [&>tr]:last:border-b-0', this.userClass()),
+    override('cn-table-footer', this.userClass()),
   );
 }
 
@@ -63,7 +63,7 @@ export class TableRow {
 
   protected readonly classes = computed(() =>
     override(
-      'border-b transition-colors duration-motion-effects ease-motion-effects hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted',
+      'cn-table-row duration-motion-effects ease-motion-effects has-aria-expanded:bg-muted/50',
       this.userClass(),
     ),
   );
@@ -78,7 +78,7 @@ export class TableHead {
 
   protected readonly classes = computed(() =>
     override(
-      'h-10 px-2 text-start align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pe-0',
+      'cn-table-head',
       this.userClass(),
     ),
   );
@@ -92,7 +92,7 @@ export class TableCell {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0', this.userClass()),
+    override('cn-table-cell', this.userClass()),
   );
 }
 
@@ -103,5 +103,5 @@ export class TableCell {
 export class TableCaption {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('mt-4 text-sm text-muted-foreground', this.userClass()));
+  protected readonly classes = computed(() => override('cn-table-caption', this.userClass()));
 }

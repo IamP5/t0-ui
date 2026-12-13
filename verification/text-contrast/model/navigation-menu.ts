@@ -28,15 +28,15 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'NavigationMenuViewport text at 40% opacity',
     file: FILE,
-    find: 'bg-popover text-popover-foreground shadow ring-1',
-    replace: 'bg-popover text-popover-foreground/40 shadow ring-1',
+    find: 'text-popover-foreground ring-foreground/10',
+    replace: 'text-popover-foreground/40 ring-foreground/10',
     expect: 'NEW',
   },
   {
     name: 'a hovered NavigationMenuTrigger draws the primary color under its label',
     file: FILE,
-    find: 'transition-all outline-none hover:bg-muted focus:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-1 data-disabled:pointer-events-none',
-    replace: 'transition-all outline-none hover:bg-primary focus:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-1 data-disabled:pointer-events-none',
+    find: 'hover:bg-muted focus:bg-muted data-open:hover:bg-muted',
+    replace: 'hover:bg-primary focus:bg-muted data-open:hover:bg-muted',
     expect: 'NEW',
   },
 ];

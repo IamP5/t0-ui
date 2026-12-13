@@ -22,7 +22,7 @@ export class Pagination {
 export class PaginationContent {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('flex items-center gap-0.5', this.userClass()));
+  protected readonly classes = computed(() => override('cn-pagination-content flex items-center', this.userClass()));
 }
 
 @Directive({
@@ -104,7 +104,7 @@ export class PaginationPrevious {
         this.isActive()
           ? buttonVariants({ variant: 'outline', size: this.size() })
           : buttonVariants({ variant: 'ghost', size: this.size() }),
-        'ps-1.5!',
+        'cn-pagination-previous',
       ),
       this.userClass(),
     ),
@@ -146,7 +146,7 @@ export class PaginationNext {
         this.isActive()
           ? buttonVariants({ variant: 'outline', size: this.size() })
           : buttonVariants({ variant: 'ghost', size: this.size() }),
-        'pe-1.5!',
+        'cn-pagination-next',
       ),
       this.userClass(),
     ),
@@ -163,6 +163,6 @@ export class PaginationEllipsis {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override("flex size-8 items-center justify-center [&_svg:not([class*='size-'])]:size-4", this.userClass()),
+    override("cn-pagination-ellipsis flex items-center justify-center", this.userClass()),
   );
 }

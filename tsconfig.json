@@ -14,7 +14,7 @@
         "./projects/registry/src/lib/*"
       ],
       "@/components/ui/*": [
-        "./projects/registry/src/ui/*"
+        "./projects/registry/styles/ui-sdk-nova/ui/*"
       ],
       "@/components/example": [
         "./projects/registry/src/components/example"

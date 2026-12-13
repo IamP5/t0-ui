@@ -22,7 +22,7 @@ This is the file it writes:
 ```json title="components.json"
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "t0",
+  "style": "ui-sdk-rhea",
   "rsc": false,
   "tsx": true,
   "tailwind": {
@@ -38,8 +38,10 @@ This is the file it writes:
     "hooks": "@/app/hooks",
     "utils": "@/app/lib/utils"
   },
+  "menuColor": "default",
+  "menuAccent": "subtle",
   "registries": {
-    "@t0": "<registry-url>/r/{name}.json"
+    "@t0": "<registry-url>/r/styles/{style}/{name}.json"
   }
 }
 ```
@@ -58,13 +60,15 @@ You can see the JSON Schema for `components.json` [here](https://ui.shadcn.com/s
 
 ## style
 
-The style for your components. t0-ui ships one style, and the `init` item sets it to `t0`. Leave it as it is.
+The style for your components. The `init` item sets it to `ui-sdk-rhea`, and the CLI installs each component in this style.
 
 ```json title="components.json"
 {
-  "style": "t0"
+  "style": "ui-sdk-rhea"
 }
 ```
+
+There are eight styles: `vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `rhea` and `sera`. A style changes the shapes and spacing of the components, not the colors or the font. To start in another style, add the `init` item of its folder, such as `<registry-url>/r/styles/ui-sdk-nova/init.json`.
 
 ## tailwind
 
@@ -157,6 +161,30 @@ Choose between TypeScript or JavaScript components. t0-ui's components are TypeS
   "tsx": true
 }
 ```
+
+## menuColor
+
+The color of a menu: `default`, `inverted`, `default-translucent` or `inverted-translucent`. An inverted menu is drawn in the dark tokens on a light page, and a translucent one lets the page show through.
+
+```json title="components.json"
+{
+  "menuColor": "default"
+}
+```
+
+The content of a dropdown menu, a context menu, a menubar, a select and a combobox carries two classes for it, `cn-menu-target` and `cn-menu-translucent`. The shadcn CLI rewrites them in a React component when it adds one. It does not rewrite an Angular component, so here the classes stay and the theme stylesheet says what they draw: the CSS that [Create](/create) gives for a preset with such a menu holds the rules.
+
+## menuAccent
+
+How a menu shows the row that has the focus: `subtle` or `bold`. A bold accent is the primary color of the theme. A translucent menu has the subtle accent only.
+
+```json title="components.json"
+{
+  "menuAccent": "subtle"
+}
+```
+
+The accent is two tokens of the theme, `--accent` and `--accent-foreground`, which the CSS of [Create](/create) holds.
 
 ## aliases
 
@@ -301,7 +329,7 @@ Configure registries with URL templates:
 ```json title="components.json"
 {
   "registries": {
-    "@t0": "<registry-url>/r/{name}.json",
+    "@t0": "<registry-url>/r/styles/{style}/{name}.json",
     "@acme": "https://registry.acme.com/{name}.json"
   }
 }
@@ -350,7 +378,7 @@ npx shadcn@4.24.1 add @t0/button @acme/header
 ```json title="components.json"
 {
   "registries": {
-    "@t0": "<registry-url>/r/{name}.json",
+    "@t0": "<registry-url>/r/styles/{style}/{name}.json",
     "@company-ui": {
       "url": "https://registry.company.com/ui/{name}.json",
       "headers": {

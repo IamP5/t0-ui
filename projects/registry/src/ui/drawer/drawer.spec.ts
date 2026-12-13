@@ -236,12 +236,12 @@ describe('Drawer', () => {
 
   it('lets a user class win over the content class', async () => {
     const user = userEvent.setup();
-    await render(delivery('', 'class="text-base data-[swipe-axis=y]:max-h-96"'), { imports });
+    await render(delivery('', 'class="text-base max-h-96"'), { imports });
     await user.click(screen.getByRole('button', { name: 'Open drawer' }));
     const drawer = screen.getByRole('dialog', { name: 'Delivery' });
-    expect(drawer).toHaveClass('text-base', 'data-[swipe-axis=y]:max-h-96', 'bg-popover');
+    expect(drawer).toHaveClass('text-base', 'max-h-96', 'bg-popover');
     expect(drawer).not.toHaveClass('text-sm');
-    expect(drawer).not.toHaveClass('data-[swipe-axis=y]:max-h-[calc(100dvh-6rem)]');
+    expect(drawer).not.toHaveClass('max-h-(--drawer-content-max-height,none)');
   });
 
   it('styles a trigger or close as a button only when it names a variant', async () => {

@@ -1,0 +1,1051 @@
+{
+ "addedTo": "capture.json",
+ "routes": [
+  "charts-bar",
+  "charts-line",
+  "charts-pie",
+  "charts-radar",
+  "charts-radial",
+  "charts-tooltip",
+  "blocks-sidebar",
+  "blocks-login",
+  "blocks-signup",
+  "examples-tasks",
+  "examples-playground",
+  "examples-authentication",
+  "examples-rtl"
+ ],
+ "capturedOn": "2026-12-13",
+ "startedAt": "2026-12-13T00:28:17.312Z",
+ "finishedAt": "2026-12-13T00:40:09.311Z",
+ "upstreamOrigin": "https://ui.shadcn.com",
+ "chromium": "159.0.8154.6",
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+ "platform": "darwin 25.5.0",
+ "deviceScaleFactor": 1,
+ "shotCount": 130,
+ "unstable": [],
+ "noiseFloor": {
+  "how": "Each sample is a second capture of the same upstream URL, judged against the first like a local page.",
+  "maxShotRatio": 0,
+  "maxRegionRatio": 0,
+  "samples": [
+   {
+    "route": "charts-bar",
+    "shot": "390-light",
+    "shotRatio": 0,
+    "worstRegion": "header",
+    "worstRegionRatio": 0,
+    "rectFailures": []
+   },
+   {
+    "route": "charts-line",
+    "shot": "390-light",
+    "shotRatio": 0,
+    "worstRegion": "header",
+    "worstRegionRatio": 0,
+    "rectFailures": []
+   },
+   {
+    "route": "charts-pie",
+    "shot": "390-light",
+    "shotRatio": 0,
+    "worstRegion": "header",
+    "worstRegionRatio": 0,
+    "rectFailures": []
+   },
+   {
+    "route": "charts-radar",
+    "shot": "390-light",
+    "shotRatio": 0,
+    "worstRegion": "header",
+    "worstRegionRatio": 0,
+    "rectFailures": []
+   },
+   {
+    "route": "charts-radial",
+    "shot": "390-light",
+    "shotRatio": 0,
+    "worstRegion": "header",
+    "worstRegionRatio": 0,
+    "rectFailures": []
+   },
+   {
+    "route": "charts-tooltip",
+    "shot": "390-light",
+    "shotRatio": 0,
+    "worstRegion": "header",
+    "worstRegionRatio": 0,
+    "rectFailures": []
+   },
+   {
+    "route": "blocks-sidebar",
+    "shot": "390-light",
+    "shotRatio": 0,
+    "worstRegion": "header",
+    "worstRegionRatio": 0,
+    "rectFailures": []
+   },
+   {
+    "route": "blocks-login",
+    "shot": "390-light",
+    "shotRatio": 0,
+    "worstRegion": "header",
+    "worstRegionRatio": 0,
+    "rectFailures": []
+   },
+   {
+    "route": "blocks-signup",
+    "shot": "390-light",
+    "shotRatio": 0,
+    "worstRegion": "header",
+    "worstRegionRatio": 0,
+    "rectFailures": []
+   },
+   {
+    "route": "examples-tasks",
+    "shot": "390-light",
+    "shotRatio": 0,
+    "worstRegion": "header",
+    "worstRegionRatio": 0,
+    "rectFailures": []
+   },
+   {
+    "route": "examples-playground",
+    "shot": "390-light",
+    "shotRatio": 0,
+    "worstRegion": "header",
+    "worstRegionRatio": 0,
+    "rectFailures": []
+   },
+   {
+    "route": "examples-authentication",
+    "shot": "390-light",
+    "shotRatio": 0,
+    "worstRegion": "header",
+    "worstRegionRatio": 0,
+    "rectFailures": []
+   },
+   {
+    "route": "examples-rtl",
+    "shot": "390-light",
+    "shotRatio": 0,
+    "worstRegion": "header",
+    "worstRegionRatio": 0,
+    "rectFailures": []
+   }
+  ]
+ },
+ "shots": [
+  {
+   "route": "charts-bar",
+   "shot": "390-light",
+   "url": "https://ui.shadcn.com/charts/bar",
+   "capturedAt": "2026-12-13T00:28:17.312Z",
+   "stable": true
+  },
+  {
+   "route": "charts-bar",
+   "shot": "390-dark",
+   "url": "https://ui.shadcn.com/charts/bar",
+   "capturedAt": "2026-12-13T00:28:22.424Z",
+   "stable": true
+  },
+  {
+   "route": "charts-bar",
+   "shot": "768-light",
+   "url": "https://ui.shadcn.com/charts/bar",
+   "capturedAt": "2026-12-13T00:28:27.786Z",
+   "stable": true
+  },
+  {
+   "route": "charts-bar",
+   "shot": "768-dark",
+   "url": "https://ui.shadcn.com/charts/bar",
+   "capturedAt": "2026-12-13T00:28:33.140Z",
+   "stable": true
+  },
+  {
+   "route": "charts-bar",
+   "shot": "1024-light",
+   "url": "https://ui.shadcn.com/charts/bar",
+   "capturedAt": "2026-12-13T00:28:39.002Z",
+   "stable": true
+  },
+  {
+   "route": "charts-bar",
+   "shot": "1024-dark",
+   "url": "https://ui.shadcn.com/charts/bar",
+   "capturedAt": "2026-12-13T00:28:44.674Z",
+   "stable": true
+  },
+  {
+   "route": "charts-bar",
+   "shot": "1440-light",
+   "url": "https://ui.shadcn.com/charts/bar",
+   "capturedAt": "2026-12-13T00:28:50.234Z",
+   "stable": true
+  },
+  {
+   "route": "charts-bar",
+   "shot": "1440-dark",
+   "url": "https://ui.shadcn.com/charts/bar",
+   "capturedAt": "2026-12-13T00:28:55.611Z",
+   "stable": true
+  },
+  {
+   "route": "charts-bar",
+   "shot": "1920-light",
+   "url": "https://ui.shadcn.com/charts/bar",
+   "capturedAt": "2026-12-13T00:29:00.965Z",
+   "stable": true
+  },
+  {
+   "route": "charts-bar",
+   "shot": "1920-dark",
+   "url": "https://ui.shadcn.com/charts/bar",
+   "capturedAt": "2026-12-13T00:29:06.391Z",
+   "stable": true
+  },
+  {
+   "route": "charts-line",
+   "shot": "390-light",
+   "url": "https://ui.shadcn.com/charts/line",
+   "capturedAt": "2026-12-13T00:29:11.523Z",
+   "stable": true
+  },
+  {
+   "route": "charts-line",
+   "shot": "390-dark",
+   "url": "https://ui.shadcn.com/charts/line",
+   "capturedAt": "2026-12-13T00:29:16.648Z",
+   "stable": true
+  },
+  {
+   "route": "charts-line",
+   "shot": "768-light",
+   "url": "https://ui.shadcn.com/charts/line",
+   "capturedAt": "2026-12-13T00:29:22.049Z",
+   "stable": true
+  },
+  {
+   "route": "charts-line",
+   "shot": "768-dark",
+   "url": "https://ui.shadcn.com/charts/line",
+   "capturedAt": "2026-12-13T00:29:27.248Z",
+   "stable": true
+  },
+  {
+   "route": "charts-line",
+   "shot": "1024-light",
+   "url": "https://ui.shadcn.com/charts/line",
+   "capturedAt": "2026-12-13T00:29:32.795Z",
+   "stable": true
+  },
+  {
+   "route": "charts-line",
+   "shot": "1024-dark",
+   "url": "https://ui.shadcn.com/charts/line",
+   "capturedAt": "2026-12-13T00:29:38.156Z",
+   "stable": true
+  },
+  {
+   "route": "charts-line",
+   "shot": "1440-light",
+   "url": "https://ui.shadcn.com/charts/line",
+   "capturedAt": "2026-12-13T00:29:43.571Z",
+   "stable": true
+  },
+  {
+   "route": "charts-line",
+   "shot": "1440-dark",
+   "url": "https://ui.shadcn.com/charts/line",
+   "capturedAt": "2026-12-13T00:29:49.020Z",
+   "stable": true
+  },
+  {
+   "route": "charts-line",
+   "shot": "1920-light",
+   "url": "https://ui.shadcn.com/charts/line",
+   "capturedAt": "2026-12-13T00:29:54.541Z",
+   "stable": true
+  },
+  {
+   "route": "charts-line",
+   "shot": "1920-dark",
+   "url": "https://ui.shadcn.com/charts/line",
+   "capturedAt": "2026-12-13T00:29:59.931Z",
+   "stable": true
+  },
+  {
+   "route": "charts-pie",
+   "shot": "390-light",
+   "url": "https://ui.shadcn.com/charts/pie",
+   "capturedAt": "2026-12-13T00:30:05.066Z",
+   "stable": true
+  },
+  {
+   "route": "charts-pie",
+   "shot": "390-dark",
+   "url": "https://ui.shadcn.com/charts/pie",
+   "capturedAt": "2026-12-13T00:30:10.265Z",
+   "stable": true
+  },
+  {
+   "route": "charts-pie",
+   "shot": "768-light",
+   "url": "https://ui.shadcn.com/charts/pie",
+   "capturedAt": "2026-12-13T00:30:15.395Z",
+   "stable": true
+  },
+  {
+   "route": "charts-pie",
+   "shot": "768-dark",
+   "url": "https://ui.shadcn.com/charts/pie",
+   "capturedAt": "2026-12-13T00:30:20.582Z",
+   "stable": true
+  },
+  {
+   "route": "charts-pie",
+   "shot": "1024-light",
+   "url": "https://ui.shadcn.com/charts/pie",
+   "capturedAt": "2026-12-13T00:30:26.247Z",
+   "stable": true
+  },
+  {
+   "route": "charts-pie",
+   "shot": "1024-dark",
+   "url": "https://ui.shadcn.com/charts/pie",
+   "capturedAt": "2026-12-13T00:30:31.664Z",
+   "stable": true
+  },
+  {
+   "route": "charts-pie",
+   "shot": "1440-light",
+   "url": "https://ui.shadcn.com/charts/pie",
+   "capturedAt": "2026-12-13T00:30:37.105Z",
+   "stable": true
+  },
+  {
+   "route": "charts-pie",
+   "shot": "1440-dark",
+   "url": "https://ui.shadcn.com/charts/pie",
+   "capturedAt": "2026-12-13T00:30:42.904Z",
+   "stable": true
+  },
+  {
+   "route": "charts-pie",
+   "shot": "1920-light",
+   "url": "https://ui.shadcn.com/charts/pie",
+   "capturedAt": "2026-12-13T00:30:48.380Z",
+   "stable": true
+  },
+  {
+   "route": "charts-pie",
+   "shot": "1920-dark",
+   "url": "https://ui.shadcn.com/charts/pie",
+   "capturedAt": "2026-12-13T00:30:53.897Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radar",
+   "shot": "390-light",
+   "url": "https://ui.shadcn.com/charts/radar",
+   "capturedAt": "2026-12-13T00:30:59.771Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radar",
+   "shot": "390-dark",
+   "url": "https://ui.shadcn.com/charts/radar",
+   "capturedAt": "2026-12-13T00:31:05.229Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radar",
+   "shot": "768-light",
+   "url": "https://ui.shadcn.com/charts/radar",
+   "capturedAt": "2026-12-13T00:31:10.856Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radar",
+   "shot": "768-dark",
+   "url": "https://ui.shadcn.com/charts/radar",
+   "capturedAt": "2026-12-13T00:31:16.077Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radar",
+   "shot": "1024-light",
+   "url": "https://ui.shadcn.com/charts/radar",
+   "capturedAt": "2026-12-13T00:31:21.583Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radar",
+   "shot": "1024-dark",
+   "url": "https://ui.shadcn.com/charts/radar",
+   "capturedAt": "2026-12-13T00:31:27.038Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radar",
+   "shot": "1440-light",
+   "url": "https://ui.shadcn.com/charts/radar",
+   "capturedAt": "2026-12-13T00:31:32.545Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radar",
+   "shot": "1440-dark",
+   "url": "https://ui.shadcn.com/charts/radar",
+   "capturedAt": "2026-12-13T00:31:37.991Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radar",
+   "shot": "1920-light",
+   "url": "https://ui.shadcn.com/charts/radar",
+   "capturedAt": "2026-12-13T00:31:43.723Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radar",
+   "shot": "1920-dark",
+   "url": "https://ui.shadcn.com/charts/radar",
+   "capturedAt": "2026-12-13T00:31:49.382Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radial",
+   "shot": "390-light",
+   "url": "https://ui.shadcn.com/charts/radial",
+   "capturedAt": "2026-12-13T00:31:54.300Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radial",
+   "shot": "390-dark",
+   "url": "https://ui.shadcn.com/charts/radial",
+   "capturedAt": "2026-12-13T00:31:59.451Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radial",
+   "shot": "768-light",
+   "url": "https://ui.shadcn.com/charts/radial",
+   "capturedAt": "2026-12-13T00:32:04.724Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radial",
+   "shot": "768-dark",
+   "url": "https://ui.shadcn.com/charts/radial",
+   "capturedAt": "2026-12-13T00:32:09.856Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radial",
+   "shot": "1024-light",
+   "url": "https://ui.shadcn.com/charts/radial",
+   "capturedAt": "2026-12-13T00:32:15.273Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radial",
+   "shot": "1024-dark",
+   "url": "https://ui.shadcn.com/charts/radial",
+   "capturedAt": "2026-12-13T00:32:20.190Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radial",
+   "shot": "1440-light",
+   "url": "https://ui.shadcn.com/charts/radial",
+   "capturedAt": "2026-12-13T00:32:25.426Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radial",
+   "shot": "1440-dark",
+   "url": "https://ui.shadcn.com/charts/radial",
+   "capturedAt": "2026-12-13T00:32:30.486Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radial",
+   "shot": "1920-light",
+   "url": "https://ui.shadcn.com/charts/radial",
+   "capturedAt": "2026-12-13T00:32:36.092Z",
+   "stable": true
+  },
+  {
+   "route": "charts-radial",
+   "shot": "1920-dark",
+   "url": "https://ui.shadcn.com/charts/radial",
+   "capturedAt": "2026-12-13T00:32:41.295Z",
+   "stable": true
+  },
+  {
+   "route": "charts-tooltip",
+   "shot": "390-light",
+   "url": "https://ui.shadcn.com/charts/tooltip",
+   "capturedAt": "2026-12-13T00:32:46.568Z",
+   "stable": true
+  },
+  {
+   "route": "charts-tooltip",
+   "shot": "390-dark",
+   "url": "https://ui.shadcn.com/charts/tooltip",
+   "capturedAt": "2026-12-13T00:32:51.793Z",
+   "stable": true
+  },
+  {
+   "route": "charts-tooltip",
+   "shot": "768-light",
+   "url": "https://ui.shadcn.com/charts/tooltip",
+   "capturedAt": "2026-12-13T00:32:56.964Z",
+   "stable": true
+  },
+  {
+   "route": "charts-tooltip",
+   "shot": "768-dark",
+   "url": "https://ui.shadcn.com/charts/tooltip",
+   "capturedAt": "2026-12-13T00:33:02.352Z",
+   "stable": true
+  },
+  {
+   "route": "charts-tooltip",
+   "shot": "1024-light",
+   "url": "https://ui.shadcn.com/charts/tooltip",
+   "capturedAt": "2026-12-13T00:33:08.036Z",
+   "stable": true
+  },
+  {
+   "route": "charts-tooltip",
+   "shot": "1024-dark",
+   "url": "https://ui.shadcn.com/charts/tooltip",
+   "capturedAt": "2026-12-13T00:33:13.439Z",
+   "stable": true
+  },
+  {
+   "route": "charts-tooltip",
+   "shot": "1440-light",
+   "url": "https://ui.shadcn.com/charts/tooltip",
+   "capturedAt": "2026-12-13T00:33:18.868Z",
+   "stable": true
+  },
+  {
+   "route": "charts-tooltip",
+   "shot": "1440-dark",
+   "url": "https://ui.shadcn.com/charts/tooltip",
+   "capturedAt": "2026-12-13T00:33:24.108Z",
+   "stable": true
+  },
+  {
+   "route": "charts-tooltip",
+   "shot": "1920-light",
+   "url": "https://ui.shadcn.com/charts/tooltip",
+   "capturedAt": "2026-12-13T00:33:29.363Z",
+   "stable": true
+  },
+  {
+   "route": "charts-tooltip",
+   "shot": "1920-dark",
+   "url": "https://ui.shadcn.com/charts/tooltip",
+   "capturedAt": "2026-12-13T00:33:34.609Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-sidebar",
+   "shot": "390-light",
+   "url": "https://ui.shadcn.com/blocks/sidebar",
+   "capturedAt": "2026-12-13T00:33:40.378Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-sidebar",
+   "shot": "390-dark",
+   "url": "https://ui.shadcn.com/blocks/sidebar",
+   "capturedAt": "2026-12-13T00:33:45.773Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-sidebar",
+   "shot": "768-light",
+   "url": "https://ui.shadcn.com/blocks/sidebar",
+   "capturedAt": "2026-12-13T00:33:51.493Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-sidebar",
+   "shot": "768-dark",
+   "url": "https://ui.shadcn.com/blocks/sidebar",
+   "capturedAt": "2026-12-13T00:33:57.288Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-sidebar",
+   "shot": "1024-light",
+   "url": "https://ui.shadcn.com/blocks/sidebar",
+   "capturedAt": "2026-12-13T00:34:04.723Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-sidebar",
+   "shot": "1024-dark",
+   "url": "https://ui.shadcn.com/blocks/sidebar",
+   "capturedAt": "2026-12-13T00:34:13.007Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-sidebar",
+   "shot": "1440-light",
+   "url": "https://ui.shadcn.com/blocks/sidebar",
+   "capturedAt": "2026-12-13T00:34:20.326Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-sidebar",
+   "shot": "1440-dark",
+   "url": "https://ui.shadcn.com/blocks/sidebar",
+   "capturedAt": "2026-12-13T00:34:27.508Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-sidebar",
+   "shot": "1920-light",
+   "url": "https://ui.shadcn.com/blocks/sidebar",
+   "capturedAt": "2026-12-13T00:34:34.906Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-sidebar",
+   "shot": "1920-dark",
+   "url": "https://ui.shadcn.com/blocks/sidebar",
+   "capturedAt": "2026-12-13T00:34:42.009Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-login",
+   "shot": "390-light",
+   "url": "https://ui.shadcn.com/blocks/login",
+   "capturedAt": "2026-12-13T00:34:47.460Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-login",
+   "shot": "390-dark",
+   "url": "https://ui.shadcn.com/blocks/login",
+   "capturedAt": "2026-12-13T00:34:53.063Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-login",
+   "shot": "768-light",
+   "url": "https://ui.shadcn.com/blocks/login",
+   "capturedAt": "2026-12-13T00:34:58.037Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-login",
+   "shot": "768-dark",
+   "url": "https://ui.shadcn.com/blocks/login",
+   "capturedAt": "2026-12-13T00:35:02.988Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-login",
+   "shot": "1024-light",
+   "url": "https://ui.shadcn.com/blocks/login",
+   "capturedAt": "2026-12-13T00:35:08.722Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-login",
+   "shot": "1024-dark",
+   "url": "https://ui.shadcn.com/blocks/login",
+   "capturedAt": "2026-12-13T00:35:14.550Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-login",
+   "shot": "1440-light",
+   "url": "https://ui.shadcn.com/blocks/login",
+   "capturedAt": "2026-12-13T00:35:20.145Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-login",
+   "shot": "1440-dark",
+   "url": "https://ui.shadcn.com/blocks/login",
+   "capturedAt": "2026-12-13T00:35:26.016Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-login",
+   "shot": "1920-light",
+   "url": "https://ui.shadcn.com/blocks/login",
+   "capturedAt": "2026-12-13T00:35:31.324Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-login",
+   "shot": "1920-dark",
+   "url": "https://ui.shadcn.com/blocks/login",
+   "capturedAt": "2026-12-13T00:35:36.399Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-signup",
+   "shot": "390-light",
+   "url": "https://ui.shadcn.com/blocks/signup",
+   "capturedAt": "2026-12-13T00:35:41.819Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-signup",
+   "shot": "390-dark",
+   "url": "https://ui.shadcn.com/blocks/signup",
+   "capturedAt": "2026-12-13T00:35:46.948Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-signup",
+   "shot": "768-light",
+   "url": "https://ui.shadcn.com/blocks/signup",
+   "capturedAt": "2026-12-13T00:35:52.180Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-signup",
+   "shot": "768-dark",
+   "url": "https://ui.shadcn.com/blocks/signup",
+   "capturedAt": "2026-12-13T00:35:57.708Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-signup",
+   "shot": "1024-light",
+   "url": "https://ui.shadcn.com/blocks/signup",
+   "capturedAt": "2026-12-13T00:36:03.348Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-signup",
+   "shot": "1024-dark",
+   "url": "https://ui.shadcn.com/blocks/signup",
+   "capturedAt": "2026-12-13T00:36:08.986Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-signup",
+   "shot": "1440-light",
+   "url": "https://ui.shadcn.com/blocks/signup",
+   "capturedAt": "2026-12-13T00:36:14.796Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-signup",
+   "shot": "1440-dark",
+   "url": "https://ui.shadcn.com/blocks/signup",
+   "capturedAt": "2026-12-13T00:36:20.570Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-signup",
+   "shot": "1920-light",
+   "url": "https://ui.shadcn.com/blocks/signup",
+   "capturedAt": "2026-12-13T00:36:26.060Z",
+   "stable": true
+  },
+  {
+   "route": "blocks-signup",
+   "shot": "1920-dark",
+   "url": "https://ui.shadcn.com/blocks/signup",
+   "capturedAt": "2026-12-13T00:36:31.393Z",
+   "stable": true
+  },
+  {
+   "route": "examples-tasks",
+   "shot": "390-light",
+   "url": "https://ui.shadcn.com/examples/tasks",
+   "capturedAt": "2026-12-13T00:36:34.859Z",
+   "stable": true
+  },
+  {
+   "route": "examples-tasks",
+   "shot": "390-dark",
+   "url": "https://ui.shadcn.com/examples/tasks",
+   "capturedAt": "2026-12-13T00:36:38.231Z",
+   "stable": true
+  },
+  {
+   "route": "examples-tasks",
+   "shot": "768-light",
+   "url": "https://ui.shadcn.com/examples/tasks",
+   "capturedAt": "2026-12-13T00:36:42.013Z",
+   "stable": true
+  },
+  {
+   "route": "examples-tasks",
+   "shot": "768-dark",
+   "url": "https://ui.shadcn.com/examples/tasks",
+   "capturedAt": "2026-12-13T00:36:45.557Z",
+   "stable": true
+  },
+  {
+   "route": "examples-tasks",
+   "shot": "1024-light",
+   "url": "https://ui.shadcn.com/examples/tasks",
+   "capturedAt": "2026-12-13T00:36:49.292Z",
+   "stable": true
+  },
+  {
+   "route": "examples-tasks",
+   "shot": "1024-dark",
+   "url": "https://ui.shadcn.com/examples/tasks",
+   "capturedAt": "2026-12-13T00:36:53.045Z",
+   "stable": true
+  },
+  {
+   "route": "examples-tasks",
+   "shot": "1440-light",
+   "url": "https://ui.shadcn.com/examples/tasks",
+   "capturedAt": "2026-12-13T00:36:56.909Z",
+   "stable": true
+  },
+  {
+   "route": "examples-tasks",
+   "shot": "1440-dark",
+   "url": "https://ui.shadcn.com/examples/tasks",
+   "capturedAt": "2026-12-13T00:37:00.704Z",
+   "stable": true
+  },
+  {
+   "route": "examples-tasks",
+   "shot": "1920-light",
+   "url": "https://ui.shadcn.com/examples/tasks",
+   "capturedAt": "2026-12-13T00:37:04.488Z",
+   "stable": true
+  },
+  {
+   "route": "examples-tasks",
+   "shot": "1920-dark",
+   "url": "https://ui.shadcn.com/examples/tasks",
+   "capturedAt": "2026-12-13T00:37:08.024Z",
+   "stable": true
+  },
+  {
+   "route": "examples-playground",
+   "shot": "390-light",
+   "url": "https://ui.shadcn.com/examples/playground",
+   "capturedAt": "2026-12-13T00:37:11.962Z",
+   "stable": true
+  },
+  {
+   "route": "examples-playground",
+   "shot": "390-dark",
+   "url": "https://ui.shadcn.com/examples/playground",
+   "capturedAt": "2026-12-13T00:37:15.466Z",
+   "stable": true
+  },
+  {
+   "route": "examples-playground",
+   "shot": "768-light",
+   "url": "https://ui.shadcn.com/examples/playground",
+   "capturedAt": "2026-12-13T00:37:19.625Z",
+   "stable": true
+  },
+  {
+   "route": "examples-playground",
+   "shot": "768-dark",
+   "url": "https://ui.shadcn.com/examples/playground",
+   "capturedAt": "2026-12-13T00:37:23.110Z",
+   "stable": true
+  },
+  {
+   "route": "examples-playground",
+   "shot": "1024-light",
+   "url": "https://ui.shadcn.com/examples/playground",
+   "capturedAt": "2026-12-13T00:37:26.844Z",
+   "stable": true
+  },
+  {
+   "route": "examples-playground",
+   "shot": "1024-dark",
+   "url": "https://ui.shadcn.com/examples/playground",
+   "capturedAt": "2026-12-13T00:37:30.580Z",
+   "stable": true
+  },
+  {
+   "route": "examples-playground",
+   "shot": "1440-light",
+   "url": "https://ui.shadcn.com/examples/playground",
+   "capturedAt": "2026-12-13T00:37:34.615Z",
+   "stable": true
+  },
+  {
+   "route": "examples-playground",
+   "shot": "1440-dark",
+   "url": "https://ui.shadcn.com/examples/playground",
+   "capturedAt": "2026-12-13T00:37:38.312Z",
+   "stable": true
+  },
+  {
+   "route": "examples-playground",
+   "shot": "1920-light",
+   "url": "https://ui.shadcn.com/examples/playground",
+   "capturedAt": "2026-12-13T00:37:41.884Z",
+   "stable": true
+  },
+  {
+   "route": "examples-playground",
+   "shot": "1920-dark",
+   "url": "https://ui.shadcn.com/examples/playground",
+   "capturedAt": "2026-12-13T00:37:45.612Z",
+   "stable": true
+  },
+  {
+   "route": "examples-authentication",
+   "shot": "390-light",
+   "url": "https://ui.shadcn.com/examples/authentication",
+   "capturedAt": "2026-12-13T00:37:49.011Z",
+   "stable": true
+  },
+  {
+   "route": "examples-authentication",
+   "shot": "390-dark",
+   "url": "https://ui.shadcn.com/examples/authentication",
+   "capturedAt": "2026-12-13T00:37:52.274Z",
+   "stable": true
+  },
+  {
+   "route": "examples-authentication",
+   "shot": "768-light",
+   "url": "https://ui.shadcn.com/examples/authentication",
+   "capturedAt": "2026-12-13T00:37:55.650Z",
+   "stable": true
+  },
+  {
+   "route": "examples-authentication",
+   "shot": "768-dark",
+   "url": "https://ui.shadcn.com/examples/authentication",
+   "capturedAt": "2026-12-13T00:37:59.215Z",
+   "stable": true
+  },
+  {
+   "route": "examples-authentication",
+   "shot": "1024-light",
+   "url": "https://ui.shadcn.com/examples/authentication",
+   "capturedAt": "2026-12-13T00:38:03.070Z",
+   "stable": true
+  },
+  {
+   "route": "examples-authentication",
+   "shot": "1024-dark",
+   "url": "https://ui.shadcn.com/examples/authentication",
+   "capturedAt": "2026-12-13T00:38:06.702Z",
+   "stable": true
+  },
+  {
+   "route": "examples-authentication",
+   "shot": "1440-light",
+   "url": "https://ui.shadcn.com/examples/authentication",
+   "capturedAt": "2026-12-13T00:38:10.316Z",
+   "stable": true
+  },
+  {
+   "route": "examples-authentication",
+   "shot": "1440-dark",
+   "url": "https://ui.shadcn.com/examples/authentication",
+   "capturedAt": "2026-12-13T00:38:14.066Z",
+   "stable": true
+  },
+  {
+   "route": "examples-authentication",
+   "shot": "1920-light",
+   "url": "https://ui.shadcn.com/examples/authentication",
+   "capturedAt": "2026-12-13T00:38:17.805Z",
+   "stable": true
+  },
+  {
+   "route": "examples-authentication",
+   "shot": "1920-dark",
+   "url": "https://ui.shadcn.com/examples/authentication",
+   "capturedAt": "2026-12-13T00:38:21.390Z",
+   "stable": true
+  },
+  {
+   "route": "examples-rtl",
+   "shot": "390-light",
+   "url": "https://ui.shadcn.com/examples/rtl",
+   "capturedAt": "2026-12-13T00:38:25.173Z",
+   "stable": true
+  },
+  {
+   "route": "examples-rtl",
+   "shot": "390-dark",
+   "url": "https://ui.shadcn.com/examples/rtl",
+   "capturedAt": "2026-12-13T00:38:28.907Z",
+   "stable": true
+  },
+  {
+   "route": "examples-rtl",
+   "shot": "768-light",
+   "url": "https://ui.shadcn.com/examples/rtl",
+   "capturedAt": "2026-12-13T00:38:32.523Z",
+   "stable": true
+  },
+  {
+   "route": "examples-rtl",
+   "shot": "768-dark",
+   "url": "https://ui.shadcn.com/examples/rtl",
+   "capturedAt": "2026-12-13T00:38:36.187Z",
+   "stable": true
+  },
+  {
+   "route": "examples-rtl",
+   "shot": "1024-light",
+   "url": "https://ui.shadcn.com/examples/rtl",
+   "capturedAt": "2026-12-13T00:38:40.007Z",
+   "stable": true
+  },
+  {
+   "route": "examples-rtl",
+   "shot": "1024-dark",
+   "url": "https://ui.shadcn.com/examples/rtl",
+   "capturedAt": "2026-12-13T00:38:44.191Z",
+   "stable": true
+  },
+  {
+   "route": "examples-rtl",
+   "shot": "1440-light",
+   "url": "https://ui.shadcn.com/examples/rtl",
+   "capturedAt": "2026-12-13T00:38:48.520Z",
+   "stable": true
+  },
+  {
+   "route": "examples-rtl",
+   "shot": "1440-dark",
+   "url": "https://ui.shadcn.com/examples/rtl",
+   "capturedAt": "2026-12-13T00:38:52.406Z",
+   "stable": true
+  },
+  {
+   "route": "examples-rtl",
+   "shot": "1920-light",
+   "url": "https://ui.shadcn.com/examples/rtl",
+   "capturedAt": "2026-12-13T00:38:56.156Z",
+   "stable": true
+  },
+  {
+   "route": "examples-rtl",
+   "shot": "1920-dark",
+   "url": "https://ui.shadcn.com/examples/rtl",
+   "capturedAt": "2026-12-13T00:38:59.887Z",
+   "stable": true
+  }
+ ]
+}

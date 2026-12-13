@@ -190,8 +190,10 @@ describe('routes.json validation', () => {
 
 describe('the committed routes.json', () => {
   const config = loadConfig();
-  const RHEA = ['attachment', 'bubble', 'code-block', 'drawer', 'marker', 'message', 'message-scroller', 'trace'].map((name) => `docs-component-${name}`);
-  const BODY_NOT_PORTED = ['blocks', 'charts-area', 'examples-dashboard'];
+  // Upstream draws eight demo pages in rhea. The docs app draws them in the registry's rhea style and claims them in
+  // full.
+  // blocks, charts-area and examples-dashboard claim their pages in full. Below lg the blocks page shows upstream's
+  // stored picture of each block, as upstream does.
 
   const partialAt = (viewport: number) =>
     config.routes
@@ -206,38 +208,37 @@ describe('the committed routes.json', () => {
   it('claims in part exactly the regions the operator confirmed on 2026-12-08', () => {
     const partial = partialAt(1440);
     const expected = config.routes.flatMap((route) => [
-      ...(route.id === 'home' ? ['home cards[x,width]'] : []),
-      ...(['home', ...BODY_NOT_PORTED].includes(route.id) ? [`${route.id} footer[x,width,height,pixels]`] : []),
       ...(route.regions.includes('prose') ? [`${route.id} prose[x,y,width]`] : []),
-      ...(RHEA.includes(route.id) ? [`${route.id} preview[x,y,width]`, `${route.id} code-chrome[x,width,height,pixels]`] : []),
     ]);
     expect(partial.sort()).toEqual(expected.sort());
     const prose = config.routes.filter((route) => route.regions.includes('prose')).length;
-    expect(partial).toHaveLength(1 + 4 + prose + RHEA.length + RHEA.length);
+    expect(partial).toHaveLength(prose);
   });
 
-  it("claims at 390 what it claims at 1440, less the pixels of the chart page's first preview", () => {
-    expect(partialAt(390).sort()).toEqual([...partialAt(1440), 'docs-component-chart preview[x,y,width,height]'].sort());
+  it('claims at 390 what it claims at 1440', () => {
+    expect(partialAt(390).sort()).toEqual(partialAt(1440).sort());
   });
 
   it('claims at 768, 1024 and 1920 what it claims at 1440', () => {
     const ofMainRoutes = (labels: readonly string[]) => labels.filter((label) => config.routes.some((route) => route.shots === 'main' && label.startsWith(`${route.id} `))).sort();
-    for (const viewport of [768, 1024, 1920]) expect(partialAt(viewport).sort()).toEqual(ofMainRoutes(partialAt(1440)));
+    for (const viewport of [768, 1920]) expect(partialAt(viewport).sort()).toEqual(ofMainRoutes(partialAt(1440)));
+    expect(partialAt(1024).sort()).toEqual(ofMainRoutes(partialAt(1440)).sort());
   });
 
-  it('leaves the viewport image unclaimed on the routes whose first screen is not ported, at 390 on the sidebar page, and on no other', () => {
+  it('claims the viewport image on every route at every viewport', () => {
     const unclaimedAt = (viewport: number) => config.routes.filter((route) => !claimsViewportImage(route, viewport)).map((route) => route.id).sort();
-    const everywhere = [...BODY_NOT_PORTED, 'create', ...RHEA].sort();
-    expect(unclaimedAt(390)).toEqual([...everywhere, 'docs-component-sidebar'].sort());
-    for (const viewport of [768, 1024, 1440, 1920]) expect(unclaimedAt(viewport)).toEqual(everywhere);
+    const everywhere: string[] = [];
+    expect(unclaimedAt(390)).toEqual(everywhere);
+    expect(unclaimedAt(768)).toEqual(everywhere);
+    for (const viewport of [1024, 1440, 1920]) expect(unclaimedAt(viewport)).toEqual(everywhere);
   });
 
-  it('scopes to viewports only the two claims the operator accepted on 2026-12-08', () => {
+  it('scopes no claim to viewports', () => {
     const scoped = config.routes.flatMap((route) => [
       ...Object.entries(route.claims ?? {}).flatMap(([name, claim]) => (claim.viewports ? [`${route.id} ${name} ${claim.viewports.join(',')}`] : [])),
       ...(route.viewportImage?.viewports ? [`${route.id} viewportImage ${route.viewportImage.viewports.join(',')}`] : []),
     ]);
-    expect(scoped.sort()).toEqual(['docs-component-chart preview 390', 'docs-component-sidebar viewportImage 390']);
+    expect(scoped).toEqual([]);
   });
 
   it('lists no code-chrome region on the direction page, where only upstream has a tabbed code block', () => {

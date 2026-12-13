@@ -12,7 +12,8 @@ import { compare, housed, readRows, type Input } from '../verification/class-fid
 import { HOUSE, variantsOf } from '../verification/class-fidelity/house';
 import { RECORDED } from '../verification/class-fidelity/recorded';
 import { extractUnits, type Token, type Unit } from '../verification/class-tokens/extract';
-import { IMPORT_BREAKS, LIB, withImport, withInputChanged, withRowMoved } from './class-imports.fixture';
+import { SOURCE_UI_DIR } from '../verification/ui-dir';
+import { IMPORT_BREAKS, LIB, breaksIn } from './class-imports.fixture';
 import { readReactClasses, readStyle } from './gen-shadcn-classes';
 import { K6_LINES, checkVerdict } from './verify';
 
@@ -109,9 +110,9 @@ describe('the house table', () => {
     ]);
   });
 
-  it("drops the hooks of shadcn's theme builder, with or without a rule, and expands every other cn-* name", () => {
+  it('keeps the hooks of the menu color as names, with or without a rule, and expands every other cn-* name', () => {
     const rules = { 'cn-menu-translucent': ['bg-popover/70'], 'cn-card': ['border'] };
-    expect(housed(['cn-menu-target', 'cn-menu-translucent', 'cn-card', 'cn-no-rule', 'cn-font-heading'], rules)).toEqual(['border', 'font-heading']);
+    expect(housed(['cn-menu-target', 'cn-menu-translucent', 'cn-card', 'cn-no-rule', 'cn-font-heading'], rules)).toEqual(['cn-menu-target', 'cn-menu-translucent', 'border', 'font-heading']);
   });
 
   it('gives every row a reason', () => {
@@ -121,11 +122,30 @@ describe('the house table', () => {
 
 describe('the comparison', () => {
   it('passes a part that writes the tokens of shadcn, in any order', () => {
-    expect(compare(input('cn-card flex p-4', 'p-4 border flex rounded-xl')).findings).toEqual([]);
+    expect(compare(input('cn-card flex p-4', 'p-4 flex cn-card')).findings).toEqual([]);
+  });
+
+  it('compares a cn-* name as the name: a part that writes what the name draws does not match', () => {
+    expect(compare(input('cn-card flex p-4', 'p-4 border flex rounded-xl')).findings).toEqual(['Card: shadcn writes, t0 does not: cn-card', 'Card: t0 writes, shadcn does not: border rounded-xl']);
+    expect(compare(input('cn-card flex', 'cn-kbd flex')).findings).toEqual(['Card: shadcn writes, t0 does not: cn-card', 'Card: t0 writes, shadcn does not: cn-kbd']);
+  });
+
+  it('asks for no name that no style has a rule for, and fails on one a part writes', () => {
+    expect(compare(input('cn-card cn-nothing flex', 'cn-card flex')).findings).toEqual([]);
+    expect(compare(input('cn-card cn-nothing flex', 'cn-card cn-nothing flex')).findings).toEqual(['Card: t0 writes, shadcn does not: cn-nothing']);
+    // `ruled` is the list of projects/registry/style-report.json: a name another style draws is written.
+    expect(compare({ ...input('cn-card cn-other flex', 'cn-card flex'), ruled: new Set(['cn-card', 'cn-other']) }).findings).toEqual(['Card: shadcn writes, t0 does not: cn-other']);
+  });
+
+  it('writes the names the house table rewrites as what it rewrites them to', () => {
+    expect(compare(input('cn-card cn-font-heading cn-rtl-flip cn-menu-target', 'cn-card font-heading rtl:rotate-180 cn-menu-target')).findings).toEqual([]);
+    // A hook of the menu color is a class the part must write: no style writes it out, and the theme's stylesheet names it.
+    expect(compare(input('cn-card cn-menu-target cn-menu-translucent', 'cn-card')).findings).toHaveLength(1);
+    expect(compare(input('cn-card cn-font-heading', 'cn-card cn-font-heading')).findings).toEqual(['Card: shadcn writes, t0 does not: font-heading', 'Card: t0 writes, shadcn does not: cn-font-heading']);
   });
 
   it('reports a token only one side writes, per part, with the row that would record it', () => {
-    const result = compare(input('cn-card flex h-9', 'border flex rounded-xl h-8'));
+    const result = compare(input('cn-card flex h-9', 'cn-card flex h-8'));
     expect(result.findings).toEqual(['Card: shadcn writes, t0 does not: h-9', 'Card: t0 writes, shadcn does not: h-8']);
     expect(result.suggestions).toEqual([{ part: 'Card', shadcn: ['h-9'], t0: ['h-8'], reason: '' }]);
   });
@@ -162,9 +182,10 @@ describe('the comparison', () => {
     expect(result.findings).toEqual([]);
   });
 
-  it('does not name a shadcn part whose classes draw nothing: a cn-* name with no rule, a hook of the theme builder', () => {
-    const result = compare({ ...input('cn-no-rule cn-menu-target', ''), standIn: () => undefined, units: [] });
+  it('does not name a shadcn part whose classes draw nothing, a cn-* name with no rule, and names one that writes a hook of the menu color', () => {
+    const result = compare({ ...input('cn-no-rule', ''), standIn: () => undefined, units: [] });
     expect(result.uncompared).toEqual([]);
+    expect(compare({ ...input('cn-no-rule cn-menu-target', ''), standIn: () => undefined, units: [] }).uncompared).toEqual(['Card']);
   });
 });
 
@@ -289,43 +310,39 @@ describe('K6 on this repo', () => {
   });
 
   // The seven one-line breaks of .audit/shadcn-port/reports/wave-1-verifier.md, finding 1. Each left
-  // `pnpm verify <name>` at exit 0 before K6.
+  // `pnpm verify <name>` at exit 0 before K6. Five of them changed what a `cn-*` name draws. A part
+  // writes the name now, so here the break is the name, and scripts/gen-styles.test.ts makes the
+  // five in the nova style file.
   const breaks: readonly { name: string; folder: string; find: string; replace: string; reports: string }[] = [
-    { name: 'button: the lg height h-9 becomes h-8', folder: 'button', find: "lg: 'h-9 gap-1.5", replace: "lg: 'h-8 gap-1.5", reports: 'buttonVariants size=lg: shadcn writes, t0 does not: h-9' },
+    { name: 'button: the lg size takes the name of another size', folder: 'button', find: "lg: 'cn-button-size-lg'", replace: "lg: 'cn-button-size-sm'", reports: 'buttonVariants size=lg: shadcn writes, t0 does not: cn-button-size-lg' },
+    { name: 'button: the name of the base is removed', folder: 'button', find: "'cn-button group/button ", replace: "'group/button ", reports: 'buttonVariants base: shadcn writes, t0 does not: cn-button' },
+    { name: 'badge: the name of the base is removed', folder: 'badge', find: "'cn-badge group/badge ", replace: "'group/badge ", reports: 'badgeVariants base: shadcn writes, t0 does not: cn-badge' },
     {
-      name: 'button: the three focus-visible ring tokens are removed',
-      folder: 'button',
-      find: 'select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-disabled',
-      replace: 'select-none data-disabled',
-      reports: 'buttonVariants base: shadcn writes, t0 does not: focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
-    },
-    { name: 'badge: the height h-5 becomes h-8', folder: 'badge', find: 'inline-flex h-5 w-fit', replace: 'inline-flex h-8 w-fit', reports: 'badgeVariants base: shadcn writes, t0 does not: h-5' },
-    {
-      name: 'dropdown-menu: focus:bg-accent focus:text-accent-foreground are removed from the rows',
+      name: 'dropdown-menu: the name is removed from the rows',
       folder: 'dropdown-menu',
-      find: 'select-none focus:bg-accent focus:text-accent-foreground data-inset',
-      replace: 'select-none data-inset',
-      reports: 'DropdownMenuItem: shadcn writes, t0 does not: focus:bg-accent focus:text-accent-foreground',
+      find: "'cn-dropdown-menu-item group/dropdown-menu-item relative'",
+      replace: "'group/dropdown-menu-item relative'",
+      reports: 'DropdownMenuItem: shadcn writes, t0 does not: cn-dropdown-menu-item',
     },
     {
-      name: 'dropdown-menu: disabledClasses is emptied',
+      name: 'dropdown-menu: the disabled classes are removed from the checkbox and radio rows',
       folder: 'dropdown-menu',
       find: "const disabledClasses = 'data-disabled:pointer-events-none data-disabled:opacity-50';",
       replace: "const disabledClasses = '';",
       reports: 'DropdownMenuCheckboxItem: shadcn writes, t0 does not: data-disabled:opacity-50 data-disabled:pointer-events-none',
     },
     {
-      name: "accordion: the trigger's focus ring is removed",
+      name: "accordion: the trigger's name is removed",
       folder: 'accordion',
-      find: 'hover:underline focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:after:border-ring aria-disabled',
-      replace: 'hover:underline aria-disabled',
-      reports: 'AccordionTrigger: shadcn writes, t0 does not: focus-visible:after:border-ring focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
+      find: "'cn-accordion-trigger group/accordion-trigger ",
+      replace: "'group/accordion-trigger ",
+      reports: 'AccordionTrigger: shadcn writes, t0 does not: cn-accordion-trigger',
     },
     {
       name: 'select: disabled:cursor-not-allowed disabled:opacity-50 are removed from the trigger',
       folder: 'select',
-      find: 'focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid',
-      replace: 'focus-visible:ring-ring/50 aria-invalid',
+      find: 'outline-none disabled:cursor-not-allowed disabled:opacity-50 *:data-[slot=select-value]:line-clamp-1',
+      replace: 'outline-none *:data-[slot=select-value]:line-clamp-1',
       reports: 'SelectTrigger: shadcn writes, t0 does not: data-disabled:cursor-not-allowed data-disabled:opacity-50',
     },
   ];
@@ -343,6 +360,9 @@ describe('K6 on this repo', () => {
   // .audit/shadcn-port/reports/wave-2-verifier.md, finding 1: `EXTRA` (`p-12 rounded-none gap-9`)
   // in a file under src/lib, imported into table.ts and passed to cn() in TableRow, left
   // `pnpm verify table` at exit 0. The other three reach the same tokens another way.
+  // K6 reads the components as they are written, with shadcn's `cn-*` names.
+  const { withImport, withInputChanged, withRowMoved } = breaksIn(SOURCE_UI_DIR);
+
   it.each(IMPORT_BREAKS)('fails on $name', (entry) => {
     const broken = checkFolder('table', context, withImport(entry, 'p-12 rounded-none gap-9', disk));
     const result = verdict('table', broken.comparison.findings);
@@ -356,21 +376,21 @@ describe('K6 on this repo', () => {
     const moved = checkFolder('table', context, withRowMoved(disk));
     expect(moved.comparison.findings).toEqual(before.comparison.findings);
     expect(moved.comparison.segments).toEqual(before.comparison.segments);
-    expect(moved.tokens.filter((token) => token.file === LIB).length).toBeGreaterThan(5);
+    expect(moved.tokens.filter((token) => token.file === LIB).map((token) => token.token)).toEqual(['cn-table-row', 'duration-motion-effects', 'ease-motion-effects', 'has-aria-expanded:bg-muted/50']);
 
-    const changed = checkFolder('table', context, withRowMoved(disk, (list) => list.replace('border-b ', 'border-t ')));
-    expect(verdict('table', changed.comparison.findings).failures).toEqual(['TableRow: shadcn writes, t0 does not: border-b', 'TableRow: t0 writes, shadcn does not: border-t']);
-    const dropped = checkFolder('table', context, withRowMoved(disk, (list) => list.replace('border-b ', '')));
-    expect(verdict('table', dropped.comparison.findings).failures).toEqual(['TableRow: shadcn writes, t0 does not: border-b']);
+    const changed = checkFolder('table', context, withRowMoved(disk, (list) => list.replace('cn-table-row ', 'cn-table-cell ')));
+    expect(verdict('table', changed.comparison.findings).failures).toEqual(['TableRow: shadcn writes, t0 does not: cn-table-row', 'TableRow: t0 writes, shadcn does not: cn-table-cell']);
+    const dropped = checkFolder('table', context, withRowMoved(disk, (list) => list.replace('cn-table-row ', '')));
+    expect(verdict('table', dropped.comparison.findings).failures).toEqual(['TableRow: shadcn writes, t0 does not: cn-table-row']);
   });
 
   it('fails input-group on a change of the class list it imports from input', () => {
-    const changed = checkFolder('input-group', context, withInputChanged(disk, 'h-8 w-full min-w-0', 'h-9 w-full min-w-0'));
+    const changed = checkFolder('input-group', context, withInputChanged(disk, 'cn-input w-full min-w-0', 'cn-input w-fit min-w-0'));
     const result = verdict('input-group', changed.comparison.findings);
     expect(result.outcome).toBe('FAIL');
     // The row that records the classes of `Input` no longer says exactly what differs.
     expect(result.failures[0]).toContain('accounts for nothing in InputGroupInput');
-    expect(result.failures[1]).toMatch(/^InputGroupInput: t0 writes, shadcn does not: .* h-9 /);
+    expect(result.failures[1]).toMatch(/^InputGroupInput: t0 writes, shadcn does not: cn-input .* w-fit$/);
   });
 
   it('gives a part nothing for a call of a cva function that K6 compares on its own, and every token of one it does not', () => {

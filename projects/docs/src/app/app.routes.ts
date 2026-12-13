@@ -21,8 +21,9 @@ const titled = <M, K extends keyof M>(path: string, name: string, load: () => Pr
 const redirect = (path: string, redirectTo: string, pathMatch?: 'full'): Routes[number] => ({ path, redirectTo, pathMatch });
 
 // Bare: an iframe or a screenshot shows one block or example with no chrome around it.
-const bare = (path: string): Routes[number] => ({
+const bare = (path: string, style?: 'new-york-v4'): Routes[number] => ({
   path,
+  data: { style },
   title: (route) => title(route.paramMap.get('name')!),
   loadComponent: page(() => import('./pages/preview/preview-page'), 'PreviewPage'),
 });
@@ -48,7 +49,7 @@ const drawnByExamplePage: CanMatchFn = async (_route, segments) => {
 
 export const routes: Routes = [
   bare('preview/:name'),
-  bare('view/:name'),
+  bare('view/:name', 'new-york-v4'),
   {
     path: '',
     component: SiteLayout,
@@ -83,6 +84,15 @@ export const routes: Routes = [
         ],
       },
       titled('blocks', 'Blocks', () => import('./pages/blocks/blocks-page'), 'BlocksPage'),
+      {
+        // Upstream titles a category page "<Category> Blocks". Each slug is one word, so it capitalizes to the name.
+        path: 'blocks/:category',
+        title: (route) => {
+          const slug = route.paramMap.get('category')!;
+          return title(`${slug.charAt(0).toUpperCase()}${slug.slice(1)} Blocks`);
+        },
+        loadComponent: page(() => import('./pages/blocks/blocks-page'), 'BlocksPage'),
+      },
       redirect('charts', 'charts/area', 'full'),
       titled('charts/:type', 'Charts', () => import('./pages/charts/charts-page'), 'ChartsPage'),
       titled('colors', 'Colors', () => import('./pages/colors/colors-page'), 'ColorsPage'),

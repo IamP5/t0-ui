@@ -83,10 +83,7 @@ export class DialogBackdrop {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override(
-      'motion-effects fixed inset-0 bg-black/10 supports-backdrop-filter:backdrop-blur-xs data-starting-style:opacity-0 data-ending-style:opacity-0',
-      this.userClass(),
-    ),
+    override('cn-dialog-overlay fixed inset-0', this.userClass()),
   );
 }
 
@@ -123,11 +120,11 @@ export class DialogContent {
 
   protected readonly closeClasses = cn(
     buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
-    'absolute top-2 end-2',
+    'cn-dialog-close',
   );
   protected readonly classes = computed(() =>
     override(
-      'motion-presence motion-fade motion-zoom fixed top-1/2 start-1/2 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none sm:max-w-sm',
+      'cn-dialog-content fixed top-1/2 start-1/2 w-full -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 outline-none',
       this.userClass(),
     ),
   );
@@ -140,7 +137,9 @@ export class DialogContent {
 export class DialogHeader {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('flex flex-col gap-2', this.userClass()));
+  protected readonly classes = computed(() =>
+    override('cn-dialog-header flex flex-col', this.userClass()),
+  );
 }
 
 @Component({
@@ -162,7 +161,7 @@ export class DialogFooter {
 
   protected readonly classes = computed(() =>
     override(
-      '-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end',
+      'cn-dialog-footer flex flex-col-reverse gap-2 sm:flex-row sm:justify-end',
       this.userClass(),
     ),
   );
@@ -177,7 +176,7 @@ export class DialogTitle {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('font-heading text-base leading-none font-medium', this.userClass()),
+    override('cn-dialog-title font-heading', this.userClass()),
   );
 }
 
@@ -189,10 +188,5 @@ export class DialogTitle {
 export class DialogDescription {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() =>
-    override(
-      'text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground',
-      this.userClass(),
-    ),
-  );
+  protected readonly classes = computed(() => override('cn-dialog-description', this.userClass()));
 }

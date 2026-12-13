@@ -33,22 +33,27 @@
   ],
   "classDifferences": [
     {
-      "part": "QuestionnaireChoice",
-      "shadcn": ["has-[>input:focus-visible]:border-ring", "has-[>input:focus-visible]:ring-ring/50", "has-[>input:focus-visible]:ring-3"],
-      "t0": ["has-[>button:focus-visible]:border-ring", "has-[>button:focus-visible]:ring-ring/50", "has-[>button:focus-visible]:ring-3"],
-      "reason": "The control of a choice is a ui-sdk Radio or Checkbox, which is a `button`. Its native input is hidden and never takes focus, as questionnaire.spec.ts shows."
-    },
-    {
-      "part": ["QuestionnaireChoice", "QuestionnaireInput"],
+      "part": [
+        "QuestionnaireChoice",
+        "QuestionnaireInput"
+      ],
       "shadcn": [],
-      "t0": ["duration-motion-effects", "ease-motion-effects"],
+      "t0": [
+        "duration-motion-effects",
+        "ease-motion-effects"
+      ],
       "reason": "House motion convention in guide.md: a duration and an easing come from the motion tokens, so `data-motion` and `--motion-speed` apply."
     },
     {
       "part": "QuestionnaireChoicesMultiple",
       "shadcn": [],
-      "t0": ["group/questionnaire-choices", "grid", "min-w-0", "gap-2"],
-      "reason": "The container of an item with several answers, which shadcn draws with `QuestionnaireChoices` and `multiple` on the item. It writes the classes of `QuestionnaireChoices`."
+      "t0": [
+        "cn-questionnaire-choices",
+        "group/questionnaire-choices",
+        "grid",
+        "min-w-0"
+      ],
+      "reason": "The container of an item with several answers, which shadcn draws with `QuestionnaireChoices` and `multiple` on the item. It writes the name and the classes of `QuestionnaireChoices`."
     }
   ]
 }

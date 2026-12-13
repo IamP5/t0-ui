@@ -11,15 +11,15 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'a ToggleGroupItem names a text color that is not a theme token',
     file: FILE,
-    find: "'shrink-0 group-data-[spacing=0]/toggle-group:rounded-none ",
-    replace: "'shrink-0 text-brand group-data-[spacing=0]/toggle-group:rounded-none ",
+    find: 'group-data-[spacing=0]/toggle-group:rounded-none',
+    replace: 'text-brand group-data-[spacing=0]/toggle-group:rounded-none',
     expect: 'OUT OF STEP',
   },
   {
     name: 'a pressed ToggleGroupItem draws its label in a faded muted color on the muted fill',
     file: FILE,
-    find: "'shrink-0 group-data-[spacing=0]/toggle-group:rounded-none ",
-    replace: "'shrink-0 aria-pressed:text-muted-foreground/60 group-data-[spacing=0]/toggle-group:rounded-none ",
+    find: 'group-data-[spacing=0]/toggle-group:rounded-none',
+    replace: 'aria-pressed:text-muted-foreground/60 group-data-[spacing=0]/toggle-group:rounded-none',
     expect: 'NEW',
   },
 ];

@@ -9,5 +9,5 @@ import { override } from '@/lib/utils';
 export class Skeleton {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('animate-pulse rounded-md bg-muted', this.userClass()));
+  protected readonly classes = computed(() => override('cn-skeleton animate-pulse', this.userClass()));
 }

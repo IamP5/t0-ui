@@ -18,7 +18,7 @@ export class ProgressIndicator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
   readonly state = inject(ProgressIndicatorPrimitive).state;
 
-  protected readonly classes = computed(() => override('h-full bg-primary transition-all', this.userClass()));
+  protected readonly classes = computed(() => override('cn-progress-indicator h-full transition-all', this.userClass()));
 }
 
 @Directive({
@@ -31,7 +31,7 @@ export class ProgressTrack {
   readonly state = inject(ProgressTrackPrimitive).state;
 
   protected readonly classes = computed(() =>
-    override('relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-muted', this.userClass()),
+    override('cn-progress-track relative flex w-full items-center overflow-x-hidden', this.userClass()),
   );
 }
 
@@ -44,7 +44,7 @@ export class ProgressLabel {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
   readonly state = inject(ProgressLabelPrimitive).state;
 
-  protected readonly classes = computed(() => override('text-sm font-medium', this.userClass()));
+  protected readonly classes = computed(() => override('cn-progress-label', this.userClass()));
 }
 
 @Directive({
@@ -58,7 +58,7 @@ export class ProgressValue {
   readonly state = inject(ProgressValuePrimitive).state;
 
   protected readonly classes = computed(() =>
-    override('ms-auto text-sm text-muted-foreground tabular-nums', this.userClass()),
+    override('cn-progress-value', this.userClass()),
   );
 }
 

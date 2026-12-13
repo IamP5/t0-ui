@@ -92,7 +92,7 @@ export class NodeList {
             </docs-code-tabs>
           }
           @case ('preview') {
-            <ng-container [docsExample]="node.name" #example="docsExample" />
+            <ng-container [docsExample]="node.name" [docsExampleStyle]="node.style ?? null" #example="docsExample" />
             @if (example.found(); as found) {
               <ng-template #frame>
                 <!-- A block takes the classes of upstream's block frame. A captioned frame takes the bottom margin that upstream's one captioned preview passes. -->
@@ -103,6 +103,8 @@ export class NodeList {
                   [direction]="node.direction"
                   [label]="node.label"
                   [previewClass]="node.previewClass ?? ''"
+                  [picture]="node.picture ?? null"
+                  [styleName]="node.style ?? null"
                   [class]="node.block ? 'mt-6 mb-0 aspect-[4/2.5] w-full md:-mx-1' : node.caption === null ? '' : 'mb-8'"
                 >
                   <ng-container *ngComponentOutlet="found.component" />

@@ -45,14 +45,14 @@ const contentInputs = [
 // Menu content keeps the browser's popover border, padding and background (ui-sdk's layer
 // resets them only for dialog-like popups), so these classes set all three.
 const contentClasses =
-  'motion-presence motion-fade motion-zoom motion-slide max-h-(--available-height) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg border-0 bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none data-closed:overflow-hidden';
+  'cn-dropdown-menu-content cn-menu-target cn-menu-translucent max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto border-0 outline-none data-closed:overflow-hidden';
 
 const rowClasses =
-  "flex cursor-default items-center gap-1.5 rounded-md py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:ps-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "flex cursor-default items-center outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0";
 
 const disabledClasses = 'data-disabled:pointer-events-none data-disabled:opacity-50';
 
-const checkableClasses = 'relative pe-8 ps-1.5 focus:**:text-accent-foreground';
+const checkableClasses = 'relative';
 
 export type MenuItemVariant = 'default' | 'destructive';
 
@@ -154,7 +154,7 @@ export class MenuItem {
       cn(
         rowClasses,
         disabledClasses,
-        'group/dropdown-menu-item relative px-1.5 not-data-[variant=destructive]:focus:**:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:*:[svg]:text-destructive',
+        'cn-dropdown-menu-item group/dropdown-menu-item relative',
       ),
       this.userClass(),
     ),
@@ -162,7 +162,7 @@ export class MenuItem {
 }
 
 const indicator = `
-  <span class="pointer-events-none absolute end-2 flex items-center justify-center">
+  <span class="cn-dropdown-menu-item-indicator pointer-events-none">
     <svg *uiMenuItemIndicator lucideCheck />
   </span>
   <ng-content />
@@ -186,7 +186,7 @@ export class MenuCheckboxItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override(cn(rowClasses, disabledClasses, checkableClasses), this.userClass()),
+    override(cn(rowClasses, disabledClasses, checkableClasses, 'cn-dropdown-menu-checkbox-item'), this.userClass()),
   );
 }
 
@@ -219,7 +219,7 @@ export class MenuRadioItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override(cn(rowClasses, disabledClasses, checkableClasses), this.userClass()),
+    override(cn(rowClasses, disabledClasses, checkableClasses, 'cn-dropdown-menu-radio-item'), this.userClass()),
   );
 }
 
@@ -240,7 +240,7 @@ export class MenuGroupLabel {
 
   protected readonly classes = computed(() =>
     override(
-      'px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:ps-7',
+      'cn-dropdown-menu-label',
       this.userClass(),
     ),
   );
@@ -254,7 +254,7 @@ export class MenuGroupLabel {
 export class MenuSeparator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('-mx-1 my-1 h-px bg-border', this.userClass()));
+  protected readonly classes = computed(() => override('cn-dropdown-menu-separator', this.userClass()));
 }
 
 @Directive({
@@ -267,7 +267,7 @@ export class MenuShortcut {
 
   protected readonly classes = computed(() =>
     override(
-      'ms-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground',
+      'cn-dropdown-menu-shortcut',
       this.userClass(),
     ),
   );
@@ -303,7 +303,7 @@ export class MenuSubTrigger {
     override(
       cn(
         rowClasses,
-        'px-1.5 not-data-[variant=destructive]:focus:**:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground',
+        'cn-dropdown-menu-sub-trigger data-open:bg-accent data-open:text-accent-foreground',
       ),
       this.userClass(),
     ),
@@ -323,6 +323,6 @@ export class MenuSubContent {
   readonly state = inject(MenuContentPrimitive).state;
 
   protected readonly classes = computed(() =>
-    override(cn(contentClasses, 'w-auto min-w-[96px] shadow-lg'), this.userClass()),
+    override(cn(contentClasses, 'cn-dropdown-menu-sub-content w-auto'), this.userClass()),
   );
 }

@@ -31,6 +31,14 @@
       "t0": "`chartBands(count)`, which returns the `xDomain` and the `groupPadding` of that layout, and `chartTicks(min, max, count)`, which returns Recharts' ticks. Unovis alone centers the first and the last bar on the edges of its range, so the outer half of each has no tooltip, and ends the y axis on the largest value"
     },
     {
+      "shadcn": "Recharts' layout of a cartesian chart: the `margin` of the chart, 30px under the plot for `<XAxis>` and 60px left of it for `<YAxis>`, with `tickLine={false} axisLine={false} tickMargin={8}` on both and `<CartesianGrid vertical={false} />`",
+      "t0": "`chartFrame(margin, axes)`, spread into the config of an `XYContainer`, and `chartXAxis(config)`, `chartYAxis(ticks, config)` and `chartGrid(ticks)`, which return a Unovis `Axis`. Unovis alone sizes the margins from the labels and widens them for a first or last label that hangs over the edge of the plot. `chartGrid` is the y axis with empty labels, since Unovis draws its grid lines from an axis"
+    },
+    {
+      "shadcn": "The `payload` Recharts fills in for `ChartTooltipContent` and `ChartLegendContent`",
+      "t0": "`chartPayload(keys, row)`: one item for each series key, colored `var(--color-<key>)`. Give the row for a tooltip and leave it out for a legend"
+    },
+    {
       "shadcn": "`formatter` and `labelFormatter` of `ChartTooltipContent`, which return a React node, and `labelClassName`",
       "t0": "The same inputs, returning a string, and `labelClass`"
     },
@@ -42,7 +50,9 @@
   "classDifferences": [
     {
       "part": "ChartContainer",
-      "shadcn": ["[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground"],
+      "shadcn": [
+        "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground"
+      ],
       "t0": [
         "text-muted-foreground",
         "[--vis-axis-tick-label-color:currentColor]",
@@ -57,7 +67,9 @@
     },
     {
       "part": "ChartContainer",
-      "shadcn": ["[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50"],
+      "shadcn": [
+        "[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50"
+      ],
       "t0": [
         "[--vis-axis-grid-color:color-mix(in_oklab,var(--border)_50%,transparent)]",
         "[--vis-axis-tick-color:var(--border)]"
@@ -70,24 +82,36 @@
         "[&_.recharts-curve.recharts-tooltip-cursor]:stroke-border",
         "[&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted"
       ],
-      "t0": ["[--vis-crosshair-line-stroke-color:var(--border)]"],
+      "t0": [
+        "[--vis-crosshair-line-stroke-color:var(--border)]"
+      ],
       "reason": "The operator chose Unovis in place of Recharts. Unovis' cursor is the line of its Crosshair for every chart on two axes, bars included, so there is no rectangle to fill."
     },
     {
       "part": "ChartContainer",
-      "shadcn": ["[&_.recharts-dot[stroke='#fff']]:stroke-transparent"],
-      "t0": ["[--vis-crosshair-circle-stroke-color:transparent]"],
+      "shadcn": [
+        "[&_.recharts-dot[stroke='#fff']]:stroke-transparent"
+      ],
+      "t0": [
+        "[--vis-crosshair-circle-stroke-color:transparent]"
+      ],
       "reason": "The operator chose Unovis in place of Recharts. The white stroke Unovis draws is on the circles of its Crosshair, colored by this variable."
     },
     {
       "part": "ChartContainer",
-      "shadcn": ["[&_.recharts-sector[stroke='#fff']]:stroke-transparent"],
-      "t0": ["[--vis-donut-segment-stroke-color:transparent]"],
+      "shadcn": [
+        "[&_.recharts-sector[stroke='#fff']]:stroke-transparent"
+      ],
+      "t0": [
+        "[--vis-donut-segment-stroke-color:transparent]"
+      ],
       "reason": "The operator chose Unovis in place of Recharts. A Unovis donut segment takes its stroke from this variable."
     },
     {
       "part": "ChartContainer",
-      "shadcn": ["[&_.recharts-radial-bar-background-sector]:fill-muted"],
+      "shadcn": [
+        "[&_.recharts-radial-bar-background-sector]:fill-muted"
+      ],
       "t0": [
         "[--vis-radial-bar-background-color:var(--muted)]",
         "[--vis-donut-background-color:var(--muted)]"
@@ -96,13 +120,19 @@
     },
     {
       "part": "ChartContainer",
-      "shadcn": ["[&_.recharts-reference-line_[stroke='#ccc']]:stroke-border"],
-      "t0": ["[--vis-plotline-color:var(--border)]"],
+      "shadcn": [
+        "[&_.recharts-reference-line_[stroke='#ccc']]:stroke-border"
+      ],
+      "t0": [
+        "[--vis-plotline-color:var(--border)]"
+      ],
       "reason": "The operator chose Unovis in place of Recharts. Unovis' reference line is its Plotline, colored by this variable."
     },
     {
       "part": "ChartContainer",
-      "shadcn": ["[&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border"],
+      "shadcn": [
+        "[&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border"
+      ],
       "t0": [],
       "reason": "Unovis 1.8.1 has no radar component, so there is no polar grid to color."
     },
@@ -131,25 +161,41 @@
     {
       "part": "ChartContainer",
       "shadcn": [],
-      "t0": ["[--vis-font-family:var(--font-sans)]", "[--vis-axis-tick-label-weight:400]"],
+      "t0": [
+        "[--vis-font-family:var(--font-sans)]",
+        "[--vis-axis-tick-label-weight:400]"
+      ],
       "reason": "Unovis sets Inter and a weight of 500 on its SVG text. Recharts' text inherits the font of the page."
     },
     {
       "part": "ChartContainer",
       "shadcn": [],
-      "t0": ["flex-col", "flex", "relative", "h-full", "min-h-0", "flex-1", "absolute", "inset-0"],
+      "t0": [
+        "flex-col",
+        "flex",
+        "relative",
+        "h-full",
+        "min-h-0",
+        "flex-1",
+        "absolute",
+        "inset-0"
+      ],
       "reason": "Recharts' ResponsiveContainer fills the container and places the legend itself. Here the drawing and `ChartLegendContent` are children of the container in a column. Unovis writes its own role on the element it draws in, so that element sits inside the one named for assistive technology. It is `absolute inset-0` there, so the drawing takes the container's size and never gives it one: Unovis draws 300px tall in an element with no height, which would stretch a container sized by `aspect-[1/0.35]` alone and keep one with `max-h-[180px]` from shrinking. ResponsiveContainer does the same with a wrapper of no size. `h-full` keeps the drawing at the container's height when a class sets the container to `block`, as shadcn's `md:block` does."
     },
     {
       "part": "ChartTooltipContent",
-      "shadcn": ["font-medium"],
+      "shadcn": [
+        "font-medium"
+      ],
       "t0": [],
       "reason": "shadcn writes the label element twice, once with `labelFormatter` and once without. t0 writes it once, with one class member for both."
     },
     {
       "part": "ChartLegendContent",
       "shadcn": [],
-      "t0": ["order-first"],
+      "t0": [
+        "order-first"
+      ],
       "reason": "Recharts' Legend places its content above the drawing for `verticalAlign=\"top\"`. Here the content follows the drawing in the container, so the class moves it first."
     }
   ],

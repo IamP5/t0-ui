@@ -24,8 +24,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'TableCaption text at 70% opacity',
     file: FILE,
-    find: "override('mt-4 text-sm text-muted-foreground', this.userClass())",
-    replace: "override('mt-4 text-sm text-muted-foreground/70', this.userClass())",
+    find: 'text-muted-foreground',
+    replace: 'text-muted-foreground/70',
     expect: 'NEW',
   },
   {
@@ -38,8 +38,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'TableHead names a text color that is not a theme token',
     file: FILE,
-    find: 'whitespace-nowrap text-foreground',
-    replace: 'whitespace-nowrap text-brand',
+    find: 'text-foreground',
+    replace: 'text-brand',
     expect: 'OUT OF STEP',
   },
 ];

@@ -12,29 +12,29 @@ export type BubbleAlign = 'start' | 'end';
 export class BubbleGroup {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('flex min-w-0 flex-col gap-2', this.userClass()));
+  protected readonly classes = computed(() => override('cn-bubble-group flex min-w-0 flex-col', this.userClass()));
 }
 
 // Each variant colors the BubbleContent from here, by its `data-slot`, as shadcn does.
 export const bubbleVariants = cva(
-  'group/bubble relative flex w-fit max-w-[80%] min-w-0 flex-col gap-1 group-data-[align=end]/message:self-end data-[align=end]:self-end data-[variant=ghost]:max-w-full',
+  'cn-bubble group/bubble relative flex w-fit min-w-0 flex-col',
   {
     variants: {
       variant: {
         default:
-          '*:data-[slot=bubble-content]:bg-primary *:data-[slot=bubble-content]:text-primary-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-primary/80',
+          'cn-bubble-variant-default',
         secondary:
-          '*:data-[slot=bubble-content]:bg-secondary *:data-[slot=bubble-content]:text-secondary-foreground [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]',
+          'cn-bubble-variant-secondary',
         muted:
-          '*:data-[slot=bubble-content]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)]',
+          'cn-bubble-variant-muted',
         tinted:
-          '*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)] *:data-[slot=bubble-content]:text-foreground dark:*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.3_calc(c*0.4)_h)] [&>[data-slot=bubble-content]:is(button,a):hover]:bg-[oklch(from_var(--primary)_0.88_calc(c*0.5)_h)] dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-[oklch(from_var(--primary)_0.35_calc(c*0.5)_h)]',
+          'cn-bubble-variant-tinted',
         outline:
-          '*:data-[slot=bubble-content]:border-border *:data-[slot=bubble-content]:bg-background [&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-input/30',
+          'cn-bubble-variant-outline',
         ghost:
-          'border-none *:data-[slot=bubble-content]:rounded-none *:data-[slot=bubble-content]:bg-transparent *:data-[slot=bubble-content]:p-0 [&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted [&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted/50',
+          'cn-bubble-variant-ghost',
         destructive:
-          '*:data-[slot=bubble-content]:bg-destructive/10 *:data-[slot=bubble-content]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] dark:*:data-[slot=bubble-content]:bg-destructive/20 [&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/20 dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/25',
+          'cn-bubble-variant-destructive',
       },
     },
     defaultVariants: { variant: 'default' },
@@ -76,7 +76,7 @@ export class BubbleContent {
   protected readonly classes = computed(() =>
     override(
       cn(
-        'w-fit max-w-full min-w-0 overflow-hidden rounded-xl border border-transparent px-3 py-2 text-sm leading-relaxed wrap-break-word group-data-[align=end]/bubble:self-end [button]:text-start [button,a]:transition-colors [button,a]:duration-motion-effects [button,a]:ease-motion-effects [button,a]:outline-none [button,a]:focus-visible:border-ring [button,a]:focus-visible:ring-3 [button,a]:focus-visible:ring-ring/50',
+        'cn-bubble-content w-fit max-w-full min-w-0 overflow-hidden wrap-break-word [button]:text-start [button,a]:transition-colors [button,a]:duration-motion-effects [button,a]:ease-motion-effects',
         'group-data-[variant=default]/bubble:data-[slot=button]:bg-primary group-data-[variant=default]/bubble:data-[slot=button]:text-primary-foreground group-data-[variant=default]/bubble:data-[slot=button]:hover:bg-primary/80',
         'group-data-[variant=secondary]/bubble:data-[slot=button]:bg-secondary group-data-[variant=secondary]/bubble:data-[slot=button]:text-secondary-foreground group-data-[variant=secondary]/bubble:data-[slot=button]:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]',
         'group-data-[variant=muted]/bubble:data-[slot=button]:bg-muted group-data-[variant=muted]/bubble:data-[slot=button]:hover:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)]',
@@ -91,11 +91,11 @@ export class BubbleContent {
 }
 
 export const bubbleReactionsVariants = cva(
-  'absolute z-10 flex w-fit shrink-0 items-center justify-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-sm ring-3 ring-card has-[button]:p-0',
+  'cn-bubble-reactions absolute z-10 flex w-fit items-center justify-center',
   {
     variants: {
-      side: { top: 'top-0 -translate-y-3/4', bottom: 'bottom-0 translate-y-3/4' },
-      align: { start: 'start-3', end: 'end-3' },
+      side: { top: 'cn-bubble-reactions-side-top', bottom: 'cn-bubble-reactions-side-bottom' },
+      align: { start: 'cn-bubble-reactions-align-start', end: 'cn-bubble-reactions-align-end' },
     },
     defaultVariants: { side: 'bottom', align: 'end' },
   },

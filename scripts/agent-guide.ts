@@ -3,6 +3,7 @@
 // list, the Popups and Forms name lists and the shadcn name table come from the source tree, so
 // they cannot drift from the code. What is true of one component only is written in
 // projects/registry/src/agent/components/<name>.md and lands in that component's section.
+import { UI_DIR } from '../verification/ui-dir';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +11,7 @@ import ts from 'typescript';
 
 import { componentTraits } from './conventions';
 
-const UI_DIR = 'projects/registry/src/ui';
+
 const PROSE_DIR = 'projects/registry/src/agent/components';
 
 export interface ComponentPart {
@@ -53,6 +54,11 @@ export interface GuideInput {
   readonly template: string;
   readonly url: string;
   readonly shadcnVersion: string;
+  /** The styles the registry serves, and the one an app gets from the plain init. Left out, the guide has no style to name. */
+  readonly styles?: readonly string[];
+  readonly defaultStyle?: string;
+  /** The first half of a style's name in components.json, such as `ui-sdk` in `ui-sdk-rhea`. */
+  readonly base?: string;
   readonly components: readonly GuideComponent[];
   readonly items: readonly GuideItem[];
   /** Left out, it is read from the repo this script is in. */
@@ -158,6 +164,7 @@ const GROUPS: readonly (readonly [type: string, heading: string])[] = [
   ['registry:example', 'Examples'],
   ['registry:block', 'Blocks'],
   ['registry:item', 'Setup and stylesheets'],
+  ['registry:style', 'Style'],
   ['registry:theme', 'Themes'],
 ];
 
@@ -183,6 +190,9 @@ export function renderAgentGuide(input: GuideInput): string {
   const values: Readonly<Record<string, string>> = {
     url: input.url,
     shadcn: input.shadcnVersion,
+    styles: (input.styles ?? []).map((style) => `\`${style}\``).join(', '),
+    style: input.defaultStyle ?? '',
+    base: input.base ?? '',
     components: input.components.map((c) => componentSection(c, extras.prose[c.name])).join('\n\n'),
     items: itemList(input.items),
     popups: nameList(extras.popups),

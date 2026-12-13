@@ -41,8 +41,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the icon EmptyMedia names a text color that is not a theme token',
     file: FILE,
-    find: 'bg-muted text-foreground [&_svg',
-    replace: 'bg-muted text-brand [&_svg',
+    find: 'text-foreground flex',
+    replace: 'text-brand flex',
     expect: 'OUT OF STEP',
   },
 ];

@@ -1,6 +1,7 @@
 import type { Mutation } from '../model';
+import { UI_DIR } from '../../ui-dir';
 
-const FILE = 'projects/registry/src/ui/dropdown-menu/dropdown-menu.ts';
+const FILE = `${UI_DIR}/dropdown-menu/dropdown-menu.ts`;
 
 export const mutations: readonly Mutation[] = [
   {

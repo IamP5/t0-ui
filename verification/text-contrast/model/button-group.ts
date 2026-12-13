@@ -17,22 +17,22 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'ButtonGroupText draws its inherited text in a faded muted color on the muted fill',
     file: FILE,
-    find: 'rounded-lg border bg-muted px-2.5 text-sm font-medium',
-    replace: 'rounded-lg border bg-muted px-2.5 text-sm font-medium text-muted-foreground/60',
+    find: 'font-medium',
+    replace: 'font-medium text-muted-foreground/60',
     expect: 'NEW',
   },
   {
     name: 'ButtonGroupText names a surface that is not a theme token',
     file: FILE,
-    find: 'rounded-lg border bg-muted px-2.5 text-sm font-medium',
-    replace: 'rounded-lg border bg-brand px-2.5 text-sm font-medium',
+    find: 'bg-muted',
+    replace: 'bg-brand',
     expect: 'OUT OF STEP',
   },
   {
     name: 'ButtonGroupSeparator names a line color that is not a theme token',
     file: FILE,
-    find: "'relative self-stretch bg-input ",
-    replace: "'relative self-stretch bg-brand ",
+    find: 'bg-input',
+    replace: 'bg-brand',
     expect: 'OUT OF STEP',
   },
 ];

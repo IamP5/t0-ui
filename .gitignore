@@ -61,3 +61,11 @@ Thumbs.db
 
 # Worktrees of agents working on the repo.
 /.claude/worktrees/
+
+# The components of each style, written from projects/registry/src/ui and
+# projects/registry/src/styles/style-<name>.css by `pnpm gen`. See scripts/style-trees.ts.
+/projects/registry/styles/
+
+# What the preview of the create page draws with: the components as they are authored and the
+# stylesheet of each style, written by `pnpm gen`. See scripts/create-preview.ts.
+/projects/docs/src/app/create/generated/

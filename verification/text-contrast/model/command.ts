@@ -32,8 +32,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'CommandShortcut text at 50% opacity',
     file: FILE,
-    find: "'ms-auto text-xs tracking-widest text-muted-foreground group-data-highlighted",
-    replace: "'ms-auto text-xs tracking-widest text-muted-foreground/50 group-data-highlighted",
+    find: 'text-muted-foreground group-data-selected/command-item:text-foreground',
+    replace: 'text-muted-foreground/50 group-data-selected/command-item:text-foreground',
     expect: 'NEW',
   },
   {
@@ -46,8 +46,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'CommandGroup names a text color that is not a theme token',
     file: FILE,
-    find: "'overflow-hidden p-1 text-foreground ",
-    replace: "'overflow-hidden p-1 text-brand ",
+    find: 'text-foreground **:[[cmdk-group-heading]]:text-muted-foreground',
+    replace: 'text-brand **:[[cmdk-group-heading]]:text-muted-foreground',
     expect: 'OUT OF STEP',
   },
 ];

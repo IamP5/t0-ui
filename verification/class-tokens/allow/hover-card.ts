@@ -1,6 +1,7 @@
 import type { Mutation } from '../model';
+import { UI_DIR } from '../../ui-dir';
 
-const FILE = 'projects/registry/src/ui/hover-card/hover-card.ts';
+const FILE = `${UI_DIR}/hover-card/hover-card.ts`;
 
 export const mutations: readonly Mutation[] = [
   {

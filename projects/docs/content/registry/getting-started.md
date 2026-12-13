@@ -257,10 +257,10 @@ npx shadcn@4.24.1 add http://localhost:4200/r/button.json
 You can also test your registry with a namespace. From a project with a `components.json` file, add your registry URL template to the project. The [`init` item](/docs/installation/angular) already writes this entry.
 
 ```bash
-npx shadcn@4.24.1 registry add @t0=http://localhost:4200/r/{name}.json
+npx shadcn@4.24.1 registry add @t0=http://localhost:4200/r/styles/{style}/{name}.json
 ```
 
-The `{name}` placeholder must resolve to an item JSON file. For example, `@t0/button` resolves to `http://localhost:4200/r/button.json`. The catalog is still served separately at `http://localhost:4200/r/registry.json`.
+The `{name}` placeholder must resolve to an item JSON file. For example, `@t0/button` resolves to `http://localhost:4200/r/styles/ui-sdk-rhea/button.json`. The catalog is still served separately at `http://localhost:4200/r/registry.json`.
 
 #### List items
 
@@ -311,14 +311,14 @@ pnpm build
 
 ### Share namespace setup instructions
 
-If you want users to install items with a namespace like `@t0/button`, tell them to add your registry URL template to their project. The `{name}` placeholder is replaced by the item name when the CLI resolves the registry item.
+If you want users to install items with a namespace like `@t0/button`, tell them to add your registry URL template to their project. The CLI replaces `{name}` with the item name and `{style}` with the style of `components.json`.
 
-The template must resolve to item JSON files. For example, `@t0/button` resolves to `<registry-url>/r/button.json`. The registry catalog is still served separately at `<registry-url>/r/registry.json`.
+The template must resolve to item JSON files. For example, `@t0/button` resolves to `<registry-url>/r/styles/ui-sdk-rhea/button.json`. The registry catalog is still served separately at `<registry-url>/r/registry.json`.
 
 They can add the namespace with the CLI.
 
 ```bash
-npx shadcn@4.24.1 registry add @t0=<registry-url>/r/{name}.json
+npx shadcn@4.24.1 registry add @t0=<registry-url>/r/styles/{style}/{name}.json
 ```
 
 Or they can add it manually under the `registries` field in their `components.json` file.
@@ -326,7 +326,7 @@ Or they can add it manually under the `registries` field in their `components.js
 ```json title="components.json" showLineNumbers
 {
   "registries": {
-    "@t0": "<registry-url>/r/{name}.json"
+    "@t0": "<registry-url>/r/styles/{style}/{name}.json"
   }
 }
 ```

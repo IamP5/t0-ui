@@ -71,32 +71,25 @@ A region that is really a row taller measures 1px or more apart, so step 2 does 
 
 A claim or a `viewportImage` without `viewports` applies at every viewport. Give `viewports` when the difference shows at some widths only, so the other shots stay judged in full. Both color schemes of a listed width are covered.
 
-Every check is printed, also one that claims less. A region claimed in part prints what it still claims, and a viewport image that is not claimed says so:
+Every check is printed, also one that claims less. A region claimed in part prints what it still claims, and a viewport image that is not claimed prints `shot not claimed`:
 
 ```
-PASS        docs-component-bubble 1440-light  shot not claimed, header, footer, sidebar, title-block, toc, prose[x,y,width], preview[x,y,width], code-chrome[x,width,height,pixels]
+PASS        docs-component-chart 390-light  shot 0.132%, header, footer, sidebar, title-block, toc, prose[x,y,width], preview, code-chrome
 ```
 
-A claim scoped to viewports prints that way only at its viewports. The chart page prints `preview[x,y,width,height]` at `390-light` and plain `preview` at both 1440 shots.
+A claim scoped to viewports prints that way only at its viewports. No route has one today.
 
 The claims that are less than full:
 
 | Routes | Region | Claimed | Why |
 | --- | --- | --- | --- |
 | every docs route | `prose` | x, y, width | Angular wording, examples and API tables change the article's length and text. |
-| `home` | `cards` | x, width | Upstream draws the landing cards in the rhea style. The `landing-cards` mask takes them out of the viewport image. A spec of the landing page owns the card count and order, because a capture holds neither. |
-| `home`, `blocks`, `charts-area`, `examples-dashboard` | `footer` | x, width, height, pixels | The footer's y is the length of a body that is not ported. |
-| `docs-component-attachment`, `-bubble`, `-code-block`, `-drawer`, `-marker`, `-message`, `-message-scroller`, `-trace` | `preview` | x, y, width | Upstream draws these eight demos in rhea, and bubble and message in theme-blue as well. |
-| the same eight | `code-chrome` | x, width, height, pixels | The strip's y is the height of the demo frame above it, which these pages do not claim. The operator took it out of the claim on 2026-12-08. |
-| the same eight, `blocks`, `charts-area`, `examples-dashboard`, `create` | viewport image | not claimed | The demo or the body that is not ported is in the first viewport at every shot. |
-| `docs-component-sidebar` | viewport image | not claimed at 390 | Below `md` upstream shows a cropped picture of its desktop demo, and the local page draws the working demo. Every region is judged at 390, and the image is claimed at 1440. The operator accepted this on 2026-12-08. |
-| `docs-component-chart` | `preview` | x, y, width, height at 390 | Upstream's lead demo uses the new-york-v4 card, whose title is larger and semibold, and the local demo uses the registry card. The pixels are claimed at 1440. The operator accepted this on 2026-12-08. |
 
 `docs-component-direction` does not list `code-chrome`. Upstream's page has install tabs for a `direction` item, and the local registry has no such item, so the local page has no tabbed code block.
 
 A region can also list `upstreamOnlyRows`: rows upstream draws that the local page does not have. Each names a mask and a `top`, and the row is the rect that mask recorded in the baseline `top` px below the region's top. Before the region's pixels are compared, the upstream image loses the rows from that rect's top to the top of the mask's next rect, so the rows below line up, and the local image loses as many rows at its bottom. A shot whose baseline has no rect there is compared whole. The box and rule 1 are judged as before. The one such row is the AI Elements row of the sidebar's Sections group, which the operator took out of the claim on 2026-12-08. The tests are in `verification/parity/upstream-only-rows.test.ts`.
 
-`create` claims its header and that the footer is hidden, as upstream hides it. A page with no route here, such as `/typeset`, `/view/<name>` or `/preview/ui-sdk/preview`, has no baseline and no parity claim.
+`create` claims its first screen, its header and that the footer is hidden, as upstream hides it. A page with no route here, such as `/typeset`, `/view/<name>` or `/preview/ui-sdk/preview`, has no baseline and no parity claim.
 
 routes.json does not load when it would judge less than it says. A claim must name a region of its route, give a `why`, change `rect` or `pixels`, and leave at least one rect field or the pixels claimed. To drop a region, take it out of the route's `regions`. A `viewports` list must name widths the route has shots at, must not be empty, and must not name every width of the route, which is what leaving the field out means. A field name the harness does not know is an error, on a route, on a claim and on `viewportImage`, so a misspelled field cannot fall back to a default. The tests are in `verification/parity/claims.test.ts`, and `pnpm test:packages` runs them.
 
@@ -131,7 +124,7 @@ A mask is a selector for a part of the page that differs on purpose, such as cod
 
 **Only the orchestrator adds or changes a mask, a region, a claim, a selector or a threshold in routes.json, and it logs each one in `decisions.tsv`.** If your page cannot pass without a new mask or a smaller claim, do not add it. Report the route, the shot, the element and why it must differ.
 
-A mask added after the baseline was sealed covers only the box the element has locally, because the upstream boxes were recorded at capture time. To claim less of a region, prefer a `claims` entry, which needs no box. `landing-cards` is the one mask added after the seal.
+A mask added after the baseline was sealed covers only the box the element has locally, because the upstream boxes were recorded at capture time. To claim less of a region, prefer a `claims` entry, which needs no box. No mask is in that state today.
 
 ## The baseline is never edited
 

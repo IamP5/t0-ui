@@ -13,6 +13,15 @@ The app needs Angular 21 or 22 and Tailwind CSS 4.
 
 The second step replaces `src/styles.css`. Move any styles you need to keep into another file first. The step also writes `components.json`, `src/styles/motion.css`, `src/styles/typeset.css`, and `src/app/lib/utils.ts`.
 
+## Styles
+
+A style is the look of the components: their spacing, radius, borders and shadows. t0 has the styles of shadcn/ui: {{styles}}. The default is `{{style}}`. A style does not change the colors or the font. Those come from the theme.
+
+- Each style is a full registry at `{{url}}/r/styles/{{base}}-<style>/`. `{{url}}/r/` serves the `{{style}}` style.
+- `style` in `components.json` names the style of the app, such as `{{base}}-{{style}}`. `@t0/<name>` is the item of that style.
+- To set up an app in another style, run step 2 with `{{url}}/r/styles/{{base}}-<style>/init.json`.
+- To change the style of an app later, change `style` in `components.json`, then add each component again with `--overwrite`. That replaces the copied files, so save any edit you made to them first.
+
 ## Add a component
 
 Run `npx shadcn@{{shadcn}} add @t0/<name>`. The CLI writes `src/app/components/ui/<name>/<name>.ts` and installs the npm packages and the other items that the file imports.

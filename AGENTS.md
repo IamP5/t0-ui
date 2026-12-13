@@ -7,14 +7,14 @@ An Angular design system in the shadcn style, built on ui-sdk (`@ui-sdk/angular`
 | `pnpm build` | Build the docs app |
 | `pnpm test` | Run every test: `test:packages`, `test:registry`, `test:docs` |
 | `pnpm tokens` | Regenerate `projects/registry/src/styles/*.css` |
-| `pnpm registry:build` | Build the registry |
-| `pnpm registry:dry <name>` | Build one registry item in memory and write nothing |
-| `pnpm registry:check` | Install the registry into a new Angular app as a user does, and build the app. It builds and serves the registry itself, or installs from a deployed one with `--url <address>`. Needs the network |
+| `pnpm registry:build` | Build the registry: one per style in `r/styles/ui-sdk-<style>/`, and the default style, rhea, in `r/` |
+| `pnpm registry:dry <name>` | Build one registry item in memory, in every style, and write nothing |
+| `pnpm registry:check` | Install the registry into a new Angular app as a user does, and build the app. It builds and serves the registry itself, or installs from a deployed one with `--url <address>`. It sets the app up from `r/init.json`, or from the folder of a style with `--style <name>`, then changes the app to a second style and builds again. Needs the network |
 | `pnpm typecheck` | Type-check without emitting. Never run `tsc -b` |
 | `pnpm gen` | Write the generated files a build needs. `start`, `build`, `test:docs` and `typecheck` run it first |
-| `pnpm verify <name>` | Run every rule of one registry component. Add `--prove` to check that each rule kind catches a break |
+| `pnpm verify <name>` | Run every rule of one registry component. The rules that read utilities, K1 and K2, run in each of the eight styles. Add `--prove` to check that each rule kind catches a break, in each style it runs in |
 | `pnpm verify --paths <globs>` | Run the class-token rule and the specs under those paths, for code outside `src/ui` |
-| `pnpm verify` | Verify everything. A shadcn name with no folder yet does not fail it. Add `--expect-all` to exit 1 until every name of the shadcn map is ported |
+| `pnpm verify` | Verify everything, K1 and K2 in every style. A shadcn name with no folder yet does not fail it. Add `--expect-all` to exit 1 until every name of the shadcn map is ported |
 | `pnpm parity <route>` | Compare a docs route with its ui.shadcn.com baseline. `--all` runs every route, and `--no-build` serves `dist/docs/browser` as it is. The baseline is sealed: `pnpm parity:baseline --check` checks it, and `--add <route>` adds a route |
 
 The verify-component skill explains the rule kinds and how to write one.
@@ -29,7 +29,49 @@ Before you use ui-sdk, follow the ui-sdk skill in `.agents/skills/ui-sdk/SKILL.m
 
 ## Generators
 
-`pnpm gen` runs every `scripts/gen-<name>.ts` in name order and passes its own arguments on. A new generator needs no edit to `package.json`. A generator writes only files that git ignores and reads nothing outside the repo. One that cannot keep to that is run by hand and is listed in `MANUAL` in `scripts/gen.ts`. Three of them read a clone of shadcn-ui/ui and write a file that is checked in: `scripts/gen-shadcn-map.ts` writes `projects/registry/shadcn-map.json`, `scripts/gen-shadcn-classes.ts` writes `projects/registry/shadcn-classes.json`, the class tokens that K6 compares each part with, and `scripts/gen-icon-map.ts` writes `projects/registry/icon-map.json`.
+`pnpm gen` runs every `scripts/gen-<name>.ts` in name order and passes its own arguments on. A new generator needs no edit to `package.json`. A generator writes only files that git ignores and reads nothing outside the repo. One that cannot keep to that is run by hand and is listed in `MANUAL` in `scripts/gen.ts`. Four of them read a clone of shadcn-ui/ui and write files that are checked in: `scripts/gen-shadcn-map.ts` writes `projects/registry/shadcn-map.json`, `scripts/gen-shadcn-classes.ts` writes `projects/registry/shadcn-classes.json`, the class tokens that K6 compares each part with, `scripts/gen-icon-map.ts` writes `projects/registry/icon-map.json`, and `scripts/gen-styles.ts` writes the style files of the next section.
+
+## Styles
+
+A component under `projects/registry/src/ui/` names its look as shadcn's source does, with `cn-*` names, and writes its layout and behaviour as utilities. `projects/registry/src/styles/style-<name>.css` holds what each name draws in each of shadcn's eight styles: vega, nova, maia, lyra, mira, luma, sera and rhea.
+
+- `scripts/gen-styles.ts --clone <path to apps/v4>` writes the eight files and `projects/registry/style-report.json` from shadcn's files, the house table of `verification/class-fidelity/house.ts` and `projects/registry/style-patches.json`. It is in `MANUAL`. To change what a name draws, add a patch with its reason and run it. Do not edit a style file.
+- A patch has a `kind`, which `scripts/style-patches.ts` describes. A structural patch says how a ui-sdk part differs from the part shadcn styles, and it is a rewrite that holds in every style: `variant` renames, takes off or drops a variant, `selector` rewrites text inside one, `utility` replaces every utility a pattern matches, and `tokens` replaces exact tokens that every style has. A `look` patch changes what the styles it names draw and applies to no other style. It is a contrast fix that K1 measured in each style it names, and its `why` holds the ratio. An entry of `to` in a `utility` patch may end in `$&`, which stands for the utility that matched, so a patch can write a utility again under another variant.
+- The generator exits 1 when a patch that is for a style does not apply in it, and when a structural patch changes no style. For each style the report lists under `unchanged` the structural patches that found nothing to rewrite, under `lookNotApplied` the look patches of other styles, with `sameTokens` true where the style has the tokens the fix was measured on, and under `noRule` each name the style has no rule for, with the reason.
+- `pnpm gen` runs `scripts/gen-style-trees.ts`, which writes one tree per style under `projects/registry/styles/ui-sdk-<style>/ui/`, with each name replaced by the style's tokens as `scripts/style-transform.ts` says. Git ignores the trees. The nova tree holds the specs and the `meta.json` files too. The other seven hold the component files only.
+- The docs app, the blocks, the examples, the registry tests and the specs of `pnpm verify` read the nova tree. K1, K2 and the conflict search of `scripts/class-override.ts` read the tree of each style in turn. K6, the conventions and the codemods read `src/ui`. `verification/ui-dir.ts` names the folders. The next section says what each rule covers in a style.
+- `pnpm registry:build` reads `src/ui` and the style files, not the trees. It writes a full registry per style to `projects/docs/public/r/styles/ui-sdk-<style>/`, as shadcn serves `r/styles/<base>-<style>/`, and the rhea one, shadcn's default, to `r/` as well. An item names a file by its path under `src/`, and ships the component in the style of its folder, formatted with Prettier. It names its dependencies inside its own folder. `components.json` of an app holds `"style": "ui-sdk-<style>"`, and its `@t0` namespace is `<url>/r/styles/{style}/{name}.json`. `scripts/registry-styles.test.ts` holds all of this, and that `r/` equals the rhea folder.
+- Two names stay in every tree and in what a style ships, as classes: `cn-menu-target` and `cn-menu-translucent`, the hooks of the menu color, on the content of a dropdown menu, a context menu, a menubar, a select and a combobox (`KEPT` in `scripts/style-transform.ts`). shadcn's CLI rewrites them in JSX, which an Angular part has none of. The theme stylesheet says what they draw: `themeToCss` of `packages/theme/src/theme/compile.ts` gives an inverted menu the dark tokens under `.cn-menu-target` and writes the rule of `.cn-menu-translucent` for a translucent one, and nothing for the default. `scripts/menu-color.test.ts` holds that rule equal to the rule of every style file.
+- `pnpm verify`, `pnpm test`, `pnpm build` and `pnpm typecheck` bring the trees in step first. `pnpm start` does so once, when it starts: after an edit under `src/ui`, run `pnpm gen` for the dev server to see it.
+- `scripts/style-invariant.test.ts` fails when a part of the nova tree has other class tokens than the part had before the style files. A change of nova that is meant, such as a port of what shadcn changed, is recorded with `pnpm exec tsx scripts/style-invariant.ts --port "<folder> <part>" "<why>"`, which moves that one part of the fixture and keeps the reason under `ported`. `scripts/style-trees.test.ts` type-checks the eight trees. `scripts/gen-styles.test.ts` fails when a structural patch is not applied in a style, and when a style writes a state ui-sdk never sets or a literal timing that nova does not write under the same name.
+
+## Verification in every style
+
+A user installs one of eight styles, and rhea by default, so a rule that reads utilities runs on the tree of every style. The styles are listed in the order of shadcn's style picker everywhere: vega, nova, maia, lyra, mira, luma, sera, rhea.
+
+| Rule | In which styles | Why |
+| --- | --- | --- |
+| K1 text contrast | All eight, each against `verification/text-contrast/findings/<style>/` | A color is a utility of the style |
+| K2 class tokens | All eight. The demos, the labs and `lib` are read once, with nova | A token is a utility of the style |
+| Conflicts of `scripts/class-override.ts` | All eight, in `scripts/class-override.test.ts` | A conflict is between utilities |
+| Merge order of `scripts/class-override.ts` | nova | It compares with shadcn's built class lists, and `shadcn-classes.json` holds the rules they are built from for nova alone. What it checks is the order in which the source merges, which is one for every style |
+| K3, K4 and the other specs, the demo render, K5 | nova | A tree differs from the source only in a string that holds a `cn-*` name, which `scripts/style-trees.test.ts` pins, so behaviour is one for every style. The class tokens a spec expects are nova's |
+| K6, the conventions, part coverage, the registry dry build | The source | They read how a component is written. The dry build builds every style |
+
+- `check.ts --style <style>` of K1 and K2 and `scripts/class-override.ts --style <style>` run one style, and `--style all` runs every style and exits with the worst. `pnpm verify` and `pnpm verify <name>` pass `--style all`. No flag means nova.
+- On the maintainer's Mac under load, K1 took 6 s for nova and 12 to 16 s for all eight, K2 took 2 s and 8 s, and the conflict search 3 s and 14 to 25 s. A style adds little because the palettes, the stylesheet and the models are loaded once. So there is no faster subset to choose.
+- The models and the mutations of K1 and the mutations of `verification/class-tokens/allow/` are text of the nova tree. `--prove` applies them in nova. In every style it also breaks the style file: K1 draws a text color of a rule at 20% opacity and writes the files again in memory, and K2 breaks each token of the tree in turn.
+- A pair below 4.5:1 that nova fixed with a look patch is fixed in every style that draws the same tokens: add the style to `styles` of the patch. A pair that fails in other styles alone gets its own look patch with the measured ratio in `why`. A style may record a finding only when nova records the same part, text color and surface, which is a defect the project keeps on purpose. `verification/text-contrast/styles.test.ts` fails otherwise. Record with `check.ts --record --style <style>`.
+
+## The preview of the create page
+
+`/create` draws the chosen style as ui.shadcn.com does: the components as they are written, with their `cn-*` names, under the stylesheet of the style. `scripts/gen-create-preview.ts`, which `pnpm gen` runs, writes both into `projects/docs/src/app/create/generated`, which git ignores: a copy of `ui`, `blocks`, `examples` and `components` of `projects/registry/src`, and `styles/style-<name>.css`, each style file compiled into `@layer base`. `create/preview-style.ts` loads the stylesheet of the chosen style as text through `lazy()` and puts `style-<name>` on the preview, so none of it is in the initial script or in `content.css`.
+
+- A file of the create page that draws inside the preview imports a component from `./generated/ui/...`. `@/components/ui/...` is the nova tree, which the rest of the docs app draws.
+- The menu color of a preset is drawn as ui.shadcn.com's preview draws it. The compiled stylesheets hold the rule of `cn-menu-translucent` only inside an element with `data-menu-color` of a translucent menu (`TRANSLUCENT_GATE` in `scripts/create-preview.ts`), which the preview surface carries, so a menu of any other page is solid. `create/menu-color.ts` puts `dark` on every `cn-menu-target` of the preview while the menu is inverted, and gives it the preset's dark tokens.
+- A breakpoint that a style file uses must be in `FRAMED` of `scripts/create-preview.ts`. It says at which window widths the preview is that wide, because ui.shadcn.com draws the preview in a frame.
+- ui.shadcn.com draws the demos of eight component pages (`::preview ... style="rhea"`) and the card grid of the home page in rhea, in the page. Those draw from the same tree: the script copies each such demo of `projects/docs/src/app/examples` into `generated/docs-examples`, with its imports pointed into the tree, the landing cards import `generated/ui/...`, and `pages/style-rhea.ts` loads `generated/styles/page/style-rhea.css`, rhea compiled with the breakpoints of the window, through `styleLayer()`. The preview keeps the names of a part, so where a part writes two names, as `FieldLabel` writes `cn-label` and `cn-field-label`, the later rule of the style file decides, as in ui.shadcn.com's preview. A page of ui.shadcn.com draws built files, where the later name won, so the stylesheet for a page writes the rules of `MERGED` in `scripts/create-preview.ts` again after the style file.
+- The default preset is upstream's: the rhea style in Inter. The docs site itself stays in Geist, which `projects/docs/src/site-tokens.css` sets, and the create page fetches Inter in `create/preview-fonts.css`.
 
 ## Worktrees
 
@@ -62,7 +104,7 @@ Only the orchestrator of a port edits `package.json`, `pnpm-lock.yaml`, `tsconfi
 
 | Alias | Folder |
 | --- | --- |
-| `@/components/ui/*` | `projects/registry/src/ui/*` |
+| `@/components/ui/*` | `projects/registry/styles/ui-sdk-nova/ui/*`, written from `projects/registry/src/ui/*` |
 | `@/components/example` | `projects/registry/src/components/example.ts` |
 | `@/blocks/*` | `projects/registry/src/blocks/*` |
 | `@/examples/*` | `projects/registry/src/examples/*` |

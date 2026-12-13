@@ -34,14 +34,15 @@ const imports = [Carousel, CarouselItem, CarouselNext, CarouselPrevious, Carouse
 
 const structureAxes = {
   orientation: [undefined, 'horizontal', 'vertical'],
+  align: [undefined, 'start', 'center', 'end'],
   userClass: [undefined, 'max-w-xs'],
   viewportClass: [undefined, 'rounded-md'],
   contentClass: [undefined, 'gap-2'],
   itemClass: [undefined, 'basis-1/3'],
 } as const;
 type Structure = Combination<typeof structureAxes>;
-const structureTemplate = ({ orientation, userClass, viewportClass, contentClass, itemClass }: Structure) => `
-  <div t0Carousel aria-label="Featured" ${attrs({ orientation, class: userClass })}>
+const structureTemplate = ({ orientation, align, userClass, viewportClass, contentClass, itemClass }: Structure) => `
+  <div t0Carousel aria-label="Featured" ${attrs({ orientation, align, class: userClass })}>
     <div t0CarouselViewport ${attrs({ class: viewportClass, contentClass })}>
       <div t0CarouselItem ${attrs({ class: itemClass })}>One</div>
       <div t0CarouselItem ${attrs({ class: itemClass })}>Two</div>
@@ -49,7 +50,15 @@ const structureTemplate = ({ orientation, userClass, viewportClass, contentClass
     </div>
   </div>`;
 const present = (...classes: (string | undefined)[]) => classes.filter((name) => name !== undefined);
-const structureParts = ({ orientation = 'horizontal', userClass, viewportClass, contentClass, itemClass }: Structure): PartContract[] => [
+// The gutter goes on the side away from the edge a slide snaps to, as shadcn's table has it: [row, slide].
+const GUTTERS = {
+  horizontal: { start: ['-me-4', 'pe-4'], center: ['-mx-2', 'px-2'], end: ['-ms-4', 'ps-4'] },
+  vertical: { start: ['-mb-4', 'pb-4'], center: ['-my-2', 'py-2'], end: ['-mt-4', 'pt-4'] },
+} as const;
+const ALL_GUTTERS = Object.values(GUTTERS).flatMap((byAlign) => Object.values(byAlign).flat());
+const structureParts = ({ orientation = 'horizontal', align = 'start', userClass, viewportClass, contentClass, itemClass }: Structure): PartContract[] => {
+  const [rowGutter, slideGutter] = GUTTERS[orientation][align];
+  return [
   {
     part: 'Carousel',
     selector: '[data-slot="carousel"]',
@@ -72,21 +81,15 @@ const structureParts = ({ orientation = 'horizontal', userClass, viewportClass, 
     slot: 'carousel-viewport',
     attributes: { 'data-orientation': orientation, tabindex: '0' },
     classes: present('overflow-hidden', 'outline-none', viewportClass),
-    absent: present(contentClass),
+    absent: [...present(contentClass), ...ALL_GUTTERS],
   },
   {
     part: 'CarouselViewport row',
     selector: '[data-slot="carousel-viewport"] > [data-slot="carousel-content"]',
     slot: 'carousel-content',
     attributes: { 'data-orientation': orientation, 'aria-live': 'polite' },
-    classes: present(
-      'flex',
-      'group-data-[orientation=horizontal]/carousel:-ms-4',
-      'group-data-[orientation=vertical]/carousel:-mt-4',
-      'group-data-[orientation=vertical]/carousel:flex-col',
-      contentClass,
-    ),
-    absent: present(viewportClass),
+    classes: present('flex', rowGutter, orientation === 'vertical' ? 'flex-col' : undefined, contentClass),
+    absent: [...present(viewportClass, orientation === 'vertical' ? undefined : 'flex-col'), ...ALL_GUTTERS.filter((token) => token !== rowGutter)],
   },
   { part: 'CarouselItem', selector: '[data-slot="carousel-content"] > [data-slot="carousel-item"]', count: 3 },
   {
@@ -101,12 +104,12 @@ const structureParts = ({ orientation = 'horizontal', userClass, viewportClass, 
       'shrink-0',
       'grow-0',
       itemClass ?? 'basis-full',
-      'group-data-[orientation=horizontal]/carousel:ps-4',
-      'group-data-[orientation=vertical]/carousel:pt-4',
+      slideGutter,
     ),
-    absent: itemClass ? ['basis-full'] : [],
+    absent: [...(itemClass ? ['basis-full'] : []), ...ALL_GUTTERS.filter((token) => token !== slideGutter)],
   },
-];
+  ];
+};
 
 const VARIANTS = [undefined, ...allOf<ButtonVariant>()(['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'])] as const;
 const SIZES = [undefined, ...allOf<ButtonSize>()(['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg'])] as const;
@@ -192,6 +195,18 @@ describe('Carousel rules: K3', { timeout: scaled(120_000) }, () => {
       parts: structureParts,
     });
     catches(task, result, /CarouselViewport row \[.*contentClass=gap-2, .*lacks the class gap-2/);
+  });
+
+  it('catches a broken input: a Carousel that does not forward `align`, so the gutter ignores it', async ({ task }) => {
+    const Broken = forkPart(Carousel, withoutInput(CarouselPrimitive, 'align'));
+    const result = await checkVariants({
+      component: 'carousel',
+      axes: structureAxes,
+      imports: swap(imports, Carousel, Broken),
+      template: structureTemplate,
+      parts: structureParts,
+    });
+    catches(task, result, /CarouselViewport row \[.*align=center, .*lacks the class -mx-2/);
   });
 
   it('catches a broken variant: a CarouselPrevious that does not write its variant to the host', async ({ task }) => {

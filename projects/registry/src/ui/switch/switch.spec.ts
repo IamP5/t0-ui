@@ -103,8 +103,9 @@ describe('Switch', () => {
     const control = screen.getByRole('switch', { name: 'Small' });
     expect(control).toHaveAttribute('data-size', 'sm');
     expect(control).toHaveClass('bg-red-500', 'w-10');
-    expect(control).toHaveClass('h-3.5');
-    expect(control).not.toHaveClass('w-6');
+    // The style writes the lengths of a size behind `data-[size=…]:`, and a width passed with `class` replaces them.
+    expect(control).toHaveClass('data-[size=sm]:h-[14px]');
+    expect(control).not.toHaveClass('data-[size=sm]:w-[24px]');
   });
 
   describe('with Signal Forms', () => {

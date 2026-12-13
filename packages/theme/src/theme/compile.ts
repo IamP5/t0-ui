@@ -7,6 +7,9 @@ import {
   RADIUS_VALUES,
   SHADOW_PARAMS,
   TRACKING_VALUES,
+  isInvertedMenu,
+  isTranslucentMenu,
+  type MenuColor,
   type ShadowParams,
   type ThemePreset,
 } from './preset';
@@ -81,6 +84,8 @@ export interface CompiledTheme {
   readonly dark: Readonly<Record<ColorToken, string>>;
   /** Full variable names. Empty for the default level, which `motion.css` already sets. */
   readonly motion: Readonly<Partial<Record<MotionVar, string>>>;
+  /** What `themeToCss` writes for the two menu classes. Nothing for `default`. */
+  readonly menuColor: MenuColor;
 }
 
 /** Raw CSS values that win over the preset. Not part of the preset code. */
@@ -90,28 +95,36 @@ export interface ThemeOverrides {
   readonly dark?: Partial<Record<ColorToken, string>>;
 }
 
-/** Palette text colors are raised to WCAG contrast. Override values are used as given. */
+export const CHART_TOKENS = ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5'] as const satisfies readonly ColorToken[];
+
+/**
+ * Palette text colors are raised to WCAG contrast. Override values are used as given.
+ *
+ * The chart color and the menu accent are shadcn's `buildRegistryTheme` of
+ * apps/v4/registry/config.ts: the five chart tokens are those of the chart color, and a bold menu
+ * accent makes `accent` the primary and `accent-foreground` its text, in light and dark.
+ */
 export function compileTheme(preset: ThemePreset, overrides: ThemeOverrides = {}): CompiledTheme {
   const base = PALETTES[preset.baseColor];
   const accent = preset.accent === 'base' ? { light: {}, dark: {} } : PALETTES[preset.accent];
-  const light = defined(overrides.light);
-  const dark = defined(overrides.dark);
+  const chart = PALETTES[preset.chartColor === 'base' ? preset.baseColor : preset.chartColor];
+  const mode = (name: 'light' | 'dark'): Record<ColorToken, string> => {
+    const given = defined(overrides[name] as Partial<Record<ColorToken, string>> | undefined);
+    const charts = Object.fromEntries(CHART_TOKENS.map((token) => [token, chart[name][token]]));
+    const colors = guardContrast(
+      { ...base[name], ...accent[name], ...charts, ...given } as Record<ColorToken, string>,
+      name,
+      new Set(Object.keys(given) as ColorToken[]),
+    );
+    if (preset.menuAccent !== 'bold') return colors;
+    return { ...colors, accent: given.accent ?? colors.primary, 'accent-foreground': given['accent-foreground'] ?? colors['primary-foreground'] };
+  };
   return {
     theme: { ...themeVars(preset), ...defined(overrides.theme) },
-    light: {
-      ...guardContrast(
-        { ...base.light, ...accent.light, ...light } as Record<ColorToken, string>,
-        'light',
-        new Set(Object.keys(light) as ColorToken[]),
-      ),
-      radius: light.radius ?? RADIUS_VALUES[preset.radius],
-    },
-    dark: guardContrast(
-      { ...base.dark, ...accent.dark, ...dark } as Record<ColorToken, string>,
-      'dark',
-      new Set(Object.keys(dark) as ColorToken[]),
-    ),
+    light: { ...mode('light'), radius: overrides.light?.radius ?? RADIUS_VALUES[preset.radius] },
+    dark: mode('dark'),
     motion: preset.motion === 'default' ? {} : motionLevelVars(preset.motion),
+    menuColor: preset.menuColor,
   };
 }
 
@@ -190,23 +203,71 @@ const RADIUS_SCALE = [
   ['4xl', 2.6],
 ] as const;
 
-/** Renders a full Tailwind v4 stylesheet: tokens, dark variant, `@theme inline` mapping, base layer. */
+/**
+ * The two classes a menu part carries for the menu color: the content of a dropdown menu, a
+ * context menu, a menubar, a select and a combobox, and the sub content of the first three.
+ * shadcn's parts carry them too, and its CLI rewrites them when it adds a part to a project,
+ * `transformMenu` of @shadcn/registry: `cn-menu-target` becomes `dark` for an inverted menu, and
+ * `cn-menu-translucent` becomes the classes of MENU_TRANSLUCENT_TOKENS for a translucent one. It
+ * finds them in the `className` of a JSX element, which an Angular part does not have, so here
+ * the classes stay on the part and `themeToCss` writes what they mean.
+ */
+export const MENU_TARGET_CLASS = 'cn-menu-target';
+export const MENU_TRANSLUCENT_CLASS = 'cn-menu-translucent';
+
+/**
+ * What a translucent menu draws: the rule of `cn-menu-translucent` in every style file of
+ * projects/registry/src/styles, which is the constant of shadcn's `transformMenu` with
+ * `transition-none!` for its `animate-none!` (see projects/registry/style-patches.json).
+ * scripts/menu-color.test.ts holds it equal to the rule of each style.
+ */
+export const MENU_TRANSLUCENT_TOKENS = [
+  'transition-none!',
+  'relative',
+  'bg-popover/70',
+  'before:pointer-events-none',
+  'before:absolute',
+  'before:inset-0',
+  'before:-z-1',
+  'before:rounded-[inherit]',
+  'before:backdrop-blur-2xl',
+  'before:backdrop-saturate-150',
+  '**:data-[slot$=-item]:focus:bg-foreground/10',
+  '**:data-[slot$=-item]:data-highlighted:bg-foreground/10',
+  '**:data-[slot$=-separator]:bg-foreground/5',
+  '**:data-[slot$=-trigger]:focus:bg-foreground/10',
+  '**:data-[slot$=-trigger]:aria-expanded:bg-foreground/10!',
+  '**:data-[variant=destructive]:focus:bg-foreground/10!',
+  '**:data-[variant=destructive]:text-accent-foreground!',
+  '**:data-[variant=destructive]:**:text-accent-foreground!',
+] as const;
+
+/**
+ * Renders a full Tailwind v4 stylesheet: tokens, dark variant, `@theme inline` mapping, base layer.
+ *
+ * An inverted menu is shadcn's `dark` class on the menu: the dark tokens are also those of
+ * `.cn-menu-target`, and `dark:` also matches inside one. A translucent menu is the rule of
+ * `.cn-menu-translucent`. It is in no layer, so it wins over the utilities of the part, as the
+ * classes shadcn's CLI merges into the part replace the part's own.
+ */
 export function themeToCss(compiled: CompiledTheme): string {
   const decls = (record: Readonly<Record<string, string>>) =>
     Object.entries(record).map(([name, value]) => `  --${name}: ${value};`);
+  const inverted = isInvertedMenu(compiled.menuColor);
   return [
-    '@custom-variant dark (&:is(.dark *));',
+    inverted ? `@custom-variant dark (&:is(.dark *, .${MENU_TARGET_CLASS} *));` : '@custom-variant dark (&:is(.dark *));',
     '',
     ':root {',
     '  color-scheme: light;',
     ...decls(compiled.light),
     '}',
     '',
-    '.dark {',
+    inverted ? `.dark,\n.${MENU_TARGET_CLASS} {` : '.dark {',
     '  color-scheme: dark;',
     ...decls(compiled.dark),
     '}',
     '',
+    ...(isTranslucentMenu(compiled.menuColor) ? [`.${MENU_TRANSLUCENT_CLASS} {`, `  @apply ${MENU_TRANSLUCENT_TOKENS.join(' ')};`, '}', ''] : []),
     ...motionBlock(compiled.motion),
     '@theme inline {',
     ...COLOR_TOKENS.map((token) => `  --color-${token}: var(--${token});`),

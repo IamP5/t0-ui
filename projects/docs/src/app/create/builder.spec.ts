@@ -1,21 +1,32 @@
-import { contrastIssues, encodePreset } from '@t0/theme';
+import { DEFAULT_PRESET, MENU_COLORS, STYLE_PRESETS, contrastIssues, encodePreset, isTranslucentMenu } from '@t0/theme';
 import {
   DEFAULT_STATE,
+  LOCKABLE,
   compileState,
+  parsePresetInput,
   parseUrl,
+  pickerRows,
+  presetCommand,
   previewContext,
+  previewOf,
+  resetState,
   setAxis,
+  setMenuChoice,
   shadcnAddCommand,
+  shuffle,
+  themeItemName,
   themeStyle,
   toUrl,
   v0Url,
   type BuilderState,
+  type LockKey,
 } from './builder';
+import { SHUFFLE_PRESETS } from './shuffle-presets';
 
 describe('theme builder state', () => {
   it('changes the applied variables and the code when an axis changes', () => {
-    const next = setAxis(DEFAULT_STATE, 'radius', 'large');
-    expect(themeStyle(compileState(next), 'light')['--radius']).toBe('0.875rem');
+    const next = setAxis(DEFAULT_STATE, 'radius', 'small');
+    expect(themeStyle(compileState(next), 'light')['--radius']).toBe('0.45rem');
     expect(themeStyle(compileState(DEFAULT_STATE), 'light')['--radius']).toBe('0.625rem');
     expect(toUrl(next).preset).not.toBe(toUrl(DEFAULT_STATE).preset);
   });
@@ -74,7 +85,10 @@ describe('theme builder state', () => {
     expect(add(setAxis(DEFAULT_STATE, 'motion', 'subtle'))).toContain(
       '/r/theme-motion-subtle.json',
     );
-    expect(add(setAxis(DEFAULT_STATE, 'radius', 'large'))).toBeNull();
+    expect(add(setAxis(DEFAULT_STATE, 'radius', 'small'))).toBeNull();
+    // A theme item holds tokens, and a style changes none.
+    expect(add(setAxis(DEFAULT_STATE, 'style', 'nova'))).toContain('/r/theme.json');
+    expect(add(setAxis(DEFAULT_STATE, 'style', 'lyra'))).toBeNull();
     expect(add(setAxis(setAxis(DEFAULT_STATE, 'accent', 'blue'), 'motion', 'subtle'))).toBeNull();
     expect(add(setPrimary('oklch(0.6 0.2 30)'))).toBeNull();
   });
@@ -84,24 +98,368 @@ describe('theme builder state', () => {
     const url = new URL(open(setAxis(DEFAULT_STATE, 'accent', 'blue'))!);
     expect(url.origin + url.pathname).toBe('https://v0.dev/chat/api/open');
     expect(url.searchParams.get('url')).toBe('https://t0.dev/r/theme-blue.json');
-    expect(open(setAxis(DEFAULT_STATE, 'radius', 'large'))).toBeNull();
+    expect(open(setAxis(DEFAULT_STATE, 'radius', 'small'))).toBeNull();
     expect(open(setPrimary('oklch(0.6 0.2 30)'))).toBeNull();
   });
 
   it('tells a previewed block the fonts and the corners of the preset', () => {
     expect(previewContext(DEFAULT_STATE)).toEqual({
-      styleTitle: 'Nova',
-      font: 'Geist',
+      styleTitle: 'Rhea',
+      font: 'Inter',
       fontHeading: null,
       rounded: true,
     });
-    const preset = presetWith({ font: 'inter', fontHeading: 'lora', radius: 'none' });
+    const preset = presetWith({ style: 'nova', font: 'geist', fontHeading: 'lora', radius: 'none' });
     expect(previewContext({ preset, primary: null })).toEqual({
       styleTitle: 'Nova',
-      font: 'Inter',
+      font: 'Geist',
       fontHeading: 'Lora',
       rounded: false,
     });
+  });
+
+  it("lists upstream's rows first and in upstream's order, each with the axis it stands for", () => {
+    const rows = pickerRows(DEFAULT_STATE);
+    expect(rows.map((row) => row.label)).toEqual(['Style', 'Base Color', 'Theme', 'Chart Color', 'Heading', 'Font', 'Icon Library', 'Radius', 'Menu', 'Menu Accent', 'Shadow', 'Tracking', 'Motion']);
+    expect(rows.filter((row) => row.axis).map((row) => row.key)).toEqual([
+      'style',
+      'baseColor',
+      'accent',
+      'chartColor',
+      'fontHeading',
+      'font',
+      'radius',
+      'menuColor',
+      'menuAccent',
+      'shadow',
+      'tracking',
+      'motion',
+    ]);
+    expect(rows.filter((row) => !row.axis).map((row) => row.key)).toEqual(['iconLibrary']);
+    // A row with no axis offers its one value.
+    for (const row of rows.filter((row) => !row.axis)) expect(row.groups.flatMap((group) => group.options)).toHaveLength(1);
+  });
+
+  // chart-color-picker.tsx.
+  it('offers the charts the colors the theme has, and names the base color first', () => {
+    const row = (state: BuilderState) => pickerRows(state).find((row) => row.key === 'chartColor')!;
+    const theme = (state: BuilderState) => pickerRows(state).find((row) => row.key === 'accent')!;
+    expect(row(DEFAULT_STATE).valueLabel).toBe('Neutral');
+    expect(row(DEFAULT_STATE).groups).toEqual(theme(DEFAULT_STATE).groups);
+    expect(row(DEFAULT_STATE).groups.map((group) => group.options.length)).toEqual([1, 17]);
+    // The charts of the base color follow the base color, as upstream's fall back to it.
+    const stone = setAxis(DEFAULT_STATE, 'baseColor', 'stone');
+    expect(row(stone).valueLabel).toBe('Stone');
+    expect(stone.preset.chartColor).toBe('base');
+    // A chart color is the charts alone: the theme stays, and the swatch is the color's primary, as the theme's row draws it.
+    const emerald = setAxis(setAxis(DEFAULT_STATE, 'accent', 'blue'), 'chartColor', 'emerald');
+    expect(emerald.preset).toMatchObject({ accent: 'blue', chartColor: 'emerald' });
+    expect(row(emerald).valueLabel).toBe('Emerald');
+    expect(row(emerald).glyph).toEqual(theme(setAxis(DEFAULT_STATE, 'accent', 'emerald')).glyph);
+    expect(row(DEFAULT_STATE).glyph).toEqual(theme(DEFAULT_STATE).glyph);
+    const compiled = compileState(emerald);
+    const charts = (state: BuilderState) => compileState(state).light['chart-1'];
+    expect(charts(emerald)).toBe(charts(setAxis(DEFAULT_STATE, 'chartColor', 'emerald')));
+    expect(charts(emerald)).not.toBe(charts(DEFAULT_STATE));
+    expect(compiled.light.primary).toBe(compileState(setAxis(DEFAULT_STATE, 'accent', 'blue')).light.primary);
+    // theme-picker.tsx sets the theme alone: the charts stay in their own color.
+    expect(charts(setAxis(DEFAULT_STATE, 'accent', 'emerald'))).toBe(charts(DEFAULT_STATE));
+  });
+
+  // menu-picker.tsx.
+  it("asks the menu's color and its surface apart, and names the two as one value", () => {
+    const row = (state: BuilderState, dark = false) => pickerRows(state, dark).find((row) => row.key === 'menuColor')!;
+    const menu = (menuColor: BuilderState['preset']['menuColor']): BuilderState => ({ preset: presetWith({ menuColor }), primary: null });
+    expect(MENU_COLORS.map((menuColor) => row(menu(menuColor)).valueLabel)).toEqual(['Default / Solid', 'Inverted / Solid', 'Default / Translucent', 'Inverted / Translucent']);
+    expect(row(DEFAULT_STATE).groups).toEqual([
+      {
+        label: 'Color',
+        choice: { name: 'color', value: 'default' },
+        options: [
+          { value: 'default', label: 'Default' },
+          { value: 'inverted', label: 'Inverted', disabled: false },
+        ],
+      },
+      {
+        label: 'Appearance',
+        choice: { name: 'surface', value: 'solid' },
+        options: [
+          { value: 'solid', label: 'Solid' },
+          { value: 'translucent', label: 'Translucent' },
+        ],
+      },
+    ]);
+    expect(row(menu('inverted-translucent')).groups.map((group) => group.choice?.value)).toEqual(['inverted', 'translucent']);
+    // Every menu of a dark page is dark, so upstream offers no inverted one there.
+    expect(row(DEFAULT_STATE, true).groups[0]!.options[1]).toEqual({ value: 'inverted', label: 'Inverted', disabled: true });
+  });
+
+  it('sets one half of the menu color and keeps the other', () => {
+    const inverted = setMenuChoice(DEFAULT_STATE, 'color', 'inverted', 'subtle');
+    expect(inverted.preset.menuColor).toBe('inverted');
+    const both = setMenuChoice(inverted, 'surface', 'translucent', 'subtle');
+    expect(both.preset.menuColor).toBe('inverted-translucent');
+    expect(setMenuChoice(both, 'color', 'default', 'subtle').preset.menuColor).toBe('default-translucent');
+    expect(setMenuChoice(both, 'surface', 'solid', 'subtle').preset.menuColor).toBe('inverted');
+    expect(setMenuChoice(DEFAULT_STATE, 'surface', 'frosted', 'subtle')).toBe(DEFAULT_STATE);
+    expect(setMenuChoice(DEFAULT_STATE, 'color', 'solid', 'subtle')).toBe(DEFAULT_STATE);
+    expect({ ...both.preset, menuColor: 'default' }).toEqual(DEFAULT_STATE.preset);
+  });
+
+  it('gives a translucent menu the subtle accent, and a menu made solid again the accent it had', () => {
+    const bold = setAxis(DEFAULT_STATE, 'menuAccent', 'bold');
+    expect(bold.preset.menuAccent).toBe('bold');
+    // The page hands in the accent the solid menu had last.
+    const translucent = setMenuChoice(bold, 'surface', 'translucent', 'bold');
+    expect(translucent.preset).toMatchObject({ menuColor: 'default-translucent', menuAccent: 'subtle' });
+    expect(setMenuChoice(translucent, 'color', 'inverted', 'bold').preset).toMatchObject({ menuColor: 'inverted-translucent', menuAccent: 'subtle' });
+    expect(setMenuChoice(translucent, 'surface', 'solid', 'bold').preset).toMatchObject({ menuColor: 'default', menuAccent: 'bold' });
+    // The color of a solid menu leaves its accent.
+    expect(setMenuChoice(bold, 'color', 'inverted', 'subtle').preset).toMatchObject({ menuColor: 'inverted', menuAccent: 'bold' });
+    // accent-picker.tsx: Bold is not offered for a translucent menu, and is not taken for one.
+    const accent = (state: BuilderState) => pickerRows(state).find((row) => row.key === 'menuAccent')!;
+    expect(accent(DEFAULT_STATE).groups).toEqual([{ options: [{ value: 'subtle', label: 'Subtle' }, { value: 'bold', label: 'Bold', disabled: false }] }]);
+    expect(accent(translucent).groups[0]!.options[1]!.disabled).toBe(true);
+    expect(setAxis(translucent, 'menuAccent', 'bold').preset.menuAccent).toBe('subtle');
+    // Its mark is filled for the bold accent.
+    expect(accent(DEFAULT_STATE).glyph).toEqual({ kind: 'icon', name: 'menu-accent', fill: 'faint' });
+    expect(accent(bold).glyph).toEqual({ kind: 'icon', name: 'menu-accent', fill: 'full' });
+    expect(accent(bold).valueLabel).toBe('Bold');
+  });
+
+  it('draws the bold accent as the primary, and carries the three options in the code and the link', () => {
+    const state: BuilderState = { preset: presetWith({ accent: 'violet', menuColor: 'inverted', menuAccent: 'bold', chartColor: 'emerald' }), primary: null };
+    const compiled = compileState(state);
+    expect(compiled.light.accent).toBe(compiled.light.primary);
+    expect(compiled.dark['accent-foreground']).toBe(compiled.dark['primary-foreground']);
+    expect(compiled.menuColor).toBe('inverted');
+    // shadcn's own code for this preset: packages/theme/src/theme/code.test.ts holds where it is from.
+    expect(toUrl(state).preset).toBe('b2DcW8Pcn');
+    expect(parseUrl(toUrl(state))).toEqual({ ok: true, state });
+    expect(parsePresetInput('--preset b2DcW8Pcn', DEFAULT_STATE)).toEqual(state);
+    // A custom primary is the bold accent too.
+    const custom = compileState({ ...state, primary: 'oklch(0.6 0.2 250)' });
+    expect(custom.light.accent).toBe('oklch(0.6 0.2 250)');
+    expect(custom.light['accent-foreground']).toBe(custom.light['primary-foreground']);
+    // The registry publishes no item for a menu or a chart option: the page gives the CSS.
+    expect(themeItemName(state)).toBeNull();
+    expect(themeItemName({ preset: presetWith({ menuColor: 'inverted' }), primary: null })).toBeNull();
+    expect(themeItemName({ preset: presetWith({ chartColor: 'blue' }), primary: null })).toBeNull();
+  });
+
+  it("draws Aa in the font rows in the card's own font, as upstream's page does at every preset", () => {
+    for (const state of [DEFAULT_STATE, setAxis(setAxis(DEFAULT_STATE, 'font', 'lora'), 'fontHeading', 'geist-mono')]) {
+      const glyphs = pickerRows(state).filter((row) => row.key === 'font' || row.key === 'fontHeading').map((row) => row.glyph);
+      expect(glyphs).toEqual([{ kind: 'font' }, { kind: 'font' }]);
+    }
+  });
+
+  it('names the value of a row as its menu does', () => {
+    const rows = pickerRows(setAxis(setAxis(DEFAULT_STATE, 'radius', 'small'), 'accent', 'blue'));
+    const shown = (label: string) => rows.find((row) => row.label === label)?.valueLabel;
+    expect(shown('Style')).toBe('Rhea');
+    expect(shown('Radius')).toBe('Small');
+    expect(shown('Theme')).toBe('Blue');
+    // The heading inherits the body font until it is given one.
+    expect(shown('Heading')).toBe(shown('Font'));
+  });
+
+  it("offers the eight styles in upstream's order, and a style changes only the style and the radius upstream takes from it", () => {
+    const row = (state: BuilderState, label: string) => pickerRows(state).find((found) => found.label === label)!;
+    const options = (state: BuilderState, label: string) => row(state, label).groups.flatMap((group) => group.options);
+    expect(options(DEFAULT_STATE, 'Style').map((option) => option.value)).toEqual(['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea']);
+
+    const chosen: BuilderState = { preset: presetWith({ accent: 'teal', font: 'lora', radius: 'small', shadow: 'hard' }), primary: 'oklch(0.6 0.2 30)' };
+    expect(setAxis(chosen, 'style', 'vega')).toEqual({ ...chosen, preset: { ...chosen.preset, style: 'vega' } });
+    // design-system-provider.tsx: lyra and sera have square corners only.
+    for (const style of ['lyra', 'sera'] as const) {
+      const square = setAxis(chosen, 'style', style);
+      expect(square).toEqual({ ...chosen, preset: { ...chosen.preset, style, radius: 'none' } });
+      expect(setAxis(square, 'radius', 'large').preset.radius).toBe('none');
+      expect(row(square, 'Radius').disabled).toBe(true);
+    }
+    // The radius a square style took is not given back, as upstream does not.
+    expect(setAxis(setAxis(chosen, 'style', 'lyra'), 'style', 'vega').preset.radius).toBe('none');
+
+    // radius-picker.tsx: rhea has no large radius.
+    expect(row(DEFAULT_STATE, 'Radius').disabled).toBe(false);
+    expect(options(DEFAULT_STATE, 'Radius').filter((option) => option.disabled).map((option) => option.value)).toEqual(['large']);
+    expect(setAxis(DEFAULT_STATE, 'radius', 'large').preset.radius).toBe('default');
+    const large = setAxis(setAxis(DEFAULT_STATE, 'style', 'nova'), 'radius', 'large');
+    expect(large.preset.radius).toBe('large');
+    expect(options(large, 'Radius').some((option) => option.disabled)).toBe(false);
+    expect(setAxis(large, 'style', 'rhea').preset.radius).toBe('default');
+  });
+
+  it("resets to the preset of the chosen style, which for rhea is the default preset", () => {
+    const changed = setAxis(setAxis({ ...DEFAULT_STATE, primary: 'oklch(0.6 0.2 30)' }, 'font', 'lora'), 'shadow', 'hard');
+    expect(resetState(changed)).toEqual(DEFAULT_STATE);
+    expect(DEFAULT_STATE.preset).toEqual(DEFAULT_PRESET);
+    // use-reset.tsx keeps the style and takes the rest from that style's preset.
+    expect(resetState(setAxis(changed, 'style', 'sera'))).toEqual({ preset: STYLE_PRESETS.sera, primary: null });
+    expect(resetState(setAxis(changed, 'style', 'nova')).preset).toMatchObject({ style: 'nova', font: 'geist' });
+  });
+
+  it('shuffles to a preset of the upstream list, as decoded, and drops the custom primary', () => {
+    const presets = SHUFFLE_PRESETS.map((code) => parseUrl({ preset: code })).map((parsed) => (parsed.ok ? parsed.state.preset : null));
+    const from = setPrimary('oklch(0.6 0.2 250)');
+    const first = shuffle(from, () => 0);
+    const last = shuffle(from, () => 0.999);
+    expect(first).toEqual({ preset: presets[0], primary: null });
+    expect(last).toEqual({ preset: presets[SHUFFLE_PRESETS.length - 1], primary: null });
+    for (let i = 0; i < SHUFFLE_PRESETS.length; i++)
+      expect(shuffle(DEFAULT_STATE, () => (i + 0.5) / SHUFFLE_PRESETS.length).preset).toEqual(presets[i]);
+  });
+
+  it('keeps shadow, tracking and motion, which upstream has no axis for', () => {
+    const from: BuilderState = { preset: presetWith({ shadow: 'hard', tracking: 'wide', motion: 'none' }), primary: null };
+    const next = shuffle(from, () => 0.5);
+    expect(next.preset).toMatchObject({ shadow: 'hard', tracking: 'wide', motion: 'none' });
+    expect(next.preset.style).not.toBe(from.preset.style);
+  });
+
+  it('never shuffles to the preset that is applied', () => {
+    const applied = parseUrl({ preset: SHUFFLE_PRESETS[0] });
+    if (!applied.ok) throw new Error('upstream code');
+    // 0 would pick the first code, which is the applied one: the list without it starts at the second.
+    expect(shuffle(applied.state, () => 0).preset).toEqual(shuffle(DEFAULT_STATE, () => 1.5 / SHUFFLE_PRESETS.length).preset);
+    for (let i = 0; i < 200; i++) {
+      const random = Math.random();
+      expect(shuffle(applied.state, () => random).preset).not.toEqual(applied.state.preset);
+    }
+  });
+
+  it('keeps each locked axis over the drawn preset, as use-random.tsx does, and takes the rest from it', () => {
+    const from: BuilderState = {
+      preset: presetWith({ style: 'maia', baseColor: 'stone', accent: 'teal', chartColor: 'rose', font: 'lora', fontHeading: 'geist', radius: 'small', menuColor: 'inverted', menuAccent: 'bold' }),
+      primary: null,
+    };
+    const unlocked = shuffle(from, () => 0.3);
+    for (const key of LOCKABLE) {
+      if (key === 'iconLibrary') continue;
+      const locked = shuffle(from, () => 0.3, new Set<LockKey>([key]));
+      // A bold accent gives way on a drawn translucent menu, as upstream's normalizeDesignSystemParams has it.
+      const kept = key === 'menuAccent' && isTranslucentMenu(unlocked.preset.menuColor) ? 'subtle' : from.preset[key];
+      expect(locked.preset[key]).toBe(kept);
+      // The other axes are the drawn preset's, settled as a pick would settle them.
+      const others = Object.keys(from.preset).filter((k) => k !== key && k !== 'radius' && k !== 'menuAccent');
+      for (const other of others) expect(locked.preset[other as keyof typeof locked.preset]).toBe(unlocked.preset[other as keyof typeof unlocked.preset]);
+    }
+    // Every axis locked: the state stays, though the draw skipped only the applied preset.
+    const all = shuffle(from, () => 0.3, new Set(LOCKABLE));
+    expect(all).toEqual(from);
+    // The icon library is one value in t0: its lock changes nothing.
+    expect(shuffle(from, () => 0.3, new Set<LockKey>(['iconLibrary']))).toEqual(unlocked);
+  });
+
+  it('skips the applied preset before the locks, as upstream compares the code of the state', () => {
+    const applied = parseUrl({ preset: SHUFFLE_PRESETS[0] });
+    if (!applied.ok) throw new Error('upstream code');
+    const locks = new Set<LockKey>(['style']);
+    // 0 still skips the applied code, so it draws the second one, and keeps the style.
+    const second = parseUrl({ preset: SHUFFLE_PRESETS[1] });
+    if (!second.ok) throw new Error('upstream code');
+    const next = shuffle(applied.state, () => 0, locks);
+    expect(next.preset).toMatchObject({ ...second.state.preset, style: applied.state.preset.style, radius: next.preset.radius, menuAccent: next.preset.menuAccent });
+  });
+
+  it('keeps a custom primary only when the theme is locked', () => {
+    const from = setPrimary('oklch(0.6 0.2 250)');
+    expect(shuffle(from, () => 0.5, new Set<LockKey>(['accent']))).toMatchObject({ primary: from.primary, preset: { accent: from.preset.accent } });
+    expect(shuffle(from, () => 0.5, new Set<LockKey>(['style'])).primary).toBeNull();
+  });
+
+  it('settles a locked value the drawn preset cannot hold, as a pick does', () => {
+    const large: BuilderState = { preset: presetWith({ style: 'nova', radius: 'large' }), primary: null };
+    const squareCodes = SHUFFLE_PRESETS.map((code, i) => [i, parseUrl({ preset: code })] as const).filter(
+      ([, parsed]) => parsed.ok && (parsed.state.preset.style === 'lyra' || parsed.state.preset.style === 'sera'),
+    );
+    expect(squareCodes.length).toBeGreaterThan(0);
+    for (const [i] of squareCodes) {
+      const next = shuffle(large, () => (i + 0.5) / SHUFFLE_PRESETS.length, new Set<LockKey>(['radius']));
+      expect(next.preset.radius).toBe('none');
+    }
+  });
+
+  it('previews the state a click would commit, and the state itself with nothing highlighted', () => {
+    const from: BuilderState = { preset: presetWith({ menuColor: 'default', menuAccent: 'bold' }), primary: 'oklch(0.6 0.2 30)' };
+    expect(previewOf(from, null)).toBe(from);
+    expect(previewOf(from, { key: 'radius', value: 'small' })).toEqual(setAxis(from, 'radius', 'small'));
+    expect(previewOf(from, { key: 'accent', value: 'blue' }).primary).toBeNull();
+    // menu-picker.tsx previewSurface: a translucent menu has the subtle accent, a solid one the last solid accent.
+    expect(previewOf(from, { choice: 'surface', value: 'translucent', solidAccent: 'bold' }).preset).toMatchObject({ menuColor: 'default-translucent', menuAccent: 'subtle' });
+    const translucent: BuilderState = { preset: presetWith({ menuColor: 'default-translucent', menuAccent: 'subtle' }), primary: null };
+    expect(previewOf(translucent, { choice: 'surface', value: 'solid', solidAccent: 'bold' }).preset).toMatchObject({ menuColor: 'default', menuAccent: 'bold' });
+    expect(previewOf(translucent, { choice: 'color', value: 'inverted', solidAccent: 'bold' }).preset).toMatchObject({ menuColor: 'inverted-translucent', menuAccent: 'subtle' });
+  });
+
+  it('resets the menu and the charts with the rest', () => {
+    const changed: BuilderState = { preset: presetWith({ style: 'maia', menuColor: 'inverted-translucent', menuAccent: 'subtle', chartColor: 'rose' }), primary: null };
+    expect(resetState(changed).preset).toEqual(STYLE_PRESETS.maia);
+    expect(resetState(changed).preset).toMatchObject({ menuColor: 'default', menuAccent: 'subtle', chartColor: 'base' });
+  });
+
+  // What shadcn's own decoder reads from each code of the list, after its normalizeDesignSystemParams
+  // (apps/v4/app/(app)/(create)/lib/search-params.ts): a chart color the base color does not have is
+  // the base color's own. Read with `s` of @shadcn/registry@0.3.1 dist/chunk-POUOXUYL.js. A chart
+  // color that is the base color is t0's `base`.
+  const UPSTREAM_MENU_AND_CHART: Readonly<Record<string, readonly [string, string, string]>> = {
+    b6sUj34d9: ['inverted-translucent', 'subtle', 'base'],
+    b2tqYzpa88: ['default', 'subtle', 'base'],
+    b1W4tDrk: ['default', 'subtle', 'base'],
+    b1aIuQ2XC: ['default-translucent', 'subtle', 'blue'],
+    b7jsW1RxJ5: ['inverted-translucent', 'subtle', 'base'],
+    b870VEw0in: ['inverted', 'bold', 'lime'],
+    b3Zheoix4U: ['default-translucent', 'subtle', 'cyan'],
+    b1x9M2c4aI: ['default-translucent', 'subtle', 'amber'],
+    b1W7jDEW: ['default', 'subtle', 'base'],
+    b51GFh7y6: ['default-translucent', 'subtle', 'rose'],
+    b2fms620zo: ['default', 'bold', 'violet'],
+    b1Q5GC: ['default', 'subtle', 'base'],
+    buKEvLs: ['default', 'subtle', 'base'],
+    b5rR41Mtnc: ['default', 'subtle', 'orange'],
+    b6tOz2I0x: ['inverted-translucent', 'subtle', 'base'],
+    b2hNTREGRN: ['inverted', 'subtle', 'base'],
+    bdIJ7Sq: ['default', 'subtle', 'base'],
+    b6TqMNb5Wb: ['inverted', 'subtle', 'emerald'],
+    bJIirQ: ['default', 'subtle', 'base'],
+    b4aRK5K0fb: ['inverted-translucent', 'subtle', 'red'],
+    b5HCiD38LI: ['default', 'subtle', 'base'],
+    bdHjvCi: ['default', 'subtle', 'base'],
+    b7QDHijUjj: ['inverted-translucent', 'subtle', 'base'],
+    b4ZVZIPi9h: ['inverted', 'subtle', 'orange'],
+    b1W4bcno: ['default', 'subtle', 'base'],
+  };
+
+  it("shuffles to the menu and the charts of each preset of upstream's list", () => {
+    expect(Object.keys(UPSTREAM_MENU_AND_CHART)).toEqual([...SHUFFLE_PRESETS]);
+    SHUFFLE_PRESETS.forEach((code, i) => {
+      const { menuColor, menuAccent, chartColor } = shuffle(DEFAULT_STATE, () => (i + 0.5) / SHUFFLE_PRESETS.length).preset;
+      expect([menuColor, menuAccent, chartColor], code).toEqual(UPSTREAM_MENU_AND_CHART[code]);
+    });
+    // 15 of the 25 name a menu or a chart option that is not the default.
+    expect(Object.values(UPSTREAM_MENU_AND_CHART).filter((row) => row.join() !== 'default,subtle,base')).toHaveLength(15);
+  });
+
+  it('decodes the upstream list into presets t0 draws, each different', () => {
+    const codes = SHUFFLE_PRESETS.map((code) => {
+      const parsed = parseUrl({ preset: code });
+      return parsed.ok ? toUrl(parsed.state).preset : `invalid ${code}`;
+    });
+    expect(SHUFFLE_PRESETS).toHaveLength(25);
+    expect(new Set(codes).size).toBe(SHUFFLE_PRESETS.length);
+    expect(codes.filter((code) => !code.startsWith('b'))).toEqual([]);
+  });
+
+  it('writes the preset as a flag and reads it back with or without the flag', () => {
+    const state = setAxis(DEFAULT_STATE, 'radius', 'small');
+    const code = toUrl(state).preset;
+    expect(presetCommand(state)).toBe(`--preset ${code}`);
+    expect(parsePresetInput(presetCommand(state), DEFAULT_STATE)).toEqual(state);
+    expect(parsePresetInput(` ${code} `, DEFAULT_STATE)).toEqual(state);
+    expect(parsePresetInput('zz!', DEFAULT_STATE)).toBeNull();
+    expect(parsePresetInput('', DEFAULT_STATE)).toBeNull();
+    expect(parsePresetInput(code, setPrimary('oklch(0.6 0.2 250)'))?.primary).toBe('oklch(0.6 0.2 250)');
   });
 });
 

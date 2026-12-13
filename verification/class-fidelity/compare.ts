@@ -1,6 +1,12 @@
 // K6, class fidelity: the class tokens of each Angular part against the tokens shadcn writes for
 // the part it stands in for. This file is the comparison alone, with no file access.
 //
+// A part names its look as shadcn's source does, with `cn-*` names, and writes its structure as
+// utilities. So the comparison is of names with names and of utilities with utilities: see
+// `named()`. What a name draws is in projects/registry/src/styles/style-<name>.css, which
+// scripts/gen-styles.ts writes from shadcn's file, the house table and
+// projects/registry/style-patches.json. scripts/gen-styles.test.ts holds the nova file to that.
+//
 // Grain: one bag of tokens per part, and per variant value of a cva function. A bag counts: a
 // part that writes `flex` on its host and on an inner element has it twice, and so must shadcn's.
 import type { ShadcnPart } from '../../scripts/gen-shadcn-classes';
@@ -62,20 +68,21 @@ export interface Input {
   /** `classDifferences` as the meta.json has it. */
   readonly rows: unknown;
   readonly house?: readonly HouseRow[];
+  /**
+   * The `cn-*` names some style has a rule for, from projects/registry/style-report.json. A part
+   * writes those and no other. Left out: the names with a rule in `rules`.
+   */
+  readonly ruled?: ReadonlySet<string>;
 }
 
 export const label = (segment: Pick<Segment, 'part' | 'segment'>) => (segment.segment ? `${segment.part} ${segment.segment}` : segment.part);
 
-/**
- * shadcn's tokens of one element as t0 must write them: `cn-*` names expanded, then the house
- * table, then each token once. One element's class list is a set: shadcn writes `bg-popover` on a
- * submenu twice, through two `cn-*` names, and it draws once. A token of shadcn's that t0 writes
- * as it is stays as it is: a native input keeps `disabled:`. A row marked `always` still rewrites
- * it, so a part cannot keep `pl-2` where `shadcn add` writes `ps-2`.
- */
-export function housed(written: readonly string[], rules: Input['rules'], ours: ReadonlySet<string> = new Set(), house: readonly HouseRow[] = HOUSE): string[] {
-  /** What the house table writes for `token`, `undefined` when no row applies. `kept` is a token t0 writes as shadcn does. */
-  const rewrite = (token: string, part: readonly string[], kept = false): string[] | undefined => {
+const NAME = /^cn-[a-z0-9-]+$/;
+
+/** What the house table writes for `token`, `undefined` when no row applies. `kept` is a token t0 writes as shadcn does. */
+const rewriter =
+  (house: readonly HouseRow[]) =>
+  (token: string, part: readonly string[], kept = false): string[] | undefined => {
     let result: string[] | undefined;
     for (const row of house) {
       if (!row.always && (kept || result !== undefined)) continue;
@@ -88,11 +95,59 @@ export function housed(written: readonly string[], rules: Input['rules'], ours: 
     }
     return result;
   };
-  const expanded = written.flatMap((token) => (/^cn-[a-z0-9-]+$/.test(token) ? (rewrite(token, written) ?? rules[token] ?? []) : [token]));
+
+/**
+ * shadcn's tokens of one element with every `cn-*` name written out: names expanded to their
+ * rules, then the house table, then each token once. One element's class list is a set: shadcn
+ * writes `bg-popover` on a submenu twice, through two `cn-*` names, and it draws once. A token of
+ * shadcn's that t0 writes as it is stays as it is: a native input keeps `disabled:`. A row marked
+ * `always` still rewrites it, so a part cannot keep `pl-2` where `shadcn add` writes `ps-2`.
+ *
+ * This is the form a style file's rule takes (scripts/gen-styles.ts) and the form the docs-only
+ * style layers compare. K6 compares `named()`.
+ */
+export function housed(written: readonly string[], rules: Input['rules'], ours: ReadonlySet<string> = new Set(), house: readonly HouseRow[] = HOUSE): string[] {
+  const rewrite = rewriter(house);
+  const expanded = written.flatMap((token) => (NAME.test(token) ? (rewrite(token, written) ?? rules[token] ?? []) : [token]));
   const kept = new Set<string>();
   for (const token of expanded) {
     const same = rewrite(token, expanded, true) ?? [token];
     for (const entry of same.every((written) => ours.has(written)) ? same : (rewrite(token, expanded) ?? [token])) kept.add(entry);
+  }
+  return [...kept];
+}
+
+/**
+ * shadcn's tokens of one element as a part must write them: each `cn-*` name as the name, and
+ * each other token after the house table, once. The look of a name is in the style files, so a
+ * part writes the name and K6 compares names with names. Two kinds of name are not written:
+ *   - one the house table rewrites: `cn-font-heading` is `font-heading`, `cn-rtl-flip` is
+ *     `rtl:rotate-180`, and the menu hooks are nothing;
+ *   - one outside `ruled`, which no style has a rule for, so it draws nothing anywhere.
+ * `rules` still gives the house table what it reads of the whole part: `duration-100` goes only
+ * from a part whose rule animates. A token of shadcn's that t0 writes as it is stays, as in
+ * `housed()`.
+ */
+export function named(
+  written: readonly string[],
+  rules: Input['rules'],
+  ruled: ReadonlySet<string>,
+  ours: ReadonlySet<string> = new Set(),
+  house: readonly HouseRow[] = HOUSE,
+): string[] {
+  const rewrite = rewriter(house);
+  const expanded = written.flatMap((token) => (NAME.test(token) ? (rewrite(token, written) ?? rules[token] ?? []) : [token]));
+  const kept = new Set<string>();
+  for (const token of written) {
+    const literals = NAME.test(token) ? rewrite(token, written) : [token];
+    if (literals === undefined) {
+      if (ruled.has(token)) kept.add(token);
+      continue;
+    }
+    for (const literal of literals) {
+      const same = rewrite(literal, expanded, true) ?? [literal];
+      for (const entry of same.every((written) => ours.has(written)) ? same : (rewrite(literal, expanded) ?? [literal])) kept.add(entry);
+    }
   }
   return [...kept];
 }
@@ -158,6 +213,7 @@ export function readRows(raw: unknown): { rows: Row[]; problems: string[] } {
 
 export function compare(input: Input): Comparison {
   const house = input.house ?? HOUSE;
+  const ruled = input.ruled ?? new Set(Object.keys(input.rules).filter((name) => input.rules[name]!.length > 0));
   const local = new Map(input.units.map((unit) => [unit.name, unit]));
   const written = (unit: Unit): Record<string, readonly string[]> =>
     Object.fromEntries(Object.entries(unit.segments).map(([segment, tokens]) => [segment, tokens.map((token) => token.token)]));
@@ -169,7 +225,7 @@ export function compare(input: Input): Comparison {
     const stand = input.standIn(name);
     if (stand !== undefined && local.has(stand)) paired.set(stand, [...(paired.get(stand) ?? []), name]);
     // A part whose only tokens are `cn-*` names with no rule, or hooks the house table drops, draws nothing.
-    else if (Object.values(shadcnSegments(part)).some((lists) => lists.some((tokens) => housed(tokens, input.rules, new Set(), house).length > 0))) uncompared.push(name);
+    else if (Object.values(shadcnSegments(part)).some((lists) => lists.some((tokens) => named(tokens, input.rules, ruled, new Set(), house).length > 0))) uncompared.push(name);
   }
 
   const drafts: { part: string; local?: string; segment: string; shadcn: string[]; t0: readonly string[] }[] = [];
@@ -192,7 +248,7 @@ export function compare(input: Input): Comparison {
     }
     for (const segment of new Set([...Object.keys(theirs), ...Object.keys(ours)])) {
       const mine = ours[segment] ?? [];
-      const wanted = (theirs[segment] ?? []).flatMap((tokens) => housed(tokens, input.rules, new Set(mine), house));
+      const wanted = (theirs[segment] ?? []).flatMap((tokens) => named(tokens, input.rules, ruled, new Set(mine), house));
       drafts.push({ part, local: unit.name === part ? undefined : unit.name, segment, shadcn: wanted, t0: mine });
     }
   }

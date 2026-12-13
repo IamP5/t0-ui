@@ -6,11 +6,24 @@
 //   pnpm exec tsx verification/class-tokens/check.ts --only <name>      one component, its demo and lab
 //   pnpm exec tsx verification/class-tokens/check.ts --paths <glob>...  any .ts and .html files
 //   pnpm exec tsx verification/class-tokens/check.ts --tokens           also list every token read
+//   pnpm exec tsx verification/class-tokens/check.ts --style <style>    the components as that style
+//                                                                       writes them, not as nova does
+//   pnpm exec tsx verification/class-tokens/check.ts --style all        every style, one after the other
 //   pnpm exec tsx verification/class-tokens/check.ts --prove            break every token in turn, in
 //                                                                       memory, and require each to be caught
 //
 // Exit 0: every token compiles. Exit 1: a token compiles to nothing, or `--prove` missed a break.
 // Exit 2: the check does not describe the code, so no result is valid.
+//
+// A component names its look with `cn-*` names, and each style gives a name its own utilities:
+// see scripts/style-trees.ts. So a token is checked in the tree of a style. With no `--style` that
+// is the tree of the style the docs app draws, with the demos, the labs and lib. Another style is
+// its tree alone: the files outside the trees are the same for every style. An entry of allow/
+// that names a file of the docs style's tree excuses the same token in the same file of another
+// tree, and is not asked to be needed there, because a style may not write that token. The
+// mutations of allow/ are text of the docs style's tree, so `--prove` applies them there only.
+// In every style it breaks each token in turn. With `--style all`, the exit is the worst.
+import { ensureTrees } from '../../scripts/style-trees';
 import { existsSync, globSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -19,11 +32,12 @@ import { extract, ownerOf, type Extracted, type Read, type Token, type Via } fro
 import type { Allow, AllowFile, Mutation, NotClasses, Unfollowed } from './model';
 import { styledByTheme, themeRuled } from './preview-themes';
 import { docsSheet, registrySheet, sheetFor, type Sheet } from './stylesheet';
+import { UI_DIR } from '../ui-dir';
+import { DOCS_STYLE, STYLES, isStyle, treeUiDir, type StyleName } from '../../scripts/styles';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
 const ALLOW_DIR = join(HERE, 'allow');
-const UI_DIR = 'projects/registry/src/ui';
 const LIB_DIR = 'projects/registry/src/lib';
 const EXAMPLES_DIR = 'projects/docs/src/app/examples';
 
@@ -76,6 +90,13 @@ const fromDisk: Read = (path) => {
  */
 const GENERATED_DOCS = 'projects/docs/src/app/docs/generated/';
 
+/**
+ * scripts/create-preview.ts copies the authored components, blocks and examples here for the preview of the create
+ * page, with their `cn-*` names, which the stylesheet of the chosen style draws and neither stylesheet of the app
+ * holds. Each file is read where it is written, under projects/registry/src.
+ */
+const GENERATED_PREVIEW = 'projects/docs/src/app/create/generated/';
+
 /** Every `previewClass` is written here and nowhere else the check reads, so a theme class is styled only in this file. */
 const PREVIEW_CLASSES = `${GENERATED_DOCS}tailwind/markup.html`;
 
@@ -88,7 +109,8 @@ const isSource = (path: string) =>
     !path.endsWith('.spec.ts') &&
     !path.endsWith('.test.ts') &&
     !path.endsWith('.d.ts') &&
-    !path.startsWith(GENERATED_DOCS)) ||
+    !path.startsWith(GENERATED_DOCS) &&
+    !path.startsWith(GENERATED_PREVIEW)) ||
   path.endsWith('.html');
 
 function walk(dir: string): string[] {
@@ -98,16 +120,34 @@ function walk(dir: string): string[] {
     .sort();
 }
 
-const componentNames = () =>
-  readdirSync(join(ROOT, UI_DIR), { withFileTypes: true })
+const componentNames = (uiDir: string) =>
+  readdirSync(join(ROOT, uiDir), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
 
-/** One component: its folder, and the demo and lab the same unit writes. */
-function componentFiles(name: string): string[] {
-  const docs = [`${EXAMPLES_DIR}/${name}-demo.ts`, `${EXAMPLES_DIR}/${name}-lab.ts`];
-  return [...walk(`${UI_DIR}/${name}`), ...docs.filter((path) => existsSync(join(ROOT, path)))].filter(isSource);
+/** One component: its folder in the tree of `style`, and for the docs style the demo and lab the same unit writes. */
+function componentFiles(name: string, style: StyleName): string[] {
+  const docs = style === DOCS_STYLE ? [`${EXAMPLES_DIR}/${name}-demo.ts`, `${EXAMPLES_DIR}/${name}-lab.ts`] : [];
+  return [...walk(`${treeUiDir(style)}/${name}`), ...docs.filter((path) => existsSync(join(ROOT, path)))].filter(isSource);
+}
+
+/**
+ * The allow files as the tree of `style` needs them. An entry that names a file of the docs
+ * style's tree names the same file of that tree. The mutations are text of the docs style's tree
+ * and stay behind.
+ */
+export function allowFor(style: StyleName, allowFiles: readonly AllowFile[]): AllowFile[] {
+  if (style === DOCS_STYLE) return [...allowFiles];
+  const there = <T extends { file: string }>(entry: T): T =>
+    entry.file.startsWith(`${UI_DIR}/`) ? { ...entry, file: `${treeUiDir(style)}${entry.file.slice(UI_DIR.length)}` } : entry;
+  return allowFiles.map((file) => ({
+    ...file,
+    allow: file.allow.map(there),
+    notClasses: file.notClasses.map(there),
+    unfollowed: file.unfollowed.map(there),
+    mutations: [],
+  }));
 }
 
 /** The files that paths, folders and globs name, kept when `keep` says so. Paths are relative to the repo root. */
@@ -162,7 +202,12 @@ function readsAsClasses(text: string, sheet: Sheet): boolean {
   return tokens.length >= 2 && tokens.every((token) => sheet.kind(token) !== undefined);
 }
 
-export function run(files: readonly string[], sheets: Sheets, allowFiles: readonly AllowFile[], read: Read = fromDisk): Result {
+/**
+ * `stale` false leaves out the problem of an allow entry that excuses nothing. It is for the tree
+ * of a style other than the docs style, where an entry written for the docs style may have nothing
+ * to excuse.
+ */
+export function run(files: readonly string[], sheets: Sheets, allowFiles: readonly AllowFile[], read: Read = fromDisk, stale = true): Result {
   const scope = new Set(files);
   const tokens: Token[] = [];
   const dead: Dead[] = [];
@@ -192,6 +237,8 @@ export function run(files: readonly string[], sheets: Sheets, allowFiles: readon
 
   for (const found of read1) {
     for (const token of found.tokens) {
+      // A const that a docs file imports from the copy is the const of projects/registry/src, which is read there.
+      if (token.file.startsWith(GENERATED_PREVIEW)) continue;
       tokens.push(token);
       // It must compile where it is written and where it is used: a docs file that imports a
       // registry const draws it with the docs stylesheet.
@@ -218,7 +265,7 @@ export function run(files: readonly string[], sheets: Sheets, allowFiles: readon
     }
   }
 
-  for (const file of allowFiles) {
+  for (const file of stale ? allowFiles : []) {
     for (const entry of [...file.allow, ...file.notClasses, ...file.unfollowed]) {
       if (!scope.has(entry.file) || used.has(entry)) continue;
       const what = 'token' in entry ? `the token ${entry.token}` : `'${entry.text}'`;
@@ -280,13 +327,13 @@ function report(result: Result, label: string, sheets: Sheets, listTokens: boole
 
 const BREAK = 'zz-';
 
-function prove(files: readonly string[], label: string, sheets: Sheets, allowFiles: readonly AllowFile[]): number {
+function prove(files: readonly string[], label: string, sheets: Sheets, allowFiles: readonly AllowFile[], stale: boolean): number {
   console.log(
     `class-tokens --prove: each break is made in a copy of the source in memory. No file changes.\n` +
       `Every token the check reads is broken in turn by writing ${BREAK} before it, and the check must report that token.\n` +
       `A token that an import reached is broken in the file that declares it, and the check of the importing file must report it.`,
   );
-  const base = run(files, sheets, allowFiles);
+  const base = run(files, sheets, allowFiles, fromDisk, stale);
   if (base.outcome === 'OUT OF STEP') {
     console.log(`NOT PROVED: the check is OUT OF STEP on the unbroken source. Run it without --prove.`);
     return 2;
@@ -348,7 +395,7 @@ function prove(files: readonly string[], label: string, sheets: Sheets, allowFil
         continue;
       }
       const broken = text.replace(mutation.find, () => mutation.replace);
-      const result = run(files, sheets, allowFiles, (path) => (path === mutation.file ? broken : fromDisk(path)));
+      const result = run(files, sheets, allowFiles, (path) => (path === mutation.file ? broken : fromDisk(path)), stale);
       const dead = result.dead.find((entry) => !baseDead.has(`${entry.file}:${entry.start}:${entry.token}`));
       const problem = result.problems.find((entry) => !baseProblems.has(entry));
       if (dead || problem) {
@@ -386,9 +433,11 @@ async function main(): Promise<number> {
   const flags = new Set<string>();
   let only: string | undefined;
   let paths: string[] | undefined;
+  let style: string = DOCS_STYLE;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
     if (arg === '--only') only = args[++i];
+    else if (arg === '--style') style = args[++i] ?? '';
     else if (arg === '--paths') {
       paths = [];
       while (args[i + 1] !== undefined && !args[i + 1]!.startsWith('--')) paths.push(args[++i]!);
@@ -399,36 +448,56 @@ async function main(): Promise<number> {
     return usage('--only needs a component name, such as --only badge');
   if (paths !== undefined && paths.length === 0) return usage('--paths needs one or more files, folders or globs');
   if (only !== undefined && paths !== undefined) return usage('--only and --paths do not combine');
+  if (style !== 'all' && !isStyle(style)) return usage(`--style needs one of ${STYLES.join(', ')}, or all, not "${style}"`);
+  if (paths !== undefined && args.includes('--style')) return usage('--paths names its own files, which no style rewrites, so --style does not combine with it');
 
-  let files: string[];
-  let label: string;
-  if (only !== undefined) {
-    if (!existsSync(join(ROOT, UI_DIR, only))) {
-      console.log(`OUT OF STEP: --only ${only}: there is no ${UI_DIR}/${only}/.`);
-      return 2;
-    }
-    files = componentFiles(only);
-    label = only;
-  } else if (paths !== undefined) {
-    files = pathFiles(paths);
-    label = paths.join(' ');
+  const sheets: Sheets = { registry: await registrySheet(ROOT), docs: await docsSheet(ROOT), themes: themeRuled(ROOT) };
+  const allowFiles = await loadAllowFiles();
+  const one = (files: string[], label: string, allow: readonly AllowFile[], stale: boolean) =>
+    flags.has('--prove') ? prove(files, label, sheets, allow, stale) : report(run(files, sheets, allow, fromDisk, stale), label, sheets, flags.has('--tokens'));
+
+  if (paths !== undefined) {
+    const files = pathFiles(paths);
+    const label = paths.join(' ');
     if (files.length === 0) {
       console.log(`OUT OF STEP: --paths ${label} matches no .ts or .html source file.`);
       return 2;
     }
-  } else {
-    files = [...componentNames().flatMap(componentFiles), ...walk(LIB_DIR).filter(isSource)];
-    label = `every component and ${LIB_DIR}`;
+    return one(files, label, allowFiles, true);
   }
 
-  const sheets: Sheets = { registry: await registrySheet(ROOT), docs: await docsSheet(ROOT), themes: themeRuled(ROOT) };
-  const allowFiles = await loadAllowFiles();
-  if (flags.has('--prove')) return prove(files, label, sheets, allowFiles);
-  return report(run(files, sheets, allowFiles), label, sheets, flags.has('--tokens'));
+  const styles: readonly StyleName[] = style === 'all' ? STYLES : [style as StyleName];
+  let worst = 0;
+  for (const name of styles) {
+    if (styles.length > 1) console.log(`\n---- style ${name} ----`);
+    const uiDir = treeUiDir(name);
+    const docs = name === DOCS_STYLE;
+    let files: string[];
+    let label: string;
+    if (only !== undefined) {
+      if (!existsSync(join(ROOT, uiDir, only))) {
+        console.log(`OUT OF STEP: --only ${only}: there is no ${uiDir}/${only}/.`);
+        worst = 2;
+        continue;
+      }
+      files = componentFiles(only, name);
+      label = `${only}, style ${name}`;
+    } else {
+      files = [...componentNames(uiDir).flatMap((folder) => componentFiles(folder, name)), ...(docs ? walk(LIB_DIR).filter(isSource) : [])];
+      label = docs ? `every component in style ${name} and ${LIB_DIR}` : `every component in style ${name}`;
+    }
+    worst = Math.max(worst, one(files, label, allowFor(name, allowFiles), docs));
+  }
+  if (styles.length > 1)
+    console.log(worst === 0 ? `\nALL STYLES: ${styles.length} of ${styles.length} ended with exit 0.` : `\nALL STYLES: at least one style did not end with exit 0. The worst exit is ${worst}.`);
+  return worst;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().then(
+  Promise.resolve()
+    .then(ensureTrees)
+    .then(main)
+    .then(
     (code) => process.exit(code),
     (error: Error) => {
       console.log(`OUT OF STEP: the check does not describe the code (1):\n  ${error.message}`);

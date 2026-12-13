@@ -1,0 +1,6489 @@
+{
+ "source": "main at 8a7c412, projects/registry/src/ui",
+ "ported": [
+  {
+   "part": "command CommandEmpty",
+   "why": "shadcn-ui/ui at c666d3c writes `not-data-empty:py-0` beside the name, which takes the place of t0's own `data-empty:py-6` patch."
+  },
+  {
+   "part": "combobox ComboboxChip",
+   "why": "shadcn-ui/ui at c666d3c writes `has-data-[slot=button]:pr-0` on the chip. The part writes it for ui-sdk's slot, `has-data-[slot=combobox-chip-remove]:pe-0`, which the nova rule has too, so the token is there twice and cn() keeps one."
+  },
+  {
+   "part": "drawer DrawerContent",
+   "why": "shadcn-ui/ui at c666d3c caps the height with `max-h-(--drawer-content-max-height,none)` and sets the variable on `data-[swipe-axis=y]`, in place of `data-[swipe-axis=y]:max-h-[calc(100dvh-6rem)]`."
+  },
+  {
+   "part": "field fieldVariants",
+   "why": "shadcn-ui/ui at c666d3c writes `*:not-[:where([popover])]:` for `*:not-[[popover]]:` on three tokens, which takes the attribute out of the selector's specificity."
+  },
+  {
+   "part": "input-group InputGroup",
+   "why": "shadcn-ui/ui at c666d3c adds `[&:not(:has([popover]_…))]` to ten tokens of `cn-input-group`, so a field inside a popover of the group does not light, mark or dim the group."
+  },
+  {
+   "part": "combobox ComboboxInputGroup",
+   "why": "The part now writes `cn-input-group`, as shadcn's ComboboxInput renders its InputGroup, where it wrote the nova rule of that name out. So it takes the ten `[&:not(:has([popover]_…))]` tokens of shadcn-ui/ui at c666d3c with `input-group InputGroup`: the list of a combobox is a popover inside this group."
+  },
+  {
+   "part": "switch Switch",
+   "why": "The four lengths of the two sizes moved from the part into the style file, where shadcn has them, so a style with other lengths draws its own: `data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px]` where the part wrote `h-[18.4px] w-8` or `h-3.5 w-6` by size. The same lengths. `override` drops them for a height or width passed with `class`, which switch.spec.ts pins."
+  },
+  {
+   "part": "tabs tabsIndicatorVariants",
+   "why": "The radius and the shadow of the pill moved from the indicator into the style file: `cn-tabs-trigger` and `cn-tabs-trigger-ui-sdk` write `rounded-md` and `shadow-sm` for the element after the tabs, so a style with another radius draws its own. The same pill in nova."
+  },
+  {
+   "part": "tabs TabsTab",
+   "why": "The other half of `tabs tabsIndicatorVariants`: the tab writes the radius and the shadow of the indicator after it, behind `group-data-[variant=default]/tabs-list:[&~[data-slot=tabs-indicator]]:`."
+  },
+  {
+   "part": "carousel Carousel",
+   "why": "shadcn-ui/ui at c666d3c keys the carousel's gutter on orientation and `align`, and puts it on the side away from the edge a slide snaps to, because ui-sdk snaps each slide's own box, padding included. The root drops `flow-root`, which held the viewport's negative top margin of the start-side gutter, now gone."
+  },
+  {
+   "part": "carousel CarouselViewport",
+   "why": "shadcn-ui/ui at c666d3c keys the carousel's gutter on orientation and `align`, and puts it on the side away from the edge a slide snaps to, because ui-sdk snaps each slide's own box, padding included. The viewport no longer starts one gap early (`-ms-4 ps-4`, `-mt-4 pt-4` and `[clip-path:content-box]` are gone), and the row takes its half from the table: `-me-4`, `-mx-2` or `-ms-4`, or `-mb-4`, `-my-2` or `-mt-4` with `flex-col`."
+  },
+  {
+   "part": "carousel CarouselItem",
+   "why": "shadcn-ui/ui at c666d3c keys the carousel's gutter on orientation and `align`, and puts it on the side away from the edge a slide snaps to, because ui-sdk snaps each slide's own box, padding included. The slide takes its half from the table: `pe-4`, `px-2` or `ps-4`, or `pb-4`, `py-2` or `pt-4`, in place of `ps-4` and `pt-4` behind the orientation."
+  },
+  {
+   "part": "combobox ComboboxContent",
+   "why": "shadcn-ui/ui writes `cn-menu-target cn-menu-translucent` on the popup of every menu, the hooks of the menu color of its theme builder. The part writes both now and the tree keeps them as classes, where the house table dropped them before. With the default menu color no rule names them, so the part draws as it did."
+  },
+  {
+   "part": "context-menu ContextMenuContent",
+   "why": "shadcn-ui/ui writes `cn-menu-target cn-menu-translucent` on the popup of every menu, the hooks of the menu color of its theme builder. The part writes both now and the tree keeps them as classes, where the house table dropped them before. With the default menu color no rule names them, so the part draws as it did."
+  },
+  {
+   "part": "context-menu ContextMenuSubContent",
+   "why": "shadcn-ui/ui writes `cn-menu-target cn-menu-translucent` on the popup of every menu, the hooks of the menu color of its theme builder. The part writes both now and the tree keeps them as classes, where the house table dropped them before. With the default menu color no rule names them, so the part draws as it did."
+  },
+  {
+   "part": "dropdown-menu MenuContent",
+   "why": "shadcn-ui/ui writes `cn-menu-target cn-menu-translucent` on the popup of every menu, the hooks of the menu color of its theme builder. The part writes both now and the tree keeps them as classes, where the house table dropped them before. With the default menu color no rule names them, so the part draws as it did."
+  },
+  {
+   "part": "select SelectContent",
+   "why": "shadcn-ui/ui writes `cn-menu-target cn-menu-translucent` on the popup of every menu, the hooks of the menu color of its theme builder. The part writes both now and the tree keeps them as classes, where the house table dropped them before. With the default menu color no rule names them, so the part draws as it did."
+  },
+  {
+   "part": "dropdown-menu MenuShortcut",
+   "why": "A look patch of style-patches.json: the shortcut of a highlighted destructive item takes text-popover-foreground, because with the bold menu accent shadcn's text-accent-foreground is 1.07:1 on the destructive tint."
+  },
+  {
+   "part": "context-menu ContextMenuShortcut",
+   "why": "A look patch of style-patches.json: the shortcut of a highlighted destructive item takes text-popover-foreground, because with the bold menu accent shadcn's text-accent-foreground is 1.07:1 on the destructive tint."
+  }
+ ],
+ "components": {
+  "accordion": {
+   "Accordion": {
+    "": [
+     "flex",
+     "w-full",
+     "flex-col"
+    ]
+   },
+   "AccordionItem": {
+    "": [
+     "not-last:border-b"
+    ]
+   },
+   "AccordionHeader": {
+    "": [
+     "flex"
+    ]
+   },
+   "AccordionTrigger": {
+    "": [
+     "group/accordion-trigger",
+     "relative",
+     "flex",
+     "flex-1",
+     "items-start",
+     "justify-between",
+     "rounded-lg",
+     "border",
+     "border-transparent",
+     "py-2.5",
+     "text-start",
+     "text-sm",
+     "font-medium",
+     "transition-all",
+     "outline-none",
+     "hover:underline",
+     "focus-visible:border-ring",
+     "focus-visible:ring-3",
+     "focus-visible:ring-ring/50",
+     "focus-visible:after:border-ring",
+     "aria-disabled:pointer-events-none",
+     "aria-disabled:opacity-50",
+     "**:data-[slot=accordion-trigger-icon]:ms-auto",
+     "**:data-[slot=accordion-trigger-icon]:size-4",
+     "**:data-[slot=accordion-trigger-icon]:text-muted-foreground",
+     "pointer-events-none",
+     "shrink-0",
+     "group-aria-expanded/accordion-trigger:hidden",
+     "pointer-events-none",
+     "hidden",
+     "shrink-0",
+     "group-aria-expanded/accordion-trigger:inline"
+    ]
+   },
+   "AccordionPanel": {
+    "": [
+     "motion-collapse",
+     "overflow-hidden",
+     "text-sm",
+     "pt-0",
+     "pb-2.5",
+     "[&_a]:underline",
+     "[&_a]:underline-offset-3",
+     "[&_a]:hover:text-foreground",
+     "[&_p:not(:last-child)]:mb-4"
+    ]
+   }
+  },
+  "alert": {
+   "alertVariants": {
+    "base": [
+     "group/alert",
+     "relative",
+     "grid",
+     "w-full",
+     "gap-0.5",
+     "rounded-lg",
+     "border",
+     "px-2.5",
+     "py-2",
+     "text-start",
+     "text-sm",
+     "has-data-[slot=alert-action]:relative",
+     "has-data-[slot=alert-action]:pe-18",
+     "has-[>svg]:grid-cols-[auto_1fr]",
+     "has-[>svg]:gap-x-2",
+     "*:[svg]:row-span-2",
+     "*:[svg]:translate-y-0.5",
+     "*:[svg]:text-current",
+     "*:[svg:not([class*='size-'])]:size-4"
+    ],
+    "variant=default": [
+     "bg-card",
+     "text-card-foreground"
+    ],
+    "variant=destructive": [
+     "bg-card",
+     "text-destructive",
+     "*:data-[slot=alert-description]:text-destructive/90",
+     "*:[svg]:text-current"
+    ]
+   },
+   "Alert": {
+    "": []
+   },
+   "AlertTitle": {
+    "": [
+     "font-medium",
+     "group-has-[>svg]/alert:col-start-2",
+     "[&_a]:underline",
+     "[&_a]:underline-offset-3",
+     "[&_a]:hover:text-foreground"
+    ]
+   },
+   "AlertDescription": {
+    "": [
+     "text-sm",
+     "text-balance",
+     "text-muted-foreground",
+     "md:text-pretty",
+     "[&_a]:underline",
+     "[&_a]:underline-offset-3",
+     "[&_a]:hover:text-foreground",
+     "[&_p:not(:last-child)]:mb-4"
+    ]
+   },
+   "AlertAction": {
+    "": [
+     "absolute",
+     "top-2",
+     "end-2"
+    ]
+   }
+  },
+  "alert-dialog": {
+   "AlertDialog": {
+    "": []
+   },
+   "AlertDialogTrigger": {
+    "": []
+   },
+   "AlertDialogBackdrop": {
+    "": [
+     "motion-effects",
+     "fixed",
+     "inset-0",
+     "isolate",
+     "bg-black/10",
+     "supports-backdrop-filter:backdrop-blur-xs",
+     "data-starting-style:opacity-0",
+     "data-ending-style:opacity-0"
+    ]
+   },
+   "AlertDialogContent": {
+    "": [
+     "group/alert-dialog-content",
+     "motion-presence",
+     "motion-fade",
+     "motion-zoom",
+     "fixed",
+     "top-1/2",
+     "start-1/2",
+     "grid",
+     "w-full",
+     "-translate-x-1/2",
+     "rtl:translate-x-1/2",
+     "-translate-y-1/2",
+     "gap-4",
+     "rounded-xl",
+     "bg-popover",
+     "p-4",
+     "text-popover-foreground",
+     "ring-1",
+     "ring-foreground/10",
+     "outline-none",
+     "data-[size=default]:max-w-xs",
+     "data-[size=default]:sm:max-w-sm",
+     "data-[size=sm]:max-w-xs"
+    ]
+   },
+   "AlertDialogHeader": {
+    "": [
+     "grid",
+     "grid-rows-[auto_1fr]",
+     "place-items-center",
+     "gap-1.5",
+     "text-center",
+     "has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr]",
+     "has-data-[slot=alert-dialog-media]:gap-x-4",
+     "sm:group-data-[size=default]/alert-dialog-content:place-items-start",
+     "sm:group-data-[size=default]/alert-dialog-content:text-start",
+     "sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]"
+    ]
+   },
+   "AlertDialogFooter": {
+    "": [
+     "-mx-4",
+     "-mb-4",
+     "flex",
+     "flex-col-reverse",
+     "gap-2",
+     "rounded-b-xl",
+     "border-t",
+     "bg-muted/50",
+     "p-4",
+     "group-data-[size=sm]/alert-dialog-content:grid",
+     "group-data-[size=sm]/alert-dialog-content:grid-cols-2",
+     "sm:flex-row",
+     "sm:justify-end"
+    ]
+   },
+   "AlertDialogMedia": {
+    "": [
+     "mb-2",
+     "inline-flex",
+     "size-10",
+     "items-center",
+     "justify-center",
+     "rounded-md",
+     "bg-muted",
+     "sm:group-data-[size=default]/alert-dialog-content:row-span-2",
+     "*:[svg:not([class*='size-'])]:size-6"
+    ]
+   },
+   "AlertDialogTitle": {
+    "": [
+     "font-heading",
+     "text-base",
+     "font-medium",
+     "sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2"
+    ]
+   },
+   "AlertDialogDescription": {
+    "": [
+     "text-sm",
+     "text-balance",
+     "text-muted-foreground",
+     "md:text-pretty",
+     "*:[a]:underline",
+     "*:[a]:underline-offset-3",
+     "*:[a]:hover:text-foreground"
+    ]
+   },
+   "AlertDialogClose": {
+    "": []
+   },
+   "AlertDialogAction": {
+    "": []
+   }
+  },
+  "aspect-ratio": {
+   "AspectRatio": {
+    "": [
+     "relative",
+     "aspect-(--ratio)"
+    ]
+   }
+  },
+  "attachment": {
+   "attachmentVariants": {
+    "base": [
+     "group/attachment",
+     "relative",
+     "flex",
+     "w-fit",
+     "max-w-full",
+     "min-w-0",
+     "shrink-0",
+     "flex-wrap",
+     "rounded-xl",
+     "border",
+     "bg-card",
+     "text-card-foreground",
+     "transition-colors",
+     "focus-within:ring-1",
+     "focus-within:ring-ring/50",
+     "has-[>a,>button]:hover:bg-muted/50",
+     "data-[state=error]:border-destructive/30",
+     "data-[state=idle]:border-dashed"
+    ],
+    "size=default": [
+     "gap-2",
+     "text-sm",
+     "has-data-[slot=attachment-content]:px-2.5",
+     "has-data-[slot=attachment-content]:py-2",
+     "has-data-[slot=attachment-media]:p-2"
+    ],
+    "size=sm": [
+     "gap-2.5",
+     "text-xs",
+     "has-data-[slot=attachment-content]:px-2",
+     "has-data-[slot=attachment-content]:py-1.5",
+     "has-data-[slot=attachment-media]:p-1.5"
+    ],
+    "size=xs": [
+     "gap-1.5",
+     "rounded-lg",
+     "text-xs",
+     "has-data-[slot=attachment-content]:px-1.5",
+     "has-data-[slot=attachment-content]:py-1",
+     "has-data-[slot=attachment-media]:p-1"
+    ],
+    "orientation=horizontal": [
+     "min-w-40",
+     "items-center"
+    ],
+    "orientation=vertical": [
+     "w-24",
+     "flex-col",
+     "has-data-[slot=attachment-content]:w-30"
+    ]
+   },
+   "attachmentMediaVariants": {
+    "base": [
+     "relative",
+     "flex",
+     "aspect-square",
+     "w-10",
+     "shrink-0",
+     "items-center",
+     "justify-center",
+     "overflow-hidden",
+     "rounded-lg",
+     "bg-muted",
+     "text-foreground",
+     "group-data-[orientation=vertical]/attachment:w-full",
+     "group-data-[size=sm]/attachment:w-8",
+     "group-data-[size=xs]/attachment:w-7",
+     "group-data-[size=xs]/attachment:rounded-md",
+     "group-data-[state=error]/attachment:bg-destructive/10",
+     "group-data-[state=error]/attachment:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
+     "group-data-[orientation=vertical]/attachment:*:data-[slot=spinner]:size-6!",
+     "[&_svg]:pointer-events-none",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "group-data-[orientation=vertical]/attachment:[&_svg:not([class*='size-'])]:size-6",
+     "group-data-[size=xs]/attachment:[&_svg:not([class*='size-'])]:size-3.5"
+    ],
+    "variant=icon": [],
+    "variant=image": [
+     "opacity-60",
+     "group-data-[state=done]/attachment:opacity-100",
+     "group-data-[state=idle]/attachment:opacity-100",
+     "*:[img]:aspect-square",
+     "*:[img]:w-full",
+     "*:[img]:object-cover"
+    ]
+   },
+   "AttachmentGroup": {
+    "": [
+     "flex",
+     "min-w-0",
+     "scroll-fade-x",
+     "snap-x",
+     "snap-mandatory",
+     "scroll-px-1",
+     "scrollbar-none",
+     "gap-3",
+     "overflow-x-auto",
+     "overscroll-x-contain",
+     "py-1",
+     "*:data-[slot=attachment]:flex-none",
+     "*:data-[slot=attachment]:snap-start"
+    ]
+   },
+   "Attachment": {
+    "": []
+   },
+   "AttachmentMedia": {
+    "": []
+   },
+   "AttachmentContent": {
+    "": [
+     "max-w-full",
+     "min-w-0",
+     "flex-1",
+     "leading-tight",
+     "group-data-[orientation=vertical]/attachment:px-1"
+    ]
+   },
+   "AttachmentTitle": {
+    "": [
+     "block",
+     "max-w-full",
+     "min-w-0",
+     "truncate",
+     "font-medium",
+     "group-data-[state=processing]/attachment:shimmer",
+     "group-data-[state=uploading]/attachment:shimmer"
+    ]
+   },
+   "AttachmentDescription": {
+    "": [
+     "mt-0.5",
+     "block",
+     "max-w-full",
+     "min-w-0",
+     "truncate",
+     "text-xs",
+     "text-muted-foreground",
+     "group-data-[state=error]/attachment:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+    ]
+   },
+   "AttachmentActions": {
+    "": [
+     "relative",
+     "z-20",
+     "flex",
+     "shrink-0",
+     "items-center",
+     "group-data-[orientation=vertical]/attachment:absolute",
+     "group-data-[orientation=vertical]/attachment:top-3",
+     "group-data-[orientation=vertical]/attachment:end-3",
+     "group-data-[orientation=vertical]/attachment:gap-1"
+    ]
+   },
+   "AttachmentAction": {
+    "": []
+   },
+   "AttachmentTrigger": {
+    "": [
+     "absolute",
+     "inset-0",
+     "z-10",
+     "outline-none"
+    ]
+   }
+  },
+  "avatar": {
+   "Avatar": {
+    "": [
+     "group/avatar",
+     "relative",
+     "flex",
+     "size-8",
+     "shrink-0",
+     "rounded-full",
+     "select-none",
+     "after:absolute",
+     "after:inset-0",
+     "after:rounded-full",
+     "after:border",
+     "after:border-border",
+     "after:mix-blend-darken",
+     "data-[size=lg]:size-10",
+     "data-[size=sm]:size-6",
+     "dark:after:mix-blend-lighten"
+    ]
+   },
+   "AvatarImage": {
+    "": [
+     "aspect-square",
+     "size-full",
+     "rounded-full",
+     "object-cover"
+    ]
+   },
+   "AvatarFallback": {
+    "": [
+     "flex",
+     "size-full",
+     "items-center",
+     "justify-center",
+     "rounded-full",
+     "bg-muted",
+     "text-sm",
+     "text-muted-foreground",
+     "group-data-[size=sm]/avatar:text-xs"
+    ]
+   },
+   "AvatarBadge": {
+    "": [
+     "absolute",
+     "end-0",
+     "bottom-0",
+     "z-10",
+     "inline-flex",
+     "items-center",
+     "justify-center",
+     "rounded-full",
+     "bg-primary",
+     "text-primary-foreground",
+     "bg-blend-color",
+     "ring-2",
+     "ring-background",
+     "select-none",
+     "group-data-[size=sm]/avatar:size-2",
+     "group-data-[size=sm]/avatar:[&>svg]:hidden",
+     "group-data-[size=default]/avatar:size-2.5",
+     "group-data-[size=default]/avatar:[&>svg]:size-2",
+     "group-data-[size=lg]/avatar:size-3",
+     "group-data-[size=lg]/avatar:[&>svg]:size-2"
+    ]
+   },
+   "AvatarGroup": {
+    "": [
+     "group/avatar-group",
+     "flex",
+     "-space-x-2",
+     "*:data-[slot=avatar]:ring-2",
+     "*:data-[slot=avatar]:ring-background"
+    ]
+   },
+   "AvatarGroupCount": {
+    "": [
+     "relative",
+     "flex",
+     "size-8",
+     "shrink-0",
+     "items-center",
+     "justify-center",
+     "rounded-full",
+     "bg-muted",
+     "text-sm",
+     "text-muted-foreground",
+     "ring-2",
+     "ring-background",
+     "group-has-data-[size=lg]/avatar-group:size-10",
+     "group-has-data-[size=sm]/avatar-group:size-6",
+     "[&>svg]:size-4",
+     "group-has-data-[size=lg]/avatar-group:[&>svg]:size-5",
+     "group-has-data-[size=sm]/avatar-group:[&>svg]:size-3"
+    ]
+   }
+  },
+  "badge": {
+   "badgeVariants": {
+    "base": [
+     "group/badge",
+     "inline-flex",
+     "h-5",
+     "w-fit",
+     "shrink-0",
+     "items-center",
+     "justify-center",
+     "gap-1",
+     "overflow-hidden",
+     "rounded-4xl",
+     "border",
+     "border-transparent",
+     "px-2",
+     "py-0.5",
+     "text-xs",
+     "font-medium",
+     "whitespace-nowrap",
+     "transition-colors",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "focus-visible:border-ring",
+     "focus-visible:ring-[3px]",
+     "focus-visible:ring-ring/50",
+     "has-data-[icon=inline-end]:pe-1.5",
+     "has-data-[icon=inline-start]:ps-1.5",
+     "aria-invalid:border-destructive",
+     "aria-invalid:ring-destructive/20",
+     "dark:aria-invalid:ring-destructive/40",
+     "[&>svg]:pointer-events-none",
+     "[&>svg]:size-3!"
+    ],
+    "variant=default": [
+     "bg-primary",
+     "text-primary-foreground",
+     "[a]:hover:bg-primary/80"
+    ],
+    "variant=secondary": [
+     "bg-secondary",
+     "text-secondary-foreground",
+     "[a]:hover:bg-secondary/80"
+    ],
+    "variant=destructive": [
+     "bg-destructive/10",
+     "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
+     "focus-visible:ring-destructive/20",
+     "dark:bg-destructive/20",
+     "dark:focus-visible:ring-destructive/40",
+     "[a]:hover:bg-destructive/20"
+    ],
+    "variant=outline": [
+     "border-border",
+     "text-foreground",
+     "[a]:hover:bg-muted",
+     "[a]:hover:text-muted-foreground"
+    ],
+    "variant=ghost": [
+     "hover:bg-muted",
+     "hover:text-muted-foreground",
+     "dark:hover:bg-muted/50"
+    ],
+    "variant=link": [
+     "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]",
+     "underline-offset-4",
+     "hover:underline"
+    ]
+   },
+   "Badge": {
+    "": []
+   },
+   "BadgeLink": {
+    "": []
+   }
+  },
+  "breadcrumb": {
+   "Breadcrumb": {
+    "": []
+   },
+   "BreadcrumbList": {
+    "": [
+     "flex",
+     "flex-wrap",
+     "items-center",
+     "gap-1.5",
+     "text-sm",
+     "wrap-break-word",
+     "text-muted-foreground"
+    ]
+   },
+   "BreadcrumbItem": {
+    "": [
+     "inline-flex",
+     "items-center",
+     "gap-1"
+    ]
+   },
+   "BreadcrumbLink": {
+    "": [
+     "transition-colors",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "hover:text-foreground"
+    ]
+   },
+   "BreadcrumbPage": {
+    "": [
+     "font-normal",
+     "text-foreground"
+    ]
+   },
+   "BreadcrumbSeparator": {
+    "": [
+     "[&>svg]:size-3.5",
+     "rtl:rotate-180"
+    ]
+   },
+   "BreadcrumbEllipsis": {
+    "": [
+     "flex",
+     "size-5",
+     "items-center",
+     "justify-center",
+     "[&>svg]:size-4",
+     "sr-only"
+    ]
+   }
+  },
+  "bubble": {
+   "BubbleGroup": {
+    "": [
+     "flex",
+     "min-w-0",
+     "flex-col",
+     "gap-2"
+    ]
+   },
+   "bubbleVariants": {
+    "base": [
+     "group/bubble",
+     "relative",
+     "flex",
+     "w-fit",
+     "max-w-[80%]",
+     "min-w-0",
+     "flex-col",
+     "gap-1",
+     "group-data-[align=end]/message:self-end",
+     "data-[align=end]:self-end",
+     "data-[variant=ghost]:max-w-full"
+    ],
+    "variant=default": [
+     "*:data-[slot=bubble-content]:bg-primary",
+     "*:data-[slot=bubble-content]:text-primary-foreground",
+     "[&>[data-slot=bubble-content]:is(button,a):hover]:bg-primary/80"
+    ],
+    "variant=secondary": [
+     "*:data-[slot=bubble-content]:bg-secondary",
+     "*:data-[slot=bubble-content]:text-secondary-foreground",
+     "[&>[data-slot=bubble-content]:is(button,a):hover]:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]"
+    ],
+    "variant=muted": [
+     "*:data-[slot=bubble-content]:bg-muted",
+     "[&>[data-slot=bubble-content]:is(button,a):hover]:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)]"
+    ],
+    "variant=tinted": [
+     "*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)]",
+     "*:data-[slot=bubble-content]:text-foreground",
+     "dark:*:data-[slot=bubble-content]:bg-[oklch(from_var(--primary)_0.3_calc(c*0.4)_h)]",
+     "[&>[data-slot=bubble-content]:is(button,a):hover]:bg-[oklch(from_var(--primary)_0.88_calc(c*0.5)_h)]",
+     "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-[oklch(from_var(--primary)_0.35_calc(c*0.5)_h)]"
+    ],
+    "variant=outline": [
+     "*:data-[slot=bubble-content]:border-border",
+     "*:data-[slot=bubble-content]:bg-background",
+     "[&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted",
+     "[&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground",
+     "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-input/30"
+    ],
+    "variant=ghost": [
+     "border-none",
+     "*:data-[slot=bubble-content]:rounded-none",
+     "*:data-[slot=bubble-content]:bg-transparent",
+     "*:data-[slot=bubble-content]:p-0",
+     "[&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted",
+     "[&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground",
+     "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted/50"
+    ],
+    "variant=destructive": [
+     "*:data-[slot=bubble-content]:bg-destructive/10",
+     "*:data-[slot=bubble-content]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
+     "dark:*:data-[slot=bubble-content]:bg-destructive/20",
+     "[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/20",
+     "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/25"
+    ]
+   },
+   "Bubble": {
+    "": []
+   },
+   "BubbleContent": {
+    "": [
+     "w-fit",
+     "max-w-full",
+     "min-w-0",
+     "overflow-hidden",
+     "rounded-xl",
+     "border",
+     "border-transparent",
+     "px-3",
+     "py-2",
+     "text-sm",
+     "leading-relaxed",
+     "wrap-break-word",
+     "group-data-[align=end]/bubble:self-end",
+     "[button]:text-start",
+     "[button,a]:transition-colors",
+     "[button,a]:duration-motion-effects",
+     "[button,a]:ease-motion-effects",
+     "[button,a]:outline-none",
+     "[button,a]:focus-visible:border-ring",
+     "[button,a]:focus-visible:ring-3",
+     "[button,a]:focus-visible:ring-ring/50",
+     "group-data-[variant=default]/bubble:data-[slot=button]:bg-primary",
+     "group-data-[variant=default]/bubble:data-[slot=button]:text-primary-foreground",
+     "group-data-[variant=default]/bubble:data-[slot=button]:hover:bg-primary/80",
+     "group-data-[variant=secondary]/bubble:data-[slot=button]:bg-secondary",
+     "group-data-[variant=secondary]/bubble:data-[slot=button]:text-secondary-foreground",
+     "group-data-[variant=secondary]/bubble:data-[slot=button]:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]",
+     "group-data-[variant=muted]/bubble:data-[slot=button]:bg-muted",
+     "group-data-[variant=muted]/bubble:data-[slot=button]:hover:bg-[color-mix(in_oklch,var(--muted),var(--foreground)_5%)]",
+     "group-data-[variant=tinted]/bubble:data-[slot=button]:bg-[oklch(from_var(--primary)_0.93_calc(c*0.4)_h)]",
+     "group-data-[variant=tinted]/bubble:data-[slot=button]:text-foreground",
+     "dark:group-data-[variant=tinted]/bubble:data-[slot=button]:bg-[oklch(from_var(--primary)_0.3_calc(c*0.4)_h)]",
+     "group-data-[variant=tinted]/bubble:data-[slot=button]:hover:bg-[oklch(from_var(--primary)_0.88_calc(c*0.5)_h)]",
+     "dark:group-data-[variant=tinted]/bubble:data-[slot=button]:hover:bg-[oklch(from_var(--primary)_0.35_calc(c*0.5)_h)]",
+     "group-data-[variant=outline]/bubble:data-[slot=button]:border-border",
+     "group-data-[variant=outline]/bubble:data-[slot=button]:bg-background",
+     "group-data-[variant=outline]/bubble:data-[slot=button]:hover:bg-muted",
+     "group-data-[variant=outline]/bubble:data-[slot=button]:hover:text-foreground",
+     "dark:group-data-[variant=outline]/bubble:data-[slot=button]:hover:bg-input/30",
+     "group-data-[variant=ghost]/bubble:data-[slot=button]:rounded-none",
+     "group-data-[variant=ghost]/bubble:data-[slot=button]:bg-transparent",
+     "group-data-[variant=ghost]/bubble:data-[slot=button]:p-0",
+     "group-data-[variant=ghost]/bubble:data-[slot=button]:hover:bg-muted",
+     "group-data-[variant=ghost]/bubble:data-[slot=button]:hover:text-foreground",
+     "dark:group-data-[variant=ghost]/bubble:data-[slot=button]:hover:bg-muted/50",
+     "group-data-[variant=destructive]/bubble:data-[slot=button]:bg-destructive/10",
+     "group-data-[variant=destructive]/bubble:data-[slot=button]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
+     "dark:group-data-[variant=destructive]/bubble:data-[slot=button]:bg-destructive/20",
+     "group-data-[variant=destructive]/bubble:data-[slot=button]:hover:bg-destructive/20",
+     "dark:group-data-[variant=destructive]/bubble:data-[slot=button]:hover:bg-destructive/25"
+    ]
+   },
+   "bubbleReactionsVariants": {
+    "base": [
+     "absolute",
+     "z-10",
+     "flex",
+     "w-fit",
+     "shrink-0",
+     "items-center",
+     "justify-center",
+     "gap-1",
+     "rounded-full",
+     "bg-muted",
+     "px-1.5",
+     "py-0.5",
+     "text-sm",
+     "ring-3",
+     "ring-card",
+     "has-[button]:p-0"
+    ],
+    "side=top": [
+     "top-0",
+     "-translate-y-3/4"
+    ],
+    "side=bottom": [
+     "bottom-0",
+     "translate-y-3/4"
+    ],
+    "align=start": [
+     "start-3"
+    ],
+    "align=end": [
+     "end-3"
+    ]
+   },
+   "BubbleReactions": {
+    "": []
+   }
+  },
+  "button": {
+   "buttonVariants": {
+    "base": [
+     "group/button",
+     "motion-press",
+     "inline-flex",
+     "shrink-0",
+     "items-center",
+     "justify-center",
+     "rounded-lg",
+     "border",
+     "border-transparent",
+     "bg-clip-padding",
+     "text-sm",
+     "font-medium",
+     "whitespace-nowrap",
+     "outline-none",
+     "select-none",
+     "focus-visible:border-ring",
+     "focus-visible:ring-3",
+     "focus-visible:ring-ring/50",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "aria-invalid:border-destructive",
+     "aria-invalid:ring-3",
+     "aria-invalid:ring-destructive/20",
+     "dark:aria-invalid:border-destructive/50",
+     "dark:aria-invalid:ring-destructive/40",
+     "data-pending:cursor-progress",
+     "data-pending:**:data-[show=idle]:hidden",
+     "not-data-pending:**:data-[show=pending]:hidden",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "[&_svg:not([class*='size-'])]:size-4"
+    ],
+    "variant=default": [
+     "bg-primary",
+     "text-primary-foreground",
+     "hover:bg-primary/80"
+    ],
+    "variant=secondary": [
+     "bg-secondary",
+     "text-secondary-foreground",
+     "hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]",
+     "aria-expanded:bg-secondary",
+     "aria-expanded:text-secondary-foreground"
+    ],
+    "variant=outline": [
+     "border-border",
+     "bg-background",
+     "hover:bg-muted",
+     "hover:text-foreground",
+     "aria-expanded:bg-muted",
+     "aria-expanded:text-foreground",
+     "dark:border-input",
+     "dark:bg-input/30",
+     "dark:hover:bg-input/50"
+    ],
+    "variant=ghost": [
+     "hover:bg-muted",
+     "hover:text-foreground",
+     "aria-expanded:bg-muted",
+     "aria-expanded:text-foreground",
+     "dark:hover:bg-muted/50"
+    ],
+    "variant=destructive": [
+     "bg-destructive/10",
+     "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
+     "hover:bg-destructive/20",
+     "focus-visible:border-destructive/40",
+     "focus-visible:ring-destructive/20",
+     "dark:bg-destructive/20",
+     "dark:hover:bg-destructive/25",
+     "dark:focus-visible:ring-destructive/40"
+    ],
+    "variant=link": [
+     "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]",
+     "underline-offset-4",
+     "hover:underline"
+    ],
+    "size=default": [
+     "h-8",
+     "gap-1.5",
+     "px-2.5",
+     "has-data-[icon=inline-end]:pe-2",
+     "has-data-[icon=inline-start]:ps-2"
+    ],
+    "size=xs": [
+     "h-6",
+     "gap-1",
+     "rounded-[min(var(--radius-md),10px)]",
+     "px-2",
+     "text-xs",
+     "in-data-[slot=button-group]:rounded-lg",
+     "has-data-[icon=inline-end]:pe-1.5",
+     "has-data-[icon=inline-start]:ps-1.5",
+     "[&_svg:not([class*='size-'])]:size-3"
+    ],
+    "size=sm": [
+     "h-7",
+     "gap-1",
+     "rounded-[min(var(--radius-md),12px)]",
+     "px-2.5",
+     "text-[0.8rem]",
+     "in-data-[slot=button-group]:rounded-lg",
+     "has-data-[icon=inline-end]:pe-1.5",
+     "has-data-[icon=inline-start]:ps-1.5",
+     "[&_svg:not([class*='size-'])]:size-3.5"
+    ],
+    "size=lg": [
+     "h-9",
+     "gap-1.5",
+     "px-2.5",
+     "has-data-[icon=inline-end]:pe-2",
+     "has-data-[icon=inline-start]:ps-2"
+    ],
+    "size=icon": [
+     "size-8"
+    ],
+    "size=icon-xs": [
+     "size-6",
+     "rounded-[min(var(--radius-md),10px)]",
+     "in-data-[slot=button-group]:rounded-lg",
+     "[&_svg:not([class*='size-'])]:size-3"
+    ],
+    "size=icon-sm": [
+     "size-7",
+     "rounded-[min(var(--radius-md),12px)]",
+     "in-data-[slot=button-group]:rounded-lg"
+    ],
+    "size=icon-lg": [
+     "size-9"
+    ]
+   },
+   "ButtonStyle": {
+    "": []
+   },
+   "Button": {
+    "": []
+   }
+  },
+  "button-group": {
+   "buttonGroupVariants": {
+    "base": [
+     "flex",
+     "w-fit",
+     "items-stretch",
+     "*:focus-visible:relative",
+     "*:focus-visible:z-10",
+     "has-[>[data-slot=button-group]]:gap-2",
+     "has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-e-lg",
+     "[&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit",
+     "[&>input]:flex-1"
+    ],
+    "orientation=horizontal": [
+     "[&>[data-slot]:not(:has(~[data-slot]))]:rounded-e-lg!",
+     "[&>[data-slot]:not([popover]):not([hidden])]:rounded-e-none",
+     "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!",
+     "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-s-none",
+     "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-s-0"
+    ],
+    "orientation=vertical": [
+     "flex-col",
+     "[&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-lg!",
+     "[&>[data-slot]:not([popover]):not([hidden])]:rounded-b-none",
+     "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!",
+     "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-t-none",
+     "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-t-0"
+    ]
+   },
+   "ButtonGroup": {
+    "": []
+   },
+   "ButtonGroupText": {
+    "": [
+     "flex",
+     "items-center",
+     "gap-2",
+     "rounded-lg",
+     "border",
+     "bg-muted",
+     "px-2.5",
+     "text-sm",
+     "font-medium",
+     "[&_svg]:pointer-events-none",
+     "[&_svg:not([class*='size-'])]:size-4"
+    ]
+   },
+   "ButtonGroupSeparator": {
+    "": [
+     "shrink-0",
+     "bg-border",
+     "data-[orientation=horizontal]:h-px",
+     "data-[orientation=horizontal]:w-full",
+     "data-[orientation=vertical]:w-px",
+     "data-[orientation=vertical]:self-stretch",
+     "relative",
+     "self-stretch",
+     "bg-input",
+     "data-[orientation=horizontal]:mx-px",
+     "data-[orientation=horizontal]:w-auto",
+     "data-[orientation=vertical]:my-px",
+     "data-[orientation=vertical]:h-auto"
+    ]
+   }
+  },
+  "calendar": {
+   "CalendarDay": {
+    "": [
+     "group/day",
+     "relative",
+     "aspect-square",
+     "h-full",
+     "w-full",
+     "rounded-(--cell-radius)",
+     "p-0",
+     "text-center",
+     "outline-none",
+     "select-none",
+     "[&:first-child[data-selected]>span]:rounded-s-(--cell-radius)",
+     "[&:last-child[data-selected]>span]:rounded-e-(--cell-radius)",
+     "data-today:rounded-(--cell-radius)",
+     "data-today:bg-muted",
+     "data-today:text-foreground",
+     "data-today:data-[selected]:rounded-none",
+     "data-range-start:isolate",
+     "data-range-start:z-0",
+     "data-range-start:rounded-s-(--cell-radius)",
+     "data-range-start:bg-muted",
+     "data-range-start:after:absolute",
+     "data-range-start:after:inset-y-0",
+     "data-range-start:after:end-0",
+     "data-range-start:after:w-4",
+     "data-range-start:after:bg-muted",
+     "data-range-middle:rounded-none",
+     "data-range-end:isolate",
+     "data-range-end:z-0",
+     "data-range-end:rounded-e-(--cell-radius)",
+     "data-range-end:bg-muted",
+     "data-range-end:after:absolute",
+     "data-range-end:after:inset-y-0",
+     "data-range-end:after:start-0",
+     "data-range-end:after:w-4",
+     "data-range-end:after:bg-muted",
+     "data-outside:text-muted-foreground",
+     "data-unavailable:line-through",
+     "data-disabled:text-muted-foreground",
+     "data-disabled:opacity-50",
+     "relative",
+     "isolate",
+     "z-10",
+     "flex",
+     "aspect-square",
+     "size-auto",
+     "w-full",
+     "min-w-(--cell-size)",
+     "flex-col",
+     "gap-1",
+     "border-0",
+     "leading-none",
+     "font-normal",
+     "group-focus-visible/day:relative",
+     "group-focus-visible/day:z-10",
+     "group-focus-visible/day:border-ring",
+     "group-focus-visible/day:ring-[3px]",
+     "group-focus-visible/day:ring-ring/50",
+     "data-[range-end=true]:rounded-(--cell-radius)",
+     "data-[range-end=true]:rounded-e-(--cell-radius)",
+     "data-[range-end=true]:bg-primary",
+     "data-[range-end=true]:text-primary-foreground",
+     "data-[range-middle=true]:rounded-none",
+     "data-[range-middle=true]:bg-muted",
+     "data-[range-middle=true]:text-foreground",
+     "data-[range-start=true]:rounded-(--cell-radius)",
+     "data-[range-start=true]:rounded-s-(--cell-radius)",
+     "data-[range-start=true]:bg-primary",
+     "data-[range-start=true]:text-primary-foreground",
+     "data-[selected-single=true]:bg-primary",
+     "data-[selected-single=true]:text-primary-foreground",
+     "dark:hover:text-foreground",
+     "[&>span]:text-xs",
+     "[&>span]:opacity-70"
+    ]
+   },
+   "CalendarDropdown": {
+    "": [
+     "relative",
+     "rounded-(--cell-radius)",
+     "border",
+     "border-input",
+     "has-focus:border-ring",
+     "has-focus:ring-3",
+     "has-focus:ring-ring/50",
+     "absolute",
+     "inset-0",
+     "bg-popover",
+     "opacity-0",
+     "flex",
+     "h-6",
+     "items-center",
+     "gap-1",
+     "rounded-(--cell-radius)",
+     "pe-1",
+     "ps-1.5",
+     "text-sm",
+     "font-medium",
+     "select-none",
+     "[&>svg]:size-3.5",
+     "[&>svg]:text-muted-foreground",
+     "size-4"
+    ]
+   },
+   "CalendarGrid": {
+    "": [
+     "contents!",
+     "w-full",
+     "border-collapse",
+     "mb-4",
+     "flex",
+     "h-(--cell-size)",
+     "w-full",
+     "items-center",
+     "justify-center",
+     "px-(--cell-size)",
+     "flex",
+     "h-(--cell-size)",
+     "w-full",
+     "items-center",
+     "justify-center",
+     "gap-1.5",
+     "text-sm",
+     "font-medium",
+     "text-sm",
+     "font-medium",
+     "select-none",
+     "sr-only",
+     "text-sm",
+     "font-medium",
+     "select-none",
+     "[&>tr]:flex",
+     "flex-1",
+     "rounded-(--cell-radius)",
+     "text-[0.8rem]",
+     "font-normal",
+     "text-muted-foreground",
+     "select-none",
+     "[&>tr]:mt-2",
+     "[&>tr]:flex",
+     "[&>tr]:w-full",
+     "[&>tr>td]:flex-1",
+     "[&>tr>td]:aspect-square"
+    ]
+   },
+   "Calendar": {
+    "": [
+     "contents!",
+     "group/calendar",
+     "w-fit",
+     "bg-background",
+     "p-2",
+     "[--cell-radius:var(--radius-md)]",
+     "[--cell-size:--spacing(7)]",
+     "in-data-[slot=card-content]:bg-transparent",
+     "in-data-[slot=popover-content]:bg-transparent",
+     "relative",
+     "flex",
+     "flex-col",
+     "gap-4",
+     "md:flex-row",
+     "absolute",
+     "inset-x-0",
+     "top-0",
+     "flex",
+     "w-full",
+     "items-center",
+     "justify-between",
+     "gap-1",
+     "z-10",
+     "size-(--cell-size)",
+     "p-0",
+     "select-none",
+     "data-disabled:opacity-50",
+     "size-4",
+     "rtl:rotate-180",
+     "z-10",
+     "size-(--cell-size)",
+     "p-0",
+     "select-none",
+     "data-disabled:opacity-50",
+     "size-4",
+     "rtl:rotate-180"
+    ]
+   }
+  },
+  "card": {
+   "Card": {
+    "": [
+     "group/card",
+     "flex",
+     "flex-col",
+     "gap-(--card-spacing)",
+     "overflow-hidden",
+     "rounded-xl",
+     "bg-card",
+     "py-(--card-spacing)",
+     "text-sm",
+     "text-card-foreground",
+     "ring-1",
+     "ring-foreground/10",
+     "[--card-spacing:--spacing(4)]",
+     "has-data-[slot=card-footer]:pb-0",
+     "has-[>img:first-child]:pt-0",
+     "data-[size=sm]:[--card-spacing:--spacing(3)]",
+     "data-[size=sm]:has-data-[slot=card-footer]:pb-0",
+     "*:[img:first-child]:rounded-t-xl",
+     "*:[img:last-child]:rounded-b-xl"
+    ]
+   },
+   "CardHeader": {
+    "": [
+     "group/card-header",
+     "@container/card-header",
+     "grid",
+     "auto-rows-min",
+     "items-start",
+     "gap-1",
+     "rounded-t-xl",
+     "px-(--card-spacing)",
+     "has-data-[slot=card-action]:grid-cols-[1fr_auto]",
+     "has-data-[slot=card-description]:grid-rows-[auto_auto]",
+     "[.border-b]:pb-(--card-spacing)"
+    ]
+   },
+   "CardTitle": {
+    "": [
+     "font-heading",
+     "text-base",
+     "leading-snug",
+     "font-medium",
+     "group-data-[size=sm]/card:text-sm"
+    ]
+   },
+   "CardDescription": {
+    "": [
+     "text-sm",
+     "text-muted-foreground"
+    ]
+   },
+   "CardAction": {
+    "": [
+     "col-start-2",
+     "row-span-2",
+     "row-start-1",
+     "self-start",
+     "justify-self-end"
+    ]
+   },
+   "CardContent": {
+    "": [
+     "px-(--card-spacing)"
+    ]
+   },
+   "CardFooter": {
+    "": [
+     "flex",
+     "items-center",
+     "rounded-b-xl",
+     "border-t",
+     "bg-muted/50",
+     "p-(--card-spacing)"
+    ]
+   }
+  },
+  "carousel": {
+   "Carousel": {
+    "": [
+     "group/carousel",
+     "relative",
+     "has-[[data-slot=carousel-viewport]:focus-visible]:ring-3",
+     "has-[[data-slot=carousel-viewport]:focus-visible]:ring-ring/50"
+    ]
+   },
+   "CarouselViewport": {
+    "": [
+     "overflow-hidden",
+     "outline-none",
+     "flex",
+     "-me-4",
+     "-mx-2",
+     "-ms-4",
+     "-mb-4",
+     "flex-col",
+     "-my-2",
+     "flex-col",
+     "-mt-4",
+     "flex-col"
+    ]
+   },
+   "CarouselItem": {
+    "": [
+     "min-w-0",
+     "shrink-0",
+     "grow-0",
+     "basis-full",
+     "pe-4",
+     "px-2",
+     "ps-4",
+     "pb-4",
+     "py-2",
+     "pt-4"
+    ]
+   },
+   "CarouselPrevious": {
+    "": [
+     "absolute",
+     "touch-manipulation",
+     "rounded-full",
+     "group-data-[orientation=horizontal]/carousel:inset-y-0",
+     "group-data-[orientation=horizontal]/carousel:-start-12",
+     "group-data-[orientation=horizontal]/carousel:my-auto",
+     "group-data-[orientation=vertical]/carousel:-top-12",
+     "group-data-[orientation=vertical]/carousel:start-1/2",
+     "group-data-[orientation=vertical]/carousel:-translate-x-1/2",
+     "rtl:group-data-[orientation=vertical]/carousel:translate-x-1/2",
+     "group-data-[orientation=vertical]/carousel:rotate-90",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "rtl:rotate-180",
+     "sr-only"
+    ]
+   },
+   "CarouselNext": {
+    "": [
+     "absolute",
+     "touch-manipulation",
+     "rounded-full",
+     "group-data-[orientation=horizontal]/carousel:inset-y-0",
+     "group-data-[orientation=horizontal]/carousel:-end-12",
+     "group-data-[orientation=horizontal]/carousel:my-auto",
+     "group-data-[orientation=vertical]/carousel:-bottom-12",
+     "group-data-[orientation=vertical]/carousel:start-1/2",
+     "group-data-[orientation=vertical]/carousel:-translate-x-1/2",
+     "rtl:group-data-[orientation=vertical]/carousel:translate-x-1/2",
+     "group-data-[orientation=vertical]/carousel:rotate-90",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "rtl:rotate-180",
+     "sr-only"
+    ]
+   }
+  },
+  "chart": {
+   "ChartStyle": {
+    "": []
+   },
+   "ChartPlot": {
+    "": []
+   },
+   "ChartContainer": {
+    "": [
+     "flex",
+     "aspect-video",
+     "flex-col",
+     "justify-center",
+     "text-xs",
+     "flex",
+     "min-h-0",
+     "flex-1",
+     "text-muted-foreground",
+     "relative",
+     "h-full",
+     "[--vis-font-family:var(--font-sans)]",
+     "[--vis-axis-tick-label-color:currentColor]",
+     "[--vis-axis-tick-label-weight:400]",
+     "[--vis-axis-label-color:currentColor]",
+     "[--vis-axis-tick-color:var(--border)]",
+     "[--vis-axis-grid-color:color-mix(in_oklab,var(--border)_50%,transparent)]",
+     "[--vis-crosshair-line-stroke-color:var(--border)]",
+     "[--vis-crosshair-circle-stroke-color:transparent]",
+     "[--vis-plotline-color:var(--border)]",
+     "[--vis-plotline-label-color:currentColor]",
+     "[--vis-donut-segment-stroke-color:transparent]",
+     "[--vis-donut-background-color:var(--muted)]",
+     "[--vis-donut-central-label-text-color:var(--foreground)]",
+     "[--vis-donut-central-sub-label-text-color:currentColor]",
+     "[--vis-radial-bar-background-color:var(--muted)]",
+     "[--vis-radial-bar-central-label-text-color:var(--foreground)]",
+     "[--vis-radial-bar-central-sub-label-text-color:currentColor]",
+     "[--vis-tooltip-background-color:transparent]",
+     "[--vis-tooltip-border-color:transparent]",
+     "[--vis-tooltip-box-shadow:none]",
+     "[--vis-tooltip-padding:0]",
+     "[--vis-tooltip-text-color:var(--foreground)]",
+     "absolute",
+     "inset-0"
+    ]
+   },
+   "ChartTooltip": {
+    "": []
+   },
+   "ChartCrosshair": {
+    "": []
+   },
+   "ChartTooltipContent": {
+    "": [
+     "grid",
+     "min-w-32",
+     "items-start",
+     "gap-1.5",
+     "rounded-lg",
+     "border",
+     "border-border/50",
+     "bg-background",
+     "px-2.5",
+     "py-1.5",
+     "text-xs",
+     "shadow-xl",
+     "font-medium",
+     "grid",
+     "gap-1.5",
+     "flex",
+     "w-full",
+     "flex-wrap",
+     "items-stretch",
+     "gap-2",
+     "[&>svg]:h-2.5",
+     "[&>svg]:w-2.5",
+     "[&>svg]:text-muted-foreground",
+     "items-center",
+     "shrink-0",
+     "rounded-[2px]",
+     "border-(--color-border)",
+     "bg-(--color-bg)",
+     "h-2.5",
+     "w-2.5",
+     "w-1",
+     "w-0",
+     "border-[1.5px]",
+     "border-dashed",
+     "bg-transparent",
+     "my-0.5",
+     "flex",
+     "flex-1",
+     "justify-between",
+     "leading-none",
+     "items-end",
+     "items-center",
+     "grid",
+     "gap-1.5",
+     "text-muted-foreground",
+     "font-mono",
+     "font-medium",
+     "text-foreground",
+     "tabular-nums"
+    ]
+   },
+   "ChartLegendContent": {
+    "": [
+     "flex",
+     "items-center",
+     "justify-center",
+     "gap-4",
+     "order-first",
+     "pb-3",
+     "pt-3",
+     "flex",
+     "items-center",
+     "gap-1.5",
+     "[&>svg]:h-3",
+     "[&>svg]:w-3",
+     "[&>svg]:text-muted-foreground",
+     "h-2",
+     "w-2",
+     "shrink-0",
+     "rounded-[2px]"
+    ]
+   }
+  },
+  "checkbox": {
+   "Checkbox": {
+    "": [
+     "peer",
+     "relative",
+     "flex",
+     "size-4",
+     "shrink-0",
+     "items-center",
+     "justify-center",
+     "rounded-[4px]",
+     "border",
+     "border-input",
+     "transition-colors",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "outline-none",
+     "group-has-disabled/field:opacity-50",
+     "after:absolute",
+     "after:-inset-x-3",
+     "after:-inset-y-2",
+     "focus-visible:border-ring",
+     "focus-visible:ring-3",
+     "focus-visible:ring-ring/50",
+     "group-has-[:focus-visible]/field-label:ring-0",
+     "data-disabled:cursor-not-allowed",
+     "data-disabled:opacity-50",
+     "aria-invalid:border-destructive",
+     "aria-invalid:ring-3",
+     "aria-invalid:ring-destructive/20",
+     "aria-invalid:aria-checked:border-primary",
+     "dark:bg-input/30",
+     "dark:aria-invalid:border-destructive/50",
+     "dark:aria-invalid:ring-destructive/40",
+     "data-checked:border-primary",
+     "data-checked:bg-primary",
+     "data-checked:text-primary-foreground",
+     "group-has-[:focus-visible]/field-label:not-data-checked:border-input",
+     "group-has-[:focus-visible]/field-label:data-checked:border-primary",
+     "data-indeterminate:border-primary",
+     "data-indeterminate:bg-primary",
+     "data-indeterminate:text-primary-foreground",
+     "dark:data-checked:bg-primary",
+     "dark:data-indeterminate:bg-primary",
+     "grid",
+     "place-content-center",
+     "text-current",
+     "transition-none",
+     "[&>svg]:size-3.5"
+    ]
+   }
+  },
+  "code-block": {
+   "codeBlockVariants": {
+    "base": [
+     "group/code-block",
+     "relative",
+     "flex",
+     "w-full",
+     "min-w-0",
+     "flex-col",
+     "overflow-hidden",
+     "rounded-lg",
+     "text-sm",
+     "data-[size=sm]:text-xs",
+     "has-[>[data-slot=code-block-content]:focus-visible]:ring-3",
+     "has-[>[data-slot=code-block-content]:focus-visible]:ring-ring/50"
+    ],
+    "variant=default": [
+     "border",
+     "border-input",
+     "text-foreground",
+     "dark:bg-input/30",
+     "has-[>[data-slot=code-block-content]:focus-visible]:border-ring"
+    ],
+    "variant=destructive": [
+     "border",
+     "border-destructive/30",
+     "text-destructive",
+     "dark:border-destructive/40"
+    ]
+   },
+   "CodeBlock": {
+    "": []
+   },
+   "CodeBlockHeader": {
+    "": [
+     "flex",
+     "min-w-0",
+     "shrink-0",
+     "items-center",
+     "gap-2",
+     "px-3",
+     "pt-3",
+     "text-muted-foreground",
+     "group-data-[size=sm]/code-block:px-2.5",
+     "group-data-[size=sm]/code-block:pt-2.5",
+     "group-data-[variant=destructive]/code-block:text-destructive",
+     "*:has-[>[data-slot=code-block-title]]:min-w-0"
+    ]
+   },
+   "CodeBlockTitle": {
+    "": [
+     "min-w-0",
+     "truncate",
+     "font-sans",
+     "text-sm",
+     "font-medium",
+     "text-foreground",
+     "group-data-[size=sm]/code-block:text-xs",
+     "group-data-[variant=destructive]/code-block:text-destructive",
+     "*:[svg]:me-1.5",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:inline-block",
+     "[&_svg]:align-middle",
+     "[&_svg:not([class*='size-'])]:size-3.5"
+    ]
+   },
+   "CodeBlockActions": {
+    "": [
+     "-my-1",
+     "ms-auto",
+     "-me-1.5",
+     "flex",
+     "shrink-0",
+     "items-center",
+     "gap-1",
+     "[[data-slot=code-block]>&]:absolute",
+     "[[data-slot=code-block]>&]:end-2",
+     "[[data-slot=code-block]>&]:top-2",
+     "[[data-slot=code-block]>&]:z-10",
+     "[[data-slot=code-block]>&]:m-0",
+     "[[data-slot=code-block]>&]:opacity-0",
+     "[[data-slot=code-block]>&]:transition-opacity",
+     "group-data-[size=sm]/code-block:[[data-slot=code-block]>&]:end-1.5",
+     "group-data-[size=sm]/code-block:[[data-slot=code-block]>&]:top-1.5",
+     "[[data-slot=code-block]>&]:group-focus-within/code-block:opacity-100",
+     "[[data-slot=code-block]>&]:group-hover/code-block:opacity-100",
+     "[[data-slot=code-block]>&]:pointer-coarse:opacity-100",
+     "[[data-slot=code-block]>&]:*:[button]:bg-background",
+     "[[data-slot=code-block]>&]:*:[button]:ring-1",
+     "[[data-slot=code-block]>&]:*:[button]:ring-foreground/10"
+    ]
+   },
+   "CodeBlockCopyButton": {
+    "": []
+   },
+   "codeBlockLineVariants": {
+    "base": [
+     "relative",
+     "-mx-3",
+     "block",
+     "min-h-lh",
+     "px-3",
+     "group-data-[size=sm]/code-block:-mx-2.5",
+     "group-data-[size=sm]/code-block:px-2.5",
+     "before:min-w-6",
+     "before:text-end",
+     "before:text-muted-foreground",
+     "after:absolute",
+     "after:start-1",
+     "after:top-0",
+     "after:text-muted-foreground",
+     "after:select-none",
+     "in-data-numbered:col-span-2",
+     "in-data-numbered:grid",
+     "in-data-numbered:grid-cols-subgrid",
+     "in-data-numbered:gap-x-3",
+     "in-data-numbered:[counter-increment:line]",
+     "in-data-numbered:before:content-[counter(line)]",
+     "in-data-numbered:before:select-none",
+     "in-data-numbered:supports-[content:counter(line)_/_'']:before:content-[counter(line)_/_'']"
+    ],
+    "variant=default": [],
+    "variant=added": [
+     "bg-muted",
+     "after:content-['+']"
+    ],
+    "variant=removed": [
+     "bg-destructive/10",
+     "after:text-destructive",
+     "after:content-['−']"
+    ],
+    "variant=highlighted": [
+     "bg-muted"
+    ]
+   },
+   "CodeBlockLine": {
+    "": [
+     "min-w-0"
+    ]
+   },
+   "CodeBlockContent": {
+    "": [
+     "min-h-0",
+     "min-w-0",
+     "scroll-fade-x",
+     "scrollbar-thin",
+     "overflow-auto",
+     "px-3",
+     "py-3",
+     "text-start",
+     "font-mono",
+     "leading-relaxed",
+     "outline-none",
+     "group-has-data-[slot=code-block-footer]/code-block:pb-2",
+     "group-has-data-[slot=code-block-header]/code-block:pt-2",
+     "group-data-[size=sm]/code-block:px-2.5",
+     "group-data-[size=sm]/code-block:py-2.5",
+     "group-data-[size=sm]/code-block:group-has-data-[slot=code-block-header]/code-block:pt-1.5",
+     "data-wrap:scroll-fade-y",
+     "data-wrap:wrap-break-word",
+     "data-wrap:whitespace-pre-wrap",
+     "grid",
+     "min-h-lh",
+     "min-w-max",
+     "content-start",
+     "in-data-numbered:grid-cols-[auto_1fr]",
+     "in-data-wrap:min-w-0"
+    ]
+   },
+   "CodeBlockFooter": {
+    "": [
+     "flex",
+     "min-w-0",
+     "shrink-0",
+     "items-center",
+     "gap-2",
+     "px-3",
+     "pb-3",
+     "text-muted-foreground",
+     "group-data-[size=sm]/code-block:px-2.5",
+     "group-data-[size=sm]/code-block:pb-2.5"
+    ]
+   }
+  },
+  "collapsible": {
+   "Collapsible": {
+    "": []
+   },
+   "CollapsibleTrigger": {
+    "": []
+   },
+   "CollapsiblePanel": {
+    "": []
+   }
+  },
+  "combobox": {
+   "Combobox": {
+    "": []
+   },
+   "ComboboxValue": {
+    "": []
+   },
+   "ComboboxTrigger": {
+    "": [
+     "pointer-events-none",
+     "size-4",
+     "text-muted-foreground"
+    ]
+   },
+   "ComboboxInputGroup": {
+    "": [
+     "border-input",
+     "dark:bg-input/30",
+     "has-[:is(input,textarea):focus-visible]:[&:not(:has([popover]_:is(input,textarea):focus-visible))]:border-ring",
+     "has-[:is(input,textarea):focus-visible]:[&:not(:has([popover]_:is(input,textarea):focus-visible))]:ring-ring/50",
+     "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/20",
+     "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive",
+     "dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/40",
+     "has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50",
+     "dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80",
+     "h-8",
+     "rounded-lg",
+     "border",
+     "transition-colors",
+     "in-data-[slot=combobox-content]:focus-within:border-inherit",
+     "in-data-[slot=combobox-content]:focus-within:ring-0",
+     "has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50",
+     "has-[:is(input,textarea):focus-visible]:[&:not(:has([popover]_:is(input,textarea):focus-visible))]:ring-3",
+     "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3",
+     "has-[>[data-align=block-end]]:h-auto",
+     "has-[>[data-align=block-end]]:flex-col",
+     "has-[>[data-align=block-start]]:h-auto",
+     "has-[>[data-align=block-start]]:flex-col",
+     "has-[>[data-align=block-end]]:[&>input]:pt-3",
+     "has-[>[data-align=block-start]]:[&>input]:pb-3",
+     "has-[>[data-align=inline-end]]:[&>input]:pe-1.5",
+     "has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
+     "group/input-group",
+     "relative",
+     "flex",
+     "w-full",
+     "min-w-0",
+     "items-center",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "outline-none",
+     "w-auto",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "group-has-[[data-slot=combobox-clear]:not([hidden])]/input-group:hidden",
+     "data-pressed:bg-transparent",
+     "text-muted-foreground",
+     "size-4",
+     "pointer-events-none",
+     "pointer-events-none"
+    ]
+   },
+   "ComboboxInput": {
+    "": [
+     "h-8",
+     "rounded-lg",
+     "border",
+     "border-input",
+     "px-2.5",
+     "py-1",
+     "text-base",
+     "transition-colors",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "file:h-6",
+     "file:text-sm",
+     "file:font-medium",
+     "focus-visible:border-ring",
+     "focus-visible:ring-3",
+     "focus-visible:ring-ring/50",
+     "disabled:bg-input/50",
+     "aria-invalid:border-destructive",
+     "aria-invalid:ring-3",
+     "aria-invalid:ring-destructive/20",
+     "md:text-sm",
+     "dark:bg-input/30",
+     "dark:disabled:bg-input/80",
+     "dark:aria-invalid:border-destructive/50",
+     "dark:aria-invalid:ring-destructive/40",
+     "rounded-none",
+     "border-0",
+     "bg-transparent",
+     "shadow-none",
+     "ring-0",
+     "focus-visible:ring-0",
+     "disabled:bg-transparent",
+     "aria-invalid:ring-0",
+     "dark:bg-transparent",
+     "dark:disabled:bg-transparent",
+     "w-full",
+     "min-w-0",
+     "flex-1",
+     "outline-none",
+     "placeholder:text-muted-foreground",
+     "disabled:pointer-events-none",
+     "disabled:cursor-not-allowed",
+     "disabled:opacity-50"
+    ]
+   },
+   "ComboboxContent": {
+    "": [
+     "bg-popover",
+     "text-popover-foreground",
+     "motion-presence",
+     "motion-fade",
+     "motion-zoom",
+     "motion-slide",
+     "ring-foreground/10",
+     "*:data-[slot=input-group]:bg-input/30",
+     "*:data-[slot=input-group]:border-input/30",
+     "max-h-72",
+     "min-w-36",
+     "overflow-hidden",
+     "rounded-lg",
+     "shadow-md",
+     "ring-1",
+     "*:data-[slot=input-group]:m-1",
+     "*:data-[slot=input-group]:mb-0",
+     "*:data-[slot=input-group]:h-8",
+     "*:data-[slot=input-group]:shadow-none",
+     "cn-menu-target",
+     "cn-menu-translucent",
+     "group/combobox-content",
+     "fixed",
+     "max-h-(--available-height)",
+     "w-(--anchor-width)",
+     "max-w-(--available-width)",
+     "min-w-[calc(var(--anchor-width)+--spacing(7))]",
+     "origin-(--transform-origin)",
+     "border-0",
+     "p-0",
+     "[--list-height:var(--available-height)]",
+     "data-[chips=true]:min-w-(--anchor-width)"
+    ]
+   },
+   "ComboboxList": {
+    "": [
+     "no-scrollbar",
+     "max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--list-height)---spacing(9)))]",
+     "scroll-py-1",
+     "overflow-y-auto",
+     "overscroll-contain",
+     "p-1",
+     "data-empty:p-0"
+    ]
+   },
+   "ComboboxItem": {
+    "": [
+     "gap-2",
+     "rounded-md",
+     "py-1",
+     "pe-8",
+     "ps-1.5",
+     "text-sm",
+     "data-highlighted:bg-accent",
+     "data-highlighted:text-accent-foreground",
+     "not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "relative",
+     "flex",
+     "w-full",
+     "cursor-default",
+     "items-center",
+     "outline-hidden",
+     "select-none",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "pointer-events-none",
+     "absolute",
+     "end-2",
+     "flex",
+     "size-4",
+     "items-center",
+     "justify-center",
+     "pointer-events-none"
+    ]
+   },
+   "ComboboxGroup": {
+    "": []
+   },
+   "ComboboxGroupLabel": {
+    "": [
+     "px-2",
+     "py-1.5",
+     "text-xs",
+     "text-muted-foreground"
+    ]
+   },
+   "ComboboxEmpty": {
+    "": [
+     "hidden",
+     "w-full",
+     "justify-center",
+     "py-2",
+     "text-center",
+     "text-sm",
+     "text-muted-foreground",
+     "data-empty:flex"
+    ]
+   },
+   "ComboboxSeparator": {
+    "": [
+     "-mx-1",
+     "my-1",
+     "h-px",
+     "bg-border"
+    ]
+   },
+   "ComboboxChips": {
+    "": [
+     "flex",
+     "min-h-8",
+     "flex-wrap",
+     "items-center",
+     "gap-1",
+     "rounded-lg",
+     "border",
+     "border-input",
+     "bg-transparent",
+     "bg-clip-padding",
+     "px-2.5",
+     "py-1",
+     "text-sm",
+     "transition-colors",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "focus-within:border-ring",
+     "focus-within:ring-3",
+     "focus-within:ring-ring/50",
+     "has-aria-invalid:border-destructive",
+     "has-aria-invalid:ring-3",
+     "has-aria-invalid:ring-destructive/20",
+     "has-data-[slot=combobox-chip]:px-1",
+     "dark:bg-input/30",
+     "dark:has-aria-invalid:border-destructive/50",
+     "dark:has-aria-invalid:ring-destructive/40"
+    ]
+   },
+   "ComboboxChip": {
+    "": [
+     "bg-muted",
+     "text-foreground",
+     "flex",
+     "h-[calc(--spacing(5.25))]",
+     "w-fit",
+     "items-center",
+     "justify-center",
+     "gap-1",
+     "rounded-sm",
+     "px-1.5",
+     "text-xs",
+     "font-medium",
+     "whitespace-nowrap",
+     "has-data-[slot=combobox-chip-remove]:pe-0",
+     "has-disabled:pointer-events-none",
+     "has-disabled:cursor-not-allowed",
+     "has-disabled:opacity-50",
+     "has-data-[slot=combobox-chip-remove]:pe-0",
+     "-ms-1",
+     "opacity-50",
+     "hover:opacity-100",
+     "pointer-events-none"
+    ]
+   },
+   "ComboboxChipsInput": {
+    "": [
+     "min-w-16",
+     "flex-1",
+     "outline-none"
+    ]
+   }
+  },
+  "command": {
+   "Command": {
+    "": [
+     "flex",
+     "size-full",
+     "flex-col",
+     "overflow-hidden",
+     "rounded-xl!",
+     "bg-popover",
+     "p-1",
+     "text-popover-foreground"
+    ]
+   },
+   "CommandDialog": {
+    "": [
+     "contents",
+     "top-1/3",
+     "translate-y-0",
+     "overflow-hidden",
+     "rounded-xl!",
+     "p-0",
+     "sr-only"
+    ]
+   },
+   "CommandInput": {
+    "": [
+     "p-1",
+     "pb-0",
+     "h-8!",
+     "rounded-lg!",
+     "border-input/30",
+     "bg-input/30",
+     "shadow-none!",
+     "*:data-[slot=input-group-addon]:ps-2!",
+     "w-full",
+     "text-sm",
+     "outline-hidden",
+     "disabled:cursor-not-allowed",
+     "disabled:opacity-50",
+     "size-4",
+     "shrink-0",
+     "opacity-50"
+    ]
+   },
+   "CommandList": {
+    "": [
+     "max-h-72",
+     "scroll-py-1",
+     "overflow-x-hidden",
+     "overflow-y-auto",
+     "outline-none",
+     "no-scrollbar"
+    ]
+   },
+   "CommandEmpty": {
+    "": [
+     "py-6",
+     "text-center",
+     "text-sm",
+     "not-data-empty:py-0"
+    ]
+   },
+   "CommandGroup": {
+    "": [
+     "overflow-hidden",
+     "p-1",
+     "text-foreground",
+     "**:[[cmdk-group-heading]]:px-2",
+     "**:[[cmdk-group-heading]]:py-1.5",
+     "**:[[cmdk-group-heading]]:text-xs",
+     "**:[[cmdk-group-heading]]:font-medium",
+     "**:[[cmdk-group-heading]]:text-muted-foreground"
+    ]
+   },
+   "CommandSeparator": {
+    "": [
+     "-mx-1",
+     "h-px",
+     "bg-border"
+    ]
+   },
+   "CommandItem": {
+    "": [
+     "group/command-item",
+     "relative",
+     "flex",
+     "cursor-default",
+     "items-center",
+     "gap-2",
+     "rounded-sm",
+     "px-2",
+     "py-1.5",
+     "text-sm",
+     "outline-hidden",
+     "select-none",
+     "in-data-[slot=dialog-content]:rounded-lg!",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "data-highlighted:bg-muted",
+     "data-highlighted:text-foreground",
+     "data-selected:bg-muted",
+     "data-selected:text-foreground",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "data-highlighted:*:[svg]:text-foreground",
+     "data-selected:*:[svg]:text-foreground",
+     "ms-auto",
+     "opacity-0",
+     "group-has-data-[slot=command-shortcut]/command-item:hidden",
+     "group-data-[checked=true]/command-item:opacity-100"
+    ]
+   },
+   "CommandShortcut": {
+    "": [
+     "ms-auto",
+     "text-xs",
+     "tracking-widest",
+     "text-muted-foreground",
+     "group-data-highlighted/command-item:text-foreground",
+     "group-data-selected/command-item:text-foreground"
+    ]
+   }
+  },
+  "context-menu": {
+   "ContextMenu": {
+    "": []
+   },
+   "MenuContextTrigger": {
+    "": [
+     "select-none"
+    ]
+   },
+   "ContextMenuContent": {
+    "": [
+     "motion-presence",
+     "motion-fade",
+     "motion-zoom",
+     "motion-slide",
+     "ring-foreground/10",
+     "bg-popover",
+     "text-popover-foreground",
+     "min-w-36",
+     "rounded-lg",
+     "p-1",
+     "shadow-md",
+     "ring-1",
+     "cn-menu-target",
+     "cn-menu-translucent",
+     "max-h-(--available-height)",
+     "origin-(--transform-origin)",
+     "overflow-x-hidden",
+     "overflow-y-auto",
+     "border-0",
+     "outline-none"
+    ]
+   },
+   "ContextMenuItem": {
+    "": [
+     "flex",
+     "cursor-default",
+     "items-center",
+     "gap-1.5",
+     "rounded-md",
+     "py-1",
+     "text-sm",
+     "outline-hidden",
+     "select-none",
+     "focus:bg-accent",
+     "focus:text-accent-foreground",
+     "data-inset:ps-7",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "group/context-menu-item",
+     "relative",
+     "px-1.5",
+     "focus:*:[svg]:text-accent-foreground",
+     "data-[variant=destructive]:text-destructive",
+     "data-[variant=destructive]:focus:bg-destructive/10",
+     "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
+     "dark:data-[variant=destructive]:focus:bg-destructive/20",
+     "data-[variant=destructive]:*:[svg]:text-destructive"
+    ]
+   },
+   "ContextMenuCheckboxItem": {
+    "": [
+     "flex",
+     "cursor-default",
+     "items-center",
+     "gap-1.5",
+     "rounded-md",
+     "py-1",
+     "text-sm",
+     "outline-hidden",
+     "select-none",
+     "focus:bg-accent",
+     "focus:text-accent-foreground",
+     "data-inset:ps-7",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "relative",
+     "pe-8",
+     "ps-1.5",
+     "pointer-events-none",
+     "absolute",
+     "end-2"
+    ]
+   },
+   "ContextMenuRadioGroup": {
+    "": []
+   },
+   "ContextMenuRadioItem": {
+    "": [
+     "flex",
+     "cursor-default",
+     "items-center",
+     "gap-1.5",
+     "rounded-md",
+     "py-1",
+     "text-sm",
+     "outline-hidden",
+     "select-none",
+     "focus:bg-accent",
+     "focus:text-accent-foreground",
+     "data-inset:ps-7",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "relative",
+     "pe-8",
+     "ps-1.5",
+     "pointer-events-none",
+     "absolute",
+     "end-2"
+    ]
+   },
+   "ContextMenuGroup": {
+    "": []
+   },
+   "ContextMenuLabel": {
+    "": [
+     "px-1.5",
+     "py-1",
+     "text-xs",
+     "font-medium",
+     "text-muted-foreground",
+     "data-inset:ps-7"
+    ]
+   },
+   "ContextMenuSeparator": {
+    "": [
+     "-mx-1",
+     "my-1",
+     "h-px",
+     "bg-border"
+    ]
+   },
+   "ContextMenuShortcut": {
+    "": [
+     "text-muted-foreground",
+     "group-focus/context-menu-item:text-accent-foreground",
+     "ms-auto",
+     "text-xs",
+     "tracking-widest",
+     "group-data-[variant=destructive]/context-menu-item:group-focus/context-menu-item:text-popover-foreground"
+    ]
+   },
+   "ContextMenuSub": {
+    "": []
+   },
+   "ContextMenuSubTrigger": {
+    "": [
+     "flex",
+     "cursor-default",
+     "items-center",
+     "gap-1.5",
+     "rounded-md",
+     "py-1",
+     "text-sm",
+     "outline-hidden",
+     "select-none",
+     "focus:bg-accent",
+     "focus:text-accent-foreground",
+     "data-inset:ps-7",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "px-1.5",
+     "data-open:bg-accent",
+     "data-open:text-accent-foreground",
+     "ms-auto",
+     "rtl:rotate-180"
+    ]
+   },
+   "ContextMenuSubContent": {
+    "": [
+     "motion-presence",
+     "motion-fade",
+     "motion-zoom",
+     "motion-slide",
+     "ring-foreground/10",
+     "bg-popover",
+     "text-popover-foreground",
+     "min-w-36",
+     "rounded-lg",
+     "p-1",
+     "shadow-md",
+     "ring-1",
+     "cn-menu-target",
+     "cn-menu-translucent",
+     "max-h-(--available-height)",
+     "origin-(--transform-origin)",
+     "overflow-x-hidden",
+     "overflow-y-auto",
+     "border-0",
+     "outline-none",
+     "shadow-lg"
+    ]
+   }
+  },
+  "dialog": {
+   "Dialog": {
+    "": []
+   },
+   "DialogTrigger": {
+    "": []
+   },
+   "DialogClose": {
+    "": []
+   },
+   "DialogBackdrop": {
+    "": [
+     "motion-effects",
+     "fixed",
+     "inset-0",
+     "bg-black/10",
+     "supports-backdrop-filter:backdrop-blur-xs",
+     "data-starting-style:opacity-0",
+     "data-ending-style:opacity-0"
+    ]
+   },
+   "DialogContent": {
+    "": [
+     "motion-presence",
+     "motion-fade",
+     "motion-zoom",
+     "fixed",
+     "top-1/2",
+     "start-1/2",
+     "grid",
+     "w-full",
+     "max-w-[calc(100%-2rem)]",
+     "-translate-x-1/2",
+     "rtl:translate-x-1/2",
+     "-translate-y-1/2",
+     "gap-4",
+     "rounded-xl",
+     "bg-popover",
+     "p-4",
+     "text-sm",
+     "text-popover-foreground",
+     "ring-1",
+     "ring-foreground/10",
+     "outline-none",
+     "sm:max-w-sm",
+     "absolute",
+     "top-2",
+     "end-2",
+     "sr-only"
+    ]
+   },
+   "DialogHeader": {
+    "": [
+     "flex",
+     "flex-col",
+     "gap-2"
+    ]
+   },
+   "DialogFooter": {
+    "": [
+     "-mx-4",
+     "-mb-4",
+     "flex",
+     "flex-col-reverse",
+     "gap-2",
+     "rounded-b-xl",
+     "border-t",
+     "bg-muted/50",
+     "p-4",
+     "sm:flex-row",
+     "sm:justify-end"
+    ]
+   },
+   "DialogTitle": {
+    "": [
+     "font-heading",
+     "text-base",
+     "leading-none",
+     "font-medium"
+    ]
+   },
+   "DialogDescription": {
+    "": [
+     "text-sm",
+     "text-muted-foreground",
+     "*:[a]:underline",
+     "*:[a]:underline-offset-3",
+     "*:[a]:hover:text-foreground"
+    ]
+   }
+  },
+  "drawer": {
+   "Drawer": {
+    "": []
+   },
+   "DrawerTrigger": {
+    "": []
+   },
+   "DrawerClose": {
+    "": []
+   },
+   "DrawerBackdrop": {
+    "": [
+     "fixed",
+     "inset-0",
+     "bg-black/10",
+     "select-none",
+     "supports-backdrop-filter:backdrop-blur-xs"
+    ]
+   },
+   "DrawerHandle": {
+    "": [
+     "relative",
+     "z-10",
+     "flex",
+     "shrink-0",
+     "cursor-grab",
+     "group-data-[swipe-axis=x]/drawer-popup:h-full",
+     "group-data-[swipe-axis=x]/drawer-popup:w-3",
+     "group-data-[swipe-axis=x]/drawer-popup:items-center",
+     "group-data-[swipe-axis=y]/drawer-popup:h-3",
+     "group-data-[swipe-axis=y]/drawer-popup:w-full",
+     "group-data-[swipe-axis=y]/drawer-popup:justify-center",
+     "group-data-[swipe-direction=down]/drawer-popup:items-end",
+     "group-data-[swipe-direction=left]/drawer-popup:order-last",
+     "group-data-[swipe-direction=left]/drawer-popup:justify-start",
+     "group-data-[swipe-direction=right]/drawer-popup:justify-end",
+     "group-data-[swipe-direction=up]/drawer-popup:order-last",
+     "group-data-[swipe-direction=up]/drawer-popup:items-start",
+     "after:block",
+     "after:shrink-0",
+     "after:rounded-full",
+     "after:bg-muted",
+     "group-data-[swipe-axis=x]/drawer-popup:after:h-24",
+     "group-data-[swipe-axis=x]/drawer-popup:after:w-1",
+     "group-data-[swipe-axis=y]/drawer-popup:after:h-1",
+     "group-data-[swipe-axis=y]/drawer-popup:after:w-24",
+     "active:cursor-grabbing"
+    ]
+   },
+   "DrawerContent": {
+    "": [
+     "bg-popover",
+     "text-popover-foreground",
+     "text-sm",
+     "data-[swipe-direction=down]:rounded-t-xl",
+     "data-[swipe-direction=down]:border-t",
+     "data-[swipe-direction=left]:rounded-e-xl",
+     "data-[swipe-direction=left]:border-e",
+     "data-[swipe-direction=right]:rounded-s-xl",
+     "data-[swipe-direction=right]:border-s",
+     "data-[swipe-direction=up]:rounded-b-xl",
+     "data-[swipe-direction=up]:border-b",
+     "group/drawer-popup",
+     "flex",
+     "max-h-(--drawer-content-max-height,none)",
+     "min-h-0",
+     "flex-col",
+     "outline-none",
+     "data-nested-open:overflow-hidden",
+     "data-nested-open:brightness-95",
+     "data-[swipe-axis=x]:h-full",
+     "data-[swipe-axis=x]:w-3/4",
+     "data-[swipe-axis=x]:flex-row",
+     "data-[swipe-axis=x]:sm:max-w-sm",
+     "data-[swipe-axis=y]:w-full",
+     "data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-6rem)]",
+     "flex",
+     "min-h-0",
+     "flex-1",
+     "flex-col",
+     "overflow-hidden",
+     "overscroll-contain",
+     "rounded-[inherit]",
+     "transition-opacity",
+     "duration-motion-slow",
+     "ease-motion-decelerate",
+     "select-text",
+     "group-data-dragging/drawer-popup:select-none",
+     "[[data-nested-open]>&]:opacity-0"
+    ]
+   },
+   "DrawerHeader": {
+    "": [
+     "flex",
+     "shrink-0",
+     "flex-col",
+     "gap-0.5",
+     "p-4",
+     "pb-0",
+     "group-data-[swipe-axis=y]/drawer-popup:text-center",
+     "md:gap-0.5",
+     "md:text-start"
+    ]
+   },
+   "DrawerFooter": {
+    "": [
+     "mt-auto",
+     "flex",
+     "shrink-0",
+     "flex-col",
+     "gap-2",
+     "p-4",
+     "pt-0"
+    ]
+   },
+   "DrawerTitle": {
+    "": [
+     "font-heading",
+     "text-base",
+     "font-medium",
+     "text-foreground"
+    ]
+   },
+   "DrawerDescription": {
+    "": [
+     "text-sm",
+     "text-balance",
+     "text-muted-foreground"
+    ]
+   }
+  },
+  "dropdown-menu": {
+   "Menu": {
+    "": []
+   },
+   "MenuTrigger": {
+    "": []
+   },
+   "MenuContent": {
+    "": [
+     "motion-presence",
+     "motion-fade",
+     "motion-zoom",
+     "motion-slide",
+     "ring-foreground/10",
+     "bg-popover",
+     "text-popover-foreground",
+     "min-w-32",
+     "rounded-lg",
+     "p-1",
+     "shadow-md",
+     "ring-1",
+     "cn-menu-target",
+     "cn-menu-translucent",
+     "max-h-(--available-height)",
+     "origin-(--transform-origin)",
+     "overflow-x-hidden",
+     "overflow-y-auto",
+     "border-0",
+     "outline-none",
+     "data-closed:overflow-hidden",
+     "w-(--anchor-width)"
+    ]
+   },
+   "MenuItem": {
+    "": [
+     "flex",
+     "cursor-default",
+     "items-center",
+     "gap-1.5",
+     "rounded-md",
+     "py-1",
+     "text-sm",
+     "outline-hidden",
+     "select-none",
+     "focus:bg-accent",
+     "focus:text-accent-foreground",
+     "data-inset:ps-7",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "group/dropdown-menu-item",
+     "relative",
+     "px-1.5",
+     "not-data-[variant=destructive]:focus:**:text-accent-foreground",
+     "data-[variant=destructive]:text-destructive",
+     "data-[variant=destructive]:focus:bg-destructive/10",
+     "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
+     "dark:data-[variant=destructive]:focus:bg-destructive/20",
+     "data-[variant=destructive]:*:[svg]:text-destructive"
+    ]
+   },
+   "MenuCheckboxItem": {
+    "": [
+     "flex",
+     "cursor-default",
+     "items-center",
+     "gap-1.5",
+     "rounded-md",
+     "py-1",
+     "text-sm",
+     "outline-hidden",
+     "select-none",
+     "focus:bg-accent",
+     "focus:text-accent-foreground",
+     "data-inset:ps-7",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "relative",
+     "pe-8",
+     "ps-1.5",
+     "focus:**:text-accent-foreground",
+     "pointer-events-none",
+     "absolute",
+     "end-2",
+     "flex",
+     "items-center",
+     "justify-center"
+    ]
+   },
+   "MenuRadioGroup": {
+    "": []
+   },
+   "MenuRadioItem": {
+    "": [
+     "flex",
+     "cursor-default",
+     "items-center",
+     "gap-1.5",
+     "rounded-md",
+     "py-1",
+     "text-sm",
+     "outline-hidden",
+     "select-none",
+     "focus:bg-accent",
+     "focus:text-accent-foreground",
+     "data-inset:ps-7",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "relative",
+     "pe-8",
+     "ps-1.5",
+     "focus:**:text-accent-foreground",
+     "pointer-events-none",
+     "absolute",
+     "end-2",
+     "flex",
+     "items-center",
+     "justify-center"
+    ]
+   },
+   "MenuGroup": {
+    "": []
+   },
+   "MenuGroupLabel": {
+    "": [
+     "px-1.5",
+     "py-1",
+     "text-xs",
+     "font-medium",
+     "text-muted-foreground",
+     "data-inset:ps-7"
+    ]
+   },
+   "MenuSeparator": {
+    "": [
+     "-mx-1",
+     "my-1",
+     "h-px",
+     "bg-border"
+    ]
+   },
+   "MenuShortcut": {
+    "": [
+     "text-muted-foreground",
+     "group-focus/dropdown-menu-item:text-accent-foreground",
+     "ms-auto",
+     "text-xs",
+     "tracking-widest",
+     "group-data-[variant=destructive]/dropdown-menu-item:group-focus/dropdown-menu-item:text-popover-foreground"
+    ]
+   },
+   "MenuSub": {
+    "": []
+   },
+   "MenuSubTrigger": {
+    "": [
+     "flex",
+     "cursor-default",
+     "items-center",
+     "gap-1.5",
+     "rounded-md",
+     "py-1",
+     "text-sm",
+     "outline-hidden",
+     "select-none",
+     "focus:bg-accent",
+     "focus:text-accent-foreground",
+     "data-inset:ps-7",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "px-1.5",
+     "not-data-[variant=destructive]:focus:**:text-accent-foreground",
+     "data-open:bg-accent",
+     "data-open:text-accent-foreground",
+     "ms-auto",
+     "rtl:rotate-180"
+    ]
+   },
+   "MenuSubContent": {
+    "": [
+     "motion-presence",
+     "motion-fade",
+     "motion-zoom",
+     "motion-slide",
+     "max-h-(--available-height)",
+     "min-w-32",
+     "origin-(--transform-origin)",
+     "overflow-x-hidden",
+     "overflow-y-auto",
+     "rounded-lg",
+     "border-0",
+     "bg-popover",
+     "p-1",
+     "text-popover-foreground",
+     "shadow-md",
+     "ring-1",
+     "ring-foreground/10",
+     "outline-none",
+     "data-closed:overflow-hidden",
+     "w-auto",
+     "min-w-[96px]",
+     "shadow-lg"
+    ]
+   }
+  },
+  "empty": {
+   "emptyMediaVariants": {
+    "base": [
+     "mb-2",
+     "flex",
+     "shrink-0",
+     "items-center",
+     "justify-center",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0"
+    ],
+    "variant=default": [
+     "bg-transparent"
+    ],
+    "variant=icon": [
+     "flex",
+     "size-8",
+     "shrink-0",
+     "items-center",
+     "justify-center",
+     "rounded-lg",
+     "bg-muted",
+     "text-foreground",
+     "[&_svg:not([class*='size-'])]:size-4"
+    ]
+   },
+   "Empty": {
+    "": [
+     "flex",
+     "w-full",
+     "min-w-0",
+     "flex-1",
+     "flex-col",
+     "items-center",
+     "justify-center",
+     "gap-4",
+     "rounded-xl",
+     "border-dashed",
+     "p-6",
+     "text-center",
+     "text-balance"
+    ]
+   },
+   "EmptyHeader": {
+    "": [
+     "flex",
+     "max-w-sm",
+     "flex-col",
+     "items-center",
+     "gap-2"
+    ]
+   },
+   "EmptyMedia": {
+    "": []
+   },
+   "EmptyTitle": {
+    "": [
+     "font-heading",
+     "text-sm",
+     "font-medium",
+     "tracking-tight"
+    ]
+   },
+   "EmptyDescription": {
+    "": [
+     "text-sm/relaxed",
+     "text-muted-foreground",
+     "[&>a]:underline",
+     "[&>a]:underline-offset-4",
+     "[&>a:hover]:text-foreground"
+    ]
+   },
+   "EmptyContent": {
+    "": [
+     "flex",
+     "w-full",
+     "max-w-sm",
+     "min-w-0",
+     "flex-col",
+     "items-center",
+     "gap-2.5",
+     "text-sm",
+     "text-balance"
+    ]
+   }
+  },
+  "field": {
+   "fieldVariants": {
+    "base": [
+     "data-invalid:text-destructive",
+     "gap-2",
+     "group/field",
+     "flex",
+     "w-full",
+     "group-has-data-checked/field-label:data-invalid:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+    ],
+    "orientation=vertical": [
+     "flex-col",
+     "*:not-[:where([popover])]:w-full",
+     "[&>.sr-only]:w-auto"
+    ],
+    "orientation=horizontal": [
+     "flex-row",
+     "items-center",
+     "has-[>[data-slot=field-content]]:items-start",
+     "*:data-[slot=field-label]:flex-auto",
+     "has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px"
+    ],
+    "orientation=responsive": [
+     "flex-col",
+     "*:not-[:where([popover])]:w-full",
+     "@md/field-group:flex-row",
+     "@md/field-group:items-center",
+     "@md/field-group:*:not-[:where([popover])]:w-auto",
+     "@md/field-group:has-[>[data-slot=field-content]]:items-start",
+     "@md/field-group:*:data-[slot=field-label]:flex-auto",
+     "[&>.sr-only]:w-auto",
+     "@md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px"
+    ]
+   },
+   "Field": {
+    "": []
+   },
+   "FieldLabel": {
+    "": [
+     "group/field-label",
+     "peer/field-label",
+     "flex",
+     "w-fit",
+     "items-center",
+     "gap-2",
+     "text-sm",
+     "leading-snug",
+     "font-medium",
+     "select-none",
+     "group-data-disabled/field:pointer-events-none",
+     "group-data-disabled/field:opacity-50",
+     "peer-disabled:cursor-not-allowed",
+     "peer-disabled:opacity-50",
+     "has-[>[data-slot=field]]:w-full",
+     "has-[>[data-slot=field]]:flex-col",
+     "has-[>[data-slot=field]]:rounded-lg",
+     "has-[>[data-slot=field]]:border",
+     "has-data-checked:border-primary/30",
+     "has-data-checked:bg-primary/5",
+     "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-muted/50",
+     "has-[>[data-slot=field]]:has-[:focus-visible]:border-ring",
+     "has-[>[data-slot=field]]:has-[:focus-visible]:ring-3",
+     "has-[>[data-slot=field]]:has-[:focus-visible]:ring-ring/50",
+     "*:data-[slot=field]:p-2.5",
+     "group-data-invalid/field:has-data-checked:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
+     "dark:has-data-checked:border-primary/20",
+     "dark:has-data-checked:bg-primary/10"
+    ]
+   },
+   "FieldTitle": {
+    "": [
+     "flex",
+     "w-fit",
+     "items-center",
+     "gap-2",
+     "text-sm",
+     "font-medium",
+     "group-data-disabled/field:opacity-50"
+    ]
+   },
+   "FieldDescription": {
+    "": [
+     "text-start",
+     "text-sm",
+     "leading-normal",
+     "font-normal",
+     "text-muted-foreground",
+     "group-has-data-[orientation=horizontal]/field:text-balance",
+     "last:mt-0",
+     "nth-last-2:-mt-1",
+     "[[data-variant=legend]+&]:-mt-1.5",
+     "group-has-data-checked/field-label:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]",
+     "[&>a]:underline",
+     "[&>a]:underline-offset-4",
+     "[&>a:hover]:text-foreground"
+    ]
+   },
+   "FieldError": {
+    "": [
+     "text-sm",
+     "font-normal",
+     "text-destructive",
+     "group-has-data-checked/field-label:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+    ]
+   },
+   "FieldControl": {
+    "": []
+   },
+   "FieldContent": {
+    "": [
+     "group/field-content",
+     "flex",
+     "flex-1",
+     "flex-col",
+     "gap-0.5",
+     "leading-snug"
+    ]
+   },
+   "FieldGroup": {
+    "": [
+     "group/field-group",
+     "@container/field-group",
+     "flex",
+     "w-full",
+     "flex-col",
+     "gap-5",
+     "*:data-[slot=field-group]:gap-4"
+    ]
+   },
+   "FieldSet": {
+    "": [
+     "flex",
+     "flex-col",
+     "gap-4",
+     "has-[>[data-slot=checkbox-group]]:gap-3",
+     "has-[>[data-slot=radio-group]]:gap-3"
+    ]
+   },
+   "FieldLegend": {
+    "": [
+     "mb-1.5",
+     "font-medium",
+     "data-[variant=label]:text-sm",
+     "data-[variant=legend]:text-base"
+    ]
+   },
+   "FieldSeparator": {
+    "": [
+     "relative",
+     "-my-2",
+     "h-5",
+     "text-sm",
+     "group-data-[variant=outline]/field-group:-mb-2",
+     "absolute",
+     "inset-0",
+     "top-1/2",
+     "relative",
+     "mx-auto",
+     "block",
+     "w-fit",
+     "bg-background",
+     "px-2",
+     "text-muted-foreground"
+    ]
+   }
+  },
+  "hover-card": {
+   "HoverCard": {
+    "": []
+   },
+   "HoverCardTrigger": {
+    "": []
+   },
+   "HoverCardContent": {
+    "": [
+     "motion-presence",
+     "motion-fade",
+     "motion-zoom",
+     "motion-slide",
+     "origin-(--transform-origin)",
+     "w-64",
+     "rounded-lg",
+     "bg-popover",
+     "p-2.5",
+     "text-sm",
+     "text-popover-foreground",
+     "shadow-md",
+     "ring-1",
+     "ring-foreground/10",
+     "outline-hidden"
+    ]
+   }
+  },
+  "input": {
+   "Input": {
+    "": [
+     "h-8",
+     "w-full",
+     "min-w-0",
+     "rounded-lg",
+     "border",
+     "border-input",
+     "bg-transparent",
+     "px-2.5",
+     "py-1",
+     "text-base",
+     "transition-colors",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "outline-none",
+     "file:inline-flex",
+     "file:h-6",
+     "file:border-0",
+     "file:bg-transparent",
+     "file:text-sm",
+     "file:font-medium",
+     "file:text-foreground",
+     "placeholder:text-muted-foreground",
+     "focus-visible:border-ring",
+     "focus-visible:ring-3",
+     "focus-visible:ring-ring/50",
+     "disabled:pointer-events-none",
+     "disabled:cursor-not-allowed",
+     "disabled:bg-input/50",
+     "disabled:opacity-50",
+     "aria-invalid:border-destructive",
+     "aria-invalid:ring-3",
+     "aria-invalid:ring-destructive/20",
+     "md:text-sm",
+     "dark:bg-input/30",
+     "dark:disabled:bg-input/80",
+     "dark:aria-invalid:border-destructive/50",
+     "dark:aria-invalid:ring-destructive/40"
+    ]
+   }
+  },
+  "input-group": {
+   "InputGroup": {
+    "": [
+     "border-input",
+     "dark:bg-input/30",
+     "has-[:is(input,textarea):focus-visible]:[&:not(:has([popover]_:is(input,textarea):focus-visible))]:border-ring",
+     "has-[:is(input,textarea):focus-visible]:[&:not(:has([popover]_:is(input,textarea):focus-visible))]:ring-ring/50",
+     "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/20",
+     "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive",
+     "dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/40",
+     "has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50",
+     "dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80",
+     "h-8",
+     "rounded-lg",
+     "border",
+     "transition-colors",
+     "in-data-[slot=combobox-content]:focus-within:border-inherit",
+     "in-data-[slot=combobox-content]:focus-within:ring-0",
+     "has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50",
+     "has-[:is(input,textarea):focus-visible]:[&:not(:has([popover]_:is(input,textarea):focus-visible))]:ring-3",
+     "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3",
+     "has-[>[data-align=block-end]]:h-auto",
+     "has-[>[data-align=block-end]]:flex-col",
+     "has-[>[data-align=block-start]]:h-auto",
+     "has-[>[data-align=block-start]]:flex-col",
+     "has-[>[data-align=block-end]]:[&>input]:pt-3",
+     "has-[>[data-align=block-start]]:[&>input]:pb-3",
+     "has-[>[data-align=inline-end]]:[&>input]:pe-1.5",
+     "has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
+     "group/input-group",
+     "relative",
+     "flex",
+     "w-full",
+     "min-w-0",
+     "items-center",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "outline-none",
+     "has-[>textarea]:h-auto"
+    ]
+   },
+   "inputGroupAddonVariants": {
+    "base": [
+     "flex",
+     "h-auto",
+     "cursor-text",
+     "items-center",
+     "justify-center",
+     "gap-2",
+     "py-1.5",
+     "text-sm",
+     "font-medium",
+     "text-muted-foreground",
+     "select-none",
+     "group-data-disabled/input-group:opacity-50",
+     "[&>kbd]:rounded-[calc(var(--radius)-5px)]",
+     "[&>svg:not([class*='size-'])]:size-4"
+    ],
+    "align=inline-start": [
+     "order-first",
+     "ps-2",
+     "has-[>button]:ms-[-0.3rem]",
+     "has-[>kbd]:ms-[-0.15rem]"
+    ],
+    "align=inline-end": [
+     "order-last",
+     "pe-2",
+     "has-[>button]:me-[-0.3rem]",
+     "has-[>kbd]:me-[-0.15rem]"
+    ],
+    "align=block-start": [
+     "order-first",
+     "w-full",
+     "justify-start",
+     "px-2.5",
+     "pt-2",
+     "group-has-[>input]/input-group:pt-2",
+     "[.border-b]:pb-2"
+    ],
+    "align=block-end": [
+     "order-last",
+     "w-full",
+     "justify-start",
+     "px-2.5",
+     "pb-2",
+     "group-has-[>input]/input-group:pb-2",
+     "[.border-t]:pt-2"
+    ]
+   },
+   "InputGroupAddon": {
+    "": []
+   },
+   "inputGroupButtonVariants": {
+    "base": [
+     "flex",
+     "items-center",
+     "gap-2",
+     "text-sm",
+     "shadow-none"
+    ],
+    "size=xs": [
+     "h-6",
+     "gap-1",
+     "rounded-[calc(var(--radius)-3px)]",
+     "px-1.5",
+     "[&>svg:not([class*='size-'])]:size-3.5"
+    ],
+    "size=sm": [],
+    "size=icon-xs": [
+     "size-6",
+     "rounded-[calc(var(--radius)-3px)]",
+     "p-0",
+     "has-[>svg]:p-0"
+    ],
+    "size=icon-sm": [
+     "size-8",
+     "p-0",
+     "has-[>svg]:p-0"
+    ]
+   },
+   "InputGroupButton": {
+    "": []
+   },
+   "InputGroupText": {
+    "": [
+     "flex",
+     "items-center",
+     "gap-2",
+     "text-sm",
+     "text-muted-foreground",
+     "[&_svg]:pointer-events-none",
+     "[&_svg:not([class*='size-'])]:size-4"
+    ]
+   },
+   "InputGroupInput": {
+    "": [
+     "h-8",
+     "w-full",
+     "min-w-0",
+     "rounded-lg",
+     "border",
+     "border-input",
+     "bg-transparent",
+     "px-2.5",
+     "py-1",
+     "text-base",
+     "transition-colors",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "outline-none",
+     "file:inline-flex",
+     "file:h-6",
+     "file:border-0",
+     "file:bg-transparent",
+     "file:text-sm",
+     "file:font-medium",
+     "file:text-foreground",
+     "placeholder:text-muted-foreground",
+     "focus-visible:border-ring",
+     "focus-visible:ring-3",
+     "focus-visible:ring-ring/50",
+     "disabled:pointer-events-none",
+     "disabled:cursor-not-allowed",
+     "disabled:bg-input/50",
+     "disabled:opacity-50",
+     "aria-invalid:border-destructive",
+     "aria-invalid:ring-3",
+     "aria-invalid:ring-destructive/20",
+     "md:text-sm",
+     "dark:bg-input/30",
+     "dark:disabled:bg-input/80",
+     "dark:aria-invalid:border-destructive/50",
+     "dark:aria-invalid:ring-destructive/40",
+     "flex-1",
+     "rounded-none",
+     "border-0",
+     "bg-transparent",
+     "shadow-none",
+     "ring-0",
+     "focus-visible:ring-0",
+     "disabled:bg-transparent",
+     "aria-invalid:ring-0",
+     "dark:bg-transparent",
+     "dark:disabled:bg-transparent"
+    ]
+   },
+   "InputGroupTextarea": {
+    "": [
+     "flex",
+     "field-sizing-content",
+     "min-h-16",
+     "w-full",
+     "rounded-lg",
+     "border",
+     "border-input",
+     "bg-transparent",
+     "px-2.5",
+     "py-2",
+     "text-base",
+     "transition-colors",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "outline-none",
+     "placeholder:text-muted-foreground",
+     "focus-visible:border-ring",
+     "focus-visible:ring-3",
+     "focus-visible:ring-ring/50",
+     "disabled:cursor-not-allowed",
+     "disabled:bg-input/50",
+     "disabled:opacity-50",
+     "aria-invalid:border-destructive",
+     "aria-invalid:ring-3",
+     "aria-invalid:ring-destructive/20",
+     "md:text-sm",
+     "dark:bg-input/30",
+     "dark:disabled:bg-input/80",
+     "dark:aria-invalid:border-destructive/50",
+     "dark:aria-invalid:ring-destructive/40",
+     "flex-1",
+     "resize-none",
+     "rounded-none",
+     "border-0",
+     "bg-transparent",
+     "py-2",
+     "shadow-none",
+     "ring-0",
+     "focus-visible:ring-0",
+     "disabled:bg-transparent",
+     "aria-invalid:ring-0",
+     "dark:bg-transparent",
+     "dark:disabled:bg-transparent"
+    ]
+   }
+  },
+  "input-otp": {
+   "OTPInput": {
+    "": [
+     "relative",
+     "flex",
+     "items-center",
+     "gap-2",
+     "has-disabled:opacity-50",
+     "has-data-disabled:cursor-not-allowed",
+     "has-data-disabled:opacity-50",
+     "contents"
+    ]
+   },
+   "OTPInputGroup": {
+    "": [
+     "flex",
+     "items-center",
+     "rounded-lg",
+     "has-aria-invalid:border-destructive",
+     "has-aria-invalid:ring-3",
+     "has-aria-invalid:ring-destructive/20",
+     "dark:has-aria-invalid:ring-destructive/40"
+    ]
+   },
+   "OTPInputSlot": {
+    "": [
+     "relative",
+     "flex",
+     "size-8",
+     "items-center",
+     "justify-center",
+     "border-y",
+     "border-e",
+     "border-input",
+     "text-sm",
+     "transition-all",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "outline-none",
+     "first:rounded-s-lg",
+     "first:border-s",
+     "last:rounded-e-lg",
+     "aria-invalid:border-destructive",
+     "data-active:z-10",
+     "data-active:border-ring",
+     "data-active:ring-3",
+     "data-active:ring-ring/50",
+     "data-active:aria-invalid:border-destructive",
+     "data-active:aria-invalid:ring-destructive/20",
+     "dark:bg-input/30",
+     "dark:data-active:aria-invalid:ring-destructive/40",
+     "pointer-events-none",
+     "absolute",
+     "inset-0",
+     "flex",
+     "items-center",
+     "justify-center",
+     "h-4",
+     "w-px",
+     "animate-caret-blink",
+     "bg-foreground"
+    ]
+   },
+   "OTPInputSeparator": {
+    "": [
+     "flex",
+     "items-center",
+     "[&_svg:not([class*='size-'])]:size-4"
+    ]
+   }
+  },
+  "item": {
+   "itemVariants": {
+    "base": [
+     "group/item",
+     "flex",
+     "w-full",
+     "flex-wrap",
+     "items-center",
+     "rounded-lg",
+     "border",
+     "text-sm",
+     "transition-colors",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "outline-none",
+     "focus-visible:border-ring",
+     "focus-visible:ring-[3px]",
+     "focus-visible:ring-ring/50",
+     "[a]:transition-colors",
+     "[a]:hover:bg-muted"
+    ],
+    "variant=default": [
+     "border-transparent"
+    ],
+    "variant=outline": [
+     "border-border"
+    ],
+    "variant=muted": [
+     "border-transparent",
+     "bg-muted/50"
+    ],
+    "size=default": [
+     "gap-2.5",
+     "px-3",
+     "py-2.5"
+    ],
+    "size=sm": [
+     "gap-2.5",
+     "px-3",
+     "py-2.5"
+    ],
+    "size=xs": [
+     "gap-2",
+     "px-2.5",
+     "py-2",
+     "in-data-[slot=dropdown-menu-content]:p-0",
+     "in-data-[slot=menu-content]:p-0"
+    ]
+   },
+   "itemMediaVariants": {
+    "base": [
+     "flex",
+     "shrink-0",
+     "items-center",
+     "justify-center",
+     "gap-2",
+     "group-has-data-[slot=item-description]/item:translate-y-0.5",
+     "group-has-data-[slot=item-description]/item:self-start",
+     "[&_svg]:pointer-events-none"
+    ],
+    "variant=default": [
+     "bg-transparent"
+    ],
+    "variant=icon": [
+     "[&_svg:not([class*='size-'])]:size-4"
+    ],
+    "variant=image": [
+     "size-10",
+     "overflow-hidden",
+     "rounded-sm",
+     "group-data-[size=sm]/item:size-8",
+     "group-data-[size=xs]/item:size-6",
+     "[&_img]:size-full",
+     "[&_img]:object-cover"
+    ]
+   },
+   "ItemGroup": {
+    "": [
+     "group/item-group",
+     "flex",
+     "w-full",
+     "flex-col",
+     "gap-4",
+     "has-data-[size=sm]:gap-2.5",
+     "has-data-[size=xs]:gap-2"
+    ]
+   },
+   "ItemSeparator": {
+    "": [
+     "shrink-0",
+     "bg-border",
+     "data-[orientation=horizontal]:h-px",
+     "data-[orientation=horizontal]:w-full",
+     "data-[orientation=vertical]:w-px",
+     "data-[orientation=vertical]:self-stretch",
+     "my-2"
+    ]
+   },
+   "Item": {
+    "": []
+   },
+   "ItemLink": {
+    "": []
+   },
+   "ItemMedia": {
+    "": []
+   },
+   "ItemContent": {
+    "": [
+     "flex",
+     "flex-1",
+     "flex-col",
+     "gap-1",
+     "group-data-[size=xs]/item:gap-0",
+     "[&+[data-slot=item-content]]:flex-none"
+    ]
+   },
+   "ItemTitle": {
+    "": [
+     "line-clamp-1",
+     "flex",
+     "w-fit",
+     "items-center",
+     "gap-2",
+     "text-sm",
+     "leading-snug",
+     "font-medium",
+     "underline-offset-4"
+    ]
+   },
+   "ItemDescription": {
+    "": [
+     "line-clamp-2",
+     "text-start",
+     "text-sm",
+     "leading-normal",
+     "font-normal",
+     "text-muted-foreground",
+     "group-data-[size=xs]/item:text-xs",
+     "[&>a]:underline",
+     "[&>a]:underline-offset-4",
+     "[&>a:hover]:text-foreground"
+    ]
+   },
+   "ItemActions": {
+    "": [
+     "flex",
+     "items-center",
+     "gap-2"
+    ]
+   },
+   "ItemHeader": {
+    "": [
+     "flex",
+     "basis-full",
+     "items-center",
+     "justify-between",
+     "gap-2"
+    ]
+   },
+   "ItemFooter": {
+    "": [
+     "flex",
+     "basis-full",
+     "items-center",
+     "justify-between",
+     "gap-2"
+    ]
+   }
+  },
+  "kbd": {
+   "Kbd": {
+    "": [
+     "pointer-events-none",
+     "inline-flex",
+     "h-5",
+     "w-fit",
+     "min-w-5",
+     "items-center",
+     "justify-center",
+     "gap-1",
+     "rounded-sm",
+     "bg-muted",
+     "px-1",
+     "font-sans",
+     "text-xs",
+     "font-medium",
+     "text-muted-foreground",
+     "select-none",
+     "in-data-[slot=tooltip-content]:bg-background/20",
+     "in-data-[slot=tooltip-content]:text-background",
+     "dark:in-data-[slot=tooltip-content]:bg-background/10",
+     "[&_svg:not([class*='size-'])]:size-3"
+    ]
+   },
+   "KbdGroup": {
+    "": [
+     "inline-flex",
+     "items-center",
+     "gap-1"
+    ]
+   }
+  },
+  "label": {
+   "Label": {
+    "": [
+     "flex",
+     "items-center",
+     "gap-2",
+     "text-sm",
+     "leading-none",
+     "font-medium",
+     "select-none",
+     "group-data-disabled/field:pointer-events-none",
+     "group-data-disabled/field:opacity-50",
+     "peer-disabled:cursor-not-allowed",
+     "peer-disabled:opacity-50",
+     "has-data-disabled:cursor-not-allowed",
+     "has-data-disabled:opacity-50"
+    ]
+   }
+  },
+  "marker": {
+   "markerVariants": {
+    "base": [
+     "group/marker",
+     "relative",
+     "flex",
+     "min-h-4",
+     "w-full",
+     "items-center",
+     "gap-2",
+     "text-start",
+     "text-sm",
+     "text-muted-foreground",
+     "[a]:underline",
+     "[a]:underline-offset-3",
+     "[a]:hover:text-foreground",
+     "[&_svg:not([class*='size-'])]:size-4"
+    ],
+    "variant=default": [],
+    "variant=separator": [
+     "before:me-1",
+     "before:h-px",
+     "before:min-w-0",
+     "before:flex-1",
+     "before:bg-border",
+     "after:ms-1",
+     "after:h-px",
+     "after:min-w-0",
+     "after:flex-1",
+     "after:bg-border"
+    ],
+    "variant=border": [
+     "border-b",
+     "border-border",
+     "pb-2"
+    ]
+   },
+   "Marker": {
+    "": []
+   },
+   "MarkerIcon": {
+    "": [
+     "size-4",
+     "shrink-0",
+     "[&_svg:not([class*='size-'])]:size-4"
+    ]
+   },
+   "MarkerContent": {
+    "": [
+     "min-w-0",
+     "wrap-break-word",
+     "group-data-[variant=separator]/marker:flex-none",
+     "group-data-[variant=separator]/marker:text-center",
+     "*:[a]:underline",
+     "*:[a]:underline-offset-3",
+     "*:[a]:hover:text-foreground"
+    ]
+   }
+  },
+  "menubar": {
+   "Menubar": {
+    "": [
+     "flex",
+     "h-8",
+     "items-center",
+     "gap-0.5",
+     "rounded-lg",
+     "border",
+     "p-[3px]"
+    ]
+   },
+   "MenubarMenu": {
+    "": []
+   },
+   "MenubarTrigger": {
+    "": [
+     "flex",
+     "items-center",
+     "rounded-sm",
+     "px-1.5",
+     "py-[2px]",
+     "text-sm",
+     "font-medium",
+     "outline-hidden",
+     "select-none",
+     "hover:bg-muted",
+     "aria-expanded:bg-muted"
+    ]
+   },
+   "MenubarContent": {
+    "": [
+     "motion-presence",
+     "motion-fade",
+     "motion-zoom",
+     "motion-slide",
+     "max-h-(--available-height)",
+     "origin-(--transform-origin)",
+     "overflow-x-hidden",
+     "overflow-y-auto",
+     "rounded-lg",
+     "border-0",
+     "bg-popover",
+     "p-1",
+     "text-popover-foreground",
+     "ring-1",
+     "ring-foreground/10",
+     "outline-none",
+     "data-closed:overflow-hidden",
+     "w-(--anchor-width)",
+     "min-w-36",
+     "shadow-md"
+    ]
+   },
+   "MenubarItem": {
+    "": [
+     "flex",
+     "cursor-default",
+     "items-center",
+     "gap-1.5",
+     "rounded-md",
+     "py-1",
+     "text-sm",
+     "outline-hidden",
+     "select-none",
+     "focus:bg-accent",
+     "focus:text-accent-foreground",
+     "data-inset:ps-7",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "group/dropdown-menu-item",
+     "group/menubar-item",
+     "relative",
+     "px-1.5",
+     "not-data-[variant=destructive]:focus:**:text-accent-foreground",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "data-[variant=destructive]:text-destructive",
+     "data-[variant=destructive]:focus:bg-destructive/10",
+     "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
+     "dark:data-[variant=destructive]:focus:bg-destructive/20",
+     "data-[variant=destructive]:*:[svg]:text-destructive!"
+    ]
+   },
+   "MenubarCheckboxItem": {
+    "": [
+     "flex",
+     "cursor-default",
+     "items-center",
+     "gap-1.5",
+     "rounded-md",
+     "py-1",
+     "text-sm",
+     "outline-hidden",
+     "select-none",
+     "focus:bg-accent",
+     "focus:text-accent-foreground",
+     "data-inset:ps-7",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "relative",
+     "pe-1.5",
+     "ps-7",
+     "focus:**:text-accent-foreground",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "pointer-events-none",
+     "absolute",
+     "start-1.5",
+     "flex",
+     "size-4",
+     "items-center",
+     "justify-center",
+     "[&_svg:not([class*='size-'])]:size-4"
+    ]
+   },
+   "MenubarRadioGroup": {
+    "": []
+   },
+   "MenubarRadioItem": {
+    "": [
+     "flex",
+     "cursor-default",
+     "items-center",
+     "gap-1.5",
+     "rounded-md",
+     "py-1",
+     "text-sm",
+     "outline-hidden",
+     "select-none",
+     "focus:bg-accent",
+     "focus:text-accent-foreground",
+     "data-inset:ps-7",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "relative",
+     "pe-1.5",
+     "ps-7",
+     "focus:**:text-accent-foreground",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "pointer-events-none",
+     "absolute",
+     "start-1.5",
+     "flex",
+     "size-4",
+     "items-center",
+     "justify-center",
+     "[&_svg:not([class*='size-'])]:size-4"
+    ]
+   },
+   "MenubarGroup": {
+    "": []
+   },
+   "MenubarLabel": {
+    "": [
+     "px-1.5",
+     "py-1",
+     "text-sm",
+     "font-medium",
+     "text-muted-foreground",
+     "data-inset:ps-7"
+    ]
+   },
+   "MenubarSeparator": {
+    "": [
+     "-mx-1",
+     "my-1",
+     "h-px",
+     "bg-border"
+    ]
+   },
+   "MenubarShortcut": {
+    "": [
+     "ms-auto",
+     "text-xs",
+     "tracking-widest",
+     "text-muted-foreground",
+     "group-focus/dropdown-menu-item:text-accent-foreground",
+     "group-focus/menubar-item:text-accent-foreground"
+    ]
+   },
+   "MenubarSub": {
+    "": []
+   },
+   "MenubarSubTrigger": {
+    "": [
+     "flex",
+     "cursor-default",
+     "items-center",
+     "gap-1.5",
+     "rounded-md",
+     "py-1",
+     "text-sm",
+     "outline-hidden",
+     "select-none",
+     "focus:bg-accent",
+     "focus:text-accent-foreground",
+     "data-inset:ps-7",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "px-1.5",
+     "not-data-[variant=destructive]:focus:**:text-accent-foreground",
+     "data-open:bg-accent",
+     "data-open:text-accent-foreground",
+     "ms-auto"
+    ]
+   },
+   "MenubarSubContent": {
+    "": [
+     "motion-presence",
+     "motion-fade",
+     "motion-zoom",
+     "motion-slide",
+     "max-h-(--available-height)",
+     "origin-(--transform-origin)",
+     "overflow-x-hidden",
+     "overflow-y-auto",
+     "rounded-lg",
+     "border-0",
+     "bg-popover",
+     "p-1",
+     "text-popover-foreground",
+     "ring-1",
+     "ring-foreground/10",
+     "outline-none",
+     "data-closed:overflow-hidden",
+     "w-auto",
+     "min-w-32",
+     "shadow-lg"
+    ]
+   }
+  },
+  "message": {
+   "MessageGroup": {
+    "": [
+     "flex",
+     "min-w-0",
+     "flex-col",
+     "gap-2"
+    ]
+   },
+   "Message": {
+    "": [
+     "group/message",
+     "relative",
+     "flex",
+     "w-full",
+     "min-w-0",
+     "gap-2",
+     "text-sm",
+     "data-[align=end]:flex-row-reverse"
+    ]
+   },
+   "MessageAvatar": {
+    "": [
+     "flex",
+     "w-fit",
+     "min-w-8",
+     "shrink-0",
+     "items-center",
+     "justify-center",
+     "self-end",
+     "overflow-hidden",
+     "rounded-full",
+     "bg-muted",
+     "group-has-data-[slot=message-footer]/message:-translate-y-8"
+    ]
+   },
+   "MessageContent": {
+    "": [
+     "flex",
+     "w-full",
+     "min-w-0",
+     "flex-col",
+     "gap-2.5",
+     "wrap-break-word",
+     "group-data-[align=end]/message:*:data-slot:self-end"
+    ]
+   },
+   "MessageHeader": {
+    "": [
+     "flex",
+     "max-w-full",
+     "min-w-0",
+     "items-center",
+     "px-3",
+     "text-xs",
+     "font-medium",
+     "text-muted-foreground",
+     "group-has-data-[variant=ghost]/message:px-0"
+    ]
+   },
+   "MessageFooter": {
+    "": [
+     "flex",
+     "max-w-full",
+     "min-w-0",
+     "items-center",
+     "px-3",
+     "text-xs",
+     "font-medium",
+     "text-muted-foreground",
+     "group-has-data-[variant=ghost]/message:px-0",
+     "group-data-[align=end]/message:justify-end"
+    ]
+   }
+  },
+  "message-scroller": {
+   "MessageScrollerProvider": {
+    "": []
+   },
+   "MessageScroller": {
+    "": [
+     "group/message-scroller",
+     "relative",
+     "flex",
+     "size-full",
+     "min-h-0",
+     "flex-col",
+     "overflow-hidden"
+    ]
+   },
+   "MessageScrollerEdge": {
+    "": []
+   },
+   "ScrollAreaViewport": {
+    "": [
+     "size-full",
+     "min-h-0",
+     "min-w-0",
+     "scroll-fade-b",
+     "scrollbar-thin",
+     "scrollbar-gutter-stable",
+     "overflow-y-auto",
+     "overscroll-contain",
+     "contain-content",
+     "data-autoscrolling:scrollbar-thumb-transparent",
+     "data-autoscrolling:scrollbar-track-transparent",
+     "data-pending-scroll:invisible",
+     "flex",
+     "min-h-full",
+     "flex-col"
+    ]
+   },
+   "MessageScrollerContent": {
+    "": [
+     "flex",
+     "h-max",
+     "min-h-full",
+     "grow",
+     "flex-col",
+     "gap-6"
+    ]
+   },
+   "MessageScrollerItem": {
+    "": [
+     "min-w-0",
+     "shrink-0",
+     "[contain-intrinsic-size:auto_10rem]",
+     "[content-visibility:auto]"
+    ]
+   },
+   "MessageScrollerButton": {
+    "": [
+     "absolute",
+     "inset-s-1/2",
+     "-translate-x-1/2",
+     "border-border",
+     "bg-background",
+     "text-foreground",
+     "transition-[translate,scale,opacity]",
+     "duration-motion-moderate",
+     "hover:bg-muted",
+     "hover:text-foreground",
+     "data-[active=false]:pointer-events-none",
+     "data-[active=false]:scale-95",
+     "data-[active=false]:opacity-0",
+     "data-[active=false]:duration-motion-slower",
+     "data-[active=false]:ease-motion-accelerate",
+     "data-[active=true]:translate-y-0",
+     "data-[active=true]:scale-100",
+     "data-[active=true]:opacity-100",
+     "data-[active=true]:ease-motion-decelerate",
+     "data-[direction=end]:bottom-4",
+     "data-[direction=end]:data-[active=false]:translate-y-full",
+     "data-[direction=start]:top-4",
+     "data-[direction=start]:data-[active=false]:-translate-y-full",
+     "rtl:translate-x-1/2",
+     "data-[direction=start]:[&_svg]:rotate-180",
+     "sr-only"
+    ]
+   }
+  },
+  "native-select": {
+   "NativeSelectWrapper": {
+    "": [
+     "group/native-select",
+     "relative",
+     "w-fit",
+     "has-[select:disabled]:opacity-50",
+     "pointer-events-none",
+     "absolute",
+     "top-1/2",
+     "end-2.5",
+     "size-4",
+     "-translate-y-1/2",
+     "text-muted-foreground",
+     "select-none"
+    ]
+   },
+   "NativeSelect": {
+    "": [
+     "h-8",
+     "w-full",
+     "min-w-0",
+     "appearance-none",
+     "rounded-lg",
+     "border",
+     "border-input",
+     "bg-transparent",
+     "py-1",
+     "pe-8",
+     "ps-2.5",
+     "text-sm",
+     "transition-colors",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "outline-none",
+     "select-none",
+     "selection:bg-primary",
+     "selection:text-primary-foreground",
+     "placeholder:text-muted-foreground",
+     "focus-visible:border-ring",
+     "focus-visible:ring-3",
+     "focus-visible:ring-ring/50",
+     "disabled:pointer-events-none",
+     "disabled:cursor-not-allowed",
+     "aria-invalid:border-destructive",
+     "aria-invalid:ring-3",
+     "aria-invalid:ring-destructive/20",
+     "data-[size=sm]:h-7",
+     "data-[size=sm]:rounded-[min(var(--radius-md),10px)]",
+     "data-[size=sm]:py-0.5",
+     "dark:bg-input/30",
+     "dark:hover:bg-input/50",
+     "dark:aria-invalid:border-destructive/50",
+     "dark:aria-invalid:ring-destructive/40"
+    ]
+   },
+   "NativeSelectOption": {
+    "": [
+     "bg-[Canvas]",
+     "text-[CanvasText]"
+    ]
+   },
+   "NativeSelectOptGroup": {
+    "": [
+     "bg-[Canvas]",
+     "text-[CanvasText]"
+    ]
+   }
+  },
+  "navigation-menu": {
+   "navigationMenuTriggerStyle": {
+    "base": [
+     "group/navigation-menu-trigger",
+     "inline-flex",
+     "h-9",
+     "w-max",
+     "items-center",
+     "justify-center",
+     "rounded-lg",
+     "px-2.5",
+     "py-1.5",
+     "text-sm",
+     "font-medium",
+     "transition-all",
+     "outline-none",
+     "hover:bg-muted",
+     "focus:bg-muted",
+     "focus-visible:ring-3",
+     "focus-visible:ring-ring/50",
+     "focus-visible:outline-1",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "data-open:bg-muted/50",
+     "data-open:hover:bg-muted",
+     "data-open:focus:bg-muted"
+    ]
+   },
+   "NavigationMenuViewport": {
+    "": [
+     "relative",
+     "h-(--viewport-height)",
+     "w-(--viewport-width)",
+     "max-w-(--available-width)",
+     "origin-(--transform-origin)",
+     "overflow-hidden",
+     "rounded-lg",
+     "bg-popover",
+     "text-popover-foreground",
+     "shadow",
+     "ring-1",
+     "ring-foreground/10",
+     "transition-all",
+     "transition-[opacity,transform,width,height,scale,translate]",
+     "duration-motion-spatial",
+     "ease-motion-spatial",
+     "outline-none",
+     "data-ending-style:scale-90",
+     "data-ending-style:opacity-0",
+     "data-ending-style:duration-motion-exit",
+     "data-starting-style:scale-90",
+     "data-starting-style:opacity-0"
+    ]
+   },
+   "NavigationMenu": {
+    "": [
+     "group/navigation-menu",
+     "relative",
+     "flex",
+     "max-w-max",
+     "flex-1",
+     "items-center",
+     "justify-center"
+    ]
+   },
+   "NavigationMenuList": {
+    "": [
+     "group",
+     "flex",
+     "flex-1",
+     "list-none",
+     "items-center",
+     "justify-center",
+     "gap-0"
+    ]
+   },
+   "NavigationMenuItem": {
+    "": [
+     "relative"
+    ]
+   },
+   "NavigationMenuTrigger": {
+    "": [
+     "group",
+     "relative",
+     "top-px",
+     "ms-1",
+     "size-3",
+     "transition",
+     "duration-motion-slow",
+     "group-data-open/navigation-menu-trigger:rotate-180"
+    ]
+   },
+   "NavigationMenuContent": {
+    "": [
+     "motion-presence",
+     "absolute",
+     "start-0",
+     "top-0",
+     "w-max",
+     "p-1",
+     "group-data-[viewport=false]/navigation-menu:rounded-lg",
+     "group-data-[viewport=false]/navigation-menu:bg-popover",
+     "group-data-[viewport=false]/navigation-menu:text-popover-foreground",
+     "group-data-[viewport=false]/navigation-menu:shadow",
+     "group-data-[viewport=false]/navigation-menu:ring-1",
+     "group-data-[viewport=false]/navigation-menu:ring-foreground/10",
+     "group-data-[viewport=false]/navigation-menu:motion-fade",
+     "group-data-[viewport=false]/navigation-menu:motion-zoom",
+     "data-[motion]:motion-fade",
+     "data-[motion]:motion-slide",
+     "data-[motion]:[--motion-slide-distance:13rem]",
+     "data-[motion$=end]:motion-slide-from-right!",
+     "data-[motion$=start]:motion-slide-from-left!",
+     "**:data-[slot=navigation-menu-link]:focus:ring-0",
+     "**:data-[slot=navigation-menu-link]:focus:outline-none"
+    ]
+   },
+   "NavigationMenuLink": {
+    "": [
+     "flex",
+     "items-center",
+     "gap-2",
+     "rounded-lg",
+     "p-2",
+     "text-sm",
+     "transition-all",
+     "outline-none",
+     "hover:bg-muted",
+     "focus:bg-muted",
+     "focus-visible:ring-3",
+     "focus-visible:ring-ring/50",
+     "focus-visible:outline-1",
+     "data-current:bg-muted/50",
+     "data-current:hover:bg-muted",
+     "data-current:focus:bg-muted",
+     "in-data-[slot=navigation-menu-content]:rounded-md",
+     "[&_svg:not([class*='size-'])]:size-4"
+    ]
+   },
+   "NavigationMenuIndicator": {
+    "": [
+     "motion-effects",
+     "absolute",
+     "top-full",
+     "left-(--active-item-left)",
+     "z-1",
+     "flex",
+     "h-1.5",
+     "w-(--active-item-width)",
+     "items-end",
+     "justify-center",
+     "overflow-hidden",
+     "opacity-0",
+     "data-visible:opacity-100",
+     "relative",
+     "top-[60%]",
+     "h-2",
+     "w-2",
+     "rotate-45",
+     "rounded-ss-sm",
+     "bg-border",
+     "shadow-md"
+    ]
+   }
+  },
+  "pagination": {
+   "Pagination": {
+    "": [
+     "mx-auto",
+     "flex",
+     "w-full",
+     "justify-center"
+    ]
+   },
+   "PaginationContent": {
+    "": [
+     "flex",
+     "items-center",
+     "gap-0.5"
+    ]
+   },
+   "PaginationItem": {
+    "": []
+   },
+   "PaginationLink": {
+    "": []
+   },
+   "PaginationPrevious": {
+    "": [
+     "ps-1.5!",
+     "rtl:rotate-180",
+     "hidden",
+     "sm:block"
+    ]
+   },
+   "PaginationNext": {
+    "": [
+     "pe-1.5!",
+     "hidden",
+     "sm:block",
+     "rtl:rotate-180"
+    ]
+   },
+   "PaginationEllipsis": {
+    "": [
+     "flex",
+     "size-8",
+     "items-center",
+     "justify-center",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "sr-only"
+    ]
+   }
+  },
+  "popover": {
+   "Popover": {
+    "": []
+   },
+   "PopoverTrigger": {
+    "": []
+   },
+   "PopoverClose": {
+    "": []
+   },
+   "PopoverContent": {
+    "": [
+     "motion-presence",
+     "motion-fade",
+     "motion-zoom",
+     "motion-slide",
+     "flex",
+     "w-72",
+     "origin-(--transform-origin)",
+     "flex-col",
+     "gap-2.5",
+     "rounded-lg",
+     "bg-popover",
+     "p-2.5",
+     "text-sm",
+     "text-popover-foreground",
+     "shadow-md",
+     "ring-1",
+     "ring-foreground/10",
+     "outline-hidden"
+    ]
+   },
+   "PopoverArrow": {
+    "": [
+     "size-2.5",
+     "rotate-45",
+     "rounded-[2px]",
+     "border-foreground/10",
+     "bg-popover",
+     "data-[side=bottom]:-top-[5px]",
+     "data-[side=bottom]:border-t",
+     "data-[side=bottom]:border-l",
+     "data-[side=left]:-right-[5px]",
+     "data-[side=left]:border-t",
+     "data-[side=left]:border-r",
+     "data-[side=right]:-left-[5px]",
+     "data-[side=right]:border-b",
+     "data-[side=right]:border-l",
+     "data-[side=top]:-bottom-[5px]",
+     "data-[side=top]:border-r",
+     "data-[side=top]:border-b"
+    ]
+   },
+   "PopoverHeader": {
+    "": [
+     "flex",
+     "flex-col",
+     "gap-0.5",
+     "text-sm"
+    ]
+   },
+   "PopoverTitle": {
+    "": [
+     "font-medium"
+    ]
+   },
+   "PopoverDescription": {
+    "": [
+     "text-muted-foreground"
+    ]
+   }
+  },
+  "progress": {
+   "ProgressIndicator": {
+    "": [
+     "h-full",
+     "bg-primary",
+     "transition-all"
+    ]
+   },
+   "ProgressTrack": {
+    "": [
+     "relative",
+     "flex",
+     "h-1",
+     "w-full",
+     "items-center",
+     "overflow-x-hidden",
+     "rounded-full",
+     "bg-muted"
+    ]
+   },
+   "ProgressLabel": {
+    "": [
+     "text-sm",
+     "font-medium"
+    ]
+   },
+   "ProgressValue": {
+    "": [
+     "ms-auto",
+     "text-sm",
+     "text-muted-foreground",
+     "tabular-nums"
+    ]
+   },
+   "Progress": {
+    "": [
+     "flex",
+     "flex-wrap",
+     "gap-3"
+    ]
+   }
+  },
+  "questionnaire": {
+   "Questionnaire": {
+    "": [
+     "flex",
+     "w-full",
+     "min-w-0",
+     "flex-col",
+     "gap-4"
+    ]
+   },
+   "QuestionnaireProgress": {
+    "": [
+     "min-h-[1lh]",
+     "w-fit",
+     "min-w-[14ch]",
+     "text-xs",
+     "font-medium",
+     "text-muted-foreground",
+     "tabular-nums"
+    ]
+   },
+   "QuestionnaireItem": {
+    "": [
+     "flex",
+     "min-w-0",
+     "flex-col",
+     "gap-4",
+     "border-0",
+     "p-0",
+     "outline-none"
+    ]
+   },
+   "QuestionnaireTitle": {
+    "": [
+     "font-heading",
+     "text-base",
+     "leading-snug",
+     "font-medium",
+     "text-pretty",
+     "[&:not(:has(~[data-slot=questionnaire-description]))]:mb-4"
+    ]
+   },
+   "QuestionnaireDescription": {
+    "": [
+     "text-sm",
+     "text-pretty",
+     "text-muted-foreground"
+    ]
+   },
+   "QuestionnaireChoices": {
+    "": [
+     "group/questionnaire-choices",
+     "grid",
+     "min-w-0",
+     "gap-2"
+    ]
+   },
+   "QuestionnaireChoicesMultiple": {
+    "": [
+     "group/questionnaire-choices",
+     "grid",
+     "min-w-0",
+     "gap-2"
+    ]
+   },
+   "QuestionnaireChoice": {
+    "": [
+     "group/questionnaire-choice",
+     "relative",
+     "flex",
+     "min-h-11",
+     "cursor-pointer",
+     "items-start",
+     "gap-2.5",
+     "rounded-lg",
+     "border",
+     "border-input",
+     "bg-transparent",
+     "px-3",
+     "py-2.5",
+     "text-start",
+     "text-sm",
+     "transition-colors",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "outline-none",
+     "select-none",
+     "hover:bg-muted/50",
+     "has-[>button:focus-visible]:border-ring",
+     "has-[>button:focus-visible]:ring-3",
+     "has-[>button:focus-visible]:ring-ring/50",
+     "data-checked:border-primary/40",
+     "data-checked:bg-muted",
+     "data-disabled:pointer-events-none",
+     "data-disabled:cursor-not-allowed",
+     "data-disabled:opacity-50",
+     "data-invalid:border-destructive",
+     "dark:bg-input/20",
+     "dark:data-checked:bg-muted",
+     "absolute",
+     "inset-0",
+     "z-10",
+     "size-full",
+     "cursor-pointer",
+     "opacity-0",
+     "pointer-events-none",
+     "relative",
+     "flex",
+     "size-4",
+     "shrink-0",
+     "translate-y-[--spacing(0.45)]",
+     "items-center",
+     "justify-center",
+     "rounded-[4px]",
+     "border",
+     "border-input",
+     "group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5",
+     "group-data-checked/questionnaire-choice:border-primary",
+     "group-data-checked/questionnaire-choice:bg-primary",
+     "group-data-checked/questionnaire-choice:text-primary-foreground",
+     "group-data-[type=radio]/questionnaire-choice:rounded-full",
+     "dark:bg-input/30",
+     "dark:group-data-checked/questionnaire-choice:bg-primary",
+     "hidden",
+     "size-2",
+     "rounded-full",
+     "bg-primary-foreground",
+     "group-data-checked/questionnaire-choice:block",
+     "group-data-[type=checkbox]/questionnaire-choice:hidden",
+     "hidden",
+     "size-3.5",
+     "group-data-checked/questionnaire-choice:block",
+     "group-data-[type=radio]/questionnaire-choice:hidden",
+     "flex",
+     "min-w-0",
+     "flex-1",
+     "flex-col",
+     "gap-0.5",
+     "leading-snug",
+     "pointer-events-none",
+     "ms-auto",
+     "hidden",
+     "size-5",
+     "shrink-0",
+     "translate-y-[--spacing(0.45)]",
+     "items-center",
+     "justify-center",
+     "rounded-md",
+     "border",
+     "border-input",
+     "bg-background",
+     "font-mono",
+     "text-[0.625rem]",
+     "leading-none",
+     "font-medium",
+     "text-muted-foreground",
+     "group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5",
+     "group-data-[shortcut]/questionnaire-choice:inline-flex"
+    ]
+   },
+   "QuestionnaireChoiceDescription": {
+    "": [
+     "text-muted-foreground"
+    ]
+   },
+   "QuestionnaireInput": {
+    "": [
+     "group/questionnaire-input",
+     "relative",
+     "w-full",
+     "min-w-0",
+     "h-8",
+     "min-h-11",
+     "w-full",
+     "min-w-0",
+     "rounded-lg",
+     "border",
+     "border-input",
+     "bg-transparent",
+     "px-2.5",
+     "py-1",
+     "text-base",
+     "transition-[color,box-shadow,background-color]",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "outline-none",
+     "selection:bg-primary",
+     "selection:text-primary-foreground",
+     "placeholder:text-muted-foreground",
+     "focus-visible:border-ring",
+     "focus-visible:ring-3",
+     "focus-visible:ring-ring/50",
+     "disabled:pointer-events-none",
+     "disabled:cursor-not-allowed",
+     "disabled:bg-input/50",
+     "disabled:opacity-50",
+     "aria-invalid:border-destructive",
+     "aria-invalid:ring-3",
+     "aria-invalid:ring-destructive/20",
+     "sm:min-h-0",
+     "md:text-sm",
+     "dark:bg-input/30",
+     "dark:disabled:bg-input/80",
+     "dark:aria-invalid:border-destructive/50",
+     "dark:aria-invalid:ring-destructive/40"
+    ]
+   },
+   "QuestionnaireError": {
+    "": [
+     "mt-2",
+     "text-sm",
+     "text-destructive"
+    ]
+   },
+   "QuestionnaireActions": {
+    "": [
+     "grid",
+     "min-h-11",
+     "w-full",
+     "grid-cols-[minmax(0,1fr)_auto_auto]",
+     "items-center",
+     "gap-2",
+     "sm:min-h-8"
+    ]
+   },
+   "QuestionnairePrevious": {
+    "": [
+     "col-start-1",
+     "row-start-1",
+     "min-h-11",
+     "justify-self-start",
+     "sm:min-h-0"
+    ]
+   },
+   "QuestionnaireSkip": {
+    "": [
+     "col-start-2",
+     "row-start-1",
+     "min-h-11",
+     "justify-self-end",
+     "sm:min-h-0"
+    ]
+   },
+   "QuestionnaireNext": {
+    "": [
+     "col-start-3",
+     "row-start-1",
+     "min-h-11",
+     "justify-self-end",
+     "sm:min-h-0"
+    ]
+   },
+   "QuestionnaireSubmit": {
+    "": [
+     "col-start-3",
+     "row-start-1",
+     "min-h-11",
+     "justify-self-end",
+     "sm:min-h-0"
+    ]
+   }
+  },
+  "radio-group": {
+   "RadioGroup": {
+    "": [
+     "grid",
+     "w-full",
+     "gap-2"
+    ]
+   },
+   "Radio": {
+    "": [
+     "group/radio-group-item",
+     "peer",
+     "relative",
+     "flex",
+     "aspect-square",
+     "size-4",
+     "shrink-0",
+     "rounded-full",
+     "border",
+     "border-input",
+     "outline-none",
+     "after:absolute",
+     "after:-inset-x-3",
+     "after:-inset-y-2",
+     "focus-visible:border-ring",
+     "focus-visible:ring-3",
+     "focus-visible:ring-ring/50",
+     "group-has-[:focus-visible]/field-label:ring-0",
+     "data-disabled:cursor-not-allowed",
+     "data-disabled:opacity-50",
+     "aria-invalid:border-destructive",
+     "aria-invalid:ring-3",
+     "aria-invalid:ring-destructive/20",
+     "aria-invalid:aria-checked:border-primary",
+     "dark:bg-input/30",
+     "dark:aria-invalid:border-destructive/50",
+     "dark:aria-invalid:ring-destructive/40",
+     "data-checked:border-primary",
+     "data-checked:bg-primary",
+     "data-checked:text-primary-foreground",
+     "group-has-[:focus-visible]/field-label:not-data-checked:border-input",
+     "group-has-[:focus-visible]/field-label:data-checked:border-primary",
+     "dark:data-checked:bg-primary",
+     "flex",
+     "size-4",
+     "items-center",
+     "justify-center",
+     "absolute",
+     "top-1/2",
+     "start-1/2",
+     "size-2",
+     "-translate-x-1/2",
+     "rtl:translate-x-1/2",
+     "-translate-y-1/2",
+     "rounded-full",
+     "bg-primary-foreground"
+    ]
+   }
+  },
+  "resizable": {
+   "Resizable": {
+    "": [
+     "flex",
+     "h-full",
+     "w-full",
+     "data-[orientation=vertical]:flex-col"
+    ]
+   },
+   "ResizablePanel": {
+    "": []
+   },
+   "ResizableHandle": {
+    "": [
+     "relative",
+     "flex",
+     "w-px",
+     "items-center",
+     "justify-center",
+     "bg-border",
+     "ring-offset-background",
+     "after:absolute",
+     "after:inset-y-0",
+     "after:start-1/2",
+     "after:w-1",
+     "after:-translate-x-1/2",
+     "rtl:after:translate-x-1/2",
+     "focus-visible:ring-1",
+     "focus-visible:ring-ring",
+     "focus-visible:outline-hidden",
+     "aria-[orientation=horizontal]:h-px",
+     "aria-[orientation=horizontal]:w-full",
+     "aria-[orientation=horizontal]:after:start-0",
+     "aria-[orientation=horizontal]:after:h-1",
+     "aria-[orientation=horizontal]:after:w-full",
+     "aria-[orientation=horizontal]:after:translate-x-0",
+     "rtl:aria-[orientation=horizontal]:after:-translate-x-0",
+     "aria-[orientation=horizontal]:after:-translate-y-1/2",
+     "[&[aria-orientation=horizontal]>div]:rotate-90",
+     "z-10",
+     "flex",
+     "h-6",
+     "w-1",
+     "shrink-0",
+     "rounded-lg",
+     "bg-border"
+    ]
+   }
+  },
+  "scroll-area": {
+   "ScrollAreaScrollbar": {
+    "": [
+     "flex",
+     "touch-none",
+     "p-px",
+     "transition-colors",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "select-none",
+     "data-[orientation=horizontal]:h-2.5",
+     "data-[orientation=horizontal]:flex-col",
+     "data-[orientation=horizontal]:border-t",
+     "data-[orientation=horizontal]:border-t-transparent",
+     "data-[orientation=vertical]:h-full",
+     "data-[orientation=vertical]:w-2.5",
+     "data-[orientation=vertical]:border-s",
+     "data-[orientation=vertical]:border-s-transparent",
+     "relative",
+     "flex-1",
+     "rounded-full",
+     "bg-border"
+    ]
+   },
+   "ScrollArea": {
+    "": [
+     "relative",
+     "size-full",
+     "rounded-[inherit]",
+     "transition-[color,box-shadow]",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "outline-none",
+     "focus-visible:ring-[3px]",
+     "focus-visible:ring-ring/50",
+     "focus-visible:outline-1"
+    ]
+   }
+  },
+  "select": {
+   "Select": {
+    "": []
+   },
+   "SelectTrigger": {
+    "": [
+     "flex",
+     "w-fit",
+     "items-center",
+     "justify-between",
+     "gap-1.5",
+     "rounded-lg",
+     "border",
+     "border-input",
+     "bg-transparent",
+     "py-2",
+     "pe-2",
+     "ps-2.5",
+     "text-sm",
+     "whitespace-nowrap",
+     "transition-colors",
+     "outline-none",
+     "select-none",
+     "focus-visible:border-ring",
+     "focus-visible:ring-3",
+     "focus-visible:ring-ring/50",
+     "disabled:cursor-not-allowed",
+     "disabled:opacity-50",
+     "aria-invalid:border-destructive",
+     "aria-invalid:ring-3",
+     "aria-invalid:ring-destructive/20",
+     "data-placeholder:text-muted-foreground",
+     "data-[size=default]:h-8",
+     "data-[size=sm]:h-7",
+     "data-[size=sm]:rounded-[min(var(--radius-md),10px)]",
+     "*:data-[slot=select-value]:line-clamp-1",
+     "*:data-[slot=select-value]:flex",
+     "*:data-[slot=select-value]:items-center",
+     "*:data-[slot=select-value]:gap-1.5",
+     "dark:bg-input/30",
+     "dark:hover:bg-input/50",
+     "dark:aria-invalid:border-destructive/50",
+     "dark:aria-invalid:ring-destructive/40",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "pointer-events-none",
+     "size-4",
+     "text-muted-foreground"
+    ]
+   },
+   "SelectValue": {
+    "": [
+     "flex",
+     "flex-1",
+     "text-start"
+    ]
+   },
+   "SelectContent": {
+    "": [
+     "bg-popover",
+     "text-popover-foreground",
+     "motion-presence",
+     "motion-fade",
+     "motion-zoom",
+     "motion-slide",
+     "ring-foreground/10",
+     "min-w-36",
+     "rounded-lg",
+     "shadow-md",
+     "ring-1",
+     "cn-menu-target",
+     "cn-menu-translucent",
+     "relative",
+     "max-h-(--available-height)",
+     "w-(--anchor-width)",
+     "origin-(--transform-origin)",
+     "overflow-x-hidden",
+     "overflow-y-auto",
+     "border-0",
+     "p-0",
+     "data-[align-trigger=true]:[--motion-duration:0s]",
+     "data-[align-trigger=true]:[--motion-exit-duration:0s]"
+    ]
+   },
+   "SelectGroup": {
+    "": [
+     "scroll-my-1",
+     "p-1"
+    ]
+   },
+   "SelectGroupLabel": {
+    "": [
+     "px-1.5",
+     "py-1",
+     "text-xs",
+     "text-muted-foreground"
+    ]
+   },
+   "SelectItem": {
+    "": [
+     "relative",
+     "flex",
+     "w-full",
+     "cursor-default",
+     "items-center",
+     "gap-1.5",
+     "rounded-md",
+     "py-1",
+     "pe-8",
+     "ps-1.5",
+     "text-sm",
+     "outline-hidden",
+     "select-none",
+     "focus:bg-accent",
+     "focus:text-accent-foreground",
+     "not-data-[variant=destructive]:focus:**:text-accent-foreground",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "*:[span]:last:flex",
+     "*:[span]:last:items-center",
+     "*:[span]:last:gap-2",
+     "flex",
+     "flex-1",
+     "shrink-0",
+     "gap-2",
+     "whitespace-nowrap",
+     "pointer-events-none",
+     "absolute",
+     "end-2",
+     "flex",
+     "size-4",
+     "items-center",
+     "justify-center",
+     "pointer-events-none"
+    ]
+   },
+   "SelectSeparator": {
+    "": [
+     "pointer-events-none",
+     "-mx-1",
+     "my-1",
+     "h-px",
+     "bg-border"
+    ]
+   }
+  },
+  "separator": {
+   "Separator": {
+    "": [
+     "shrink-0",
+     "bg-border",
+     "data-[orientation=horizontal]:h-px",
+     "data-[orientation=horizontal]:w-full",
+     "data-[orientation=vertical]:w-px",
+     "data-[orientation=vertical]:self-stretch"
+    ]
+   }
+  },
+  "sheet": {
+   "Sheet": {
+    "": []
+   },
+   "SheetTrigger": {
+    "": []
+   },
+   "SheetClose": {
+    "": []
+   },
+   "SheetBackdrop": {
+    "": [
+     "motion-effects",
+     "fixed",
+     "inset-0",
+     "bg-black/10",
+     "supports-backdrop-filter:backdrop-blur-xs",
+     "data-starting-style:opacity-0",
+     "data-ending-style:opacity-0"
+    ]
+   },
+   "SheetContent": {
+    "": [
+     "motion-presence",
+     "motion-fade",
+     "motion-slide",
+     "fixed",
+     "flex",
+     "flex-col",
+     "gap-4",
+     "bg-popover",
+     "bg-clip-padding",
+     "text-sm",
+     "text-popover-foreground",
+     "shadow-lg",
+     "[--motion-slide-distance:2.5rem]",
+     "data-[side=bottom]:inset-x-0",
+     "data-[side=bottom]:bottom-0",
+     "data-[side=bottom]:h-auto",
+     "data-[side=bottom]:border-t",
+     "data-[side=bottom]:motion-slide-from-bottom",
+     "data-[side=left]:inset-y-0",
+     "data-[side=left]:left-0",
+     "data-[side=left]:h-full",
+     "data-[side=left]:w-3/4",
+     "data-[side=left]:border-e",
+     "data-[side=left]:motion-slide-from-left",
+     "data-[side=right]:inset-y-0",
+     "data-[side=right]:right-0",
+     "data-[side=right]:h-full",
+     "data-[side=right]:w-3/4",
+     "data-[side=right]:border-s",
+     "data-[side=right]:motion-slide-from-right",
+     "data-[side=top]:inset-x-0",
+     "data-[side=top]:top-0",
+     "data-[side=top]:h-auto",
+     "data-[side=top]:border-b",
+     "data-[side=top]:motion-slide-from-top",
+     "data-[side=left]:sm:max-w-sm",
+     "data-[side=right]:sm:max-w-sm",
+     "absolute",
+     "top-3",
+     "end-3",
+     "sr-only"
+    ]
+   },
+   "SheetHeader": {
+    "": [
+     "flex",
+     "flex-col",
+     "gap-0.5",
+     "p-4"
+    ]
+   },
+   "SheetFooter": {
+    "": [
+     "mt-auto",
+     "flex",
+     "flex-col",
+     "gap-2",
+     "p-4"
+    ]
+   },
+   "SheetTitle": {
+    "": [
+     "font-heading",
+     "text-base",
+     "font-medium",
+     "text-foreground"
+    ]
+   },
+   "SheetDescription": {
+    "": [
+     "text-sm",
+     "text-muted-foreground"
+    ]
+   }
+  },
+  "sidebar": {
+   "SidebarProvider": {
+    "": [
+     "group/sidebar-wrapper",
+     "flex",
+     "min-h-svh",
+     "w-full",
+     "has-data-[variant=inset]:bg-sidebar"
+    ]
+   },
+   "Sidebar": {
+    "": [
+     "flex",
+     "h-full",
+     "w-(--sidebar-width)",
+     "flex-col",
+     "bg-sidebar",
+     "text-sidebar-foreground",
+     "contents",
+     "group",
+     "peer",
+     "hidden",
+     "text-sidebar-foreground",
+     "md:block",
+     "w-(--sidebar-width)",
+     "bg-sidebar",
+     "p-0",
+     "text-sidebar-foreground",
+     "[&>button]:hidden",
+     "sr-only",
+     "flex",
+     "h-full",
+     "w-full",
+     "flex-col",
+     "relative",
+     "w-(--sidebar-width)",
+     "bg-transparent",
+     "transition-[width]",
+     "duration-motion-moderate",
+     "ease-motion-linear",
+     "group-data-[collapsible=offcanvas]:w-0",
+     "group-data-[side=right]:rotate-180",
+     "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]",
+     "group-data-[collapsible=icon]:w-(--sidebar-width-icon)",
+     "fixed",
+     "inset-y-0",
+     "z-10",
+     "hidden",
+     "h-svh",
+     "w-(--sidebar-width)",
+     "transition-[left,right,width]",
+     "duration-motion-moderate",
+     "ease-motion-linear",
+     "data-[side=left]:left-0",
+     "data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]",
+     "data-[side=right]:right-0",
+     "data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
+     "md:flex",
+     "p-2",
+     "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]",
+     "group-data-[collapsible=icon]:w-(--sidebar-width-icon)",
+     "group-data-[side=left]:border-e",
+     "group-data-[side=right]:border-s",
+     "flex",
+     "size-full",
+     "flex-col",
+     "bg-sidebar",
+     "group-data-[variant=floating]:rounded-lg",
+     "group-data-[variant=floating]:shadow-sm",
+     "group-data-[variant=floating]:ring-1",
+     "group-data-[variant=floating]:ring-sidebar-border"
+    ]
+   },
+   "SidebarTrigger": {
+    "": [
+     "rtl:rotate-180",
+     "sr-only"
+    ]
+   },
+   "SidebarRail": {
+    "": [
+     "absolute",
+     "inset-y-0",
+     "z-20",
+     "hidden",
+     "w-4",
+     "transition-all",
+     "ease-motion-linear",
+     "group-data-[side=left]:-right-4",
+     "group-data-[side=right]:left-0",
+     "after:absolute",
+     "after:inset-y-0",
+     "after:start-1/2",
+     "after:w-[2px]",
+     "hover:after:bg-sidebar-border",
+     "sm:flex",
+     "ltr:-translate-x-1/2",
+     "rtl:-translate-x-1/2",
+     "in-data-[side=left]:cursor-w-resize",
+     "rtl:in-data-[side=left]:cursor-e-resize",
+     "in-data-[side=right]:cursor-e-resize",
+     "rtl:in-data-[side=right]:cursor-w-resize",
+     "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize",
+     "rtl:[[data-side=left][data-state=collapsed]_&]:cursor-w-resize",
+     "[[data-side=right][data-state=collapsed]_&]:cursor-w-resize",
+     "rtl:[[data-side=right][data-state=collapsed]_&]:cursor-e-resize",
+     "group-data-[collapsible=offcanvas]:translate-x-0",
+     "rtl:group-data-[collapsible=offcanvas]:-translate-x-0",
+     "group-data-[collapsible=offcanvas]:after:start-full",
+     "hover:group-data-[collapsible=offcanvas]:bg-sidebar",
+     "[[data-side=left][data-collapsible=offcanvas]_&]:-end-2",
+     "[[data-side=right][data-collapsible=offcanvas]_&]:-start-2"
+    ]
+   },
+   "SidebarInset": {
+    "": [
+     "relative",
+     "flex",
+     "w-full",
+     "flex-1",
+     "flex-col",
+     "bg-background",
+     "md:peer-data-[variant=inset]:m-2",
+     "md:peer-data-[variant=inset]:ms-0",
+     "md:peer-data-[variant=inset]:rounded-xl",
+     "md:peer-data-[variant=inset]:shadow-sm",
+     "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2"
+    ]
+   },
+   "SidebarInput": {
+    "": [
+     "h-8",
+     "w-full",
+     "min-w-0",
+     "rounded-lg",
+     "border",
+     "border-input",
+     "bg-transparent",
+     "px-2.5",
+     "py-1",
+     "text-base",
+     "transition-colors",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "outline-none",
+     "file:inline-flex",
+     "file:h-6",
+     "file:border-0",
+     "file:bg-transparent",
+     "file:text-sm",
+     "file:font-medium",
+     "file:text-foreground",
+     "placeholder:text-muted-foreground",
+     "focus-visible:border-ring",
+     "focus-visible:ring-3",
+     "focus-visible:ring-ring/50",
+     "disabled:pointer-events-none",
+     "disabled:cursor-not-allowed",
+     "disabled:bg-input/50",
+     "disabled:opacity-50",
+     "aria-invalid:border-destructive",
+     "aria-invalid:ring-3",
+     "aria-invalid:ring-destructive/20",
+     "md:text-sm",
+     "dark:bg-input/30",
+     "dark:disabled:bg-input/80",
+     "dark:aria-invalid:border-destructive/50",
+     "dark:aria-invalid:ring-destructive/40",
+     "h-8",
+     "w-full",
+     "bg-background",
+     "shadow-none"
+    ]
+   },
+   "SidebarHeader": {
+    "": [
+     "flex",
+     "flex-col",
+     "gap-2",
+     "p-2"
+    ]
+   },
+   "SidebarFooter": {
+    "": [
+     "flex",
+     "flex-col",
+     "gap-2",
+     "p-2"
+    ]
+   },
+   "SidebarSeparator": {
+    "": [
+     "shrink-0",
+     "bg-border",
+     "data-[orientation=horizontal]:h-px",
+     "data-[orientation=horizontal]:w-full",
+     "data-[orientation=vertical]:w-px",
+     "data-[orientation=vertical]:self-stretch",
+     "mx-2",
+     "w-auto",
+     "bg-sidebar-border"
+    ]
+   },
+   "SidebarContent": {
+    "": [
+     "no-scrollbar",
+     "flex",
+     "min-h-0",
+     "flex-1",
+     "flex-col",
+     "gap-0",
+     "overflow-auto",
+     "group-data-[collapsible=icon]:overflow-hidden"
+    ]
+   },
+   "SidebarGroup": {
+    "": [
+     "relative",
+     "flex",
+     "w-full",
+     "min-w-0",
+     "flex-col",
+     "p-2"
+    ]
+   },
+   "SidebarGroupLabel": {
+    "": [
+     "flex",
+     "h-8",
+     "shrink-0",
+     "items-center",
+     "rounded-md",
+     "px-2",
+     "text-xs",
+     "font-medium",
+     "text-sidebar-foreground/70",
+     "ring-sidebar-ring",
+     "outline-hidden",
+     "transition-[margin,opacity]",
+     "duration-motion-moderate",
+     "ease-motion-linear",
+     "group-data-[collapsible=icon]:-mt-8",
+     "group-data-[collapsible=icon]:opacity-0",
+     "focus-visible:ring-2",
+     "[&>svg]:size-4",
+     "[&>svg]:shrink-0"
+    ]
+   },
+   "SidebarGroupAction": {
+    "": [
+     "absolute",
+     "top-3.5",
+     "end-3",
+     "flex",
+     "aspect-square",
+     "w-5",
+     "items-center",
+     "justify-center",
+     "rounded-md",
+     "p-0",
+     "text-sidebar-foreground",
+     "ring-sidebar-ring",
+     "outline-hidden",
+     "transition-transform",
+     "group-data-[collapsible=icon]:hidden",
+     "after:absolute",
+     "after:-inset-2",
+     "hover:bg-sidebar-accent",
+     "hover:text-sidebar-accent-foreground",
+     "focus-visible:ring-2",
+     "md:after:hidden",
+     "[&>svg]:size-4",
+     "[&>svg]:shrink-0"
+    ]
+   },
+   "SidebarGroupContent": {
+    "": [
+     "w-full",
+     "text-sm"
+    ]
+   },
+   "SidebarMenu": {
+    "": [
+     "flex",
+     "w-full",
+     "min-w-0",
+     "flex-col",
+     "gap-0"
+    ]
+   },
+   "SidebarMenuItem": {
+    "": [
+     "group/menu-item",
+     "relative"
+    ]
+   },
+   "sidebarMenuButtonVariants": {
+    "base": [
+     "peer/menu-button",
+     "group/menu-button",
+     "flex",
+     "w-full",
+     "items-center",
+     "gap-2",
+     "overflow-hidden",
+     "rounded-md",
+     "p-2",
+     "text-start",
+     "text-sm",
+     "ring-sidebar-ring",
+     "outline-hidden",
+     "transition-[width,height,padding]",
+     "group-has-data-[sidebar=menu-action]/menu-item:pe-8",
+     "group-data-[collapsible=icon]:size-8!",
+     "group-data-[collapsible=icon]:p-2!",
+     "hover:bg-sidebar-accent",
+     "hover:text-sidebar-accent-foreground",
+     "focus-visible:ring-2",
+     "active:bg-sidebar-accent",
+     "active:text-sidebar-accent-foreground",
+     "data-active:bg-sidebar-accent",
+     "data-active:font-medium",
+     "data-active:text-sidebar-accent-foreground",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "data-open:hover:bg-sidebar-accent",
+     "data-open:hover:text-sidebar-accent-foreground",
+     "[&_svg]:size-4",
+     "[&_svg]:shrink-0",
+     "[&>span:last-child]:truncate"
+    ],
+    "variant=default": [
+     "hover:bg-sidebar-accent",
+     "hover:text-sidebar-accent-foreground"
+    ],
+    "variant=outline": [
+     "bg-background",
+     "shadow-[0_0_0_1px_var(--sidebar-border)]",
+     "hover:bg-sidebar-accent",
+     "hover:text-sidebar-accent-foreground",
+     "hover:shadow-[0_0_0_1px_var(--sidebar-accent)]"
+    ],
+    "size=default": [
+     "h-8",
+     "text-sm"
+    ],
+    "size=sm": [
+     "h-7",
+     "text-xs"
+    ],
+    "size=lg": [
+     "h-12",
+     "text-sm",
+     "group-data-[collapsible=icon]:p-0!"
+    ]
+   },
+   "SidebarMenuButton": {
+    "": []
+   },
+   "SidebarMenuAction": {
+    "": [
+     "absolute",
+     "top-1.5",
+     "end-1",
+     "flex",
+     "aspect-square",
+     "w-5",
+     "items-center",
+     "justify-center",
+     "rounded-md",
+     "p-0",
+     "text-sidebar-foreground",
+     "ring-sidebar-ring",
+     "outline-hidden",
+     "transition-transform",
+     "group-data-[collapsible=icon]:hidden",
+     "peer-hover/menu-button:text-sidebar-accent-foreground",
+     "peer-data-[size=default]/menu-button:top-1.5",
+     "peer-data-[size=lg]/menu-button:top-2.5",
+     "peer-data-[size=sm]/menu-button:top-1",
+     "after:absolute",
+     "after:-inset-2",
+     "hover:bg-sidebar-accent",
+     "hover:text-sidebar-accent-foreground",
+     "focus-visible:ring-2",
+     "md:after:hidden",
+     "[&>svg]:size-4",
+     "[&>svg]:shrink-0",
+     "group-focus-within/menu-item:opacity-100",
+     "group-hover/menu-item:opacity-100",
+     "peer-data-active/menu-button:text-sidebar-accent-foreground",
+     "aria-expanded:opacity-100",
+     "md:opacity-0"
+    ]
+   },
+   "SidebarMenuBadge": {
+    "": [
+     "pointer-events-none",
+     "absolute",
+     "end-1",
+     "flex",
+     "h-5",
+     "min-w-5",
+     "items-center",
+     "justify-center",
+     "rounded-md",
+     "px-1",
+     "text-xs",
+     "font-medium",
+     "text-sidebar-foreground",
+     "tabular-nums",
+     "select-none",
+     "group-data-[collapsible=icon]:hidden",
+     "peer-hover/menu-button:text-sidebar-accent-foreground",
+     "peer-data-active/menu-button:text-sidebar-accent-foreground",
+     "peer-data-[size=default]/menu-button:top-1.5",
+     "peer-data-[size=lg]/menu-button:top-2.5",
+     "peer-data-[size=sm]/menu-button:top-1"
+    ]
+   },
+   "SidebarMenuSkeleton": {
+    "": [
+     "flex",
+     "h-8",
+     "items-center",
+     "gap-2",
+     "rounded-md",
+     "px-2",
+     "size-4",
+     "rounded-md",
+     "h-4",
+     "max-w-(--skeleton-width)",
+     "flex-1"
+    ]
+   },
+   "SidebarMenuSub": {
+    "": [
+     "mx-3.5",
+     "flex",
+     "min-w-0",
+     "translate-x-px",
+     "rtl:-translate-x-px",
+     "flex-col",
+     "gap-1",
+     "border-s",
+     "border-sidebar-border",
+     "px-2.5",
+     "py-0.5",
+     "group-data-[collapsible=icon]:hidden"
+    ]
+   },
+   "SidebarMenuSubItem": {
+    "": [
+     "group/menu-sub-item",
+     "relative"
+    ]
+   },
+   "SidebarMenuSubButton": {
+    "": [
+     "flex",
+     "h-7",
+     "min-w-0",
+     "-translate-x-px",
+     "rtl:translate-x-px",
+     "items-center",
+     "gap-2",
+     "overflow-hidden",
+     "rounded-md",
+     "px-2",
+     "text-sidebar-foreground",
+     "ring-sidebar-ring",
+     "outline-hidden",
+     "group-data-[collapsible=icon]:hidden",
+     "hover:bg-sidebar-accent",
+     "hover:text-sidebar-accent-foreground",
+     "focus-visible:ring-2",
+     "active:bg-sidebar-accent",
+     "active:text-sidebar-accent-foreground",
+     "data-active:bg-sidebar-accent",
+     "data-active:text-sidebar-accent-foreground",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "data-[size=md]:text-sm",
+     "data-[size=sm]:text-xs",
+     "[&>span:last-child]:truncate",
+     "[&>svg]:size-4",
+     "[&>svg]:shrink-0",
+     "[&>svg]:text-sidebar-accent-foreground"
+    ]
+   }
+  },
+  "skeleton": {
+   "Skeleton": {
+    "": [
+     "animate-pulse",
+     "rounded-md",
+     "bg-muted"
+    ]
+   }
+  },
+  "slider": {
+   "Slider": {
+    "": [
+     "data-[orientation=horizontal]:w-full",
+     "data-[orientation=vertical]:h-full",
+     "relative",
+     "flex",
+     "w-full",
+     "touch-none",
+     "items-center",
+     "select-none",
+     "data-disabled:opacity-50",
+     "data-[orientation=vertical]:h-full",
+     "data-[orientation=vertical]:min-h-40",
+     "data-[orientation=vertical]:w-auto",
+     "data-[orientation=vertical]:flex-col",
+     "relative",
+     "grow",
+     "overflow-hidden",
+     "rounded-full",
+     "bg-muted",
+     "select-none",
+     "data-[orientation=horizontal]:h-1",
+     "data-[orientation=horizontal]:w-full",
+     "data-[orientation=vertical]:h-full",
+     "data-[orientation=vertical]:w-1",
+     "bg-primary",
+     "select-none",
+     "data-[orientation=horizontal]:h-full",
+     "data-[orientation=vertical]:w-full",
+     "relative",
+     "block",
+     "size-3",
+     "shrink-0",
+     "rounded-full",
+     "border",
+     "border-ring",
+     "bg-white",
+     "ring-ring/50",
+     "transition-[color,box-shadow]",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "select-none",
+     "after:absolute",
+     "after:-inset-2",
+     "hover:ring-3",
+     "focus-visible:ring-3",
+     "focus-visible:outline-hidden",
+     "has-[:focus-visible]:ring-3",
+     "active:ring-3",
+     "data-disabled:pointer-events-none"
+    ]
+   }
+  },
+  "spinner": {
+   "Spinner": {
+    "": [
+     "size-4",
+     "animate-spin"
+    ]
+   }
+  },
+  "switch": {
+   "Switch": {
+    "": [
+     "data-checked:bg-primary",
+     "data-unchecked:bg-input",
+     "focus-visible:border-ring",
+     "focus-visible:ring-ring/50",
+     "aria-invalid:ring-destructive/20",
+     "dark:aria-invalid:ring-destructive/40",
+     "aria-invalid:border-destructive",
+     "dark:aria-invalid:border-destructive/50",
+     "dark:data-unchecked:bg-input/80",
+     "shrink-0",
+     "rounded-full",
+     "border",
+     "border-transparent",
+     "focus-visible:ring-3",
+     "aria-invalid:ring-3",
+     "group-has-[:focus-visible]/field-label:ring-0",
+     "group-has-[:focus-visible]/field-label:border-transparent",
+     "data-[size=default]:h-[18.4px]",
+     "data-[size=default]:w-[32px]",
+     "data-[size=sm]:h-[14px]",
+     "data-[size=sm]:w-[24px]",
+     "peer",
+     "group/switch",
+     "relative",
+     "inline-flex",
+     "items-center",
+     "transition-colors",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "outline-none",
+     "after:absolute",
+     "after:-inset-x-3",
+     "after:-inset-y-2",
+     "data-disabled:cursor-not-allowed",
+     "data-disabled:opacity-50",
+     "bg-background",
+     "dark:data-unchecked:bg-foreground",
+     "dark:data-checked:bg-primary-foreground",
+     "rounded-full",
+     "group-data-[size=default]/switch:size-4",
+     "group-data-[size=sm]/switch:size-3",
+     "group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)]",
+     "rtl:group-data-[size=default]/switch:data-checked:-translate-x-[calc(100%-2px)]",
+     "group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)]",
+     "rtl:group-data-[size=sm]/switch:data-checked:-translate-x-[calc(100%-2px)]",
+     "group-data-[size=default]/switch:data-unchecked:translate-x-0",
+     "rtl:group-data-[size=default]/switch:data-unchecked:-translate-x-0",
+     "group-data-[size=sm]/switch:data-unchecked:translate-x-0",
+     "rtl:group-data-[size=sm]/switch:data-unchecked:-translate-x-0",
+     "pointer-events-none",
+     "block",
+     "ring-0",
+     "transition-transform",
+     "duration-motion-spatial",
+     "ease-motion-spatial"
+    ]
+   }
+  },
+  "table": {
+   "TableContainer": {
+    "": [
+     "relative",
+     "w-full",
+     "overflow-x-auto"
+    ]
+   },
+   "Table": {
+    "": [
+     "w-full",
+     "caption-bottom",
+     "text-sm"
+    ]
+   },
+   "TableHeader": {
+    "": [
+     "[&_tr]:border-b"
+    ]
+   },
+   "TableBody": {
+    "": [
+     "[&_tr:last-child]:border-0"
+    ]
+   },
+   "TableFooter": {
+    "": [
+     "border-t",
+     "bg-muted/50",
+     "font-medium",
+     "[&>tr]:last:border-b-0"
+    ]
+   },
+   "TableRow": {
+    "": [
+     "border-b",
+     "transition-colors",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "hover:bg-muted/50",
+     "has-aria-expanded:bg-muted/50",
+     "data-[state=selected]:bg-muted"
+    ]
+   },
+   "TableHead": {
+    "": [
+     "h-10",
+     "px-2",
+     "text-start",
+     "align-middle",
+     "font-medium",
+     "whitespace-nowrap",
+     "text-foreground",
+     "[&:has([role=checkbox])]:pe-0"
+    ]
+   },
+   "TableCell": {
+    "": [
+     "p-2",
+     "align-middle",
+     "whitespace-nowrap",
+     "[&:has([role=checkbox])]:pe-0"
+    ]
+   },
+   "TableCaption": {
+    "": [
+     "mt-4",
+     "text-sm",
+     "text-muted-foreground"
+    ]
+   }
+  },
+  "tabs": {
+   "Tabs": {
+    "": [
+     "group/tabs",
+     "flex",
+     "gap-2",
+     "data-[orientation=horizontal]:flex-col"
+    ]
+   },
+   "tabsListVariants": {
+    "base": [
+     "group/tabs-list",
+     "relative",
+     "isolate",
+     "inline-flex",
+     "w-fit",
+     "items-center",
+     "justify-center",
+     "rounded-lg",
+     "p-[3px]",
+     "text-muted-foreground",
+     "group-data-[orientation=horizontal]/tabs:h-8",
+     "group-data-[orientation=vertical]/tabs:h-fit",
+     "group-data-[orientation=vertical]/tabs:flex-col",
+     "data-[variant=line]:rounded-none"
+    ],
+    "variant=default": [
+     "bg-muted"
+    ],
+    "variant=line": [
+     "gap-1",
+     "bg-transparent"
+    ]
+   },
+   "tabsIndicatorVariants": {
+    "base": [
+     "motion-indicator",
+     "-z-10"
+    ],
+    "variant=default": [
+     "bg-background",
+     "dark:border",
+     "dark:border-input",
+     "dark:bg-input/30"
+    ],
+    "variant=line": [
+     "bg-foreground",
+     "data-[orientation=horizontal]:[--motion-indicator-left:calc(var(--active-tab-left)+1px)]",
+     "data-[orientation=horizontal]:[--motion-indicator-top:calc(var(--active-tab-top)+var(--active-tab-height)+2px)]",
+     "data-[orientation=horizontal]:[--motion-indicator-width:calc(var(--active-tab-width)-2px)]",
+     "data-[orientation=horizontal]:[--motion-indicator-height:2px]",
+     "data-[orientation=vertical]:[--motion-indicator-left:calc(var(--active-tab-left)+var(--active-tab-width)+1px)]",
+     "data-[orientation=vertical]:[--motion-indicator-top:calc(var(--active-tab-top)+1px)]",
+     "data-[orientation=vertical]:[--motion-indicator-width:2px]",
+     "data-[orientation=vertical]:[--motion-indicator-height:calc(var(--active-tab-height)-2px)]"
+    ]
+   },
+   "TabsList": {
+    "": []
+   },
+   "TabsTab": {
+    "": [
+     "gap-1.5",
+     "rounded-md",
+     "group-data-[variant=default]/tabs-list:[&~[data-slot=tabs-indicator]]:rounded-md",
+     "border",
+     "border-transparent",
+     "px-1.5",
+     "py-0.5",
+     "text-sm",
+     "font-medium",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "has-data-[icon=inline-end]:pe-1",
+     "has-data-[icon=inline-start]:ps-1",
+     "relative",
+     "inline-flex",
+     "h-[calc(100%-1px)]",
+     "flex-1",
+     "items-center",
+     "justify-center",
+     "whitespace-nowrap",
+     "text-foreground/60",
+     "transition-all",
+     "group-data-[orientation=vertical]/tabs:w-full",
+     "group-data-[orientation=vertical]/tabs:justify-start",
+     "hover:text-foreground",
+     "focus-visible:border-ring",
+     "focus-visible:ring-[3px]",
+     "focus-visible:ring-ring/50",
+     "focus-visible:outline-1",
+     "focus-visible:outline-ring",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "dark:text-muted-foreground",
+     "dark:hover:text-foreground",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "group-data-[variant=default]/tabs-list:[&~[data-slot=tabs-indicator]]:shadow-sm",
+     "group-data-[variant=line]/tabs-list:data-[selected]:shadow-none",
+     "group-data-[variant=line]/tabs-list:bg-transparent",
+     "group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent",
+     "dark:group-data-[variant=line]/tabs-list:data-[selected]:border-transparent",
+     "dark:group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent",
+     "data-[selected]:text-foreground",
+     "dark:data-[selected]:text-foreground"
+    ]
+   },
+   "TabsPanel": {
+    "": [
+     "flex-1",
+     "text-sm",
+     "outline-none"
+    ]
+   }
+  },
+  "textarea": {
+   "Textarea": {
+    "": [
+     "flex",
+     "field-sizing-content",
+     "min-h-16",
+     "w-full",
+     "rounded-lg",
+     "border",
+     "border-input",
+     "bg-transparent",
+     "px-2.5",
+     "py-2",
+     "text-base",
+     "transition-colors",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "outline-none",
+     "placeholder:text-muted-foreground",
+     "focus-visible:border-ring",
+     "focus-visible:ring-3",
+     "focus-visible:ring-ring/50",
+     "disabled:cursor-not-allowed",
+     "disabled:bg-input/50",
+     "disabled:opacity-50",
+     "aria-invalid:border-destructive",
+     "aria-invalid:ring-3",
+     "aria-invalid:ring-destructive/20",
+     "md:text-sm",
+     "dark:bg-input/30",
+     "dark:disabled:bg-input/80",
+     "dark:aria-invalid:border-destructive/50",
+     "dark:aria-invalid:ring-destructive/40"
+    ]
+   }
+  },
+  "toast": {
+   "ToastRegion": {
+    "": [
+     "contents",
+     "pointer-events-none",
+     "fixed",
+     "inset-x-4",
+     "top-auto",
+     "bottom-4",
+     "z-50",
+     "m-0",
+     "mx-auto",
+     "w-auto",
+     "max-w-sm",
+     "overflow-visible",
+     "border-0",
+     "bg-transparent",
+     "p-0",
+     "outline-none",
+     "sm:end-4",
+     "sm:start-auto",
+     "sm:mx-0",
+     "sm:w-full"
+    ]
+   },
+   "Toast": {
+    "": [
+     "group/toast",
+     "pointer-events-auto",
+     "absolute",
+     "end-0",
+     "bottom-0",
+     "z-[calc(1000-var(--toast-index))]",
+     "w-full",
+     "origin-bottom",
+     "rounded-2xl",
+     "border",
+     "bg-popover",
+     "text-popover-foreground",
+     "shadow-lg",
+     "will-change-transform",
+     "outline-none",
+     "select-none",
+     "focus-visible:border-ring",
+     "focus-visible:ring-[3px]",
+     "focus-visible:ring-ring/50",
+     "[--gap:0.75rem]",
+     "[--height:var(--toast-front-height,var(--toast-height))]",
+     "[--offset-y:calc(var(--toast-offset,0px)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-y,0px))]",
+     "[--peek:0.75rem]",
+     "[--scale:calc(max(0,1-(var(--toast-index)*0.1)))]",
+     "[--shrink:calc(1-var(--scale))]",
+     "h-(--height)",
+     "[transform:translateX(var(--toast-swipe-x,0px))_translateY(calc(var(--toast-swipe-y,0px)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))]",
+     "[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]",
+     "data-swiping:transition-none",
+     "after:absolute",
+     "after:top-full",
+     "after:start-0",
+     "after:h-[calc(var(--gap)+1px)]",
+     "after:w-full",
+     "after:content-['']",
+     "data-expanded:h-(--toast-height)",
+     "data-expanded:[transform:translateX(var(--toast-swipe-x,0px))_translateY(var(--offset-y))]",
+     "data-starting-style:[transform:translateY(150%)]",
+     "[&[data-ending-style]:not([data-swipe-direction])]:[transform:translateY(150%)]",
+     "data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-y,0px)+150%))]",
+     "data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-x,0px)-150%))_translateY(var(--offset-y))]",
+     "data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-x,0px)+150%))_translateY(var(--offset-y))]",
+     "data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-y,0px)-150%))]",
+     "data-expanded:data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-y,0px)+150%))]",
+     "data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-x,0px)-150%))_translateY(var(--offset-y))]",
+     "data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-x,0px)+150%))_translateY(var(--offset-y))]",
+     "data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-y,0px)-150%))]"
+    ]
+   },
+   "ToastContent": {
+    "": [
+     "flex",
+     "h-full",
+     "items-center",
+     "gap-3",
+     "overflow-hidden",
+     "p-4",
+     "transition-opacity",
+     "duration-motion-slow",
+     "ease-motion-decelerate",
+     "group-not-data-front/toast:opacity-0",
+     "group-data-expanded/toast:opacity-100"
+    ]
+   },
+   "ToastTitle": {
+    "": [
+     "text-sm",
+     "font-medium"
+    ]
+   },
+   "ToastDescription": {
+    "": [
+     "text-sm",
+     "text-muted-foreground"
+    ]
+   },
+   "ToastAction": {
+    "": [
+     "shrink-0"
+    ]
+   },
+   "ToastClose": {
+    "": [
+     "relative",
+     "shrink-0",
+     "text-muted-foreground",
+     "after:absolute",
+     "after:-inset-2",
+     "after:content-['']",
+     "hover:text-foreground"
+    ]
+   },
+   "ToastIcon": {
+    "": [
+     "shrink-0",
+     "[&_svg]:pointer-events-none",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "text-destructive",
+     "animate-spin"
+    ]
+   },
+   "Toaster": {
+    "": [
+     "contents",
+     "flex",
+     "min-w-0",
+     "flex-1",
+     "flex-col",
+     "gap-1"
+    ]
+   }
+  },
+  "toggle": {
+   "toggleVariants": {
+    "base": [
+     "group/toggle",
+     "motion-press",
+     "inline-flex",
+     "items-center",
+     "justify-center",
+     "gap-1",
+     "rounded-lg",
+     "text-sm",
+     "font-medium",
+     "whitespace-nowrap",
+     "outline-none",
+     "hover:bg-muted",
+     "hover:text-foreground",
+     "focus-visible:border-ring",
+     "focus-visible:ring-[3px]",
+     "focus-visible:ring-ring/50",
+     "data-disabled:pointer-events-none",
+     "data-disabled:opacity-50",
+     "aria-invalid:border-destructive",
+     "aria-invalid:ring-destructive/20",
+     "dark:aria-invalid:ring-destructive/40",
+     "aria-pressed:bg-muted",
+     "data-pressed:bg-muted",
+     "[&_svg]:pointer-events-none",
+     "[&_svg]:shrink-0",
+     "[&_svg:not([class*='size-'])]:size-4"
+    ],
+    "variant=default": [
+     "bg-transparent"
+    ],
+    "variant=outline": [
+     "border",
+     "border-input",
+     "bg-transparent",
+     "hover:bg-muted"
+    ],
+    "size=default": [
+     "h-8",
+     "min-w-8",
+     "px-2.5",
+     "has-data-[icon=inline-end]:pe-2",
+     "has-data-[icon=inline-start]:ps-2"
+    ],
+    "size=sm": [
+     "h-7",
+     "min-w-7",
+     "rounded-[min(var(--radius-md),12px)]",
+     "px-2.5",
+     "text-[0.8rem]",
+     "has-data-[icon=inline-end]:pe-1.5",
+     "has-data-[icon=inline-start]:ps-1.5",
+     "[&_svg:not([class*='size-'])]:size-3.5"
+    ],
+    "size=lg": [
+     "h-9",
+     "min-w-9",
+     "px-2.5",
+     "has-data-[icon=inline-end]:pe-2",
+     "has-data-[icon=inline-start]:ps-2"
+    ]
+   },
+   "Toggle": {
+    "": []
+   }
+  },
+  "toggle-group": {
+   "ToggleGroup": {
+    "": [
+     "group/toggle-group",
+     "flex",
+     "w-fit",
+     "flex-row",
+     "items-center",
+     "gap-[--spacing(var(--gap))]",
+     "rounded-lg",
+     "data-[orientation=vertical]:flex-col",
+     "data-[orientation=vertical]:items-stretch",
+     "data-[size=sm]:rounded-[min(var(--radius-md),10px)]"
+    ]
+   },
+   "ToggleGroupItem": {
+    "": [
+     "shrink-0",
+     "group-data-[spacing=0]/toggle-group:rounded-none",
+     "group-data-[spacing=0]/toggle-group:px-2",
+     "focus:z-10",
+     "focus-visible:z-10",
+     "group-data-[spacing=0]/toggle-group:has-data-[icon=inline-end]:pe-1.5",
+     "group-data-[spacing=0]/toggle-group:has-data-[icon=inline-start]:ps-1.5",
+     "group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:first:rounded-s-lg",
+     "group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:last:rounded-e-lg",
+     "group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=outline]:border-s-0",
+     "group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-s",
+     "group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:first:rounded-t-lg",
+     "group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:last:rounded-b-lg",
+     "group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0",
+     "group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t"
+    ]
+   }
+  },
+  "tooltip": {
+   "Tooltip": {
+    "": []
+   },
+   "TooltipTrigger": {
+    "": []
+   },
+   "TooltipContent": {
+    "": [
+     "motion-effects",
+     "motion-zoom",
+     "motion-slide",
+     "inline-flex",
+     "w-fit",
+     "max-w-xs",
+     "origin-(--transform-origin)",
+     "items-center",
+     "gap-1.5",
+     "rounded-md",
+     "bg-foreground",
+     "px-3",
+     "py-1.5",
+     "text-xs",
+     "text-background",
+     "has-data-[slot=kbd]:pe-1.5",
+     "**:data-[slot=kbd]:relative",
+     "**:data-[slot=kbd]:isolate",
+     "**:data-[slot=kbd]:z-50",
+     "**:data-[slot=kbd]:rounded-sm",
+     "size-2.5",
+     "translate-y-[calc(-50%-2px)]",
+     "rotate-45",
+     "rounded-[2px]",
+     "bg-foreground",
+     "fill-foreground",
+     "data-[side=bottom]:top-1",
+     "data-[side=left]:top-1/2!",
+     "data-[side=left]:-right-1",
+     "data-[side=left]:-translate-y-1/2",
+     "data-[side=right]:top-1/2!",
+     "data-[side=right]:-left-1",
+     "data-[side=right]:-translate-y-1/2",
+     "data-[side=top]:-bottom-2.5"
+    ]
+   }
+  },
+  "trace": {
+   "Trace": {
+    "": [
+     "flex",
+     "w-full",
+     "min-w-0",
+     "flex-col",
+     "gap-2",
+     "*:has-[>[data-slot=trace-line]]:flex",
+     "*:has-[>[data-slot=trace-line]]:w-fit",
+     "*:has-[>[data-slot=trace-line]]:max-w-full",
+     "*:has-[>[data-slot=trace-line]]:min-w-0",
+     "*:has-[>[data-slot=trace-line]]:rounded-md",
+     "*:has-[>[data-slot=trace-line]]:text-start",
+     "*:has-[>[data-slot=trace-line]]:outline-none",
+     "*:has-[>[data-slot=trace-line]]:focus-visible:ring-3",
+     "*:has-[>[data-slot=trace-line]]:focus-visible:ring-ring/50"
+    ]
+   },
+   "TraceLine": {
+    "": [
+     "flex",
+     "w-fit",
+     "max-w-full",
+     "min-w-0",
+     "items-center",
+     "gap-2",
+     "text-sm",
+     "text-muted-foreground",
+     "transition-colors",
+     "in-[a,button]:cursor-pointer",
+     "in-[a:hover,button:hover]:text-foreground",
+     "data-[status=error]:text-destructive",
+     "data-[status=error]:in-[a:hover,button:hover]:text-destructive",
+     "data-[status=pending]:opacity-60",
+     "data-[status=running]:*:data-[slot=trace-title]:shimmer"
+    ]
+   },
+   "TraceIcon": {
+    "": [
+     "flex",
+     "size-4",
+     "shrink-0",
+     "items-center",
+     "justify-center",
+     "[&_svg]:pointer-events-none",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "[[data-slot=trace-title]~&]:-ms-1"
+    ]
+   },
+   "TraceTitle": {
+    "": [
+     "min-w-0",
+     "truncate"
+    ]
+   },
+   "TraceDescription": {
+    "": [
+     "shrink-0",
+     "text-muted-foreground",
+     "tabular-nums"
+    ]
+   },
+   "TraceCollapsible": {
+    "": [
+     "flex",
+     "w-full",
+     "min-w-0",
+     "flex-col"
+    ]
+   },
+   "TraceCollapsibleTrigger": {
+    "": [
+     "group/trace-collapsible-trigger",
+     "flex",
+     "w-fit",
+     "max-w-full",
+     "min-w-0",
+     "cursor-pointer",
+     "items-center",
+     "gap-1",
+     "rounded-md",
+     "text-start",
+     "text-muted-foreground",
+     "transition-colors",
+     "outline-none",
+     "hover:text-foreground",
+     "focus-visible:ring-3",
+     "focus-visible:ring-ring/50",
+     "has-[[data-status=error]]:text-destructive",
+     "transition-transform",
+     "group-aria-expanded/trace-collapsible-trigger:rotate-90"
+    ]
+   },
+   "TraceCollapsiblePanel": {
+    "": [
+     "motion-collapse",
+     "min-w-0",
+     "overflow-hidden",
+     "mt-2",
+     "mb-1",
+     "ms-[calc(--spacing(2)-1px)]",
+     "min-w-0",
+     "border-s",
+     "pe-1",
+     "ps-4",
+     "leading-relaxed",
+     "wrap-break-word",
+     "text-muted-foreground"
+    ]
+   }
+  }
+ }
+}

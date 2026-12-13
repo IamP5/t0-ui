@@ -36,8 +36,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'DrawerDescription text at 60% opacity',
     file: FILE,
-    find: "'text-sm text-balance text-muted-foreground'",
-    replace: "'text-sm text-balance text-muted-foreground/60'",
+    find: 'text-muted-foreground',
+    replace: 'text-muted-foreground/60',
     expect: 'NEW',
   },
 ];

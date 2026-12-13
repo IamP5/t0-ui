@@ -41,20 +41,10 @@
       "shadcn": [
         "data-[selected]:bg-background",
         "dark:data-[selected]:border-input",
-        "dark:data-[selected]:bg-input/30",
-        "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
+        "dark:data-[selected]:bg-input/30"
       ],
       "t0": [],
-      "reason": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it."
-    },
-    {
-      "part": "TabsTrigger",
-      "shadcn": [
-        "group-data-[variant=default]/tabs-list:data-active:shadow-sm",
-        "group-data-[variant=line]/tabs-list:data-active:shadow-none"
-      ],
-      "t0": [],
-      "reason": "ui-sdk's tab sets `data-selected` and never `data-active`, as the Data Attributes of its Tabs page list, so the two could never match. shadcn writes the same two declarations for `data-[selected]`: the indicator draws the first and the tab writes the second."
+      "reason": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same declarations, and slides from tab to tab. A background on the tab would cover it."
     },
     {
       "part": "tabsIndicatorVariants",
@@ -74,11 +64,9 @@
         "bg-background",
         "dark:bg-input/30",
         "dark:border",
-        "dark:border-input",
-        "rounded-md",
-        "shadow-sm"
+        "dark:border-input"
       ],
-      "reason": "House motion convention: one `motion-indicator` element can slide from tab to tab, which a background on each tab cannot"
+      "reason": "House motion convention: one `motion-indicator` element can slide from tab to tab, which a background on each tab cannot. These are the background and the dark border of shadcn's selected tab, which are the same in every style. The radius and the shadow are the style's: the rule of `cn-tabs-trigger` writes them for the element after the tabs (projects/registry/style-patches.json)."
     },
     {
       "part": "tabsIndicatorVariants",

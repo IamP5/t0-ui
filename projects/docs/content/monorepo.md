@@ -85,7 +85,7 @@ pnpm-workspace.yaml
 ```json showLineNumbers title="apps/web/components.json"
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "t0",
+  "style": "ui-sdk-rhea",
   "rsc": false,
   "tsx": true,
   "tailwind": {
@@ -102,7 +102,7 @@ pnpm-workspace.yaml
     "ui": "@workspace/ui/components/ui"
   },
   "registries": {
-    "@t0": "<registry-url>/r/{name}.json"
+    "@t0": "<registry-url>/r/styles/{style}/{name}.json"
   }
 }
 ```
@@ -110,7 +110,7 @@ pnpm-workspace.yaml
 ```json showLineNumbers title="packages/ui/components.json"
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "t0",
+  "style": "ui-sdk-rhea",
   "rsc": false,
   "tsx": true,
   "tailwind": {
@@ -127,7 +127,7 @@ pnpm-workspace.yaml
     "ui": "@workspace/ui/components/ui"
   },
   "registries": {
-    "@t0": "<registry-url>/r/{name}.json"
+    "@t0": "<registry-url>/r/styles/{style}/{name}.json"
   }
 }
 ```

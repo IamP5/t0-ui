@@ -3,6 +3,11 @@
 // meta.json accounts for the difference. The oracle is projects/registry/shadcn-classes.json,
 // which scripts/gen-shadcn-classes.ts wrote once from shadcn's own source.
 //
+// A part writes shadcn's `cn-*` names, so a name is compared as a name. What a name draws is in
+// projects/registry/src/styles/style-<name>.css, and its differences from shadcn's rule are the
+// entries of projects/registry/style-patches.json, not rows here. scripts/gen-styles.test.ts
+// holds the nova file to the oracle's rules.
+//
 //   pnpm exec tsx verification/class-fidelity/check.ts                  every component
 //   pnpm exec tsx verification/class-fidelity/check.ts --only <name>    one component, each difference with the row that records it
 //   pnpm exec tsx verification/class-fidelity/check.ts --prove          change and drop every token in turn, in memory, and
@@ -24,11 +29,13 @@ import { extractUnits, type Read, type Token, type Unit } from '../class-tokens/
 import { compare, label, type Comparison, type Row } from './compare';
 import { HOUSE } from './house';
 import { RECORDED } from './recorded';
+import { SOURCE_UI_DIR, readingSource } from '../ui-dir';
 import { physicalOf } from './rtl';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
-const UI_DIR = 'projects/registry/src/ui';
+const UI_DIR = SOURCE_UI_DIR;
+const REPORT_PATH = 'projects/registry/style-report.json';
 const RECORD = 'verification/class-fidelity/recorded.ts';
 const FINDINGS_DIR = 'verification/class-fidelity/findings';
 
@@ -41,6 +48,8 @@ const fromDisk: Read = (path) => {
 
 export interface Context {
   readonly classes: ShadcnClasses;
+  /** The `cn-*` names some style has a rule for. */
+  readonly ruled: ReadonlySet<string>;
   readonly locals: readonly LocalComponent[];
   readonly ported: (folder: string) => string[];
 }
@@ -49,9 +58,12 @@ export function loadContext(root: string = ROOT): Context {
   const path = join(root, CLASSES_PATH);
   if (!existsSync(path)) throw new Error(`${CLASSES_PATH} does not exist. It is written once by scripts/gen-shadcn-classes.ts --clone <path to shadcn-ui/ui apps/v4>.`);
   const classes = JSON.parse(readFileSync(path, 'utf8')) as ShadcnClasses;
+  const report = join(root, REPORT_PATH);
+  if (!existsSync(report)) throw new Error(`${REPORT_PATH} does not exist. scripts/gen-styles.ts --clone <path to shadcn-ui/ui apps/v4> writes it.`);
+  const ruled = new Set((JSON.parse(readFileSync(report, 'utf8')) as { ruled: string[] }).ruled);
   const map = readMap(root);
   const locals = readLocals(root);
-  return { classes, locals, ported: (folder) => portedBy(folder, map, locals) };
+  return { classes, ruled, locals, ported: (folder) => portedBy(folder, map, locals) };
 }
 
 const sources = (folder: string) =>
@@ -89,7 +101,8 @@ export function unpairedBy(part: string, local: LocalComponent, names: ReadonlyS
 }
 
 /** Compares one folder with shadcn. `read` gives each file by its path from the repo root. */
-export function checkFolder(folder: string, context: Context, read: Read = fromDisk): Checked {
+export function checkFolder(folder: string, context: Context, from: Read = fromDisk): Checked {
+  const read = readingSource(from);
   const ported = context.ported(folder);
   // A cva function of this folder, or of a folder that K6 compares with shadcn, is compared as a
   // part of its own, so a call of it gives the calling part nothing. A call of any other imported
@@ -111,7 +124,7 @@ export function checkFolder(folder: string, context: Context, read: Read = fromD
   const names = new Set(units.filter((unit) => unit.kind !== 'loose').map((unit) => unit.name));
   const meta = read(`${UI_DIR}/${folder}/${folder}.meta.json`);
   const rows = meta === undefined ? undefined : (JSON.parse(meta) as { classDifferences?: unknown }).classDifferences;
-  const comparison = compare({ parts, rules: context.classes.rules, units, standIn: (name) => standIn(name, local, names), rows });
+  const comparison = compare({ parts, rules: context.classes.rules, ruled: context.ruled, units, standIn: (name) => standIn(name, local, names), rows });
   const unpaired = Object.fromEntries(comparison.uncompared.flatMap((name) => [[name, unpairedBy(name, local, names)] as const].filter((entry): entry is readonly [string, string] => entry[1] !== undefined)));
   return { folder, ported, comparison, tokens, shadcnParts: new Set(Object.keys(parts)), unpaired };
 }
@@ -143,9 +156,9 @@ export function verdict(folder: string, findings: readonly string[], record: Rea
 }
 
 const SCOPE =
-  'Scope: every class token of every part of the folder, per part and per cva variant value, counted, against the tokens shadcn writes for the part it stands in for, each cn-* name expanded to its nova rule and each token as `shadcn add` writes it with rtl: true. Bound: none.';
+  'Scope: every class token of every part of the folder, per part and per cva variant value, counted, against the tokens shadcn writes for the part it stands in for, each cn-* name as the name and each other token as `shadcn add` writes it with rtl: true. Bound: none.';
 const LEFT_OUT =
-  'Not covered: the demo and the lab, which element inside a part a token is on, the order of tokens, a shadcn part with no local stand-in (part coverage judges it), and whether a recorded reason is a good one.';
+  'Not covered: the demo and the lab, which element inside a part a token is on, the order of tokens, a shadcn part with no local stand-in (part coverage judges it), whether a recorded reason is a good one, and what a cn-* name draws: scripts/gen-styles.test.ts holds the style files to shadcn\'s rules and projects/registry/style-patches.json.';
 
 const rowText = (row: Row) => JSON.stringify(row).replace(/","/g, '", "').replace(/":/g, '": ').replace(/,"/g, ', "');
 

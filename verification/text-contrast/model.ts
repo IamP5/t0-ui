@@ -4,6 +4,7 @@
 // check. It lives in one file per component, model/<name>.ts, so two people adding two components
 // never edit the same file. The class strings themselves are read from the component sources by
 // source.ts. Part paths are relative to projects/registry/src/ui/.
+import { UI_DIR } from '../ui-dir';
 import { readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -96,7 +97,8 @@ export interface Mutation {
   /** The break in words, such as `CardDescription text at 80% opacity`. */
   readonly name: string;
   /**
-   * In a fragment: a file one of its parts names, relative to projects/registry/src/ui/.
+   * In a fragment: a file one of its parts names, relative to the components the check reads:
+   * UI_DIR of verification/ui-dir.ts, where each `cn-*` name is the utilities of the nova style.
    * In ENGINE_MUTATIONS: a file relative to packages/theme/src/.
    */
   readonly file: string;
@@ -184,7 +186,7 @@ export const ENGINE_FILES = [
   'projects/registry/src/lib/utils.ts',
 ] as const;
 
-export const ENGINE_CONFIRMED: Confirmed = { fingerprint: '26c585eb4b62', commit: '0ad40d3' };
+export const ENGINE_CONFIRMED: Confirmed = { fingerprint: 'c21a9005b43a', commit: 'c6592a4' };
 
 /** Breaks of the palette guard. They belong to no component, so `--prove` runs the whole check. */
 export const ENGINE_MUTATIONS: readonly Mutation[] = [
@@ -318,7 +320,7 @@ export const CHART_INDICATOR = 'shrink-0 rounded-[2px] border-(--color-border) b
 export const captionReads = (name: string, classes: string, expect: Mutation['expect']): ReaderMutation => ({
   name,
   file: 'table/table.ts',
-  find: "override('mt-4 text-sm text-muted-foreground', this.userClass())",
+  find: "override('text-muted-foreground mt-4 text-sm', this.userClass())",
   replace: `override('mt-4 text-sm ${classes}', this.userClass())`,
   expect,
 });
@@ -370,8 +372,8 @@ const actionWrites = (
 ): ReaderMutation => ({
   name,
   file: 'alert/alert.ts',
-  find: "override('absolute top-2 right-2', this.userClass())",
-  replace: `override('absolute top-2 right-2 ${classes}', this.userClass())`,
+  find: "override('absolute top-2 end-2', this.userClass())",
+  replace: `override('absolute top-2 end-2 ${classes}', this.userClass())`,
   expect,
   ...rest,
 });
@@ -401,7 +403,7 @@ export const READER_MUTATIONS: readonly ReaderMutation[] = [
     `import { probe } from './probe-styles';`,
     'NEW',
     {
-      files: { 'projects/registry/src/ui/kbd/probe-styles.ts': `export const probe = '${FAILS}';` },
+      files: { [`${UI_DIR}/kbd/probe-styles.ts`]: `export const probe = '${FAILS}';` },
     },
   ),
   kbdReads(
@@ -409,7 +411,7 @@ export const READER_MUTATIONS: readonly ReaderMutation[] = [
     `import { tone as probe } from '@/components/ui/kbd/probe-styles';`,
     'NEW',
     {
-      files: { 'projects/registry/src/ui/kbd/probe-styles.ts': `export const tone = '${FAILS}';` },
+      files: { [`${UI_DIR}/kbd/probe-styles.ts`]: `export const tone = '${FAILS}';` },
     },
   ),
   kbdReads('a const imported from lib', `import { probe } from '@/lib/probe-styles';`, 'NEW', {
@@ -492,8 +494,8 @@ export const READER_MUTATIONS: readonly ReaderMutation[] = [
   {
     name: 'a host data-slot that differs from the slot a fragment gives the part',
     file: 'tooltip/tooltip.ts',
-    find: `  host: { '[class]': 'classes()' },\n  template:`,
-    replace: `  host: { 'data-slot': 'tip', '[class]': 'classes()' },\n  template:`,
+    find: `  host: { '[attr.align]': 'null', '[class]': 'classes()' },\n  template:`,
+    replace: `  host: { 'data-slot': 'tip', '[attr.align]': 'null', '[class]': 'classes()' },\n  template:`,
     expect: 'OUT OF STEP',
   },
 
@@ -568,10 +570,11 @@ export const READER_MUTATIONS: readonly ReaderMutation[] = [
     '*:data-[slot=alert-footer]:text-card',
     'OUT OF STEP',
   ),
+  // `**:data-[slot=x]:` is read: the part of that slot takes the color at any depth below.
   alertChild(
-    'a class that names a slot at any depth with **:',
+    'a class that names a slot at any depth with **:, which the part of that slot takes',
     '**:data-[slot=alert-description]:text-card',
-    'OUT OF STEP',
+    'NEW',
   ),
   alertChild(
     'a class that names a slot at any depth with [&_[data-slot=…]]:',

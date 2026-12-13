@@ -1,6 +1,6 @@
 import { NgComponentOutlet } from '@angular/common';
 import { Component, input, resource } from '@angular/core';
-import { LucideChartArea, LucideChartColumnBig, LucideChartPie } from '@lucide/angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 import { CodeBlockCopyButton } from '@/components/ui/code-block/code-block';
 import {
   Drawer,
@@ -24,6 +24,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip/tooltip';
 import { PopupLazy } from '@/lib/popup';
 import { injectIsMobile } from '@/lib/use-mobile';
+import { cn } from '@/lib/utils';
 import { lazy } from '../../shell/lazy';
 import { ChartCode } from './chart-code';
 import type { ChartCard, ChartGroup } from './charts';
@@ -31,9 +32,17 @@ import type { ChartCard, ChartGroup } from './charts';
 const VIEW_CODE =
   'h-6 rounded-[6px] border bg-transparent px-2 text-xs text-foreground shadow-none hover:bg-muted dark:text-foreground';
 
+// Upstream draws each chart in an iframe of its new-york-v4 style, and the registry card is nova. Inside the box
+// of a chart the card takes new-york-v4's measures: 24px of spacing where nova has 16px, a header gap of 8px,
+// a semibold title one line high, and a footer with no rule, no fill and the card's padding under it.
+const NEW_YORK_V4_CARD = cn(
+  '**:data-[slot=card]:[--card-spacing:--spacing(6)] **:data-[slot=card]:pb-(--card-spacing)! **:data-[slot=card-header]:gap-2 **:data-[slot=card-title]:leading-none **:data-[slot=card-title]:font-semibold **:data-[slot=card-footer]:border-t-0 **:data-[slot=card-footer]:bg-transparent **:data-[slot=card-footer]:py-0',
+);
+
 // Upstream's ChartDisplay with its ChartToolbar: the type of the chart, a copy button and the code view over the card.
-// Upstream draws the card in an iframe 460px tall. Here the card draws in the page, in a box at least that tall,
-// so a taller card grows its row and is not cut.
+// Upstream draws the card in an iframe 460px tall, which scrolls a taller card and keeps its row at that height:
+// at 1024 a radar card is 465px, or 481px when its title wraps. Here the card draws in the page, in a box of the
+// same height that scrolls the same way.
 // The registry card draws its outline as a ring outside its box, which the box's overflow-hidden cuts at full width.
 // Upstream's card in the iframe has a border inside its box, so the box gives its card that border in place of the ring.
 @Component({
@@ -48,9 +57,7 @@ const VIEW_CODE =
     DrawerHeader,
     DrawerTitle,
     DrawerTrigger,
-    LucideChartArea,
-    LucideChartColumnBig,
-    LucideChartPie,
+    LucideDynamicIcon,
     NgComponentOutlet,
     PopupLazy,
     Separator,
@@ -72,17 +79,7 @@ const VIEW_CODE =
   template: `
     <div class="relative z-20 flex items-center justify-end gap-2 px-3 py-2.5">
       <div class="flex items-center gap-1.5 pl-1 text-[13px] text-muted-foreground [&>svg]:h-[0.9rem] [&>svg]:w-[0.9rem]">
-        @switch (group().type) {
-          @case ('area') {
-            <svg lucideChartArea aria-hidden="true" />
-          }
-          @case ('bar') {
-            <svg lucideChartColumnBig aria-hidden="true" />
-          }
-          @case ('pie') {
-            <svg lucideChartPie aria-hidden="true" />
-          }
-        }
+        <svg [lucideIcon]="group().icon" aria-hidden="true" />
         {{ group().title }}
       </div>
       <div class="ml-auto flex items-center gap-2">
@@ -131,7 +128,7 @@ const VIEW_CODE =
         }
       </div>
     </div>
-    <div class="relative z-10 min-h-[460px] overflow-hidden rounded-xl bg-background **:data-[slot=card]:has-[[data-slot=chart]]:border **:data-[slot=card]:has-[[data-slot=chart]]:shadow-none **:data-[slot=card]:has-[[data-slot=chart]]:ring-0">
+    <div [class]="frame">
       @if (component.value(); as type) {
         <ng-container *ngComponentOutlet="type" />
       } @else if (component.error()) {
@@ -145,6 +142,10 @@ export class ChartDisplay {
   readonly card = input.required<ChartCard>();
 
   protected readonly viewCode = VIEW_CODE;
+  protected readonly frame = cn(
+    'relative z-10 h-[460px] overflow-x-hidden overflow-y-auto rounded-xl bg-background **:data-[slot=card]:has-[[data-slot=chart]]:border **:data-[slot=card]:has-[[data-slot=chart]]:shadow-none **:data-[slot=card]:has-[[data-slot=chart]]:ring-0',
+    NEW_YORK_V4_CARD,
+  );
   protected readonly isMobile = injectIsMobile();
   protected readonly component = resource({ params: () => this.card(), loader: ({ params }) => lazy(() => params.load()) });
   protected readonly source = resource({ params: () => this.card(), loader: ({ params }) => lazy(() => params.source()) });

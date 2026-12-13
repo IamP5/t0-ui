@@ -14,6 +14,30 @@ import { cn, override } from '@/lib/utils';
 
 export { createCarouselController } from '@ui-sdk/angular/carousel';
 
+// ui-sdk snaps each slide's own box, padding included, so the gutter goes on the side away from the
+// edge a slide snaps to. Keyed by orientation and `align`: the row's half, then the slide's.
+const rowGutters = {
+  'horizontal-start': '-me-4',
+  'horizontal-center': '-mx-2',
+  'horizontal-end': '-ms-4',
+  'vertical-start': '-mb-4 flex-col',
+  'vertical-center': '-my-2 flex-col',
+  'vertical-end': '-mt-4 flex-col',
+} as const;
+const slideGutters = {
+  'horizontal-start': 'pe-4',
+  'horizontal-center': 'px-2',
+  'horizontal-end': 'ps-4',
+  'vertical-start': 'pb-4',
+  'vertical-center': 'py-2',
+  'vertical-end': 'pt-4',
+} as const;
+
+function injectLayout() {
+  const carousel = inject(CarouselPrimitive);
+  return computed(() => `${carousel.state().orientation}-${carousel.align() ?? 'start'}` as const);
+}
+
 @Directive({
   selector: '[t0Carousel]',
   exportAs: 't0Carousel',
@@ -48,7 +72,7 @@ export class Carousel {
   readonly state = inject(CarouselPrimitive).state;
 
   protected readonly classes = computed(() => override(
-      'group/carousel relative flow-root has-[[data-slot=carousel-viewport]:focus-visible]:ring-3 has-[[data-slot=carousel-viewport]:focus-visible]:ring-ring/50',
+      'group/carousel relative has-[[data-slot=carousel-viewport]:focus-visible]:ring-3 has-[[data-slot=carousel-viewport]:focus-visible]:ring-ring/50',
       this.userClass(),
     ));
 }
@@ -69,16 +93,10 @@ export class CarouselViewport {
 
   readonly state = inject(CarouselViewportPrimitive).state;
 
-  protected readonly classes = computed(() => override(
-      'overflow-hidden outline-none [clip-path:content-box] group-data-[orientation=horizontal]/carousel:-ms-4 group-data-[orientation=horizontal]/carousel:ps-4 group-data-[orientation=vertical]/carousel:-mt-4 group-data-[orientation=vertical]/carousel:pt-4',
-      this.userClass(),
-    ));
-  protected readonly contentClasses = computed(() =>
-    override(
-      'flex group-data-[orientation=horizontal]/carousel:-ms-4 group-data-[orientation=vertical]/carousel:-mt-4 group-data-[orientation=vertical]/carousel:flex-col',
-      this.contentClass(),
-    ),
-  );
+  readonly #layout = injectLayout();
+
+  protected readonly classes = computed(() => override('overflow-hidden outline-none', this.userClass()));
+  protected readonly contentClasses = computed(() => override(cn('flex', rowGutters[this.#layout()]), this.contentClass()));
 }
 
 @Directive({
@@ -91,12 +109,10 @@ export class CarouselItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   readonly state = inject(CarouselItemPrimitive).state;
+  readonly #layout = injectLayout();
 
   protected readonly classes = computed(() =>
-    override(
-      'min-w-0 shrink-0 grow-0 basis-full group-data-[orientation=horizontal]/carousel:ps-4 group-data-[orientation=vertical]/carousel:pt-4',
-      this.userClass(),
-    ),
+    override(cn('min-w-0 shrink-0 grow-0 basis-full', slideGutters[this.#layout()]), this.userClass()),
   );
 }
 
@@ -123,7 +139,7 @@ export class CarouselPrevious {
     override(
       cn(
         buttonVariants({ variant: this.variant(), size: this.size() }),
-        'absolute touch-manipulation rounded-full group-data-[orientation=horizontal]/carousel:inset-y-0 group-data-[orientation=horizontal]/carousel:-start-12 group-data-[orientation=horizontal]/carousel:my-auto group-data-[orientation=vertical]/carousel:-top-12 group-data-[orientation=vertical]/carousel:start-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 rtl:group-data-[orientation=vertical]/carousel:translate-x-1/2 group-data-[orientation=vertical]/carousel:rotate-90 data-disabled:pointer-events-none data-disabled:opacity-50',
+        'cn-carousel-previous absolute touch-manipulation group-data-[orientation=horizontal]/carousel:inset-y-0 group-data-[orientation=horizontal]/carousel:-start-12 group-data-[orientation=horizontal]/carousel:my-auto group-data-[orientation=vertical]/carousel:-top-12 group-data-[orientation=vertical]/carousel:start-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 rtl:group-data-[orientation=vertical]/carousel:translate-x-1/2 group-data-[orientation=vertical]/carousel:rotate-90 data-disabled:pointer-events-none data-disabled:opacity-50',
       ),
       this.userClass(),
     ),
@@ -153,7 +169,7 @@ export class CarouselNext {
     override(
       cn(
         buttonVariants({ variant: this.variant(), size: this.size() }),
-        'absolute touch-manipulation rounded-full group-data-[orientation=horizontal]/carousel:inset-y-0 group-data-[orientation=horizontal]/carousel:-end-12 group-data-[orientation=horizontal]/carousel:my-auto group-data-[orientation=vertical]/carousel:-bottom-12 group-data-[orientation=vertical]/carousel:start-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 rtl:group-data-[orientation=vertical]/carousel:translate-x-1/2 group-data-[orientation=vertical]/carousel:rotate-90 data-disabled:pointer-events-none data-disabled:opacity-50',
+        'cn-carousel-next absolute touch-manipulation group-data-[orientation=horizontal]/carousel:inset-y-0 group-data-[orientation=horizontal]/carousel:-end-12 group-data-[orientation=horizontal]/carousel:my-auto group-data-[orientation=vertical]/carousel:-bottom-12 group-data-[orientation=vertical]/carousel:start-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 rtl:group-data-[orientation=vertical]/carousel:translate-x-1/2 group-data-[orientation=vertical]/carousel:rotate-90 data-disabled:pointer-events-none data-disabled:opacity-50',
       ),
       this.userClass(),
     ),

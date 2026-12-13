@@ -2,6 +2,7 @@
 // the open content and writes its size to the viewport as --viewport-width and --viewport-height,
 // and writes the box of the open trigger to the indicator as --active-item-*. jsdom has no layout,
 // so K3 and K4 cannot see a content that takes its size back from the viewport.
+import { UI_DIR } from '../ui-dir';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { extractUnits } from '../class-tokens/extract';
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const SOURCE = 'projects/registry/src/ui/navigation-menu/navigation-menu.ts';
+const SOURCE = `${UI_DIR}/navigation-menu/navigation-menu.ts`;
 const STYLES = 'projects/registry/src/styles';
 
 const units = extractUnits(SOURCE, (path) => {

@@ -7,6 +7,7 @@ import { screen } from '@testing-library/angular';
 import { routes } from '../../app.routes';
 import { PreviewPage } from './preview-page';
 import { STOCK_PRESET_ATTRIBUTE } from './stock-preset';
+import { BLOCKS } from '../blocks/blocks';
 import { VIEWS, exampleNames, viewNames } from './views';
 import { scaled } from '../../../../../registry/testing/timeouts';
 
@@ -21,8 +22,9 @@ async function open(url: string): Promise<HTMLElement> {
 }
 
 describe('the bare routes', () => {
-  it('know the two blocks and the six examples by their registry names', () => {
-    expect(viewNames.filter((name) => VIEWS[name].kind === 'block')).toEqual(['preview', 'preview-02']);
+  it('know every block of the blocks page and the six examples by their registry names', () => {
+    expect(viewNames.filter((name) => VIEWS[name].kind === 'block')).toEqual(expect.arrayContaining(['preview', 'preview-02']));
+    expect(viewNames.filter((name) => VIEWS[name].kind === 'block').sort()).toEqual(BLOCKS.map(({ name }) => name).sort());
     expect(exampleNames).toEqual([
       'button-example',
       'dialog-example',
@@ -101,4 +103,35 @@ describe('the stock preset scope of a bare route', () => {
     expect(screen.getByText('A page of the site')).toBeTruthy();
     expect(root.hasAttribute(STOCK_PRESET_ATTRIBUTE)).toBe(false);
   });
+});
+
+describe('a block of shadcn\'s on /view/:name', () => {
+  const root = document.documentElement;
+  const sheets = () => document.querySelectorAll('style[data-style="style-new-york-v4"]');
+
+  it('draws in the new-york-v4 style and the site\'s colors, as ui.shadcn.com draws it', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([...routes, { path: 'site', component: SitePage }], withComponentInputBinding())] });
+    const harness = await RouterTestingHarness.create('/view/login-01');
+    const page: HTMLElement = harness.fixture.nativeElement;
+    expect(await screen.findByText('Login to your account', undefined, { timeout: LOAD_TIMEOUT_MS })).toBeTruthy();
+    expect(page.querySelector('.style-new-york-v4 [data-slot="card"]')).not.toBeNull();
+    expect(root.hasAttribute(STOCK_PRESET_ATTRIBUTE)).toBe(false);
+    // The rules come after the app's stylesheet, and every one is under the class. The block is hidden until they are in.
+    expect(page.querySelector<HTMLElement>('.style-new-york-v4')!.style.visibility).toBe(sheets().length ? '' : 'hidden');
+    await vi.waitFor(() => expect(sheets()).toHaveLength(1), { timeout: LOAD_TIMEOUT_MS });
+    expect(sheets()[0]!.parentElement).toBe(document.body);
+    expect(sheets()[0]!.textContent).toContain('.style-new-york-v4 [data-slot=card]');
+    await vi.waitFor(() => expect(page.querySelector<HTMLElement>('.style-new-york-v4')!.style.visibility).toBe(''));
+
+    await harness.navigateByUrl('/site');
+    expect(sheets()).toHaveLength(0);
+  }, LOAD_TIMEOUT_MS);
+
+  it.each(['/preview/login-01', '/view/preview', '/view/button-example'])('%s stays in nova and the stock preset', async (url) => {
+    const page = await open(url);
+    await vi.waitFor(() => expect(page.querySelector('docs-view')?.childElementCount).toBeGreaterThan(0), { timeout: LOAD_TIMEOUT_MS });
+    expect(page.querySelector('.style-new-york-v4')).toBeNull();
+    expect(sheets()).toHaveLength(0);
+    expect(root.hasAttribute(STOCK_PRESET_ATTRIBUTE)).toBe(true);
+  }, LOAD_TIMEOUT_MS);
 });

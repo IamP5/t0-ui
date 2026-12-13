@@ -16,7 +16,7 @@
 // the page when it differs from its title, as upstream's `[CLI](/docs/cli)` in its meta.json names the page titled shadcn. The body is markdown plus these directives, each on a
 // line of its own:
 //
-//   ::preview name="button" [align="start|center|end"] [direction="rtl"] [previewClass="h-[450px]"] [caption="..."] [type="block"] [hideCode]
+//   ::preview name="button" [align="start|center|end"] [direction="rtl"] [previewClass="h-[450px]"] [style="rhea|new-york-v4"] [caption="..."] [type="block" [picture="name"]] [hideCode]
 //   ::source name="button" [title="..."] [maxLines="3"] [expanded]
 //   :::callout [variant="info|warning"] [title="..."] [class="mt-4"] [icon="info"] [iconClass="..."]     closed by :::
 //   :::code-tabs, holding :::tab value="cli" label="Command" blocks, each closed by :::
@@ -37,8 +37,13 @@
 // over its own, so `h-[450px]` fits a demo taller than the frame's 288 px. Tailwind compiles them because
 // projects/docs/src/content.css names the generated tailwind/markup.html as a source. The example's host element stands between the area
 // and the example's root, so upstream's `*:data-[slot=accordion]:max-w-sm` is `*:*:data-[slot=accordion]:max-w-sm` here.
+// `style="rhea"` is upstream's `styleName="base-rhea"`: the frame draws the example in shadcn's rhea style, from a copy
+// of the demo that scripts/create-preview.ts writes. `style="new-york-v4"` draws the demo itself under the new-york-v4 layer
+// of pages/style-new-york-v4.ts, as upstream draws a demo whose source imports registry/new-york-v4. Without either the
+// example is drawn in nova, the docs app's own style.
 // `type="block"` is upstream's ComponentPreview of a block, which only the sidebar page uses: the frame takes the block's
-// margins, shows no code, and its caption sits under it as that page's figure draws it.
+// margins, shows no code, and its caption sits under it as that page's figure draws it. `picture="sidebar-demo"` names
+// upstream's stored picture of the block, which that frame shows in place of the block below `md`.
 // A callout's `class` is upstream's `className` on its Callout, merged over the callout's own classes and compiled the same way.
 // Its `icon` is upstream's `icon`: a lucide icon by a name in CALLOUT_ICONS of docs/content/types.ts, drawn before the text,
 // and `iconClass` is the `className` upstream gives that icon.
@@ -49,6 +54,8 @@
 // ships no highlighter. `::source` reads projects/registry/src/ui/<name>/<name>.ts, numbers its lines
 // and starts collapsed unless it has `expanded`. A fence that holds one `npm` or `npx` command also
 // carries the command of each package manager.
+import { ensureTrees } from './style-trees';
+import { UI_DIR } from '../verification/ui-dir';
 import { type Dirent, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -77,7 +84,8 @@ import { CARD_ICONS, KBD_OPEN, escapeHtml, headingAnchor, imageHtml } from '../p
 export const CONTENT_DIR = 'projects/docs/content';
 export const META_FILE = `${CONTENT_DIR}/meta.json`;
 export const GENERATED_DIR = 'projects/docs/src/app/docs/generated';
-export const REGISTRY_UI_DIR = 'projects/registry/src/ui';
+/** The components as the registry ships them, which `::source` quotes. */
+export const REGISTRY_UI_DIR = UI_DIR;
 
 export interface DocFile {
   /** Path from the content folder, with forward slashes, such as `installation/index.md`. */
@@ -536,15 +544,18 @@ function compileBody(path: string, url: string, body: string, firstLine: number,
     const attributes = (strings: readonly string[], flags: readonly string[] = []) => parseAttributes(path, line, what, rest, strings, flags);
     if (block.kind === 'leaf') {
       if (name === 'preview') {
-        const given = attributes(['name', 'align', 'direction', 'previewClass', 'caption', 'type'], ['hideCode']);
+        const given = attributes(['name', 'align', 'direction', 'previewClass', 'style', 'caption', 'type', 'picture'], ['hideCode']);
         const align: PreviewNode['align'] = oneOf(given, 'align', ['center', 'start', 'end'], what, line);
         const block = oneOf(given, 'type', ['component', 'block'], what, line) === 'block';
         const direction: PreviewNode['direction'] = oneOf(given, 'direction', ['ltr', 'rtl'], what, line);
         const previewClass = given.has('previewClass') ? required(given, 'previewClass', what, line) : null;
         const caption = given.has('caption') ? required(given, 'caption', what, line) : null;
+        const style = oneOf(given, 'style', ['nova', 'rhea', 'new-york-v4'], what, line);
+        const picture = given.has('picture') ? required(given, 'picture', what, line) : null;
+        if (picture !== null && !block) fail(path, `${what} takes picture only with type="block".`, line);
         // The example's name is a poor label: a demo of the button often holds a button named "Button".
         // A block shows no code, as upstream's block preview has none.
-        return [{ type: 'preview', name: required(given, 'name', what, line), align, hideCode: block || given.has('hideCode'), direction, previewClass, caption, block, label: `preview ${++previews}` }];
+        return [{ type: 'preview', name: required(given, 'name', what, line), align, hideCode: block || given.has('hideCode'), direction, previewClass, ...(style === 'nova' ? {} : { style }), caption, block, ...(picture === null ? {} : { picture }), label: `preview ${++previews}` }];
       }
       if (name === 'source') {
         const given = attributes(['name', 'title', 'maxLines'], ['expanded']);
@@ -842,7 +853,11 @@ async function main(): Promise<void> {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().catch((error: Error) => {
+  // `::source` quotes a component as the registry ships it, and `pnpm gen` runs this script before gen-style-trees.ts.
+  Promise.resolve()
+    .then(ensureTrees)
+    .then(main)
+    .catch((error: Error) => {
     console.error(error.message);
     process.exit(1);
   });

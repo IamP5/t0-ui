@@ -8,13 +8,27 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('the options of the install check', () => {
   it('builds and serves the registry itself when given none', () => {
-    expect(parseOptions([])).toEqual({ registryUrl: null });
+    expect(parseOptions([])).toEqual({ registryUrl: null, style: null });
   });
 
   it('installs from the origin --url names, without a trailing slash', () => {
-    expect(parseOptions(['--url', 'https://t0.example'])).toEqual({ registryUrl: 'https://t0.example' });
-    expect(parseOptions(['--url', 'https://t0.example/'])).toEqual({ registryUrl: 'https://t0.example' });
-    expect(parseOptions(['--url', 'http://127.0.0.1:6260'])).toEqual({ registryUrl: 'http://127.0.0.1:6260' });
+    expect(parseOptions(['--url', 'https://t0.example'])).toEqual({ registryUrl: 'https://t0.example', style: null });
+    expect(parseOptions(['--url', 'https://t0.example/'])).toEqual({ registryUrl: 'https://t0.example', style: null });
+    expect(parseOptions(['--url', 'http://127.0.0.1:6260'])).toEqual({ registryUrl: 'http://127.0.0.1:6260', style: null });
+  });
+
+  it('sets the app up from the folder of the style --style names, with --url or without', () => {
+    expect(parseOptions(['--style', 'nova'])).toEqual({ registryUrl: null, style: 'nova' });
+    expect(parseOptions(['--style', 'sera', '--url', 'https://t0.example'])).toEqual({ registryUrl: 'https://t0.example', style: 'sera' });
+    expect(parseOptions(['--url', 'https://t0.example', '--style', 'rhea'])).toEqual({ registryUrl: 'https://t0.example', style: 'rhea' });
+  });
+
+  it('refuses a style the registry does not serve, and an option given twice', () => {
+    expect(() => parseOptions(['--style'])).toThrow(USAGE);
+    expect(() => parseOptions(['--style', 'new-york'])).toThrow('--style needs one of vega, nova, maia, lyra, mira, luma, sera, rhea, not "new-york"');
+    expect(() => parseOptions(['--style', 'ui-sdk-nova'])).toThrow('--style needs one of');
+    expect(() => parseOptions(['--style', 'nova', '--style', 'rhea'])).toThrow(USAGE);
+    expect(() => parseOptions(['--url', 'https://a.dev', '--url', 'https://b.dev'])).toThrow(USAGE);
   });
 
   it('refuses anything but one origin', () => {

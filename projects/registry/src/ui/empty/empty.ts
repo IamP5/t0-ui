@@ -4,12 +4,12 @@ import type { ClassValue } from 'clsx';
 import { override } from '@/lib/utils';
 
 export const emptyMediaVariants = cva(
-  'mb-2 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0',
+  'cn-empty-media flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default: 'bg-transparent',
-        icon: "flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground [&_svg:not([class*='size-'])]:size-4",
+        default: 'cn-empty-media-default',
+        icon: 'cn-empty-media-icon',
       },
     },
     defaultVariants: { variant: 'default' },
@@ -28,7 +28,7 @@ export class Empty {
 
   protected readonly classes = computed(() =>
     override(
-      'flex w-full min-w-0 flex-1 flex-col items-center justify-center gap-4 rounded-xl border-dashed p-6 text-center text-balance',
+      'cn-empty flex w-full min-w-0 flex-1 flex-col items-center justify-center text-center text-balance',
       this.userClass(),
     ),
   );
@@ -42,7 +42,7 @@ export class EmptyHeader {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('flex max-w-sm flex-col items-center gap-2', this.userClass()),
+    override('cn-empty-header flex max-w-sm flex-col items-center', this.userClass()),
   );
 }
 
@@ -67,7 +67,7 @@ export class EmptyTitle {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('font-heading text-sm font-medium tracking-tight', this.userClass()),
+    override('cn-empty-title font-heading', this.userClass()),
   );
 }
 
@@ -80,7 +80,7 @@ export class EmptyDescription {
 
   protected readonly classes = computed(() =>
     override(
-      'text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
+      'cn-empty-description text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-foreground',
       this.userClass(),
     ),
   );
@@ -95,7 +95,7 @@ export class EmptyContent {
 
   protected readonly classes = computed(() =>
     override(
-      'flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-sm text-balance',
+      'cn-empty-content flex w-full max-w-sm min-w-0 flex-col items-center text-balance',
       this.userClass(),
     ),
   );

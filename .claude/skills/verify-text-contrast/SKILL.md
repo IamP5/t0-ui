@@ -18,14 +18,29 @@ Everything is under `verification/text-contrast/`.
 | Path                                             | Holds                                                                                                                                                                    | Who edits it                                     |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
 | `model/<name>.ts`                                | One component's fragment: which of its parts hold text and what they sit inside, the breaks the check must catch, and when the fragment was last read against the source | Whoever adds or changes component `<name>`       |
-| `findings/<name>.json`                           | The pairs below 4.5:1 that the roots in `model/<name>.ts` reach. No file means none                                                                                      | `check.ts --record --only <name>`, never by hand |
+| `findings/<style>/<name>.json`                   | The pairs below 4.5:1 that the roots in `model/<name>.ts` reach in that style. No file means none                                                                        | `check.ts --record --only <name> --style <style>`, never by hand |
 | `model.ts`                                       | The shapes a fragment is written in, the containers `PAGE`, `CARD`, `POPOVER`, the loader, and the breaks of the theme engine and of the reader                          | Only a change to the check itself                |
 | `check.ts`, `source.ts`, `color.ts`, `engine.ts`, `cascade.ts` | The check                                                                                                                                                  | Only a change to the check itself                |
-| `cascade.test.ts`, `model.test.ts`, `check.test.ts` | Tests of `cascade.ts`, of `pairsNamed()`, and of the whole check on a copy of `table/table.ts`. Run them with `pnpm exec vitest run --config vitest.packages.config.ts verification/text-contrast/` | Only a change to the check itself                |
+| `cascade.test.ts`, `model.test.ts`, `check.test.ts`, `styles.test.ts` | Tests of `cascade.ts`, of `pairsNamed()`, of the whole check on a copy of `table/table.ts`, and of what a style may record. Run them with `pnpm exec vitest run --config vitest.packages.config.ts verification/text-contrast/` | Only a change to the check itself                |
 
-`<name>` is the component's folder under `projects/registry/src/ui/`. The loader reads every file in `model/`, so a new fragment registers by existing. Adding a component touches `model/<name>.ts` and `findings/<name>.json` and no other file here, this skill included.
+`<name>` is the component's folder under `projects/registry/src/ui/`. A component there names its look with shadcn's `cn-*` names, and `pnpm gen` writes it once per style, with each name as the utilities of that style, into `projects/registry/styles/ui-sdk-<style>/ui/<name>/`. The check reads the copy of one style, nova unless `--style` names another, so a color it measures comes from the component's own utilities or from the rule of a name in `projects/registry/src/styles/style-<style>.css`. A mutation's `find` is text of the copy, and a line of the check names a file of the copy by `<name>/<file>`. The loader reads every file in `model/`, so a new fragment registers by existing. Adding a component touches `model/<name>.ts` and `findings/<style>/<name>.json` and no other file here, this skill included.
 
-A finding belongs to the fragment whose root reaches it, not to the file the class is written in. A Button inside `CardFooter` is measured by `model/card.ts`, so its finding is in `findings/card.json`.
+A finding belongs to the fragment whose root reaches it, not to the file the class is written in. A Button inside `CardFooter` is measured by `model/card.ts`, so its finding is in `findings/<style>/card.json`.
+
+## The eight styles
+
+A component ships in eight styles: vega, nova, maia, lyra, mira, luma, sera and rhea, which is the one an app gets by default. Each gives a `cn-*` name its own utilities, so a pair that passes in nova can fail in rhea. `pnpm gen` writes one copy of the components per style, and the check measures the copy of one style against `findings/<style>/`.
+
+```bash
+pnpm exec tsx verification/text-contrast/check.ts --style rhea     # one style
+pnpm exec tsx verification/text-contrast/check.ts --style all      # every style, one after the other
+```
+
+- No `--style` means nova. `--style all` prints `---- style <name> ----` above each style, ends with `ALL STYLES: …`, and exits with the worst exit of the eight. `pnpm verify` and `pnpm verify <name>` run it so. All eight take about twice as long as nova alone: 12 to 16 seconds against 6 on the maintainer's Mac under load.
+- The fragments, their mutations and the fingerprints are written against the nova copy. A fragment must describe every style: when another style colors a part that nova leaves plain, the check is `OUT OF STEP` in that style, and the fix is in the fragment, such as a `slot` or a child. The fingerprint lines and the report of a `noText` entry that excuses nothing are printed for nova only.
+- `--prove` with no `--style` applies the mutations, and it breaks the nova style file: for one `cn-*` name that the fragment's files write, a text color of its rule is drawn at 20% opacity, the files are written again in memory as `pnpm gen` writes them, and the check must report a new pair. `--prove --style <style>` makes that one break in the file of that style. A fragment whose names have no text color of their own in the style prints `nothing`, which is not a failure.
+- A pair that fails in a style is fixed in `projects/registry/style-patches.json`, with a `look` patch that names the styles it was measured in and holds the ratio in `why`, then `pnpm exec tsx scripts/gen-styles.ts --clone <path to apps/v4>` and `pnpm gen`. When nova already has the fix and the style draws the same tokens, add the style to `styles` of that patch. `projects/registry/style-report.json` lists those under `lookNotApplied` with `sameTokens` true.
+- A style may record a finding only when nova records the same part, text color and surface: the defects under "Findings fixed" that the project keeps on purpose. `styles.test.ts` fails when a style records another. `--record` takes one style, not `all`.
 
 ## Does my change need it
 
@@ -48,11 +63,13 @@ pnpm exec tsx verification/text-contrast/check.ts --only <name>    # one compone
 pnpm exec tsx verification/text-contrast/check.ts --prove          # show that the check can fail
 ```
 
-The check takes about a second and `--prove` about three. Tool versions come from `pnpm-lock.yaml` (`tsx`, `typescript`), so `pnpm install --frozen-lockfile` reproduces them.
+On the maintainer's Mac under load the check took 6 seconds for nova and 12 to 16 for all eight styles, and `--prove` about two and a half minutes. With `--only <name>` each takes a few seconds. Tool versions come from `pnpm-lock.yaml` (`tsx`, `typescript`), so `pnpm install --frozen-lockfile` reproduces them.
 
-`--only <name>` walks the roots in `model/<name>.ts`, checks that every color class in `projects/registry/src/ui/<name>/` is modeled, and compares with `findings/<name>.json`. Use it while you work on one component. Run the plain check before you hand off, because a part of yours can also sit inside another component's fragment.
+`--only <name>` walks the roots in `model/<name>.ts`, checks that every color class in `projects/registry/src/ui/<name>/` is modeled, and compares with `findings/<style>/<name>.json`. Use it while you work on one component. Run the plain check before you hand off, because a part of yours can also sit inside another component's fragment.
 
 Add `--pairs` to either form to list every pair it measures, lowest ratio first.
+
+The palettes are measured with the subtle menu accent, the default of a preset. `--menu-accent bold` measures them with the bold one, which draws `--accent` as `--primary`, against the same findings. It is a measurement and not a gate: it cannot be used with `--record` or `--prove`, and `pnpm verify` does not run it. It reports 4 pairs as NEW that no element draws, `not-data-[variant=destructive]:focus:**:text-accent-foreground` of MenuItem and MenubarItem on the tint of a highlighted destructive item, because the reader does not know that the two variants exclude each other. With the subtle accent the same pairs pass. Any other NEW pair it prints is a real one. The check does not measure an inverted or a translucent menu.
 
 ## Read the result
 
@@ -60,12 +77,12 @@ The last line and the exit code say which case you are in.
 
 | Last line                                                        | Exit | Meaning                                                                                                                                                        |
 | ---------------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PASS: every pair reaches 4.5:1.`                                | 0    | Nothing is below 4.5:1.                                                                                                                                        |
-| `UNCHANGED: nothing below 4.5:1 beyond the N open findings.`     | 0    | Your change added no failing pair. The `OPEN` block lists pairs that already fail and are recorded under `findings/`. They are real, known defects, not noise. |
-| `FAIL: the pairs below 4.5:1 differ from the recorded findings.` | 1    | See the `NEW`, `CHANGED` and `GONE` blocks.                                                                                                                    |
+| `PASS: every pair reaches 4.5:1 in <style>.`                     | 0    | Nothing is below 4.5:1.                                                                                                                                        |
+| `UNCHANGED: nothing below 4.5:1 in <style> beyond the N open findings.` | 0 | Your change added no failing pair. The `OPEN` block lists pairs that already fail and are recorded under `findings/`. They are real, known defects, not noise. |
+| `FAIL: the pairs below 4.5:1 in <style> differ from the recorded findings.` | 1 | See the `NEW`, `CHANGED` and `GONE` blocks.                                                                                                                    |
 | `OUT OF STEP: the check does not describe the code`              | 2    | The check lost track of the sources. No contrast result is valid until this is fixed.                                                                          |
-| `PROVED k/k` (`--prove`)                                         | 0    | Every recorded break was caught.                                                                                                                               |
-| `NOT PROVED: j/k caught.` (`--prove`)                            | 1    | The lines under it name each break the check missed, and why.                                                                                                  |
+| `PROVED k/k in <style>: …` (`--prove`)                           | 0    | Every recorded break was caught.                                                                                                                               |
+| `NOT PROVED in <style>: j/k caught.` (`--prove`)                 | 1    | The lines under it name each break the check missed, and why.                                                                                                  |
 
 A finding reads like this:
 
@@ -100,7 +117,7 @@ The line under the summary is about sync, not contrast. `Every covered source ma
 - `cannot read the opacity in …`: a `text-*` or `bg-*` utility with a slash whose first half is not a color the reader knows. A font size with a line height, such as `text-sm/relaxed`, is read as no color.
 - `cannot compute the relative color in …`: the check computes `oklch(from var(--token) L C H)` and no other relative color. See "Colors the reader computes" below. Write the color in that form, or as a `color-mix()` of two tokens.
 - `sets … on a child with data-slot="x", and … places no part with that slot inside it`: a part writes a color for a child by `*:data-[slot=x]:` or `[&>[data-slot=x]]:`, and the fragment has no such child under it, so the class would never be measured. Add the child to that part's `children`, with its `slot` if a ui-sdk primitive sets it.
-- `names a part by its data-slot in a form the check does not place`: the class reaches a slot through `**:`, a descendant selector or a variant after the slot. Write it as `*:data-[slot=x]:` or `[&>[data-slot=x]:hover]:`, or put the class on the child.
+- `names a part by its data-slot in a form the check does not place`: the class reaches a slot through a descendant selector such as `[&_[data-slot=x]]:`. Write it as `*:data-[slot=x]:`, `**:data-[slot=x]:` or `[&>[data-slot=x]:hover]:`, or put the class on the child.
 - `sets … on its <button> children, and … does not say which element … is on`: a part writes a background for its children by element, as `*:[button]:bg-background` does, and a part in its `children` has no `element`. Give every part in those `children` its `element`. List a part once for each element it is used on, such as a Button on `<button>` and on `<a>`. See "Classes that color another element" below.
 - `sets … on its <button> children, and … places no part with element: 'button' inside it`: every child names an element and none is that one, so the class would never be measured. Add the child.
 - `gives … the element "a", and its selector is button[…]`: the fragment and the source disagree. Fix the one that is wrong.
@@ -114,7 +131,7 @@ The line under the summary is about sync, not contrast. `Every covered source ma
 - `cannot read the color in …: it is a CSS system color`, `draws a CSS system color on …` and `draws a theme color on a CSS system color`: a system color has no value in a palette. The check accepts one pair, unmeasured. See "System colors" below. Write the pair as shadcn does, both classes on one element under the same variants, or use theme tokens.
 - `writes selection: in a form the check does not read` and `write selection: colors, one inside the other`: see "Selected text and placeholders" below.
 - `cannot tell whether … sets a color`: a `text-*` or `bg-*` utility that is neither a color token nor on the non-color lists at the top of `source.ts`. If it is a typo in the component, that is a product bug to report. If it is a real utility, add it to the right list or teach `paintOf()` the color.
-- `findings/<name>.json has no model/<name>.ts`: a findings file was left behind. Delete it or restore the fragment.
+- `findings/<style>/<name>.json has no model/<name>.ts`: a findings file was left behind. Delete it or restore the fragment. A file or a folder right under `findings/` that is not a style is reported in the same way.
 
 **`NEW` is a real bug unless one of these holds.** Check them in order.
 
@@ -202,6 +219,8 @@ A class a part writes for a child it names is measured on that child, in the par
 | Written on the parent                            | Applies to                                                          |
 | ------------------------------------------------ | ------------------------------------------------------------------- |
 | `*:data-[slot=x]:bg-…`, `*:data-[slot=x]:text-…` | The child part with `data-slot="x"`                                 |
+| `*:data-[slot=x]:hover:bg-…`                     | The same child. A variant after the slot is a state of the child    |
+| `**:data-[slot=x]:bg-…`, `**:data-[slot=x]:text-…` | Each part with `data-slot="x"` at any depth below                 |
 | `[&>[data-slot=x]:is(button,a):hover]:bg-…`      | The same child. The pseudo-classes after the slot are a state of it |
 | `*:[button]:bg-…`                                | Each child part whose fragment gives it `element: 'button'`         |
 
@@ -247,6 +266,8 @@ A class with `before:` or `after:` colors a pseudo-element of the part. A text c
 - Every other class on it is an inset that is not negative (`inset-0`, `inset-y-0`, `right-0`, `top-2`), a size (`w-4`, `h-full`, `size-2`), a z-index, a radius or a color the reader reads.
 - The color is opaque in every palette of the modes the class holds in. The text is then on that color or hidden by it. A translucent one over the text would tint the text, which the check does not compute.
 
+**A strip along one edge.** sera's Alert draws its accent with `after:absolute after:-inset-y-px after:-start-px after:w-0.5`. Such a background is accepted like a line beside the text, and not measured, when the part is positioned, the pseudo-element is `absolute`, spans one axis, starts at one edge of the other axis or one pixel outside it, is at most 4px thick (`w-px`, `w-0.5`, `w-1`, or the same heights), and the part's padding on that side is at least as wide, so no text lies on it.
+
 Variants before `before:` or `after:` are states of the part. Any other background on a pseudo-element is `OUT OF STEP`, with the class that decides it: a negative inset or margin, `after:opacity-50`, a blend mode, a transform, a part that is not positioned, a color with an opacity, or a variant written after `before:`. The check never accepts a form it cannot decide.
 
 ## Add a component
@@ -288,8 +309,8 @@ Variants before `before:` or `after:` are states of the part. Any other backgrou
 
 ## When the change is intended
 
-- **You fixed a finding.** Run the check, confirm the list only shrank, then run `check.ts --record --only <name>` for the fragment that owned it and commit the findings file with the fix. The file is removed when no finding is left.
-- **A new failing pair is accepted as a known defect.** Only when the user, or the plan you work under, accepts it: run `check.ts --record --only <name>`. Say in your reply which pairs you recorded. Plain `--record` rewrites every findings file, so use it only for a change to the check itself.
+- **You fixed a finding.** Run the check, confirm the list only shrank, then run `check.ts --record --only <name> --style <style>` for the fragment that owned it, in each style the fix changed, and commit the findings files with the fix. The file is removed when no finding is left.
+- **A new failing pair is accepted as a known defect.** Only when the user, or the plan you work under, accepts it: run `check.ts --record --only <name>`, with `--style <style>` for a style other than nova. Say in your reply which pairs you recorded. Plain `--record` rewrites every findings file of the style, so use it only for a change to the check itself.
 - **You changed a part's classes.** If a mutation's `find` no longer matches, update it. Re-read the fragment against the source, then move `confirmed` forward.
 - **You added a palette, base color or accent.** Nothing to update. The check reads `BASE_COLORS`, `ACCENTS` and `PALETTES` on every run.
 - **You changed `CONTRAST_PAIRS` or the guard.** No fragment changes. The check measures what the components draw, whatever the guard does. If `--prove` no longer catches an engine break, update `ENGINE_MUTATIONS` in `model.ts`.
@@ -317,7 +338,7 @@ For a `data-[variant=…]:` class the break is a host that no longer writes `dat
 
 For a relative color the breaks cover one that keeps every channel, one with `calc()` on two channels, `rgb(from …)`, an origin that is not a color token, a `calc()` that CSS drops, and a function inside `calc()`.
 
-For a child named by its `data-slot` the breaks cover a text color and a background that are measured on the child, a hovered child, a slot no part of the model has, and a slot named at any depth.
+For a child named by its `data-slot` the breaks cover a text color and a background that are measured on the child, a hovered child, a slot no part of the model has, a slot named at any depth with `**:`, which is measured, and one named by a descendant selector, which is not read.
 
 For a child named by its element the breaks cover a background that beats the child's own with no variant and loses to its `hover:`, the same behind `[[data-slot=…]>&]:`, which beats `hover:` and `dark:` and loses to `dark:hover:`, a child on `<a>` that keeps its own background, a text color that goes to the same children, a slot-named child behind `[[data-slot=…]>&]:`, children with no `element`, an element no child has, `**:`, a variant after the element, a selector in brackets, a second class for the same children in another form, a `[[data-slot=…]>&]:` that no root satisfies, and a selector that names another element than the fragment.
 
@@ -369,6 +390,20 @@ The first run on 2026-12-06 found four causes. Three were fixed the same day. Th
 | The checked choice-card tint (`has-data-checked:bg-primary/5`) under `text-destructive` and `text-muted-foreground` | 4.31:1      | Inside a checked card those texts mix 20% of `--foreground` in.                                                                                                                           |
 | `hover:bg-primary/80` under `text-primary-foreground`: default Button, linked default Badge                         | 2.98:1      | Open, kept on purpose to match shadcn/ui. No opacity is safe, because solid `--primary` already sits at 4.52:1 in some palettes. Do not change or remove this hover unless the user asks. |
 
+The run of the other seven styles on 2026-12-13 found the ten fixes of nova missing in each of them, and causes that nova does not have. Open findings went from 750 to 242 in vega and lyra, 780 to 230 in maia, 762 to 230 in mira, 729 to 228 in sera, and 1014 to 199 in luma and rhea. What is left in each is of the cause the project keeps and of parts that nova records too.
+
+| Cause                                                                                                            | Styles                       | Worst ratio | Fix, as a `look` patch                                                         |
+| ---------------------------------------------------------------------------------------------------------------- | ---------------------------- | ----------- | ------------------------------------------------------------------------------ |
+| The ten fixes of nova: destructive and link text of Badge, Bubble, Button and the menu items                     | All seven, Badge not in sera | 1.54:1      | The styles were added to the ten patches of nova                               |
+| The field fill `bg-input/50` under muted text                                                                    | luma, rhea                   | 4.39:1      | `bg-input/30`, and `/20` for `SidebarInput`                                    |
+| The hover `bg-input/40` of a choice card of Field and of a Questionnaire choice                                  | maia, mira, luma, rhea       | 4.34:1      | `/20` and `/25`                                                                |
+| The checked tint of a Questionnaire choice under its description                                                 | maia, mira, luma, sera, rhea | 4.00:1      | The description of a checked choice mixes 20% of `--foreground` in             |
+| A Kbd in an InputGroupAddon, on `bg-muted-foreground/10` and on its own `bg-input`                               | maia, mira, luma, sera, rhea | 3.39:1      | The Kbd mixes 20% of `--foreground` in                                         |
+| The hover tint of the buttons in `CodeBlockActions`, which replaces the hover background of every Button variant | luma, rhea                   | 1.08:1      | A hovered button there takes `text-foreground`                                 |
+| The tint of the destructive CodeBlock, and `bg-foreground/5` on a highlighted line over `bg-muted`               | luma, rhea                   | 4.05:1      | The destructive text, the line numbers and the markers mix 20% of `--foreground` in |
+| The fill `bg-input/30` of the outline Button under text it inherits                                              | maia                         | 4.38:1      | `bg-input/10`                                                                  |
+| `[a]:hover:text-destructive/70` of the destructive Badge                                                         | sera                         | 3.50:1      | The hovered text mixes 20% of `--foreground` in                                |
+
 ## Coverage record and sync point
 
 | The check's part                                                       | Describes                                                                           | In                                                                                                                                   |
@@ -395,7 +430,7 @@ The first run on 2026-12-06 found four causes. Three were fixed the same day. Th
 
 **Sync point.** There is one per fragment, and no hash or commit in this file.
 
-- `confirmed` in `model/<name>.ts` holds the fingerprint and the checked-out commit from the last time someone read that fragment against the source. The fingerprint is a hash of every source file the fragment's parts name, every file their classes read a const or `cva` from, and every non-spec `.ts` file in `projects/registry/src/ui/<name>/`.
+- `confirmed` in `model/<name>.ts` holds the fingerprint and the checked-out commit from the last time someone read that fragment against the source. The fingerprint is a hash of every source file the fragment's parts name, every file their classes read a const or `cva` from, and every non-spec `.ts` file in `projects/registry/styles/ui-sdk-nova/ui/<name>/`, the copy the check reads. A change to the rule of a name in the style file changes the copy, so it lists the fragment too.
 - `ENGINE_CONFIRMED` in `model.ts` does the same for the files in `ENGINE_FILES`.
 - Every run recomputes the fingerprints and lists the ones that differ under `SOURCES CHANGED`.
 

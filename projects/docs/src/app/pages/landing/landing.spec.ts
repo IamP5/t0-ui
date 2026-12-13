@@ -8,9 +8,9 @@ import { CardsDemo } from './cards-demo';
 import { scaled } from '../../../../../registry/testing/timeouts';
 
 // jsdom applies no stylesheet and answers no media query, so these read the responsive class
-// tokens the way Tailwind orders them. `pnpm parity home` judges the boxes in a browser: the hero
-// in full, and the grid's x and width. A capture holds no column or card, so they are checked here
-// against upstream's app/(app)/(root)/cards/index.tsx and page.tsx.
+// tokens the way Tailwind orders them. `pnpm parity home` judges the boxes and the pixels in a
+// browser. What a capture cannot name is checked here against upstream's
+// app/(app)/(root)/cards and page.tsx: which card is where, and what each one says.
 
 const SCREENS: Readonly<Record<string, number>> = { sm: 640, md: 768, lg: 1024, xl: 1280, '2xl': 1536 };
 
@@ -50,11 +50,11 @@ const tracksAt = (grid: Element, width: number) =>
 
 // Upstream's five columns in source order, and the width each one shows from.
 const UPSTREAM_COLUMNS = [
-  { from: 0, cards: ['t0-ui-elements', 't0-sidebar-nav', 'docs-landing-savings-targets'] },
-  { from: 1024, cards: ['t0-contribution-history', 't0-claimable-balance', 't0-dividend-income'] },
-  { from: 1400, cards: ['t0-new-milestone', 't0-payout-threshold', 't0-account-access'] },
-  { from: 768, cards: ['t0-qr-connect', 'docs-message-scroller-demo', 't0-payments'] },
-  { from: 1900, cards: ['t0-empty-distribute-track', 't0-analytics-card', 't0-notification-settings', 't0-power-usage'] },
+  { from: 0, cards: ['docs-landing-ui-elements', 'docs-landing-sidebar-nav', 'docs-landing-savings-targets'] },
+  { from: 1024, cards: ['docs-landing-contribution-history', 'docs-landing-claimable-balance', 'docs-landing-dividend-income'] },
+  { from: 1400, cards: ['docs-landing-new-milestone', 'docs-landing-payout-threshold', 'docs-landing-account-access'] },
+  { from: 768, cards: ['docs-landing-qr-connect', 'docs-message-scroller-demo', 'docs-landing-payments'] },
+  { from: 1900, cards: ['docs-landing-empty-distribute-track', 'docs-landing-analytics-card', 'docs-landing-notification-settings', 'docs-landing-power-usage'] },
 ];
 
 // Viewport width to the columns upstream shows there, by their place in the source.
@@ -107,7 +107,7 @@ describe('landing card grid', () => {
     }
   });
 
-  it('is the element the parity mask and region select, with both fades over it', () => {
+  it('is the element the parity region selects, with both fades over it', () => {
     const { host, grid } = draw();
     expect(host.matches('.theme-neutral[data-slot=demo]')).toBe(true);
     const [top, bottom] = [...host.children].filter((child) => child !== grid);
@@ -115,6 +115,114 @@ describe('landing card grid', () => {
     expect([...bottom.classList]).toEqual(
       expect.arrayContaining(['absolute', 'bottom-0', 'h-48', 'lg:h-80', 'xl:h-64', 'bg-linear-to-t', 'from-background', 'via-muted/80', 'dark:via-background/80']),
     );
+  });
+
+  // The text of an element as a reader sees it: one space between words.
+  const text = (element: Element | null | undefined) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const texts = (root: Element, selector: string) => [...root.querySelectorAll(selector)].map(text);
+
+  it("draws upstream's first card: three buttons, two fields, the badges and controls, and the two triggers", () => {
+    const card = draw().host.querySelector('docs-landing-ui-elements')!;
+    expect(texts(card, '[data-slot=card-content] > div:first-child > button')).toEqual(['Button', 'Secondary', 'Outline']);
+    expect(card.querySelector('[data-slot=card-content] > div:first-child > button svg[data-icon=inline-end]')).not.toBeNull();
+    expect([...card.querySelectorAll('input[placeholder], textarea[placeholder]')].map((field) => field.getAttribute('placeholder'))).toEqual(['Name', 'Message']);
+    expect(texts(card, '[data-slot=badge]')).toEqual(['Badge', 'Secondary', 'Outline']);
+    // The outline badge, the second checkbox and the second switch show from 2000px only.
+    expect([...card.querySelector('[data-slot=badge][data-variant=outline]')!.classList]).toEqual(expect.arrayContaining(['hidden', '4xl:flex']));
+    expect(card.querySelectorAll('[role=radio]')).toHaveLength(2);
+    expect(card.querySelectorAll('[role=checkbox]')).toHaveLength(2);
+    expect(card.querySelectorAll('[role=switch]')).toHaveLength(2);
+    expect(card.querySelector('[role=slider]')).toBeNull();
+    expect(text(card.querySelector('[data-slot=button-group]'))).toBe('Button Group');
+  });
+
+  it("draws upstream's four navigation cards, five rows each", () => {
+    const nav = draw().host.querySelector('docs-landing-sidebar-nav')!;
+    const sections = [...nav.querySelectorAll('[data-slot=card]')].map((card) => [
+      text(card.querySelector('[data-sidebar=group-label]')),
+      texts(card, '[data-sidebar=menu-button]'),
+      texts(card, '[data-sidebar=menu-button][data-active]'),
+    ]);
+    expect(sections).toEqual([
+      ['Overview', ['Analytics', 'Transactions', 'Investments', 'Accounts', 'Spending'], ['Analytics']],
+      ['Planning', ['Documents', 'Budget', 'Reports', 'Goals', 'Calendar'], []],
+      ['Support', ['Help Center', 'Docs', 'Contact Us', 'Status', 'Community'], []],
+      ['Account', ['Profile', 'Billing', 'Notifications', 'Security', 'Appearance'], ['Billing']],
+    ]);
+    // From xl Planning and Support are the first row.
+    const rows = [...nav.querySelectorAll('[data-slot=card]')].map((card) => [...card.classList].filter((token) => /^xl:(col|row)-start-/.test(token)).sort());
+    expect(rows).toEqual([
+      ['xl:col-start-1', 'xl:row-start-2'],
+      ['xl:col-start-1', 'xl:row-start-1'],
+      ['xl:col-start-2', 'xl:row-start-1'],
+      ['xl:col-start-2', 'xl:row-start-2'],
+    ]);
+    expect(nav.querySelectorAll('[data-sidebar=menu-button] > svg')).toHaveLength(20);
+    expect(nav.querySelectorAll('[data-sidebar=menu-button] > svg > :is(path, circle)').length).toBeGreaterThan(40);
+  });
+
+  it("draws upstream's contribution history: five bars, one chart color each, and the two notes", () => {
+    const card = draw().host.querySelector('docs-landing-contribution-history')!;
+    const bars = [...card.querySelectorAll<HTMLElement>('[role=img] [data-index]')];
+    expect(bars.map((bar) => bar.dataset['index'])).toEqual(['0', '1', '2', '3', '4']);
+    expect(bars.map((bar) => Math.round(parseFloat(bar.style.height)))).toEqual([62, 85, 69, 100, 58]);
+    expect(texts(card, '[role=img] span')).toEqual(['Dec', 'Jan', 'Feb', 'Mar', 'Apr']);
+    expect([...card.querySelectorAll('[data-slot=item-content]')].map((item) => [...item.children].map(text))).toEqual([
+      ['Upcoming', 'May 2024', 'Scheduled'],
+      ['Savings Plan', 'Accelerated', 'Recurring'],
+    ]);
+  });
+
+  it("draws upstream's balance, holdings and forms", () => {
+    const { host } = draw();
+    const balance = host.querySelector('docs-landing-claimable-balance')!;
+    expect(text(balance.querySelector('[data-slot=card-title]'))).toBe('$1,211.29');
+    expect([...balance.querySelectorAll('[data-slot=item-content] > div.flex')].map((row) => [...row.children].map(text))).toEqual([
+      ['Net Royalties', '$1,248.75'],
+      ['Processing Fee', '-$37.46'],
+      ['Total Ready to Claim', '$1,211.29 USD'],
+    ]);
+
+    const dividend = host.querySelector('docs-landing-dividend-income')!;
+    expect([...dividend.querySelectorAll('[data-slot=item-content]')].map((item) => [...item.children].map(text))).toEqual([
+      ['Vanguard', '450 Shares'],
+      ['S&P 500 VOO', '112 Shares'],
+      ['Apple AAPL', '85 Shares'],
+      ['Realty Income', '320 Shares'],
+    ]);
+    expect(dividend.querySelectorAll('[role=img] > div')).toHaveLength(16);
+    expect(text(dividend)).not.toContain('$');
+
+    const payout = host.querySelector('docs-landing-payout-threshold')!;
+    expect(payout.querySelector('[role=slider]')).toBeNull();
+    expect(payout.querySelector('[data-slot=progress]')).not.toBeNull();
+
+    const access = host.querySelector('docs-landing-account-access')!;
+    const fields = [...access.querySelectorAll<HTMLInputElement>('input')];
+    expect(fields.map((field) => [field.type, field.value, field.placeholder])).toEqual([
+      ['email', '', 'artist@studio.inc'],
+      ['password', '', '••••••••••••••••••••••••'],
+    ]);
+
+    const qr = host.querySelector('docs-landing-qr-connect')!;
+    expect(qr.querySelector('button')).toBeNull();
+    expect(qr.querySelectorAll('svg rect')).toHaveLength(1 + 242);
+
+    const payments = host.querySelector('docs-landing-payments')!;
+    expect(texts(payments, '[role=listitem] [data-slot=item-title]')).toEqual(['Change transfer limit', 'Scheduled transfers', 'Recurring card payments']);
+  });
+
+  it("draws upstream's fifth column", () => {
+    const { host } = draw();
+    expect(text(host.querySelector('docs-landing-empty-distribute-track [data-slot=empty-title]'))).toBe('Distribute Track');
+    const analytics = host.querySelector('docs-landing-analytics-card')!;
+    expect(analytics.querySelectorAll('svg[role=img] > path')).toHaveLength(2);
+    const notifications = host.querySelector('docs-landing-notification-settings')!;
+    expect(texts(notifications, 'label')).toEqual(['Transaction alerts', 'Security alerts', 'Goal milestones', 'Market updates']);
+    expect([...notifications.querySelectorAll('[role=checkbox]')].map((box) => box.getAttribute('aria-checked'))).toEqual(['true', 'true', 'false', 'false']);
+    const power = host.querySelector('docs-landing-power-usage')!;
+    expect(texts(power, '[role=img] span')).toEqual(['6a', '8a', '10a', '12p', '2p', '4p', '6p', '8p']);
+    expect(power.querySelector('[data-slot=card-footer]')).toBeNull();
   });
 
   it('hides the note under the chat demo, as upstream does', () => {
@@ -225,7 +333,7 @@ describe('/', () => {
     expect(page.querySelector('[data-slot=card]')).toBeNull();
   }, scaled(60_000));
 
-  it('from md draws the grid where the parity mask looks for it', async () => {
+  it('from md draws the grid where the parity region looks for it', async () => {
     const { page } = await open(true);
     const demo = page.querySelector('main section.border-grid ~ div section + section > .theme-neutral');
     expect(demo).not.toBeNull();

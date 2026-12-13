@@ -3,7 +3,7 @@ title: Message
 description: Displays a message in a conversation, with optional avatar, header, footer, and alignment.
 ---
 
-::preview name="message" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="message" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 The `t0Message` directive lays out a single message in a conversation. It handles the avatar, alignment, header, and footer around the message surface.
 
@@ -103,7 +103,7 @@ t0MessageGroup
 
 Use `t0MessageAvatar` to render an avatar next to the message. Set `align="end"` on the message to align the avatar to the end of the message. Write the avatar first in the template either way: `align="end"` reverses the row.
 
-::preview name="message-avatar" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="message-avatar" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 | align   | Description                                         |
 | ------- | --------------------------------------------------- |
@@ -114,23 +114,23 @@ Use `t0MessageAvatar` to render an avatar next to the message. Set `align="end"`
 
 Use `t0MessageGroup` to stack consecutive messages from the same sender. Render an empty `t0MessageAvatar` on the earlier messages to keep them aligned with the avatar on the last one.
 
-::preview name="message-group" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="message-group" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 ## Header and Footer
 
 Use `t0MessageHeader` for a sender name and `t0MessageFooter` for metadata such as a delivery or read status.
 
-::preview name="message-header-footer" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="message-header-footer" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 ## Actions
 
 Place message-level actions in `t0MessageFooter`, such as copy, retry, or feedback buttons.
 
-::preview name="message-actions" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="message-actions" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 ## Attachment
 
-::preview name="message-attachment" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="message-attachment" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 ## Accessibility
 

@@ -1,6 +1,7 @@
 import type { Allow, Mutation } from '../model';
+import { UI_DIR } from '../../ui-dir';
 
-const FILE = 'projects/registry/src/ui/code-block/code-block.ts';
+const FILE = `${UI_DIR}/code-block/code-block.ts`;
 export const allow: readonly Allow[] = [];
 
 export const mutations: readonly Mutation[] = [

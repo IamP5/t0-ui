@@ -13,13 +13,9 @@ import {
   imports: [Card, CardContent, Carousel, CarouselItem, CarouselNext, CarouselPrevious, CarouselViewport],
   template: `
     <div t0Carousel align="start" orientation="vertical" aria-label="Vertical slides" class="w-full max-w-xs">
-      <div
-        t0CarouselViewport
-        class="group-data-[orientation=vertical]/carousel:-mt-1 group-data-[orientation=vertical]/carousel:pt-1"
-        contentClass="group-data-[orientation=vertical]/carousel:-mt-1 h-[270px]"
-      >
+      <div t0CarouselViewport contentClass="-mb-1 h-[270px]">
         @for (slide of slides; track slide) {
-          <div t0CarouselItem class="basis-1/2 group-data-[orientation=vertical]/carousel:pt-1">
+          <div t0CarouselItem class="basis-1/2 pb-1">
             <div class="p-1">
               <div t0Card>
                 <div t0CardContent class="flex items-center justify-center p-6">

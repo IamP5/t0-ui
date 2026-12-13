@@ -18,28 +18,6 @@
       "reason": "House motion convention: durations and easings come from the motion tokens"
     },
     {
-      "part": "bubbleVariants",
-      "variant": "variant=destructive",
-      "shadcn": [
-        "*:data-[slot=bubble-content]:text-destructive"
-      ],
-      "t0": [
-        "*:data-[slot=bubble-content]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
-      ],
-      "reason": "K1: plain --destructive on the destructive tint is 3.99:1 at worst in light mode and below 4.5:1 in all 126 built-in palettes, so 20% of --foreground is mixed in, as Badge and Button do"
-    },
-    {
-      "part": "bubbleVariants",
-      "variant": "variant=destructive",
-      "shadcn": [
-        "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/30"
-      ],
-      "t0": [
-        "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/25"
-      ],
-      "reason": "K1: the destructive text on the /30 hover tint is 4.49:1 at worst in dark mode. Button uses /25 for the same reason"
-    },
-    {
       "part": "BubbleContent",
       "shadcn": [],
       "t0": [

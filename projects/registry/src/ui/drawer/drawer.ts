@@ -103,10 +103,7 @@ export class DrawerBackdrop {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override(
-      'fixed inset-0 bg-black/10 select-none supports-backdrop-filter:backdrop-blur-xs',
-      this.userClass(),
-    ),
+    override('cn-drawer-overlay fixed inset-0 select-none', this.userClass()),
   );
 }
 
@@ -123,7 +120,7 @@ export class DrawerHandle {
 
   protected readonly classes = computed(() =>
     override(
-      'relative z-10 flex shrink-0 cursor-grab group-data-[swipe-axis=x]/drawer-popup:h-full group-data-[swipe-axis=x]/drawer-popup:w-3 group-data-[swipe-axis=x]/drawer-popup:items-center group-data-[swipe-axis=y]/drawer-popup:h-3 group-data-[swipe-axis=y]/drawer-popup:w-full group-data-[swipe-axis=y]/drawer-popup:justify-center group-data-[swipe-direction=down]/drawer-popup:items-end group-data-[swipe-direction=left]/drawer-popup:order-last group-data-[swipe-direction=left]/drawer-popup:justify-start group-data-[swipe-direction=right]/drawer-popup:justify-end group-data-[swipe-direction=up]/drawer-popup:order-last group-data-[swipe-direction=up]/drawer-popup:items-start after:block after:shrink-0 after:rounded-full after:bg-muted group-data-[swipe-axis=x]/drawer-popup:after:h-24 group-data-[swipe-axis=x]/drawer-popup:after:w-1 group-data-[swipe-axis=y]/drawer-popup:after:h-1 group-data-[swipe-axis=y]/drawer-popup:after:w-24 active:cursor-grabbing',
+      'cn-drawer-swipe-handle relative z-10 flex shrink-0 cursor-grab group-data-[swipe-direction=left]/drawer-popup:order-last group-data-[swipe-direction=up]/drawer-popup:order-last active:cursor-grabbing',
       this.userClass(),
     ),
   );
@@ -172,7 +169,7 @@ export class DrawerContent {
     'flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-motion-slow ease-motion-decelerate select-text group-data-dragging/drawer-popup:select-none [[data-nested-open]>&]:opacity-0';
   protected readonly classes = computed(() =>
     override(
-      'group/drawer-popup flex min-h-0 flex-col bg-popover text-sm text-popover-foreground outline-none data-nested-open:overflow-hidden data-nested-open:brightness-95 data-[swipe-axis=x]:h-full data-[swipe-axis=x]:w-3/4 data-[swipe-axis=x]:flex-row data-[swipe-axis=x]:sm:max-w-sm data-[swipe-axis=y]:max-h-[calc(100dvh-6rem)] data-[swipe-axis=y]:w-full data-[swipe-direction=down]:rounded-t-xl data-[swipe-direction=down]:border-t data-[swipe-direction=left]:rounded-e-xl data-[swipe-direction=left]:border-e data-[swipe-direction=right]:rounded-s-xl data-[swipe-direction=right]:border-s data-[swipe-direction=up]:rounded-b-xl data-[swipe-direction=up]:border-b',
+      'cn-drawer-popup group/drawer-popup flex max-h-(--drawer-content-max-height,none) min-h-0 flex-col outline-none data-nested-open:overflow-hidden data-nested-open:brightness-95 data-[swipe-axis=x]:h-full data-[swipe-axis=x]:w-3/4 data-[swipe-axis=x]:flex-row data-[swipe-axis=x]:sm:max-w-sm data-[swipe-axis=y]:w-full data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-6rem)]',
       this.userClass(),
     ),
   );
@@ -187,7 +184,7 @@ export class DrawerHeader {
 
   protected readonly classes = computed(() =>
     override(
-      'flex shrink-0 flex-col gap-0.5 p-4 pb-0 group-data-[swipe-axis=y]/drawer-popup:text-center md:gap-0.5 md:text-start',
+      'cn-drawer-header-base flex shrink-0 flex-col group-data-[swipe-axis=y]/drawer-popup:text-center',
       this.userClass(),
     ),
   );
@@ -201,7 +198,7 @@ export class DrawerFooter {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0', this.userClass()),
+    override('cn-drawer-footer-base mt-auto flex shrink-0 flex-col', this.userClass()),
   );
 }
 
@@ -214,7 +211,7 @@ export class DrawerTitle {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('font-heading text-base font-medium text-foreground', this.userClass()),
+    override('cn-drawer-title font-heading', this.userClass()),
   );
 }
 
@@ -227,6 +224,6 @@ export class DrawerDescription {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('text-sm text-balance text-muted-foreground', this.userClass()),
+    override('cn-drawer-description text-balance', this.userClass()),
   );
 }

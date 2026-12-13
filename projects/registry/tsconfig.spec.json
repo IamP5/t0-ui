@@ -10,5 +10,8 @@
     "**/*.spec.ts",
     "testing/**/*.ts",
     "test-setup.ts"
+  ],
+  "exclude": [
+    "src/ui/**/*.spec.ts"
   ]
 }

@@ -1,4 +1,4 @@
-import { NgComponentOutlet } from '@angular/common';
+import { Location, NgComponentOutlet } from '@angular/common';
 import { Component, booleanAttribute, computed, inject, input, linkedSignal, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { clsx, type ClassValue } from 'clsx';
@@ -6,16 +6,26 @@ import { Button } from '@/components/ui/button/button';
 import { override } from '@/lib/utils';
 import { CodeFigure } from '../code/code-figure';
 import type { HighlightedCode } from '../content/types';
+import { STYLE_NEW_YORK_V4, readStyleNewYorkV4 } from '../../pages/style-new-york-v4';
+import { STYLE_RHEA, readStyleRhea } from '../../pages/style-rhea';
+import { styleLayer } from '../../pages/style-layer';
 import { lazy } from '../../shell/lazy';
+import { picturePath } from '../../pages/blocks/blocks';
 import { LANGUAGES, PreviewLanguage, type Direction } from './language';
 import { namesTheme } from './names-theme';
 
+const STYLE_CLASS: Readonly<Record<PreviewStyle, string>> = { rhea: STYLE_RHEA, 'new-york-v4': STYLE_NEW_YORK_V4 };
+
 export type PreviewAlign = 'center' | 'start' | 'end';
+/** A style of shadcn's other than nova that a frame can draw its example in. */
+export type PreviewStyle = 'rhea' | 'new-york-v4';
 
 // Upstream's ComponentPreviewTabs: the frame around a live example, with its code under it. The
 // code opens cut to three lines behind View Code, and shows whole once the reader asks. A
 // right-to-left frame adds a bar with a language selector, and the example follows the choice
-// through PreviewLanguage.
+// through PreviewLanguage. `styleName="rhea"` is upstream's `styleName="base-rhea"`: the example, a copy
+// that draws the components with their `cn-*` names (ExampleLoader), is drawn under rhea's stylesheet,
+// which pages/style-rhea.ts loads. The code strip stays in the site's style.
 @Component({
   selector: 'div[docsComponentPreviewTabs]',
   imports: [Button, CodeFigure, NgComponentOutlet, RouterLink],
@@ -29,7 +39,34 @@ export type PreviewAlign = 'center' | 'start' | 'end';
         }
       </div>
     }
-    <div data-slot="preview" [attr.dir]="previewDir()" [attr.data-lang]="previewDir() === 'rtl' ? language() : null">
+    @if (picture(); as name) {
+      <!-- Upstream's block preview: below md its stored picture of the block, cropped to the frame, and no block. -->
+      <img
+        [src]="pictureSrc(name, 'light')"
+        [alt]="name"
+        width="1440"
+        height="900"
+        loading="lazy"
+        decoding="async"
+        class="absolute top-0 left-0 z-20 h-full w-[1600px] max-w-none bg-background object-cover object-left-top md:hidden dark:hidden md:dark:hidden"
+      />
+      <img
+        [src]="pictureSrc(name, 'dark')"
+        [alt]="name"
+        width="1440"
+        height="900"
+        loading="lazy"
+        decoding="async"
+        class="absolute top-0 left-0 z-20 hidden h-full w-[1600px] max-w-none bg-background object-cover object-left-top md:hidden dark:block md:dark:hidden"
+      />
+    }
+    <div
+      data-slot="preview"
+      [class]="slotClasses()"
+      [style.visibility]="styleLoading() ? 'hidden' : null"
+      [attr.dir]="previewDir()"
+      [attr.data-lang]="previewDir() === 'rtl' ? language() : null"
+    >
       <div [attr.data-align]="align()" [attr.data-chromeless]="chromeless()" [class]="previewClasses()">
         <ng-content />
       </div>
@@ -86,6 +123,10 @@ export class ComponentPreviewTabs {
   /** The words that tell this frame's controls from the others of the page, such as "button demo". */
   readonly label = input('example');
   readonly previewClass = input<ClassValue>('');
+  /** A block's stored picture under `images/blocks/`, which the frame shows in place of the example below `md`. */
+  readonly picture = input<string | null>(null);
+  /** The shadcn style the example is drawn in. The registry's own, nova, when null. */
+  readonly styleName = input<PreviewStyle | null>(null);
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   // The selector and its popups load with the first right-to-left frame, so no other page pays for them.
@@ -100,6 +141,15 @@ export class ComponentPreviewTabs {
     loader: async ({ params: themed }) => (themed ? (await lazy(() => import('./theme-classes'))).ThemeClasses : null),
   });
   protected readonly themeClasses = computed(() => (this.#themeClasses.hasValue() ? this.#themeClasses.value() : null));
+  readonly #location = inject(Location);
+  protected pictureSrc(name: string, scheme: 'light' | 'dark'): string {
+    return this.#location.prepareExternalUrl(picturePath(name, scheme));
+  }
+  protected readonly slotClasses = computed(() => clsx(this.styleName() && STYLE_CLASS[this.styleName()!], this.picture() && 'max-md:hidden') || null);
+  // The rules of the style load with the first frame that names it, and the example is hidden until they are in.
+  readonly #rheaLoading = styleLayer(STYLE_RHEA, readStyleRhea, () => this.styleName() === 'rhea');
+  readonly #newYorkV4Loading = styleLayer(STYLE_NEW_YORK_V4, readStyleNewYorkV4, () => this.styleName() === 'new-york-v4');
+  protected readonly styleLoading = computed(() => this.#rheaLoading() || this.#newYorkV4Loading());
   protected readonly language = inject(PreviewLanguage).language;
   protected readonly previewDir = computed(() => (this.direction() === 'rtl' ? LANGUAGES.find(({ value }) => value === this.language())!.dir : 'ltr'));
   protected readonly rtlNote = `// You will notice this example uses dir and data-lang attributes.

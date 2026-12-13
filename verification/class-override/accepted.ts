@@ -29,6 +29,14 @@ export const OVER_REACT: readonly Accepted[] = [
     token,
     reason: 'The line has no status.',
   })),
+  // CommandInput gives its InputGroup the height of its rule, `cn-command-input-group`. nova, vega,
+  // mira, sera and rhea write it with `!`, which wins in both renders. These three write it without.
+  ...['maia', 'lyra', 'luma'].map((style) => ({
+    file: `projects/registry/styles/ui-sdk-${style}/ui/command/command.ts`,
+    part: 'InputGroup',
+    token: 'has-[>textarea]:h-auto',
+    reason: 'The group of CommandInput holds an input and no textarea.',
+  })),
 ];
 
 // The two rows this list held were for a token of a `cn-*` rule of shadcn's, on the Item of

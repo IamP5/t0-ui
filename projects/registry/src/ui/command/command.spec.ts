@@ -125,7 +125,7 @@ describe('Command', () => {
     expect(action).toHaveBeenLastCalledWith('billing');
   });
 
-  // ui-sdk keeps the element as a live region. This is why the part pads it on `data-empty` only.
+  // ui-sdk keeps the element as a live region. This is why the part takes its padding off until `data-empty`.
   it('fills CommandEmpty only while no command matches, and marks it with data-empty', async () => {
     const user = userEvent.setup();
     await render(palette(), { imports, componentProperties: { action: vi.fn() } });
@@ -133,8 +133,7 @@ describe('Command', () => {
     expect(empty()).toHaveAttribute('role', 'status');
     expect(empty()).toHaveTextContent('');
     expect(empty()).not.toHaveAttribute('data-empty');
-    expect(empty()).toHaveClass('data-empty:py-6');
-    expect(empty()).not.toHaveClass('py-6');
+    expect(empty()).toHaveClass('py-6', 'not-data-empty:py-0');
 
     await user.type(field(), 'zzz');
     await settle();

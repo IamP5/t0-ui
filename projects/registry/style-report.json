@@ -1,0 +1,3638 @@
+{
+  "source": "shadcn-ui/ui at c666d3c, apps/v4/registry/styles",
+  "ruled": [
+    "cn-accordion",
+    "cn-accordion-content",
+    "cn-accordion-content-inner",
+    "cn-accordion-item",
+    "cn-accordion-trigger",
+    "cn-alert",
+    "cn-alert-action",
+    "cn-alert-description",
+    "cn-alert-dialog-content",
+    "cn-alert-dialog-description",
+    "cn-alert-dialog-footer",
+    "cn-alert-dialog-header",
+    "cn-alert-dialog-media",
+    "cn-alert-dialog-overlay",
+    "cn-alert-dialog-title",
+    "cn-alert-title",
+    "cn-alert-variant-default",
+    "cn-alert-variant-destructive",
+    "cn-attachment",
+    "cn-attachment-actions",
+    "cn-attachment-content",
+    "cn-attachment-description",
+    "cn-attachment-group",
+    "cn-attachment-media",
+    "cn-attachment-media-variant-image",
+    "cn-attachment-orientation-horizontal",
+    "cn-attachment-orientation-vertical",
+    "cn-attachment-size-default",
+    "cn-attachment-size-sm",
+    "cn-attachment-size-xs",
+    "cn-attachment-title",
+    "cn-attachment-trigger",
+    "cn-avatar",
+    "cn-avatar-badge",
+    "cn-avatar-fallback",
+    "cn-avatar-group-count",
+    "cn-avatar-image",
+    "cn-badge",
+    "cn-badge-variant-default",
+    "cn-badge-variant-destructive",
+    "cn-badge-variant-ghost",
+    "cn-badge-variant-link",
+    "cn-badge-variant-outline",
+    "cn-badge-variant-secondary",
+    "cn-breadcrumb-ellipsis",
+    "cn-breadcrumb-item",
+    "cn-breadcrumb-link",
+    "cn-breadcrumb-list",
+    "cn-breadcrumb-page",
+    "cn-breadcrumb-separator",
+    "cn-bubble",
+    "cn-bubble-content",
+    "cn-bubble-group",
+    "cn-bubble-reactions",
+    "cn-bubble-reactions-align-end",
+    "cn-bubble-reactions-align-start",
+    "cn-bubble-reactions-side-bottom",
+    "cn-bubble-reactions-side-top",
+    "cn-bubble-variant-default",
+    "cn-bubble-variant-destructive",
+    "cn-bubble-variant-ghost",
+    "cn-bubble-variant-muted",
+    "cn-bubble-variant-outline",
+    "cn-bubble-variant-secondary",
+    "cn-bubble-variant-tinted",
+    "cn-button",
+    "cn-button-group",
+    "cn-button-group-orientation-horizontal",
+    "cn-button-group-orientation-horizontal-ui-sdk",
+    "cn-button-group-orientation-vertical",
+    "cn-button-group-orientation-vertical-ui-sdk",
+    "cn-button-group-separator",
+    "cn-button-group-text",
+    "cn-button-size-default",
+    "cn-button-size-icon",
+    "cn-button-size-icon-lg",
+    "cn-button-size-icon-sm",
+    "cn-button-size-icon-xs",
+    "cn-button-size-lg",
+    "cn-button-size-sm",
+    "cn-button-size-xs",
+    "cn-button-variant-default",
+    "cn-button-variant-destructive",
+    "cn-button-variant-ghost",
+    "cn-button-variant-link",
+    "cn-button-variant-outline",
+    "cn-button-variant-secondary",
+    "cn-calendar",
+    "cn-calendar-caption",
+    "cn-calendar-caption-label",
+    "cn-calendar-dropdown-root",
+    "cn-card",
+    "cn-card-content",
+    "cn-card-description",
+    "cn-card-footer",
+    "cn-card-header",
+    "cn-card-title",
+    "cn-carousel-next",
+    "cn-carousel-previous",
+    "cn-chart-tooltip",
+    "cn-checkbox",
+    "cn-checkbox-indicator",
+    "cn-code-block",
+    "cn-code-block-actions",
+    "cn-code-block-content",
+    "cn-code-block-copy-button",
+    "cn-code-block-footer",
+    "cn-code-block-header",
+    "cn-code-block-line",
+    "cn-code-block-line-variant-added",
+    "cn-code-block-line-variant-highlighted",
+    "cn-code-block-line-variant-removed",
+    "cn-code-block-title",
+    "cn-code-block-variant-default",
+    "cn-code-block-variant-destructive",
+    "cn-combobox-chip",
+    "cn-combobox-chip-remove",
+    "cn-combobox-chips",
+    "cn-combobox-content",
+    "cn-combobox-content-logical",
+    "cn-combobox-empty",
+    "cn-combobox-item",
+    "cn-combobox-item-indicator",
+    "cn-combobox-item-text",
+    "cn-combobox-label",
+    "cn-combobox-list",
+    "cn-combobox-separator",
+    "cn-combobox-trigger",
+    "cn-combobox-trigger-icon",
+    "cn-command",
+    "cn-command-dialog",
+    "cn-command-empty",
+    "cn-command-group",
+    "cn-command-input",
+    "cn-command-input-group",
+    "cn-command-input-icon",
+    "cn-command-input-wrapper",
+    "cn-command-item",
+    "cn-command-item-ui-sdk",
+    "cn-command-list",
+    "cn-command-separator",
+    "cn-command-shortcut",
+    "cn-command-shortcut-ui-sdk",
+    "cn-context-menu-checkbox-item",
+    "cn-context-menu-content",
+    "cn-context-menu-content-logical",
+    "cn-context-menu-item",
+    "cn-context-menu-item-indicator",
+    "cn-context-menu-label",
+    "cn-context-menu-radio-item",
+    "cn-context-menu-separator",
+    "cn-context-menu-shortcut",
+    "cn-context-menu-sub-content",
+    "cn-context-menu-sub-trigger",
+    "cn-context-menu-subcontent",
+    "cn-dialog-close",
+    "cn-dialog-content",
+    "cn-dialog-description",
+    "cn-dialog-footer",
+    "cn-dialog-header",
+    "cn-dialog-overlay",
+    "cn-dialog-title",
+    "cn-drawer-content",
+    "cn-drawer-description",
+    "cn-drawer-footer",
+    "cn-drawer-footer-base",
+    "cn-drawer-handle",
+    "cn-drawer-header",
+    "cn-drawer-header-base",
+    "cn-drawer-overlay",
+    "cn-drawer-popup",
+    "cn-drawer-swipe-handle",
+    "cn-drawer-title",
+    "cn-dropdown-menu-checkbox-item",
+    "cn-dropdown-menu-content",
+    "cn-dropdown-menu-content-logical",
+    "cn-dropdown-menu-item",
+    "cn-dropdown-menu-item-indicator",
+    "cn-dropdown-menu-label",
+    "cn-dropdown-menu-radio-item",
+    "cn-dropdown-menu-separator",
+    "cn-dropdown-menu-shortcut",
+    "cn-dropdown-menu-sub-content",
+    "cn-dropdown-menu-sub-trigger",
+    "cn-dropdown-menu-subcontent",
+    "cn-empty",
+    "cn-empty-content",
+    "cn-empty-description",
+    "cn-empty-header",
+    "cn-empty-media",
+    "cn-empty-media-default",
+    "cn-empty-media-icon",
+    "cn-empty-title",
+    "cn-field",
+    "cn-field-content",
+    "cn-field-description",
+    "cn-field-error",
+    "cn-field-group",
+    "cn-field-label",
+    "cn-field-legend",
+    "cn-field-separator",
+    "cn-field-separator-content",
+    "cn-field-set",
+    "cn-field-title",
+    "cn-hover-card-content",
+    "cn-hover-card-content-logical",
+    "cn-input",
+    "cn-input-group",
+    "cn-input-group-addon",
+    "cn-input-group-addon-align-block-end",
+    "cn-input-group-addon-align-block-start",
+    "cn-input-group-addon-align-inline-end",
+    "cn-input-group-addon-align-inline-start",
+    "cn-input-group-button",
+    "cn-input-group-button-size-icon-sm",
+    "cn-input-group-button-size-icon-xs",
+    "cn-input-group-button-size-sm",
+    "cn-input-group-button-size-xs",
+    "cn-input-group-input",
+    "cn-input-group-text",
+    "cn-input-group-textarea",
+    "cn-input-otp",
+    "cn-input-otp-caret-line",
+    "cn-input-otp-group",
+    "cn-input-otp-separator",
+    "cn-input-otp-slot",
+    "cn-item",
+    "cn-item-actions",
+    "cn-item-content",
+    "cn-item-description",
+    "cn-item-footer",
+    "cn-item-group",
+    "cn-item-header",
+    "cn-item-media",
+    "cn-item-media-variant-default",
+    "cn-item-media-variant-icon",
+    "cn-item-media-variant-image",
+    "cn-item-separator",
+    "cn-item-size-default",
+    "cn-item-size-sm",
+    "cn-item-size-xs",
+    "cn-item-title",
+    "cn-item-variant-default",
+    "cn-item-variant-muted",
+    "cn-item-variant-outline",
+    "cn-kbd",
+    "cn-kbd-group",
+    "cn-label",
+    "cn-marker",
+    "cn-marker-content",
+    "cn-marker-icon",
+    "cn-marker-variant-border",
+    "cn-marker-variant-separator",
+    "cn-menu-translucent",
+    "cn-menubar",
+    "cn-menubar-checkbox-item",
+    "cn-menubar-checkbox-item-indicator",
+    "cn-menubar-content",
+    "cn-menubar-content-logical",
+    "cn-menubar-item",
+    "cn-menubar-label",
+    "cn-menubar-radio-item",
+    "cn-menubar-radio-item-indicator",
+    "cn-menubar-separator",
+    "cn-menubar-shortcut",
+    "cn-menubar-sub-content",
+    "cn-menubar-sub-trigger",
+    "cn-menubar-trigger",
+    "cn-message",
+    "cn-message-avatar",
+    "cn-message-content",
+    "cn-message-footer",
+    "cn-message-group",
+    "cn-message-header",
+    "cn-message-scroller-content",
+    "cn-native-select",
+    "cn-native-select-icon",
+    "cn-navigation-menu",
+    "cn-navigation-menu-content",
+    "cn-navigation-menu-indicator",
+    "cn-navigation-menu-indicator-arrow",
+    "cn-navigation-menu-link",
+    "cn-navigation-menu-list",
+    "cn-navigation-menu-popup",
+    "cn-navigation-menu-positioner",
+    "cn-navigation-menu-trigger",
+    "cn-navigation-menu-trigger-icon",
+    "cn-navigation-menu-viewport",
+    "cn-pagination-content",
+    "cn-pagination-ellipsis",
+    "cn-pagination-next",
+    "cn-pagination-previous",
+    "cn-popover-content",
+    "cn-popover-content-logical",
+    "cn-popover-description",
+    "cn-popover-header",
+    "cn-popover-title",
+    "cn-progress",
+    "cn-progress-indicator",
+    "cn-progress-label",
+    "cn-progress-track",
+    "cn-progress-value",
+    "cn-questionnaire",
+    "cn-questionnaire-actions",
+    "cn-questionnaire-choice",
+    "cn-questionnaire-choice-content",
+    "cn-questionnaire-choice-description",
+    "cn-questionnaire-choice-indicator",
+    "cn-questionnaire-choice-indicator-check",
+    "cn-questionnaire-choice-indicator-dot",
+    "cn-questionnaire-choices",
+    "cn-questionnaire-description",
+    "cn-questionnaire-error",
+    "cn-questionnaire-input",
+    "cn-questionnaire-input-wrapper",
+    "cn-questionnaire-item",
+    "cn-questionnaire-progress",
+    "cn-questionnaire-shortcut",
+    "cn-questionnaire-title",
+    "cn-radio-group",
+    "cn-radio-group-indicator",
+    "cn-radio-group-indicator-icon",
+    "cn-radio-group-item",
+    "cn-resizable-handle-icon",
+    "cn-scroll-area-scrollbar",
+    "cn-scroll-area-thumb",
+    "cn-select-content",
+    "cn-select-content-logical",
+    "cn-select-group",
+    "cn-select-item",
+    "cn-select-item-indicator",
+    "cn-select-item-text",
+    "cn-select-label",
+    "cn-select-scroll-down-button",
+    "cn-select-scroll-up-button",
+    "cn-select-separator",
+    "cn-select-trigger",
+    "cn-select-trigger-icon",
+    "cn-select-value",
+    "cn-separator",
+    "cn-separator-horizontal",
+    "cn-separator-vertical",
+    "cn-sheet-close",
+    "cn-sheet-content",
+    "cn-sheet-description",
+    "cn-sheet-footer",
+    "cn-sheet-header",
+    "cn-sheet-overlay",
+    "cn-sheet-title",
+    "cn-sidebar-content",
+    "cn-sidebar-footer",
+    "cn-sidebar-gap",
+    "cn-sidebar-group",
+    "cn-sidebar-group-action",
+    "cn-sidebar-group-content",
+    "cn-sidebar-group-label",
+    "cn-sidebar-header",
+    "cn-sidebar-inner",
+    "cn-sidebar-input",
+    "cn-sidebar-inset",
+    "cn-sidebar-menu",
+    "cn-sidebar-menu-action",
+    "cn-sidebar-menu-badge",
+    "cn-sidebar-menu-button",
+    "cn-sidebar-menu-button-size-default",
+    "cn-sidebar-menu-button-size-lg",
+    "cn-sidebar-menu-button-size-sm",
+    "cn-sidebar-menu-button-variant-default",
+    "cn-sidebar-menu-button-variant-outline",
+    "cn-sidebar-menu-skeleton",
+    "cn-sidebar-menu-skeleton-icon",
+    "cn-sidebar-menu-skeleton-text",
+    "cn-sidebar-menu-sub",
+    "cn-sidebar-menu-sub-button",
+    "cn-sidebar-rail",
+    "cn-sidebar-separator",
+    "cn-skeleton",
+    "cn-slider",
+    "cn-slider-range",
+    "cn-slider-thumb",
+    "cn-slider-track",
+    "cn-switch",
+    "cn-switch-thumb",
+    "cn-table",
+    "cn-table-body",
+    "cn-table-caption",
+    "cn-table-cell",
+    "cn-table-container",
+    "cn-table-footer",
+    "cn-table-head",
+    "cn-table-header",
+    "cn-table-row",
+    "cn-tabs",
+    "cn-tabs-content",
+    "cn-tabs-list",
+    "cn-tabs-trigger",
+    "cn-tabs-trigger-ui-sdk",
+    "cn-textarea",
+    "cn-toast",
+    "cn-toggle",
+    "cn-toggle-group",
+    "cn-toggle-group-item",
+    "cn-toggle-size-default",
+    "cn-toggle-size-lg",
+    "cn-toggle-size-sm",
+    "cn-toggle-variant-default",
+    "cn-toggle-variant-outline",
+    "cn-tooltip-arrow",
+    "cn-tooltip-arrow-logical",
+    "cn-tooltip-content",
+    "cn-tooltip-content-logical",
+    "cn-trace",
+    "cn-trace-collapsible-content",
+    "cn-trace-collapsible-content-inner",
+    "cn-trace-collapsible-trigger",
+    "cn-trace-icon",
+    "cn-trace-line"
+  ],
+  "patches": {
+    "structural": 43,
+    "look": 28
+  },
+  "styles": {
+    "vega": {
+      "names": 410,
+      "aria": 32,
+      "patches": {
+        "applied": 51,
+        "nothingToRewrite": 4,
+        "noRule": 1,
+        "otherStyle": 15
+      },
+      "notApplied": [],
+      "unchanged": [
+        {
+          "patch": 21,
+          "kind": "variant",
+          "names": [
+            "cn-input",
+            "cn-textarea",
+            "cn-questionnaire-input",
+            "cn-input-group-input",
+            "cn-input-group-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 47,
+          "kind": "tokens",
+          "names": [
+            "cn-tabs-trigger-ui-sdk"
+          ],
+          "because": "the style has no rule of this name"
+        },
+        {
+          "patch": 49,
+          "kind": "utility",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 51,
+          "kind": "variant",
+          "names": [
+            "cn-toggle"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 54,
+          "kind": "variant",
+          "names": [
+            "cn-drawer-popup"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 55,
+          "kind": "utility",
+          "names": [
+            "cn-combobox-chips",
+            "cn-input",
+            "cn-input-group",
+            "cn-input-otp-slot",
+            "cn-native-select",
+            "cn-questionnaire-input",
+            "cn-select-trigger",
+            "cn-sidebar-menu-button",
+            "cn-slider-thumb",
+            "cn-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        }
+      ],
+      "lookNotApplied": [
+        {
+          "patch": 56,
+          "name": "cn-input",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-textarea",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-select-trigger",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-native-select",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-combobox-chips",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-input-group",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-command-input-group",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-questionnaire-input",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 57,
+          "name": "cn-combobox-content",
+          "remove": [
+            "*:data-[slot=input-group]:bg-input/50"
+          ],
+          "add": [
+            "*:data-[slot=input-group]:bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of vega has no *:data-[slot=input-group]:bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 58,
+          "name": "cn-sidebar-input",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/20"
+          ],
+          "why": "K1: `placeholder:text-muted-foreground` on the `bg-input/50` fill over `bg-sidebar` is 4.29:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. `/25` is still below in 36 palettes. `/20` passes",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of vega has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 59,
+          "name": "cn-field-label",
+          "remove": [
+            "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40"
+          ],
+          "add": [
+            "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/20"
+          ],
+          "why": "K1: on the hovered choice card `bg-input/40`, `text-destructive` is 4.34:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes, and `text-muted-foreground` is 4.49:1. `/25` is still below in 18 palettes. `/20` passes",
+          "styles": [
+            "maia",
+            "mira",
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia, mira, luma, rhea. The rule of vega has no has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 60,
+          "name": "cn-questionnaire-choice",
+          "remove": [
+            "hover:bg-input/40"
+          ],
+          "add": [
+            "hover:bg-input/25"
+          ],
+          "why": "K1: the description's `text-muted-foreground` on the hovered choice `bg-input/40` is 4.49:1 at worst in light mode, below 4.5:1 in 36 built-in palettes. `/25` passes",
+          "styles": [
+            "maia",
+            "mira",
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia, mira, luma, rhea. The rule of vega has no hover:bg-input/40, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 61,
+          "name": "cn-questionnaire-choice",
+          "remove": [],
+          "add": [
+            "data-checked:**:data-[slot=questionnaire-choice-description]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the description's `text-muted-foreground` on the checked tint `bg-primary/10` is 4.00:1 at worst in light mode, below 4.5:1 in 112 built-in palettes, and no lighter tint passes: `/5` leaves 4.44:1. So the description of a checked choice mixes 20% of `--foreground` in, as the texts of a checked choice card of Field do",
+          "styles": [
+            "maia",
+            "mira",
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia, mira, luma, rhea. The rule of vega has no data-checked:bg-primary/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 62,
+          "name": "cn-questionnaire-choice",
+          "remove": [],
+          "add": [
+            "data-checked:**:data-[slot=questionnaire-choice-description]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the description's `text-muted-foreground` on the checked tint `bg-primary/5` is 4.44:1 at worst in light mode, below 4.5:1 in 15 built-in palettes. So the description of a checked choice mixes 20% of `--foreground` in, as the texts of a checked choice card of Field do",
+          "styles": [
+            "sera"
+          ],
+          "sameTokens": false,
+          "because": "It is for sera. The rule of vega has no data-checked:bg-primary/5, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 63,
+          "name": "cn-input-group-addon",
+          "remove": [],
+          "add": [
+            "**:data-[slot=kbd]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the Kbd's `text-muted-foreground` on the tint the addon gives it, `bg-muted-foreground/10`, is below 4.5:1 in light mode: 3.90:1 at worst in rhea and luma, 4.07:1 in maia, 4.16:1 in mira, 4.34:1 in sera, in all 126 built-in palettes. In luma, sera and rhea the Kbd's own `in-data-[slot=input-group]:bg-input` is under the same text, 3.39:1 at worst. So a Kbd in an addon mixes 20% of `--foreground` in",
+          "styles": [
+            "maia",
+            "mira",
+            "luma",
+            "sera",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia, mira, luma, sera, rhea. The rule of vega has no **:data-[slot=kbd]:bg-muted-foreground/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 64,
+          "name": "cn-code-block-actions",
+          "remove": [],
+          "add": [
+            "*:data-[slot=button]:hover:text-foreground"
+          ],
+          "why": "K1: the hover tint of the style takes the place of the hover background of every Button variant in the actions, so each variant's text is drawn on it: `text-primary-foreground` at 1.08:1, the link variant at 3.76:1 in dark mode, the header's `text-muted-foreground` at 4.05:1. A hovered button there takes `text-foreground`, as the ghost variant does",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of vega has no *:data-[slot=button]:hover:bg-foreground/5 dark:*:data-[slot=button]:hover:bg-foreground/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 65,
+          "name": "cn-button-variant-outline",
+          "remove": [
+            "bg-input/30"
+          ],
+          "add": [
+            "bg-input/10"
+          ],
+          "why": "K1: an outline Button draws the text it inherits on its fill `bg-input/30`: `text-destructive` from Alert and CodeBlock at 4.45:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes, and the addon's `text-muted-foreground` over the fill of an InputGroup at 4.38:1. `/15` leaves 4.49:1. `/10` passes",
+          "styles": [
+            "maia"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia. The rule of vega has no bg-input/30, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 66,
+          "name": "cn-badge-variant-destructive",
+          "remove": [
+            "[a]:hover:text-destructive/70"
+          ],
+          "add": [
+            "[a]:hover:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: `text-destructive/70` on the page is 3.50:1 at worst in both modes, below 4.5:1 in all 126 built-in palettes, and no opacity below 100 passes. A hovered link Badge mixes 20% of `--foreground` in, which is the text the other styles give the destructive Badge",
+          "styles": [
+            "sera"
+          ],
+          "sameTokens": false,
+          "because": "It is for sera. The rule of vega has no [a]:hover:text-destructive/70, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 67,
+          "name": "cn-code-block-variant-destructive",
+          "remove": [
+            "text-destructive"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of vega has no bg-destructive/5 dark:bg-destructive/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 68,
+          "name": "cn-code-block-header",
+          "remove": [
+            "group-data-[variant=destructive]/code-block:text-destructive"
+          ],
+          "add": [
+            "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint. The header and the title set the color again, on the same tint",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of vega has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in vega."
+        },
+        {
+          "patch": 68,
+          "name": "cn-code-block-title",
+          "remove": [
+            "group-data-[variant=destructive]/code-block:text-destructive"
+          ],
+          "add": [
+            "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint. The header and the title set the color again, on the same tint",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of vega has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in vega."
+        },
+        {
+          "patch": 69,
+          "name": "cn-code-block-line",
+          "remove": [
+            "before:text-muted-foreground",
+            "after:text-muted-foreground"
+          ],
+          "add": [
+            "before:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]",
+            "after:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the style fills its CodeBlock with `bg-muted` and a highlighted or added line with `bg-foreground/5` over it, and the line number and the marker in `text-muted-foreground` are 4.05:1 at worst there in light mode, below 4.5:1 in all 126 built-in palettes. On the destructive tint they are below 4.5:1 in 36. So both mix 20% of `--foreground` in",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of vega has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in vega."
+        },
+        {
+          "patch": 70,
+          "name": "cn-code-block-footer",
+          "remove": [],
+          "add": [
+            "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the footer's `text-muted-foreground` on the tint of the style's destructive CodeBlock, `bg-destructive/5`, is below 4.5:1 in 36 built-in palettes in light mode. In a destructive CodeBlock it mixes 20% of `--foreground` in",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of vega has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in vega."
+        }
+      ],
+      "noRule": [
+        {
+          "name": "cn-accordion",
+          "because": "shadcn's style-vega.css has no rule of this name."
+        },
+        {
+          "name": "cn-alert-dialog-footer",
+          "because": "shadcn's style-vega.css has no rule of this name."
+        },
+        {
+          "name": "cn-calendar-caption",
+          "because": "shadcn's style-vega.css has no rule of this name."
+        },
+        {
+          "name": "cn-code-block-copy-button",
+          "because": "shadcn's style-vega.css has the rule with no class in it."
+        },
+        {
+          "name": "cn-input-group-button-size-sm",
+          "because": "shadcn's style-vega.css has no rule of this name."
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "because": "shadcn's style-vega.css has no rule of this name."
+        },
+        {
+          "name": "cn-trace-collapsible-content",
+          "because": "The patches take out every class of the rule shadcn has."
+        }
+      ]
+    },
+    "nova": {
+      "names": 412,
+      "aria": 32,
+      "patches": {
+        "applied": 53,
+        "nothingToRewrite": 3,
+        "noRule": 0,
+        "otherStyle": 15
+      },
+      "notApplied": [],
+      "unchanged": [
+        {
+          "patch": 49,
+          "kind": "utility",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 51,
+          "kind": "variant",
+          "names": [
+            "cn-toggle-group-item"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 54,
+          "kind": "variant",
+          "names": [
+            "cn-drawer-popup"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 55,
+          "kind": "utility",
+          "names": [
+            "cn-combobox-chips",
+            "cn-input",
+            "cn-input-group",
+            "cn-input-otp-slot",
+            "cn-native-select",
+            "cn-questionnaire-input",
+            "cn-select-trigger",
+            "cn-sidebar-menu-button",
+            "cn-slider-thumb",
+            "cn-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        }
+      ],
+      "lookNotApplied": [
+        {
+          "patch": 56,
+          "name": "cn-input",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-textarea",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-select-trigger",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-native-select",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-combobox-chips",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-input-group",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-command-input-group",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-questionnaire-input",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 57,
+          "name": "cn-combobox-content",
+          "remove": [
+            "*:data-[slot=input-group]:bg-input/50"
+          ],
+          "add": [
+            "*:data-[slot=input-group]:bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of nova has no *:data-[slot=input-group]:bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 58,
+          "name": "cn-sidebar-input",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/20"
+          ],
+          "why": "K1: `placeholder:text-muted-foreground` on the `bg-input/50` fill over `bg-sidebar` is 4.29:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. `/25` is still below in 36 palettes. `/20` passes",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of nova has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 59,
+          "name": "cn-field-label",
+          "remove": [
+            "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40"
+          ],
+          "add": [
+            "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/20"
+          ],
+          "why": "K1: on the hovered choice card `bg-input/40`, `text-destructive` is 4.34:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes, and `text-muted-foreground` is 4.49:1. `/25` is still below in 18 palettes. `/20` passes",
+          "styles": [
+            "maia",
+            "mira",
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia, mira, luma, rhea. The rule of nova has no has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 60,
+          "name": "cn-questionnaire-choice",
+          "remove": [
+            "hover:bg-input/40"
+          ],
+          "add": [
+            "hover:bg-input/25"
+          ],
+          "why": "K1: the description's `text-muted-foreground` on the hovered choice `bg-input/40` is 4.49:1 at worst in light mode, below 4.5:1 in 36 built-in palettes. `/25` passes",
+          "styles": [
+            "maia",
+            "mira",
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia, mira, luma, rhea. The rule of nova has no hover:bg-input/40, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 61,
+          "name": "cn-questionnaire-choice",
+          "remove": [],
+          "add": [
+            "data-checked:**:data-[slot=questionnaire-choice-description]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the description's `text-muted-foreground` on the checked tint `bg-primary/10` is 4.00:1 at worst in light mode, below 4.5:1 in 112 built-in palettes, and no lighter tint passes: `/5` leaves 4.44:1. So the description of a checked choice mixes 20% of `--foreground` in, as the texts of a checked choice card of Field do",
+          "styles": [
+            "maia",
+            "mira",
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia, mira, luma, rhea. The rule of nova has no data-checked:bg-primary/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 62,
+          "name": "cn-questionnaire-choice",
+          "remove": [],
+          "add": [
+            "data-checked:**:data-[slot=questionnaire-choice-description]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the description's `text-muted-foreground` on the checked tint `bg-primary/5` is 4.44:1 at worst in light mode, below 4.5:1 in 15 built-in palettes. So the description of a checked choice mixes 20% of `--foreground` in, as the texts of a checked choice card of Field do",
+          "styles": [
+            "sera"
+          ],
+          "sameTokens": false,
+          "because": "It is for sera. The rule of nova has no data-checked:bg-primary/5, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 63,
+          "name": "cn-input-group-addon",
+          "remove": [],
+          "add": [
+            "**:data-[slot=kbd]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the Kbd's `text-muted-foreground` on the tint the addon gives it, `bg-muted-foreground/10`, is below 4.5:1 in light mode: 3.90:1 at worst in rhea and luma, 4.07:1 in maia, 4.16:1 in mira, 4.34:1 in sera, in all 126 built-in palettes. In luma, sera and rhea the Kbd's own `in-data-[slot=input-group]:bg-input` is under the same text, 3.39:1 at worst. So a Kbd in an addon mixes 20% of `--foreground` in",
+          "styles": [
+            "maia",
+            "mira",
+            "luma",
+            "sera",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia, mira, luma, sera, rhea. The rule of nova has no **:data-[slot=kbd]:bg-muted-foreground/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 64,
+          "name": "cn-code-block-actions",
+          "remove": [],
+          "add": [
+            "*:data-[slot=button]:hover:text-foreground"
+          ],
+          "why": "K1: the hover tint of the style takes the place of the hover background of every Button variant in the actions, so each variant's text is drawn on it: `text-primary-foreground` at 1.08:1, the link variant at 3.76:1 in dark mode, the header's `text-muted-foreground` at 4.05:1. A hovered button there takes `text-foreground`, as the ghost variant does",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of nova has no *:data-[slot=button]:hover:bg-foreground/5 dark:*:data-[slot=button]:hover:bg-foreground/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 65,
+          "name": "cn-button-variant-outline",
+          "remove": [
+            "bg-input/30"
+          ],
+          "add": [
+            "bg-input/10"
+          ],
+          "why": "K1: an outline Button draws the text it inherits on its fill `bg-input/30`: `text-destructive` from Alert and CodeBlock at 4.45:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes, and the addon's `text-muted-foreground` over the fill of an InputGroup at 4.38:1. `/15` leaves 4.49:1. `/10` passes",
+          "styles": [
+            "maia"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia. The rule of nova has no bg-input/30, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 66,
+          "name": "cn-badge-variant-destructive",
+          "remove": [
+            "[a]:hover:text-destructive/70"
+          ],
+          "add": [
+            "[a]:hover:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: `text-destructive/70` on the page is 3.50:1 at worst in both modes, below 4.5:1 in all 126 built-in palettes, and no opacity below 100 passes. A hovered link Badge mixes 20% of `--foreground` in, which is the text the other styles give the destructive Badge",
+          "styles": [
+            "sera"
+          ],
+          "sameTokens": false,
+          "because": "It is for sera. The rule of nova has no [a]:hover:text-destructive/70, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 67,
+          "name": "cn-code-block-variant-destructive",
+          "remove": [
+            "text-destructive"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of nova has no bg-destructive/5 dark:bg-destructive/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 68,
+          "name": "cn-code-block-header",
+          "remove": [
+            "group-data-[variant=destructive]/code-block:text-destructive"
+          ],
+          "add": [
+            "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint. The header and the title set the color again, on the same tint",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of nova has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in nova."
+        },
+        {
+          "patch": 68,
+          "name": "cn-code-block-title",
+          "remove": [
+            "group-data-[variant=destructive]/code-block:text-destructive"
+          ],
+          "add": [
+            "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint. The header and the title set the color again, on the same tint",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of nova has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in nova."
+        },
+        {
+          "patch": 69,
+          "name": "cn-code-block-line",
+          "remove": [
+            "before:text-muted-foreground",
+            "after:text-muted-foreground"
+          ],
+          "add": [
+            "before:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]",
+            "after:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the style fills its CodeBlock with `bg-muted` and a highlighted or added line with `bg-foreground/5` over it, and the line number and the marker in `text-muted-foreground` are 4.05:1 at worst there in light mode, below 4.5:1 in all 126 built-in palettes. On the destructive tint they are below 4.5:1 in 36. So both mix 20% of `--foreground` in",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of nova has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in nova."
+        },
+        {
+          "patch": 70,
+          "name": "cn-code-block-footer",
+          "remove": [],
+          "add": [
+            "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the footer's `text-muted-foreground` on the tint of the style's destructive CodeBlock, `bg-destructive/5`, is below 4.5:1 in 36 built-in palettes in light mode. In a destructive CodeBlock it mixes 20% of `--foreground` in",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of nova has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in nova."
+        }
+      ],
+      "noRule": [
+        {
+          "name": "cn-accordion",
+          "because": "shadcn's style-nova.css has no rule of this name."
+        },
+        {
+          "name": "cn-calendar-caption",
+          "because": "shadcn's style-nova.css has no rule of this name."
+        },
+        {
+          "name": "cn-code-block-copy-button",
+          "because": "shadcn's style-nova.css has the rule with no class in it."
+        },
+        {
+          "name": "cn-input-group-button-size-sm",
+          "because": "shadcn's style-nova.css has no rule of this name."
+        },
+        {
+          "name": "cn-trace-collapsible-content",
+          "because": "The patches take out every class of the rule shadcn has."
+        }
+      ]
+    },
+    "maia": {
+      "names": 411,
+      "aria": 31,
+      "patches": {
+        "applied": 55,
+        "nothingToRewrite": 5,
+        "noRule": 1,
+        "otherStyle": 10
+      },
+      "notApplied": [],
+      "unchanged": [
+        {
+          "patch": 21,
+          "kind": "variant",
+          "names": [
+            "cn-input",
+            "cn-textarea",
+            "cn-questionnaire-input",
+            "cn-input-group-input",
+            "cn-input-group-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 46,
+          "kind": "variant",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 47,
+          "kind": "tokens",
+          "names": [
+            "cn-tabs-trigger-ui-sdk"
+          ],
+          "because": "the style has no rule of this name"
+        },
+        {
+          "patch": 49,
+          "kind": "utility",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 51,
+          "kind": "variant",
+          "names": [
+            "cn-toggle"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 54,
+          "kind": "variant",
+          "names": [
+            "cn-drawer-popup"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 55,
+          "kind": "utility",
+          "names": [
+            "cn-combobox-chips",
+            "cn-input",
+            "cn-input-group",
+            "cn-input-otp-slot",
+            "cn-native-select",
+            "cn-questionnaire-input",
+            "cn-select-trigger",
+            "cn-sidebar-menu-button",
+            "cn-slider-thumb",
+            "cn-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        }
+      ],
+      "lookNotApplied": [
+        {
+          "patch": 56,
+          "name": "cn-input",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-textarea",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-select-trigger",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-native-select",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-combobox-chips",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-input-group",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-command-input-group",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-questionnaire-input",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 57,
+          "name": "cn-combobox-content",
+          "remove": [
+            "*:data-[slot=input-group]:bg-input/50"
+          ],
+          "add": [
+            "*:data-[slot=input-group]:bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of maia has no *:data-[slot=input-group]:bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 58,
+          "name": "cn-sidebar-input",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/20"
+          ],
+          "why": "K1: `placeholder:text-muted-foreground` on the `bg-input/50` fill over `bg-sidebar` is 4.29:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. `/25` is still below in 36 palettes. `/20` passes",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of maia has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 62,
+          "name": "cn-questionnaire-choice",
+          "remove": [],
+          "add": [
+            "data-checked:**:data-[slot=questionnaire-choice-description]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the description's `text-muted-foreground` on the checked tint `bg-primary/5` is 4.44:1 at worst in light mode, below 4.5:1 in 15 built-in palettes. So the description of a checked choice mixes 20% of `--foreground` in, as the texts of a checked choice card of Field do",
+          "styles": [
+            "sera"
+          ],
+          "sameTokens": false,
+          "because": "It is for sera. The rule of maia has no data-checked:bg-primary/5, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 64,
+          "name": "cn-code-block-actions",
+          "remove": [],
+          "add": [
+            "*:data-[slot=button]:hover:text-foreground"
+          ],
+          "why": "K1: the hover tint of the style takes the place of the hover background of every Button variant in the actions, so each variant's text is drawn on it: `text-primary-foreground` at 1.08:1, the link variant at 3.76:1 in dark mode, the header's `text-muted-foreground` at 4.05:1. A hovered button there takes `text-foreground`, as the ghost variant does",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of maia has no *:data-[slot=button]:hover:bg-foreground/5 dark:*:data-[slot=button]:hover:bg-foreground/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 66,
+          "name": "cn-badge-variant-destructive",
+          "remove": [
+            "[a]:hover:text-destructive/70"
+          ],
+          "add": [
+            "[a]:hover:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: `text-destructive/70` on the page is 3.50:1 at worst in both modes, below 4.5:1 in all 126 built-in palettes, and no opacity below 100 passes. A hovered link Badge mixes 20% of `--foreground` in, which is the text the other styles give the destructive Badge",
+          "styles": [
+            "sera"
+          ],
+          "sameTokens": false,
+          "because": "It is for sera. The rule of maia has no [a]:hover:text-destructive/70, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 67,
+          "name": "cn-code-block-variant-destructive",
+          "remove": [
+            "text-destructive"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of maia has no bg-destructive/5 dark:bg-destructive/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 68,
+          "name": "cn-code-block-header",
+          "remove": [
+            "group-data-[variant=destructive]/code-block:text-destructive"
+          ],
+          "add": [
+            "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint. The header and the title set the color again, on the same tint",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of maia has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in maia."
+        },
+        {
+          "patch": 68,
+          "name": "cn-code-block-title",
+          "remove": [
+            "group-data-[variant=destructive]/code-block:text-destructive"
+          ],
+          "add": [
+            "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint. The header and the title set the color again, on the same tint",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of maia has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in maia."
+        },
+        {
+          "patch": 69,
+          "name": "cn-code-block-line",
+          "remove": [
+            "before:text-muted-foreground",
+            "after:text-muted-foreground"
+          ],
+          "add": [
+            "before:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]",
+            "after:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the style fills its CodeBlock with `bg-muted` and a highlighted or added line with `bg-foreground/5` over it, and the line number and the marker in `text-muted-foreground` are 4.05:1 at worst there in light mode, below 4.5:1 in all 126 built-in palettes. On the destructive tint they are below 4.5:1 in 36. So both mix 20% of `--foreground` in",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of maia has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in maia."
+        },
+        {
+          "patch": 70,
+          "name": "cn-code-block-footer",
+          "remove": [],
+          "add": [
+            "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the footer's `text-muted-foreground` on the tint of the style's destructive CodeBlock, `bg-destructive/5`, is below 4.5:1 in 36 built-in palettes in light mode. In a destructive CodeBlock it mixes 20% of `--foreground` in",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of maia has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in maia."
+        }
+      ],
+      "noRule": [
+        {
+          "name": "cn-alert-dialog-footer",
+          "because": "shadcn's style-maia.css has no rule of this name."
+        },
+        {
+          "name": "cn-calendar-caption",
+          "because": "shadcn's style-maia.css has no rule of this name."
+        },
+        {
+          "name": "cn-code-block-copy-button",
+          "because": "shadcn's style-maia.css has the rule with no class in it."
+        },
+        {
+          "name": "cn-input-group-button-size-sm",
+          "because": "shadcn's style-maia.css has no rule of this name."
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "because": "shadcn's style-maia.css has no rule of this name."
+        },
+        {
+          "name": "cn-trace-collapsible-content",
+          "because": "The patches take out every class of the rule shadcn has."
+        }
+      ]
+    },
+    "lyra": {
+      "names": 404,
+      "aria": 31,
+      "patches": {
+        "applied": 49,
+        "nothingToRewrite": 5,
+        "noRule": 2,
+        "otherStyle": 15
+      },
+      "notApplied": [],
+      "unchanged": [
+        {
+          "patch": 8,
+          "kind": "selector",
+          "names": [
+            "cn-button-group-orientation-horizontal-ui-sdk",
+            "cn-button-group-orientation-vertical-ui-sdk"
+          ],
+          "because": "the style has no rule of this name"
+        },
+        {
+          "patch": 20,
+          "kind": "utility",
+          "names": [
+            "cn-field-title"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 46,
+          "kind": "variant",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 47,
+          "kind": "tokens",
+          "names": [
+            "cn-tabs-trigger-ui-sdk"
+          ],
+          "because": "the style has no rule of this name"
+        },
+        {
+          "patch": 49,
+          "kind": "utility",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 51,
+          "kind": "variant",
+          "names": [
+            "cn-toggle-group-item"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 54,
+          "kind": "variant",
+          "names": [
+            "cn-drawer-popup"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 55,
+          "kind": "utility",
+          "names": [
+            "cn-combobox-chips",
+            "cn-input",
+            "cn-input-group",
+            "cn-input-otp-slot",
+            "cn-native-select",
+            "cn-questionnaire-input",
+            "cn-select-trigger",
+            "cn-sidebar-menu-button",
+            "cn-slider-thumb",
+            "cn-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        }
+      ],
+      "lookNotApplied": [
+        {
+          "patch": 56,
+          "name": "cn-input",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-textarea",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-select-trigger",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-native-select",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-combobox-chips",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-input-group",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-command-input-group",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-questionnaire-input",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 57,
+          "name": "cn-combobox-content",
+          "remove": [
+            "*:data-[slot=input-group]:bg-input/50"
+          ],
+          "add": [
+            "*:data-[slot=input-group]:bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of lyra has no *:data-[slot=input-group]:bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 58,
+          "name": "cn-sidebar-input",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/20"
+          ],
+          "why": "K1: `placeholder:text-muted-foreground` on the `bg-input/50` fill over `bg-sidebar` is 4.29:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. `/25` is still below in 36 palettes. `/20` passes",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of lyra has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 59,
+          "name": "cn-field-label",
+          "remove": [
+            "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40"
+          ],
+          "add": [
+            "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/20"
+          ],
+          "why": "K1: on the hovered choice card `bg-input/40`, `text-destructive` is 4.34:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes, and `text-muted-foreground` is 4.49:1. `/25` is still below in 18 palettes. `/20` passes",
+          "styles": [
+            "maia",
+            "mira",
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia, mira, luma, rhea. The rule of lyra has no has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 60,
+          "name": "cn-questionnaire-choice",
+          "remove": [
+            "hover:bg-input/40"
+          ],
+          "add": [
+            "hover:bg-input/25"
+          ],
+          "why": "K1: the description's `text-muted-foreground` on the hovered choice `bg-input/40` is 4.49:1 at worst in light mode, below 4.5:1 in 36 built-in palettes. `/25` passes",
+          "styles": [
+            "maia",
+            "mira",
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia, mira, luma, rhea. The rule of lyra has no hover:bg-input/40, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 61,
+          "name": "cn-questionnaire-choice",
+          "remove": [],
+          "add": [
+            "data-checked:**:data-[slot=questionnaire-choice-description]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the description's `text-muted-foreground` on the checked tint `bg-primary/10` is 4.00:1 at worst in light mode, below 4.5:1 in 112 built-in palettes, and no lighter tint passes: `/5` leaves 4.44:1. So the description of a checked choice mixes 20% of `--foreground` in, as the texts of a checked choice card of Field do",
+          "styles": [
+            "maia",
+            "mira",
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia, mira, luma, rhea. The rule of lyra has no data-checked:bg-primary/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 62,
+          "name": "cn-questionnaire-choice",
+          "remove": [],
+          "add": [
+            "data-checked:**:data-[slot=questionnaire-choice-description]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the description's `text-muted-foreground` on the checked tint `bg-primary/5` is 4.44:1 at worst in light mode, below 4.5:1 in 15 built-in palettes. So the description of a checked choice mixes 20% of `--foreground` in, as the texts of a checked choice card of Field do",
+          "styles": [
+            "sera"
+          ],
+          "sameTokens": false,
+          "because": "It is for sera. The rule of lyra has no data-checked:bg-primary/5, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 63,
+          "name": "cn-input-group-addon",
+          "remove": [],
+          "add": [
+            "**:data-[slot=kbd]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the Kbd's `text-muted-foreground` on the tint the addon gives it, `bg-muted-foreground/10`, is below 4.5:1 in light mode: 3.90:1 at worst in rhea and luma, 4.07:1 in maia, 4.16:1 in mira, 4.34:1 in sera, in all 126 built-in palettes. In luma, sera and rhea the Kbd's own `in-data-[slot=input-group]:bg-input` is under the same text, 3.39:1 at worst. So a Kbd in an addon mixes 20% of `--foreground` in",
+          "styles": [
+            "maia",
+            "mira",
+            "luma",
+            "sera",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia, mira, luma, sera, rhea. The rule of lyra has no **:data-[slot=kbd]:bg-muted-foreground/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 64,
+          "name": "cn-code-block-actions",
+          "remove": [],
+          "add": [
+            "*:data-[slot=button]:hover:text-foreground"
+          ],
+          "why": "K1: the hover tint of the style takes the place of the hover background of every Button variant in the actions, so each variant's text is drawn on it: `text-primary-foreground` at 1.08:1, the link variant at 3.76:1 in dark mode, the header's `text-muted-foreground` at 4.05:1. A hovered button there takes `text-foreground`, as the ghost variant does",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of lyra has no *:data-[slot=button]:hover:bg-foreground/5 dark:*:data-[slot=button]:hover:bg-foreground/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 65,
+          "name": "cn-button-variant-outline",
+          "remove": [
+            "bg-input/30"
+          ],
+          "add": [
+            "bg-input/10"
+          ],
+          "why": "K1: an outline Button draws the text it inherits on its fill `bg-input/30`: `text-destructive` from Alert and CodeBlock at 4.45:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes, and the addon's `text-muted-foreground` over the fill of an InputGroup at 4.38:1. `/15` leaves 4.49:1. `/10` passes",
+          "styles": [
+            "maia"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia. The rule of lyra has no bg-input/30, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 66,
+          "name": "cn-badge-variant-destructive",
+          "remove": [
+            "[a]:hover:text-destructive/70"
+          ],
+          "add": [
+            "[a]:hover:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: `text-destructive/70` on the page is 3.50:1 at worst in both modes, below 4.5:1 in all 126 built-in palettes, and no opacity below 100 passes. A hovered link Badge mixes 20% of `--foreground` in, which is the text the other styles give the destructive Badge",
+          "styles": [
+            "sera"
+          ],
+          "sameTokens": false,
+          "because": "It is for sera. The rule of lyra has no [a]:hover:text-destructive/70, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 67,
+          "name": "cn-code-block-variant-destructive",
+          "remove": [
+            "text-destructive"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of lyra has no bg-destructive/5 dark:bg-destructive/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 68,
+          "name": "cn-code-block-header",
+          "remove": [
+            "group-data-[variant=destructive]/code-block:text-destructive"
+          ],
+          "add": [
+            "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint. The header and the title set the color again, on the same tint",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of lyra has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in lyra."
+        },
+        {
+          "patch": 68,
+          "name": "cn-code-block-title",
+          "remove": [
+            "group-data-[variant=destructive]/code-block:text-destructive"
+          ],
+          "add": [
+            "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint. The header and the title set the color again, on the same tint",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of lyra has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in lyra."
+        },
+        {
+          "patch": 69,
+          "name": "cn-code-block-line",
+          "remove": [
+            "before:text-muted-foreground",
+            "after:text-muted-foreground"
+          ],
+          "add": [
+            "before:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]",
+            "after:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the style fills its CodeBlock with `bg-muted` and a highlighted or added line with `bg-foreground/5` over it, and the line number and the marker in `text-muted-foreground` are 4.05:1 at worst there in light mode, below 4.5:1 in all 126 built-in palettes. On the destructive tint they are below 4.5:1 in 36. So both mix 20% of `--foreground` in",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of lyra has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in lyra."
+        },
+        {
+          "patch": 70,
+          "name": "cn-code-block-footer",
+          "remove": [],
+          "add": [
+            "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the footer's `text-muted-foreground` on the tint of the style's destructive CodeBlock, `bg-destructive/5`, is below 4.5:1 in 36 built-in palettes in light mode. In a destructive CodeBlock it mixes 20% of `--foreground` in",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of lyra has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in lyra."
+        }
+      ],
+      "noRule": [
+        {
+          "name": "cn-accordion",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-alert-dialog-footer",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-button-group-orientation-horizontal",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-button-group-orientation-horizontal-ui-sdk",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-button-group-orientation-vertical",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-button-group-orientation-vertical-ui-sdk",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-calendar-caption",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-carousel-next",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-carousel-previous",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-code-block-copy-button",
+          "because": "shadcn's style-lyra.css has the rule with no class in it."
+        },
+        {
+          "name": "cn-dialog-footer",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-trace-collapsible-content",
+          "because": "The patches take out every class of the rule shadcn has."
+        }
+      ]
+    },
+    "mira": {
+      "names": 412,
+      "aria": 31,
+      "patches": {
+        "applied": 53,
+        "nothingToRewrite": 6,
+        "noRule": 1,
+        "otherStyle": 11
+      },
+      "notApplied": [],
+      "unchanged": [
+        {
+          "patch": 20,
+          "kind": "utility",
+          "names": [
+            "cn-field-title"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 21,
+          "kind": "variant",
+          "names": [
+            "cn-input",
+            "cn-textarea",
+            "cn-questionnaire-input",
+            "cn-input-group-input",
+            "cn-input-group-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 46,
+          "kind": "variant",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 47,
+          "kind": "tokens",
+          "names": [
+            "cn-tabs-trigger-ui-sdk"
+          ],
+          "because": "the style has no rule of this name"
+        },
+        {
+          "patch": 49,
+          "kind": "utility",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 51,
+          "kind": "variant",
+          "names": [
+            "cn-toggle-group-item"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 54,
+          "kind": "variant",
+          "names": [
+            "cn-drawer-popup"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 55,
+          "kind": "utility",
+          "names": [
+            "cn-combobox-chips",
+            "cn-input",
+            "cn-input-group",
+            "cn-input-otp-slot",
+            "cn-native-select",
+            "cn-questionnaire-input",
+            "cn-select-trigger",
+            "cn-sidebar-menu-button",
+            "cn-slider-thumb",
+            "cn-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        }
+      ],
+      "lookNotApplied": [
+        {
+          "patch": 56,
+          "name": "cn-input",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-textarea",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-select-trigger",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-native-select",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-combobox-chips",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-input-group",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-command-input-group",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-questionnaire-input",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 57,
+          "name": "cn-combobox-content",
+          "remove": [
+            "*:data-[slot=input-group]:bg-input/50"
+          ],
+          "add": [
+            "*:data-[slot=input-group]:bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of mira has no *:data-[slot=input-group]:bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 58,
+          "name": "cn-sidebar-input",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/20"
+          ],
+          "why": "K1: `placeholder:text-muted-foreground` on the `bg-input/50` fill over `bg-sidebar` is 4.29:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. `/25` is still below in 36 palettes. `/20` passes",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of mira has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 62,
+          "name": "cn-questionnaire-choice",
+          "remove": [],
+          "add": [
+            "data-checked:**:data-[slot=questionnaire-choice-description]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the description's `text-muted-foreground` on the checked tint `bg-primary/5` is 4.44:1 at worst in light mode, below 4.5:1 in 15 built-in palettes. So the description of a checked choice mixes 20% of `--foreground` in, as the texts of a checked choice card of Field do",
+          "styles": [
+            "sera"
+          ],
+          "sameTokens": false,
+          "because": "It is for sera. The rule of mira has no data-checked:bg-primary/5, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 64,
+          "name": "cn-code-block-actions",
+          "remove": [],
+          "add": [
+            "*:data-[slot=button]:hover:text-foreground"
+          ],
+          "why": "K1: the hover tint of the style takes the place of the hover background of every Button variant in the actions, so each variant's text is drawn on it: `text-primary-foreground` at 1.08:1, the link variant at 3.76:1 in dark mode, the header's `text-muted-foreground` at 4.05:1. A hovered button there takes `text-foreground`, as the ghost variant does",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of mira has no *:data-[slot=button]:hover:bg-foreground/5 dark:*:data-[slot=button]:hover:bg-foreground/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 65,
+          "name": "cn-button-variant-outline",
+          "remove": [
+            "bg-input/30"
+          ],
+          "add": [
+            "bg-input/10"
+          ],
+          "why": "K1: an outline Button draws the text it inherits on its fill `bg-input/30`: `text-destructive` from Alert and CodeBlock at 4.45:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes, and the addon's `text-muted-foreground` over the fill of an InputGroup at 4.38:1. `/15` leaves 4.49:1. `/10` passes",
+          "styles": [
+            "maia"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia. The rule of mira has no bg-input/30, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 66,
+          "name": "cn-badge-variant-destructive",
+          "remove": [
+            "[a]:hover:text-destructive/70"
+          ],
+          "add": [
+            "[a]:hover:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: `text-destructive/70` on the page is 3.50:1 at worst in both modes, below 4.5:1 in all 126 built-in palettes, and no opacity below 100 passes. A hovered link Badge mixes 20% of `--foreground` in, which is the text the other styles give the destructive Badge",
+          "styles": [
+            "sera"
+          ],
+          "sameTokens": false,
+          "because": "It is for sera. The rule of mira has no [a]:hover:text-destructive/70, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 67,
+          "name": "cn-code-block-variant-destructive",
+          "remove": [
+            "text-destructive"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of mira has no bg-destructive/5 dark:bg-destructive/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 68,
+          "name": "cn-code-block-header",
+          "remove": [
+            "group-data-[variant=destructive]/code-block:text-destructive"
+          ],
+          "add": [
+            "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint. The header and the title set the color again, on the same tint",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of mira has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in mira."
+        },
+        {
+          "patch": 68,
+          "name": "cn-code-block-title",
+          "remove": [
+            "group-data-[variant=destructive]/code-block:text-destructive"
+          ],
+          "add": [
+            "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint. The header and the title set the color again, on the same tint",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of mira has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in mira."
+        },
+        {
+          "patch": 69,
+          "name": "cn-code-block-line",
+          "remove": [
+            "before:text-muted-foreground",
+            "after:text-muted-foreground"
+          ],
+          "add": [
+            "before:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]",
+            "after:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the style fills its CodeBlock with `bg-muted` and a highlighted or added line with `bg-foreground/5` over it, and the line number and the marker in `text-muted-foreground` are 4.05:1 at worst there in light mode, below 4.5:1 in all 126 built-in palettes. On the destructive tint they are below 4.5:1 in 36. So both mix 20% of `--foreground` in",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of mira has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in mira."
+        },
+        {
+          "patch": 70,
+          "name": "cn-code-block-footer",
+          "remove": [],
+          "add": [
+            "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the footer's `text-muted-foreground` on the tint of the style's destructive CodeBlock, `bg-destructive/5`, is below 4.5:1 in 36 built-in palettes in light mode. In a destructive CodeBlock it mixes 20% of `--foreground` in",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of mira has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in mira."
+        }
+      ],
+      "noRule": [
+        {
+          "name": "cn-alert-dialog-footer",
+          "because": "shadcn's style-mira.css has no rule of this name."
+        },
+        {
+          "name": "cn-calendar-caption",
+          "because": "shadcn's style-mira.css has no rule of this name."
+        },
+        {
+          "name": "cn-code-block-copy-button",
+          "because": "shadcn's style-mira.css has the rule with no class in it."
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "because": "shadcn's style-mira.css has no rule of this name."
+        },
+        {
+          "name": "cn-trace-collapsible-content",
+          "because": "The patches take out every class of the rule shadcn has."
+        }
+      ]
+    },
+    "luma": {
+      "names": 412,
+      "aria": 31,
+      "patches": {
+        "applied": 64,
+        "nothingToRewrite": 3,
+        "noRule": 1,
+        "otherStyle": 3
+      },
+      "notApplied": [],
+      "unchanged": [
+        {
+          "patch": 21,
+          "kind": "variant",
+          "names": [
+            "cn-input",
+            "cn-textarea",
+            "cn-questionnaire-input",
+            "cn-input-group-input",
+            "cn-input-group-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 46,
+          "kind": "variant",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 47,
+          "kind": "tokens",
+          "names": [
+            "cn-tabs-trigger-ui-sdk"
+          ],
+          "because": "the style has no rule of this name"
+        },
+        {
+          "patch": 51,
+          "kind": "variant",
+          "names": [
+            "cn-toggle"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 55,
+          "kind": "utility",
+          "names": [
+            "cn-combobox-chips",
+            "cn-input",
+            "cn-input-group",
+            "cn-input-otp-slot",
+            "cn-native-select",
+            "cn-questionnaire-input",
+            "cn-select-trigger",
+            "cn-sidebar-menu-button",
+            "cn-slider-thumb",
+            "cn-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        }
+      ],
+      "lookNotApplied": [
+        {
+          "patch": 62,
+          "name": "cn-questionnaire-choice",
+          "remove": [],
+          "add": [
+            "data-checked:**:data-[slot=questionnaire-choice-description]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the description's `text-muted-foreground` on the checked tint `bg-primary/5` is 4.44:1 at worst in light mode, below 4.5:1 in 15 built-in palettes. So the description of a checked choice mixes 20% of `--foreground` in, as the texts of a checked choice card of Field do",
+          "styles": [
+            "sera"
+          ],
+          "sameTokens": false,
+          "because": "It is for sera. The rule of luma has no data-checked:bg-primary/5, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 65,
+          "name": "cn-button-variant-outline",
+          "remove": [
+            "bg-input/30"
+          ],
+          "add": [
+            "bg-input/10"
+          ],
+          "why": "K1: an outline Button draws the text it inherits on its fill `bg-input/30`: `text-destructive` from Alert and CodeBlock at 4.45:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes, and the addon's `text-muted-foreground` over the fill of an InputGroup at 4.38:1. `/15` leaves 4.49:1. `/10` passes",
+          "styles": [
+            "maia"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia. The rule of luma has no bg-input/30, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 66,
+          "name": "cn-badge-variant-destructive",
+          "remove": [
+            "[a]:hover:text-destructive/70"
+          ],
+          "add": [
+            "[a]:hover:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: `text-destructive/70` on the page is 3.50:1 at worst in both modes, below 4.5:1 in all 126 built-in palettes, and no opacity below 100 passes. A hovered link Badge mixes 20% of `--foreground` in, which is the text the other styles give the destructive Badge",
+          "styles": [
+            "sera"
+          ],
+          "sameTokens": false,
+          "because": "It is for sera. The rule of luma has no [a]:hover:text-destructive/70, so it draws something else and the change does not carry over."
+        }
+      ],
+      "noRule": [
+        {
+          "name": "cn-alert-dialog-footer",
+          "because": "shadcn's style-luma.css has no rule of this name."
+        },
+        {
+          "name": "cn-calendar-caption",
+          "because": "shadcn's style-luma.css has no rule of this name."
+        },
+        {
+          "name": "cn-input-group-button-size-sm",
+          "because": "shadcn's style-luma.css has no rule of this name."
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "because": "shadcn's style-luma.css has no rule of this name."
+        },
+        {
+          "name": "cn-trace-collapsible-content",
+          "because": "The patches take out every class of the rule shadcn has."
+        }
+      ]
+    },
+    "sera": {
+      "names": 407,
+      "aria": 31,
+      "patches": {
+        "applied": 50,
+        "nothingToRewrite": 6,
+        "noRule": 1,
+        "otherStyle": 14
+      },
+      "notApplied": [],
+      "unchanged": [
+        {
+          "patch": 21,
+          "kind": "variant",
+          "names": [
+            "cn-input",
+            "cn-textarea",
+            "cn-questionnaire-input",
+            "cn-input-group-input",
+            "cn-input-group-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 46,
+          "kind": "variant",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 47,
+          "kind": "tokens",
+          "names": [
+            "cn-tabs-trigger-ui-sdk"
+          ],
+          "because": "the style has no rule of this name"
+        },
+        {
+          "patch": 48,
+          "kind": "utility",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 49,
+          "kind": "utility",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 51,
+          "kind": "variant",
+          "names": [
+            "cn-toggle"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 54,
+          "kind": "variant",
+          "names": [
+            "cn-drawer-popup"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 55,
+          "kind": "utility",
+          "names": [
+            "cn-combobox-chips",
+            "cn-input",
+            "cn-input-group",
+            "cn-input-otp-slot",
+            "cn-native-select",
+            "cn-questionnaire-input",
+            "cn-select-trigger",
+            "cn-sidebar-menu-button",
+            "cn-slider-thumb",
+            "cn-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        }
+      ],
+      "lookNotApplied": [
+        {
+          "patch": 3,
+          "name": "cn-badge-variant-destructive",
+          "remove": [
+            "text-destructive"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: plain --destructive on the destructive tint is below 4.5:1 in built-in palettes, so 20% of --foreground is mixed in",
+          "styles": [
+            "vega",
+            "nova",
+            "maia",
+            "lyra",
+            "mira",
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for vega, nova, maia, lyra, mira, luma, rhea. The rule of sera has no bg-destructive/10 dark:bg-destructive/20, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 4,
+          "name": "cn-badge-variant-link",
+          "remove": [
+            "text-primary"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
+          ],
+          "why": "K1: plain --primary on the page is below 4.5:1 in some built-in palettes, so the link variant mixes it with --foreground",
+          "styles": [
+            "vega",
+            "nova",
+            "maia",
+            "lyra",
+            "mira",
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for vega, nova, maia, lyra, mira, luma, rhea. The rule of sera has no text-primary, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-input",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-textarea",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-select-trigger",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-native-select",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-combobox-chips",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-input-group",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-input-otp-slot",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-command-input-group",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 56,
+          "name": "cn-questionnaire-input",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 57,
+          "name": "cn-combobox-content",
+          "remove": [
+            "*:data-[slot=input-group]:bg-input/50"
+          ],
+          "add": [
+            "*:data-[slot=input-group]:bg-input/30"
+          ],
+          "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of sera has no *:data-[slot=input-group]:bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 58,
+          "name": "cn-sidebar-input",
+          "remove": [
+            "bg-input/50"
+          ],
+          "add": [
+            "bg-input/20"
+          ],
+          "why": "K1: `placeholder:text-muted-foreground` on the `bg-input/50` fill over `bg-sidebar` is 4.29:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. `/25` is still below in 36 palettes. `/20` passes",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of sera has no bg-input/50, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 59,
+          "name": "cn-field-label",
+          "remove": [
+            "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40"
+          ],
+          "add": [
+            "has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/20"
+          ],
+          "why": "K1: on the hovered choice card `bg-input/40`, `text-destructive` is 4.34:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes, and `text-muted-foreground` is 4.49:1. `/25` is still below in 18 palettes. `/20` passes",
+          "styles": [
+            "maia",
+            "mira",
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia, mira, luma, rhea. The rule of sera has no has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 60,
+          "name": "cn-questionnaire-choice",
+          "remove": [
+            "hover:bg-input/40"
+          ],
+          "add": [
+            "hover:bg-input/25"
+          ],
+          "why": "K1: the description's `text-muted-foreground` on the hovered choice `bg-input/40` is 4.49:1 at worst in light mode, below 4.5:1 in 36 built-in palettes. `/25` passes",
+          "styles": [
+            "maia",
+            "mira",
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia, mira, luma, rhea. The rule of sera has no hover:bg-input/40, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 61,
+          "name": "cn-questionnaire-choice",
+          "remove": [],
+          "add": [
+            "data-checked:**:data-[slot=questionnaire-choice-description]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the description's `text-muted-foreground` on the checked tint `bg-primary/10` is 4.00:1 at worst in light mode, below 4.5:1 in 112 built-in palettes, and no lighter tint passes: `/5` leaves 4.44:1. So the description of a checked choice mixes 20% of `--foreground` in, as the texts of a checked choice card of Field do",
+          "styles": [
+            "maia",
+            "mira",
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia, mira, luma, rhea. The rule of sera has no data-checked:bg-primary/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 64,
+          "name": "cn-code-block-actions",
+          "remove": [],
+          "add": [
+            "*:data-[slot=button]:hover:text-foreground"
+          ],
+          "why": "K1: the hover tint of the style takes the place of the hover background of every Button variant in the actions, so each variant's text is drawn on it: `text-primary-foreground` at 1.08:1, the link variant at 3.76:1 in dark mode, the header's `text-muted-foreground` at 4.05:1. A hovered button there takes `text-foreground`, as the ghost variant does",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of sera has no *:data-[slot=button]:hover:bg-foreground/5 dark:*:data-[slot=button]:hover:bg-foreground/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 65,
+          "name": "cn-button-variant-outline",
+          "remove": [
+            "bg-input/30"
+          ],
+          "add": [
+            "bg-input/10"
+          ],
+          "why": "K1: an outline Button draws the text it inherits on its fill `bg-input/30`: `text-destructive` from Alert and CodeBlock at 4.45:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes, and the addon's `text-muted-foreground` over the fill of an InputGroup at 4.38:1. `/15` leaves 4.49:1. `/10` passes",
+          "styles": [
+            "maia"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia. The rule of sera has no bg-input/30, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 67,
+          "name": "cn-code-block-variant-destructive",
+          "remove": [
+            "text-destructive"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": false,
+          "because": "It is for luma, rhea. The rule of sera has no bg-destructive/5 dark:bg-destructive/10, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 68,
+          "name": "cn-code-block-header",
+          "remove": [
+            "group-data-[variant=destructive]/code-block:text-destructive"
+          ],
+          "add": [
+            "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint. The header and the title set the color again, on the same tint",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of sera has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in sera."
+        },
+        {
+          "patch": 68,
+          "name": "cn-code-block-title",
+          "remove": [
+            "group-data-[variant=destructive]/code-block:text-destructive"
+          ],
+          "add": [
+            "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint. The header and the title set the color again, on the same tint",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of sera has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in sera."
+        },
+        {
+          "patch": 69,
+          "name": "cn-code-block-line",
+          "remove": [
+            "before:text-muted-foreground",
+            "after:text-muted-foreground"
+          ],
+          "add": [
+            "before:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]",
+            "after:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the style fills its CodeBlock with `bg-muted` and a highlighted or added line with `bg-foreground/5` over it, and the line number and the marker in `text-muted-foreground` are 4.05:1 at worst there in light mode, below 4.5:1 in all 126 built-in palettes. On the destructive tint they are below 4.5:1 in 36. So both mix 20% of `--foreground` in",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of sera has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in sera."
+        },
+        {
+          "patch": 70,
+          "name": "cn-code-block-footer",
+          "remove": [],
+          "add": [
+            "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the footer's `text-muted-foreground` on the tint of the style's destructive CodeBlock, `bg-destructive/5`, is below 4.5:1 in 36 built-in palettes in light mode. In a destructive CodeBlock it mixes 20% of `--foreground` in",
+          "styles": [
+            "luma",
+            "rhea"
+          ],
+          "sameTokens": true,
+          "because": "It is for luma, rhea. The rule of sera has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in sera."
+        }
+      ],
+      "noRule": [
+        {
+          "name": "cn-accordion",
+          "because": "shadcn's style-sera.css has no rule of this name."
+        },
+        {
+          "name": "cn-alert-dialog-footer",
+          "because": "shadcn's style-sera.css has no rule of this name."
+        },
+        {
+          "name": "cn-carousel-next",
+          "because": "shadcn's style-sera.css has no rule of this name."
+        },
+        {
+          "name": "cn-carousel-previous",
+          "because": "shadcn's style-sera.css has no rule of this name."
+        },
+        {
+          "name": "cn-code-block-copy-button",
+          "because": "shadcn's style-sera.css has the rule with no class in it."
+        },
+        {
+          "name": "cn-input-group-addon-align-inline-end",
+          "because": "shadcn's style-sera.css has no rule of this name."
+        },
+        {
+          "name": "cn-input-group-addon-align-inline-start",
+          "because": "shadcn's style-sera.css has no rule of this name."
+        },
+        {
+          "name": "cn-input-group-button-size-sm",
+          "because": "shadcn's style-sera.css has no rule of this name."
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "because": "shadcn's style-sera.css has no rule of this name."
+        },
+        {
+          "name": "cn-trace-collapsible-content",
+          "because": "The patches take out every class of the rule shadcn has."
+        }
+      ]
+    },
+    "rhea": {
+      "names": 412,
+      "aria": 31,
+      "patches": {
+        "applied": 65,
+        "nothingToRewrite": 2,
+        "noRule": 1,
+        "otherStyle": 3
+      },
+      "notApplied": [],
+      "unchanged": [
+        {
+          "patch": 21,
+          "kind": "variant",
+          "names": [
+            "cn-input",
+            "cn-textarea",
+            "cn-questionnaire-input",
+            "cn-input-group-input",
+            "cn-input-group-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 46,
+          "kind": "variant",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 47,
+          "kind": "tokens",
+          "names": [
+            "cn-tabs-trigger-ui-sdk"
+          ],
+          "because": "the style has no rule of this name"
+        },
+        {
+          "patch": 51,
+          "kind": "variant",
+          "names": [
+            "cn-toggle"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        }
+      ],
+      "lookNotApplied": [
+        {
+          "patch": 62,
+          "name": "cn-questionnaire-choice",
+          "remove": [],
+          "add": [
+            "data-checked:**:data-[slot=questionnaire-choice-description]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+          ],
+          "why": "K1: the description's `text-muted-foreground` on the checked tint `bg-primary/5` is 4.44:1 at worst in light mode, below 4.5:1 in 15 built-in palettes. So the description of a checked choice mixes 20% of `--foreground` in, as the texts of a checked choice card of Field do",
+          "styles": [
+            "sera"
+          ],
+          "sameTokens": false,
+          "because": "It is for sera. The rule of rhea has no data-checked:bg-primary/5, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 65,
+          "name": "cn-button-variant-outline",
+          "remove": [
+            "bg-input/30"
+          ],
+          "add": [
+            "bg-input/10"
+          ],
+          "why": "K1: an outline Button draws the text it inherits on its fill `bg-input/30`: `text-destructive` from Alert and CodeBlock at 4.45:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes, and the addon's `text-muted-foreground` over the fill of an InputGroup at 4.38:1. `/15` leaves 4.49:1. `/10` passes",
+          "styles": [
+            "maia"
+          ],
+          "sameTokens": false,
+          "because": "It is for maia. The rule of rhea has no bg-input/30, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 66,
+          "name": "cn-badge-variant-destructive",
+          "remove": [
+            "[a]:hover:text-destructive/70"
+          ],
+          "add": [
+            "[a]:hover:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: `text-destructive/70` on the page is 3.50:1 at worst in both modes, below 4.5:1 in all 126 built-in palettes, and no opacity below 100 passes. A hovered link Badge mixes 20% of `--foreground` in, which is the text the other styles give the destructive Badge",
+          "styles": [
+            "sera"
+          ],
+          "sameTokens": false,
+          "because": "It is for sera. The rule of rhea has no [a]:hover:text-destructive/70, so it draws something else and the change does not carry over."
+        }
+      ],
+      "noRule": [
+        {
+          "name": "cn-alert-dialog-footer",
+          "because": "shadcn's style-rhea.css has no rule of this name."
+        },
+        {
+          "name": "cn-calendar-caption",
+          "because": "shadcn's style-rhea.css has no rule of this name."
+        },
+        {
+          "name": "cn-input-group-button-size-sm",
+          "because": "shadcn's style-rhea.css has no rule of this name."
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "because": "shadcn's style-rhea.css has no rule of this name."
+        },
+        {
+          "name": "cn-trace-collapsible-content",
+          "because": "The patches take out every class of the rule shadcn has."
+        }
+      ]
+    }
+  }
+}

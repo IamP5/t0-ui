@@ -2,23 +2,38 @@ import {
   ACCENTS,
   BASE_COLORS,
   DEFAULT_PRESET,
+  FONTS,
   FONT_DEFINITIONS,
   MIN_TEXT_CONTRAST,
+  MOTION_LEVELS,
   PRESET_AXES,
+  RADII,
+  SHADOWS,
+  STYLE_ORDER,
+  STYLE_PRESETS,
+  TRACKINGS,
   compileTheme,
   contrastRatio,
   decodePreset,
   encodePreset,
   ensureContrast,
+  isInvertedMenu,
+  isTranslucentMenu,
+  menuColorOf,
   parseOklch,
+  radiusAllowed,
+  settlePreset,
   type CompiledTheme,
-  type Font,
+  type MenuAccent,
+  type MenuColor,
   type PresetCodeError,
+  type Style,
   type ThemeMode,
   type ThemeOverrides,
   type ThemePreset,
 } from '@t0/theme';
 import type { PreviewContext } from '@/blocks/preview-context';
+import { SHUFFLE_PRESETS } from './shuffle-presets';
 
 /** Everything the builder holds. The compiled theme, CSS, code and contrast issues derive from it. */
 export interface BuilderState {
@@ -36,11 +51,62 @@ export function setAxis(state: BuilderState, key: AxisKey, value: string): Build
   const axis = PRESET_AXES.find((a) => a.key === key);
   if (!axis || !(axis.values as readonly string[]).includes(value)) return state;
   return {
-    preset: { ...state.preset, [key]: value } as ThemePreset,
+    // A style changes the style alone, but for the radius it cannot draw.
+    preset: settlePreset({ ...state.preset, [key]: value } as ThemePreset),
     // Picking a named accent replaces a custom color.
     primary: key === 'accent' ? null : state.primary,
   };
 }
+
+/** The two things upstream's menu picker asks, which make one menu color between them. */
+export const MENU_CHOICES = { color: ['default', 'inverted'], surface: ['solid', 'translucent'] } as const;
+export type MenuChoice = keyof typeof MENU_CHOICES;
+
+/**
+ * Upstream's components/menu-picker.tsx `setColor` and `setSurface`. A translucent menu has the
+ * subtle accent. A menu made solid again takes the accent the solid menu had last, `solidAccent`,
+ * which the page keeps as upstream's picker keeps `lastSolidMenuAccentRef`.
+ */
+export function setMenuChoice(state: BuilderState, choice: MenuChoice, value: string, solidAccent: MenuAccent): BuilderState {
+  if (!(MENU_CHOICES[choice] as readonly string[]).includes(value)) return state;
+  const { menuColor } = state.preset;
+  const inverted = choice === 'color' ? value === 'inverted' : isInvertedMenu(menuColor);
+  const translucent = choice === 'surface' ? value === 'translucent' : isTranslucentMenu(menuColor);
+  const menuAccent = translucent ? 'subtle' : choice === 'surface' ? solidAccent : state.preset.menuAccent;
+  return { ...state, preset: settlePreset({ ...state.preset, menuColor: menuColorOf(inverted, translucent), menuAccent }) };
+}
+
+/**
+ * What a highlighted item of a picker would set, which the preview draws until the list is left:
+ * an axis and its value, or one half of the menu color with the solid accent a click would use.
+ */
+export type PreviewPick =
+  | { readonly key: AxisKey; readonly value: string }
+  | { readonly choice: MenuChoice; readonly value: string; readonly solidAccent: MenuAccent };
+
+export const samePick = (a: PreviewPick | null, b: PreviewPick | null): boolean =>
+  a === b || (a !== null && b !== null && JSON.stringify(a) === JSON.stringify(b));
+
+/**
+ * The state the preview draws: the committed one with the highlighted item's value over it, as a
+ * click would set it. menu-picker.tsx's previewColor and previewSurface mirror setColor and
+ * setSurface, the accent included, and so does this.
+ */
+export function previewOf(state: BuilderState, pick: PreviewPick | null): BuilderState {
+  if (!pick) return state;
+  return 'choice' in pick ? setMenuChoice(state, pick.choice, pick.value, pick.solidAccent) : setAxis(state, pick.key, pick.value);
+}
+
+/**
+ * Upstream's hooks/use-locks.tsx LockableParam, by the key of t0's row: upstream's `theme` is
+ * t0's `accent`. `iconLibrary` has a lock as upstream's row does, and t0 has one library to keep.
+ */
+export const LOCKABLE = ['style', 'baseColor', 'accent', 'chartColor', 'iconLibrary', 'font', 'fontHeading', 'menuAccent', 'menuColor', 'radius'] as const;
+export type LockKey = (typeof LOCKABLE)[number];
+export const isLockable = (key: string): key is LockKey => (LOCKABLE as readonly string[]).includes(key);
+
+/** Upstream's hooks/use-reset.tsx: the preset of the style that is chosen, which stays chosen. Locks do not hold here, as upstream's do not. */
+export const resetState = (state: BuilderState): BuilderState => ({ preset: STYLE_PRESETS[state.preset.style], primary: null });
 
 const LIGHT_TEXT = 'oklch(0.985 0 0)';
 const DARK_TEXT = 'oklch(0.145 0 0)';
@@ -106,7 +172,7 @@ export function parseUrl(params: UrlParams): ParsedUrl {
   if (params.preset != null) {
     const decoded = decodePreset(params.preset);
     if (!decoded.ok) return decoded;
-    preset = decoded.preset;
+    preset = settlePreset(decoded.preset);
   }
   const primary = params.primary ? parsePrimary(params.primary) : null;
   return { ok: true, state: { preset, primary } };
@@ -124,7 +190,9 @@ export function describeCodeError(code: string, error: PresetCodeError): string 
     case 'empty':
       return 'The preset code is empty.';
     case 'unknown-version':
-      return `“${code}” is not a preset code. Codes start with “a”, not “${error.version}”.`;
+      return `“${code}” is not a preset code. Codes start with “b” or “t”, not “${error.version}”.`;
+    case 'too-short':
+      return `“${code}” is too short to be a preset code.`;
     case 'too-long':
       return `“${code}” is too long to be a preset code (${error.length} characters).`;
     case 'invalid-character':
@@ -134,52 +202,230 @@ export function describeCodeError(code: string, error: PresetCodeError): string 
   }
 }
 
-// Presentation. Every axis gets a control from PRESET_AXES alone; this table only adds labels,
-// swatches and font samples where they help.
+/** `state` with the preset of a shuffle code: shadow, tracking and motion, which upstream has no axis for, are kept. */
+function applyShuffleCode(state: BuilderState, code: string): BuilderState {
+  const decoded = decodePreset(code);
+  if (!decoded.ok) return state;
+  const { shadow, tracking, motion } = state.preset;
+  // The code sets the theme, so a custom primary is dropped, as a named accent drops it.
+  return { preset: settlePreset({ ...decoded.preset, shadow, tracking, motion }), primary: null };
+}
+
+const samePreset = (a: ThemePreset, b: ThemePreset): boolean => encodePreset(a) === encodePreset(b);
+
+/**
+ * Upstream's hooks/use-random.tsx `randomize`: one preset of SHUFFLE_PRESETS at random, but not the
+ * one applied now, unless every one is. Upstream sets only its own axes, so t0's shadow, tracking
+ * and motion stay. Upstream compares codes; t0 compares what a code decodes to, since a shadcn code
+ * that names a value t0 lacks does not come back from t0's encoder as the same code.
+ *
+ * Each locked axis keeps its value over the drawn preset's. As upstream, the preset that is skipped
+ * is the one applied now, compared before the locks: with locks, the result can still equal the
+ * state, as upstream's can. A locked theme keeps a custom primary too, since t0's primary stands in
+ * for the theme. The preset is then settled, so a locked radius a drawn style cannot draw, or a
+ * locked bold accent on a drawn translucent menu, gives way as it does when picked.
+ */
+export function shuffle(state: BuilderState, random: () => number = Math.random, locks: ReadonlySet<LockKey> = new Set()): BuilderState {
+  const available = SHUFFLE_PRESETS.filter((code) => !samePreset(applyShuffleCode(state, code).preset, state.preset));
+  const codes = available.length > 0 ? available : SHUFFLE_PRESETS;
+  const drawn = applyShuffleCode(state, codes[Math.floor(random() * codes.length)]);
+  if (locks.size === 0) return drawn;
+  const preset: Record<string, unknown> = { ...drawn.preset };
+  for (const key of locks) if (key in preset) preset[key] = state.preset[key as keyof ThemePreset];
+  return { preset: settlePreset(preset as unknown as ThemePreset), primary: locks.has('accent') ? state.primary : null };
+}
+
+/** What the preset button shows and copies, and what Open Preset reads back. */
+export const presetCommand = (state: BuilderState): string => `--preset ${toUrl(state).preset}`;
+
+/** Reads `b27GcrRo` or `--preset b27GcrRo`. Keeps a custom primary: a code does not hold one. */
+export function parsePresetInput(input: string, state: BuilderState): BuilderState | null {
+  const code = input.trim().replace(/^--preset\s+/, '');
+  if (!code) return null;
+  const decoded = decodePreset(code);
+  return decoded.ok ? { preset: settlePreset(decoded.preset), primary: state.primary } : null;
+}
+
+// Presentation. Every row of the customizer is one picker: upstream's rows in upstream's order,
+// each with the t0 axis it stands for when there is one, then the axes upstream does not have.
 
 export const humanize = (key: string): string =>
   key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
 
 const valueLabel = (value: string): string =>
-  value === 'base'
-    ? 'Base'
-    : value
-        .split('-')
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(' ');
+  value
+    .split('-')
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
 
-export interface AxisOption {
+export interface PickerOption {
   readonly value: string;
   readonly label: string;
-  readonly swatch?: string;
-  readonly font?: string;
+  /** True for a value the chosen style cannot draw. */
+  readonly disabled?: boolean;
 }
 
-const isFont = (value: string): value is Font => value in FONT_DEFINITIONS;
-
-const primaryOf = (preset: ThemePreset): string => compileTheme(preset).light.primary;
-
-/** Swatches show each value's primary in light mode, against the current base color. */
-function swatchFor(key: AxisKey, value: string, preset: ThemePreset): string | undefined {
-  if (key === 'accent' && (ACCENTS as readonly string[]).includes(value))
-    return primaryOf({ ...preset, accent: value as ThemePreset['accent'] });
-  if (key === 'baseColor' && (BASE_COLORS as readonly string[]).includes(value))
-    return compileTheme({ ...preset, baseColor: value as ThemePreset['baseColor'], accent: 'base' })
-      .light['muted-foreground'];
-  return undefined;
+/** A group of a picker's list. Groups are drawn with a separator between them. */
+export interface PickerGroup {
+  readonly label?: string;
+  readonly options: readonly PickerOption[];
+  /**
+   * Set for a group that is a choice of its own, as the two of upstream's menu picker are: its
+   * name, and the option that is chosen in it. A row of such groups says which group was picked in.
+   */
+  readonly choice?: { readonly name: string; readonly value: string };
 }
 
-export function axisOptions(axis: Axis, preset: ThemePreset): AxisOption[] {
-  return axis.values.map((value) => ({
-    value,
-    label: isFont(value) ? FONT_DEFINITIONS[value].title : valueLabel(value),
-    swatch: swatchFor(axis.key, value, preset),
-    font: isFont(value) ? FONT_DEFINITIONS[value].stack : undefined,
+/**
+ * What a row draws at its end: a color, the letters `Aa`, or an icon the page knows by name. Upstream
+ * gives `Aa` the font of the row as `var(--font-<name>), '<Name> Variable', …`, but the page around
+ * its preview frame defines none of those variables, so the declaration fails and `Aa` is drawn in
+ * the site's font at every preset. So it is here: the row names no font.
+ */
+export type PickerGlyph =
+  | { readonly kind: 'swatch'; readonly color: string }
+  | { readonly kind: 'font' }
+  | { readonly kind: 'icon'; readonly name: PickerIcon; /** accent-picker.tsx fills its mark: faintly, and in full for the bold accent. */ readonly fill?: 'faint' | 'full' };
+
+export type PickerIcon = `style-${Style}` | 'icons' | 'radius' | 'menu' | 'menu-accent' | 'shadow' | 'tracking' | 'motion';
+
+export interface PickerRow {
+  /** The axis the row sets, or a name of upstream's for a row with one value. */
+  readonly key: AxisKey | 'iconLibrary';
+  /** False for a row that only shows upstream's value: t0 has no such option. */
+  readonly axis: boolean;
+  readonly label: string;
+  readonly value: string;
+  readonly valueLabel: string;
+  readonly groups: readonly PickerGroup[];
+  readonly glyph: PickerGlyph;
+  /** True for a row the chosen style leaves one value: its list does not open. */
+  readonly disabled?: boolean;
+  /** A separator is drawn before the row, as upstream groups its pickers. */
+  readonly separated: boolean;
+}
+
+const dark = (preset: ThemePreset) => compileTheme(preset).dark;
+
+const FONT_TYPES = ['sans', 'serif', 'mono'] as const;
+
+const fontGroups = (): PickerGroup[] =>
+  FONT_TYPES.map((type) => ({
+    label: valueLabel(type),
+    options: FONTS.filter((font) => FONT_DEFINITIONS[font].type === type).map((font) => ({
+      value: font,
+      label: FONT_DEFINITIONS[font].title,
+    })),
   }));
-}
 
-/** Axes with this many values or fewer render as a segmented control, the rest as a select. */
-export const SEGMENTED_MAX = 4;
+const plain = (values: readonly string[]): PickerOption[] => values.map((value) => ({ value, label: valueLabel(value) }));
+
+/** A row upstream draws that t0 has no option for: the one value t0 is. */
+const fixed = (key: PickerRow['key'], label: string, title: string, glyph: PickerGlyph, separated = false): PickerRow => ({
+  key,
+  axis: false,
+  label,
+  value: key,
+  valueLabel: title,
+  groups: [{ options: [{ value: key, label: title }] }],
+  glyph,
+  separated,
+});
+
+/** menu-picker.tsx's MENU_OPTIONS. */
+const MENU_LABELS: Readonly<Record<MenuColor, string>> = {
+  default: 'Default / Solid',
+  'default-translucent': 'Default / Translucent',
+  inverted: 'Inverted / Solid',
+  'inverted-translucent': 'Inverted / Translucent',
+};
+
+/**
+ * Upstream's rows in upstream's order with upstream's labels, then Shadow, Tracking and Motion.
+ * `darkPage` is whether the page is drawn dark: menu-picker.tsx disables Inverted there, where
+ * every menu is dark already.
+ */
+export function pickerRows({ preset }: BuilderState, darkPage = false): PickerRow[] {
+  const baseTitle = valueLabel(preset.baseColor);
+  // Upstream's swatches show the dark theme: the panel is dark in both schemes.
+  const baseSwatch = dark({ ...preset, accent: 'base' })['muted-foreground'];
+  const bodyFont = FONT_DEFINITIONS[preset.font];
+  const axis = (key: AxisKey, label: string, groups: PickerGroup[], glyph: PickerGlyph, separated = false): PickerRow => {
+    const value = preset[key] as string;
+    const option = groups.flatMap((group) => group.options).find((o) => o.value === value);
+    return { key, axis: true, label, value, valueLabel: option?.label ?? valueLabel(value), groups, glyph, separated };
+  };
+  const icon = (name: PickerIcon): PickerGlyph => ({ kind: 'icon', name });
+  // radius-picker.tsx: a style with square corners only has the picker disabled, and rhea has no large radius.
+  const radius = (value: ThemePreset['radius']): PickerOption => ({ value, label: valueLabel(value), disabled: !radiusAllowed(preset.style, value) });
+  return [
+    axis('style', 'Style', [{ options: plain(STYLE_ORDER) }], icon(`style-${preset.style}`)),
+    axis('baseColor', 'Base Color', [{ options: plain(BASE_COLORS) }], { kind: 'swatch', color: baseSwatch }, true),
+    // Upstream's first theme is the base color itself, which is t0's accent `base`.
+    axis(
+      'accent',
+      'Theme',
+      [{ options: [{ value: 'base', label: baseTitle }] }, { options: plain(ACCENTS.filter((accent) => accent !== 'base')) }],
+      { kind: 'swatch', color: preset.accent === 'base' ? baseSwatch : dark(preset).primary },
+    ),
+    // chart-color-picker.tsx: the same list as the theme's, and the same swatch.
+    axis(
+      'chartColor',
+      'Chart Color',
+      [{ options: [{ value: 'base', label: baseTitle }] }, { options: plain(ACCENTS.filter((accent) => accent !== 'base')) }],
+      { kind: 'swatch', color: preset.chartColor === 'base' ? baseSwatch : dark({ ...preset, accent: preset.chartColor }).primary },
+    ),
+    // Upstream names the body font for a heading that inherits it.
+    axis('fontHeading', 'Heading', [{ options: [{ value: 'inherit', label: bodyFont.title }] }, ...fontGroups()], { kind: 'font' }, true),
+    axis('font', 'Font', fontGroups(), { kind: 'font' }),
+    fixed('iconLibrary', 'Icon Library', 'Lucide', icon('icons'), true),
+    {
+      ...axis('radius', 'Radius', [{ options: [radius('default')] }, { options: RADII.filter((value) => value !== 'default').map(radius) }], icon('radius')),
+      disabled: RADII.every((value) => value === preset.radius || !radiusAllowed(preset.style, value)),
+    },
+    {
+      key: 'menuColor',
+      axis: true,
+      label: 'Menu',
+      value: preset.menuColor,
+      valueLabel: MENU_LABELS[preset.menuColor],
+      groups: [
+        {
+          label: 'Color',
+          choice: { name: 'color', value: isInvertedMenu(preset.menuColor) ? 'inverted' : 'default' },
+          options: [
+            { value: 'default', label: 'Default' },
+            { value: 'inverted', label: 'Inverted', disabled: darkPage },
+          ],
+        },
+        {
+          label: 'Appearance',
+          choice: { name: 'surface', value: isTranslucentMenu(preset.menuColor) ? 'translucent' : 'solid' },
+          options: plain(MENU_CHOICES.surface),
+        },
+      ],
+      glyph: icon('menu'),
+      separated: true,
+    },
+    // accent-picker.tsx: a translucent menu has the subtle accent only.
+    axis(
+      'menuAccent',
+      'Menu Accent',
+      [
+        {
+          options: [
+            { value: 'subtle', label: 'Subtle' },
+            { value: 'bold', label: 'Bold', disabled: isTranslucentMenu(preset.menuColor) },
+          ],
+        },
+      ],
+      { kind: 'icon', name: 'menu-accent', fill: preset.menuAccent === 'bold' ? 'full' : 'faint' },
+    ),
+    axis('shadow', 'Shadow', [{ options: plain(SHADOWS) }], icon('shadow'), true),
+    axis('tracking', 'Tracking', [{ options: plain(TRACKINGS) }], icon('tracking')),
+    axis('motion', 'Motion', [{ options: plain(MOTION_LEVELS) }], icon('motion')),
+  ];
+}
 
 /** The registry's theme items: the default, then one axis changed from it. See scripts/registry-manifest.ts. */
 const THEME_ITEM_PREFIX: Partial<Record<keyof ThemePreset, string>> = {
@@ -188,11 +434,15 @@ const THEME_ITEM_PREFIX: Partial<Record<keyof ThemePreset, string>> = {
   motion: 'theme-motion-',
 };
 
-/** The registry's theme item for a state it publishes, else null. */
+/**
+ * The registry's theme item for a state it publishes, else null. A theme item holds tokens, which
+ * no style changes, so the style is not asked: the item of a state is the item of the same state
+ * in another style.
+ */
 export function themeItemName(state: BuilderState): string | null {
   if (state.primary) return null;
   const changed = (Object.keys(DEFAULT_PRESET) as (keyof ThemePreset)[]).filter(
-    (key) => state.preset[key] !== DEFAULT_PRESET[key],
+    (key) => key !== 'style' && state.preset[key] !== DEFAULT_PRESET[key],
   );
   if (changed.length > 1) return null;
   const [key] = changed;
@@ -218,10 +468,10 @@ export function v0Url(state: BuilderState, origin: string): string | null {
   return url && `https://v0.dev/chat/api/open?${new URLSearchParams({ url, title: 't0-ui theme' })}`;
 }
 
-/** What a previewed block reads from the builder. The registry draws one style, Nova. */
+/** What a previewed block reads from the builder. */
 export function previewContext({ preset }: BuilderState): PreviewContext {
   return {
-    styleTitle: 'Nova',
+    styleTitle: valueLabel(preset.style),
     font: FONT_DEFINITIONS[preset.font].title,
     fontHeading: preset.fontHeading === 'inherit' ? null : FONT_DEFINITIONS[preset.fontHeading].title,
     rounded: preset.radius !== 'none',

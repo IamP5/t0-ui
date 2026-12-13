@@ -118,7 +118,7 @@ export class CalendarDropdown {
 
   protected readonly classes = computed(() =>
     override(
-      'relative rounded-(--cell-radius) border border-input has-focus:border-ring has-focus:ring-3 has-focus:ring-ring/50',
+      'cn-calendar-dropdown-root relative rounded-(--cell-radius)',
       this.userClass(),
     ),
   );
@@ -126,7 +126,7 @@ export class CalendarDropdown {
   protected readonly selectClasses = 'absolute inset-0 bg-popover opacity-0';
 
   protected readonly labelClasses =
-    'flex h-6 items-center gap-1 rounded-(--cell-radius) pe-1 ps-1.5 text-sm font-medium select-none [&>svg]:size-3.5 [&>svg]:text-muted-foreground';
+    'cn-calendar-caption-label flex items-center gap-1 rounded-(--cell-radius) text-sm font-medium select-none [&>svg]:size-3.5 [&>svg]:text-muted-foreground';
 
   protected chosen(select: CalendarSelectState): string | number {
     return select.options.find((option) => option.value === select.value)?.label ?? select.value;
@@ -210,9 +210,9 @@ export class CalendarGrid {
   protected readonly dropdownsClasses =
     'flex h-(--cell-size) w-full items-center justify-center gap-1.5 text-sm font-medium';
   protected readonly headingClasses = computed(() =>
-    cn('text-sm font-medium select-none', this.months() > 1 && 'sr-only'),
+    cn('cn-calendar-caption text-sm font-medium select-none', this.months() > 1 && 'sr-only'),
   );
-  protected readonly labelClasses = 'text-sm font-medium select-none';
+  protected readonly labelClasses = 'cn-calendar-caption text-sm font-medium select-none';
   protected readonly weekdaysClasses = '[&>tr]:flex';
   protected readonly weekdayClasses =
     'flex-1 rounded-(--cell-radius) text-[0.8rem] font-normal text-muted-foreground select-none';
@@ -342,7 +342,7 @@ export class Calendar {
   protected readonly hostClasses = 'contents!';
   protected readonly classes = computed(() =>
     override(
-      'group/calendar w-fit bg-background p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent',
+      'cn-calendar group/calendar w-fit bg-background in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent',
       this.userClass(),
     ),
   );

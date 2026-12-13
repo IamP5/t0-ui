@@ -16,19 +16,6 @@
   ],
   "classDifferences": [
     {
-      "part": "DialogOverlay",
-      "shadcn": [
-        "motion-fade",
-        "motion-presence"
-      ],
-      "t0": [
-        "motion-effects",
-        "data-starting-style:opacity-0",
-        "data-ending-style:opacity-0"
-      ],
-      "reason": "The motion foundation fades the backdrop with a transition between the states ui-sdk sets. tw-animate-css is not installed."
-    },
-    {
       "part": [
         "DialogOverlay",
         "DialogContent"

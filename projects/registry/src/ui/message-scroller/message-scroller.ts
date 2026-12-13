@@ -554,7 +554,7 @@ export class MessageScrollerContent {
 
   readonly state = usePart(inject(MessageScrollerProvider).handle, 'content').state;
 
-  protected readonly classes = computed(() => override('flex h-max min-h-full grow flex-col gap-6', this.userClass()));
+  protected readonly classes = computed(() => override('cn-message-scroller-content flex h-max min-h-full grow flex-col', this.userClass()));
 }
 
 @Directive({

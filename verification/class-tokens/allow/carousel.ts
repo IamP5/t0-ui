@@ -1,13 +1,14 @@
 import type { Mutation } from '../model';
+import { UI_DIR } from '../../ui-dir';
 
-const FILE = 'projects/registry/src/ui/carousel/carousel.ts';
+const FILE = `${UI_DIR}/carousel/carousel.ts`;
 
 export const mutations: readonly Mutation[] = [
   {
     name: 'the row of slides pulls back by a margin the scale does not have',
     file: FILE,
-    find: "'flex group-data-[orientation=horizontal]/carousel:-ms-4",
-    replace: "'flex group-data-[orientation=horizontal]/carousel:-ms-gap",
+    find: "'horizontal-start': '-me-4'",
+    replace: "'horizontal-start': '-me-gap'",
   },
   {
     name: 'a CarouselItem names a flex basis that compiles to nothing',

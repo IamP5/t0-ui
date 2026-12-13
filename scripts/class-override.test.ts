@@ -14,12 +14,15 @@ import { line, matchesHost, selectorOf, settle, specificity, type Conflict } fro
 import { builtLists, orderLine, review } from '../verification/class-override/order';
 import { extract, type Read } from '../verification/class-tokens/extract';
 import { docsSheet, type Sheet } from '../verification/class-tokens/stylesheet';
-import { CONSUMERS, disk, originOracle, KINDS, MERGE, search, searchOrder } from './class-override';
+import { CONSUMERS, disk, originOracle, KINDS, MERGE, search, searchOrder, settled } from './class-override';
 import { rewrite } from './codemod-override';
 import type { ShadcnPart } from './gen-shadcn-classes';
+import { UI_DIR } from '../verification/ui-dir';
+import { STYLES, treeUiDir } from './styles';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const UI = 'projects/registry/src/ui';
+// The components as an app gets them, with each `cn-*` name written out: a conflict is between utilities.
+const UI = UI_DIR;
 const USAGE = 'projects/registry/src/blocks/preview/cards/usage-card.ts';
 
 let sheet: Sheet;
@@ -41,19 +44,17 @@ const kinds = (conflicts: readonly Conflict[], file: string, token: string) =>
   conflicts.filter((conflict) => conflict.file === file && conflict.token === token).flatMap((conflict) => conflict.beaten.map((entry) => `${entry.kind} ${entry.token}`));
 
 describe('the repo', () => {
-  it('has no class of a consumer that loses to a class of the part', () => {
-    const found = search(sheet, disk, MERGE, origin);
-    const { open, stale } = settle(found.conflicts, ACCEPTED);
+  // A conflict is between utilities, and each style writes its own for a `cn-*` name.
+  it.each([...STYLES])('has no class of a consumer that loses to a class of the part as %s writes it, and drops a token React keeps only where its state does not occur', (style) => {
+    const { found, open, stale, react } = settled(style, sheet);
     expect(open.map(line)).toEqual([]);
     expect(stale, 'each row of accepted.ts accepts a conflict that is there').toEqual([]);
+    expect(react.open.map(line)).toEqual([]);
+    expect(react.stale, 'each row of OVER_REACT accepts a difference that is there').toEqual([]);
     expect(found.uses).toBeGreaterThan(500);
     expect(found.compared).toBeGreaterThan(1000);
-  }, 120_000);
-
-  it('drops a token React keeps only where the state of the token does not occur', () => {
-    const { open, stale } = settle(search(sheet, disk, MERGE, origin).overReact, OVER_REACT, KINDS);
-    expect(open.map(line)).toEqual([]);
-    expect(stale, 'each row of OVER_REACT accepts a difference that is there').toEqual([]);
+    // The oracle of the style says where a token is from. Without it every hit would be a conflict.
+    expect(found.asReact.length + found.overRule.length).toBeGreaterThan(50);
   }, 120_000);
 
   it('has no part whose own classes resolve to another token than shadcn`s built class list', () => {
@@ -77,12 +78,12 @@ describe('the repo', () => {
 
 describe('a planted break', () => {
   it('a part that merges with cn(): the variant of its own class beats the consumer`s', () => {
-    const read = planted(`${UI}/item/item.ts`, (text) => text.replace(/override\(\s*('group\/item-group[^']*'),/, 'cn($1,'));
+    const read = planted(`${UI}/item/item.ts`, (text) => text.replace(/override\(\s*('[^']*group\/item-group[^']*'),/, 'cn($1,'));
     expect(kinds(open(read), USAGE, 'gap-0')).toEqual(['nested has-data-[size=sm]:gap-2.5', 'nested has-data-[size=xs]:gap-2']);
   }, 120_000);
 
   it('a part that merges with cn(): a font size of the consumer drops the line height of the part', () => {
-    const read = planted(`${UI}/card/card.ts`, (text) => text.replace(/override\(\s*('font-heading text-base leading-snug[^']*'),/, 'cn($1,'));
+    const read = planted(`${UI}/card/card.ts`, (text) => text.replace(/override\(\s*('text-base leading-snug[^']*font-heading'),/, 'cn($1,'));
     expect(kinds(open(read), 'projects/registry/src/blocks/preview-02/cards/claimable-balance.ts', 'text-5xl')).toEqual(['dropped leading-snug', 'nested group-data-[size=sm]/card:text-sm']);
   }, 120_000);
 
@@ -120,30 +121,45 @@ describe('a planted break', () => {
   }, 120_000);
 
   const FIELD = `${UI}/field/field.ts`;
+  /** The line height in FieldLabel's own class list, as the nova tree has it. Label's list, with `leading-none`, is the argument before it. */
+  const LABEL_END = 'dark:has-data-checked:bg-primary/10 gap-2 leading-snug';
   const order = (read: Read) => searchOrder(read).map((entry) => `${entry.local} ${entry.how} ${entry.loser} ${entry.winner}`);
 
   // shadcn's FieldLabel passes `leading-snug` to its Label, whose rule has `leading-none`. The style writes Label's rule later, and the merge ends with FieldLabel's.
   it('a part that writes the token that tailwind-merge takes out of shadcn`s built class list', () => {
-    const alone = planted(FIELD, (text) => text.replace('text-sm leading-snug font-medium select-none', 'text-sm leading-none font-medium select-none'));
+    const alone = planted(FIELD, (text) => text.replace(LABEL_END, LABEL_END.replace('leading-snug', 'leading-none')));
     expect(order(alone)).toEqual(['FieldLabel alone leading-none leading-snug']);
-    const after = planted(FIELD, (text) => text.replace('text-sm leading-snug font-medium select-none', 'text-sm leading-snug leading-none font-medium select-none'));
+    const after = planted(FIELD, (text) => text.replace(LABEL_END, LABEL_END.replace('leading-snug', 'leading-snug leading-none')));
     expect(order(after)).toEqual(['FieldLabel after leading-none leading-snug', 'FieldLabel dropped leading-snug leading-none']);
   }, 120_000);
 
   // The `cn-field-title` rule writes `leading-snug text-sm`, so the built FieldTitle has no leading class.
   it('a part that keeps a line height that a font size takes out of shadcn`s built class list', () => {
-    const read = planted(FIELD, (text) => text.replace("'flex w-fit items-center gap-2 text-sm font-medium", "'flex w-fit items-center gap-2 text-sm leading-snug font-medium"));
+    const read = planted(FIELD, (text) => text.replace("'gap-2 text-sm font-medium group-data-disabled/field:opacity-50 flex w-fit items-center'", "'gap-2 text-sm leading-snug font-medium group-data-disabled/field:opacity-50 flex w-fit items-center'"));
     expect(order(read)).toEqual(['FieldTitle after leading-snug text-sm']);
   }, 120_000);
 
   it('a part whose own order takes out a token that shadcn`s built class list keeps', () => {
-    const read = planted(FIELD, (text) => text.replace('flex-col gap-0.5 leading-snug', 'flex-col gap-0.5 leading-snug text-sm'));
+    const read = planted(FIELD, (text) => text.replace("flex-1 flex-col leading-snug'", "flex-1 flex-col leading-snug text-sm'"));
     expect(order(read)).toEqual(['FieldContent dropped leading-snug text-sm']);
   }, 120_000);
 });
 
 // A merge call holds every value of every axis of a cva function, and an element takes one of
 // each. `dark:hover:bg-destructive/25` is a token of the destructive button that only t0 writes.
+describe('a planted break in the tree of another style', () => {
+  // rhea writes the height of `cn-command-input-group` as `h-8!`. Without the `!`, override()
+  // drops the InputGroup's `has-[>textarea]:h-auto`, which React keeps: maia, lyra and luma write
+  // it so, and accepted.ts says why that is no defect in their trees.
+  const COMMAND = `${treeUiDir('rhea')}/command/command.ts`;
+
+  it('a rule of the style that loses its `!` is found in that style, and in no other', () => {
+    const read = planted(COMMAND, (text) => text.replace(' h-8!', ' h-8'));
+    expect(settled('rhea', sheet, read).react.open.map((conflict) => `${conflict.part} ${conflict.token} ${conflict.beaten.map((entry) => entry.token).join(' ')}`)).toEqual(['InputGroup h-8 has-[>textarea]:h-auto']);
+    expect(settled('nova', sheet, read).react.open).toEqual([]);
+  }, 120_000);
+});
+
 describe('a token of a variant value', () => {
   const DEMO = 'projects/docs/src/app/examples/button-group/input-group-demo.ts';
   const ADD = '<button t0Button variant="outline" size="icon" aria-label="Add">';

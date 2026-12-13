@@ -33,12 +33,12 @@ export class Tabs {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('group/tabs flex gap-2 data-[orientation=horizontal]:flex-col', this.userClass()),
+    override('cn-tabs group/tabs flex data-[orientation=horizontal]:flex-col', this.userClass()),
   );
 }
 
 export const tabsListVariants = cva(
-  'group/tabs-list relative isolate inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:h-8 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none',
+  'cn-tabs-list group/tabs-list relative isolate inline-flex w-fit items-center justify-center text-muted-foreground group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col',
   {
     variants: {
       variant: {
@@ -58,7 +58,7 @@ const tabsIndicatorVariants = cva(
     variants: {
       variant: {
         default:
-          'rounded-md bg-background shadow-sm dark:border dark:border-input dark:bg-input/30',
+          'bg-background dark:border dark:border-input dark:bg-input/30',
         line: 'bg-foreground data-[orientation=horizontal]:[--motion-indicator-left:calc(var(--active-tab-left)+1px)] data-[orientation=horizontal]:[--motion-indicator-top:calc(var(--active-tab-top)+var(--active-tab-height)+2px)] data-[orientation=horizontal]:[--motion-indicator-width:calc(var(--active-tab-width)-2px)] data-[orientation=horizontal]:[--motion-indicator-height:2px] data-[orientation=vertical]:[--motion-indicator-left:calc(var(--active-tab-left)+var(--active-tab-width)+1px)] data-[orientation=vertical]:[--motion-indicator-top:calc(var(--active-tab-top)+1px)] data-[orientation=vertical]:[--motion-indicator-width:2px] data-[orientation=vertical]:[--motion-indicator-height:calc(var(--active-tab-height)-2px)]',
       },
     },
@@ -96,8 +96,8 @@ export class TabsTab {
   protected readonly classes = computed(() =>
     override(
       cn(
-        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1 data-disabled:pointer-events-none data-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        'group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent group-data-[variant=line]/tabs-list:data-[selected]:shadow-none dark:group-data-[variant=line]/tabs-list:data-[selected]:border-transparent dark:group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent',
+        'cn-tabs-trigger relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring data-disabled:pointer-events-none data-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0',
+        'cn-tabs-trigger-ui-sdk group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent dark:group-data-[variant=line]/tabs-list:data-[selected]:border-transparent dark:group-data-[variant=line]/tabs-list:data-[selected]:bg-transparent',
         'data-[selected]:text-foreground dark:data-[selected]:text-foreground',
       ),
       this.userClass(),
@@ -116,6 +116,6 @@ export class TabsPanel {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('flex-1 text-sm outline-none', this.userClass()),
+    override('cn-tabs-content flex-1 outline-none', this.userClass()),
   );
 }

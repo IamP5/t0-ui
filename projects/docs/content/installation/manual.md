@@ -184,8 +184,8 @@ Copy `motion.css` and `typeset.css` from `projects/registry/src/styles/` in the 
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-heading: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
   --shadow-2xs: 0px 1px 3px 0px oklch(0 0 0 / 0.05);
   --shadow-xs: 0px 1px 3px 0px oklch(0 0 0 / 0.05);
@@ -245,7 +245,7 @@ Create a `components.json` file in the root of your project. The `@t0` entry poi
 ```json title="components.json" showLineNumbers
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "t0",
+  "style": "ui-sdk-rhea",
   "rsc": false,
   "tsx": true,
   "tailwind": {
@@ -262,7 +262,7 @@ Create a `components.json` file in the root of your project. The `@t0` entry poi
     "utils": "@/app/lib/utils"
   },
   "registries": {
-    "@t0": "<registry-url>/r/{name}.json"
+    "@t0": "<registry-url>/r/styles/{style}/{name}.json"
   }
 }
 ```

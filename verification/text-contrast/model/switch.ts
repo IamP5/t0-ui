@@ -13,8 +13,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the thumb names a background that is not a theme token',
     file: FILE,
-    find: 'block rounded-full bg-background ',
-    replace: 'block rounded-full bg-surface ',
+    find: 'bg-background',
+    replace: 'bg-surface',
     expect: 'OUT OF STEP',
   },
 ];

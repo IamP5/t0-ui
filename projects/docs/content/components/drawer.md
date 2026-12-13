@@ -6,7 +6,7 @@ links:
   api: https://ui-sdk.dev/docs/components/drawer#api-reference
 ---
 
-::preview name="drawer"
+::preview name="drawer" style="rhea"
 
 :::callout
 The drawer component uses [ui-sdk](https://ui-sdk.dev/docs/components/drawer) instead of Vaul or Base UI. If you are moving a drawer from shadcn/ui, see the [migration guide](#migrating-from-react).
@@ -166,7 +166,7 @@ Use the `side` input on `t0Drawer` to set the side of the drawer.
 
 Available options are `bottom`, `top`, `left` and `right`, and `start` and `end`, which follow the text direction. `bottom` is the default.
 
-::preview name="drawer-sides"
+::preview name="drawer-sides" style="rhea"
 
 ## Swipe Handle
 
@@ -174,19 +174,19 @@ Use `showSwipeHandle` on `t0Drawer` to render a swipe handle.
 
 The handle is a button named "Resize". A press moves the drawer to its next snap point, so it does something only when `snapPoints` lists more than one. To name it yourself, write `<button t0DrawerHandle aria-label="…">` inside the content and leave `showSwipeHandle` off.
 
-::preview name="drawer-swipe-handle"
+::preview name="drawer-swipe-handle" style="rhea"
 
 ## Nested
 
 Open drawers from inside another drawer. Parent drawers stay mounted and stack behind the frontmost drawer. Escape and outside presses close the frontmost one, and closing a parent closes the drawers above it.
 
-::preview name="drawer-nested"
+::preview name="drawer-nested" style="rhea"
 
 ## Non Modal
 
 Set `[modal]="false"` to allow interaction with the rest of the page while the drawer is open. A non-modal drawer does not close on outside presses unless you set `closeOnOutsidePress`. Leave out `t0DrawerBackdrop`. Use `modal="trap-focus"` to keep focus inside the drawer while leaving scroll and pointer interaction unrestricted.
 
-::preview name="drawer-non-modal"
+::preview name="drawer-non-modal" style="rhea"
 
 ## Snap Points
 
@@ -194,13 +194,13 @@ Use `snapPoints` to snap a drawer to preset sizes. Numbers between `0` and `1` r
 
 Track the active snap point with `[(snapPoint)]`, or with `(snapPointChange)`. At the largest snap point, the drawer gets a `data-expanded` attribute you can style with the `data-expanded:` variant.
 
-::preview name="drawer-snap-points"
+::preview name="drawer-snap-points" style="rhea"
 
 ## Responsive
 
 You can combine the `Dialog` and `Drawer` components to create a responsive dialog. This renders a `Dialog` component on desktop and a `Drawer` on mobile.
 
-::preview name="drawer-dialog"
+::preview name="drawer-dialog" style="rhea"
 
 ## Migrating from React
 
