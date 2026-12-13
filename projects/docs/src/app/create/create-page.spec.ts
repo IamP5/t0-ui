@@ -70,6 +70,12 @@ const surface = () => document.querySelector('[data-slot="theme-preview"]') as H
 const previewVar = (name: string) => surface().style.getPropertyValue(name);
 const DEFAULT_CODE = encodePreset(DEFAULT_PRESET);
 /** The styles whose stylesheet the page has put in the document. */
+/** The dialog that asks to reset. Its title is read: jsdom computes no accessible name for it. */
+async function resetDialog(): Promise<HTMLElement> {
+  const dialog = await screen.findByRole('alertdialog', { hidden: true });
+  expect(within(dialog).getByRole('heading', { hidden: true }).textContent?.trim()).toBe('Reset to defaults?');
+  return dialog;
+}
 const styleSheets = () => [...document.querySelectorAll<HTMLStyleElement>('style[data-preview-style]')].map((sheet) => sheet.dataset['previewStyle']);
 
 // The docs test target runs the files of one worker in one document and does not load the
@@ -122,11 +128,18 @@ describe('/create', () => {
     expect(row('Radius').hasAttribute('disabled') || row('Radius').getAttribute('aria-disabled') === 'true').toBe(true);
   });
 
-  it("resets to the preset of the chosen style, which for rhea is the default", async () => {
+  it("resets to the preset of the chosen style, which for rhea is the default, once it is confirmed", async () => {
     const reset = async (changed: typeof DEFAULT_PRESET) => {
       const harness = await open(`/create?preset=${encodePreset(changed)}`);
       await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
-      await userEvent.click(await screen.findByRole('menuitem', { name: 'Reset', hidden: true }));
+      const item = await screen.findByRole('menuitem', { name: /^Reset/, hidden: true });
+      expect(item.textContent).toContain('⇧R');
+      await userEvent.click(item);
+      await harness.fixture.whenStable();
+      // reset-button.tsx asks first, and changes nothing until it is answered.
+      const dialog = await resetDialog();
+      expect(code()).toBe(encodePreset(changed));
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Reset', hidden: true }));
       await harness.fixture.whenStable();
       const shown = code();
       TestBed.resetTestingModule();
@@ -135,6 +148,37 @@ describe('/create', () => {
     expect(await reset({ ...DEFAULT_PRESET, shadow: 'hard', accent: 'blue' })).toBe(DEFAULT_CODE);
     // use-reset.tsx keeps the style and takes the rest from that style's preset.
     expect(await reset({ ...DEFAULT_PRESET, style: 'sera', radius: 'none', shadow: 'hard', accent: 'blue' })).toBe(encodePreset(STYLE_PRESETS.sera));
+  });
+
+  it('keeps the preset when the reset is cancelled', async () => {
+    const changed = encodePreset({ ...DEFAULT_PRESET, accent: 'blue' });
+    const harness = await open(`/create?preset=${changed}`);
+    await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /^Reset/, hidden: true }));
+    const dialog = await resetDialog();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel', hidden: true }));
+    await harness.fixture.whenStable();
+    expect(code()).toBe(changed);
+  });
+
+  it('asks to reset on Shift+R and resets on a second Shift+R, but not from a field', async () => {
+    const changed = encodePreset({ ...DEFAULT_PRESET, accent: 'blue' });
+    const harness = await open(`/create?preset=${changed}`);
+    const field = document.createElement('input');
+    document.body.append(field);
+    fireEvent.keyDown(field, { key: 'R', shiftKey: true });
+    await harness.fixture.whenStable();
+    expect(screen.queryByRole('alertdialog', { hidden: true })).toBeNull();
+    field.remove();
+
+    fireEvent.keyDown(document.body, { key: 'R', shiftKey: true });
+    await harness.fixture.whenStable();
+    await resetDialog();
+    expect(code()).toBe(changed);
+
+    fireEvent.keyDown(document.body, { key: 'R', shiftKey: true });
+    await harness.fixture.whenStable();
+    expect(code()).toBe(DEFAULT_CODE);
   });
 
   it("draws upstream's rows in upstream's order, then the options upstream does not have", async () => {

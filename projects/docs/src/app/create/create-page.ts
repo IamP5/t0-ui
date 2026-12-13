@@ -34,6 +34,16 @@ import {
   type PresetCodeError,
 } from '@t0/theme';
 import { PREVIEW_CONTEXT } from '@/blocks/preview-context';
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog/alert-dialog';
 import { Button } from '@/components/ui/button/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card/card';
 import {
@@ -46,7 +56,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog/dialog';
-import { Menu, MenuContent, MenuGroup, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
+import { Menu, MenuContent, MenuGroup, MenuItem, MenuSeparator, MenuShortcut, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
 import { FieldGroup, FieldSeparator } from '@/components/ui/field/field';
 import { Input } from '@/components/ui/input/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover/popover';
@@ -106,6 +116,14 @@ const BUILDER_STATE = new InjectionToken<WritableSignal<BuilderState>>('BUILDER_
 @Component({
   selector: 'docs-create-page',
   imports: [
+    AlertDialog,
+    AlertDialogBackdrop,
+    AlertDialogClose,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
     Button,
     Card,
     CardContent,
@@ -135,6 +153,7 @@ const BUILDER_STATE = new InjectionToken<WritableSignal<BuilderState>>('BUILDER_
     MenuGroup,
     MenuItem,
     MenuSeparator,
+    MenuShortcut,
     MenuTrigger,
     PlainCode,
     Popover,
@@ -166,6 +185,7 @@ const BUILDER_STATE = new InjectionToken<WritableSignal<BuilderState>>('BUILDER_
   host: {
     class:
       'relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden section-soft [--customizer-width:--spacing(48)] [--gap:--spacing(4)] md:[--gap:--spacing(6)] 2xl:[--customizer-width:--spacing(56)]',
+    '(document:keydown)': 'onKeydown($event)',
   },
   templateUrl: './create-page.html',
 })
@@ -224,6 +244,7 @@ export class CreatePage {
   /** What was copied last, for 2s: the preset button reads `Copied`, and a live region says it. */
   readonly copied = signal<'' | 'preset' | 'link'>('');
   readonly codeOpen = signal(false);
+  readonly resetOpen = signal(false);
   readonly presetOpen = signal(false);
   readonly presetInput = signal('');
   readonly nextPreset = computed(() => parsePresetInput(this.presetInput(), this.state()));
@@ -245,6 +266,8 @@ export class CreatePage {
   protected readonly pickerContent = PICKER_CONTENT;
   protected readonly pickerItem = PICKER_ITEM;
   protected readonly pickerSeparator = PICKER_SEPARATOR;
+  // picker.tsx's PickerShortcut.
+  protected readonly pickerShortcut = 'ml-auto text-xs tracking-widest text-neutral-400! group-focus/dropdown-menu-item:text-neutral-100';
   // main-menu.tsx adds these to PickerTrigger.
   protected readonly menuTrigger = `${PICKER_TRIGGER} flex items-center justify-between gap-2 rounded-lg px-1.75 ring-1 ring-foreground/10 focus-visible:ring-1`;
   // What each picker draws at its end: a swatch, or the letters Aa or an icon.
@@ -311,6 +334,28 @@ export class CreatePage {
 
   reset(): void {
     this.commit(resetState(this.state()));
+  }
+
+  confirmReset(): void {
+    this.reset();
+    this.resetOpen.set(false);
+  }
+
+  // Upstream's hooks/use-reset.tsx: Shift+R asks to reset, and confirms when it is already asking.
+  // A key typed into a field is the field's.
+  onKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'R' || !event.shiftKey || event.metaKey || event.ctrlKey) return;
+    const target = event.target;
+    if (
+      (target instanceof HTMLElement && target.isContentEditable) ||
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement ||
+      target instanceof HTMLSelectElement
+    )
+      return;
+    event.preventDefault();
+    if (this.resetOpen()) this.confirmReset();
+    else this.resetOpen.set(true);
   }
 
   shuffle(): void {

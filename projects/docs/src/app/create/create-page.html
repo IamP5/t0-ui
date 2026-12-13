@@ -76,7 +76,9 @@
             </div>
             <div t0MenuSeparator [class]="pickerSeparator"></div>
             <div t0MenuGroup>
-              <div t0MenuItem [class]="pickerItem" (select)="reset()">Reset</div>
+              <div t0MenuItem [class]="pickerItem" (select)="resetOpen.set(true)">
+                Reset <span t0MenuShortcut [class]="pickerShortcut">⇧R</span>
+              </div>
             </div>
           </ng-container>
         </div>
@@ -344,6 +346,30 @@
         <p class="text-muted-foreground">The fonts this theme uses:</p>
         <docs-plain-code label="Font install command" [code]="fontInstall()" [wrap]="true" />
       </div>
+    </div>
+  </div>
+</ng-container>
+
+<!-- Upstream's components/reset-button.tsx. -->
+<ng-container t0AlertDialog [open]="resetOpen()" (openChange)="resetOpen.set($event)">
+  <div t0AlertDialogBackdrop></div>
+  <div t0AlertDialogContent size="sm">
+    <div t0AlertDialogHeader>
+      <h2 t0AlertDialogTitle>Reset to defaults?</h2>
+      <p t0AlertDialogDescription>This will reset all customization options to their default values.</p>
+    </div>
+    <div t0AlertDialogFooter>
+      <button t0AlertDialogClose type="button">Cancel</button>
+      <button
+        t0AlertDialogClose
+        value="confirm"
+        variant="default"
+        type="button"
+        data-agent-confirm="Resets every option to the preset of the chosen style"
+        (action)="confirmReset()"
+      >
+        Reset
+      </button>
     </div>
   </div>
 </ng-container>
