@@ -1,0 +1,4 @@
+{
+  "title": "Auto size",
+  "description": "A directive that animates an element to the size of its content when the content changes."
+}

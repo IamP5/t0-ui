@@ -47,10 +47,13 @@ import { CLASSES_PATH, type ShadcnClasses, type ShadcnPart } from './gen-shadcn-
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** A folder whose files pass classes to components inside the style. `only` keeps the files whose path under the folder matches. */
+/** A folder whose files pass classes to components inside the style. */
 export interface Consumer {
   readonly folder: string;
+  /** Keeps the files whose path under the folder matches. */
   readonly only?: RegExp;
+  /** Leaves out these paths under the folder: a folder with all it holds, or one file. What they write does not change the stylesheet. */
+  readonly without?: readonly string[];
 }
 
 export interface SlotTokens {
@@ -298,12 +301,15 @@ export async function reasserted(style: StyleLayer, root: string = ROOT): Promis
     Scanner: new (options: { sources: { base: string; pattern: string; negated: boolean }[] }) => { scan: () => string[] };
   };
   const moves = (variant: string) => /^(\*\*?|before|after|placeholder|file|\[.*&.*[ _>+~].*\])$/.test(variant);
-  const files = style.consumers.flatMap((consumer) => sourcesUnder(join(root, consumer.folder), consumer.only));
-  // A folder read whole is one source. Where `only` keeps some of its files, each file is a source.
+  const files = style.consumers.flatMap((consumer) => sourcesUnder(root, consumer));
+  // A folder read whole is one source, less what `without` names. Where `only` keeps some of its files, each file is a source.
   const sources = style.consumers.flatMap((consumer) =>
     consumer.only
-      ? sourcesUnder(join(root, consumer.folder), consumer.only).map((file) => ({ base: dirname(file), pattern: basename(file), negated: false }))
-      : [{ base: join(root, consumer.folder), pattern: '**/*.ts', negated: false }],
+      ? sourcesUnder(root, consumer).map((file) => ({ base: dirname(file), pattern: basename(file), negated: false }))
+      : [
+          { base: join(root, consumer.folder), pattern: '**/*.ts', negated: false },
+          ...(consumer.without ?? []).map((path) => ({ base: join(root, consumer.folder), pattern: /\.ts$/.test(path) ? path : `${path}/**`, negated: true })),
+        ],
   );
   const written = new Scanner({ sources })
     .scan()
@@ -356,10 +362,13 @@ export async function reasserted(style: StyleLayer, root: string = ROOT): Promis
   return ['@layer utilities {', ...lines, '}', ''].join('\n');
 }
 
-function sourcesUnder(folder: string, only?: RegExp, under = ''): string[] {
+function sourcesUnder(root: string, consumer: Consumer, under = ''): string[] {
+  const { only, without = [] } = consumer;
+  const folder = join(root, consumer.folder);
   return readdirSync(join(folder, under), { withFileTypes: true }).flatMap((entry) => {
     const path = under ? `${under}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) return sourcesUnder(folder, only, path);
+    if (without.includes(path)) return [];
+    if (entry.isDirectory()) return sourcesUnder(root, consumer, path);
     return /\.ts$/.test(entry.name) && !/\.spec\.ts$/.test(entry.name) && (!only || only.test(path)) ? [join(folder, path)] : [];
   });
 }

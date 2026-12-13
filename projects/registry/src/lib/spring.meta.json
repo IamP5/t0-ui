@@ -1,0 +1,4 @@
+{
+  "title": "Spring",
+  "description": "A spring for code that animates a value, on the motion level of an element. It can be stopped and sent to another target without a jump."
+}

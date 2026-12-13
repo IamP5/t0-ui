@@ -226,6 +226,12 @@ export function classifyImport(specifier: string, file: string): ImportRef {
   return { kind: 'npm', packages: [pkg] };
 }
 
+/** The file a relative import in the file at `from` names. */
+function fileOf(specifier: string, from: string): string {
+  const path = posix.join(posix.dirname(from), specifier);
+  return posix.extname(path) === '' ? `${path}.ts` : path;
+}
+
 function packageName(specifier: string): string {
   const parts = specifier.split('/');
   return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
@@ -236,7 +242,11 @@ export interface Dependencies {
   readonly registryDependencies?: string[];
 }
 
-/** `known` holds every item name that exists, so a typo in an import fails here, not on install. */
+/**
+ * `known` holds every item name that exists, so a typo in an import fails here, not on install.
+ * `files` is every file the item ships: an import of another file next to one of them would be
+ * missing in the app that installs the item.
+ */
 export function deriveDependencies(
   files: readonly { readonly path: string; readonly content: string }[],
   self: string,
@@ -249,6 +259,14 @@ export function deriveDependencies(
     if (!file.path.endsWith('.ts')) continue;
     for (const specifier of parseImports(file.content)) {
       const ref = classifyImport(specifier, file.path);
+      if (specifier.startsWith('./')) {
+        const path = fileOf(specifier, file.path);
+        if (!files.some((f) => f.path === path)) {
+          const module = /\/([a-z0-9-]+)\.ts$/.exec(path)?.[1];
+          const how = path.startsWith(`${LIB_DIR}/`) && module ? ` Import ${path} as @/lib/${module}.` : '';
+          throw new Error(`${file.path}: imports "${specifier}", which "${self}" does not ship.${how}`);
+        }
+      }
       if (ref.kind === 'npm') ref.packages.forEach((p) => npm.add(p));
       if (ref.kind === 'shared' && !files.some((f) => f.path === ref.path)) {
         throw new Error(`${file.path}: imports ${ref.path}, which "${self}" does not ship. Only a block ships a shared block file.`);
@@ -394,18 +412,15 @@ export function componentItems(tree: SourceTree, known: ReadonlySet<string>): Re
 export function libItems(tree: SourceTree, known: ReadonlySet<string>): RegistryItem[] {
   return libNames(tree.root).map((name) => {
     const { title, description } = readMeta(tree.root, `${LIB_DIR}/${name}${META_SUFFIX}`);
-    const file = read(tree, `${LIB_DIR}/${name}.ts`);
+    const files = [`${name}.ts`, ...(LIB_FILES[name] ?? [])].map((file) => read(tree, `${LIB_DIR}/${file}`));
     return {
       name,
       // shadcn's name for a hook starts with `use-`. The file stays in lib, where its importers look for it.
       type: name.startsWith('use-') ? 'registry:hook' : 'registry:lib',
       title,
       description,
-      ...deriveDependencies([file], name, tree, known),
-      files: [
-        { path: file.path, type: 'registry:lib', target: `@lib/${name}.ts` },
-        ...(LIB_FILES[name] ?? []).map((extra) => ({ path: `${LIB_DIR}/${extra}`, type: 'registry:lib' as const, target: `@lib/${extra}` })),
-      ],
+      ...deriveDependencies(files, name, tree, known),
+      files: files.map(({ path }) => ({ path, type: 'registry:lib', target: `@lib/${path.slice(`${LIB_DIR}/`.length)}` })),
     };
   });
 }
@@ -457,10 +472,7 @@ function blockFiles(tree: SourceTree, name: string): SourceFile[] {
     for (const specifier of parseImports(file.content)) {
       const ref = classifyImport(specifier, path);
       if (ref.kind === 'shared') queue.push(ref.path);
-      if (specifier.startsWith('./')) {
-        const target = posix.join(posix.dirname(path), specifier);
-        queue.push(posix.extname(target) === '' ? `${target}.ts` : target);
-      }
+      if (specifier.startsWith('./')) queue.push(fileOf(specifier, path));
     }
   }
   if (!files.has(`${dir}/index.ts`)) throw new Error(`${dir} has no index.ts.`);

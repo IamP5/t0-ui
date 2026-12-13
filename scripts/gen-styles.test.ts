@@ -7,6 +7,7 @@ import { variantsOf } from '../verification/class-fidelity/house';
 import { STYLE_ORDER } from '../packages/theme/src/theme/preset';
 import { CLASSES_PATH, type ShadcnClasses } from './gen-shadcn-classes';
 import { readPatches, styleEntry, t0Style, type StyleReport } from './gen-styles';
+import { LITERAL_TIMING, UNSET_STATE, shadcnPart } from './style-additions';
 import { appliesIn, applyPatch, invalid, isStructural, namesOf, patched, utilityWrites, type Patch, type Unapplied } from './style-patches';
 import { REPORT_PATH, STYLES, createStyleMap, housedRule, styleCssPath } from './styles';
 
@@ -235,9 +236,6 @@ function left(patch: Patch, rule: readonly string[], all: readonly Patch[], name
   });
 }
 
-const STATE = /^(group-|peer-|has-|in-|not-)?data-\[(state|active|disabled|invalid|selected|open|closed)(=[^\]]*)?\]|^(group-|peer-)?data-(popup-open|nested-drawer-open|horizontal|vertical)(\/|$)/;
-const TIMING = /^(duration|delay)-(?=\d|\[)|^ease-(?=linear|in|out|\[)|^animate-(?=in$|out$)|^(fade|zoom|slide)-(?=in|out)/;
-
 /**
  * The kinds of class a token is that nobody has judged outside nova: each variant that reads a
  * state the Angular ui-sdk does not set in that form, and the family of a utility with a literal
@@ -245,8 +243,8 @@ const TIMING = /^(duration|delay)-(?=\d|\[)|^ease-(?=linear|in|out|\[)|^animate-
  */
 function suspect(token: string): string[] {
   const pieces = variantsOf(token);
-  const timing = TIMING.exec(pieces.at(-1)!)?.[0];
-  return [...pieces.slice(0, -1).filter((piece) => STATE.test(piece)), ...(timing ? [timing] : [])];
+  const timing = LITERAL_TIMING.exec(pieces.at(-1)!)?.[0];
+  return [...pieces.slice(0, -1).filter((piece) => UNSET_STATE.test(piece)), ...(timing ? [timing] : [])];
 }
 
 /** `<style> <name>: <token>` for each such class of a style that nova's rule of the same name has no like of. */
@@ -355,9 +353,16 @@ describe('the committed style files', () => {
     }
   });
 
-  it('list in `ruled` every name a file has a rule for', () => {
+  // A style file has two blocks: shadcn's rules, and below the marker the rules of the names t0
+  // adds, which scripts/style-additions.test.ts holds to their fragments.
+  it('list in `ruled` every name a file has a rule for, and in `additions` the names that shadcn has none for', () => {
     const ruled = new Set(report.ruled);
-    for (const style of STYLES) expect([...maps[style]!.keys()].filter((name) => !ruled.has(name)), style).toEqual([]);
+    for (const style of STYLES) {
+      const shadcn = createStyleMap(shadcnPart(text(styleCssPath(style))));
+      expect([...maps[style]!.keys()].filter((name) => !ruled.has(name)), style).toEqual([]);
+      expect([...maps[style]!.keys()].filter((name) => !shadcn.has(name)).sort(), style).toEqual(Object.keys(report.additions));
+    }
+    expect([...ruled]).toEqual([...ruled].sort());
   });
 
   // K6 compares each part's names with shadcn's names, so it no longer reads what a name draws.

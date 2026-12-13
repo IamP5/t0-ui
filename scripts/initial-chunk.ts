@@ -25,7 +25,7 @@ const ENTRY = 'projects/docs/src/main.ts';
  * CSS, so no import may lead from the shell to one of these files. The rest of the lib folder is
  * not guarded: `utils.ts` and `icon.ts` are rightly in the initial script, through the button.
  */
-export const MOTION_LIB: readonly string[] = ['motion', 'spring', 'gesture', 'presence', 'in-view', 'highlight', 'auto-size', 'flip', 'text'].map(
+export const MOTION_LIB: readonly string[] = ['motion-policy', 'spring', 'gesture', 'presence', 'in-view', 'highlight', 'auto-size', 'flip', 'text'].map(
   (name) => `projects/registry/src/lib/${name}.ts`,
 );
 

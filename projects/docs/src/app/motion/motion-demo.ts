@@ -17,7 +17,24 @@ import {
 import { Button } from '@/components/ui/button/button';
 import { cn } from '@/lib/utils';
 
-type DemoKind = 'presence' | 'collapse' | 'press' | 'indicator' | 'stagger' | 'enter' | 'leave';
+type DemoKind =
+  | 'presence'
+  | 'collapse'
+  | 'press'
+  | 'indicator'
+  | 'stagger'
+  | 'enter'
+  | 'leave'
+  | 'morph'
+  | 'fold'
+  | 'draw'
+  | 'reveal'
+  | 'swap'
+  | 'replay'
+  | 'loop'
+  | 'marquee'
+  | 'roll'
+  | 'follow';
 
 interface Demo {
   readonly kind: DemoKind;
@@ -40,6 +57,7 @@ const PRESENCE_CLASSES = {
   'motion-slide-from-end': 'motion-presence motion-slide motion-slide-from-end',
   'motion-blur': 'motion-presence motion-blur',
   'motion-effects': 'motion-effects',
+  'motion-wipe': 'motion-wipe',
 } satisfies Partial<Record<MotionUtility, string>>;
 type PresenceUtility = keyof typeof PRESENCE_CLASSES;
 
@@ -118,6 +136,75 @@ export const DEMOS: Readonly<Record<MotionUtility, Demo>> = {
     kind: 'leave',
     classes: 'motion-leave',
     note: 'For animate.leave on elements Angular control flow removes.',
+  },
+  'motion-morph': {
+    kind: 'morph',
+    classes: 'motion-morph',
+    note: 'Size and shape: width, height, grid tracks and corners, with no overshoot.',
+  },
+  'motion-fold': {
+    kind: 'fold',
+    classes: 'motion-fold',
+    note: 'Opens its one child while it has data-open. Closed, the child leaves the tab order.',
+  },
+  'motion-wipe': presence(
+    'motion-wipe',
+    'Uncovers an element from the reading start, up to --motion-wipe-amount.',
+  ),
+  'motion-draw': {
+    kind: 'draw',
+    classes: 'motion-draw',
+    note: 'Draws an SVG path with pathLength="1", up to --motion-draw-amount.',
+  },
+  'motion-reveal': {
+    kind: 'reveal',
+    classes: 'motion-reveal',
+    note: 'Fades and rises when data-reveal stops being pending. Always shown in print.',
+  },
+  'motion-swap': {
+    kind: 'swap',
+    classes: 'motion-swap',
+    note: 'Cross-fades two states in one cell. The one with inert or data-swap="out" is hidden.',
+  },
+  'motion-swap-out': {
+    kind: 'swap',
+    classes: 'motion-swap-out',
+    note: 'The hidden state of a swap, for a variant such as dark:motion-swap-out.',
+  },
+  'motion-shake': {
+    kind: 'replay',
+    classes: 'motion-shake',
+    note: 'Shakes by --motion-shake-distance from where the element is. For a refused input.',
+  },
+  'motion-pop': {
+    kind: 'replay',
+    classes: 'motion-pop',
+    note: 'Grows from --motion-pop-from. For a mark that has just been set.',
+  },
+  'motion-pulse': {
+    kind: 'loop',
+    classes: 'motion-pulse',
+    note: 'A loop of opacity. Stops under reduced motion.',
+  },
+  'motion-spin': {
+    kind: 'loop',
+    classes: 'motion-spin',
+    note: 'A spinner. It also turns under reduced motion, and stops at a speed of 0.',
+  },
+  'motion-marquee': {
+    kind: 'marquee',
+    classes: 'motion-marquee',
+    note: 'Moves a track that holds its content twice. Stops under reduced motion.',
+  },
+  'motion-roll': {
+    kind: 'roll',
+    classes: 'motion-roll',
+    note: 'Rolls a column of --motion-roll-count rows to --motion-roll-index.',
+  },
+  'motion-follow': {
+    kind: 'follow',
+    classes: 'motion-follow',
+    note: 'Places an element at --motion-x, --motion-y and --motion-rotate. At once while dragging.',
   },
 };
 
@@ -208,6 +295,114 @@ const isUtility = (name: string): name is MotionUtility => name in motionUtiliti
               </button>
             }
             @case ('press') {}
+            @case ('roll') {
+              <button
+                t0Button
+                size="xs"
+                variant="outline"
+                type="button"
+                (click)="digit.set((digit() + 3) % 10)"
+                [attr.aria-label]="'Next digit, ' + utility()"
+              >
+                Next
+              </button>
+            }
+            @case ('morph') {
+              <button
+                t0Button
+                size="xs"
+                variant="outline"
+                type="button"
+                (click)="on.set(!on())"
+                [attr.aria-label]="'Toggle, ' + utility()"
+              >
+                Toggle
+              </button>
+            }
+            @case ('fold') {
+              <button
+                t0Button
+                size="xs"
+                variant="outline"
+                type="button"
+                (click)="on.set(!on())"
+                [attr.aria-label]="'Toggle, ' + utility()"
+              >
+                Toggle
+              </button>
+            }
+            @case ('draw') {
+              <button
+                t0Button
+                size="xs"
+                variant="outline"
+                type="button"
+                (click)="on.set(!on())"
+                [attr.aria-label]="'Toggle, ' + utility()"
+              >
+                Toggle
+              </button>
+            }
+            @case ('reveal') {
+              <button
+                t0Button
+                size="xs"
+                variant="outline"
+                type="button"
+                (click)="on.set(!on())"
+                [attr.aria-label]="'Toggle, ' + utility()"
+              >
+                Toggle
+              </button>
+            }
+            @case ('swap') {
+              <button
+                t0Button
+                size="xs"
+                variant="outline"
+                type="button"
+                (click)="on.set(!on())"
+                [attr.aria-label]="'Toggle, ' + utility()"
+              >
+                Toggle
+              </button>
+            }
+            @case ('follow') {
+              <button
+                t0Button
+                size="xs"
+                variant="outline"
+                type="button"
+                (click)="on.set(!on())"
+                [attr.aria-label]="'Toggle, ' + utility()"
+              >
+                Toggle
+              </button>
+            }
+            @case ('loop') {
+              <button
+                t0Button
+                size="xs"
+                variant="outline"
+                type="button"
+                (click)="on.set(!on())"
+                [attr.aria-label]="(on() ? 'Play, ' : 'Pause, ') + utility()"
+              >
+                {{ on() ? 'Play' : 'Pause' }}
+              </button>
+            }
+            @case ('marquee') {
+              <button
+                t0Button
+                size="xs"
+                variant="outline"
+                type="button"
+                (click)="on.set(!on())"
+                [attr.aria-label]="(on() ? 'Play, ' : 'Pause, ') + utility()"
+              >
+                {{ on() ? 'Play' : 'Pause' }}
+              </button>
+            }
             @default {
               <button
                 t0Button
@@ -304,6 +499,113 @@ const isUtility = (name: string): name is MotionUtility => name in motionUtiliti
               ></div>
             }
           }
+          @case ('morph') {
+            <div
+              class="motion-morph bg-primary"
+              [class]="on() ? 'h-20 w-40 rounded-2xl' : 'size-12 rounded-lg'"
+              [style]="style()"
+            ></div>
+          }
+          @case ('fold') {
+            <div class="w-full self-start pt-3 text-xs text-muted-foreground">
+              <div class="motion-fold" [attr.data-open]="on() ? '' : null" [style]="style()">
+                <div>
+                  The row grows from nothing to its content.
+                  <a href="/motion#playground" class="underline">A link inside</a>
+                </div>
+              </div>
+            </div>
+          }
+          @case ('draw') {
+            <svg viewBox="0 0 160 48" class="h-12 w-40 text-primary" aria-hidden="true">
+              <path
+                class="motion-draw"
+                pathLength="1"
+                d="M4 40 L36 18 L68 30 L100 10 L156 22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                [attr.data-reveal]="on() ? 'pending' : null"
+                [style]="style()"
+              />
+            </svg>
+          }
+          @case ('reveal') {
+            <div
+              class="motion-reveal size-12 rounded-lg bg-primary"
+              [attr.data-reveal]="on() ? 'pending' : 'shown'"
+              [style]="style()"
+            ></div>
+          }
+          @case ('swap') {
+            @if (utility() === 'motion-swap') {
+              <span class="motion-swap text-sm font-medium" [style]="style()">
+                <span [attr.data-swap]="on() ? 'out' : null">Copy</span>
+                <span [attr.data-swap]="on() ? null : 'out'">Copied</span>
+              </span>
+            } @else {
+              <span class="motion-swap text-sm font-medium">
+                <span [class.motion-swap-out]="on()" [style]="style()">Copy</span>
+                <span [class.motion-swap-out]="!on()" [style]="style()">Copied</span>
+              </span>
+            }
+          }
+          @case ('replay') {
+            @for (run of [generation()]; track run) {
+              <div
+                class="size-12 rounded-lg bg-primary"
+                [class.motion-shake]="utility() === 'motion-shake'"
+                [class.motion-pop]="utility() === 'motion-pop'"
+                [style]="style()"
+              ></div>
+            }
+          }
+          @case ('loop') {
+            <div
+              class="size-8 rounded-full border-4 border-primary border-t-transparent"
+              [class.motion-pulse]="utility() === 'motion-pulse'"
+              [class.motion-spin]="utility() === 'motion-spin'"
+              [attr.data-paused]="on() ? '' : null"
+              [style]="style()"
+            ></div>
+          }
+          @case ('marquee') {
+            <div class="w-full overflow-hidden">
+              <div
+                class="motion-marquee flex w-max [--motion-duration:8s]"
+                [attr.data-paused]="on() ? '' : null"
+                [style]="style()"
+                aria-hidden="true"
+              >
+                @for (copy of [1, 2]; track copy) {
+                  <div class="flex gap-3 pe-3">
+                    @for (n of [1, 2, 3, 4, 5, 6, 7, 8]; track n) {
+                      <span class="size-8 rounded-md bg-primary"></span>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+          @case ('roll') {
+            <div class="h-10 overflow-hidden font-mono text-4xl leading-10" aria-hidden="true">
+              <div class="motion-roll" [style.--motion-roll-index]="digit()" [style]="style()">
+                @for (n of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; track n) {
+                  <div>{{ n }}</div>
+                }
+              </div>
+            </div>
+          }
+          @case ('follow') {
+            <div
+              class="motion-follow size-12 rounded-lg bg-primary"
+              [style.--motion-x]="on() ? '4rem' : null"
+              [style.--motion-rotate]="on() ? '12deg' : null"
+              [style]="style()"
+            ></div>
+          }
         }
       </div>
 
@@ -364,6 +666,9 @@ export class MotionDemo {
 
   protected readonly open = signal(false);
   protected readonly shown = signal(true);
+  /** The second state of the demos that toggle, and whether a loop is paused. */
+  protected readonly on = signal(false);
+  protected readonly digit = signal(3);
   protected readonly generation = signal(0);
   protected readonly items = ['one', 'two', 'three'];
   protected readonly item = signal('one');

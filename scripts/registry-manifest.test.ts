@@ -306,6 +306,21 @@ describe('buildRegistry, beyond ui and lib', () => {
     ).toThrow(/"button-example" does not ship/);
   });
 
+  it('fails when an item imports a file next to it that it does not ship, and says how to import it', () => {
+    const lib = { [`${LIB_DIR}/policy.ts`]: '', [`${LIB_DIR}/policy.meta.json`]: meta('Policy'), [`${LIB_DIR}/spring.meta.json`]: meta('Spring') };
+    const from = (specifier: string) => ({ ...base, ...lib, [`${LIB_DIR}/spring.ts`]: `import { policy } from '${specifier}';\n` });
+    for (const specifier of ['./policy', './policy.ts']) {
+      expect(() => build(from(specifier))).toThrow(
+        `${LIB_DIR}/spring.ts: imports "${specifier}", which "spring" does not ship. Import ${LIB_DIR}/policy.ts as @/lib/policy.`,
+      );
+    }
+    expect(item(build(from('@/lib/policy')), 'spring').registryDependencies).toEqual([`${URL}/r/policy.json`]);
+    // A folder ships each of its files, so the parts of a component import each other.
+    const split = { [`${UI_DIR}/card/card.ts`]: `import { CardTitle } from './card-title';\n`, [`${UI_DIR}/card/card.spec.ts`]: '' };
+    expect(() => build({ ...base, ...split })).toThrow(/imports ".\/card-title", which "card" does not ship/);
+    expect(item(build({ ...base, ...split, [`${UI_DIR}/card/card-title.ts`]: '' }), 'card').files).toHaveLength(2);
+  });
+
   it('types a lib file named use-* as a hook and leaves it in lib, where its importers find it', () => {
     const items = build({ ...base, [`${LIB_DIR}/use-mobile.ts`]: '', [`${LIB_DIR}/use-mobile.meta.json`]: meta('Mobile') });
     expect(item(items, 'use-mobile')).toMatchObject({

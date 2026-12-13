@@ -38,6 +38,11 @@
   inherits: false;
 }
 
+@property --_motion-fold-t {
+  syntax: "*";
+  inherits: false;
+}
+
 @property --_motion-fx-e {
   syntax: "*";
   inherits: false;
@@ -73,6 +78,21 @@
   inherits: false;
 }
 
+@property --_motion-loop {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_motion-mo-e {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_motion-mo-t {
+  syntax: "*";
+  inherits: false;
+}
+
 @property --_motion-moves {
   syntax: "*";
   inherits: false;
@@ -83,7 +103,22 @@
   inherits: false;
 }
 
+@property --_motion-out {
+  syntax: "*";
+  inherits: false;
+}
+
 @property --_motion-panel-height {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_motion-pending {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_motion-pop {
   syntax: "*";
   inherits: false;
 }
@@ -103,6 +138,21 @@
   inherits: false;
 }
 
+@property --_motion-shake {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_motion-shape-e {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_motion-shape-t {
+  syntax: "*";
+  inherits: false;
+}
+
 @property --_motion-sp-e {
   syntax: "*";
   inherits: false;
@@ -113,12 +163,37 @@
   inherits: false;
 }
 
+@property --_motion-stagger-delay {
+  syntax: "*";
+  inherits: false;
+}
+
 @property --_motion-sx {
   syntax: "*";
   inherits: false;
 }
 
 @property --_motion-sy {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_motion-travel {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_motion-travel-x {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_motion-travel-y {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --_motion-wipe {
   syntax: "*";
   inherits: false;
 }
@@ -148,6 +223,11 @@
   inherits: false;
 }
 
+@property --motion-draw-amount {
+  syntax: "*";
+  inherits: false;
+}
+
 @property --motion-duration {
   syntax: "*";
   inherits: false;
@@ -173,6 +253,11 @@
   inherits: false;
 }
 
+@property --motion-index {
+  syntax: "*";
+  inherits: false;
+}
+
 @property --motion-indicator-height {
   syntax: "*";
   inherits: false;
@@ -193,12 +278,72 @@
   inherits: false;
 }
 
+@property --motion-marquee-distance {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --motion-pop-from {
+  syntax: "*";
+  inherits: false;
+}
+
 @property --motion-press-scale {
   syntax: "*";
   inherits: false;
 }
 
+@property --motion-pulse-from {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --motion-reveal-distance {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --motion-roll-count {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --motion-roll-index {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --motion-rotate {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --motion-shake-distance {
+  syntax: "*";
+  inherits: false;
+}
+
 @property --motion-slide-distance {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --motion-swap-scale {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --motion-wipe-amount {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --motion-x {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --motion-y {
   syntax: "*";
   inherits: false;
 }
@@ -215,6 +360,12 @@
     --motion-intensity: 1;
     --motion-duration-spatial: var(--motion-duration-spring-snappy);
     --motion-ease-spatial: var(--motion-ease-spring-snappy);
+    --motion-spring-spatial-response: 0.3;
+    --motion-spring-spatial-damping: 0.85;
+    --motion-duration-morph: var(--motion-duration-spring-smooth);
+    --motion-ease-morph: var(--motion-ease-spring-smooth);
+    --motion-spring-morph-response: 0.35;
+    --motion-spring-morph-damping: 1;
     --motion-duration-instant: 100ms;
     --motion-duration-fast: 150ms;
     --motion-duration-moderate: 200ms;
@@ -242,13 +393,18 @@
     --motion-distance-sm: 4px;
     --motion-distance-md: 8px;
     --motion-distance-lg: 16px;
+    --motion-distance-xl: 32px;
     --motion-scale-from: 0.96;
     --motion-scale-press: 0.97;
+    --motion-scale-pop: 0.8;
     --motion-blur-sm: 2px;
     --motion-blur-md: 4px;
     --motion-stagger: 30ms;
     --motion-stagger-max: 300ms;
     --motion-exit-ratio: 0.75;
+    --motion-exit-travel: 0.5;
+    --motion-hold-duration: 800ms;
+    --motion-loop-duration: 1500ms;
   }
   @supports not (transition-timing-function: linear(0, 1)) {
     :root {
@@ -267,24 +423,48 @@
     --motion-intensity: 0;
     --motion-duration-spatial: var(--motion-duration-fast);
     --motion-ease-spatial: var(--motion-ease-standard);
+    --motion-spring-spatial-response: 0.15;
+    --motion-spring-spatial-damping: 1;
+    --motion-duration-morph: var(--motion-duration-fast);
+    --motion-ease-morph: var(--motion-ease-standard);
+    --motion-spring-morph-response: 0.15;
+    --motion-spring-morph-damping: 1;
   }
   [data-motion="subtle"] {
     --motion-speed: 0.8;
     --motion-intensity: 0.5;
     --motion-duration-spatial: var(--motion-duration-moderate);
     --motion-ease-spatial: var(--motion-ease-standard);
+    --motion-spring-spatial-response: 0.2;
+    --motion-spring-spatial-damping: 1;
+    --motion-duration-morph: var(--motion-duration-moderate);
+    --motion-ease-morph: var(--motion-ease-standard);
+    --motion-spring-morph-response: 0.2;
+    --motion-spring-morph-damping: 1;
   }
   [data-motion="default"] {
     --motion-speed: 1;
     --motion-intensity: 1;
     --motion-duration-spatial: var(--motion-duration-spring-snappy);
     --motion-ease-spatial: var(--motion-ease-spring-snappy);
+    --motion-spring-spatial-response: 0.3;
+    --motion-spring-spatial-damping: 0.85;
+    --motion-duration-morph: var(--motion-duration-spring-smooth);
+    --motion-ease-morph: var(--motion-ease-spring-smooth);
+    --motion-spring-morph-response: 0.35;
+    --motion-spring-morph-damping: 1;
   }
   [data-motion="expressive"] {
     --motion-speed: 1.1;
     --motion-intensity: 1.5;
     --motion-duration-spatial: var(--motion-duration-spring-bouncy);
     --motion-ease-spatial: var(--motion-ease-spring-bouncy);
+    --motion-spring-spatial-response: 0.45;
+    --motion-spring-spatial-damping: 0.7;
+    --motion-duration-morph: var(--motion-duration-spring-smooth);
+    --motion-ease-morph: var(--motion-ease-spring-smooth);
+    --motion-spring-morph-response: 0.35;
+    --motion-spring-morph-damping: 1;
   }
   [data-motion="reduced"] {
     --motion-movement: 0;
@@ -296,6 +476,7 @@
 
 @theme inline {
   --ease-motion-spatial: var(--motion-ease-spatial);
+  --ease-motion-morph: var(--motion-ease-morph);
   --ease-motion-standard: var(--motion-ease-standard);
   --ease-motion-decelerate: var(--motion-ease-decelerate);
   --ease-motion-accelerate: var(--motion-ease-accelerate);
@@ -309,6 +490,7 @@
   --ease-motion-collapse: var(--motion-ease-collapse);
   --ease-motion-press: var(--motion-ease-press);
   --transition-duration-motion-spatial: calc(var(--motion-duration-spatial) * var(--motion-speed));
+  --transition-duration-motion-morph: calc(var(--motion-duration-morph) * var(--motion-speed));
   --transition-duration-motion-instant: calc(var(--motion-duration-instant) * var(--motion-speed));
   --transition-duration-motion-fast: calc(var(--motion-duration-fast) * var(--motion-speed));
   --transition-duration-motion-moderate: calc(var(--motion-duration-moderate) * var(--motion-speed));
@@ -333,7 +515,7 @@
 
 @keyframes motion-enter-move {
   from {
-    transform: translate(calc(var(--_motion-x, 0px) * var(--motion-intensity) * var(--motion-movement)), calc(var(--_motion-y, 0px) * var(--motion-intensity) * var(--motion-movement))) scale(calc(1 - (1 - var(--_motion-scale, 1)) * var(--motion-intensity) * var(--motion-movement)));
+    transform: translate(calc(var(--_motion-x, 0px) * var(--motion-intensity) * var(--motion-movement)), calc(var(--_motion-y, 0px) * var(--motion-intensity) * var(--motion-movement))) scale(max(0, 1 - (1 - var(--_motion-scale, 1)) * var(--motion-intensity) * var(--motion-movement)));
     filter: blur(calc(var(--_motion-blur, 0px) * var(--motion-intensity) * var(--motion-movement)));
   }
 }
@@ -346,8 +528,41 @@
 
 @keyframes motion-leave-move {
   to {
-    transform: translate(calc(var(--_motion-x, 0px) * var(--motion-intensity) * var(--motion-movement)), calc(var(--_motion-y, 0px) * var(--motion-intensity) * var(--motion-movement))) scale(calc(1 - (1 - var(--_motion-scale, 1)) * var(--motion-intensity) * var(--motion-movement)));
+    transform: translate(calc(var(--_motion-x, 0px) * var(--motion-intensity) * var(--motion-movement)), calc(var(--_motion-y, 0px) * var(--motion-intensity) * var(--motion-movement))) scale(max(0, 1 - (1 - var(--_motion-scale, 1)) * var(--motion-intensity) * var(--motion-movement)));
     filter: blur(calc(var(--_motion-blur, 0px) * var(--motion-intensity) * var(--motion-movement)));
+  }
+}
+
+@keyframes motion-shake {
+  20%, 60% {
+    translate: calc(var(--_motion-shake) * -1);
+  }
+  40%, 80% {
+    translate: var(--_motion-shake);
+  }
+}
+
+@keyframes motion-pop {
+  from {
+    scale: var(--_motion-pop);
+  }
+}
+
+@keyframes motion-pulse {
+  50% {
+    opacity: calc(1 - (1 - var(--motion-pulse-from, 0.5)) * var(--_motion-loop));
+  }
+}
+
+@keyframes motion-spin {
+  to {
+    rotate: calc(360deg * var(--_motion-loop));
+  }
+}
+
+@keyframes motion-marquee {
+  to {
+    translate: calc(var(--_motion-travel-x) * var(--_motion-loop)) calc(var(--_motion-travel-y) * var(--_motion-loop));
   }
 }
 
@@ -356,14 +571,14 @@
   --_motion-sp-e: var(--motion-ease, var(--_motion-role-ease, var(--motion-ease-spatial)));
   --_motion-fx-t: var(--motion-duration, var(--motion-duration-effects));
   --_motion-fx-e: var(--motion-ease, var(--motion-ease-effects));
-  --_motion-in-delay: var(--motion-delay, 0s);
-  transition-property: opacity, transform, filter, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow;
-  transition-duration: calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed));
-  transition-timing-function: var(--_motion-fx-e), var(--_motion-sp-e), var(--_motion-sp-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e);
-  transition-delay: var(--_motion-in-delay), var(--_motion-in-delay), var(--_motion-in-delay), 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s;
+  --_motion-in-delay: calc(var(--motion-delay, var(--_motion-stagger-delay, min(var(--motion-index, 0) * var(--motion-stagger) * var(--motion-movement), var(--motion-stagger-max)))) * var(--motion-speed));
+  transition-property: opacity, transform, filter, scale, translate, rotate, width, height, grid-template-rows, grid-template-columns, clip-path, border-radius, stroke-dashoffset, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow;
+  transition-duration: calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed));
+  transition-timing-function: var(--_motion-fx-e), var(--_motion-sp-e), var(--_motion-sp-e), var(--_motion-sp-e), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e);
+  transition-delay: var(--_motion-in-delay), var(--_motion-in-delay), var(--_motion-in-delay), 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s;
   &:is([data-starting-style], [data-ending-style]) {
     opacity: var(--_motion-opacity, calc(1 - var(--_motion-moves, 0) * (1 - var(--motion-movement))));
-    transform: translate(calc(var(--_motion-x, 0px) * var(--motion-intensity) * var(--motion-movement)), calc(var(--_motion-y, 0px) * var(--motion-intensity) * var(--motion-movement))) scale(calc(1 - (1 - var(--_motion-scale, 1)) * var(--motion-intensity) * var(--motion-movement)));
+    transform: translate(calc(var(--_motion-x, 0px) * var(--motion-intensity) * var(--motion-movement)), calc(var(--_motion-y, 0px) * var(--motion-intensity) * var(--motion-movement))) scale(max(0, 1 - (1 - var(--_motion-scale, 1)) * var(--motion-intensity) * var(--motion-movement)));
   }
   &[data-ending-style] {
     --_motion-sp-t: var(--motion-exit-duration, min(var(--motion-duration-exit), calc(var(--motion-duration, var(--_motion-role-duration, var(--motion-duration-spatial))) * var(--motion-exit-ratio))));
@@ -374,6 +589,7 @@
   }
   &[data-instant] {
     transition-duration: 0s;
+    transition-delay: 0s;
   }
 }
 
@@ -389,9 +605,15 @@
 
 @utility motion-slide {
   --_motion-moves: 1;
-  --_motion-d: var(--motion-slide-distance, var(--motion-distance-md));
+  --_motion-d: calc(var(--motion-slide-distance, var(--motion-distance-md)) * var(--_motion-out, 1));
   --_motion-x: calc(var(--_motion-d) * var(--_motion-sx, 0));
   --_motion-y: calc(var(--_motion-d) * var(--_motion-sy, 1));
+  &[data-ending-style] {
+    --_motion-out: var(--_motion-travel, var(--motion-exit-travel));
+  }
+  &[data-activation-direction] {
+    --_motion-travel: 1;
+  }
   &[data-side="top"] {
     --_motion-sx: 0;
     --_motion-sy: 1;
@@ -445,26 +667,31 @@
 @utility motion-slide-from-top {
   --_motion-sx: 0;
   --_motion-sy: -1;
+  --_motion-travel: 1;
 }
 
 @utility motion-slide-from-bottom {
   --_motion-sx: 0;
   --_motion-sy: 1;
+  --_motion-travel: 1;
 }
 
 @utility motion-slide-from-left {
   --_motion-sx: -1;
   --_motion-sy: 0;
+  --_motion-travel: 1;
 }
 
 @utility motion-slide-from-right {
   --_motion-sx: 1;
   --_motion-sy: 0;
+  --_motion-travel: 1;
 }
 
 @utility motion-slide-from-start {
   --_motion-sx: -1;
   --_motion-sy: 0;
+  --_motion-travel: 1;
   &:dir(rtl) {
     --_motion-sx: 1;
   }
@@ -473,6 +700,7 @@
 @utility motion-slide-from-end {
   --_motion-sx: 1;
   --_motion-sy: 0;
+  --_motion-travel: 1;
   &:dir(rtl) {
     --_motion-sx: -1;
   }
@@ -494,14 +722,14 @@
   --_motion-sp-e: var(--motion-ease, var(--_motion-role-ease, var(--motion-ease-spatial)));
   --_motion-fx-t: var(--motion-duration, var(--motion-duration-effects));
   --_motion-fx-e: var(--motion-ease, var(--motion-ease-effects));
-  --_motion-in-delay: var(--motion-delay, 0s);
-  transition-property: opacity, transform, filter, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow;
-  transition-duration: calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed));
-  transition-timing-function: var(--_motion-fx-e), var(--_motion-sp-e), var(--_motion-sp-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e);
-  transition-delay: var(--_motion-in-delay), var(--_motion-in-delay), var(--_motion-in-delay), 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s;
+  --_motion-in-delay: calc(var(--motion-delay, var(--_motion-stagger-delay, min(var(--motion-index, 0) * var(--motion-stagger) * var(--motion-movement), var(--motion-stagger-max)))) * var(--motion-speed));
+  transition-property: opacity, transform, filter, scale, translate, rotate, width, height, grid-template-rows, grid-template-columns, clip-path, border-radius, stroke-dashoffset, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow;
+  transition-duration: calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed));
+  transition-timing-function: var(--_motion-fx-e), var(--_motion-sp-e), var(--_motion-sp-e), var(--_motion-sp-e), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e);
+  transition-delay: var(--_motion-in-delay), var(--_motion-in-delay), var(--_motion-in-delay), 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s;
   &:is([data-starting-style], [data-ending-style]) {
     opacity: var(--_motion-opacity, calc(1 - var(--_motion-moves, 0) * (1 - var(--motion-movement))));
-    transform: translate(calc(var(--_motion-x, 0px) * var(--motion-intensity) * var(--motion-movement)), calc(var(--_motion-y, 0px) * var(--motion-intensity) * var(--motion-movement))) scale(calc(1 - (1 - var(--_motion-scale, 1)) * var(--motion-intensity) * var(--motion-movement)));
+    transform: translate(calc(var(--_motion-x, 0px) * var(--motion-intensity) * var(--motion-movement)), calc(var(--_motion-y, 0px) * var(--motion-intensity) * var(--motion-movement))) scale(max(0, 1 - (1 - var(--_motion-scale, 1)) * var(--motion-intensity) * var(--motion-movement)));
   }
   &[data-ending-style] {
     --_motion-sp-t: var(--motion-exit-duration, min(var(--motion-duration-exit), calc(var(--motion-duration, var(--_motion-role-duration, var(--motion-duration-spatial))) * var(--motion-exit-ratio))));
@@ -512,6 +740,7 @@
   }
   &[data-instant] {
     transition-duration: 0s;
+    transition-delay: 0s;
   }
 }
 
@@ -542,14 +771,14 @@
   --_motion-sp-e: var(--motion-ease, var(--_motion-role-ease, var(--motion-ease-spatial)));
   --_motion-fx-t: var(--motion-duration, var(--motion-duration-effects));
   --_motion-fx-e: var(--motion-ease, var(--motion-ease-effects));
-  --_motion-in-delay: var(--motion-delay, 0s);
-  transition-property: opacity, transform, filter, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow;
-  transition-duration: calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed));
-  transition-timing-function: var(--_motion-fx-e), var(--_motion-sp-e), var(--_motion-sp-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e);
-  transition-delay: var(--_motion-in-delay), var(--_motion-in-delay), var(--_motion-in-delay), 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s;
+  --_motion-in-delay: calc(var(--motion-delay, var(--_motion-stagger-delay, min(var(--motion-index, 0) * var(--motion-stagger) * var(--motion-movement), var(--motion-stagger-max)))) * var(--motion-speed));
+  transition-property: opacity, transform, filter, scale, translate, rotate, width, height, grid-template-rows, grid-template-columns, clip-path, border-radius, stroke-dashoffset, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow;
+  transition-duration: calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed));
+  transition-timing-function: var(--_motion-fx-e), var(--_motion-sp-e), var(--_motion-sp-e), var(--_motion-sp-e), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e);
+  transition-delay: var(--_motion-in-delay), var(--_motion-in-delay), var(--_motion-in-delay), 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s;
   &:is([data-starting-style], [data-ending-style]) {
     opacity: var(--_motion-opacity, calc(1 - var(--_motion-moves, 0) * (1 - var(--motion-movement))));
-    transform: translate(calc(var(--_motion-x, 0px) * var(--motion-intensity) * var(--motion-movement)), calc(var(--_motion-y, 0px) * var(--motion-intensity) * var(--motion-movement))) scale(calc(1 - (1 - var(--_motion-scale, 1)) * var(--motion-intensity) * var(--motion-movement)));
+    transform: translate(calc(var(--_motion-x, 0px) * var(--motion-intensity) * var(--motion-movement)), calc(var(--_motion-y, 0px) * var(--motion-intensity) * var(--motion-movement))) scale(max(0, 1 - (1 - var(--_motion-scale, 1)) * var(--motion-intensity) * var(--motion-movement)));
   }
   &[data-ending-style] {
     --_motion-sp-t: var(--motion-exit-duration, min(var(--motion-duration-exit), calc(var(--motion-duration, var(--_motion-role-duration, var(--motion-duration-spatial))) * var(--motion-exit-ratio))));
@@ -560,11 +789,12 @@
   }
   &[data-instant] {
     transition-duration: 0s;
+    transition-delay: 0s;
   }
-  &:active:not(:disabled, [data-disabled], [aria-disabled="true"]) {
+  &:active:not(:disabled, [data-disabled], [aria-disabled="true"], [aria-haspopup]) {
     --_motion-role-duration: var(--motion-duration-press);
     --_motion-role-ease: var(--motion-ease-press);
-    transform: scale(calc(1 - (1 - var(--motion-press-scale, var(--motion-scale-press))) * var(--motion-intensity) * var(--motion-movement)));
+    scale: max(0, 1 - (1 - var(--motion-press-scale, var(--motion-scale-press))) * var(--motion-intensity) * var(--motion-movement));
   }
 }
 
@@ -600,7 +830,12 @@
 
 @utility motion-stagger {
   & > * {
-    --motion-delay: min(calc((sibling-index() - 1) * var(--motion-stagger) * var(--motion-speed) * var(--motion-movement)), calc(var(--motion-stagger-max) * var(--motion-speed)));
+    --_motion-stagger-delay: min(var(--motion-index, 0) * var(--motion-stagger) * var(--motion-movement), var(--motion-stagger-max));
+  }
+  @supports (z-index: sibling-index()) {
+    & > * {
+      --_motion-stagger-delay: min((var(--motion-index, sibling-index() - 1)) * var(--motion-stagger) * var(--motion-movement), var(--motion-stagger-max));
+    }
   }
 }
 
@@ -609,7 +844,8 @@
   --_motion-sp-e: var(--motion-ease, var(--_motion-role-ease, var(--motion-ease-spatial)));
   --_motion-fx-t: var(--motion-duration, var(--motion-duration-effects));
   --_motion-fx-e: var(--motion-ease, var(--motion-ease-effects));
-  animation: motion-enter-fade calc(var(--_motion-fx-t) * var(--motion-speed)) var(--_motion-fx-e) var(--motion-delay, 0s) both, motion-enter-move calc(var(--_motion-sp-t) * var(--motion-speed)) var(--_motion-sp-e) var(--motion-delay, 0s) both;
+  --_motion-in-delay: calc(var(--motion-delay, var(--_motion-stagger-delay, min(var(--motion-index, 0) * var(--motion-stagger) * var(--motion-movement), var(--motion-stagger-max)))) * var(--motion-speed));
+  animation: motion-enter-fade calc(var(--_motion-fx-t) * var(--motion-speed)) var(--_motion-fx-e) var(--_motion-in-delay) both, motion-enter-move calc(var(--_motion-sp-t) * var(--motion-speed)) var(--_motion-sp-e) var(--_motion-in-delay) both;
 }
 
 @utility motion-leave {
@@ -617,7 +853,261 @@
   --_motion-sp-e: var(--motion-exit-ease, var(--motion-ease-exit));
   --_motion-fx-t: var(--motion-exit-duration, min(var(--motion-duration-exit), calc(var(--motion-duration, var(--motion-duration-effects)) * var(--motion-exit-ratio))));
   --_motion-fx-e: var(--motion-exit-ease, var(--motion-ease-exit));
+  --_motion-out: var(--_motion-travel, var(--motion-exit-travel));
   animation: motion-leave-fade calc(var(--_motion-fx-t) * var(--motion-speed)) var(--_motion-fx-e) both, motion-leave-move calc(var(--_motion-sp-t) * var(--motion-speed)) var(--_motion-sp-e) both;
+}
+
+@utility motion-morph {
+  --_motion-mo-t: calc(var(--motion-duration, var(--motion-duration-morph)) * var(--motion-speed) * var(--motion-movement));
+  --_motion-mo-e: var(--motion-ease, var(--motion-ease-morph));
+  &[data-ending-style] {
+    --_motion-mo-t: calc(var(--motion-exit-duration, min(var(--motion-duration-exit), calc(var(--motion-duration, var(--motion-duration-morph)) * var(--motion-exit-ratio)))) * var(--motion-speed) * var(--motion-movement));
+    --_motion-mo-e: var(--motion-exit-ease, var(--motion-ease-exit));
+  }
+  --_motion-sp-t: var(--motion-duration, var(--_motion-role-duration, var(--motion-duration-spatial)));
+  --_motion-sp-e: var(--motion-ease, var(--_motion-role-ease, var(--motion-ease-spatial)));
+  --_motion-fx-t: var(--motion-duration, var(--motion-duration-effects));
+  --_motion-fx-e: var(--motion-ease, var(--motion-ease-effects));
+  --_motion-in-delay: calc(var(--motion-delay, var(--_motion-stagger-delay, min(var(--motion-index, 0) * var(--motion-stagger) * var(--motion-movement), var(--motion-stagger-max)))) * var(--motion-speed));
+  transition-property: opacity, transform, filter, scale, translate, rotate, width, height, grid-template-rows, grid-template-columns, clip-path, border-radius, stroke-dashoffset, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow;
+  transition-duration: calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), var(--_motion-mo-t, 0s), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed));
+  transition-timing-function: var(--_motion-fx-e), var(--_motion-sp-e), var(--_motion-sp-e), var(--_motion-sp-e), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-mo-e, linear), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-fx-e);
+  transition-delay: var(--_motion-in-delay), var(--_motion-in-delay), var(--_motion-in-delay), 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s, 0s;
+  &:is([data-starting-style], [data-ending-style]) {
+    opacity: var(--_motion-opacity, calc(1 - var(--_motion-moves, 0) * (1 - var(--motion-movement))));
+    transform: translate(calc(var(--_motion-x, 0px) * var(--motion-intensity) * var(--motion-movement)), calc(var(--_motion-y, 0px) * var(--motion-intensity) * var(--motion-movement))) scale(max(0, 1 - (1 - var(--_motion-scale, 1)) * var(--motion-intensity) * var(--motion-movement)));
+  }
+  &[data-ending-style] {
+    --_motion-sp-t: var(--motion-exit-duration, min(var(--motion-duration-exit), calc(var(--motion-duration, var(--_motion-role-duration, var(--motion-duration-spatial))) * var(--motion-exit-ratio))));
+    --_motion-sp-e: var(--motion-exit-ease, var(--motion-ease-exit));
+    --_motion-fx-t: var(--motion-exit-duration, min(var(--motion-duration-exit), calc(var(--motion-duration, var(--motion-duration-effects)) * var(--motion-exit-ratio))));
+    --_motion-fx-e: var(--motion-exit-ease, var(--motion-ease-exit));
+    --_motion-in-delay: 0s;
+  }
+  &[data-instant] {
+    transition-duration: 0s;
+    transition-delay: 0s;
+  }
+}
+
+@utility motion-fold {
+  --_motion-c-t: var(--motion-exit-duration, min(var(--motion-duration-exit), calc(var(--motion-duration, var(--motion-duration-collapse)) * var(--motion-exit-ratio))));
+  --_motion-c-e: var(--motion-exit-ease, var(--motion-ease-exit));
+  --_motion-fold-t: calc(var(--_motion-c-t) * var(--motion-speed) * var(--motion-movement));
+  display: grid;
+  grid-template-rows: 0fr;
+  transition-property: grid-template-rows;
+  transition-duration: var(--_motion-fold-t);
+  transition-timing-function: var(--_motion-c-e);
+  :where(&) > * {
+    min-width: 0;
+    min-height: 0;
+    overflow: clip;
+    transition: opacity calc(var(--motion-duration-effects) * var(--motion-speed)) var(--motion-ease-effects);
+  }
+  &[data-open] {
+    --_motion-c-t: var(--motion-duration, var(--motion-duration-collapse));
+    --_motion-c-e: var(--motion-ease, var(--motion-ease-collapse));
+    grid-template-rows: 1fr;
+  }
+  &:not([data-open]) > * {
+    --_motion-fold-t: inherit;
+    visibility: hidden;
+    opacity: var(--motion-movement);
+    transition: visibility 0s linear var(--_motion-fold-t);
+  }
+  &[data-instant] {
+    --_motion-c-t: 0s;
+  }
+}
+
+@utility motion-wipe {
+  --_motion-shape-t: var(--motion-duration, var(--motion-duration-morph));
+  --_motion-shape-e: var(--motion-ease, var(--motion-ease-morph));
+  --_motion-fx-t: var(--motion-duration, var(--motion-duration-effects));
+  --_motion-in-delay: calc(var(--motion-delay, var(--_motion-stagger-delay, min(var(--motion-index, 0) * var(--motion-stagger) * var(--motion-movement), var(--motion-stagger-max)))) * var(--motion-speed));
+  --_motion-wipe: calc((1 - var(--motion-wipe-amount, 1)) * 100%);
+  clip-path: inset(0 var(--_motion-wipe) 0 0);
+  transition-property: clip-path, opacity;
+  transition-duration: calc(var(--_motion-shape-t) * var(--motion-speed) * var(--motion-movement)), calc(var(--_motion-fx-t) * var(--motion-speed));
+  transition-timing-function: var(--_motion-shape-e), var(--motion-ease-effects);
+  transition-delay: var(--_motion-in-delay);
+  &:is([data-ending-style], [data-closed], [data-unchecked]) {
+    --_motion-shape-t: var(--motion-exit-duration, min(var(--motion-duration-exit), calc(var(--motion-duration, var(--motion-duration-morph)) * var(--motion-exit-ratio))));
+    --_motion-shape-e: var(--motion-exit-ease, var(--motion-ease-exit));
+    --_motion-fx-t: var(--motion-exit-duration, min(var(--motion-duration-exit), calc(var(--motion-duration, var(--motion-duration-effects)) * var(--motion-exit-ratio))));
+    --_motion-in-delay: 0s;
+  }
+  &:is([data-starting-style], [data-ending-style], [data-closed], [data-unchecked], [data-reveal="pending"]) {
+    --_motion-wipe: 100%;
+    opacity: var(--motion-movement);
+  }
+  &:dir(rtl) {
+    clip-path: inset(0 0 0 var(--_motion-wipe));
+  }
+  &[data-instant] {
+    transition-duration: 0s;
+    transition-delay: 0s;
+  }
+}
+
+@utility motion-draw {
+  --_motion-shape-t: var(--motion-duration, var(--motion-duration-morph));
+  --_motion-shape-e: var(--motion-ease, var(--motion-ease-morph));
+  --_motion-fx-t: var(--motion-duration, var(--motion-duration-effects));
+  --_motion-in-delay: calc(var(--motion-delay, var(--_motion-stagger-delay, min(var(--motion-index, 0) * var(--motion-stagger) * var(--motion-movement), var(--motion-stagger-max)))) * var(--motion-speed));
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc((1 - var(--motion-draw-amount, 1)) * 1px);
+  transition-property: stroke-dashoffset, opacity;
+  transition-duration: calc(var(--_motion-shape-t) * var(--motion-speed) * var(--motion-movement)), calc(var(--_motion-fx-t) * var(--motion-speed));
+  transition-timing-function: var(--_motion-shape-e), var(--motion-ease-effects);
+  transition-delay: var(--_motion-in-delay);
+  &:is([data-ending-style], [data-closed], [data-unchecked]) {
+    --_motion-shape-t: var(--motion-exit-duration, min(var(--motion-duration-exit), calc(var(--motion-duration, var(--motion-duration-morph)) * var(--motion-exit-ratio))));
+    --_motion-shape-e: var(--motion-exit-ease, var(--motion-ease-exit));
+    --_motion-fx-t: var(--motion-exit-duration, min(var(--motion-duration-exit), calc(var(--motion-duration, var(--motion-duration-effects)) * var(--motion-exit-ratio))));
+    --_motion-in-delay: 0s;
+  }
+  &:is([data-starting-style], [data-ending-style], [data-closed], [data-unchecked], [data-reveal="pending"]) {
+    stroke-dashoffset: 1px;
+    opacity: 0;
+  }
+  &[data-instant] {
+    transition-duration: 0s;
+    transition-delay: 0s;
+  }
+}
+
+@utility motion-reveal {
+  --_motion-sp-t: var(--motion-duration, var(--_motion-role-duration, var(--motion-duration-spatial)));
+  --_motion-sp-e: var(--motion-ease, var(--_motion-role-ease, var(--motion-ease-spatial)));
+  --_motion-fx-t: var(--motion-duration, var(--motion-duration-effects));
+  --_motion-fx-e: var(--motion-ease, var(--motion-ease-effects));
+  transition-property: opacity, translate;
+  transition-duration: calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed));
+  transition-timing-function: var(--_motion-fx-e), var(--_motion-sp-e);
+  transition-delay: calc(var(--motion-delay, var(--_motion-stagger-delay, min(var(--motion-index, 0) * var(--motion-stagger) * var(--motion-movement), var(--motion-stagger-max)))) * var(--motion-speed));
+  &[data-reveal="pending"] {
+    --_motion-pending: min(1, var(--motion-speed) * 100000);
+    opacity: calc(1 - var(--_motion-pending));
+    translate: 0 calc(var(--motion-reveal-distance, var(--motion-distance-lg)) * var(--motion-intensity) * var(--motion-movement) * var(--_motion-pending));
+    transition-duration: 0s;
+    transition-delay: 0s;
+    @media print {
+      opacity: 1;
+      translate: none;
+    }
+  }
+  &[data-instant] {
+    transition-duration: 0s;
+    transition-delay: 0s;
+  }
+}
+
+@utility motion-swap {
+  --_motion-sp-t: var(--motion-duration, var(--_motion-role-duration, var(--motion-duration-spatial)));
+  --_motion-sp-e: var(--motion-ease, var(--_motion-role-ease, var(--motion-ease-spatial)));
+  --_motion-fx-t: var(--motion-duration, var(--motion-duration-effects));
+  --_motion-fx-e: var(--motion-ease, var(--motion-ease-effects));
+  display: inline-grid;
+  place-items: center;
+  & > * {
+    --_motion-sp-t: inherit;
+    --_motion-sp-e: inherit;
+    --_motion-fx-t: inherit;
+    --_motion-fx-e: inherit;
+    grid-area: 1 / 1;
+    transition-property: opacity, visibility, scale, filter;
+    transition-duration: calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-fx-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed)), calc(var(--_motion-sp-t) * var(--motion-speed));
+    transition-timing-function: var(--_motion-fx-e), var(--_motion-fx-e), var(--_motion-sp-e), var(--_motion-sp-e);
+  }
+  & > :is([inert], [data-swap="out"]) {
+    visibility: hidden;
+    opacity: 0;
+    scale: max(0, 1 - (1 - var(--motion-swap-scale, var(--motion-scale-from))) * var(--motion-intensity) * var(--motion-movement));
+    filter: blur(calc(var(--motion-blur-from, var(--motion-blur-sm)) * var(--motion-intensity) * var(--motion-movement)));
+  }
+  &[data-instant] > * {
+    transition-duration: 0s;
+  }
+}
+
+@utility motion-swap-out {
+  visibility: hidden;
+  opacity: 0;
+  scale: max(0, 1 - (1 - var(--motion-swap-scale, var(--motion-scale-from))) * var(--motion-intensity) * var(--motion-movement));
+  filter: blur(calc(var(--motion-blur-from, var(--motion-blur-sm)) * var(--motion-intensity) * var(--motion-movement)));
+}
+
+@utility motion-shake {
+  --_motion-shake: calc(var(--motion-shake-distance, var(--motion-distance-sm)) * var(--motion-intensity) * var(--motion-movement));
+  animation: motion-shake calc(var(--motion-duration, var(--motion-duration-slower)) * var(--motion-speed)) var(--motion-ease, var(--motion-ease-in-out));
+  animation-composition: add;
+}
+
+@utility motion-pop {
+  --_motion-sp-t: var(--motion-duration, var(--_motion-role-duration, var(--motion-duration-spatial)));
+  --_motion-sp-e: var(--motion-ease, var(--_motion-role-ease, var(--motion-ease-spatial)));
+  --_motion-pop: max(0, 1 - (1 - var(--motion-pop-from, var(--motion-scale-pop))) * var(--motion-intensity) * var(--motion-movement));
+  animation: motion-pop calc(var(--_motion-sp-t) * var(--motion-speed)) var(--_motion-sp-e) calc(var(--motion-delay, var(--_motion-stagger-delay, min(var(--motion-index, 0) * var(--motion-stagger) * var(--motion-movement), var(--motion-stagger-max)))) * var(--motion-speed)) backwards;
+}
+
+@utility motion-pulse {
+  --_motion-loop: min(1, var(--motion-speed) * var(--motion-movement) * 100000);
+  animation: motion-pulse calc(var(--motion-duration, var(--motion-loop-duration)) * var(--motion-speed) * var(--motion-movement)) var(--motion-ease-in-out) calc(var(--motion-delay, var(--_motion-stagger-delay, min(var(--motion-index, 0) * var(--motion-stagger) * var(--motion-movement), var(--motion-stagger-max)))) * var(--motion-speed)) infinite;
+  &[data-paused] {
+    animation-play-state: paused;
+  }
+}
+
+@utility motion-spin {
+  --_motion-loop: min(1, var(--motion-speed) * 100000);
+  animation: motion-spin calc(var(--motion-duration, var(--motion-loop-duration) / 1.5) * var(--motion-speed)) linear infinite;
+  &[data-paused] {
+    animation-play-state: paused;
+  }
+}
+
+@utility motion-marquee {
+  --_motion-travel-x: calc(var(--motion-marquee-distance, 50%) * -1);
+  --_motion-travel-y: 0px;
+  --_motion-loop: min(1, var(--motion-speed) * var(--motion-movement) * 100000);
+  animation: motion-marquee calc(var(--motion-duration, var(--motion-loop-duration) * 20) * var(--motion-speed) * var(--motion-movement)) linear infinite;
+  &:dir(rtl) {
+    --_motion-travel-x: var(--motion-marquee-distance, 50%);
+  }
+  &[data-orientation="vertical"] {
+    --_motion-travel-x: 0px;
+    --_motion-travel-y: calc(var(--motion-marquee-distance, 50%) * -1);
+  }
+  &[data-paused] {
+    animation-play-state: paused;
+  }
+}
+
+@utility motion-roll {
+  translate: 0 calc(var(--motion-roll-index, 0) / var(--motion-roll-count, 10) * -100%);
+  transition-property: translate;
+  transition-duration: calc(var(--motion-duration, var(--motion-duration-morph)) * var(--motion-speed) * var(--motion-movement));
+  transition-timing-function: var(--motion-ease, var(--motion-ease-morph));
+  transition-delay: calc(var(--motion-delay, var(--_motion-stagger-delay, min(var(--motion-index, 0) * var(--motion-stagger) * var(--motion-movement), var(--motion-stagger-max)))) * var(--motion-speed));
+  &[data-instant] {
+    transition-duration: 0s;
+    transition-delay: 0s;
+  }
+}
+
+@utility motion-follow {
+  translate: var(--motion-x, 0px) var(--motion-y, 0px);
+  rotate: var(--motion-rotate, 0deg);
+  --_motion-mo-t: calc(var(--motion-duration, var(--motion-duration-spatial)) * var(--motion-speed) * var(--motion-movement));
+  --_motion-mo-e: var(--motion-ease, var(--motion-ease-spatial));
+  transition-property: translate, rotate;
+  transition-duration: var(--_motion-mo-t);
+  transition-timing-function: var(--_motion-mo-e);
+  &:is([data-dragging], [data-settling], [data-instant]) {
+    --_motion-mo-t: 0s;
+  }
 }
 
 @keyframes caret-blink {

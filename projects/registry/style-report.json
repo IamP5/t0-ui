@@ -419,6 +419,7 @@
     "cn-trace-icon",
     "cn-trace-line"
   ],
+  "additions": {},
   "patches": {
     "structural": 43,
     "look": 28

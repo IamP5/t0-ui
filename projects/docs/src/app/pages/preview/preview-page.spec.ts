@@ -7,7 +7,7 @@ import { screen } from '@testing-library/angular';
 import { routes } from '../../app.routes';
 import { PreviewPage } from './preview-page';
 import { STOCK_PRESET_ATTRIBUTE } from './stock-preset';
-import { BLOCKS } from '../blocks/blocks';
+import { BLOCKS, type Block } from '../blocks/blocks';
 import { VIEWS, exampleNames, viewNames } from './views';
 import { scaled } from '../../../../../registry/testing/timeouts';
 
@@ -133,5 +133,24 @@ describe('a block of shadcn\'s on /view/:name', () => {
     expect(page.querySelector('.style-new-york-v4')).toBeNull();
     expect(sheets()).toHaveLength(0);
     expect(root.hasAttribute(STOCK_PRESET_ATTRIBUTE)).toBe(true);
+  }, LOAD_TIMEOUT_MS);
+});
+
+describe('a block of the registry\'s own on /view/:name', () => {
+  it('stays in nova and the stock preset, though the route is the one of the new-york-v4 style', async () => {
+    // A block of shadcn's stands in, so the mark in `BLOCKS` is the only difference from the tests above.
+    const blocks = BLOCKS as Block[];
+    const index = blocks.findIndex((block) => block.name === 'login-01');
+    const entry = blocks[index]!;
+    blocks[index] = { ...entry, upstream: false };
+    try {
+      const page = await open('/view/login-01');
+      expect(await screen.findByText('Login to your account', undefined, { timeout: LOAD_TIMEOUT_MS })).toBeTruthy();
+      expect(page.querySelector('.style-new-york-v4')).toBeNull();
+      expect(document.querySelectorAll('style[data-style="style-new-york-v4"]')).toHaveLength(0);
+      expect(document.documentElement.hasAttribute(STOCK_PRESET_ATTRIBUTE)).toBe(true);
+    } finally {
+      blocks[index] = entry;
+    }
   }, LOAD_TIMEOUT_MS);
 });

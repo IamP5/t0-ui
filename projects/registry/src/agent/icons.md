@@ -59,13 +59,15 @@ For an icon picked at run time, import `LucideDynamicIcon` and pass the class, n
 
 `lib/icon.ts` gives the `<svg>` what the React component of the icon's library gives it, so the classes shadcn writes size and color it as they do there. The packages are the ones with plain data: `@tabler/icons`, `@hugeicons/core-free-icons`, `@phosphor-icons/core` and `remixicon`. No file of `src` imports them. Only the script does.
 
+A file shadcn does not have gets its names from a fragment, `projects/registry/icon-additions/<folder>.json`, and needs no clone: write it as the `README.md` of that folder says and run `pnpm exec tsx scripts/gen-icon-additions.ts`. The rest of this section is for a file that is a port of shadcn's.
+
 After you add, remove or change an icon in a file under those four folders, run the generator. It is one of the manual ones, because it reads a clone of shadcn-ui/ui:
 
 ```bash
 pnpm exec tsx scripts/gen-icon-map.ts <path to apps/v4> .
 ```
 
-- It stops on an icon that shadcn's file gives no names for, and prints the file and the icon. If shadcn draws that icon in another file, name that file in `BORROWED` of the script, with the reason, as the checkbox's minus is taken from `ui/input-otp.tsx`. If shadcn draws it nowhere, do not draw it: use an icon shadcn's file has.
+- It stops on an icon that shadcn's file gives no names for, and prints the file and the icon. If shadcn draws that icon in another file, name that file in `BORROWED` of the script, with the reason, as the checkbox's minus is taken from `ui/input-otp.tsx`. If shadcn draws it nowhere, a port does not draw it: use an icon shadcn's file has.
 - It stops on a name the installed package of a library does not hold.
 - A block shadcn does not write on a base (`sidebar-01` to `sidebar-16`, `login-02`, `login-03`, `login-05`, `signup-02`, `signup-03`, `signup-05`) imports `lucide-react` in shadcn's file itself. Those files are listed under `lucideOnly` and draw Lucide in every library, as they do in a shadcn app.
 - `projects/registry/src/lib/icons.spec.ts` fails when a file draws a Lucide icon that `uses` has no five names for, and `scripts/icon-transform.test.ts` writes every file in every library.
@@ -109,7 +111,7 @@ The map holds 210 names. 90 are the names shadcn's ui-sdk base uses: 72 across `
 
 1. Strip `Icon`, add `Lucide`: `FooBarIcon` is `LucideFooBar`.
 2. Open `node_modules/@lucide/angular/types/lucide-angular.d.ts` and search for `LucideFooBar`. If the hit is `export declare const LucideFooBar: typeof LucideOther`, the icon was renamed, so use `LucideOther`. The attribute is in the class's `ɵɵComponentDeclaration<LucideOther, "svg[lucideOther]…">` line.
-3. Use it. Do not edit `icon-map.json`. It is generated, and `projects/registry/src/lib/icons.spec.ts` checks every row against the installed package. Run the generator as [The five libraries](#the-five-libraries) says, or name the icon in your report so the map can be regenerated.
+3. Use it. Do not edit `icon-map.json`. It is generated, and `projects/registry/src/lib/icons.spec.ts` checks every row against the installed package. In a port, run the generator as [The five libraries](#the-five-libraries) says, or name the icon in your report so the map can be regenerated. In a file shadcn does not have, name the icon in the fragment of its folder in `projects/registry/icon-additions`.
 
 If lucide has no such glyph (a brand logo, a custom mark), write the inline `<svg viewBox="…" fill="none" stroke="currentColor" aria-hidden="true">` in the template and say so in your report.
 

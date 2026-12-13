@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url';
 
 const SCRIPTS = dirname(fileURLToPath(import.meta.url));
 
-/** These read a clone of shadcn-ui/ui, and their output is committed. */
-const MANUAL: ReadonlySet<string> = new Set(['gen-icon-map.ts', 'gen-shadcn-classes.ts', 'gen-shadcn-map.ts', 'gen-style-new-york-v4.ts', 'gen-styles.ts']);
+/** The output of these is committed. All but the two gen-*-additions.ts read a clone of shadcn-ui/ui. */
+const MANUAL: ReadonlySet<string> = new Set(['gen-icon-additions.ts', 'gen-icon-map.ts', 'gen-shadcn-classes.ts', 'gen-shadcn-map.ts', 'gen-style-additions.ts', 'gen-style-new-york-v4.ts', 'gen-styles.ts']);
 
 const generators = readdirSync(SCRIPTS)
   .filter((file) => /^gen-.+\.ts$/.test(file) && !file.endsWith('.test.ts') && !MANUAL.has(file))

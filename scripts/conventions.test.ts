@@ -124,6 +124,9 @@ const rulesFor = (text: string, path = 'projects/registry/src/ui/dialog/dialog.t
 
 type Break = readonly [rule: RuleId, what: string, from: string | RegExp, to: string];
 
+/** Each utility of motion.css that writes the transition of its own properties alone. */
+const OWNERS = ['motion-fold', 'motion-wipe', 'motion-draw', 'motion-follow', 'motion-roll', 'motion-reveal', 'motion-collapse', 'motion-indicator'] as const;
+
 const BREAKS: readonly Break[] = [
   ['selector', 'an element selector', `'[t0DialogTrigger]'`, `'t0-dialog-trigger'`],
   ['selector', 'an attribute that is not the class name', `'button[t0Switch]'`, `'button[t0Toggle]'`],
@@ -156,10 +159,14 @@ const BREAKS: readonly Break[] = [
   ['soft-destructive', 'text-destructive on a tint', SOFT, 'text-destructive'],
   ['motion-transition', 'a transition beside motion-presence', 'motion-presence motion-fade', 'motion-presence motion-fade transition-opacity'],
   ['motion-transition', 'a transition beside motion-morph', 'motion-presence motion-fade', 'motion-morph transition-[width]'],
-  ...(['motion-fold', 'motion-wipe', 'motion-draw', 'motion-follow', 'motion-roll'] as const).map(
-    (owner): Break => ['motion-list-owner', `a transition beside ${owner}`, 'motion-presence motion-fade', `${owner} transition-colors`],
+  ...OWNERS.map((owner): Break => ['motion-list-owner', `a transition beside ${owner}`, 'motion-presence motion-fade', `${owner} transition-colors`]),
+  ...OWNERS.filter((owner) => owner !== 'motion-follow').map(
+    (owner): Break => ['motion-list-owner', `a driver beside ${owner}`, 'motion-presence motion-fade', `motion-presence motion-fade ${owner}`],
   ),
   ['motion-timing', 'a literal duration', 'motion-presence motion-fade', 'motion-presence duration-200'],
+  ['motion-timing', 'a duration from a variable', 'motion-presence motion-fade', 'motion-presence duration-(--speed)'],
+  ['motion-timing', 'a delay from a variable', 'motion-presence motion-fade', 'motion-presence hover:delay-(--wait)'],
+  ['motion-timing', 'an easing from a variable', 'motion-presence motion-fade', 'motion-presence ease-(--curve)'],
   ['motion-timing', 'a literal easing', 'motion-presence motion-fade', 'motion-presence ease-in-out'],
   ['motion-timing', 'its own reduced-motion variant', 'motion-presence motion-fade', 'motion-presence motion-reduce:hidden'],
   ['motion-indicator', 'geometry read from the ui-sdk variables', 'class="motion-indicator"', 'class="motion-indicator left-[var(--active-tab-left)]"'],
@@ -371,8 +378,8 @@ export class DialogTrigger {}
   });
 
   it('allows motion tokens and overrides of the indicator variables', () => {
-    const classes = `cn('transition-colors duration-motion-effects ease-motion-effects', 'motion-indicator top-auto [--motion-indicator-top:0px]')`;
-    expect(rulesFor(classes)).toEqual([]);
+    expect(rulesFor(`cn('transition-colors duration-motion-effects ease-motion-effects')`)).toEqual([]);
+    expect(rulesFor(`cn('motion-indicator top-auto [--motion-indicator-top:0px]')`)).toEqual([]);
   });
 
   it('holds a utility that owns its transition list to that list, and to nothing else', () => {
@@ -381,8 +388,9 @@ export class DialogTrigger {}
     expect(rulesFor(`cn('motion-follow motion-press')`)).toEqual([]);
     // A transition under a variant replaces the list in that state, so it counts too.
     expect(rulesFor(`cn('motion-roll data-dragging:transition-none')`)).toEqual(['motion-list-owner']);
-    // Beside a driver as well, each rule says its own part.
-    expect(rulesFor(`cn('motion-wipe motion-effects transition-opacity')`).sort()).toEqual(['motion-list-owner', 'motion-transition']);
+    // Beside a driver as well, each pair is told: the driver with the owner, and the transition with both.
+    expect(rulesFor(`cn('motion-wipe motion-effects transition-opacity')`).sort()).toEqual(['motion-list-owner', 'motion-list-owner', 'motion-transition']);
+    expect(rulesFor(`cn('motion-follow motion-fold motion-press')`)).toEqual(['motion-list-owner']);
     // A timing token is not a transition utility.
     expect(rulesFor(`cn('motion-draw duration-motion-slow ease-motion-standard')`)).toEqual([]);
   });

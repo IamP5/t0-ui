@@ -98,7 +98,7 @@ const valueOf = (attribute: string) => attribute.slice(attribute.indexOf('=') + 
 export function transformIcons(text: string, path: string, map: IconMap, target: IconTarget): string {
   if (!text.includes(LUCIDE) || path in map.lucideOnly) return text;
   const use = map.uses[path];
-  if (!use) throw new Error(`${path} imports ${LUCIDE} and projects/registry/icon-map.json has no names for it. Run scripts/gen-icon-map.ts.`);
+  if (!use) throw new Error(`${path} imports ${LUCIDE} and projects/registry/icon-map.json has no names for it. Run scripts/gen-icon-map.ts, or name the icons of a file shadcn does not have in projects/registry/icon-additions.`);
   const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
   const fail = (node: ts.Node, message: string): never => {
     throw new Error(`${path}:${source.getLineAndCharacterOfPosition(node.getStart()).line + 1}: ${message}`);
@@ -114,7 +114,7 @@ export function transformIcons(text: string, path: string, map: IconMap, target:
     imported.add(element.name.text);
   }
   const isIcon = (name: string) => name in use.icons;
-  for (const name of imported) if (!isIcon(name) && !TYPES.has(name) && name !== DYNAMIC && name !== TEMPLATE) fail(declaration, `${name} has no names in icon-map.json. Run scripts/gen-icon-map.ts.`);
+  for (const name of imported) if (!isIcon(name) && !TYPES.has(name) && name !== DYNAMIC && name !== TEMPLATE) fail(declaration, `${name} has no names in icon-map.json. Run scripts/gen-icon-map.ts, or name the icons of a file shadcn does not have in projects/registry/icon-additions.`);
 
   // What an icon is called in the output: the names of the pair, or the import of the library's icon.
   const preview = target.kind === 'preview';

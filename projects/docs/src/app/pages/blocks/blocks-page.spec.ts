@@ -12,7 +12,7 @@ import { routes } from '../../app.routes';
 import { VIEWS, viewNames } from '../preview/views';
 import { highlightedCode } from './block-code';
 import { blockImports, entryTarget, fileTree, loadBlockFiles, readBlockSource, type ReadSource } from './block-files';
-import { BLOCKS, FEATURED_BLOCKS, blocksIn, featuredBlocks, installCommand } from './blocks';
+import { BLOCKS, FEATURED_BLOCKS, blocksIn, featuredBlocks, findCategory, installCommand, type Block } from './blocks';
 import { BlocksPage } from './blocks-page';
 import { scaled } from '../../../../../registry/testing/timeouts';
 
@@ -45,6 +45,12 @@ describe('the list of blocks', () => {
     expect(blocksIn('login').map((block) => block.name)).toEqual(['login-01', 'login-02', 'login-03', 'login-04', 'login-05']);
     expect(blocksIn('signup').map((block) => block.name)).toEqual(['signup-01', 'signup-02', 'signup-03', 'signup-04', 'signup-05']);
     expect(blocksIn('nothing')).toEqual([]);
+  });
+
+  it('lists each block of the registry\'s own under one category that has a link in the nav', () => {
+    const own = BLOCKS.filter((block) => block.upstream === false);
+    const listed = ({ categories }: Block) => categories.length === 1 && !!findCategory(categories[0]!);
+    expect(own.filter((block) => !listed(block)).map(({ name }) => name)).toEqual([]);
   });
 
   it('prints the command that installs a block from this registry', () => {

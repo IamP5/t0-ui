@@ -4,12 +4,16 @@
 // draws a lucide icon, it finds the IconPlaceholder of shadcn's file that draws the same icon and
 // writes the name it gives each of shadcn's five libraries (`uses`), and checks each name against
 // the installed package of its library. It stops on an icon shadcn's file gives no names for.
+// Its last step writes the rows of the files shadcn does not have, from the fragments of
+// projects/registry/icon-additions: scripts/icon-additions.ts. That step reads no clone, and
+// scripts/gen-icon-additions.ts runs it alone.
 // Reads two folders and no network. Usage:
 //   pnpm exec tsx scripts/gen-icon-map.ts <shadcn apps/v4 dir> <repo root>   (writes projects/registry/icon-map.json)
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-import { DATA_LIBRARIES, ICON_LIBRARIES, ICON_PACKAGES, iconSource, packageVersion, type IconNames } from './icon-libraries';
+import { ICON_ADDITIONS_DIR, ICON_FOLDERS, ICON_MAP_PATH, REGISTRY_SRC, absentNames, addedFiles, iconCounts, importedIcons, lucideTypings, runIconAdditions } from './icon-additions';
+import { DATA_LIBRARIES, ICON_LIBRARIES, ICON_PACKAGES, packageVersion, type IconNames } from './icon-libraries';
 
 const [clone, repo] = process.argv.slice(2);
 if (!clone || !repo) throw new Error('usage: gen-icon-map.ts <shadcn apps/v4 dir> <repo root>');
@@ -56,18 +60,8 @@ for (const { dir, from } of roots) {
   }
 }
 
-const pkgDir = join(repo, 'node_modules/@lucide/angular');
-const version = (JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8')) as { version: string }).version;
-const dts = readFileSync(join(pkgDir, 'types/lucide-angular.d.ts'), 'utf8');
-const selectors = new Map<string, string[]>();
-for (const match of dts.matchAll(/ɵɵComponentDeclaration<(Lucide\w+), "([^"]+)"/g)) {
-  selectors.set(
-    match[1]!,
-    match[2]!.split(',').map((part) => part.trim().replace(/^svg\[(\w+)\]$/, '$1')),
-  );
-}
-const aliases = new Map<string, string>();
-for (const match of dts.matchAll(/export declare const (Lucide\w+): typeof (Lucide\w+);/g)) aliases.set(match[1]!, match[2]!);
+const typings = lucideTypings(repo);
+const { version, selectors, aliases } = typings;
 
 interface Entry {
   import: string;
@@ -109,9 +103,6 @@ if (missing.length) throw new Error(`not in @lucide/angular ${version}: ${missin
 // shadcn's it is a port of. The same lucide name has other names in another file (a select's
 // chevron is Tabler's IconSelector, an accordion's is IconChevronDown), so no row is read across
 // files, but for BORROWED.
-const SRC = 'projects/registry/src';
-/** The folders of the registry whose files draw icons. */
-const SOURCES = ['ui', 'blocks', 'examples', 'components'];
 /** shadcn's blocks that are not of a base: they import lucide-react itself, so its CLI leaves them Lucide in every library. */
 const LEGACY_BLOCKS = 'registry/new-york-v4/blocks';
 /**
@@ -167,23 +158,20 @@ const drawn: Record<string, Use> = {};
 const lucideOnly: Record<string, string> = {};
 const unnamed: string[] = [];
 const absent: string[] = [];
-for (const folder of SOURCES) {
-  for (const path of walk(join(repo, SRC, folder)).sort()) {
+/** The files of t0's own, which the last step gives their rows. */
+const added = addedFiles(repo);
+for (const folder of ICON_FOLDERS) {
+  for (const path of walk(join(repo, REGISTRY_SRC, folder)).sort()) {
     if (path.endsWith('.spec.ts')) continue;
     const source = readFileSync(path, 'utf8');
-    const imported = /import\s*\{([^}]*)\}\s*from\s*'@lucide\/angular'/.exec(source);
-    if (!imported) continue;
-    const file = relative(join(repo, SRC), path);
-    const classes = imported[1]!
-      .split(',')
-      .map((part) => part.trim())
-      .filter((part) => selectors.has(part) && part !== 'LucideDynamicIcon')
-      .sort();
+    const classes = importedIcons(source, typings);
+    if (!classes) continue;
+    const file = relative(join(repo, REGISTRY_SRC), path);
     const from = upstreamOf(file);
     const block = /^blocks\/([^/]+)\//.exec(file)?.[1];
     if (!existsSync(join(base, from))) {
       if (block && !existsSync(join(base, 'blocks', block)) && existsSync(join(clone, LEGACY_BLOCKS, block))) lucideOnly[file] = `${LEGACY_BLOCKS}/${block}`;
-      else unnamed.push(`${file}: shadcn's base has no ${from}`);
+      else if (!added.has(file)) unnamed.push(`${file}: shadcn's base has no ${from}. Name its icons in a fragment of ${ICON_ADDITIONS_DIR}`);
       continue;
     }
     const byClass = new Map<string, IconNames>();
@@ -208,7 +196,7 @@ for (const folder of SOURCES) {
         continue;
       }
       use.icons[cls] = row;
-      for (const library of DATA_LIBRARIES) if (!iconSource(repo, library, row[library])) absent.push(`${file}: ${library} ${row[library]} (for ${cls})`);
+      for (const name of absentNames(repo, row)) absent.push(`${file}: ${name} (for ${cls})`);
     }
     drawn[file] = use;
   }
@@ -216,26 +204,12 @@ for (const folder of SOURCES) {
 if (unnamed.length) throw new Error(`shadcn gives no names for ${unnamed.length} icon(s). Name the file of shadcn's whose row each takes in BORROWED:\n${unnamed.join('\n')}`);
 if (absent.length) throw new Error(`${absent.length} name(s) are not in the installed package of their library:\n${[...new Set(absent)].join('\n')}`);
 
-const sites = (files: string[]) =>
-  files.reduce((sum, file) => sum + [...readFileSync(join(repo, SRC, file), 'utf8').matchAll(/<svg\b[^>]*?\s(?:lucide[A-Z]\w*|\[lucideIcon\])/gs)].length, 0);
-const all = Object.values(icons);
-const inScope = (entry: Entry) => entry.usedIn.some((dir) => dir === 'ui' || dir === 'blocks');
 const out = {
   $comment:
-    'Generated from the lucide="…" names in shadcn\'s registry/bases/ui-sdk, the names its apps/v4/examples import from lucide-react, and the typings of @lucide/angular. A file under examples/aria, examples/base, examples/radix or examples/ui-sdk is a docs example of apps/v4, and every other file is in the base. `uses` holds, for each file of projects/registry/src that draws an icon, the name each lucide class of it has in shadcn\'s five libraries, read from the IconPlaceholder of shadcn\'s file. `lucideOnly` holds the files of the blocks shadcn does not write on a base: they import lucide-react there, and draw Lucide in every library. Do not edit by hand. How to use it: projects/registry/src/agent/icons.md.',
+    'Generated from the lucide="…" names in shadcn\'s registry/bases/ui-sdk, the names its apps/v4/examples import from lucide-react, and the typings of @lucide/angular. A file under examples/aria, examples/base, examples/radix or examples/ui-sdk is a docs example of apps/v4, and every other file is in the base. `uses` holds, for each file of projects/registry/src that draws an icon, the name each lucide class of it has in shadcn\'s five libraries, read from the IconPlaceholder of shadcn\'s file that `from` names. A row whose `from` is a file of projects/registry/icon-additions is of a file shadcn does not have, and scripts/gen-icon-additions.ts writes it. `lucideOnly` holds the files of the blocks shadcn does not write on a base: they import lucide-react there, and draw Lucide in every library. Do not edit by hand. How to use it: projects/registry/src/agent/icons.md.',
   package: '@lucide/angular',
   version,
-  counts: {
-    total: all.length,
-    uiAndBlocks: all.filter(inScope).length,
-    ui: all.filter((entry) => entry.usedIn.includes('ui')).length,
-    uses: {
-      files: Object.keys(drawn).length,
-      icons: Object.values(drawn).reduce((sum, use) => sum + Object.keys(use.icons).length, 0),
-      sites: sites(Object.keys(drawn)),
-    },
-    lucideOnly: { files: Object.keys(lucideOnly).length, sites: sites(Object.keys(lucideOnly)) },
-  },
+  counts: iconCounts(repo, { icons, uses: drawn, lucideOnly }),
   libraries: Object.fromEntries(DATA_LIBRARIES.map((library) => [library, { package: ICON_PACKAGES[library], version: packageVersion(repo, ICON_PACKAGES[library]) }])),
   dynamic: unread.sort(),
   icons,
@@ -243,5 +217,6 @@ const out = {
   uses: drawn,
   lucideOnly,
 };
-writeFileSync(join(repo, 'projects/registry/icon-map.json'), JSON.stringify(out, null, 2) + '\n');
-console.log(JSON.stringify(out.counts), 'dynamic:', unread);
+writeFileSync(join(repo, ICON_MAP_PATH), JSON.stringify(out, null, 2) + '\n');
+console.log(`shadcn's part: ${JSON.stringify(out.counts)}`, 'dynamic:', unread);
+process.exit(runIconAdditions(repo));

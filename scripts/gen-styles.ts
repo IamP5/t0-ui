@@ -14,6 +14,10 @@
 // The script fails when a patch that is for a style does not apply to it, and when a structural
 // patch changes no style at all.
 //
+// Its last step writes the rules of the names t0 adds below shadcn's, from the fragments of
+// projects/registry/style-additions: scripts/style-additions.ts. That step reads no clone, and
+// scripts/gen-style-additions.ts runs it alone.
+//
 // It is run by hand from a clone of shadcn-ui/ui, like gen-shadcn-classes.ts, and its output is
 // committed. `pnpm gen` does not run it. To regenerate:
 //   pnpm exec tsx scripts/gen-styles.ts --clone <path to apps/v4>
@@ -24,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
 
 import { appliesIn, applyPatch, invalid, isStructural, namesOf, sameTokens, type LookPatch, type Patch, type PatchFile, type Unapplied } from './style-patches';
+import { runAdditions } from './style-additions';
 import { PATCHES_PATH, REPORT_PATH, STYLES, housedRule, styleCssPath, type StyleName } from './styles';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -52,7 +57,7 @@ export interface NoRule {
 }
 
 export interface StyleEntry {
-  /** Names with a rule in t0's file. */
+  /** Names shadcn's file gives a rule in t0's. `additions` of the report holds the others. */
   readonly names: number;
   /** `-aria` rules of shadcn's file that t0's leaves out. */
   readonly aria: number;
@@ -82,8 +87,10 @@ export interface StyleEntry {
 
 export interface StyleReport {
   readonly source: string;
-  /** Every `cn-*` name that one of shadcn's eight files has a rule for, `-aria` names left out. A part writes these names and no other: K6 reads the list. */
+  /** Every `cn-*` name that a style file has a rule for, or that one of shadcn's eight has, `-aria` names left out. A part writes these names and no other: K6 reads the list. */
   readonly ruled: readonly string[];
+  /** The names among them that t0 adds, each with the fragment of projects/registry/style-additions it is from. */
+  readonly additions: Readonly<Record<string, string>>;
   /** How many patches the file holds of each kind. */
   readonly patches: { readonly structural: number; readonly look: number };
   readonly styles: Readonly<Record<StyleName, StyleEntry>>;
@@ -300,6 +307,7 @@ function main(): number {
   const report: StyleReport = {
     source: `shadcn-ui/ui at ${commit}, apps/v4/registry/styles`,
     ruled: [...ruled].sort(),
+    additions: {},
     patches: { structural: patches.filter(isStructural).length, look: patches.filter((patch) => !isStructural(patch)).length },
     styles,
   };
@@ -307,9 +315,9 @@ function main(): number {
   console.log(`wrote ${REPORT_PATH}`);
   if (failed) {
     console.log(`FAIL: a patch of ${PATCHES_PATH} does not do what it says. A structural patch must apply to every style that has the rule: write it as a rewrite (variant, selector, utility) when the styles carry different values. A look patch must apply to each style it names. Delete a patch that changes no style.`);
-    return 1;
   }
-  return 0;
+  // Also after a failure: the files above were written without the rules t0 adds.
+  return Math.max(runAdditions(ROOT), failed ? 1 : 0);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(main());

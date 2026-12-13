@@ -12,6 +12,7 @@ export {
   defaultMotionTokens,
   motionLevelVars,
   motionLevels,
+  timingSpring,
   timingVars,
   type CubicBezier,
   type DurationName,

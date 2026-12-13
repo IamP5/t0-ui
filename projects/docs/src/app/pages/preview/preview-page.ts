@@ -2,12 +2,16 @@ import { DOCUMENT } from '@angular/common';
 import { Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { DEFAULT_PREVIEW_CONTEXT, PREVIEW_CONTEXT } from '@/blocks/preview-context';
 import { STOCK_PRESET_ATTRIBUTE } from './stock-preset';
+import { BLOCKS } from '../blocks/blocks';
 import { StyleNewYorkV4 } from '../style-new-york-v4';
 import { ViewOutlet } from './view';
 import { findView } from './views';
 
-/** The blocks made for the registry's own style. Every other block is a port of a new-york-v4 block of shadcn's. */
-const STOCK_BLOCKS: ReadonlySet<string> = new Set(['preview', 'preview-02']);
+/**
+ * True for a block made for the registry's own style: shadcn's two walls of cards, and every block that is the
+ * registry's own. Every other block is a port of a new-york-v4 block of shadcn's.
+ */
+const isStock = (name: string) => name === 'preview' || name === 'preview-02' || BLOCKS.some((block) => block.name === name && block.upstream === false);
 
 // Rendered bare, outside the site chrome: an iframe or a screenshot shows one block or example.
 // It draws in the stock preset, style Nova, and not in the colors of the docs site. A block of
@@ -36,7 +40,7 @@ export class PreviewPage {
   readonly style = input<string>();
 
   protected readonly newYork = computed(
-    () => this.style() === 'new-york-v4' && findView(this.name())?.kind === 'block' && !STOCK_BLOCKS.has(this.name()),
+    () => this.style() === 'new-york-v4' && findView(this.name())?.kind === 'block' && !isStock(this.name()),
   );
 
   constructor() {

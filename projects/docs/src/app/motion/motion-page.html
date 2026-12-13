@@ -72,6 +72,11 @@
         around without a jump.
       </p>
       <p>
+        <strong>Morph timing changes size and shape:</strong> a width, a corner, a digit that rolls.
+        The level decides it too, but its spring never bounces, because a box that overshoots its
+        size shows what is behind it.
+      </p>
+      <p>
         <strong>Effects timing changes how things look without moving them:</strong> opacity, color,
         backdrops, tooltips. It is a {{ facts.effects }} tween at every level, because a fade that
         bounces looks broken.
@@ -80,13 +85,101 @@
         <strong>Exits are shorter than enters.</strong> An exit lasts at most
         {{ facts.exitPercent }} of its enter and never longer than {{ facts.exit }}. The person has
         already decided to dismiss it, so it gets out of the way. An enter has to be noticed; an
-        exit only has to be understood.
+        exit only has to be understood. A popup also slides only {{ facts.exitTravel }} as far on
+        the way out.
+      </p>
+      <p>
+        <strong>A press answers at once.</strong> It goes down in {{ facts.press }} and comes back
+        on spatial timing. A button that opens a popup does not scale, because the popup is placed
+        against it.
       </p>
       <p>
         <strong>Reduced motion keeps feedback.</strong> When the system asks for it,
         <code class="font-mono text-sm">--motion-movement</code> drops to 0. Travel, zoom and blur
         go to zero, heights jump, and opacity and color still change, so nothing appears without a
-        cue.
+        cue. Loops stop, except for a spinner, which says that work goes on.
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="roles" class="grid gap-4">
+    <div class="grid max-w-2xl gap-2">
+      <h2 id="roles" class="text-xl font-semibold">Which timing for which change</h2>
+      <p class="text-muted-foreground">
+        Ask what changes, not which element it is. Where a ready utility fits, it brings the timing
+        of its role with it.
+      </p>
+    </div>
+    <div class="overflow-x-auto rounded-lg border">
+      <table class="w-full text-sm">
+        <caption class="sr-only">
+          The timing role, the utilities and the spring for each kind of change
+        </caption>
+        <thead class="bg-muted/50 text-xs text-muted-foreground">
+          <tr>
+            <th scope="col" class="px-3 py-2 text-start font-medium">What changes</th>
+            <th scope="col" class="px-3 py-2 text-start font-medium">Role</th>
+            <th scope="col" class="px-3 py-2 text-start font-medium">In CSS</th>
+            <th scope="col" class="px-3 py-2 text-start font-medium">In a script</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y">
+          @for (row of roles; track row.change) {
+            <tr>
+              <th scope="row" class="min-w-48 px-3 py-2 text-start font-normal">
+                {{ row.change }}
+              </th>
+              <td class="px-3 py-2 font-mono text-xs">{{ row.role }}</td>
+              <td class="min-w-56 px-3 py-2 font-mono text-xs text-muted-foreground">
+                {{ row.css }}
+              </td>
+              <td class="min-w-48 px-3 py-2 font-mono text-xs text-muted-foreground">
+                {{ row.script }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="policy" class="grid gap-4">
+    <div class="grid max-w-2xl gap-2">
+      <h2 id="policy" class="text-xl font-semibold">What a motion may do</h2>
+      <p class="text-muted-foreground">
+        A level, the reduced motion setting and the speed together put every element in one of three
+        modes. The stylesheet follows them by itself. A script asks
+        <code class="font-mono text-sm">motionOf(element)</code> when its motion starts, or reads
+        <code class="font-mono text-sm">injectMotion()</code>.
+      </p>
+    </div>
+    <dl class="grid gap-3 md:grid-cols-3">
+      @for (mode of modes; track mode.name) {
+        <div class="grid content-start gap-1 rounded-xl border bg-card p-4 text-card-foreground">
+          <dt class="font-mono text-sm font-medium">{{ mode.name }}</dt>
+          <dd class="text-xs text-muted-foreground">{{ mode.when }}</dd>
+          <dd class="text-sm">{{ mode.what }}</dd>
+        </div>
+      }
+    </dl>
+    <div
+      class="grid max-w-2xl gap-3 text-pretty text-muted-foreground [&_strong]:font-medium [&_strong]:text-foreground"
+    >
+      <p>
+        <strong>Known limits.</strong> ui-sdk moves four things in a script of its own that reads
+        only the system's reduced motion setting: the slides of a carousel, the snap of a drawer, a
+        scroll picker, and a scroll area that scrolls to its end. They stay still for a visitor who
+        asked the system for less motion, but they still move under
+        <code class="font-mono text-sm">data-motion="none"</code> or
+        <code class="font-mono text-sm">data-motion="reduced"</code>.
+      </p>
+      <p>
+        <strong>Tell the scripts about a change.</strong> The browser has no event for a changed
+        attribute. After you change <code class="font-mono text-sm">data-motion</code> or
+        <code class="font-mono text-sm">--motion-speed</code>, dispatch
+        <code class="font-mono text-sm">new Event('t0-motion-change')</code> on
+        <code class="font-mono text-sm">&lt;html&gt;</code>. A change of the system setting needs no
+        event.
       </p>
     </div>
   </section>
@@ -103,6 +196,82 @@
       @for (utility of utilities; track utility) {
         <docs-motion-demo [utility]="utility" />
       }
+    </div>
+  </section>
+
+  <section aria-labelledby="helpers" class="grid gap-4">
+    <div class="grid max-w-2xl gap-2">
+      <h2 id="helpers" class="text-xl font-semibold">Helpers for what CSS cannot do alone</h2>
+      <p class="text-muted-foreground">
+        Nine files in <code class="font-mono text-sm">@/lib</code>, each a registry item of the same
+        name, such as <code class="font-mono text-sm">@t0/spring</code>. They read the motion
+        settings above, do nothing on the server, and build on ui-sdk with no other package.
+      </p>
+    </div>
+    <div class="grid gap-3 lg:grid-cols-2">
+      @for (lib of libs; track lib.name) {
+        <article
+          class="grid min-w-0 content-start gap-3 rounded-xl border bg-card p-4 text-card-foreground"
+          [class.lg:col-span-2]="lib.wide"
+          [attr.aria-labelledby]="'lib-' + lib.name"
+        >
+          <h3 class="font-mono text-sm font-medium" [id]="'lib-' + lib.name">
+            &#64;/lib/{{ lib.name }}
+          </h3>
+          <p class="text-sm text-pretty text-muted-foreground">{{ lib.note }}</p>
+          <div
+            class="grid min-h-48 place-items-center rounded-lg bg-muted/50 p-4"
+            [attr.aria-busy]="demos.isLoading()"
+          >
+            @if (demos.hasValue()) {
+              <ng-container *ngComponentOutlet="demos.value()[lib.name]" />
+            } @else if (demos.error()) {
+              <p [docsExampleFailed]="lib.name"></p>
+            }
+          </div>
+          <docs-plain-code [label]="lib.name + ' example'" [code]="lib.code" />
+        </article>
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="gestures" class="grid max-w-2xl gap-4">
+    <h2 id="gestures" class="text-xl font-semibold">Rules for gestures</h2>
+    <div
+      class="grid gap-3 text-pretty text-muted-foreground [&_strong]:font-medium [&_strong]:text-foreground"
+    >
+      <p>
+        <strong>Take ui-sdk's part first.</strong> A slider, a drawer, a toast, a carousel, a
+        resizable panel, a sortable list and a number field have their gesture already. The
+        directives above are for an element that has none.
+      </p>
+      <p>
+        <strong>The pointer stays captured.</strong> Once a drag starts, the element gets every
+        move, also outside its box and outside the window. A drag that loses its pointer ends as
+        canceled, and the element goes back to where it was. So does one that Escape ends.
+      </p>
+      <p>
+        <strong>A press is a click until it moves 4 px.</strong> Until then the click goes through.
+        After that nothing under the pointer is clicked. A finger that moves across the axis of the
+        drag scrolls the page.
+      </p>
+      <p>
+        <strong>The throw picks the place.</strong> A release looks at where its speed would carry
+        the element, and goes to the snap point nearest to that place, not to the one nearest to the
+        finger. The spring starts at the speed of the hand, and a person can catch the element while
+        it moves.
+      </p>
+      <p>
+        <strong>Every gesture has keys and a button.</strong> Arrow keys, Home and End move a drag,
+        and Escape takes it back. A screen reader does not always pass those keys on, so a page also
+        needs a plain button that calls <code class="font-mono text-sm">moveTo()</code>. A held
+        button works with Space and Enter, and a short press has to offer another way to confirm.
+      </p>
+      <p>
+        <strong>A hold never takes less than 400 ms.</strong> It is there to prevent a mistake, so
+        no motion level and no speed makes it shorter. It is a limit on time and not a motion, so it
+        also holds under reduced motion.
+      </p>
     </div>
   </section>
 
@@ -146,6 +315,44 @@
         </p>
         <docs-plain-code label="HTML" [code]="instanceHtml" />
       </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="own" class="grid gap-4">
+    <h2 id="own" class="text-xl font-semibold">Adding motion to your own component</h2>
+    <ol
+      class="grid max-w-2xl list-decimal gap-2 ps-5 text-pretty text-muted-foreground [&_strong]:font-medium [&_strong]:text-foreground"
+    >
+      <li>
+        <strong>Find the state.</strong> ui-sdk writes it as an attribute, such as
+        <code class="font-mono text-sm">data-open</code> or
+        <code class="font-mono text-sm">data-starting-style</code>. Style that attribute, and do not
+        toggle a class from TypeScript.
+      </li>
+      <li>
+        <strong>Take the utility that fits the change.</strong> Add no
+        <code class="font-mono text-sm">transition-*</code> next to it: a motion utility writes its
+        own transition, and one of the two would win.
+      </li>
+      <li>
+        <strong>For a look that no utility covers, take the tokens.</strong> Write
+        <code class="font-mono text-sm">duration-motion-effects</code> and
+        <code class="font-mono text-sm">ease-motion-effects</code>, never a number of milliseconds.
+        Only a token follows the motion level. A token does not know about reduced motion, so give a
+        place or a size a utility.
+      </li>
+      <li>
+        <strong>Use a helper before a script.</strong> Write your own only when a value has to
+        follow a pointer or keep its speed, and stop it when the element goes away.
+      </li>
+      <li>
+        <strong>Try it at the four levels and with reduced motion.</strong> At level none nothing
+        may move. Under reduced motion nothing may travel or grow, and every change still shows.
+      </li>
+    </ol>
+    <div class="grid gap-6 lg:grid-cols-2">
+      <docs-plain-code label="HTML, with a utility and with tokens" [code]="ownCss" />
+      <docs-plain-code label="pan.ts" [code]="ownScript" />
     </div>
   </section>
 

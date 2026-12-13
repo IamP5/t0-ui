@@ -64,7 +64,7 @@ export const RULES = {
   'motion-transition':
     'motion-presence, motion-effects, motion-press and motion-morph set `transition` themselves, colors included. Remove the transition utility beside them.',
   'motion-list-owner':
-    'motion-fold, motion-wipe, motion-draw, motion-follow and motion-roll each write the transition of the properties they move. A transition utility beside one replaces that list, and the motion stops. Remove the transition utility. To transition another property of the same part, put it on a child or on a wrapper.',
+    'motion-fold, motion-wipe, motion-draw, motion-follow, motion-roll, motion-reveal, motion-collapse and motion-indicator each write the transition of the properties they move. A transition utility or a driver (motion-presence, motion-effects, motion-press, motion-morph) beside one replaces that list, and the motion stops. Only motion-follow works beside a driver. Remove the other utility, or put it on a child or on a wrapper.',
   'motion-timing':
     'Durations, delays and easings come from motion tokens (`duration-motion-*`, `ease-motion-*`, or a motion-* utility), so --motion-speed and the motion level scale them. Reduced motion is handled once in motion.css.',
   'motion-indicator':
@@ -341,10 +341,21 @@ const TINT = /^bg-destructive\/\d+$/;
  */
 export const SELF_TRANSITIONING: readonly string[] = ['motion-presence', 'motion-effects', 'motion-press', 'motion-morph'];
 /** The utilities that write the transition of their own properties and of no other: see `motion-list-owner`. */
-export const LIST_OWNERS: readonly string[] = ['motion-fold', 'motion-wipe', 'motion-draw', 'motion-follow', 'motion-roll'];
+export const LIST_OWNERS: readonly string[] = [
+  'motion-fold',
+  'motion-wipe',
+  'motion-draw',
+  'motion-follow',
+  'motion-roll',
+  'motion-reveal',
+  'motion-collapse',
+  'motion-indicator',
+];
+/** Whether a driver may stand beside a list owner: `motion-follow` gives the driver its time for `translate` and `rotate`. */
+export const takesDriver = (owner: string) => owner === 'motion-follow';
 /** A utility that sets `transition` or one of its longhands by the property list: `transition`, `transition-colors`, `transition-[...]`, `transition-none`. */
 export const TRANSITION_UTILITY = /^transition(-|$)/;
-const LITERAL_TIMING = /^(duration|delay)-(\d|\[)|^ease-(linear|in|out|in-out|\[)/;
+const LITERAL_TIMING = /^(duration|delay)-(\d|\[|\()|^ease-(linear|in|out|in-out|\[|\()/;
 const INDICATOR_GEOMETRY = /^(left|top|w|h|size|inset(-[xy])?)-[[(].*--(?!motion-indicator-)/;
 
 function classViolations(group: readonly string[]): Array<[RuleId, string]> {
@@ -369,6 +380,8 @@ function classViolations(group: readonly string[]): Array<[RuleId, string]> {
   const transition = all.find((token) => TRANSITION_UTILITY.test(token.utility));
   if (driver && transition) found.push(['motion-transition', `${transition.utility} beside ${driver}`]);
   if (owner && transition) found.push(['motion-list-owner', `${transition.utility} beside ${owner}`]);
+  const alone = LIST_OWNERS.find((utility) => utilities.has(utility) && !takesDriver(utility));
+  if (driver && alone) found.push(['motion-list-owner', `${driver} beside ${alone}`]);
 
   for (const token of all) {
     if (LITERAL_TIMING.test(token.utility)) found.push(['motion-timing', token.utility]);

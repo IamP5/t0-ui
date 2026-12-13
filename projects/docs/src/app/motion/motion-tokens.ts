@@ -31,6 +31,7 @@ const GROUPS = [
     title: 'Movement',
     test: (n: string) => /^--motion-(distance|scale|blur)-/.test(n),
   },
+  { title: 'Springs for scripts', test: (n: string) => n.startsWith('--motion-spring-') },
   { title: 'Knobs and limits', test: () => true },
 ];
 
@@ -51,6 +52,7 @@ const GROUPS = [
               <th scope="col" class="px-3 py-2 text-start font-medium">Speed</th>
               <th scope="col" class="px-3 py-2 text-start font-medium">Intensity</th>
               <th scope="col" class="px-3 py-2 text-start font-medium">Spatial timing</th>
+              <th scope="col" class="px-3 py-2 text-start font-medium">Morph timing</th>
             </tr>
           </thead>
           <tbody class="divide-y">
@@ -63,6 +65,9 @@ const GROUPS = [
                 <td class="px-3 py-2 font-mono text-xs tabular-nums">{{ level.intensity }}</td>
                 <td class="px-3 py-2 font-mono text-xs text-muted-foreground">
                   {{ level.spatial }}
+                </td>
+                <td class="px-3 py-2 font-mono text-xs text-muted-foreground">
+                  {{ level.morph }}
                 </td>
               </tr>
             }
@@ -120,6 +125,7 @@ export class MotionTokens {
       speed: motionLevels[name].speed,
       intensity: motionLevels[name].intensity,
       spatial: `${vars['--motion-duration-spatial']}, ${vars['--motion-ease-spatial']}`,
+      morph: `${vars['--motion-duration-morph']}, ${vars['--motion-ease-morph']}`,
     };
   });
 

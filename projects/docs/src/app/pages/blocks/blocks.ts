@@ -3,12 +3,17 @@ export interface Block {
   readonly name: string;
   /** The item's description in its `<name>.meta.json`. A spec holds the two together. */
   readonly description: string;
-  /** The slugs of the categories it is listed under, as upstream's `_registry.ts` gives them. */
+  /** The slugs of the categories it is listed under, as upstream's `_registry.ts` gives them. A block of the registry's own has one. */
   readonly categories: readonly string[];
   /** The height of its preview frame in px, upstream's `meta.iframeHeight`. 930 when absent. */
   readonly height?: number;
   /** True when `public/images/blocks` holds upstream's picture of it, which a screen under `lg` shows in place of a frame. */
   readonly picture?: boolean;
+  /**
+   * False for a block that is the registry's own. ui.shadcn.com has no picture to match, so `/view/<name>` draws it in
+   * the stock preset and not in new-york-v4, and `scripts/gen-style-new-york-v4.ts` does not read its classes.
+   */
+  readonly upstream?: false;
 }
 
 /** Upstream's stored picture of a block: 2880 by 1800, from `public/r/styles/new-york/` of shadcn-ui/ui. */

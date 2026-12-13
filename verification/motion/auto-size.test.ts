@@ -1,0 +1,90 @@
+// `t0AutoSize` with the real `motion-morph`: the wrapper moves to the size of its new content, with
+// and without `interpolate-size`. jsdom has no layout and no `Element.animate`.
+import { expect, it } from 'vitest';
+
+import { describeMotion } from './harness';
+import type { App } from './pages/auto-size';
+
+declare const app: App;
+
+/** A browser that lacks `interpolate-size`, for the engine that has it. */
+function withoutInterpolateSize() {
+  const supports = CSS.supports.bind(CSS) as (...query: string[]) => boolean;
+  CSS.supports = (...query: string[]) => query[0] !== 'interpolate-size' && supports(...query);
+}
+
+const sorted = (values: readonly number[]) => [...values].sort((a, b) => a - b);
+
+describeMotion('auto-size', 'auto-size', ({ open }) => {
+  it.each([
+    ['as the engine is', undefined],
+    ['without interpolate-size', withoutInterpolateSize],
+  ] as const)('moves to the size of its content, %s', async (_name, before) => {
+    const page = await open({ speed: 3, ...(before && { before }) });
+    const seen = await page.evaluate(async () => {
+      await probe.wait(100);
+      const [box, plain, own, step, wide] = [
+        probe.rest(() => probe.box('box').height),
+        probe.rest(() => probe.box('plain').height),
+        probe.rest(() => probe.box('own').height),
+        probe.rest(() => probe.box('step').height),
+        probe.rest(() => probe.box('wide').width),
+      ];
+      app.size.set(200);
+      return { box: await box, plain: await plain, own: await own, step: await step, wide: await wide, style: probe.at('box').style.height };
+    });
+    // The margins, the padding and the border of #box are in its height.
+    expect([seen.box[0], seen.box.at(-1)]).toEqual([142, 242]);
+    expect([seen.wide[0], seen.wide.at(-1)]).toEqual([100, 200]);
+    for (const moved of [seen.box, seen.step, seen.wide]) {
+      expect(moved.length).toBeGreaterThan(4);
+      expect(moved).toEqual(sorted(moved));
+    }
+    expect(seen.own.length).toBeGreaterThan(4);
+    // Without a class that gives the height a transition it jumps.
+    expect(seen.plain).toEqual([100, 200]);
+    expect(seen.style).toBe('');
+  });
+
+  it('turns back from where it is', async () => {
+    const page = await open({ speed: 4 });
+    const { reached, heights } = await page.evaluate(async () => {
+      await probe.wait(100);
+      const height = () => probe.box('box').height;
+      app.size.set(300);
+      let reached = height();
+      while (reached < 200) {
+        await probe.drawn();
+        reached = height();
+      }
+      app.size.set(100);
+      return { reached, heights: await probe.rest(height) };
+    });
+    expect(reached).toBeLessThan(342);
+    expect(Math.abs(heights[1]! - reached)).toBeLessThan(40);
+    expect(heights.at(-1)).toBe(142);
+  });
+
+  it('follows a part inside that moves by itself', async () => {
+    const page = await open({ speed: 3 });
+    const pairs = await page.evaluate(async () => {
+      await probe.wait(100);
+      app.inner.set(300);
+      return probe.rest(() => [probe.box('outer').height, probe.box('inner').height] as const);
+    });
+    expect(pairs.length).toBeGreaterThan(4);
+    expect(Math.max(...pairs.map(([outer, inner]) => Math.abs(outer - inner)))).toBeLessThan(6);
+    expect(pairs.at(-1)).toEqual([300, 300]);
+  });
+
+  it.each(['reduced', 'none'] as const)('has the new size at once: %s', async (motion) => {
+    const page = await open({ motion });
+    const heights = await page.evaluate(async () => {
+      await probe.wait(100);
+      app.size.set(200);
+      return probe.rest(() => [probe.box('box').height, probe.box('own').height]);
+    });
+    // The transition of #own has a time that no token sets.
+    expect(heights).toEqual([[142, 100], [242, 200]]);
+  });
+});

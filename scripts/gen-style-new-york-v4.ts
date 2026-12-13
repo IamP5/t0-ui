@@ -11,6 +11,7 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BLOCKS, type Block } from '../projects/docs/src/app/pages/blocks/blocks';
 import { housed } from '../verification/class-fidelity/compare';
 import { readReactClasses } from './gen-shadcn-classes';
 import * as layer from './style-layer';
@@ -123,10 +124,15 @@ const LOCAL: Readonly<Record<string, string>> = {
   'toggle-group-item': '[data-slot=toggle-group] [data-slot=toggle]',
 };
 
-/** Where the classes a consumer passes to a component inside the style are written. */
-const CONSUMERS: readonly layer.Consumer[] = [
-  { folder: 'projects/registry/src/blocks' },
-  { folder: 'projects/docs/src/app/pages' },
+/**
+ * Where the classes a consumer passes to a component inside the style are written. A block that is
+ * the registry's own is never drawn in the style, so its folder is left out. So are the lists every
+ * block is named in: a word of a description there, such as `table`, would count as a class. With
+ * both out, adding such a block leaves the checked-in stylesheet as it is.
+ */
+export const consumersOf = (blocks: readonly Block[]): readonly layer.Consumer[] => [
+  { folder: 'projects/registry/src/blocks', without: blocks.filter(({ upstream }) => upstream === false).map(({ name }) => name) },
+  { folder: 'projects/docs/src/app/pages', without: ['blocks/blocks.ts', 'preview/views.ts'] },
   // The lead demo of the chart page, which upstream draws with new-york-v4's card: `style="new-york-v4"` in content/components/chart.md.
   { folder: 'projects/docs/src/app/examples', only: /^chart-demo\.ts$/ },
 ];
@@ -135,7 +141,7 @@ export const STYLE: layer.StyleLayer = {
   name: 'new-york-v4',
   from: UI,
   components: COMPONENTS,
-  consumers: CONSUMERS,
+  consumers: consumersOf(BLOCKS),
   local: LOCAL,
   notApplied: NOT_APPLIED,
   notUndone: NOT_UNDONE,

@@ -2,14 +2,15 @@
  "about": [
   "The transition and motion tokens of every part of every folder that ports a shadcn name, in each of the eight styles. scripts/motion-census.ts writes this file, and scripts/motion-census.test.ts fails when it is not current. Do not edit it.",
   "Read the rows of a part before you add a motion utility to it. `from` says where a token is written: `source` is the string of the part in projects/registry/src/ui, and `rule` is the rule of the `cn-*` names in `names`, in projects/registry/src/styles/style-<style>.css, for the styles in `styles`.",
-  "A part whose rows hold a `transition` from a rule must not get a driver or a list owner in the source: the two would both set `transition`. To change what such a part transitions, write an explicit transition-[...] with duration-motion-* and ease-motion-* in the source, which replaces the token of the rule in the tree, and record it in `classDifferences` of the meta.json.",
+  "A part whose rows hold a `transition` from a rule, on its own element, must not get a driver or a list owner there in the source: the two would both set `transition`. To change what such a part transitions, write an explicit transition-[...] with duration-motion-* and ease-motion-* in the source, which replaces the token of the rule in the tree, and record it in `classDifferences` of the meta.json.",
   "A row with `dropped` is a token a rule has and the tree does not, because the source set the same property. A part with no row has no such token in any style.",
-  "A cva function is listed by segment: `base`, `<axis>=<value>` and `compound`. `carries` names, for a part, the cva functions it calls and the parts it hosts, whose tokens are on the same element. `beside` lists every transition that stands beside a driver or a list owner today, on one element."
+  "A row with `inside` is on an element of the template of the part, and not on the element the part is on. Two tokens meet only on one element.",
+  "A cva function is listed by segment: `base`, `<axis>=<value>` and `compound`. `carries` names, for a part, the cva functions its own element calls and the parts it hosts, whose tokens are on that element too. `inside` names the cva functions of each element of its template, by the member of the class that holds the classes. `beside` lists every transition that stands beside a driver or a list owner today, on one element."
  ],
  "kinds": {
   "driver": "One of motion-presence, motion-effects, motion-press, motion-morph. It writes `transition` for every property the motion layer moves, so no transition utility may stand beside it.",
-  "list owner": "One of motion-fold, motion-wipe, motion-draw, motion-follow, motion-roll. It writes the transition of the properties it moves, so no transition utility may stand beside it.",
-  "motion": "Any other motion-* utility. It says what moves, or animates by itself, and writes no `transition`.",
+  "list owner": "One of motion-fold, motion-wipe, motion-draw, motion-follow, motion-roll, motion-reveal, motion-collapse, motion-indicator. It writes the transition of the properties it moves, so no transition utility may stand beside it, and no driver but beside motion-follow.",
+  "motion": "Any other motion-* utility. Most say only what moves, and none writes a `transition` for a driver to replace.",
   "transition": "A utility that sets `transition` or its property list: transition, transition-colors, transition-[...], transition-none, or an arbitrary [transition:...].",
   "timing": "duration-*, delay-* or ease-*. It times the transition of the part, whoever wrote that.",
   "animation": "A keyframe animation: animate-*, shimmer, or an arbitrary [animation:...].",
@@ -26,7 +27,7 @@
     {"token":"transition-all","kind":"transition","from":"source","styles":"all"}
    ],
    "AccordionPanel": [
-    {"token":"motion-collapse","kind":"motion","from":"source","styles":"all"}
+    {"token":"motion-collapse","kind":"list owner","from":"source","styles":"all"}
    ]
   },
   "alert": {
@@ -211,7 +212,7 @@
     {"token":"transition-shadow","kind":"transition","from":"rule","names":["cn-checkbox"],"styles":["vega","maia","mira","luma","sera","rhea"]},
     {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
     {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
-    {"token":"transition-none","kind":"transition","from":"source","styles":"all"},
+    {"token":"transition-none","kind":"transition","from":"source","inside":true,"styles":"all"},
     {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-checkbox"],"styles":["nova","lyra"]}
    ]
   },
@@ -349,9 +350,9 @@
    "DrawerBackdrop": [],
    "DrawerHandle": [],
    "DrawerContent": [
-    {"token":"transition-opacity","kind":"transition","from":"source","styles":"all"},
-    {"token":"duration-motion-slow","kind":"timing","from":"source","styles":"all"},
-    {"token":"ease-motion-decelerate","kind":"timing","from":"source","styles":"all"}
+    {"token":"transition-opacity","kind":"transition","from":"source","inside":true,"styles":"all"},
+    {"token":"duration-motion-slow","kind":"timing","from":"source","inside":true,"styles":"all"},
+    {"token":"ease-motion-decelerate","kind":"timing","from":"source","inside":true,"styles":"all"}
    ],
    "DrawerHeader": [],
    "DrawerFooter": [],
@@ -482,7 +483,7 @@
     {"token":"transition-all","kind":"transition","from":"rule","names":["cn-input-otp-slot"],"styles":["vega","nova","maia","lyra","mira","luma"]},
     {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
     {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
-    {"token":"animate-caret-blink","kind":"animation","from":"rule","names":["cn-input-otp-caret-line"],"styles":"all"},
+    {"token":"animate-caret-blink","kind":"animation","from":"rule","names":["cn-input-otp-caret-line"],"inside":true,"styles":"all"},
     {"token":"transition-[color,border-color]","kind":"transition","from":"rule","names":["cn-input-otp-slot"],"styles":["sera"]},
     {"token":"transition-[color,box-shadow]","kind":"transition","from":"rule","names":["cn-input-otp-slot"],"styles":["rhea"]},
     {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-input-otp-slot"],"styles":["rhea"]}
@@ -617,8 +618,8 @@
    "NavigationMenuList": [],
    "NavigationMenuItem": [],
    "NavigationMenuTrigger": [
-    {"token":"transition","kind":"transition","from":"rule","names":["cn-navigation-menu-trigger-icon"],"styles":"all"},
-    {"token":"duration-motion-slow","kind":"timing","from":"rule","names":["cn-navigation-menu-trigger-icon"],"styles":"all"}
+    {"token":"transition","kind":"transition","from":"rule","names":["cn-navigation-menu-trigger-icon"],"inside":true,"styles":"all"},
+    {"token":"duration-motion-slow","kind":"timing","from":"rule","names":["cn-navigation-menu-trigger-icon"],"inside":true,"styles":"all"}
    ],
    "NavigationMenuContent": [
     {"token":"motion-presence","kind":"driver","from":"rule","names":["cn-navigation-menu-content"],"styles":"all"},
@@ -685,10 +686,10 @@
    ],
    "QuestionnaireChoiceDescription": [],
    "QuestionnaireInput": [
-    {"token":"transition-[color,box-shadow,background-color]","kind":"transition","from":"source","styles":"all"},
-    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
-    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
-    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-questionnaire-input"],"styles":["rhea"]}
+    {"token":"transition-[color,box-shadow,background-color]","kind":"transition","from":"source","inside":true,"styles":"all"},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","inside":true,"styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","inside":true,"styles":"all"},
+    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-questionnaire-input"],"inside":true,"styles":["rhea"]}
    ],
    "QuestionnaireError": [],
    "QuestionnaireActions": [],
@@ -713,9 +714,9 @@
     {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"}
    ],
    "ScrollArea": [
-    {"token":"transition-[color,box-shadow]","kind":"transition","from":"source","styles":"all"},
-    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
-    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"}
+    {"token":"transition-[color,box-shadow]","kind":"transition","from":"source","inside":true,"styles":"all"},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","inside":true,"styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","inside":true,"styles":"all"}
    ]
   },
   "select": {
@@ -771,10 +772,10 @@
   "sidebar": {
    "SidebarProvider": [],
    "Sidebar": [
-    {"token":"transition-[width]","kind":"transition","from":"rule","names":["cn-sidebar-gap"],"styles":"all"},
-    {"token":"duration-motion-moderate","kind":"timing","from":"source","styles":"all"},
-    {"token":"ease-motion-linear","kind":"timing","from":"source","styles":"all"},
-    {"token":"transition-[left,right,width]","kind":"transition","from":"source","styles":"all"}
+    {"token":"transition-[width]","kind":"transition","from":"rule","names":["cn-sidebar-gap"],"inside":true,"styles":"all"},
+    {"token":"duration-motion-moderate","kind":"timing","from":"source","inside":true,"styles":"all"},
+    {"token":"ease-motion-linear","kind":"timing","from":"source","inside":true,"styles":"all"},
+    {"token":"transition-[left,right,width]","kind":"transition","from":"source","inside":true,"styles":"all"}
    ],
    "SidebarTrigger": [],
    "SidebarRail": [
@@ -833,12 +834,12 @@
   },
   "slider": {
    "Slider": [
-    {"token":"transition-[color,box-shadow]","kind":"transition","from":"rule","names":["cn-slider-thumb"],"styles":["vega","nova","lyra","mira","rhea"]},
-    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
-    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
-    {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-slider-thumb"],"styles":["maia","sera"]},
-    {"token":"transition-[color,box-shadow,background-color]","kind":"transition","from":"rule","names":["cn-slider-thumb"],"styles":["luma"]},
-    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-slider-thumb"],"styles":["rhea"]}
+    {"token":"transition-[color,box-shadow]","kind":"transition","from":"rule","names":["cn-slider-thumb"],"inside":true,"styles":["vega","nova","lyra","mira","rhea"]},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","inside":true,"styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","inside":true,"styles":"all"},
+    {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-slider-thumb"],"inside":true,"styles":["maia","sera"]},
+    {"token":"transition-[color,box-shadow,background-color]","kind":"transition","from":"rule","names":["cn-slider-thumb"],"inside":true,"styles":["luma"]},
+    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-slider-thumb"],"inside":true,"styles":["rhea"]}
    ]
   },
   "spinner": {
@@ -851,9 +852,9 @@
     {"token":"transition-colors","kind":"transition","from":"source","styles":"all"},
     {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
     {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
-    {"token":"transition-transform","kind":"transition","from":"source","styles":"all"},
-    {"token":"duration-motion-spatial","kind":"timing","from":"source","styles":"all"},
-    {"token":"ease-motion-spatial","kind":"timing","from":"source","styles":"all"}
+    {"token":"transition-transform","kind":"transition","from":"source","inside":true,"styles":"all"},
+    {"token":"duration-motion-spatial","kind":"timing","from":"source","inside":true,"styles":"all"},
+    {"token":"ease-motion-spatial","kind":"timing","from":"source","inside":true,"styles":"all"}
    ]
   },
   "table": {
@@ -877,7 +878,7 @@
    "tabsListVariants variant=default": [],
    "tabsListVariants variant=line": [],
    "tabsIndicatorVariants base": [
-    {"token":"motion-indicator","kind":"motion","from":"source","styles":"all"}
+    {"token":"motion-indicator","kind":"list owner","from":"source","styles":"all"}
    ],
    "tabsIndicatorVariants variant=default": [],
    "tabsIndicatorVariants variant=line": [
@@ -932,7 +933,7 @@
    "ToastAction": [],
    "ToastClose": [],
    "ToastIcon": [
-    {"token":"animate-spin","kind":"animation","from":"source","styles":"all"}
+    {"token":"animate-spin","kind":"animation","from":"source","inside":true,"styles":"all"}
    ],
    "Toaster": []
   },
@@ -972,10 +973,10 @@
    "TraceCollapsible": [],
    "TraceCollapsibleTrigger": [
     {"token":"transition-colors","kind":"transition","from":"source","styles":"all"},
-    {"token":"transition-transform","kind":"transition","from":"source","styles":"all"}
+    {"token":"transition-transform","kind":"transition","from":"source","inside":true,"styles":"all"}
    ],
    "TraceCollapsiblePanel": [
-    {"token":"motion-collapse","kind":"motion","from":"source","styles":"all"}
+    {"token":"motion-collapse","kind":"list owner","from":"source","styles":"all"}
    ]
   }
  },
@@ -994,20 +995,14 @@
   "button Button": ["button ButtonStyle","button buttonVariants"],
   "button ButtonStyle": ["button buttonVariants"],
   "button-group ButtonGroup": ["button-group buttonGroupVariants"],
-  "calendar Calendar": ["button buttonVariants"],
-  "calendar CalendarDay": ["button buttonVariants"],
   "carousel CarouselNext": ["button buttonVariants"],
   "carousel CarouselPrevious": ["button buttonVariants"],
   "code-block CodeBlock": ["code-block codeBlockVariants"],
   "code-block CodeBlockCopyButton": ["button buttonVariants"],
   "code-block CodeBlockLine": ["code-block codeBlockLineVariants"],
   "collapsible CollapsibleTrigger": ["button ButtonStyle","button buttonVariants"],
-  "combobox ComboboxChip": ["button buttonVariants"],
-  "combobox ComboboxInputGroup": ["button buttonVariants","input-group inputGroupButtonVariants"],
   "combobox ComboboxTrigger": ["button ButtonStyle","button buttonVariants"],
   "dialog DialogClose": ["button ButtonStyle","button buttonVariants"],
-  "dialog DialogContent": ["button buttonVariants"],
-  "dialog DialogFooter": ["button buttonVariants"],
   "dialog DialogTrigger": ["button ButtonStyle","button buttonVariants"],
   "drawer DrawerClose": ["button ButtonStyle","button buttonVariants"],
   "drawer DrawerTrigger": ["button ButtonStyle","button buttonVariants"],
@@ -1033,21 +1028,26 @@
   "questionnaire QuestionnaireSkip": ["button buttonVariants"],
   "questionnaire QuestionnaireSubmit": ["button buttonVariants"],
   "sheet SheetClose": ["button ButtonStyle","button buttonVariants"],
-  "sheet SheetContent": ["button buttonVariants"],
   "sheet SheetTrigger": ["button ButtonStyle","button buttonVariants"],
   "sidebar SidebarMenuButton": ["sidebar sidebarMenuButtonVariants"],
   "sidebar SidebarTrigger": ["button buttonVariants"],
-  "tabs TabsList": ["tabs tabsIndicatorVariants","tabs tabsListVariants"],
+  "tabs TabsList": ["tabs tabsListVariants"],
   "toast ToastAction": ["button buttonVariants"],
   "toast ToastClose": ["button buttonVariants"],
   "toggle Toggle": ["toggle toggleVariants"],
   "toggle-group ToggleGroupItem": ["toggle toggleVariants"]
  },
+ "inside": {
+  "calendar Calendar": {"previousClasses":["button buttonVariants"],"nextClasses":["button buttonVariants"]},
+  "calendar CalendarDay": {"buttonClasses":["button buttonVariants"]},
+  "combobox ComboboxChip": {"removeClasses":["button buttonVariants"]},
+  "combobox ComboboxInputGroup": {"triggerClasses":["button buttonVariants","input-group inputGroupButtonVariants"],"clearClasses":["button buttonVariants","input-group inputGroupButtonVariants"]},
+  "dialog DialogContent": {"closeClasses":["button buttonVariants"]},
+  "dialog DialogFooter": {"closeClasses":["button buttonVariants"]},
+  "sheet SheetContent": {"closeClasses":["button buttonVariants"]},
+  "tabs TabsList": {"indicatorClasses":["tabs tabsIndicatorVariants"]}
+ },
  "beside": [
-  {"line":"combobox ComboboxInputGroup: transition-[color,border-color] (the rule of cn-input-group) beside motion-press (button buttonVariants base, the source)","styles":["sera"]},
-  {"line":"combobox ComboboxInputGroup: transition-[color,box-shadow,background-color] (the rule of cn-input-group) beside motion-press (button buttonVariants base, the source)","styles":["luma"]},
-  {"line":"combobox ComboboxInputGroup: transition-[color,box-shadow] (the rule of cn-input-group) beside motion-press (button buttonVariants base, the source)","styles":["vega","rhea"]},
-  {"line":"combobox ComboboxInputGroup: transition-colors (the rule of cn-input-group) beside motion-press (button buttonVariants base, the source)","styles":["nova","maia","lyra","mira"]},
   {"line":"message-scroller MessageScrollerButton: transition-[translate,scale,opacity] (the source) beside motion-press (button buttonVariants base, the source)","styles":"all"}
  ]
 }

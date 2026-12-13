@@ -1,4 +1,4 @@
-import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
+import { DOCUMENT, Injectable, afterRenderEffect, computed, effect, inject, signal } from '@angular/core';
 // Not the '@t0/theme' barrel: it has no side-effect flag, so it put the palettes and both compilers, 44 kB, in the initial bundle.
 import { motionLevels, type MotionLevel } from '@t0/theme/motion/tokens';
 
@@ -34,6 +34,15 @@ export class MotionSettings {
       this.root.setAttribute('data-motion', level);
       this.root.style.setProperty('--motion-speed', String(speed));
       this.root.style.setProperty('--motion-intensity', String(intensity));
+    });
+    // Tells a script that reads the settings, `injectMotion` of @/lib/motion-policy, to read them
+    // again. Site layout writes `reduced` in its template, so this waits for the render. The name is
+    // that file's MOTION_CHANGE, written out: an import would put the file in the initial bundle.
+    afterRenderEffect({
+      read: () => {
+        this.state();
+        this.root.dispatchEvent(new Event('t0-motion-change'));
+      },
     });
   }
 

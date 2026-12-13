@@ -21,20 +21,11 @@ import { describe, expect, it } from 'vitest';
 
 import { twMerge } from 'tailwind-merge';
 
+import { shadcnFolders } from './motion-census';
 import { FIXTURE_PATH, compareBags, differences, readBags, type Bags, type Fixture } from './style-invariant';
 import { treeUiDir } from './styles';
-import { folderFor, readLocals, readMap } from './verify';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-
-/**
- * The folders that port a shadcn name. A name with no folder yet stands for itself, so a folder
- * of the fixture that is gone from the tree is still reported.
- */
-function shadcnFolders(root: string = ROOT): Set<string> {
-  const locals = readLocals(root);
-  return new Set(Object.keys(readMap(root).components).map((name) => folderFor(name, locals) ?? name));
-}
 
 /** `bags` without the folders outside `folders`. */
 const only = (bags: Bags, folders: ReadonlySet<string>): Bags => Object.fromEntries(Object.entries(bags).filter(([folder]) => folders.has(folder)));
@@ -91,7 +82,7 @@ const BESIDE: Readonly<Record<string, Readonly<Record<string, string>>>> = {
 
 describe('the nova tree and the components before the cn-* names', () => {
   const fixture = JSON.parse(readFileSync(join(ROOT, FIXTURE_PATH), 'utf8')) as Fixture;
-  const folders = shadcnFolders();
+  const folders = new Set(shadcnFolders());
   const whole = readBags(treeUiDir('nova'));
   const tree = only(whole, folders);
   const found = compareBags(fixture.components, tree);

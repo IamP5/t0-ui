@@ -103,7 +103,9 @@ Components animate with the `motion-*` utilities from `src/styles/motion.css`. E
 - To scale all motion, set `--motion-speed` or `--motion-intensity` on an ancestor. A speed of 2 doubles every duration. An intensity of 0.5 halves every distance, scale change, and blur.
 - To change one element, set a variable on that element, for example `class="[--motion-duration:400ms]"`.
 - Do not write a duration or an easing value in a component. Use a token, such as `var(--motion-duration-fast)`.
-- Do not add a `transition-*` utility next to `motion-presence`, `motion-effects`, or `motion-press`. These utilities set `transition` themselves.
+- Do not add a `transition-*` utility next to a `motion-*` utility that moves an element, such as `motion-presence`, `motion-effects`, `motion-press`, or `motion-morph`. These utilities set `transition` themselves.
+- `motion-presence`, `motion-effects`, `motion-press`, `motion-morph`, and `motion-follow` work together on one element. `motion-collapse`, `motion-indicator`, `motion-fold`, `motion-wipe`, `motion-draw`, `motion-reveal`, `motion-swap`, and `motion-roll` each need an element of their own.
+- To set the place of an element in a stagger, set `--motion-index` on it, counted from 0: `[style.--motion-index]="i"`. An element waits by its index, up to `--motion-stagger-max`. To set the wait itself, set `--motion-delay`, such as `[--motion-delay:100ms]`. `--motion-speed` scales both.
 - Do not handle reduced motion in a component. `motion.css` turns movement into a fade when the system asks for reduced motion.
 
 | Utility | Use |
@@ -113,14 +115,43 @@ Components animate with the `motion-*` utilities from `src/styles/motion.css`. E
 | `motion-effects` | Opacity and color changes, with no movement |
 | `motion-collapse` | Height of an accordion panel or a collapsible panel |
 | `motion-press` | Press feedback on a control |
+| `motion-morph` | A change of width, height, grid tracks, `clip-path`, corner radius, `translate`, or `rotate` on an element that stays. It never overshoots |
+| `motion-fold` | An element that opens to the height of its one child and closes to nothing, by its own `data-open`. Put padding inside that child |
+| `motion-wipe` | Shows an element from the start edge to the end edge. `--motion-wipe-amount`, from 0 to 1, shows a part of it |
+| `motion-draw` | Draws an SVG path. Write `pathLength="1"` on the path. `--motion-draw-amount`, from 0 to 1, draws a part of it |
+| `motion-reveal` | Fades and moves content in when it scrolls into view. Put `t0InView` from `@/app/lib/in-view` on the same element |
+| `motion-swap` | Cross-fades children in one place. The child with `inert` or `data-swap="out"` is out. For a child that a variant hides, write `motion-swap-out` with the variant, such as `dark:motion-swap-out` |
 | `motion-indicator` | The sliding indicator of tabs |
 | `motion-stagger` | A delay that grows for each child |
 | `motion-enter`, `motion-leave` | For `animate.enter` and `animate.leave` on an element that Angular control flow adds and removes |
+| `motion-shake`, `motion-pop` | One short movement each time the utility starts to apply, so write it with a variant, such as `data-shake:motion-shake` |
+| `motion-pulse`, `motion-spin` | A loop that fades, and a loop that turns. `data-paused` pauses one. Under reduced motion the pulse stops and the spinner still turns |
+| `motion-marquee` | Moves a track that holds its content twice by half its length, without end. Add `data-orientation="vertical"` for an upward track. `data-paused` pauses it, and it stops under reduced motion |
+| `motion-roll` | Moves a column of equal rows to the row at `--motion-roll-index`. `--motion-roll-count` is the number of rows, 10 unless you set it |
+| `motion-follow` | Places an element at `--motion-x`, `--motion-y`, and `--motion-rotate`, and glides to a new place. It follows at once under `data-dragging`, `data-settling`, and `data-instant` |
 | `shimmer` | A highlight that sweeps across text while work is in progress. Set `--shimmer-duration`, `--shimmer-color`, `--shimmer-spread` or `--shimmer-angle` on the element to change it. It stops under reduced motion |
 | `scroll-fade`, `scroll-fade-x`, `-y`, `-t`, `-b`, `-l`, `-r`, `-s`, `-e`, `scroll-fade-<size>`, `scroll-fade-none` | A fade at the ends of a scroller, on the element that scrolls: both axes, one axis or one edge. An end fades only while content lies beyond it. Set `--scroll-fade-size`, or write a sized form such as `scroll-fade-b-8`, to change its depth |
 | `no-scrollbar` | Hides the scrollbar of a scroller. The content still scrolls |
 
 Do not put `animate.leave` on a t0 part. ui-sdk keeps the element until its CSS transition ends.
+
+Choose a utility by what changes. Opacity and color take `motion-effects`. A place takes `motion-presence`, `motion-enter`, or `motion-follow`, whose spring may pass its target. A size or a shape takes `motion-morph`, which never does.
+
+These helpers do what CSS cannot do alone. Add one with `npx shadcn@{{shadcn}} add @t0/<name>`, and import it from `@/app/lib/<name>`. Each one follows the motion level and reduced motion, so do not check either yourself.
+
+| Item | Use |
+| --- | --- |
+| `presence` | `t0Presence` plays the enter and the exit of an element that Angular adds and removes. `presenceList` does it for the rows of a list. Do not use it on a t0 part |
+| `auto-size` | `t0AutoSize` moves a wrapper to the size of its one child. Write `class="motion-morph flow-root overflow-clip"` on the wrapper |
+| `in-view` | `t0InView` with `motion-reveal` shows content when it scrolls into view. `t0Stagger` and `t0StaggerItem` delay each item of a list |
+| `highlight` | `t0Highlight`, `t0HighlightItem`, and `t0HighlightIndicator` draw one indicator that glides between options. `t0Tabs` has its own |
+| `flip` | `t0Flip` and `t0FlipItem` move the items of a list to their new places. `injectViewTransition()` runs a change of the whole page |
+| `text` | `t0TextSplit` lets the words of a text enter one after another. `t0CountUp` counts to a new number |
+| `gesture` | `t0Drag`, `t0Hold`, and `t0Scrub`, for an element that is no t0 part. Give each one a name with `aria-label` or its text. Add a button that calls `moveTo()` of the drag, and answer a short press of a held button with another way to confirm |
+| `spring` | `animateSpring` moves a number on the spring that `springOf(element)` reads. Stop it when the element goes away |
+| `motion-policy` | `injectMotion()` and `motionOf(element)` give the motion settings to a script. If you change `data-motion` or `--motion-speed` from code, dispatch `new Event('t0-motion-change')` on `<html>` after it |
+
+{{url}}/motion shows every utility and every helper live, with the rules for gestures. The rules for a component of the t0-ui repo itself are in its file `projects/registry/src/agent/motion.md`.
 
 ## Typeset
 
