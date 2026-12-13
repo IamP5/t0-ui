@@ -66,8 +66,9 @@ const listParts = ({ variant = 'default', orientation = 'horizontal', userClass 
     selector: '[data-slot="tabs-list"] > [data-slot="tabs-indicator"]',
     slot: 'tabs-indicator',
     attributes: { 'data-orientation': orientation },
-    classes: variant === 'default' ? ['motion-indicator', 'bg-background', 'shadow-sm'] : ['motion-indicator', 'bg-foreground'],
-    absent: variant === 'default' ? ['bg-foreground'] : ['bg-background', 'shadow-sm'],
+    // The radius and the shadow of the pill are the style's: the tab before the indicator writes them.
+    classes: variant === 'default' ? ['motion-indicator', 'bg-background'] : ['motion-indicator', 'bg-foreground'],
+    absent: variant === 'default' ? ['bg-foreground', 'rounded-md', 'shadow-sm'] : ['bg-background'],
   },
   { part: 'TabsTab', selector: '[data-slot="tabs-tab"]', count: 2 },
   { part: 'TabsPanel', selector: '[data-slot="tabs-panel"]', count: 2 },

@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import { COMPOSED, COPIED, FRAMED, PREVIEW_DIR, SHARED, compileStyle, framed, pointed, previewSources, styleSheetPath, styleSource } from './create-preview';
+import { COPIED, FRAMED, PREVIEW_DIR, SHARED, compileStyle, framed, pointed, previewSources, styleSheetPath, styleSource } from './create-preview';
 import { STYLES, createStyleMap, styleCssPath } from './styles';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -58,16 +58,15 @@ describe('the files the preview of the create page draws with', () => {
     for (const name of ['font-sans', 'font-heading', 'font-mono', 'shadow-md', 'tracking-normal']) expect(source, name).toContain(`--${name}: var(--${name});`);
   });
 
-  it("writes the rule of a second name that shadcn's element carries, after the style file", () => {
+  // shadcn's FieldLabel renders its Label, so the `<label>` of ui.shadcn.com's preview has `cn-label`
+  // and `cn-field-label`, and the later rule of the style file decides where the two disagree. The
+  // part writes both names, so the style file alone draws that, and the preview adds no rule.
+  it('adds no rule to a style file: a part that shadcn renders through another writes both names', () => {
+    expect(read('projects/registry/src/ui/field/field.ts')).toMatch(/'cn-label [^']*',\s*'cn-field-label /);
     for (const style of STYLES) {
       const rules = createStyleMap(read(styleCssPath(style)));
-      const source = styleSource(style, ROOT);
-      for (const [name, second] of Object.entries(COMPOSED)) {
-        expect(rules.get(second), `${style} ${second}`).toBeDefined();
-        const rule = `.style-${style} .${name} {\n    @apply ${rules.get(second)!.join(' ')};`;
-        expect(source, `${style} ${name}`).toContain(rule);
-        expect(source.indexOf(rule)).toBeGreaterThan(source.indexOf('layer(base);'));
-      }
+      expect(rules.get('cn-label'), style).toBeDefined();
+      expect(styleSource(style, ROOT).split('layer(base);')[1]!.trim(), style).toBe('');
     }
   });
 

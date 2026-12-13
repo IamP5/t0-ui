@@ -4,79 +4,46 @@
     {
       "kind": "tokens",
       "name": "cn-accordion-content",
-      "remove": [
-        "data-open:animate-accordion-down",
-        "data-closed:animate-accordion-up"
-      ],
+      "remove": ["data-open:animate-accordion-down", "data-closed:animate-accordion-up"],
       "add": [],
       "why": "House motion convention: the two are keyframe animations of tw-animate-css, which is not installed, so they would compile to nothing. `motion-collapse`, which the guide names for an accordion panel, opens and closes the panel."
     },
     {
       "kind": "tokens",
       "name": "cn-alert-dialog-overlay",
-      "remove": [
-        "motion-fade",
-        "motion-presence"
-      ],
-      "add": [
-        "motion-effects",
-        "data-starting-style:opacity-0",
-        "data-ending-style:opacity-0"
-      ],
+      "remove": ["motion-fade", "motion-presence"],
+      "add": ["motion-effects", "data-starting-style:opacity-0", "data-ending-style:opacity-0"],
       "why": "The motion foundation fades the backdrop with a transition between the states ui-sdk sets. tw-animate-css is not installed."
     },
     {
       "kind": "utility",
       "name": "cn-badge",
       "from": "^transition(-.+)?$",
-      "to": [
-        "transition-colors",
-        "duration-motion-effects",
-        "ease-motion-effects"
-      ],
+      "to": ["transition-colors", "duration-motion-effects", "ease-motion-effects"],
       "why": "House motion convention: durations and easings come from the motion tokens, and only colors change on a badge"
     },
     {
       "kind": "look",
       "name": "cn-badge-variant-destructive",
-      "styles": [
-        "nova"
-      ],
-      "remove": [
-        "text-destructive"
-      ],
-      "add": [
-        "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
-      ],
-      "beside": [
-        "bg-destructive/10",
-        "dark:bg-destructive/20"
-      ],
+      "styles": ["vega", "nova", "maia", "lyra", "mira", "luma", "rhea"],
+      "remove": ["text-destructive"],
+      "add": ["text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"],
+      "beside": ["bg-destructive/10", "dark:bg-destructive/20"],
       "why": "K1: plain --destructive on the destructive tint is below 4.5:1 in built-in palettes, so 20% of --foreground is mixed in"
     },
     {
       "kind": "look",
       "name": "cn-badge-variant-link",
-      "styles": [
-        "nova"
-      ],
-      "remove": [
-        "text-primary"
-      ],
-      "add": [
-        "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
-      ],
+      "styles": ["vega", "nova", "maia", "lyra", "mira", "luma", "rhea"],
+      "remove": ["text-primary"],
+      "add": ["text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"],
       "why": "K1: plain --primary on the page is below 4.5:1 in some built-in palettes, so the link variant mixes it with --foreground"
     },
     {
       "kind": "look",
       "name": "cn-bubble-variant-destructive",
-      "styles": [
-        "nova"
-      ],
-      "remove": [
-        "*:data-[slot=bubble-content]:text-destructive"
-      ],
+      "styles": ["vega", "nova", "maia", "lyra", "mira", "luma", "sera", "rhea"],
+      "remove": ["*:data-[slot=bubble-content]:text-destructive"],
       "add": [
         "*:data-[slot=bubble-content]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
       ],
@@ -89,26 +56,16 @@
     {
       "kind": "look",
       "name": "cn-bubble-variant-destructive",
-      "styles": [
-        "nova"
-      ],
-      "remove": [
-        "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/30"
-      ],
-      "add": [
-        "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/25"
-      ],
-      "beside": [
-        "*:data-[slot=bubble-content]:text-destructive"
-      ],
+      "styles": ["vega", "nova", "maia", "lyra", "mira", "luma", "sera", "rhea"],
+      "remove": ["dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/30"],
+      "add": ["dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/25"],
+      "beside": ["*:data-[slot=bubble-content]:text-destructive"],
       "why": "K1: the destructive text on the /30 hover tint is 4.49:1 at worst in dark mode. Button uses /25 for the same reason"
     },
     {
       "kind": "tokens",
       "name": "cn-button",
-      "remove": [
-        "active:not-aria-[haspopup]:translate-y-px"
-      ],
+      "remove": ["active:not-aria-[haspopup]:translate-y-px"],
       "add": [],
       "why": "House motion convention: `motion-press` sets the transition and scales the button while it is pressed"
     },
@@ -125,51 +82,27 @@
     {
       "kind": "look",
       "name": "cn-button-variant-destructive",
-      "styles": [
-        "nova"
-      ],
-      "remove": [
-        "text-destructive"
-      ],
-      "add": [
-        "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
-      ],
-      "beside": [
-        "bg-destructive/10",
-        "dark:bg-destructive/20"
-      ],
+      "styles": ["vega", "nova", "maia", "lyra", "mira", "luma", "sera", "rhea"],
+      "remove": ["text-destructive"],
+      "add": ["text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"],
+      "beside": ["bg-destructive/10", "dark:bg-destructive/20"],
       "why": "K1: `text-destructive` on the destructive tint is below 4.5:1 in every built-in palette, so 20% of `--foreground` is mixed in."
     },
     {
       "kind": "look",
       "name": "cn-button-variant-destructive",
-      "styles": [
-        "nova"
-      ],
-      "remove": [
-        "dark:hover:bg-destructive/30"
-      ],
-      "add": [
-        "dark:hover:bg-destructive/25"
-      ],
-      "beside": [
-        "text-destructive",
-        "dark:bg-destructive/20"
-      ],
+      "styles": ["vega", "nova", "maia", "lyra", "mira", "luma", "sera", "rhea"],
+      "remove": ["dark:hover:bg-destructive/30"],
+      "add": ["dark:hover:bg-destructive/25"],
+      "beside": ["text-destructive", "dark:bg-destructive/20"],
       "why": "K1: the destructive text on the /30 hover tint is below 4.5:1 in dark mode, so the dark hover tint is lighter."
     },
     {
       "kind": "look",
       "name": "cn-button-variant-link",
-      "styles": [
-        "nova"
-      ],
-      "remove": [
-        "text-primary"
-      ],
-      "add": [
-        "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
-      ],
+      "styles": ["vega", "nova", "maia", "lyra", "mira", "luma", "sera", "rhea"],
+      "remove": ["text-primary"],
+      "add": ["text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"],
       "why": "K1: plain `--primary` is below 4.5:1 on the page in some palettes, so the link variant mixes it with 50% of `--foreground`"
     },
     {
@@ -191,62 +124,32 @@
       "why": "The same variable under the name the content copies it to, as the row above says. Read on the list, `--available-height` has no value, which drops the whole `max-height`."
     },
     {
-      "kind": "tokens",
-      "name": "cn-command-empty",
-      "remove": [
-        "py-6"
-      ],
-      "add": [
-        "data-empty:py-6"
-      ],
-      "why": "ui-sdk keeps the element in the page as a live region and fills it only while no command matches, when it sets `data-empty`. With shadcn's class the empty element would hold 3rem of padding above every list. command.spec.ts shows the element with no text and no `data-empty` while a command matches, and ui-sdk's own web.css pads the part only when it is not empty."
-    },
-    {
       "kind": "look",
       "name": "cn-context-menu-item",
-      "styles": [
-        "nova"
-      ],
-      "remove": [
-        "data-[variant=destructive]:focus:text-destructive"
-      ],
+      "styles": ["vega", "nova", "maia", "lyra", "mira", "luma", "sera", "rhea"],
+      "remove": ["data-[variant=destructive]:focus:text-destructive"],
       "add": [
         "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
       ],
-      "beside": [
-        "data-[variant=destructive]:focus:bg-destructive/10"
-      ],
+      "beside": ["data-[variant=destructive]:focus:bg-destructive/10"],
       "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/context-menu.ts` puts shadcn's class back and must fail. dropdown-menu makes the same change."
     },
     {
       "kind": "tokens",
       "name": "cn-dialog-overlay",
-      "remove": [
-        "motion-fade",
-        "motion-presence"
-      ],
-      "add": [
-        "motion-effects",
-        "data-starting-style:opacity-0",
-        "data-ending-style:opacity-0"
-      ],
+      "remove": ["motion-fade", "motion-presence"],
+      "add": ["motion-effects", "data-starting-style:opacity-0", "data-ending-style:opacity-0"],
       "why": "The motion foundation fades the backdrop with a transition between the states ui-sdk sets. tw-animate-css is not installed."
     },
     {
       "kind": "look",
       "name": "cn-dropdown-menu-item",
-      "styles": [
-        "nova"
-      ],
-      "remove": [
-        "data-[variant=destructive]:focus:text-destructive"
-      ],
+      "styles": ["vega", "nova", "maia", "lyra", "mira", "luma", "sera", "rhea"],
+      "remove": ["data-[variant=destructive]:focus:text-destructive"],
       "add": [
         "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
       ],
-      "beside": [
-        "data-[variant=destructive]:focus:bg-destructive/10"
-      ],
+      "beside": ["data-[variant=destructive]:focus:bg-destructive/10"],
       "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/dropdown-menu.ts` puts shadcn's class back and must fail."
     },
     {
@@ -265,10 +168,7 @@
     },
     {
       "kind": "variant",
-      "name": [
-        "cn-field-label",
-        "cn-field-title"
-      ],
+      "name": ["cn-field-label", "cn-field-title"],
       "from": "group-data-[disabled=true]/field",
       "to": "group-data-disabled/field",
       "why": "House convention: ui-sdk marks a disabled Field with a bare data-disabled. On FieldLabel and FieldTitle"
@@ -296,22 +196,9 @@
     {
       "kind": "variant",
       "name": "cn-input-group",
-      "from": [
-        "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]",
-        "has-[[data-slot=input-group-control]:focus-visible]"
-      ],
-      "to": "has-[:is(input,textarea):focus-visible]",
-      "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does."
-    },
-    {
-      "kind": "variant",
-      "name": "cn-input-group",
-      "from": [
-        "[&:not(:has([popover]_[data-slot][aria-invalid=true]))]",
-        "[&:not(:has([popover]_:disabled))]"
-      ],
-      "to": "",
-      "why": "shadcn added `[&:not(:has([popover]_…))]` to these tokens after shadcn-ui/ui at e4734c7, the commit the components were ported from. They stay as they were at that commit until the change is ported."
+      "from": "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]",
+      "to": "has-[:is(input,textarea):focus-visible]:[&:not(:has([popover]_:is(input,textarea):focus-visible))]",
+      "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does, and so is shadcn's exception for a field inside a popover of the group."
     },
     {
       "kind": "variant",
@@ -323,9 +210,7 @@
     {
       "kind": "tokens",
       "name": "cn-input-otp-caret-line",
-      "remove": [
-        "duration-1000"
-      ],
+      "remove": ["duration-1000"],
       "add": [],
       "why": "On the caret line. shadcn's `animate-caret-blink` comes from tw-animate-css 1.4.0, and compiled with this repo's Tailwind it is `animation: caret-blink 1.25s ease-out infinite`. `duration-1000` compiles to `--tw-duration: 1000ms` and `transition-duration: 1000ms`, and that animation reads neither. So shadcn's caret blinks every 1.25 seconds, and so does t0's while `--motion-speed` is 1. The motion convention refuses a literal duration."
     },
@@ -346,28 +231,18 @@
     {
       "kind": "look",
       "name": "cn-menubar-item",
-      "styles": [
-        "nova"
-      ],
-      "remove": [
-        "data-[variant=destructive]:focus:text-destructive"
-      ],
+      "styles": ["vega", "nova", "maia", "lyra", "mira", "luma", "sera", "rhea"],
+      "remove": ["data-[variant=destructive]:focus:text-destructive"],
       "add": [
         "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
       ],
-      "beside": [
-        "data-[variant=destructive]:focus:bg-destructive/10"
-      ],
+      "beside": ["data-[variant=destructive]:focus:bg-destructive/10"],
       "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/menubar.ts` puts shadcn's class back and must fail."
     },
     {
       "kind": "tokens",
       "name": "cn-navigation-menu-content",
-      "remove": [
-        "data-[motion^=from-]:fade-in",
-        "data-[motion^=to-]:fade-out",
-        "motion-slide"
-      ],
+      "remove": ["data-[motion^=from-]:fade-in", "data-[motion^=to-]:fade-out", "motion-slide"],
       "add": [
         "data-[motion]:motion-fade",
         "data-[motion]:motion-slide",
@@ -380,10 +255,7 @@
     {
       "kind": "tokens",
       "name": "cn-navigation-menu-content",
-      "remove": [
-        "motion-fade",
-        "motion-zoom"
-      ],
+      "remove": ["motion-fade", "motion-zoom"],
       "add": [
         "group-data-[viewport=false]/navigation-menu:motion-fade",
         "group-data-[viewport=false]/navigation-menu:motion-zoom"
@@ -393,44 +265,28 @@
     {
       "kind": "tokens",
       "name": "cn-navigation-menu-content",
-      "remove": [
-        "ease-[cubic-bezier(0.22,1,0.36,1)]"
-      ],
+      "remove": ["ease-[cubic-bezier(0.22,1,0.36,1)]"],
       "add": [],
       "why": "On the content. `motion-presence` takes its duration and easing from the theme's motion tokens, and a component writes none of its own."
     },
     {
       "kind": "tokens",
       "name": "cn-navigation-menu-indicator",
-      "remove": [
-        "data-[state=hidden]:fade-out",
-        "data-[state=visible]:fade-in",
-        "motion-presence"
-      ],
-      "add": [
-        "motion-effects",
-        "opacity-0",
-        "data-visible:opacity-100"
-      ],
+      "remove": ["data-[state=hidden]:fade-out", "data-[state=visible]:fade-in", "motion-presence"],
+      "add": ["motion-effects", "opacity-0", "data-visible:opacity-100"],
       "why": "On the indicator. The motion foundation fades the indicator with a transition. tw-animate-css is not installed, and ui-sdk marks a shown indicator with `data-visible`, not `data-state`."
     },
     {
       "kind": "variant",
       "name": "cn-navigation-menu-link",
-      "from": [
-        "data-active",
-        "data-[active=true]"
-      ],
+      "from": ["data-active", "data-[active=true]"],
       "to": "data-current",
       "why": "On the link. ui-sdk marks the link of the current page with `data-current` and never sets `data-active`, so shadcn's look for the active link keys on the attribute that is there. shadcn writes the variant as `data-active:` in two styles and as `data-[active=true]:` in six."
     },
     {
       "kind": "tokens",
       "name": "cn-navigation-menu-popup",
-      "remove": [
-        "ease-[cubic-bezier(0.22,1,0.36,1)]",
-        "data-ending-style:duration-150"
-      ],
+      "remove": ["ease-[cubic-bezier(0.22,1,0.36,1)]", "data-ending-style:duration-150"],
       "add": [],
       "why": "On the popup, which is `t0NavigationMenuViewport` here. The guide says to write no duration or easing value in a component, so the part writes `duration-motion-spatial`, `ease-motion-spatial` and `data-ending-style:duration-motion-exit`, and `--motion-speed` and the motion level scale them."
     },
@@ -444,12 +300,8 @@
     {
       "kind": "tokens",
       "name": "cn-navigation-menu-trigger-icon",
-      "remove": [
-        "duration-300"
-      ],
-      "add": [
-        "duration-motion-slow"
-      ],
+      "remove": ["duration-300"],
+      "add": ["duration-motion-slow"],
       "why": "On the trigger icon. The 300ms motion token, which `--motion-speed` scales."
     },
     {
@@ -469,63 +321,30 @@
     {
       "kind": "tokens",
       "name": "cn-sheet-content",
-      "remove": [
-        "duration-200",
-        "ease-in-out",
-        "transition"
-      ],
+      "remove": ["duration-200", "ease-in-out", "transition"],
       "add": [],
       "why": "The motion foundation draws the fade and the slide from the sheet's edge, with shadcn's distance. A component writes no duration or easing of its own."
     },
     {
       "kind": "tokens",
       "name": "cn-sheet-content",
-      "remove": [
-        "z-50"
-      ],
+      "remove": ["z-50"],
       "add": [],
       "why": "ui-sdk opens both in the browser's top layer, which is above every `z-index`."
     },
     {
       "kind": "tokens",
       "name": "cn-sidebar-gap",
-      "remove": [
-        "duration-200",
-        "ease-linear"
-      ],
+      "remove": ["duration-200", "ease-linear"],
       "add": [],
       "why": "House motion convention: the gap moves with the motion tokens' duration and easing, which the part writes as `duration-motion-moderate` and `ease-motion-linear`."
     },
     {
       "kind": "tokens",
       "name": "cn-sidebar-group-label",
-      "remove": [
-        "duration-200",
-        "ease-linear"
-      ],
-      "add": [
-        "duration-motion-moderate",
-        "ease-motion-linear"
-      ],
+      "remove": ["duration-200", "ease-linear"],
+      "add": ["duration-motion-moderate", "ease-motion-linear"],
       "why": "House motion convention: the label fades with the motion tokens' duration and easing."
-    },
-    {
-      "kind": "look",
-      "name": "cn-switch",
-      "styles": [
-        "vega",
-        "nova",
-        "maia",
-        "lyra"
-      ],
-      "remove": [
-        "data-[size=default]:h-[18.4px]",
-        "data-[size=default]:w-[32px]",
-        "data-[size=sm]:h-[14px]",
-        "data-[size=sm]:w-[24px]"
-      ],
-      "add": [],
-      "why": "The same four lengths. A plain `h-*` or `w-*` class is one that tailwind-merge can replace, so a height or width passed with `class` wins, as the guide promises. A `data-[size=…]:` class would beat it. The part writes these four lengths, which are the ones of vega, nova, maia and lyra. A style with other lengths keeps its `data-[size=…]:` classes, which draw them over the part's own."
     },
     {
       "kind": "variant",
@@ -537,27 +356,37 @@
     {
       "kind": "tokens",
       "name": "cn-tabs-trigger-ui-sdk",
-      "remove": [
-        "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
+      "remove": ["group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"],
+      "add": ["group-data-[variant=default]/tabs-list:[&~[data-slot=tabs-indicator]]:shadow-sm"],
+      "why": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it, and slides from tab to tab. A background on the tab would cover it. The indicator is the element after the tabs, so the tab's rule gives it the shadow shadcn gives the selected tab. Only nova has the shadow for `data-[selected]`."
+    },
+    {
+      "kind": "utility",
+      "name": "cn-tabs-trigger",
+      "from": "^rounded-.+$",
+      "to": ["$&", "group-data-[variant=default]/tabs-list:[&~[data-slot=tabs-indicator]]:$&"],
+      "why": "House motion convention: the `motion-indicator` element of the list draws the pill of the selected tab, so it takes the radius the style gives a tab. It is the element after the tabs, and a tab's rule is the only place a style states that radius, so the rule writes it for the indicator too. The line variant draws a 2px line with no radius, as shadcn's `::after` is."
+    },
+    {
+      "kind": "utility",
+      "name": "cn-tabs-trigger",
+      "from": "^border-transparent!$",
+      "to": [
+        "$&",
+        "group-data-[variant=default]/tabs-list:dark:[&~[data-slot=tabs-indicator]]:border-transparent"
       ],
-      "add": [],
-      "why": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it."
+      "why": "shadcn's selected tab has `dark:data-[selected]:border-input`, which the indicator draws as `dark:border-input`. A style that writes the tab's border as `border-transparent!` beats that class, so its selected tab has no border in dark mode, and the indicator must have none either."
     },
     {
       "kind": "utility",
       "name": "cn-toggle",
       "from": "^transition(-.+)?$",
-      "to": [
-        "motion-press"
-      ],
+      "to": ["motion-press"],
       "why": "House motion convention: `motion-press` sets the transition from the motion tokens and scales the control while it is pressed."
     },
     {
       "kind": "variant",
-      "name": [
-        "cn-toggle",
-        "cn-toggle-group-item"
-      ],
+      "name": ["cn-toggle", "cn-toggle-group-item"],
       "from": "data-[state=on]",
       "to": "data-pressed",
       "why": "ui-sdk marks a pressed toggle with `data-pressed` and never sets `data-state`, so shadcn's class would match nothing. On a toggle, `aria-pressed:bg-muted` stays beside it, as in shadcn. An item of a toggle group is a ui-sdk Toggle too."
@@ -565,21 +394,14 @@
     {
       "kind": "tokens",
       "name": "cn-tooltip-content",
-      "remove": [
-        "motion-fade",
-        "motion-presence"
-      ],
-      "add": [
-        "motion-effects"
-      ],
+      "remove": ["motion-fade", "motion-presence"],
+      "add": ["motion-effects"],
       "why": "The motion foundation draws the fade, the zoom and the slide from the side the tooltip landed on, with the timing the theme sets. tw-animate-css is not installed."
     },
     {
       "kind": "tokens",
       "name": "cn-trace-collapsible-content",
-      "remove": [
-        "duration-200"
-      ],
+      "remove": ["duration-200"],
       "add": [],
       "why": "House motion convention, as accordion records it: `motion-collapse` animates the height from the same ui-sdk variable, with the duration and easing of the motion tokens, and a component writes no duration of its own."
     },
@@ -605,10 +427,161 @@
         "cn-textarea"
       ],
       "from": "^duration-200$",
-      "to": [
-        "duration-motion-moderate"
-      ],
+      "to": ["duration-motion-moderate"],
       "why": "House motion convention: a duration comes from a motion token, so that `--motion-speed` and the motion level scale it. `duration-motion-moderate` is the 200ms token. Only rhea writes the duration on these names."
+    },
+    {
+      "kind": "look",
+      "name": [
+        "cn-input",
+        "cn-textarea",
+        "cn-select-trigger",
+        "cn-native-select",
+        "cn-combobox-chips",
+        "cn-input-group",
+        "cn-input-otp-slot",
+        "cn-command-input-group",
+        "cn-questionnaire-input"
+      ],
+      "styles": ["luma", "rhea"],
+      "remove": ["bg-input/50"],
+      "add": ["bg-input/30"],
+      "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill"
+    },
+    {
+      "kind": "look",
+      "name": "cn-combobox-content",
+      "styles": ["luma", "rhea"],
+      "remove": ["*:data-[slot=input-group]:bg-input/50"],
+      "add": ["*:data-[slot=input-group]:bg-input/30"],
+      "why": "K1: the field's muted text on the `bg-input/50` fill is 4.39:1 at worst in light mode, below 4.5:1 in 72 built-in palettes. `/40` leaves 4.49:1, and `/35` leaves the destructive InputGroupButton's hover tint at 4.48:1. `/30` passes, and it is the fill nova draws in dark mode. Every field of the style takes it, so the style keeps one fill"
+    },
+    {
+      "kind": "look",
+      "name": "cn-sidebar-input",
+      "styles": ["luma", "rhea"],
+      "remove": ["bg-input/50"],
+      "add": ["bg-input/20"],
+      "why": "K1: `placeholder:text-muted-foreground` on the `bg-input/50` fill over `bg-sidebar` is 4.29:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. `/25` is still below in 36 palettes. `/20` passes"
+    },
+    {
+      "kind": "look",
+      "name": "cn-field-label",
+      "styles": ["maia", "mira", "luma", "rhea"],
+      "remove": ["has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/40"],
+      "add": ["has-[>[data-slot=field]]:not-has-[:disabled,[data-disabled]]:hover:bg-input/20"],
+      "why": "K1: on the hovered choice card `bg-input/40`, `text-destructive` is 4.34:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes, and `text-muted-foreground` is 4.49:1. `/25` is still below in 18 palettes. `/20` passes"
+    },
+    {
+      "kind": "look",
+      "name": "cn-questionnaire-choice",
+      "styles": ["maia", "mira", "luma", "rhea"],
+      "remove": ["hover:bg-input/40"],
+      "add": ["hover:bg-input/25"],
+      "why": "K1: the description's `text-muted-foreground` on the hovered choice `bg-input/40` is 4.49:1 at worst in light mode, below 4.5:1 in 36 built-in palettes. `/25` passes"
+    },
+    {
+      "kind": "look",
+      "name": "cn-questionnaire-choice",
+      "styles": ["maia", "mira", "luma", "rhea"],
+      "remove": [],
+      "add": [
+        "data-checked:**:data-[slot=questionnaire-choice-description]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+      ],
+      "beside": ["data-checked:bg-primary/10"],
+      "why": "K1: the description's `text-muted-foreground` on the checked tint `bg-primary/10` is 4.00:1 at worst in light mode, below 4.5:1 in 112 built-in palettes, and no lighter tint passes: `/5` leaves 4.44:1. So the description of a checked choice mixes 20% of `--foreground` in, as the texts of a checked choice card of Field do"
+    },
+    {
+      "kind": "look",
+      "name": "cn-questionnaire-choice",
+      "styles": ["sera"],
+      "remove": [],
+      "add": [
+        "data-checked:**:data-[slot=questionnaire-choice-description]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+      ],
+      "beside": ["data-checked:bg-primary/5"],
+      "why": "K1: the description's `text-muted-foreground` on the checked tint `bg-primary/5` is 4.44:1 at worst in light mode, below 4.5:1 in 15 built-in palettes. So the description of a checked choice mixes 20% of `--foreground` in, as the texts of a checked choice card of Field do"
+    },
+    {
+      "kind": "look",
+      "name": "cn-input-group-addon",
+      "styles": ["maia", "mira", "luma", "sera", "rhea"],
+      "remove": [],
+      "add": [
+        "**:data-[slot=kbd]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+      ],
+      "beside": ["**:data-[slot=kbd]:bg-muted-foreground/10"],
+      "why": "K1: the Kbd's `text-muted-foreground` on the tint the addon gives it, `bg-muted-foreground/10`, is below 4.5:1 in light mode: 3.90:1 at worst in rhea and luma, 4.07:1 in maia, 4.16:1 in mira, 4.34:1 in sera, in all 126 built-in palettes. In luma, sera and rhea the Kbd's own `in-data-[slot=input-group]:bg-input` is under the same text, 3.39:1 at worst. So a Kbd in an addon mixes 20% of `--foreground` in"
+    },
+    {
+      "kind": "look",
+      "name": "cn-code-block-actions",
+      "styles": ["luma", "rhea"],
+      "remove": [],
+      "add": ["*:data-[slot=button]:hover:text-foreground"],
+      "beside": [
+        "*:data-[slot=button]:hover:bg-foreground/5",
+        "dark:*:data-[slot=button]:hover:bg-foreground/10"
+      ],
+      "why": "K1: the hover tint of the style takes the place of the hover background of every Button variant in the actions, so each variant's text is drawn on it: `text-primary-foreground` at 1.08:1, the link variant at 3.76:1 in dark mode, the header's `text-muted-foreground` at 4.05:1. A hovered button there takes `text-foreground`, as the ghost variant does"
+    },
+    {
+      "kind": "look",
+      "name": "cn-button-variant-outline",
+      "styles": ["maia"],
+      "remove": ["bg-input/30"],
+      "add": ["bg-input/10"],
+      "why": "K1: an outline Button draws the text it inherits on its fill `bg-input/30`: `text-destructive` from Alert and CodeBlock at 4.45:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes, and the addon's `text-muted-foreground` over the fill of an InputGroup at 4.38:1. `/15` leaves 4.49:1. `/10` passes"
+    },
+    {
+      "kind": "look",
+      "name": "cn-badge-variant-destructive",
+      "styles": ["sera"],
+      "remove": ["[a]:hover:text-destructive/70"],
+      "add": [
+        "[a]:hover:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+      ],
+      "why": "K1: `text-destructive/70` on the page is 3.50:1 at worst in both modes, below 4.5:1 in all 126 built-in palettes, and no opacity below 100 passes. A hovered link Badge mixes 20% of `--foreground` in, which is the text the other styles give the destructive Badge"
+    },
+    {
+      "kind": "look",
+      "name": "cn-code-block-variant-destructive",
+      "styles": ["luma", "rhea"],
+      "remove": ["text-destructive"],
+      "add": ["text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"],
+      "beside": ["bg-destructive/5", "dark:bg-destructive/10"],
+      "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint"
+    },
+    {
+      "kind": "look",
+      "name": ["cn-code-block-header", "cn-code-block-title"],
+      "styles": ["luma", "rhea"],
+      "remove": ["group-data-[variant=destructive]/code-block:text-destructive"],
+      "add": [
+        "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+      ],
+      "why": "K1: the destructive CodeBlock of the style has a tint, `bg-destructive/5`, and plain `--destructive` on it is 4.36:1 at worst in light mode, below 4.5:1 in all 126 built-in palettes. So 20% of `--foreground` is mixed in, as Badge and Button do on their destructive tint. The header and the title set the color again, on the same tint"
+    },
+    {
+      "kind": "look",
+      "name": "cn-code-block-line",
+      "styles": ["luma", "rhea"],
+      "remove": ["before:text-muted-foreground", "after:text-muted-foreground"],
+      "add": [
+        "before:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]",
+        "after:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+      ],
+      "why": "K1: the style fills its CodeBlock with `bg-muted` and a highlighted or added line with `bg-foreground/5` over it, and the line number and the marker in `text-muted-foreground` are 4.05:1 at worst there in light mode, below 4.5:1 in all 126 built-in palettes. On the destructive tint they are below 4.5:1 in 36. So both mix 20% of `--foreground` in"
+    },
+    {
+      "kind": "look",
+      "name": "cn-code-block-footer",
+      "styles": ["luma", "rhea"],
+      "remove": [],
+      "add": [
+        "group-data-[variant=destructive]/code-block:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+      ],
+      "why": "K1: the footer's `text-muted-foreground` on the tint of the style's destructive CodeBlock, `bg-destructive/5`, is below 4.5:1 in 36 built-in palettes in light mode. In a destructive CodeBlock it mixes 20% of `--foreground` in"
     }
   ]
 }

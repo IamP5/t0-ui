@@ -218,7 +218,7 @@ export class CommandEmpty {
 
   readonly state = inject(CommandEmptyPrimitive).state;
 
-  protected readonly classes = computed(() => override('cn-command-empty', this.userClass()));
+  protected readonly classes = computed(() => override('cn-command-empty not-data-empty:py-0', this.userClass()));
 }
 
 @Component({

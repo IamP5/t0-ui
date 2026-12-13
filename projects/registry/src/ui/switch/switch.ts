@@ -5,7 +5,7 @@ import {
 } from '@ui-sdk/angular/switch';
 import type { ClassValue } from 'clsx';
 import { FormTouch } from '@/lib/form-touch';
-import { cn, override } from '@/lib/utils';
+import { override } from '@/lib/utils';
 
 export type SwitchSize = 'default' | 'sm';
 
@@ -43,10 +43,7 @@ export class Switch {
 
   protected readonly classes = computed(() =>
     override(
-      cn(
-        'cn-switch peer group/switch relative inline-flex items-center transition-colors duration-motion-effects ease-motion-effects outline-none after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-50',
-        this.size() === 'sm' ? 'h-3.5 w-6' : 'h-[18.4px] w-8',
-      ),
+      'cn-switch peer group/switch relative inline-flex items-center transition-colors duration-motion-effects ease-motion-effects outline-none after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-50',
       this.userClass(),
     ),
   );

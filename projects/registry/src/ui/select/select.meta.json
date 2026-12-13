@@ -27,6 +27,14 @@
         "data-[align-trigger=true]:[--motion-exit-duration:0s]"
       ],
       "reason": "House motion convention, in the Motion section of guide.md. `motion-presence` draws enter and exit with a transition, which `animate-none` does not stop, and the guide says to change one element by setting a `--motion-` variable on it. Both durations are 0, so a list that opens over its trigger does not animate, as in shadcn."
+    },
+    {
+      "part": "SelectContent",
+      "shadcn": [
+        "transition-none"
+      ],
+      "t0": [],
+      "reason": "shadcn animates the list with the keyframes of tw-animate-css and turns the element's transitions off beside them. Here `motion-presence` draws enter and exit with a transition, so `transition-none` would stop the list from animating at all. tw-animate-css is not installed."
     }
   ],
   "defaultDifferences": [

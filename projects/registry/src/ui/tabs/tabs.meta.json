@@ -44,7 +44,7 @@
         "dark:data-[selected]:bg-input/30"
       ],
       "t0": [],
-      "reason": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it."
+      "reason": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same declarations, and slides from tab to tab. A background on the tab would cover it."
     },
     {
       "part": "tabsIndicatorVariants",
@@ -64,11 +64,9 @@
         "bg-background",
         "dark:bg-input/30",
         "dark:border",
-        "dark:border-input",
-        "rounded-md",
-        "shadow-sm"
+        "dark:border-input"
       ],
-      "reason": "House motion convention: one `motion-indicator` element can slide from tab to tab, which a background on each tab cannot"
+      "reason": "House motion convention: one `motion-indicator` element can slide from tab to tab, which a background on each tab cannot. These are the background and the dark border of shadcn's selected tab, which are the same in every style. The radius and the shadow are the style's: the rule of `cn-tabs-trigger` writes them for the element after the tabs (projects/registry/style-patches.json)."
     },
     {
       "part": "tabsIndicatorVariants",

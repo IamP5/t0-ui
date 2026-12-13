@@ -44,6 +44,73 @@
         "has-[[data-slot=carousel-viewport]:focus-visible]:ring-ring/50"
       ],
       "reason": "ui-sdk makes the viewport a tab stop for the arrow keys, and shadcn's `outline-none` leaves it with no focus indicator. The ring is on the root because the viewport clips anything it draws outside its content box."
+    },
+    {
+      "part": "CarouselPrevious",
+      "shadcn": [
+        "-start-12",
+        "-top-12",
+        "-translate-x-1/2",
+        "inset-y-0",
+        "my-auto",
+        "rotate-90",
+        "rtl:translate-x-1/2",
+        "start-1/2"
+      ],
+      "t0": [
+        "group-data-[orientation=horizontal]/carousel:-start-12",
+        "group-data-[orientation=horizontal]/carousel:inset-y-0",
+        "group-data-[orientation=horizontal]/carousel:my-auto",
+        "group-data-[orientation=vertical]/carousel:-top-12",
+        "group-data-[orientation=vertical]/carousel:-translate-x-1/2",
+        "group-data-[orientation=vertical]/carousel:rotate-90",
+        "group-data-[orientation=vertical]/carousel:start-1/2",
+        "rtl:group-data-[orientation=vertical]/carousel:translate-x-1/2"
+      ],
+      "reason": "shadcn reads the orientation from a React context and writes the tokens of one orientation. Here the part writes the tokens of both, each behind the `data-orientation` ui-sdk sets on the root, which is how shadcn wrote them before shadcn-ui/ui at c666d3c. The previous button draws the same in each orientation."
+    },
+    {
+      "part": "CarouselNext",
+      "shadcn": [
+        "-bottom-12",
+        "-end-12",
+        "-translate-x-1/2",
+        "inset-y-0",
+        "my-auto",
+        "rotate-90",
+        "rtl:translate-x-1/2",
+        "start-1/2"
+      ],
+      "t0": [
+        "group-data-[orientation=horizontal]/carousel:-end-12",
+        "group-data-[orientation=horizontal]/carousel:inset-y-0",
+        "group-data-[orientation=horizontal]/carousel:my-auto",
+        "group-data-[orientation=vertical]/carousel:-bottom-12",
+        "group-data-[orientation=vertical]/carousel:-translate-x-1/2",
+        "group-data-[orientation=vertical]/carousel:rotate-90",
+        "group-data-[orientation=vertical]/carousel:start-1/2",
+        "rtl:group-data-[orientation=vertical]/carousel:translate-x-1/2"
+      ],
+      "reason": "shadcn reads the orientation from a React context and writes the tokens of one orientation. Here the part writes the tokens of both, each behind the `data-orientation` ui-sdk sets on the root, which is how shadcn wrote them before shadcn-ui/ui at c666d3c. The next button draws the same in each orientation."
+    },
+    {
+      "part": "CarouselContent",
+      "shadcn": [],
+      "t0": [
+        "group-data-[orientation=horizontal]/carousel:-ms-4",
+        "group-data-[orientation=vertical]/carousel:-mt-4",
+        "group-data-[orientation=vertical]/carousel:flex-col"
+      ],
+      "reason": "On the row of slides. Since shadcn-ui/ui at c666d3c shadcn picks the gutter in script from a table by orientation and `align`, and puts it on the side away from the edge a slide snaps to: `-me-4` and `pe-4` for `align=\"start\"`. That is its answer to the late rest the first row of this list describes. Here the gutter stays on the start side, where shadcn had it before, and the viewport starts one gap early instead. A slide rests in the same place for `align=\"start\"`, the default. The gutter by `align` is not ported: `center` and `end` keep the start-side gutter."
+    },
+    {
+      "part": "CarouselItem",
+      "shadcn": [],
+      "t0": [
+        "group-data-[orientation=horizontal]/carousel:ps-4",
+        "group-data-[orientation=vertical]/carousel:pt-4"
+      ],
+      "reason": "On the slide: its half of the gutter, as the row above says."
     }
   ]
 }

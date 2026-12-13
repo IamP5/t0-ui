@@ -103,34 +103,18 @@ const tailwind = (root: string) => createRequire(join(root, 'node_modules/@tailw
 const tailwindVersion = (root: string) => (JSON.parse(readFileSync(join(root, 'node_modules/tailwindcss/package.json'), 'utf8')) as { version: string }).version;
 
 /**
- * A name whose element carries a second name on ui.shadcn.com, because shadcn's part renders
- * another of its components there and a t0 part is an attribute on the element itself. shadcn's
- * FieldLabel renders its Label, so the `<label>` has `cn-label` and `cn-field-label`, and the
- * later rule of the style file, Label's `leading-none`, decides the line: 14px, where the files
- * shadcn builds from it draw 19.25px (field.meta.json). The preview draws what that preview draws,
- * so the rule of the second name is written again for the first, after the style file.
- */
-export const COMPOSED: Readonly<Record<string, string>> = { 'cn-field-label': 'cn-label' };
-
-/**
  * What Tailwind compiles for one style. shared.css is what both stylesheets of the docs app start
  * with, and it is only read for its theme here. The builder sets the fonts, the shadows and the
  * letter spacing of a preset as variables on the preview, and the registry theme holds them as
  * literal values, so each is named as its own variable for these rules to follow the preset.
  */
 export function styleSource(style: StyleName, root: string = ROOT): string {
-  const rules = createStyleMap(readFileSync(join(root, styleCssPath(style)), 'utf8'));
-  const composed = Object.entries(COMPOSED).flatMap(([name, second]) => {
-    const tokens = rules.get(second) ?? [];
-    return tokens.length === 0 ? [] : [`  .style-${style} .${name} {`, `    @apply ${tokens.join(' ')};`, `  }`];
-  });
   return [
     `@reference './shared.css';`,
     `@theme inline {`,
     ...THEME_VARS.map((name) => `  --${name}: var(--${name});`),
     `}`,
     `@import '${posix.relative(DOCS_SRC, styleCssPath(style))}' layer(base);`,
-    ...(composed.length === 0 ? [] : [`@layer base {`, ...composed, `}`]),
     '',
   ].join('\n');
 }
