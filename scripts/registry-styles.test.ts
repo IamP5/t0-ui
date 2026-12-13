@@ -172,6 +172,8 @@ describe('what a style ships', () => {
       for (const [path, text] of shipped.get(build)!) {
         if (path.startsWith(`${UI_DIR}/`) || path.startsWith('scripts/.generated/')) continue;
         expect(text, `${label(build)} ${path}`).toBe(readFileSync(join(ROOT, path), 'utf8'));
+        // It ships as it is written, so it may hold no name that only a style file can write out.
+        expect(text.match(/(?<![\w-])cn-[a-z][\w-]*/g) ?? [], `${label(build)} ${path}`).toEqual([]);
       }
     }
   });
