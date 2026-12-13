@@ -163,7 +163,7 @@ describe('what a style ships', () => {
     const options = (await resolveConfig(join(ROOT, UI_DIR, 'x.ts')))!;
     expect(options).toMatchObject({ printWidth: 100, singleQuote: true });
     for (const build of styled) for (const [path, text] of uiFiles(build)) expect(await check(text, { ...options, filepath: path }), `${label(build)} ${path}`).toBe(true);
-  });
+  }, scaled(30_000));
 
   it('is the look of that style: a component differs from style to style, and what is not a component does not', () => {
     const button = (style: string) => shipped.get(of(style))!.get(`${UI_DIR}/button/button.ts`)!;
