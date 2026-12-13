@@ -2,10 +2,14 @@ import { contrastIssues, encodePreset } from '@t0/theme';
 import {
   DEFAULT_STATE,
   compileState,
+  parsePresetInput,
   parseUrl,
+  pickerRows,
+  presetCommand,
   previewContext,
   setAxis,
   shadcnAddCommand,
+  shuffle,
   themeStyle,
   toUrl,
   v0Url,
@@ -102,6 +106,42 @@ describe('theme builder state', () => {
       fontHeading: 'Lora',
       rounded: false,
     });
+  });
+
+  it("lists upstream's rows first and in upstream's order, each with the axis it stands for", () => {
+    const rows = pickerRows(DEFAULT_STATE);
+    expect(rows.map((row) => row.label)).toEqual(['Style', 'Base Color', 'Theme', 'Chart Color', 'Heading', 'Font', 'Icon Library', 'Radius', 'Menu', 'Menu Accent', 'Shadow', 'Tracking', 'Motion']);
+    expect(rows.filter((row) => row.axis).map((row) => row.key)).toEqual(['baseColor', 'accent', 'fontHeading', 'font', 'radius', 'shadow', 'tracking', 'motion']);
+    // A row with no axis offers its one value.
+    for (const row of rows.filter((row) => !row.axis)) expect(row.groups.flatMap((group) => group.options)).toHaveLength(1);
+  });
+
+  it('names the value of a row as its menu does', () => {
+    const rows = pickerRows(setAxis(setAxis(DEFAULT_STATE, 'radius', 'large'), 'accent', 'blue'));
+    const shown = (label: string) => rows.find((row) => row.label === label)?.valueLabel;
+    expect(shown('Radius')).toBe('Large');
+    expect(shown('Theme')).toBe('Blue');
+    // The heading inherits the body font until it is given one.
+    expect(shown('Heading')).toBe(shown('Font'));
+  });
+
+  it('shuffles every axis of the preset and drops the custom primary', () => {
+    const first = shuffle(() => 0);
+    const last = shuffle(() => 0.999);
+    expect(first.primary).toBeNull();
+    expect(toUrl(first).preset).not.toBe(toUrl(last).preset);
+    expect(parseUrl(toUrl(last))).toEqual({ ok: true, state: last });
+  });
+
+  it('writes the preset as a flag and reads it back with or without the flag', () => {
+    const state = setAxis(DEFAULT_STATE, 'radius', 'large');
+    const code = toUrl(state).preset;
+    expect(presetCommand(state)).toBe(`--preset ${code}`);
+    expect(parsePresetInput(presetCommand(state), DEFAULT_STATE)).toEqual(state);
+    expect(parsePresetInput(` ${code} `, DEFAULT_STATE)).toEqual(state);
+    expect(parsePresetInput('zz!', DEFAULT_STATE)).toBeNull();
+    expect(parsePresetInput('', DEFAULT_STATE)).toBeNull();
+    expect(parsePresetInput(code, setPrimary('oklch(0.6 0.2 250)'))?.primary).toBe('oklch(0.6 0.2 250)');
   });
 });
 

@@ -2,9 +2,14 @@ import {
   ACCENTS,
   BASE_COLORS,
   DEFAULT_PRESET,
+  FONTS,
   FONT_DEFINITIONS,
   MIN_TEXT_CONTRAST,
+  MOTION_LEVELS,
   PRESET_AXES,
+  RADII,
+  SHADOWS,
+  TRACKINGS,
   compileTheme,
   contrastRatio,
   decodePreset,
@@ -12,7 +17,6 @@ import {
   ensureContrast,
   parseOklch,
   type CompiledTheme,
-  type Font,
   type PresetCodeError,
   type ThemeMode,
   type ThemeOverrides,
@@ -134,52 +138,134 @@ export function describeCodeError(code: string, error: PresetCodeError): string 
   }
 }
 
-// Presentation. Every axis gets a control from PRESET_AXES alone; this table only adds labels,
-// swatches and font samples where they help.
+/** A random value of every axis. A custom primary is dropped, as a named accent drops it. */
+export function shuffle(random: () => number = Math.random): BuilderState {
+  const pick = (values: readonly string[]) => values[Math.floor(random() * values.length)];
+  return {
+    preset: Object.fromEntries(PRESET_AXES.map((axis) => [axis.key, pick(axis.values)])) as ThemePreset,
+    primary: null,
+  };
+}
+
+/** What the preset button shows and copies, and what Open Preset reads back. */
+export const presetCommand = (state: BuilderState): string => `--preset ${toUrl(state).preset}`;
+
+/** Reads `a1b` or `--preset a1b`. Keeps a custom primary: a code does not hold one. */
+export function parsePresetInput(input: string, state: BuilderState): BuilderState | null {
+  const code = input.trim().replace(/^--preset\s+/, '');
+  if (!code) return null;
+  const decoded = decodePreset(code);
+  return decoded.ok ? { preset: decoded.preset, primary: state.primary } : null;
+}
+
+// Presentation. Every row of the customizer is one picker: upstream's rows in upstream's order,
+// each with the t0 axis it stands for when there is one, then the axes upstream does not have.
 
 export const humanize = (key: string): string =>
   key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
 
 const valueLabel = (value: string): string =>
-  value === 'base'
-    ? 'Base'
-    : value
-        .split('-')
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(' ');
+  value
+    .split('-')
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
 
-export interface AxisOption {
+export interface PickerOption {
   readonly value: string;
   readonly label: string;
-  readonly swatch?: string;
-  readonly font?: string;
 }
 
-const isFont = (value: string): value is Font => value in FONT_DEFINITIONS;
-
-const primaryOf = (preset: ThemePreset): string => compileTheme(preset).light.primary;
-
-/** Swatches show each value's primary in light mode, against the current base color. */
-function swatchFor(key: AxisKey, value: string, preset: ThemePreset): string | undefined {
-  if (key === 'accent' && (ACCENTS as readonly string[]).includes(value))
-    return primaryOf({ ...preset, accent: value as ThemePreset['accent'] });
-  if (key === 'baseColor' && (BASE_COLORS as readonly string[]).includes(value))
-    return compileTheme({ ...preset, baseColor: value as ThemePreset['baseColor'], accent: 'base' })
-      .light['muted-foreground'];
-  return undefined;
+/** A group of a picker's list. Groups are drawn with a separator between them. */
+export interface PickerGroup {
+  readonly label?: string;
+  readonly options: readonly PickerOption[];
 }
 
-export function axisOptions(axis: Axis, preset: ThemePreset): AxisOption[] {
-  return axis.values.map((value) => ({
-    value,
-    label: isFont(value) ? FONT_DEFINITIONS[value].title : valueLabel(value),
-    swatch: swatchFor(axis.key, value, preset),
-    font: isFont(value) ? FONT_DEFINITIONS[value].stack : undefined,
+/** What a row draws at its end: a color, the letters `Aa` in a font, or an icon the page knows by name. */
+export type PickerGlyph =
+  | { readonly kind: 'swatch'; readonly color: string }
+  | { readonly kind: 'font'; readonly family: string }
+  | { readonly kind: 'icon'; readonly name: PickerIcon };
+
+export type PickerIcon = 'style' | 'icons' | 'radius' | 'menu' | 'menu-accent' | 'shadow' | 'tracking' | 'motion';
+
+export interface PickerRow {
+  /** The axis the row sets, or a name of upstream's for a row with one value. */
+  readonly key: AxisKey | 'style' | 'chartColor' | 'iconLibrary' | 'menuColor' | 'menuAccent';
+  /** False for a row that only shows upstream's value: t0 has no such option. */
+  readonly axis: boolean;
+  readonly label: string;
+  readonly value: string;
+  readonly valueLabel: string;
+  readonly groups: readonly PickerGroup[];
+  readonly glyph: PickerGlyph;
+  /** A separator is drawn before the row, as upstream groups its pickers. */
+  readonly separated: boolean;
+}
+
+const dark = (preset: ThemePreset) => compileTheme(preset).dark;
+
+const FONT_TYPES = ['sans', 'serif', 'mono'] as const;
+
+const fontGroups = (): PickerGroup[] =>
+  FONT_TYPES.map((type) => ({
+    label: valueLabel(type),
+    options: FONTS.filter((font) => FONT_DEFINITIONS[font].type === type).map((font) => ({
+      value: font,
+      label: FONT_DEFINITIONS[font].title,
+    })),
   }));
-}
 
-/** Axes with this many values or fewer render as a segmented control, the rest as a select. */
-export const SEGMENTED_MAX = 4;
+const plain = (values: readonly string[]): PickerOption[] => values.map((value) => ({ value, label: valueLabel(value) }));
+
+/** A row upstream draws that t0 has no option for: the one value t0 is. */
+const fixed = (key: PickerRow['key'], label: string, title: string, glyph: PickerGlyph, separated = false): PickerRow => ({
+  key,
+  axis: false,
+  label,
+  value: key,
+  valueLabel: title,
+  groups: [{ options: [{ value: key, label: title }] }],
+  glyph,
+  separated,
+});
+
+/** Upstream's rows in upstream's order with upstream's labels, then Shadow, Tracking and Motion. */
+export function pickerRows({ preset }: BuilderState): PickerRow[] {
+  const baseTitle = valueLabel(preset.baseColor);
+  // Upstream's swatches show the dark theme: the panel is dark in both schemes.
+  const baseSwatch = dark({ ...preset, accent: 'base' })['muted-foreground'];
+  const bodyFont = FONT_DEFINITIONS[preset.font];
+  const headingFont = preset.fontHeading === 'inherit' ? bodyFont : FONT_DEFINITIONS[preset.fontHeading];
+  const axis = (key: AxisKey, label: string, groups: PickerGroup[], glyph: PickerGlyph, separated = false): PickerRow => {
+    const value = preset[key] as string;
+    const option = groups.flatMap((group) => group.options).find((o) => o.value === value);
+    return { key, axis: true, label, value, valueLabel: option?.label ?? valueLabel(value), groups, glyph, separated };
+  };
+  const icon = (name: PickerIcon): PickerGlyph => ({ kind: 'icon', name });
+  return [
+    fixed('style', 'Style', 'Rhea', icon('style')),
+    axis('baseColor', 'Base Color', [{ options: plain(BASE_COLORS) }], { kind: 'swatch', color: baseSwatch }, true),
+    // Upstream's first theme is the base color itself, which is t0's accent `base`.
+    axis(
+      'accent',
+      'Theme',
+      [{ options: [{ value: 'base', label: baseTitle }] }, { options: plain(ACCENTS.filter((accent) => accent !== 'base')) }],
+      { kind: 'swatch', color: preset.accent === 'base' ? baseSwatch : dark(preset).primary },
+    ),
+    fixed('chartColor', 'Chart Color', baseTitle, { kind: 'swatch', color: baseSwatch }),
+    // Upstream names the body font for a heading that inherits it.
+    axis('fontHeading', 'Heading', [{ options: [{ value: 'inherit', label: bodyFont.title }] }, ...fontGroups()], { kind: 'font', family: headingFont.stack }, true),
+    axis('font', 'Font', fontGroups(), { kind: 'font', family: bodyFont.stack }),
+    fixed('iconLibrary', 'Icon Library', 'Lucide', icon('icons'), true),
+    axis('radius', 'Radius', [{ options: plain(['default']) }, { options: plain(RADII.filter((radius) => radius !== 'default')) }], icon('radius')),
+    fixed('menuColor', 'Menu', 'Default / Solid', icon('menu'), true),
+    fixed('menuAccent', 'Menu Accent', 'Subtle', icon('menu-accent')),
+    axis('shadow', 'Shadow', [{ options: plain(SHADOWS) }], icon('shadow'), true),
+    axis('tracking', 'Tracking', [{ options: plain(TRACKINGS) }], icon('tracking')),
+    axis('motion', 'Motion', [{ options: plain(MOTION_LEVELS) }], icon('motion')),
+  ];
+}
 
 /** The registry's theme items: the default, then one axis changed from it. See scripts/registry-manifest.ts. */
 const THEME_ITEM_PREFIX: Partial<Record<keyof ThemePreset, string>> = {

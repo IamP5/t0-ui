@@ -4,12 +4,13 @@ import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { RouterOutlet, provideRouter, type Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { screen, within } from '@testing-library/angular';
+import { fireEvent, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { DEFAULT_PRESET, encodePreset } from '@t0/theme';
 import { viewNames } from '../pages/preview/views';
 import { removeAnnouncers } from '../../../../registry/testing/announcers';
 import { HeaderActions } from '../site/header-actions';
+import { shuffle } from './builder';
 import { CreatePage } from './create-page';
 import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, PREVIEW_SWITCH, SAMPLE, parseItem } from './items';
 import { scaled } from '../../../../registry/testing/timeouts';
@@ -52,8 +53,16 @@ async function open(url: string) {
   return harness;
 }
 
-const code = () => screen.getByTestId('preset-code').textContent?.trim();
-const radius = () => screen.getByRole('radiogroup', { name: 'Radius' });
+// The preset button shows the code as the flag `shadcn apply` takes.
+const code = () => screen.getByTestId('preset-code').textContent?.trim().replace(/^--preset /, '');
+// A row of the panel is a button that names its option and its value. It opens a menu of radio items.
+// jsdom does not open a popover, so the parts of one are asked for with `hidden`.
+const row = (label: string) => screen.getByRole('button', { name: new RegExp(`^${label}\\b`) });
+async function pick(harness: RouterTestingHarness, label: string, option: string) {
+  await userEvent.click(row(label));
+  await userEvent.click(await screen.findByRole('menuitemradio', { name: option, hidden: true }));
+  await harness.fixture.whenStable();
+}
 // A previewed block draws alerts of its own, so the builder's alert is looked for in its card.
 const settings = (harness: RouterTestingHarness) =>
   within(within(harness.routeNativeElement!).getByRole('complementary', { name: 'Settings' }));
@@ -71,21 +80,54 @@ describe('/create', () => {
     expect(code()).toBe('a');
     expect(previewVar('--radius')).toBe('0.625rem');
 
-    await userEvent.click(within(radius()).getByRole('radio', { name: 'Large' }));
-    await harness.fixture.whenStable();
+    await pick(harness, 'Radius', 'Large');
 
     expect(previewVar('--radius')).toBe('0.875rem');
     expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, radius: 'large' }));
+    expect(row('Radius').textContent).toContain('Large');
+  });
+
+  it("draws upstream's rows in upstream's order, then the options upstream does not have", async () => {
+    const harness = await open('/create');
+    const labels = [...harness.routeNativeElement!.querySelectorAll('aside [data-slot="field-group"] button > div:first-child > div:first-child')].map((label) => label.textContent?.trim());
+    expect(labels).toEqual(['Style', 'Base Color', 'Theme', 'Chart Color', 'Heading', 'Font', 'Icon Library', 'Radius', 'Menu', 'Menu Accent', 'Shadow', 'Tracking', 'Motion', 'Custom Primary', 'Contrast', 'Preview']);
+  });
+
+  it('maps Theme to the accent', async () => {
+    const harness = await open('/create');
+    await pick(harness, 'Theme', 'Blue');
+    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, accent: 'blue' }));
+  });
+
+  it('opens a preset from its code, with or without the flag', async () => {
+    const harness = await open('/create');
+    const shared = encodePreset({ ...DEFAULT_PRESET, radius: 'none' });
+    await userEvent.click(screen.getByRole('button', { name: 'Open Preset' }));
+    const input = await screen.findByRole('textbox', { name: 'Preset code', hidden: true });
+    // The dialog moves focus as it opens, so the value is set in one event and not typed.
+    fireEvent.input(input, { target: { value: `--preset ${shared}` } });
+    await harness.fixture.whenStable();
+    await userEvent.click(within(screen.getByRole('dialog', { hidden: true })).getByRole('button', { name: 'Open', hidden: true }));
+    await harness.fixture.whenStable();
+    expect(code()).toBe(shared);
+    expect(previewVar('--radius')).toBe('0');
+  });
+
+  it('shuffles the options of the preset', async () => {
+    const harness = await open('/create');
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    await userEvent.click(screen.getByRole('button', { name: 'Shuffle' }));
+    await harness.fixture.whenStable();
+    random.mockRestore();
+    expect(code()).toBe(encodePreset(shuffle(() => 0.99).preset));
+    expect(code()).not.toBe('a');
   });
 
   it('restores the preset from a code in the URL', async () => {
     const shared = encodePreset({ ...DEFAULT_PRESET, radius: 'none', shadow: 'hard' });
     const harness = await open(`/create?preset=${shared}`);
     expect(code()).toBe(shared);
-    expect(within(radius()).getByRole('radio', { name: 'None' })).toHaveProperty(
-      'ariaChecked',
-      'true',
-    );
+    expect(row('Radius').textContent).toContain('None');
     expect(previewVar('--radius')).toBe('0');
     expect(settings(harness).queryByRole('alert')).toBeNull();
   });
