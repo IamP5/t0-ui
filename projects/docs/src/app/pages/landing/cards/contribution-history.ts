@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
-import { Button } from '@/components/ui/button/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card/card';
-import { Item, ItemContent, ItemDescription } from '@/components/ui/item/item';
+import { Button } from '../../../create/generated/ui/button/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../../create/generated/ui/card/card';
+import { Item, ItemContent, ItemDescription } from '../../../create/generated/ui/item/item';
 
 const DATA = [
   { month: 'Dec', amount: 800 },
@@ -13,9 +13,9 @@ const DATA = [
 const MAX = Math.max(...DATA.map((item) => item.amount));
 
 // Upstream's app/(app)/(root)/cards/contribution-history.tsx: five bars drawn as elements, one chart color each.
-// The two values are upstream's `text-base`, written as its size and line height: the rhea stylesheet
-// writes every class of this folder again after its own rules (scripts/style-layer.ts, `reasserted`),
-// and `text-base` written again would beat the `md:text-sm` of every input and textarea of the grid.
+// The two values are upstream's `text-base`, written as its size and line height: the new-york-v4
+// stylesheet writes every class of the pages folder again after its own rules (scripts/style-layer.ts,
+// `reasserted`), and `text-base` written again would beat the `md:text-sm` of the inputs of its blocks.
 @Component({
   selector: 'docs-landing-contribution-history',
   imports: [Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Item, ItemContent, ItemDescription],

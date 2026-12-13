@@ -22,7 +22,7 @@ export interface ExampleFile {
   readonly text: string;
 }
 
-interface Entry {
+export interface Entry {
   readonly key: string;
   readonly module: string;
   readonly text: string;
@@ -43,7 +43,8 @@ export function classWithSelector(file: ExampleFile, selector: string): string {
   return match[1];
 }
 
-function entries(files: readonly ExampleFile[]): Entry[] {
+/** Each demo by its key, sorted by key, with the lab of a component under its demo. */
+export function entries(files: readonly ExampleFile[]): Entry[] {
   const byKey = new Map<string, Entry>();
   const sorted = [...files].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   for (const file of sorted) {

@@ -1,5 +1,5 @@
 import { NgComponentOutlet } from '@angular/common';
-import { Component, Directive, booleanAttribute, computed, inject, input, resource } from '@angular/core';
+import { Component, Directive, booleanAttribute, computed, inject, input, resource, type Type } from '@angular/core';
 import type { ClassValue } from 'clsx';
 import { Button } from '@/components/ui/button/button';
 import { lazy, tab } from '../../shell/lazy';
@@ -7,20 +7,25 @@ import { ComponentPreviewTabs, type PreviewAlign, type PreviewStyle } from './co
 import type { Direction } from './language';
 
 // A live example and its source, by its name in the generated examples index. The index loads with
-// the first example a page asks for, never with the shell.
+// the first example a page asks for, never with the shell. An example drawn in rhea is the copy of
+// the demo that draws the registry's components with their `cn-*` names: scripts/create-preview.ts
+// writes it, from every `::preview` whose style is rhea.
 @Directive({ selector: '[docsExample]', exportAs: 'docsExample' })
 export class ExampleLoader {
   /** A key of `examples` in examples/index.ts, such as `button` or `button-outline`. */
   readonly name = input.required<string>({ alias: 'docsExample' });
+  /** The shadcn style the example is drawn in. The registry's own, nova, when null. */
+  readonly style = input<PreviewStyle | null>(null, { alias: 'docsExampleStyle' });
 
   readonly #example = resource({
-    params: () => this.name(),
-    loader: ({ params: name }) =>
+    params: () => ({ name: this.name(), style: this.style() }),
+    loader: ({ params: { name, style } }) =>
       lazy(async () => {
         const example = (await import('../../examples')).findExample(name);
         if (!example) return null;
-        const [component, code] = await Promise.all([example.component(), example.source()]);
-        return { component, code };
+        const component = style === 'rhea' ? rheaExample(name, (await import('../../create/generated/docs-examples')).rheaExamples) : example.component;
+        const [type, code] = await Promise.all([component(), example.source()]);
+        return { component: type, code };
       }),
   });
 
@@ -30,6 +35,12 @@ export class ExampleLoader {
   readonly missing = computed(() => this.#example.hasValue() && this.#example.value() === null);
   /** True when the files of the example did not load. */
   readonly failed = computed(() => this.#example.error() !== undefined);
+}
+
+function rheaExample(name: string, copies: Readonly<Record<string, () => Promise<Type<unknown>>>>): () => Promise<Type<unknown>> {
+  const copy = copies[name];
+  if (!copy) throw new Error(`No copy of the demo ${name} draws in rhea. scripts/create-preview.ts copies the demos of every \`::preview\` with style="rhea".`);
+  return copy;
 }
 
 /** What upstream's ComponentPreview draws for a name its registry does not hold. */
@@ -67,7 +78,7 @@ export class ExampleFailed {
 @Component({
   selector: 'docs-component-preview',
   imports: [ComponentPreviewTabs, ExampleFailed, ExampleMissing, NgComponentOutlet],
-  hostDirectives: [{ directive: ExampleLoader, inputs: ['docsExample: name'] }],
+  hostDirectives: [{ directive: ExampleLoader, inputs: ['docsExample: name', 'docsExampleStyle: styleName'] }],
   host: { class: 'contents' },
   template: `
     @if (example.found(); as found) {
@@ -79,7 +90,7 @@ export class ExampleFailed {
         [direction]="direction()"
         [label]="label()"
         [previewClass]="previewClass()"
-        [styleName]="styleName()"
+        [styleName]="example.style()"
       >
         <ng-container *ngComponentOutlet="found.component" />
       </div>
@@ -102,8 +113,6 @@ export class ComponentPreview {
   readonly label = input.required<string>();
   /** Classes for the preview area, merged over its own, such as a height for a tall example. */
   readonly previewClass = input<ClassValue>('');
-  /** The shadcn style the example is drawn in. The registry's own, nova, when null. */
-  readonly styleName = input<PreviewStyle | null>(null);
 
   protected readonly example = inject(ExampleLoader);
 }

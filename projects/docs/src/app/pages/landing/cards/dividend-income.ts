@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
-import { Button } from '@/components/ui/button/button';
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card/card';
-import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item/item';
+import { Button } from '../../../create/generated/ui/button/button';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '../../../create/generated/ui/card/card';
+import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '../../../create/generated/ui/item/item';
 import { LandingIcon } from './icons';
 
 const HOLDINGS = [

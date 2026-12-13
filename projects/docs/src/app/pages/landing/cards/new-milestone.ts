@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
-import { Button } from '@/components/ui/button/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card/card';
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field/field';
-import { Input } from '@/components/ui/input/input';
+import { Button } from '../../../create/generated/ui/button/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../../create/generated/ui/card/card';
+import { Field, FieldGroup, FieldLabel } from '../../../create/generated/ui/field/field';
+import { Input } from '../../../create/generated/ui/input/input';
 
 // Upstream's app/(app)/(root)/cards/new-milestone.tsx.
 @Component({

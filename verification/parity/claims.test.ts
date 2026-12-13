@@ -227,9 +227,9 @@ describe('the committed routes.json', () => {
     expect(partialAt(1024).sort()).toEqual([...ofMainRoutes(partialAt(1440)), ...['blocks', 'blocks-login', 'blocks-sidebar', 'blocks-signup'].map((id) => `${id} footer[x,width,height,pixels]`)].sort());
   });
 
-  it('leaves the viewport image unclaimed on the routes whose first screen is not ported, at 390 on the sidebar page, and on no other', () => {
+  it('leaves the viewport image unclaimed below `lg` on the blocks page, at 390 on the sidebar page, and on no other', () => {
     const unclaimedAt = (viewport: number) => config.routes.filter((route) => !claimsViewportImage(route, viewport)).map((route) => route.id).sort();
-    const everywhere = ['create'];
+    const everywhere: string[] = [];
     expect(unclaimedAt(390)).toEqual([...everywhere, 'blocks', 'docs-component-sidebar'].sort());
     expect(unclaimedAt(768)).toEqual([...everywhere, 'blocks'].sort());
     for (const viewport of [1024, 1440, 1920]) expect(unclaimedAt(viewport)).toEqual(everywhere);

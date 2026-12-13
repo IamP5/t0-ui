@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
-import { Badge } from '@/components/ui/badge/badge';
-import { Button } from '@/components/ui/button/button';
-import { Card, CardAction, CardDescription, CardHeader, CardTitle } from '@/components/ui/card/card';
+import { Badge } from '../../../create/generated/ui/badge/badge';
+import { Button } from '../../../create/generated/ui/button/button';
+import { Card, CardAction, CardDescription, CardHeader, CardTitle } from '../../../create/generated/ui/card/card';
 
 // Upstream's app/(app)/(root)/cards/analytics-card.tsx: the trend is two paths of its own, not a chart.
 @Component({

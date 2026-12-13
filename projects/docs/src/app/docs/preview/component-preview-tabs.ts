@@ -19,8 +19,9 @@ export type PreviewStyle = 'rhea';
 // Upstream's ComponentPreviewTabs: the frame around a live example, with its code under it. The
 // code opens cut to three lines behind View Code, and shows whole once the reader asks. A
 // right-to-left frame adds a bar with a language selector, and the example follows the choice
-// through PreviewLanguage. `styleName="rhea"` is upstream's `styleName="base-rhea"`: the example is drawn
-// in the rhea style, by the stylesheet pages/style-rhea.ts loads. The code strip stays in the site's style.
+// through PreviewLanguage. `styleName="rhea"` is upstream's `styleName="base-rhea"`: the example, a copy
+// that draws the components with their `cn-*` names (ExampleLoader), is drawn under rhea's stylesheet,
+// which pages/style-rhea.ts loads. The code strip stays in the site's style.
 @Component({
   selector: 'div[docsComponentPreviewTabs]',
   imports: [Button, CodeFigure, NgComponentOutlet, RouterLink],

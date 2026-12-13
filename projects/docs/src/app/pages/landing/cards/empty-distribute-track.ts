@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
-import { Button } from '@/components/ui/button/button';
-import { Card, CardContent } from '@/components/ui/card/card';
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty/empty';
+import { Button } from '../../../create/generated/ui/button/button';
+import { Card, CardContent } from '../../../create/generated/ui/card/card';
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../../../create/generated/ui/empty/empty';
 import { LandingIcon } from './icons';
 
 // Upstream's app/(app)/(root)/cards/empty-distribute-track.tsx.

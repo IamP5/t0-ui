@@ -74,7 +74,7 @@ A claim or a `viewportImage` without `viewports` applies at every viewport. Give
 Every check is printed, also one that claims less. A region claimed in part prints what it still claims, and a viewport image that is not claimed says so:
 
 ```
-PASS        create 1440-light  shot not claimed, header, footer
+PASS        blocks 390-light  shot not claimed, header, footer, hero
 PASS        docs-component-message 390-light  shot 0.780%, header, footer, sidebar, title-block, toc, prose[x,y,width], preview[x,y,width,height], code-chrome
 ```
 
@@ -88,7 +88,6 @@ The claims that are less than full:
 | `blocks`, `blocks-sidebar`, `blocks-login`, `blocks-signup` | `footer` | x, width, height, pixels at 1024 | Upstream's Open in v0 button, which is not ported, wraps the toolbar over login-03 at 1024, so the footer sits 8px higher. |
 | `blocks` | viewport image | not claimed at 390 and 768 | Below `lg` upstream shows a stored picture of each block and the local page draws the block itself, scaled. |
 | `docs-component-message`, `-message-scroller` | `preview` | x, y, width, height, at 390 only | Upstream draws eight demos in rhea. The docs app draws them under its rhea layer and claims them in full, but for the pixels of these two at 390: the avatars of the message demo are other pictures than upstream's, and the empty state of the scroller sits about 1px off. |
-| `create` | viewport image | not claimed | The body in another style is in the first viewport at every shot. |
 | `docs-component-sidebar` | viewport image | not claimed at 390 | Below `md` upstream shows a cropped picture of its desktop demo, and the local page draws the working demo. Every region is judged at 390, and the image is claimed at 1440. The operator accepted this on 2026-12-08. |
 | `docs-component-chart` | `preview` | x, y, width, height at 390 | Upstream's lead demo uses the new-york-v4 card, whose title is larger and semibold, and the local demo uses the registry card. The pixels are claimed at 1440. The operator accepted this on 2026-12-08. |
 
@@ -96,7 +95,7 @@ The claims that are less than full:
 
 A region can also list `upstreamOnlyRows`: rows upstream draws that the local page does not have. Each names a mask and a `top`, and the row is the rect that mask recorded in the baseline `top` px below the region's top. Before the region's pixels are compared, the upstream image loses the rows from that rect's top to the top of the mask's next rect, so the rows below line up, and the local image loses as many rows at its bottom. A shot whose baseline has no rect there is compared whole. The box and rule 1 are judged as before. The one such row is the AI Elements row of the sidebar's Sections group, which the operator took out of the claim on 2026-12-08. The tests are in `verification/parity/upstream-only-rows.test.ts`.
 
-`create` claims its header and that the footer is hidden, as upstream hides it. A page with no route here, such as `/typeset`, `/view/<name>` or `/preview/ui-sdk/preview`, has no baseline and no parity claim.
+`create` claims its first screen, its header and that the footer is hidden, as upstream hides it. A page with no route here, such as `/typeset`, `/view/<name>` or `/preview/ui-sdk/preview`, has no baseline and no parity claim.
 
 routes.json does not load when it would judge less than it says. A claim must name a region of its route, give a `why`, change `rect` or `pixels`, and leave at least one rect field or the pixels claimed. To drop a region, take it out of the route's `regions`. A `viewports` list must name widths the route has shots at, must not be empty, and must not name every width of the route, which is what leaving the field out means. A field name the harness does not know is an error, on a route, on a claim and on `viewportImage`, so a misspelled field cannot fall back to a default. The tests are in `verification/parity/claims.test.ts`, and `pnpm test:packages` runs them.
 
