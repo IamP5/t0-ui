@@ -1,0 +1,764 @@
+{
+  "about": "t0's differences from shadcn in the rules of the style files. scripts/gen-styles.ts applies them, after the house table of verification/class-fidelity/house.ts, to shadcn's registry/styles/style-<name>.css and writes projects/registry/src/styles/style-<name>.css. Each entry is written against the nova style: `remove` holds tokens of nova's rule of `name` after the house table, `add` holds what t0's rule has in their place. An entry that only removes takes out each of its tokens that a style's rule has. An entry that adds applies to a style only when its rule has every token of `remove`. projects/registry/style-report.json lists, per style, the entries that did not apply.",
+  "patches": [
+    {
+      "name": "cn-accordion-content",
+      "remove": [
+        "data-open:animate-accordion-down",
+        "data-closed:animate-accordion-up"
+      ],
+      "add": [],
+      "why": "House motion convention: the two are keyframe animations of tw-animate-css, which is not installed, so they would compile to nothing. `motion-collapse`, which the guide names for an accordion panel, opens and closes the panel."
+    },
+    {
+      "name": "cn-alert-dialog-overlay",
+      "remove": [
+        "motion-fade",
+        "motion-presence"
+      ],
+      "add": [
+        "motion-effects",
+        "data-starting-style:opacity-0",
+        "data-ending-style:opacity-0"
+      ],
+      "why": "The motion foundation fades the backdrop with a transition between the states ui-sdk sets. tw-animate-css is not installed."
+    },
+    {
+      "name": "cn-badge",
+      "remove": [
+        "transition-all"
+      ],
+      "add": [
+        "transition-colors",
+        "duration-motion-effects",
+        "ease-motion-effects"
+      ],
+      "why": "House motion convention: durations and easings come from the motion tokens, and only colors change on a badge"
+    },
+    {
+      "name": "cn-badge-variant-destructive",
+      "remove": [
+        "text-destructive"
+      ],
+      "add": [
+        "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+      ],
+      "why": "K1: plain --destructive on the destructive tint is below 4.5:1 in built-in palettes, so 20% of --foreground is mixed in"
+    },
+    {
+      "name": "cn-badge-variant-link",
+      "remove": [
+        "text-primary"
+      ],
+      "add": [
+        "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
+      ],
+      "why": "K1: plain --primary on the page is below 4.5:1 in some built-in palettes, so the link variant mixes it with --foreground"
+    },
+    {
+      "name": "cn-bubble-variant-destructive",
+      "remove": [
+        "*:data-[slot=bubble-content]:text-destructive"
+      ],
+      "add": [
+        "*:data-[slot=bubble-content]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+      ],
+      "why": "K1: plain --destructive on the destructive tint is 3.99:1 at worst in light mode and below 4.5:1 in all 126 built-in palettes, so 20% of --foreground is mixed in, as Badge and Button do"
+    },
+    {
+      "name": "cn-bubble-variant-destructive",
+      "remove": [
+        "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/30"
+      ],
+      "add": [
+        "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/25"
+      ],
+      "why": "K1: the destructive text on the /30 hover tint is 4.49:1 at worst in dark mode. Button uses /25 for the same reason"
+    },
+    {
+      "name": "cn-button",
+      "remove": [
+        "active:not-aria-[haspopup]:translate-y-px"
+      ],
+      "add": [],
+      "why": "House motion convention: `motion-press` sets the transition and scales the button while it is pressed"
+    },
+    {
+      "name": "cn-button-group-orientation-horizontal-ui-sdk",
+      "remove": [
+        "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
+      ],
+      "add": [
+        "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!"
+      ],
+      "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom."
+    },
+    {
+      "name": "cn-button-group-orientation-vertical-ui-sdk",
+      "remove": [
+        "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
+      ],
+      "add": [
+        "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!"
+      ],
+      "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom."
+    },
+    {
+      "name": "cn-button-variant-destructive",
+      "remove": [
+        "text-destructive"
+      ],
+      "add": [
+        "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+      ],
+      "why": "K1: `text-destructive` on the destructive tint is below 4.5:1 in every built-in palette, so 20% of `--foreground` is mixed in."
+    },
+    {
+      "name": "cn-button-variant-destructive",
+      "remove": [
+        "dark:hover:bg-destructive/30"
+      ],
+      "add": [
+        "dark:hover:bg-destructive/25"
+      ],
+      "why": "K1: the destructive text on the /30 hover tint is below 4.5:1 in dark mode, so the dark hover tint is lighter."
+    },
+    {
+      "name": "cn-button-variant-link",
+      "remove": [
+        "text-primary"
+      ],
+      "add": [
+        "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
+      ],
+      "why": "K1: plain `--primary` is below 4.5:1 on the page in some palettes, so the link variant mixes it with 50% of `--foreground`"
+    },
+    {
+      "name": "cn-combobox-empty",
+      "remove": [
+        "group-data-empty/combobox-content:flex"
+      ],
+      "add": [
+        "data-empty:flex"
+      ],
+      "why": "ui-sdk sets `data-empty` on the ComboboxEmpty part itself while no option matches, and never on the content. combobox.spec.ts shows both. shadcn's selector reads it from the content, where it would never match."
+    },
+    {
+      "name": "cn-combobox-list",
+      "remove": [
+        "max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))]"
+      ],
+      "add": [
+        "max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--list-height)---spacing(9)))]"
+      ],
+      "why": "The same variable under the name the content copies it to, as the row above says. Read on the list, `--available-height` has no value, which drops the whole `max-height`."
+    },
+    {
+      "name": "cn-command-empty",
+      "remove": [
+        "py-6"
+      ],
+      "add": [
+        "data-empty:py-6"
+      ],
+      "why": "ui-sdk keeps the element in the page as a live region and fills it only while no command matches, when it sets `data-empty`. With shadcn's class the empty element would hold 3rem of padding above every list. command.spec.ts shows the element with no text and no `data-empty` while a command matches, and ui-sdk's own web.css pads the part only when it is not empty."
+    },
+    {
+      "name": "cn-context-menu-item",
+      "remove": [
+        "data-[variant=destructive]:focus:text-destructive"
+      ],
+      "add": [
+        "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+      ],
+      "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/context-menu.ts` puts shadcn's class back and must fail. dropdown-menu makes the same change."
+    },
+    {
+      "name": "cn-dialog-overlay",
+      "remove": [
+        "motion-fade",
+        "motion-presence"
+      ],
+      "add": [
+        "motion-effects",
+        "data-starting-style:opacity-0",
+        "data-ending-style:opacity-0"
+      ],
+      "why": "The motion foundation fades the backdrop with a transition between the states ui-sdk sets. tw-animate-css is not installed."
+    },
+    {
+      "name": "cn-dropdown-menu-item",
+      "remove": [
+        "data-[variant=destructive]:focus:text-destructive"
+      ],
+      "add": [
+        "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+      ],
+      "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/dropdown-menu.ts` puts shadcn's class back and must fail."
+    },
+    {
+      "name": "cn-field",
+      "remove": [
+        "data-[invalid=true]:text-destructive"
+      ],
+      "add": [
+        "data-invalid:text-destructive"
+      ],
+      "why": "House convention: ui-sdk marks an invalid Field with a bare data-invalid, so shadcn's selector would never match"
+    },
+    {
+      "name": "cn-field-group",
+      "remove": [
+        "data-[slot=checkbox-group]:gap-3"
+      ],
+      "add": [],
+      "why": "The ui-sdk FieldGroup always writes data-slot=\"field-group\" on its element, over one an app sets, so the class could never match. FieldSet keeps has-[>[data-slot=checkbox-group]]:gap-3"
+    },
+    {
+      "name": "cn-field-label",
+      "remove": [
+        "group-data-[disabled=true]/field:opacity-50"
+      ],
+      "add": [
+        "group-data-disabled/field:opacity-50"
+      ],
+      "why": "House convention: ui-sdk marks a disabled Field with a bare data-disabled. On FieldLabel and FieldTitle"
+    },
+    {
+      "name": "cn-field-title",
+      "remove": [
+        "group-data-[disabled=true]/field:opacity-50"
+      ],
+      "add": [
+        "group-data-disabled/field:opacity-50"
+      ],
+      "why": "House convention: ui-sdk marks a disabled Field with a bare data-disabled. On FieldLabel and FieldTitle"
+    },
+    {
+      "name": "cn-field-title",
+      "remove": [
+        "leading-snug"
+      ],
+      "add": [],
+      "why": "The `cn-field-title` rule writes `leading-snug` before `text-sm`. shadcn's build writes the rule into the class list, and tailwind-merge takes a line height out for a font size that comes after it. So the built FieldTitle, in ui.shadcn.com/r/styles/ui-sdk-nova/field.json, has `text-sm` and no leading class, and draws a 20px line. t0 follows the built output, not the order of the rules in the style. scripts/class-override.ts checks it."
+    },
+    {
+      "name": "cn-input",
+      "remove": [
+        "data-disabled:bg-input/50"
+      ],
+      "add": [
+        "disabled:bg-input/50"
+      ],
+      "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back."
+    },
+    {
+      "name": "cn-input",
+      "remove": [
+        "dark:data-disabled:bg-input/80"
+      ],
+      "add": [
+        "dark:disabled:bg-input/80"
+      ],
+      "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back."
+    },
+    {
+      "name": "cn-input-group",
+      "remove": [
+        "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:border-ring"
+      ],
+      "add": [
+        "has-[:is(input,textarea):focus-visible]:border-ring"
+      ],
+      "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does."
+    },
+    {
+      "name": "cn-input-group",
+      "remove": [
+        "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50"
+      ],
+      "add": [
+        "has-[:is(input,textarea):focus-visible]:ring-ring/50"
+      ],
+      "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does."
+    },
+    {
+      "name": "cn-input-group",
+      "remove": [
+        "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3"
+      ],
+      "add": [
+        "has-[:is(input,textarea):focus-visible]:ring-3"
+      ],
+      "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does."
+    },
+    {
+      "name": "cn-input-group",
+      "remove": [
+        "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/20"
+      ],
+      "add": [
+        "has-[[data-slot][aria-invalid=true]]:ring-destructive/20"
+      ],
+      "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported."
+    },
+    {
+      "name": "cn-input-group",
+      "remove": [
+        "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive"
+      ],
+      "add": [
+        "has-[[data-slot][aria-invalid=true]]:border-destructive"
+      ],
+      "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported."
+    },
+    {
+      "name": "cn-input-group",
+      "remove": [
+        "dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/40"
+      ],
+      "add": [
+        "dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40"
+      ],
+      "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported."
+    },
+    {
+      "name": "cn-input-group",
+      "remove": [
+        "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3"
+      ],
+      "add": [
+        "has-[[data-slot][aria-invalid=true]]:ring-3"
+      ],
+      "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported."
+    },
+    {
+      "name": "cn-input-group",
+      "remove": [
+        "has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
+      ],
+      "add": [
+        "has-disabled:bg-input/50"
+      ],
+      "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported."
+    },
+    {
+      "name": "cn-input-group",
+      "remove": [
+        "dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
+      ],
+      "add": [
+        "dark:has-disabled:bg-input/80"
+      ],
+      "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported."
+    },
+    {
+      "name": "cn-input-group",
+      "remove": [
+        "has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
+      ],
+      "add": [
+        "has-disabled:opacity-50"
+      ],
+      "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported."
+    },
+    {
+      "name": "cn-input-group-addon",
+      "remove": [
+        "group-data-[disabled=true]/input-group:opacity-50"
+      ],
+      "add": [
+        "group-data-disabled/input-group:opacity-50"
+      ],
+      "why": "ui-sdk sets `data-disabled` with no value on the group while its field is disabled. shadcn's examples write `data-disabled=\"true\"` on the group by hand"
+    },
+    {
+      "name": "cn-input-group-input",
+      "remove": [
+        "data-disabled:bg-transparent"
+      ],
+      "add": [
+        "disabled:bg-transparent"
+      ],
+      "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back."
+    },
+    {
+      "name": "cn-input-group-input",
+      "remove": [
+        "dark:data-disabled:bg-transparent"
+      ],
+      "add": [
+        "dark:disabled:bg-transparent"
+      ],
+      "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back."
+    },
+    {
+      "name": "cn-input-group-textarea",
+      "remove": [
+        "data-disabled:bg-transparent"
+      ],
+      "add": [
+        "disabled:bg-transparent"
+      ],
+      "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back."
+    },
+    {
+      "name": "cn-input-group-textarea",
+      "remove": [
+        "dark:data-disabled:bg-transparent"
+      ],
+      "add": [
+        "dark:disabled:bg-transparent"
+      ],
+      "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back."
+    },
+    {
+      "name": "cn-input-otp-caret-line",
+      "remove": [
+        "duration-1000"
+      ],
+      "add": [],
+      "why": "On the caret line. shadcn's `animate-caret-blink` comes from tw-animate-css 1.4.0, and compiled with this repo's Tailwind it is `animation: caret-blink 1.25s ease-out infinite`. `duration-1000` compiles to `--tw-duration: 1000ms` and `transition-duration: 1000ms`, and that animation reads neither. So shadcn's caret blinks every 1.25 seconds, and so does t0's while `--motion-speed` is 1. The motion convention refuses a literal duration."
+    },
+    {
+      "name": "cn-input-otp-slot",
+      "remove": [
+        "data-[active=true]:border-ring"
+      ],
+      "add": [
+        "data-active:border-ring"
+      ],
+      "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match."
+    },
+    {
+      "name": "cn-input-otp-slot",
+      "remove": [
+        "data-[active=true]:ring-ring/50"
+      ],
+      "add": [
+        "data-active:ring-ring/50"
+      ],
+      "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match."
+    },
+    {
+      "name": "cn-input-otp-slot",
+      "remove": [
+        "data-[active=true]:aria-invalid:ring-destructive/20"
+      ],
+      "add": [
+        "data-active:aria-invalid:ring-destructive/20"
+      ],
+      "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match."
+    },
+    {
+      "name": "cn-input-otp-slot",
+      "remove": [
+        "data-[active=true]:aria-invalid:border-destructive"
+      ],
+      "add": [
+        "data-active:aria-invalid:border-destructive"
+      ],
+      "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match."
+    },
+    {
+      "name": "cn-input-otp-slot",
+      "remove": [
+        "data-[active=true]:ring-3"
+      ],
+      "add": [
+        "data-active:ring-3"
+      ],
+      "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match."
+    },
+    {
+      "name": "cn-input-otp-slot",
+      "remove": [
+        "dark:data-[active=true]:aria-invalid:ring-destructive/40"
+      ],
+      "add": [
+        "dark:data-active:aria-invalid:ring-destructive/40"
+      ],
+      "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match."
+    },
+    {
+      "name": "cn-label",
+      "remove": [
+        "group-data-[disabled=true]:opacity-50"
+      ],
+      "add": [
+        "group-data-disabled/field:opacity-50"
+      ],
+      "why": "House convention: ui-sdk marks a disabled Field with a bare `data-disabled`, and the Field's group is named `group/field`, so shadcn's selector would never match."
+    },
+    {
+      "name": "cn-menubar-item",
+      "remove": [
+        "data-[variant=destructive]:focus:text-destructive"
+      ],
+      "add": [
+        "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+      ],
+      "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/menubar.ts` puts shadcn's class back and must fail."
+    },
+    {
+      "name": "cn-navigation-menu-content",
+      "remove": [
+        "data-[motion^=from-]:fade-in",
+        "data-[motion^=to-]:fade-out",
+        "motion-slide"
+      ],
+      "add": [
+        "data-[motion]:motion-fade",
+        "data-[motion]:motion-slide",
+        "data-[motion]:[--motion-slide-distance:13rem]",
+        "data-[motion$=end]:motion-slide-from-right!",
+        "data-[motion$=start]:motion-slide-from-left!"
+      ],
+      "why": "On the content. The motion foundation draws the same fade and the same 13rem slide as a transition between the states ui-sdk sets. tw-animate-css is not installed. The `!` lets the direction win over the side that `motion-slide` reads from `data-side`."
+    },
+    {
+      "name": "cn-navigation-menu-content",
+      "remove": [
+        "motion-fade",
+        "motion-zoom"
+      ],
+      "add": [
+        "group-data-[viewport=false]/navigation-menu:motion-fade",
+        "group-data-[viewport=false]/navigation-menu:motion-zoom"
+      ],
+      "why": "On the content. The motion foundation draws the fade and the zoom. tw-animate-css is not installed."
+    },
+    {
+      "name": "cn-navigation-menu-content",
+      "remove": [
+        "ease-[cubic-bezier(0.22,1,0.36,1)]"
+      ],
+      "add": [],
+      "why": "On the content. `motion-presence` takes its duration and easing from the theme's motion tokens, and a component writes none of its own."
+    },
+    {
+      "name": "cn-navigation-menu-indicator",
+      "remove": [
+        "data-[state=hidden]:fade-out",
+        "data-[state=visible]:fade-in",
+        "motion-presence"
+      ],
+      "add": [
+        "motion-effects",
+        "opacity-0",
+        "data-visible:opacity-100"
+      ],
+      "why": "On the indicator. The motion foundation fades the indicator with a transition. tw-animate-css is not installed, and ui-sdk marks a shown indicator with `data-visible`, not `data-state`."
+    },
+    {
+      "name": "cn-navigation-menu-link",
+      "remove": [
+        "data-active:bg-muted/50",
+        "data-active:hover:bg-muted",
+        "data-active:focus:bg-muted"
+      ],
+      "add": [
+        "data-current:bg-muted/50",
+        "data-current:hover:bg-muted",
+        "data-current:focus:bg-muted"
+      ],
+      "why": "On the link. ui-sdk marks the link of the current page with `data-current` and never sets `data-active`, so shadcn's look for the active link keys on the attribute that is there."
+    },
+    {
+      "name": "cn-navigation-menu-popup",
+      "remove": [
+        "ease-[cubic-bezier(0.22,1,0.36,1)]",
+        "data-ending-style:duration-150"
+      ],
+      "add": [],
+      "why": "On the popup, which is `t0NavigationMenuViewport` here. The guide says to write no duration or easing value in a component, so the part writes `duration-motion-spatial`, `ease-motion-spatial` and `data-ending-style:duration-motion-exit`, and `--motion-speed` and the motion level scale them."
+    },
+    {
+      "name": "cn-navigation-menu-trigger",
+      "remove": [
+        "data-popup-open:bg-muted/50",
+        "data-popup-open:hover:bg-muted"
+      ],
+      "add": [],
+      "why": "On the trigger and its icon. ui-sdk marks a trigger whose panel is open with `data-open` and never sets `data-popup-open`. Keyed on `data-open`, these three repeat `data-open:bg-muted/50`, `data-open:hover:bg-muted` and `group-data-open/navigation-menu-trigger:rotate-180`, which shadcn writes too and this port keeps."
+    },
+    {
+      "name": "cn-navigation-menu-trigger-icon",
+      "remove": [
+        "duration-300"
+      ],
+      "add": [
+        "duration-motion-slow"
+      ],
+      "why": "On the trigger icon. The 300ms motion token, which `--motion-speed` scales."
+    },
+    {
+      "name": "cn-navigation-menu-trigger-icon",
+      "remove": [
+        "group-data-popup-open/navigation-menu-trigger:rotate-180"
+      ],
+      "add": [],
+      "why": "On the trigger and its icon. ui-sdk marks a trigger whose panel is open with `data-open` and never sets `data-popup-open`. Keyed on `data-open`, these three repeat `data-open:bg-muted/50`, `data-open:hover:bg-muted` and `group-data-open/navigation-menu-trigger:rotate-180`, which shadcn writes too and this port keeps."
+    },
+    {
+      "name": "cn-questionnaire-choice",
+      "remove": [
+        "has-[>input:focus-visible]:border-ring",
+        "has-[>input:focus-visible]:ring-ring/50",
+        "has-[>input:focus-visible]:ring-3"
+      ],
+      "add": [
+        "has-[>button:focus-visible]:border-ring",
+        "has-[>button:focus-visible]:ring-ring/50",
+        "has-[>button:focus-visible]:ring-3"
+      ],
+      "why": "The control of a choice is a ui-sdk Radio or Checkbox, which is a `button`. Its native input is hidden and never takes focus, as questionnaire.spec.ts shows."
+    },
+    {
+      "name": "cn-questionnaire-input",
+      "remove": [
+        "data-disabled:bg-input/50"
+      ],
+      "add": [
+        "disabled:bg-input/50"
+      ],
+      "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back."
+    },
+    {
+      "name": "cn-questionnaire-input",
+      "remove": [
+        "dark:data-disabled:bg-input/80"
+      ],
+      "add": [
+        "dark:disabled:bg-input/80"
+      ],
+      "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back."
+    },
+    {
+      "name": "cn-sheet-content",
+      "remove": [
+        "duration-200",
+        "ease-in-out",
+        "transition"
+      ],
+      "add": [],
+      "why": "The motion foundation draws the fade and the slide from the sheet's edge, with shadcn's distance. A component writes no duration or easing of its own."
+    },
+    {
+      "name": "cn-sheet-content",
+      "remove": [
+        "z-50"
+      ],
+      "add": [],
+      "why": "ui-sdk opens both in the browser's top layer, which is above every `z-index`."
+    },
+    {
+      "name": "cn-sidebar-gap",
+      "remove": [
+        "duration-200",
+        "ease-linear"
+      ],
+      "add": [],
+      "why": "House motion convention: the gap moves with the motion tokens' duration and easing, which the part writes as `duration-motion-moderate` and `ease-motion-linear`."
+    },
+    {
+      "name": "cn-sidebar-group-label",
+      "remove": [
+        "duration-200",
+        "ease-linear"
+      ],
+      "add": [
+        "duration-motion-moderate",
+        "ease-motion-linear"
+      ],
+      "why": "House motion convention: the label fades with the motion tokens' duration and easing."
+    },
+    {
+      "name": "cn-switch",
+      "remove": [
+        "data-[size=default]:h-[18.4px]",
+        "data-[size=default]:w-[32px]",
+        "data-[size=sm]:h-[14px]",
+        "data-[size=sm]:w-[24px]"
+      ],
+      "add": [],
+      "why": "The same four lengths. A plain `h-*` or `w-*` class is one that tailwind-merge can replace, so a height or width passed with `class` wins, as the guide promises. A `data-[size=…]:` class would beat it."
+    },
+    {
+      "name": "cn-tabs-trigger",
+      "remove": [
+        "group-data-[variant=default]/tabs-list:data-active:shadow-sm",
+        "group-data-[variant=line]/tabs-list:data-active:shadow-none"
+      ],
+      "add": [],
+      "why": "ui-sdk's tab sets `data-selected` and never `data-active`, as the Data Attributes of its Tabs page list, so the two could never match. shadcn writes the same two declarations for `data-[selected]`: the indicator draws the first and the tab writes the second."
+    },
+    {
+      "name": "cn-tabs-trigger-ui-sdk",
+      "remove": [
+        "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
+      ],
+      "add": [],
+      "why": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it."
+    },
+    {
+      "name": "cn-textarea",
+      "remove": [
+        "data-disabled:bg-input/50"
+      ],
+      "add": [
+        "disabled:bg-input/50"
+      ],
+      "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back."
+    },
+    {
+      "name": "cn-textarea",
+      "remove": [
+        "dark:data-disabled:bg-input/80"
+      ],
+      "add": [
+        "dark:disabled:bg-input/80"
+      ],
+      "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back."
+    },
+    {
+      "name": "cn-toggle",
+      "remove": [
+        "transition-all"
+      ],
+      "add": [
+        "motion-press"
+      ],
+      "why": "House motion convention: `motion-press` sets the transition from the motion tokens and scales the control while it is pressed."
+    },
+    {
+      "name": "cn-toggle",
+      "remove": [
+        "data-[state=on]:bg-muted"
+      ],
+      "add": [
+        "data-pressed:bg-muted"
+      ],
+      "why": "ui-sdk marks a pressed toggle with `data-pressed` and never sets `data-state`, so shadcn's class would match nothing. `aria-pressed:bg-muted` stays beside it, as in shadcn."
+    },
+    {
+      "name": "cn-tooltip-content",
+      "remove": [
+        "motion-fade",
+        "motion-presence"
+      ],
+      "add": [
+        "motion-effects"
+      ],
+      "why": "The motion foundation draws the fade, the zoom and the slide from the side the tooltip landed on, with the timing the theme sets. tw-animate-css is not installed."
+    },
+    {
+      "name": "cn-trace-collapsible-content",
+      "remove": [
+        "duration-200"
+      ],
+      "add": [],
+      "why": "House motion convention, as accordion records it: `motion-collapse` animates the height from the same ui-sdk variable, with the duration and easing of the motion tokens, and a component writes no duration of its own."
+    }
+  ]
+}
