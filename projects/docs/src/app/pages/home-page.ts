@@ -7,7 +7,8 @@ import { HeroButton } from '../site/hero-button';
 import { PageActions, PageHeader, PageHeaderDescription, PageHeaderHeading } from '../site/page-header';
 
 // Upstream's app/(app)/(root)/page.tsx. Below md it shows a picture of the cards and not the cards,
-// so the grid's code loads once the viewport is md or wider: a phone never fetches it.
+// so the grid's code loads once the viewport is md or wider: a phone never fetches it. The two
+// pictures are upstream's own public/images/full-light.png and full-dark.png, under this site's names.
 // The hero's description is upstream's sentence and not siteConfig.description, because parity
 // claims the hero's pixels and masks only the announcement.
 @Component({
