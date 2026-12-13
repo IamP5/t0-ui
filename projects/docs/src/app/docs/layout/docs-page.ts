@@ -40,15 +40,13 @@ export async function resolveDocView(slug: string, content?: { tree: readonly Do
       @let view = this.view();
       @switch (view.kind) {
         @case ('page') {
-          <!-- Upstream's pages before /docs are AI Elements, which this site does not have, so /docs is the first page. -->
-          @let first = view.page.slug === 'index';
-          @let previous = first ? null : view.page.previous;
+          <!-- As upstream, the page before /docs is the last AI Elements pattern. -->
+          @let previous = view.page.previous;
           <div
             docsTitleBlock
             [title]="view.page.title"
             [description]="view.page.description"
             [previous]="previous"
-            [first]="first"
             [next]="view.page.next"
           >
             <docs-copy-page [markdown]="view.page.markdown" />

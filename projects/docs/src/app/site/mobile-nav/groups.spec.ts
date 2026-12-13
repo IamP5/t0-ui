@@ -13,6 +13,7 @@ describe('the mobile nav groups', () => {
     expect(groups.sections.links.map((link) => [link.title, link.url])).toEqual([
       ['Introduction', '/docs'],
       ['Components', '/docs/components'],
+      ['AI Elements', '/docs/ai-elements'],
       ['Installation', '/docs/installation'],
       ['Theming', '/docs/theming'],
       ['CLI', '/docs/cli'],

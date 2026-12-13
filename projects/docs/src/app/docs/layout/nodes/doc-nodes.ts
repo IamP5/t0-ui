@@ -168,18 +168,24 @@ export class NodeList {
           }
           @case ('linked-cards') {
             <!-- Upstream's pages write this grid around their cards by hand. -->
-            <div class="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-6">
+            <!-- Cards with a description are upstream's AI Elements grid: closer together, left-aligned and smaller. -->
+            @let described = node.cards[0].description !== undefined;
+            <div [class]="described ? 'mt-6 grid gap-4 sm:grid-cols-2' : 'mt-8 grid gap-4 sm:grid-cols-2 sm:gap-6'">
               @for (card of node.cards; track card.href) {
                 <ng-template #content>
                   @if (card.icon; as icon) {
                     <span class="contents" [docsTrustedHtml]="icon"></span>
                   }
                   <p class="font-medium" [class.mt-2]="card.icon !== null">{{ card.title }}</p>
+                  @if (card.description; as description) {
+                    <p class="leading-relaxed text-muted-foreground">{{ description }}</p>
+                  }
                 </ng-template>
+                @let cardClass = card.description === undefined ? '' : 'items-start gap-1 p-6 text-sm md:p-6';
                 @if (card.href.startsWith('/')) {
-                  <a docsLinkedCard [routerLink]="card.href"><ng-container [ngTemplateOutlet]="content" /></a>
+                  <a docsLinkedCard [class]="cardClass" [routerLink]="card.href"><ng-container [ngTemplateOutlet]="content" /></a>
                 } @else {
-                  <a docsLinkedCard [href]="card.href"><ng-container [ngTemplateOutlet]="content" /></a>
+                  <a docsLinkedCard [class]="cardClass" [href]="card.href"><ng-container [ngTemplateOutlet]="content" /></a>
                 }
               }
             </div>

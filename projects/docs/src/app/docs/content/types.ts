@@ -168,9 +168,11 @@ export interface LinkedCard {
   readonly title: string;
   /** The logo over the title, as SVG markup from `CARD_ICONS` in docs/prose/html.ts, or null for a card with none. */
   readonly icon: string | null;
+  /** A line under the title, as upstream's AI Elements cards carry. A card with one is left-aligned and smaller. */
+  readonly description?: string;
 }
 
-/** A grid of cards that each link to a page, from `:::linked-cards` with one `::linked-card href="..." title="..." [icon="..."]` for each. */
+/** A grid of cards that each link to a page, from `:::linked-cards` with one `::linked-card href="..." title="..." [icon="..."] [description="..."]` for each. */
 export interface LinkedCardsNode {
   readonly type: 'linked-cards';
   readonly cards: readonly [LinkedCard, ...LinkedCard[]];
