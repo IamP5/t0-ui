@@ -58,6 +58,7 @@ import { PopupLazy } from '@/lib/popup';
 import { colorScheme } from '../shell/color-scheme';
 import { PlainCode } from '../docs/code/plain-code';
 import { ViewOutlet } from '../pages/preview/view';
+import { StyleRhea } from '../pages/style-rhea';
 import { HeaderActions } from '../site/header-actions';
 import { SiteIcon, type SiteIconData } from '../site/icons';
 import { DocsSegmented } from '../ui/segmented';
@@ -139,6 +140,7 @@ const BUILDER_STATE = new InjectionToken<WritableSignal<BuilderState>>('BUILDER_
     TabsPanel,
     TabsTab,
     ThemePreview,
+    StyleRhea,
     ViewOutlet,
   ],
   providers: [

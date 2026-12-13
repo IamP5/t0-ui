@@ -6,16 +6,21 @@ import { Button } from '@/components/ui/button/button';
 import { override } from '@/lib/utils';
 import { CodeFigure } from '../code/code-figure';
 import type { HighlightedCode } from '../content/types';
+import { STYLE_RHEA, readStyleRhea } from '../../pages/style-rhea';
+import { styleLayer } from '../../pages/style-layer';
 import { lazy } from '../../shell/lazy';
 import { LANGUAGES, PreviewLanguage, type Direction } from './language';
 import { namesTheme } from './names-theme';
 
 export type PreviewAlign = 'center' | 'start' | 'end';
+/** A style of shadcn's other than nova that a frame can draw its example in. */
+export type PreviewStyle = 'rhea';
 
 // Upstream's ComponentPreviewTabs: the frame around a live example, with its code under it. The
 // code opens cut to three lines behind View Code, and shows whole once the reader asks. A
 // right-to-left frame adds a bar with a language selector, and the example follows the choice
-// through PreviewLanguage.
+// through PreviewLanguage. `styleName="rhea"` is upstream's `styleName="base-rhea"`: the example is drawn
+// in the rhea style, by the stylesheet pages/style-rhea.ts loads. The code strip stays in the site's style.
 @Component({
   selector: 'div[docsComponentPreviewTabs]',
   imports: [Button, CodeFigure, NgComponentOutlet, RouterLink],
@@ -29,7 +34,13 @@ export type PreviewAlign = 'center' | 'start' | 'end';
         }
       </div>
     }
-    <div data-slot="preview" [attr.dir]="previewDir()" [attr.data-lang]="previewDir() === 'rtl' ? language() : null">
+    <div
+      data-slot="preview"
+      [class]="styleName() === 'rhea' ? rhea : null"
+      [style.visibility]="styleLoading() ? 'hidden' : null"
+      [attr.dir]="previewDir()"
+      [attr.data-lang]="previewDir() === 'rtl' ? language() : null"
+    >
       <div [attr.data-align]="align()" [attr.data-chromeless]="chromeless()" [class]="previewClasses()">
         <ng-content />
       </div>
@@ -86,6 +97,8 @@ export class ComponentPreviewTabs {
   /** The words that tell this frame's controls from the others of the page, such as "button demo". */
   readonly label = input('example');
   readonly previewClass = input<ClassValue>('');
+  /** The shadcn style the example is drawn in. The registry's own, nova, when null. */
+  readonly styleName = input<PreviewStyle | null>(null);
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   // The selector and its popups load with the first right-to-left frame, so no other page pays for them.
@@ -100,6 +113,9 @@ export class ComponentPreviewTabs {
     loader: async ({ params: themed }) => (themed ? (await lazy(() => import('./theme-classes'))).ThemeClasses : null),
   });
   protected readonly themeClasses = computed(() => (this.#themeClasses.hasValue() ? this.#themeClasses.value() : null));
+  protected readonly rhea = STYLE_RHEA;
+  // The rules of the style load with the first frame that names it, and the example is hidden until they are in.
+  protected readonly styleLoading = styleLayer(STYLE_RHEA, readStyleRhea, () => this.styleName() === 'rhea');
   protected readonly language = inject(PreviewLanguage).language;
   protected readonly previewDir = computed(() => (this.direction() === 'rtl' ? LANGUAGES.find(({ value }) => value === this.language())!.dir : 'ltr'));
   protected readonly rtlNote = `// You will notice this example uses dir and data-lang attributes.
