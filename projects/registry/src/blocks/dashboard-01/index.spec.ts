@@ -4,6 +4,7 @@
 // jsdom has no layout and no stylesheet, so this file stubs:
 //   the chart layout -> stubChartLayout(), a 400 by 250 box for the Unovis chart
 //   [popover]        -> display: block, because jsdom's popover never opens and the UA sheet hides it
+//   row boxes        -> rowBoxes(), 40px rows stacked from the top, for the drag to find its place
 // Not covered: the painted layout (the inset sidebar, the container queries that pick the toggle
 // group over the select and the tabs over the view select), the chart's marks and ticks, the
 // drawer's chart, and the toast a cell's form raises.
@@ -12,6 +13,7 @@ import userEvent from '@testing-library/user-event';
 import { settle } from '@ui-sdk/core/testing';
 import { checkAgentReady, probeBridge } from '../../../testing/agent';
 import { stubChartLayout } from '../../../testing/chart-layout';
+import { scaled } from '../../../testing/timeouts';
 import { data } from './data';
 import { Dashboard01 } from './index';
 
@@ -29,6 +31,38 @@ async function renderBlock() {
 const text = (element: Element) => element.textContent!.replace(/\s+/g, ' ').trim();
 const bodyRows = (block: HTMLElement) => [...block.querySelectorAll('[data-slot="table-body"] tr, tbody[t0TableBody] tr')];
 const chartRows = (block: HTMLElement) => block.querySelectorAll('[data-slot="chart"] tbody tr').length;
+
+const headers = (block: HTMLElement) => bodyRows(block).map((row) => text(row.querySelector('t0-table-cell-viewer button')!));
+const handle = (name: string) => screen.getByRole('button', { name: `Drag to reorder row ${name}` });
+
+// Each body row is 40px tall, in the order the rows sit in the table.
+function rowBoxes(): () => void {
+  const proto = HTMLTableRowElement.prototype;
+  const top = (row: HTMLTableRowElement) => (row.parentElement?.tagName === 'TBODY' ? [...row.parentElement.children].indexOf(row) * 40 : 0);
+  const original = proto.getBoundingClientRect;
+  proto.getBoundingClientRect = function (this: HTMLTableRowElement) {
+    return DOMRect.fromRect({ x: 0, y: top(this), width: 800, height: 40 });
+  };
+  Object.defineProperty(proto, 'offsetTop', { configurable: true, get(this: HTMLTableRowElement) { return top(this); } });
+  Object.defineProperty(proto, 'offsetLeft', { configurable: true, get: () => 0 });
+  return () => {
+    proto.getBoundingClientRect = original;
+    delete (proto as Partial<Record<'offsetTop' | 'offsetLeft', number>>).offsetTop;
+    delete (proto as Partial<Record<'offsetTop' | 'offsetLeft', number>>).offsetLeft;
+  };
+}
+
+// ui-sdk reads pointer moves once a frame.
+const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+async function pointer(type: string, target: EventTarget, clientY: number): Promise<void> {
+  target.dispatchEvent(
+    new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX: 10, clientY }),
+  );
+  await frame();
+}
+
+const announced = () => [...document.querySelectorAll('[data-ui-sdk-announcer]')].map((region) => region.textContent ?? '').join(' ');
 
 describe('Dashboard01', () => {
   it('draws the inset sidebar with the three groups and the user', async () => {
@@ -142,6 +176,110 @@ describe('Dashboard01', () => {
     await settle();
     await fixture.whenStable();
     expect([...block.querySelectorAll('th[t0TableHead]')].map(text)).not.toContain('Status');
+  });
+
+  it('reorders the rows by dragging a handle with the pointer, and shows the dragged row lifted', async () => {
+    const restore = rowBoxes();
+    try {
+      const { block, fixture } = await renderBlock();
+      const first = handle('1');
+      const row = first.closest('tr')!;
+      expect(row.getAttribute('data-dragging')).toBe('false');
+      expect(row.className).toContain('data-[dragging=true]:opacity-80');
+
+      await pointer('pointerdown', first, 20);
+      await pointer('pointermove', first, 30);
+      await pointer('pointermove', first, 150);
+      await fixture.whenStable();
+      await frame();
+      expect(row.getAttribute('data-dragging')).toBe('true');
+      // Past the middles of the next three rows, the row sits fourth, at 120px, 130px under the press.
+      expect(row.style.getPropertyValue('--drag-y')).toBe('10px');
+      expect(headers(block).slice(0, 4)).toEqual([data[1]!.header, data[2]!.header, data[3]!.header, data[0]!.header]);
+
+      await pointer('pointerup', first, 150);
+      await fixture.whenStable();
+      expect(row.getAttribute('data-dragging')).toBe('false');
+      expect(row.style.getPropertyValue('--drag-y')).toBe('');
+      expect(headers(block).slice(0, 5)).toEqual([data[1]!.header, data[2]!.header, data[3]!.header, data[0]!.header, data[4]!.header]);
+    } finally {
+      restore();
+    }
+  });
+
+  it('puts a dragged row back when Escape is pressed during the drag', async () => {
+    const restore = rowBoxes();
+    try {
+      const { block, fixture } = await renderBlock();
+      const first = handle('1');
+      await pointer('pointerdown', first, 20);
+      await pointer('pointermove', first, 30);
+      await pointer('pointermove', first, 95);
+      await fixture.whenStable();
+      expect(headers(block)[0]).toBe(data[1]!.header);
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      await pointer('pointerup', first, 95);
+      await fixture.whenStable();
+      expect(headers(block).slice(0, 3)).toEqual(data.slice(0, 3).map((row) => row.header));
+    } finally {
+      restore();
+    }
+  });
+
+  it('reorders the rows from the keyboard: Space lifts, the arrows move, Space drops, and each step is read out', async () => {
+    const { block, fixture } = await renderBlock();
+    const first = handle('1');
+    expect(first.getAttribute('aria-roledescription')).toBe('sortable');
+    expect(document.getElementById(first.getAttribute('aria-describedby')!)!.textContent).toContain('press the space bar');
+
+    first.focus();
+    await userEvent.keyboard(' ');
+    await fixture.whenStable();
+    expect(first.closest('tr')!.getAttribute('data-dragging')).toBe('true');
+    await vi.waitFor(() => expect(announced()).toBe(`Picked up ${data[0]!.header}, position 1 of 10.`), { timeout: scaled(1000) });
+
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    await fixture.whenStable();
+    expect(headers(block).slice(0, 3)).toEqual([data[1]!.header, data[2]!.header, data[0]!.header]);
+    await vi.waitFor(() => expect(announced()).toContain('position 3 of 10'), { timeout: scaled(1000) });
+
+    await userEvent.keyboard('{Enter}');
+    await fixture.whenStable();
+    expect(first.closest('tr')!.getAttribute('data-dragging')).toBe('false');
+    expect(document.activeElement).toBe(handle('1'));
+    expect(headers(block).slice(0, 3)).toEqual([data[1]!.header, data[2]!.header, data[0]!.header]);
+
+    // Escape puts a lifted row back.
+    await userEvent.keyboard(' {ArrowUp}{ArrowUp}');
+    await fixture.whenStable();
+    expect(headers(block)[0]).toBe(data[0]!.header);
+    await userEvent.keyboard('{Escape}');
+    await fixture.whenStable();
+    expect(headers(block).slice(0, 3)).toEqual([data[1]!.header, data[2]!.header, data[0]!.header]);
+  });
+
+  it('keeps the new order when the page turns and comes back', async () => {
+    const { block, fixture } = await renderBlock();
+    handle('1').focus();
+    await userEvent.keyboard(' {End}{Enter}');
+    await fixture.whenStable();
+    const moved = [...data.slice(1, 10), data[0]!].map((row) => row.header);
+    expect(headers(block)).toEqual(moved);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Go to next page' }));
+    await fixture.whenStable();
+    expect(headers(block)).toEqual(data.slice(10, 20).map((row) => row.header));
+    await userEvent.click(screen.getByRole('button', { name: 'Go to previous page' }));
+    await fixture.whenStable();
+    expect(headers(block)).toEqual(moved);
+  });
+
+  it('lets an agent move a row through the list, where a person drags the handle', async () => {
+    const { block, fixture } = await renderBlock();
+    const result = await bridge.agent.act({ steps: [{ ref: 'Section order', action: 'move', args: ['1', 2] }] });
+    expect(result.ok, result.error?.message).toBe(true);
+    await fixture.whenStable();
+    expect(headers(block).slice(0, 3)).toEqual([data[1]!.header, data[2]!.header, data[0]!.header]);
   });
 
   it('is agent-ready, with no name that two controls share', async () => {

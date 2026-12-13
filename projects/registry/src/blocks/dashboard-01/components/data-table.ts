@@ -1,4 +1,4 @@
-import { Component, computed, input, linkedSignal } from '@angular/core';
+import { Component, Directive, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { Area } from '@unovis/ts/components/area';
 import { Axis } from '@unovis/ts/components/axis';
 import { XYContainer } from '@unovis/ts/containers/xy-container';
@@ -16,8 +16,10 @@ import {
   rowSortingFeature,
   tableFeatures,
 } from '@tanstack/angular-table';
+import { usePart, usePrimitive } from '@ui-sdk/angular/primitive';
+import { createChange, createReorder, definePrimitive, type ChangeDetails, type ReorderDraft } from '@ui-sdk/core';
 import { Badge } from '@/components/ui/badge/badge';
-import { Button, buttonVariants } from '@/components/ui/button/button';
+import { Button } from '@/components/ui/button/button';
 import {
   ChartContainer,
   ChartCrosshair,
@@ -53,7 +55,6 @@ import { Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, Ta
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/ui/tabs/tabs';
 import { toast } from '@/components/ui/toast/toast';
 import { PopupLazy } from '@/lib/popup';
-import { cn } from '@/lib/utils';
 import { injectIsMobile } from '@/lib/use-mobile';
 import { TablerIcon } from './icons';
 
@@ -320,6 +321,102 @@ export class TableCellViewer {
   }
 }
 
+interface SortableRowsOptions {
+  value?: string[];
+  label?: (key: string) => string | undefined;
+  onValueChange?: (value: string[], details: ChangeDetails) => void;
+}
+
+// shadcn drags the rows with dnd-kit: a vertical sortable list, moved by the handle with a pointer, a
+// finger or the keyboard. The order is the page's row ids. A drop commits it once, and the table
+// writes it back into the data, so the order holds when the page turns.
+const sortableRows = definePrimitive({
+  name: 'sortable-rows',
+  options: { value: 'list', label: 'callback', onValueChange: 'callback' },
+  controlled: ['value'],
+  state: (options: SortableRowsOptions) => ({ value: options.value ?? [], moving: null as ReorderDraft | null }),
+  sync: (options) => ({ value: options.value ?? [] }),
+  api: (context) => {
+    const change = createChange(context);
+    const reorder = createReorder(context, {
+      slot: 'row',
+      key: 'value',
+      draft: 'moving',
+      set: (value, details) => change('value', value, details),
+      label: (key) => context.options().label?.(key),
+    });
+    return {
+      reorder,
+      move: (key: string, index: number) => reorder.move(key, index),
+      items: () => context.store.get().value.map((value) => ({ value, label: context.options().label?.(value) ?? value })),
+    };
+  },
+  slots: (slot) => ({
+    root: slot<object, { order: string[] }>({
+      state: (state, { api }) => ({ order: api.reorder.order(state) }),
+    }),
+    row: slot<{ value: string }>({
+      props: { value: 'string' },
+      attrs: (state, { api, key }) => ({ 'data-dragging': String(api.reorder.moving(state, key)) }),
+      bind: (el, part) => part.api.reorder.bind(el, part),
+    }),
+  }),
+  agent: { actions: ['move'], items: (api) => api.items() },
+});
+
+let nextInstructions = 0;
+
+@Directive({ selector: '[t0SortableRows]', exportAs: 't0SortableRows' })
+export class SortableRows {
+  readonly value = input.required<string[]>();
+  readonly label = input<(key: string) => string | undefined>();
+  readonly valueChange = output<string[]>();
+
+  readonly instructionsId = `sortable-rows-instructions-${nextInstructions++}`;
+  readonly handle = usePrimitive(sortableRows, () => ({
+    value: this.value(),
+    label: this.label(),
+    onValueChange: (value, details) => {
+      if (!details.canceled) this.valueChange.emit(value);
+    },
+  }));
+  readonly state = usePart(this.handle, 'root').state;
+
+  /** The rows in the order the list shows: the draft's while a row moves. */
+  arrange<Row extends { id: string }>(rows: Row[]): Row[] {
+    const order = this.state().order;
+    if (!order) return rows;
+    const at = new Map(order.map((key, index) => [key, index]));
+    return [...rows].sort((a, b) => (at.get(a.id) ?? 0) - (at.get(b.id) ?? 0));
+  }
+}
+
+@Directive({ selector: '[t0SortableRow]' })
+export class SortableRow {
+  readonly value = input.required<string>();
+  readonly state = usePart(inject(SortableRows).handle, 'row', () => ({ value: this.value() })).state;
+}
+
+// The handle stays out of the primitive's parts: an agent, which cannot drag, calls the list's
+// `move`, and a part that agents may not see would close the whole list to them.
+@Directive({
+  selector: '[t0SortableRowHandle]',
+  host: {
+    'aria-roledescription': 'sortable',
+    'data-agent-hidden': '',
+    '[style.touch-action]': '"none"',
+    '(keydown)': 'reorder.keydown($event, value())',
+    '(pointerdown)': 'reorder.pointerdown($event, value())',
+  },
+})
+export class SortableRowHandle {
+  readonly value = input.required<string>();
+  protected readonly reorder = inject(SortableRows).handle.api.reorder;
+}
+
+const INSTRUCTIONS =
+  'To pick up a draggable item, press the space bar. While dragging, use the arrow keys to move the item. Press space again to drop the item in its new position, or press escape to cancel.';
+
 const PAGE_SIZES = [10, 20, 30, 40, 50];
 const VIEWS = [
   { value: 'outline', label: 'Outline' },
@@ -350,6 +447,9 @@ const CELL_INPUT =
     SelectItem,
     SelectTrigger,
     SelectValue,
+    SortableRow,
+    SortableRowHandle,
+    SortableRows,
     Table,
     TableBody,
     TableCell,
@@ -422,6 +522,7 @@ const CELL_INPUT =
         </div>
       </div>
       <div t0TabsPanel value="outline" class="relative flex flex-col gap-4 overflow-auto px-4 lg:px-6">
+        <div [id]="sortable.instructionsId" hidden>{{ instructions }}</div>
         <div class="overflow-hidden rounded-lg border">
           <div t0TableContainer>
             <table t0Table>
@@ -458,17 +559,40 @@ const CELL_INPUT =
                   </tr>
                 }
               </thead>
-              <tbody t0TableBody class="**:data-[slot=table-cell]:first:w-8">
-                @for (row of table.getRowModel().rows; track row.id) {
-                  <tr t0TableRow [attr.data-state]="row.getIsSelected() ? 'selected' : null" class="relative z-0">
+              <tbody
+                t0TableBody
+                t0SortableRows
+                #sortable="t0SortableRows"
+                aria-label="Section order"
+                [value]="pageIds()"
+                [label]="headerOf"
+                (valueChange)="reorder($event)"
+                class="**:data-[slot=table-cell]:first:w-8"
+              >
+                @for (row of sortable.arrange(table.getRowModel().rows); track row.id) {
+                  <tr
+                    t0TableRow
+                    t0SortableRow
+                    [value]="row.id"
+                    [attr.data-state]="row.getIsSelected() ? 'selected' : null"
+                    class="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:translate-y-(--drag-y) data-[dragging=true]:opacity-80"
+                  >
                     @for (cell of row.getVisibleCells(); track cell.id) {
                       <td t0TableCell>
                         @switch (cell.column.id) {
                           @case ('drag') {
-                            <!-- shadcn's rows are dragged with dnd-kit. This port draws the handle and does not reorder. -->
-                            <span aria-hidden="true" [class]="dragHandle">
+                            <button
+                              t0Button
+                              t0SortableRowHandle
+                              variant="ghost"
+                              size="icon"
+                              class="size-7 text-muted-foreground hover:bg-transparent"
+                              [value]="row.id"
+                              [attr.aria-describedby]="sortable.instructionsId"
+                            >
                               <svg tablerIcon="grip-vertical" class="size-3 text-muted-foreground" />
-                            </span>
+                              <span class="sr-only">Drag to reorder row {{ row.original.id }}</span>
+                            </button>
                           }
                           @case ('select') {
                             <div class="flex items-center justify-center">
@@ -652,10 +776,6 @@ export class DataTable {
   protected readonly assignable = REVIEWERS.slice(0, 2);
   protected readonly cellInput = CELL_INPUT;
   protected readonly columnCount = columns.length;
-  protected readonly dragHandle = cn(
-    buttonVariants({ variant: 'ghost', size: 'icon' }),
-    'size-7 text-muted-foreground hover:bg-transparent',
-  );
 
   protected readonly table = injectTable(() => ({
     features,
@@ -665,8 +785,22 @@ export class DataTable {
     enableRowSelection: true,
   }));
 
+  protected readonly pageIds = computed(() => this.table.getRowModel().rows.map((row) => row.id), {
+    equal: (a, b) => a.length === b.length && a.every((id, index) => id === b[index]),
+  });
+  protected readonly instructions = INSTRUCTIONS;
+  protected readonly headerOf = (key: string) => this.rows().find((row) => String(row.id) === key)?.header;
+
   protected readonly pageSize = computed(() => this.table.atoms.pagination.get().pageSize);
   protected readonly pageIndex = computed(() => this.table.atoms.pagination.get().pageIndex);
+
+  // The page's rows hold the same places in the data after a drop, in their new order.
+  protected reorder(order: string[]): void {
+    const moved = new Set(order);
+    const byId = new Map(this.rows().map((row) => [String(row.id), row]));
+    let next = 0;
+    this.rows.set(this.rows().map((row) => (moved.has(String(row.id)) ? byId.get(order[next++]!)! : row)));
+  }
 
   protected save(event: Event, row: Section): void {
     event.preventDefault();
