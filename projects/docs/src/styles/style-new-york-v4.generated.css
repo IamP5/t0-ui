@@ -80,8 +80,8 @@
   :where(.style-new-york-v4 [data-slot=avatar-badge]) { &.bg-blend-color { background-blend-mode: revert-layer; } }
   :where(.style-new-york-v4 .group\/badge) { &.h-5 { height: revert-layer; } }
   :where(.style-new-york-v4 .group\/badge) { &.rounded-4xl { border-radius: revert-layer; } }
-  :where(.style-new-york-v4 :is(.group\/badge, .group\/button[data-size=xs], .group\/button[data-size=sm], [data-slot=toggle][data-size=sm])) { &.has-data-\[icon\=inline-end\]\:pe-1\.5:has([data-icon="inline-end"]) { padding-inline-end: revert-layer; } }
-  :where(.style-new-york-v4 :is(.group\/badge, .group\/button[data-size=xs], .group\/button[data-size=sm], [data-slot=toggle][data-size=sm])) { &.has-data-\[icon\=inline-start\]\:ps-1\.5:has([data-icon="inline-start"]) { padding-inline-start: revert-layer; } }
+  :where(.style-new-york-v4 :is(.group\/badge, .group\/button[data-size=xs])) { &.has-data-\[icon\=inline-end\]\:pe-1\.5:has([data-icon="inline-end"]) { padding-inline-end: calc(var(--spacing) * 2); } }
+  :where(.style-new-york-v4 :is(.group\/badge, .group\/button[data-size=xs])) { &.has-data-\[icon\=inline-start\]\:ps-1\.5:has([data-icon="inline-start"]) { padding-inline-start: calc(var(--spacing) * 2); } }
   :where(.style-new-york-v4 .group\/badge) { &.\[\&\>svg\]\:size-3\! > svg { width: revert-layer !important; height: revert-layer !important; } }
   :where(.style-new-york-v4 :is(.group\/badge[data-variant=destructive], .group\/button[data-variant=destructive])) { &.bg-destructive\/10 { background-color: revert-layer; @supports (color: color-mix(in lab, red, red)) { background-color: revert-layer; } } }
   :where(.style-new-york-v4 :is(.group\/badge[data-variant=destructive], .group\/button[data-variant=destructive])) { &.text-destructive { color: revert-layer; } }
@@ -118,13 +118,15 @@
   :where(.style-new-york-v4 :is(.group\/button[data-size=default], [data-slot=input]:not([data-sidebar]), [data-slot=toggle][data-size=default])) { &.h-8 { height: revert-layer; } }
   :where(.style-new-york-v4 :is(.group\/button[data-size=default], .group\/button[data-size=lg], [data-slot=menu-item], [data-slot=menu-checkbox-item], [data-slot=menu-radio-item], [data-slot=menu-trigger][role=menuitem], [data-slot=select-trigger], [data-slot=select-item], [data-slot=tooltip-content])) { &.gap-1\.5 { gap: revert-layer; } }
   :where(.style-new-york-v4 :is(.group\/button[data-size=default], .group\/button[data-size=sm], .group\/button[data-size=lg], [data-slot=input]:not([data-sidebar]), [data-slot=toggle][data-size=default], [data-slot=toggle][data-size=sm])) { &.px-2\.5 { padding-inline: revert-layer; } }
-  :where(.style-new-york-v4 :is(.group\/button[data-size=default], .group\/button[data-size=lg], [data-slot=toggle][data-size=default], [data-slot=toggle][data-size=lg])) { &.has-data-\[icon\=inline-end\]\:pe-2:has([data-icon="inline-end"]) { padding-inline-end: revert-layer; } }
-  :where(.style-new-york-v4 :is(.group\/button[data-size=default], .group\/button[data-size=lg], [data-slot=toggle][data-size=default], [data-slot=toggle][data-size=lg])) { &.has-data-\[icon\=inline-start\]\:ps-2:has([data-icon="inline-start"]) { padding-inline-start: revert-layer; } }
+  :where(.style-new-york-v4 :is(.group\/button[data-size=default], .group\/button[data-size=lg], [data-slot=toggle][data-size=default])) { &.has-data-\[icon\=inline-end\]\:pe-2:has([data-icon="inline-end"]) { padding-inline-end: revert-layer; } }
+  :where(.style-new-york-v4 :is(.group\/button[data-size=default], .group\/button[data-size=lg], [data-slot=toggle][data-size=default])) { &.has-data-\[icon\=inline-start\]\:ps-2:has([data-icon="inline-start"]) { padding-inline-start: revert-layer; } }
   :where(.style-new-york-v4 :is(.group\/button[data-size=xs], .group\/button[data-size=icon-xs])) { &.rounded-\[min\(var\(--radius-md\)\,10px\)\] { border-radius: revert-layer; } }
   :where(.style-new-york-v4 .group\/button[data-size=xs]) { &.px-2:has( > svg) { padding-inline: revert-layer; } }
   :where(.style-new-york-v4 :is(.group\/button[data-size=sm], [data-slot=toggle][data-size=sm])) { &.h-7 { height: revert-layer; } }
   :where(.style-new-york-v4 :is(.group\/button[data-size=sm], .group\/button[data-size=icon-sm], [data-slot=toggle][data-size=sm])) { &.rounded-\[min\(var\(--radius-md\)\,12px\)\] { border-radius: revert-layer; } }
   :where(.style-new-york-v4 :is(.group\/button[data-size=sm], [data-slot=toggle][data-size=sm])) { &.text-\[0\.8rem\] { font-size: var(--text-sm); } }
+  :where(.style-new-york-v4 :is(.group\/button[data-size=sm], [data-slot=toggle][data-size=sm])) { &.has-data-\[icon\=inline-end\]\:pe-1\.5:has([data-icon="inline-end"]) { padding-inline-end: revert-layer; } }
+  :where(.style-new-york-v4 :is(.group\/button[data-size=sm], [data-slot=toggle][data-size=sm])) { &.has-data-\[icon\=inline-start\]\:ps-1\.5:has([data-icon="inline-start"]) { padding-inline-start: revert-layer; } }
   :where(.style-new-york-v4 :is(.group\/button[data-size=sm], [data-slot=toggle][data-size=sm])) { &.\[\&_svg\:not\(\[class\*\=\'size-\'\]\)\]\:size-3\.5 svg:not([class*='size-']) { width: calc(var(--spacing) * 4); height: calc(var(--spacing) * 4); } }
   :where(.style-new-york-v4 :is(.group\/button[data-size=lg], [data-slot=toggle][data-size=lg])) { &.h-9 { height: revert-layer; } }
   :where(.style-new-york-v4 .group\/button[data-size=icon]) { &.size-8 { width: revert-layer; height: revert-layer; } }
@@ -270,6 +272,8 @@
   :where(.style-new-york-v4 [data-slot=toggle][data-size=default]) { &.min-w-8 { min-width: revert-layer; } }
   :where(.style-new-york-v4 [data-slot=toggle][data-size=sm]) { &.min-w-7 { min-width: revert-layer; } }
   :where(.style-new-york-v4 [data-slot=toggle][data-size=lg]) { &.min-w-9 { min-width: revert-layer; } }
+  :where(.style-new-york-v4 [data-slot=toggle][data-size=lg]) { &.has-data-\[icon\=inline-end\]\:pe-2:has([data-icon="inline-end"]) { padding-inline-end: calc(var(--spacing) * 2.5); } }
+  :where(.style-new-york-v4 [data-slot=toggle][data-size=lg]) { &.has-data-\[icon\=inline-start\]\:ps-2:has([data-icon="inline-start"]) { padding-inline-start: calc(var(--spacing) * 2.5); } }
   :where(.style-new-york-v4 [data-slot=toggle-group]) { &.flex-row { flex-direction: revert-layer; } }
   :where(.style-new-york-v4 [data-slot=toggle-group]) { &.data-\[orientation\=vertical\]\:flex-col[data-orientation="vertical"] { flex-direction: revert-layer; } }
   :where(.style-new-york-v4 [data-slot=toggle-group]) { &.data-\[orientation\=vertical\]\:items-stretch[data-orientation="vertical"] { align-items: center; } }
@@ -286,7 +290,7 @@
   :where(.style-new-york-v4 [data-slot=toggle-group] [data-slot=toggle]) { :is(:where(.group\/toggle-group)[data-orientation="horizontal"] &.group-data-\[orientation\=horizontal\]\/toggle-group\:data-\[spacing\=0\]\:data-\[variant\=outline\]\:first\:border-s)[data-spacing="0"][data-variant="outline"]:first-child { border-inline-start-style: revert-layer; border-inline-start-width: revert-layer; } }
   :where(.style-new-york-v4 [data-slot=toggle-group] [data-slot=toggle]) { :is(:where(.group\/toggle-group)[data-orientation="vertical"] &.group-data-\[orientation\=vertical\]\/toggle-group\:data-\[spacing\=0\]\:data-\[variant\=outline\]\:first\:border-t)[data-spacing="0"][data-variant="outline"]:first-child { border-top-style: revert-layer; border-top-width: revert-layer; } }
   :where(.style-new-york-v4 [data-slot=tooltip-content]) { &.inline-flex { display: revert-layer; } }
-  :where(.style-new-york-v4 [data-slot=tooltip-content]) { &.has-data-\[slot\=kbd\]\:pe-1\.5:has([data-slot="kbd"]) { padding-inline-end: revert-layer; } }
+  :where(.style-new-york-v4 [data-slot=tooltip-content]) { &.has-data-\[slot\=kbd\]\:pe-1\.5:has([data-slot="kbd"]) { padding-inline-end: calc(var(--spacing) * 3); } }
   :where(.style-new-york-v4 [data-slot=tooltip-content]) { :is(&.\*\*\:data-\[slot\=kbd\]\:relative *)[data-slot="kbd"] { position: revert-layer; } }
   :where(.style-new-york-v4 [data-slot=tooltip-content]) { :is(&.\*\*\:data-\[slot\=kbd\]\:isolate *)[data-slot="kbd"] { isolation: revert-layer; } }
   :where(.style-new-york-v4 [data-slot=tooltip-content]) { :is(&.\*\*\:data-\[slot\=kbd\]\:z-50 *)[data-slot="kbd"] { z-index: revert-layer; } }

@@ -3,7 +3,7 @@ import { Component, Directive, booleanAttribute, computed, inject, input, resour
 import type { ClassValue } from 'clsx';
 import { Button } from '@/components/ui/button/button';
 import { lazy, tab } from '../../shell/lazy';
-import { ComponentPreviewTabs, type PreviewAlign } from './component-preview-tabs';
+import { ComponentPreviewTabs, type PreviewAlign, type PreviewStyle } from './component-preview-tabs';
 import type { Direction } from './language';
 
 // A live example and its source, by its name in the generated examples index. The index loads with
@@ -79,6 +79,7 @@ export class ExampleFailed {
         [direction]="direction()"
         [label]="label()"
         [previewClass]="previewClass()"
+        [styleName]="styleName()"
       >
         <ng-container *ngComponentOutlet="found.component" />
       </div>
@@ -101,6 +102,8 @@ export class ComponentPreview {
   readonly label = input.required<string>();
   /** Classes for the preview area, merged over its own, such as a height for a tall example. */
   readonly previewClass = input<ClassValue>('');
+  /** The shadcn style the example is drawn in. The registry's own, nova, when null. */
+  readonly styleName = input<PreviewStyle | null>(null);
 
   protected readonly example = inject(ExampleLoader);
 }

@@ -3,7 +3,7 @@ title: Bubble
 description: Displays conversational content in a message bubble. Supports variants, alignment, grouping, reactions, and collapsible content.
 ---
 
-::preview name="bubble" previewClass="h-auto theme-blue"
+::preview name="bubble" style="rhea" previewClass="h-auto theme-blue"
 
 The `t0Bubble` directive displays framed conversational content. Use it for chat text, short structured output, quoted replies, suggestions, and reactions.
 
@@ -91,7 +91,7 @@ t0BubbleGroup
 
 Use the `variant` input to change the visual treatment of the bubble.
 
-::preview name="bubble-variants" previewClass="h-auto theme-blue"
+::preview name="bubble-variants" style="rhea" previewClass="h-auto theme-blue"
 
 | Variant       | Description                                            |
 | ------------- | ------------------------------------------------------ |
@@ -109,7 +109,7 @@ A bubble sizes to its content, up to 80% of the container width. The `ghost` var
 
 Use the `align` input on `t0Bubble` to align the bubble to the start or end of the conversation. The bubble moves within a column that is `flex flex-col`, as `t0BubbleGroup` is.
 
-::preview name="bubble-alignment" previewClass="h-auto theme-blue"
+::preview name="bubble-alignment" style="rhea" previewClass="h-auto theme-blue"
 
 | align   | Description                                        |
 | ------- | -------------------------------------------------- |
@@ -130,13 +130,13 @@ t0BubbleGroup
     └── t0BubbleContent
 ```
 
-::preview name="bubble-group" previewClass="h-auto theme-blue"
+::preview name="bubble-group" style="rhea" previewClass="h-auto theme-blue"
 
 ## Links and Buttons
 
 You can turn a bubble into a link or button by putting `t0BubbleContent` on a `<button>` or an `<a>`. Add `uiButton` from `@ui-sdk/angular/button` to the same element: it reports the press through `(action)`, and an agent finds the bubble by its text and can press it.
 
-::preview name="bubble-link-button" previewClass="h-auto theme-blue"
+::preview name="bubble-link-button" style="rhea" previewClass="h-auto theme-blue"
 
 ```ts showLineNumbers
 import { Component } from '@angular/core';
@@ -159,25 +159,25 @@ export class BubbleLinkDemo {}
 
 Use `t0BubbleReactions` for bubble reactions. You can use it to display reactions or quick action buttons. Use the `side` and `align` inputs to position the row — `side="top"` anchors it to the upper edge. Reactions overlap the bubble edge, so leave vertical space between rows — the examples below use a larger `gap` for this reason.
 
-::preview name="bubble-reactions" previewClass="h-auto theme-blue"
+::preview name="bubble-reactions" style="rhea" previewClass="h-auto theme-blue"
 
 ## Show More / Collapsible
 
 Long bubble content can be composed with [`Collapsible`](/docs/components/collapsible) to allow for a show more or show less interaction. Use the `t0CollapsibleTrigger` directive to trigger the collapsible content.
 
-::preview name="bubble-collapsible" previewClass="h-auto theme-blue"
+::preview name="bubble-collapsible" style="rhea" previewClass="h-auto theme-blue"
 
 ## Tooltip
 
 Wrap a bubble in a [`Tooltip`](/docs/components/tooltip) to reveal metadata on hover, such as when a message was read.
 
-::preview name="bubble-tooltip" previewClass="h-auto theme-blue"
+::preview name="bubble-tooltip" style="rhea" previewClass="h-auto theme-blue"
 
 ## Popover
 
 Pair a bubble with a [`Popover`](/docs/components/popover) to surface more information on demand, such as the full error message for a failed action.
 
-::preview name="bubble-popover" previewClass="h-auto theme-blue"
+::preview name="bubble-popover" style="rhea" previewClass="h-auto theme-blue"
 
 ## Accessibility
 

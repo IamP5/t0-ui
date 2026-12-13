@@ -3,7 +3,7 @@ title: Trace
 description: The building block for reasoning, tool calls, sources and more.
 ---
 
-::preview name="trace" previewClass="h-auto"
+::preview name="trace" style="rhea" previewClass="h-auto"
 
 `Trace` is a list of lines. Each line has an icon, a title, and an optional description and status. A line can expand to show more detail, link to a page, or open a dialog or sheet.
 
@@ -147,13 +147,13 @@ t0Trace
 
 Use a `t0TraceLine` on its own for a step with no detail to show. It reads as plain text.
 
-::preview name="trace-static" previewClass="h-auto"
+::preview name="trace-static" style="rhea" previewClass="h-auto"
 
 ## Status
 
 Set `status` on `t0TraceLine` when a step is running, has failed or hasn't started yet.
 
-::preview name="trace-status" previewClass="h-auto"
+::preview name="trace-status" style="rhea" previewClass="h-auto"
 
 | Status      | Use for                                                                       |
 | ----------- | ----------------------------------------------------------------------------- |
@@ -166,19 +166,19 @@ Set `status` on `t0TraceLine` when a step is running, has failed or hasn't start
 
 Put secondary text such as a diff stat, a duration or a count in a `t0TraceDescription` after the `t0TraceTitle`. It does not truncate.
 
-::preview name="trace-description" previewClass="h-auto"
+::preview name="trace-description" style="rhea" previewClass="h-auto"
 
 ## Collapsible
 
 Wrap the line in a `t0TraceCollapsible` to show more detail when it expands. Put the `t0TraceLine` inside a `<button t0TraceCollapsibleTrigger>` and the detail in `t0TraceCollapsiblePanel`.
 
-::preview name="trace-collapsible" previewClass="h-auto"
+::preview name="trace-collapsible" style="rhea" previewClass="h-auto"
 
 ## Open State
 
 Rows start closed. Use `defaultOpen` on `t0TraceCollapsible` to start open, or bind `[(open)]` to a signal to control a row.
 
-::preview name="trace-open" previewClass="h-auto"
+::preview name="trace-open" style="rhea" previewClass="h-auto"
 
 To open a row while it streams and let the reader's click win, bind `[open]` to `open() ?? running()` and write the click back in `(openChange)`.
 
@@ -199,7 +199,7 @@ protected readonly open = signal<boolean | undefined>(undefined);
 
 Wrap the `t0TraceLine` in an `<a uiButton>`, with `Button` from `@ui-sdk/angular/button`, so an agent can follow it too. For a new tab, use an arrow-up-right icon and sr-only "(opens in a new tab)".
 
-::preview name="trace-link" previewClass="h-auto"
+::preview name="trace-link" style="rhea" previewClass="h-auto"
 
 ```angular-html showLineNumbers
 <a uiButton href="https://docs.astro.build" target="_blank" rel="noreferrer">
@@ -217,7 +217,7 @@ Wrap the `t0TraceLine` in an `<a uiButton>`, with `Button` from `@ui-sdk/angular
 
 Wrap the `t0TraceLine` in the dialog's trigger. The dialog owns its open state, Escape and focus return. A `t0DialogTrigger` with no `variant` draws no button styles of its own.
 
-::preview name="trace-dialog" previewClass="h-auto"
+::preview name="trace-dialog" style="rhea" previewClass="h-auto"
 
 ```angular-html showLineNumbers
 <ng-container t0Dialog>
@@ -236,49 +236,49 @@ Wrap the `t0TraceLine` in the dialog's trigger. The dialog owns its open state, 
 
 The same shape as the dialog. Drawer and Popover work the same way.
 
-::preview name="trace-sheet" previewClass="h-auto"
+::preview name="trace-sheet" style="rhea" previewClass="h-auto"
 
 ## Group
 
 Put rows that sit next to each other in a `t0Trace`. It also styles any trigger or link that wraps a `t0TraceLine`.
 
-::preview name="trace-group" previewClass="h-auto"
+::preview name="trace-group" style="rhea" previewClass="h-auto"
 
 ## Sources
 
 A collapsible row whose detail is a `t0Trace` of link rows.
 
-::preview name="trace-sources" previewClass="h-auto"
+::preview name="trace-sources" style="rhea" previewClass="h-auto"
 
 ## Chain of Thought
 
 A chain of thought is a collapsible row with step rows inside. Set the parent's status and title from its children.
 
-::preview name="trace-steps" previewClass="h-auto"
+::preview name="trace-steps" style="rhea" previewClass="h-auto"
 
 ## Commit
 
 A commit is a collapsible row with a line for each changed file. Say what changed in the title, Added, Edited or Deleted, and put the line counts in the description. Each file opens its diff in a [Sheet](#sheet).
 
-::preview name="trace-commit" previewClass="h-auto"
+::preview name="trace-commit" style="rhea" previewClass="h-auto"
 
 ## Whole Turn
 
 Three levels: the turn, a summary, and the rows. Text between steps sits between two `t0Trace` lists.
 
-::preview name="trace-turn" previewClass="h-auto"
+::preview name="trace-turn" style="rhea" previewClass="h-auto"
 
 ## Reasoning
 
 Render a reasoning part as it streams. The row is a `t0TraceLine` until the first text arrives. See [Open State](#open-state). The demo plays a recorded stream with timers; with a chat client such as the AI SDK, map the part's text and streaming state onto the same inputs.
 
-::preview name="trace-thinking" previewClass="h-auto"
+::preview name="trace-thinking" style="rhea" previewClass="h-auto"
 
 ## Tool
 
 Render tool calls as they run: a running `t0TraceLine` while the call has no output, then a collapsible row that holds the output or the error.
 
-::preview name="trace-tool-calls" previewClass="h-auto"
+::preview name="trace-tool-calls" style="rhea" previewClass="h-auto"
 
 ## Accessibility
 

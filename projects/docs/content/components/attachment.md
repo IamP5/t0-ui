@@ -3,7 +3,7 @@ title: Attachment
 description: Displays a file or image attachment with media, metadata, upload state, and actions.
 ---
 
-::preview name="attachment" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="attachment" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 The attachment parts display a file or image attachment, its media, name, and metadata, with optional actions and upload state. Use them for files and images in chat composers, message threads, and upload lists.
 
@@ -114,31 +114,31 @@ t0AttachmentGroup
 
 Set `variant="image"` on `t0AttachmentMedia` and put an `<img>` inside it. Use `orientation="vertical"` to stack the media above the content.
 
-::preview name="attachment-image" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="attachment-image" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 ## States
 
 Set `state` to reflect the upload lifecycle. `uploading` and `processing` shimmer the title, and `error` switches to a destructive treatment.
 
-::preview name="attachment-states" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="attachment-states" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 ## Sizes
 
 Use `size` to switch between `default`, `sm`, and `xs`.
 
-::preview name="attachment-sizes" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="attachment-sizes" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 ## Group
 
 Wrap attachments in `t0AttachmentGroup` to lay them out in a horizontally scrollable, snapping row with an edge fade.
 
-::preview name="attachment-group" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="attachment-group" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 ## Trigger
 
 Add a `t0AttachmentTrigger` to make the whole card open a link or dialog. It fills the card behind the actions, so the actions stay clickable.
 
-::preview name="attachment-trigger" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="attachment-trigger" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 The trigger is a button of its own, so it opens a dialog through the dialog's `open` input rather than as a `t0DialogTrigger`.
 
