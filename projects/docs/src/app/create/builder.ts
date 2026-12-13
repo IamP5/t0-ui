@@ -137,7 +137,9 @@ export function describeCodeError(code: string, error: PresetCodeError): string 
     case 'empty':
       return 'The preset code is empty.';
     case 'unknown-version':
-      return `“${code}” is not a preset code. Codes start with “a”, not “${error.version}”.`;
+      return `“${code}” is not a preset code. Codes start with “b” or “t”, not “${error.version}”.`;
+    case 'too-short':
+      return `“${code}” is too short to be a preset code.`;
     case 'too-long':
       return `“${code}” is too long to be a preset code (${error.length} characters).`;
     case 'invalid-character':
@@ -159,7 +161,7 @@ export function shuffle(random: () => number = Math.random): BuilderState {
 /** What the preset button shows and copies, and what Open Preset reads back. */
 export const presetCommand = (state: BuilderState): string => `--preset ${toUrl(state).preset}`;
 
-/** Reads `a1b` or `--preset a1b`. Keeps a custom primary: a code does not hold one. */
+/** Reads `b27GcrRo` or `--preset b27GcrRo`. Keeps a custom primary: a code does not hold one. */
 export function parsePresetInput(input: string, state: BuilderState): BuilderState | null {
   const code = input.trim().replace(/^--preset\s+/, '');
   if (!code) return null;

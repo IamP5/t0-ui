@@ -97,7 +97,7 @@ Every command on this page pins version 4.24.1, the version the registry is test
 
 ## apply
 
-The `apply` command applies a shadcn preset code to an existing project. t0-ui publishes no preset codes. Its themes are registry items instead, one for each base color, accent and motion level:
+The `apply` command applies a shadcn preset code to an existing project. The [Create](/create) page shows shadcn's code of a preset that shadcn's format holds, such as `b27GcrRo` for the default. For a preset that sets a shadow, a tracking or a motion level it shows a code that starts with `t`, which only the Create page reads and the shadcn CLI rejects. t0-ui's themes are registry items, one for each base color, accent and motion level:
 
 ```bash
 npx shadcn@4.24.1 add @t0/theme-blue
@@ -128,7 +128,7 @@ Options:
 
 ## preset
 
-The `preset` command inspects shadcn preset codes. As with `apply`, the codes are shadcn's own, and t0-ui has none.
+The `preset` command inspects shadcn preset codes. It reads a code of the Create page that starts with `b`, which is shadcn's own, and rejects one that starts with `t`.
 
 ```bash
 Usage: shadcn preset [options] [command]
