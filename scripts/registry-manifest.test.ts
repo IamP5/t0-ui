@@ -163,6 +163,10 @@ describe('buildRegistry', () => {
     expect(init.dependencies).toContain('@fontsource-variable/inter');
     expect(initStylesheet()).toContain('@import "@fontsource-variable/inter";');
     expect(initStylesheet()).toContain("--font-sans: 'Inter Variable', sans-serif;");
+    // What the CLI writes for font-inter in an app that is not on Next.js, and the inherited
+    // heading of buildRegistryBase (apps/v4/registry/config.ts).
+    expect(initStylesheet()).toContain('--font-heading: var(--font-sans);');
+    expect(initStylesheet()).toMatch(/ {2}html \{\n {4}@apply font-sans;\n {2}\}/);
   });
 });
 

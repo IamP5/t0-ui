@@ -55,6 +55,7 @@ export {
   themeToCss,
   type ColorToken,
   type CompiledTheme,
+  type FontUtility,
   type LightVar,
   type ThemeOverrides,
   type ThemeVar,

@@ -185,7 +185,7 @@ Copy `motion.css` and `typeset.css` from `projects/registry/src/styles/` in the 
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   --font-sans: 'Inter Variable', sans-serif;
-  --font-heading: 'Inter Variable', sans-serif;
+  --font-heading: var(--font-sans);
   --font-mono: 'Geist Mono Variable', monospace;
   --shadow-2xs: 0px 1px 3px 0px oklch(0 0 0 / 0.05);
   --shadow-xs: 0px 1px 3px 0px oklch(0 0 0 / 0.05);
@@ -213,6 +213,10 @@ Copy `motion.css` and `typeset.css` from `projects/registry/src/styles/` in the 
     background-color: var(--background);
     color: var(--foreground);
     letter-spacing: var(--tracking-normal);
+  }
+
+  html {
+    @apply font-sans;
   }
 }
 ```

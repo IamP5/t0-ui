@@ -151,11 +151,30 @@ export function themeStyle(compiled: CompiledTheme, mode: ThemeMode): Record<str
   const vars = {
     ...compiled.light,
     ...(mode === 'dark' ? compiled.dark : {}),
-    ...compiled.theme,
+    ...previewTheme(compiled),
   };
   return {
     ...Object.fromEntries(Object.entries(vars).map(([name, value]) => [`--${name}`, value])),
     ...compiled.motion,
+  };
+}
+
+/**
+ * The theme variables of the preview. Upstream's design-system-provider.tsx sets `--font-sans` to
+ * the body font whatever its type ("the font type is metadata for the CLI updater"), and
+ * `--font-heading` to the heading font, or to the body font when the heading inherits. The theme
+ * names a serif or mono body in its own variable and an inherited heading as `var()` of it, which
+ * the preview reads back to the font itself. `--font-serif` stays the page's.
+ */
+function previewTheme(compiled: CompiledTheme): Record<string, string> {
+  const { 'font-serif': _serif, ...theme } = compiled.theme;
+  const body = compiled.theme[compiled.body] ?? '';
+  const heading = compiled.theme['font-heading'];
+  return {
+    ...theme,
+    'font-sans': body,
+    'font-heading': heading === `var(--${compiled.body})` ? body : heading,
+    'font-mono': compiled.theme['font-mono'] ?? body,
   };
 }
 

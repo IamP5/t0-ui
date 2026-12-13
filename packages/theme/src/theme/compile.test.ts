@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CHART_TOKENS, COLOR_TOKENS, MENU_TRANSLUCENT_TOKENS, THEME_VARS, compileTheme, themeToCss } from './compile';
 import { CONTRAST_PAIRS, contrastIssues, contrastRatio } from './contrast';
 import { PALETTES } from './palette-data';
-import { ACCENTS, BASE_COLORS, CHART_COLORS, DEFAULT_PRESET, FONT_DEFINITIONS, MENU_COLORS, type ThemePreset } from './preset';
+import { ACCENTS, BASE_COLORS, CHART_COLORS, DEFAULT_PRESET, FONT_DEFINITIONS, MENU_COLORS, type Font, type ThemePreset } from './preset';
 
 const presets: ThemePreset[] = BASE_COLORS.flatMap((baseColor) =>
   ACCENTS.map((accent) => ({ ...DEFAULT_PRESET, baseColor, accent })),
@@ -16,7 +16,7 @@ describe('compileTheme', () => {
       const { theme, light, dark } = compileTheme(preset);
       expect(Object.keys(light).sort()).toEqual([...COLOR_TOKENS, 'radius'].sort());
       expect(Object.keys(dark).sort()).toEqual([...COLOR_TOKENS].sort());
-      expect(Object.keys(theme).sort()).toEqual([...THEME_VARS].sort());
+      expect(Object.keys(theme).sort()).toEqual(THEME_VARS.filter((name) => name !== 'font-serif').sort());
       for (const value of [
         ...Object.values(light),
         ...Object.values(dark),
@@ -94,9 +94,45 @@ describe('compileTheme', () => {
     expect(compiled.theme['tracking-tight']).toBe('-0.05em');
   });
 
-  it('uses the body font for headings when fontHeading is inherit', () => {
-    const { theme } = compileTheme({ ...DEFAULT_PRESET, font: 'lora' });
-    expect(theme['font-heading']).toBe(FONT_DEFINITIONS.lora.stack);
+  it('writes an inherited heading as var() of the body font, and a heading that is the body font as inherited', () => {
+    expect(compileTheme({ ...DEFAULT_PRESET, font: 'lora' }).theme['font-heading']).toBe('var(--font-serif)');
+    expect(compileTheme({ ...DEFAULT_PRESET, font: 'inter', fontHeading: 'inter' }).theme['font-heading']).toBe('var(--font-sans)');
+  });
+
+  // What shadcn writes for a font, as body and as heading. The body is the `registry:font` item
+  // `font-<name>` (apps/v4/registry/fonts.ts), which sets the font's own variable, and the CLI's
+  // `massageTreeForFonts` (@shadcn/registry 0.3.1) applies its utility to `html`. An inherited
+  // heading is `getInheritedHeadingFontValue` of apps/v4/registry/config.ts, and a heading font
+  // is `font-heading-<name>`, which sets `--font-heading` to the font. The serif and mono names are
+  // the CLI's own lists (shadcn 4.24.1, dist/index.js), so the test does not read `type` back.
+  const SERIF = ['eb-garamond', 'instrument-serif', 'lora', 'merriweather', 'playfair-display', 'noto-serif', 'roboto-slab'];
+  const MONO = ['jetbrains-mono', 'geist-mono'];
+  const fonts = Object.keys(FONT_DEFINITIONS) as Font[];
+
+  it('has the 26 fonts of shadcn', () => {
+    expect(fonts).toHaveLength(26);
+    for (const name of [...SERIF, ...MONO]) expect(fonts).toContain(name);
+  });
+
+  it.each(fonts)('writes %s as body font in its own variable and applies its utility to html', (font) => {
+    const utility = SERIF.includes(font) ? 'font-serif' : MONO.includes(font) ? 'font-mono' : 'font-sans';
+    const compiled = compileTheme({ ...DEFAULT_PRESET, font, fontHeading: 'inherit' });
+    const fonts = Object.fromEntries(Object.entries(compiled.theme).filter(([name]) => name.startsWith('font-')));
+    expect(fonts).toEqual({
+      [utility]: FONT_DEFINITIONS[font].stack,
+      'font-heading': `var(--${utility})`,
+      ...(utility === 'font-mono' ? {} : { 'font-mono': FONT_DEFINITIONS['geist-mono'].stack }),
+    });
+    expect(compiled.body).toBe(utility);
+    expect(themeToCss(compiled)).toMatch(new RegExp(`  html \\{\\n    @apply ${utility};\\n  \\}\\n\\}\\n$`));
+  });
+
+  it.each(fonts)('writes %s as heading font as the font itself', (fontHeading) => {
+    const font = fontHeading === 'inter' ? 'geist' : 'inter';
+    const { theme, body } = compileTheme({ ...DEFAULT_PRESET, font, fontHeading });
+    expect(theme['font-heading']).toBe(FONT_DEFINITIONS[fontHeading].stack);
+    expect(theme['font-sans']).toBe(FONT_DEFINITIONS[font].stack);
+    expect(body).toBe('font-sans');
   });
 
   it('applies overrides over the preset', () => {
