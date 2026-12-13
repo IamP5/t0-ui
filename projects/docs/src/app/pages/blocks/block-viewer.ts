@@ -109,7 +109,7 @@ const TREE_ROW = cn(
   host: {
     '[id]': 'block().name',
     '[attr.data-view]': 'view()',
-    '[style.--height]': '"930px"',
+    '[style.--height]': '(block().height ?? 930) + "px"',
     class: 'group/block-view-wrapper flex min-w-0 scroll-mt-24 flex-col-reverse items-stretch gap-4 overflow-hidden md:flex-col',
   },
   template: `
@@ -207,7 +207,7 @@ const TREE_ROW = cn(
               #frame="docsBlockFrame"
               [docsBlockFrame]="block().name"
               [title]="'Preview of ' + label()"
-              height="930"
+              [height]="block().height ?? 930"
               loading="lazy"
               class="scrollbar-none relative z-20 w-full bg-background group-has-data-dragging/panels:pointer-events-none"
             ></iframe>

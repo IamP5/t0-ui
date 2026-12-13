@@ -5,6 +5,8 @@ export interface Block {
   readonly description: string;
   /** The slugs of the categories it is listed under, as upstream's `_registry.ts` gives them. */
   readonly categories: readonly string[];
+  /** The height of its preview frame in px, upstream's `meta.iframeHeight`. 930 when absent. */
+  readonly height?: number;
 }
 
 /** The blocks the page shows, in order. */
@@ -13,6 +15,7 @@ export const BLOCKS: readonly Block[] = [
     name: 'dashboard-01',
     description: 'A dashboard with sidebar, charts and data table.',
     categories: ['dashboard'],
+    height: 1000,
   },
   {
     name: 'preview',
