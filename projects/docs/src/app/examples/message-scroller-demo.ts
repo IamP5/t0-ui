@@ -55,6 +55,8 @@ const SCRIPT: readonly (readonly [question: string, answer: string])[] = [
 const WORD_MS = 20;
 const THINK_MS = 1000;
 
+// Upstream's menu trigger is an InputGroupButton of size icon-sm, which is 32px and has no shadow. A menu
+// trigger is a ui-sdk part and one element holds one part, so it takes those two classes itself.
 @Component({
   selector: 'docs-message-scroller-demo',
   imports: [
@@ -170,7 +172,7 @@ const THINK_MS = 1000;
               </div>
               <div t0InputGroupAddon align="block-end" class="pt-1">
                 <ng-container t0Menu>
-                  <button t0MenuTrigger type="button" variant="outline" size="icon-sm" aria-label="Add files">
+                  <button t0MenuTrigger type="button" variant="outline" size="icon-sm" class="size-8 shadow-none" aria-label="Add files">
                     <svg lucidePlus />
                   </button>
                   <div t0MenuContent align="start" side="top" class="w-44">

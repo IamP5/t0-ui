@@ -8,9 +8,7 @@ const TARGETS = [
   { name: 'Real Estate', label: 'Real estate savings progress', goal: '$85,000', value: 32, saved: '$27,200' },
 ];
 
-// Upstream's app/(app)/(root)/cards/savings-targets.tsx: the landing draws this card alone in one
-// column. The preview-02 card of the same name is two cards side by side, made for a column twice
-// as wide, and clips here.
+// Upstream's app/(app)/(root)/cards/savings-targets.tsx.
 @Component({
   selector: 'docs-landing-savings-targets',
   imports: [Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Item, ItemContent, ItemDescription, ItemFooter, ItemGroup, Progress],

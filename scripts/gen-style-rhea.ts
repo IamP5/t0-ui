@@ -113,6 +113,8 @@ const LOCAL: Readonly<Record<string, string>> = {
   'input-group/InputGroupInput#0': '[t0InputGroupInput]',
   'input-group/InputGroupTextarea#0': '[t0InputGroupTextarea]',
   'trace/TraceCollapsibleTrigger#0': '[t0TraceCollapsibleTrigger]',
+  // An item that links somewhere is a ui-sdk Button and has its slot, so it is known by its directive too.
+  'item/Item#0': ':is([data-slot=item], [t0ItemLink])',
   'toggle-group/ToggleGroupItem#0': '[data-slot=toggle-group] [data-slot=toggle]',
   // A sidebar part that is a ui-sdk Button keeps shadcn's `data-sidebar`.
   'sidebar/SidebarGroupAction#0': '[data-sidebar=group-action]',
