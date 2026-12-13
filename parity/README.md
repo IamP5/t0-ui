@@ -74,7 +74,8 @@ A claim or a `viewportImage` without `viewports` applies at every viewport. Give
 Every check is printed, also one that claims less. A region claimed in part prints what it still claims, and a viewport image that is not claimed says so:
 
 ```
-PASS        docs-component-bubble 1440-light  shot not claimed, header, footer, sidebar, title-block, toc, prose[x,y,width], preview[x,y,width], code-chrome[x,width,height,pixels]
+PASS        create 1440-light  shot not claimed, header, hero, footer
+PASS        docs-component-message 390-light  shot 0.780%, header, footer, sidebar, title-block, toc, prose[x,y,width], preview[x,y,width,height], code-chrome
 ```
 
 A claim scoped to viewports prints that way only at its viewports. The chart page prints `preview[x,y,width,height]` at `390-light` and plain `preview` at both 1440 shots.
@@ -88,9 +89,8 @@ The claims that are less than full:
 | `home` | `footer` | x, width, height, pixels | The footer's y is the length of the card grid above it, which is not claimed. |
 | `blocks`, `blocks-sidebar`, `blocks-login`, `blocks-signup` | `footer` | x, width, height, pixels at 1024 | Upstream's Open in v0 button, which is not ported, wraps the toolbar over login-03 at 1024, so the footer sits 8px higher. |
 | `blocks` | viewport image | not claimed at 390 and 768 | Below `lg` upstream shows a stored picture of each block and the local page draws the block itself, scaled. |
-| `docs-component-attachment`, `-bubble`, `-code-block`, `-drawer`, `-marker`, `-message`, `-message-scroller`, `-trace` | `preview` | x, y, width | Upstream draws these eight demos in rhea, and bubble and message in theme-blue as well. |
-| the same eight | `code-chrome` | x, width, height, pixels | The strip's y is the height of the demo frame above it, which these pages do not claim. The operator took it out of the claim on 2026-12-08. |
-| the same eight, `create` | viewport image | not claimed | The demo or the body in another style is in the first viewport at every shot. |
+| `docs-component-message`, `-message-scroller` | `preview` | x, y, width, height, at 390 only | Upstream draws eight demos in rhea. The docs app draws them under its rhea layer and claims them in full, but for the pixels of these two at 390: the avatars of the message demo are other pictures than upstream's, and the empty state of the scroller sits about 1px off. |
+| `create` | viewport image | not claimed | The body in another style is in the first viewport at every shot. |
 | `docs-component-sidebar` | viewport image | not claimed at 390 | Below `md` upstream shows a cropped picture of its desktop demo, and the local page draws the working demo. Every region is judged at 390, and the image is claimed at 1440. The operator accepted this on 2026-12-08. |
 | `docs-component-chart` | `preview` | x, y, width, height at 390 | Upstream's lead demo uses the new-york-v4 card, whose title is larger and semibold, and the local demo uses the registry card. The pixels are claimed at 1440. The operator accepted this on 2026-12-08. |
 

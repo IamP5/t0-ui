@@ -190,7 +190,9 @@ describe('routes.json validation', () => {
 
 describe('the committed routes.json', () => {
   const config = loadConfig();
-  const RHEA = ['attachment', 'bubble', 'code-block', 'drawer', 'marker', 'message', 'message-scroller', 'trace'].map((name) => `docs-component-${name}`);
+  // Upstream draws eight demo pages in rhea. Since 2026-12-12 the docs app draws them under its rhea layer and
+  // claims them in full, but for the pixels of two previews at 390.
+  const RHEA_390 = ['message', 'message-scroller'].map((name) => `docs-component-${name}`);
   // blocks, charts-area and examples-dashboard had no body until 2026-12-12. They are ported now and claim their
   // pages in full, but for blocks: its image below lg, where upstream shows a stored picture of each block, and
   // its footer's y at 1024, where upstream's Open in v0 button wraps a toolbar.
@@ -211,15 +213,14 @@ describe('the committed routes.json', () => {
       ...(route.id === 'home' ? ['home cards[x,width]'] : []),
       ...(route.id === 'home' ? ['home footer[x,width,height,pixels]'] : []),
       ...(route.regions.includes('prose') ? [`${route.id} prose[x,y,width]`] : []),
-      ...(RHEA.includes(route.id) ? [`${route.id} preview[x,y,width]`, `${route.id} code-chrome[x,width,height,pixels]`] : []),
     ]);
     expect(partial.sort()).toEqual(expected.sort());
     const prose = config.routes.filter((route) => route.regions.includes('prose')).length;
-    expect(partial).toHaveLength(1 + 1 + prose + RHEA.length + RHEA.length);
+    expect(partial).toHaveLength(1 + 1 + prose);
   });
 
   it("claims at 390 what it claims at 1440, less the pixels of the chart page's first preview", () => {
-    expect(partialAt(390).sort()).toEqual([...partialAt(1440), 'docs-component-chart preview[x,y,width,height]'].sort());
+    expect(partialAt(390).sort()).toEqual([...partialAt(1440), ...['docs-component-chart', ...RHEA_390].map((id) => `${id} preview[x,y,width,height]`)].sort());
   });
 
   it('claims at 768, 1024 and 1920 what it claims at 1440', () => {
@@ -230,7 +231,7 @@ describe('the committed routes.json', () => {
 
   it('leaves the viewport image unclaimed on the routes whose first screen is not ported, at 390 on the sidebar page, and on no other', () => {
     const unclaimedAt = (viewport: number) => config.routes.filter((route) => !claimsViewportImage(route, viewport)).map((route) => route.id).sort();
-    const everywhere = ['create', ...RHEA].sort();
+    const everywhere = ['create'];
     expect(unclaimedAt(390)).toEqual([...everywhere, 'blocks', 'docs-component-sidebar'].sort());
     expect(unclaimedAt(768)).toEqual([...everywhere, 'blocks'].sort());
     for (const viewport of [1024, 1440, 1920]) expect(unclaimedAt(viewport)).toEqual(everywhere);
@@ -241,7 +242,7 @@ describe('the committed routes.json', () => {
       ...Object.entries(route.claims ?? {}).flatMap(([name, claim]) => (claim.viewports ? [`${route.id} ${name} ${claim.viewports.join(',')}`] : [])),
       ...(route.viewportImage?.viewports ? [`${route.id} viewportImage ${route.viewportImage.viewports.join(',')}`] : []),
     ]);
-    expect(scoped.sort()).toEqual(['blocks footer 1024', 'blocks viewportImage 390,768', 'blocks-login footer 1024', 'blocks-sidebar footer 1024', 'blocks-signup footer 1024', 'docs-component-chart preview 390', 'docs-component-sidebar viewportImage 390']);
+    expect(scoped.sort()).toEqual(['blocks footer 1024', 'blocks viewportImage 390,768', 'blocks-login footer 1024', 'blocks-sidebar footer 1024', 'blocks-signup footer 1024', 'docs-component-chart preview 390', ...RHEA_390.map((id) => `${id} preview 390`), 'docs-component-sidebar viewportImage 390'].sort());
   });
 
   it('lists no code-chrome region on the direction page, where only upstream has a tabbed code block', () => {
