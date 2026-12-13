@@ -14,6 +14,7 @@ import { HeaderActions } from '../site/header-actions';
 import { DEFAULT_STATE, parseUrl, shuffle, type LockKey } from './builder';
 import { CreatePage } from './create-page';
 import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, PREVIEW_SWITCH, SAMPLE, parseItem } from './items';
+import { PreviewIcons } from './preview-icons';
 import { scaled } from '../../../../registry/testing/timeouts';
 
 // A lazy import takes over 5s when other suites run beside it.
@@ -629,6 +630,118 @@ describe('/create', () => {
       expect(code()).toBe(opened);
       // The locks last: they are still drawn as locked.
       expect(lockOf('Style').getAttribute('data-locked')).toBe('true');
+    });
+  });
+
+  // components/icon-library-picker.tsx, and icon-placeholder.tsx for what the preview draws.
+  describe('the icon library', () => {
+    /** How many icons of the previewed item each library draws. */
+    const drawn = () => {
+      const icons = [...surface().querySelectorAll('docs-view svg[aria-hidden]')];
+      return {
+        lucide: icons.filter((icon) => icon.classList.contains('lucide')).length,
+        tabler: icons.filter((icon) => icon.classList.contains('tabler-icon')).length,
+        hugeicons: icons.filter((icon) => icon.getAttribute('color') === 'currentColor').length,
+        phosphor: icons.filter((icon) => icon.getAttribute('viewBox') === '0 0 256 256').length,
+        remixicon: icons.filter((icon) => icon.classList.contains('remixicon')).length,
+      };
+    };
+    const NONE = { lucide: 0, tabler: 0, hugeicons: 0, phosphor: 0, remixicon: 0 };
+    /** Waits until the previewed item draws every icon it drew in Lucide in `library`, and none in another. */
+    const draws = async (harness: RouterTestingHarness, library: keyof typeof NONE, count: number) =>
+      vi.waitFor(
+        async () => {
+          await harness.fixture.whenStable();
+          expect(JSON.stringify(drawn())).toBe(JSON.stringify({ ...NONE, [library]: count }));
+        },
+        { timeout: scaled(5_000) },
+      );
+    const logo = () => document.querySelector('[data-library]') as HTMLElement;
+
+    it('draws the library that is picked in the preview, on the row and in the code, and Undo puts Lucide back', async () => {
+      const harness = await open('/create');
+      await vi.waitFor(async () => {
+        await harness.fixture.whenStable();
+        expect(drawn().lucide).toBeGreaterThan(20);
+      });
+      const count = drawn().lucide;
+      expect(drawn()).toEqual({ ...NONE, lucide: count });
+      expect(row('Icon Library').textContent).toContain('Lucide');
+      expect(logo().dataset['library']).toBe('lucide');
+
+      await pick(harness, 'Icon Library', 'Tabler Icons');
+      expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, iconLibrary: 'tabler' }));
+      expect(row('Icon Library').textContent).toContain('Tabler Icons');
+      expect(logo().dataset['library']).toBe('tabler');
+      expect(logo().querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 32 32');
+      await draws(harness, 'tabler', count);
+      // The select of the previewed card: Tabler's selector, with the classes shadcn's component gives the icon.
+      const chevron = surface().querySelector('[data-slot="select-trigger"] svg')!;
+      expect([...chevron.classList]).toEqual(expect.arrayContaining(['tabler-icon', 'tabler-icon-selector', 'cn-select-trigger-icon']));
+      expect([...chevron.children].map((path) => path.getAttribute('d'))).toEqual(['M8 9l4 -4l4 4', 'M16 15l-4 4l-4 -4']);
+
+      await closeList(harness);
+      await pick(harness, 'Icon Library', 'HugeIcons');
+      await draws(harness, 'hugeicons', count);
+      await closeList(harness);
+      await pick(harness, 'Icon Library', 'Remix Icon');
+      await draws(harness, 'remixicon', count);
+
+      const page = pageOf(harness);
+      // The list is still open on the item that was picked, which is previewed while it is.
+      await closeList(harness);
+      for (const library of ['hugeicons', 'tabler', 'lucide'] as const) {
+        page.undo();
+        await draws(harness, library, count);
+      }
+      expect(code()).toBe(DEFAULT_CODE);
+    });
+
+    it("opens a code with its library, and resets to the library of the style's preset", async () => {
+      const harness = await open(`/create?preset=${encodePreset({ ...DEFAULT_PRESET, style: 'maia', iconLibrary: 'phosphor' })}`);
+      expect(row('Icon Library').textContent).toContain('Phosphor Icons');
+      await vi.waitFor(async () => {
+        await harness.fixture.whenStable();
+        expect(drawn().phosphor).toBeGreaterThan(20);
+      });
+      const count = drawn().phosphor;
+      expect(drawn()).toEqual({ ...NONE, phosphor: count });
+
+      // registry/config.ts: maia's preset draws Hugeicons.
+      const page = pageOf(harness);
+      page.reset();
+      await harness.fixture.whenStable();
+      expect(code()).toBe(encodePreset(STYLE_PRESETS.maia));
+      expect(row('Icon Library').textContent).toContain('HugeIcons');
+      await draws(harness, 'hugeicons', count);
+    });
+
+    it('previews the library a pointer settles on, and puts the chosen one back when the list is left', async () => {
+      const harness = await open('/create');
+      await vi.waitFor(async () => {
+        await harness.fixture.whenStable();
+        expect(drawn().lucide).toBeGreaterThan(20);
+      });
+      const count = drawn().lucide;
+      await userEvent.click(row('Icon Library'));
+      const option = await screen.findByRole('menuitemradio', { name: 'Phosphor Icons', hidden: true });
+      fireEvent.mouseMove(option);
+      await draws(harness, 'phosphor', count);
+      expect(code()).toBe(DEFAULT_CODE);
+      expect(row('Icon Library').textContent).toContain('Lucide');
+      expect(pageOf(harness).canUndo()).toBe(false);
+
+      fireEvent.mouseLeave(option.closest('[data-slot="menu-content"]') as HTMLElement);
+      await draws(harness, 'lucide', count);
+    });
+
+    it('leaves Lucide to the other pages, which draw from the same files', async () => {
+      const harness = await open(`/create?preset=${encodePreset({ ...DEFAULT_PRESET, iconLibrary: 'tabler' })}`);
+      const icons = TestBed.inject(PreviewIcons);
+      expect(icons.chosen()).toBe('tabler');
+      await harness.navigateByUrl('/other');
+      expect(icons.chosen()).toBe('lucide');
+      await vi.waitFor(() => expect(icons.library()).toBe('lucide'));
     });
   });
 

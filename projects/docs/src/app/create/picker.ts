@@ -10,7 +10,7 @@ import {
   MenuTrigger,
 } from '@/components/ui/dropdown-menu/dropdown-menu';
 import { PopupLazy } from '@/lib/popup';
-import { SiteIcon } from '../site/icons';
+import { Icon } from '@/lib/icon';
 import type { PickerGroup } from './builder';
 import { lockIcon, unlockIcon } from './icons';
 
@@ -54,7 +54,7 @@ export interface PickerPlacement {
 // left or closed. As upstream, a list that opens over the card, below md, previews nothing.
 @Component({
   selector: 'docs-create-picker',
-  imports: [Menu, MenuContent, MenuGroup, MenuGroupLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger, PopupLazy, SiteIcon],
+  imports: [Menu, MenuContent, MenuGroup, MenuGroupLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger, PopupLazy, Icon],
   host: { class: 'group/picker relative block' },
   template: `
     <ng-container t0Menu (openChange)="$event || previewEnd.emit()">
@@ -125,7 +125,7 @@ export interface PickerPlacement {
         [class]="lockButton"
         (click)="lockToggle.emit()"
       >
-        <svg [siteIcon]="locked() ? lockIcon : unlockIcon" class="size-5 text-foreground" />
+        <svg [t0Icon]="locked() ? lockIcon : unlockIcon" class="size-5 text-foreground" />
       </button>
     }
   `,

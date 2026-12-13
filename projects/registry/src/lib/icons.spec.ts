@@ -118,4 +118,25 @@ describe('icon-map.json', () => {
     });
     expect(wrong).toEqual([]);
   });
+
+  // The names an icon has in shadcn's other four libraries, per file: what scripts/icon-transform.ts writes a file with.
+  it('gives every lucide icon a file draws one name in each of the five libraries', () => {
+    const uses = Object.entries(map.uses);
+    const pairs = uses.flatMap(([file, use]) => Object.entries(use.icons).map(([cls, names]) => [file, cls, names] as const));
+    expect({ files: uses.length, icons: pairs.length }).toEqual({ files: map.counts.uses.files, icons: map.counts.uses.icons });
+    expect(Object.keys(map.lucideOnly).length).toBe(map.counts.lucideOnly.files);
+    const wrong = pairs.flatMap(([file, cls, names]) => {
+      if (!exported[cls] || !reflectComponentType(exported[cls])) return [`${file}: @lucide/angular does not export the component ${cls}`];
+      const given = Object.keys(names).sort().join(' ');
+      if (given !== 'hugeicons lucide phosphor remixicon tabler') return [`${file}: ${cls} has the names of ${given}`];
+      if (Object.values(names).some((name) => !/^[A-Z]\w+$/.test(name))) return [`${file}: ${cls} has a name that is no export`];
+      // shadcn's own shapes: IconX of Tabler, RiX of Remix Icon, XIcon of the other three.
+      if (!names.tabler.startsWith('Icon') || !names.remixicon.startsWith('Ri') || ![names.lucide, names.hugeicons, names.phosphor].every((name) => name.endsWith('Icon')))
+        return [`${file}: ${cls} has a name in the wrong library`];
+      return [];
+    });
+    expect(wrong).toEqual([]);
+    // No file is in both lists: one shadcn ships with Lucide alone has no names.
+    expect(uses.map(([file]) => file).filter((file) => file in map.lucideOnly)).toEqual([]);
+  });
 });

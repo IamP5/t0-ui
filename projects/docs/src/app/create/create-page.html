@@ -67,7 +67,7 @@
       <ng-container t0Menu>
         <button t0MenuTrigger type="button" [class]="menuTrigger">
           <span class="font-medium">Menu</span>
-          <svg [siteIcon]="menuIcon" class="size-5" />
+          <svg [t0Icon]="menuIcon" class="size-5" />
         </button>
         <div t0MenuContent side="right" align="start" [sideOffset]="20" [alignOffset]="-8" [class]="pickerContent">
           <ng-container *t0PopupLazy>
@@ -150,6 +150,16 @@
               @case ('icon') {
                 <div [class]="markGlyph" [class.rotate-90]="row.glyph.name === 'radius'">
                   <svg [siteIcon]="icons[row.glyph.name]" [class]="row.glyph.fill ? filledIcon : 'size-4'" [attr.data-fill]="row.glyph.fill" />
+                </div>
+              }
+              @case ('logo') {
+                <div [class]="logoGlyph" [attr.data-library]="row.glyph.library">
+                  <svg [t0Icon]="logos[row.glyph.library]" />
+                </div>
+              }
+              @case ('menu') {
+                <div [class]="markGlyph">
+                  <svg [t0Icon]="menuColorIcon" class="size-4" />
                 </div>
               }
             }

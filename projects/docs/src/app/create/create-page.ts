@@ -69,6 +69,7 @@ import { colorScheme, toggleColorScheme } from '../shell/color-scheme';
 import { PlainCode } from '../docs/code/plain-code';
 import { ViewOutlet } from '../pages/preview/view';
 import { HeaderActions } from '../site/header-actions';
+import { Icon } from '@/lib/icon';
 import { SiteIcon } from '../site/icons';
 import {
   DEFAULT_STATE,
@@ -98,7 +99,8 @@ import {
 } from './builder';
 import { FRAME_STYLES } from './frame';
 import { findView } from './generated/views';
-import { PICKER_ICONS, menuIcon, v0Icon } from './icons';
+import { LIBRARY_LOGOS, PICKER_ICONS, menuColorIcon, menuIcon, v0Icon } from './icons';
+import { PreviewIcons } from './preview-icons';
 import { ActionMenu } from './action-menu';
 import { MenuColorSurface } from './menu-color';
 import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, PREVIEW_SWITCH, SAMPLE, parseItem, type ItemName } from './items';
@@ -174,6 +176,7 @@ const BUILDER_STATE = new InjectionToken<WritableSignal<BuilderState>>('BUILDER_
     PopupLazy,
     Separator,
     SiteIcon,
+    Icon,
     Tabs,
     TabsList,
     TabsPanel,
@@ -292,6 +295,8 @@ export class CreatePage {
   protected readonly v0 = v0Icon;
   protected readonly menuIcon = menuIcon;
   protected readonly icons = PICKER_ICONS;
+  protected readonly logos = LIBRARY_LOGOS;
+  protected readonly menuColorIcon = menuColorIcon;
   protected readonly pickerTrigger = PICKER_TRIGGER;
   protected readonly pickerContent = PICKER_CONTENT;
   protected readonly pickerItem = PICKER_ITEM;
@@ -306,6 +311,8 @@ export class CreatePage {
   protected readonly filledIcon = 'size-4 *:fill-muted-foreground/30 data-[fill=full]:*:fill-foreground';
   protected readonly markGlyph =
     'pointer-events-none absolute top-1/2 right-4 flex size-4 -translate-y-1/2 items-center justify-center text-base text-foreground select-none md:right-2.5';
+  // icon-library-picker.tsx: the mark of a library keeps the size its file states, in a box of 16px.
+  protected readonly logoGlyph = `${this.markGlyph} *:[svg]:text-foreground!`;
   // copy-preset.tsx, open-preset.tsx and random-button.tsx give their outline buttons these.
   protected readonly footerButton =
     'touch-manipulation bg-transparent! px-2! py-0! text-sm! transition-none select-none hover:bg-muted! pointer-coarse:h-10!';
@@ -339,6 +346,12 @@ export class CreatePage {
       if (!isTranslucentMenu(menuColor)) this.solidAccent = menuAccent;
     });
 
+    // The preview draws the icon library that is shown, a highlighted one too. Other pages draw
+    // from the same tree, in Lucide.
+    const icons = inject(PreviewIcons);
+    effect(() => icons.chosen.set(this.shown().preset.iconLibrary));
+    inject(DestroyRef).onDestroy(() => icons.chosen.set('lucide'));
+
     const slot = inject(HeaderActions).template;
     effect(() => slot.set(this.headerActions()));
     inject(DestroyRef).onDestroy(() => slot.set(null));
@@ -348,9 +361,8 @@ export class CreatePage {
     this.commit(setAxis(this.state(), key, value));
   }
 
-  /** A row with no axis shows upstream's one value and sets nothing. */
   setRow(row: PickerRow, value: string): void {
-    if (row.axis) this.setAxis(row.key as AxisKey, value);
+    this.setAxis(row.key, value);
   }
 
   /** A row whose groups are choices of their own: the menu's color and its surface. */
@@ -358,9 +370,9 @@ export class CreatePage {
     if (row.key === 'menuColor') this.commit(setMenuChoice(this.state(), choice.name as MenuChoice, choice.value, this.solidAccent));
   }
 
-  /** A highlighted item of a row with an axis previews its value. */
+  /** A highlighted item of a row previews its value. */
   previewRow(row: PickerRow, value: string): void {
-    if (row.axis) this.override.set({ key: row.key as AxisKey, value });
+    this.override.set({ key: row.key, value });
   }
 
   previewChoice(row: PickerRow, choice: { name: string; value: string }): void {

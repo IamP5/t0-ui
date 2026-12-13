@@ -11,7 +11,12 @@
 //                                      into `@layer base`, as apps/v4/app/style-registry.css imports it:
 //                                      every literal utility of a component still beats its style.
 //
+//   icons/<library>.ts                 The data of every icon the tree draws, in one of the four libraries
+//                                      that are not Lucide, from the installed package of the library.
+//
 // The docs app loads one stylesheet as text when its style is chosen: create/preview-style.ts.
+// An icon of the tree is written as a pair, lucide's and the chosen library's, as
+// scripts/icon-transform.ts says, and create/preview-icons.ts loads the data of the chosen library.
 //
 // ui.shadcn.com also draws the demos of some component pages and the card grid of its home page in
 // rhea, in the page and not in a frame. Those draw with the same tree and two more things:
@@ -31,6 +36,8 @@ import { fileURLToPath } from 'node:url';
 import { MENU_TRANSLUCENT_CLASS, THEME_VARS } from '../packages/theme/src/theme/compile';
 import { CONTENT_DIR } from './gen-docs';
 import { EXAMPLES_DIR, entries, exampleFiles } from './gen-examples';
+import { DATA_LIBRARIES, iconSource, readIconData, type DataLibrary } from './icon-libraries';
+import { transformIcons, type IconMap } from './icon-transform';
 import { STYLES, STYLE_CSS_DIR, createStyleMap, styleCssPath, type StyleName } from './styles';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -89,14 +96,20 @@ export function pointed(text: string, to: string, from: string | null = to): str
   });
 }
 
+export const ICON_MAP = 'projects/registry/icon-map.json';
+/** The file of the create page that draws the chosen library, by its path under the preview folder. */
+const PREVIEW_ICONS = '../preview-icons';
+export const iconMap = (root: string = ROOT): IconMap => JSON.parse(readFileSync(join(root, ICON_MAP), 'utf8')) as IconMap;
+
 /** The authored files and views.ts, each by its path under the preview folder. */
 export function previewSources(root: string = ROOT): Map<string, string> {
   const files = new Map<string, string>();
+  const map = iconMap(root);
   for (const folder of COPIED) {
     for (const file of walk(join(root, REGISTRY_SRC, folder)).sort()) {
       const path = `${folder}/${file}`;
       if (!isCopied(file) || path.replace(/\.ts$/, '') in SHARED) continue;
-      files.set(path, pointed(readFileSync(join(root, REGISTRY_SRC, path), 'utf8'), path));
+      files.set(path, transformIcons(pointed(readFileSync(join(root, REGISTRY_SRC, path), 'utf8'), path), path, map, { kind: 'preview', helpers: relativeTo(path, PREVIEW_ICONS) }));
     }
   }
   files.set('views.ts', `// ${VIEWS_SOURCE} over the files of this folder. Written by scripts/create-preview.ts.\n${pointed(readFileSync(join(root, VIEWS_SOURCE), 'utf8'), 'views.ts', null)}`);
@@ -222,6 +235,38 @@ export async function previewStyleSheets(root: string = ROOT): Promise<Map<strin
   return files;
 }
 
+export const iconSetPath = (library: DataLibrary) => `icons/${library}.ts`;
+
+/**
+ * The data of every icon the tree draws, per library, by the name shadcn gives the icon there. The
+ * docs app loads the file of a library when the builder chooses it, so none is in another chunk.
+ */
+export function previewIconSets(root: string = ROOT): Map<string, string> {
+  const map = iconMap(root);
+  const files = new Map<string, string>();
+  for (const library of DATA_LIBRARIES) {
+    const names = [...new Set(Object.values(map.uses).flatMap((use) => Object.values(use.icons).map((icon) => icon[library])))].sort();
+    const rows = names.map((name) => {
+      const source = iconSource(root, library, name);
+      if (!source) throw new Error(`${ICON_MAP} names ${name}, which the installed package of ${library} does not have. Run scripts/gen-icon-map.ts.`);
+      return `  ${name}: ${JSON.stringify(readIconData(source))},`;
+    });
+    files.set(
+      iconSetPath(library),
+      [
+        `// Every icon the preview of the create page draws in ${library}, from the installed package. Written by scripts/create-preview.ts.`,
+        `import type { IconData } from '@/lib/icon';`,
+        ``,
+        `export const ICONS: Readonly<Record<string, IconData>> = {`,
+        ...rows,
+        `};`,
+        ``,
+      ].join('\n'),
+    );
+  }
+  return files;
+}
+
 /** Where the copies of the docs app's demos are, under the preview folder. */
 export const DOCS_EXAMPLES = 'docs-examples';
 /** Demos that a page draws in rhea without a `::preview` that says so: the landing's card grid draws the demo of message-scroller. */
@@ -306,5 +351,5 @@ export function docsExamples(root: string = ROOT): Map<string, string> {
 }
 
 export async function previewFiles(root: string = ROOT): Promise<Map<string, string>> {
-  return new Map([...previewSources(root), ...docsExamples(root), ...(await previewStyleSheets(root))]);
+  return new Map([...previewSources(root), ...docsExamples(root), ...previewIconSets(root), ...(await previewStyleSheets(root))]);
 }
