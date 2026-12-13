@@ -7,7 +7,12 @@ export interface Block {
   readonly categories: readonly string[];
   /** The height of its preview frame in px, upstream's `meta.iframeHeight`. 930 when absent. */
   readonly height?: number;
+  /** True when `public/images/blocks` holds upstream's picture of it, which a screen under `lg` shows in place of a frame. */
+  readonly picture?: boolean;
 }
+
+/** Upstream's stored picture of a block: 2880 by 1800, from `public/r/styles/new-york/` of shadcn-ui/ui. */
+export const picturePath = (name: string, scheme: 'light' | 'dark') => `/images/blocks/${name}-${scheme}.png`;
 
 /** The blocks the page shows, in order. */
 export const BLOCKS: readonly Block[] = [
@@ -16,6 +21,7 @@ export const BLOCKS: readonly Block[] = [
     description: 'A dashboard with sidebar, charts and data table.',
     categories: ['dashboard'],
     height: 1000,
+    picture: true,
   },
   {
     name: 'preview',
@@ -27,27 +33,27 @@ export const BLOCKS: readonly Block[] = [
     description: 'A second wall of cards: finance, music and smart-home screens built from the components.',
     categories: [],
   },
-  { name: 'sidebar-01', description: 'A simple sidebar with navigation grouped by section.', categories: ['sidebar', 'dashboard'] },
-  { name: 'sidebar-02', description: 'A sidebar with collapsible sections.', categories: ['sidebar', 'dashboard'] },
-  { name: 'sidebar-03', description: 'A sidebar with submenus.', categories: ['sidebar', 'dashboard'] },
-  { name: 'sidebar-04', description: 'A floating sidebar with submenus.', categories: ['sidebar', 'dashboard'] },
-  { name: 'sidebar-05', description: 'A sidebar with collapsible submenus.', categories: ['sidebar', 'dashboard'] },
-  { name: 'sidebar-06', description: 'A sidebar with submenus as dropdowns.', categories: ['sidebar', 'dashboard'] },
-  { name: 'sidebar-07', description: 'A sidebar that collapses to icons.', categories: ['sidebar', 'dashboard'] },
-  { name: 'sidebar-08', description: 'An inset sidebar with secondary navigation.', categories: ['sidebar', 'dashboard'] },
-  { name: 'sidebar-09', description: 'Collapsible nested sidebars.', categories: ['sidebar', 'dashboard'] },
-  { name: 'sidebar-10', description: 'A sidebar in a popover.', categories: ['sidebar', 'dashboard'] },
-  { name: 'sidebar-11', description: 'A sidebar with a collapsible file tree.', categories: ['sidebar', 'dashboard'] },
-  { name: 'sidebar-12', description: 'A sidebar with a calendar.', categories: ['sidebar', 'dashboard'] },
-  { name: 'sidebar-13', description: 'A sidebar in a dialog.', categories: ['sidebar', 'dashboard'] },
-  { name: 'sidebar-14', description: 'A sidebar on the right.', categories: ['sidebar', 'dashboard'] },
-  { name: 'sidebar-15', description: 'A left and right sidebar.', categories: ['sidebar', 'dashboard'] },
-  { name: 'sidebar-16', description: 'A sidebar with a sticky site header.', categories: ['sidebar', 'dashboard'] },
-  { name: 'login-01', description: 'A simple login form.', categories: ['authentication', 'login'] },
-  { name: 'login-02', description: 'A two column login page with a cover image.', categories: ['authentication', 'login'] },
-  { name: 'login-03', description: 'A login page with a muted background color.', categories: ['authentication', 'login'] },
-  { name: 'login-04', description: 'A login page with form and image.', categories: ['authentication', 'login'] },
-  { name: 'login-05', description: 'A simple email-only login page.', categories: ['authentication', 'login'] },
+  { name: 'sidebar-01', description: 'A simple sidebar with navigation grouped by section.', categories: ['sidebar', 'dashboard'], picture: true },
+  { name: 'sidebar-02', description: 'A sidebar with collapsible sections.', categories: ['sidebar', 'dashboard'], picture: true },
+  { name: 'sidebar-03', description: 'A sidebar with submenus.', categories: ['sidebar', 'dashboard'], picture: true },
+  { name: 'sidebar-04', description: 'A floating sidebar with submenus.', categories: ['sidebar', 'dashboard'], picture: true },
+  { name: 'sidebar-05', description: 'A sidebar with collapsible submenus.', categories: ['sidebar', 'dashboard'], picture: true },
+  { name: 'sidebar-06', description: 'A sidebar with submenus as dropdowns.', categories: ['sidebar', 'dashboard'], picture: true },
+  { name: 'sidebar-07', description: 'A sidebar that collapses to icons.', categories: ['sidebar', 'dashboard'], picture: true },
+  { name: 'sidebar-08', description: 'An inset sidebar with secondary navigation.', categories: ['sidebar', 'dashboard'], picture: true },
+  { name: 'sidebar-09', description: 'Collapsible nested sidebars.', categories: ['sidebar', 'dashboard'], picture: true },
+  { name: 'sidebar-10', description: 'A sidebar in a popover.', categories: ['sidebar', 'dashboard'], picture: true },
+  { name: 'sidebar-11', description: 'A sidebar with a collapsible file tree.', categories: ['sidebar', 'dashboard'], picture: true },
+  { name: 'sidebar-12', description: 'A sidebar with a calendar.', categories: ['sidebar', 'dashboard'], picture: true },
+  { name: 'sidebar-13', description: 'A sidebar in a dialog.', categories: ['sidebar', 'dashboard'], picture: true },
+  { name: 'sidebar-14', description: 'A sidebar on the right.', categories: ['sidebar', 'dashboard'], picture: true },
+  { name: 'sidebar-15', description: 'A left and right sidebar.', categories: ['sidebar', 'dashboard'], picture: true },
+  { name: 'sidebar-16', description: 'A sidebar with a sticky site header.', categories: ['sidebar', 'dashboard'], picture: true },
+  { name: 'login-01', description: 'A simple login form.', categories: ['authentication', 'login'], picture: true },
+  { name: 'login-02', description: 'A two column login page with a cover image.', categories: ['authentication', 'login'], picture: true },
+  { name: 'login-03', description: 'A login page with a muted background color.', categories: ['authentication', 'login'], picture: true },
+  { name: 'login-04', description: 'A login page with form and image.', categories: ['authentication', 'login'], picture: true },
+  { name: 'login-05', description: 'A simple email-only login page.', categories: ['authentication', 'login'], picture: true },
   { name: 'signup-01', description: 'A simple signup form.', categories: ['authentication', 'signup'] },
   { name: 'signup-02', description: 'A two column signup page with a cover image.', categories: ['authentication', 'signup'] },
   { name: 'signup-03', description: 'A signup page with a muted background color.', categories: ['authentication', 'signup'] },

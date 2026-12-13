@@ -246,15 +246,47 @@ describe('/blocks', () => {
   it('shows each block in a frame on its bare route, with a link to the same route in a new tab', async () => {
     const { page, viewer } = await open();
     for (const { name, description } of featuredBlocks()) {
+      // One frame: under lg a featured block is a stored picture.
       const frames = [...page.querySelectorAll<HTMLIFrameElement>(`#${name} iframe`)];
-      expect(frames.map((frame) => frame.getAttribute('src'))).toEqual([`/view/${name}`, `/view/${name}`]);
-      expect(frames.map((frame) => frame.getAttribute('loading'))).toEqual(['lazy', 'lazy']);
-      // The second is the picture a narrow screen shows, which nobody operates.
-      expect(frames.map((frame) => frame.hasAttribute('inert'))).toEqual([false, true]);
+      expect(frames.map((frame) => frame.getAttribute('src'))).toEqual([`/view/${name}`]);
+      expect(frames.map((frame) => frame.getAttribute('loading'))).toEqual(['lazy']);
+      expect(frames.map((frame) => frame.hasAttribute('inert'))).toEqual([false]);
       const tab = viewer(name).getByRole('link', { name: `Open the ${name} block in New Tab` });
       expect(tab.getAttribute('href')).toBe(`/view/${name}`);
       expect(tab.getAttribute('target')).toBe('_blank');
       expect(viewer(name).getByRole('link', { name: description.replace(/\.$/, '') }).getAttribute('href')).toBe(`/blocks#${name}`);
+    }
+  }, LOAD_TIMEOUT_MS);
+
+  it('shows under lg a stored picture of the block for each color scheme, where upstream has one', async () => {
+    const { page } = await open();
+    for (const { name } of featuredBlocks()) {
+      const mobile = page.querySelector(`#${name} [data-slot=block-viewer-mobile]`)!;
+      expect(mobile.classList.contains('lg:hidden')).toBe(true);
+      const images = [...mobile.querySelectorAll('img')];
+      expect(images.map((image) => ['src', 'alt', 'width', 'height', 'loading'].map((attribute) => image.getAttribute(attribute)))).toEqual([
+        [`/images/blocks/${name}-light.png`, name, '1440', '900', 'lazy'],
+        [`/images/blocks/${name}-dark.png`, name, '1440', '900', 'lazy'],
+      ]);
+      expect(images.map((image) => [image.classList.contains('dark:hidden'), image.classList.contains('hidden') && image.classList.contains('dark:block')])).toEqual([
+        [true, false],
+        [false, true],
+      ]);
+      expect(mobile.querySelector('iframe')).toBeNull();
+    }
+  }, LOAD_TIMEOUT_MS);
+
+  it('shows under lg the block itself, scaled and inert, where upstream has no picture', async () => {
+    const { harness, page } = await open();
+    await harness.navigateByUrl('/blocks/signup');
+    await harness.fixture.whenStable();
+    const unpictured = blocksIn('signup');
+    expect(unpictured.map((block) => block.picture ?? false)).toEqual(unpictured.map(() => false));
+    for (const { name } of unpictured) {
+      const mobile = page.querySelector(`#${name} [data-slot=block-viewer-mobile]`)!;
+      expect(mobile.querySelector('img')).toBeNull();
+      const frame = mobile.querySelector('iframe')!;
+      expect([frame.getAttribute('src'), frame.getAttribute('loading'), frame.hasAttribute('inert')]).toEqual([`/view/${name}`, 'lazy', true]);
     }
   }, LOAD_TIMEOUT_MS);
 
