@@ -192,10 +192,15 @@ export interface PickerGroup {
   readonly options: readonly PickerOption[];
 }
 
-/** What a row draws at its end: a color, the letters `Aa` in a font, or an icon the page knows by name. */
+/**
+ * What a row draws at its end: a color, the letters `Aa`, or an icon the page knows by name. Upstream
+ * gives `Aa` the font of the row as `var(--font-<name>), '<Name> Variable', …`, but the page around
+ * its preview frame defines none of those variables, so the declaration fails and `Aa` is drawn in
+ * the site's font at every preset. So it is here: the row names no font.
+ */
 export type PickerGlyph =
   | { readonly kind: 'swatch'; readonly color: string }
-  | { readonly kind: 'font'; readonly family: string }
+  | { readonly kind: 'font' }
   | { readonly kind: 'icon'; readonly name: PickerIcon };
 
 export type PickerIcon = `style-${Style}` | 'icons' | 'radius' | 'menu' | 'menu-accent' | 'shadow' | 'tracking' | 'motion';
@@ -249,7 +254,6 @@ export function pickerRows({ preset }: BuilderState): PickerRow[] {
   // Upstream's swatches show the dark theme: the panel is dark in both schemes.
   const baseSwatch = dark({ ...preset, accent: 'base' })['muted-foreground'];
   const bodyFont = FONT_DEFINITIONS[preset.font];
-  const headingFont = preset.fontHeading === 'inherit' ? bodyFont : FONT_DEFINITIONS[preset.fontHeading];
   const axis = (key: AxisKey, label: string, groups: PickerGroup[], glyph: PickerGlyph, separated = false): PickerRow => {
     const value = preset[key] as string;
     const option = groups.flatMap((group) => group.options).find((o) => o.value === value);
@@ -270,8 +274,8 @@ export function pickerRows({ preset }: BuilderState): PickerRow[] {
     ),
     fixed('chartColor', 'Chart Color', baseTitle, { kind: 'swatch', color: baseSwatch }),
     // Upstream names the body font for a heading that inherits it.
-    axis('fontHeading', 'Heading', [{ options: [{ value: 'inherit', label: bodyFont.title }] }, ...fontGroups()], { kind: 'font', family: headingFont.stack }, true),
-    axis('font', 'Font', fontGroups(), { kind: 'font', family: bodyFont.stack }),
+    axis('fontHeading', 'Heading', [{ options: [{ value: 'inherit', label: bodyFont.title }] }, ...fontGroups()], { kind: 'font' }, true),
+    axis('font', 'Font', fontGroups(), { kind: 'font' }),
     fixed('iconLibrary', 'Icon Library', 'Lucide', icon('icons'), true),
     {
       ...axis('radius', 'Radius', [{ options: [radius('default')] }, { options: RADII.filter((value) => value !== 'default').map(radius) }], icon('radius')),
