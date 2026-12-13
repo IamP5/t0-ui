@@ -74,7 +74,7 @@ A claim or a `viewportImage` without `viewports` applies at every viewport. Give
 Every check is printed, also one that claims less. A region claimed in part prints what it still claims, and a viewport image that is not claimed says so:
 
 ```
-PASS        blocks 390-light  shot not claimed, header, footer, hero
+PASS        blocks 390-light  shot not claimed, header, hero, footer
 PASS        docs-component-message 390-light  shot 0.780%, header, footer, sidebar, title-block, toc, prose[x,y,width], preview[x,y,width,height], code-chrome
 ```
 
