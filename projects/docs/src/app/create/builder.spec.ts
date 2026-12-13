@@ -120,6 +120,13 @@ describe('theme builder state', () => {
     for (const row of rows.filter((row) => !row.axis)) expect(row.groups.flatMap((group) => group.options)).toHaveLength(1);
   });
 
+  it("draws Aa in the font rows in the card's own font, as upstream's page does at every preset", () => {
+    for (const state of [DEFAULT_STATE, setAxis(setAxis(DEFAULT_STATE, 'font', 'lora'), 'fontHeading', 'geist-mono')]) {
+      const glyphs = pickerRows(state).filter((row) => row.key === 'font' || row.key === 'fontHeading').map((row) => row.glyph);
+      expect(glyphs).toEqual([{ kind: 'font' }, { kind: 'font' }]);
+    }
+  });
+
   it('names the value of a row as its menu does', () => {
     const rows = pickerRows(setAxis(setAxis(DEFAULT_STATE, 'radius', 'small'), 'accent', 'blue'));
     const shown = (label: string) => rows.find((row) => row.label === label)?.valueLabel;
