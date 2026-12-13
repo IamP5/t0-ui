@@ -16,6 +16,7 @@ import {
   v0Url,
   type BuilderState,
 } from './builder';
+import { SHUFFLE_PRESETS } from './shuffle-presets';
 
 describe('theme builder state', () => {
   it('changes the applied variables and the code when an axis changes', () => {
@@ -173,12 +174,43 @@ describe('theme builder state', () => {
     expect(resetState(setAxis(changed, 'style', 'nova')).preset).toMatchObject({ style: 'nova', font: 'geist' });
   });
 
-  it('shuffles every axis of the preset and drops the custom primary', () => {
-    const first = shuffle(() => 0);
-    const last = shuffle(() => 0.999);
-    expect(first.primary).toBeNull();
-    expect(toUrl(first).preset).not.toBe(toUrl(last).preset);
-    expect(parseUrl(toUrl(last))).toEqual({ ok: true, state: last });
+  it('shuffles to a preset of the upstream list, as decoded, and drops the custom primary', () => {
+    const presets = SHUFFLE_PRESETS.map((code) => parseUrl({ preset: code })).map((parsed) => (parsed.ok ? parsed.state.preset : null));
+    const from = setPrimary('oklch(0.6 0.2 250)');
+    const first = shuffle(from, () => 0);
+    const last = shuffle(from, () => 0.999);
+    expect(first).toEqual({ preset: presets[0], primary: null });
+    expect(last).toEqual({ preset: presets[SHUFFLE_PRESETS.length - 1], primary: null });
+    for (let i = 0; i < SHUFFLE_PRESETS.length; i++)
+      expect(shuffle(DEFAULT_STATE, () => (i + 0.5) / SHUFFLE_PRESETS.length).preset).toEqual(presets[i]);
+  });
+
+  it('keeps shadow, tracking and motion, which upstream has no axis for', () => {
+    const from: BuilderState = { preset: presetWith({ shadow: 'hard', tracking: 'wide', motion: 'none' }), primary: null };
+    const next = shuffle(from, () => 0.5);
+    expect(next.preset).toMatchObject({ shadow: 'hard', tracking: 'wide', motion: 'none' });
+    expect(next.preset.style).not.toBe(from.preset.style);
+  });
+
+  it('never shuffles to the preset that is applied', () => {
+    const applied = parseUrl({ preset: SHUFFLE_PRESETS[0] });
+    if (!applied.ok) throw new Error('upstream code');
+    // 0 would pick the first code, which is the applied one: the list without it starts at the second.
+    expect(shuffle(applied.state, () => 0).preset).toEqual(shuffle(DEFAULT_STATE, () => 1.5 / SHUFFLE_PRESETS.length).preset);
+    for (let i = 0; i < 200; i++) {
+      const random = Math.random();
+      expect(shuffle(applied.state, () => random).preset).not.toEqual(applied.state.preset);
+    }
+  });
+
+  it('decodes the upstream list into presets t0 draws, each different', () => {
+    const codes = SHUFFLE_PRESETS.map((code) => {
+      const parsed = parseUrl({ preset: code });
+      return parsed.ok ? toUrl(parsed.state).preset : `invalid ${code}`;
+    });
+    expect(SHUFFLE_PRESETS).toHaveLength(25);
+    expect(new Set(codes).size).toBe(SHUFFLE_PRESETS.length);
+    expect(codes.filter((code) => !code.startsWith('b'))).toEqual([]);
   });
 
   it('writes the preset as a flag and reads it back with or without the flag', () => {
