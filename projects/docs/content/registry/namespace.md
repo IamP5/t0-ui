@@ -46,7 +46,7 @@ You can use several registries side by side:
 ```json title="components.json" showLineNumbers
 {
   "registries": {
-    "@t0": "<registry-url>/r/{name}.json",
+    "@t0": "<registry-url>/r/styles/{style}/{name}.json",
     "@acme-ui": "https://registry.acme.com/ui/{name}.json",
     "@acme-internal": {
       "url": "https://internal.acme.com/registry/{name}.json",
@@ -73,7 +73,7 @@ This allows you to:
 ```json title="components.json" showLineNumbers
 {
   "registries": {
-    "@t0": "<registry-url>/r/{name}.json",
+    "@t0": "<registry-url>/r/styles/{style}/{name}.json",
     "@hooks": "https://cdn.company.com/hooks/{name}.json",
     "@prompts": "https://cdn.company.com/ai-prompts/{name}.json"
   }
@@ -127,7 +127,7 @@ The [`init` item](/docs/installation/angular) adds `@t0` to your `components.jso
 ```json title="components.json"
 {
   "registries": {
-    "@t0": "<registry-url>/r/{name}.json"
+    "@t0": "<registry-url>/r/styles/{style}/{name}.json"
   }
 }
 ```
@@ -135,7 +135,7 @@ The [`init` item](/docs/installation/angular) adds `@t0` to your `components.jso
 In a project that already has a `components.json`, add it with the CLI instead:
 
 ```bash
-npx shadcn@4.24.1 registry add @t0=<registry-url>/r/{name}.json
+npx shadcn@4.24.1 registry add @t0=<registry-url>/r/styles/{style}/{name}.json
 ```
 
 Then start installing:
@@ -183,13 +183,13 @@ The simplest way to configure a registry is with a URL template string:
 ```json title="components.json"
 {
   "registries": {
-    "@t0": "<registry-url>/r/{name}.json",
+    "@t0": "<registry-url>/r/styles/{style}/{name}.json",
     "@acme": "https://registry.acme.com/resources/{name}.json"
   }
 }
 ```
 
-> **Note:** The `{name}` placeholder in the URL is replaced with the resource name when you run `npx shadcn@4.24.1 add @namespace/resource-name`. For example, `@t0/button` becomes `<registry-url>/r/button.json`. See [URL Pattern System](#url-pattern-system) for more details.
+> **Note:** The `{name}` placeholder in the URL is replaced with the resource name when you run `npx shadcn@4.24.1 add @namespace/resource-name`. For example, `@t0/button` becomes `<registry-url>/r/styles/ui-sdk-rhea/button.json`. See [URL Pattern System](#url-pattern-system) for more details.
 
 ### Advanced Configuration
 
@@ -230,13 +230,13 @@ The `{name}` placeholder is replaced with the resource name:
 ```json title="components.json" showLineNumbers
 {
   "registries": {
-    "@t0": "<registry-url>/r/{name}.json"
+    "@t0": "<registry-url>/r/styles/{style}/{name}.json"
   }
 }
 ```
 
-When installing `@t0/button`, the URL becomes: `<registry-url>/r/button.json`
-When installing `@t0/theme-blue`, the URL becomes: `<registry-url>/r/theme-blue.json`
+When installing `@t0/button`, the URL becomes: `<registry-url>/r/styles/ui-sdk-rhea/button.json`
+When installing `@t0/theme-blue`, the URL becomes: `<registry-url>/r/styles/ui-sdk-rhea/theme-blue.json`
 
 ### `{style}` Placeholder (optional)
 
@@ -250,9 +250,9 @@ The `{style}` placeholder is replaced with the `style` from `components.json`:
 }
 ```
 
-The `init` item sets `style` to `t0`, so installing `@themes/card` resolves to: `https://registry.example.com/t0/card.json`
+The `init` item sets `style` to `ui-sdk-rhea`, so installing `@themes/card` resolves to: `https://registry.example.com/ui-sdk-rhea/card.json`
 
-The style placeholder is optional. Use it to serve a different version of a resource for each style. t0 has one style and serves its items without it.
+The style placeholder is optional. Use it to serve a different version of a resource for each style. t0 does: `@t0` is `<registry-url>/r/styles/{style}/{name}.json`.
 
 ---
 

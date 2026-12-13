@@ -156,7 +156,7 @@ With [namespaced registries](/docs/registry/namespace), you can set up multiple 
 ```json title="components.json"
 {
   "registries": {
-    "@t0": "<registry-url>/r/{name}.json",
+    "@t0": "<registry-url>/r/styles/{style}/{name}.json",
     "@internal": {
       "url": "https://internal.company.com/{name}.json",
       "headers": {

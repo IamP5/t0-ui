@@ -245,7 +245,7 @@ Create a `components.json` file in the root of your project. The `@t0` entry poi
 ```json title="components.json" showLineNumbers
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "t0",
+  "style": "ui-sdk-rhea",
   "rsc": false,
   "tsx": true,
   "tailwind": {
@@ -262,7 +262,7 @@ Create a `components.json` file in the root of your project. The `@t0` entry poi
     "utils": "@/app/lib/utils"
   },
   "registries": {
-    "@t0": "<registry-url>/r/{name}.json"
+    "@t0": "<registry-url>/r/styles/{style}/{name}.json"
   }
 }
 ```
