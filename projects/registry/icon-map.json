@@ -1,11 +1,38 @@
 {
-  "$comment": "Generated from the lucide=\"…\" names in shadcn's registry/bases/ui-sdk, the names its apps/v4/examples import from lucide-react, and the typings of @lucide/angular. A file under examples/aria, examples/base, examples/radix or examples/ui-sdk is a docs example of apps/v4, and every other file is in the base. Do not edit by hand. How to use it: projects/registry/src/agent/icons.md.",
+  "$comment": "Generated from the lucide=\"…\" names in shadcn's registry/bases/ui-sdk, the names its apps/v4/examples import from lucide-react, and the typings of @lucide/angular. A file under examples/aria, examples/base, examples/radix or examples/ui-sdk is a docs example of apps/v4, and every other file is in the base. `uses` holds, for each file of projects/registry/src that draws an icon, the name each lucide class of it has in shadcn's five libraries, read from the IconPlaceholder of shadcn's file. `lucideOnly` holds the files of the blocks shadcn does not write on a base: they import lucide-react there, and draw Lucide in every library. Do not edit by hand. How to use it: projects/registry/src/agent/icons.md.",
   "package": "@lucide/angular",
   "version": "1.88.0",
   "counts": {
     "total": 210,
     "uiAndBlocks": 72,
-    "ui": 17
+    "ui": 17,
+    "uses": {
+      "files": 57,
+      "icons": 172,
+      "sites": 151
+    },
+    "lucideOnly": {
+      "files": 49,
+      "sites": 139
+    }
+  },
+  "libraries": {
+    "tabler": {
+      "package": "@tabler/icons",
+      "version": "3.58.0"
+    },
+    "hugeicons": {
+      "package": "@hugeicons/core-free-icons",
+      "version": "1.2.1"
+    },
+    "phosphor": {
+      "package": "@phosphor-icons/core",
+      "version": "2.1.1"
+    },
+    "remixicon": {
+      "package": "remixicon",
+      "version": "4.9.1"
+    }
   },
   "dynamic": [
     "blocks/preview/cards/icon-preview-grid.tsx: lucide={icon.lucide}"
@@ -4394,5 +4421,1560 @@
         "examples/radix/command-scrollable.tsx"
       ]
     }
+  },
+  "borrowed": {
+    "ui/checkbox/checkbox.ts": {
+      "MinusIcon": {
+        "from": "ui/input-otp.tsx",
+        "why": "shadcn's checkbox has no indeterminate mark, and its input-otp draws the one minus of the base"
+      }
+    },
+    "ui/menubar/menubar.ts": {
+      "ChevronRightIcon": {
+        "from": "ui/dropdown-menu.tsx",
+        "why": "shadcn's menubar renders the sub trigger of its dropdown-menu, which draws the chevron"
+      }
+    }
+  },
+  "uses": {
+    "ui/accordion/accordion.ts": {
+      "from": "ui/accordion.tsx",
+      "icons": {
+        "LucideChevronDown": {
+          "lucide": "ChevronDownIcon",
+          "tabler": "IconChevronDown",
+          "hugeicons": "ArrowDown01Icon",
+          "phosphor": "CaretDownIcon",
+          "remixicon": "RiArrowDownSLine"
+        },
+        "LucideChevronUp": {
+          "lucide": "ChevronUpIcon",
+          "tabler": "IconChevronUp",
+          "hugeicons": "ArrowUp01Icon",
+          "phosphor": "CaretUpIcon",
+          "remixicon": "RiArrowUpSLine"
+        }
+      }
+    },
+    "ui/breadcrumb/breadcrumb.ts": {
+      "from": "ui/breadcrumb.tsx",
+      "icons": {
+        "LucideChevronRight": {
+          "lucide": "ChevronRightIcon",
+          "tabler": "IconChevronRight",
+          "hugeicons": "ArrowRight01Icon",
+          "phosphor": "CaretRightIcon",
+          "remixicon": "RiArrowRightSLine"
+        },
+        "LucideEllipsis": {
+          "lucide": "MoreHorizontalIcon",
+          "tabler": "IconDots",
+          "hugeicons": "MoreHorizontalCircle01Icon",
+          "phosphor": "DotsThreeIcon",
+          "remixicon": "RiMoreLine"
+        }
+      }
+    },
+    "ui/calendar/calendar.ts": {
+      "from": "ui/calendar.tsx",
+      "icons": {
+        "LucideChevronDown": {
+          "lucide": "ChevronDownIcon",
+          "tabler": "IconChevronDown",
+          "hugeicons": "ArrowDownIcon",
+          "phosphor": "CaretDownIcon",
+          "remixicon": "RiArrowDownSLine"
+        },
+        "LucideChevronLeft": {
+          "lucide": "ChevronLeftIcon",
+          "tabler": "IconChevronLeft",
+          "hugeicons": "ArrowLeftIcon",
+          "phosphor": "CaretLeftIcon",
+          "remixicon": "RiArrowLeftSLine"
+        },
+        "LucideChevronRight": {
+          "lucide": "ChevronRightIcon",
+          "tabler": "IconChevronRight",
+          "hugeicons": "ArrowRightIcon",
+          "phosphor": "CaretRightIcon",
+          "remixicon": "RiArrowRightSLine"
+        }
+      }
+    },
+    "ui/carousel/carousel.ts": {
+      "from": "ui/carousel.tsx",
+      "icons": {
+        "LucideChevronLeft": {
+          "lucide": "ChevronLeftIcon",
+          "tabler": "IconChevronLeft",
+          "hugeicons": "ArrowLeft01Icon",
+          "phosphor": "CaretLeftIcon",
+          "remixicon": "RiArrowLeftSLine"
+        },
+        "LucideChevronRight": {
+          "lucide": "ChevronRightIcon",
+          "tabler": "IconChevronRight",
+          "hugeicons": "ArrowRight01Icon",
+          "phosphor": "CaretRightIcon",
+          "remixicon": "RiArrowRightSLine"
+        }
+      }
+    },
+    "ui/chart/chart.ts": {
+      "from": "ui/chart.tsx",
+      "icons": {}
+    },
+    "ui/checkbox/checkbox.ts": {
+      "from": "ui/checkbox.tsx",
+      "icons": {
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        },
+        "LucideMinus": {
+          "lucide": "MinusIcon",
+          "tabler": "IconMinus",
+          "hugeicons": "MinusSignIcon",
+          "phosphor": "MinusIcon",
+          "remixicon": "RiSubtractLine"
+        }
+      }
+    },
+    "ui/code-block/code-block.ts": {
+      "from": "ui/code-block.tsx",
+      "icons": {
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        },
+        "LucideCopy": {
+          "lucide": "CopyIcon",
+          "tabler": "IconCopy",
+          "hugeicons": "Copy01Icon",
+          "phosphor": "CopyIcon",
+          "remixicon": "RiFileCopyLine"
+        }
+      }
+    },
+    "ui/combobox/combobox.ts": {
+      "from": "ui/combobox.tsx",
+      "icons": {
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        },
+        "LucideChevronDown": {
+          "lucide": "ChevronDownIcon",
+          "tabler": "IconChevronDown",
+          "hugeicons": "ArrowDown01Icon",
+          "phosphor": "CaretDownIcon",
+          "remixicon": "RiArrowDownSLine"
+        },
+        "LucideX": {
+          "lucide": "XIcon",
+          "tabler": "IconX",
+          "hugeicons": "Cancel01Icon",
+          "phosphor": "XIcon",
+          "remixicon": "RiCloseLine"
+        }
+      }
+    },
+    "ui/command/command.ts": {
+      "from": "ui/command.tsx",
+      "icons": {
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        },
+        "LucideSearch": {
+          "lucide": "SearchIcon",
+          "tabler": "IconSearch",
+          "hugeicons": "SearchIcon",
+          "phosphor": "MagnifyingGlassIcon",
+          "remixicon": "RiSearchLine"
+        }
+      }
+    },
+    "ui/context-menu/context-menu.ts": {
+      "from": "ui/context-menu.tsx",
+      "icons": {
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        },
+        "LucideChevronRight": {
+          "lucide": "ChevronRightIcon",
+          "tabler": "IconChevronRight",
+          "hugeicons": "ArrowRight01Icon",
+          "phosphor": "CaretRightIcon",
+          "remixicon": "RiArrowRightSLine"
+        }
+      }
+    },
+    "ui/dialog/dialog.ts": {
+      "from": "ui/dialog.tsx",
+      "icons": {
+        "LucideX": {
+          "lucide": "XIcon",
+          "tabler": "IconX",
+          "hugeicons": "Cancel01Icon",
+          "phosphor": "XIcon",
+          "remixicon": "RiCloseLine"
+        }
+      }
+    },
+    "ui/dropdown-menu/dropdown-menu.ts": {
+      "from": "ui/dropdown-menu.tsx",
+      "icons": {
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        },
+        "LucideChevronRight": {
+          "lucide": "ChevronRightIcon",
+          "tabler": "IconChevronRight",
+          "hugeicons": "ArrowRight01Icon",
+          "phosphor": "CaretRightIcon",
+          "remixicon": "RiArrowRightSLine"
+        }
+      }
+    },
+    "ui/input-otp/input-otp.ts": {
+      "from": "ui/input-otp.tsx",
+      "icons": {
+        "LucideMinus": {
+          "lucide": "MinusIcon",
+          "tabler": "IconMinus",
+          "hugeicons": "MinusSignIcon",
+          "phosphor": "MinusIcon",
+          "remixicon": "RiSubtractLine"
+        }
+      }
+    },
+    "ui/menubar/menubar.ts": {
+      "from": "ui/menubar.tsx",
+      "icons": {
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        },
+        "LucideChevronRight": {
+          "lucide": "ChevronRightIcon",
+          "tabler": "IconChevronRight",
+          "hugeicons": "ArrowRight01Icon",
+          "phosphor": "CaretRightIcon",
+          "remixicon": "RiArrowRightSLine"
+        }
+      }
+    },
+    "ui/message-scroller/message-scroller.ts": {
+      "from": "ui/message-scroller.tsx",
+      "icons": {
+        "LucideArrowDown": {
+          "lucide": "ArrowDownIcon",
+          "tabler": "IconArrowDown",
+          "hugeicons": "ArrowDown02Icon",
+          "phosphor": "ArrowDownIcon",
+          "remixicon": "RiArrowDownLine"
+        }
+      }
+    },
+    "ui/native-select/native-select.ts": {
+      "from": "ui/native-select.tsx",
+      "icons": {
+        "LucideChevronDown": {
+          "lucide": "ChevronDownIcon",
+          "tabler": "IconSelector",
+          "hugeicons": "UnfoldMoreIcon",
+          "phosphor": "CaretDownIcon",
+          "remixicon": "RiArrowDownSLine"
+        }
+      }
+    },
+    "ui/navigation-menu/navigation-menu.ts": {
+      "from": "ui/navigation-menu.tsx",
+      "icons": {
+        "LucideChevronDown": {
+          "lucide": "ChevronDownIcon",
+          "tabler": "IconChevronDown",
+          "hugeicons": "ArrowDown01Icon",
+          "phosphor": "CaretDownIcon",
+          "remixicon": "RiArrowDownSLine"
+        }
+      }
+    },
+    "ui/pagination/pagination.ts": {
+      "from": "ui/pagination.tsx",
+      "icons": {
+        "LucideChevronLeft": {
+          "lucide": "ChevronLeftIcon",
+          "tabler": "IconChevronLeft",
+          "hugeicons": "ArrowLeft01Icon",
+          "phosphor": "CaretLeftIcon",
+          "remixicon": "RiArrowLeftSLine"
+        },
+        "LucideChevronRight": {
+          "lucide": "ChevronRightIcon",
+          "tabler": "IconChevronRight",
+          "hugeicons": "ArrowRight01Icon",
+          "phosphor": "CaretRightIcon",
+          "remixicon": "RiArrowRightSLine"
+        },
+        "LucideEllipsis": {
+          "lucide": "MoreHorizontalIcon",
+          "tabler": "IconDots",
+          "hugeicons": "MoreHorizontalCircle01Icon",
+          "phosphor": "DotsThreeIcon",
+          "remixicon": "RiMoreLine"
+        }
+      }
+    },
+    "ui/questionnaire/questionnaire.ts": {
+      "from": "ui/questionnaire.tsx",
+      "icons": {
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        }
+      }
+    },
+    "ui/select/select.ts": {
+      "from": "ui/select.tsx",
+      "icons": {
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        },
+        "LucideChevronDown": {
+          "lucide": "ChevronDownIcon",
+          "tabler": "IconSelector",
+          "hugeicons": "UnfoldMoreIcon",
+          "phosphor": "CaretDownIcon",
+          "remixicon": "RiArrowDownSLine"
+        }
+      }
+    },
+    "ui/sheet/sheet.ts": {
+      "from": "ui/sheet.tsx",
+      "icons": {
+        "LucideX": {
+          "lucide": "XIcon",
+          "tabler": "IconX",
+          "hugeicons": "Cancel01Icon",
+          "phosphor": "XIcon",
+          "remixicon": "RiCloseLine"
+        }
+      }
+    },
+    "ui/sidebar/sidebar.ts": {
+      "from": "ui/sidebar.tsx",
+      "icons": {
+        "LucidePanelLeft": {
+          "lucide": "PanelLeftIcon",
+          "tabler": "IconLayoutSidebar",
+          "hugeicons": "SidebarLeftIcon",
+          "phosphor": "SidebarIcon",
+          "remixicon": "RiSideBarLine"
+        }
+      }
+    },
+    "ui/spinner/spinner.ts": {
+      "from": "ui/spinner.tsx",
+      "icons": {
+        "LucideLoaderCircle": {
+          "lucide": "Loader2Icon",
+          "tabler": "IconLoader",
+          "hugeicons": "Loading03Icon",
+          "phosphor": "SpinnerIcon",
+          "remixicon": "RiLoaderLine"
+        }
+      }
+    },
+    "ui/toast/toast.ts": {
+      "from": "ui/toast.tsx",
+      "icons": {
+        "LucideCircleCheck": {
+          "lucide": "CircleCheckIcon",
+          "tabler": "IconCircleCheck",
+          "hugeicons": "CheckmarkCircle02Icon",
+          "phosphor": "CheckCircleIcon",
+          "remixicon": "RiCheckboxCircleLine"
+        },
+        "LucideInfo": {
+          "lucide": "InfoIcon",
+          "tabler": "IconInfoCircle",
+          "hugeicons": "InformationCircleIcon",
+          "phosphor": "InfoIcon",
+          "remixicon": "RiInformationLine"
+        },
+        "LucideLoaderCircle": {
+          "lucide": "Loader2Icon",
+          "tabler": "IconLoader",
+          "hugeicons": "Loading03Icon",
+          "phosphor": "SpinnerIcon",
+          "remixicon": "RiLoaderLine"
+        },
+        "LucideOctagonX": {
+          "lucide": "OctagonXIcon",
+          "tabler": "IconAlertOctagon",
+          "hugeicons": "MultiplicationSignCircleIcon",
+          "phosphor": "XCircleIcon",
+          "remixicon": "RiCloseCircleLine"
+        },
+        "LucideTriangleExclamationPoint": {
+          "lucide": "TriangleAlertIcon",
+          "tabler": "IconAlertTriangle",
+          "hugeicons": "Alert02Icon",
+          "phosphor": "WarningIcon",
+          "remixicon": "RiErrorWarningLine"
+        },
+        "LucideX": {
+          "lucide": "XIcon",
+          "tabler": "IconX",
+          "hugeicons": "Cancel01Icon",
+          "phosphor": "XIcon",
+          "remixicon": "RiCloseLine"
+        }
+      }
+    },
+    "ui/trace/trace.ts": {
+      "from": "ui/trace.tsx",
+      "icons": {
+        "LucideChevronRight": {
+          "lucide": "ChevronRightIcon",
+          "tabler": "IconChevronRight",
+          "hugeicons": "ArrowRight01Icon",
+          "phosphor": "CaretRightIcon",
+          "remixicon": "RiArrowRightSLine"
+        }
+      }
+    },
+    "blocks/preview-02/cards/account-access.ts": {
+      "from": "blocks/preview-02/cards/account-access.tsx",
+      "icons": {
+        "LucideArrowRight": {
+          "lucide": "ArrowRightIcon",
+          "tabler": "IconArrowRight",
+          "hugeicons": "ArrowRight01Icon",
+          "phosphor": "ArrowRightIcon",
+          "remixicon": "RiArrowRightLine"
+        },
+        "LucideCircleExclamationPoint": {
+          "lucide": "AlertCircleIcon",
+          "tabler": "IconAlertCircle",
+          "hugeicons": "AlertCircleIcon",
+          "phosphor": "WarningCircleIcon",
+          "remixicon": "RiErrorWarningLine"
+        },
+        "LucideLockKeyhole": {
+          "lucide": "LockKeyholeIcon",
+          "tabler": "IconLock",
+          "hugeicons": "SquareLock02Icon",
+          "phosphor": "LockKeyIcon",
+          "remixicon": "RiLockLine"
+        }
+      }
+    },
+    "blocks/preview-02/cards/catalog-toolbar.ts": {
+      "from": "blocks/preview-02/cards/catalog-toolbar.tsx",
+      "icons": {
+        "LucidePlus": {
+          "lucide": "PlusIcon",
+          "tabler": "IconPlus",
+          "hugeicons": "Add01Icon",
+          "phosphor": "PlusIcon",
+          "remixicon": "RiAddLine"
+        },
+        "LucideSearch": {
+          "lucide": "SearchIcon",
+          "tabler": "IconSearch",
+          "hugeicons": "Search01Icon",
+          "phosphor": "MagnifyingGlassIcon",
+          "remixicon": "RiSearchLine"
+        }
+      }
+    },
+    "blocks/preview-02/cards/cover-art.ts": {
+      "from": "blocks/preview-02/cards/cover-art.tsx",
+      "icons": {
+        "LucideImage": {
+          "lucide": "ImageIcon",
+          "tabler": "IconPhoto",
+          "hugeicons": "Image01Icon",
+          "phosphor": "ImageIcon",
+          "remixicon": "RiImageLine"
+        }
+      }
+    },
+    "blocks/preview-02/cards/dividend-income.ts": {
+      "from": "blocks/preview-02/cards/dividend-income.tsx",
+      "icons": {
+        "LucideX": {
+          "lucide": "XIcon",
+          "tabler": "IconX",
+          "hugeicons": "Cancel01Icon",
+          "phosphor": "XIcon",
+          "remixicon": "RiCloseLine"
+        }
+      }
+    },
+    "blocks/preview-02/cards/empty-connect-bank.ts": {
+      "from": "blocks/preview-02/cards/empty-connect-bank.tsx",
+      "icons": {
+        "LucideCreditCard": {
+          "lucide": "CreditCardIcon",
+          "tabler": "IconCreditCard",
+          "hugeicons": "CreditCardIcon",
+          "phosphor": "CreditCardIcon",
+          "remixicon": "RiBankCardLine"
+        }
+      }
+    },
+    "blocks/preview-02/cards/empty-distribute-track.ts": {
+      "from": "blocks/preview-02/cards/empty-distribute-track.tsx",
+      "icons": {
+        "LucidePlus": {
+          "lucide": "PlusIcon",
+          "tabler": "IconPlus",
+          "hugeicons": "Add01Icon",
+          "phosphor": "PlusIcon",
+          "remixicon": "RiAddLine"
+        }
+      }
+    },
+    "blocks/preview-02/cards/empty-explore-catalog.ts": {
+      "from": "blocks/preview-02/cards/empty-explore-catalog.tsx",
+      "icons": {
+        "LucideAudioLines": {
+          "lucide": "AudioLinesIcon",
+          "tabler": "IconPlayerRecordFilled",
+          "hugeicons": "AudioWave01Icon",
+          "phosphor": "RecordIcon",
+          "remixicon": "RiRecordCircleLine"
+        }
+      }
+    },
+    "blocks/preview-02/cards/front-door.ts": {
+      "from": "blocks/preview-02/cards/front-door.tsx",
+      "icons": {
+        "LucideLock": {
+          "lucide": "LockIcon",
+          "tabler": "IconLock",
+          "hugeicons": "SquareLock02Icon",
+          "phosphor": "LockKeyIcon",
+          "remixicon": "RiLockLine"
+        }
+      }
+    },
+    "blocks/preview-02/cards/kitchen-island.ts": {
+      "from": "blocks/preview-02/cards/kitchen-island.tsx",
+      "icons": {
+        "LucideSun": {
+          "lucide": "SunIcon",
+          "tabler": "IconSun",
+          "hugeicons": "Sun03Icon",
+          "phosphor": "SunIcon",
+          "remixicon": "RiSunLine"
+        },
+        "LucideThermometer": {
+          "lucide": "ThermometerIcon",
+          "tabler": "IconThermometer",
+          "hugeicons": "ThermometerWarmIcon",
+          "phosphor": "ThermometerIcon",
+          "remixicon": "RiThermometerLine"
+        },
+        "LucideTimer": {
+          "lucide": "TimerIcon",
+          "tabler": "IconClock",
+          "hugeicons": "Clock03Icon",
+          "phosphor": "TimerIcon",
+          "remixicon": "RiTimerLine"
+        },
+        "LucideVolume2": {
+          "lucide": "Volume2Icon",
+          "tabler": "IconVolume",
+          "hugeicons": "VolumeHighIcon",
+          "phosphor": "SpeakerHighIcon",
+          "remixicon": "RiVolumeUpLine"
+        }
+      }
+    },
+    "blocks/preview-02/cards/payments.ts": {
+      "from": "blocks/preview-02/cards/payments.tsx",
+      "icons": {
+        "LucideCalendar": {
+          "lucide": "CalendarIcon",
+          "tabler": "IconCalendar",
+          "hugeicons": "Calendar03Icon",
+          "phosphor": "CalendarIcon",
+          "remixicon": "RiCalendarLine"
+        },
+        "LucideChevronRight": {
+          "lucide": "ChevronRightIcon",
+          "tabler": "IconChevronRight",
+          "hugeicons": "ArrowRight01Icon",
+          "phosphor": "CaretRightIcon",
+          "remixicon": "RiArrowRightSLine"
+        },
+        "LucideEllipsis": {
+          "lucide": "MoreHorizontalIcon",
+          "tabler": "IconDots",
+          "hugeicons": "MoreHorizontalCircle01Icon",
+          "phosphor": "DotsThreeIcon",
+          "remixicon": "RiMoreLine"
+        },
+        "LucideGauge": {
+          "lucide": "GaugeIcon",
+          "tabler": "IconGauge",
+          "hugeicons": "Settings01Icon",
+          "phosphor": "GaugeIcon",
+          "remixicon": "RiDashboardLine"
+        },
+        "LucideRefreshCw": {
+          "lucide": "RefreshCwIcon",
+          "tabler": "IconRefresh",
+          "hugeicons": "RepeatIcon",
+          "phosphor": "ArrowsClockwiseIcon",
+          "remixicon": "RiRefreshLine"
+        },
+        "LucideRepeat": {
+          "lucide": "RepeatIcon",
+          "tabler": "IconRepeat",
+          "hugeicons": "RepeatIcon",
+          "phosphor": "RepeatIcon",
+          "remixicon": "RiRepeatLine"
+        }
+      }
+    },
+    "blocks/preview-02/cards/payout-threshold.ts": {
+      "from": "blocks/preview-02/cards/payout-threshold.tsx",
+      "icons": {
+        "LucideX": {
+          "lucide": "XIcon",
+          "tabler": "IconX",
+          "hugeicons": "Cancel01Icon",
+          "phosphor": "XIcon",
+          "remixicon": "RiCloseLine"
+        }
+      }
+    },
+    "blocks/preview-02/cards/preferences.ts": {
+      "from": "blocks/preview-02/cards/preferences.tsx",
+      "icons": {
+        "LucideX": {
+          "lucide": "XIcon",
+          "tabler": "IconX",
+          "hugeicons": "Cancel01Icon",
+          "phosphor": "XIcon",
+          "remixicon": "RiCloseLine"
+        }
+      }
+    },
+    "blocks/preview-02/cards/receiving-method.ts": {
+      "from": "blocks/preview-02/cards/receiving-method.tsx",
+      "icons": {
+        "LucideX": {
+          "lucide": "XIcon",
+          "tabler": "IconX",
+          "hugeicons": "Cancel01Icon",
+          "phosphor": "XIcon",
+          "remixicon": "RiCloseLine"
+        }
+      }
+    },
+    "blocks/preview-02/cards/recent-transactions.ts": {
+      "from": "blocks/preview-02/cards/recent-transactions.tsx",
+      "icons": {
+        "LucideCar": {
+          "lucide": "CarIcon",
+          "tabler": "IconCar",
+          "hugeicons": "Car01Icon",
+          "phosphor": "CarIcon",
+          "remixicon": "RiCarLine"
+        },
+        "LucideCoffee": {
+          "lucide": "CoffeeIcon",
+          "tabler": "IconCoffee",
+          "hugeicons": "CoffeeIcon",
+          "phosphor": "CoffeeIcon",
+          "remixicon": "RiCupLine"
+        },
+        "LucideEllipsis": {
+          "lucide": "MoreHorizontalIcon",
+          "tabler": "IconDotsVertical",
+          "hugeicons": "MoreVerticalCircle01Icon",
+          "phosphor": "DotsThreeIcon",
+          "remixicon": "RiMore2Line"
+        },
+        "LucideShoppingCart": {
+          "lucide": "ShoppingCartIcon",
+          "tabler": "IconShoppingCart",
+          "hugeicons": "ShoppingCart01Icon",
+          "phosphor": "ShoppingCartIcon",
+          "remixicon": "RiShoppingCartLine"
+        },
+        "LucideTv": {
+          "lucide": "TvIcon",
+          "tabler": "IconDeviceTv",
+          "hugeicons": "Tv01Icon",
+          "phosphor": "TelevisionIcon",
+          "remixicon": "RiTvLine"
+        },
+        "LucideWallet": {
+          "lucide": "WalletIcon",
+          "tabler": "IconWallet",
+          "hugeicons": "Wallet01Icon",
+          "phosphor": "WalletIcon",
+          "remixicon": "RiWalletLine"
+        }
+      }
+    },
+    "blocks/preview-02/cards/release-catalog.ts": {
+      "from": "blocks/preview-02/cards/release-catalog.tsx",
+      "icons": {
+        "LucideSearch": {
+          "lucide": "SearchIcon",
+          "tabler": "IconSearch",
+          "hugeicons": "Search01Icon",
+          "phosphor": "MagnifyingGlassIcon",
+          "remixicon": "RiSearchLine"
+        }
+      }
+    },
+    "blocks/preview-02/cards/sidebar-nav.ts": {
+      "from": "blocks/preview-02/cards/sidebar-nav.tsx",
+      "icons": {
+        "LucideActivity": {
+          "lucide": "ActivityIcon",
+          "tabler": "IconActivity",
+          "hugeicons": "ActivityIcon",
+          "phosphor": "ActivityIcon",
+          "remixicon": "RiPulseLine"
+        },
+        "LucideArrowLeftRight": {
+          "lucide": "ArrowLeftRightIcon",
+          "tabler": "IconArrowsLeftRight",
+          "hugeicons": "ArrowDataTransferHorizontalIcon",
+          "phosphor": "ArrowsLeftRightIcon",
+          "remixicon": "RiArrowLeftRightLine"
+        },
+        "LucideBell": {
+          "lucide": "BellIcon",
+          "tabler": "IconBell",
+          "hugeicons": "Notification03Icon",
+          "phosphor": "BellIcon",
+          "remixicon": "RiBellLine"
+        },
+        "LucideBookOpen": {
+          "lucide": "BookOpenIcon",
+          "tabler": "IconBook",
+          "hugeicons": "BookOpen02Icon",
+          "phosphor": "BookOpenIcon",
+          "remixicon": "RiBookOpenLine"
+        },
+        "LucideBuildingComplex": {
+          "lucide": "Building2Icon",
+          "tabler": "IconBuildingBank",
+          "hugeicons": "BankIcon",
+          "phosphor": "BankIcon",
+          "remixicon": "RiBankLine"
+        },
+        "LucideChartPie": {
+          "lucide": "PieChartIcon",
+          "tabler": "IconChartPie",
+          "hugeicons": "PieChartIcon",
+          "phosphor": "ChartPieIcon",
+          "remixicon": "RiPieChartLine"
+        },
+        "LucideCircleQuestionMark": {
+          "lucide": "CircleHelpIcon",
+          "tabler": "IconHelp",
+          "hugeicons": "HelpCircleIcon",
+          "phosphor": "QuestionIcon",
+          "remixicon": "RiQuestionLine"
+        },
+        "LucideCreditCard": {
+          "lucide": "CreditCardIcon",
+          "tabler": "IconCreditCard",
+          "hugeicons": "CreditCardIcon",
+          "phosphor": "CreditCardIcon",
+          "remixicon": "RiBankCardLine"
+        },
+        "LucideFileChartColumnIncreasing": {
+          "lucide": "FileBarChartIcon",
+          "tabler": "IconReportAnalytics",
+          "hugeicons": "ChartBarLineIcon",
+          "phosphor": "ChartBarIcon",
+          "remixicon": "RiBarChartLine"
+        },
+        "LucideFileText": {
+          "lucide": "FileTextIcon",
+          "tabler": "IconFileText",
+          "hugeicons": "File02Icon",
+          "phosphor": "FileTextIcon",
+          "remixicon": "RiFileTextLine"
+        },
+        "LucideLayoutDashboard": {
+          "lucide": "LayoutDashboardIcon",
+          "tabler": "IconLayoutDashboard",
+          "hugeicons": "DashboardSquare01Icon",
+          "phosphor": "SquaresFourIcon",
+          "remixicon": "RiDashboardLine"
+        },
+        "LucideMessageSquare": {
+          "lucide": "MessageSquareIcon",
+          "tabler": "IconMessage",
+          "hugeicons": "Message01Icon",
+          "phosphor": "ChatIcon",
+          "remixicon": "RiChat1Line"
+        },
+        "LucidePaintbrush": {
+          "lucide": "PaintbrushIcon",
+          "tabler": "IconPalette",
+          "hugeicons": "PaintBoardIcon",
+          "phosphor": "PaletteIcon",
+          "remixicon": "RiPaletteLine"
+        },
+        "LucideShield": {
+          "lucide": "ShieldIcon",
+          "tabler": "IconShield",
+          "hugeicons": "ShieldIcon",
+          "phosphor": "ShieldIcon",
+          "remixicon": "RiShieldLine"
+        },
+        "LucideTarget": {
+          "lucide": "TargetIcon",
+          "tabler": "IconTarget",
+          "hugeicons": "Target02Icon",
+          "phosphor": "TargetIcon",
+          "remixicon": "RiFocus3Line"
+        },
+        "LucideTrendingUp": {
+          "lucide": "TrendingUpIcon",
+          "tabler": "IconTrendingUp",
+          "hugeicons": "AnalyticsUpIcon",
+          "phosphor": "TrendUpIcon",
+          "remixicon": "RiLineChartLine"
+        },
+        "LucideUser": {
+          "lucide": "UserIcon",
+          "tabler": "IconUser",
+          "hugeicons": "UserIcon",
+          "phosphor": "UserIcon",
+          "remixicon": "RiUserLine"
+        },
+        "LucideWallet": {
+          "lucide": "WalletIcon",
+          "tabler": "IconWallet",
+          "hugeicons": "Wallet01Icon",
+          "phosphor": "WalletIcon",
+          "remixicon": "RiWalletLine"
+        }
+      }
+    },
+    "blocks/preview-02/cards/social-links.ts": {
+      "from": "blocks/preview-02/cards/social-links.tsx",
+      "icons": {
+        "LucideCamera": {
+          "lucide": "CameraIcon",
+          "tabler": "IconCamera",
+          "hugeicons": "Camera01Icon",
+          "phosphor": "CameraIcon",
+          "remixicon": "RiCameraLine"
+        },
+        "LucideCirclePlus": {
+          "lucide": "CirclePlusIcon",
+          "tabler": "IconCirclePlus",
+          "hugeicons": "PlusSignCircleIcon",
+          "phosphor": "PlusCircleIcon",
+          "remixicon": "RiAddCircleLine"
+        },
+        "LucideCloud": {
+          "lucide": "CloudIcon",
+          "tabler": "IconCloud",
+          "hugeicons": "CloudUploadIcon",
+          "phosphor": "CloudIcon",
+          "remixicon": "RiCloudLine"
+        },
+        "LucideGlobe": {
+          "lucide": "GlobeIcon",
+          "tabler": "IconWorld",
+          "hugeicons": "Globe02Icon",
+          "phosphor": "GlobeIcon",
+          "remixicon": "RiGlobalLine"
+        }
+      }
+    },
+    "blocks/preview-02/cards/transfer-funds.ts": {
+      "from": "blocks/preview-02/cards/transfer-funds.tsx",
+      "icons": {
+        "LucideX": {
+          "lucide": "XIcon",
+          "tabler": "IconX",
+          "hugeicons": "Cancel01Icon",
+          "phosphor": "XIcon",
+          "remixicon": "RiCloseLine"
+        }
+      }
+    },
+    "blocks/preview/cards/activate-agent-dialog.ts": {
+      "from": "blocks/preview/cards/activate-agent-dialog.tsx",
+      "icons": {
+        "LucideCircleCheck": {
+          "lucide": "CheckCircle2Icon",
+          "tabler": "IconCircleCheckFilled",
+          "hugeicons": "CheckmarkCircle02Icon",
+          "phosphor": "CheckCircleIcon",
+          "remixicon": "RiCheckboxCircleLine"
+        }
+      }
+    },
+    "blocks/preview/cards/assign-issue.ts": {
+      "from": "blocks/preview/cards/assign-issue.tsx",
+      "icons": {
+        "LucidePlus": {
+          "lucide": "PlusIcon",
+          "tabler": "IconPlus",
+          "hugeicons": "PlusSignIcon",
+          "phosphor": "PlusIcon",
+          "remixicon": "RiAddLine"
+        }
+      }
+    },
+    "blocks/preview/cards/codespaces-card.ts": {
+      "from": "blocks/preview/cards/codespaces-card.tsx",
+      "icons": {
+        "LucideContainer": {
+          "lucide": "ContainerIcon",
+          "tabler": "IconBox",
+          "hugeicons": "CubeIcon",
+          "phosphor": "CubeIcon",
+          "remixicon": "RiBox1Line"
+        },
+        "LucideCopy": {
+          "lucide": "CopyIcon",
+          "tabler": "IconCopy",
+          "hugeicons": "Copy01Icon",
+          "phosphor": "CopyIcon",
+          "remixicon": "RiFileCopyLine"
+        },
+        "LucideDownload": {
+          "lucide": "DownloadIcon",
+          "tabler": "IconDownload",
+          "hugeicons": "DownloadIcon",
+          "phosphor": "DownloadIcon",
+          "remixicon": "RiDownloadLine"
+        },
+        "LucideEllipsis": {
+          "lucide": "MoreHorizontalIcon",
+          "tabler": "IconDots",
+          "hugeicons": "MoreHorizontalCircle01Icon",
+          "phosphor": "DotsThreeOutlineIcon",
+          "remixicon": "RiMoreLine"
+        },
+        "LucideInfo": {
+          "lucide": "InfoIcon",
+          "tabler": "IconInfoCircle",
+          "hugeicons": "AlertCircleIcon",
+          "phosphor": "InfoIcon",
+          "remixicon": "RiInformationLine"
+        },
+        "LucideMonitor": {
+          "lucide": "MonitorIcon",
+          "tabler": "IconDeviceDesktop",
+          "hugeicons": "ComputerIcon",
+          "phosphor": "MonitorIcon",
+          "remixicon": "RiComputerLine"
+        },
+        "LucidePlus": {
+          "lucide": "PlusIcon",
+          "tabler": "IconPlus",
+          "hugeicons": "PlusSignIcon",
+          "phosphor": "PlusIcon",
+          "remixicon": "RiAddLine"
+        },
+        "LucideServer": {
+          "lucide": "ServerIcon",
+          "tabler": "IconServer",
+          "hugeicons": "ServerStackIcon",
+          "phosphor": "HardDrivesIcon",
+          "remixicon": "RiHardDriveLine"
+        },
+        "LucideShare": {
+          "lucide": "ShareIcon",
+          "tabler": "IconShare2",
+          "hugeicons": "Share03Icon",
+          "phosphor": "ShareIcon",
+          "remixicon": "RiShareLine"
+        },
+        "LucideTerminal": {
+          "lucide": "TerminalIcon",
+          "tabler": "IconTerminal",
+          "hugeicons": "ComputerTerminal01Icon",
+          "phosphor": "TerminalIcon",
+          "remixicon": "RiTerminalBoxLine"
+        },
+        "LucideZap": {
+          "lucide": "ZapIcon",
+          "tabler": "IconBolt",
+          "hugeicons": "ZapIcon",
+          "phosphor": "LightningIcon",
+          "remixicon": "RiFlashlightLine"
+        }
+      }
+    },
+    "blocks/preview/cards/file-upload.ts": {
+      "from": "blocks/preview/cards/file-upload.tsx",
+      "icons": {
+        "LucideCloudUpload": {
+          "lucide": "UploadCloudIcon",
+          "tabler": "IconCloudUpload",
+          "hugeicons": "CloudUploadIcon",
+          "phosphor": "CloudArrowUpIcon",
+          "remixicon": "RiUploadCloudLine"
+        }
+      }
+    },
+    "blocks/preview/cards/icon-preview-grid.ts": {
+      "from": "blocks/preview/cards/icon-preview-grid.tsx",
+      "icons": {
+        "LucideArrowLeft": {
+          "lucide": "ArrowLeftIcon",
+          "tabler": "IconArrowLeft",
+          "hugeicons": "ArrowLeft02Icon",
+          "phosphor": "ArrowLeftIcon",
+          "remixicon": "RiArrowLeftLine"
+        },
+        "LucideArrowRight": {
+          "lucide": "ArrowRightIcon",
+          "tabler": "IconArrowRight",
+          "hugeicons": "ArrowRight02Icon",
+          "phosphor": "ArrowRightIcon",
+          "remixicon": "RiArrowRightLine"
+        },
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        },
+        "LucideChevronDown": {
+          "lucide": "ChevronDownIcon",
+          "tabler": "IconChevronDown",
+          "hugeicons": "ArrowDown01Icon",
+          "phosphor": "CaretDownIcon",
+          "remixicon": "RiArrowDownSLine"
+        },
+        "LucideChevronRight": {
+          "lucide": "ChevronRightIcon",
+          "tabler": "IconChevronRight",
+          "hugeicons": "ArrowRight01Icon",
+          "phosphor": "CaretRightIcon",
+          "remixicon": "RiArrowRightSLine"
+        },
+        "LucideCircleExclamationPoint": {
+          "lucide": "CircleAlertIcon",
+          "tabler": "IconExclamationCircle",
+          "hugeicons": "AlertCircleIcon",
+          "phosphor": "WarningCircleIcon",
+          "remixicon": "RiErrorWarningLine"
+        },
+        "LucideCopy": {
+          "lucide": "CopyIcon",
+          "tabler": "IconCopy",
+          "hugeicons": "Copy01Icon",
+          "phosphor": "CopyIcon",
+          "remixicon": "RiFileCopyLine"
+        },
+        "LucideEllipsis": {
+          "lucide": "MoreHorizontalIcon",
+          "tabler": "IconDots",
+          "hugeicons": "MoreHorizontalCircle01Icon",
+          "phosphor": "DotsThreeIcon",
+          "remixicon": "RiMoreLine"
+        },
+        "LucideLoaderCircle": {
+          "lucide": "Loader2Icon",
+          "tabler": "IconLoader",
+          "hugeicons": "Loading03Icon",
+          "phosphor": "SpinnerIcon",
+          "remixicon": "RiLoaderLine"
+        },
+        "LucideMinus": {
+          "lucide": "MinusIcon",
+          "tabler": "IconMinus",
+          "hugeicons": "MinusSignIcon",
+          "phosphor": "MinusIcon",
+          "remixicon": "RiSubtractLine"
+        },
+        "LucidePlus": {
+          "lucide": "PlusIcon",
+          "tabler": "IconPlus",
+          "hugeicons": "PlusSignIcon",
+          "phosphor": "PlusIcon",
+          "remixicon": "RiAddLine"
+        },
+        "LucideSearch": {
+          "lucide": "SearchIcon",
+          "tabler": "IconSearch",
+          "hugeicons": "Search01Icon",
+          "phosphor": "MagnifyingGlassIcon",
+          "remixicon": "RiSearchLine"
+        },
+        "LucideSettings": {
+          "lucide": "SettingsIcon",
+          "tabler": "IconSettings",
+          "hugeicons": "Settings01Icon",
+          "phosphor": "GearIcon",
+          "remixicon": "RiSettingsLine"
+        },
+        "LucideShare": {
+          "lucide": "ShareIcon",
+          "tabler": "IconShare",
+          "hugeicons": "Share03Icon",
+          "phosphor": "ShareIcon",
+          "remixicon": "RiShareLine"
+        },
+        "LucideShoppingBag": {
+          "lucide": "ShoppingBagIcon",
+          "tabler": "IconShoppingBag",
+          "hugeicons": "ShoppingBag01Icon",
+          "phosphor": "BagIcon",
+          "remixicon": "RiShoppingBagLine"
+        },
+        "LucideTrash": {
+          "lucide": "TrashIcon",
+          "tabler": "IconTrash",
+          "hugeicons": "Delete02Icon",
+          "phosphor": "TrashIcon",
+          "remixicon": "RiDeleteBinLine"
+        }
+      }
+    },
+    "blocks/preview/cards/invite-team.ts": {
+      "from": "blocks/preview/cards/invite-team.tsx",
+      "icons": {
+        "LucideCopy": {
+          "lucide": "CopyIcon",
+          "tabler": "IconCopy",
+          "hugeicons": "Copy01Icon",
+          "phosphor": "CopyIcon",
+          "remixicon": "RiFileCopyLine"
+        },
+        "LucidePlus": {
+          "lucide": "PlusIcon",
+          "tabler": "IconPlus",
+          "hugeicons": "PlusSignIcon",
+          "phosphor": "PlusIcon",
+          "remixicon": "RiAddLine"
+        }
+      }
+    },
+    "blocks/preview/cards/not-found.ts": {
+      "from": "blocks/preview/cards/not-found.tsx",
+      "icons": {
+        "LucideSearch": {
+          "lucide": "SearchIcon",
+          "tabler": "IconSearch",
+          "hugeicons": "Search01Icon",
+          "phosphor": "MagnifyingGlassIcon",
+          "remixicon": "RiSearchLine"
+        }
+      }
+    },
+    "blocks/preview/cards/observability-card.ts": {
+      "from": "blocks/preview/cards/observability-card.tsx",
+      "icons": {
+        "LucidePlus": {
+          "lucide": "PlusIcon",
+          "tabler": "IconPlus",
+          "hugeicons": "PlusSignIcon",
+          "phosphor": "PlusIcon",
+          "remixicon": "RiAddLine"
+        }
+      }
+    },
+    "blocks/preview/cards/ui-elements.ts": {
+      "from": "blocks/preview/cards/ui-elements.tsx",
+      "icons": {
+        "LucideChevronUp": {
+          "lucide": "ChevronUpIcon",
+          "tabler": "IconChevronUp",
+          "hugeicons": "ArrowUp01Icon",
+          "phosphor": "CaretUpIcon",
+          "remixicon": "RiArrowUpSLine"
+        },
+        "LucideSearch": {
+          "lucide": "SearchIcon",
+          "tabler": "IconSearch",
+          "hugeicons": "Search01Icon",
+          "phosphor": "MagnifyingGlassIcon",
+          "remixicon": "RiSearchLine"
+        }
+      }
+    },
+    "examples/button-example.ts": {
+      "from": "examples/button-example.tsx",
+      "icons": {
+        "LucideArrowRight": {
+          "lucide": "ArrowRightIcon",
+          "tabler": "IconArrowRight",
+          "hugeicons": "ArrowRight02Icon",
+          "phosphor": "ArrowRightIcon",
+          "remixicon": "RiArrowRightLine"
+        },
+        "LucideCircleArrowLeft": {
+          "lucide": "ArrowLeftCircleIcon",
+          "tabler": "IconCircleArrowLeft",
+          "hugeicons": "CircleArrowLeft02Icon",
+          "phosphor": "ArrowCircleLeftIcon",
+          "remixicon": "RiArrowLeftCircleLine"
+        }
+      }
+    },
+    "examples/dropdown-menu-example.ts": {
+      "from": "examples/dropdown-menu-example.tsx",
+      "icons": {
+        "LucideActivity": {
+          "lucide": "ActivityIcon",
+          "tabler": "IconActivity",
+          "hugeicons": "ActivityIcon",
+          "phosphor": "ActivityIcon",
+          "remixicon": "RiPulseLine"
+        },
+        "LucideArchive": {
+          "lucide": "ArchiveIcon",
+          "tabler": "IconArchive",
+          "hugeicons": "Archive02Icon",
+          "phosphor": "ArchiveIcon",
+          "remixicon": "RiArchiveLine"
+        },
+        "LucideArrowDown": {
+          "lucide": "ArrowDownIcon",
+          "tabler": "IconArrowDown",
+          "hugeicons": "ArrowDown01Icon",
+          "phosphor": "ArrowDownIcon",
+          "remixicon": "RiArrowDownLine"
+        },
+        "LucideArrowRight": {
+          "lucide": "ArrowRightIcon",
+          "tabler": "IconArrowRight",
+          "hugeicons": "ArrowRight01Icon",
+          "phosphor": "ArrowRightIcon",
+          "remixicon": "RiArrowRightLine"
+        },
+        "LucideArrowUp": {
+          "lucide": "ArrowUpIcon",
+          "tabler": "IconArrowUp",
+          "hugeicons": "ArrowUp01Icon",
+          "phosphor": "ArrowUpIcon",
+          "remixicon": "RiArrowUpLine"
+        },
+        "LucideBell": {
+          "lucide": "BellIcon",
+          "tabler": "IconBell",
+          "hugeicons": "NotificationIcon",
+          "phosphor": "BellIcon",
+          "remixicon": "RiNotificationLine"
+        },
+        "LucideBuildingComplex": {
+          "lucide": "Building2Icon",
+          "tabler": "IconBuildingBank",
+          "hugeicons": "BankIcon",
+          "phosphor": "BankIcon",
+          "remixicon": "RiBankLine"
+        },
+        "LucideCirclePlus": {
+          "lucide": "PlusCircleIcon",
+          "tabler": "IconCirclePlus",
+          "hugeicons": "AddCircleIcon",
+          "phosphor": "PlusCircleIcon",
+          "remixicon": "RiAddCircleLine"
+        },
+        "LucideCircleQuestionMark": {
+          "lucide": "HelpCircleIcon",
+          "tabler": "IconHelpCircle",
+          "hugeicons": "HelpCircleIcon",
+          "phosphor": "QuestionIcon",
+          "remixicon": "RiQuestionLine"
+        },
+        "LucideClipboardPaste": {
+          "lucide": "ClipboardPasteIcon",
+          "tabler": "IconClipboard",
+          "hugeicons": "ClipboardIcon",
+          "phosphor": "ClipboardIcon",
+          "remixicon": "RiClipboardLine"
+        },
+        "LucideCopy": {
+          "lucide": "CopyIcon",
+          "tabler": "IconCopy",
+          "hugeicons": "CopyIcon",
+          "phosphor": "CopyIcon",
+          "remixicon": "RiFileCopyLine"
+        },
+        "LucideCreditCard": {
+          "lucide": "CreditCardIcon",
+          "tabler": "IconCreditCard",
+          "hugeicons": "CreditCardIcon",
+          "phosphor": "CreditCardIcon",
+          "remixicon": "RiBankCardLine"
+        },
+        "LucideLogOut": {
+          "lucide": "LogOutIcon",
+          "tabler": "IconLogout",
+          "hugeicons": "LogoutIcon",
+          "phosphor": "SignOutIcon",
+          "remixicon": "RiLogoutBoxLine"
+        },
+        "LucideMail": {
+          "lucide": "MailIcon",
+          "tabler": "IconMail",
+          "hugeicons": "MailIcon",
+          "phosphor": "EnvelopeIcon",
+          "remixicon": "RiMailLine"
+        },
+        "LucideMessageSquare": {
+          "lucide": "MessageSquareIcon",
+          "tabler": "IconMessage",
+          "hugeicons": "MessageIcon",
+          "phosphor": "ChatCircleIcon",
+          "remixicon": "RiChat1Line"
+        },
+        "LucidePanelLeft": {
+          "lucide": "PanelLeftIcon",
+          "tabler": "IconLayoutSidebar",
+          "hugeicons": "LayoutLeftIcon",
+          "phosphor": "SidebarIcon",
+          "remixicon": "RiSideBarLine"
+        },
+        "LucidePanelsTopLeft": {
+          "lucide": "LayoutIcon",
+          "tabler": "IconLayout",
+          "hugeicons": "LayoutIcon",
+          "phosphor": "LayoutIcon",
+          "remixicon": "RiLayoutLine"
+        },
+        "LucidePencil": {
+          "lucide": "PencilIcon",
+          "tabler": "IconPencil",
+          "hugeicons": "EditIcon",
+          "phosphor": "PencilIcon",
+          "remixicon": "RiPencilLine"
+        },
+        "LucideScissors": {
+          "lucide": "ScissorsIcon",
+          "tabler": "IconCut",
+          "hugeicons": "ScissorIcon",
+          "phosphor": "ScissorsIcon",
+          "remixicon": "RiScissorsLine"
+        },
+        "LucideSettings": {
+          "lucide": "SettingsIcon",
+          "tabler": "IconSettings",
+          "hugeicons": "SettingsIcon",
+          "phosphor": "GearIcon",
+          "remixicon": "RiSettingsLine"
+        },
+        "LucideShare": {
+          "lucide": "ShareIcon",
+          "tabler": "IconShare",
+          "hugeicons": "ShareIcon",
+          "phosphor": "ShareIcon",
+          "remixicon": "RiShareLine"
+        },
+        "LucideTrash": {
+          "lucide": "TrashIcon",
+          "tabler": "IconTrash",
+          "hugeicons": "DeleteIcon",
+          "phosphor": "TrashIcon",
+          "remixicon": "RiDeleteBinLine"
+        },
+        "LucideUser": {
+          "lucide": "UserIcon",
+          "tabler": "IconUser",
+          "hugeicons": "UserIcon",
+          "phosphor": "UserIcon",
+          "remixicon": "RiUserLine"
+        },
+        "LucideUsers": {
+          "lucide": "UsersIcon",
+          "tabler": "IconUsers",
+          "hugeicons": "UserGroupIcon",
+          "phosphor": "UsersIcon",
+          "remixicon": "RiTeamLine"
+        },
+        "LucideWallet": {
+          "lucide": "WalletIcon",
+          "tabler": "IconWallet",
+          "hugeicons": "WalletIcon",
+          "phosphor": "WalletIcon",
+          "remixicon": "RiWalletLine"
+        }
+      }
+    },
+    "examples/select-example.ts": {
+      "from": "examples/select-example.tsx",
+      "icons": {
+        "LucideChartBar": {
+          "lucide": "ChartBarIcon",
+          "tabler": "IconChartBar",
+          "hugeicons": "Chart03Icon",
+          "phosphor": "ChartBarIcon",
+          "remixicon": "RiBarChartLine"
+        },
+        "LucideChartLine": {
+          "lucide": "ChartLineIcon",
+          "tabler": "IconChartLine",
+          "hugeicons": "Chart03Icon",
+          "phosphor": "ChartLineIcon",
+          "remixicon": "RiLineChartLine"
+        },
+        "LucideChartPie": {
+          "lucide": "ChartPieIcon",
+          "tabler": "IconChartPie",
+          "hugeicons": "Chart03Icon",
+          "phosphor": "ChartPieIcon",
+          "remixicon": "RiPieChartLine"
+        }
+      }
+    },
+    "examples/tabs-example.ts": {
+      "from": "examples/tabs-example.tsx",
+      "icons": {
+        "LucideAppWindow": {
+          "lucide": "AppWindowIcon",
+          "tabler": "IconAppWindow",
+          "hugeicons": "CursorInWindowIcon",
+          "phosphor": "AppWindowIcon",
+          "remixicon": "RiWindowLine"
+        },
+        "LucideCode": {
+          "lucide": "CodeIcon",
+          "tabler": "IconCode",
+          "hugeicons": "CodeIcon",
+          "phosphor": "CodeIcon",
+          "remixicon": "RiCodeLine"
+        },
+        "LucideEllipsis": {
+          "lucide": "MoreHorizontalIcon",
+          "tabler": "IconDots",
+          "hugeicons": "MoreHorizontalCircle01Icon",
+          "phosphor": "DotsThreeOutlineIcon",
+          "remixicon": "RiMoreLine"
+        },
+        "LucideHouse": {
+          "lucide": "HomeIcon",
+          "tabler": "IconHome",
+          "hugeicons": "HomeIcon",
+          "phosphor": "HouseIcon",
+          "remixicon": "RiHomeLine"
+        },
+        "LucideSearch": {
+          "lucide": "SearchIcon",
+          "tabler": "IconSearch",
+          "hugeicons": "SearchIcon",
+          "phosphor": "MagnifyingGlassIcon",
+          "remixicon": "RiSearchLine"
+        },
+        "LucideSettings": {
+          "lucide": "SettingsIcon",
+          "tabler": "IconSettings",
+          "hugeicons": "SettingsIcon",
+          "phosphor": "GearIcon",
+          "remixicon": "RiSettingsLine"
+        }
+      }
+    },
+    "examples/tooltip-example.ts": {
+      "from": "examples/tooltip-example.tsx",
+      "icons": {
+        "LucideInfo": {
+          "lucide": "InfoIcon",
+          "tabler": "IconInfoCircle",
+          "hugeicons": "AlertCircleIcon",
+          "phosphor": "InfoIcon",
+          "remixicon": "RiInformationLine"
+        }
+      }
+    }
+  },
+  "lucideOnly": {
+    "blocks/login-02/index.ts": "registry/new-york-v4/blocks/login-02",
+    "blocks/login-03/index.ts": "registry/new-york-v4/blocks/login-03",
+    "blocks/login-05/components/login-form.ts": "registry/new-york-v4/blocks/login-05",
+    "blocks/sidebar-01/components/search-form.ts": "registry/new-york-v4/blocks/sidebar-01",
+    "blocks/sidebar-01/components/version-switcher.ts": "registry/new-york-v4/blocks/sidebar-01",
+    "blocks/sidebar-02/components/search-form.ts": "registry/new-york-v4/blocks/sidebar-02",
+    "blocks/sidebar-02/components/version-switcher.ts": "registry/new-york-v4/blocks/sidebar-02",
+    "blocks/sidebar-02/index.ts": "registry/new-york-v4/blocks/sidebar-02",
+    "blocks/sidebar-03/index.ts": "registry/new-york-v4/blocks/sidebar-03",
+    "blocks/sidebar-04/index.ts": "registry/new-york-v4/blocks/sidebar-04",
+    "blocks/sidebar-05/components/search-form.ts": "registry/new-york-v4/blocks/sidebar-05",
+    "blocks/sidebar-05/index.ts": "registry/new-york-v4/blocks/sidebar-05",
+    "blocks/sidebar-06/components/nav-main.ts": "registry/new-york-v4/blocks/sidebar-06",
+    "blocks/sidebar-06/index.ts": "registry/new-york-v4/blocks/sidebar-06",
+    "blocks/sidebar-07/components/nav-main.ts": "registry/new-york-v4/blocks/sidebar-07",
+    "blocks/sidebar-07/components/nav-projects.ts": "registry/new-york-v4/blocks/sidebar-07",
+    "blocks/sidebar-07/components/nav-user.ts": "registry/new-york-v4/blocks/sidebar-07",
+    "blocks/sidebar-07/components/team-switcher.ts": "registry/new-york-v4/blocks/sidebar-07",
+    "blocks/sidebar-07/index.ts": "registry/new-york-v4/blocks/sidebar-07",
+    "blocks/sidebar-08/components/nav-main.ts": "registry/new-york-v4/blocks/sidebar-08",
+    "blocks/sidebar-08/components/nav-projects.ts": "registry/new-york-v4/blocks/sidebar-08",
+    "blocks/sidebar-08/components/nav-secondary.ts": "registry/new-york-v4/blocks/sidebar-08",
+    "blocks/sidebar-08/components/nav-user.ts": "registry/new-york-v4/blocks/sidebar-08",
+    "blocks/sidebar-08/index.ts": "registry/new-york-v4/blocks/sidebar-08",
+    "blocks/sidebar-09/components/app-sidebar.ts": "registry/new-york-v4/blocks/sidebar-09",
+    "blocks/sidebar-09/components/nav-user.ts": "registry/new-york-v4/blocks/sidebar-09",
+    "blocks/sidebar-10/components/app-sidebar.ts": "registry/new-york-v4/blocks/sidebar-10",
+    "blocks/sidebar-10/components/nav-actions.ts": "registry/new-york-v4/blocks/sidebar-10",
+    "blocks/sidebar-10/components/nav-favorites.ts": "registry/new-york-v4/blocks/sidebar-10",
+    "blocks/sidebar-10/components/nav-workspaces.ts": "registry/new-york-v4/blocks/sidebar-10",
+    "blocks/sidebar-10/components/team-switcher.ts": "registry/new-york-v4/blocks/sidebar-10",
+    "blocks/sidebar-11/components/app-sidebar.ts": "registry/new-york-v4/blocks/sidebar-11",
+    "blocks/sidebar-12/components/app-sidebar.ts": "registry/new-york-v4/blocks/sidebar-12",
+    "blocks/sidebar-12/components/calendars.ts": "registry/new-york-v4/blocks/sidebar-12",
+    "blocks/sidebar-12/components/nav-user.ts": "registry/new-york-v4/blocks/sidebar-12",
+    "blocks/sidebar-13/components/settings-dialog.ts": "registry/new-york-v4/blocks/sidebar-13",
+    "blocks/sidebar-15/components/calendars.ts": "registry/new-york-v4/blocks/sidebar-15",
+    "blocks/sidebar-15/components/nav-favorites.ts": "registry/new-york-v4/blocks/sidebar-15",
+    "blocks/sidebar-15/components/nav-user.ts": "registry/new-york-v4/blocks/sidebar-15",
+    "blocks/sidebar-15/components/nav-workspaces.ts": "registry/new-york-v4/blocks/sidebar-15",
+    "blocks/sidebar-15/components/sidebar-left.ts": "registry/new-york-v4/blocks/sidebar-15",
+    "blocks/sidebar-15/components/sidebar-right.ts": "registry/new-york-v4/blocks/sidebar-15",
+    "blocks/sidebar-15/components/team-switcher.ts": "registry/new-york-v4/blocks/sidebar-15",
+    "blocks/sidebar-16/components/app-sidebar.ts": "registry/new-york-v4/blocks/sidebar-16",
+    "blocks/sidebar-16/components/nav-user.ts": "registry/new-york-v4/blocks/sidebar-16",
+    "blocks/sidebar-16/components/site-header.ts": "registry/new-york-v4/blocks/sidebar-16",
+    "blocks/signup-02/index.ts": "registry/new-york-v4/blocks/signup-02",
+    "blocks/signup-03/index.ts": "registry/new-york-v4/blocks/signup-03",
+    "blocks/signup-05/components/signup-form.ts": "registry/new-york-v4/blocks/signup-05"
   }
 }

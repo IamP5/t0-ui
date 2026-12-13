@@ -4,6 +4,8 @@ import { decodePreset, encodePreset } from './code';
 import {
   CODE_ZERO_PRESET,
   DEFAULT_PRESET,
+  ICON_LIBRARIES,
+  ICON_LIBRARY_ORDER,
   MENU_COLORS,
   PRESET_AXES,
   STYLES,
@@ -46,9 +48,10 @@ describe('preset codes', () => {
       menuColor: 'inverted',
       menuAccent: 'bold',
       chartColor: 'rose',
+      iconLibrary: 'phosphor',
     };
     const code = encodePreset(preset);
-    expect(code).toBe('t48317322311D');
+    expect(code).toBe('t48317322311D3');
     expect(code.length).toBeLessThanOrEqual(1 + PRESET_AXES.length);
     expect(decodePreset(code)).toEqual({ ok: true, preset });
   });
@@ -71,16 +74,16 @@ describe('preset codes', () => {
       ok: true,
       preset: {
         baseColor: 'stone', accent: 'amber', radius: 'small', font: 'dm-sans', fontHeading: 'geist', shadow: 'none', tracking: 'tight', motion: 'subtle', style: 'rhea',
-        menuColor: 'default', menuAccent: 'subtle', chartColor: 'amber',
+        menuColor: 'default', menuAccent: 'subtle', chartColor: 'amber', iconLibrary: 'lucide',
       },
     });
   });
 
   it('keeps the values of every axis that had a code where they were, and has the axes added since after them', () => {
     expect(PRESET_AXES.map((axis) => axis.key)).toEqual([
-      'baseColor', 'accent', 'radius', 'font', 'fontHeading', 'shadow', 'tracking', 'motion', 'style', 'menuColor', 'menuAccent', 'chartColor',
+      'baseColor', 'accent', 'radius', 'font', 'fontHeading', 'shadow', 'tracking', 'motion', 'style', 'menuColor', 'menuAccent', 'chartColor', 'iconLibrary',
     ]);
-    expect(PRESET_AXES.map((axis) => axis.values[0])).toEqual(['neutral', 'base', 'default', 'geist', 'inherit', 'default', 'normal', 'default', 'rhea', 'default', 'subtle', 'base']);
+    expect(PRESET_AXES.map((axis) => axis.values[0])).toEqual(['neutral', 'base', 'default', 'geist', 'inherit', 'default', 'normal', 'default', 'rhea', 'default', 'subtle', 'base', 'lucide']);
   });
 
   it('reads a `t` code with no chart color digit as the charts of its accent, and writes the digit for any other chart color', () => {
@@ -211,10 +214,12 @@ describe('preset codes', () => {
     const withoutExtras = (preset: ThemePreset) =>
       preset.shadow === DEFAULT_PRESET.shadow && preset.tracking === DEFAULT_PRESET.tracking && preset.motion === DEFAULT_PRESET.motion;
 
-    // PRESETS of registry/config.ts that t0 holds in full: Lucide icons, a font t0 lists.
+    // PRESETS of registry/config.ts that t0 holds in full: its icon library, a font t0 lists.
     it.each([
       ['vega', 'bIkeymG'],
       ['nova', 'b2fA'],
+      ['maia', 'bbVKFP6'],
+      ['mira', 'b1D0eCA4'],
       ['luma', 'b1VlIttI'],
       ['rhea', 'b27GcrRo'],
     ] as const)("writes shadcn's code for shadcn's preset of %s", (style, code) => {
@@ -222,12 +227,10 @@ describe('preset codes', () => {
       expect(decodePreset(code)).toEqual({ ok: true, preset: STYLE_PRESETS[style] });
     });
 
-    // The rest of PRESETS: maia and mira draw Hugeicons, lyra Phosphor, and sera is set in Noto
-    // Sans. shadcn writes the radius `default` for lyra and sera and draws none.
+    // The rest of PRESETS: sera is set in Noto Sans, and shadcn writes the radius `default` for
+    // lyra and sera and draws none.
     it.each([
-      ['maia', 'bbVKFP6'],
       ['lyra', 'buFznsW'],
-      ['mira', 'b1D0eCA4'],
       ['sera', 'b4xFeBLg4O'],
     ] as const)("reads shadcn's preset of %s as t0's preset of it, which has another code", (style, code) => {
       const decoded = decodePreset(code);
@@ -235,13 +238,14 @@ describe('preset codes', () => {
       expect(encodePreset(STYLE_PRESETS[style])).not.toBe(code);
     });
 
-    // shadcn's code of the same preset with Lucide icons. The menu is the default and the charts are in the base color.
+    // shadcn's code of the same preset. The menu is the default and the charts are in the base color.
     it.each([
       ['b27I2r68', { ...DEFAULT_PRESET, accent: 'blue' }],
       ['b4wbiC4vNg', { ...DEFAULT_PRESET, style: 'maia', baseColor: 'olive', accent: 'lime', radius: 'large', font: 'ibm-plex-sans', fontHeading: 'playfair-display' }],
       ['b3LKKjVudM', { ...DEFAULT_PRESET, style: 'lyra', baseColor: 'taupe', accent: 'yellow', radius: 'none', font: 'jetbrains-mono', fontHeading: 'jetbrains-mono' }],
       ['b4xFeBLfou', STYLE_PRESETS.sera],
-      ['buFyykS', STYLE_PRESETS.lyra],
+      ['buFyykS', { ...STYLE_PRESETS.lyra, iconLibrary: 'lucide' }],
+      ['buFzntY', STYLE_PRESETS.lyra],
     ] as const)("writes %s, shadcn's code of the preset", (code, preset) => {
       expect(encodePreset(preset)).toBe(code);
       expect(decodePreset(code)).toEqual({ ok: true, preset });
@@ -251,7 +255,7 @@ describe('preset codes', () => {
       // menuColor inverted-translucent, menuAccent bold, radius medium, font roboto, iconLibrary tabler,
       // theme gray, baseColor gray, style maia, chartColor blue, fontHeading merriweather. The menu
       // and the chart color are read as they are: `settlePreset` gives the translucent menu its accent.
-      const menu = { menuColor: 'inverted-translucent', menuAccent: 'bold', chartColor: 'blue' } as const;
+      const menu = { menuColor: 'inverted-translucent', menuAccent: 'bold', chartColor: 'blue', iconLibrary: 'tabler' } as const;
       expect(decodePreset('b4XJk706FX')).toEqual({ ok: true, preset: { ...DEFAULT_PRESET, style: 'maia', ...menu } });
       expect(settlePreset({ ...DEFAULT_PRESET, style: 'maia', ...menu }).menuAccent).toBe('subtle');
       // The same with theme stone on baseColor zinc, radius small, font lora and fontHeading geist.
@@ -297,6 +301,46 @@ describe('preset codes', () => {
       if (!decoded.ok || !PRESET_AXES.every((axis) => decoded.preset[axis.key] === preset[axis.key])) expect(decoded).toEqual({ ok: true, preset });
     }
     expect(count).toBeGreaterThan(10_000);
+  });
+
+  // Every code below is what shadcn's own `encodePreset` of shadcn/preset, 4.24.1, writes. A script
+  // compared it with `encodePreset` here on 161,280 presets, each icon library under every style,
+  // base color, theme, radius, menu color and menu accent, and both decoders read every code alike.
+  describe('the icon library', () => {
+    it("has shadcn's five libraries in the order of its code, and Lucide first", () => {
+      expect(ICON_LIBRARIES).toEqual(['lucide', 'hugeicons', 'tabler', 'phosphor', 'remixicon']);
+      expect([...ICON_LIBRARY_ORDER].sort()).toEqual([...ICON_LIBRARIES].sort());
+      expect(DEFAULT_PRESET.iconLibrary).toBe('lucide');
+    });
+
+    it.each([
+      ['b27GcrRo', 'lucide'],
+      ['b27Gd8Uq', 'hugeicons'],
+      ['b27GdPXs', 'tabler'],
+      ['b27Gdgau', 'phosphor'],
+      ['b27Gdxdw', 'remixicon'],
+    ] as const)("writes %s, shadcn's code of the default drawn in %s, and reads it back", (code, iconLibrary) => {
+      const preset = { ...DEFAULT_PRESET, iconLibrary };
+      expect(encodePreset(preset)).toBe(code);
+      expect(decodePreset(code)).toEqual({ ok: true, preset });
+    });
+
+    it("gives each style the library of shadcn's preset of it: Hugeicons for maia and mira, Phosphor for lyra", () => {
+      expect(Object.fromEntries(STYLES.map((style) => [style, STYLE_PRESETS[style].iconLibrary]))).toEqual({
+        rhea: 'lucide', vega: 'lucide', nova: 'lucide', maia: 'hugeicons', lyra: 'phosphor', mira: 'hugeicons', luma: 'lucide', sera: 'lucide',
+      });
+    });
+
+    it('reads a code written before the axis as Lucide, and writes no digit for Lucide', () => {
+      // `t` and `a` codes of a preset with a hard shadow: the digits end where they ended before.
+      expect(decodePreset('t000103')).toEqual({ ok: true, preset: { ...DEFAULT_PRESET, shadow: 'hard' } });
+      expect(decodePreset('a0001')).toEqual({ ok: true, preset: DEFAULT_PRESET });
+      expect(encodePreset({ ...DEFAULT_PRESET, shadow: 'hard' })).toBe('t000103');
+      // Another library is the thirteenth digit, after the chart color's.
+      expect(encodePreset({ ...DEFAULT_PRESET, shadow: 'hard', iconLibrary: 'tabler' })).toBe('t0001030000002');
+      expect(decodePreset('t0001030000002')).toEqual({ ok: true, preset: { ...DEFAULT_PRESET, shadow: 'hard', iconLibrary: 'tabler' } });
+      expect(decodePreset('t0001030000005')).toEqual({ ok: false, error: { kind: 'unknown-value', axis: 'iconLibrary', index: 5 } });
+    });
   });
 
   it('decodes a code of the old letter and of the new one alike', () => {

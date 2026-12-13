@@ -79,6 +79,13 @@ export const MENU_ACCENTS = ['subtle', 'bold'] as const;
  */
 export const CHART_COLORS = ACCENTS;
 
+/**
+ * shadcn's icon libraries, `iconLibraries` of its registry/icons, in the order of its preset code.
+ * Lucide is first there and here, so a code written before this axis decodes to the one library
+ * t0 drew then.
+ */
+export const ICON_LIBRARIES = ['lucide', 'hugeicons', 'tabler', 'phosphor', 'remixicon'] as const;
+
 /** Axis order is the preset code layout. Append new axes at the end. */
 export const PRESET_AXES = [
   { key: 'baseColor', values: BASE_COLORS },
@@ -93,6 +100,7 @@ export const PRESET_AXES = [
   { key: 'menuColor', values: MENU_COLORS },
   { key: 'menuAccent', values: MENU_ACCENTS },
   { key: 'chartColor', values: CHART_COLORS },
+  { key: 'iconLibrary', values: ICON_LIBRARIES },
 ] as const;
 
 type Axis = (typeof PRESET_AXES)[number];
@@ -111,6 +119,19 @@ export type Style = ThemePreset['style'];
 export type MenuColor = ThemePreset['menuColor'];
 export type MenuAccent = ThemePreset['menuAccent'];
 export type ChartColor = ThemePreset['chartColor'];
+export type IconLibrary = ThemePreset['iconLibrary'];
+
+/** The libraries in the order shadcn's icon library picker lists them, `iconLibraries` of shadcn/icons. */
+export const ICON_LIBRARY_ORDER = ['lucide', 'tabler', 'hugeicons', 'phosphor', 'remixicon'] as const satisfies readonly IconLibrary[];
+
+/** shadcn's title of each library, and the package an app draws it from: the icon data, with no binding for a framework. */
+export const ICON_LIBRARY_DEFINITIONS: Readonly<Record<IconLibrary, { readonly title: string; readonly package: string }>> = {
+  lucide: { title: 'Lucide', package: '@lucide/angular' },
+  tabler: { title: 'Tabler Icons', package: '@tabler/icons' },
+  hugeicons: { title: 'HugeIcons', package: '@hugeicons/core-free-icons' },
+  phosphor: { title: 'Phosphor Icons', package: '@phosphor-icons/core' },
+  remixicon: { title: 'Remix Icon', package: 'remixicon' },
+};
 
 /** The styles in the order of shadcn's registry/styles.tsx, which its style picker lists them in. */
 export const STYLE_ORDER = ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'] as const satisfies readonly Style[];
@@ -129,16 +150,16 @@ export const DEFAULT_PRESET: ThemePreset = { ...CODE_ZERO_PRESET, style: 'rhea',
 
 /**
  * shadcn's preset of each style on the ui-sdk base, PRESETS of apps/v4/registry/config.ts, on the
- * axes t0 has. t0 draws Lucide icons in every style. Sera's body font upstream is Noto Sans, which
+ * axes t0 has: maia and mira draw Hugeicons, lyra Phosphor. Sera's body font upstream is Noto Sans, which
  * t0 does not list: Inter stands for it. The radius is what `settlePreset` leaves of shadcn's
  * `default`.
  */
 export const STYLE_PRESETS: Readonly<Record<Style, ThemePreset>> = {
   vega: { ...DEFAULT_PRESET, style: 'vega', font: 'inter' },
   nova: { ...DEFAULT_PRESET, style: 'nova', font: 'geist' },
-  maia: { ...DEFAULT_PRESET, style: 'maia', font: 'figtree' },
-  lyra: { ...DEFAULT_PRESET, style: 'lyra', font: 'jetbrains-mono', radius: 'none' },
-  mira: { ...DEFAULT_PRESET, style: 'mira', font: 'inter' },
+  maia: { ...DEFAULT_PRESET, style: 'maia', font: 'figtree', iconLibrary: 'hugeicons' },
+  lyra: { ...DEFAULT_PRESET, style: 'lyra', font: 'jetbrains-mono', radius: 'none', iconLibrary: 'phosphor' },
+  mira: { ...DEFAULT_PRESET, style: 'mira', font: 'inter', iconLibrary: 'hugeicons' },
   luma: { ...DEFAULT_PRESET, style: 'luma', font: 'inter' },
   rhea: DEFAULT_PRESET,
   sera: { ...DEFAULT_PRESET, style: 'sera', baseColor: 'taupe', font: 'inter', fontHeading: 'playfair-display', radius: 'none' },

@@ -1,4 +1,4 @@
-import { ACCENTS, BASE_COLORS, CHART_COLORS, DEFAULT_PRESET, FONTS, FONT_HEADINGS, MENU_ACCENTS, MENU_COLORS, PRESET_AXES, RADII, STYLES, type ThemePreset } from './preset';
+import { ACCENTS, BASE_COLORS, CHART_COLORS, DEFAULT_PRESET, FONTS, FONT_HEADINGS, ICON_LIBRARIES, MENU_ACCENTS, MENU_COLORS, PRESET_AXES, RADII, STYLES, type ThemePreset } from './preset';
 
 // A preset has one of two codes.
 //
@@ -77,10 +77,7 @@ export type DecodePresetResult =
   | { readonly ok: true; readonly preset: ThemePreset }
   | { readonly ok: false; readonly error: PresetCodeError };
 
-/**
- * The preset as shadcn's config when shadcn's format holds all of it, else null. The one axis
- * shadcn has and t0 does not is what t0 draws: Lucide icons.
- */
+/** The preset as shadcn's config when shadcn's format holds all of it, else null. */
 function toShadcn(preset: ThemePreset): ShadcnConfig | null {
   if (preset.shadow !== DEFAULT_PRESET.shadow || preset.tracking !== DEFAULT_PRESET.tracking || preset.motion !== DEFAULT_PRESET.motion) return null;
   return {
@@ -88,7 +85,7 @@ function toShadcn(preset: ThemePreset): ShadcnConfig | null {
     menuAccent: preset.menuAccent,
     radius: preset.radius,
     font: preset.font,
-    iconLibrary: 'lucide',
+    iconLibrary: preset.iconLibrary,
     // shadcn's theme of a base color is that base color, which is t0's accent `base`.
     theme: preset.accent === 'base' ? preset.baseColor : preset.accent,
     baseColor: preset.baseColor,
@@ -108,7 +105,7 @@ const oneOf = <T extends string>(values: readonly T[], value: string, fallback: 
  * radius `medium` is `default`, which is the same 0.625rem, a body font t0 does not list is
  * Inter, and a heading font it does not list inherits. A chart color that is not an accent is the
  * base color's own, as the theme is: shadcn's `normalizeDesignSystemParams` reads a chart color
- * its base color does not have as the base color too. The icon library is not read.
+ * its base color does not have as the base color too.
  */
 function fromShadcn(config: ShadcnConfig): ThemePreset {
   return {
@@ -122,6 +119,7 @@ function fromShadcn(config: ShadcnConfig): ThemePreset {
     menuColor: oneOf(MENU_COLORS, config.menuColor, 'default'),
     menuAccent: oneOf(MENU_ACCENTS, config.menuAccent, 'subtle'),
     chartColor: oneOf(CHART_COLORS, config.chartColor, 'base'),
+    iconLibrary: oneOf(ICON_LIBRARIES, config.iconLibrary, 'lucide'),
   };
 }
 
