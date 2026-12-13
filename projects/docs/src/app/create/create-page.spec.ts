@@ -6,7 +6,7 @@ import { RouterOutlet, provideRouter, type Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { fireEvent, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { DEFAULT_PRESET, encodePreset } from '@t0/theme';
+import { DEFAULT_PRESET, STYLE_PRESETS, encodePreset } from '@t0/theme';
 import { viewNames } from '../pages/preview/views';
 import { removeAnnouncers } from '../../../../registry/testing/announcers';
 import { HeaderActions } from '../site/header-actions';
@@ -68,6 +68,9 @@ const settings = (harness: RouterTestingHarness) =>
   within(within(harness.routeNativeElement!).getByRole('complementary', { name: 'Settings' }));
 const surface = () => document.querySelector('[data-slot="theme-preview"]') as HTMLElement;
 const previewVar = (name: string) => surface().style.getPropertyValue(name);
+const DEFAULT_CODE = encodePreset(DEFAULT_PRESET);
+/** The styles whose stylesheet the page has put in the document. */
+const styleSheets = () => [...document.querySelectorAll<HTMLStyleElement>('style[data-preview-style]')].map((sheet) => sheet.dataset['previewStyle']);
 
 // The docs test target runs the files of one worker in one document and does not load the
 // registry's cleanup. The live regions ui-sdk adds for a previewed block would give a later spec
@@ -77,14 +80,61 @@ afterAll(() => removeAnnouncers());
 describe('/create', () => {
   it('changes the preview variables and the code when an axis changes', async () => {
     const harness = await open('/create');
-    expect(code()).toBe('a');
+    expect(code()).toBe(DEFAULT_CODE);
     expect(previewVar('--radius')).toBe('0.625rem');
 
-    await pick(harness, 'Radius', 'Large');
+    await pick(harness, 'Radius', 'Small');
 
-    expect(previewVar('--radius')).toBe('0.875rem');
-    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, radius: 'large' }));
-    expect(row('Radius').textContent).toContain('Large');
+    expect(previewVar('--radius')).toBe('0.45rem');
+    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, radius: 'small' }));
+    expect(row('Radius').textContent).toContain('Small');
+  });
+
+  it("opens on upstream's default: the rhea style in Inter, drawn with the stylesheet of rhea", async () => {
+    await open('/create');
+    expect(row('Style').textContent).toContain('Rhea');
+    expect(row('Font').textContent).toContain('Inter');
+    expect(previewVar('--font-sans')).toContain('Inter Variable');
+    // Nothing shows in a preview that has no style yet.
+    await vi.waitFor(() => expect(surface().classList.contains('style-rhea')).toBe(true), LOAD_TIMEOUT_MS);
+    expect(surface().style.visibility).toBe('');
+    expect(styleSheets()).toEqual(['rhea']);
+  }, LOAD_TIMEOUT_MS);
+
+  it('draws the style that is picked and changes nothing else of the preset', async () => {
+    const harness = await open(`/create?preset=${encodePreset({ ...DEFAULT_PRESET, font: 'lora' })}`);
+    await pick(harness, 'Style', 'Nova');
+    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, font: 'lora', style: 'nova' }));
+    expect(row('Style').textContent).toContain('Nova');
+    await vi.waitFor(() => expect(surface().classList.contains('style-nova')).toBe(true), LOAD_TIMEOUT_MS);
+    expect(surface().classList.contains('style-rhea')).toBe(false);
+    expect(styleSheets()).toContain('nova');
+
+    await harness.navigateByUrl('/other');
+    expect(styleSheets()).toEqual([]);
+  }, LOAD_TIMEOUT_MS);
+
+  it('gives a style with square corners no radius to pick, as upstream does', async () => {
+    const harness = await open('/create');
+    await pick(harness, 'Style', 'Lyra');
+    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, style: 'lyra', radius: 'none' }));
+    expect(previewVar('--radius')).toBe('0');
+    expect(row('Radius').hasAttribute('disabled') || row('Radius').getAttribute('aria-disabled') === 'true').toBe(true);
+  });
+
+  it("resets to the preset of the chosen style, which for rhea is the default", async () => {
+    const reset = async (changed: typeof DEFAULT_PRESET) => {
+      const harness = await open(`/create?preset=${encodePreset(changed)}`);
+      await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
+      await userEvent.click(await screen.findByRole('menuitem', { name: 'Reset', hidden: true }));
+      await harness.fixture.whenStable();
+      const shown = code();
+      TestBed.resetTestingModule();
+      return shown;
+    };
+    expect(await reset({ ...DEFAULT_PRESET, shadow: 'hard', accent: 'blue' })).toBe(DEFAULT_CODE);
+    // use-reset.tsx keeps the style and takes the rest from that style's preset.
+    expect(await reset({ ...DEFAULT_PRESET, style: 'sera', radius: 'none', shadow: 'hard', accent: 'blue' })).toBe(encodePreset(STYLE_PRESETS.sera));
   });
 
   it("draws upstream's rows in upstream's order, then the options upstream does not have", async () => {
@@ -120,7 +170,7 @@ describe('/create', () => {
     await harness.fixture.whenStable();
     random.mockRestore();
     expect(code()).toBe(encodePreset(shuffle(() => 0.99).preset));
-    expect(code()).not.toBe('a');
+    expect(code()).not.toBe(DEFAULT_CODE);
   });
 
   it('restores the preset from a code in the URL', async () => {
@@ -135,7 +185,7 @@ describe('/create', () => {
   it('shows an error for a malformed code and keeps the default theme', async () => {
     const harness = await open('/create?preset=zz!');
     expect(settings(harness).getByRole('alert').textContent).toContain('“zz!” is not a preset code');
-    expect(code()).toBe('a');
+    expect(code()).toBe(DEFAULT_CODE);
     expect(previewVar('--radius')).toBe('0.625rem');
   });
 
@@ -148,7 +198,7 @@ describe('/create', () => {
   it('hands a previewed block the fonts of the preset', async () => {
     const preset = encodePreset({ ...DEFAULT_PRESET, font: 'inter', fontHeading: 'lora' });
     await open(`/create?item=preview&preset=${preset}`);
-    expect(await within(surface()).findByText('Nova - Lora', undefined, { timeout: LOAD_TIMEOUT_MS })).toBeTruthy();
+    expect(await within(surface()).findByText('Rhea - Lora', undefined, { timeout: LOAD_TIMEOUT_MS })).toBeTruthy();
   }, LOAD_TIMEOUT_MS);
 
   it('keeps its own page of components as an item', async () => {

@@ -7,8 +7,8 @@ import {
   AccordionItem,
   AccordionPanel,
   AccordionTrigger,
-} from '@/components/ui/accordion/accordion';
-import { Button, buttonVariants } from '@/components/ui/button/button';
+} from './generated/ui/accordion/accordion';
+import { Button, buttonVariants } from './generated/ui/button/button';
 import {
   Dialog,
   DialogBackdrop,
@@ -19,12 +19,12 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/ui/dialog/dialog';
-import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/ui/tabs/tabs';
+} from './generated/ui/dialog/dialog';
+import { Tabs, TabsList, TabsPanel, TabsTab } from './generated/ui/tabs/tabs';
 import { DocsSlider } from '../ui/slider';
 import { DocsSwitch } from '../ui/switch';
 
-/** Real components, drawn on the surface the builder restyles with inline theme variables. */
+/** Real components as they are authored, drawn on the surface the builder gives a style and a theme: see create-page.ts. */
 @Component({
   selector: 'docs-theme-preview',
   imports: [

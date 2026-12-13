@@ -45,7 +45,7 @@ export interface PickerPlacement {
   host: { class: 'group/picker relative block' },
   template: `
     <ng-container t0Menu>
-      <button t0MenuTrigger type="button" [class]="trigger">
+      <button t0MenuTrigger type="button" [disabled]="disabled()" [class]="trigger">
         <div class="flex flex-col justify-start text-left">
           <div class="text-xs text-muted-foreground">{{ label() }}</div>
           <div class="line-clamp-1 max-w-[80%] truncate text-sm font-medium text-foreground">{{ valueLabel() }}</div>
@@ -71,7 +71,7 @@ export interface PickerPlacement {
                   <div t0MenuGroupLabel [class]="groupLabel">{{ group.label }}</div>
                 }
                 @for (option of group.options; track option.value) {
-                  <div t0MenuRadioItem [value]="option.value" [closeOnSelect]="placement().mobile" [class]="item">
+                  <div t0MenuRadioItem [value]="option.value" [disabled]="option.disabled ?? false" [closeOnSelect]="placement().mobile" [class]="item">
                     {{ option.label }}
                   </div>
                 }
@@ -89,6 +89,8 @@ export class CreatePicker {
   readonly valueLabel = input.required<string>();
   readonly groups = input.required<readonly PickerGroup[]>();
   readonly placement = input.required<PickerPlacement>();
+  /** picker.tsx's `disabled` on PickerTrigger: the row shows its value and opens no list. */
+  readonly disabled = input(false);
   readonly valueChange = output<string>();
 
   protected readonly trigger = PICKER_TRIGGER;

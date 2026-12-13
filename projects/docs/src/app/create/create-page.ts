@@ -56,7 +56,6 @@ import { PopupLazy } from '@/lib/popup';
 import { colorScheme } from '../shell/color-scheme';
 import { PlainCode } from '../docs/code/plain-code';
 import { ViewOutlet } from '../pages/preview/view';
-import { StyleRhea } from '../pages/style-rhea';
 import { HeaderActions } from '../site/header-actions';
 import { SiteIcon } from '../site/icons';
 import {
@@ -69,6 +68,7 @@ import {
   pickerRows,
   presetCommand,
   previewContext,
+  resetState,
   setAxis,
   shadcnAddCommand,
   shuffle,
@@ -80,9 +80,11 @@ import {
   type PickerRow,
 } from './builder';
 import { FRAME_STYLES } from './frame';
+import { findView } from './generated/views';
 import { PICKER_ICONS, menuIcon, v0Icon } from './icons';
 import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, PREVIEW_SWITCH, SAMPLE, parseItem, type ItemName } from './items';
 import { CreatePicker, PICKER_CONTENT, PICKER_ITEM, PICKER_SEPARATOR, PICKER_TRIGGER, type PickerPlacement } from './picker';
+import { previewStyle } from './preview-style';
 import { ThemePreview } from './theme-preview';
 
 const PICKER_START = 'oklch(0.55 0.2 260)';
@@ -97,6 +99,10 @@ const BUILDER_STATE = new InjectionToken<WritableSignal<BuilderState>>('BUILDER_
 // customizer card beside it, which is a strip of the same pickers under the preview below md.
 // Upstream previews in an iframe. This draws the item in the page, on a surface that carries the
 // built theme as inline variables, and hands it the live preview context.
+//
+// The customizer draws the registry's nova components, as upstream's draws base-nova. The preview
+// draws the components as they are authored, with their `cn-*` names, from ./generated, and the
+// class of the chosen style on its surface gives each name its rules: see preview-style.ts.
 @Component({
   selector: 'docs-create-page',
   imports: [
@@ -137,7 +143,6 @@ const BUILDER_STATE = new InjectionToken<WritableSignal<BuilderState>>('BUILDER_
     PopupLazy,
     Separator,
     SiteIcon,
-    StyleRhea,
     Tabs,
     TabsList,
     TabsPanel,
@@ -157,6 +162,7 @@ const BUILDER_STATE = new InjectionToken<WritableSignal<BuilderState>>('BUILDER_
   ],
   encapsulation: ViewEncapsulation.None,
   styles: FRAME_STYLES,
+  styleUrl: './preview-fonts.css',
   host: {
     class:
       'relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden section-soft [--customizer-width:--spacing(48)] [--gap:--spacing(4)] md:[--gap:--spacing(6)] 2xl:[--customizer-width:--spacing(56)]',
@@ -191,6 +197,8 @@ export class CreatePage {
     return dark ? 'dark' : 'light';
   });
   readonly previewVars = computed(() => themeStyle(this.compiled(), this.mode()));
+  protected readonly style = previewStyle(() => this.state().preset.style);
+  protected readonly findView = findView;
   readonly shareUrl = computed(() => `${this.origin}/create?${new URLSearchParams(this.query())}`);
   readonly addCommand = computed(() => shadcnAddCommand(this.state(), this.origin));
   readonly v0Url = computed(() => v0Url(this.state(), this.origin));
@@ -302,7 +310,7 @@ export class CreatePage {
   }
 
   reset(): void {
-    this.commit(DEFAULT_STATE);
+    this.commit(resetState(this.state()));
   }
 
   shuffle(): void {
