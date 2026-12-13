@@ -419,1462 +419,95 @@
     "cn-trace-icon",
     "cn-trace-line"
   ],
+  "patches": {
+    "structural": 42,
+    "look": 11
+  },
   "styles": {
     "vega": {
       "names": 410,
       "aria": 32,
-      "patchesApplied": 56,
-      "patchesNotApplied": [
+      "patches": {
+        "applied": 39,
+        "nothingToRewrite": 3,
+        "noRule": 1,
+        "otherStyle": 10
+      },
+      "notApplied": [],
+      "unchanged": [
         {
-          "name": "cn-button-group-orientation-horizontal-ui-sdk",
-          "remove": [
-            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
+          "patch": 22,
+          "kind": "variant",
+          "names": [
+            "cn-input",
+            "cn-textarea",
+            "cn-questionnaire-input",
+            "cn-input-group-input",
+            "cn-input-group-textarea"
           ],
-          "add": [
-            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!"
-          ],
-          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
-          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
+          "because": "the rule has nothing the patch rewrites"
         },
         {
-          "name": "cn-button-group-orientation-vertical-ui-sdk",
-          "remove": [
-            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
+          "patch": 46,
+          "kind": "tokens",
+          "names": [
+            "cn-tabs-trigger-ui-sdk"
           ],
-          "add": [
-            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!"
-          ],
-          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
-          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
-        },
-        {
-          "name": "cn-input",
-          "remove": [
-            "data-disabled:bg-input/50"
-          ],
-          "add": [
-            "disabled:bg-input/50"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-input/50"
-        },
-        {
-          "name": "cn-input",
-          "remove": [
-            "dark:data-disabled:bg-input/80"
-          ],
-          "add": [
-            "dark:disabled:bg-input/80"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-input/80"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
-          ],
-          "add": [
-            "has-disabled:bg-input/50"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
-          ],
-          "add": [
-            "dark:has-disabled:bg-input/80"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
-          ],
-          "add": [
-            "has-disabled:opacity-50"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
-        },
-        {
-          "name": "cn-input-group-input",
-          "remove": [
-            "data-disabled:bg-transparent"
-          ],
-          "add": [
-            "disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-group-input",
-          "remove": [
-            "dark:data-disabled:bg-transparent"
-          ],
-          "add": [
-            "dark:disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-group-textarea",
-          "remove": [
-            "data-disabled:bg-transparent"
-          ],
-          "add": [
-            "disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-group-textarea",
-          "remove": [
-            "dark:data-disabled:bg-transparent"
-          ],
-          "add": [
-            "dark:disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-navigation-menu-link",
-          "remove": [
-            "data-active:bg-muted/50",
-            "data-active:hover:bg-muted",
-            "data-active:focus:bg-muted"
-          ],
-          "add": [
-            "data-current:bg-muted/50",
-            "data-current:hover:bg-muted",
-            "data-current:focus:bg-muted"
-          ],
-          "why": "On the link. ui-sdk marks the link of the current page with `data-current` and never sets `data-active`, so shadcn's look for the active link keys on the attribute that is there.",
-          "because": "the rule has no data-active:bg-muted/50 data-active:hover:bg-muted data-active:focus:bg-muted"
-        },
-        {
-          "name": "cn-questionnaire-input",
-          "remove": [
-            "data-disabled:bg-input/50"
-          ],
-          "add": [
-            "disabled:bg-input/50"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-input/50"
-        },
-        {
-          "name": "cn-questionnaire-input",
-          "remove": [
-            "dark:data-disabled:bg-input/80"
-          ],
-          "add": [
-            "dark:disabled:bg-input/80"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-input/80"
-        },
-        {
-          "name": "cn-tabs-trigger-ui-sdk",
-          "remove": [
-            "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
-          ],
-          "add": [],
-          "why": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it.",
           "because": "the style has no rule of this name"
         },
         {
-          "name": "cn-textarea",
-          "remove": [
-            "data-disabled:bg-input/50"
+          "patch": 48,
+          "kind": "variant",
+          "names": [
+            "cn-toggle"
           ],
-          "add": [
-            "disabled:bg-input/50"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-input/50"
+          "because": "the rule has nothing the patch rewrites"
         },
         {
-          "name": "cn-textarea",
-          "remove": [
-            "dark:data-disabled:bg-input/80"
+          "patch": 51,
+          "kind": "variant",
+          "names": [
+            "cn-drawer-popup"
           ],
-          "add": [
-            "dark:disabled:bg-input/80"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-input/80"
+          "because": "the rule has nothing the patch rewrites"
         },
         {
-          "name": "cn-toggle",
-          "remove": [
-            "transition-all"
+          "patch": 52,
+          "kind": "utility",
+          "names": [
+            "cn-combobox-chips",
+            "cn-input",
+            "cn-input-group",
+            "cn-input-otp-slot",
+            "cn-native-select",
+            "cn-questionnaire-input",
+            "cn-select-trigger",
+            "cn-sidebar-menu-button",
+            "cn-slider-thumb",
+            "cn-textarea"
           ],
-          "add": [
-            "motion-press"
-          ],
-          "why": "House motion convention: `motion-press` sets the transition from the motion tokens and scales the control while it is pressed.",
-          "because": "the rule has no transition-all"
-        },
-        {
-          "name": "cn-toggle",
-          "remove": [
-            "data-[state=on]:bg-muted"
-          ],
-          "add": [
-            "data-pressed:bg-muted"
-          ],
-          "why": "ui-sdk marks a pressed toggle with `data-pressed` and never sets `data-state`, so shadcn's class would match nothing. `aria-pressed:bg-muted` stays beside it, as in shadcn.",
-          "because": "the rule has no data-[state=on]:bg-muted"
+          "because": "the rule has nothing the patch rewrites"
         }
-      ]
-    },
-    "nova": {
-      "names": 412,
-      "aria": 32,
-      "patchesApplied": 75,
-      "patchesNotApplied": []
-    },
-    "maia": {
-      "names": 411,
-      "aria": 31,
-      "patchesApplied": 51,
-      "patchesNotApplied": [
+      ],
+      "lookNotApplied": [
         {
-          "name": "cn-button-group-orientation-horizontal-ui-sdk",
+          "patch": 3,
+          "name": "cn-badge-variant-destructive",
           "remove": [
-            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
+            "text-destructive"
           ],
           "add": [
-            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!"
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
           ],
-          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
-          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
-        },
-        {
-          "name": "cn-button-group-orientation-vertical-ui-sdk",
-          "remove": [
-            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
-          ],
-          "add": [
-            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!"
-          ],
-          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
-          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
-        },
-        {
-          "name": "cn-input",
-          "remove": [
-            "data-disabled:bg-input/50"
-          ],
-          "add": [
-            "disabled:bg-input/50"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-input/50"
-        },
-        {
-          "name": "cn-input",
-          "remove": [
-            "dark:data-disabled:bg-input/80"
-          ],
-          "add": [
-            "dark:disabled:bg-input/80"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-input/80"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3"
-          ],
-          "add": [
-            "has-[:is(input,textarea):focus-visible]:ring-3"
-          ],
-          "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does.",
-          "because": "the rule has no has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3"
-          ],
-          "add": [
-            "has-[[data-slot][aria-invalid=true]]:ring-3"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
-          ],
-          "add": [
-            "has-disabled:bg-input/50"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
-          ],
-          "add": [
-            "dark:has-disabled:bg-input/80"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
-          ],
-          "add": [
-            "has-disabled:opacity-50"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
-        },
-        {
-          "name": "cn-input-group-input",
-          "remove": [
-            "data-disabled:bg-transparent"
-          ],
-          "add": [
-            "disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-group-input",
-          "remove": [
-            "dark:data-disabled:bg-transparent"
-          ],
-          "add": [
-            "dark:disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-group-textarea",
-          "remove": [
-            "data-disabled:bg-transparent"
-          ],
-          "add": [
-            "disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-group-textarea",
-          "remove": [
-            "dark:data-disabled:bg-transparent"
-          ],
-          "add": [
-            "dark:disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-otp-slot",
-          "remove": [
-            "data-[active=true]:ring-3"
-          ],
-          "add": [
-            "data-active:ring-3"
-          ],
-          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
-          "because": "the rule has no data-[active=true]:ring-3"
-        },
-        {
-          "name": "cn-navigation-menu-link",
-          "remove": [
-            "data-active:bg-muted/50",
-            "data-active:hover:bg-muted",
-            "data-active:focus:bg-muted"
-          ],
-          "add": [
-            "data-current:bg-muted/50",
-            "data-current:hover:bg-muted",
-            "data-current:focus:bg-muted"
-          ],
-          "why": "On the link. ui-sdk marks the link of the current page with `data-current` and never sets `data-active`, so shadcn's look for the active link keys on the attribute that is there.",
-          "because": "the rule has no data-active:bg-muted/50 data-active:hover:bg-muted data-active:focus:bg-muted"
-        },
-        {
-          "name": "cn-questionnaire-choice",
-          "remove": [
-            "has-[>input:focus-visible]:border-ring",
-            "has-[>input:focus-visible]:ring-ring/50",
-            "has-[>input:focus-visible]:ring-3"
-          ],
-          "add": [
-            "has-[>button:focus-visible]:border-ring",
-            "has-[>button:focus-visible]:ring-ring/50",
-            "has-[>button:focus-visible]:ring-3"
-          ],
-          "why": "The control of a choice is a ui-sdk Radio or Checkbox, which is a `button`. Its native input is hidden and never takes focus, as questionnaire.spec.ts shows.",
-          "because": "the rule has no has-[>input:focus-visible]:ring-3"
-        },
-        {
-          "name": "cn-questionnaire-input",
-          "remove": [
-            "data-disabled:bg-input/50"
-          ],
-          "add": [
-            "disabled:bg-input/50"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-input/50"
-        },
-        {
-          "name": "cn-questionnaire-input",
-          "remove": [
-            "dark:data-disabled:bg-input/80"
-          ],
-          "add": [
-            "dark:disabled:bg-input/80"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-input/80"
-        },
-        {
-          "name": "cn-tabs-trigger",
-          "remove": [
-            "group-data-[variant=default]/tabs-list:data-active:shadow-sm",
-            "group-data-[variant=line]/tabs-list:data-active:shadow-none"
-          ],
-          "add": [],
-          "why": "ui-sdk's tab sets `data-selected` and never `data-active`, as the Data Attributes of its Tabs page list, so the two could never match. shadcn writes the same two declarations for `data-[selected]`: the indicator draws the first and the tab writes the second.",
-          "because": "the rule has no group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none"
-        },
-        {
-          "name": "cn-tabs-trigger-ui-sdk",
-          "remove": [
-            "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
-          ],
-          "add": [],
-          "why": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it.",
-          "because": "the style has no rule of this name"
-        },
-        {
-          "name": "cn-textarea",
-          "remove": [
-            "data-disabled:bg-input/50"
-          ],
-          "add": [
-            "disabled:bg-input/50"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-input/50"
-        },
-        {
-          "name": "cn-textarea",
-          "remove": [
-            "dark:data-disabled:bg-input/80"
-          ],
-          "add": [
-            "dark:disabled:bg-input/80"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-input/80"
-        },
-        {
-          "name": "cn-toggle",
-          "remove": [
-            "transition-all"
-          ],
-          "add": [
-            "motion-press"
-          ],
-          "why": "House motion convention: `motion-press` sets the transition from the motion tokens and scales the control while it is pressed.",
-          "because": "the rule has no transition-all"
-        },
-        {
-          "name": "cn-toggle",
-          "remove": [
-            "data-[state=on]:bg-muted"
-          ],
-          "add": [
-            "data-pressed:bg-muted"
-          ],
-          "why": "ui-sdk marks a pressed toggle with `data-pressed` and never sets `data-state`, so shadcn's class would match nothing. `aria-pressed:bg-muted` stays beside it, as in shadcn.",
-          "because": "the rule has no data-[state=on]:bg-muted"
-        }
-      ]
-    },
-    "lyra": {
-      "names": 404,
-      "aria": 31,
-      "patchesApplied": 66,
-      "patchesNotApplied": [
-        {
-          "name": "cn-button-group-orientation-horizontal-ui-sdk",
-          "remove": [
-            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
-          ],
-          "add": [
-            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!"
-          ],
-          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
-          "because": "the style has no rule of this name"
-        },
-        {
-          "name": "cn-button-group-orientation-vertical-ui-sdk",
-          "remove": [
-            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
-          ],
-          "add": [
-            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!"
-          ],
-          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
-          "because": "the style has no rule of this name"
-        },
-        {
-          "name": "cn-field-title",
-          "remove": [
-            "leading-snug"
-          ],
-          "add": [],
-          "why": "The `cn-field-title` rule writes `leading-snug` before `text-sm`. shadcn's build writes the rule into the class list, and tailwind-merge takes a line height out for a font size that comes after it. So the built FieldTitle, in ui.shadcn.com/r/styles/ui-sdk-nova/field.json, has `text-sm` and no leading class, and draws a 20px line. t0 follows the built output, not the order of the rules in the style. scripts/class-override.ts checks it.",
-          "because": "the rule has no leading-snug"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3"
-          ],
-          "add": [
-            "has-[:is(input,textarea):focus-visible]:ring-3"
-          ],
-          "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does.",
-          "because": "the rule has no has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3"
-          ],
-          "add": [
-            "has-[[data-slot][aria-invalid=true]]:ring-3"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3"
-        },
-        {
-          "name": "cn-input-otp-slot",
-          "remove": [
-            "data-[active=true]:ring-3"
-          ],
-          "add": [
-            "data-active:ring-3"
-          ],
-          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
-          "because": "the rule has no data-[active=true]:ring-3"
-        },
-        {
-          "name": "cn-questionnaire-choice",
-          "remove": [
-            "has-[>input:focus-visible]:border-ring",
-            "has-[>input:focus-visible]:ring-ring/50",
-            "has-[>input:focus-visible]:ring-3"
-          ],
-          "add": [
-            "has-[>button:focus-visible]:border-ring",
-            "has-[>button:focus-visible]:ring-ring/50",
-            "has-[>button:focus-visible]:ring-3"
-          ],
-          "why": "The control of a choice is a ui-sdk Radio or Checkbox, which is a `button`. Its native input is hidden and never takes focus, as questionnaire.spec.ts shows.",
-          "because": "the rule has no has-[>input:focus-visible]:ring-3"
-        },
-        {
-          "name": "cn-tabs-trigger",
-          "remove": [
-            "group-data-[variant=default]/tabs-list:data-active:shadow-sm",
-            "group-data-[variant=line]/tabs-list:data-active:shadow-none"
-          ],
-          "add": [],
-          "why": "ui-sdk's tab sets `data-selected` and never `data-active`, as the Data Attributes of its Tabs page list, so the two could never match. shadcn writes the same two declarations for `data-[selected]`: the indicator draws the first and the tab writes the second.",
-          "because": "the rule has no group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none"
-        },
-        {
-          "name": "cn-tabs-trigger-ui-sdk",
-          "remove": [
-            "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
-          ],
-          "add": [],
-          "why": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it.",
-          "because": "the style has no rule of this name"
-        }
-      ]
-    },
-    "mira": {
-      "names": 412,
-      "aria": 31,
-      "patchesApplied": 50,
-      "patchesNotApplied": [
-        {
-          "name": "cn-button-group-orientation-horizontal-ui-sdk",
-          "remove": [
-            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
-          ],
-          "add": [
-            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!"
-          ],
-          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
-          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
-        },
-        {
-          "name": "cn-button-group-orientation-vertical-ui-sdk",
-          "remove": [
-            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
-          ],
-          "add": [
-            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!"
-          ],
-          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
-          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
-        },
-        {
-          "name": "cn-field-title",
-          "remove": [
-            "leading-snug"
-          ],
-          "add": [],
-          "why": "The `cn-field-title` rule writes `leading-snug` before `text-sm`. shadcn's build writes the rule into the class list, and tailwind-merge takes a line height out for a font size that comes after it. So the built FieldTitle, in ui.shadcn.com/r/styles/ui-sdk-nova/field.json, has `text-sm` and no leading class, and draws a 20px line. t0 follows the built output, not the order of the rules in the style. scripts/class-override.ts checks it.",
-          "because": "the rule has no leading-snug"
-        },
-        {
-          "name": "cn-input",
-          "remove": [
-            "data-disabled:bg-input/50"
-          ],
-          "add": [
-            "disabled:bg-input/50"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-input/50"
-        },
-        {
-          "name": "cn-input",
-          "remove": [
-            "dark:data-disabled:bg-input/80"
-          ],
-          "add": [
-            "dark:disabled:bg-input/80"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-input/80"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50"
-          ],
-          "add": [
-            "has-[:is(input,textarea):focus-visible]:ring-ring/50"
-          ],
-          "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does.",
-          "because": "the rule has no has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3"
-          ],
-          "add": [
-            "has-[:is(input,textarea):focus-visible]:ring-3"
-          ],
-          "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does.",
-          "because": "the rule has no has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3"
-          ],
-          "add": [
-            "has-[[data-slot][aria-invalid=true]]:ring-3"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
-          ],
-          "add": [
-            "has-disabled:bg-input/50"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
-          ],
-          "add": [
-            "dark:has-disabled:bg-input/80"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
-          ],
-          "add": [
-            "has-disabled:opacity-50"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
-        },
-        {
-          "name": "cn-input-group-input",
-          "remove": [
-            "data-disabled:bg-transparent"
-          ],
-          "add": [
-            "disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-group-input",
-          "remove": [
-            "dark:data-disabled:bg-transparent"
-          ],
-          "add": [
-            "dark:disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-group-textarea",
-          "remove": [
-            "data-disabled:bg-transparent"
-          ],
-          "add": [
-            "disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-group-textarea",
-          "remove": [
-            "dark:data-disabled:bg-transparent"
-          ],
-          "add": [
-            "dark:disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-otp-slot",
-          "remove": [
-            "data-[active=true]:ring-ring/50"
-          ],
-          "add": [
-            "data-active:ring-ring/50"
-          ],
-          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
-          "because": "the rule has no data-[active=true]:ring-ring/50"
-        },
-        {
-          "name": "cn-input-otp-slot",
-          "remove": [
-            "data-[active=true]:ring-3"
-          ],
-          "add": [
-            "data-active:ring-3"
-          ],
-          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
-          "because": "the rule has no data-[active=true]:ring-3"
-        },
-        {
-          "name": "cn-navigation-menu-link",
-          "remove": [
-            "data-active:bg-muted/50",
-            "data-active:hover:bg-muted",
-            "data-active:focus:bg-muted"
-          ],
-          "add": [
-            "data-current:bg-muted/50",
-            "data-current:hover:bg-muted",
-            "data-current:focus:bg-muted"
-          ],
-          "why": "On the link. ui-sdk marks the link of the current page with `data-current` and never sets `data-active`, so shadcn's look for the active link keys on the attribute that is there.",
-          "because": "the rule has no data-active:bg-muted/50 data-active:hover:bg-muted data-active:focus:bg-muted"
-        },
-        {
-          "name": "cn-questionnaire-choice",
-          "remove": [
-            "has-[>input:focus-visible]:border-ring",
-            "has-[>input:focus-visible]:ring-ring/50",
-            "has-[>input:focus-visible]:ring-3"
-          ],
-          "add": [
-            "has-[>button:focus-visible]:border-ring",
-            "has-[>button:focus-visible]:ring-ring/50",
-            "has-[>button:focus-visible]:ring-3"
-          ],
-          "why": "The control of a choice is a ui-sdk Radio or Checkbox, which is a `button`. Its native input is hidden and never takes focus, as questionnaire.spec.ts shows.",
-          "because": "the rule has no has-[>input:focus-visible]:ring-ring/50 has-[>input:focus-visible]:ring-3"
-        },
-        {
-          "name": "cn-questionnaire-input",
-          "remove": [
-            "data-disabled:bg-input/50"
-          ],
-          "add": [
-            "disabled:bg-input/50"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-input/50"
-        },
-        {
-          "name": "cn-questionnaire-input",
-          "remove": [
-            "dark:data-disabled:bg-input/80"
-          ],
-          "add": [
-            "dark:disabled:bg-input/80"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-input/80"
-        },
-        {
-          "name": "cn-tabs-trigger",
-          "remove": [
-            "group-data-[variant=default]/tabs-list:data-active:shadow-sm",
-            "group-data-[variant=line]/tabs-list:data-active:shadow-none"
-          ],
-          "add": [],
-          "why": "ui-sdk's tab sets `data-selected` and never `data-active`, as the Data Attributes of its Tabs page list, so the two could never match. shadcn writes the same two declarations for `data-[selected]`: the indicator draws the first and the tab writes the second.",
-          "because": "the rule has no group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none"
-        },
-        {
-          "name": "cn-tabs-trigger-ui-sdk",
-          "remove": [
-            "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
-          ],
-          "add": [],
-          "why": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it.",
-          "because": "the style has no rule of this name"
-        },
-        {
-          "name": "cn-textarea",
-          "remove": [
-            "data-disabled:bg-input/50"
-          ],
-          "add": [
-            "disabled:bg-input/50"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-input/50"
-        },
-        {
-          "name": "cn-textarea",
-          "remove": [
-            "dark:data-disabled:bg-input/80"
-          ],
-          "add": [
-            "dark:disabled:bg-input/80"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-input/80"
-        }
-      ]
-    },
-    "luma": {
-      "names": 412,
-      "aria": 31,
-      "patchesApplied": 51,
-      "patchesNotApplied": [
-        {
-          "name": "cn-button-group-orientation-horizontal-ui-sdk",
-          "remove": [
-            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
-          ],
-          "add": [
-            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!"
-          ],
-          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
-          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
-        },
-        {
-          "name": "cn-button-group-orientation-vertical-ui-sdk",
-          "remove": [
-            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
-          ],
-          "add": [
-            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!"
-          ],
-          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
-          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
-        },
-        {
-          "name": "cn-input",
-          "remove": [
-            "data-disabled:bg-input/50"
-          ],
-          "add": [
-            "disabled:bg-input/50"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-input/50"
-        },
-        {
-          "name": "cn-input",
-          "remove": [
-            "dark:data-disabled:bg-input/80"
-          ],
-          "add": [
-            "dark:disabled:bg-input/80"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-input/80"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50"
-          ],
-          "add": [
-            "has-[:is(input,textarea):focus-visible]:ring-ring/50"
-          ],
-          "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does.",
-          "because": "the rule has no has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
-          ],
-          "add": [
-            "has-disabled:bg-input/50"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
-          ],
-          "add": [
-            "dark:has-disabled:bg-input/80"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
-          ],
-          "add": [
-            "has-disabled:opacity-50"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
-        },
-        {
-          "name": "cn-input-group-input",
-          "remove": [
-            "data-disabled:bg-transparent"
-          ],
-          "add": [
-            "disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-group-input",
-          "remove": [
-            "dark:data-disabled:bg-transparent"
-          ],
-          "add": [
-            "dark:disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-group-textarea",
-          "remove": [
-            "data-disabled:bg-transparent"
-          ],
-          "add": [
-            "disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-group-textarea",
-          "remove": [
-            "dark:data-disabled:bg-transparent"
-          ],
-          "add": [
-            "dark:disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-otp-slot",
-          "remove": [
-            "data-[active=true]:ring-ring/50"
-          ],
-          "add": [
-            "data-active:ring-ring/50"
-          ],
-          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
-          "because": "the rule has no data-[active=true]:ring-ring/50"
-        },
-        {
-          "name": "cn-input-otp-slot",
-          "remove": [
-            "data-[active=true]:aria-invalid:border-destructive"
-          ],
-          "add": [
-            "data-active:aria-invalid:border-destructive"
-          ],
-          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
-          "because": "the rule has no data-[active=true]:aria-invalid:border-destructive"
-        },
-        {
-          "name": "cn-navigation-menu-link",
-          "remove": [
-            "data-active:bg-muted/50",
-            "data-active:hover:bg-muted",
-            "data-active:focus:bg-muted"
-          ],
-          "add": [
-            "data-current:bg-muted/50",
-            "data-current:hover:bg-muted",
-            "data-current:focus:bg-muted"
-          ],
-          "why": "On the link. ui-sdk marks the link of the current page with `data-current` and never sets `data-active`, so shadcn's look for the active link keys on the attribute that is there.",
-          "because": "the rule has no data-active:bg-muted/50 data-active:hover:bg-muted data-active:focus:bg-muted"
-        },
-        {
-          "name": "cn-questionnaire-input",
-          "remove": [
-            "data-disabled:bg-input/50"
-          ],
-          "add": [
-            "disabled:bg-input/50"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-input/50"
-        },
-        {
-          "name": "cn-questionnaire-input",
-          "remove": [
-            "dark:data-disabled:bg-input/80"
-          ],
-          "add": [
-            "dark:disabled:bg-input/80"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-input/80"
-        },
-        {
-          "name": "cn-switch",
-          "remove": [
-            "data-[size=default]:h-[18.4px]",
-            "data-[size=default]:w-[32px]",
-            "data-[size=sm]:h-[14px]",
-            "data-[size=sm]:w-[24px]"
-          ],
-          "add": [],
-          "why": "The same four lengths. A plain `h-*` or `w-*` class is one that tailwind-merge can replace, so a height or width passed with `class` wins, as the guide promises. A `data-[size=…]:` class would beat it.",
-          "because": "the rule has no data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px]"
-        },
-        {
-          "name": "cn-tabs-trigger",
-          "remove": [
-            "group-data-[variant=default]/tabs-list:data-active:shadow-sm",
-            "group-data-[variant=line]/tabs-list:data-active:shadow-none"
-          ],
-          "add": [],
-          "why": "ui-sdk's tab sets `data-selected` and never `data-active`, as the Data Attributes of its Tabs page list, so the two could never match. shadcn writes the same two declarations for `data-[selected]`: the indicator draws the first and the tab writes the second.",
-          "because": "the rule has no group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none"
-        },
-        {
-          "name": "cn-tabs-trigger-ui-sdk",
-          "remove": [
-            "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
-          ],
-          "add": [],
-          "why": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it.",
-          "because": "the style has no rule of this name"
-        },
-        {
-          "name": "cn-textarea",
-          "remove": [
-            "data-disabled:bg-input/50"
-          ],
-          "add": [
-            "disabled:bg-input/50"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-input/50"
-        },
-        {
-          "name": "cn-textarea",
-          "remove": [
-            "dark:data-disabled:bg-input/80"
-          ],
-          "add": [
-            "dark:disabled:bg-input/80"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-input/80"
-        },
-        {
-          "name": "cn-toggle",
-          "remove": [
-            "transition-all"
-          ],
-          "add": [
-            "motion-press"
-          ],
-          "why": "House motion convention: `motion-press` sets the transition from the motion tokens and scales the control while it is pressed.",
-          "because": "the rule has no transition-all"
-        },
-        {
-          "name": "cn-toggle",
-          "remove": [
-            "data-[state=on]:bg-muted"
-          ],
-          "add": [
-            "data-pressed:bg-muted"
-          ],
-          "why": "ui-sdk marks a pressed toggle with `data-pressed` and never sets `data-state`, so shadcn's class would match nothing. `aria-pressed:bg-muted` stays beside it, as in shadcn.",
-          "because": "the rule has no data-[state=on]:bg-muted"
-        }
-      ]
-    },
-    "rhea": {
-      "names": 412,
-      "aria": 31,
-      "patchesApplied": 51,
-      "patchesNotApplied": [
-        {
-          "name": "cn-button-group-orientation-horizontal-ui-sdk",
-          "remove": [
-            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
-          ],
-          "add": [
-            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!"
-          ],
-          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
-          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
-        },
-        {
-          "name": "cn-button-group-orientation-vertical-ui-sdk",
-          "remove": [
-            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
-          ],
-          "add": [
-            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!"
-          ],
-          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
-          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
-        },
-        {
-          "name": "cn-input",
-          "remove": [
-            "data-disabled:bg-input/50"
-          ],
-          "add": [
-            "disabled:bg-input/50"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-input/50"
-        },
-        {
-          "name": "cn-input",
-          "remove": [
-            "dark:data-disabled:bg-input/80"
-          ],
-          "add": [
-            "dark:disabled:bg-input/80"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-input/80"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50"
-          ],
-          "add": [
-            "has-[:is(input,textarea):focus-visible]:ring-ring/50"
-          ],
-          "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does.",
-          "because": "the rule has no has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
-          ],
-          "add": [
-            "has-disabled:bg-input/50"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
-          ],
-          "add": [
-            "dark:has-disabled:bg-input/80"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
-          ],
-          "add": [
-            "has-disabled:opacity-50"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
-        },
-        {
-          "name": "cn-input-group-input",
-          "remove": [
-            "data-disabled:bg-transparent"
-          ],
-          "add": [
-            "disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-group-input",
-          "remove": [
-            "dark:data-disabled:bg-transparent"
-          ],
-          "add": [
-            "dark:disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-group-textarea",
-          "remove": [
-            "data-disabled:bg-transparent"
-          ],
-          "add": [
-            "disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-group-textarea",
-          "remove": [
-            "dark:data-disabled:bg-transparent"
-          ],
-          "add": [
-            "dark:disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-otp-slot",
-          "remove": [
-            "data-[active=true]:ring-ring/50"
-          ],
-          "add": [
-            "data-active:ring-ring/50"
-          ],
-          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
-          "because": "the rule has no data-[active=true]:ring-ring/50"
-        },
-        {
-          "name": "cn-input-otp-slot",
-          "remove": [
-            "data-[active=true]:aria-invalid:border-destructive"
-          ],
-          "add": [
-            "data-active:aria-invalid:border-destructive"
-          ],
-          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
-          "because": "the rule has no data-[active=true]:aria-invalid:border-destructive"
-        },
-        {
-          "name": "cn-navigation-menu-link",
-          "remove": [
-            "data-active:bg-muted/50",
-            "data-active:hover:bg-muted",
-            "data-active:focus:bg-muted"
-          ],
-          "add": [
-            "data-current:bg-muted/50",
-            "data-current:hover:bg-muted",
-            "data-current:focus:bg-muted"
-          ],
-          "why": "On the link. ui-sdk marks the link of the current page with `data-current` and never sets `data-active`, so shadcn's look for the active link keys on the attribute that is there.",
-          "because": "the rule has no data-active:bg-muted/50 data-active:hover:bg-muted data-active:focus:bg-muted"
-        },
-        {
-          "name": "cn-questionnaire-input",
-          "remove": [
-            "data-disabled:bg-input/50"
-          ],
-          "add": [
-            "disabled:bg-input/50"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-input/50"
-        },
-        {
-          "name": "cn-questionnaire-input",
-          "remove": [
-            "dark:data-disabled:bg-input/80"
-          ],
-          "add": [
-            "dark:disabled:bg-input/80"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-input/80"
-        },
-        {
-          "name": "cn-switch",
-          "remove": [
-            "data-[size=default]:h-[18.4px]",
-            "data-[size=default]:w-[32px]",
-            "data-[size=sm]:h-[14px]",
-            "data-[size=sm]:w-[24px]"
-          ],
-          "add": [],
-          "why": "The same four lengths. A plain `h-*` or `w-*` class is one that tailwind-merge can replace, so a height or width passed with `class` wins, as the guide promises. A `data-[size=…]:` class would beat it.",
-          "because": "the rule has no data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px]"
-        },
-        {
-          "name": "cn-tabs-trigger",
-          "remove": [
-            "group-data-[variant=default]/tabs-list:data-active:shadow-sm",
-            "group-data-[variant=line]/tabs-list:data-active:shadow-none"
-          ],
-          "add": [],
-          "why": "ui-sdk's tab sets `data-selected` and never `data-active`, as the Data Attributes of its Tabs page list, so the two could never match. shadcn writes the same two declarations for `data-[selected]`: the indicator draws the first and the tab writes the second.",
-          "because": "the rule has no group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none"
-        },
-        {
-          "name": "cn-tabs-trigger-ui-sdk",
-          "remove": [
-            "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
-          ],
-          "add": [],
-          "why": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it.",
-          "because": "the style has no rule of this name"
-        },
-        {
-          "name": "cn-textarea",
-          "remove": [
-            "data-disabled:bg-input/50"
-          ],
-          "add": [
-            "disabled:bg-input/50"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-input/50"
-        },
-        {
-          "name": "cn-textarea",
-          "remove": [
-            "dark:data-disabled:bg-input/80"
-          ],
-          "add": [
-            "dark:disabled:bg-input/80"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-input/80"
-        },
-        {
-          "name": "cn-toggle",
-          "remove": [
-            "transition-all"
-          ],
-          "add": [
-            "motion-press"
-          ],
-          "why": "House motion convention: `motion-press` sets the transition from the motion tokens and scales the control while it is pressed.",
-          "because": "the rule has no transition-all"
-        },
-        {
-          "name": "cn-toggle",
-          "remove": [
-            "data-[state=on]:bg-muted"
-          ],
-          "add": [
-            "data-pressed:bg-muted"
-          ],
-          "why": "ui-sdk marks a pressed toggle with `data-pressed` and never sets `data-state`, so shadcn's class would match nothing. `aria-pressed:bg-muted` stays beside it, as in shadcn.",
-          "because": "the rule has no data-[state=on]:bg-muted"
-        }
-      ]
-    },
-    "sera": {
-      "names": 407,
-      "aria": 31,
-      "patchesApplied": 37,
-      "patchesNotApplied": [
-        {
-          "name": "cn-badge",
-          "remove": [
-            "transition-all"
-          ],
-          "add": [
-            "transition-colors",
-            "duration-motion-effects",
-            "ease-motion-effects"
+          "why": "K1: plain --destructive on the destructive tint is below 4.5:1 in built-in palettes, so 20% of --foreground is mixed in",
+          "styles": [
+            "nova"
           ],
-          "why": "House motion convention: durations and easings come from the motion tokens, and only colors change on a badge",
-          "because": "the rule has no transition-all"
+          "sameTokens": true,
+          "because": "It is for nova. The rule of vega has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in vega."
         },
         {
+          "patch": 4,
           "name": "cn-badge-variant-link",
           "remove": [
             "text-primary"
@@ -1883,334 +516,1042 @@
             "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
           ],
           "why": "K1: plain --primary on the page is below 4.5:1 in some built-in palettes, so the link variant mixes it with --foreground",
-          "because": "the rule has no text-primary"
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of vega has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in vega."
+        },
+        {
+          "patch": 5,
+          "name": "cn-bubble-variant-destructive",
+          "remove": [
+            "*:data-[slot=bubble-content]:text-destructive"
+          ],
+          "add": [
+            "*:data-[slot=bubble-content]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: plain --destructive on the destructive tint is 3.99:1 at worst in light mode and below 4.5:1 in all 126 built-in palettes, so 20% of --foreground is mixed in, as Badge and Button do",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of vega has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in vega."
+        },
+        {
+          "patch": 6,
+          "name": "cn-bubble-variant-destructive",
+          "remove": [
+            "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/30"
+          ],
+          "add": [
+            "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/25"
+          ],
+          "why": "K1: the destructive text on the /30 hover tint is 4.49:1 at worst in dark mode. Button uses /25 for the same reason",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of vega has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in vega."
+        },
+        {
+          "patch": 9,
+          "name": "cn-button-variant-destructive",
+          "remove": [
+            "text-destructive"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: `text-destructive` on the destructive tint is below 4.5:1 in every built-in palette, so 20% of `--foreground` is mixed in.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of vega has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in vega."
+        },
+        {
+          "patch": 10,
+          "name": "cn-button-variant-destructive",
+          "remove": [
+            "dark:hover:bg-destructive/30"
+          ],
+          "add": [
+            "dark:hover:bg-destructive/25"
+          ],
+          "why": "K1: the destructive text on the /30 hover tint is below 4.5:1 in dark mode, so the dark hover tint is lighter.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of vega has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in vega."
+        },
+        {
+          "patch": 11,
+          "name": "cn-button-variant-link",
+          "remove": [
+            "text-primary"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
+          ],
+          "why": "K1: plain `--primary` is below 4.5:1 on the page in some palettes, so the link variant mixes it with 50% of `--foreground`",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of vega has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in vega."
+        },
+        {
+          "patch": 15,
+          "name": "cn-context-menu-item",
+          "remove": [
+            "data-[variant=destructive]:focus:text-destructive"
+          ],
+          "add": [
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/context-menu.ts` puts shadcn's class back and must fail. dropdown-menu makes the same change.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of vega has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in vega."
+        },
+        {
+          "patch": 17,
+          "name": "cn-dropdown-menu-item",
+          "remove": [
+            "data-[variant=destructive]:focus:text-destructive"
+          ],
+          "add": [
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/dropdown-menu.ts` puts shadcn's class back and must fail.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of vega has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in vega."
+        },
+        {
+          "patch": 29,
+          "name": "cn-menubar-item",
+          "remove": [
+            "data-[variant=destructive]:focus:text-destructive"
+          ],
+          "add": [
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/menubar.ts` puts shadcn's class back and must fail.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of vega has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in vega."
+        }
+      ],
+      "noRule": [
+        {
+          "name": "cn-accordion",
+          "because": "shadcn's style-vega.css has no rule of this name."
+        },
+        {
+          "name": "cn-alert-dialog-footer",
+          "because": "shadcn's style-vega.css has no rule of this name."
+        },
+        {
+          "name": "cn-calendar-caption",
+          "because": "shadcn's style-vega.css has no rule of this name."
+        },
+        {
+          "name": "cn-code-block-copy-button",
+          "because": "shadcn's style-vega.css has the rule with no class in it."
+        },
+        {
+          "name": "cn-input-group-button-size-sm",
+          "because": "shadcn's style-vega.css has no rule of this name."
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "because": "shadcn's style-vega.css has no rule of this name."
+        },
+        {
+          "name": "cn-trace-collapsible-content",
+          "because": "The patches take out every class of the rule shadcn has."
+        }
+      ]
+    },
+    "nova": {
+      "names": 412,
+      "aria": 32,
+      "patches": {
+        "applied": 51,
+        "nothingToRewrite": 2,
+        "noRule": 0,
+        "otherStyle": 0
+      },
+      "notApplied": [],
+      "unchanged": [
+        {
+          "patch": 48,
+          "kind": "variant",
+          "names": [
+            "cn-toggle-group-item"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 51,
+          "kind": "variant",
+          "names": [
+            "cn-drawer-popup"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 52,
+          "kind": "utility",
+          "names": [
+            "cn-combobox-chips",
+            "cn-input",
+            "cn-input-group",
+            "cn-input-otp-slot",
+            "cn-native-select",
+            "cn-questionnaire-input",
+            "cn-select-trigger",
+            "cn-sidebar-menu-button",
+            "cn-slider-thumb",
+            "cn-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        }
+      ],
+      "lookNotApplied": [],
+      "noRule": [
+        {
+          "name": "cn-accordion",
+          "because": "shadcn's style-nova.css has no rule of this name."
+        },
+        {
+          "name": "cn-calendar-caption",
+          "because": "shadcn's style-nova.css has no rule of this name."
+        },
+        {
+          "name": "cn-code-block-copy-button",
+          "because": "shadcn's style-nova.css has the rule with no class in it."
+        },
+        {
+          "name": "cn-input-group-button-size-sm",
+          "because": "shadcn's style-nova.css has no rule of this name."
+        },
+        {
+          "name": "cn-trace-collapsible-content",
+          "because": "The patches take out every class of the rule shadcn has."
+        }
+      ]
+    },
+    "maia": {
+      "names": 411,
+      "aria": 31,
+      "patches": {
+        "applied": 38,
+        "nothingToRewrite": 4,
+        "noRule": 1,
+        "otherStyle": 10
+      },
+      "notApplied": [],
+      "unchanged": [
+        {
+          "patch": 22,
+          "kind": "variant",
+          "names": [
+            "cn-input",
+            "cn-textarea",
+            "cn-questionnaire-input",
+            "cn-input-group-input",
+            "cn-input-group-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 45,
+          "kind": "variant",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 46,
+          "kind": "tokens",
+          "names": [
+            "cn-tabs-trigger-ui-sdk"
+          ],
+          "because": "the style has no rule of this name"
+        },
+        {
+          "patch": 48,
+          "kind": "variant",
+          "names": [
+            "cn-toggle"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 51,
+          "kind": "variant",
+          "names": [
+            "cn-drawer-popup"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 52,
+          "kind": "utility",
+          "names": [
+            "cn-combobox-chips",
+            "cn-input",
+            "cn-input-group",
+            "cn-input-otp-slot",
+            "cn-native-select",
+            "cn-questionnaire-input",
+            "cn-select-trigger",
+            "cn-sidebar-menu-button",
+            "cn-slider-thumb",
+            "cn-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        }
+      ],
+      "lookNotApplied": [
+        {
+          "patch": 3,
+          "name": "cn-badge-variant-destructive",
+          "remove": [
+            "text-destructive"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: plain --destructive on the destructive tint is below 4.5:1 in built-in palettes, so 20% of --foreground is mixed in",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of maia has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in maia."
+        },
+        {
+          "patch": 4,
+          "name": "cn-badge-variant-link",
+          "remove": [
+            "text-primary"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
+          ],
+          "why": "K1: plain --primary on the page is below 4.5:1 in some built-in palettes, so the link variant mixes it with --foreground",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of maia has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in maia."
+        },
+        {
+          "patch": 5,
+          "name": "cn-bubble-variant-destructive",
+          "remove": [
+            "*:data-[slot=bubble-content]:text-destructive"
+          ],
+          "add": [
+            "*:data-[slot=bubble-content]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: plain --destructive on the destructive tint is 3.99:1 at worst in light mode and below 4.5:1 in all 126 built-in palettes, so 20% of --foreground is mixed in, as Badge and Button do",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of maia has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in maia."
+        },
+        {
+          "patch": 6,
+          "name": "cn-bubble-variant-destructive",
+          "remove": [
+            "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/30"
+          ],
+          "add": [
+            "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/25"
+          ],
+          "why": "K1: the destructive text on the /30 hover tint is 4.49:1 at worst in dark mode. Button uses /25 for the same reason",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of maia has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in maia."
+        },
+        {
+          "patch": 9,
+          "name": "cn-button-variant-destructive",
+          "remove": [
+            "text-destructive"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: `text-destructive` on the destructive tint is below 4.5:1 in every built-in palette, so 20% of `--foreground` is mixed in.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of maia has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in maia."
+        },
+        {
+          "patch": 10,
+          "name": "cn-button-variant-destructive",
+          "remove": [
+            "dark:hover:bg-destructive/30"
+          ],
+          "add": [
+            "dark:hover:bg-destructive/25"
+          ],
+          "why": "K1: the destructive text on the /30 hover tint is below 4.5:1 in dark mode, so the dark hover tint is lighter.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of maia has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in maia."
+        },
+        {
+          "patch": 11,
+          "name": "cn-button-variant-link",
+          "remove": [
+            "text-primary"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
+          ],
+          "why": "K1: plain `--primary` is below 4.5:1 on the page in some palettes, so the link variant mixes it with 50% of `--foreground`",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of maia has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in maia."
+        },
+        {
+          "patch": 15,
+          "name": "cn-context-menu-item",
+          "remove": [
+            "data-[variant=destructive]:focus:text-destructive"
+          ],
+          "add": [
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/context-menu.ts` puts shadcn's class back and must fail. dropdown-menu makes the same change.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of maia has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in maia."
+        },
+        {
+          "patch": 17,
+          "name": "cn-dropdown-menu-item",
+          "remove": [
+            "data-[variant=destructive]:focus:text-destructive"
+          ],
+          "add": [
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/dropdown-menu.ts` puts shadcn's class back and must fail.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of maia has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in maia."
+        },
+        {
+          "patch": 29,
+          "name": "cn-menubar-item",
+          "remove": [
+            "data-[variant=destructive]:focus:text-destructive"
+          ],
+          "add": [
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/menubar.ts` puts shadcn's class back and must fail.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of maia has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in maia."
+        }
+      ],
+      "noRule": [
+        {
+          "name": "cn-alert-dialog-footer",
+          "because": "shadcn's style-maia.css has no rule of this name."
+        },
+        {
+          "name": "cn-calendar-caption",
+          "because": "shadcn's style-maia.css has no rule of this name."
+        },
+        {
+          "name": "cn-code-block-copy-button",
+          "because": "shadcn's style-maia.css has the rule with no class in it."
+        },
+        {
+          "name": "cn-input-group-button-size-sm",
+          "because": "shadcn's style-maia.css has no rule of this name."
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "because": "shadcn's style-maia.css has no rule of this name."
+        },
+        {
+          "name": "cn-trace-collapsible-content",
+          "because": "The patches take out every class of the rule shadcn has."
+        }
+      ]
+    },
+    "lyra": {
+      "names": 404,
+      "aria": 31,
+      "patches": {
+        "applied": 37,
+        "nothingToRewrite": 4,
+        "noRule": 2,
+        "otherStyle": 10
+      },
+      "notApplied": [],
+      "unchanged": [
+        {
+          "patch": 8,
+          "kind": "selector",
+          "names": [
+            "cn-button-group-orientation-horizontal-ui-sdk",
+            "cn-button-group-orientation-vertical-ui-sdk"
+          ],
+          "because": "the style has no rule of this name"
+        },
+        {
+          "patch": 21,
+          "kind": "utility",
+          "names": [
+            "cn-field-title"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 45,
+          "kind": "variant",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 46,
+          "kind": "tokens",
+          "names": [
+            "cn-tabs-trigger-ui-sdk"
+          ],
+          "because": "the style has no rule of this name"
+        },
+        {
+          "patch": 48,
+          "kind": "variant",
+          "names": [
+            "cn-toggle-group-item"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 51,
+          "kind": "variant",
+          "names": [
+            "cn-drawer-popup"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 52,
+          "kind": "utility",
+          "names": [
+            "cn-combobox-chips",
+            "cn-input",
+            "cn-input-group",
+            "cn-input-otp-slot",
+            "cn-native-select",
+            "cn-questionnaire-input",
+            "cn-select-trigger",
+            "cn-sidebar-menu-button",
+            "cn-slider-thumb",
+            "cn-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        }
+      ],
+      "lookNotApplied": [
+        {
+          "patch": 3,
+          "name": "cn-badge-variant-destructive",
+          "remove": [
+            "text-destructive"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: plain --destructive on the destructive tint is below 4.5:1 in built-in palettes, so 20% of --foreground is mixed in",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of lyra has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in lyra."
+        },
+        {
+          "patch": 4,
+          "name": "cn-badge-variant-link",
+          "remove": [
+            "text-primary"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
+          ],
+          "why": "K1: plain --primary on the page is below 4.5:1 in some built-in palettes, so the link variant mixes it with --foreground",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of lyra has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in lyra."
+        },
+        {
+          "patch": 5,
+          "name": "cn-bubble-variant-destructive",
+          "remove": [
+            "*:data-[slot=bubble-content]:text-destructive"
+          ],
+          "add": [
+            "*:data-[slot=bubble-content]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: plain --destructive on the destructive tint is 3.99:1 at worst in light mode and below 4.5:1 in all 126 built-in palettes, so 20% of --foreground is mixed in, as Badge and Button do",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of lyra has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in lyra."
+        },
+        {
+          "patch": 6,
+          "name": "cn-bubble-variant-destructive",
+          "remove": [
+            "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/30"
+          ],
+          "add": [
+            "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/25"
+          ],
+          "why": "K1: the destructive text on the /30 hover tint is 4.49:1 at worst in dark mode. Button uses /25 for the same reason",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of lyra has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in lyra."
+        },
+        {
+          "patch": 9,
+          "name": "cn-button-variant-destructive",
+          "remove": [
+            "text-destructive"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: `text-destructive` on the destructive tint is below 4.5:1 in every built-in palette, so 20% of `--foreground` is mixed in.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of lyra has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in lyra."
+        },
+        {
+          "patch": 10,
+          "name": "cn-button-variant-destructive",
+          "remove": [
+            "dark:hover:bg-destructive/30"
+          ],
+          "add": [
+            "dark:hover:bg-destructive/25"
+          ],
+          "why": "K1: the destructive text on the /30 hover tint is below 4.5:1 in dark mode, so the dark hover tint is lighter.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of lyra has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in lyra."
+        },
+        {
+          "patch": 11,
+          "name": "cn-button-variant-link",
+          "remove": [
+            "text-primary"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
+          ],
+          "why": "K1: plain `--primary` is below 4.5:1 on the page in some palettes, so the link variant mixes it with 50% of `--foreground`",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of lyra has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in lyra."
+        },
+        {
+          "patch": 15,
+          "name": "cn-context-menu-item",
+          "remove": [
+            "data-[variant=destructive]:focus:text-destructive"
+          ],
+          "add": [
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/context-menu.ts` puts shadcn's class back and must fail. dropdown-menu makes the same change.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of lyra has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in lyra."
+        },
+        {
+          "patch": 17,
+          "name": "cn-dropdown-menu-item",
+          "remove": [
+            "data-[variant=destructive]:focus:text-destructive"
+          ],
+          "add": [
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/dropdown-menu.ts` puts shadcn's class back and must fail.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of lyra has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in lyra."
+        },
+        {
+          "patch": 29,
+          "name": "cn-menubar-item",
+          "remove": [
+            "data-[variant=destructive]:focus:text-destructive"
+          ],
+          "add": [
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/menubar.ts` puts shadcn's class back and must fail.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of lyra has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in lyra."
+        }
+      ],
+      "noRule": [
+        {
+          "name": "cn-accordion",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-alert-dialog-footer",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-button-group-orientation-horizontal",
+          "because": "shadcn's style-lyra.css has no rule of this name."
         },
         {
           "name": "cn-button-group-orientation-horizontal-ui-sdk",
-          "remove": [
-            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
-          ],
-          "add": [
-            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!"
-          ],
-          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
-          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-e-lg!"
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-button-group-orientation-vertical",
+          "because": "shadcn's style-lyra.css has no rule of this name."
         },
         {
           "name": "cn-button-group-orientation-vertical-ui-sdk",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-calendar-caption",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-carousel-next",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-carousel-previous",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-code-block-copy-button",
+          "because": "shadcn's style-lyra.css has the rule with no class in it."
+        },
+        {
+          "name": "cn-dialog-footer",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "because": "shadcn's style-lyra.css has no rule of this name."
+        },
+        {
+          "name": "cn-trace-collapsible-content",
+          "because": "The patches take out every class of the rule shadcn has."
+        }
+      ]
+    },
+    "mira": {
+      "names": 412,
+      "aria": 31,
+      "patches": {
+        "applied": 36,
+        "nothingToRewrite": 5,
+        "noRule": 1,
+        "otherStyle": 11
+      },
+      "notApplied": [],
+      "unchanged": [
+        {
+          "patch": 21,
+          "kind": "utility",
+          "names": [
+            "cn-field-title"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 22,
+          "kind": "variant",
+          "names": [
+            "cn-input",
+            "cn-textarea",
+            "cn-questionnaire-input",
+            "cn-input-group-input",
+            "cn-input-group-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 45,
+          "kind": "variant",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 46,
+          "kind": "tokens",
+          "names": [
+            "cn-tabs-trigger-ui-sdk"
+          ],
+          "because": "the style has no rule of this name"
+        },
+        {
+          "patch": 48,
+          "kind": "variant",
+          "names": [
+            "cn-toggle-group-item"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 51,
+          "kind": "variant",
+          "names": [
+            "cn-drawer-popup"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 52,
+          "kind": "utility",
+          "names": [
+            "cn-combobox-chips",
+            "cn-input",
+            "cn-input-group",
+            "cn-input-otp-slot",
+            "cn-native-select",
+            "cn-questionnaire-input",
+            "cn-select-trigger",
+            "cn-sidebar-menu-button",
+            "cn-slider-thumb",
+            "cn-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        }
+      ],
+      "lookNotApplied": [
+        {
+          "patch": 3,
+          "name": "cn-badge-variant-destructive",
           "remove": [
-            "[&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
+            "text-destructive"
           ],
           "add": [
-            "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!"
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
           ],
-          "why": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom.",
-          "because": "the rule has no [&>[data-slot]:not([popover]):not(:has(~[data-slot]:not([popover])))]:rounded-b-lg!"
+          "why": "K1: plain --destructive on the destructive tint is below 4.5:1 in built-in palettes, so 20% of --foreground is mixed in",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of mira has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in mira."
         },
         {
-          "name": "cn-field-title",
+          "patch": 4,
+          "name": "cn-badge-variant-link",
           "remove": [
-            "leading-snug"
-          ],
-          "add": [],
-          "why": "The `cn-field-title` rule writes `leading-snug` before `text-sm`. shadcn's build writes the rule into the class list, and tailwind-merge takes a line height out for a font size that comes after it. So the built FieldTitle, in ui.shadcn.com/r/styles/ui-sdk-nova/field.json, has `text-sm` and no leading class, and draws a 20px line. t0 follows the built output, not the order of the rules in the style. scripts/class-override.ts checks it.",
-          "because": "the rule has no leading-snug"
-        },
-        {
-          "name": "cn-input",
-          "remove": [
-            "data-disabled:bg-input/50"
+            "text-primary"
           ],
           "add": [
-            "disabled:bg-input/50"
+            "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
           ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-input/50"
+          "why": "K1: plain --primary on the page is below 4.5:1 in some built-in palettes, so the link variant mixes it with --foreground",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of mira has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in mira."
         },
         {
-          "name": "cn-input",
+          "patch": 5,
+          "name": "cn-bubble-variant-destructive",
           "remove": [
-            "dark:data-disabled:bg-input/80"
+            "*:data-[slot=bubble-content]:text-destructive"
           ],
           "add": [
-            "dark:disabled:bg-input/80"
+            "*:data-[slot=bubble-content]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
           ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-input/80"
+          "why": "K1: plain --destructive on the destructive tint is 3.99:1 at worst in light mode and below 4.5:1 in all 126 built-in palettes, so 20% of --foreground is mixed in, as Badge and Button do",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of mira has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in mira."
         },
         {
-          "name": "cn-input-group",
+          "patch": 6,
+          "name": "cn-bubble-variant-destructive",
           "remove": [
-            "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:border-ring"
+            "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/30"
           ],
           "add": [
-            "has-[:is(input,textarea):focus-visible]:border-ring"
+            "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/25"
           ],
-          "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does.",
-          "because": "the rule has no has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:border-ring"
+          "why": "K1: the destructive text on the /30 hover tint is 4.49:1 at worst in dark mode. Button uses /25 for the same reason",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of mira has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in mira."
         },
         {
-          "name": "cn-input-group",
+          "patch": 9,
+          "name": "cn-button-variant-destructive",
           "remove": [
-            "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50"
+            "text-destructive"
           ],
           "add": [
-            "has-[:is(input,textarea):focus-visible]:ring-ring/50"
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
           ],
-          "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does.",
-          "because": "the rule has no has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/50"
+          "why": "K1: `text-destructive` on the destructive tint is below 4.5:1 in every built-in palette, so 20% of `--foreground` is mixed in.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of mira has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in mira."
         },
         {
-          "name": "cn-input-group",
+          "patch": 10,
+          "name": "cn-button-variant-destructive",
           "remove": [
-            "has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3"
+            "dark:hover:bg-destructive/30"
           ],
           "add": [
-            "has-[:is(input,textarea):focus-visible]:ring-3"
+            "dark:hover:bg-destructive/25"
           ],
-          "why": "ui-sdk sets `data-slot=\"input\"` and `data-slot=\"textarea\"` on the field, and its value wins over one written on the part, so shadcn's `[data-slot=input-group-control]` never matches. The focus ring of the group is keyed on the element, as ui-sdk's Input page does.",
-          "because": "the rule has no has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-3"
+          "why": "K1: the destructive text on the /30 hover tint is below 4.5:1 in dark mode, so the dark hover tint is lighter.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of mira has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in mira."
         },
         {
-          "name": "cn-input-group",
+          "patch": 11,
+          "name": "cn-button-variant-link",
           "remove": [
-            "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/20"
+            "text-primary"
           ],
           "add": [
-            "has-[[data-slot][aria-invalid=true]]:ring-destructive/20"
+            "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
           ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/20"
+          "why": "K1: plain `--primary` is below 4.5:1 on the page in some palettes, so the link variant mixes it with 50% of `--foreground`",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of mira has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in mira."
         },
         {
-          "name": "cn-input-group",
+          "patch": 15,
+          "name": "cn-context-menu-item",
           "remove": [
-            "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive"
+            "data-[variant=destructive]:focus:text-destructive"
           ],
           "add": [
-            "has-[[data-slot][aria-invalid=true]]:border-destructive"
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
           ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive"
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/context-menu.ts` puts shadcn's class back and must fail. dropdown-menu makes the same change.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of mira has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in mira."
         },
         {
-          "name": "cn-input-group",
+          "patch": 17,
+          "name": "cn-dropdown-menu-item",
           "remove": [
-            "dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/40"
+            "data-[variant=destructive]:focus:text-destructive"
           ],
           "add": [
-            "dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40"
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
           ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/40"
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/dropdown-menu.ts` puts shadcn's class back and must fail.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of mira has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in mira."
         },
         {
-          "name": "cn-input-group",
+          "patch": 29,
+          "name": "cn-menubar-item",
           "remove": [
-            "has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3"
+            "data-[variant=destructive]:focus:text-destructive"
           ],
           "add": [
-            "has-[[data-slot][aria-invalid=true]]:ring-3"
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
           ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3"
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/menubar.ts` puts shadcn's class back and must fail.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of mira has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in mira."
         },
         {
-          "name": "cn-input-group",
-          "remove": [
-            "has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
-          ],
-          "add": [
-            "has-disabled:bg-input/50"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
-          ],
-          "add": [
-            "dark:has-disabled:bg-input/80"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80"
-        },
-        {
-          "name": "cn-input-group",
-          "remove": [
-            "has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
-          ],
-          "add": [
-            "has-disabled:opacity-50"
-          ],
-          "why": "shadcn added `[&:not(:has([popover]_…))]` to this token after shadcn-ui/ui at e4734c7, the commit the components were ported from. The token stays as it was at that commit until the change is ported.",
-          "because": "the rule has no has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
-        },
-        {
-          "name": "cn-input-group-input",
-          "remove": [
-            "data-disabled:bg-transparent"
-          ],
-          "add": [
-            "disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-group-input",
-          "remove": [
-            "dark:data-disabled:bg-transparent"
-          ],
-          "add": [
-            "dark:disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-group-textarea",
-          "remove": [
-            "data-disabled:bg-transparent"
-          ],
-          "add": [
-            "disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-group-textarea",
-          "remove": [
-            "dark:data-disabled:bg-transparent"
-          ],
-          "add": [
-            "dark:disabled:bg-transparent"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-transparent"
-        },
-        {
-          "name": "cn-input-otp-slot",
-          "remove": [
-            "data-[active=true]:border-ring"
-          ],
-          "add": [
-            "data-active:border-ring"
-          ],
-          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
-          "because": "the rule has no data-[active=true]:border-ring"
-        },
-        {
-          "name": "cn-input-otp-slot",
-          "remove": [
-            "data-[active=true]:ring-ring/50"
-          ],
-          "add": [
-            "data-active:ring-ring/50"
-          ],
-          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
-          "because": "the rule has no data-[active=true]:ring-ring/50"
-        },
-        {
-          "name": "cn-input-otp-slot",
-          "remove": [
-            "data-[active=true]:aria-invalid:ring-destructive/20"
-          ],
-          "add": [
-            "data-active:aria-invalid:ring-destructive/20"
-          ],
-          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
-          "because": "the rule has no data-[active=true]:aria-invalid:ring-destructive/20"
-        },
-        {
-          "name": "cn-input-otp-slot",
-          "remove": [
-            "data-[active=true]:aria-invalid:border-destructive"
-          ],
-          "add": [
-            "data-active:aria-invalid:border-destructive"
-          ],
-          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
-          "because": "the rule has no data-[active=true]:aria-invalid:border-destructive"
-        },
-        {
-          "name": "cn-input-otp-slot",
-          "remove": [
-            "data-[active=true]:ring-3"
-          ],
-          "add": [
-            "data-active:ring-3"
-          ],
-          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
-          "because": "the rule has no data-[active=true]:ring-3"
-        },
-        {
-          "name": "cn-input-otp-slot",
-          "remove": [
-            "dark:data-[active=true]:aria-invalid:ring-destructive/40"
-          ],
-          "add": [
-            "dark:data-active:aria-invalid:ring-destructive/40"
-          ],
-          "why": "On the slot. shadcn's slot writes data-active=\"true\" through its render prop. The Angular ui-sdk slot sets data-active with no value, so shadcn's variant would never match.",
-          "because": "the rule has no dark:data-[active=true]:aria-invalid:ring-destructive/40"
-        },
-        {
-          "name": "cn-navigation-menu-link",
-          "remove": [
-            "data-active:bg-muted/50",
-            "data-active:hover:bg-muted",
-            "data-active:focus:bg-muted"
-          ],
-          "add": [
-            "data-current:bg-muted/50",
-            "data-current:hover:bg-muted",
-            "data-current:focus:bg-muted"
-          ],
-          "why": "On the link. ui-sdk marks the link of the current page with `data-current` and never sets `data-active`, so shadcn's look for the active link keys on the attribute that is there.",
-          "because": "the rule has no data-active:bg-muted/50 data-active:hover:bg-muted data-active:focus:bg-muted"
-        },
-        {
-          "name": "cn-questionnaire-choice",
-          "remove": [
-            "has-[>input:focus-visible]:border-ring",
-            "has-[>input:focus-visible]:ring-ring/50",
-            "has-[>input:focus-visible]:ring-3"
-          ],
-          "add": [
-            "has-[>button:focus-visible]:border-ring",
-            "has-[>button:focus-visible]:ring-ring/50",
-            "has-[>button:focus-visible]:ring-3"
-          ],
-          "why": "The control of a choice is a ui-sdk Radio or Checkbox, which is a `button`. Its native input is hidden and never takes focus, as questionnaire.spec.ts shows.",
-          "because": "the rule has no has-[>input:focus-visible]:border-ring has-[>input:focus-visible]:ring-ring/50 has-[>input:focus-visible]:ring-3"
-        },
-        {
-          "name": "cn-questionnaire-input",
-          "remove": [
-            "data-disabled:bg-input/50"
-          ],
-          "add": [
-            "disabled:bg-input/50"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-input/50"
-        },
-        {
-          "name": "cn-questionnaire-input",
-          "remove": [
-            "dark:data-disabled:bg-input/80"
-          ],
-          "add": [
-            "dark:disabled:bg-input/80"
-          ],
-          "why": "The part is a native `<input>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-input/80"
-        },
-        {
+          "patch": 44,
           "name": "cn-switch",
           "remove": [
             "data-[size=default]:h-[18.4px]",
@@ -2219,71 +1560,858 @@
             "data-[size=sm]:w-[24px]"
           ],
           "add": [],
-          "why": "The same four lengths. A plain `h-*` or `w-*` class is one that tailwind-merge can replace, so a height or width passed with `class` wins, as the guide promises. A `data-[size=…]:` class would beat it.",
-          "because": "the rule has no data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px]"
+          "why": "The same four lengths. A plain `h-*` or `w-*` class is one that tailwind-merge can replace, so a height or width passed with `class` wins, as the guide promises. A `data-[size=…]:` class would beat it. The part writes these four lengths, which are the ones of vega, nova, maia and lyra. A style with other lengths keeps its `data-[size=…]:` classes, which draw them over the part's own.",
+          "styles": [
+            "vega",
+            "nova",
+            "maia",
+            "lyra"
+          ],
+          "sameTokens": false,
+          "because": "It is for vega, nova, maia, lyra. The rule of mira has no data-[size=default]:h-[18.4px] data-[size=default]:w-[32px], so it draws something else and the change does not carry over."
+        }
+      ],
+      "noRule": [
+        {
+          "name": "cn-alert-dialog-footer",
+          "because": "shadcn's style-mira.css has no rule of this name."
         },
         {
-          "name": "cn-tabs-trigger",
-          "remove": [
-            "group-data-[variant=default]/tabs-list:data-active:shadow-sm",
-            "group-data-[variant=line]/tabs-list:data-active:shadow-none"
-          ],
-          "add": [],
-          "why": "ui-sdk's tab sets `data-selected` and never `data-active`, as the Data Attributes of its Tabs page list, so the two could never match. shadcn writes the same two declarations for `data-[selected]`: the indicator draws the first and the tab writes the second.",
-          "because": "the rule has no group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none"
+          "name": "cn-calendar-caption",
+          "because": "shadcn's style-mira.css has no rule of this name."
+        },
+        {
+          "name": "cn-code-block-copy-button",
+          "because": "shadcn's style-mira.css has the rule with no class in it."
         },
         {
           "name": "cn-tabs-trigger-ui-sdk",
-          "remove": [
-            "group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm"
+          "because": "shadcn's style-mira.css has no rule of this name."
+        },
+        {
+          "name": "cn-trace-collapsible-content",
+          "because": "The patches take out every class of the rule shadcn has."
+        }
+      ]
+    },
+    "luma": {
+      "names": 412,
+      "aria": 31,
+      "patches": {
+        "applied": 38,
+        "nothingToRewrite": 3,
+        "noRule": 1,
+        "otherStyle": 11
+      },
+      "notApplied": [],
+      "unchanged": [
+        {
+          "patch": 22,
+          "kind": "variant",
+          "names": [
+            "cn-input",
+            "cn-textarea",
+            "cn-questionnaire-input",
+            "cn-input-group-input",
+            "cn-input-group-textarea"
           ],
-          "add": [],
-          "why": "House motion convention: shadcn draws the pill of the default variant as the background, border and shadow of the selected tab. Here the `motion-indicator` element of the list draws it with the same four declarations, and slides from tab to tab. A background on the tab would cover it.",
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 45,
+          "kind": "variant",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 46,
+          "kind": "tokens",
+          "names": [
+            "cn-tabs-trigger-ui-sdk"
+          ],
           "because": "the style has no rule of this name"
         },
         {
-          "name": "cn-textarea",
-          "remove": [
-            "data-disabled:bg-input/50"
+          "patch": 48,
+          "kind": "variant",
+          "names": [
+            "cn-toggle"
           ],
-          "add": [
-            "disabled:bg-input/50"
-          ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no data-disabled:bg-input/50"
+          "because": "the rule has nothing the patch rewrites"
         },
         {
-          "name": "cn-textarea",
+          "patch": 52,
+          "kind": "utility",
+          "names": [
+            "cn-combobox-chips",
+            "cn-input",
+            "cn-input-group",
+            "cn-input-otp-slot",
+            "cn-native-select",
+            "cn-questionnaire-input",
+            "cn-select-trigger",
+            "cn-sidebar-menu-button",
+            "cn-slider-thumb",
+            "cn-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        }
+      ],
+      "lookNotApplied": [
+        {
+          "patch": 3,
+          "name": "cn-badge-variant-destructive",
           "remove": [
-            "dark:data-disabled:bg-input/80"
+            "text-destructive"
           ],
           "add": [
-            "dark:disabled:bg-input/80"
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
           ],
-          "why": "The part is a native `<textarea>`, which the browser disables, so `disabled:` matches it. The house table writes `data-disabled:` for a ui-sdk part, and this entry writes shadcn's token back.",
-          "because": "the rule has no dark:data-disabled:bg-input/80"
+          "why": "K1: plain --destructive on the destructive tint is below 4.5:1 in built-in palettes, so 20% of --foreground is mixed in",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of luma has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in luma."
         },
         {
-          "name": "cn-toggle",
+          "patch": 4,
+          "name": "cn-badge-variant-link",
           "remove": [
-            "transition-all"
+            "text-primary"
           ],
           "add": [
-            "motion-press"
+            "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
           ],
-          "why": "House motion convention: `motion-press` sets the transition from the motion tokens and scales the control while it is pressed.",
-          "because": "the rule has no transition-all"
+          "why": "K1: plain --primary on the page is below 4.5:1 in some built-in palettes, so the link variant mixes it with --foreground",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of luma has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in luma."
         },
         {
-          "name": "cn-toggle",
+          "patch": 5,
+          "name": "cn-bubble-variant-destructive",
           "remove": [
-            "data-[state=on]:bg-muted"
+            "*:data-[slot=bubble-content]:text-destructive"
           ],
           "add": [
-            "data-pressed:bg-muted"
+            "*:data-[slot=bubble-content]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
           ],
-          "why": "ui-sdk marks a pressed toggle with `data-pressed` and never sets `data-state`, so shadcn's class would match nothing. `aria-pressed:bg-muted` stays beside it, as in shadcn.",
-          "because": "the rule has no data-[state=on]:bg-muted"
+          "why": "K1: plain --destructive on the destructive tint is 3.99:1 at worst in light mode and below 4.5:1 in all 126 built-in palettes, so 20% of --foreground is mixed in, as Badge and Button do",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of luma has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in luma."
+        },
+        {
+          "patch": 6,
+          "name": "cn-bubble-variant-destructive",
+          "remove": [
+            "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/30"
+          ],
+          "add": [
+            "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/25"
+          ],
+          "why": "K1: the destructive text on the /30 hover tint is 4.49:1 at worst in dark mode. Button uses /25 for the same reason",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of luma has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in luma."
+        },
+        {
+          "patch": 9,
+          "name": "cn-button-variant-destructive",
+          "remove": [
+            "text-destructive"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: `text-destructive` on the destructive tint is below 4.5:1 in every built-in palette, so 20% of `--foreground` is mixed in.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of luma has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in luma."
+        },
+        {
+          "patch": 10,
+          "name": "cn-button-variant-destructive",
+          "remove": [
+            "dark:hover:bg-destructive/30"
+          ],
+          "add": [
+            "dark:hover:bg-destructive/25"
+          ],
+          "why": "K1: the destructive text on the /30 hover tint is below 4.5:1 in dark mode, so the dark hover tint is lighter.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of luma has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in luma."
+        },
+        {
+          "patch": 11,
+          "name": "cn-button-variant-link",
+          "remove": [
+            "text-primary"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
+          ],
+          "why": "K1: plain `--primary` is below 4.5:1 on the page in some palettes, so the link variant mixes it with 50% of `--foreground`",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of luma has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in luma."
+        },
+        {
+          "patch": 15,
+          "name": "cn-context-menu-item",
+          "remove": [
+            "data-[variant=destructive]:focus:text-destructive"
+          ],
+          "add": [
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/context-menu.ts` puts shadcn's class back and must fail. dropdown-menu makes the same change.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of luma has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in luma."
+        },
+        {
+          "patch": 17,
+          "name": "cn-dropdown-menu-item",
+          "remove": [
+            "data-[variant=destructive]:focus:text-destructive"
+          ],
+          "add": [
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/dropdown-menu.ts` puts shadcn's class back and must fail.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of luma has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in luma."
+        },
+        {
+          "patch": 29,
+          "name": "cn-menubar-item",
+          "remove": [
+            "data-[variant=destructive]:focus:text-destructive"
+          ],
+          "add": [
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/menubar.ts` puts shadcn's class back and must fail.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of luma has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in luma."
+        },
+        {
+          "patch": 44,
+          "name": "cn-switch",
+          "remove": [
+            "data-[size=default]:h-[18.4px]",
+            "data-[size=default]:w-[32px]",
+            "data-[size=sm]:h-[14px]",
+            "data-[size=sm]:w-[24px]"
+          ],
+          "add": [],
+          "why": "The same four lengths. A plain `h-*` or `w-*` class is one that tailwind-merge can replace, so a height or width passed with `class` wins, as the guide promises. A `data-[size=…]:` class would beat it. The part writes these four lengths, which are the ones of vega, nova, maia and lyra. A style with other lengths keeps its `data-[size=…]:` classes, which draw them over the part's own.",
+          "styles": [
+            "vega",
+            "nova",
+            "maia",
+            "lyra"
+          ],
+          "sameTokens": false,
+          "because": "It is for vega, nova, maia, lyra. The rule of luma has no data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px], so it draws something else and the change does not carry over."
+        }
+      ],
+      "noRule": [
+        {
+          "name": "cn-alert-dialog-footer",
+          "because": "shadcn's style-luma.css has no rule of this name."
+        },
+        {
+          "name": "cn-calendar-caption",
+          "because": "shadcn's style-luma.css has no rule of this name."
+        },
+        {
+          "name": "cn-input-group-button-size-sm",
+          "because": "shadcn's style-luma.css has no rule of this name."
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "because": "shadcn's style-luma.css has no rule of this name."
+        },
+        {
+          "name": "cn-trace-collapsible-content",
+          "because": "The patches take out every class of the rule shadcn has."
+        }
+      ]
+    },
+    "rhea": {
+      "names": 412,
+      "aria": 31,
+      "patches": {
+        "applied": 39,
+        "nothingToRewrite": 2,
+        "noRule": 1,
+        "otherStyle": 11
+      },
+      "notApplied": [],
+      "unchanged": [
+        {
+          "patch": 22,
+          "kind": "variant",
+          "names": [
+            "cn-input",
+            "cn-textarea",
+            "cn-questionnaire-input",
+            "cn-input-group-input",
+            "cn-input-group-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 45,
+          "kind": "variant",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 46,
+          "kind": "tokens",
+          "names": [
+            "cn-tabs-trigger-ui-sdk"
+          ],
+          "because": "the style has no rule of this name"
+        },
+        {
+          "patch": 48,
+          "kind": "variant",
+          "names": [
+            "cn-toggle"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        }
+      ],
+      "lookNotApplied": [
+        {
+          "patch": 3,
+          "name": "cn-badge-variant-destructive",
+          "remove": [
+            "text-destructive"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: plain --destructive on the destructive tint is below 4.5:1 in built-in palettes, so 20% of --foreground is mixed in",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of rhea has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in rhea."
+        },
+        {
+          "patch": 4,
+          "name": "cn-badge-variant-link",
+          "remove": [
+            "text-primary"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
+          ],
+          "why": "K1: plain --primary on the page is below 4.5:1 in some built-in palettes, so the link variant mixes it with --foreground",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of rhea has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in rhea."
+        },
+        {
+          "patch": 5,
+          "name": "cn-bubble-variant-destructive",
+          "remove": [
+            "*:data-[slot=bubble-content]:text-destructive"
+          ],
+          "add": [
+            "*:data-[slot=bubble-content]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: plain --destructive on the destructive tint is 3.99:1 at worst in light mode and below 4.5:1 in all 126 built-in palettes, so 20% of --foreground is mixed in, as Badge and Button do",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of rhea has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in rhea."
+        },
+        {
+          "patch": 6,
+          "name": "cn-bubble-variant-destructive",
+          "remove": [
+            "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/30"
+          ],
+          "add": [
+            "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/25"
+          ],
+          "why": "K1: the destructive text on the /30 hover tint is 4.49:1 at worst in dark mode. Button uses /25 for the same reason",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of rhea has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in rhea."
+        },
+        {
+          "patch": 9,
+          "name": "cn-button-variant-destructive",
+          "remove": [
+            "text-destructive"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: `text-destructive` on the destructive tint is below 4.5:1 in every built-in palette, so 20% of `--foreground` is mixed in.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of rhea has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in rhea."
+        },
+        {
+          "patch": 10,
+          "name": "cn-button-variant-destructive",
+          "remove": [
+            "dark:hover:bg-destructive/30"
+          ],
+          "add": [
+            "dark:hover:bg-destructive/25"
+          ],
+          "why": "K1: the destructive text on the /30 hover tint is below 4.5:1 in dark mode, so the dark hover tint is lighter.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of rhea has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in rhea."
+        },
+        {
+          "patch": 11,
+          "name": "cn-button-variant-link",
+          "remove": [
+            "text-primary"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
+          ],
+          "why": "K1: plain `--primary` is below 4.5:1 on the page in some palettes, so the link variant mixes it with 50% of `--foreground`",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of rhea has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in rhea."
+        },
+        {
+          "patch": 15,
+          "name": "cn-context-menu-item",
+          "remove": [
+            "data-[variant=destructive]:focus:text-destructive"
+          ],
+          "add": [
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/context-menu.ts` puts shadcn's class back and must fail. dropdown-menu makes the same change.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of rhea has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in rhea."
+        },
+        {
+          "patch": 17,
+          "name": "cn-dropdown-menu-item",
+          "remove": [
+            "data-[variant=destructive]:focus:text-destructive"
+          ],
+          "add": [
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/dropdown-menu.ts` puts shadcn's class back and must fail.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of rhea has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in rhea."
+        },
+        {
+          "patch": 29,
+          "name": "cn-menubar-item",
+          "remove": [
+            "data-[variant=destructive]:focus:text-destructive"
+          ],
+          "add": [
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/menubar.ts` puts shadcn's class back and must fail.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of rhea has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in rhea."
+        },
+        {
+          "patch": 44,
+          "name": "cn-switch",
+          "remove": [
+            "data-[size=default]:h-[18.4px]",
+            "data-[size=default]:w-[32px]",
+            "data-[size=sm]:h-[14px]",
+            "data-[size=sm]:w-[24px]"
+          ],
+          "add": [],
+          "why": "The same four lengths. A plain `h-*` or `w-*` class is one that tailwind-merge can replace, so a height or width passed with `class` wins, as the guide promises. A `data-[size=…]:` class would beat it. The part writes these four lengths, which are the ones of vega, nova, maia and lyra. A style with other lengths keeps its `data-[size=…]:` classes, which draw them over the part's own.",
+          "styles": [
+            "vega",
+            "nova",
+            "maia",
+            "lyra"
+          ],
+          "sameTokens": false,
+          "because": "It is for vega, nova, maia, lyra. The rule of rhea has no data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px], so it draws something else and the change does not carry over."
+        }
+      ],
+      "noRule": [
+        {
+          "name": "cn-alert-dialog-footer",
+          "because": "shadcn's style-rhea.css has no rule of this name."
+        },
+        {
+          "name": "cn-calendar-caption",
+          "because": "shadcn's style-rhea.css has no rule of this name."
+        },
+        {
+          "name": "cn-input-group-button-size-sm",
+          "because": "shadcn's style-rhea.css has no rule of this name."
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "because": "shadcn's style-rhea.css has no rule of this name."
+        },
+        {
+          "name": "cn-trace-collapsible-content",
+          "because": "The patches take out every class of the rule shadcn has."
+        }
+      ]
+    },
+    "sera": {
+      "names": 407,
+      "aria": 31,
+      "patches": {
+        "applied": 37,
+        "nothingToRewrite": 4,
+        "noRule": 1,
+        "otherStyle": 11
+      },
+      "notApplied": [],
+      "unchanged": [
+        {
+          "patch": 22,
+          "kind": "variant",
+          "names": [
+            "cn-input",
+            "cn-textarea",
+            "cn-questionnaire-input",
+            "cn-input-group-input",
+            "cn-input-group-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 45,
+          "kind": "variant",
+          "names": [
+            "cn-tabs-trigger"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 46,
+          "kind": "tokens",
+          "names": [
+            "cn-tabs-trigger-ui-sdk"
+          ],
+          "because": "the style has no rule of this name"
+        },
+        {
+          "patch": 48,
+          "kind": "variant",
+          "names": [
+            "cn-toggle"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 51,
+          "kind": "variant",
+          "names": [
+            "cn-drawer-popup"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        },
+        {
+          "patch": 52,
+          "kind": "utility",
+          "names": [
+            "cn-combobox-chips",
+            "cn-input",
+            "cn-input-group",
+            "cn-input-otp-slot",
+            "cn-native-select",
+            "cn-questionnaire-input",
+            "cn-select-trigger",
+            "cn-sidebar-menu-button",
+            "cn-slider-thumb",
+            "cn-textarea"
+          ],
+          "because": "the rule has nothing the patch rewrites"
+        }
+      ],
+      "lookNotApplied": [
+        {
+          "patch": 3,
+          "name": "cn-badge-variant-destructive",
+          "remove": [
+            "text-destructive"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: plain --destructive on the destructive tint is below 4.5:1 in built-in palettes, so 20% of --foreground is mixed in",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": false,
+          "because": "It is for nova. The rule of sera has no bg-destructive/10 dark:bg-destructive/20, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 4,
+          "name": "cn-badge-variant-link",
+          "remove": [
+            "text-primary"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
+          ],
+          "why": "K1: plain --primary on the page is below 4.5:1 in some built-in palettes, so the link variant mixes it with --foreground",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": false,
+          "because": "It is for nova. The rule of sera has no text-primary, so it draws something else and the change does not carry over."
+        },
+        {
+          "patch": 5,
+          "name": "cn-bubble-variant-destructive",
+          "remove": [
+            "*:data-[slot=bubble-content]:text-destructive"
+          ],
+          "add": [
+            "*:data-[slot=bubble-content]:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: plain --destructive on the destructive tint is 3.99:1 at worst in light mode and below 4.5:1 in all 126 built-in palettes, so 20% of --foreground is mixed in, as Badge and Button do",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of sera has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in sera."
+        },
+        {
+          "patch": 6,
+          "name": "cn-bubble-variant-destructive",
+          "remove": [
+            "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/30"
+          ],
+          "add": [
+            "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/25"
+          ],
+          "why": "K1: the destructive text on the /30 hover tint is 4.49:1 at worst in dark mode. Button uses /25 for the same reason",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of sera has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in sera."
+        },
+        {
+          "patch": 9,
+          "name": "cn-button-variant-destructive",
+          "remove": [
+            "text-destructive"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1: `text-destructive` on the destructive tint is below 4.5:1 in every built-in palette, so 20% of `--foreground` is mixed in.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of sera has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in sera."
+        },
+        {
+          "patch": 10,
+          "name": "cn-button-variant-destructive",
+          "remove": [
+            "dark:hover:bg-destructive/30"
+          ],
+          "add": [
+            "dark:hover:bg-destructive/25"
+          ],
+          "why": "K1: the destructive text on the /30 hover tint is below 4.5:1 in dark mode, so the dark hover tint is lighter.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of sera has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in sera."
+        },
+        {
+          "patch": 11,
+          "name": "cn-button-variant-link",
+          "remove": [
+            "text-primary"
+          ],
+          "add": [
+            "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]"
+          ],
+          "why": "K1: plain `--primary` is below 4.5:1 on the page in some palettes, so the link variant mixes it with 50% of `--foreground`",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of sera has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in sera."
+        },
+        {
+          "patch": 15,
+          "name": "cn-context-menu-item",
+          "remove": [
+            "data-[variant=destructive]:focus:text-destructive"
+          ],
+          "add": [
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/context-menu.ts` puts shadcn's class back and must fail. dropdown-menu makes the same change.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of sera has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in sera."
+        },
+        {
+          "patch": 17,
+          "name": "cn-dropdown-menu-item",
+          "remove": [
+            "data-[variant=destructive]:focus:text-destructive"
+          ],
+          "add": [
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/dropdown-menu.ts` puts shadcn's class back and must fail.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of sera has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in sera."
+        },
+        {
+          "patch": 29,
+          "name": "cn-menubar-item",
+          "remove": [
+            "data-[variant=destructive]:focus:text-destructive"
+          ],
+          "add": [
+            "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
+          ],
+          "why": "K1 demands it. On the highlight `bg-destructive/10`, shadcn's `text-destructive` measures 3.99:1 in the worst built-in palette, below the 4.5:1 that text needs. A mutation in `verification/text-contrast/model/menubar.ts` puts shadcn's class back and must fail.",
+          "styles": [
+            "nova"
+          ],
+          "sameTokens": true,
+          "because": "It is for nova. The rule of sera has the same tokens, so it draws what the patch was judged on, and the change is likely needed here too. It is not made until it is judged in sera."
+        },
+        {
+          "patch": 44,
+          "name": "cn-switch",
+          "remove": [
+            "data-[size=default]:h-[18.4px]",
+            "data-[size=default]:w-[32px]",
+            "data-[size=sm]:h-[14px]",
+            "data-[size=sm]:w-[24px]"
+          ],
+          "add": [],
+          "why": "The same four lengths. A plain `h-*` or `w-*` class is one that tailwind-merge can replace, so a height or width passed with `class` wins, as the guide promises. A `data-[size=…]:` class would beat it. The part writes these four lengths, which are the ones of vega, nova, maia and lyra. A style with other lengths keeps its `data-[size=…]:` classes, which draw them over the part's own.",
+          "styles": [
+            "vega",
+            "nova",
+            "maia",
+            "lyra"
+          ],
+          "sameTokens": false,
+          "because": "It is for vega, nova, maia, lyra. The rule of sera has no data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px], so it draws something else and the change does not carry over."
+        }
+      ],
+      "noRule": [
+        {
+          "name": "cn-accordion",
+          "because": "shadcn's style-sera.css has no rule of this name."
+        },
+        {
+          "name": "cn-alert-dialog-footer",
+          "because": "shadcn's style-sera.css has no rule of this name."
+        },
+        {
+          "name": "cn-carousel-next",
+          "because": "shadcn's style-sera.css has no rule of this name."
+        },
+        {
+          "name": "cn-carousel-previous",
+          "because": "shadcn's style-sera.css has no rule of this name."
+        },
+        {
+          "name": "cn-code-block-copy-button",
+          "because": "shadcn's style-sera.css has the rule with no class in it."
+        },
+        {
+          "name": "cn-input-group-addon-align-inline-end",
+          "because": "shadcn's style-sera.css has no rule of this name."
+        },
+        {
+          "name": "cn-input-group-addon-align-inline-start",
+          "because": "shadcn's style-sera.css has no rule of this name."
+        },
+        {
+          "name": "cn-input-group-button-size-sm",
+          "because": "shadcn's style-sera.css has no rule of this name."
+        },
+        {
+          "name": "cn-tabs-trigger-ui-sdk",
+          "because": "shadcn's style-sera.css has no rule of this name."
+        },
+        {
+          "name": "cn-trace-collapsible-content",
+          "because": "The patches take out every class of the rule shadcn has."
         }
       ]
     }
