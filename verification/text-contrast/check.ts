@@ -2,19 +2,37 @@
 // under it, for every built-in palette in light and dark, in every state its classes describe.
 // How to read and maintain it: .claude/skills/verify-text-contrast/SKILL.md.
 //
-//   pnpm exec tsx verification/text-contrast/check.ts                  compare with findings/*.json
+//   pnpm exec tsx verification/text-contrast/check.ts                  compare with findings/nova/*.json
+//   pnpm exec tsx verification/text-contrast/check.ts --style <style>  the tree of another style, against
+//                                                                      findings/<style>/*.json
+//   pnpm exec tsx verification/text-contrast/check.ts --style all      every style, one after the other
 //   pnpm exec tsx verification/text-contrast/check.ts --only <name>    one component's fragment
 //   pnpm exec tsx verification/text-contrast/check.ts --pairs          also list every pair measured
-//   pnpm exec tsx verification/text-contrast/check.ts --record         rewrite findings/*.json
+//   pnpm exec tsx verification/text-contrast/check.ts --record         rewrite findings/<style>/*.json
 //   pnpm exec tsx verification/text-contrast/check.ts --record --only <name>
-//                                                                      rewrite findings/<name>.json
+//                                                                      rewrite findings/<style>/<name>.json
 //   pnpm exec tsx verification/text-contrast/check.ts --prove          apply every recorded mutation
 //                                                                      in memory; each must be caught
 //
+// A component is written once and drawn in eight styles (scripts/styles.ts), and each style gives
+// its `cn-*` names other colors. The check reads one tree of projects/registry/styles at a time.
+// The models, their mutations and their `confirmed` fingerprints are written against the nova
+// tree, the one the docs draw. Another style is held to the same models, and `--prove` breaks its
+// style file instead: see `proveStyle`.
+//
 // Exit 0: the pairs below 4.5:1 are exactly the recorded ones. Exit 1: they differ, or `--prove`
 // met a mutation the check did not catch. Exit 2: the check no longer describes the sources.
-import { ensureTrees } from '../../scripts/style-trees';
-import { UI_DIR as TREE_UI_DIR } from '../ui-dir';
+// With `--style all`, the worst of the eight.
+import { ensureTrees, moved, readStyleMap, styledSource } from '../../scripts/style-trees';
+import {
+  DOCS_STYLE,
+  STYLES,
+  isStyle,
+  styleCssPath,
+  treeUiDir,
+  type StyleName,
+} from '../../scripts/styles';
+import { SOURCE_UI_DIR } from '../ui-dir';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -71,7 +89,15 @@ import {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
-const UI_DIR = join(REPO, TREE_UI_DIR);
+/** The style whose tree the check reads. One process reads one style at a time: `useStyle` moves it. */
+let STYLE: StyleName = DOCS_STYLE;
+let UI_DIR = join(REPO, treeUiDir(STYLE));
+export function useStyle(style: StyleName): void {
+  STYLE = style;
+  UI_DIR = join(REPO, treeUiDir(style));
+}
+/** The models are written against this style's tree: their mutations and fingerprints are its text. */
+const isReference = () => STYLE === DOCS_STYLE;
 const THEME_DIR = join(REPO, 'packages/theme/src');
 const MODES: readonly ThemeMode[] = ['light', 'dark'];
 /** WCAG AA for text. The check's own number: the engine's MIN_TEXT_CONTRAST is code under test. */
@@ -80,7 +106,11 @@ const AA = 4.5;
 const short = (path: string) => relative(UI_DIR, path);
 const inUi = (path: string) => !relative(UI_DIR, path).startsWith('..');
 const fragmentPath = (name: string) => `verification/text-contrast/model/${name}.ts`;
-const findingsPath = (name: string) => join(FINDINGS_DIR, `${name}.json`);
+const findingsDir = () => join(FINDINGS_DIR, STYLE);
+const findingsPath = (name: string) => join(findingsDir(), `${name}.json`);
+/** The findings of the style in hand, as a path from the repo root. */
+const findingsShown = (name?: string) =>
+  `verification/text-contrast/findings/${STYLE}/${name === undefined ? '' : `${name}.json`}`;
 
 interface Choice {
   readonly label: string;
@@ -130,6 +160,10 @@ interface ChildSelector {
   readonly pre: readonly string[];
   /** The pseudo-classes after the slot, such as `:is(button,a):hover`. A state of the child. */
   readonly cond: string;
+  /** The variants after the slot of a `*:data-[slot=x]:hover:` class. States of the child, as its own `hover:` is. */
+  readonly post: readonly string[];
+  /** `**:data-[slot=x]:`: the class is for a part with that slot at any depth inside this one. */
+  readonly deep: boolean;
 }
 
 /** A class that names a child in a form the check does not place. The caller must report it. */
@@ -150,16 +184,29 @@ function childSelector(cls: ColorClass): ChildSelector | Unread | undefined {
   // An icon is not text. The caller lists it as not measured.
   if (isIcon(rest.join(':'))) return undefined;
   const pre = cls.variants.slice(0, at);
-  const star = rest.length === 2 && rest[0] === '*' ? STAR_SLOT.exec(rest[1]!) : null;
-  if (star) return { by: 'slot', name: star[1]!, pre, cond: '' };
+  // `*:data-[slot=x]:` names a child and `**:data-[slot=x]:` a part at any depth. The variants
+  // after the slot are states of that part, so none of them may name yet another element.
+  const star =
+    rest.length >= 2 && (rest[0] === '*' || rest[0] === '**') && !rest.slice(2).some(targets)
+      ? STAR_SLOT.exec(rest[1]!)
+      : null;
+  if (star)
+    return {
+      by: 'slot',
+      name: star[1]!,
+      pre,
+      cond: '',
+      post: rest.slice(2),
+      deep: rest[0] === '**',
+    };
   const child = rest.length === 1 ? CHILD_SLOT.exec(rest[0]!) : null;
-  if (child) return { by: 'slot', name: child[1]!, pre, cond: child[2]! };
+  if (child) return { by: 'slot', name: child[1]!, pre, cond: child[2]!, post: [], deep: false };
   const element = rest.length === 2 && rest[0] === '*' ? STAR_ELEMENT.exec(rest[1]!) : null;
-  if (element) return { by: 'element', name: element[1]!, pre, cond: '' };
+  if (element) return { by: 'element', name: element[1]!, pre, cond: '', post: [], deep: false };
   return /data-slot|data-\[slot/.test(rest.join(':'))
     ? {
         unread:
-          'names a part by its data-slot in a form the check does not place. It reads *:data-[slot=x]: and [&>[data-slot=x]]:, with pseudo-classes after the slot.',
+          'names a part by its data-slot in a form the check does not place. It reads *:data-[slot=x]: and **:data-[slot=x]:, with states of that part after the slot, and [&>[data-slot=x]]:, with pseudo-classes after the slot.',
       }
     : undefined;
 }
@@ -205,6 +252,8 @@ function childSelectors(colors: readonly ColorClass[]): Map<ColorClass, ChildSel
 interface Given {
   readonly cls: ColorClass;
   readonly selector: ChildSelector;
+  /** Where the part that writes the class is in the chain. A `**:` class comes from any part above. */
+  readonly from: number;
 }
 
 interface Chosen {
@@ -253,6 +302,65 @@ function besideText(pseudo: string, raw: string): { readonly beside: true } | st
   if (!on.some((parts) => ['h-px', 'w-px'].includes(parts.at(-1)!)))
     return `it has no ${pseudo}:h-px or ${pseudo}:w-px, so it is not a hairline`;
   return { beside: true };
+}
+
+const STRIP_THICKNESS: Readonly<Record<string, number>> = { px: 1, '0.5': 2, '1': 4 };
+
+/**
+ * Whether the `::before` or `::after` that a class colors is a strip along one edge of the part,
+ * inside its padding, so no text lies on it: sera's Alert draws its accent that way, with
+ * `after:absolute after:-inset-y-px after:-start-px after:w-0.5`. The part is positioned, the
+ * strip is `absolute`, it spans one axis, it starts at or one pixel outside one edge of the other
+ * axis, it is at most 4px thick, and the part's padding on that side is at least as wide. Returns
+ * why not when the classes in `raw` do not decide that.
+ */
+function edgeStrip(pseudo: string, raw: string): { readonly strip: true } | string {
+  const plain = raw
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((c) => c.replace(/^!|!$/g, ''));
+  const on = plain
+    .map((c) => splitVariants(c))
+    .filter((parts) => parts.slice(0, -1).includes(pseudo));
+  const misplaced = on.find((parts) => parts.at(-2) !== pseudo || parts.length !== 2);
+  if (misplaced) return `${misplaced.join(':')} has another variant than ${pseudo}:`;
+  const own = on.map((parts) => parts.at(-1)!);
+  if (!own.includes('absolute') || !plain.some((c) => POSITIONED.includes(c)))
+    return 'it is not an absolute box of a positioned part';
+  for (const [span, edges, size, pads] of [
+    [
+      /^-?inset-y-(0|px)$/,
+      /^-?(start|left|end|right)-(0|px)$/,
+      /^w-(px|0\.5|1)$/,
+      /^p[xsel]?-(\d+(\.\d+)?)$/,
+    ],
+    [/^-?inset-x-(0|px)$/, /^-?(top|bottom)-(0|px)$/, /^h-(px|0\.5|1)$/, /^p[ytb]?-(\d+(\.\d+)?)$/],
+  ] as const) {
+    const thickness = own.map((c) => size.exec(c)?.[1]).find((value) => value !== undefined);
+    const edge = own.filter((c) => edges.test(c));
+    if (!own.some((c) => span.test(c)) || edge.length !== 1 || thickness === undefined) continue;
+    // `start-px` puts it one pixel inside the edge, which the padding must also hold.
+    const inward = edge[0]!.startsWith('-') || edge[0]!.endsWith('-0') ? 0 : 1;
+    const other = own.find(
+      (c) =>
+        c !== 'absolute' &&
+        !span.test(c) &&
+        !edges.test(c) &&
+        !size.test(c) &&
+        !/^(rounded(-[a-z0-9]+)?|bg-.+)$/.test(c),
+    );
+    if (other !== undefined) return `${pseudo}:${other} may move or stretch it over the text`;
+    const padding = Math.min(
+      ...plain
+        .map((c) => pads.exec(c)?.[1])
+        .filter((value) => value !== undefined)
+        .map((value) => Number(value) * 4),
+    );
+    if (!(padding >= STRIP_THICKNESS[thickness]! + inward))
+      return `the part has no padding class that keeps its text clear of a strip ${STRIP_THICKNESS[thickness]! + inward}px deep`;
+    return { strip: true };
+  }
+  return 'it is not a strip along one edge: it needs a span (inset-y-0), one edge (start-0) and a thickness of at most 4px (w-1), or the same across';
 }
 
 /**
@@ -675,6 +783,7 @@ export function run(fragments: readonly Fragment[], options: RunOptions = {}): R
   ): 'line' | 'surface' | { readonly unread: string } => {
     const line = besideText(pseudo, choice.raw);
     if (typeof line !== 'string') return 'line';
+    if (typeof edgeStrip(pseudo, choice.raw) !== 'string') return 'line';
     const surface = surfaceOfPart(pseudo, choice.raw, choice.colors);
     const why =
       typeof surface === 'string'
@@ -684,7 +793,7 @@ export function run(fragments: readonly Fragment[], options: RunOptions = {}): R
           : `${cls.raw} is not opaque in every palette, so it could tint the text under it`;
     if (why === undefined) return 'surface';
     return {
-      unread: `puts a background on the part's ::${pseudo}, and the check cannot tell that it stays beside the text: ${line}. Nor can it measure the text on it: ${why}. The check accepts a ${pseudo}: hairline (h-px or w-px) that is a flex item of the part, and an opaque ${pseudo}: surface that is absolute inside a positioned part, which it measures the text on.`,
+      unread: `puts a background on the part's ::${pseudo}, and the check cannot tell that it stays beside the text: ${line}. Nor can it measure the text on it: ${why}. The check accepts a ${pseudo}: hairline (h-px or w-px) that is a flex item of the part, a strip of at most 4px along one edge inside the part's padding, and an opaque ${pseudo}: surface that is absolute inside a positioned part, which it measures the text on.`,
     };
   };
 
@@ -874,11 +983,14 @@ export function run(fragments: readonly Fragment[], options: RunOptions = {}): R
      * then misses the element. One that names the child by its element is decided in winners().
      */
     const given = (i: number, property: ColorClass['property']): Candidate[] =>
-      chain[i]!.given.flatMap(({ cls, selector }) => {
+      chain[i]!.given.flatMap(({ cls, selector, from }) => {
         if (cls.property !== property) return [];
-        const writer = chain[i - 1]!.part;
+        const writer = chain[from]!.part;
         const variants = selector.pre.filter((v) => v !== 'dark');
-        const pre = variants.map((v) => atomOf(v, i - 1, chain));
+        const pre = variants.map((v) => atomOf(v, from, chain));
+        // A state of the child after the slot is the state its own `hover:` reads.
+        const post = selector.post.map((v) => atomOf(v, i, chain));
+        if (post.some((a) => a.holds === false)) return [];
         const above = variants.map(slotAbove).find((s) => s !== undefined);
         const id = `${writer.file} ${writer.cls}: ${cls.raw}`;
         if (above !== undefined) slotClasses.set(id, { file: writer.file, slot: above });
@@ -899,7 +1011,7 @@ export function run(fragments: readonly Fragment[], options: RunOptions = {}): R
         return [
           {
             cls,
-            atoms: [...pre.map((a) => a.atom), child, ...cond],
+            atoms: [...pre.map((a) => a.atom), child, ...cond, ...post.map((a) => a.atom)],
             dark: selector.pre.includes('dark'),
             unless: [...new Set(otherSlots)].map((v) => `${i}:${v}`),
             byElement,
@@ -1189,11 +1301,13 @@ export function run(fragments: readonly Fragment[], options: RunOptions = {}): R
       // The classes this part writes for a child it names need that child in the model.
       const handed = childSelectors(choice.colors);
       const below = (part.children ?? []).map(slotOf);
+      const inside = (p: Part): (string | undefined)[] =>
+        (p.children ?? []).flatMap((child) => [slotOf(child), ...inside(child)]);
       const elements = (part.children ?? []).map(elementOf);
       for (const [cls, selector] of handed) {
         if ('unread' in selector || exempt(cls)) continue;
         if (selector.by === 'slot') {
-          if (!below.includes(selector.name))
+          if (!(selector.deep ? inside(part) : below).includes(selector.name))
             problem(
               `model: ${part.file} ${part.cls} sets ${cls.raw} on a child with data-slot="${selector.name}", and ${fragmentPath(owner)} places no part with that slot inside it, so the class is never measured. Add the part to its children there, with its \`slot\` if a ui-sdk primitive sets it.`,
             );
@@ -1210,13 +1324,16 @@ export function run(fragments: readonly Fragment[], options: RunOptions = {}): R
             `model: ${part.file} ${part.cls} sets ${cls.raw} on its <${selector.name}> children, and ${fragmentPath(owner)} places no part with element: '${selector.name}' inside it, so the class is never measured. Add the part to its children there.`,
           );
       }
-      const parent = above.at(-1);
-      const given = [...(parent?.handed ?? [])].flatMap(([cls, selector]) =>
-        !('unread' in selector) &&
-        !exempt(cls) &&
-        selector.name === (selector.by === 'slot' ? slot : part.element)
-          ? [{ cls, selector }]
-          : [],
+      // The part above hands its classes to its children. A `**:` class reaches every part inside.
+      const given = above.flatMap((writer, from) =>
+        [...writer.handed].flatMap(([cls, selector]) =>
+          !('unread' in selector) &&
+          !exempt(cls) &&
+          (from === above.length - 1 || selector.deep) &&
+          selector.name === (selector.by === 'slot' ? slot : part.element)
+            ? [{ cls, selector, from }]
+            : [],
+        ),
       );
       const chain = [...above, { part, slot, choice, under, axes, given, handed }];
       measureChain(chain, containers, impossible);
@@ -1247,7 +1364,10 @@ export function run(fragments: readonly Fragment[], options: RunOptions = {}): R
         fragment.roots.forEach(add);
         for (const n of fragment.noText) {
           excused.add(`${n.file}#${n.cls}.${n.member}`);
-          if (choices(n.file, n.cls, n.member).every((c) => c.colors.length === 0))
+          // Reading the member is what excuses its literals, in every style. A member may set a
+          // color in one style and none in another, so only the reference tree says an entry is stale.
+          const colorless = choices(n.file, n.cls, n.member).every((c) => c.colors.length === 0);
+          if (isReference() && colorless)
             problem(
               `model: noText in ${fragmentPath(owner)} lists ${n.file} ${n.cls}.${n.member}, which sets no color. Remove the entry.`,
             );
@@ -1386,18 +1506,27 @@ export function run(fragments: readonly Fragment[], options: RunOptions = {}): R
 
   const names = new Set(fragments.map((f) => f.name));
   if (only === undefined) {
-    for (const entry of existsSync(FINDINGS_DIR) ? readdirSync(FINDINGS_DIR).sort() : []) {
+    for (const entry of existsSync(findingsDir()) ? readdirSync(findingsDir()).sort() : []) {
       const name = entry.replace(/\.json$/, '');
       if (names.has(name)) continue;
       owner = name;
       problem(
-        `model: verification/text-contrast/findings/${entry} has no ${fragmentPath(name)}. Delete it, or add the fragment.`,
+        `model: ${findingsShown(name)} has no ${fragmentPath(name)}. Delete it, or add the fragment.`,
       );
     }
+    // A folder of findings/ that is no style would never be read.
+    if (isReference())
+      for (const entry of existsSync(FINDINGS_DIR) ? readdirSync(FINDINGS_DIR).sort() : []) {
+        if (isStyle(entry)) continue;
+        problems.push({
+          owner: undefined,
+          text: `model: verification/text-contrast/findings/${entry} is not the folder of a style. The findings of a style are in findings/<style>/<name>.json.`,
+        });
+      }
   } else if (!names.has(only) && !existsSync(join(UI_DIR, only))) {
     problems.push({
       owner: undefined,
-      text: `--only ${only}: there is no ${fragmentPath(only)} and no ${TREE_UI_DIR}/${only}/.`,
+      text: `--only ${only}: there is no ${fragmentPath(only)} and no ${treeUiDir(STYLE)}/${only}/.`,
     });
   }
 
@@ -1528,12 +1657,13 @@ function report(
 
   const unmeasured = result.systemPairs.length;
   console.log(
-    `text-contrast${only === undefined ? '' : ` (${only} only)`}: ${result.pairs.length} text-on-surface pairs, ${result.measurements} measurements over ${palettes} palettes in light and dark.` +
+    `text-contrast, style ${STYLE}${only === undefined ? '' : ` (${only} only)`}: ${result.pairs.length} text-on-surface pairs, ${result.measurements} measurements over ${palettes} palettes in light and dark.` +
       (unmeasured > 0
         ? ` Not measured: ${unmeasured} ${unmeasured > 1 ? 'pairs' : 'pair'} of text-[CanvasText] on the bg-[Canvas] of the same element, system colors the browser picks.`
         : ''),
   );
-  printSync(result, fragments, only);
+  // A fingerprint is of the tree the models were read against. Another style's tree has other text.
+  if (isReference()) printSync(result, fragments, only);
 
   if (result.outcome === 'OUT OF STEP') {
     console.log(`\nOUT OF STEP: the check does not describe the code (${result.problems.length}):`);
@@ -1541,17 +1671,14 @@ function report(
     return EXIT[result.outcome];
   }
 
-  const where =
-    only === undefined
-      ? 'verification/text-contrast/findings/'
-      : `verification/text-contrast/findings/${only}.json`;
+  const where = findingsShown(only);
   if (flags.has('--record')) {
     const names = only === undefined ? fragments.map((f) => f.name) : [only];
     for (const name of names) {
       const mine = found
         .filter((f) => f.owner === name)
         .map(({ owner: _owner, ...finding }) => finding);
-      mkdirSync(FINDINGS_DIR, { recursive: true });
+      mkdirSync(findingsDir(), { recursive: true });
       if (mine.length > 0) writeFileSync(findingsPath(name), `${JSON.stringify(mine, null, 2)}\n`);
       else rmSync(findingsPath(name), { force: true });
     }
@@ -1584,10 +1711,10 @@ function report(
 
   console.log(
     result.outcome === 'FAIL'
-      ? '\nFAIL: the pairs below 4.5:1 differ from the recorded findings.'
+      ? `\nFAIL: the pairs below 4.5:1 in ${STYLE} differ from the recorded findings.`
       : result.outcome === 'PASS'
-        ? '\nPASS: every pair reaches 4.5:1.'
-        : `\nUNCHANGED: nothing below 4.5:1 beyond the ${found.length} open findings.`,
+        ? `\nPASS: every pair reaches 4.5:1 in ${STYLE}.`
+        : `\nUNCHANGED: nothing below 4.5:1 in ${STYLE} beyond the ${found.length} open findings.`,
   );
   return EXIT[result.outcome];
 }
@@ -1633,6 +1760,93 @@ function verdict(mutation: Mutation, base: Result, broken: Result): { caught: st
   return { caught: `OUT OF STEP: ${added[0]}` };
 }
 
+const NAME_IN_SOURCE = /(?<![\w-])cn-[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])/g;
+
+/**
+ * A look break in the style file of the style in hand, for one model. A text color that a rule
+ * of the style gives a part of the model is drawn at 20% opacity: the rule is changed in a copy of
+ * the style's map, the files of the model are written again from the source with that map, as
+ * `pnpm gen` writes the tree, and the check must report a new pair. The candidates are tried in
+ * the order of the rules until the check catches one. That none is caught says the check does not
+ * see the colors of the style file: a failure. A model whose files write no `cn-*` name with a
+ * text color of its own in this style has nothing to break, and says so. A color that the model
+ * lists in `templateNoText` is on an element with no text, so it is no candidate.
+ */
+function proveStyle(
+  fragment: Fragment,
+  named: ReadonlySet<string>,
+  base: Result,
+  fragments: readonly Fragment[],
+  record: (label: string, result: { caught: string } | string) => void,
+): void {
+  const map = readStyleMap(STYLE, REPO);
+  const sources = new Map(
+    [...named].map((file) => [file, readFromDisk(join(REPO, SOURCE_UI_DIR, file))] as const),
+  );
+  const written = (file: string, style: ReadonlyMap<string, readonly string[]>) =>
+    moved(
+      styledSource(STYLE, file, REPO, SOURCE_UI_DIR, style),
+      `${SOURCE_UI_DIR}/${file}`,
+      `${treeUiDir(STYLE)}/${file}`,
+      STYLE,
+    );
+  const names = [
+    ...new Set([...sources.values()].flatMap((text) => text.match(NAME_IN_SOURCE) ?? [])),
+  ];
+  const label = `${fragment.name}: a text color of ${styleCssPath(STYLE)} at 20% opacity`;
+  let tried = 0;
+  for (const name of names) {
+    const rule = map.get(name);
+    if (!rule) continue;
+    for (const cls of colorClasses(rule.join(' '))) {
+      if (
+        cls.property !== 'text' ||
+        cls.variants.length > 0 ||
+        cls.paint.kind !== 'token' ||
+        cls.paint.alpha < 1
+      )
+        continue;
+      // A color the model declares to be on an element with no text, such as an icon, draws no pair.
+      const files = [...sources]
+        .filter(([, text]) => (text.match(NAME_IN_SOURCE) ?? []).includes(name))
+        .map(([file]) => file);
+      if (
+        fragment.templateNoText.some((entry) => entry.raw === cls.raw && files.includes(entry.file))
+      )
+        continue;
+      tried++;
+      const broken = new Map(map);
+      broken.set(
+        name,
+        rule.map((token) => (token === cls.raw ? `${cls.raw}/20` : token)),
+      );
+      const texts = new Map(
+        [...sources]
+          .filter(([, text]) => (text.match(NAME_IN_SOURCE) ?? []).includes(name))
+          .map(([file]) => [join(UI_DIR, file), written(file, broken)] as const),
+      );
+      const read: SourceReader = (p) => texts.get(p) ?? readFromDisk(p);
+      const result = verdict(
+        { name: label, file: '', find: '', replace: '', expect: 'NEW' },
+        base,
+        run(fragments, { only: fragment.name, read }),
+      );
+      if (typeof result === 'string') continue;
+      record(label, { caught: `.${name} ${cls.raw} -> ${cls.raw}/20: ${result.caught}` });
+      return;
+    }
+  }
+  if (tried === 0)
+    console.log(
+      `  nothing     ${fragment.name}: no rule of ${styleCssPath(STYLE)} that a file of this model names has a text color of its own, so the style file has nothing to break here`,
+    );
+  else
+    record(
+      label,
+      `none of the ${tried} text colors that the rules of this model's files have in ${styleCssPath(STYLE)} gave a new pair when it was drawn at 20% opacity`,
+    );
+}
+
 function prove(fragments: readonly Fragment[], only: string | undefined): number {
   const scope = only === undefined ? fragments : fragments.filter((f) => f.name === only);
   if (scope.length === 0) {
@@ -1654,16 +1868,13 @@ function prove(fragments: readonly Fragment[], only: string | undefined): number
   };
 
   console.log(
-    'text-contrast --prove: each mutation breaks a copy of the source in memory. No file changes.',
+    `text-contrast --prove, style ${STYLE}: each mutation breaks a copy of the source in memory. No file changes.`,
   );
+  if (!isReference())
+    console.log(
+      `  The mutations of the models are text of the ${DOCS_STYLE} tree, and \`--prove\` with no --style applies them. Here each model is proved on a break of ${styleCssPath(STYLE)}.`,
+    );
   for (const fragment of scope) {
-    if (fragment.mutations.length === 0) {
-      record(
-        fragment.name,
-        `${fragmentPath(fragment.name)} lists no mutation, so nothing shows its model can fail`,
-      );
-      continue;
-    }
     const named = new Set<string>();
     const add = (p: Part) => {
       named.add(p.file);
@@ -1673,6 +1884,15 @@ function prove(fragments: readonly Fragment[], only: string | undefined): number
     for (const entry of [...fragment.noText, ...fragment.templateNoText]) named.add(entry.file);
 
     const base = run(fragments, { only: fragment.name });
+    proveStyle(fragment, named, base, fragments, record);
+    if (!isReference()) continue;
+    if (fragment.mutations.length === 0) {
+      record(
+        fragment.name,
+        `${fragmentPath(fragment.name)} lists no mutation, so nothing shows its model can fail`,
+      );
+      continue;
+    }
     for (const mutation of fragment.mutations) {
       const label = `${fragment.name}: ${mutation.name}`;
       const path = join(UI_DIR, mutation.file);
@@ -1690,7 +1910,7 @@ function prove(fragments: readonly Fragment[], only: string | undefined): number
     }
   }
 
-  if (only === undefined) {
+  if (only === undefined && isReference()) {
     const whole = run(fragments);
     for (const mutation of READER_MUTATIONS) {
       const label = `reader: ${mutation.name}`;
@@ -1743,10 +1963,10 @@ function prove(fragments: readonly Fragment[], only: string | undefined): number
   }
 
   if (caught === total) {
-    console.log(`\nPROVED ${caught}/${total}`);
+    console.log(`\nPROVED ${caught}/${total} in ${STYLE}${isReference() ? ': the mutations of the models, and a break of the style file' : ': a break of the style file'}`);
     return 0;
   }
-  console.log(`\nNOT PROVED: ${caught}/${total} caught. Not caught:`);
+  console.log(`\nNOT PROVED in ${STYLE}: ${caught}/${total} caught. Not caught:`);
   for (const line of missed) console.log(`  ${line}`);
   return 1;
 }
@@ -1770,20 +1990,42 @@ async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const flags = new Set<string>();
   let only: string | undefined;
+  let style: string = DOCS_STYLE;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
     if (arg === '--only') only = args[++i];
+    else if (arg === '--style') style = args[++i] ?? '';
     else if (['--pairs', '--record', '--prove'].includes(arg)) flags.add(arg);
     else return usage(`unknown argument ${arg}`);
   }
   if (args.includes('--only') && (only === undefined || only.startsWith('--')))
     return usage('--only needs a component name, such as --only badge');
+  if (style !== 'all' && !isStyle(style))
+    return usage(`--style needs one of ${STYLES.join(', ')}, or all, not "${style}"`);
   if (flags.has('--prove') && flags.size > 1)
-    return usage('--prove runs on its own, or with --only <name>');
+    return usage('--prove runs on its own, or with --only <name> and --style <style>');
+  if (flags.has('--record') && style === 'all')
+    return usage(
+      '--record writes the findings of one style. Read what it would accept in each style first, then record that style with --style <style>.',
+    );
 
   const fragments = await load();
-  if (flags.has('--prove')) return prove(fragments, only);
-  return report(run(fragments, { only }), fragments, only, flags);
+  let code = 0;
+  for (const one of style === 'all' ? STYLES : [style as StyleName]) {
+    useStyle(one);
+    if (style === 'all') console.log(`${one === STYLES[0] ? '' : '\n'}---- style ${one} ----`);
+    const ended = flags.has('--prove')
+      ? prove(fragments, only)
+      : report(run(fragments, { only }), fragments, only, flags);
+    code = Math.max(code, ended);
+  }
+  if (style === 'all')
+    console.log(
+      code === 0
+        ? `\nALL STYLES: ${STYLES.length} of ${STYLES.length} ended with exit 0.`
+        : `\nALL STYLES: at least one style did not end with exit 0. The worst exit is ${code}.`,
+    );
+  return code;
 }
 
 // A test imports run() and load(), and must not start the command.
@@ -1792,9 +2034,9 @@ if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url))
     .then(ensureTrees)
     .then(main)
     .then(
-    (code) => process.exit(code),
-    (error: Error) => {
-      console.log(`\nOUT OF STEP: the check does not describe the code (1):\n  ${error.message}`);
-      process.exit(2);
-    },
-  );
+      (code) => process.exit(code),
+      (error: Error) => {
+        console.log(`\nOUT OF STEP: the check does not describe the code (1):\n  ${error.message}`);
+        process.exit(2);
+      },
+    );
