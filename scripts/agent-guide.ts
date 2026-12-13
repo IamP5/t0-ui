@@ -166,6 +166,7 @@ const GROUPS: readonly (readonly [type: string, heading: string])[] = [
   ['registry:item', 'Setup and stylesheets'],
   ['registry:style', 'Style'],
   ['registry:theme', 'Themes'],
+  ['registry:font', 'Fonts'],
 ];
 
 function itemList(items: readonly GuideItem[]): string {
