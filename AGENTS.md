@@ -7,9 +7,9 @@ An Angular design system in the shadcn style, built on ui-sdk (`@ui-sdk/angular`
 | `pnpm build` | Build the docs app |
 | `pnpm test` | Run every test: `test:packages`, `test:registry`, `test:docs` |
 | `pnpm tokens` | Regenerate `projects/registry/src/styles/*.css` |
-| `pnpm registry:build` | Build the registry |
-| `pnpm registry:dry <name>` | Build one registry item in memory and write nothing |
-| `pnpm registry:check` | Install the registry into a new Angular app as a user does, and build the app. It builds and serves the registry itself, or installs from a deployed one with `--url <address>`. Needs the network |
+| `pnpm registry:build` | Build the registry: one per style in `r/styles/ui-sdk-<style>/`, and the default style, rhea, in `r/` |
+| `pnpm registry:dry <name>` | Build one registry item in memory, in every style, and write nothing |
+| `pnpm registry:check` | Install the registry into a new Angular app as a user does, and build the app. It builds and serves the registry itself, or installs from a deployed one with `--url <address>`. It sets the app up from `r/init.json`, or from the folder of a style with `--style <name>`, then changes the app to a second style and builds again. Needs the network |
 | `pnpm typecheck` | Type-check without emitting. Never run `tsc -b` |
 | `pnpm gen` | Write the generated files a build needs. `start`, `build`, `test:docs` and `typecheck` run it first |
 | `pnpm verify <name>` | Run every rule of one registry component. Add `--prove` to check that each rule kind catches a break |
@@ -36,10 +36,13 @@ Before you use ui-sdk, follow the ui-sdk skill in `.agents/skills/ui-sdk/SKILL.m
 A component under `projects/registry/src/ui/` names its look as shadcn's source does, with `cn-*` names, and writes its layout and behaviour as utilities. `projects/registry/src/styles/style-<name>.css` holds what each name draws in each of shadcn's eight styles: vega, nova, maia, lyra, mira, luma, rhea and sera.
 
 - `scripts/gen-styles.ts --clone <path to apps/v4>` writes the eight files and `projects/registry/style-report.json` from shadcn's files, the house table of `verification/class-fidelity/house.ts` and `projects/registry/style-patches.json`. It is in `MANUAL`. To change what a name draws, add a patch with its reason and run it. Do not edit a style file.
+- A patch has a `kind`, which `scripts/style-patches.ts` describes. A structural patch says how a ui-sdk part differs from the part shadcn styles, and it is a rewrite that holds in every style: `variant` renames, takes off or drops a variant, `selector` rewrites text inside one, `utility` replaces every utility a pattern matches, and `tokens` replaces exact tokens that every style has. A `look` patch changes what the styles it names draw, such as a contrast fix measured in nova, and applies to no other style.
+- The generator exits 1 when a patch that is for a style does not apply in it, and when a structural patch changes no style. For each style the report lists under `unchanged` the structural patches that found nothing to rewrite, under `lookNotApplied` the look patches of other styles, with `sameTokens` true where the style has the tokens the fix was measured on, and under `noRule` each name the style has no rule for, with the reason.
 - `pnpm gen` runs `scripts/gen-style-trees.ts`, which writes one tree per style under `projects/registry/styles/ui-sdk-<style>/ui/`, with each name replaced by the style's tokens as `scripts/style-transform.ts` says. Git ignores the trees. The nova tree holds the specs and the `meta.json` files too. The other seven hold the component files only.
-- The docs app, the blocks, the examples, the registry tests, the registry build and K1, K2 and the specs of `pnpm verify` read the nova tree. K6, the conventions and the codemods read `src/ui`. `verification/ui-dir.ts` names both folders.
+- The docs app, the blocks, the examples, the registry tests and K1, K2 and the specs of `pnpm verify` read the nova tree. K6, the conventions and the codemods read `src/ui`. `verification/ui-dir.ts` names both folders.
+- `pnpm registry:build` reads `src/ui` and the style files, not the trees. It writes a full registry per style to `projects/docs/public/r/styles/ui-sdk-<style>/`, as shadcn serves `r/styles/<base>-<style>/`, and the rhea one, shadcn's default, to `r/` as well. An item names a file by its path under `src/`, and ships the component in the style of its folder, formatted with Prettier. It names its dependencies inside its own folder. `components.json` of an app holds `"style": "ui-sdk-<style>"`, and its `@t0` namespace is `<url>/r/styles/{style}/{name}.json`. `scripts/registry-styles.test.ts` holds all of this, and that `r/` equals the rhea folder.
 - `pnpm verify`, `pnpm test`, `pnpm build`, `pnpm registry:build` and `pnpm typecheck` bring the trees in step first. `pnpm start` does so once, when it starts: after an edit under `src/ui`, run `pnpm gen` for the dev server to see it.
-- `scripts/style-invariant.test.ts` fails when a part of the nova tree has other class tokens than the part had before the style files. `scripts/style-trees.test.ts` type-checks the eight trees.
+- `scripts/style-invariant.test.ts` fails when a part of the nova tree has other class tokens than the part had before the style files. `scripts/style-trees.test.ts` type-checks the eight trees. `scripts/gen-styles.test.ts` fails when a structural patch is not applied in a style, and when a style writes a state ui-sdk never sets or a literal timing that nova does not write under the same name.
 
 ## Worktrees
 
