@@ -18,11 +18,16 @@ const IconCheck = "<svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\
 const IconSelector = "<svg\n  xmlns=\"http://www.w3.org/2000/svg\"\n  width=\"24\"\n  height=\"24\"\n  viewBox=\"0 0 24 24\"\n  fill=\"none\"\n  stroke=\"currentColor\"\n  stroke-width=\"2\"\n  stroke-linecap=\"round\"\n  stroke-linejoin=\"round\"\n  class=\"icon icon-tabler icons-tabler-outline icon-tabler-selector\"\n>\n  <path stroke=\"none\" d=\"M0 0h24v24H0z\" fill=\"none\" />\n  <path d=\"M8 9l4 -4l4 4\" />\n  <path d=\"M16 15l-4 4l-4 -4\" />\n</svg>";
 const RiArrowDownSLine = "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M11.9999 13.1714L16.9497 8.22168L18.3639 9.63589L11.9999 15.9999L5.63599 9.63589L7.0502 8.22168L11.9999 13.1714Z\"/></svg>";
 
+const XMLNS = 'http://www.w3.org/2000/svg';
 const svg = (root: Element, slot: string) => root.querySelector(`svg[data-slot="${slot}"]`)!;
 const attributes = (element: Element) => Object.fromEntries(element.getAttributeNames().map((name) => [name, element.getAttribute(name)]));
 const paths = (element: Element) => [...element.children].map((child) => child.getAttribute('d'));
 
 describe('svg[t0Icon]', () => {
+  // The attributes of createReactComponent.ts and defaultAttributes.ts of @tabler/icons-react 3.34.1
+  // (packages/icons-react/src of tabler/tabler-icons at v3.34.1), as shadcn's IconTabler renders an
+  // outline icon: no `stroke` prop, so the default 2. Its nodes leave out the box path
+  // (.build/build-icons.mjs). React writes the class as `tabler-icon tabler-icon-<name> <className>`.
   it("draws a Tabler outline as @tabler/icons-react does: 24px, no fill, a 2px round stroke, the library's classes, without the box path", async () => {
     const { container } = await render(`<svg [t0Icon]="icon" data-slot="a" class="size-4" />`, { imports: [Icon], componentProperties: { icon: IconSelector } });
     const icon = svg(container, 'a');
@@ -30,6 +35,7 @@ describe('svg[t0Icon]', () => {
     expect(attributes(icon)).toEqual({
       'data-slot': 'a',
       class: 'size-4 tabler-icon tabler-icon-selector',
+      xmlns: XMLNS,
       width: '24',
       height: '24',
       viewBox: '0 0 24 24',
@@ -48,16 +54,31 @@ describe('svg[t0Icon]', () => {
     const { container } = await render(`<svg [t0Icon]="icon" data-slot="a" />`, { imports: [Icon], componentProperties: { icon: CircleCheckFilled } });
     const icon = svg(container, 'a');
     expect(icon).toHaveClass('tabler-icon', 'tabler-icon-circle-check-filled');
-    expect(attributes(icon)).toMatchObject({ fill: 'currentColor', stroke: 'none', width: '24', height: '24' });
+    // defaultAttributes.filled of @tabler/icons-react 3.34.1, with `fill` the color.
+    expect(attributes(icon)).toEqual({
+      'data-slot': 'a',
+      class: 'tabler-icon tabler-icon-circle-check-filled',
+      xmlns: XMLNS,
+      width: '24',
+      height: '24',
+      viewBox: '0 0 24 24',
+      fill: 'currentColor',
+      stroke: 'none',
+      'aria-hidden': 'true',
+    });
     expect(icon.children).toHaveLength(1);
   });
 
+  // The attributes of packages/react/src/HugeiconsIcon.tsx of hugeicons/hugeicons, the source of
+  // @hugeicons/react (1.1.11 there; the changelog has no change to the component after 1.1.1, the
+  // version shadcn locks), with the `strokeWidth={2}` of shadcn's registry/icons/create-icon-loader.tsx.
   it('draws a Hugeicons icon as <HugeiconsIcon strokeWidth={2} /> does: every node stroked 2px in the text color', async () => {
     const { container } = await render(`<svg [t0Icon]="icon" data-slot="a" class="size-4" />`, { imports: [Icon], componentProperties: { icon: UnfoldMoreIcon } });
     const icon = svg(container, 'a');
     expect(attributes(icon)).toEqual({
       'data-slot': 'a',
       class: 'size-4',
+      xmlns: XMLNS,
       width: '24',
       height: '24',
       viewBox: '0 0 24 24',
@@ -76,13 +97,31 @@ describe('svg[t0Icon]', () => {
     }
   });
 
+  it('draws the second tone of a Hugeicons icon first, in the order of the component', async () => {
+    const nodes: IconData = [
+      ['path', { d: 'M1 1', key: '0' }],
+      ['path', { d: 'M2 2', opacity: '0.4', key: '1' }],
+      ['path', { d: 'M3 3', key: '2' }],
+      ['path', { d: 'M4 4', opacity: '0.4', key: '3' }],
+    ];
+    const { container } = await render(`<svg [t0Icon]="icon" data-slot="a" />`, { imports: [Icon], componentProperties: { icon: nodes } });
+    // HugeiconsIcon.tsx sorts with `hasOpacityB ? 1 : hasOpacityA ? -1 : 0`.
+    const expected = [...nodes].sort(([, a], [, b]) => (b['opacity'] !== undefined ? 1 : a['opacity'] !== undefined ? -1 : 0)).map(([, node]) => node['d']);
+    expect(paths(svg(container, 'a'))).toEqual(expected);
+    expect(expected.slice(0, 2).sort()).toEqual(['M2 2', 'M4 4']);
+  });
+
+  // lib/IconBase.tsx and lib/context.ts of @phosphor-icons/react 2.1.10 (phosphor-icons/react at
+  // v2.1.10): `xmlns`, the size of the context, 1em, the color as `fill`, and the 256 grid.
   it("draws a Phosphor icon as @phosphor-icons/react does: the regular weight, 1em, filled in the text color", async () => {
     const { container } = await render(`<svg [t0Icon]="icon" data-slot="a" />`, { imports: [Icon], componentProperties: { icon: CaretDown } });
     const icon = svg(container, 'a');
-    expect(attributes(icon)).toEqual({ 'data-slot': 'a', width: '1em', height: '1em', viewBox: '0 0 256 256', fill: 'currentColor', 'aria-hidden': 'true' });
+    expect(attributes(icon)).toEqual({ 'data-slot': 'a', xmlns: XMLNS, width: '1em', height: '1em', viewBox: '0 0 256 256', fill: 'currentColor', 'aria-hidden': 'true' });
     expect(paths(icon)).toEqual(['M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z']);
   });
 
+  // Not checked against @remixicon/react: its source is on no public repository (Remix-Design/RemixIcon
+  // holds the icons only) and no copy is installed here.
   it('draws a Remix Icon as @remixicon/react does: 24px, filled in the text color, with the class remixicon', async () => {
     const { container } = await render(`<svg [t0Icon]="icon" data-slot="a" class="ms-auto" />`, { imports: [Icon], componentProperties: { icon: RiArrowDownSLine } });
     const icon = svg(container, 'a');
@@ -118,7 +157,7 @@ describe('svg[t0Icon]', () => {
 
     data.set(CaretDown);
     await fixture.whenStable();
-    expect(attributes(icon)).toEqual({ 'data-slot': 'a', class: 'size-4', width: '1em', height: '1em', viewBox: '0 0 256 256', fill: 'currentColor', 'aria-hidden': 'true' });
+    expect(attributes(icon)).toEqual({ 'data-slot': 'a', class: 'size-4', xmlns: XMLNS, width: '1em', height: '1em', viewBox: '0 0 256 256', fill: 'currentColor', 'aria-hidden': 'true' });
     expect(icon.children).toHaveLength(1);
 
     data.set(null);

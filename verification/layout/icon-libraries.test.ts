@@ -33,10 +33,11 @@ function pathsOf(library: DataLibrary): string[] {
 }
 
 /** What the component of each library gives its <svg>, on top of the classes of the select. */
+const XMLNS = 'http://www.w3.org/2000/svg';
 const ROOT: Readonly<Record<DataLibrary, Readonly<Record<string, string>>>> = {
-  tabler: { width: '24', height: '24', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
-  hugeicons: { width: '24', height: '24', viewBox: '0 0 24 24', fill: 'none', color: 'currentColor', stroke: 'currentColor', 'stroke-width': '2' },
-  phosphor: { width: '1em', height: '1em', viewBox: '0 0 256 256', fill: 'currentColor' },
+  tabler: { xmlns: XMLNS, width: '24', height: '24', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' },
+  hugeicons: { xmlns: XMLNS, width: '24', height: '24', viewBox: '0 0 24 24', fill: 'none', color: 'currentColor', stroke: 'currentColor', 'stroke-width': '2' },
+  phosphor: { xmlns: XMLNS, width: '1em', height: '1em', viewBox: '0 0 256 256', fill: 'currentColor' },
   remixicon: { width: '24', height: '24', viewBox: '0 0 24 24', fill: 'currentColor' },
 };
 const CLASSES: Readonly<Record<DataLibrary, readonly string[]>> = { tabler: ['tabler-icon', 'tabler-icon-selector'], hugeicons: [], phosphor: [], remixicon: ['remixicon'] };

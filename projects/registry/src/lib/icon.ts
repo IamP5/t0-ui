@@ -11,9 +11,14 @@ import { Directive, ElementRef, Renderer2, effect, inject, input } from '@angula
 // Each icon is one import, so an app ships only the icons it draws. The <svg> gets what the React
 // component of the icon's library gives it, so shadcn's classes size and color it as they do there:
 //   Tabler       24px, no fill, a 2px round stroke in currentColor (`tabler-icon tabler-icon-<name>`)
+//                createReactComponent.ts and defaultAttributes.ts of @tabler/icons-react 3.34.1
 //   Hugeicons    24px, no fill, every node stroked 2px in currentColor, as shadcn's `strokeWidth={2}`
+//                HugeiconsIcon.tsx of @hugeicons/react (packages/react of hugeicons/hugeicons)
 //   Phosphor     1em, the regular weight, filled in currentColor
-//   Remix Icon   24px, filled in currentColor (`remixicon`)
+//                lib/IconBase.tsx and lib/context.ts of @phosphor-icons/react 2.1.10
+//   Remix Icon   24px, filled in currentColor (`remixicon`). The source of @remixicon/react is on
+//                no public repository, so this one is not checked against it.
+// Each of the first three writes `xmlns` on the <svg>, and so does this.
 // The text of any other SVG file is drawn as it is written.
 // A class sizes it (`size-4`), and a text color colors it. An attribute you write on the <svg>
 // yourself is kept. The icon is hidden from assistive technology unless the <svg> has a `role`,
@@ -56,25 +61,26 @@ function parseSvg(text: string): SvgElement | undefined {
   return root.children.find((element) => element.tag === 'svg');
 }
 
-/** Tabler's files start with a path that marks the 24px box and draws nothing. Its React nodes leave it out. */
-const isBox = ({ attributes }: SvgElement) => attributes['stroke'] === 'none' && attributes['fill'] === 'none' && attributes['d'] === 'M0 0h24v24H0z';
+/** Tabler's files start with a path that marks the 24px box and draws nothing. Its React nodes leave out each node of that `d` (.build/build-icons.mjs). */
+const isBox = ({ attributes }: SvgElement) => attributes['d'] === 'M0 0h24v24H0z';
 
 function fromSvg(text: string): Drawing {
   const svg = parseSvg(text);
   if (!svg) return { attributes: {}, classes: [], children: [] };
-  const { class: className = '', xmlns: _xmlns, ...attributes } = svg.attributes;
+  const { class: className = '', ...written } = svg.attributes;
+  const { xmlns: _xmlns, ...attributes } = written;
   // `icon icon-tabler icons-tabler-outline icon-tabler-selector`.
   const tabler = /\bicons-tabler-(outline|filled)\s+icon-tabler-([\w-]+)/.exec(className);
   if (tabler) {
     const filled = tabler[1] === 'filled';
     return {
-      attributes: filled ? { ...attributes, stroke: 'none' } : attributes,
+      attributes: filled ? { ...written, stroke: 'none' } : written,
       classes: ['tabler-icon', `tabler-icon-${tabler[2]}${filled ? '-filled' : ''}`],
       children: svg.children.filter((child) => !isBox(child)),
     };
   }
   // Neither Phosphor nor Remix Icon states a size in its file. Phosphor draws on a 256 grid, and its component is 1em wide.
-  if (attributes['width'] === undefined && attributes['viewBox'] === '0 0 256 256') return { attributes: { width: '1em', height: '1em', ...attributes }, classes: [], children: svg.children };
+  if (attributes['width'] === undefined && attributes['viewBox'] === '0 0 256 256') return { attributes: { width: '1em', height: '1em', ...written }, classes: [], children: svg.children };
   if (attributes['width'] === undefined && attributes['viewBox'] === '0 0 24 24') return { attributes: { width: '24', height: '24', ...attributes }, classes: ['remixicon'], children: svg.children };
   // Any other SVG is drawn as it is written.
   return { attributes, classes: className.split(/\s+/).filter(Boolean), children: svg.children };
@@ -85,10 +91,11 @@ const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.to
 /** As `<HugeiconsIcon icon={…} strokeWidth={2} />` of @hugeicons/react, which is what shadcn writes. */
 function fromNodes(nodes: readonly IconNode[]): Drawing {
   const stroke = { stroke: 'currentColor', 'stroke-width': '2' };
-  // A node with an opacity is the second tone of an icon, and is drawn first.
-  const ordered = [...nodes].sort(([, a], [, b]) => Number(b['opacity'] !== undefined) - Number(a['opacity'] !== undefined));
+  // A node with an opacity is the second tone of an icon, and is drawn first. The comparison is the
+  // component's own, so two such nodes come out in its order too.
+  const ordered = [...nodes].sort(([, a], [, b]) => (b['opacity'] !== undefined ? 1 : a['opacity'] !== undefined ? -1 : 0));
   return {
-    attributes: { width: '24', height: '24', viewBox: '0 0 24 24', fill: 'none', color: 'currentColor', ...stroke },
+    attributes: { xmlns: 'http://www.w3.org/2000/svg', width: '24', height: '24', viewBox: '0 0 24 24', fill: 'none', color: 'currentColor', ...stroke },
     classes: [],
     children: ordered.map(([tag, attributes]) => ({
       tag,
