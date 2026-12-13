@@ -1,9 +1,17 @@
 // Builds the shadcn registry manifest from the source tree. Nothing in it is written by hand
 // except the title and description in each item's `<name>.meta.json`.
-import { UI_DIR } from '../verification/ui-dir';
+//
+// A registry is built for one style: each component is its source with every `cn-*` name written
+// out as that style's utilities (scripts/style-transform.ts), which is what the tree of the style
+// holds. `pnpm registry:build` builds one per style into `r/styles/ui-sdk-<style>/`, as shadcn
+// does, and the default style once more into `r/`. Every item of a build names its dependencies
+// inside the same folder, so a block of the nova folder installs nova's components.
+import { BASE, SOURCE_UI_DIR } from '../verification/ui-dir';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, posix } from 'node:path';
+import { dirname, join, posix, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import postcss, { type AtRule, type Rule } from 'postcss';
+import { format, resolveConfig, type Options } from 'prettier';
 import ts from 'typescript';
 
 import {
@@ -18,6 +26,8 @@ import {
   type ThemePreset,
 } from '../packages/theme/src';
 import { componentParts, demoTemplate, renderAgentGuide, renderSkill } from './agent-guide';
+import { styledSource } from './style-trees';
+import { STYLES, type StyleName } from './styles';
 
 export type ItemType =
   | 'registry:ui'
@@ -27,6 +37,7 @@ export type ItemType =
   | 'registry:example'
   | 'registry:block'
   | 'registry:theme'
+  | 'registry:style'
   | 'registry:item';
 export type FileType =
   | 'registry:ui'
@@ -63,6 +74,8 @@ export interface RegistryItem {
   readonly cssVars?: CssVars;
   readonly css?: CssTree;
   readonly docs?: string;
+  /** Of a `registry:style` item only. `none` keeps the CLI from adding shadcn's own style index to it. */
+  readonly extends?: 'none';
 }
 
 export interface Registry {
@@ -86,14 +99,36 @@ interface Meta {
 export interface SourceTree {
   /** Repo root. Paths in the manifest are relative to it. */
   readonly root: string;
-  /** Registry URL without a trailing slash, such as `https://t0.dev`. Items live at `<url>/r/<name>.json`. */
+  /** Registry URL without a trailing slash, such as `https://t0.dev`. Items live under `<url>/r/`. */
   readonly url: string;
   /** Exact versions or ranges of every npm package registry code may import. */
   readonly versions: Readonly<Record<string, string>>;
+  /** The style the components are written out in. Left out, it is DEFAULT_STYLE. */
+  readonly style?: StyleName;
+  /**
+   * Where the items of this build are served, which is how they name each other: `flat` is
+   * `<url>/r/<name>.json`, `style` is `<url>/r/styles/ui-sdk-<style>/<name>.json`. Left out, it is `flat`.
+   */
+  readonly folder?: 'flat' | 'style';
 }
 
-/** The components the registry ships: the tree of the style the docs app draws, with every utility written out. */
-export { UI_DIR };
+/** The style of the flat `r/<name>.json` items, and of an app that runs init: shadcn's `DEFAULT_CONFIG.style`. */
+export const DEFAULT_STYLE: StyleName = 'rhea';
+/** A style as components.json and the registry folders name it, such as `ui-sdk-rhea`. shadcn's `<base>-<style>`. */
+export const styleId = (style: StyleName) => `${BASE}-${style}`;
+/** The folder of a style's items under `r/`. */
+export const styleFolder = (style: StyleName) => `styles/${styleId(style)}`;
+export const styleOf = (tree: Pick<SourceTree, 'style'>): StyleName => tree.style ?? DEFAULT_STYLE;
+/** A style as a person reads it, such as `Rhea`. */
+export const styleLabel = (style: StyleName) => `${style[0]!.toUpperCase()}${style.slice(1)}`;
+export { STYLES, type StyleName };
+
+/**
+ * Where a component is written, and the path its registry item names for each of its files. The
+ * content of an item is the file in the look of the build's style, not the file at this path:
+ * see `shippedText`. The folder of a generated tree is in no item.
+ */
+export const UI_DIR = SOURCE_UI_DIR;
 export const LIB_DIR = 'projects/registry/src/lib';
 export const COMPONENTS_DIR = 'projects/registry/src/components';
 export const EXAMPLES_DIR = 'projects/registry/src/examples';
@@ -174,7 +209,7 @@ export interface Dependencies {
 export function deriveDependencies(
   files: readonly { readonly path: string; readonly content: string }[],
   self: string,
-  tree: Pick<SourceTree, 'url' | 'versions'>,
+  tree: Pick<SourceTree, 'url' | 'versions' | 'style' | 'folder'>,
   known: ReadonlySet<string>,
 ): Dependencies {
   const npm = new Set<string>();
@@ -195,7 +230,7 @@ export function deriveDependencies(
       }
     }
   }
-  const registryDependencies = [...registry].sort().map((name) => itemUrl(tree.url, name));
+  const registryDependencies = [...registry].sort().map((name) => itemUrl(tree, name));
   return {
     dependencies: [...npm].sort().map((pkg) => {
       const version = tree.versions[pkg];
@@ -208,7 +243,9 @@ export function deriveDependencies(
   };
 }
 
-export const itemUrl = (url: string, name: string) => `${url}/r/${name}.json`;
+/** Where the item `name` of this build is served. An item names its dependencies by this address, so they are of its own style. */
+export const itemUrl = (tree: Pick<SourceTree, 'url' | 'style' | 'folder'>, name: string) =>
+  tree.folder === 'style' ? `${tree.url}/r/${styleFolder(styleOf(tree))}/${name}.json` : `${tree.url}/r/${name}.json`;
 
 const META_SUFFIX = '.meta.json';
 
@@ -427,8 +464,9 @@ function toTree(node: Rule | AtRule): CssTree {
 const titleCase = (s: string) =>
   s.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 
-/** The default theme, one per base color, one per accent over the default base, one per motion level. */
-export function themeItems(): RegistryItem[] {
+/** The default theme of the style, one per base color, one per accent over the default base, one per motion level. */
+export function themeItems(style: StyleName = DEFAULT_STYLE): RegistryItem[] {
+  const base = presetOf(style);
   const item = (name: string, title: string, description: string, preset: ThemePreset): RegistryItem => ({
     name,
     type: 'registry:theme',
@@ -437,25 +475,25 @@ export function themeItems(): RegistryItem[] {
     ...themeCss(preset),
   });
   return [
-    item('theme', 'Default theme', 'The default t0 theme: neutral colors, default radius, shadows and motion.', DEFAULT_PRESET),
-    ...BASE_COLORS.filter((b) => b !== DEFAULT_PRESET.baseColor).map((baseColor) =>
+    item('theme', 'Default theme', 'The default t0 theme: neutral colors, default radius, shadows and motion.', base),
+    ...BASE_COLORS.filter((b) => b !== base.baseColor).map((baseColor) =>
       item(`theme-${baseColor}`, `${titleCase(baseColor)} theme`, `The default theme on the ${baseColor} base color.`, {
-        ...DEFAULT_PRESET,
+        ...base,
         baseColor,
       }),
     ),
-    ...ACCENTS.filter((a) => a !== DEFAULT_PRESET.accent).map((accent) =>
+    ...ACCENTS.filter((a) => a !== base.accent).map((accent) =>
       item(`theme-${accent}`, `${titleCase(accent)} theme`, `The default theme with ${accent} as the primary color.`, {
-        ...DEFAULT_PRESET,
+        ...base,
         accent,
       }),
     ),
-    ...MOTION_LEVELS.filter((m) => m !== DEFAULT_PRESET.motion).map((motion) =>
+    ...MOTION_LEVELS.filter((m) => m !== base.motion).map((motion) =>
       item(
         `theme-motion-${motion}`,
         `${titleCase(motion)} motion theme`,
         `The default theme with the ${motion} motion level. An explicit data-motion attribute still wins.`,
-        { ...DEFAULT_PRESET, motion },
+        { ...base, motion },
       ),
     ),
   ];
@@ -495,30 +533,49 @@ export function stylesheetItems(): RegistryItem[] {
   ];
 }
 
-export function componentsJson(url: string): string {
+/**
+ * The `@t0` namespace of an app. The CLI writes the app's `style` for `{style}`, so `@t0/button`
+ * is the button of the style components.json names, and changing that one value changes the style
+ * of everything installed afterwards.
+ */
+export const namespaceUrl = (url: string) => `${url}/r/styles/{style}/{name}.json`;
+
+/** `style` is shadcn's name of the base and the style, such as `ui-sdk-rhea`, as in a shadcn project. */
+export function componentsJson(url: string, style: StyleName = DEFAULT_STYLE): string {
   return `${JSON.stringify(
     {
       $schema: 'https://ui.shadcn.com/schema.json',
-      style: 't0',
+      style: styleId(style),
       rsc: false,
       tsx: true,
       tailwind: { config: '', css: APP_LAYOUT.css, baseColor: 'neutral', cssVariables: true },
       aliases: APP_LAYOUT.aliases,
-      registries: { '@t0': `${url}/r/{name}.json` },
+      registries: { '@t0': namespaceUrl(url) },
     },
     null,
     2,
   )}\n`;
 }
 
+/**
+ * HOOK (styles, phase 2): the theme an app gets when it runs the init of `style`. shadcn gives
+ * each style a preset in `PRESETS` of apps/v4/registry/config.ts: nova's font is Geist, lyra and
+ * sera have no radius, sera's base color is taupe. Here every style still gets DEFAULT_PRESET, as
+ * before the styles. When packages/theme has a preset per style, return it here: `init`, the
+ * `theme` item and the `theme-*` items of that style's folder all read this one function.
+ */
+export function presetOf(_style: StyleName): ThemePreset {
+  return DEFAULT_PRESET;
+}
+
 /** `@ui-sdk/core/layer.css` declares the layer order, so it must come before Tailwind. */
-export function initStylesheet(): string {
+export function initStylesheet(style: StyleName = DEFAULT_STYLE): string {
   return [
     `@import "@ui-sdk/core/layer.css";`,
     `@import "tailwindcss";`,
     ...STYLESHEETS.map((s) => `${stylesheetImport(s)};`),
     '',
-    themeToCss(compileTheme(DEFAULT_PRESET)),
+    themeToCss(compileTheme(presetOf(style))),
   ].join('\n');
 }
 
@@ -530,6 +587,9 @@ export function agentGuide(registry: Registry, tree: SourceTree): string {
     template: read(tree.root, AGENT_GUIDE).content,
     url: tree.url,
     shadcnVersion: SHADCN_VERSION,
+    styles: STYLES,
+    defaultStyle: DEFAULT_STYLE,
+    base: BASE,
     components: registry.items
       .filter((item) => item.type === 'registry:ui')
       .map(({ name, description }) => {
@@ -548,12 +608,57 @@ export function agentGuide(registry: Registry, tree: SourceTree): string {
   });
 }
 
+/** Whether the file is a component's code, which an item ships written out in a style and formatted. */
+export const isStyled = (path: string) => path.startsWith(`${UI_DIR}/`) && path.endsWith('.ts');
+
+const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+let prettierOptions: Promise<Options> | undefined;
+
+/**
+ * The text an item ships for the file it names at `path`: a generated file, a component in the
+ * look of the build's style, or the file as it is on disk. `generated` is `generatedFiles()` of
+ * the same build.
+ *
+ * A component is formatted with the repo's Prettier options, because the inliner writes each
+ * `cn-*` name out where it stood and leaves a line as long as the classes of the style. No other
+ * file is touched, so a helper, an example and a block ship as they are written.
+ */
+export async function shippedText(path: string, tree: SourceTree, generated: readonly GeneratedFile[]): Promise<string> {
+  const made = generated.find((file) => file.path === path);
+  if (made) return made.content;
+  if (!isStyled(path)) return read(tree.root, path).content;
+  const text = styledSource(styleOf(tree), path.slice(UI_DIR.length + 1), tree.root, UI_DIR);
+  // The options of this repo, also for a tree of files a test wrote somewhere else.
+  prettierOptions ??= resolveConfig(join(HERE, UI_DIR, 'x.ts')).then((options) => options ?? {});
+  return format(text, { ...(await prettierOptions), filepath: path });
+}
+
 export function generatedFiles(registry: Registry, tree: SourceTree): GeneratedFile[] {
   return [
-    { path: `${GENERATED_DIR}/init/components.json`, content: componentsJson(tree.url) },
-    { path: `${GENERATED_DIR}/init/styles.css`, content: initStylesheet() },
+    { path: `${GENERATED_DIR}/init/components.json`, content: componentsJson(tree.url, styleOf(tree)) },
+    { path: `${GENERATED_DIR}/init/styles.css`, content: initStylesheet(styleOf(tree)) },
     { path: SKILL_FILE, content: renderSkill(agentGuide(registry, tree)) },
   ];
+}
+
+/**
+ * The item shadcn calls a style's index: `styles/<base>-<style>/index.json`, of type
+ * `registry:style`. It says which style a folder holds and installs what every component of the
+ * style needs. An app is still set up with `init`, which also writes components.json.
+ */
+export function styleIndexItem(tree: SourceTree): RegistryItem {
+  const style = styleOf(tree);
+  const utils = read(tree.root, `${LIB_DIR}/utils.ts`);
+  const { dependencies } = deriveDependencies([utils], 'utils', tree, new Set());
+  return {
+    name: 'index',
+    type: 'registry:style',
+    extends: 'none',
+    title: styleId(style),
+    description: `The ${styleLabel(style)} style of t0 on ui-sdk. \`style\` in components.json names it as ${styleId(style)}.`,
+    dependencies: [...new Set([`@ui-sdk/core@${tree.versions['@ui-sdk/core']}`, ...dependencies])].sort(),
+    registryDependencies: ['motion', 'typeset', 'utils'].map((name) => itemUrl(tree, name)),
+  };
 }
 
 /** Universal, so it installs into any repo. `.agents/skills` is where this repo keeps the ui-sdk skill. */
@@ -605,11 +710,12 @@ export function buildRegistry(tree: SourceTree): Registry {
     ...moduleNames(tree.root, COMPONENTS_DIR),
   ]);
   const items = [
+    styleIndexItem(tree),
     initItem(tree),
     skillItem(),
     ...libItems(tree, known),
     ...stylesheetItems(),
-    ...themeItems(),
+    ...themeItems(styleOf(tree)),
     ...componentItems(tree, known),
     ...exampleFrameItems(tree, known),
     ...exampleItems(tree, known),

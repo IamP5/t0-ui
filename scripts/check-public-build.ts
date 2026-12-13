@@ -3,8 +3,10 @@
 //
 // It fails when the build was made for another address, or when anything a tester reads names a local
 // server or says the registry is not deployed:
-//   - dist/docs/browser/r/*.json and llms.txt: no localhost or 127.0.0.1 at all, and r/registry.json has
-//     `homepage` <url>.
+//   - every .json under dist/docs/browser/r, at any depth, and llms.txt: no localhost or 127.0.0.1 at all.
+//     r/registry.json has `homepage` <url>, and so has the registry.json of every style that
+//     r/styles/index.json lists, in r/styles/<name>/. An app's `@t0` namespace reads those folders, so a
+//     build without them installs nothing.
 //   - each docs page's generated data (projects/docs/src/app/docs/generated/pages, which the build
 //     compiled): its markdown, from which its nodes are compiled, names a local server only as often as
 //     LOCAL_EXAMPLES allows, where the page describes a server you run yourself.
@@ -33,6 +35,7 @@ export const LOCAL_EXAMPLES: Readonly<Record<string, { readonly count: number; r
 const count = (text: string, pattern: RegExp) => text.match(pattern)?.length ?? 0;
 
 export interface BuildOutput {
+  /** Every .json file under `r/`, by its path from there, such as `button.json` and `styles/ui-sdk-nova/button.json`. */
   readonly registry: ReadonlyMap<string, string>;
   readonly llms: string | undefined;
   readonly pages: ReadonlyMap<string, { readonly markdown: string; readonly text: string }>;
@@ -41,11 +44,16 @@ export interface BuildOutput {
 
 export function findProblems(url: string, out: BuildOutput): string[] {
   const problems: string[] = [];
-  const index = out.registry.get('registry.json');
-  if (!index) problems.push('r/registry.json is missing: run pnpm registry:build before pnpm build.');
-  else {
-    const homepage = (JSON.parse(index) as { homepage?: string }).homepage;
-    if (homepage !== url) problems.push(`r/registry.json was built for ${homepage}, not ${url}: run T0_REGISTRY_URL=${url} pnpm registry:build.`);
+  const styles = out.registry.get('styles/index.json');
+  if (!styles) problems.push('r/styles/index.json is missing: run pnpm registry:build before pnpm build.');
+  const folders = ['', ...(styles ? (JSON.parse(styles) as { name: string }[]).map((style) => `styles/${style.name}/`) : [])];
+  for (const folder of folders) {
+    const index = out.registry.get(`${folder}registry.json`);
+    if (!index) problems.push(`r/${folder}registry.json is missing: run pnpm registry:build before pnpm build.`);
+    else {
+      const homepage = (JSON.parse(index) as { homepage?: string }).homepage;
+      if (homepage !== url) problems.push(`r/${folder}registry.json was built for ${homepage}, not ${url}: run T0_REGISTRY_URL=${url} pnpm registry:build.`);
+    }
   }
   for (const [name, text] of out.registry) if (count(text, LOCAL)) problems.push(`r/${name} names a local server ${count(text, LOCAL)} time(s).`);
   if (out.llms === undefined) problems.push('llms.txt is missing.');
@@ -75,8 +83,17 @@ export function readBuild(): BuildOutput {
       return [page.slug, { markdown: page.markdown, text: module }] as const;
     }),
   );
+  const r = join(DIST, 'r');
+  const registry = new Map(
+    existsSync(r)
+      ? (readdirSync(r, { recursive: true }) as string[])
+          .filter((path) => path.endsWith('.json'))
+          .sort()
+          .map((path) => [path.split('\\').join('/'), readFileSync(join(r, path), 'utf8')] as const)
+      : [],
+  );
   return {
-    registry: read(join(DIST, 'r'), (name) => name.endsWith('.json')),
+    registry,
     llms: existsSync(join(DIST, 'llms.txt')) ? readFileSync(join(DIST, 'llms.txt'), 'utf8') : undefined,
     pages,
     scripts: read(DIST, (name) => name.endsWith('.js')),

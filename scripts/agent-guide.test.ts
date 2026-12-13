@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { componentParts, demoTemplate, guideExtras, renderAgentGuide, renderSkill } from './agent-guide';
-import { DEMOS_DIR, UI_DIR, agentGuide, buildRegistry, generatedFiles, type SourceTree } from './registry-manifest';
+import { DEFAULT_STYLE, DEMOS_DIR, STYLES, UI_DIR, agentGuide, buildRegistry, generatedFiles, styleId, type SourceTree } from './registry-manifest';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
@@ -83,6 +83,11 @@ describe('renderAgentGuide', () => {
     expect(guide.endsWith('```html\n<p></p>\n```\n\nGive it a title.\n')).toBe(true);
   });
 
+  it('names the styles, the default one and the base of their names', () => {
+    const guide = renderAgentGuide({ ...input, template: '{{styles}}. Default {{style}}, as {{base}}-{{style}}.', styles: ['vega', 'nova'], defaultStyle: 'nova', base: 'ui-sdk' });
+    expect(guide).toBe('`vega`, `nova`. Default nova, as ui-sdk-nova.\n');
+  });
+
   it('fails on a placeholder it cannot fill', () => {
     expect(() => renderAgentGuide({ ...input, template: 'See {{nope}}.' })).toThrow(/unknown placeholder \{\{nope\}\}/);
   });
@@ -104,9 +109,28 @@ describe('the guide for this repo', () => {
 
   it('fills every placeholder and pins the registry URL and CLI version', () => {
     // Demo templates hold Angular's own {{ }} bindings, so look for the prose placeholders by name.
-    expect(guide).not.toMatch(/\{\{(url|shadcn|components|items|popups|forms|names)\}\}/);
+    expect(guide).not.toMatch(/\{\{(url|shadcn|styles|style|base|components|items|popups|forms|names)\}\}/);
     expect(guide).toContain('https://t0.example/r/init.json');
     expect(guide).toMatch(/npx shadcn@\d+\.\d+\.\d+ add @t0\/<name>/);
+  });
+
+  it('says which styles there are, where each is served and how an app names its own', () => {
+    const section = guide.split('## Styles\n\n')[1]!.split('\n## ')[0]!;
+    for (const style of STYLES) expect(section).toContain(`\`${style}\``);
+    expect(section).toContain(`The default is \`${DEFAULT_STYLE}\`.`);
+    expect(section).toContain('`https://t0.example/r/styles/ui-sdk-<style>/`');
+    expect(section).toContain(`\`https://t0.example/r/\` serves the \`${DEFAULT_STYLE}\` style`);
+    expect(section).toContain(`such as \`${styleId(DEFAULT_STYLE)}\``);
+    expect(section).toContain('`https://t0.example/r/styles/ui-sdk-<style>/init.json`');
+    // The item list names the style item of the build.
+    expect(guide).toContain('### Style\n\n- `index`: ');
+  });
+
+  it('is the same guide in the folder of every style, so the skill does not depend on the style installed', () => {
+    const nova: SourceTree = { ...tree, style: 'nova', folder: 'style' };
+    const other = agentGuide(buildRegistry(nova), nova);
+    expect(other.split('### Style\n')[0]).toBe(guide.split('### Style\n')[0]);
+    expect(other).toContain('The Nova style of t0 on ui-sdk.');
   });
 
   it('lists every selector of every component', () => {
