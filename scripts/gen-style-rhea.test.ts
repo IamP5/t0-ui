@@ -54,9 +54,10 @@ describe('the rhea stylesheet', () => {
 
   it('writes a consumer class again only on the part it was written on', async () => {
     const again = await reasserted();
-    // An empty state is passed `border`. A code block's own classes start with `border border-input`, and its border stays undone.
-    expect(again).toMatch(/&\.border:where\([^)]*\[t0Empty\]\[class="border"\]/);
-    expect(again).not.toMatch(/\[class\^="border"\]/);
+    // A card footer is passed `border-t`: the whole class list, or its start up to a space. A code block's own classes
+    // start with `border border-input`, and no rule gives its border back by the start of a longer name.
+    expect(again).toMatch(/&\.border-t:where\([^)]*\[t0CardFooter\]\[class="border-t"\], \[t0CardFooter\]\[class\^="border-t "\]/);
+    expect(again).not.toMatch(/\[class\^="border(-t)?"\]/);
     expect(read(STYLE_PATH).endsWith(`${again.replace(/\s*([{};])\s*/g, '$1').replace(/: /g, ':').replace(/;}/g, '}')}\n`)).toBe(true);
   }, 60_000);
 });
