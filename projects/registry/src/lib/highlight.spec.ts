@@ -248,6 +248,19 @@ describe('mode state', () => {
     expect(indicator()).not.toHaveAttribute('data-variant');
   });
 
+  it('takes the corners of the item, also where the place stays', async () => {
+    const { get, indicator, render } = await mount(List);
+    const radius = () => indicator().style.getPropertyValue('--motion-indicator-radius');
+    get('a').style.borderRadius = '7px';
+    get('b').style.borderRadius = '9px';
+    await render((list) => list.options.set([...OPTIONS]));
+    expect(radius()).toBe('7px');
+    await render((list) => list.pressed.set('b'));
+    expect(radius()).toBe('9px');
+    await render((list) => list.pressed.set(null));
+    expect(radius()).toBe('9px');
+  });
+
   it('moves on when the chosen item is removed', async () => {
     const { at, render, targets } = await mount(List);
     await render((list) => list.options.set(OPTIONS.slice(1)));

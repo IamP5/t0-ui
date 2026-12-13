@@ -4,13 +4,13 @@ import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
 import { createToggleGroupController, type ToggleGroupValueChange } from '@ui-sdk/angular/toggle';
-import { ToggleGroup, ToggleGroupItem } from './toggle-group';
+import { ToggleGroup, ToggleGroupIndicator, ToggleGroupItem } from './toggle-group';
 
 // `more` and `closed` summarize components the snapshot left out; they are not controls.
 const summaries = ['more', 'closed'];
 const agent = createAgent();
 
-const imports = [ToggleGroup, ToggleGroupItem];
+const imports = [ToggleGroup, ToggleGroupIndicator, ToggleGroupItem];
 const item = (name: string) => screen.getByRole('button', { name });
 const pressed = () =>
   screen
@@ -24,6 +24,11 @@ const formats = (group = '') => `
     <button t0ToggleGroupItem value="italic">Italic</button>
     <button t0ToggleGroupItem value="underline">Underline</button>
   </div>`;
+
+const indicated = (group = '') => formats(group).replace('>', '><span t0ToggleGroupIndicator></span>');
+const indicator = () => document.querySelector<HTMLElement>('[data-slot="toggle-group-indicator"]')!;
+/** The toggles the indicator is behind. */
+const targets = () => [...document.querySelectorAll('[data-highlight-target]')].map((button) => button.textContent?.trim());
 
 @Component({
   imports: [ToggleGroup, ToggleGroupItem, FormField],
@@ -224,6 +229,85 @@ describe('ToggleGroup', () => {
     await render(formats(), { imports });
     expect(item('Bold')).toHaveClass('motion-press');
     expect(item('Bold').className).not.toMatch(/transition-|duration-\d/);
+  });
+
+  it('writes nothing for an indicator it does not have', async () => {
+    await render(formats(`[defaultValue]="['bold']"`), { imports });
+    expect(screen.getByRole('group')).not.toHaveAttribute('data-highlight');
+    expect(targets()).toEqual([]);
+  });
+
+  it('puts the indicator behind the pressed toggle, for the toggle to drop its own background', async () => {
+    const user = userEvent.setup();
+    await render(indicated(`[defaultValue]="['bold']"`), { imports });
+    expect(screen.getByRole('group')).toHaveAttribute('data-highlight');
+    expect(indicator()).toHaveAttribute('aria-hidden', 'true');
+    expect(indicator()).toHaveAttribute('data-visible');
+    expect(targets()).toEqual(['Bold']);
+    expect(item('Bold')).toHaveClass('data-highlight-target:data-pressed:not-hover:bg-transparent');
+
+    await user.tab();
+    await user.keyboard('{ArrowRight}');
+    expect(targets()).toEqual(['Bold']);
+    await user.keyboard(' ');
+    expect(pressed()).toEqual(['Italic']);
+    expect(targets()).toEqual(['Italic']);
+  });
+
+  it('hides the indicator when the pressed toggle is pressed again', async () => {
+    const user = userEvent.setup();
+    await render(indicated(`[defaultValue]="['bold']"`), { imports });
+    await user.click(item('Bold'));
+    expect(pressed()).toEqual([]);
+    expect(targets()).toEqual([]);
+    expect(indicator()).toHaveAttribute('data-hidden');
+    await user.click(item('Underline'));
+    expect(targets()).toEqual(['Underline']);
+    expect(indicator()).not.toHaveAttribute('data-hidden');
+  });
+
+  it('turns the indicator off with `multiple`, and on again without', async () => {
+    const multiple = signal(true);
+    const { fixture } = await render(indicated(`[defaultValue]="['bold', 'italic']" [multiple]="multiple()"`), {
+      imports,
+      componentProperties: { multiple },
+    });
+    expect(pressed()).toEqual(['Bold', 'Italic']);
+    expect(screen.getByRole('group')).not.toHaveAttribute('data-highlight');
+    expect(indicator()).not.toHaveAttribute('data-visible');
+    expect(targets()).toEqual([]);
+    await userEvent.setup().click(item('Italic'));
+    multiple.set(false);
+    await fixture.whenStable();
+    expect(pressed()).toEqual(['Bold']);
+    expect(targets()).toEqual(['Bold']);
+    expect(indicator()).toHaveAttribute('data-visible');
+  });
+
+  it('follows a value that is set from outside', async () => {
+    const value = signal(['italic']);
+    const { fixture } = await render(indicated(`[(value)]="value"`), { imports, componentProperties: { value } });
+    expect(targets()).toEqual(['Italic']);
+    value.set(['underline']);
+    await fixture.whenStable();
+    expect(targets()).toEqual(['Underline']);
+  });
+
+  it('lets a user class of the indicator replace its color and the corners it takes from the toggle', async () => {
+    await render(
+      formats().replace('>', '><span t0ToggleGroupIndicator class="rounded-full bg-primary"></span>'),
+      { imports },
+    );
+    expect(indicator()).toHaveClass('rounded-full', 'bg-primary', '-z-10', 'motion-indicator');
+    expect(indicator()).not.toHaveClass('bg-muted');
+    expect(indicator()).not.toHaveClass('rounded-(--motion-indicator-radius)');
+  });
+
+  it('keeps the indicator out of the group an agent and assistive tech read', async () => {
+    await render(indicated(`[defaultValue]="['bold']"`), { imports });
+    expect(screen.getByRole('group').querySelectorAll(':scope > :not([aria-hidden])')).toHaveLength(3);
+    const entries = agent.snapshot().filter((entry) => !entry.offPage && !summaries.includes(entry.component));
+    expect(entries.map((entry) => entry.label)).toEqual(['Text formatting', 'Bold', 'Italic', 'Underline']);
   });
 
   it('binds a signal form field, marks it touched when focus leaves the group, and follows its disabled state', async () => {

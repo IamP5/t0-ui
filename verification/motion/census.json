@@ -950,7 +950,10 @@
   },
   "toggle-group": {
    "ToggleGroup": [],
-   "ToggleGroupItem": []
+   "ToggleGroupItem": [
+    {"token":"group-data-highlight/toggle-group:[--motion-press-scale:1]","kind":"variable","from":"source","styles":"all"}
+   ],
+   "ToggleGroupIndicator": []
   },
   "tooltip": {
    "Tooltip": [],

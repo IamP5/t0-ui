@@ -30,6 +30,12 @@ npx shadcn@4.24.1 add @t0/radio-group
 npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 clsx tailwind-merge
 ```
 
+::step Install the required t0-ui dependencies:
+
+```bash
+npx shadcn@4.24.1 add @t0/form-touch
+```
+
 ::step Copy and paste the following code into your project.
 
 ::source name="radio-group" title="components/ui/radio-group/radio-group.ts"

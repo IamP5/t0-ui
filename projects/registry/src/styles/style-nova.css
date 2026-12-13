@@ -1714,3 +1714,46 @@
     @apply group-data-[variant=default]/tabs-list:[&~[data-slot=tabs-indicator]]:shadow-sm group-data-[variant=line]/tabs-list:data-[selected]:shadow-none;
   }
 }
+
+/* t0 additions: written by scripts/gen-style-additions.ts from projects/registry/style-additions. Do not edit. */
+.style-nova {
+  .cn-segmented-control {
+    @apply rounded-lg p-[3px];
+  }
+
+  .cn-segmented-control-indicator {
+    @apply bg-background dark:bg-input/30 rounded-md shadow-sm dark:border dark:border-input;
+  }
+
+  .cn-segmented-control-item {
+    @apply gap-1.5 rounded-md border border-transparent py-0.5 font-medium [&_svg:not([class*='size-'])]:size-4 has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1;
+  }
+
+  .cn-segmented-control-item-size-default {
+    @apply px-1.5 text-sm;
+  }
+
+  .cn-segmented-control-item-size-lg {
+    @apply px-2.5 text-sm;
+  }
+
+  .cn-segmented-control-item-size-sm {
+    @apply px-1.5 text-[0.8rem];
+  }
+
+  .cn-segmented-control-size-default {
+    @apply data-[orientation=horizontal]:h-8;
+  }
+
+  .cn-segmented-control-size-lg {
+    @apply data-[orientation=horizontal]:h-9;
+  }
+
+  .cn-segmented-control-size-sm {
+    @apply data-[orientation=horizontal]:h-7;
+  }
+
+  .cn-toggle-group-indicator {
+    @apply bg-muted group-data-[orientation=horizontal]/toggle-group:[&:first-child+[data-spacing='0']]:rounded-s-lg group-data-[orientation=vertical]/toggle-group:[&:first-child+[data-spacing='0']]:rounded-t-lg;
+  }
+}

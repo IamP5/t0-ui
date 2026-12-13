@@ -33,13 +33,13 @@ const ROLES = [
   {
     change: 'Place, zoom of something that enters',
     role: 'spatial',
-    css: 'motion-presence with motion-slide or motion-zoom, motion-enter, motion-follow, motion-indicator',
+    css: 'motion-presence with motion-slide or motion-zoom, motion-enter, motion-follow',
     script: "springOf(element, 'spatial')",
   },
   {
     change: 'Size and shape',
     role: 'morph',
-    css: 'motion-morph, motion-wipe, motion-draw, motion-roll',
+    css: 'motion-morph, motion-wipe, motion-draw, motion-roll, motion-indicator',
     script: "springOf(element, 'morph'), or t0AutoSize",
   },
   {

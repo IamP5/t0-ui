@@ -30,13 +30,27 @@ const links = (root: HTMLElement) =>
   [...root.querySelectorAll('a')].map((link) => ({ name: link.textContent!.replace(/\s+/g, ' ').trim(), href: link.getAttribute('href') }));
 
 describe('the components list', () => {
-  it('links to every page of the Components section in sidebar order, and not to the index itself', async () => {
+  it('links to every page of the Components section, and not to the index itself', async () => {
     const section = docsTree.find((candidate) => candidate.id === 'components')!;
     const all = links(await render('all'));
     expect(all).toHaveLength(section.pages.length - 1);
     expect(all[0]).toEqual({ name: 'Accordion', href: '/docs/components/accordion' });
-    expect(all.at(-1)).toEqual({ name: 'Typography', href: '/docs/components/typography' });
     expect(all.find((link) => link.href === '/docs/components')).toBeUndefined();
+  });
+
+  // `pnpm parity` compares the places of upstream's links, so a component of t0's own may not move one.
+  it("lists t0's own components after upstream's, under a heading", async () => {
+    const root = await render('all');
+    const own = root.querySelector('h2')!;
+    expect(own.textContent!.trim()).toBe('Only in t0');
+    const before = (link: Element) => !!(link.compareDocumentPosition(own) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const slugs = (upstream: boolean) =>
+      [...root.querySelectorAll('a')].filter((link) => before(link) === upstream).map((link) => link.getAttribute('href')!.split('/').at(-1)!);
+    expect(slugs(true)).toHaveLength(66);
+    expect(slugs(true).at(0)).toBe('accordion');
+    expect(slugs(true).at(-1)).toBe('typography');
+    expect(slugs(false)).toEqual(expect.arrayContaining(['action-swap', 'segmented-control']));
+    expect((await render('new')).querySelector('h2')).toBeNull();
   });
 
   it('lists only the new pages under `new`, and marks them in the full list for sight and for a screen reader', async () => {

@@ -3,8 +3,18 @@ import { ANYWHERE, part, type Confirmed, type Mutation, type Root } from '../mod
 const FILE = 'toggle-group/toggle-group.ts';
 
 // The group draws no surface and sets no text color, so its toggles sit on whatever the group sits on.
+// With an indicator the pressed toggle drops its own background and sits on the indicator.
 export const roots: readonly Root[] = [
-  { ...part(FILE, 'ToggleGroup', { children: [part(FILE, 'ToggleGroupItem')] }), on: ANYWHERE },
+  {
+    ...part(FILE, 'ToggleGroup', {
+      children: [
+        part(FILE, 'ToggleGroupItem', {
+          under: [{ when: 'data-highlight-target', cls: 'ToggleGroupIndicator', member: 'classes' }],
+        }),
+      ],
+    }),
+    on: ANYWHERE,
+  },
 ];
 
 export const mutations: readonly Mutation[] = [
@@ -22,6 +32,13 @@ export const mutations: readonly Mutation[] = [
     replace: 'aria-pressed:text-muted-foreground/60 group-data-[spacing=0]/toggle-group:rounded-none',
     expect: 'NEW',
   },
+  {
+    name: 'the ToggleGroupIndicator is drawn in the color of the label on it',
+    file: FILE,
+    find: '"bg-muted group',
+    replace: '"bg-foreground group',
+    expect: 'NEW',
+  },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '6a656bc0b689', commit: '5692ab0' };
+export const confirmed: Confirmed = { fingerprint: '8351ebe8b6af', commit: '37aed24' };

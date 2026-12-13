@@ -11,6 +11,7 @@ import { PreviewLanguage } from '../../docs/preview/language';
 import { ToggleGroupDemo } from '../toggle-group-demo';
 import { ToggleGroupDisabledDemo } from './disabled-demo';
 import { ToggleGroupFontWeightSelectorDemo } from './font-weight-selector-demo';
+import { ToggleGroupIndicatorDemo } from './indicator-demo';
 import { ToggleGroupOutlineDemo } from './outline-demo';
 import { ToggleGroupRtlDemo } from './rtl-demo';
 import { ToggleGroupSizesDemo } from './sizes-demo';
@@ -37,6 +38,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, toggles: read
   ],
   ['toggle-group-spacing', ToggleGroupSpacingDemo, ['Toggle top*', 'Toggle bottom', 'Toggle left', 'Toggle right']],
   ['toggle-group-vertical', ToggleGroupVerticalDemo, ['Toggle bold*', 'Toggle italic*', 'Toggle underline']],
+  ['toggle-group-indicator', ToggleGroupIndicatorDemo, ['All*', 'Missed', 'Voicemail', 'Align start*', 'Align center', 'Align end']],
   ['toggle-group-disabled', ToggleGroupDisabledDemo, ['Toggle bold', 'Toggle italic', 'Toggle strikethrough']],
   ['toggle-group-font-weight-selector', ToggleGroupFontWeightSelectorDemo, ['Light', 'Normal*', 'Medium', 'Bold']],
   ['toggle-group-rtl', ToggleGroupRtlDemo, ['قائمة*', 'شبكة', 'بطاقات']],
@@ -44,11 +46,12 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, toggles: read
 
 const togglesOf = (container: Element): HTMLButtonElement[] => [...container.querySelectorAll<HTMLButtonElement>('button[t0ToggleGroupItem]')];
 const groupsOf = (container: Element): HTMLElement[] => [...container.querySelectorAll<HTMLElement>('[t0ToggleGroup]')];
-const shown = (toggle: HTMLElement): string => `${toggle.getAttribute('aria-label')}${toggle.getAttribute('aria-pressed') === 'true' ? '*' : ''}`;
+const nameOf = (toggle: HTMLElement): string => toggle.getAttribute('aria-label') ?? toggle.textContent!.trim();
+const shown = (toggle: HTMLElement): string => `${nameOf(toggle)}${toggle.getAttribute('aria-pressed') === 'true' ? '*' : ''}`;
 const pressedNames = (container: Element): string[] =>
   togglesOf(container)
     .filter((toggle) => toggle.getAttribute('aria-pressed') === 'true')
-    .map((toggle) => toggle.getAttribute('aria-label')!);
+    .map(nameOf);
 
 describe('toggle group variant demos', () => {
   it.each(DEMOS)('%s draws its toggles with their names and pressed state', async (_key, demo, toggles) => {
@@ -114,6 +117,22 @@ describe('toggle group variant demos', () => {
     const [group] = groupsOf(container);
     expect(group.getAttribute('data-orientation')).toBe('vertical');
     expect(group.getAttribute('data-spacing')).toBe('1');
+  });
+
+  it('keeps the indicator of each group of the indicator demo behind the pressed toggle, from the keyboard too', async () => {
+    const user = userEvent.setup();
+    const { container } = await render(ToggleGroupIndicatorDemo);
+    const behind = () => [...container.querySelectorAll<HTMLElement>('[data-highlight-target]')].map(nameOf);
+    expect(container.querySelectorAll('[t0ToggleGroupIndicator][data-visible]')).toHaveLength(2);
+    expect(behind()).toEqual(['All', 'Align start']);
+    await user.tab();
+    await user.keyboard('{ArrowRight}');
+    expect(behind()).toEqual(['All', 'Align start']);
+    await user.keyboard(' ');
+    expect(pressedNames(container)).toEqual(['Missed', 'Align start']);
+    expect(behind()).toEqual(['Missed', 'Align start']);
+    await user.keyboard(' ');
+    expect(behind()).toEqual(['Missed', 'Align start']);
   });
 
   it('moves focus with the down arrow in the vertical demo', async () => {

@@ -1,10 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { LucideItalic, LucideLetterB, LucideUnderline } from '@lucide/angular';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group/toggle-group';
+import { ToggleGroup, ToggleGroupIndicator, ToggleGroupItem } from '@/components/ui/toggle-group/toggle-group';
 
 @Component({
   selector: 'docs-toggle-group-lab',
-  imports: [LucideItalic, LucideLetterB, LucideUnderline, ToggleGroup, ToggleGroupItem],
+  imports: [LucideItalic, LucideLetterB, LucideUnderline, ToggleGroup, ToggleGroupIndicator, ToggleGroupItem],
   template: `
     <div class="flex flex-col gap-6">
       @for (variant of variants; track variant) {
@@ -90,6 +90,40 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group/toggl
         </div>
         <span class="text-sm text-muted-foreground">Marks: {{ marks().join(', ') || 'none' }}</span>
       </div>
+
+      @for (variant of variants; track variant) {
+        <div class="flex flex-wrap items-start gap-4">
+          @for (spacing of spacings; track spacing) {
+            @for (orientation of orientations; track orientation) {
+              <div
+                t0ToggleGroup
+                [variant]="variant"
+                [spacing]="spacing"
+                [orientation]="orientation"
+                [defaultValue]="['week']"
+                [attr.aria-label]="'Range ' + variant + '-' + orientation + '-' + spacing"
+              >
+                <span t0ToggleGroupIndicator></span>
+                <button t0ToggleGroupItem value="day" [attr.aria-label]="'Day ' + variant + '-' + orientation + '-' + spacing">Day</button>
+                <button t0ToggleGroupItem value="week" [attr.aria-label]="'Week ' + variant + '-' + orientation + '-' + spacing">This week</button>
+                <button t0ToggleGroupItem value="quarter" [attr.aria-label]="'Quarter ' + variant + '-' + orientation + '-' + spacing">Quarter</button>
+              </div>
+            }
+          }
+        </div>
+      }
+      <div class="flex flex-wrap items-center gap-4">
+        <div t0ToggleGroup variant="outline" size="sm" disabled [defaultValue]="['on']" aria-label="Disabled with an indicator">
+          <span t0ToggleGroupIndicator></span>
+          <button t0ToggleGroupItem value="on">Indicator on</button>
+          <button t0ToggleGroupItem value="off">Indicator off</button>
+        </div>
+        <div t0ToggleGroup size="lg" [defaultValue]="['round']" aria-label="Toggles of any shape">
+          <span t0ToggleGroupIndicator></span>
+          <button t0ToggleGroupItem value="round" class="rounded-full">Round</button>
+          <button t0ToggleGroupItem value="square" class="rounded-none">Square</button>
+        </div>
+      </div>
     </div>
   `,
 })
@@ -97,5 +131,6 @@ export class ToggleGroupLab {
   protected readonly variants = ['default', 'outline'] as const;
   protected readonly sizes = ['sm', 'default', 'lg'] as const;
   protected readonly spacings = [2, 0] as const;
+  protected readonly orientations = ['horizontal', 'vertical'] as const;
   protected readonly marks = signal(['strong']);
 }

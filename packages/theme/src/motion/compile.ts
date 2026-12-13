@@ -325,8 +325,10 @@ export const motionUtilities: Readonly<Record<MotionUtility, MotionUtilityDef>> 
       '--motion-indicator-height',
     ],
     body: [
-      '--_motion-sp-t: var(--motion-duration, var(--motion-duration-spatial));',
-      '--_motion-sp-e: var(--motion-ease, var(--motion-ease-spatial));',
+      // Morph timing: the indicator also changes its size, and it runs to the end of a track or of a
+      // joined group, where a spring that passes its target would draw it outside the box.
+      `--_motion-sp-t: ${morphEnter};`,
+      `--_motion-sp-e: ${morphEase};`,
       ...decls(Object.fromEntries(['left', 'top', 'width', 'height'].map((p) => [`--_motion-ind-${p}`, `var(--active-tab-${p})`]))),
       nest(
         '&[data-slot="segmented-control-indicator"]',

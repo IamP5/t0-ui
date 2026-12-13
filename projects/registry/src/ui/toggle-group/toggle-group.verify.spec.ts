@@ -4,35 +4,44 @@
 // and disabled inputs, and of a toggle's own variant, size and disabled inputs, the ToggleGroup
 // renders as a named group and each ToggleGroupItem as a named button, with the data attributes
 // shadcn's toggle-group.tsx sets, the pressed and disabled state the inputs describe, one tab
-// stop, the classes of that variant and size, and the user class on top.
+// stop, the classes of that variant and size, and the user class on top. With a ToggleGroupIndicator,
+// for every combination of value, `multiple`, a disabled toggle and a user class on the indicator, the
+// indicator is hidden from assistive tech and shown exactly while a group without `multiple` has a
+// pressed toggle, which is then the one marked `data-highlight-target`.
 // Harm: a group whose toggles draw as another variant or size than the group asks for, a joined
-// bar that keeps its gaps and inner borders, a pressed toggle that reads unpressed, or a group
-// that assistive tech and agents cannot name.
+// bar that keeps its gaps and inner borders, a pressed toggle that reads unpressed, a group
+// that assistive tech and agents cannot name, or a pressed toggle that drops its background with no
+// indicator behind it.
 //
 // K4 property: from the first render, every state the steps below can reach agrees with the
-// reference models `several` and `one`, and the invariants hold in each. Harm: a group that takes
-// more than one tab stop or loses focus, an arrow key that presses or does not move, a disabled
-// toggle that changes, or a single-choice group that keeps two toggles pressed.
-// K4 scope: two fixtures in jsdom, each one uncontrolled group between two plain buttons. One is
-// horizontal, `multiple`, looping, with a disabled toggle. The other is vertical, single, not
-// deselectable, with `loop` off. Not covered: a controlled `value`, a canceled change, a
-// controller, a disabled group, a group inside a toolbar or a form, touch and right to left.
+// reference models `several`, `one` and `choice`, and the invariants hold in each. Harm: a group that
+// takes more than one tab stop or loses focus, an arrow key that presses or does not move, a disabled
+// toggle that changes, a single-choice group that keeps two toggles pressed, or an indicator that
+// stays behind a toggle that is no longer pressed.
+// K4 scope: three fixtures in jsdom, each one uncontrolled group between two plain buttons. One is
+// horizontal, `multiple`, looping, with a disabled toggle. The second is vertical, single, not
+// deselectable, with `loop` off. The third is single and deselectable with an indicator. Not covered:
+// a controlled `value`, a canceled change, a controller, a disabled group, a group inside a toolbar
+// or a form, touch and right to left. Where the indicator is on the page, and that the toggles of a
+// joined group keep their corners and borders beside it, is measured in a browser by
+// verification/motion/toggle-group.test.ts.
 import { Toggle as TogglePrimitive, ToggleGroup as ToggleGroupPrimitive } from '@ui-sdk/angular/toggle';
 import { toggleVariants, type ToggleSize, type ToggleVariant } from '@/components/ui/toggle/toggle';
 import { cn, override } from '@/lib/utils';
 import { click, explore, press, type Model } from '../../../testing/explore';
 import { COMMON, type Invariant } from '../../../testing/invariants';
-import { attrs, forkPart, mount, swap, withHost, withoutInput } from '../../../testing/mount';
+import { attrs, forkPart, mount, swap, withHost, withoutHostDirective, withoutInput } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
-import { ToggleGroup, ToggleGroupItem } from './toggle-group';
+import { HighlightItem } from '@/lib/highlight';
+import { ToggleGroup, ToggleGroupIndicator, ToggleGroupItem } from './toggle-group';
 import { scaled } from '../../../testing/timeouts';
 
 // A K3 test renders up to 216 groups, and a K4 test mounts its fixture once per state and step.
 // Beside other suites both pass the default five seconds, so they get more.
 const RULE_TIMEOUT_MS = scaled(120_000);
 
-const imports = [ToggleGroup, ToggleGroupItem];
+const imports = [ToggleGroup, ToggleGroupIndicator, ToggleGroupItem];
 
 // ---- K3 ----------------------------------------------------------------------------------
 
@@ -40,7 +49,8 @@ const imports = [ToggleGroup, ToggleGroupItem];
 // rules of style-nova.css, orientation written as toggle-group.meta.json records.
 const GROUP =
   'group/toggle-group flex w-fit flex-row items-center data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch ' +
-  'rounded-lg data-[size=sm]:rounded-[min(var(--radius-md),10px)]';
+  'rounded-lg data-[size=sm]:rounded-[min(var(--radius-md),10px)] ' +
+  'data-highlight:relative data-highlight:isolate';
 const GROUP_GAP = 'gap-[--spacing(var(--gap))]';
 const ITEM =
   'shrink-0 focus:z-10 focus-visible:z-10 ' +
@@ -48,7 +58,8 @@ const ITEM =
   'group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-s group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t ' +
   'group-data-[spacing=0]/toggle-group:rounded-none group-data-[spacing=0]/toggle-group:px-2 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-end]:pe-1.5 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-start]:ps-1.5 ' +
   'group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:first:rounded-s-lg group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:first:rounded-t-lg ' +
-  'group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:last:rounded-e-lg group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:last:rounded-b-lg';
+  'group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:last:rounded-e-lg group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:last:rounded-b-lg ' +
+  'group-data-highlight/toggle-group:[--motion-press-scale:1] data-highlight-target:data-pressed:not-hover:bg-transparent';
 
 // toggle.verify.spec.ts holds `toggleVariants` to shadcn's toggle.tsx. This rule holds the item to
 // the variant and size it must pass on, and names one class of every other value as absent.
@@ -244,6 +255,66 @@ const stateParts = ({ value, disabled, italicDisabled }: StateInputs): PartContr
   ];
 };
 
+// The indicator: shown while one toggle is the pressed one, and off with `multiple`.
+const INDICATOR =
+  "bg-muted -z-10 has-[~[data-highlight-target][data-disabled]]:opacity-50 group-data-[orientation=horizontal]/toggle-group:[&:first-child+[data-spacing='0']]:rounded-s-lg group-data-[orientation=vertical]/toggle-group:[&:first-child+[data-spacing='0']]:rounded-t-lg " +
+  "group-data-[orientation=horizontal]/toggle-group:[&:first-child+[data-spacing='0'][data-variant=outline]]:border-s group-data-[orientation=vertical]/toggle-group:[&:first-child+[data-spacing='0'][data-variant=outline]]:border-t " +
+  'motion-indicator pointer-events-none data-hidden:opacity-0';
+const CORNERS = 'rounded-(--motion-indicator-radius)';
+const indicatorAxes = {
+  value: ['unset', 'defaultValue=italic', 'value=underline', 'value=none'],
+  multiple: [false, true],
+  italicDisabled: [false, true],
+  userClass: [undefined, 'rounded-full bg-primary'],
+} as const;
+type IndicatorInputs = Combination<typeof indicatorAxes>;
+
+const indicatorTemplate = ({ value, multiple, italicDisabled, userClass }: IndicatorInputs) =>
+  `<div t0ToggleGroup aria-label="Text formatting" ${attrs({ multiple })} ${VALUES[value]!.inputs}>
+     <span t0ToggleGroupIndicator ${attrs({ class: userClass })}></span>
+     <button t0ToggleGroupItem value="bold">Bold</button>
+     <button t0ToggleGroupItem value="italic" ${attrs({ disabled: italicDisabled })}>Italic</button>
+     <button t0ToggleGroupItem value="underline">Underline</button>
+   </div>`;
+
+const indicatorParts = ({ value, multiple, userClass }: IndicatorInputs): PartContract[] => {
+  const [on] = multiple ? [] : VALUES[value]!.on;
+  return [
+    {
+      part: 'ToggleGroup',
+      selector: '[data-slot="toggle-group"]',
+      role: 'group',
+      name: 'Text formatting',
+      attributes: { 'data-highlight': flag(!multiple) },
+    },
+    {
+      part: 'ToggleGroupIndicator',
+      selector: '[data-slot="toggle-group-indicator"]',
+      slot: 'toggle-group-indicator',
+      attributes: {
+        'aria-hidden': 'true',
+        role: null,
+        tabindex: null,
+        'data-visible': flag(on !== undefined),
+        // It is hidden by `data-hidden` while the group works and nothing is pressed, and by the missing `data-visible` with `multiple`.
+        'data-hidden': flag(!multiple && on === undefined),
+        'data-variant': on === undefined ? null : 'default',
+      },
+      classes: userClass ? [...INDICATOR.split(' ').slice(1), ...userClass.split(' ')] : [...INDICATOR.split(' '), CORNERS],
+      absent: userClass ? ['bg-muted', CORNERS] : [],
+    },
+    ...NAMES.map(
+      (name): PartContract => ({
+        part: 'ToggleGroupItem',
+        selector: `[data-slot="toggle"][value="${name}"]`,
+        role: 'button',
+        name: name[0]!.toUpperCase() + name.slice(1),
+        attributes: { 'aria-pressed': String(VALUES[value]!.on.includes(name)), 'data-highlight-target': flag(name === on) },
+      }),
+    ),
+  ];
+};
+
 describe('ToggleGroup rules: K3', { timeout: RULE_TIMEOUT_MS }, () => {
   it('K3: the group and its toggles hold their contract for every variant, size, spacing and orientation', async ({ task }) => {
     holds(task, await checkVariants({ component: 'toggle-group', axes: groupAxes, imports, template: groupTemplate, parts: groupParts }));
@@ -259,6 +330,16 @@ describe('ToggleGroup rules: K3', { timeout: RULE_TIMEOUT_MS }, () => {
 
   it('K3: the group and its toggles hold their contract for every value and disabled state', async ({ task }) => {
     holds(task, await checkVariants({ component: 'toggle-group', axes: stateAxes, imports, template: stateTemplate, parts: stateParts }));
+  });
+
+  it('K3: the indicator holds its contract for every value, `multiple`, a disabled toggle and a user class', async ({ task }) => {
+    holds(task, await checkVariants({ component: 'toggle-group', axes: indicatorAxes, imports, template: indicatorTemplate, parts: indicatorParts }));
+  });
+
+  it('catches a broken item: a ToggleGroupItem that does not host HighlightItem', async ({ task }) => {
+    const Broken = forkPart(ToggleGroupItem, withoutHostDirective(HighlightItem));
+    const result = await checkVariants({ component: 'toggle-group', axes: indicatorAxes, imports: swap(imports, ToggleGroupItem, Broken), template: indicatorTemplate, parts: indicatorParts });
+    catches(task, result, /ToggleGroupIndicator \[value=defaultValue=italic, multiple=false, .*data-visible is null, expected ""/);
   });
 
   it('catches a broken spacing: a ToggleGroup that does not write `data-spacing` on its host', async ({ task }) => {
@@ -416,6 +497,49 @@ const one: Model<OneState> = {
   }),
 };
 
+// One pressed at a time or none, with an indicator behind the pressed one.
+const CHOICE = ['Week', 'Month'] as const;
+type Choice = (typeof CHOICE)[number];
+const choiceFixture = `
+  <button type="button">Before</button>
+  <div t0ToggleGroup aria-label="Range" [defaultValue]="['week']">
+    <span t0ToggleGroupIndicator></span>
+    <button t0ToggleGroupItem value="week">Week</button>
+    <button t0ToggleGroupItem value="month">Month</button>
+  </div>
+  <button type="button">After</button>`;
+
+interface ChoiceState extends Place<Choice> {
+  readonly value: Choice | 'none';
+  /** The toggle the indicator is behind. */
+  readonly behind: string;
+}
+const choice: Model<ChoiceState> = {
+  initial: { focus: 'Week', stop: 'Week', value: 'Week', behind: 'Week' },
+  next(state, step) {
+    const place = move(state, step, CHOICE, { next: 'ArrowRight', previous: 'ArrowLeft', loop: true });
+    const target = step.startsWith('click ') ? place.focus : presses(step) ? state.focus : undefined;
+    if (target && inGroup(CHOICE, target)) {
+      const value = state.value === target ? 'none' : target;
+      return { ...place, value, behind: value };
+    }
+    return place === state ? state : { ...state, ...place };
+  },
+  view: (body) => ({
+    focus: focusOf(body) as ChoiceState['focus'],
+    stop: stopOf(body) as Choice,
+    value: CHOICE.find((name) => isOn(name, body)) ?? 'none',
+    behind: shownBehind(body),
+  }),
+};
+/** What the indicator says it is behind: `none` while it is hidden, and both facts where they disagree. */
+function shownBehind(body: HTMLElement): string {
+  const indicator = body.querySelector('[data-slot="toggle-group-indicator"]');
+  const shown = !!indicator && indicator.hasAttribute('data-visible') && !indicator.hasAttribute('data-hidden');
+  const marked = toggles(body).filter((element) => element.hasAttribute('data-highlight-target')).map(nameOf).join(' and ') || 'none';
+  return shown === (marked !== 'none') ? marked : `${marked}, with the indicator ${shown ? 'shown' : 'hidden'}`;
+}
+
 const pressedAgrees: Invariant = {
   name: 'aria-pressed and data-pressed agree on every toggle',
   check: ({ body }) => {
@@ -473,6 +597,16 @@ describe('ToggleGroup rules: K4', { timeout: RULE_TIMEOUT_MS }, () => {
 
   it('K4: every reachable state of a vertical group that presses one agrees with the model and keeps the invariants', async ({ task }) => {
     holds(task, await explore(exploration(oneFixture, ONE, one)));
+  });
+
+  it('K4: every reachable state of a group with an indicator agrees with the model and keeps the invariants', async ({ task }) => {
+    holds(task, await explore(exploration(choiceFixture, CHOICE, choice)));
+  });
+
+  it('catches a broken indicator: a ToggleGroupItem that does not host HighlightItem', async ({ task }) => {
+    const Broken = forkPart(ToggleGroupItem, withoutHostDirective(HighlightItem));
+    const result = await explore(exploration(choiceFixture, CHOICE, choice, swap(imports, ToggleGroupItem, Broken)));
+    catches(task, result, /reference model: the model expects \{[^}]*"behind":"Week"\}, the page shows \{[^}]*"behind":"none"/);
   });
 
   it('catches a broken `multiple`: a ToggleGroup that does not forward `multiple` to the ui-sdk ToggleGroup', async ({ task }) => {

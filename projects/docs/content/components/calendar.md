@@ -34,6 +34,10 @@ npm install @lucide/angular @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-bet
 
 The `Calendar` component uses the `Button` component. Make sure you have it installed in your project.
 
+```bash
+npx shadcn@4.24.1 add @t0/button
+```
+
 ::step Copy and paste the following code into your project.
 
 ::source name="calendar" title="components/ui/calendar/calendar.ts"

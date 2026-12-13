@@ -34,6 +34,12 @@ npx shadcn@4.24.1 add @t0/carousel
 npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 @lucide/angular class-variance-authority clsx tailwind-merge
 ```
 
+::step Install the required t0-ui dependencies:
+
+```bash
+npx shadcn@4.24.1 add @t0/button
+```
+
 ::step Copy and paste the following code into your project.
 
 ::source name="carousel" title="components/ui/carousel/carousel.ts"

@@ -327,6 +327,15 @@
     "cn-resizable-handle-icon",
     "cn-scroll-area-scrollbar",
     "cn-scroll-area-thumb",
+    "cn-segmented-control",
+    "cn-segmented-control-indicator",
+    "cn-segmented-control-item",
+    "cn-segmented-control-item-size-default",
+    "cn-segmented-control-item-size-lg",
+    "cn-segmented-control-item-size-sm",
+    "cn-segmented-control-size-default",
+    "cn-segmented-control-size-lg",
+    "cn-segmented-control-size-sm",
     "cn-select-content",
     "cn-select-content-logical",
     "cn-select-group",
@@ -402,6 +411,7 @@
     "cn-toast",
     "cn-toggle",
     "cn-toggle-group",
+    "cn-toggle-group-indicator",
     "cn-toggle-group-item",
     "cn-toggle-size-default",
     "cn-toggle-size-lg",
@@ -419,7 +429,18 @@
     "cn-trace-icon",
     "cn-trace-line"
   ],
-  "additions": {},
+  "additions": {
+    "cn-segmented-control": "projects/registry/style-additions/segmented-control.json",
+    "cn-segmented-control-indicator": "projects/registry/style-additions/segmented-control.json",
+    "cn-segmented-control-item": "projects/registry/style-additions/segmented-control.json",
+    "cn-segmented-control-item-size-default": "projects/registry/style-additions/segmented-control.json",
+    "cn-segmented-control-item-size-lg": "projects/registry/style-additions/segmented-control.json",
+    "cn-segmented-control-item-size-sm": "projects/registry/style-additions/segmented-control.json",
+    "cn-segmented-control-size-default": "projects/registry/style-additions/segmented-control.json",
+    "cn-segmented-control-size-lg": "projects/registry/style-additions/segmented-control.json",
+    "cn-segmented-control-size-sm": "projects/registry/style-additions/segmented-control.json",
+    "cn-toggle-group-indicator": "projects/registry/style-additions/toggle-group.json"
+  },
   "patches": {
     "structural": 43,
     "look": 28

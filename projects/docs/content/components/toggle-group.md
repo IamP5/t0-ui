@@ -27,6 +27,12 @@ npx shadcn@4.24.1 add @t0/toggle-group
 npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 class-variance-authority clsx tailwind-merge
 ```
 
+::step Install the required t0-ui dependencies:
+
+```bash
+npx shadcn@4.24.1 add @t0/toggle @t0/form-touch @t0/highlight
+```
+
 ::step Copy and paste the following code into your project.
 
 ::source name="toggle-group" title="components/ui/toggle-group/toggle-group.ts"
@@ -63,9 +69,12 @@ Use the following composition to build a toggle group:
 
 ```text
 t0ToggleGroup
+├── t0ToggleGroupIndicator
 ├── t0ToggleGroupItem
 └── t0ToggleGroupItem
 ```
+
+The indicator is optional. See [Indicator](#indicator).
 
 ## Outline
 
@@ -90,6 +99,14 @@ Use `spacing` to add spacing between toggle group items.
 Use `orientation="vertical"` for vertical toggle groups. The up and down arrow keys then move between the toggles.
 
 ::preview name="toggle-group-vertical"
+
+## Indicator
+
+Add a `t0ToggleGroupIndicator` as the first child of a group that presses one toggle at a time. It draws the background of the pressed toggle, and glides when another one is pressed. With reduced motion, or with the motion level at `none`, it does not glide.
+
+::preview name="toggle-group-indicator"
+
+With `multiple` the indicator is off, and each pressed toggle draws its own background.
 
 ## Disabled
 
@@ -155,6 +172,24 @@ The `t0ToggleGroupItem` directive goes on a `button` element inside a `t0ToggleG
 | `class`                 | `string`                    | -              |
 
 A toggle's own `variant` and `size` count only when the group sets none. Its `pressed` and `defaultPressed` do nothing inside a group: the group's value decides which toggles are pressed.
+
+### ToggleGroupIndicator
+
+The `t0ToggleGroupIndicator` directive goes on an empty `span`, the first child of a `t0ToggleGroup`. shadcn/ui has no such part.
+
+| Input   | Type     | Default |
+| ------- | -------- | ------- |
+| `class` | `string` | -       |
+
+It takes its place, its size and its corners from the pressed toggle, and its color from the style. To change the color of the pressed toggle, write two classes. The background goes on the indicator. The text color stays on each toggle, which also has to drop the background it has under the mouse:
+
+```angular-html
+<div t0ToggleGroup aria-label="Range" [defaultValue]="['week']">
+  <span t0ToggleGroupIndicator class="bg-primary"></span>
+  <button t0ToggleGroupItem value="day" class="data-pressed:text-primary-foreground data-pressed:hover:bg-transparent">Day</button>
+  <button t0ToggleGroupItem value="week" class="data-pressed:text-primary-foreground data-pressed:hover:bg-transparent">Week</button>
+</div>
+```
 
 ## Changelog
 

@@ -13,7 +13,7 @@ import type { DocLink } from '../content/types';
   host: { class: 'flex flex-col gap-2' },
   template: `
     <div class="flex flex-col gap-2">
-      <div class="flex items-center justify-between md:items-start">
+      <div class="flex items-center justify-between gap-4 md:items-start">
         <h1 class="scroll-m-24 text-3xl font-semibold tracking-tight sm:text-3xl">{{ title() }}</h1>
         <div class="docs-nav flex items-center gap-2">
           <div class="hidden sm:block"><ng-content /></div>

@@ -301,8 +301,18 @@ describe('K6 on this repo', () => {
     expect(context.classes.unread).toEqual([]);
   });
 
-  it.each(context.locals.map((local) => local.folder))('%s matches shadcn, or fails exactly as recorded', (folder) => {
+  // A folder that ports no shadcn name, such as segmented-control, has nothing to be compared with.
+  // check.ts passes it with a line that says so.
+  const compared = context.locals.map((local) => local.folder).filter((folder) => context.ported(folder).length > 0);
+
+  it.each(compared)('%s matches shadcn, or fails exactly as recorded', (folder) => {
     expect(verdict(folder, checkFolder(folder, context).comparison.findings).failures).toEqual([]);
+  });
+
+  it('compares each of the 62 components with a folder, and leaves out no folder with the name of one', () => {
+    const names = Object.keys(context.classes.components);
+    expect(names.filter((name) => !compared.some((folder) => context.ported(folder).includes(name)))).toEqual([]);
+    expect(context.locals.map((local) => local.folder).filter((folder) => names.includes(folder) && !compared.includes(folder))).toEqual([]);
   });
 
   it('records only components that exist', () => {

@@ -1,0 +1,454 @@
+{
+  "cn-segmented-control": {
+    "why": "The track has the shape and the padding of a tab list. Its height is in the size names, and the vertical corners ask the control itself.",
+    "like": "cn-tabs-list",
+    "remove": [
+      "group-data-[orientation=horizontal]/tabs:h-8",
+      "group-data-[orientation=horizontal]/tabs:h-9",
+      "group-data-[orientation=horizontal]/tabs:h-10",
+      "group-data-[orientation=vertical]/tabs:rounded-2xl",
+      "group-data-[orientation=vertical]/tabs:p-1",
+      "data-[variant=line]:rounded-none"
+    ],
+    "styles": {
+      "maia": {
+        "add": [
+          "data-[orientation=vertical]:rounded-2xl"
+        ]
+      },
+      "luma": {
+        "add": [
+          "data-[orientation=vertical]:rounded-2xl"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "data-[orientation=vertical]:p-1"
+        ]
+      }
+    }
+  },
+  "cn-segmented-control-size-sm": {
+    "why": "One step below the height the tab list of the style has. A column takes the height of its items.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "data-[orientation=horizontal]:h-8"
+        ]
+      },
+      "nova": {
+        "add": [
+          "data-[orientation=horizontal]:h-7"
+        ]
+      },
+      "maia": {
+        "add": [
+          "data-[orientation=horizontal]:h-8"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "data-[orientation=horizontal]:h-7"
+        ]
+      },
+      "mira": {
+        "add": [
+          "data-[orientation=horizontal]:h-7"
+        ]
+      },
+      "luma": {
+        "add": [
+          "data-[orientation=horizontal]:h-8"
+        ]
+      },
+      "sera": {
+        "add": [
+          "data-[orientation=horizontal]:h-9"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "data-[orientation=horizontal]:h-7"
+        ]
+      }
+    }
+  },
+  "cn-segmented-control-size-default": {
+    "why": "The height the tab list of the style has. A column takes the height of its items.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "data-[orientation=horizontal]:h-9"
+        ]
+      },
+      "nova": {
+        "add": [
+          "data-[orientation=horizontal]:h-8"
+        ]
+      },
+      "maia": {
+        "add": [
+          "data-[orientation=horizontal]:h-9"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "data-[orientation=horizontal]:h-8"
+        ]
+      },
+      "mira": {
+        "add": [
+          "data-[orientation=horizontal]:h-8"
+        ]
+      },
+      "luma": {
+        "add": [
+          "data-[orientation=horizontal]:h-9"
+        ]
+      },
+      "sera": {
+        "add": [
+          "data-[orientation=horizontal]:h-10"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "data-[orientation=horizontal]:h-8"
+        ]
+      }
+    }
+  },
+  "cn-segmented-control-size-lg": {
+    "why": "One step above the height the tab list of the style has. A column takes the height of its items.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "data-[orientation=horizontal]:h-10"
+        ]
+      },
+      "nova": {
+        "add": [
+          "data-[orientation=horizontal]:h-9"
+        ]
+      },
+      "maia": {
+        "add": [
+          "data-[orientation=horizontal]:h-10"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "data-[orientation=horizontal]:h-9"
+        ]
+      },
+      "mira": {
+        "add": [
+          "data-[orientation=horizontal]:h-9"
+        ]
+      },
+      "luma": {
+        "add": [
+          "data-[orientation=horizontal]:h-10"
+        ]
+      },
+      "sera": {
+        "add": [
+          "data-[orientation=horizontal]:h-11"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "data-[orientation=horizontal]:h-9"
+        ]
+      }
+    }
+  },
+  "cn-segmented-control-item": {
+    "why": "An item has the shape and the type of a tab. The radius of the tab indicator goes to the indicator, and the inline padding and the text size to the size names.",
+    "like": "cn-tabs-trigger",
+    "remove": [
+      "group-data-[variant=default]/tabs-list:[&~[data-slot=tabs-indicator]]:rounded-md",
+      "group-data-[variant=default]/tabs-list:[&~[data-slot=tabs-indicator]]:rounded-xl",
+      "group-data-[variant=default]/tabs-list:[&~[data-slot=tabs-indicator]]:rounded-none",
+      "group-data-[variant=default]/tabs-list:[&~[data-slot=tabs-indicator]]:rounded-full",
+      "group-data-[variant=default]/tabs-list:[&~[data-slot=tabs-indicator]]:rounded-2xl",
+      "group-data-[variant=default]/tabs-list:dark:[&~[data-slot=tabs-indicator]]:border-transparent",
+      "group-data-[orientation=vertical]/tabs:group-data-[variant=default]/tabs-list:[&~[data-slot=tabs-indicator]]:rounded-2xl",
+      "group-data-[orientation=vertical]/tabs:px-2.5",
+      "group-data-[orientation=vertical]/tabs:px-3",
+      "group-data-[orientation=vertical]/tabs:px-4",
+      "group-data-[orientation=vertical]/tabs:py-1.5",
+      "group-data-[orientation=vertical]/tabs:py-2",
+      "group-data-[orientation=vertical]/tabs:py-0.5",
+      "group-data-[orientation=vertical]/tabs:py-[calc(--spacing(1.25))]",
+      "group-data-[orientation=vertical]/tabs:rounded-2xl",
+      "px-1.5",
+      "px-2",
+      "px-3",
+      "px-4",
+      "text-sm",
+      "text-xs"
+    ],
+    "styles": {
+      "maia": {
+        "add": [
+          "group-data-[orientation=vertical]/segmented-control:py-1.5"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "group-data-[orientation=vertical]/segmented-control:py-[calc(--spacing(1.25))]"
+        ]
+      },
+      "mira": {
+        "add": [
+          "group-data-[orientation=vertical]/segmented-control:py-[calc(--spacing(1.25))]"
+        ]
+      },
+      "luma": {
+        "add": [
+          "group-data-[orientation=vertical]/segmented-control:py-1.5",
+          "group-data-[orientation=vertical]/segmented-control:rounded-2xl"
+        ]
+      },
+      "sera": {
+        "add": [
+          "group-data-[orientation=vertical]/segmented-control:py-2"
+        ]
+      }
+    }
+  },
+  "cn-segmented-control-item-size-sm": {
+    "why": "The padding and the text of a tab, and in nova the text of its small button.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "px-2",
+          "text-sm"
+        ]
+      },
+      "nova": {
+        "add": [
+          "px-1.5",
+          "text-[0.8rem]"
+        ]
+      },
+      "maia": {
+        "add": [
+          "px-2",
+          "text-sm",
+          "group-data-[orientation=vertical]/segmented-control:px-2.5"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "px-1.5",
+          "text-xs"
+        ]
+      },
+      "mira": {
+        "add": [
+          "px-1.5",
+          "text-xs"
+        ]
+      },
+      "luma": {
+        "add": [
+          "px-3",
+          "text-sm"
+        ]
+      },
+      "sera": {
+        "add": [
+          "px-4",
+          "text-xs"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "px-1.5",
+          "text-sm",
+          "group-data-[orientation=vertical]/segmented-control:px-3"
+        ]
+      }
+    }
+  },
+  "cn-segmented-control-item-size-default": {
+    "why": "The padding and the text of a tab of the style.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "px-2",
+          "text-sm"
+        ]
+      },
+      "nova": {
+        "add": [
+          "px-1.5",
+          "text-sm"
+        ]
+      },
+      "maia": {
+        "add": [
+          "px-2",
+          "text-sm",
+          "group-data-[orientation=vertical]/segmented-control:px-2.5"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "px-1.5",
+          "text-xs"
+        ]
+      },
+      "mira": {
+        "add": [
+          "px-1.5",
+          "text-xs"
+        ]
+      },
+      "luma": {
+        "add": [
+          "px-3",
+          "text-sm"
+        ]
+      },
+      "sera": {
+        "add": [
+          "px-4",
+          "text-xs"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "px-1.5",
+          "text-sm",
+          "group-data-[orientation=vertical]/segmented-control:px-3"
+        ]
+      }
+    }
+  },
+  "cn-segmented-control-item-size-lg": {
+    "why": "The text of a tab of the style, with one more step of padding.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "px-3",
+          "text-sm"
+        ]
+      },
+      "nova": {
+        "add": [
+          "px-2.5",
+          "text-sm"
+        ]
+      },
+      "maia": {
+        "add": [
+          "px-3",
+          "text-sm"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "px-2.5",
+          "text-xs"
+        ]
+      },
+      "mira": {
+        "add": [
+          "px-2.5",
+          "text-xs"
+        ]
+      },
+      "luma": {
+        "add": [
+          "px-4",
+          "text-sm"
+        ]
+      },
+      "sera": {
+        "add": [
+          "px-5",
+          "text-xs"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "px-2.5",
+          "text-sm",
+          "group-data-[orientation=vertical]/segmented-control:px-3"
+        ]
+      }
+    }
+  },
+  "cn-segmented-control-indicator": {
+    "why": "The background, the border, the radius and the shadow the tab indicator of the style has. The rule of cn-tabs-trigger writes them for a sibling of the tab list, so none of its tokens fit here as they are.",
+    "like": null,
+    "add": [
+      "bg-background",
+      "dark:bg-input/30"
+    ],
+    "styles": {
+      "vega": {
+        "add": [
+          "rounded-md",
+          "dark:border",
+          "dark:border-input"
+        ]
+      },
+      "nova": {
+        "add": [
+          "rounded-md",
+          "shadow-sm",
+          "dark:border",
+          "dark:border-input"
+        ]
+      },
+      "maia": {
+        "add": [
+          "rounded-xl",
+          "dark:border",
+          "dark:border-input"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "rounded-none",
+          "dark:border",
+          "dark:border-input"
+        ]
+      },
+      "mira": {
+        "add": [
+          "rounded-md",
+          "dark:border",
+          "dark:border-input"
+        ]
+      },
+      "luma": {
+        "add": [
+          "rounded-full",
+          "data-[orientation=vertical]:rounded-2xl"
+        ]
+      },
+      "sera": {
+        "add": [
+          "dark:border",
+          "dark:border-input"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "rounded-2xl"
+        ]
+      }
+    }
+  }
+}

@@ -1700,3 +1700,46 @@
 
   /* MARK: React Aria */
 }
+
+/* t0 additions: written by scripts/gen-style-additions.ts from projects/registry/style-additions. Do not edit. */
+.style-sera {
+  .cn-segmented-control {
+    @apply p-1;
+  }
+
+  .cn-segmented-control-indicator {
+    @apply bg-background dark:bg-input/30 dark:border dark:border-input;
+  }
+
+  .cn-segmented-control-item {
+    @apply gap-2 border border-transparent py-1.5 font-semibold [&_svg:not([class*='size-'])]:size-3.5 has-data-[icon=inline-end]:pe-2.5 has-data-[icon=inline-start]:ps-2.5 uppercase tracking-wider group-data-[orientation=vertical]/segmented-control:py-2;
+  }
+
+  .cn-segmented-control-item-size-default {
+    @apply px-4 text-xs;
+  }
+
+  .cn-segmented-control-item-size-lg {
+    @apply px-5 text-xs;
+  }
+
+  .cn-segmented-control-item-size-sm {
+    @apply px-4 text-xs;
+  }
+
+  .cn-segmented-control-size-default {
+    @apply data-[orientation=horizontal]:h-10;
+  }
+
+  .cn-segmented-control-size-lg {
+    @apply data-[orientation=horizontal]:h-11;
+  }
+
+  .cn-segmented-control-size-sm {
+    @apply data-[orientation=horizontal]:h-9;
+  }
+
+  .cn-toggle-group-indicator {
+    @apply bg-muted;
+  }
+}

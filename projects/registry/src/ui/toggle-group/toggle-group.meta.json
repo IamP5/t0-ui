@@ -1,4 +1,36 @@
 {
   "title": "Toggle Group",
-  "description": "A set of toggle buttons that share one value, with one tab stop and arrow keys between them."
+  "description": "A set of toggle buttons that share one value, with one tab stop and arrow keys between them.",
+  "classDifferences": [
+    {
+      "part": "ToggleGroup",
+      "shadcn": [],
+      "t0": [
+        "data-highlight:relative",
+        "data-highlight:isolate"
+      ],
+      "reason": "House motion convention: an element that glides from toggle to toggle draws the background of the pressed one. shadcn has no such part, and a group without it draws what shadcn's draws. The group has `data-highlight` only while its indicator works. The indicator is placed in the group, and `isolate` keeps its `-z-10` above the group's own background."
+    },
+    {
+      "part": "ToggleGroupItem",
+      "shadcn": [],
+      "t0": [
+        "data-highlight-target:data-pressed:not-hover:bg-transparent",
+        "group-data-highlight/toggle-group:[--motion-press-scale:1]"
+      ],
+      "reason": "House motion convention: an element that glides from toggle to toggle draws the background of the pressed one. shadcn has no such part, and a group without it draws what shadcn's draws. The toggle it is behind drops its own background, and while the mouse is on it keeps it, so a press does not empty it before the indicator arrives. The toggles do not shrink while they are pressed, because the indicator behind them would not shrink with them and is measured at that moment."
+    },
+    {
+      "part": "ToggleGroupIndicator",
+      "shadcn": [],
+      "t0": [
+        "cn-toggle-group-indicator",
+        "-z-10",
+        "has-[~[data-highlight-target][data-disabled]]:opacity-50",
+        "group-data-[orientation=horizontal]/toggle-group:[&:first-child+[data-spacing='0'][data-variant=outline]]:border-s",
+        "group-data-[orientation=vertical]/toggle-group:[&:first-child+[data-spacing='0'][data-variant=outline]]:border-t"
+      ],
+      "reason": "House motion convention: an element that glides from toggle to toggle draws the background of the pressed one. shadcn has no such part, and a group without it draws what shadcn's draws. It is the first child of the group, so it gives the first toggle of a joined group the border that `first:border-s` and `first:border-t` no longer reach."
+    }
+  ]
 }

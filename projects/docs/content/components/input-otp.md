@@ -34,6 +34,12 @@ npx shadcn@4.24.1 add @t0/input-otp
 npm install @lucide/angular @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 clsx tailwind-merge
 ```
 
+::step Install the required t0-ui dependencies:
+
+```bash
+npx shadcn@4.24.1 add @t0/form-touch
+```
+
 ::step Copy and paste the following code into your project.
 
 ::source name="input-otp" title="components/ui/input-otp/input-otp.ts"

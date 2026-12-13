@@ -1710,3 +1710,46 @@
 
   /* MARK: React Aria */
 }
+
+/* t0 additions: written by scripts/gen-style-additions.ts from projects/registry/style-additions. Do not edit. */
+.style-maia {
+  .cn-segmented-control {
+    @apply rounded-4xl p-[3px] data-[orientation=vertical]:rounded-2xl;
+  }
+
+  .cn-segmented-control-indicator {
+    @apply bg-background dark:bg-input/30 rounded-xl dark:border dark:border-input;
+  }
+
+  .cn-segmented-control-item {
+    @apply gap-1.5 rounded-xl border border-transparent py-1 font-medium [&_svg:not([class*='size-'])]:size-4 has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 group-data-[orientation=vertical]/segmented-control:py-1.5;
+  }
+
+  .cn-segmented-control-item-size-default {
+    @apply px-2 text-sm group-data-[orientation=vertical]/segmented-control:px-2.5;
+  }
+
+  .cn-segmented-control-item-size-lg {
+    @apply px-3 text-sm;
+  }
+
+  .cn-segmented-control-item-size-sm {
+    @apply px-2 text-sm group-data-[orientation=vertical]/segmented-control:px-2.5;
+  }
+
+  .cn-segmented-control-size-default {
+    @apply data-[orientation=horizontal]:h-9;
+  }
+
+  .cn-segmented-control-size-lg {
+    @apply data-[orientation=horizontal]:h-10;
+  }
+
+  .cn-segmented-control-size-sm {
+    @apply data-[orientation=horizontal]:h-8;
+  }
+
+  .cn-toggle-group-indicator {
+    @apply bg-muted group-data-[orientation=horizontal]/toggle-group:[&:first-child+[data-spacing='0']]:rounded-s-3xl group-data-[orientation=vertical]/toggle-group:[&:first-child+[data-spacing='0']]:rounded-t-3xl;
+  }
+}

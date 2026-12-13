@@ -18,7 +18,7 @@ Take the first row that fits. The utility brings the timing of its role.
 | One of two states in the same place, such as an icon or a label | `motion-swap` on the container | effects, with a small zoom |
 | A part of a shape, from the start edge | `motion-wipe` | morph |
 | An SVG line | `motion-draw`, with `pathLength="1"` | morph |
-| The chosen option of a list | `motion-indicator` where ui-sdk has an indicator: tabs, a segmented control. Else `t0Highlight` of `@/lib/highlight` | spatial |
+| The chosen option of a list | `motion-indicator` where ui-sdk has an indicator: tabs, a segmented control. Else `t0Highlight` of `@/lib/highlight` | morph |
 | The place of list items after a sort, a filter or a drop | `t0Flip` of `@/lib/flip` | spatial |
 | Content that scrolls into view | `motion-reveal` with `t0InView` of `@/lib/in-view` | spatial |
 | A number or a text | `t0CountUp` and `t0TextSplit` of `@/lib/text`. `motion-roll` for one digit | |
@@ -26,7 +26,7 @@ Take the first row that fits. The utility brings the timing of its role.
 | A refused input, a mark that was just set | `motion-shake`, `motion-pop`, each behind a variant | |
 | Work in progress | `motion-spin`, `motion-pulse` | |
 
-A spring may pass its target, so it is for a place. A size that passes its target shows what is behind it, so a size takes morph timing, which never does. Opacity and color take effects timing.
+A spring may pass its target, so it is for a place in the open. A size that passes its target shows what is behind it, and an indicator that does leaves its track, so both take morph timing, which never does. Opacity and color take effects timing.
 
 ## Rules
 
@@ -71,10 +71,21 @@ Write a script only for a value that follows a pointer or has to keep its speed.
 - `motionOf(element)` of `@/lib/motion-policy` gives the mode. `full` moves. `still` is reduced motion: put a place or a size there at once, and let opacity and color fade. `instant` is level none or speed 0: change everything at once. Read it when the motion starts, not on each frame and not in a constructor.
 - `springOf(element, 'spatial' | 'morph')` with `animateSpring` of `@/lib/spring` moves a number. The spring is a jump in the modes `still` and `instant`, and `onRest` is then called before `animateSpring` returns. Velocity is in units per millisecond. Stop it in `DestroyRef.onDestroy`.
 - Set `data-settling` on an element with `motion-follow` while a script writes `--motion-x` on each frame. Else the transition of the utility lags behind the script.
+- A part that makes the element with focus `inert` or removes it moves focus first. An element that comes in through a transition of `visibility`, as in `motion-swap`, refuses focus on its first frame, so finish that transition, as `#keepFocus` of `ui/action-swap/action-swap.ts` does.
 - Do not write a spring, a velocity tracker, a rubber band or a drag of your own. `solveSpring`, `createVelocityTracker`, `rubberBand`, `bindDrag`, `bindHold` and `createReorder` are in ui-sdk.
 - On the server, and in a page without scripts, the content is visible and at its final size. Never hide content in the template for a script to show it.
 - Ask `supports(feature)` of `@/lib/motion-policy` before you use a browser feature that not every engine has.
 - A change of `data-motion` or `--motion-speed` has no event in the browser. Code that makes one dispatches `new Event('t0-motion-change')` on `document.documentElement` after it.
+
+## An indicator behind the chosen item
+
+`ToggleGroupIndicator` of `ui/toggle-group/toggle-group.ts` is the model for a part that hosts `HighlightIndicator`.
+
+- The indicator is one more child of its container. Where the items use `first:` or `last:`, write it as the first child, and give the first item its corners and its border back with `[&:first-child+…]` on the indicator.
+- The item drops its own chosen background while the indicator is behind it, and keeps the one it has under the mouse: `data-highlight-target:data-pressed:not-hover:bg-transparent`. Without `not-hover:` a press empties the item until the indicator arrives.
+- An item with `motion-press` is measured while it is pressed. Give it `[--motion-press-scale:1]` while the highlight works.
+- Fade the indicator with a disabled chosen item: `has-[~[data-highlight-target][data-disabled]]:opacity-50`.
+- An indicator in another color needs another text color on the item. The docs and the agent page name both classes.
 
 ## Gestures
 

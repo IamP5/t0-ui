@@ -70,6 +70,8 @@ type Box = Readonly<Record<(typeof EDGES)[number], number>>;
 interface Place {
   readonly target: HTMLElement;
   readonly box: Box;
+  /** The corners of the item, as the browser computes them. */
+  readonly radius: string;
 }
 /** What a read found: an item and its box, no item, or an item in a part that is not displayed. */
 interface Reading {
@@ -258,7 +260,11 @@ export class Highlight {
     if (!isDisplayed(target)) return { items, place: 'not displayed', still: false };
     return {
       items,
-      place: { target, box: boxOf(target, (indicator.offsetParent as HTMLElement | null) ?? this.#container) },
+      place: {
+        target,
+        box: boxOf(target, (indicator.offsetParent as HTMLElement | null) ?? this.#container),
+        radius: getComputedStyle(target).borderRadius,
+      },
       still: this.#shown !== undefined && this.#shown.target !== target && motionOf(indicator).mode === 'still',
     };
   }
@@ -286,7 +292,7 @@ export class Highlight {
       return;
     }
 
-    const { target, box } = place;
+    const { target, box, radius } = place;
     const sameTarget = shown?.target === target;
     const change = Math.max(...EDGES.map((edge) => Math.abs(box[edge] - (shown?.box[edge] ?? Infinity))));
     const variant = target.getAttribute('data-variant');
@@ -294,7 +300,7 @@ export class Highlight {
       if (variant === null) indicator.removeAttribute('data-variant');
       else indicator.setAttribute('data-variant', variant);
     }
-    if (sameTarget && change === 0) return;
+    if (sameTarget && change === 0 && radius === shown.radius) return;
 
     if (!sameTarget) {
       shown?.target.removeAttribute('data-highlight-target');
@@ -303,6 +309,7 @@ export class Highlight {
     this.#shown = place;
     const move = () => {
       for (const edge of EDGES) indicator.style.setProperty(`--motion-indicator-${edge}`, `${box[edge]}px`);
+      indicator.style.setProperty('--motion-indicator-radius', radius);
       indicator.setAttribute('data-visible', '');
     };
 
@@ -375,21 +382,33 @@ export class HighlightItem {
 
 /**
  * `motion-indicator` glides. Its place comes from the `--motion-indicator-*` variables, which this
- * file writes. To that this adds the fade of `data-hidden` and the color, on the effects role. The
- * two durations and easings take turns along the list, so every second property is a move.
+ * file writes. To that this adds the fade of `data-hidden`, the color and the corners, on the effects
+ * role. The two durations and easings take turns along the list, so every second property is a move.
  */
 const INDICATOR = cn(
   'motion-indicator pointer-events-none',
-  '[transition-property:opacity,transform,background-color,width,border-color,height]',
-  '[transition-duration:calc(var(--motion-duration-effects)*var(--motion-speed)),calc(var(--motion-duration,var(--motion-duration-spatial))*var(--motion-speed)*var(--motion-movement))]',
-  '[transition-timing-function:var(--motion-ease-effects),var(--motion-ease,var(--motion-ease-spatial))]',
+  'rounded-(--motion-indicator-radius)',
+  '[transition-property:opacity,transform,background-color,width,border-color,height,border-radius]',
+  '[transition-duration:calc(var(--motion-duration-effects)*var(--motion-speed)),calc(var(--motion-duration,var(--motion-duration-morph))*var(--motion-speed)*var(--motion-movement))]',
+  '[transition-timing-function:var(--motion-ease-effects),var(--motion-ease,var(--motion-ease-morph))]',
   'data-hidden:opacity-0 data-instant:[transition-duration:0s]',
 );
 
 /**
  * The element that glides. Put one anywhere in the container, and give it only the look of the
- * chosen item: a background, a radius, a shadow and a layer such as `-z-10`. It is `absolute` and
- * gets its place and size from the item. Write no `transition-*` utility on it.
+ * chosen item: a background, a shadow and a layer such as `-z-10`. It is `absolute` and gets its
+ * place, its size and its corners from the item. A `rounded-*` utility on it replaces those corners.
+ * Write no `transition-*` utility on it.
+ *
+ * It moves on the morph role, which never passes its target, so it stays inside a joined group and a
+ * track at every motion level.
+ *
+ * An item with a fill of its own under the pointer keeps that fill while the pointer is on it. Else a
+ * press empties the item and the indicator fills it again a moment later. Write the variant
+ * `not-hover:` on what clears it: `data-highlight-target:not-hover:bg-transparent`.
+ *
+ * An item with `motion-press` is a little smaller while it is pressed, and that is when it is
+ * measured. Give such an item `[--motion-press-scale:1]`.
  *
  * It repeats the `data-variant` of the item, so `data-[variant=destructive]:bg-destructive/10`
  * follows a destructive one.

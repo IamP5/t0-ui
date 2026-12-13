@@ -799,8 +799,8 @@
 }
 
 @utility motion-indicator {
-  --_motion-sp-t: var(--motion-duration, var(--motion-duration-spatial));
-  --_motion-sp-e: var(--motion-ease, var(--motion-ease-spatial));
+  --_motion-sp-t: var(--motion-duration, var(--motion-duration-morph));
+  --_motion-sp-e: var(--motion-ease, var(--motion-ease-morph));
   --_motion-ind-left: var(--active-tab-left);
   --_motion-ind-top: var(--active-tab-top);
   --_motion-ind-width: var(--active-tab-width);

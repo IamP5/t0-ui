@@ -6,6 +6,7 @@
       "pages": [
         "components",
         "components/accordion",
+        "components/action-swap",
         "components/alert",
         "components/alert-dialog",
         "components/aspect-ratio",
@@ -54,6 +55,7 @@
         "components/radio-group",
         "components/resizable",
         "components/scroll-area",
+        "components/segmented-control",
         "components/select",
         "components/separator",
         "components/sheet",

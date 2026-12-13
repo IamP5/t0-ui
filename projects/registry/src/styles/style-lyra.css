@@ -1680,3 +1680,46 @@
 
   /* MARK: React Aria */
 }
+
+/* t0 additions: written by scripts/gen-style-additions.ts from projects/registry/style-additions. Do not edit. */
+.style-lyra {
+  .cn-segmented-control {
+    @apply rounded-none p-[3px];
+  }
+
+  .cn-segmented-control-indicator {
+    @apply bg-background dark:bg-input/30 rounded-none dark:border dark:border-input;
+  }
+
+  .cn-segmented-control-item {
+    @apply gap-1.5 rounded-none border border-transparent py-0.5 font-medium [&_svg:not([class*='size-'])]:size-4 has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1 group-data-[orientation=vertical]/segmented-control:py-[calc(--spacing(1.25))];
+  }
+
+  .cn-segmented-control-item-size-default {
+    @apply px-1.5 text-xs;
+  }
+
+  .cn-segmented-control-item-size-lg {
+    @apply px-2.5 text-xs;
+  }
+
+  .cn-segmented-control-item-size-sm {
+    @apply px-1.5 text-xs;
+  }
+
+  .cn-segmented-control-size-default {
+    @apply data-[orientation=horizontal]:h-8;
+  }
+
+  .cn-segmented-control-size-lg {
+    @apply data-[orientation=horizontal]:h-9;
+  }
+
+  .cn-segmented-control-size-sm {
+    @apply data-[orientation=horizontal]:h-7;
+  }
+
+  .cn-toggle-group-indicator {
+    @apply bg-muted;
+  }
+}

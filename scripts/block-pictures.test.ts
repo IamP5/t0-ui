@@ -28,7 +28,8 @@ describe('the pictures of the blocks', () => {
     expect(stored.sort()).toEqual([...marked, ...DOCS_PICTURES].sort());
   });
 
-  it('are 2880 by 1800, twice the 1440 by 900 the page gives them', () => {
+  // It decodes every picture, 1.7 s alone and past vitest's 5 s beside the browser tests.
+  it('are 2880 by 1800, twice the 1440 by 900 the page gives them', { timeout: 30_000 }, () => {
     const sizes = new Set(
       marked.map((path) => {
         const { width, height } = PNG.sync.read(readFileSync(join(PUBLIC, path)));
