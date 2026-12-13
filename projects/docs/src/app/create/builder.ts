@@ -76,7 +76,36 @@ export function setMenuChoice(state: BuilderState, choice: MenuChoice, value: st
   return { ...state, preset: settlePreset({ ...state.preset, menuColor: menuColorOf(inverted, translucent), menuAccent }) };
 }
 
-/** Upstream's hooks/use-reset.tsx: the preset of the style that is chosen, which stays chosen. */
+/**
+ * What a highlighted item of a picker would set, which the preview draws until the list is left:
+ * an axis and its value, or one half of the menu color with the solid accent a click would use.
+ */
+export type PreviewPick =
+  | { readonly key: AxisKey; readonly value: string }
+  | { readonly choice: MenuChoice; readonly value: string; readonly solidAccent: MenuAccent };
+
+export const samePick = (a: PreviewPick | null, b: PreviewPick | null): boolean =>
+  a === b || (a !== null && b !== null && JSON.stringify(a) === JSON.stringify(b));
+
+/**
+ * The state the preview draws: the committed one with the highlighted item's value over it, as a
+ * click would set it. menu-picker.tsx's previewColor and previewSurface mirror setColor and
+ * setSurface, the accent included, and so does this.
+ */
+export function previewOf(state: BuilderState, pick: PreviewPick | null): BuilderState {
+  if (!pick) return state;
+  return 'choice' in pick ? setMenuChoice(state, pick.choice, pick.value, pick.solidAccent) : setAxis(state, pick.key, pick.value);
+}
+
+/**
+ * Upstream's hooks/use-locks.tsx LockableParam, by the key of t0's row: upstream's `theme` is
+ * t0's `accent`. `iconLibrary` has a lock as upstream's row does, and t0 has one library to keep.
+ */
+export const LOCKABLE = ['style', 'baseColor', 'accent', 'chartColor', 'iconLibrary', 'font', 'fontHeading', 'menuAccent', 'menuColor', 'radius'] as const;
+export type LockKey = (typeof LOCKABLE)[number];
+export const isLockable = (key: string): key is LockKey => (LOCKABLE as readonly string[]).includes(key);
+
+/** Upstream's hooks/use-reset.tsx: the preset of the style that is chosen, which stays chosen. Locks do not hold here, as upstream's do not. */
 export const resetState = (state: BuilderState): BuilderState => ({ preset: STYLE_PRESETS[state.preset.style], primary: null });
 
 const LIGHT_TEXT = 'oklch(0.985 0 0)';
@@ -189,11 +218,21 @@ const samePreset = (a: ThemePreset, b: ThemePreset): boolean => encodePreset(a) 
  * one applied now, unless every one is. Upstream sets only its own axes, so t0's shadow, tracking
  * and motion stay. Upstream compares codes; t0 compares what a code decodes to, since a shadcn code
  * that names a value t0 lacks does not come back from t0's encoder as the same code.
+ *
+ * Each locked axis keeps its value over the drawn preset's. As upstream, the preset that is skipped
+ * is the one applied now, compared before the locks: with locks, the result can still equal the
+ * state, as upstream's can. A locked theme keeps a custom primary too, since t0's primary stands in
+ * for the theme. The preset is then settled, so a locked radius a drawn style cannot draw, or a
+ * locked bold accent on a drawn translucent menu, gives way as it does when picked.
  */
-export function shuffle(state: BuilderState, random: () => number = Math.random): BuilderState {
+export function shuffle(state: BuilderState, random: () => number = Math.random, locks: ReadonlySet<LockKey> = new Set()): BuilderState {
   const available = SHUFFLE_PRESETS.filter((code) => !samePreset(applyShuffleCode(state, code).preset, state.preset));
   const codes = available.length > 0 ? available : SHUFFLE_PRESETS;
-  return applyShuffleCode(state, codes[Math.floor(random() * codes.length)]);
+  const drawn = applyShuffleCode(state, codes[Math.floor(random() * codes.length)]);
+  if (locks.size === 0) return drawn;
+  const preset: Record<string, unknown> = { ...drawn.preset };
+  for (const key of locks) if (key in preset) preset[key] = state.preset[key as keyof ThemePreset];
+  return { preset: settlePreset(preset as unknown as ThemePreset), primary: locks.has('accent') ? state.primary : null };
 }
 
 /** What the preset button shows and copies, and what Open Preset reads back. */

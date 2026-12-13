@@ -1,12 +1,14 @@
-import { DEFAULT_PRESET, MENU_COLORS, STYLE_PRESETS, contrastIssues, encodePreset } from '@t0/theme';
+import { DEFAULT_PRESET, MENU_COLORS, STYLE_PRESETS, contrastIssues, encodePreset, isTranslucentMenu } from '@t0/theme';
 import {
   DEFAULT_STATE,
+  LOCKABLE,
   compileState,
   parsePresetInput,
   parseUrl,
   pickerRows,
   presetCommand,
   previewContext,
+  previewOf,
   resetState,
   setAxis,
   setMenuChoice,
@@ -17,6 +19,7 @@ import {
   toUrl,
   v0Url,
   type BuilderState,
+  type LockKey,
 } from './builder';
 import { SHUFFLE_PRESETS } from './shuffle-presets';
 
@@ -324,6 +327,70 @@ describe('theme builder state', () => {
       const random = Math.random();
       expect(shuffle(applied.state, () => random).preset).not.toEqual(applied.state.preset);
     }
+  });
+
+  it('keeps each locked axis over the drawn preset, as use-random.tsx does, and takes the rest from it', () => {
+    const from: BuilderState = {
+      preset: presetWith({ style: 'maia', baseColor: 'stone', accent: 'teal', chartColor: 'rose', font: 'lora', fontHeading: 'geist', radius: 'small', menuColor: 'inverted', menuAccent: 'bold' }),
+      primary: null,
+    };
+    const unlocked = shuffle(from, () => 0.3);
+    for (const key of LOCKABLE) {
+      if (key === 'iconLibrary') continue;
+      const locked = shuffle(from, () => 0.3, new Set<LockKey>([key]));
+      // A bold accent gives way on a drawn translucent menu, as upstream's normalizeDesignSystemParams has it.
+      const kept = key === 'menuAccent' && isTranslucentMenu(unlocked.preset.menuColor) ? 'subtle' : from.preset[key];
+      expect(locked.preset[key]).toBe(kept);
+      // The other axes are the drawn preset's, settled as a pick would settle them.
+      const others = Object.keys(from.preset).filter((k) => k !== key && k !== 'radius' && k !== 'menuAccent');
+      for (const other of others) expect(locked.preset[other as keyof typeof locked.preset]).toBe(unlocked.preset[other as keyof typeof unlocked.preset]);
+    }
+    // Every axis locked: the state stays, though the draw skipped only the applied preset.
+    const all = shuffle(from, () => 0.3, new Set(LOCKABLE));
+    expect(all).toEqual(from);
+    // The icon library is one value in t0: its lock changes nothing.
+    expect(shuffle(from, () => 0.3, new Set<LockKey>(['iconLibrary']))).toEqual(unlocked);
+  });
+
+  it('skips the applied preset before the locks, as upstream compares the code of the state', () => {
+    const applied = parseUrl({ preset: SHUFFLE_PRESETS[0] });
+    if (!applied.ok) throw new Error('upstream code');
+    const locks = new Set<LockKey>(['style']);
+    // 0 still skips the applied code, so it draws the second one, and keeps the style.
+    const second = parseUrl({ preset: SHUFFLE_PRESETS[1] });
+    if (!second.ok) throw new Error('upstream code');
+    const next = shuffle(applied.state, () => 0, locks);
+    expect(next.preset).toMatchObject({ ...second.state.preset, style: applied.state.preset.style, radius: next.preset.radius, menuAccent: next.preset.menuAccent });
+  });
+
+  it('keeps a custom primary only when the theme is locked', () => {
+    const from = setPrimary('oklch(0.6 0.2 250)');
+    expect(shuffle(from, () => 0.5, new Set<LockKey>(['accent']))).toMatchObject({ primary: from.primary, preset: { accent: from.preset.accent } });
+    expect(shuffle(from, () => 0.5, new Set<LockKey>(['style'])).primary).toBeNull();
+  });
+
+  it('settles a locked value the drawn preset cannot hold, as a pick does', () => {
+    const large: BuilderState = { preset: presetWith({ style: 'nova', radius: 'large' }), primary: null };
+    const squareCodes = SHUFFLE_PRESETS.map((code, i) => [i, parseUrl({ preset: code })] as const).filter(
+      ([, parsed]) => parsed.ok && (parsed.state.preset.style === 'lyra' || parsed.state.preset.style === 'sera'),
+    );
+    expect(squareCodes.length).toBeGreaterThan(0);
+    for (const [i] of squareCodes) {
+      const next = shuffle(large, () => (i + 0.5) / SHUFFLE_PRESETS.length, new Set<LockKey>(['radius']));
+      expect(next.preset.radius).toBe('none');
+    }
+  });
+
+  it('previews the state a click would commit, and the state itself with nothing highlighted', () => {
+    const from: BuilderState = { preset: presetWith({ menuColor: 'default', menuAccent: 'bold' }), primary: 'oklch(0.6 0.2 30)' };
+    expect(previewOf(from, null)).toBe(from);
+    expect(previewOf(from, { key: 'radius', value: 'small' })).toEqual(setAxis(from, 'radius', 'small'));
+    expect(previewOf(from, { key: 'accent', value: 'blue' }).primary).toBeNull();
+    // menu-picker.tsx previewSurface: a translucent menu has the subtle accent, a solid one the last solid accent.
+    expect(previewOf(from, { choice: 'surface', value: 'translucent', solidAccent: 'bold' }).preset).toMatchObject({ menuColor: 'default-translucent', menuAccent: 'subtle' });
+    const translucent: BuilderState = { preset: presetWith({ menuColor: 'default-translucent', menuAccent: 'subtle' }), primary: null };
+    expect(previewOf(translucent, { choice: 'surface', value: 'solid', solidAccent: 'bold' }).preset).toMatchObject({ menuColor: 'default', menuAccent: 'bold' });
+    expect(previewOf(translucent, { choice: 'color', value: 'inverted', solidAccent: 'bold' }).preset).toMatchObject({ menuColor: 'inverted-translucent', menuAccent: 'subtle' });
   });
 
   it('resets the menu and the charts with the rest', () => {

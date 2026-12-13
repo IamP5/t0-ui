@@ -17,8 +17,8 @@
       } @else {
         <div
           data-slot="theme-preview"
-          [docsMenuColor]="compiled()"
-          [attr.data-menu-color]="state().preset.menuColor"
+          [docsMenuColor]="shownCompiled()"
+          [attr.data-menu-color]="shown().preset.menuColor"
           class="relative z-10 size-full flex-1 overflow-auto text-foreground [font-family:var(--font-sans)] tracking-[var(--tracking-normal)]"
           [class]="style.scope()"
           [style]="previewVars()"
@@ -129,8 +129,14 @@
             [groups]="row.groups"
             [placement]="placement()"
             [disabled]="row.disabled ?? false"
+            [lockable]="isLockable(row.key)"
+            [locked]="isLockable(row.key) && locks().has(row.key)"
             (valueChange)="setRow(row, $event)"
             (choiceChange)="setChoice(row, $event)"
+            (preview)="previewRow(row, $event)"
+            (choicePreview)="previewChoice(row, $event)"
+            (previewEnd)="override.clear()"
+            (lockToggle)="isLockable(row.key) && toggleLock(row.key)"
           >
             @switch (row.glyph.kind) {
               @case ('swatch') {

@@ -73,6 +73,7 @@ import { SiteIcon } from '../site/icons';
 import {
   DEFAULT_STATE,
   compileState,
+  isLockable,
   describeCodeError,
   parsePresetInput,
   parsePrimary,
@@ -80,6 +81,7 @@ import {
   pickerRows,
   presetCommand,
   previewContext,
+  previewOf,
   resetState,
   setAxis,
   setMenuChoice,
@@ -90,6 +92,7 @@ import {
   v0Url,
   type AxisKey,
   type BuilderState,
+  type LockKey,
   type MenuChoice,
   type PickerRow,
 } from './builder';
@@ -100,6 +103,7 @@ import { ActionMenu } from './action-menu';
 import { MenuColorSurface } from './menu-color';
 import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, PREVIEW_SWITCH, SAMPLE, parseItem, type ItemName } from './items';
 import { CreatePicker, PICKER_CONTENT, PICKER_ITEM, PICKER_SEPARATOR, PICKER_TRIGGER, type PickerPlacement } from './picker';
+import { PreviewOverride } from './preview-override';
 import { previewStyle } from './preview-style';
 import { ThemePreview } from './theme-preview';
 
@@ -179,11 +183,13 @@ const BUILDER_STATE = new InjectionToken<WritableSignal<BuilderState>>('BUILDER_
   ],
   providers: [
     { provide: BUILDER_STATE, useFactory: () => signal(DEFAULT_STATE) },
+    PreviewOverride,
     {
       provide: PREVIEW_CONTEXT,
       useFactory: () => {
         const state = inject(BUILDER_STATE);
-        return computed(() => previewContext(state()));
+        const override = inject(PreviewOverride);
+        return computed(() => previewContext(previewOf(state(), override.value())));
       },
     },
   ],
@@ -224,8 +230,15 @@ export class CreatePage {
         : resolved === 'dark';
     return dark ? 'dark' : 'light';
   });
-  readonly previewVars = computed(() => themeStyle(this.compiled(), this.mode()));
-  protected readonly style = previewStyle(() => this.state().preset.style);
+  protected readonly override = inject(PreviewOverride);
+  /** What the preview draws: the state, with the value of a highlighted picker item over it. The card shows the state. */
+  readonly shown = computed(() => previewOf(this.state(), this.override.value()));
+  readonly shownCompiled = computed(() => (this.override.value() ? compileState(this.shown()) : this.compiled()));
+  readonly previewVars = computed(() => themeStyle(this.shownCompiled(), this.mode()));
+  protected readonly style = previewStyle(() => this.shown().preset.style);
+  /** Upstream's hooks/use-locks.tsx: the rows Shuffle keeps. They last while the page does and are in no URL. */
+  readonly locks = signal<ReadonlySet<LockKey>>(new Set());
+  protected readonly isLockable = isLockable;
   protected readonly findView = findView;
   readonly addCommand = computed(() => shadcnAddCommand(this.state(), this.origin));
   readonly v0Url = computed(() => v0Url(this.state(), this.origin));
@@ -345,6 +358,23 @@ export class CreatePage {
     if (row.key === 'menuColor') this.commit(setMenuChoice(this.state(), choice.name as MenuChoice, choice.value, this.solidAccent));
   }
 
+  /** A highlighted item of a row with an axis previews its value. */
+  previewRow(row: PickerRow, value: string): void {
+    if (row.axis) this.override.set({ key: row.key as AxisKey, value });
+  }
+
+  previewChoice(row: PickerRow, choice: { name: string; value: string }): void {
+    if (row.key === 'menuColor') this.override.set({ choice: choice.name as MenuChoice, value: choice.value, solidAccent: this.solidAccent });
+  }
+
+  toggleLock(key: LockKey): void {
+    this.locks.update((locks) => {
+      const next = new Set(locks);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  }
+
   setItem(value: unknown): void {
     this.item.set(parseItem(value as string));
     this.navigate();
@@ -426,7 +456,7 @@ export class CreatePage {
   }
 
   shuffle(): void {
-    this.commit(shuffle(this.state()));
+    this.commit(shuffle(this.state(), Math.random, this.locks()));
   }
 
   async copyPreset(): Promise<void> {

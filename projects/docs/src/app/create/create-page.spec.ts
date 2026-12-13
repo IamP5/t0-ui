@@ -11,7 +11,7 @@ import { DEFAULT_PRESET, STYLE_PRESETS, encodePreset } from '@t0/theme';
 import { viewNames } from '../pages/preview/views';
 import { removeAnnouncers } from '../../../../registry/testing/announcers';
 import { HeaderActions } from '../site/header-actions';
-import { DEFAULT_STATE, parseUrl, shuffle } from './builder';
+import { DEFAULT_STATE, parseUrl, shuffle, type LockKey } from './builder';
 import { CreatePage } from './create-page';
 import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, PREVIEW_SWITCH, SAMPLE, parseItem } from './items';
 import { scaled } from '../../../../registry/testing/timeouts';
@@ -487,6 +487,150 @@ describe('/create', () => {
     await vi.waitFor(() => expect(surface().querySelector('t0-tooltip-example')).not.toBeNull(), LOAD_TIMEOUT_MS);
     expect(harness.routeNativeElement?.querySelector('[data-slot="designer"]')).not.toBeNull();
   }, LOAD_TIMEOUT_MS);
+
+  // components/preview-override.tsx and picker.tsx: a highlighted item is drawn in the preview, not committed.
+  describe('hover preview', () => {
+    const listOf = (item: HTMLElement) => item.closest('[data-slot="menu-content"]') as HTMLElement;
+    const settle = async (harness: RouterTestingHarness, check: () => void) =>
+      vi.waitFor(async () => {
+        await harness.fixture.whenStable();
+        check();
+      });
+
+    it('previews the item a pointer settles on, makes no history, and puts the value back when the list is left', async () => {
+      const harness = await open('/create');
+      const page = pageOf(harness);
+      const url = TestBed.inject(Router).url;
+      await userEvent.click(row('Radius'));
+      const small = await screen.findByRole('menuitemradio', { name: 'Small', hidden: true });
+      fireEvent.mouseMove(small);
+      // The preview waits for the pointer to settle.
+      await harness.fixture.whenStable();
+      expect(previewVar('--radius')).toBe('0.625rem');
+      await settle(harness, () => expect(previewVar('--radius')).toBe('0.45rem'));
+      expect(code()).toBe(DEFAULT_CODE);
+      expect(row('Radius').textContent).toContain('Default');
+      expect(TestBed.inject(Router).url).toBe(url);
+      expect(page.canUndo()).toBe(false);
+
+      // Leaving the list reverts at once.
+      fireEvent.mouseLeave(listOf(small));
+      await harness.fixture.whenStable();
+      expect(previewVar('--radius')).toBe('0.625rem');
+      expect(page.canUndo()).toBe(false);
+    });
+
+    it('previews the item the keyboard is on, and puts the value back when the list closes', async () => {
+      const harness = await open('/create');
+      await userEvent.click(row('Base Color'));
+      const before = previewVar('--muted-foreground');
+      const option = await screen.findByRole('menuitemradio', { name: 'Taupe', hidden: true });
+      fireEvent.focus(option);
+      await settle(harness, () => expect(previewVar('--muted-foreground')).not.toBe(before));
+      expect(code()).toBe(DEFAULT_CODE);
+      await closeList(harness);
+      expect(previewVar('--muted-foreground')).toBe(before);
+    });
+
+    it('previews a half of the menu color as a click would set it, accent included', async () => {
+      const harness = await open(`/create?preset=${encodePreset({ ...DEFAULT_PRESET, menuAccent: 'bold' })}`);
+      await userEvent.click(row(MENU));
+      const translucent = await screen.findByRole('menuitemradio', { name: 'Translucent', hidden: true });
+      fireEvent.mouseMove(translucent);
+      await settle(harness, () => expect(surface().getAttribute('data-menu-color')).toBe('default-translucent'));
+      expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, menuAccent: 'bold' }));
+      expect(row('Menu Accent').textContent).toContain('Bold');
+      fireEvent.mouseLeave(listOf(translucent));
+      await harness.fixture.whenStable();
+      expect(surface().getAttribute('data-menu-color')).toBe('default');
+    });
+
+    it('previews nothing when the list opens over the card, below md, as upstream on a phone', async () => {
+      const matchMedia = window.matchMedia;
+      window.matchMedia = (query: string) => ({ ...matchMedia(query), matches: query === '(max-width: 767px)' });
+      try {
+        const harness = await open('/create');
+        await userEvent.click(row('Radius'));
+        const small = await screen.findByRole('menuitemradio', { name: 'Small', hidden: true });
+        fireEvent.mouseMove(small);
+        fireEvent.focus(small);
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        await harness.fixture.whenStable();
+        expect(previewVar('--radius')).toBe('0.625rem');
+      } finally {
+        window.matchMedia = matchMedia;
+      }
+    });
+  });
+
+  // components/lock-button.tsx and hooks/use-locks.tsx.
+  describe('locks', () => {
+    const LOCKED_ROWS = ['Style', 'Base Color', 'Theme', 'Chart Color', 'Heading', 'Font', 'Icon Library', 'Radius', MENU, 'Menu Accent'];
+    const pickerOf = (label: string) => within(row(label).closest('docs-create-picker') as HTMLElement);
+    const lockOf = (label: string) => pickerOf(label).getByRole('button', { name: /^(?:Lock|Unlock)$/ });
+
+    it("draws a lock on each of upstream's rows, named for what it does, and none on t0's own", async () => {
+      const harness = await open('/create');
+      for (const label of LOCKED_ROWS) {
+        expect(lockOf(label).getAttribute('aria-label')).toBe('Lock');
+        expect(lockOf(label).getAttribute('data-locked')).toBe('false');
+      }
+      for (const label of ['Shadow', 'Tracking', 'Motion']) expect(pickerOf(label).queryByRole('button', { name: /^(?:Lock|Unlock)$/ })).toBeNull();
+      await userEvent.click(lockOf('Style'));
+      await harness.fixture.whenStable();
+      expect(lockOf('Style').getAttribute('aria-label')).toBe('Unlock');
+      expect(lockOf('Style').getAttribute('title')).toBe('Unlock');
+      expect(lockOf('Style').getAttribute('data-locked')).toBe('true');
+      // Locking is no change of the preset: no URL, no undo.
+      expect(code()).toBe(DEFAULT_CODE);
+      expect(pageOf(harness).canUndo()).toBe(false);
+      await userEvent.click(lockOf('Style'));
+      await harness.fixture.whenStable();
+      expect(lockOf('Style').getAttribute('data-locked')).toBe('false');
+    });
+
+    it('keeps the locked rows on Shuffle, and not on Reset or Open Preset', async () => {
+      const start = { ...DEFAULT_PRESET, baseColor: 'olive' as const };
+      const harness = await open(`/create?preset=${encodePreset(start)}`);
+      const page = pageOf(harness);
+      const from = { preset: start, primary: null };
+      // A draw that changes both the style and the base color when nothing is locked.
+      const draw = Array.from({ length: 40 }, (_, i) => (i + 0.5) / 40).find((r) => {
+        const next = shuffle(from, () => r).preset;
+        return next.style !== start.style && next.baseColor !== start.baseColor;
+      });
+      expect(draw).toBeDefined();
+      await userEvent.click(lockOf('Style'));
+      await userEvent.click(lockOf('Base Color'));
+      await harness.fixture.whenStable();
+
+      const random = vi.spyOn(Math, 'random').mockReturnValue(draw!);
+      fireEvent.keyDown(document.body, { key: 'r' });
+      await harness.fixture.whenStable();
+      random.mockRestore();
+      const locks = new Set<LockKey>(['style', 'baseColor']);
+      const expected = shuffle(from, () => draw!, locks).preset;
+      expect(expected).toMatchObject({ style: start.style, baseColor: 'olive' });
+      expect(code()).toBe(encodePreset(expected));
+      expect(row('Style').textContent).toContain('Rhea');
+      expect(row('Base Color').textContent).toContain('Olive');
+
+      // use-reset.tsx reads no locks: the base color goes back to the style's.
+      fireEvent.keyDown(document.body, { key: 'R', shiftKey: true });
+      fireEvent.keyDown(document.body, { key: 'R', shiftKey: true });
+      await harness.fixture.whenStable();
+      expect(code()).toBe(encodePreset(STYLE_PRESETS.rhea));
+
+      // Nor does Open Preset: the code is applied as it is.
+      const opened = encodePreset({ ...DEFAULT_PRESET, style: 'nova', baseColor: 'stone' });
+      page.presetInput.set(opened);
+      page.openPreset(new Event('submit'));
+      await harness.fixture.whenStable();
+      expect(code()).toBe(opened);
+      // The locks last: they are still drawn as locked.
+      expect(lockOf('Style').getAttribute('data-locked')).toBe('true');
+    });
+  });
 
   it('hands a previewed block the fonts of the preset', async () => {
     const preset = encodePreset({ ...DEFAULT_PRESET, font: 'inter', fontHeading: 'lora' });
