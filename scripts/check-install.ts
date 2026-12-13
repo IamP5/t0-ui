@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import postcss, { type AtRule, type Root, type Rule } from 'postcss';
 
 import { COLOR_TOKENS } from '../packages/theme/src';
-import { buildStaticRegistry } from './build-registry';
+import { registryBuilds, writeRegistries } from './build-registry';
 import { parseOptions, type CheckOptions } from './check-install-options';
 import { dryBuild } from './registry-dry';
 import {
@@ -241,7 +241,9 @@ async function registry(options: CheckOptions, work: string, init: string): Prom
   const port = await freePort();
   const url = `http://127.0.0.1:${port}`;
   const registryDir = join(work, 'r');
-  await buildStaticRegistry(url, registryDir);
+  // Staged in the work folder too, so the check writes nothing in the repo and can run beside `pnpm registry:build`.
+  await writeRegistries(registryBuilds(url), registryDir, join(work, 'stages'));
+  console.log(`built the registry of every style for ${url} into ${registryDir}`);
   return { url, server: await serve(registryDir, port) };
 }
 
