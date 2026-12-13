@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation } from '@angular/core';
-import { MessageScrollerDemo } from '../../examples/message-scroller-demo';
+import { MessageScrollerDemo } from '../../create/generated/docs-examples/message-scroller-demo';
 import { styleLayer } from '../style-layer';
 import { STYLE_RHEA, readStyleRhea } from '../style-rhea';
 import { LandingAccountAccess } from './cards/account-access';
@@ -21,8 +21,9 @@ import { LandingUiElements } from './cards/ui-elements';
 // Upstream's CardsDemo, app/(app)/(root)/cards/index.tsx: the same wrapper, grid, columns and fades,
 // class for class. Upstream draws its own copies of the cards in the rhea style, and ./cards holds
 // each of them under its name there: they are not the preview and preview-02 cards of the registry,
-// which differ in content. The registry's components are nova, so the wrapper also takes the
-// class of the rhea stylesheet, which style-rhea.ts loads, and is hidden until its rules are in.
+// which differ in content. The cards and the message-scroller demo draw the components with their
+// `cn-*` names, so the wrapper takes the class of rhea's stylesheet, which style-rhea.ts loads, and
+// is hidden until its rules are in.
 // The skeleton rails upstream adds from 2200px are not drawn: the registry has no skeleton cards.
 //
 // Upstream's wrapper takes theme-neutral from app/legacy-themes.css. Here that file is theme-classes.css,

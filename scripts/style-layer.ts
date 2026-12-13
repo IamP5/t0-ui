@@ -2,7 +2,8 @@
 // like the same component of another shadcn style inside an element with the class of that style.
 // ui.shadcn.com draws some of its pages in another style than nova, and the docs app draws the
 // same pages with the registry components. Each style has a script that describes it and calls
-// `main()` here: gen-style-new-york-v4.ts and gen-style-rhea.ts.
+// `main()` here: gen-style-new-york-v4.ts. The pages ui.shadcn.com draws in rhea draw with rhea's
+// own style file instead: see pages/style-rhea.ts of the docs app.
 //
 // A script is run by hand and its output is checked in. Three files in projects/docs/src/styles:
 //   style-<name>.generated.css  the rules derived from a clone of shadcn-ui/ui, as Tailwind source

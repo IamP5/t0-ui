@@ -3,7 +3,26 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import { COMPOSED, COPIED, FRAMED, PREVIEW_DIR, SHARED, compileStyle, framed, pointed, previewSources, styleSheetPath, styleSource } from './create-preview';
+import {
+  COMPOSED,
+  COPIED,
+  DOCS_EXAMPLES,
+  FRAMED,
+  LANDING_EXAMPLES,
+  PAGE_STYLES,
+  PREVIEW_DIR,
+  SHARED,
+  compileStyle,
+  docsExamples,
+  framed,
+  pageSheetPath,
+  pointed,
+  pointedExample,
+  previewSources,
+  rheaPreviews,
+  styleSheetPath,
+  styleSource,
+} from './create-preview';
 import { STYLES, createStyleMap, styleCssPath } from './styles';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -67,6 +86,8 @@ describe('the files the preview of the create page draws with', () => {
         const rule = `.style-${style} .${name} {\n    @apply ${rules.get(second)!.join(' ')};`;
         expect(source, `${style} ${name}`).toContain(rule);
         expect(source.indexOf(rule)).toBeGreaterThan(source.indexOf('layer(base);'));
+        // A page of ui.shadcn.com draws the built files, where the field label keeps its own line.
+        expect(styleSource(style, ROOT, true), `${style} ${name} on a page`).not.toContain(rule);
       }
     }
   });
@@ -81,10 +102,54 @@ describe('the files the preview of the create page draws with', () => {
   });
 
   it('has written what the sources compile to. If not, run: pnpm gen', async () => {
-    for (const [path, text] of previewSources(ROOT)) expect(read(`${PREVIEW_DIR}/${path}`), path).toBe(text);
+    for (const [path, text] of [...previewSources(ROOT), ...docsExamples(ROOT)]) expect(read(`${PREVIEW_DIR}/${path}`), path).toBe(text);
     const compiled = await compileStyle('rhea', ROOT);
     expect(read(`${PREVIEW_DIR}/${styleSheetPath('rhea')}`)).toBe(compiled);
     expect(compiled).toContain('@layer base{.style-rhea ');
     expect(compiled).not.toMatch(/@media \((min|max)-width:\d+rem\)/);
+    for (const style of PAGE_STYLES) {
+      const page = await compileStyle(style, ROOT, true);
+      expect(read(`${PREVIEW_DIR}/${pageSheetPath(style)}`)).toBe(page);
+      // A page measures a breakpoint against the window, as the style file writes it.
+      expect(page).toContain('@media (min-width:40rem)');
+      expect(page).not.toContain(FRAMED['(min-width:40rem)']);
+    }
+  });
+});
+
+describe('the demos a page of the docs app draws in rhea', () => {
+  it("are the ones a `::preview` of the content draws with `style=\"rhea\"`", () => {
+    const names = rheaPreviews(ROOT);
+    expect(names).toContain('bubble-variants');
+    expect(names).toContain('drawer');
+    expect(names).not.toContain('button');
+  });
+
+  it('points an import of the registry into the tree with the names, and any other relative import back at its file', () => {
+    const text = [
+      `import { Bubble } from '@/components/ui/bubble/bubble';`,
+      `import { cn } from '@/lib/utils';`,
+      `import { GroupDemo } from './group-demo';`,
+      `import { chat } from '../chat';`,
+      `import { injectTranslation } from '../../docs/preview/language';`,
+      `import { Component } from '@angular/core';`,
+    ].join('\n');
+    const copied = (path: string) => path === 'bubble/group-demo';
+    expect(pointedExample(text, 'bubble/tooltip-demo.ts', copied).split('\n')).toEqual([
+      `import { Bubble } from '../../ui/bubble/bubble';`,
+      `import { cn } from '@/lib/utils';`,
+      `import { GroupDemo } from './group-demo';`,
+      `import { chat } from '../../../../examples/chat';`,
+      `import { injectTranslation } from '../../../../docs/preview/language';`,
+      `import { Component } from '@angular/core';`,
+    ]);
+  });
+
+  it('copies each of them and the landing\'s, none reaching the nova tree, and indexes them by key', () => {
+    const files = docsExamples(ROOT);
+    const index = files.get(`${DOCS_EXAMPLES}/index.ts`)!;
+    for (const name of [...rheaPreviews(ROOT), ...LANDING_EXAMPLES]) expect(index, name).toMatch(new RegExp(`^  '?${name}'?: \\(\\) => import\\('\\./`, 'm'));
+    expect(files.get(`${DOCS_EXAMPLES}/bubble/variants-demo.ts`)).toContain(`from '../../ui/bubble/bubble'`);
+    for (const [path, text] of files) expect(/from '@\/(components|blocks|examples)\//.test(text), path).toBe(false);
   });
 });

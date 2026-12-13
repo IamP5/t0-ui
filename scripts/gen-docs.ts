@@ -37,8 +37,8 @@
 // over its own, so `h-[450px]` fits a demo taller than the frame's 288 px. Tailwind compiles them because
 // projects/docs/src/content.css names the generated tailwind/markup.html as a source. The example's host element stands between the area
 // and the example's root, so upstream's `*:data-[slot=accordion]:max-w-sm` is `*:*:data-[slot=accordion]:max-w-sm` here.
-// `style="rhea"` is upstream's `styleName="base-rhea"`: the frame draws the example in shadcn's rhea style, with the
-// stylesheet scripts/gen-style-rhea.ts writes. Without it the example is drawn in nova, the registry's own style.
+// `style="rhea"` is upstream's `styleName="base-rhea"`: the frame draws the example in shadcn's rhea style, from a copy
+// of the demo that scripts/create-preview.ts writes. Without it the example is drawn in nova, the docs app's own style.
 // `type="block"` is upstream's ComponentPreview of a block, which only the sidebar page uses: the frame takes the block's
 // margins, shows no code, and its caption sits under it as that page's figure draws it.
 // A callout's `class` is upstream's `className` on its Callout, merged over the callout's own classes and compiled the same way.

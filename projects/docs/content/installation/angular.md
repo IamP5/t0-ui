@@ -17,7 +17,7 @@ Choose the setup that matches your starting point.
 
 ### Build Your Theme
 
-Open [Create](/create) and build your theme visually. Choose a base color, an accent, a radius, fonts, shadows, tracking and a motion level.
+Open [Create](/create) and build your theme visually. Choose a style, a base color, an accent, a radius, fonts, shadows, tracking and a motion level.
 
 <a data-not-typeset href="/create" class="mt-6 inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-transparent bg-primary px-3 text-sm font-medium whitespace-nowrap text-primary-foreground outline-none select-none hover:bg-primary/80 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
 Open Create

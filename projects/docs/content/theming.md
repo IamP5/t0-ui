@@ -20,7 +20,7 @@ The `init` item writes a `components.json` with `tailwind.cssVariables` set to `
 ```json {9} title="components.json" showLineNumbers
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "t0",
+  "style": "ui-sdk-rhea",
   "rsc": false,
   "tailwind": {
     "config": "",

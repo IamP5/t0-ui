@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
-import { Button } from '@/components/ui/button/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card/card';
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field/field';
-import { Input } from '@/components/ui/input/input';
-import { ItemContent, ItemDescription, ItemLink, ItemMedia, ItemTitle } from '@/components/ui/item/item';
+import { Button } from '../../../create/generated/ui/button/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../../create/generated/ui/card/card';
+import { Field, FieldGroup, FieldLabel } from '../../../create/generated/ui/field/field';
+import { Input } from '../../../create/generated/ui/input/input';
+import { ItemContent, ItemDescription, ItemLink, ItemMedia, ItemTitle } from '../../../create/generated/ui/item/item';
 import { LandingIcon } from './icons';
 
 // Upstream's app/(app)/(root)/cards/account-access.tsx.

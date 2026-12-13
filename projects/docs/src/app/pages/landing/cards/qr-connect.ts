@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../../create/generated/ui/card/card';
 
 const QR_CELLS = [
   '111111100101101111111',

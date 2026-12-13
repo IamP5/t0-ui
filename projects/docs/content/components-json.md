@@ -22,7 +22,7 @@ This is the file it writes:
 ```json title="components.json"
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "t0",
+  "style": "ui-sdk-rhea",
   "rsc": false,
   "tsx": true,
   "tailwind": {
@@ -39,7 +39,7 @@ This is the file it writes:
     "utils": "@/app/lib/utils"
   },
   "registries": {
-    "@t0": "<registry-url>/r/{name}.json"
+    "@t0": "<registry-url>/r/styles/{style}/{name}.json"
   }
 }
 ```
@@ -58,13 +58,15 @@ You can see the JSON Schema for `components.json` [here](https://ui.shadcn.com/s
 
 ## style
 
-The style for your components. t0-ui ships one style, and the `init` item sets it to `t0`. Leave it as it is.
+The style for your components. The `init` item sets it to `ui-sdk-rhea`, and the CLI installs each component in this style.
 
 ```json title="components.json"
 {
-  "style": "t0"
+  "style": "ui-sdk-rhea"
 }
 ```
+
+There are eight styles: `vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `rhea` and `sera`. A style changes the shapes and spacing of the components, not the colors or the font. To start in another style, add the `init` item of its folder, such as `<registry-url>/r/styles/ui-sdk-nova/init.json`.
 
 ## tailwind
 
@@ -301,7 +303,7 @@ Configure registries with URL templates:
 ```json title="components.json"
 {
   "registries": {
-    "@t0": "<registry-url>/r/{name}.json",
+    "@t0": "<registry-url>/r/styles/{style}/{name}.json",
     "@acme": "https://registry.acme.com/{name}.json"
   }
 }
@@ -350,7 +352,7 @@ npx shadcn@4.24.1 add @t0/button @acme/header
 ```json title="components.json"
 {
   "registries": {
-    "@t0": "<registry-url>/r/{name}.json",
+    "@t0": "<registry-url>/r/styles/{style}/{name}.json",
     "@company-ui": {
       "url": "https://registry.company.com/ui/{name}.json",
       "headers": {
