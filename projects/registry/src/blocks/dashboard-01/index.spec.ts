@@ -62,6 +62,9 @@ async function pointer(type: string, target: EventTarget, clientY: number): Prom
   await frame();
 }
 
+// dnd-kit's default transition. jsdom drops `ease`, the default timing, when it writes the style back.
+const slide = /^transform 200ms( ease)?$/;
+
 const announced = () => [...document.querySelectorAll('[data-ui-sdk-announcer]')].map((region) => region.textContent ?? '').join(' ');
 
 describe('Dashboard01', () => {
@@ -236,15 +239,17 @@ describe('Dashboard01', () => {
     await userEvent.keyboard(' ');
     await fixture.whenStable();
     expect(first.closest('tr')!.getAttribute('data-dragging')).toBe('true');
-    await vi.waitFor(() => expect(announced()).toBe(`Picked up ${data[0]!.header}, position 1 of 10.`), { timeout: scaled(1000) });
+    // dnd-kit's default announcements, which name the rows by their ids.
+    await vi.waitFor(() => expect(announced()).toBe('Picked up draggable item 1.'), { timeout: scaled(1000) });
 
     await userEvent.keyboard('{ArrowDown}{ArrowDown}');
     await fixture.whenStable();
     expect(headers(block).slice(0, 3)).toEqual([data[1]!.header, data[2]!.header, data[0]!.header]);
-    await vi.waitFor(() => expect(announced()).toContain('position 3 of 10'), { timeout: scaled(1000) });
+    await vi.waitFor(() => expect(announced()).toBe('Draggable item 1 was moved over droppable area 3.'), { timeout: scaled(1000) });
 
     await userEvent.keyboard('{Enter}');
     await fixture.whenStable();
+    await vi.waitFor(() => expect(announced()).toBe('Draggable item 1 was dropped over droppable area 3'), { timeout: scaled(1000) });
     expect(first.closest('tr')!.getAttribute('data-dragging')).toBe('false');
     expect(document.activeElement).toBe(handle('1'));
     expect(headers(block).slice(0, 3)).toEqual([data[1]!.header, data[2]!.header, data[0]!.header]);
@@ -256,6 +261,94 @@ describe('Dashboard01', () => {
     await userEvent.keyboard('{Escape}');
     await fixture.whenStable();
     expect(headers(block).slice(0, 3)).toEqual([data[1]!.header, data[2]!.header, data[0]!.header]);
+    await vi.waitFor(() => expect(announced()).toBe('Dragging was cancelled. Draggable item 1 was dropped.'), { timeout: scaled(1000) });
+  });
+
+  it('slides the rows that make room for a lifted row, as dnd-kit does, and leaves none moving after the drop', async () => {
+    const restore = rowBoxes();
+    try {
+      const { fixture } = await renderBlock();
+      const lifted = handle('1').closest('tr')!;
+      const second = handle('2').closest('tr')!;
+      const third = handle('3').closest('tr')!;
+      handle('1').focus();
+      await userEvent.keyboard(' {ArrowDown}');
+      await fixture.whenStable();
+      // One row a press: the second row takes the first place, and both start where they were.
+      expect(second.style.transform).toBe('translateY(40px)');
+      expect(lifted.style.transform).toBe('translateY(-40px)');
+      expect(third.style.transform).toBe('');
+      await frame();
+      expect(second.style.transition).toMatch(slide);
+      expect(lifted.style.transition).toMatch(slide);
+      expect(second.style.transform).toBe('');
+
+      await userEvent.keyboard('{Enter}');
+      await fixture.whenStable();
+      await vi.waitFor(
+        () => {
+          for (const row of bodyRows(fixture.nativeElement)) {
+            expect((row as HTMLElement).style.transform).toBe('');
+            expect((row as HTMLElement).style.transition).toBe('');
+          }
+        },
+        { timeout: scaled(1000) },
+      );
+    } finally {
+      restore();
+    }
+  });
+
+  it('slides the rows a pointer drags past, but not the row under the pointer', async () => {
+    const restore = rowBoxes();
+    try {
+      const { fixture } = await renderBlock();
+      const first = handle('1');
+      const row = first.closest('tr')!;
+      const second = handle('2').closest('tr')!;
+      await pointer('pointerdown', first, 20);
+      await pointer('pointermove', first, 30);
+      await pointer('pointermove', first, 70);
+      await fixture.whenStable();
+      expect(second.style.transform).toBe('translateY(40px)');
+      expect(row.style.transform).toBe('');
+      await frame();
+      expect(second.style.transition).toMatch(slide);
+      expect(row.style.transition).toBe('');
+
+      await pointer('pointerup', first, 70);
+      await fixture.whenStable();
+      await vi.waitFor(
+        () => {
+          for (const each of bodyRows(fixture.nativeElement)) {
+            expect((each as HTMLElement).style.transform).toBe('');
+            expect((each as HTMLElement).style.transition).toBe('');
+          }
+        },
+        { timeout: scaled(1000) },
+      );
+    } finally {
+      restore();
+    }
+  });
+
+  it('moves the rows at once when reduced motion is asked for', async () => {
+    const restore = rowBoxes();
+    const matchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ matches: query.includes('reduce'), media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+    try {
+      const { fixture } = await renderBlock();
+      const second = handle('2').closest('tr')!;
+      handle('1').focus();
+      await userEvent.keyboard(' {ArrowDown}');
+      await fixture.whenStable();
+      expect(second.style.transform).toBe('');
+      await frame();
+      expect(second.style.transition).toBe('');
+    } finally {
+      window.matchMedia = matchMedia;
+      restore();
+    }
   });
 
   it('keeps the new order when the page turns and comes back', async () => {
