@@ -5,12 +5,10 @@
     {
       "part": "Label",
       "shadcn": [
-        "group-data-[disabled=true]:pointer-events-none",
-        "group-data-[disabled=true]:opacity-50"
+        "group-data-[disabled=true]:pointer-events-none"
       ],
       "t0": [
-        "group-data-disabled/field:pointer-events-none",
-        "group-data-disabled/field:opacity-50"
+        "group-data-disabled/field:pointer-events-none"
       ],
       "reason": "House convention: ui-sdk marks a disabled Field with a bare data-disabled, and the Field's group is named group/field, so shadcn's selector would never match here"
     },

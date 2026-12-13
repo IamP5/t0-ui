@@ -22,7 +22,7 @@ export class BreadcrumbList {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('flex flex-wrap items-center gap-1.5 text-sm wrap-break-word text-muted-foreground', this.userClass()),
+    override('cn-breadcrumb-list flex flex-wrap items-center wrap-break-word', this.userClass()),
   );
 }
 
@@ -33,7 +33,7 @@ export class BreadcrumbList {
 export class BreadcrumbItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('inline-flex items-center gap-1', this.userClass()));
+  protected readonly classes = computed(() => override('cn-breadcrumb-item inline-flex items-center', this.userClass()));
 }
 
 // A breadcrumb link is a ui-sdk Button, so an agent can find and press it. ui-sdk sets
@@ -53,7 +53,7 @@ export class BreadcrumbLink {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('transition-colors duration-motion-effects ease-motion-effects hover:text-foreground', this.userClass()),
+    override('cn-breadcrumb-link duration-motion-effects ease-motion-effects', this.userClass()),
   );
 }
 
@@ -70,7 +70,7 @@ export class BreadcrumbLink {
 export class BreadcrumbPage {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('font-normal text-foreground', this.userClass()));
+  protected readonly classes = computed(() => override('cn-breadcrumb-page', this.userClass()));
 }
 
 @Component({
@@ -82,7 +82,7 @@ export class BreadcrumbPage {
 export class BreadcrumbSeparator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('[&>svg]:size-3.5', this.userClass()));
+  protected readonly classes = computed(() => override('cn-breadcrumb-separator', this.userClass()));
 }
 
 @Component({
@@ -95,6 +95,6 @@ export class BreadcrumbEllipsis {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('flex size-5 items-center justify-center [&>svg]:size-4', this.userClass()),
+    override('cn-breadcrumb-ellipsis flex items-center justify-center', this.userClass()),
   );
 }

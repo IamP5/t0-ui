@@ -25,12 +25,7 @@
     },
     {
       "part": "Switch",
-      "shadcn": [
-        "data-[size=default]:h-[18.4px]",
-        "data-[size=default]:w-[32px]",
-        "data-[size=sm]:h-[14px]",
-        "data-[size=sm]:w-[24px]"
-      ],
+      "shadcn": [],
       "t0": [
         "h-[18.4px]",
         "w-8",

@@ -11,7 +11,7 @@ export class Kbd {
 
   protected readonly classes = computed(() =>
     override(
-      "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 [&_svg:not([class*='size-'])]:size-3",
+      'cn-kbd pointer-events-none inline-flex items-center justify-center select-none',
       this.userClass(),
     ),
   );
@@ -24,5 +24,5 @@ export class Kbd {
 export class KbdGroup {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('inline-flex items-center gap-1', this.userClass()));
+  protected readonly classes = computed(() => override('cn-kbd-group inline-flex items-center', this.userClass()));
 }

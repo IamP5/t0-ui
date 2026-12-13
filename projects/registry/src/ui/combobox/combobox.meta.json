@@ -17,22 +17,13 @@
   ],
   "classDifferences": [
     {
-      "part": "ComboboxTrigger",
-      "shadcn": [
-        "[&_svg:not([class*='size-'])]:size-4"
-      ],
-      "t0": [],
-      "reason": "House convention, in the section Rules for templates of guide.md: a trigger takes the look of a button from `variant` and `size`, and without `variant` it has no button styles. With a variant, ButtonStyle writes this token, or the smaller one of its size. Without one, the only icon the part draws is its chevron, which has `size-4`."
-    },
-    {
       "part": "ComboboxInput",
       "shadcn": [
-        "[&_svg:not([class*='size-'])]:size-4",
+        "cn-combobox-trigger",
+        "cn-combobox-trigger-icon",
         "data-pressed:bg-transparent",
         "group-has-data-[slot=combobox-clear]/input-group:hidden",
         "pointer-events-none",
-        "size-4",
-        "text-muted-foreground",
         "w-auto"
       ],
       "t0": [],
@@ -42,12 +33,11 @@
       "part": "ComboboxInputGroup",
       "shadcn": [],
       "t0": [
-        "[&_svg:not([class*='size-'])]:size-4",
+        "cn-combobox-trigger",
+        "cn-combobox-trigger-icon",
         "data-pressed:bg-transparent",
         "group-has-[[data-slot=combobox-clear]:not([hidden])]/input-group:hidden",
         "pointer-events-none",
-        "size-4",
-        "text-muted-foreground",
         "w-auto"
       ],
       "reason": "The other half of the row above: the group's `w-auto`, the trigger and the chevron of shadcn's `ComboboxInput`, token for token but one. shadcn hides the trigger while a clear button is in the page. ui-sdk's `uiComboboxClear` on an element keeps the button in the page with the `hidden` attribute while there is nothing to clear, which combobox.verify.spec.ts asserts, so the selector asks for a clear button that is not hidden."
@@ -148,24 +138,12 @@
       "reason": "ui-sdk registers `--available-height` as a custom property that does not inherit, so the list inside the content cannot read it. The Styling section of ui-sdk's combobox.md says to copy it to a custom property on the content and to read that one in the scroller."
     },
     {
-      "part": "ComboboxList",
+      "part": "ComboboxTrigger",
       "shadcn": [
-        "max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))]"
+        "cn-combobox-trigger"
       ],
-      "t0": [
-        "max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--list-height)---spacing(9)))]"
-      ],
-      "reason": "The same variable under the name the content copies it to, as the row above says. Read on the list, `--available-height` has no value, which drops the whole `max-height`."
-    },
-    {
-      "part": "ComboboxEmpty",
-      "shadcn": [
-        "group-data-empty/combobox-content:flex"
-      ],
-      "t0": [
-        "data-empty:flex"
-      ],
-      "reason": "ui-sdk sets `data-empty` on the ComboboxEmpty part itself while no option matches, and never on the content. combobox.spec.ts shows both. shadcn's selector reads it from the content, where it would never match."
+      "t0": [],
+      "reason": "`cn-combobox-trigger` gives the icons inside the trigger their size. House convention, in the section Rules for templates of guide.md: a trigger takes the look of a button from `variant` and `size`, and without `variant` it has no button styles. With a variant, ButtonStyle sizes the icons. Without one, the only icon the part draws is its chevron, which `cn-combobox-trigger-icon` sizes."
     }
   ],
   "defaultDifferences": [

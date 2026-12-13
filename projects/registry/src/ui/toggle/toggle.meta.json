@@ -1,28 +1,5 @@
 {
   "title": "Toggle",
   "description": "A button that stays pressed until it is pressed again.",
-  "classDifferences": [
-    {
-      "part": "toggleVariants",
-      "variant": "base",
-      "shadcn": [
-        "transition-all"
-      ],
-      "t0": [
-        "motion-press"
-      ],
-      "reason": "House motion convention: `motion-press` sets the transition from the motion tokens and scales the control while it is pressed."
-    },
-    {
-      "part": "toggleVariants",
-      "variant": "base",
-      "shadcn": [
-        "data-[state=on]:bg-muted"
-      ],
-      "t0": [
-        "data-pressed:bg-muted"
-      ],
-      "reason": "ui-sdk marks a pressed toggle with `data-pressed` and never sets `data-state`, so shadcn's class would match nothing. `aria-pressed:bg-muted` stays beside it, as in shadcn."
-    }
-  ]
+  "classDifferences": []
 }

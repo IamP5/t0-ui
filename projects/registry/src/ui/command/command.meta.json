@@ -19,14 +19,10 @@
     {
       "part": "CommandDialog",
       "shadcn": [],
-      "t0": ["contents"],
+      "t0": [
+        "contents"
+      ],
       "reason": "The structure differs. shadcn's `CommandDialog` is a function that renders `Dialog` and `DialogContent` and no element of its own. An Angular component needs a host element, which stays in the page while the dialog shows in the top layer, so the host takes no box."
-    },
-    {
-      "part": "CommandEmpty",
-      "shadcn": ["py-6"],
-      "t0": ["data-empty:py-6"],
-      "reason": "ui-sdk keeps the element in the page as a live region and fills it only while no command matches, when it sets `data-empty`. With shadcn's class the empty element would hold 3rem of padding above every list. command.spec.ts shows the element with no text and no `data-empty` while a command matches, and ui-sdk's own web.css pads the part only when it is not empty."
     }
   ],
   "defaultDifferences": [

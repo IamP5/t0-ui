@@ -45,14 +45,12 @@ const contentInputs = [
 // Menu content keeps the browser's popover border, padding and background (ui-sdk's layer
 // resets them only for dialog-like popups), so these classes set all three.
 const contentClasses =
-  'motion-presence motion-fade motion-zoom motion-slide max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg border-0 bg-popover p-1 text-popover-foreground ring-1 ring-foreground/10 outline-none data-closed:overflow-hidden';
+  'max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto border-0 outline-none data-closed:overflow-hidden';
 
 const rowClasses =
-  'flex cursor-default items-center gap-1.5 rounded-md py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:ps-7 [&_svg]:pointer-events-none [&_svg]:shrink-0';
+  'flex cursor-default items-center outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0';
 
-const iconSizeClasses = "[&_svg:not([class*='size-'])]:size-4";
-
-const checkableClasses = 'relative pe-1.5 ps-7 focus:**:text-accent-foreground';
+const checkableClasses = 'relative';
 
 export type MenubarItemVariant = 'default' | 'destructive';
 
@@ -72,7 +70,7 @@ export class Menubar {
   readonly state = inject(MenubarPrimitive).state;
 
   protected readonly classes = computed(() =>
-    override('flex h-8 items-center gap-0.5 rounded-lg border p-[3px]', this.userClass()),
+    override('cn-menubar flex items-center', this.userClass()),
   );
 }
 
@@ -127,7 +125,7 @@ export class MenubarTrigger {
 
   protected readonly classes = computed(() =>
     override(
-      'flex items-center rounded-sm px-1.5 py-[2px] text-sm font-medium outline-hidden select-none hover:bg-muted aria-expanded:bg-muted',
+      'cn-menubar-trigger flex items-center outline-hidden select-none',
       this.userClass(),
     ),
   );
@@ -146,7 +144,7 @@ export class MenubarContent {
   readonly state = inject(MenuContentPrimitive).state;
 
   protected readonly classes = computed(() =>
-    override(cn(contentClasses, 'w-(--anchor-width) min-w-36 shadow-md'), this.userClass()),
+    override(cn(contentClasses, 'cn-menubar-content w-(--anchor-width)'), this.userClass()),
   );
 }
 
@@ -184,16 +182,23 @@ export class MenubarItem {
     override(
       cn(
         rowClasses,
-        iconSizeClasses,
-        'group/dropdown-menu-item group/menubar-item relative px-1.5 not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:*:[svg]:text-destructive!',
+        'cn-menubar-item group/dropdown-menu-item group/menubar-item relative data-disabled:pointer-events-none',
       ),
       this.userClass(),
     ),
   );
 }
 
-const indicator = `
-  <span class="pointer-events-none absolute start-1.5 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
+// The two differ in the name of the indicator, which a style may draw in its own way for each.
+const checkboxIndicator = `
+  <span class="cn-menubar-checkbox-item-indicator pointer-events-none absolute flex items-center justify-center">
+    <svg *uiMenuItemIndicator lucideCheck />
+  </span>
+  <ng-content />
+`;
+
+const radioIndicator = `
+  <span class="cn-menubar-radio-item-indicator pointer-events-none absolute flex items-center justify-center">
     <svg *uiMenuItemIndicator lucideCheck />
   </span>
   <ng-content />
@@ -210,7 +215,7 @@ const indicator = `
     },
   ],
   host: { '[attr.data-inset]': 'inset() ? "" : null', '[class]': 'classes()' },
-  template: indicator,
+  template: checkboxIndicator,
 })
 export class MenubarCheckboxItem {
   readonly inset = input(false, { transform: booleanAttribute });
@@ -221,7 +226,7 @@ export class MenubarCheckboxItem {
       cn(
         rowClasses,
         checkableClasses,
-        'data-disabled:pointer-events-none data-disabled:opacity-50',
+        'cn-menubar-checkbox-item data-disabled:pointer-events-none data-disabled:opacity-50',
       ),
       this.userClass(),
     ),
@@ -250,7 +255,7 @@ export class MenubarRadioGroup {}
     },
   ],
   host: { '[attr.data-inset]': 'inset() ? "" : null', '[class]': 'classes()' },
-  template: indicator,
+  template: radioIndicator,
 })
 export class MenubarRadioItem {
   readonly inset = input(false, { transform: booleanAttribute });
@@ -260,9 +265,8 @@ export class MenubarRadioItem {
     override(
       cn(
         rowClasses,
-        iconSizeClasses,
         checkableClasses,
-        'data-disabled:pointer-events-none data-disabled:opacity-50',
+        'cn-menubar-radio-item data-disabled:pointer-events-none',
       ),
       this.userClass(),
     ),
@@ -286,7 +290,7 @@ export class MenubarLabel {
 
   protected readonly classes = computed(() =>
     override(
-      'px-1.5 py-1 text-sm font-medium text-muted-foreground data-inset:ps-7',
+      'cn-menubar-label text-muted-foreground',
       this.userClass(),
     ),
   );
@@ -300,7 +304,7 @@ export class MenubarLabel {
 export class MenubarSeparator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('-mx-1 my-1 h-px bg-border', this.userClass()));
+  protected readonly classes = computed(() => override('cn-menubar-separator -mx-1 my-1 h-px', this.userClass()));
 }
 
 @Directive({
@@ -313,7 +317,7 @@ export class MenubarShortcut {
 
   protected readonly classes = computed(() =>
     override(
-      'ms-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground group-focus/menubar-item:text-accent-foreground',
+      'cn-menubar-shortcut ms-auto group-focus/dropdown-menu-item:text-accent-foreground',
       this.userClass(),
     ),
   );
@@ -349,8 +353,7 @@ export class MenubarSubTrigger {
     override(
       cn(
         rowClasses,
-        iconSizeClasses,
-        'px-1.5 not-data-[variant=destructive]:focus:**:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground',
+        'cn-menubar-sub-trigger not-data-[variant=destructive]:focus:**:text-accent-foreground',
       ),
       this.userClass(),
     ),
@@ -370,6 +373,6 @@ export class MenubarSubContent {
   readonly state = inject(MenuContentPrimitive).state;
 
   protected readonly classes = computed(() =>
-    override(cn(contentClasses, 'w-auto min-w-32 shadow-lg'), this.userClass()),
+    override(cn(contentClasses, 'cn-menubar-sub-content w-auto'), this.userClass()),
   );
 }

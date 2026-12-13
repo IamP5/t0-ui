@@ -6,18 +6,18 @@ import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/component
 import { override } from '@/lib/utils';
 
 export const attachmentVariants = cva(
-  'group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-xl border bg-card text-card-foreground transition-colors focus-within:ring-1 focus-within:ring-ring/50 has-[>a,>button]:hover:bg-muted/50 data-[state=error]:border-destructive/30 data-[state=idle]:border-dashed',
+  'cn-attachment group/attachment relative flex max-w-full min-w-0 shrink-0 flex-wrap border bg-card text-card-foreground transition-colors has-[>a,>button]:hover:bg-muted/50 data-[state=error]:border-destructive/30 data-[state=idle]:border-dashed',
   {
     variants: {
       size: {
         default:
-          'gap-2 text-sm has-data-[slot=attachment-content]:px-2.5 has-data-[slot=attachment-content]:py-2 has-data-[slot=attachment-media]:p-2',
-        sm: 'gap-2.5 text-xs has-data-[slot=attachment-content]:px-2 has-data-[slot=attachment-content]:py-1.5 has-data-[slot=attachment-media]:p-1.5',
-        xs: 'gap-1.5 rounded-lg text-xs has-data-[slot=attachment-content]:px-1.5 has-data-[slot=attachment-content]:py-1 has-data-[slot=attachment-media]:p-1',
+          'cn-attachment-size-default',
+        sm: 'cn-attachment-size-sm',
+        xs: 'cn-attachment-size-xs',
       },
       orientation: {
-        horizontal: 'min-w-40 items-center',
-        vertical: 'w-24 flex-col has-data-[slot=attachment-content]:w-30',
+        horizontal: 'cn-attachment-orientation-horizontal items-center',
+        vertical: 'cn-attachment-orientation-vertical flex-col',
       },
     },
     defaultVariants: { size: 'default', orientation: 'horizontal' },
@@ -30,13 +30,13 @@ export type AttachmentOrientation = NonNullable<AttachmentVariants['orientation'
 export type AttachmentState = 'idle' | 'uploading' | 'processing' | 'error' | 'done';
 
 export const attachmentMediaVariants = cva(
-  "relative flex aspect-square w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-foreground group-data-[orientation=vertical]/attachment:w-full group-data-[size=sm]/attachment:w-8 group-data-[size=xs]/attachment:w-7 group-data-[size=xs]/attachment:rounded-md group-data-[state=error]/attachment:bg-destructive/10 group-data-[state=error]/attachment:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] group-data-[orientation=vertical]/attachment:*:data-[slot=spinner]:size-6! [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 group-data-[orientation=vertical]/attachment:[&_svg:not([class*='size-'])]:size-6 group-data-[size=xs]/attachment:[&_svg:not([class*='size-'])]:size-3.5",
+  'cn-attachment-media relative flex aspect-square shrink-0 items-center justify-center overflow-hidden group-data-[state=error]/attachment:bg-destructive/10 group-data-[state=error]/attachment:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] [&_svg]:pointer-events-none',
   {
     variants: {
       variant: {
         icon: '',
         image:
-          'opacity-60 group-data-[state=done]/attachment:opacity-100 group-data-[state=idle]/attachment:opacity-100 *:[img]:aspect-square *:[img]:w-full *:[img]:object-cover',
+          'cn-attachment-media-variant-image *:[img]:aspect-square *:[img]:w-full *:[img]:object-cover',
       },
     },
     defaultVariants: { variant: 'icon' },
@@ -55,7 +55,7 @@ export class AttachmentGroup {
 
   protected readonly classes = computed(() =>
     override(
-      'flex min-w-0 scroll-fade-x snap-x snap-mandatory scroll-px-1 scrollbar-none gap-3 overflow-x-auto overscroll-x-contain py-1 *:data-[slot=attachment]:flex-none *:data-[slot=attachment]:snap-start',
+      'cn-attachment-group flex min-w-0 scroll-fade-x snap-x snap-mandatory scrollbar-none overflow-x-auto overscroll-x-contain *:data-[slot=attachment]:flex-none *:data-[slot=attachment]:snap-start',
       this.userClass(),
     ),
   );
@@ -104,7 +104,7 @@ export class AttachmentContent {
 
   protected readonly classes = computed(() =>
     override(
-      'max-w-full min-w-0 flex-1 leading-tight group-data-[orientation=vertical]/attachment:px-1',
+      'cn-attachment-content max-w-full min-w-0 flex-1',
       this.userClass(),
     ),
   );
@@ -119,7 +119,7 @@ export class AttachmentTitle {
 
   protected readonly classes = computed(() =>
     override(
-      'block max-w-full min-w-0 truncate font-medium group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer',
+      'cn-attachment-title block max-w-full min-w-0 truncate group-data-[state=processing]/attachment:shimmer group-data-[state=uploading]/attachment:shimmer',
       this.userClass(),
     ),
   );
@@ -134,7 +134,7 @@ export class AttachmentDescription {
 
   protected readonly classes = computed(() =>
     override(
-      'mt-0.5 block max-w-full min-w-0 truncate text-xs text-muted-foreground group-data-[state=error]/attachment:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]',
+      'cn-attachment-description block max-w-full min-w-0 truncate text-muted-foreground group-data-[state=error]/attachment:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]',
       this.userClass(),
     ),
   );
@@ -149,7 +149,7 @@ export class AttachmentActions {
 
   protected readonly classes = computed(() =>
     override(
-      'relative z-20 flex shrink-0 items-center group-data-[orientation=vertical]/attachment:absolute group-data-[orientation=vertical]/attachment:top-3 group-data-[orientation=vertical]/attachment:end-3 group-data-[orientation=vertical]/attachment:gap-1',
+      'cn-attachment-actions flex shrink-0 items-center',
       this.userClass(),
     ),
   );
@@ -203,5 +203,5 @@ export class AttachmentTrigger {
 
   readonly state = inject(ButtonPrimitive).state;
 
-  protected readonly classes = computed(() => override('absolute inset-0 z-10 outline-none', this.userClass()));
+  protected readonly classes = computed(() => override('cn-attachment-trigger absolute inset-0 z-10 outline-none', this.userClass()));
 }

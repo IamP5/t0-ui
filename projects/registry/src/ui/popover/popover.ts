@@ -97,7 +97,7 @@ export class PopoverContent {
 
   protected readonly classes = computed(() =>
     override(
-      'motion-presence motion-fade motion-zoom motion-slide flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden',
+      'cn-popover-content w-72 origin-(--transform-origin) outline-hidden',
       this.userClass(),
     ),
   );
@@ -126,7 +126,7 @@ export class PopoverArrow {
 export class PopoverHeader {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('flex flex-col gap-0.5 text-sm', this.userClass()));
+  protected readonly classes = computed(() => override('cn-popover-header', this.userClass()));
 }
 
 @Directive({
@@ -137,7 +137,7 @@ export class PopoverHeader {
 export class PopoverTitle {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('font-medium', this.userClass()));
+  protected readonly classes = computed(() => override('cn-popover-title', this.userClass()));
 }
 
 @Directive({
@@ -148,5 +148,5 @@ export class PopoverTitle {
 export class PopoverDescription {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('text-muted-foreground', this.userClass()));
+  protected readonly classes = computed(() => override('cn-popover-description', this.userClass()));
 }

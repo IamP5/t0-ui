@@ -13,7 +13,7 @@ export class Label {
 
   protected readonly classes = computed(() =>
     override(
-      'flex items-center gap-2 text-sm leading-none font-medium select-none group-data-disabled/field:pointer-events-none group-data-disabled/field:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50',
+      'cn-label flex items-center select-none group-data-disabled/field:pointer-events-none peer-disabled:cursor-not-allowed has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50',
       this.userClass(),
     ),
   );
