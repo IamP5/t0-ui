@@ -179,6 +179,7 @@ const TREE_ROW = cn(
           size="sm"
           [class]="commandButton"
           [attr.aria-label]="'Copy the command that adds ' + label()"
+          [title]="command()"
           (action)="copyCommand()"
         >
           @if (copied()) {
@@ -186,7 +187,15 @@ const TREE_ROW = cn(
           } @else {
             <svg lucideTerminal />
           }
-          <span>npx shadcn add &#64;t0/{{ block().name }}</span>
+          <!--
+            Upstream's label is "npx shadcn add <name>", and this one names the registry too, which makes it wider. The
+            label keeps the box of upstream's text, which the hidden copy sets, so the title has upstream's room, and the
+            command is cut with an ellipsis. The title holds it whole, and the button copies it whole.
+          -->
+          <span class="relative min-w-0">
+            <span class="invisible" aria-hidden="true">npx shadcn add {{ block().name }}</span>
+            <span class="absolute inset-0 truncate">npx shadcn add &#64;t0/{{ block().name }}</span>
+          </span>
         </button>
         <div t0Separator orientation="vertical" class="mx-1 h-4! self-center"></div>
         <!--
@@ -395,6 +404,7 @@ export class BlockViewer {
   protected readonly viewHref = computed(() => this.#location.prepareExternalUrl(viewPath(this.block().name)));
   // What tells this viewer's controls from the next one's. A bare name would not: "preview" is inside "preview-02".
   protected readonly label = computed(() => `the ${this.block().name} block`);
+  protected readonly command = computed(() => installCommand(this.block().name));
   protected readonly heading = computed(() => this.block().description.replace(/\.$/, ''));
 
   // The files load when the code view first opens, and stay.
