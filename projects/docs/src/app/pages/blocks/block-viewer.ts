@@ -39,7 +39,7 @@ import { cn } from '@/lib/utils';
 import { CodeLines } from '../../docs/code/code-lines';
 import { languageIcon } from '../../docs/code/language-icon';
 import { CHROME_BUTTON } from '../../site/config';
-import { SiteIcon } from '../../site/icons';
+import { SiteIcon, v0Icon } from '../../site/icons';
 import { highlightedCode } from './block-code';
 import { BlockFrame, viewPath } from './block-frame';
 import { entryTarget, fileTree, loadBlockFiles } from './block-files';
@@ -121,17 +121,11 @@ const TREE_ROW = cn(
         </div>
       </div>
       <div t0Separator orientation="vertical" class="mx-2 h-4! self-center"></div>
-      <!--
-        Upstream's toolbar ends with a separator and an Open in v0 button, 119px with their gaps, and its command is
-        35px shorter for having no @t0/. This port has no such button, so the title keeps 88px to its right, which is
-        empty space either way, and wraps at the widths where upstream's does. At 1024 any room from 86 to 92px wraps
-        the same 14 titles of the four blocks pages as upstream.
-      -->
       <a
         uiButton
         [routerLink]="[]"
         [fragment]="block().name"
-        class="mr-22 flex-1 text-center text-sm font-medium underline-offset-2 hover:underline md:flex-auto md:text-left"
+        class="flex-1 text-center text-sm font-medium underline-offset-2 hover:underline md:flex-auto md:text-left"
         >{{ heading() }}</a
       >
       <div class="ml-auto flex items-center gap-2">
@@ -194,6 +188,14 @@ const TREE_ROW = cn(
           }
           <span>npx shadcn add &#64;t0/{{ block().name }}</span>
         </button>
+        <div t0Separator orientation="vertical" class="mx-1 h-4! self-center"></div>
+        <!--
+          Upstream's OpenInV0Button. v0 opens React registry items, and these blocks are Angular, so the button keeps
+          upstream's look and is a plain link to v0.dev, in a new tab.
+        -->
+        <a t0Button size="sm" [class]="v0Button" href="https://v0.dev" target="_blank" rel="noopener noreferrer" aria-label="Open in v0, in a new tab">
+          Open in <svg [siteIcon]="v0" class="size-5" />
+        </a>
       </div>
     </div>
 
@@ -372,6 +374,9 @@ export class BlockViewer {
   protected readonly toolButton = cn(CHROME_BUTTON, 'size-6 rounded-sm p-0');
   protected readonly commandButton = cn(CHROME_BUTTON, 'h-8 w-fit gap-1 border px-2 text-sm shadow-none');
   protected readonly copyButton = cn(CHROME_BUTTON, 'size-7');
+  // Upstream's new-york-v4 Button at size sm with h-[1.8rem] gap-1, which draws no border.
+  protected readonly v0Button = cn(CHROME_BUTTON, 'h-[1.8rem] gap-1 px-2.5 text-sm hover:bg-primary/90');
+  protected readonly v0 = v0Icon;
   protected readonly icon = languageIcon('ts')!;
 
   protected readonly view = signal<View>('preview');
