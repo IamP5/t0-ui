@@ -56,6 +56,7 @@ export type LightVar = ColorToken | 'radius';
 
 export const THEME_VARS = [
   'font-sans',
+  'font-serif',
   'font-heading',
   'font-mono',
   'shadow-2xs',
@@ -77,9 +78,28 @@ export const THEME_VARS = [
 /** Keys of `theme`, which lands in `@theme inline` as literal values. */
 export type ThemeVar = (typeof THEME_VARS)[number];
 
+/** The font utilities of Tailwind that a font of shadcn's FONT_DEFINITIONS is drawn with. */
+export type FontUtility = 'font-sans' | 'font-serif' | 'font-mono';
+
+/** The variables of `theme` that a preset may leave out: the font variables but `--font-heading`. */
+type OptionalThemeVar = FontUtility;
+
 /** shadcn's `cssVars` shape. Keys are variable names without the leading `--`. */
 export interface CompiledTheme {
-  readonly theme: Readonly<Record<ThemeVar, string>>;
+  /**
+   * The fonts are what shadcn writes for its `registry:base` item and the `registry:font` items it
+   * names (apps/v4/registry/config.ts `buildRegistryBase`, apps/v4/registry/fonts.ts): the body
+   * font in its own variable, `--font-sans`, `--font-serif` or `--font-mono`, and an inherited
+   * heading as `var()` of that variable. So a serif body leaves `--font-sans` unset, as upstream.
+   * `--font-mono` is Geist Mono unless the body font is a mono font, which is t0's own.
+   */
+  readonly theme: Readonly<Omit<Record<ThemeVar, string>, OptionalThemeVar> & Partial<Record<OptionalThemeVar, string>>>;
+  /**
+   * The utility the base layer applies to `html`: the body font's variable, as the CLI of shadcn
+   * writes `@apply font-<sans|serif|mono>` on `html` for a `registry:font` item of that variable
+   * (`massageTreeForFonts` of @shadcn/registry).
+   */
+  readonly body: FontUtility;
   readonly light: Readonly<Record<LightVar, string>>;
   readonly dark: Readonly<Record<ColorToken, string>>;
   /** Full variable names. Empty for the default level, which `motion.css` already sets. */
@@ -125,17 +145,25 @@ export function compileTheme(preset: ThemePreset, overrides: ThemeOverrides = {}
     dark: mode('dark'),
     motion: preset.motion === 'default' ? {} : motionLevelVars(preset.motion),
     menuColor: preset.menuColor,
+    body: bodyUtility(preset),
   };
 }
 
-function themeVars(preset: ThemePreset): Record<ThemeVar, string> {
+const bodyUtility = (preset: ThemePreset): FontUtility => FONT_DEFINITIONS[preset.font].variable.slice(2) as FontUtility;
+
+/**
+ * A heading font that is the body font is inherited, as `buildRegistryBase` normalizes it, and an
+ * inherited heading is `var()` of the body font's variable, `getInheritedHeadingFontValue` of
+ * apps/v4/registry/config.ts.
+ */
+function themeVars(preset: ThemePreset): CompiledTheme['theme'] {
   const body = FONT_DEFINITIONS[preset.font];
-  const mono = body.type === 'mono' ? body : FONT_DEFINITIONS[DEFAULT_MONO_FONT];
+  const own = bodyUtility(preset);
+  const inherited = preset.fontHeading === 'inherit' || preset.fontHeading === preset.font;
   return {
-    'font-sans': body.stack,
-    'font-heading':
-      preset.fontHeading === 'inherit' ? body.stack : FONT_DEFINITIONS[preset.fontHeading].stack,
-    'font-mono': mono.stack,
+    [own]: body.stack,
+    'font-heading': inherited ? `var(${body.variable})` : FONT_DEFINITIONS[preset.fontHeading].stack,
+    ...(own === 'font-mono' ? {} : { 'font-mono': FONT_DEFINITIONS[DEFAULT_MONO_FONT].stack }),
     ...shadowScale(preset.shadow === 'none' ? null : SHADOW_PARAMS[preset.shadow]),
     ...trackingScale(TRACKING_VALUES[preset.tracking]),
   };
@@ -289,6 +317,10 @@ export function themeToCss(compiled: CompiledTheme): string {
     '    background-color: var(--background);',
     '    color: var(--foreground);',
     '    letter-spacing: var(--tracking-normal);',
+    '  }',
+    '',
+    '  html {',
+    `    @apply ${compiled.body};`,
     '  }',
     '}',
     '',

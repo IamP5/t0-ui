@@ -154,7 +154,8 @@ export function styleSource(style: StyleName, root: string = ROOT, page = false)
   return [
     `@reference './shared.css';`,
     `@theme inline {`,
-    ...THEME_VARS.map((name) => `  --${name}: var(--${name});`),
+    // The builder never sets `--font-serif` on the preview (`themeStyle` of create/builder.ts).
+    ...THEME_VARS.filter((name) => name !== 'font-serif').map((name) => `  --${name}: var(--${name});`),
     `}`,
     `@import '${posix.relative(DOCS_SRC, styleCssPath(style))}' layer(base);`,
     ...(composed.length === 0 ? [] : [`@layer base {`, ...composed, `}`]),

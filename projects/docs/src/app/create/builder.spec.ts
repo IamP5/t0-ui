@@ -38,6 +38,21 @@ describe('theme builder state', () => {
     expect(themeStyle(compiled, 'light')['--background']).toBe(compiled.light.background);
   });
 
+  // Upstream's design-system-provider.tsx sets `--font-sans` to the body font whatever its type, and
+  // `--font-heading` to the heading font or the body font. The theme names a serif or mono body in
+  // its own variable, which the preview does not read.
+  it('draws the body font as --font-sans and an inherited heading as the body font, of every type', () => {
+    const fonts = (font: 'inter' | 'lora' | 'jetbrains-mono', fontHeading: 'inherit' | 'playfair-display' = 'inherit') => {
+      const style = themeStyle(compileState(setAxis(setAxis(DEFAULT_STATE, 'font', font), 'fontHeading', fontHeading)), 'light');
+      return [style['--font-sans'], style['--font-heading'], style['--font-mono'], style['--font-serif']];
+    };
+    const geistMono = "'Geist Mono Variable', monospace";
+    expect(fonts('inter')).toEqual(["'Inter Variable', sans-serif", "'Inter Variable', sans-serif", geistMono, undefined]);
+    expect(fonts('lora')).toEqual(["'Lora Variable', serif", "'Lora Variable', serif", geistMono, undefined]);
+    expect(fonts('jetbrains-mono')).toEqual(["'JetBrains Mono Variable', monospace", "'JetBrains Mono Variable', monospace", "'JetBrains Mono Variable', monospace", undefined]);
+    expect(fonts('lora', 'playfair-display')[1]).toBe("'Playfair Display Variable', serif");
+  });
+
   it('restores a preset and a custom primary from URL parameters', () => {
     const state: BuilderState = {
       preset: presetWith({ accent: 'teal', font: 'lora', shadow: 'hard' }),
