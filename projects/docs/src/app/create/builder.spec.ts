@@ -1,4 +1,4 @@
-import { contrastIssues, encodePreset } from '@t0/theme';
+import { DEFAULT_PRESET, STYLE_PRESETS, contrastIssues, encodePreset } from '@t0/theme';
 import {
   DEFAULT_STATE,
   compileState,
@@ -7,6 +7,7 @@ import {
   pickerRows,
   presetCommand,
   previewContext,
+  resetState,
   setAxis,
   shadcnAddCommand,
   shuffle,
@@ -18,8 +19,8 @@ import {
 
 describe('theme builder state', () => {
   it('changes the applied variables and the code when an axis changes', () => {
-    const next = setAxis(DEFAULT_STATE, 'radius', 'large');
-    expect(themeStyle(compileState(next), 'light')['--radius']).toBe('0.875rem');
+    const next = setAxis(DEFAULT_STATE, 'radius', 'small');
+    expect(themeStyle(compileState(next), 'light')['--radius']).toBe('0.45rem');
     expect(themeStyle(compileState(DEFAULT_STATE), 'light')['--radius']).toBe('0.625rem');
     expect(toUrl(next).preset).not.toBe(toUrl(DEFAULT_STATE).preset);
   });
@@ -78,7 +79,10 @@ describe('theme builder state', () => {
     expect(add(setAxis(DEFAULT_STATE, 'motion', 'subtle'))).toContain(
       '/r/theme-motion-subtle.json',
     );
-    expect(add(setAxis(DEFAULT_STATE, 'radius', 'large'))).toBeNull();
+    expect(add(setAxis(DEFAULT_STATE, 'radius', 'small'))).toBeNull();
+    // A theme item holds tokens, and a style changes none.
+    expect(add(setAxis(DEFAULT_STATE, 'style', 'nova'))).toContain('/r/theme.json');
+    expect(add(setAxis(DEFAULT_STATE, 'style', 'lyra'))).toBeNull();
     expect(add(setAxis(setAxis(DEFAULT_STATE, 'accent', 'blue'), 'motion', 'subtle'))).toBeNull();
     expect(add(setPrimary('oklch(0.6 0.2 30)'))).toBeNull();
   });
@@ -88,21 +92,21 @@ describe('theme builder state', () => {
     const url = new URL(open(setAxis(DEFAULT_STATE, 'accent', 'blue'))!);
     expect(url.origin + url.pathname).toBe('https://v0.dev/chat/api/open');
     expect(url.searchParams.get('url')).toBe('https://t0.dev/r/theme-blue.json');
-    expect(open(setAxis(DEFAULT_STATE, 'radius', 'large'))).toBeNull();
+    expect(open(setAxis(DEFAULT_STATE, 'radius', 'small'))).toBeNull();
     expect(open(setPrimary('oklch(0.6 0.2 30)'))).toBeNull();
   });
 
   it('tells a previewed block the fonts and the corners of the preset', () => {
     expect(previewContext(DEFAULT_STATE)).toEqual({
-      styleTitle: 'Nova',
-      font: 'Geist',
+      styleTitle: 'Rhea',
+      font: 'Inter',
       fontHeading: null,
       rounded: true,
     });
-    const preset = presetWith({ font: 'inter', fontHeading: 'lora', radius: 'none' });
+    const preset = presetWith({ style: 'nova', font: 'geist', fontHeading: 'lora', radius: 'none' });
     expect(previewContext({ preset, primary: null })).toEqual({
       styleTitle: 'Nova',
-      font: 'Inter',
+      font: 'Geist',
       fontHeading: 'Lora',
       rounded: false,
     });
@@ -111,18 +115,55 @@ describe('theme builder state', () => {
   it("lists upstream's rows first and in upstream's order, each with the axis it stands for", () => {
     const rows = pickerRows(DEFAULT_STATE);
     expect(rows.map((row) => row.label)).toEqual(['Style', 'Base Color', 'Theme', 'Chart Color', 'Heading', 'Font', 'Icon Library', 'Radius', 'Menu', 'Menu Accent', 'Shadow', 'Tracking', 'Motion']);
-    expect(rows.filter((row) => row.axis).map((row) => row.key)).toEqual(['baseColor', 'accent', 'fontHeading', 'font', 'radius', 'shadow', 'tracking', 'motion']);
+    expect(rows.filter((row) => row.axis).map((row) => row.key)).toEqual(['style', 'baseColor', 'accent', 'fontHeading', 'font', 'radius', 'shadow', 'tracking', 'motion']);
     // A row with no axis offers its one value.
     for (const row of rows.filter((row) => !row.axis)) expect(row.groups.flatMap((group) => group.options)).toHaveLength(1);
   });
 
   it('names the value of a row as its menu does', () => {
-    const rows = pickerRows(setAxis(setAxis(DEFAULT_STATE, 'radius', 'large'), 'accent', 'blue'));
+    const rows = pickerRows(setAxis(setAxis(DEFAULT_STATE, 'radius', 'small'), 'accent', 'blue'));
     const shown = (label: string) => rows.find((row) => row.label === label)?.valueLabel;
-    expect(shown('Radius')).toBe('Large');
+    expect(shown('Style')).toBe('Rhea');
+    expect(shown('Radius')).toBe('Small');
     expect(shown('Theme')).toBe('Blue');
     // The heading inherits the body font until it is given one.
     expect(shown('Heading')).toBe(shown('Font'));
+  });
+
+  it("offers the eight styles in upstream's order, and a style changes only the style and the radius upstream takes from it", () => {
+    const row = (state: BuilderState, label: string) => pickerRows(state).find((found) => found.label === label)!;
+    const options = (state: BuilderState, label: string) => row(state, label).groups.flatMap((group) => group.options);
+    expect(options(DEFAULT_STATE, 'Style').map((option) => option.value)).toEqual(['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea']);
+
+    const chosen: BuilderState = { preset: presetWith({ accent: 'teal', font: 'lora', radius: 'small', shadow: 'hard' }), primary: 'oklch(0.6 0.2 30)' };
+    expect(setAxis(chosen, 'style', 'vega')).toEqual({ ...chosen, preset: { ...chosen.preset, style: 'vega' } });
+    // design-system-provider.tsx: lyra and sera have square corners only.
+    for (const style of ['lyra', 'sera'] as const) {
+      const square = setAxis(chosen, 'style', style);
+      expect(square).toEqual({ ...chosen, preset: { ...chosen.preset, style, radius: 'none' } });
+      expect(setAxis(square, 'radius', 'large').preset.radius).toBe('none');
+      expect(row(square, 'Radius').disabled).toBe(true);
+    }
+    // The radius a square style took is not given back, as upstream does not.
+    expect(setAxis(setAxis(chosen, 'style', 'lyra'), 'style', 'vega').preset.radius).toBe('none');
+
+    // radius-picker.tsx: rhea has no large radius.
+    expect(row(DEFAULT_STATE, 'Radius').disabled).toBe(false);
+    expect(options(DEFAULT_STATE, 'Radius').filter((option) => option.disabled).map((option) => option.value)).toEqual(['large']);
+    expect(setAxis(DEFAULT_STATE, 'radius', 'large').preset.radius).toBe('default');
+    const large = setAxis(setAxis(DEFAULT_STATE, 'style', 'nova'), 'radius', 'large');
+    expect(large.preset.radius).toBe('large');
+    expect(options(large, 'Radius').some((option) => option.disabled)).toBe(false);
+    expect(setAxis(large, 'style', 'rhea').preset.radius).toBe('default');
+  });
+
+  it("resets to the preset of the chosen style, which for rhea is the default preset", () => {
+    const changed = setAxis(setAxis({ ...DEFAULT_STATE, primary: 'oklch(0.6 0.2 30)' }, 'font', 'lora'), 'shadow', 'hard');
+    expect(resetState(changed)).toEqual(DEFAULT_STATE);
+    expect(DEFAULT_STATE.preset).toEqual(DEFAULT_PRESET);
+    // use-reset.tsx keeps the style and takes the rest from that style's preset.
+    expect(resetState(setAxis(changed, 'style', 'sera'))).toEqual({ preset: STYLE_PRESETS.sera, primary: null });
+    expect(resetState(setAxis(changed, 'style', 'nova')).preset).toMatchObject({ style: 'nova', font: 'geist' });
   });
 
   it('shuffles every axis of the preset and drops the custom primary', () => {
@@ -134,7 +175,7 @@ describe('theme builder state', () => {
   });
 
   it('writes the preset as a flag and reads it back with or without the flag', () => {
-    const state = setAxis(DEFAULT_STATE, 'radius', 'large');
+    const state = setAxis(DEFAULT_STATE, 'radius', 'small');
     const code = toUrl(state).preset;
     expect(presetCommand(state)).toBe(`--preset ${code}`);
     expect(parsePresetInput(presetCommand(state), DEFAULT_STATE)).toEqual(state);

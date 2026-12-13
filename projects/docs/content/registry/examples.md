@@ -307,14 +307,14 @@ The `target` controls where the file is written, even when it differs from the f
 
 ### Custom font
 
-A `registry:font` item installs a Google Font through its `font` field. t0 has no font items. Its themes name the Geist fonts in `cssVars.theme`, and the app loads the fonts itself.
+A `registry:font` item installs a Google Font through its `font` field. t0 has no font items. Its themes name their fonts in `cssVars.theme`, Inter and Geist Mono in the default theme, and the app loads the fonts itself.
 
 ```json title="theme.json" showLineNumbers
 {
   "cssVars": {
     "theme": {
-      "font-sans": "'Geist Variable', ui-sans-serif, system-ui, sans-serif",
-      "font-heading": "'Geist Variable', ui-sans-serif, system-ui, sans-serif",
+      "font-sans": "'Inter Variable', ui-sans-serif, system-ui, sans-serif",
+      "font-heading": "'Inter Variable', ui-sans-serif, system-ui, sans-serif",
       "font-mono": "'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace"
     }
   }

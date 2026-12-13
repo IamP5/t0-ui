@@ -1,7 +1,9 @@
 // Describes shadcn's rhea style to scripts/style-layer.ts, which writes the stylesheet that draws
 // a registry component as rhea inside an element with the class `style-rhea`. ui.shadcn.com draws
-// its landing cards, the preview of its create page and the demos of eight component pages in
-// rhea. See style-layer.ts for the three files, the rule kinds and when to run this again.
+// its landing cards and the demos of eight component pages in rhea. The preview of the create page
+// does not use this: it draws the authored components under the style files themselves, see
+// scripts/create-preview.ts. See style-layer.ts for the three files, the rule kinds and when to
+// run this again.
 //
 //   pnpm exec tsx scripts/gen-style-rhea.ts --clone <path to apps/v4> [--report]   derive and compile
 //   pnpm exec tsx scripts/gen-style-rhea.ts                                        compile only
@@ -83,12 +85,9 @@ export const COMPONENTS = [
 /** The component pages upstream draws in `base-rhea`: every preview of each. */
 export const PAGES = ['attachment', 'bubble', 'code-block', 'drawer', 'marker', 'message', 'message-scroller', 'trace'];
 
-/** The landing cards, the two preview blocks the create page draws, its own sample, and the examples of PAGES. */
+/** The landing cards and the examples of PAGES. */
 export const CONSUMERS: readonly layer.Consumer[] = [
-  { folder: 'projects/registry/src/blocks/preview' },
-  { folder: 'projects/registry/src/blocks/preview-02' },
   { folder: 'projects/docs/src/app/pages/landing' },
-  { folder: 'projects/docs/src/app/create' },
   { folder: 'projects/docs/src/app/examples', only: new RegExp(`^(${PAGES.join('|')})(-demo\\.ts$|/)`) },
 ];
 

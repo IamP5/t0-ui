@@ -77,6 +77,13 @@ const fromDisk: Read = (path) => {
  */
 const GENERATED_DOCS = 'projects/docs/src/app/docs/generated/';
 
+/**
+ * scripts/create-preview.ts copies the authored components, blocks and examples here for the preview of the create
+ * page, with their `cn-*` names, which the stylesheet of the chosen style draws and neither stylesheet of the app
+ * holds. Each file is read where it is written, under projects/registry/src.
+ */
+const GENERATED_PREVIEW = 'projects/docs/src/app/create/generated/';
+
 /** Every `previewClass` is written here and nowhere else the check reads, so a theme class is styled only in this file. */
 const PREVIEW_CLASSES = `${GENERATED_DOCS}tailwind/markup.html`;
 
@@ -89,7 +96,8 @@ const isSource = (path: string) =>
     !path.endsWith('.spec.ts') &&
     !path.endsWith('.test.ts') &&
     !path.endsWith('.d.ts') &&
-    !path.startsWith(GENERATED_DOCS)) ||
+    !path.startsWith(GENERATED_DOCS) &&
+    !path.startsWith(GENERATED_PREVIEW)) ||
   path.endsWith('.html');
 
 function walk(dir: string): string[] {
@@ -193,6 +201,8 @@ export function run(files: readonly string[], sheets: Sheets, allowFiles: readon
 
   for (const found of read1) {
     for (const token of found.tokens) {
+      // A const that a docs file imports from the copy is the const of projects/registry/src, which is read there.
+      if (token.file.startsWith(GENERATED_PREVIEW)) continue;
       tokens.push(token);
       // It must compile where it is written and where it is used: a docs file that imports a
       // registry const draws it with the docs stylesheet.

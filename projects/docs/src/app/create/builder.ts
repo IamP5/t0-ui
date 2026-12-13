@@ -9,6 +9,8 @@ import {
   PRESET_AXES,
   RADII,
   SHADOWS,
+  STYLE_ORDER,
+  STYLE_PRESETS,
   TRACKINGS,
   compileTheme,
   contrastRatio,
@@ -16,8 +18,11 @@ import {
   encodePreset,
   ensureContrast,
   parseOklch,
+  radiusAllowed,
+  settlePreset,
   type CompiledTheme,
   type PresetCodeError,
+  type Style,
   type ThemeMode,
   type ThemeOverrides,
   type ThemePreset,
@@ -40,11 +45,15 @@ export function setAxis(state: BuilderState, key: AxisKey, value: string): Build
   const axis = PRESET_AXES.find((a) => a.key === key);
   if (!axis || !(axis.values as readonly string[]).includes(value)) return state;
   return {
-    preset: { ...state.preset, [key]: value } as ThemePreset,
+    // A style changes the style alone, but for the radius it cannot draw.
+    preset: settlePreset({ ...state.preset, [key]: value } as ThemePreset),
     // Picking a named accent replaces a custom color.
     primary: key === 'accent' ? null : state.primary,
   };
 }
+
+/** Upstream's hooks/use-reset.tsx: the preset of the style that is chosen, which stays chosen. */
+export const resetState = (state: BuilderState): BuilderState => ({ preset: STYLE_PRESETS[state.preset.style], primary: null });
 
 const LIGHT_TEXT = 'oklch(0.985 0 0)';
 const DARK_TEXT = 'oklch(0.145 0 0)';
@@ -110,7 +119,7 @@ export function parseUrl(params: UrlParams): ParsedUrl {
   if (params.preset != null) {
     const decoded = decodePreset(params.preset);
     if (!decoded.ok) return decoded;
-    preset = decoded.preset;
+    preset = settlePreset(decoded.preset);
   }
   const primary = params.primary ? parsePrimary(params.primary) : null;
   return { ok: true, state: { preset, primary } };
@@ -142,7 +151,7 @@ export function describeCodeError(code: string, error: PresetCodeError): string 
 export function shuffle(random: () => number = Math.random): BuilderState {
   const pick = (values: readonly string[]) => values[Math.floor(random() * values.length)];
   return {
-    preset: Object.fromEntries(PRESET_AXES.map((axis) => [axis.key, pick(axis.values)])) as ThemePreset,
+    preset: settlePreset(Object.fromEntries(PRESET_AXES.map((axis) => [axis.key, pick(axis.values)])) as ThemePreset),
     primary: null,
   };
 }
@@ -155,7 +164,7 @@ export function parsePresetInput(input: string, state: BuilderState): BuilderSta
   const code = input.trim().replace(/^--preset\s+/, '');
   if (!code) return null;
   const decoded = decodePreset(code);
-  return decoded.ok ? { preset: decoded.preset, primary: state.primary } : null;
+  return decoded.ok ? { preset: settlePreset(decoded.preset), primary: state.primary } : null;
 }
 
 // Presentation. Every row of the customizer is one picker: upstream's rows in upstream's order,
@@ -173,6 +182,8 @@ const valueLabel = (value: string): string =>
 export interface PickerOption {
   readonly value: string;
   readonly label: string;
+  /** True for a value the chosen style cannot draw. */
+  readonly disabled?: boolean;
 }
 
 /** A group of a picker's list. Groups are drawn with a separator between them. */
@@ -187,11 +198,11 @@ export type PickerGlyph =
   | { readonly kind: 'font'; readonly family: string }
   | { readonly kind: 'icon'; readonly name: PickerIcon };
 
-export type PickerIcon = 'style' | 'icons' | 'radius' | 'menu' | 'menu-accent' | 'shadow' | 'tracking' | 'motion';
+export type PickerIcon = `style-${Style}` | 'icons' | 'radius' | 'menu' | 'menu-accent' | 'shadow' | 'tracking' | 'motion';
 
 export interface PickerRow {
   /** The axis the row sets, or a name of upstream's for a row with one value. */
-  readonly key: AxisKey | 'style' | 'chartColor' | 'iconLibrary' | 'menuColor' | 'menuAccent';
+  readonly key: AxisKey | 'chartColor' | 'iconLibrary' | 'menuColor' | 'menuAccent';
   /** False for a row that only shows upstream's value: t0 has no such option. */
   readonly axis: boolean;
   readonly label: string;
@@ -199,6 +210,8 @@ export interface PickerRow {
   readonly valueLabel: string;
   readonly groups: readonly PickerGroup[];
   readonly glyph: PickerGlyph;
+  /** True for a row the chosen style leaves one value: its list does not open. */
+  readonly disabled?: boolean;
   /** A separator is drawn before the row, as upstream groups its pickers. */
   readonly separated: boolean;
 }
@@ -243,8 +256,10 @@ export function pickerRows({ preset }: BuilderState): PickerRow[] {
     return { key, axis: true, label, value, valueLabel: option?.label ?? valueLabel(value), groups, glyph, separated };
   };
   const icon = (name: PickerIcon): PickerGlyph => ({ kind: 'icon', name });
+  // radius-picker.tsx: a style with square corners only has the picker disabled, and rhea has no large radius.
+  const radius = (value: ThemePreset['radius']): PickerOption => ({ value, label: valueLabel(value), disabled: !radiusAllowed(preset.style, value) });
   return [
-    fixed('style', 'Style', 'Rhea', icon('style')),
+    axis('style', 'Style', [{ options: plain(STYLE_ORDER) }], icon(`style-${preset.style}`)),
     axis('baseColor', 'Base Color', [{ options: plain(BASE_COLORS) }], { kind: 'swatch', color: baseSwatch }, true),
     // Upstream's first theme is the base color itself, which is t0's accent `base`.
     axis(
@@ -258,7 +273,10 @@ export function pickerRows({ preset }: BuilderState): PickerRow[] {
     axis('fontHeading', 'Heading', [{ options: [{ value: 'inherit', label: bodyFont.title }] }, ...fontGroups()], { kind: 'font', family: headingFont.stack }, true),
     axis('font', 'Font', fontGroups(), { kind: 'font', family: bodyFont.stack }),
     fixed('iconLibrary', 'Icon Library', 'Lucide', icon('icons'), true),
-    axis('radius', 'Radius', [{ options: plain(['default']) }, { options: plain(RADII.filter((radius) => radius !== 'default')) }], icon('radius')),
+    {
+      ...axis('radius', 'Radius', [{ options: [radius('default')] }, { options: RADII.filter((value) => value !== 'default').map(radius) }], icon('radius')),
+      disabled: RADII.every((value) => value === preset.radius || !radiusAllowed(preset.style, value)),
+    },
     fixed('menuColor', 'Menu', 'Default / Solid', icon('menu'), true),
     fixed('menuAccent', 'Menu Accent', 'Subtle', icon('menu-accent')),
     axis('shadow', 'Shadow', [{ options: plain(SHADOWS) }], icon('shadow'), true),
@@ -274,11 +292,15 @@ const THEME_ITEM_PREFIX: Partial<Record<keyof ThemePreset, string>> = {
   motion: 'theme-motion-',
 };
 
-/** The registry's theme item for a state it publishes, else null. */
+/**
+ * The registry's theme item for a state it publishes, else null. A theme item holds tokens, which
+ * no style changes, so the style is not asked: the item of a state is the item of the same state
+ * in another style.
+ */
 export function themeItemName(state: BuilderState): string | null {
   if (state.primary) return null;
   const changed = (Object.keys(DEFAULT_PRESET) as (keyof ThemePreset)[]).filter(
-    (key) => state.preset[key] !== DEFAULT_PRESET[key],
+    (key) => key !== 'style' && state.preset[key] !== DEFAULT_PRESET[key],
   );
   if (changed.length > 1) return null;
   const [key] = changed;
@@ -304,10 +326,10 @@ export function v0Url(state: BuilderState, origin: string): string | null {
   return url && `https://v0.dev/chat/api/open?${new URLSearchParams({ url, title: 't0-ui theme' })}`;
 }
 
-/** What a previewed block reads from the builder. The registry draws one style, Nova. */
+/** What a previewed block reads from the builder. */
 export function previewContext({ preset }: BuilderState): PreviewContext {
   return {
-    styleTitle: 'Nova',
+    styleTitle: valueLabel(preset.style),
     font: FONT_DEFINITIONS[preset.font].title,
     fontHeading: preset.fontHeading === 'inherit' ? null : FONT_DEFINITIONS[preset.fontHeading].title,
     rounded: preset.radius !== 'none',

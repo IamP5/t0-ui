@@ -272,7 +272,7 @@ Use to define CSS variables for your registry item. Every t0 theme sets them. Th
 {
   "cssVars": {
     "theme": {
-      "font-sans": "'Geist Variable', ui-sans-serif, system-ui, sans-serif",
+      "font-sans": "'Inter Variable', ui-sans-serif, system-ui, sans-serif",
       "radius-sm": "calc(var(--radius) * 0.6)"
     },
     "light": {

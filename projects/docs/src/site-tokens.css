@@ -12,6 +12,9 @@
 @theme inline {
   --breakpoint-3xl: 1600px;
   --breakpoint-4xl: 2000px;
+  /* The site's own font is Geist, which app/layout.tsx gives ui.shadcn.com. The registry theme names the font of the default preset, Inter, which only the create page draws. */
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --color-destructive-foreground: var(--destructive-foreground);
   --color-surface: var(--surface);
   --color-surface-foreground: var(--surface-foreground);

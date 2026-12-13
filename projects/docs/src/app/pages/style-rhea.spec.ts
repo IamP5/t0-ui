@@ -3,19 +3,29 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { scaled } from '../../../../registry/testing/timeouts';
 import { styleLayer } from './style-layer';
-import { STYLE_RHEA, StyleRhea, readStyleRhea } from './style-rhea';
+import { STYLE_RHEA, readStyleRhea } from './style-rhea';
 
 const LOAD_TIMEOUT_MS = scaled(10_000);
 const sheets = () => document.querySelectorAll('style[data-style="style-rhea"]');
 
 @Component({
-  imports: [StyleRhea],
+  selector: '[specRheaFrame]',
+  host: { '[class]': 'scope', '[style.visibility]': 'loading() ? "hidden" : null' },
+  template: `<ng-content />`,
+})
+class RheaFrame {
+  protected readonly scope = STYLE_RHEA;
+  protected readonly loading = styleLayer(STYLE_RHEA, readStyleRhea);
+}
+
+@Component({
+  imports: [RheaFrame],
   template: `
     @if (first()) {
-      <div docsStyleRhea data-testid="first"></div>
+      <div specRheaFrame data-testid="first"></div>
     }
     @if (second()) {
-      <div docsStyleRhea data-testid="second"></div>
+      <div specRheaFrame data-testid="second"></div>
     }
   `,
 })

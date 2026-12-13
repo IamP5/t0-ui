@@ -1,8 +1,10 @@
 import { PRESET_AXES, type ThemePreset } from './preset';
 
 // Layout: a version letter, then one base62 digit per axis in PRESET_AXES order, holding
-// the value's index. Trailing defaults are dropped, so the default preset is `a`. Codes
-// stay valid when values or axes are appended: a missing digit decodes to index 0.
+// the value's index. Trailing zeros are dropped. Codes stay valid when values or axes are
+// appended: a missing digit decodes to index 0, which is the value the axis had before it could
+// be chosen. So `a` is CODE_ZERO_PRESET, the default until 2026-12: Geist, in the rhea style the
+// create page drew then. Today's DEFAULT_PRESET has Inter and is `a0001`.
 
 export const PRESET_CODE_VERSION = 'a';
 
