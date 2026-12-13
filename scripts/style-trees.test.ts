@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 import { scaled } from '../projects/registry/testing/timeouts';
 import { DOCS_STYLE, SOURCE_UI_DIR, STYLES, createStyleMap, treeUiDir, type StyleName } from './styles';
-import { inline, transformStyle } from './style-transform';
+import { KEPT, inline, transformStyle } from './style-transform';
 import { moved, syncTrees, writeTree } from './style-trees';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -83,8 +83,10 @@ describe('the trees of the eight styles', () => {
     expect(Object.fromEntries(results.map((result) => [result.style, Object.keys(result.noRule).sort()]))).toEqual(NO_RULE);
   });
 
-  it('holds every component in every tree, with no cn-* name left in a string', () => {
+  it('holds every component in every tree, with no cn-* name left in a string but the hooks of the menu color', () => {
     const left: string[] = [];
+    const names = (text: string) => (text.match(/(?<![\w-])cn-[a-z0-9]+(?:-[a-z0-9]+)*/g) ?? []).filter((name) => !KEPT.has(name));
+    const hooks = new Map<string, Set<string>>();
     for (const style of STYLES) {
       for (const name of components) {
         const path = join(ROOT, treeUiDir(style), name, `${name}.ts`);
@@ -93,14 +95,19 @@ describe('the trees of the eight styles', () => {
           const text = readFileSync(path, 'utf8');
           const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
           const visit = (node: ts.Node): void => {
-            if ((ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node)) && /(?<![\w-])cn-[a-z0-9]/.test(node.text)) left.push(`${style}: ${name}.ts keeps ${node.text.slice(0, 60)}`);
+            if ((ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node)) && names(node.text).length > 0) left.push(`${style}: ${name}.ts keeps ${node.text.slice(0, 60)}`);
             node.forEachChild(visit);
           };
           visit(source);
+          for (const hook of KEPT) if (text.includes(hook)) hooks.set(hook, new Set([...(hooks.get(hook) ?? []), `${style}/${name}`]));
         }
       }
     }
     expect(left).toEqual([]);
+    // The hooks are in the five components shadcn writes them in, in every style, and both in each.
+    const marked = STYLES.flatMap((style) => ['combobox', 'context-menu', 'dropdown-menu', 'menubar', 'select'].map((name) => `${style}/${name}`)).sort();
+    expect([...KEPT].sort()).toEqual(['cn-menu-target', 'cn-menu-translucent']);
+    for (const hook of KEPT) expect([...(hooks.get(hook) ?? [])].sort(), hook).toEqual(marked);
   });
 
   it('holds the specs and the meta.json files in the tree the tests and the registry read, and in no other', () => {

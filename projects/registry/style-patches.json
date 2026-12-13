@@ -229,6 +229,13 @@
       "why": "House convention: ui-sdk marks a disabled Field with a bare `data-disabled`, and the Field's group is named `group/field`, so shadcn's selector would never match."
     },
     {
+      "kind": "tokens",
+      "name": "cn-menu-translucent",
+      "remove": ["animate-none!"],
+      "add": ["transition-none!"],
+      "why": "House motion convention. shadcn stops the enter and exit animation of a translucent menu, which is a keyframe animation of tw-animate-css there. Here a menu enters and leaves with the transition of `motion-presence`, which `animate-none!` does not stop, so the menu would fade and zoom over its own backdrop blur. `transition-none!` stops it, and ui-sdk closes a popup with no running transition at once."
+    },
+    {
       "kind": "look",
       "name": "cn-menubar-item",
       "styles": ["vega", "nova", "maia", "lyra", "mira", "luma", "sera", "rhea"],

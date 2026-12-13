@@ -25,19 +25,19 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const EXPLAINED: Readonly<Record<string, string>> = {
   'combobox ComboboxInput: gained bg-transparent':
     'The input writes `cn-input` and `cn-input-group-input` in two arguments of one cn() call, as shadcn writes them on one element, and both rules have `bg-transparent`. The part wrote it once before. cn() keeps one of two equal tokens.',
-  'dropdown-menu MenuSubContent: gained motion-presence motion-fade motion-zoom motion-slide ring-foreground/10 bg-popover text-popover-foreground rounded-lg p-1 ring-1':
+  'dropdown-menu MenuSubContent: gained motion-presence motion-fade motion-zoom motion-slide ring-foreground/10 bg-popover text-popover-foreground rounded-lg p-1 ring-1 cn-menu-target cn-menu-translucent':
     'The sub content writes `cn-dropdown-menu-content`, in the const it shares with the content, and `cn-dropdown-menu-sub-content` in one cn() call, as shadcn renders its sub content through its content. The two rules share these ten tokens, which the part wrote once before. cn() keeps one of two equal tokens.',
   'field FieldLabel: gained gap-2 leading-none group-data-disabled/field:opacity-50 flex':
     'shadcn renders FieldLabel through its Label, so the `<label>` carries `cn-label` and `cn-field-label`. The part writes both in one cn() call, Label first, as shadcn merges them. It wrote `text-sm`, `font-medium` and `peer-disabled:opacity-50` of the nova rule of `cn-label` itself before, which no other style has in that rule. The two rules share `gap-2` and `group-data-disabled/field:opacity-50`, both strings write `flex` as label.tsx and field.tsx do, and the `leading-snug` of `cn-field-label` comes later than `leading-none` and wins.',
   ...Object.fromEntries(
     [
-      'menubar MenubarContent: gained motion-presence motion-fade motion-zoom motion-slide ring-foreground/10 bg-popover text-popover-foreground min-w-32 rounded-lg p-1 shadow-md ring-1',
+      'menubar MenubarContent: gained motion-presence motion-fade motion-zoom motion-slide ring-foreground/10 bg-popover text-popover-foreground min-w-32 rounded-lg p-1 shadow-md ring-1 cn-menu-target cn-menu-translucent',
       "menubar MenubarItem: gained focus:bg-accent focus:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)] data-[variant=destructive]:*:[svg]:text-destructive not-data-[variant=destructive]:focus:**:text-accent-foreground gap-1.5 rounded-md px-1.5 py-1 text-sm data-inset:ps-7 [&_svg:not([class*='size-'])]:size-4 data-disabled:opacity-50",
       'menubar MenubarLabel: gained px-1.5 py-1 text-xs font-medium data-inset:ps-7',
       'menubar MenubarSeparator: gained bg-border -mx-1 my-1 h-px',
       'menubar MenubarShortcut: gained text-muted-foreground ms-auto text-xs tracking-widest',
       "menubar MenubarSubTrigger: gained focus:bg-accent focus:text-accent-foreground gap-1.5 rounded-md px-1.5 py-1 text-sm data-inset:ps-7 [&_svg:not([class*='size-'])]:size-4 data-open:bg-accent data-open:text-accent-foreground",
-      'menubar MenubarSubContent: gained motion-presence x2 motion-fade x2 motion-zoom x2 motion-slide x2 ring-foreground/10 x2 bg-popover x2 text-popover-foreground x2 min-w-32 rounded-lg x2 p-1 x2 shadow-md ring-1 x2 min-w-[96px] shadow-lg',
+      'menubar MenubarSubContent: gained motion-presence x2 motion-fade x2 motion-zoom x2 motion-slide x2 ring-foreground/10 x2 bg-popover x2 text-popover-foreground x2 min-w-32 rounded-lg x2 p-1 x2 shadow-md ring-1 x2 cn-menu-target cn-menu-translucent min-w-[96px] shadow-lg',
     ].map((line) => [
       line,
       'shadcn renders the menubar part through its dropdown-menu part, so the element carries the `cn-*` name of both, the dropdown-menu one first. The part writes both names in one cn() call, as shadcn merges them. In nova the two rules share these tokens, or the menubar rule has another value for the same property, which comes later and wins. The part wrote the tokens that are left once before. cn() keeps one of two equal tokens and the later of two that set one property.',
@@ -49,7 +49,16 @@ const EXPLAINED: Readonly<Record<string, string>> = {
  * Tokens an explained part has beside the ones it had, after `cn()`. Each is one that neither
  * tailwind-merge nor the reason above drops, with why it draws nothing new.
  */
+const MENU_HOOKS = {
+  'cn-menu-target':
+    "A hook of the menu color, which shadcn writes on the popup of every menu and the tree keeps as a class: scripts/style-transform.ts. No rule names it unless the theme has an inverted menu, so the part draws as it did.",
+  'cn-menu-translucent': 'The other hook of the menu color. No rule names it unless the theme has a translucent menu, so the part draws as it did.',
+};
+
 const BESIDE: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  'dropdown-menu MenuSubContent': MENU_HOOKS,
+  'menubar MenubarContent': MENU_HOOKS,
+  'menubar MenubarSubContent': MENU_HOOKS,
   'menubar MenubarItem': {
     'data-[variant=destructive]:*:[svg]:text-destructive':
       'The rule of `cn-dropdown-menu-item` colors the icon of a destructive item, and the rule of `cn-menubar-item` does the same with `!`. tailwind-merge keeps both, and the important one wins in the browser, as it did alone.',

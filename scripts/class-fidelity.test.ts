@@ -110,9 +110,9 @@ describe('the house table', () => {
     ]);
   });
 
-  it("drops the hooks of shadcn's theme builder, with or without a rule, and expands every other cn-* name", () => {
+  it('keeps the hooks of the menu color as names, with or without a rule, and expands every other cn-* name', () => {
     const rules = { 'cn-menu-translucent': ['bg-popover/70'], 'cn-card': ['border'] };
-    expect(housed(['cn-menu-target', 'cn-menu-translucent', 'cn-card', 'cn-no-rule', 'cn-font-heading'], rules)).toEqual(['border', 'font-heading']);
+    expect(housed(['cn-menu-target', 'cn-menu-translucent', 'cn-card', 'cn-no-rule', 'cn-font-heading'], rules)).toEqual(['cn-menu-target', 'cn-menu-translucent', 'border', 'font-heading']);
   });
 
   it('gives every row a reason', () => {
@@ -138,7 +138,9 @@ describe('the comparison', () => {
   });
 
   it('writes the names the house table rewrites as what it rewrites them to', () => {
-    expect(compare(input('cn-card cn-font-heading cn-rtl-flip cn-menu-target', 'cn-card font-heading rtl:rotate-180')).findings).toEqual([]);
+    expect(compare(input('cn-card cn-font-heading cn-rtl-flip cn-menu-target', 'cn-card font-heading rtl:rotate-180 cn-menu-target')).findings).toEqual([]);
+    // A hook of the menu color is a class the part must write: no style writes it out, and the theme's stylesheet names it.
+    expect(compare(input('cn-card cn-menu-target cn-menu-translucent', 'cn-card')).findings).toHaveLength(1);
     expect(compare(input('cn-card cn-font-heading', 'cn-card cn-font-heading')).findings).toEqual(['Card: shadcn writes, t0 does not: font-heading', 'Card: t0 writes, shadcn does not: cn-font-heading']);
   });
 
@@ -180,9 +182,10 @@ describe('the comparison', () => {
     expect(result.findings).toEqual([]);
   });
 
-  it('does not name a shadcn part whose classes draw nothing: a cn-* name with no rule, a hook of the theme builder', () => {
-    const result = compare({ ...input('cn-no-rule cn-menu-target', ''), standIn: () => undefined, units: [] });
+  it('does not name a shadcn part whose classes draw nothing, a cn-* name with no rule, and names one that writes a hook of the menu color', () => {
+    const result = compare({ ...input('cn-no-rule', ''), standIn: () => undefined, units: [] });
     expect(result.uncompared).toEqual([]);
+    expect(compare({ ...input('cn-no-rule cn-menu-target', ''), standIn: () => undefined, units: [] }).uncompared).toEqual(['Card']);
   });
 });
 

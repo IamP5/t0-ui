@@ -123,7 +123,12 @@ export function reviewOrder(read: Read = disk): OrderRow[] {
     for (const [segment, tokens] of Object.entries(unit.segments)) for (const token of tokens) cva.set(key(token), { cva: unit.name, segment });
   }
   const written = (tokens: readonly Token[]): Written[] => tokens.map((token) => ({ token: token.token, ...cva.get(key(token)) }));
-  const dropped = (name: string) => housed([name], context.classes.rules).length === 0 && (context.classes.rules[name]?.length ?? 0) > 0;
+  // A name with a rule that shadcn's build does not write out: one the house table drops, or one it keeps as the name,
+  // as the hooks of the menu color are. shadcn's CLI takes those off a part of the default menu, so their rule is not in its built list.
+  const dropped = (name: string) => {
+    const kept = housed([name], context.classes.rules);
+    return (kept.length === 0 || (kept.length === 1 && kept[0] === name)) && (context.classes.rules[name]?.length ?? 0) > 0;
+  };
   const found = sources.map((path) => extractMerges(path, read, new Set(Object.keys(MERGE))));
   const [merges, forwards] = [found.flatMap((entry) => entry.merges), found.flatMap((entry) => entry.forwards)];
   /** The merge calls of a part and of each host directive it gives its consumer's class to, as Button gives it to ButtonStyle. */

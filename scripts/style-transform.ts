@@ -25,9 +25,12 @@
 //     string's own tokens and stays, which is what t0's components had before the names.
 //   - shadcn keeps five marker names in its output (`cn-menu-target`, `cn-menu-translucent`,
 //     `cn-logical-sides`, `cn-rtl-flip`, `cn-font-heading`) for its CLI to rewrite when a project
-//     is installed. The source here writes none of them: the house table of
-//     verification/class-fidelity/house.ts gives `font-heading` and `rtl:rotate-180` as literals
-//     and drops the menu hooks. So every `cn-*` name is replaced, and none is left in a tree.
+//     is installed. The source here writes two of them, the hooks of the menu color, and they are
+//     kept here too (KEPT): the CLI cannot rewrite them in an Angular part, so they stay classes of
+//     the part, and the theme stylesheet says what they draw (`themeToCss` of packages/theme). The
+//     house table of verification/class-fidelity/house.ts gives `font-heading` and
+//     `rtl:rotate-180` as literals. So every other `cn-*` name is replaced, and none is left in a
+//     tree.
 //   - shadcn finds the strings by the shape of the React source (`cva`, `className`, `cn`,
 //     `mergeProps`). Here they are the class positions K2 and K6 read
 //     (verification/class-tokens/extract.ts): host bindings, template attributes, `cn()`,
@@ -38,9 +41,18 @@
 import ts from 'typescript';
 import { twMerge } from 'tailwind-merge';
 
+import { MENU_TARGET_CLASS, MENU_TRANSLUCENT_CLASS } from '../packages/theme/src/theme/compile';
 import { extract, type Token } from '../verification/class-tokens/extract';
 
-const NAME = /^cn-[a-z0-9-]+$/;
+/**
+ * The names that stay in a component as classes: the hooks of the menu color. `cn-menu-translucent`
+ * has a rule in every style file, which is what a translucent menu draws and not what the part
+ * draws, so it is not written out.
+ */
+export const KEPT: ReadonlySet<string> = new Set([MENU_TARGET_CLASS, MENU_TRANSLUCENT_CLASS]);
+
+/** Whether a style writes the token out: every `cn-*` name but the kept ones. */
+const isName = (token: string) => /^cn-[a-z0-9-]+$/.test(token) && !KEPT.has(token);
 const NAME_ANYWHERE = /(?<![\w-])cn-[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])/g;
 const HAS_NAME = new RegExp(NAME_ANYWHERE.source);
 
@@ -48,9 +60,9 @@ const merge = (tokens: readonly string[]) => twMerge(tokens.join(' ')).split(' '
 
 /** The tokens one string of class tokens has in a style. `tokens` holds names and the string's own tokens, in order. */
 export function inline(tokens: readonly string[], style: ReadonlyMap<string, readonly string[]>): string[] {
-  const names = tokens.filter((token) => NAME.test(token));
+  const names = tokens.filter((token) => isName(token));
   if (names.length === 0) return [...tokens];
-  const own = tokens.filter((token) => !NAME.test(token));
+  const own = tokens.filter((token) => !isName(token));
   const ruled = merge([...new Set(names.flatMap((name) => style.get(name) ?? []))]);
   const ownKept = merge(own);
   const before: string[] = [];
@@ -96,7 +108,7 @@ export function transformStyle(text: string, path: string, style: ReadonlyMap<st
   const read = (file: string) => (file === path ? text : undefined);
   const extracted = extract(path, read);
   const placed: Token[] = extracted.tokens.filter((token) => token.file === path && token.start >= 0);
-  const unplaced = extracted.tokens.filter((token) => token.file === path && token.start < 0 && NAME.test(token.token));
+  const unplaced = extracted.tokens.filter((token) => token.file === path && token.start < 0 && isName(token.token));
   if (unplaced.length) throw new Error(`${path}:${unplaced[0]!.line}: ${unplaced[0]!.token} is written in a string with escapes or in a class map, where it cannot be replaced. Write it in a plain string.`);
   // A string no class position names in this file can still be one that another file imports.
   for (const loose of extracted.loose) {
@@ -120,7 +132,7 @@ export function transformStyle(text: string, path: string, style: ReadonlyMap<st
   const edits: { start: number; end: number; text: string }[] = [];
   const replaced: [number, number][] = [];
   for (const run of runs) {
-    if (!run.tokens.some((token) => NAME.test(token))) continue;
+    if (!run.tokens.some((token) => isName(token))) continue;
     const written = inline(run.tokens, style).join(' ');
     replaced.push([run.start, run.end]);
     edits.push({ start: run.start, end: run.end, text: written });
@@ -132,14 +144,14 @@ export function transformStyle(text: string, path: string, style: ReadonlyMap<st
     const literal = inStrings.find(([from]) => from === open);
     const line = text.slice(0, run.start).split('\n').length;
     if (!literal || quote === '"' || text.slice(literal[0] + 1, literal[1] - 1).includes('"') || written.includes('"') || text[literal[1] - 1] !== "'")
-      throw new Error(`${path}:${line}: the tokens of ${run.tokens.filter((token) => NAME.test(token)).join(' ')} hold a ${quote} and cannot be written in this string. Write the names in a string of their own, in a const or an argument of cn().`);
+      throw new Error(`${path}:${line}: the tokens of ${run.tokens.filter((token) => isName(token)).join(' ')} hold a ${quote} and cannot be written in this string. Write the names in a string of their own, in a const or an argument of cn().`);
     edits.push({ start: literal[0], end: literal[0] + 1, text: '"' }, { start: literal[1] - 1, end: literal[1], text: '"' });
   }
   let result = text;
   for (const edit of edits.sort((a, b) => b.start - a.start)) result = result.slice(0, edit.start) + edit.text + result.slice(edit.end);
   for (const match of text.matchAll(NAME_ANYWHERE)) {
     const inside = (ranges: readonly [number, number][]) => ranges.some(([from, to]) => match.index >= from && match.index < to);
-    if (inside(replaced) || !inside(inStrings)) continue;
+    if (KEPT.has(match[0]) || inside(replaced) || !inside(inStrings)) continue;
     const line = text.slice(0, match.index).split('\n').length;
     throw new Error(`${path}:${line}: ${match[0]} is written where no class position reads it, so no style can replace it. Write it in a class list: a host or template class, or an argument of cn(), override() or cva().`);
   }

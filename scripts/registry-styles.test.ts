@@ -68,6 +68,8 @@ describe('the names of a style', () => {
     expect(config.registries).toEqual({ '@t0': `${URL}/r/styles/{style}/{name}.json` });
     expect(namespaceUrl(URL).replace('{style}', config.style).replace('{name}', 'button')).toBe(itemUrl({ url: URL, style: 'nova', folder: 'style' }, 'button'));
     expect(JSON.parse(componentsJson(URL)).style).toBe('ui-sdk-rhea');
+    // The menu options of the preset the init writes, as shadcn's base item names them.
+    expect(JSON.parse(componentsJson(URL))).toMatchObject({ menuColor: 'default', menuAccent: 'subtle' });
   });
 });
 
@@ -147,12 +149,16 @@ describe('the registries of this repo', () => {
 describe('what a style ships', () => {
   const uiFiles = (build: RegistryBuild) => [...shipped.get(build)!].filter(([path]) => path.startsWith(`${UI_DIR}/`) && path.endsWith('.ts'));
 
-  it('has no cn-* name left in any component, and keeps the imports the CLI rewrites', () => {
+  // shadcn's registry ships the two hooks of the menu color too, for its CLI to rewrite. Here they stay classes: scripts/style-transform.ts.
+  const MENUS = ['combobox', 'context-menu', 'dropdown-menu', 'menubar', 'select'].map((name) => `${UI_DIR}/${name}/${name}.ts`);
+
+  it('has no cn-* name left in any component but the hooks of the menu color, and keeps the imports the CLI rewrites', () => {
     for (const build of styled) {
       const files = uiFiles(build);
       expect(files.length).toBeGreaterThan(60);
       for (const [path, text] of files) {
-        expect(text.match(/(?<![\w-])cn-[a-z][\w-]*/g) ?? [], `${label(build)} ${path}`).toEqual([]);
+        const names = [...new Set(text.match(/(?<![\w-])cn-[a-z][\w-]*/g) ?? [])].sort();
+        expect(names, `${label(build)} ${path}`).toEqual(MENUS.includes(path) ? ['cn-menu-target', 'cn-menu-translucent'] : []);
         expect(text, `${label(build)} ${path}`).not.toMatch(/from '\.\.\//);
       }
       expect(shipped.get(build)!.get(`${UI_DIR}/dialog/dialog.ts`)).toContain(`from '@/components/ui/button/button'`);
