@@ -13,6 +13,9 @@ const DATA = [
 const MAX = Math.max(...DATA.map((item) => item.amount));
 
 // Upstream's app/(app)/(root)/cards/contribution-history.tsx: five bars drawn as elements, one chart color each.
+// The two values are upstream's `text-base`, written as its size and line height: the new-york-v4
+// stylesheet writes every class of the pages folder again after its own rules (scripts/style-layer.ts,
+// `reasserted`), and `text-base` written again would beat the `md:text-sm` of the inputs of its blocks.
 @Component({
   selector: 'docs-landing-contribution-history',
   imports: [Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Item, ItemContent, ItemDescription],
@@ -41,14 +44,14 @@ const MAX = Math.max(...DATA.map((item) => item.amount));
           <div t0Item variant="muted" class="flex-col items-stretch">
             <div t0ItemContent class="gap-1">
               <p t0ItemDescription class="text-xs font-medium tracking-wider text-muted-foreground uppercase">Upcoming</p>
-              <span class="font-heading text-base font-semibold">May 2024</span>
+              <span class="font-heading text-[1rem]/6 font-semibold">May 2024</span>
               <span class="text-sm text-muted-foreground">Scheduled</span>
             </div>
           </div>
           <div t0Item variant="muted" class="hidden flex-col items-stretch xl:flex">
             <div t0ItemContent class="gap-1">
               <p t0ItemDescription class="text-xs font-medium tracking-wider text-muted-foreground uppercase">Savings Plan</p>
-              <span class="font-heading text-base font-semibold">Accelerated</span>
+              <span class="font-heading text-[1rem]/6 font-semibold">Accelerated</span>
               <span class="text-sm text-muted-foreground">Recurring</span>
             </div>
           </div>
