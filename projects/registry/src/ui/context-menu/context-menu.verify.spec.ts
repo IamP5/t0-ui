@@ -616,7 +616,7 @@ describe('Context menu rules: K4', () => {
     );
   }, EXPLORE_MS);
 
-  // The known focus losses, two findings about @ui-sdk/angular 0.1.0-beta.24 and not about these
+  // The known focus losses, two findings about @ui-sdk/angular 0.1.0-beta.25 and not about these
   // parts. Each test pins one. When one fails, ui-sdk has changed: drop its guard from `steps`,
   // model the press, and delete the test.
 

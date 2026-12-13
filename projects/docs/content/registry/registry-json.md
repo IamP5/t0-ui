@@ -18,8 +18,8 @@ The `registry.json` schema is used to define your custom component registry. In 
       "description": "Tooltips on each side, with shortcuts, on links, on disabled buttons and with long text.",
       "dependencies": [
         "@lucide/angular@^1.88.0",
-        "@ui-sdk/angular@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/angular@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25"
       ],
       "registryDependencies": [
         "<registry-url>/r/button.json",

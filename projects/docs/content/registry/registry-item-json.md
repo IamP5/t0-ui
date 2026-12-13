@@ -119,8 +119,8 @@ Use `@version` to specify the version of the package. t0 pins every dependency t
 ```json title="registry-item.json" showLineNumbers
 {
   "dependencies": [
-    "@ui-sdk/angular@0.1.0-beta.24",
-    "@ui-sdk/core@0.1.0-beta.24",
+    "@ui-sdk/angular@0.1.0-beta.25",
+    "@ui-sdk/core@0.1.0-beta.25",
     "class-variance-authority@^0.7.1",
     "clsx@^2.1.1"
   ]

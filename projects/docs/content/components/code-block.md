@@ -28,7 +28,7 @@ npx shadcn@4.24.1 add @t0/code-block
 ::step Install the following dependencies:
 
 ```bash
-npm install @lucide/angular @ui-sdk/angular@0.1.0-beta.24 @ui-sdk/core@0.1.0-beta.24 class-variance-authority clsx tailwind-merge
+npm install @lucide/angular @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 class-variance-authority clsx tailwind-merge
 ```
 
 ::step Install the required t0-ui dependencies:

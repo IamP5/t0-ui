@@ -89,7 +89,8 @@ const parts = ({ size = 'default', defaultChecked, checked, disabled, readOnly, 
         // A disabled switch is disabled natively and leaves the tab order.
         disabled: flag(disabled),
         'aria-disabled': disabled ? 'true' : null,
-        tabindex: disabled ? null : '0',
+        // A native button is a tab stop by itself, so ui-sdk writes no `tabindex` on it.
+        tabindex: null,
         'aria-readonly': readOnly ? 'true' : null,
         'aria-required': required ? 'true' : null,
       },

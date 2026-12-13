@@ -36,8 +36,8 @@ In this repo you do not write `registry.json` by hand. `pnpm registry:build` gen
       "description": "Stacked headings that expand and collapse their panels, with animated height.",
       "dependencies": [
         "@lucide/angular@^1.88.0",
-        "@ui-sdk/angular@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/angular@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "clsx@^2.1.1"
       ],
       "registryDependencies": ["<registry-url>/r/utils.json"],

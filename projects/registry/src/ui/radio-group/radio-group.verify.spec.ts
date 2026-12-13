@@ -441,7 +441,7 @@ describe('RadioGroup rules: K4', { timeout: scaled(60_000) }, () => {
     catches(task, result, /a radio draws its dot exactly while aria-checked is true/);
   });
 
-  // A finding about @ui-sdk/angular 0.1.0-beta.24 and not about these parts. A click on the
+  // A finding about @ui-sdk/angular 0.1.0-beta.25 and not about these parts. A click on the
   // unchecked radio of a read-only group moves focus to it and leaves tabindex="0" on the checked
   // radio. Tab then lands on the checked radio of the same group, so leaving the group takes two
   // presses. The radio docs say "Tab leaves the group after one stop". Arrow keys do move the stop.

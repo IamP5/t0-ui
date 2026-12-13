@@ -29,7 +29,7 @@ On `npx shadcn add`, the following will:
   "title": "Init",
   "description": "Sets up a new Angular app: components.json, src/styles.css with the default theme, motion and typeset, and the cn helper.",
   "dependencies": [
-    "@ui-sdk/core@0.1.0-beta.24",
+    "@ui-sdk/core@0.1.0-beta.25",
     "clsx@^2.1.1",
     "tailwind-merge@^3.7.3"
   ],
@@ -159,8 +159,8 @@ A `registry:ui` item is a reusable UI component. It can have dependencies, regis
   "title": "Button",
   "description": "A button with variants and sizes, and press feedback from the motion foundation.",
   "dependencies": [
-    "@ui-sdk/angular@0.1.0-beta.24",
-    "@ui-sdk/core@0.1.0-beta.24",
+    "@ui-sdk/angular@0.1.0-beta.25",
+    "@ui-sdk/core@0.1.0-beta.25",
     "class-variance-authority@^0.7.1",
     "clsx@^2.1.1"
   ],

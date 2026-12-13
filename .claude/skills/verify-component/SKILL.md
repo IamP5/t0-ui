@@ -306,14 +306,14 @@ Tool versions come from `pnpm-lock.yaml`. Nothing here needs a browser or the ne
 | `verification/class-tokens/extract.ts` | Where class tokens are written: `cn`, `clsx`, `twMerge`, `cva`, host and template `class` bindings, the consts and tables they name | `projects/registry/src/ui/*/*.ts`, `projects/registry/src/lib`, `projects/docs/src/app/examples/*-demo.ts` and `*-lab.ts` |
 | `verification/class-tokens/stylesheet.ts` | The stylesheet a registry file and a docs file compile under | `projects/registry/src/styles/{theme,motion,typeset}.css`, `projects/docs/src/styles.css`, Tailwind 4.3.5 |
 | `forkPart` in `projects/registry/testing/mount.ts` | The decorator config the JIT test build keeps on a class (`decorators`, `propDecorators`) | Angular 22.3 under `ng test registry` |
-| `ariaSnapshot`, `SETTLE_MS`, `BETWEEN_MOUNTS_MS` in `testing/explore.ts` | The state attributes ui-sdk sets, the timers it schedules after an event, and the longest time it keeps for the whole page | `@ui-sdk/angular` 0.1.0-beta.24 |
+| `ariaSnapshot`, `SETTLE_MS`, `BETWEEN_MOUNTS_MS` in `testing/explore.ts` | The state attributes ui-sdk sets, the timers it schedules after an event, and the longest time it keeps for the whole page | `@ui-sdk/angular` 0.1.0-beta.25 |
 | `COMMON`, `MENU` in `testing/invariants.ts` | Focus and ARIA rules of the WAI-ARIA patterns | every composed component |
 | `<name>.verify.spec.ts` | One component's contract, fixture, steps and model | `projects/registry/src/ui/<name>/*.ts` |
-| `checkAgentReady`, `probeBridge` in `testing/agent.ts` | What `snapshot`, `act` and `query` return, the words of a step's error, and the classes `@ui-sdk/angular` exports | `@ui-sdk/angular` 0.1.0-beta.24, `.agents/skills/ui-sdk/references/agent-ready.md` |
+| `checkAgentReady`, `probeBridge` in `testing/agent.ts` | What `snapshot`, `act` and `query` return, the words of a step's error, and the classes `@ui-sdk/angular` exports | `@ui-sdk/angular` 0.1.0-beta.25, `.agents/skills/ui-sdk/references/agent-ready.md` |
 | `verification/agent-ready/recorded.ts` | The K5 failures on `main` | `projects/docs/src/app/examples/*-demo.ts` and `*-lab.ts` |
 | `scripts/gen-shadcn-classes.ts`, `projects/registry/shadcn-classes.json` | Where shadcn writes class tokens: `className` and `classNames` on JSX, `cn()`, `cva`, and the `@apply` list of each `cn-*` rule | shadcn-ui/ui at `e4734c7`, `apps/v4/registry/bases/ui-sdk/ui/*.tsx` and `registry/styles/style-nova.css` |
 | `extractUnits` in `verification/class-tokens/extract.ts` | Which part reaches which class token: each class and each cva function of a file, read on its own | `projects/registry/src/ui/*/*.ts` |
-| `verification/class-fidelity/house.ts` | The differences from shadcn that hold in every component | `projects/registry/src/agent/guide.md`, `projects/registry/src/styles/motion.css`, `@ui-sdk/angular` 0.1.0-beta.24 |
+| `verification/class-fidelity/house.ts` | The differences from shadcn that hold in every component | `projects/registry/src/agent/guide.md`, `projects/registry/src/styles/motion.css`, `@ui-sdk/angular` 0.1.0-beta.25 |
 | `verification/class-fidelity/recorded.ts` | The K6 failures on `main` | `projects/registry/src/ui/*/*.ts` and `*.meta.json` |
 | `judge`, `cover` in `scripts/verify.ts` | Which kinds a component needs and which shadcn parts it covers | `projects/registry/shadcn-map.json`, `<name>.meta.json` |
 

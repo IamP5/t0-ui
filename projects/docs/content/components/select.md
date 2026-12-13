@@ -27,7 +27,7 @@ npx shadcn@4.24.1 add @t0/select
 ::step Install the following dependencies:
 
 ```bash
-npm install @lucide/angular @ui-sdk/angular@0.1.0-beta.24 @ui-sdk/core@0.1.0-beta.24 clsx tailwind-merge
+npm install @lucide/angular @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 clsx tailwind-merge
 ```
 
 ::step Install the required t0-ui dependencies:
@@ -200,6 +200,8 @@ The `t0SelectContent` directive goes on the element that holds the list.
 | `sideOffset`           | `number`                                                                                       | `4`        |
 | `alignOffset`          | `number`                                                                                       | `0`        |
 | `alignItemWithTrigger` | `boolean`                                                                                      | `false`    |
+| `initialFocus`         | `"auto" \| "content" \| "none" \| string \| HTMLElement`                                       | `"auto"`   |
+| `finalFocus`           | `"trigger" \| "none" \| string \| HTMLElement`                                                 | -          |
 | `keepMounted`          | `boolean`                                                                                      | `false`    |
 
 ### SelectItem
