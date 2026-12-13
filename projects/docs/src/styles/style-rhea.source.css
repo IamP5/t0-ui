@@ -3,11 +3,11 @@
 
 /* What no class list gives. */
 
-/* Upstream's field label is a Label, and the label's `leading-none` is what its page computes: a 14px line. The registry's field label is `leading-snug`. */
+/* Upstream's field label on the create page is a Label, and the label's `leading-none` is what that page computes: a 14px line. The registry's field label is `leading-snug`, which is what the cards of the home page compute, so the rule names the create page. */
 /* An input and a textarea are `text-base md:text-sm`. `text-base` is a class the consumers write, so it is written again after the undoing rules and would beat `md:text-sm`, which is written again here. */
 @layer utilities {
   .style-rhea {
-    [data-slot='field-label'].leading-snug {
+    docs-create-page & [data-slot='field-label'].leading-snug {
       line-height: 1;
     }
     :is([data-slot='input'], [data-slot='input-group-control'], [data-slot='textarea']).md\:text-sm {
