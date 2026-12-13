@@ -131,6 +131,7 @@
             [disabled]="row.disabled ?? false"
             [lockable]="isLockable(row.key)"
             [locked]="isLockable(row.key) && locks().has(row.key)"
+            [checkIcon]="checkIcon()"
             (valueChange)="setRow(row, $event)"
             (choiceChange)="setChoice(row, $event)"
             (preview)="previewRow(row, $event)"
@@ -285,6 +286,7 @@
           [valueLabel]="itemLabel()"
           [groups]="itemGroups"
           [placement]="placement()"
+          [checkIcon]="checkIcon()"
           (valueChange)="setItem($event)"
         />
       </div>

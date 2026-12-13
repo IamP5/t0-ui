@@ -716,6 +716,53 @@ describe('/create', () => {
       await draws(harness, 'hugeicons', count);
     });
 
+    // picker.tsx draws its check through IconPlaceholder, which reads the library of the preset.
+    it("draws the check of a row's list in the library of the preset, and not in one a row previews", async () => {
+      const harness = await open('/create');
+      // The list of a row stays in the page once it was opened, so the item is asked for by its name.
+      const checks = async () => {
+        await userEvent.click(row('Style'));
+        const checked = await screen.findByRole('menuitemradio', { name: 'Rhea', hidden: true });
+        expect(checked.getAttribute('aria-checked')).toBe('true');
+        return { checked };
+      };
+      // Lucide: the check of the menu item itself, and nothing beside it.
+      const lucide = await checks();
+      expect(lucide.checked.querySelectorAll('svg')).toHaveLength(1);
+      expect(lucide.checked.querySelector('svg')!.classList.contains('lucide-check')).toBe(true);
+      expect(lucide.checked.querySelector('[data-slot="dropdown-menu-radio-item-indicator"]')).toBeNull();
+      await closeList(harness);
+
+      await pick(harness, 'Icon Library', 'Phosphor Icons');
+      await closeList(harness);
+      await vi.waitFor(async () => {
+        await harness.fixture.whenStable();
+        expect(drawn().phosphor).toBeGreaterThan(20);
+      });
+      const phosphor = await checks();
+      const own = phosphor.checked.querySelector('[data-slot="dropdown-menu-radio-item-indicator"] svg')!;
+      expect(own.getAttribute('viewBox')).toBe('0 0 256 256');
+      expect(own.getAttribute('fill')).toBe('currentColor');
+      // The check of the menu item is still its first element, which the row hides.
+      expect(phosphor.checked.className).toContain('[&>span:first-child]:hidden');
+      expect(phosphor.checked.firstElementChild!.querySelector('svg.lucide-check')).not.toBeNull();
+      // An item that is not checked draws no check of the library either.
+      const other = screen.getByRole('menuitemradio', { name: 'Nova', hidden: true });
+      expect(other.getAttribute('aria-checked')).toBe('false');
+      expect(other.querySelector('[data-slot="dropdown-menu-radio-item-indicator"] svg')).toBeNull();
+      await closeList(harness);
+
+      // A previewed library changes the preview, and the check stays in the library of the preset.
+      await userEvent.click(row('Icon Library'));
+      fireEvent.mouseMove(await screen.findByRole('menuitemradio', { name: 'Tabler Icons', hidden: true }));
+      await vi.waitFor(async () => {
+        await harness.fixture.whenStable();
+        expect(drawn().tabler).toBeGreaterThan(20);
+      });
+      const still = screen.getByRole('menuitemradio', { name: 'Phosphor Icons', hidden: true });
+      expect(still.querySelector('[data-slot="dropdown-menu-radio-item-indicator"] svg')!.getAttribute('viewBox')).toBe('0 0 256 256');
+    });
+
     it('previews the library a pointer settles on, and puts the chosen one back when the list is left', async () => {
       const harness = await open('/create');
       await vi.waitFor(async () => {

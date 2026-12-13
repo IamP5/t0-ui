@@ -83,6 +83,16 @@ export class PreviewIcons {
   data(names: string): IconData | null {
     const library = this.shown();
     if (library === 'lucide') return null;
+    return this.of(library, names);
+  }
+
+  /**
+   * The data of an icon in `library`, by the names of a pair, once the data of that library is in.
+   * It asks for no data: the builder draws its own check marks in the library of the preset, which
+   * was chosen before, whatever a row previews now.
+   */
+  of(library: IconLibrary, names: string): IconData | null {
+    if (library === 'lucide') return null;
     return this.loaded()[library]?.[names.split(' ')[NAME_ORDER.indexOf(library)] ?? ''] ?? null;
   }
 }

@@ -298,6 +298,9 @@ export class CreatePage {
   protected readonly menuIcon = menuIcon;
   protected readonly icons = PICKER_ICONS;
   protected readonly logos = LIBRARY_LOGOS;
+  private readonly previewIcons = inject(PreviewIcons);
+  /** picker.tsx: the check of a row's list is drawn in the icon library of the preset, not in one a row previews. */
+  protected readonly checkIcon = computed(() => this.previewIcons.of(this.state().preset.iconLibrary, 'IconCheck Tick02Icon CheckIcon RiCheckLine'));
   protected readonly menuColorIcon = menuColorIcon;
   protected readonly pickerTrigger = PICKER_TRIGGER;
   protected readonly pickerContent = PICKER_CONTENT;
@@ -350,7 +353,7 @@ export class CreatePage {
 
     // The preview draws the icon library that is shown, a highlighted one too. Other pages draw
     // from the same tree, in Lucide.
-    const icons = inject(PreviewIcons);
+    const icons = this.previewIcons;
     effect(() => icons.chosen.set(this.shown().preset.iconLibrary));
     inject(DestroyRef).onDestroy(() => icons.chosen.set('lucide'));
 

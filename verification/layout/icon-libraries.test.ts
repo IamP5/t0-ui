@@ -159,6 +159,43 @@ describe('the icon library of the create page, in Chromium', () => {
     scaled(60_000),
   );
 
+  // Upstream's picker.tsx draws the check of a list through IconPlaceholder. Here the menu item
+  // draws Lucide's, and the picker hides that one and draws the library's in the same place.
+  it("draws the check of a row's list in the library of the preset, where Lucide's check is", async () => {
+    const check = async (query: string) => {
+      const { page } = await open(query);
+      if (query) await drawsLibrary(page, 'phosphor');
+      await page.getByRole('button', { name: /^Style\b/ }).click();
+      const item = page.getByRole('menuitemradio', { checked: true });
+      await item.waitFor({ timeout: scaled(15_000) });
+      // The list scales in, and an icon measured meanwhile is smaller than it is drawn.
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+            .map((animation) => animation.finished.catch(() => undefined)),
+        ),
+      );
+      const seen = await item.evaluate((element) =>
+        [...element.querySelectorAll('svg')]
+          .filter((icon) => icon.getClientRects().length > 0)
+          .map((icon) => {
+            const box = icon.getBoundingClientRect();
+            const row = element.getBoundingClientRect();
+            return { viewBox: icon.getAttribute('viewBox'), lucide: icon.classList.contains('lucide'), fromRight: Math.round(row.right - box.right), top: Math.round(box.top - row.top), size: [box.width, box.height] };
+          }),
+      );
+      await page.close();
+      return seen;
+    };
+    const lucide = await check('');
+    expect(lucide).toHaveLength(1);
+    expect(lucide[0]).toMatchObject({ viewBox: '0 0 24 24', lucide: true, size: [16, 16] });
+    const phosphor = await check(`?preset=${'buFznsW'}`);
+    expect(phosphor).toEqual([{ ...lucide[0], viewBox: '0 0 256 256', lucide: false }]);
+  }, scaled(60_000));
+
   it("opens shadcn's code of its lyra preset in Phosphor, and of its maia preset in Hugeicons", async () => {
     for (const [code, library] of [
       ['buFznsW', STYLE_PRESETS.lyra.iconLibrary],

@@ -1,4 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
+import { MenuItemIndicator } from '@ui-sdk/angular';
 import {
   Menu,
   MenuContent,
@@ -10,7 +11,7 @@ import {
   MenuTrigger,
 } from '@/components/ui/dropdown-menu/dropdown-menu';
 import { PopupLazy } from '@/lib/popup';
-import { Icon } from '@/lib/icon';
+import { Icon, type IconData } from '@/lib/icon';
 import type { PickerGroup } from './builder';
 import { lockIcon, unlockIcon } from './icons';
 
@@ -29,6 +30,14 @@ export const PICKER_ITEM =
 
 const RADIO_ITEM =
   'gap-2 rounded-lg py-1.5 pr-8 pl-2 text-sm font-medium **:text-neutral-100 focus:bg-neutral-600 focus:text-neutral-100 focus:**:text-neutral-100 dark:focus:bg-neutral-700/80 pointer-coarse:gap-3 pointer-coarse:py-2.5 pointer-coarse:pl-3 pointer-coarse:text-base';
+
+/**
+ * picker.tsx draws the check of an item through IconPlaceholder, so in the icon library of the
+ * preset. The item of the menu draws Lucide's, in its first element: with another library that one
+ * is hidden and the check below is drawn where it was.
+ */
+const LIBRARY_ITEM = `${RADIO_ITEM} [&>span:first-child]:hidden`;
+const LIBRARY_CHECK = 'pointer-events-none absolute end-2 flex items-center justify-center';
 
 export const PICKER_LABEL = 'px-2 py-1.5 text-xs font-medium text-neutral-400';
 export const PICKER_SEPARATOR = '-mx-1.5 my-1.5 h-px bg-neutral-600 dark:bg-neutral-700';
@@ -54,7 +63,7 @@ export interface PickerPlacement {
 // left or closed. As upstream, a list that opens over the card, below md, previews nothing.
 @Component({
   selector: 'docs-create-picker',
-  imports: [Menu, MenuContent, MenuGroup, MenuGroupLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger, PopupLazy, Icon],
+  imports: [Menu, MenuContent, MenuGroup, MenuGroupLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger, PopupLazy, Icon, MenuItemIndicator],
   host: { class: 'group/picker relative block' },
   template: `
     <ng-container t0Menu (openChange)="$event || previewEnd.emit()">
@@ -85,9 +94,12 @@ export interface PickerPlacement {
                 <div t0MenuGroupLabel [class]="groupLabel">{{ group.label }}</div>
                 <div t0MenuRadioGroup [value]="group.choice?.value" (valueChange)="choiceChange.emit({ name: group.choice?.name ?? '', value: $event })">
                   @for (option of group.options; track option.value) {
-                    <div t0MenuRadioItem [value]="option.value" [disabled]="option.disabled ?? false" [closeOnSelect]="placement().mobile" [class]="item"
+                    <div t0MenuRadioItem [value]="option.value" [disabled]="option.disabled ?? false" [closeOnSelect]="placement().mobile" [class]="checkIcon() ? libraryItem : item"
                       (mousemove)="previewChoice(group, option.value)" (focus)="previewChoice(group, option.value)">
                       {{ option.label }}
+                      @if (checkIcon(); as check) {
+                        <span [class]="libraryCheck" data-slot="dropdown-menu-radio-item-indicator"><svg *uiMenuItemIndicator [t0Icon]="check" /></span>
+                      }
                     </div>
                   }
                 </div>
@@ -104,9 +116,12 @@ export interface PickerPlacement {
                     <div t0MenuGroupLabel [class]="groupLabel">{{ group.label }}</div>
                   }
                   @for (option of group.options; track option.value) {
-                    <div t0MenuRadioItem [value]="option.value" [disabled]="option.disabled ?? false" [closeOnSelect]="placement().mobile" [class]="item"
+                    <div t0MenuRadioItem [value]="option.value" [disabled]="option.disabled ?? false" [closeOnSelect]="placement().mobile" [class]="checkIcon() ? libraryItem : item"
                       (mousemove)="previewValue(option.value)" (focus)="previewValue(option.value)">
                       {{ option.label }}
+                      @if (checkIcon(); as check) {
+                        <span [class]="libraryCheck" data-slot="dropdown-menu-radio-item-indicator"><svg *uiMenuItemIndicator [t0Icon]="check" /></span>
+                      }
                     </div>
                   }
                 </div>
@@ -145,6 +160,8 @@ export class CreatePicker {
   readonly lockable = input(false);
   readonly locked = input(false);
   readonly lockToggle = output<void>();
+  /** The check of the preset's icon library, where that is not Lucide: see LIBRARY_ITEM. */
+  readonly checkIcon = input<IconData | null>(null);
   /** The value of the item a settled pointer or the keyboard is on. */
   readonly preview = output<string>();
   /** As `preview`, for a row of choices: the group's name and the option. */
@@ -167,6 +184,8 @@ export class CreatePicker {
   protected readonly trigger = PICKER_TRIGGER;
   protected readonly content = PICKER_CONTENT;
   protected readonly item = RADIO_ITEM;
+  protected readonly libraryItem = LIBRARY_ITEM;
+  protected readonly libraryCheck = LIBRARY_CHECK;
   protected readonly groupLabel = PICKER_LABEL;
   protected readonly separator = PICKER_SEPARATOR;
 }
