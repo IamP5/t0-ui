@@ -6,7 +6,7 @@ export const STYLE_NEW_YORK_V4 = 'style-new-york-v4';
 
 // The build's text loader gives the stylesheet as a string in a chunk of its own, so it is in
 // neither stylesheet of the app and loads with the first page that draws in this style.
-const readStyle = () =>
+export const readStyleNewYorkV4 = () =>
   // @ts-expect-error TypeScript has no type for a stylesheet. The text loader makes its default export a string.
   (import('../../styles/style-new-york-v4.css', { with: { loader: 'text' } }) as Promise<{ default: string }>).then((module) => module.default);
 
@@ -23,5 +23,5 @@ const readStyle = () =>
   template: `<ng-content />`,
 })
 export class StyleNewYorkV4 {
-  protected readonly loading = styleLayer(STYLE_NEW_YORK_V4, readStyle);
+  protected readonly loading = styleLayer(STYLE_NEW_YORK_V4, readStyleNewYorkV4);
 }

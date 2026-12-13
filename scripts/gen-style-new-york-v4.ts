@@ -124,13 +124,18 @@ const LOCAL: Readonly<Record<string, string>> = {
 };
 
 /** Where the classes a consumer passes to a component inside the style are written. */
-const CONSUMERS = ['projects/registry/src/blocks', 'projects/docs/src/app/pages'];
+const CONSUMERS: readonly layer.Consumer[] = [
+  { folder: 'projects/registry/src/blocks' },
+  { folder: 'projects/docs/src/app/pages' },
+  // The lead demo of the chart page, which upstream draws with new-york-v4's card: `style="new-york-v4"` in content/components/chart.md.
+  { folder: 'projects/docs/src/app/examples', only: /^chart-demo\.ts$/ },
+];
 
 export const STYLE: layer.StyleLayer = {
   name: 'new-york-v4',
   from: UI,
   components: COMPONENTS,
-  consumers: CONSUMERS.map((folder) => ({ folder })),
+  consumers: CONSUMERS,
   local: LOCAL,
   notApplied: NOT_APPLIED,
   notUndone: NOT_UNDONE,

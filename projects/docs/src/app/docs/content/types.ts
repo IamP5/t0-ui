@@ -55,11 +55,13 @@ export interface PreviewNode {
   /** Classes for the preview area, which win over the frame's own, such as `h-[450px]` for a demo taller than 288 px. Upstream's `previewClassName`. */
   readonly previewClass: string | null;
   /** The shadcn style the example is drawn in, upstream's `styleName="base-rhea"`. Absent for the registry's own, nova. */
-  readonly style?: 'rhea';
+  readonly style?: 'rhea' | 'new-york-v4';
   /** A line of text under the frame, upstream's `caption`. */
   readonly caption: string | null;
   /** Upstream's `type="block"`: a frame with a block's margins and no code, whose caption sits under it as on upstream's sidebar page. */
   readonly block: boolean;
+  /** A block's stored picture under `images/blocks/`, drawn in place of the block below `md` as upstream's block preview does. */
+  readonly picture?: string;
   /** What the frame's controls act on, in words no other preview of the page uses, such as `preview 2`. */
   readonly label: string;
 }

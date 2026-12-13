@@ -16,7 +16,7 @@
 // the page when it differs from its title, as upstream's `[CLI](/docs/cli)` in its meta.json names the page titled shadcn. The body is markdown plus these directives, each on a
 // line of its own:
 //
-//   ::preview name="button" [align="start|center|end"] [direction="rtl"] [previewClass="h-[450px]"] [style="rhea"] [caption="..."] [type="block"] [hideCode]
+//   ::preview name="button" [align="start|center|end"] [direction="rtl"] [previewClass="h-[450px]"] [style="rhea|new-york-v4"] [caption="..."] [type="block" [picture="name"]] [hideCode]
 //   ::source name="button" [title="..."] [maxLines="3"] [expanded]
 //   :::callout [variant="info|warning"] [title="..."] [class="mt-4"] [icon="info"] [iconClass="..."]     closed by :::
 //   :::code-tabs, holding :::tab value="cli" label="Command" blocks, each closed by :::
@@ -38,9 +38,12 @@
 // projects/docs/src/content.css names the generated tailwind/markup.html as a source. The example's host element stands between the area
 // and the example's root, so upstream's `*:data-[slot=accordion]:max-w-sm` is `*:*:data-[slot=accordion]:max-w-sm` here.
 // `style="rhea"` is upstream's `styleName="base-rhea"`: the frame draws the example in shadcn's rhea style, from a copy
-// of the demo that scripts/create-preview.ts writes. Without it the example is drawn in nova, the docs app's own style.
+// of the demo that scripts/create-preview.ts writes. `style="new-york-v4"` draws the demo itself under the new-york-v4 layer
+// of pages/style-new-york-v4.ts, as upstream draws a demo whose source imports registry/new-york-v4. Without either the
+// example is drawn in nova, the docs app's own style.
 // `type="block"` is upstream's ComponentPreview of a block, which only the sidebar page uses: the frame takes the block's
-// margins, shows no code, and its caption sits under it as that page's figure draws it.
+// margins, shows no code, and its caption sits under it as that page's figure draws it. `picture="sidebar-demo"` names
+// upstream's stored picture of the block, which that frame shows in place of the block below `md`.
 // A callout's `class` is upstream's `className` on its Callout, merged over the callout's own classes and compiled the same way.
 // Its `icon` is upstream's `icon`: a lucide icon by a name in CALLOUT_ICONS of docs/content/types.ts, drawn before the text,
 // and `iconClass` is the `className` upstream gives that icon.
@@ -541,16 +544,18 @@ function compileBody(path: string, url: string, body: string, firstLine: number,
     const attributes = (strings: readonly string[], flags: readonly string[] = []) => parseAttributes(path, line, what, rest, strings, flags);
     if (block.kind === 'leaf') {
       if (name === 'preview') {
-        const given = attributes(['name', 'align', 'direction', 'previewClass', 'style', 'caption', 'type'], ['hideCode']);
+        const given = attributes(['name', 'align', 'direction', 'previewClass', 'style', 'caption', 'type', 'picture'], ['hideCode']);
         const align: PreviewNode['align'] = oneOf(given, 'align', ['center', 'start', 'end'], what, line);
         const block = oneOf(given, 'type', ['component', 'block'], what, line) === 'block';
         const direction: PreviewNode['direction'] = oneOf(given, 'direction', ['ltr', 'rtl'], what, line);
         const previewClass = given.has('previewClass') ? required(given, 'previewClass', what, line) : null;
         const caption = given.has('caption') ? required(given, 'caption', what, line) : null;
-        const style = oneOf(given, 'style', ['nova', 'rhea'], what, line);
+        const style = oneOf(given, 'style', ['nova', 'rhea', 'new-york-v4'], what, line);
+        const picture = given.has('picture') ? required(given, 'picture', what, line) : null;
+        if (picture !== null && !block) fail(path, `${what} takes picture only with type="block".`, line);
         // The example's name is a poor label: a demo of the button often holds a button named "Button".
         // A block shows no code, as upstream's block preview has none.
-        return [{ type: 'preview', name: required(given, 'name', what, line), align, hideCode: block || given.has('hideCode'), direction, previewClass, ...(style === 'rhea' ? { style } : {}), caption, block, label: `preview ${++previews}` }];
+        return [{ type: 'preview', name: required(given, 'name', what, line), align, hideCode: block || given.has('hideCode'), direction, previewClass, ...(style === 'nova' ? {} : { style }), caption, block, ...(picture === null ? {} : { picture }), label: `preview ${++previews}` }];
       }
       if (name === 'source') {
         const given = attributes(['name', 'title', 'maxLines'], ['expanded']);

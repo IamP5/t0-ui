@@ -39,7 +39,7 @@ import { cn } from '@/lib/utils';
 import { CodeLines } from '../../docs/code/code-lines';
 import { languageIcon } from '../../docs/code/language-icon';
 import { CHROME_BUTTON } from '../../site/config';
-import { SiteIcon } from '../../site/icons';
+import { SiteIcon, v0Icon } from '../../site/icons';
 import { highlightedCode } from './block-code';
 import { BlockFrame, viewPath } from './block-frame';
 import { entryTarget, fileTree, loadBlockFiles } from './block-files';
@@ -121,17 +121,11 @@ const TREE_ROW = cn(
         </div>
       </div>
       <div t0Separator orientation="vertical" class="mx-2 h-4! self-center"></div>
-      <!--
-        Upstream's toolbar ends with a separator and an Open in v0 button, 119px with their gaps, and its command is
-        35px shorter for having no @t0/. This port has no such button, so the title keeps 88px to its right, which is
-        empty space either way, and wraps at the widths where upstream's does. At 1024 any room from 86 to 92px wraps
-        the same 14 titles of the four blocks pages as upstream.
-      -->
       <a
         uiButton
         [routerLink]="[]"
         [fragment]="block().name"
-        class="mr-22 flex-1 text-center text-sm font-medium underline-offset-2 hover:underline md:flex-auto md:text-left"
+        class="flex-1 text-center text-sm font-medium underline-offset-2 hover:underline md:flex-auto md:text-left"
         >{{ heading() }}</a
       >
       <div class="ml-auto flex items-center gap-2">
@@ -185,6 +179,7 @@ const TREE_ROW = cn(
           size="sm"
           [class]="commandButton"
           [attr.aria-label]="'Copy the command that adds ' + label()"
+          [title]="command()"
           (action)="copyCommand()"
         >
           @if (copied()) {
@@ -192,8 +187,24 @@ const TREE_ROW = cn(
           } @else {
             <svg lucideTerminal />
           }
-          <span>npx shadcn add &#64;t0/{{ block().name }}</span>
+          <!--
+            Upstream's label is "npx shadcn add <name>", and this one names the registry too, which makes it wider. The
+            label keeps the box of upstream's text, which the hidden copy sets, so the title has upstream's room, and the
+            command is cut with an ellipsis. The title holds it whole, and the button copies it whole.
+          -->
+          <span class="relative min-w-0">
+            <span class="invisible" aria-hidden="true">npx shadcn add {{ block().name }}</span>
+            <span class="absolute inset-0 truncate">npx shadcn add &#64;t0/{{ block().name }}</span>
+          </span>
         </button>
+        <div t0Separator orientation="vertical" class="mx-1 h-4! self-center"></div>
+        <!--
+          Upstream's OpenInV0Button. v0 opens React registry items, and these blocks are Angular, so the button keeps
+          upstream's look and is a plain link to v0.dev, in a new tab.
+        -->
+        <a t0Button size="sm" [class]="v0Button" href="https://v0.dev" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Open in v0 for ' + label() + ', in a new tab'">
+          Open in <svg [siteIcon]="v0" class="size-5" />
+        </a>
       </div>
     </div>
 
@@ -372,6 +383,9 @@ export class BlockViewer {
   protected readonly toolButton = cn(CHROME_BUTTON, 'size-6 rounded-sm p-0');
   protected readonly commandButton = cn(CHROME_BUTTON, 'h-8 w-fit gap-1 border px-2 text-sm shadow-none');
   protected readonly copyButton = cn(CHROME_BUTTON, 'size-7');
+  // Upstream's new-york-v4 Button at size sm with h-[1.8rem] gap-1, which draws no border.
+  protected readonly v0Button = cn(CHROME_BUTTON, 'h-[1.8rem] gap-1 px-2.5 text-sm hover:bg-primary/90');
+  protected readonly v0 = v0Icon;
   protected readonly icon = languageIcon('ts')!;
 
   protected readonly view = signal<View>('preview');
@@ -390,6 +404,7 @@ export class BlockViewer {
   protected readonly viewHref = computed(() => this.#location.prepareExternalUrl(viewPath(this.block().name)));
   // What tells this viewer's controls from the next one's. A bare name would not: "preview" is inside "preview-02".
   protected readonly label = computed(() => `the ${this.block().name} block`);
+  protected readonly command = computed(() => installCommand(this.block().name));
   protected readonly heading = computed(() => this.block().description.replace(/\.$/, ''));
 
   // The files load when the code view first opens, and stay.
