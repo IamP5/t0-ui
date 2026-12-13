@@ -6,6 +6,27 @@ import type { PickerIcon } from './builder';
 /** Hugeicons' Menu09Icon, of the Menu row at the top of the card. */
 export const menuIcon: SiteIconData = { viewBox: '0 0 24 24', stroke: true, paths: ['M4 8.5L20 8.5', 'M4 15.5L20 15.5'] };
 
+// lock-button.tsx draws Hugeicons' SquareLock01Icon and SquareUnlock01Icon. Their paths are not on
+// this machine, so these are drawn to match: Hugeicons' square, the one style-vega uses below, around
+// a padlock whose shackle is shut or open.
+const LOCK_SQUARE =
+  'M2.5 12C2.5 7.52166 2.5 5.28249 3.89124 3.89124C5.28249 2.5 7.52166 2.5 12 2.5C16.4783 2.5 18.7175 2.5 20.1088 3.89124C21.5 5.28249 21.5 7.52166 21.5 12C21.5 16.4783 21.5 18.7175 20.1088 20.1088C18.7175 21.5 16.4783 21.5 12 21.5C7.52166 21.5 5.28249 21.5 3.89124 20.1088C2.5 18.7175 2.5 16.4783 2.5 12Z';
+const LOCK_BODY = 'M8 12.5C8 11.6716 8.67157 11 9.5 11H14.5C15.3284 11 16 11.6716 16 12.5V15C16 15.8284 15.3284 16.5 14.5 16.5H9.5C8.67157 16.5 8 15.8284 8 15V12.5Z';
+
+/** Hugeicons' SquareLock01Icon, of a locked row. */
+export const lockIcon: SiteIconData = {
+  viewBox: '0 0 24 24',
+  stroke: true,
+  paths: [LOCK_SQUARE, LOCK_BODY, 'M10 11V9.5C10 8.39543 10.8954 7.5 12 7.5C13.1046 7.5 14 8.39543 14 9.5V11'],
+};
+
+/** Hugeicons' SquareUnlock01Icon, of a row that is not locked. */
+export const unlockIcon: SiteIconData = {
+  viewBox: '0 0 24 24',
+  stroke: true,
+  paths: [LOCK_SQUARE, LOCK_BODY, 'M10 11V9.5C10 8.39543 10.8954 7.5 12 7.5C12.8 7.5 13.5 7.97 13.82 8.65'],
+};
+
 /** Upstream's Icons.v0. */
 export const v0Icon: SiteIconData = {
   viewBox: '0 0 40 20',
