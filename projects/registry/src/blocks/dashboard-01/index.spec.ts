@@ -55,6 +55,26 @@ function rowBoxes(): () => void {
 // ui-sdk reads pointer moves once a frame.
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
+// Holds every animation frame until `next()` runs the ones asked for so far. A slide holds a row in place for one
+// frame, and on a busy machine that frame can pass before a test reads the row, so a test of it runs the frames itself.
+function heldFrames(): { next(): void; release(): void } {
+  const original = window.requestAnimationFrame;
+  let queue: FrameRequestCallback[] = [];
+  window.requestAnimationFrame = (callback) => queue.push(callback);
+  return {
+    next() {
+      const due = queue;
+      queue = [];
+      for (const callback of due) callback(performance.now());
+    },
+    release() {
+      window.requestAnimationFrame = original;
+      for (const callback of queue) original(callback);
+      queue = [];
+    },
+  };
+}
+
 async function pointer(type: string, target: EventTarget, clientY: number): Promise<void> {
   target.dispatchEvent(
     new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX: 10, clientY }),
@@ -272,16 +292,21 @@ describe('Dashboard01', () => {
       const second = handle('2').closest('tr')!;
       const third = handle('3').closest('tr')!;
       handle('1').focus();
-      await userEvent.keyboard(' {ArrowDown}');
-      await fixture.whenStable();
-      // One row a press: the second row takes the first place, and both start where they were.
-      expect(second.style.transform).toBe('translateY(40px)');
-      expect(lifted.style.transform).toBe('translateY(-40px)');
-      expect(third.style.transform).toBe('');
-      await frame();
-      expect(second.style.transition).toMatch(slide);
-      expect(lifted.style.transition).toMatch(slide);
-      expect(second.style.transform).toBe('');
+      const frames = heldFrames();
+      try {
+        await userEvent.keyboard(' {ArrowDown}');
+        await fixture.whenStable();
+        // One row a press: the second row takes the first place, and both start where they were.
+        expect(second.style.transform).toBe('translateY(40px)');
+        expect(lifted.style.transform).toBe('translateY(-40px)');
+        expect(third.style.transform).toBe('');
+        frames.next();
+        expect(second.style.transition).toMatch(slide);
+        expect(lifted.style.transition).toMatch(slide);
+        expect(second.style.transform).toBe('');
+      } finally {
+        frames.release();
+      }
 
       await userEvent.keyboard('{Enter}');
       await fixture.whenStable();
