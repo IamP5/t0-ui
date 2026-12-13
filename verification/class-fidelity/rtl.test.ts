@@ -80,9 +80,9 @@ describe('the right-to-left row of the house table', () => {
   });
 
   it('passes a part that writes the logical token and fails one that keeps the physical token', () => {
-    expect(compare(input('cn-card right-3', 'rounded-xl ps-2 end-3')).findings).toEqual([]);
-    expect(compare(input('cn-card right-3', 'rounded-xl ps-2 right-3')).findings).toEqual(['Card: shadcn writes, t0 does not: end-3', 'Card: t0 writes, shadcn does not: right-3']);
-    expect(compare(input('cn-card', 'rounded-xl pl-2')).findings).toEqual(['Card: shadcn writes, t0 does not: ps-2', 'Card: t0 writes, shadcn does not: pl-2']);
+    expect(compare(input('cn-card right-3', 'cn-card end-3')).findings).toEqual([]);
+    expect(compare(input('cn-card right-3', 'cn-card right-3')).findings).toEqual(['Card: shadcn writes, t0 does not: end-3', 'Card: t0 writes, shadcn does not: right-3']);
+    expect(compare(input('cn-card pl-2', 'cn-card pl-2')).findings).toEqual(['Card: shadcn writes, t0 does not: ps-2', 'Card: t0 writes, shadcn does not: pl-2']);
   });
 
   it('fails a part that drops the rtl: token of a flipped icon or of a translate', () => {
