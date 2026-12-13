@@ -483,9 +483,11 @@ export function themeItems(style: StyleName = DEFAULT_STYLE): RegistryItem[] {
       }),
     ),
     ...ACCENTS.filter((a) => a !== base.accent).map((accent) =>
+      // The charts of a theme item are the theme's own, as shadcn's `theme-<name>` items hold them.
       item(`theme-${accent}`, `${titleCase(accent)} theme`, `The default theme with ${accent} as the primary color.`, {
         ...base,
         accent,
+        chartColor: accent,
       }),
     ),
     ...MOTION_LEVELS.filter((m) => m !== base.motion).map((motion) =>
@@ -542,6 +544,9 @@ export const namespaceUrl = (url: string) => `${url}/r/styles/{style}/{name}.jso
 
 /** `style` is shadcn's name of the base and the style, such as `ui-sdk-rhea`, as in a shadcn project. */
 export function componentsJson(url: string, style: StyleName = DEFAULT_STYLE): string {
+  // shadcn's `registry:base` item gives components.json the menu color and the menu accent of its
+  // preset (buildRegistryBase of apps/v4/registry/config.ts), and so does the init here.
+  const { menuColor, menuAccent } = presetOf(style);
   return `${JSON.stringify(
     {
       $schema: 'https://ui.shadcn.com/schema.json',
@@ -550,6 +555,8 @@ export function componentsJson(url: string, style: StyleName = DEFAULT_STYLE): s
       tsx: true,
       tailwind: { config: '', css: APP_LAYOUT.css, baseColor: 'neutral', cssVariables: true },
       aliases: APP_LAYOUT.aliases,
+      menuColor,
+      menuAccent,
       registries: { '@t0': namespaceUrl(url) },
     },
     null,

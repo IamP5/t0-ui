@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { COLOR_TOKENS, THEME_VARS, compileTheme, themeToCss } from './compile';
+import { CHART_TOKENS, COLOR_TOKENS, MENU_TRANSLUCENT_TOKENS, THEME_VARS, compileTheme, themeToCss } from './compile';
 import { CONTRAST_PAIRS, contrastIssues, contrastRatio } from './contrast';
 import { PALETTES } from './palette-data';
-import { ACCENTS, BASE_COLORS, DEFAULT_PRESET, FONT_DEFINITIONS, type ThemePreset } from './preset';
+import { ACCENTS, BASE_COLORS, CHART_COLORS, DEFAULT_PRESET, FONT_DEFINITIONS, MENU_COLORS, type ThemePreset } from './preset';
 
 const presets: ThemePreset[] = BASE_COLORS.flatMap((baseColor) =>
   ACCENTS.map((accent) => ({ ...DEFAULT_PRESET, baseColor, accent })),
@@ -32,6 +32,49 @@ describe('compileTheme', () => {
     const blue = compileTheme({ ...DEFAULT_PRESET, accent: 'blue' });
     expect(blue.light.primary).not.toBe(neutral.light.primary);
     expect(blue.light.background).toBe(neutral.light.background);
+  });
+
+  // shadcn's buildRegistryTheme of apps/v4/registry/config.ts: "Apply chart color override".
+  it('draws the charts in the chart color, whatever the accent is', () => {
+    const charts = (compiled: ReturnType<typeof compileTheme>, mode: 'light' | 'dark') => CHART_TOKENS.map((token) => compiled[mode][token]);
+    const of = (name: keyof typeof PALETTES, mode: 'light' | 'dark') => CHART_TOKENS.map((token) => PALETTES[name][mode][token]);
+    for (const mode of ['light', 'dark'] as const) {
+      // `base` is the base color's own charts, also under an accent, which has charts of its own.
+      expect(charts(compileTheme({ ...DEFAULT_PRESET, baseColor: 'stone' }), mode)).toEqual(of('stone', mode));
+      expect(charts(compileTheme({ ...DEFAULT_PRESET, baseColor: 'stone', accent: 'blue' }), mode)).toEqual(of('stone', mode));
+      expect(charts(compileTheme({ ...DEFAULT_PRESET, chartColor: 'emerald' }), mode)).toEqual(of('emerald', mode));
+      expect(charts(compileTheme({ ...DEFAULT_PRESET, accent: 'blue', chartColor: 'emerald' }), mode)).toEqual(of('emerald', mode));
+    }
+    // Nothing else follows the chart color.
+    const { light, dark } = compileTheme({ ...DEFAULT_PRESET, chartColor: 'emerald' });
+    const plain = compileTheme(DEFAULT_PRESET);
+    const rest = (colors: Record<string, string>) => Object.fromEntries(Object.entries(colors).filter(([token]) => !(CHART_TOKENS as readonly string[]).includes(token)));
+    expect(rest(light)).toEqual(rest(plain.light));
+    expect(rest(dark)).toEqual(rest(plain.dark));
+    for (const chartColor of CHART_COLORS) expect(charts(compileTheme({ ...DEFAULT_PRESET, chartColor }), 'light').every((value) => /^oklch\(/.test(value))).toBe(true);
+  });
+
+  // The same function: "Apply menu accent transformation".
+  it('makes the accent the primary for a bold menu accent, in light and dark, and leaves the sidebar accent', () => {
+    for (const accent of ['base', 'violet'] as const) {
+      const subtle = compileTheme({ ...DEFAULT_PRESET, accent });
+      const bold = compileTheme({ ...DEFAULT_PRESET, accent, menuAccent: 'bold' });
+      for (const mode of ['light', 'dark'] as const) {
+        expect(bold[mode].accent).toBe(subtle[mode].primary);
+        expect(bold[mode]['accent-foreground']).toBe(subtle[mode]['primary-foreground']);
+        expect({ ...bold[mode], accent: '', 'accent-foreground': '' }).toEqual({ ...subtle[mode], accent: '', 'accent-foreground': '' });
+      }
+      expect(subtle.light.accent).not.toBe(subtle.light.primary);
+    }
+    // An overridden primary is the accent too, and an overridden accent stays.
+    const custom = compileTheme({ ...DEFAULT_PRESET, menuAccent: 'bold' }, { light: { primary: 'red', 'primary-foreground': 'white' }, dark: { accent: 'green' } });
+    expect(custom.light.accent).toBe('red');
+    expect(custom.light['accent-foreground']).toBe('white');
+    expect(custom.dark.accent).toBe('green');
+  });
+
+  it('names the menu color for the stylesheet', () => {
+    for (const menuColor of MENU_COLORS) expect(compileTheme({ ...DEFAULT_PRESET, menuColor }).menuColor).toBe(menuColor);
   });
 
   it('maps radius, fonts, shadow and tracking', () => {
@@ -81,6 +124,42 @@ describe('themeToCss', () => {
     for (const step of ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl'])
       expect(css).toContain(`--radius-${step}:`);
     expect(css).toContain('--font-heading:');
+  });
+});
+
+describe('themeToCss, the menu color', () => {
+  const of = (menuColor: ThemePreset['menuColor']) => themeToCss(compileTheme({ ...DEFAULT_PRESET, menuColor }));
+  const plain = of('default');
+
+  it('writes nothing for the default menu', () => {
+    expect(plain).toBe(themeToCss(compileTheme(DEFAULT_PRESET)));
+    expect(plain).not.toContain('cn-menu');
+  });
+
+  it("gives an inverted menu the dark tokens and the dark variant, as shadcn's `dark` class on it does", () => {
+    const css = of('inverted');
+    expect(css).toContain('@custom-variant dark (&:is(.dark *, .cn-menu-target *));');
+    expect(css).toMatch(/\.dark,\n\.cn-menu-target \{\n  color-scheme: dark;\n  --background: /);
+    expect(css).not.toContain('cn-menu-translucent');
+    // Nothing else differs from the default.
+    expect(css.replace('.dark *, .cn-menu-target *', '.dark *').replace('.dark,\n.cn-menu-target {', '.dark {')).toBe(plain);
+  });
+
+  it("gives a translucent menu the classes shadcn's CLI writes on it, in a rule of no layer", () => {
+    const css = of('default-translucent');
+    const rule = `.cn-menu-translucent {\n  @apply ${MENU_TRANSLUCENT_TOKENS.join(' ')};\n}\n\n`;
+    expect(css).toContain(rule);
+    expect(css.replace(rule, '')).toBe(plain);
+    expect(css.indexOf(rule)).toBeLessThan(css.indexOf('@theme inline'));
+    expect(css.slice(0, css.indexOf(rule))).not.toContain('@layer');
+    expect(MENU_TRANSLUCENT_TOKENS).toContain('bg-popover/70');
+    expect(MENU_TRANSLUCENT_TOKENS).toContain('before:backdrop-blur-2xl');
+  });
+
+  it('writes both for an inverted translucent menu', () => {
+    const css = of('inverted-translucent');
+    expect(css).toContain('.dark,\n.cn-menu-target {');
+    expect(css).toContain('.cn-menu-translucent {');
   });
 });
 
@@ -158,5 +237,9 @@ describe('contrast', () => {
 
   it('reports nothing for any palette theme', () => {
     for (const preset of presets) expect(contrastIssues(compileTheme(preset))).toEqual([]);
+  });
+
+  it('reports nothing for any palette theme with a bold menu accent: its pair is the primary pair', () => {
+    for (const preset of presets) expect(contrastIssues(compileTheme({ ...preset, menuAccent: 'bold' }))).toEqual([]);
   });
 });
