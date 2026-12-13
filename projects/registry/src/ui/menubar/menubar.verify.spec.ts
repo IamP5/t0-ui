@@ -734,7 +734,7 @@ describe('Menubar rules: K4', () => {
     );
   }, EXPLORE_MS);
 
-  // The known focus loss, a finding about @ui-sdk/angular 0.1.0-beta.24 and not about these parts.
+  // The known focus loss, a finding about @ui-sdk/angular 0.1.0-beta.25 and not about these parts.
   // dropdown-menu and context-menu pin the same one. With the submenu open and focus on its item,
   // a press on an item of the parent menu closes the submenu, runs nothing, and leaves focus on the
   // page while the parent menu stays open.
@@ -747,7 +747,7 @@ describe('Menubar rules: K4', () => {
     expect(loss?.trace.at(-1)).toMatch(/^click (File|Edit|New|Print)$/);
   }, EXPLORE_MS);
 
-  // The known focus return, a finding about @ui-sdk/angular 0.1.0-beta.24 and not about these
+  // The known focus return, a finding about @ui-sdk/angular 0.1.0-beta.25 and not about these
   // parts: raw `uiMenubar` and `uiMenu` directives do the same in jsdom. When a key or an item
   // closes a menu of the bar, focus goes to the control that had focus when the bar's first menu
   // opened, not to the trigger of the menu that closed. ui-sdk's menubar docs say that Escape and a

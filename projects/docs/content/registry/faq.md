@@ -17,8 +17,8 @@ Here is t0's `preview-02` block, cut to three of its 37 files. It installs a pag
   "description": "A second wall of cards: finance, music and smart-home screens built from the components.",
   "dependencies": [
     "@lucide/angular@^1.88.0",
-    "@ui-sdk/angular@0.1.0-beta.24",
-    "@ui-sdk/core@0.1.0-beta.24",
+    "@ui-sdk/angular@0.1.0-beta.25",
+    "@ui-sdk/core@0.1.0-beta.25",
     "@unovis/ts@1.8.1",
     "qrcode-generator@^2.0.4"
   ],

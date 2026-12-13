@@ -16,7 +16,7 @@ Components are styled using Tailwind CSS 4. You need to install Tailwind CSS in 
 Add the following dependencies to your project:
 
 ```bash
-npm install @ui-sdk/angular@0.1.0-beta.24 @ui-sdk/core@0.1.0-beta.24 class-variance-authority clsx tailwind-merge
+npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 class-variance-authority clsx tailwind-merge
 ```
 
 `@ui-sdk/angular` is a beta, and its API can change between releases, so pin the exact version. Components that draw icons also need `@lucide/angular`. The Manual tab of each component page lists what that component needs.
@@ -184,9 +184,9 @@ Copy `motion.css` and `typeset.css` from `projects/registry/src/styles/` in the 
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-heading: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'Inter Variable', sans-serif;
+  --font-heading: 'Inter Variable', sans-serif;
+  --font-mono: 'Geist Mono Variable', monospace;
   --shadow-2xs: 0px 1px 3px 0px oklch(0 0 0 / 0.05);
   --shadow-xs: 0px 1px 3px 0px oklch(0 0 0 / 0.05);
   --shadow-sm: 0px 1px 3px 0px oklch(0 0 0 / 0.1), 0px 1px 2px -1px oklch(0 0 0 / 0.1);

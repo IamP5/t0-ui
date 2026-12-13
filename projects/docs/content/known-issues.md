@@ -7,7 +7,7 @@ t0-ui is in beta. This page lists what we already know about, so you can skip re
 
 ## Before you start
 
-- The components depend on ui-sdk (`@ui-sdk/angular` and `@ui-sdk/core`), which is itself a beta. The registry pins it to version 0.1.0-beta.24.
+- The components depend on ui-sdk (`@ui-sdk/angular` and `@ui-sdk/core`), which is itself a beta. The registry pins it to version 0.1.0-beta.25.
 - That version of ui-sdk needs Angular 21 or 22.
 
 ## Send feedback

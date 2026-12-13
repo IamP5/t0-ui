@@ -119,8 +119,8 @@ Use `@version` to specify the version of the package. t0 pins every dependency t
 ```json title="registry-item.json" showLineNumbers
 {
   "dependencies": [
-    "@ui-sdk/angular@0.1.0-beta.24",
-    "@ui-sdk/core@0.1.0-beta.24",
+    "@ui-sdk/angular@0.1.0-beta.25",
+    "@ui-sdk/core@0.1.0-beta.25",
     "class-variance-authority@^0.7.1",
     "clsx@^2.1.1"
   ]
@@ -272,7 +272,7 @@ Use to define CSS variables for your registry item. Every t0 theme sets them. Th
 {
   "cssVars": {
     "theme": {
-      "font-sans": "'Inter Variable', ui-sans-serif, system-ui, sans-serif",
+      "font-sans": "'Inter Variable', sans-serif",
       "radius-sm": "calc(var(--radius) * 0.6)"
     },
     "light": {
@@ -343,7 +343,7 @@ Use `envVars` to add environment variables to your registry item. Environment va
 
 ### font
 
-The `font` property is required for `registry:font` items. It configures the font family, provider, import name, CSS variable, and the npm package to install for non-Next.js projects. t0 has no `registry:font` item: its themes name the Geist fonts in `cssVars.theme`, and the app loads them.
+The `font` property is required for `registry:font` items. It configures the font family, provider, import name, CSS variable, and the npm package to install for non-Next.js projects. t0 serves a `font-<name>` and a `font-heading-<name>` item for each font of the create page.
 
 | Property     | Type       | Required | Description                                                                               |
 | ------------ | ---------- | -------- | ----------------------------------------------------------------------------------------- |

@@ -102,8 +102,8 @@ const oneOf = <T extends string>(values: readonly T[], value: string, fallback: 
 /**
  * shadcn's config on the axes t0 has. A value t0 has no option for becomes the nearest t0 draws:
  * the base color `gray` is neutral, a theme that is not an accent is the base color's own, the
- * radius `medium` is `default`, which is the same 0.625rem, a body font t0 does not list is
- * Inter, and a heading font it does not list inherits. A chart color that is not an accent is the
+ * radius `medium` is `default`, which is the same 0.625rem. t0 lists every font of shadcn, so a
+ * font and a heading font are read as they are. A chart color that is not an accent is the
  * base color's own, as the theme is: shadcn's `normalizeDesignSystemParams` reads a chart color
  * its base color does not have as the base color too.
  */

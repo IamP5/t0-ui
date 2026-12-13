@@ -142,6 +142,8 @@ export class SelectValue {
         'arrowPadding',
         'anchor',
         'alignItemWithTrigger',
+        'initialFocus',
+        'finalFocus',
         'keepMounted',
         'container',
       ],

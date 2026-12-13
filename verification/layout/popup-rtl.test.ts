@@ -126,7 +126,7 @@ describe('a popup in right-to-left text', () => {
       expect(390 - trigger.right).toBeLessThan(width);
     }, 30_000);
 
-    // ui-sdk 0.1.0-beta.24 tries only the opposite side, so the popup leaves the window. Base UI moves it below.
+    // ui-sdk 0.1.0-beta.25 tries only the opposite side, so the popup leaves the window. Base UI moves it below.
     it.fails(`keeps the popup of ${which.route} inside a 390 px window`, async () => {
       const { popup } = await seen();
       expect(popup.left).toBeGreaterThanOrEqual(0);

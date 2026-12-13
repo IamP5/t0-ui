@@ -104,7 +104,7 @@ describe('NavigationMenu', () => {
     await waitFor(() => expect(trigger('Guides')).toHaveAttribute('aria-expanded', 'false'));
   });
 
-  // ui-sdk's docs: "Clicking a trigger the pointer just opened keeps it open." In 0.1.0-beta.24 the
+  // ui-sdk's docs: "Clicking a trigger the pointer just opened keeps it open." In 0.1.0-beta.25 the
   // press closes it, in jsdom and in Chromium.
   it.fails('keeps a panel open when the pointer opens it and then presses its trigger', async () => {
     const user = userEvent.setup();

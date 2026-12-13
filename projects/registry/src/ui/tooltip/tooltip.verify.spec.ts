@@ -237,7 +237,7 @@ const steps = [
 // it, and it stays closed until the pointer or focus comes back. A click that focuses the trigger
 // does not open it. Opening on hover leaves focus where it was.
 // The docs do not say what happens when the pointer and focus are both on the trigger. There the
-// model records what ui-sdk 0.1.0-beta.24 does: keyboard focus that reaches the trigger holds the
+// model records what ui-sdk 0.1.0-beta.25 does: keyboard focus that reaches the trigger holds the
 // tooltip from then on, also one the pointer opened, and the pointer never takes over a tooltip
 // that focus holds. A tooltip closes when what holds it leaves. Escape closes an open tooltip and
 // does not stop one the pointer is waiting for. Taking over is not an open, so the

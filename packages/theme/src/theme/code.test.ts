@@ -4,6 +4,8 @@ import { decodePreset, encodePreset } from './code';
 import {
   CODE_ZERO_PRESET,
   DEFAULT_PRESET,
+  FONTS,
+  FONT_HEADINGS,
   ICON_LIBRARIES,
   ICON_LIBRARY_ORDER,
   MENU_COLORS,
@@ -77,6 +79,17 @@ describe('preset codes', () => {
         menuColor: 'default', menuAccent: 'subtle', chartColor: 'amber', iconLibrary: 'lucide',
       },
     });
+  });
+
+  it('keeps the fonts that had a code at their indexes, and has the fonts added since after them', () => {
+    const before = ['geist', 'inter', 'figtree', 'dm-sans', 'ibm-plex-sans', 'lora', 'playfair-display', 'geist-mono', 'jetbrains-mono'];
+    expect(FONTS.slice(0, before.length)).toEqual(before);
+    expect(FONT_HEADINGS.slice(0, before.length + 1)).toEqual(['inherit', ...before]);
+    // A `t` code of each: the font digit, and the heading digit.
+    expect(decodePreset('t0008')).toEqual({ ok: true, preset: { ...CODE_ZERO_PRESET, font: 'jetbrains-mono' } });
+    expect(decodePreset('t0006')).toEqual({ ok: true, preset: { ...CODE_ZERO_PRESET, font: 'playfair-display' } });
+    expect(decodePreset('t00009')).toEqual({ ok: true, preset: { ...CODE_ZERO_PRESET, fontHeading: 'jetbrains-mono' } });
+    expect(decodePreset('t000P')).toEqual({ ok: true, preset: { ...CODE_ZERO_PRESET, font: 'instrument-serif' } });
   });
 
   it('keeps the values of every axis that had a code where they were, and has the axes added since after them', () => {
@@ -227,8 +240,7 @@ describe('preset codes', () => {
       expect(decodePreset(code)).toEqual({ ok: true, preset: STYLE_PRESETS[style] });
     });
 
-    // The rest of PRESETS: sera is set in Noto Sans, and shadcn writes the radius `default` for
-    // lyra and sera and draws none.
+    // The rest of PRESETS: shadcn writes the radius `default` for lyra and sera and draws none.
     it.each([
       ['lyra', 'buFznsW'],
       ['sera', 'b4xFeBLg4O'],
@@ -243,7 +255,7 @@ describe('preset codes', () => {
       ['b27I2r68', { ...DEFAULT_PRESET, accent: 'blue' }],
       ['b4wbiC4vNg', { ...DEFAULT_PRESET, style: 'maia', baseColor: 'olive', accent: 'lime', radius: 'large', font: 'ibm-plex-sans', fontHeading: 'playfair-display' }],
       ['b3LKKjVudM', { ...DEFAULT_PRESET, style: 'lyra', baseColor: 'taupe', accent: 'yellow', radius: 'none', font: 'jetbrains-mono', fontHeading: 'jetbrains-mono' }],
-      ['b4xFeBLfou', STYLE_PRESETS.sera],
+      ['b4xFeBLg5Q', STYLE_PRESETS.sera],
       ['buFyykS', { ...STYLE_PRESETS.lyra, iconLibrary: 'lucide' }],
       ['buFzntY', STYLE_PRESETS.lyra],
     ] as const)("writes %s, shadcn's code of the preset", (code, preset) => {
@@ -253,10 +265,10 @@ describe('preset codes', () => {
 
     it('reads a value t0 has no option for as the nearest it draws', () => {
       // menuColor inverted-translucent, menuAccent bold, radius medium, font roboto, iconLibrary tabler,
-      // theme gray, baseColor gray, style maia, chartColor blue, fontHeading merriweather. The menu
-      // and the chart color are read as they are: `settlePreset` gives the translucent menu its accent.
+      // theme gray, baseColor gray, style maia, chartColor blue, fontHeading merriweather. The menu,
+      // the chart color and the fonts are read as they are: `settlePreset` gives the translucent menu its accent.
       const menu = { menuColor: 'inverted-translucent', menuAccent: 'bold', chartColor: 'blue', iconLibrary: 'tabler' } as const;
-      expect(decodePreset('b4XJk706FX')).toEqual({ ok: true, preset: { ...DEFAULT_PRESET, style: 'maia', ...menu } });
+      expect(decodePreset('b4XJk706FX')).toEqual({ ok: true, preset: { ...DEFAULT_PRESET, style: 'maia', font: 'roboto', fontHeading: 'merriweather', ...menu } });
       expect(settlePreset({ ...DEFAULT_PRESET, style: 'maia', ...menu }).menuAccent).toBe('subtle');
       // The same with theme stone on baseColor zinc, radius small, font lora and fontHeading geist.
       expect(decodePreset('b3ZN5uEjLH')).toEqual({
@@ -268,7 +280,63 @@ describe('preset codes', () => {
       expect(decodePreset('b1W4tDrk')).toEqual({ ok: true, preset: { ...DEFAULT_PRESET, style: 'luma', baseColor: 'stone', accent: 'blue', chartColor: 'base' } });
       // Every field past the end of its list, which shadcn reads as the first value of each but
       // the font, noto-serif, and the theme, lime.
-      expect(decodePreset('bzzzzzzzzz')).toEqual({ ok: true, preset: { ...DEFAULT_PRESET, style: 'nova', accent: 'lime' } });
+      expect(decodePreset('bzzzzzzzzz')).toEqual({ ok: true, preset: { ...DEFAULT_PRESET, style: 'nova', accent: 'lime', font: 'noto-serif' } });
+    });
+
+    // shadcn's encoder on DEFAULT_CONFIG with each of its fonts as the font, and as the heading font.
+    const FONT_CODES = [
+      ['geist', 'b27Gcu6y', 'b3XpoFP53A'],
+      ['inter', 'b27GcrRo', 'bK0zty9aq'],
+      ['figtree', 'b27GcsFM', 'b1Hxdo021w'],
+      ['dm-sans', 'b27Gct2u', 'b2FuHi1uT2'],
+      ['ibm-plex-sans', 'b27Gcx2e', 'b75dVEBIeW'],
+      ['lora', 'b27Gcue0', 'b4BnZW5fLE'],
+      ['playfair-display', 'b27GcvB2', 'b4plKmmFdI'],
+      ['geist-mono', 'b27GcuNU', 'b3rogskNCC'],
+      ['jetbrains-mono', 'b27GctqS', 'b3Dqvc3mu8'],
+      ['noto-sans', 'b27GcriK', 'bdzsXJRjs'],
+      ['nunito-sans', 'b27Gcryq', 'bxylAejsu'],
+      ['roboto', 'b27GcsVs', 'b1bwWRLKAy'],
+      ['raleway', 'b27GcsmO', 'b1vvP4gcK0'],
+      ['public-sans', 'b27GctJQ', 'b2ZtALNCc4'],
+      ['outfit', 'b27GctZw', 'b2ts2yiUl6'],
+      ['oxanium', 'b27Gcvya', 'b5nhygo84O'],
+      ['manrope', 'b27GcwF6', 'b67grK9QDQ'],
+      ['space-grotesk', 'b27GcwVc', 'b6RfjxUiMS'],
+      ['montserrat', 'b27Gcwm8', 'b6lecaq0VU'],
+      ['source-sans-3', 'b27GcxJA', 'b7PcNrWanY'],
+      ['instrument-sans', 'b27GcxZg', 'b7jbGUrswa'],
+      ['noto-serif', 'b27GcvRY', 'b59kDQ7XmK'],
+      ['roboto-slab', 'b27Gcvi4', 'b5Tj63SpvM'],
+      ['merriweather', 'b27GcuuW', 'b4VmS9QxUG'],
+      ['eb-garamond', 'b27GcxqC', 'b83a98DB5c'],
+      ['instrument-serif', 'b27Gcy6i', 'b8NZ1lYTEe'],
+    ] as const;
+
+    it.each(FONT_CODES)("writes shadcn's codes for %s as the font and as the heading font", (font, code, headingCode) => {
+      expect(encodePreset({ ...DEFAULT_PRESET, font })).toBe(code);
+      expect(decodePreset(code)).toEqual({ ok: true, preset: { ...DEFAULT_PRESET, font } });
+      expect(encodePreset({ ...DEFAULT_PRESET, fontHeading: font })).toBe(headingCode);
+      expect(decodePreset(headingCode)).toEqual({ ok: true, preset: { ...DEFAULT_PRESET, fontHeading: font } });
+    });
+
+    it("lists every font of shadcn's code, so no font or heading font of a shadcn code falls back", () => {
+      expect([...FONTS].sort()).toEqual(FONT_CODES.map(([font]) => font).sort());
+    });
+
+    // shadcn's code of each of PRESETS, from shadcn's own encoder. t0's preset of the style is
+    // that preset, but for the radius `default` shadcn writes for lyra and sera and draws as none.
+    it.each([
+      ['vega', 'bIkeymG'],
+      ['nova', 'b2fA'],
+      ['maia', 'bbVKFP6'],
+      ['lyra', 'buFznsW'],
+      ['mira', 'b1D0eCA4'],
+      ['luma', 'b1VlIttI'],
+      ['sera', 'b4xFeBLg4O'],
+      ['rhea', 'b27GcrRo'],
+    ] as const)("writes shadcn's code of its preset of %s, fonts and icon library included", (style, code) => {
+      expect(encodePreset({ ...STYLE_PRESETS[style], radius: 'default' })).toBe(code);
     });
 
     it("writes shadcn's code for exactly the presets that leave shadow, tracking and motion alone", () => {

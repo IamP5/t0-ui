@@ -171,6 +171,17 @@ describe('Select', () => {
     expect(list).not.toHaveClass('min-w-36');
   });
 
+  it('puts focus where initialFocus and finalFocus say when the list opens and closes', async () => {
+    const user = userEvent.setup();
+    await render(`${fruitSelect({ content: 'initialFocus="content" finalFocus="#next"' })}<button id="next">Next</button>`, { imports });
+    await user.click(screen.getByRole('combobox', { name: 'Fruit' }));
+    await settle();
+    expect(screen.getByRole('listbox')).toHaveFocus();
+    await user.keyboard('{Escape}');
+    await settle();
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+  });
+
   it('is named by the label of its field and reads as invalid inside an invalid field', async () => {
     await render(
       `<div t0Field [invalid]="true">

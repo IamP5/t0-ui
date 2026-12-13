@@ -49,7 +49,7 @@ npx shadcn@4.24.1 add @t0/tooltip
 ::step Install the following dependencies:
 
 ```bash
-npm install @ui-sdk/angular@0.1.0-beta.24 @ui-sdk/core@0.1.0-beta.24 clsx tailwind-merge
+npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 clsx tailwind-merge
 ```
 
 ::step Copy and paste the following code into your project.

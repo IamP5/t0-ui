@@ -114,11 +114,15 @@ describe('Tooltip', () => {
     ]);
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
 
-    const shown = await agent.act({ steps: [{ ref: 'Add to library', action: 'setOpen', args: [true] }] });
+    // A label the button shares with its tooltip names the button, so the tooltip goes by its ref.
+    const tooltips = await agent.query({ kind: 'tooltip' });
+    if ('error' in tooltips) throw new Error(tooltips.error);
+    const tooltip = tooltips.find((entry) => entry.label === 'Add to library');
+    const shown = await agent.act({ steps: [{ ref: tooltip!.ref, action: 'setOpen', args: [true] }] });
     expect(shown.ok, shown.error?.message).toBe(true);
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Add to library');
 
-    const hidden = await agent.act({ steps: [{ ref: 'Add to library', action: 'setOpen', args: [false] }] });
+    const hidden = await agent.act({ steps: [{ ref: tooltip!.ref, action: 'setOpen', args: [false] }] });
     expect(hidden.ok, hidden.error?.message).toBe(true);
     await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
 

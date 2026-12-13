@@ -530,7 +530,7 @@ describe('Dropdown menu rules: K4', () => {
     );
   }, EXPLORE_MS);
 
-  // The known focus loss, a finding about @ui-sdk/angular 0.1.0-beta.24 and not about these parts.
+  // The known focus loss, a finding about @ui-sdk/angular 0.1.0-beta.25 and not about these parts.
   // With the submenu open and focus on its item, a press on an item of the parent menu closes the
   // submenu, runs nothing, and leaves focus on the page while the parent menu stays open. Arrow
   // keys then do nothing until Escape or a second press. The same happens in Chromium.

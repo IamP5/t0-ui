@@ -243,9 +243,10 @@ const steps = [
 // The reference model, from the WAI-ARIA window splitter pattern and ui-sdk's resizable docs.
 // Arrows along the group's axis move a handle by `step`, with Shift by `largeStep`, and stop at
 // the panels' bounds. Home and End go as far as the panels allow. One step below a collapsible
-// panel's minimum collapses it, and Enter or a double-click collapses and restores it. A handle
-// is a tab stop. The docs do not say that a press on a handle focuses it: the model takes that
-// from the handle being focusable. `page` is focus outside every control.
+// panel's minimum collapses it, and Enter or a double-click collapses and restores it. A
+// double-click on a handle with no collapsible panel beside it puts the handle back where the
+// layout started. A handle is a tab stop. The docs do not say that a press on a handle focuses it:
+// the model takes that from the handle being focusable. `page` is focus outside every control.
 type Focus = 'page' | 'Before' | 'Resize one' | 'Resize three' | 'After';
 interface State {
   /** The size of panel One: 50 open, 0 collapsed. */
@@ -282,8 +283,8 @@ const model: Model<State> = {
     if (step === 'click Resize one') return { ...state, focus: 'Resize one' };
     if (step === 'click Resize three') return { ...state, focus: 'Resize three' };
     if (step === 'double-click Resize one') return { ...state, one: state.one === 0 ? 50 : 0, focus: 'Resize one' };
-    // Neither panel beside this handle can collapse.
-    if (step === 'double-click Resize three') return { ...state, focus: 'Resize three' };
+    // Neither panel beside this handle can collapse, so the handle goes back to where it started.
+    if (step === 'double-click Resize three') return { ...state, three: 50, focus: 'Resize three' };
     if (state.focus === 'Resize one') {
       if (COLLAPSE.includes(step)) return { ...state, one: 0 };
       if (OPEN.includes(step)) return { ...state, one: 50 };

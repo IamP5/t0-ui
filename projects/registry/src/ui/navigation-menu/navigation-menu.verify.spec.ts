@@ -497,7 +497,7 @@ const steps = [
 // trigger opens its panel and moves to its first link. In a panel the four arrows, Home and End
 // move between its links. Pressing a link closes the menu. Space does nothing on a link.
 //
-// The docs do not say two things, and there the model records what ui-sdk 0.1.0-beta.24 does.
+// The docs do not say two things, and there the model records what ui-sdk 0.1.0-beta.25 does.
 // When a link press closes the menu, focus goes to the trigger of the panel that was open, also
 // when the link is the top-level one. A press outside does the same, unless focus was already on
 // that trigger, where the press takes focus to the page as it does in a closed menu.

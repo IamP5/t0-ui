@@ -74,7 +74,7 @@ const rootParts = ({ starts }: Root): PartContract[] => {
       part: 'HoverCardContent',
       selector: '[data-slot="hover-card-content"]',
       slot: 'hover-card-content',
-      // ui-sdk's docs give a closed card `data-closed`. In 0.1.0-beta.24 a card that has never
+      // ui-sdk's docs give a closed card `data-closed`. In 0.1.0-beta.25 a card that has never
       // opened lacks it, so the closed contract leaves the attribute out. The test 'still leaves
       // data-closed off a card that has never opened' pins that: the omission goes when it fails.
       attributes: { role: null, hidden: shown ? null : '', 'data-open': shown ? '' : null, ...(shown && { 'data-closed': null }) },
@@ -162,7 +162,7 @@ describe('HoverCard rules: K3', () => {
     holds(task, await checkVariants({ component: 'hover-card', axes: triggerAxes, imports, template: triggerTemplate, parts: triggerParts }));
   });
 
-  // A finding about @ui-sdk/angular 0.1.0-beta.24 and not about these parts. The hover-card docs
+  // A finding about @ui-sdk/angular 0.1.0-beta.25 and not about these parts. The hover-card docs
   // say `data-closed` is "Present while the card is closed". A card that has never opened lacks
   // it, and one that opened and closed has it, so `[data-closed]` styles miss the first render.
   // This test pins the finding. When it fails, ui-sdk has changed: give the closed card
@@ -289,7 +289,7 @@ const steps = [
 // the pointer left are the 300ms that close the card, and the model counts them down. Eleven steps
 // of 50ms are less than 600ms, so within DEPTH only the `wait` step ends the wait to open.
 //
-// The docs do not say three things, and there the model records what ui-sdk 0.1.0-beta.24 does:
+// The docs do not say three things, and there the model records what ui-sdk 0.1.0-beta.25 does:
 // Escape or a press outside while nothing on the page has focus puts focus on the link. The
 // pointer and focus each wait on their own, and the one that came first gives the reason. Escape
 // does not stop a wait to open.
