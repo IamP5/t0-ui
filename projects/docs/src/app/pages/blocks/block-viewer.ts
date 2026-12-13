@@ -121,11 +121,17 @@ const TREE_ROW = cn(
         </div>
       </div>
       <div t0Separator orientation="vertical" class="mx-2 h-4! self-center"></div>
+      <!--
+        Upstream's toolbar ends with a separator and an Open in v0 button, 119px with their gaps, and its command is
+        35px shorter for having no @t0/. This port has no such button, so the title keeps 88px to its right, which is
+        empty space either way, and wraps at the widths where upstream's does. At 1024 any room from 86 to 92px wraps
+        the same 14 titles of the four blocks pages as upstream.
+      -->
       <a
         uiButton
         [routerLink]="[]"
         [fragment]="block().name"
-        class="flex-1 text-center text-sm font-medium underline-offset-2 hover:underline md:flex-auto md:text-left"
+        class="mr-22 flex-1 text-center text-sm font-medium underline-offset-2 hover:underline md:flex-auto md:text-left"
         >{{ heading() }}</a
       >
       <div class="ml-auto flex items-center gap-2">
