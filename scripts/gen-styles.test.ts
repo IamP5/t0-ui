@@ -4,9 +4,10 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { variantsOf } from '../verification/class-fidelity/house';
+import { STYLE_ORDER } from '../packages/theme/src/theme/preset';
 import { CLASSES_PATH, type ShadcnClasses } from './gen-shadcn-classes';
 import { readPatches, styleEntry, t0Style, type StyleReport } from './gen-styles';
-import { appliesIn, applyPatch, invalid, isStructural, namesOf, patched, type Patch, type Unapplied } from './style-patches';
+import { appliesIn, applyPatch, invalid, isStructural, namesOf, patched, utilityWrites, type Patch, type Unapplied } from './style-patches';
 import { REPORT_PATH, STYLES, createStyleMap, housedRule, styleCssPath } from './styles';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -63,6 +64,10 @@ describe('applyPatch', () => {
     expect(applyPatch(['transition-all'], { ...patch, to: [] }).tokens).toEqual([]);
     // The token it would write is the one that is there.
     expect(applyPatch(['transition-colors'], { ...patch, to: ['transition-colors'] }).result).toBe('nothing');
+    // `$&` is the utility that matched, so one patch holds whatever radius a style carries.
+    const beside: Patch = { kind: 'utility', name: 'cn-a', from: '^rounded-.+$', to: ['$&', '[&~[data-slot=x]]:$&'], why };
+    expect(applyPatch(['flex', 'rounded-xl', 'data-open:rounded-none'], beside).tokens).toEqual(['flex', 'rounded-xl', '[&~[data-slot=x]]:rounded-xl', 'data-open:rounded-none', 'data-open:[&~[data-slot=x]]:rounded-none']);
+    expect(applyPatch(['flex'], beside).result).toBe('nothing');
   });
 
   describe('tokens and look', () => {
@@ -105,6 +110,7 @@ describe('invalid', () => {
     [{ kind: 'variant', name: 'cn-a', from: 'data-x:', to: 'data-y', why }, /closing colon/],
     [{ kind: 'variant', name: 'a', from: 'data-x', to: null, why }, /cn-\* name/],
     [{ kind: 'utility', name: 'cn-a', from: 'transition', to: [], why }, /from \^ to \$/],
+    [{ kind: 'utility', name: 'cn-a', from: '^rounded-.+$', to: ['$&:flex'], why }, /ends a token/],
     [{ kind: 'tokens', name: 'cn-a', remove: ['a'], add: [], styles: ['nova'], why }, /kind "look"/],
     [{ kind: 'look', name: 'cn-a', remove: ['a'], add: [], why }, /"styles" must name/],
     [{ kind: 'look', name: 'cn-a', styles: ['nova'], remove: ['a'], add: [], why: ' ' }, /"why"/],
@@ -197,7 +203,7 @@ function written(patches: readonly Patch[], name: string, token: string): boolea
     if (!namesOf(patch).includes(name)) return false;
     if (patch.kind === 'variant') return typeof patch.to === 'string' && patch.to !== '' && variantsOf(patch.to).every((piece) => variants.includes(piece));
     if (patch.kind === 'selector') return variants.some((piece) => piece.includes(patch.to));
-    if (patch.kind === 'utility') return patch.to.includes(pieces.at(-1)!);
+    if (patch.kind === 'utility') return patch.to.some((entry) => variantsOf(entry).at(-1) === pieces.at(-1) || (entry.endsWith('$&') && new RegExp(patch.from).test(pieces.at(-1)!)));
     return patch.add.includes(token);
   });
 }
@@ -218,7 +224,14 @@ function left(patch: Patch, rule: readonly string[], all: readonly Patch[], name
       });
     }
     if (patch.kind === 'selector') return variants.some((piece) => piece.split(patch.to).join('').includes(patch.from));
-    return new RegExp(patch.from).test(pieces.at(-1)!) && !patch.to.includes(pieces.at(-1)!);
+    if (!new RegExp(patch.from).test(pieces.at(-1)!)) return false;
+    // A patch that keeps the utility with `$&` holds when the rule has every token it writes beside it.
+    if (patch.to.some((entry) => entry.endsWith('$&'))) {
+      const prefixes = patch.to.map((entry) => variantsOf(entry).slice(0, -1)).filter((prefix) => prefix.length > 0);
+      if (prefixes.some((prefix) => prefix.every((piece, at) => variants[variants.length - prefix.length + at] === piece))) return false;
+      return utilityWrites(patch, pieces.at(-1)!).some((entry) => !rule.includes([...variants, entry].join(':')));
+    }
+    return !patch.to.includes(pieces.at(-1)!);
   });
 }
 
@@ -253,6 +266,11 @@ describe('the committed style files', () => {
   const patches = readPatches(ROOT);
   const report = JSON.parse(text(REPORT_PATH)) as StyleReport;
   const maps = Object.fromEntries(STYLES.map((style) => [style, createStyleMap(text(styleCssPath(style)))]));
+
+  it("are in the order of shadcn's style picker", () => {
+    expect([...STYLES]).toEqual([...STYLE_ORDER]);
+    expect(Object.keys(report.styles)).toEqual([...STYLE_ORDER]);
+  });
 
   it('have no -aria name', () => {
     for (const style of STYLES) expect([...maps[style]!.keys()].filter((name) => name.endsWith('-aria'))).toEqual([]);
@@ -344,9 +362,8 @@ describe('the committed style files', () => {
 
   // K6 compares each part's names with shadcn's names, so it no longer reads what a name draws.
   // This holds the nova file to the nova rules of K6's oracle: each is the oracle's rule after the
-  // house table and the patches, and nothing else. shadcn added `[&:not(:has([popover]_…))]` to ten
-  // tokens of an input group between the commit of the oracle and the commit of the style files.
-  // The patches of that name are rewrites that read both forms, so the rule is the same from either.
+  // house table and the patches, and nothing else. The oracle and the style files are read from
+  // the same commit of shadcn-ui/ui, which the `source` of each names.
   describe('nova, against the rules of shadcn-classes.json', () => {
     const oracle = (JSON.parse(text(CLASSES_PATH)) as ShadcnClasses).rules;
     const missed: Unapplied[] = [];

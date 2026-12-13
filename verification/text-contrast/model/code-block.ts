@@ -7,11 +7,14 @@ const FILE = 'code-block/code-block.ts';
 // so each child names its element. The copy button is always a <button>. The demo puts plain
 // Buttons beside it as <button>, and the Button part is also used on <a>, as a download link is.
 // `[button]` does not match an <a>, which keeps its own backgrounds.
+// luma and rhea also write `*:data-[slot=button]:hover:bg-foreground/5` there. ui-sdk's Button
+// sets `data-slot="button"` on each of the three, which code-block.verify.spec.ts and
+// button.verify.spec.ts assert, so each names that slot.
 const ACTIONS = part(FILE, 'CodeBlockActions', {
   children: [
-    part(FILE, 'CodeBlockCopyButton', { element: 'button' }),
-    { ...BUTTON, element: 'button' },
-    { ...BUTTON, element: 'a' },
+    part(FILE, 'CodeBlockCopyButton', { element: 'button', slot: 'button' }),
+    { ...BUTTON, element: 'button', slot: 'button' },
+    { ...BUTTON, element: 'a', slot: 'button' },
   ],
 });
 

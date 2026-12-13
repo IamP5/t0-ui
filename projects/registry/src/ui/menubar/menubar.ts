@@ -42,10 +42,14 @@ const contentInputs = [
   'container',
 ];
 
+// shadcn renders each of these parts through its dropdown-menu part, so the element carries that
+// part's `cn-*` name and tokens before the menubar's own, which win where the two disagree. An
+// Angular part cannot render another part, so each writes both, in that order.
+//
 // Menu content keeps the browser's popover border, padding and background (ui-sdk's layer
 // resets them only for dialog-like popups), so these classes set all three.
 const contentClasses =
-  'max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto border-0 outline-none data-closed:overflow-hidden';
+  'cn-dropdown-menu-content max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto border-0 outline-none data-closed:overflow-hidden';
 
 const rowClasses =
   'flex cursor-default items-center outline-hidden select-none [&_svg]:pointer-events-none [&_svg]:shrink-0';
@@ -176,13 +180,12 @@ export class MenubarItem {
     this.variant() === 'destructive' || this.#item.destructive() ? 'destructive' : 'default',
   );
 
-  // The highlighted destructive text mixes 20% of --foreground in. shadcn keeps text-destructive
-  // there, which is below 4.5:1 on bg-destructive/10.
   protected readonly classes = computed(() =>
     override(
       cn(
         rowClasses,
-        'cn-menubar-item group/dropdown-menu-item group/menubar-item relative data-disabled:pointer-events-none',
+        'cn-dropdown-menu-item group/dropdown-menu-item relative data-disabled:pointer-events-none data-disabled:opacity-50',
+        'cn-menubar-item group/menubar-item',
       ),
       this.userClass(),
     ),
@@ -289,10 +292,7 @@ export class MenubarLabel {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override(
-      'cn-menubar-label text-muted-foreground',
-      this.userClass(),
-    ),
+    override(cn('cn-dropdown-menu-label', 'cn-menubar-label'), this.userClass()),
   );
 }
 
@@ -304,7 +304,7 @@ export class MenubarLabel {
 export class MenubarSeparator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('cn-menubar-separator -mx-1 my-1 h-px', this.userClass()));
+  protected readonly classes = computed(() => override(cn('cn-dropdown-menu-separator', 'cn-menubar-separator -mx-1 my-1 h-px'), this.userClass()));
 }
 
 @Directive({
@@ -316,10 +316,7 @@ export class MenubarShortcut {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override(
-      'cn-menubar-shortcut ms-auto group-focus/dropdown-menu-item:text-accent-foreground',
-      this.userClass(),
-    ),
+    override(cn('cn-dropdown-menu-shortcut', 'cn-menubar-shortcut ms-auto'), this.userClass()),
   );
 }
 
@@ -353,7 +350,8 @@ export class MenubarSubTrigger {
     override(
       cn(
         rowClasses,
-        'cn-menubar-sub-trigger not-data-[variant=destructive]:focus:**:text-accent-foreground',
+        'cn-dropdown-menu-sub-trigger data-open:bg-accent data-open:text-accent-foreground',
+        'cn-menubar-sub-trigger',
       ),
       this.userClass(),
     ),
@@ -373,6 +371,6 @@ export class MenubarSubContent {
   readonly state = inject(MenuContentPrimitive).state;
 
   protected readonly classes = computed(() =>
-    override(cn(contentClasses, 'cn-menubar-sub-content w-auto'), this.userClass()),
+    override(cn(contentClasses, 'cn-dropdown-menu-sub-content w-auto', 'cn-menubar-sub-content'), this.userClass()),
   );
 }

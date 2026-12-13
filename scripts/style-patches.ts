@@ -20,7 +20,8 @@
 // tokens, so that a later measurement knows where to look.
 import { variantsOf } from '../verification/class-fidelity/house';
 
-export const STYLE_NAMES = ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'rhea', 'sera'] as const;
+/** In the order of shadcn's style picker, which `STYLE_ORDER` of packages/theme/src/theme/preset.ts also has. scripts/gen-styles.test.ts holds the two together. */
+export const STYLE_NAMES = ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'] as const;
 type Style = (typeof STYLE_NAMES)[number];
 
 interface PatchBase {
@@ -52,9 +53,17 @@ export interface UtilityPatch extends PatchBase {
   readonly kind: 'utility';
   /** A pattern that a whole utility matches, such as `^transition(-.+)?$`. */
   readonly from: string;
-  /** The tokens written in its place, each under the variants of the token that goes. `[]` drops the token. */
+  /**
+   * The tokens written in its place, each under the variants of the token that goes. `[]` drops
+   * the token. `$&` at the end of one stands for the utility that matched, whatever value the
+   * style carries: `["$&", "[&~[data-slot=tabs-indicator]]:$&"]` keeps a `rounded-xl` and writes
+   * it for the next element too.
+   */
   readonly to: readonly string[];
 }
+
+/** The tokens a utility patch writes for one utility that its pattern matches. */
+export const utilityWrites = (patch: UtilityPatch, utility: string): string[] => patch.to.map((entry) => (entry.endsWith('$&') ? entry.slice(0, -2) + utility : entry));
 
 export interface TokensPatch extends PatchBase {
   readonly kind: 'tokens';
@@ -136,6 +145,7 @@ export function invalid(patch: unknown, where: string): string | undefined {
         return `${where}: "from" is not a pattern.`;
       }
       if (!isTokens(entry['to'])) return `${where}: "to" must be a list of tokens. [] drops the token.`;
+      if (entry['to'].some((token) => token.includes('$&') && token.indexOf('$&') !== token.length - 2)) return `${where}: "$&" stands for the utility that matched, so it ends a token of "to".`;
       return undefined;
     case 'tokens':
     case 'look': {
@@ -198,7 +208,7 @@ function utility(tokens: readonly string[], patch: UtilityPatch): Outcome {
       result.push(token);
       continue;
     }
-    const written = patch.to.map((entry) => [...pieces.slice(0, -1), entry].join(':'));
+    const written = utilityWrites(patch, pieces.at(-1)!).map((entry) => [...pieces.slice(0, -1), entry].join(':'));
     if (written.length !== 1 || written[0] !== token) changed = true;
     result.push(...written);
   }

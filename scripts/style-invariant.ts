@@ -4,12 +4,19 @@
 // from the source before it was rewritten in `cn-*` names: style-invariant.fixture.json.
 //
 //   pnpm exec tsx scripts/style-invariant.ts --record <ui folder> <commit>   write the fixture from a ui folder
+//   pnpm exec tsx scripts/style-invariant.ts --port "<folder> <part>" "<why>"
+//                                         take one part of the fixture from the nova tree as it is now
+//
+// `--port` is for a change that moves nova on purpose, such as a port of what shadcn changed. It
+// rewrites the one part it names and lists it under `ported` with the reason, so a reader of the
+// fixture sees every part that is no longer the reading of `source`.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { twMerge } from 'tailwind-merge';
 
 import { extractUnits, type Read } from '../verification/class-tokens/extract';
+import { treeUiDir } from './styles';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const FIXTURE_PATH = 'scripts/style-invariant.fixture.json';
@@ -20,6 +27,8 @@ export type Bags = Record<string, Record<string, Record<string, string[]>>>;
 export interface Fixture {
   /** Where the reading was taken. */
   readonly source: string;
+  /** The parts taken from a later nova tree with `--port`, each with why nova moved there. */
+  readonly ported?: readonly { readonly part: string; readonly why: string }[];
   readonly components: Bags;
 }
 
@@ -123,10 +132,29 @@ export function compareBags(before: Bags, after: Bags): string[] {
   return found;
 }
 
+/** The fixture with one part, `<folder> <part>`, as `now` reads it. Throws when neither reading has the part. */
+export function port(fixture: Fixture, now: Bags, part: string, why: string): Fixture {
+  const [folder, unit] = part.split(' ');
+  const read = folder && unit ? now[folder]?.[unit] : undefined;
+  if (!folder || !unit || (read === undefined && fixture.components[folder]?.[unit] === undefined)) throw new Error(`no part "${part}": name it as "<folder> <part>", such as "command CommandEmpty".`);
+  const { [unit]: _gone, ...others } = fixture.components[folder] ?? {};
+  return {
+    source: fixture.source,
+    ported: [...(fixture.ported ?? []).filter((entry) => entry.part !== part), { part, why }],
+    components: { ...fixture.components, [folder]: read === undefined ? others : { ...fixture.components[folder], [unit]: read } },
+  };
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [flag, uiDir, source] = process.argv.slice(2);
+  if (flag === '--port' && uiDir && source) {
+    const fixture = port(JSON.parse(readFileSync(join(ROOT, FIXTURE_PATH), 'utf8')) as Fixture, readBags(treeUiDir('nova')), uiDir, source);
+    writeFileSync(join(ROOT, FIXTURE_PATH), `${JSON.stringify(fixture, null, 1)}\n`);
+    console.log(`wrote ${FIXTURE_PATH}: ${uiDir} is now the reading of the nova tree. ${fixture.ported!.length} parts are ported.`);
+    process.exit(0);
+  }
   if (flag !== '--record' || !uiDir || !source) {
-    console.log('usage: tsx scripts/style-invariant.ts --record <ui folder from the repo root> <where the reading is taken, such as "main at a5cf2e7">');
+    console.log('usage: tsx scripts/style-invariant.ts --record <ui folder from the repo root> <where the reading is taken, such as "main at a5cf2e7">\n       tsx scripts/style-invariant.ts --port "<folder> <part>" "<why nova moved>"');
     process.exit(2);
   }
   const fixture: Fixture = { source, components: readBags(uiDir) };

@@ -48,12 +48,12 @@
       "part": "QuestionnaireChoicesMultiple",
       "shadcn": [],
       "t0": [
+        "cn-questionnaire-choices",
         "group/questionnaire-choices",
         "grid",
-        "min-w-0",
-        "gap-2"
+        "min-w-0"
       ],
-      "reason": "The container of an item with several answers, which shadcn draws with `QuestionnaireChoices` and `multiple` on the item. It writes the classes of `QuestionnaireChoices`."
+      "reason": "The container of an item with several answers, which shadcn draws with `QuestionnaireChoices` and `multiple` on the item. It writes the name and the classes of `QuestionnaireChoices`."
     }
   ]
 }

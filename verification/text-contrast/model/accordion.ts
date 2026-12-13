@@ -3,9 +3,18 @@ import { ANYWHERE, part, type Confirmed, type Mutation, type Root } from '../mod
 const FILE = 'accordion/accordion.ts';
 
 export const roots: readonly Root[] = [
-  { ...part(FILE, 'AccordionTrigger'), on: ANYWHERE },
-  // The panel sets no color. The element inside it holds the text and the link colors.
-  { ...part(FILE, 'AccordionPanel', { member: 'innerClasses' }), on: ANYWHERE },
+  // The item sets no color in nova. maia, mira, luma and rhea tint an open item with
+  // `data-open:bg-muted/50`, which is then the surface under its trigger and its panel.
+  {
+    ...part(FILE, 'AccordionItem', {
+      children: [
+        part(FILE, 'AccordionTrigger'),
+        // The panel sets no color. The element inside it holds the text and the link colors.
+        part(FILE, 'AccordionPanel', { member: 'innerClasses' }),
+      ],
+    }),
+    on: ANYWHERE,
+  },
 ];
 
 export const mutations: readonly Mutation[] = [

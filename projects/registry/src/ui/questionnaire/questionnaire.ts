@@ -875,7 +875,7 @@ export class QuestionnaireChoices {
 export class QuestionnaireChoicesMultiple {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('group/questionnaire-choices grid min-w-0 gap-2', this.userClass()));
+  protected readonly classes = computed(() => override('cn-questionnaire-choices group/questionnaire-choices grid min-w-0', this.userClass()));
 
   constructor() {
     const item = inject(QuestionnaireItem);

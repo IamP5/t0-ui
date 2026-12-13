@@ -161,14 +161,14 @@ export class ComboboxInputGroup {
     inputGroupButtonVariants({ size: 'icon-xs' }),
   );
 
-  // The first tokens are the ones t0InputGroup writes. `w-auto` has to replace its `w-full` in one
+  // The first argument is what t0InputGroup writes. `w-auto` has to replace its `w-full` in one
   // class list, which a host directive with its own class binding does not allow. Its
   // `has-[>textarea]:h-auto` is left out: ui-sdk puts a hidden textarea for the form value next to
-  // the input, which would match it and let the group grow past `h-8`.
+  // the input, which would match it and let the group grow past the height of the style.
   protected readonly classes = computed(() =>
     override(
       cn(
-        'group/input-group relative flex h-8 w-full min-w-0 items-center rounded-lg border border-input transition-colors duration-motion-effects ease-motion-effects outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-disabled:bg-input/50 has-disabled:opacity-50 has-[:is(input,textarea):focus-visible]:border-ring has-[:is(input,textarea):focus-visible]:ring-3 has-[:is(input,textarea):focus-visible]:ring-ring/50 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-3 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col dark:bg-input/30 dark:has-disabled:bg-input/80 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5',
+        'cn-input-group group/input-group relative flex w-full min-w-0 items-center duration-motion-effects ease-motion-effects outline-none',
         'w-auto',
       ),
       this.userClass(),
@@ -396,7 +396,7 @@ export class ComboboxChip {
     override(
       cn(
         'cn-combobox-chip',
-        'has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50',
+        'has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pe-0',
       ),
       this.userClass(),
     ),

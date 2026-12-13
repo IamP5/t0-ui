@@ -25,7 +25,7 @@ describe('the options of the install check', () => {
 
   it('refuses a style the registry does not serve, and an option given twice', () => {
     expect(() => parseOptions(['--style'])).toThrow(USAGE);
-    expect(() => parseOptions(['--style', 'new-york'])).toThrow('--style needs one of vega, nova, maia, lyra, mira, luma, rhea, sera, not "new-york"');
+    expect(() => parseOptions(['--style', 'new-york'])).toThrow('--style needs one of vega, nova, maia, lyra, mira, luma, sera, rhea, not "new-york"');
     expect(() => parseOptions(['--style', 'ui-sdk-nova'])).toThrow('--style needs one of');
     expect(() => parseOptions(['--style', 'nova', '--style', 'rhea'])).toThrow(USAGE);
     expect(() => parseOptions(['--url', 'https://a.dev', '--url', 'https://b.dev'])).toThrow(USAGE);

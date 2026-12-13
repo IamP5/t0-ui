@@ -2,8 +2,11 @@
 //
 // A component is written once, in SOURCE_UI_DIR, with `cn-*` names for its look. `pnpm gen`
 // writes one tree per style from it, each with the names replaced by that style's utilities:
-// see scripts/style-trees.ts. What reads utilities reads UI_DIR, the tree of the style the docs
-// app draws. What reads how a component is written reads SOURCE_UI_DIR.
+// see scripts/style-trees.ts. What reads how a component is written reads SOURCE_UI_DIR. What
+// reads utilities reads a tree. The rules of what a style draws, K1, K2 and the conflict search of
+// scripts/class-override.ts, read the tree of each style in turn: `treeUiDir(style)` of
+// scripts/styles.ts. The specs, the docs app and what compares with shadcn's nova read UI_DIR, the
+// tree of the style the docs app draws.
 export const SOURCE_UI_DIR = 'projects/registry/src/ui';
 /** The generated trees, which git ignores: `<TREES_DIR>/ui-sdk-<style>/ui/<component>/`. */
 export const TREES_DIR = 'projects/registry/styles';

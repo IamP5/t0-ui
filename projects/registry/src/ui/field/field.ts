@@ -21,18 +21,18 @@ import {
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
 import { Separator } from '@/components/ui/separator/separator';
-import { override } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
 
 export const fieldVariants = cva(
   'cn-field group/field flex w-full group-has-data-checked/field-label:data-invalid:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]',
   {
     variants: {
       orientation: {
-        vertical: 'flex-col *:not-[[popover]]:w-full [&>.sr-only]:w-auto',
+        vertical: 'flex-col *:not-[:where([popover])]:w-full [&>.sr-only]:w-auto',
         horizontal:
           'flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px',
         responsive:
-          'flex-col *:not-[[popover]]:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:not-[[popover]]:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px',
+          'flex-col *:not-[:where([popover])]:w-full @md/field-group:flex-row @md/field-group:items-center @md/field-group:*:not-[:where([popover])]:w-auto @md/field-group:has-[>[data-slot=field-content]]:items-start @md/field-group:*:data-[slot=field-label]:flex-auto [&>.sr-only]:w-auto @md/field-group:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px',
       },
     },
     defaultVariants: { orientation: 'vertical' },
@@ -68,7 +68,10 @@ export class FieldLabel {
 
   protected readonly classes = computed(() =>
     override(
-      'cn-field-label group/field-label peer/field-label flex w-fit items-center text-sm font-medium select-none group-data-disabled/field:pointer-events-none peer-disabled:cursor-not-allowed peer-disabled:opacity-50 has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col group-data-invalid/field:has-data-checked:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]',
+      cn(
+        'cn-label flex items-center select-none group-data-disabled/field:pointer-events-none peer-disabled:cursor-not-allowed',
+        'cn-field-label group/field-label peer/field-label flex w-fit has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col group-data-invalid/field:has-data-checked:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]',
+      ),
       this.userClass(),
     ),
   );

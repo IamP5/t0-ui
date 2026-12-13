@@ -1,0 +1,56 @@
+[
+  {
+    "where": "input-group/input-group.ts InputGroupButton [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-transparent over card",
+    "mode": "dark",
+    "palettes": 14,
+    "worst": 3.08,
+    "worstPalette": "mauve/lime"
+  },
+  {
+    "where": "input-group/input-group.ts InputGroupButton [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-transparent over card",
+    "mode": "light",
+    "palettes": 77,
+    "worst": 3.35,
+    "worstPalette": "neutral/green"
+  },
+  {
+    "where": "input-group/input-group.ts InputGroupButton [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-transparent over page",
+    "mode": "dark",
+    "palettes": 14,
+    "worst": 2.98,
+    "worstPalette": "zinc/lime"
+  },
+  {
+    "where": "input-group/input-group.ts InputGroupButton [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-transparent over page",
+    "mode": "light",
+    "palettes": 77,
+    "worst": 3.35,
+    "worstPalette": "neutral/green"
+  },
+  {
+    "where": "input-group/input-group.ts InputGroupButton [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-transparent over popover",
+    "mode": "dark",
+    "palettes": 14,
+    "worst": 3.08,
+    "worstPalette": "mauve/lime"
+  },
+  {
+    "where": "input-group/input-group.ts InputGroupButton [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "hover:bg-primary/80 over bg-transparent over popover",
+    "mode": "light",
+    "palettes": 77,
+    "worst": 3.35,
+    "worstPalette": "neutral/green"
+  }
+]

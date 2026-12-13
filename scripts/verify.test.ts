@@ -213,6 +213,20 @@ describe('K1 step', () => {
     expect(run([head, fresh, '', 'UNCHANGED: nothing below 4.5:1.'])).toEqual({ outcome: 'PASS', lines: [head, fresh, 'UNCHANGED: nothing below 4.5:1.'] });
   });
 
+  it('keeps the lines of every style of a run in all of them, and what each says in the same words once', () => {
+    const fresh = 'Every covered source matches the fingerprint its model was confirmed against.';
+    const of = (style: string) => [`---- style ${style} ----`, `text-contrast, style ${style} (tooltip only): 4 text-on-surface pairs.`, fresh, `PASS: every pair reaches 4.5:1 in ${style}.`];
+    const all = 'ALL STYLES: 2 of 2 ended with exit 0.';
+    expect(run([...of('nova'), ...of('rhea'), '', all]).lines).toEqual([of('nova')[1], fresh, of('rhea')[1], all]);
+  });
+
+  it('counts the breaks of every style as the proof of a rule that runs in all of them', () => {
+    const none = checkVerdict({ code: 0, out: 'PROVED 0/0 in vega: a break of the style file\nPROVED 0/0 in nova' }, K1_LINES, true);
+    expect(none.outcome).toBe('FAIL');
+    const some = checkVerdict({ code: 0, out: 'PROVED 0/0 in vega: a break of the style file\nPROVED 2/2 in nova' }, K1_LINES, true);
+    expect(some.outcome).toBe('PASS');
+  });
+
   it('keeps the changed sources in a failure too, since a failed check prints its whole tail', () => {
     const verdict = checkVerdict({ code: 1, out: [head, ...stale, 'NEW: 1 pair below 4.5:1'].join('\n') }, K1_LINES, false, K1_STALE);
     expect(verdict.outcome).toBe('FAIL');

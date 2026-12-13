@@ -125,7 +125,7 @@ describe('combobox variant demos', () => {
     const input = screen.getByRole('combobox', { name: 'Framework' });
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(input.closest('[data-slot="input-group"]')?.className).toContain(
-      'has-[[data-slot][aria-invalid=true]]:border-destructive',
+      'has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive',
     );
   });
 

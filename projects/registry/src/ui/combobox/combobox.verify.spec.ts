@@ -91,7 +91,7 @@ const fieldParts = ({ showTrigger, showClear, defaultValue, disabled, groupClass
     selector: '[data-slot="input-group"]',
     slot: 'input-group',
     attributes: { 'data-filled': defaultValue ? '' : null },
-    classes: ['group/input-group', 'h-8', 'border-input', 'has-disabled:opacity-50', groupClass ?? 'w-auto'],
+    classes: ['group/input-group', 'h-8', 'border-input', 'has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50', groupClass ?? 'w-auto'],
     // ui-sdk's hidden textarea would match `has-[>textarea]:h-auto`, so the group does not write it.
     absent: ['has-[>textarea]:h-auto', 'w-full', ...(groupClass ? ['w-auto'] : [])],
   },

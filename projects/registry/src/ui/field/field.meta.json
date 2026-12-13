@@ -14,14 +14,13 @@
       "part": "FieldLabel",
       "shadcn": [],
       "t0": [
+        "cn-label",
+        "flex",
         "items-center",
         "select-none",
-        "peer-disabled:cursor-not-allowed",
-        "text-sm",
-        "font-medium",
-        "peer-disabled:opacity-50"
+        "peer-disabled:cursor-not-allowed"
       ],
-      "reason": "shadcn's FieldLabel renders its Label component, so its `<label>` carries these six classes of label.tsx as well. K6 reads the classes field.tsx writes. An element takes one t0 part, so t0FieldLabel sits on the `<label>` itself and writes them. Label's `leading-none` is not one of them: FieldLabel passes its `leading-snug` to Label as className, tailwind-merge takes `leading-none` out, and the built label draws a 19.25px line. scripts/class-override.ts checks that t0FieldLabel resolves as the built class list does."
+      "reason": "shadcn's FieldLabel renders its Label component, so its `<label>` carries `cn-label` and these classes of label.tsx before the ones field.tsx writes. K6 reads the classes field.tsx writes. An element takes one t0 part, so t0FieldLabel sits on the `<label>` itself and writes them, in a first argument of cn() as Label's come first there. The rule of `cn-field-label` then wins where the two rules disagree: its `leading-snug` takes Label's `leading-none` out, and the built label draws a 19.25px line in nova. scripts/class-override.ts checks that t0FieldLabel resolves as the built class list does."
     },
     {
       "part": "FieldLabel",

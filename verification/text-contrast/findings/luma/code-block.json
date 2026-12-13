@@ -1,0 +1,317 @@
+[
+  {
+    "where": "button/button.ts ButtonStyle <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over bg-destructive/5 over card",
+    "mode": "light",
+    "palettes": 112,
+    "worst": 1.03,
+    "worstPalette": "olive/base"
+  },
+  {
+    "where": "button/button.ts ButtonStyle <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over bg-destructive/5 over page",
+    "mode": "light",
+    "palettes": 112,
+    "worst": 1.03,
+    "worstPalette": "olive/base"
+  },
+  {
+    "where": "button/button.ts ButtonStyle <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over bg-destructive/5 over popover",
+    "mode": "light",
+    "palettes": 112,
+    "worst": 1.03,
+    "worstPalette": "olive/base"
+  },
+  {
+    "where": "button/button.ts ButtonStyle <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over bg-muted over card",
+    "mode": "dark",
+    "palettes": 21,
+    "worst": 1.1,
+    "worstPalette": "neutral/base"
+  },
+  {
+    "where": "button/button.ts ButtonStyle <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over bg-muted over card",
+    "mode": "light",
+    "palettes": 112,
+    "worst": 1.03,
+    "worstPalette": "olive/base"
+  },
+  {
+    "where": "button/button.ts ButtonStyle <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over bg-muted over page",
+    "mode": "dark",
+    "palettes": 21,
+    "worst": 1.1,
+    "worstPalette": "neutral/base"
+  },
+  {
+    "where": "button/button.ts ButtonStyle <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over bg-muted over page",
+    "mode": "light",
+    "palettes": 112,
+    "worst": 1.03,
+    "worstPalette": "olive/base"
+  },
+  {
+    "where": "button/button.ts ButtonStyle <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over bg-muted over popover",
+    "mode": "dark",
+    "palettes": 21,
+    "worst": 1.1,
+    "worstPalette": "neutral/base"
+  },
+  {
+    "where": "button/button.ts ButtonStyle <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over bg-muted over popover",
+    "mode": "light",
+    "palettes": 112,
+    "worst": 1.03,
+    "worstPalette": "olive/base"
+  },
+  {
+    "where": "button/button.ts ButtonStyle <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over dark:bg-destructive/10 over card",
+    "mode": "dark",
+    "palettes": 21,
+    "worst": 1.1,
+    "worstPalette": "neutral/base"
+  },
+  {
+    "where": "button/button.ts ButtonStyle <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over dark:bg-destructive/10 over page",
+    "mode": "dark",
+    "palettes": 21,
+    "worst": 1.1,
+    "worstPalette": "neutral/base"
+  },
+  {
+    "where": "button/button.ts ButtonStyle <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over dark:bg-destructive/10 over popover",
+    "mode": "dark",
+    "palettes": 21,
+    "worst": 1.1,
+    "worstPalette": "neutral/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockCopyButton <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over bg-destructive/5 over card",
+    "mode": "light",
+    "palettes": 112,
+    "worst": 1.03,
+    "worstPalette": "olive/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockCopyButton <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over bg-destructive/5 over page",
+    "mode": "light",
+    "palettes": 112,
+    "worst": 1.03,
+    "worstPalette": "olive/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockCopyButton <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over bg-destructive/5 over popover",
+    "mode": "light",
+    "palettes": 112,
+    "worst": 1.03,
+    "worstPalette": "olive/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockCopyButton <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over bg-muted over card",
+    "mode": "dark",
+    "palettes": 21,
+    "worst": 1.1,
+    "worstPalette": "neutral/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockCopyButton <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over bg-muted over card",
+    "mode": "light",
+    "palettes": 112,
+    "worst": 1.03,
+    "worstPalette": "olive/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockCopyButton <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over bg-muted over page",
+    "mode": "dark",
+    "palettes": 21,
+    "worst": 1.1,
+    "worstPalette": "neutral/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockCopyButton <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over bg-muted over page",
+    "mode": "light",
+    "palettes": 112,
+    "worst": 1.03,
+    "worstPalette": "olive/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockCopyButton <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over bg-muted over popover",
+    "mode": "dark",
+    "palettes": 21,
+    "worst": 1.1,
+    "worstPalette": "neutral/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockCopyButton <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over bg-muted over popover",
+    "mode": "light",
+    "palettes": 112,
+    "worst": 1.03,
+    "worstPalette": "olive/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockCopyButton <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over dark:bg-destructive/10 over card",
+    "mode": "dark",
+    "palettes": 21,
+    "worst": 1.1,
+    "worstPalette": "neutral/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockCopyButton <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over dark:bg-destructive/10 over page",
+    "mode": "dark",
+    "palettes": 21,
+    "worst": 1.1,
+    "worstPalette": "neutral/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockCopyButton <button> [variant=default]",
+    "text": "text-primary-foreground",
+    "on": "[[data-slot=code-block]>&]:*:[button]:bg-background over dark:bg-destructive/10 over popover",
+    "mode": "dark",
+    "palettes": 21,
+    "worst": 1.1,
+    "worstPalette": "neutral/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockLine [variant=removed]",
+    "text": "after:text-destructive",
+    "on": "bg-destructive/10 over bg-destructive/5 over card",
+    "mode": "light",
+    "palettes": 126,
+    "worst": 3.67,
+    "worstPalette": "neutral/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockLine [variant=removed]",
+    "text": "after:text-destructive",
+    "on": "bg-destructive/10 over bg-destructive/5 over page",
+    "mode": "light",
+    "palettes": 126,
+    "worst": 3.67,
+    "worstPalette": "neutral/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockLine [variant=removed]",
+    "text": "after:text-destructive",
+    "on": "bg-destructive/10 over bg-destructive/5 over popover",
+    "mode": "light",
+    "palettes": 126,
+    "worst": 3.67,
+    "worstPalette": "neutral/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockLine [variant=removed]",
+    "text": "after:text-destructive",
+    "on": "bg-destructive/10 over bg-muted over card",
+    "mode": "dark",
+    "palettes": 54,
+    "worst": 4.31,
+    "worstPalette": "olive/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockLine [variant=removed]",
+    "text": "after:text-destructive",
+    "on": "bg-destructive/10 over bg-muted over card",
+    "mode": "light",
+    "palettes": 126,
+    "worst": 3.56,
+    "worstPalette": "mauve/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockLine [variant=removed]",
+    "text": "after:text-destructive",
+    "on": "bg-destructive/10 over bg-muted over page",
+    "mode": "dark",
+    "palettes": 54,
+    "worst": 4.31,
+    "worstPalette": "olive/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockLine [variant=removed]",
+    "text": "after:text-destructive",
+    "on": "bg-destructive/10 over bg-muted over page",
+    "mode": "light",
+    "palettes": 126,
+    "worst": 3.56,
+    "worstPalette": "mauve/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockLine [variant=removed]",
+    "text": "after:text-destructive",
+    "on": "bg-destructive/10 over bg-muted over popover",
+    "mode": "dark",
+    "palettes": 54,
+    "worst": 4.31,
+    "worstPalette": "olive/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockLine [variant=removed]",
+    "text": "after:text-destructive",
+    "on": "bg-destructive/10 over bg-muted over popover",
+    "mode": "light",
+    "palettes": 126,
+    "worst": 3.56,
+    "worstPalette": "mauve/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockLine [variant=removed]",
+    "text": "after:text-destructive",
+    "on": "bg-destructive/10 over dark:bg-destructive/10 over card",
+    "mode": "dark",
+    "palettes": 18,
+    "worst": 4.43,
+    "worstPalette": "olive/base"
+  },
+  {
+    "where": "code-block/code-block.ts CodeBlockLine [variant=removed]",
+    "text": "after:text-destructive",
+    "on": "bg-destructive/10 over dark:bg-destructive/10 over popover",
+    "mode": "dark",
+    "palettes": 18,
+    "worst": 4.43,
+    "worstPalette": "olive/base"
+  }
+]

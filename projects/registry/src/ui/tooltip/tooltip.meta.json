@@ -1,7 +1,14 @@
 {
   "title": "Tooltip",
   "description": "A short label that appears when a control is hovered or focused.",
-  "classDifferences": [],
+  "classDifferences": [
+    {
+      "part": "TooltipContent",
+      "shadcn": ["data-closed:fill-mode-forwards", "data-starting-style:opacity-0"],
+      "t0": [],
+      "reason": "Both are for the keyframes of tw-animate-css, which is not installed: the first hides the frame before the enter animation starts, the second holds the last frame of the exit animation. The motion foundation draws enter and exit as one transition between the `data-starting-style` and `data-ending-style` states ui-sdk sets, and `motion-effects` already puts opacity 0 on both, so there is no frame to hide and no keyframe to hold. `fill-mode-forwards` would compile to nothing."
+    }
+  ],
   "defaultDifferences": [
     {
       "input": "delay",

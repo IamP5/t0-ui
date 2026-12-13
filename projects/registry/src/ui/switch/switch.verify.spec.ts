@@ -37,7 +37,11 @@ const SHADCN_SWITCH =
   'peer group/switch relative inline-flex items-center outline-none after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-50 ' +
   'data-checked:bg-primary data-unchecked:bg-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 dark:data-unchecked:bg-input/80 shrink-0 rounded-full border border-transparent focus-visible:ring-3 aria-invalid:ring-3 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:border-transparent';
 const HOUSE_SWITCH = 'transition-colors duration-motion-effects ease-motion-effects';
-const SIZES = { default: { height: 'h-[18.4px]', width: 'w-8' }, sm: { height: 'h-3.5', width: 'w-6' } } as const;
+// The lengths of both sizes, which `.cn-switch` writes behind `data-[size=…]:`. A width passed with
+// `class` replaces both widths: `override` drops a class that sets the property in a state the
+// consumer's class covers.
+const HEIGHTS = ['data-[size=default]:h-[18.4px]', 'data-[size=sm]:h-[14px]'];
+const WIDTHS = ['data-[size=default]:w-[32px]', 'data-[size=sm]:w-[24px]'];
 
 // The same for the thumb: its own list, then `.cn-switch-thumb`.
 const SHADCN_THUMB =
@@ -73,7 +77,6 @@ const parts = ({ size = 'default', defaultChecked, checked, disabled, readOnly, 
     'data-readonly': flag(readOnly),
     'data-required': flag(required),
   };
-  const { height, width } = SIZES[size];
   return [
     {
       part: 'Switch',
@@ -93,8 +96,8 @@ const parts = ({ size = 'default', defaultChecked, checked, disabled, readOnly, 
         'aria-readonly': readOnly ? 'true' : null,
         'aria-required': required ? 'true' : null,
       },
-      classes: [...`${SHADCN_SWITCH} ${HOUSE_SWITCH}`.split(' '), height, userClass ?? width],
-      absent: userClass ? [width] : [],
+      classes: [...`${SHADCN_SWITCH} ${HOUSE_SWITCH}`.split(' '), ...HEIGHTS, ...(userClass ? [userClass] : WIDTHS)],
+      absent: userClass ? WIDTHS : [],
     },
     {
       part: 'SwitchThumb',

@@ -114,28 +114,28 @@ const tailwind = (root: string) => createRequire(join(root, 'node_modules/@tailw
 const tailwindVersion = (root: string) => (JSON.parse(readFileSync(join(root, 'node_modules/tailwindcss/package.json'), 'utf8')) as { version: string }).version;
 
 /**
- * A name whose element carries a second name on ui.shadcn.com, because shadcn's part renders
- * another of its components there and a t0 part is an attribute on the element itself. shadcn's
- * FieldLabel renders its Label, so the `<label>` has `cn-label` and `cn-field-label`, and the
- * later rule of the style file, Label's `leading-none`, decides the line: 14px, where the files
- * shadcn builds from it draw 19.25px (field.meta.json). The preview draws what that preview draws,
- * so the rule of the second name is written again for the first, after the style file. A page of
- * ui.shadcn.com draws the built files, so the stylesheet for a page (PAGE_STYLES) leaves it out:
- * the field labels of the home page's cards are 19.25px tall there.
+ * A name that a part writes after another name, because shadcn's part renders another of its
+ * components there: its FieldLabel renders its Label, so the `<label>` has `cn-label` and
+ * `cn-field-label`, and FieldLabel here writes both. Where the two rules disagree, ui.shadcn.com
+ * draws two things. Its preview of the create page keeps the names, so the later rule of the style
+ * file decides, Label's `leading-none`: a 14px line. The preview here draws that with the style
+ * file alone. A page of ui.shadcn.com draws the built files, where cn() merged the utilities of
+ * both names and the later name won: `leading-snug`, 19.25px (field.meta.json). So the stylesheet
+ * for a page (PAGE_STYLES) writes the rule of the later name again, after the style file.
  */
-export const COMPOSED: Readonly<Record<string, string>> = { 'cn-field-label': 'cn-label' };
+export const MERGED: readonly string[] = ['cn-field-label'];
 
 /**
  * What Tailwind compiles for one style. shared.css is what both stylesheets of the docs app start
  * with, and it is only read for its theme here. The builder sets the fonts, the shadows and the
  * letter spacing of a preset as variables on the preview, and the registry theme holds them as
  * literal values, so each is named as its own variable for these rules to follow the preset.
- * `page` is for the stylesheet of a page, which writes no COMPOSED rule.
+ * `page` is for the stylesheet of a page, which writes the rules of MERGED after the style file.
  */
 export function styleSource(style: StyleName, root: string = ROOT, page = false): string {
   const rules = createStyleMap(readFileSync(join(root, styleCssPath(style)), 'utf8'));
-  const composed = Object.entries(page ? {} : COMPOSED).flatMap(([name, second]) => {
-    const tokens = rules.get(second) ?? [];
+  const composed = (page ? MERGED : []).flatMap((name) => {
+    const tokens = rules.get(name) ?? [];
     return tokens.length === 0 ? [] : [`  .style-${style} .${name} {`, `    @apply ${tokens.join(' ')};`, `  }`];
   });
   return [

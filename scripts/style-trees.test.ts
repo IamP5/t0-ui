@@ -125,6 +125,43 @@ describe('the trees of the eight styles', () => {
     scaled(180_000),
   );
 
+  // Why the specs, which run in the tree of one style, hold for the others: a style changes
+  // nothing that a spec drives but the class tokens.
+  it('differs from the source only in a string that holds a cn-* name, and in the path of an import', () => {
+    const NAME = /(?<![\w-])cn-[a-z0-9]/;
+    const textOf = (node: ts.Node) => (ts.isStringLiteralLike(node) || ts.isTemplateLiteralToken(node) ? node.text : undefined);
+    const leaves = (path: string): ts.Node[] => {
+      const file = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
+      const out: ts.Node[] = [];
+      const visit = (node: ts.Node): void => {
+        if (textOf(node) !== undefined || node.getChildCount(file) === 0) out.push(node);
+        else node.getChildren(file).forEach(visit);
+      };
+      visit(file);
+      return out;
+    };
+    const imported = (node: ts.Node) => ts.isImportDeclaration(node.parent) || ts.isExportDeclaration(node.parent);
+    const differs: string[] = [];
+    let named = 0;
+    for (const style of STYLES) {
+      for (const name of components) {
+        const [source, tree] = [leaves(join(ROOT, SOURCE_UI_DIR, name, `${name}.ts`)), leaves(join(ROOT, treeUiDir(style), name, `${name}.ts`))];
+        if (source.length !== tree.length) {
+          differs.push(`${style}: ${name}.ts has ${tree.length} tokens, and the source ${source.length}`);
+          continue;
+        }
+        source.forEach((node, index) => {
+          const [was, is] = [textOf(node), textOf(tree[index]!)];
+          if (node.kind !== tree[index]!.kind && was === undefined) differs.push(`${style}: ${name}.ts has another kind of token at ${node.getText().slice(0, 40)}`);
+          else if (was === undefined ? node.getText() !== tree[index]!.getText() : was !== is && !NAME.test(was) && !imported(node)) differs.push(`${style}: ${name}.ts writes ${tree[index]!.getText().slice(0, 60)} for ${node.getText().slice(0, 60)}`);
+          else if (was !== undefined && NAME.test(was)) named++;
+        });
+      }
+    }
+    expect(differs).toEqual([]);
+    expect(named).toBeGreaterThan(STYLES.length * 300);
+  });
+
   it('imports another component of its own tree, and the alias only in the tree the alias names', () => {
     const dialog = (style: StyleName) => readFileSync(join(ROOT, treeUiDir(style), 'alert-dialog/alert-dialog.ts'), 'utf8');
     expect(dialog(DOCS_STYLE)).toContain(`from '@/components/ui/button/button'`);

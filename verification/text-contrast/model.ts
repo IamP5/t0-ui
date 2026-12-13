@@ -372,8 +372,8 @@ const actionWrites = (
 ): ReaderMutation => ({
   name,
   file: 'alert/alert.ts',
-  find: "override('absolute top-2 right-2', this.userClass())",
-  replace: `override('absolute top-2 right-2 ${classes}', this.userClass())`,
+  find: "override('absolute top-2 end-2', this.userClass())",
+  replace: `override('absolute top-2 end-2 ${classes}', this.userClass())`,
   expect,
   ...rest,
 });
@@ -494,8 +494,8 @@ export const READER_MUTATIONS: readonly ReaderMutation[] = [
   {
     name: 'a host data-slot that differs from the slot a fragment gives the part',
     file: 'tooltip/tooltip.ts',
-    find: `  host: { '[class]': 'classes()' },\n  template:`,
-    replace: `  host: { 'data-slot': 'tip', '[class]': 'classes()' },\n  template:`,
+    find: `  host: { '[attr.align]': 'null', '[class]': 'classes()' },\n  template:`,
+    replace: `  host: { 'data-slot': 'tip', '[attr.align]': 'null', '[class]': 'classes()' },\n  template:`,
     expect: 'OUT OF STEP',
   },
 
@@ -570,10 +570,11 @@ export const READER_MUTATIONS: readonly ReaderMutation[] = [
     '*:data-[slot=alert-footer]:text-card',
     'OUT OF STEP',
   ),
+  // `**:data-[slot=x]:` is read: the part of that slot takes the color at any depth below.
   alertChild(
-    'a class that names a slot at any depth with **:',
+    'a class that names a slot at any depth with **:, which the part of that slot takes',
     '**:data-[slot=alert-description]:text-card',
-    'OUT OF STEP',
+    'NEW',
   ),
   alertChild(
     'a class that names a slot at any depth with [&_[data-slot=…]]:',
