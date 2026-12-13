@@ -2,7 +2,9 @@ import {
   DOCUMENT,
   Component,
   DestroyRef,
+  ElementRef,
   InjectionToken,
+  ViewEncapsulation,
   computed,
   effect,
   inject,
@@ -26,7 +28,6 @@ import { usePreference } from '@ui-sdk/angular/preferences';
 import {
   CONTRAST_PAIRS,
   FONT_DEFINITIONS,
-  PRESET_AXES,
   contrastIssues,
   parseOklch,
   themeToCss,
@@ -38,20 +39,17 @@ import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card/
 import {
   Dialog,
   DialogBackdrop,
+  DialogClose,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog/dialog';
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectGroupLabel,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select/select';
+import { Menu, MenuContent, MenuGroup, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
+import { FieldGroup, FieldSeparator } from '@/components/ui/field/field';
+import { Input } from '@/components/ui/input/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover/popover';
 import { Separator } from '@/components/ui/separator/separator';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/ui/tabs/tabs';
 import { PopupLazy } from '@/lib/popup';
@@ -60,45 +58,43 @@ import { PlainCode } from '../docs/code/plain-code';
 import { ViewOutlet } from '../pages/preview/view';
 import { StyleRhea } from '../pages/style-rhea';
 import { HeaderActions } from '../site/header-actions';
-import { SiteIcon, type SiteIconData } from '../site/icons';
-import { DocsSegmented } from '../ui/segmented';
-import { DocsSelect } from '../ui/select';
+import { SiteIcon } from '../site/icons';
 import {
   DEFAULT_STATE,
-  SEGMENTED_MAX,
-  axisOptions,
   compileState,
   describeCodeError,
-  humanize,
+  parsePresetInput,
   parsePrimary,
   parseUrl,
+  pickerRows,
+  presetCommand,
   previewContext,
   setAxis,
   shadcnAddCommand,
+  shuffle,
   themeStyle,
   toUrl,
   v0Url,
   type AxisKey,
   type BuilderState,
+  type PickerRow,
 } from './builder';
+import { FRAME_STYLES } from './frame';
+import { PICKER_ICONS, menuIcon, v0Icon } from './icons';
 import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, PREVIEW_SWITCH, SAMPLE, parseItem, type ItemName } from './items';
+import { CreatePicker, PICKER_CONTENT, PICKER_ITEM, PICKER_SEPARATOR, PICKER_TRIGGER, type PickerPlacement } from './picker';
 import { ThemePreview } from './theme-preview';
 
 const PICKER_START = 'oklch(0.55 0.2 260)';
 
-// Upstream's Icons.v0.
-const v0Icon: SiteIconData = {
-  viewBox: '0 0 40 20',
-  paths: [
-    'M23.3919 0H32.9188C36.7819 0 39.9136 3.13165 39.9136 6.99475V16.0805H36.0006V6.99475C36.0006 6.90167 35.9969 6.80925 35.9898 6.71766L26.4628 16.079C26.4949 16.08 26.5272 16.0805 26.5595 16.0805H36.0006V19.7762H26.5595C22.6964 19.7762 19.4788 16.6139 19.4788 12.7508V3.68923H23.3919V12.7508C23.3919 12.9253 23.4054 13.0977 23.4316 13.2668L33.1682 3.6995C33.0861 3.6927 33.003 3.68923 32.9188 3.68923H23.3919V0Z',
-    'M13.7688 19.0956L0 3.68759H5.53933L13.6231 12.7337V3.68759H17.7535V17.5746C17.7535 19.6705 15.1654 20.6584 13.7688 19.0956Z',
-  ],
-};
+// Upstream's hooks/use-mobile.ts: below Tailwind's md the customizer is a strip under the preview.
+const MOBILE = '(max-width: 767px)';
 
 /** The builder's state, held where the provider of the preview context can read it. */
 const BUILDER_STATE = new InjectionToken<WritableSignal<BuilderState>>('BUILDER_STATE');
 
-// Upstream's app/(app)/(create)/create/page.tsx: the customizer card and the preview beside it.
+// Upstream's app/(app)/(create)/create/page.tsx and components/customizer.tsx: the preview and the
+// customizer card beside it, which is a strip of the same pickers under the preview below md.
 // Upstream previews in an iframe. This draws the item in the page, on a surface that carries the
 // built theme as inline variables, and hands it the live preview context.
 @Component({
@@ -116,31 +112,37 @@ const BUILDER_STATE = new InjectionToken<WritableSignal<BuilderState>>('BUILDER_
     ColorPickerInput,
     ColorPickerSlider,
     ColorPickerSliderThumb,
+    CreatePicker,
     Dialog,
     DialogBackdrop,
+    DialogClose,
     DialogContent,
     DialogDescription,
+    DialogFooter,
     DialogHeader,
     DialogTitle,
-    DocsSegmented,
-    DocsSelect,
+    FieldGroup,
+    FieldSeparator,
+    Input,
+    Menu,
+    MenuContent,
+    MenuGroup,
+    MenuItem,
+    MenuSeparator,
+    MenuTrigger,
     PlainCode,
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
     PopupLazy,
-    Select,
-    SelectContent,
-    SelectGroup,
-    SelectGroupLabel,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
     Separator,
     SiteIcon,
+    StyleRhea,
     Tabs,
     TabsList,
     TabsPanel,
     TabsTab,
     ThemePreview,
-    StyleRhea,
     ViewOutlet,
   ],
   providers: [
@@ -153,7 +155,12 @@ const BUILDER_STATE = new InjectionToken<WritableSignal<BuilderState>>('BUILDER_
       },
     },
   ],
-  host: { class: 'relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden section-soft' },
+  encapsulation: ViewEncapsulation.None,
+  styles: FRAME_STYLES,
+  host: {
+    class:
+      'relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden section-soft [--customizer-width:--spacing(48)] [--gap:--spacing(4)] md:[--gap:--spacing(6)] 2xl:[--customizer-width:--spacing(56)]',
+  },
   templateUrl: './create-page.html',
 })
 export class CreatePage {
@@ -194,16 +201,8 @@ export class CreatePage {
     return `npm install ${[...packages].join(' ')}`;
   });
 
-  readonly controls = computed(() =>
-    PRESET_AXES.map((axis) => ({
-      key: axis.key,
-      label: humanize(axis.key),
-      id: `axis-${axis.key}`,
-      segmented: axis.values.length <= SEGMENTED_MAX,
-      options: axisOptions(axis, this.state().preset),
-      value: this.state().preset[axis.key] as string,
-    })),
-  );
+  readonly rows = computed(() => pickerRows(this.state()));
+  readonly presetLabel = computed(() => (this.copied() === 'preset' ? 'Copied' : presetCommand(this.state())));
   /** Starts on the preset's primary; a gray one would leave the hue slider with nothing to show. */
   readonly pickerValue = computed(() => {
     const current = this.state().primary ?? this.compiled().light.primary;
@@ -214,15 +213,40 @@ export class CreatePage {
     const e = this.urlError();
     return e && describeCodeError(e.code, e.error);
   });
-  readonly copiedLink = signal(false);
+  /** What was copied last, for 2s: the preset button reads `Copied`, and a live region says it. */
+  readonly copied = signal<'' | 'preset' | 'link'>('');
   readonly codeOpen = signal(false);
+  readonly presetOpen = signal(false);
+  readonly presetInput = signal('');
+  readonly nextPreset = computed(() => parsePresetInput(this.presetInput(), this.state()));
+  readonly presetInvalid = computed(() => this.presetInput().trim().length > 0 && this.nextPreset() === null);
 
-  protected readonly groups = EXPLORER_GROUPS;
-  protected readonly items = EXPLORER_ITEMS;
+  private readonly cardRef = viewChild<ElementRef<HTMLElement>>('card');
+  private readonly mobile = signal(false);
+  readonly placement = computed<PickerPlacement>(() => ({ mobile: this.mobile(), anchor: this.cardRef()?.nativeElement }));
+
+  protected readonly itemGroups = EXPLORER_GROUPS.map((group) => ({ label: group.label, options: group.items }));
+  protected readonly itemLabel = computed(() => EXPLORER_ITEMS.find((item) => item.value === this.item())?.label ?? '');
   protected readonly sample = SAMPLE;
   protected readonly switcher = PREVIEW_SWITCH;
   protected readonly switched = computed(() => PREVIEW_SWITCH.some((item) => item.value === this.item()));
   protected readonly v0 = v0Icon;
+  protected readonly menuIcon = menuIcon;
+  protected readonly icons = PICKER_ICONS;
+  protected readonly pickerTrigger = PICKER_TRIGGER;
+  protected readonly pickerContent = PICKER_CONTENT;
+  protected readonly pickerItem = PICKER_ITEM;
+  protected readonly pickerSeparator = PICKER_SEPARATOR;
+  // main-menu.tsx adds these to PickerTrigger.
+  protected readonly menuTrigger = `${PICKER_TRIGGER} flex items-center justify-between gap-2 rounded-lg px-1.75 ring-1 ring-foreground/10 focus-visible:ring-1`;
+  // What each picker draws at its end: a swatch, or the letters Aa or an icon.
+  protected readonly swatchGlyph = 'pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 rounded-full bg-(--color) select-none md:right-2.5';
+  protected readonly markGlyph =
+    'pointer-events-none absolute top-1/2 right-4 flex size-4 -translate-y-1/2 items-center justify-center text-base text-foreground select-none md:right-2.5';
+  // copy-preset.tsx, open-preset.tsx and random-button.tsx give their outline buttons these.
+  protected readonly footerButton =
+    'touch-manipulation bg-transparent! px-2! py-0! text-sm! transition-none select-none hover:bg-muted! pointer-coarse:h-10!';
+  protected readonly presetPlaceholder = 'a or --preset a';
 
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
@@ -237,6 +261,14 @@ export class CreatePage {
       this.state.set(parsed.state);
     });
 
+    const media = this.document.defaultView?.matchMedia?.(MOBILE);
+    if (media) {
+      const update = () => this.mobile.set(media.matches);
+      update();
+      media.addEventListener('change', update);
+      inject(DestroyRef).onDestroy(() => media.removeEventListener('change', update));
+    }
+
     const slot = inject(HeaderActions).template;
     effect(() => slot.set(this.headerActions()));
     inject(DestroyRef).onDestroy(() => slot.set(null));
@@ -244,6 +276,11 @@ export class CreatePage {
 
   setAxis(key: AxisKey, value: string): void {
     this.commit(setAxis(this.state(), key, value));
+  }
+
+  /** A row with no axis shows upstream's one value and sets nothing. */
+  setRow(row: PickerRow, value: string): void {
+    if (row.axis) this.setAxis(row.key as AxisKey, value);
   }
 
   setItem(value: unknown): void {
@@ -268,14 +305,39 @@ export class CreatePage {
     this.commit(DEFAULT_STATE);
   }
 
-  async copyLink(): Promise<void> {
+  shuffle(): void {
+    this.commit(shuffle());
+  }
+
+  copyLink(): Promise<void> {
+    return this.copy(this.shareUrl(), 'link');
+  }
+
+  copyPreset(): Promise<void> {
+    return this.copy(presetCommand(this.state()), 'preset');
+  }
+
+  setPresetOpen(open: boolean): void {
+    this.presetOpen.set(open);
+    if (!open) this.presetInput.set('');
+  }
+
+  openPreset(event: Event): void {
+    event.preventDefault();
+    const next = this.nextPreset();
+    if (!next) return;
+    this.commit(next);
+    this.setPresetOpen(false);
+  }
+
+  private async copy(text: string, what: 'preset' | 'link'): Promise<void> {
     try {
-      await navigator.clipboard.writeText(this.shareUrl());
+      await navigator.clipboard.writeText(text);
     } catch {
       return;
     }
-    this.copiedLink.set(true);
-    setTimeout(() => this.copiedLink.set(false), 1500);
+    this.copied.set(what);
+    setTimeout(() => this.copied.set(''), 2000);
   }
 
   private commit(next: BuilderState): void {

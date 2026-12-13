@@ -1,212 +1,42 @@
 <h1 class="sr-only">Create a theme</h1>
 
-<div data-slot="designer" class="flex min-h-0 flex-1 flex-col-reverse gap-4 p-4 pt-1 md:flex-row md:gap-6 md:p-6 md:pt-1.5">
-  <aside
-    t0Card
-    size="sm"
-    aria-labelledby="settings-heading"
-    class="dark isolate z-10 min-h-0 w-full shrink-0 rounded-2xl max-md:max-h-1/2 md:w-80"
-  >
-    <div t0CardHeader class="border-b">
-      <h2 id="settings-heading" class="sr-only">Settings</h2>
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="text-xs text-muted-foreground" id="preset-code-label">Preset code</span>
-        <code
-          class="rounded-md border bg-muted/50 px-1.5 py-0.5 font-mono text-xs"
-          aria-labelledby="preset-code-label"
-          data-testid="preset-code"
-          >{{ code() }}</code
-        >
-        @if (state().primary) {
-          <span class="text-xs text-muted-foreground">plus a custom primary</span>
-        }
-      </div>
-      @if (errorMessage(); as message) {
-        <div
-          role="alert"
-          class="motion-enter rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
-        >
-          <p class="font-medium">This link's preset could not be read.</p>
-          <p>{{ message }} The default theme is shown instead.</p>
-        </div>
-      }
-    </div>
-
-    <div t0CardContent class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
-      <div class="grid gap-2">
-        <span class="text-sm font-medium" id="item-label">Preview</span>
-        <ng-container t0Select [items]="items" [value]="item()" (valueChange)="setItem($event)">
-          <button t0SelectTrigger type="button" size="sm" class="w-full" aria-labelledby="item-label">
-            <span t0SelectValue></span>
-          </button>
-          <div t0SelectContent [alignItemWithTrigger]="false">
-            <ng-container *t0PopupLazy>
-              @for (group of groups; track group.label) {
-                <div t0SelectGroup>
-                  <div t0SelectGroupLabel>{{ group.label }}</div>
-                  @for (option of group.items; track option.value) {
-                    <div t0SelectItem [value]="option.value">{{ option.label }}</div>
-                  }
-                </div>
-              }
-            </ng-container>
-          </div>
-        </ng-container>
-      </div>
-
-      <div t0Separator></div>
-
-      @for (control of controls(); track control.key) {
-        @if (control.segmented) {
-          <div class="grid gap-2">
-            <span class="text-sm font-medium" [id]="control.id">{{ control.label }}</span>
-            <docs-segmented
-              [labelledBy]="control.id"
-              [options]="control.options"
-              [value]="control.value"
-              (valueChange)="setAxis(control.key, $event)"
-            />
-          </div>
-        } @else {
-          <docs-select
-            [label]="control.label"
-            [options]="control.options"
-            [value]="control.value"
-            (valueChange)="setAxis(control.key, $event)"
-          />
-        }
-        @if (control.key === 'accent' && state().primary) {
-          <p class="text-xs text-muted-foreground">
-            A custom primary is set below and takes precedence.
-          </p>
-        }
-      }
-
-      <div t0Separator></div>
-
-      <div class="grid gap-3">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-sm font-medium" id="custom-primary-label">Custom primary</span>
-          @if (state().primary) {
-            <button t0Button variant="ghost" size="xs" type="button" (click)="clearPrimary()">
-              Clear
-            </button>
-          }
-        </div>
-        <p class="text-xs text-muted-foreground">
-          Any color. Its text color is picked for contrast in light and dark.
-        </p>
-        <div
-          uiColorPicker
-          space="oklch"
-          aria-labelledby="custom-primary-label"
-          [value]="pickerValue()"
-          (valueChange)="setPrimary($event, false)"
-          (valueCommit)="setPrimary($event.value, true)"
-          class="grid gap-3"
-        >
-          <div uiColorPickerArea class="relative h-32 rounded-lg ring-1 ring-foreground/10">
-            <canvas uiColorPickerAreaCanvas class="absolute inset-0 size-full rounded-lg"></canvas>
-            <div
-              uiColorPickerAreaThumb
-              class="size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-(--color-picker-color) shadow-sm ring-1 ring-black/30 outline-none has-focus-visible:ring-3 has-focus-visible:ring-ring focus-visible:ring-3 focus-visible:ring-ring"
-            ></div>
-          </div>
-          <div
-            uiColorPickerSlider
-            channel="hue"
-            aria-label="Hue"
-            class="relative h-3 rounded-full bg-(image:--color-slider-background) ring-1 ring-foreground/10"
-          >
-            <div
-              uiColorPickerSliderThumb
-              class="top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-(--color-picker-color) shadow-sm ring-1 ring-black/30 outline-none has-focus-visible:ring-3 has-focus-visible:ring-ring focus-visible:ring-3 focus-visible:ring-ring"
-            ></div>
-          </div>
-          <input
-            uiColorPickerInput
-            aria-label="Custom primary as a CSS color"
-            class="h-8 rounded-lg border border-input bg-transparent px-2.5 font-mono text-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
-          />
-        </div>
-      </div>
-
-      <div t0Separator></div>
-
-      <section aria-labelledby="contrast-heading" class="grid gap-2">
-        <h2 id="contrast-heading" class="text-sm font-medium">Contrast</h2>
-        @if (issues().length === 0) {
-          <p class="text-xs text-muted-foreground" data-testid="contrast-ok">
-            All {{ pairCount }} text and surface pairs reach 4.5:1 in light and dark mode.
-          </p>
-        } @else {
-          <p class="text-xs text-muted-foreground">
-            {{ issues().length }} of {{ pairCount }} text and surface pairs fall below 4.5:1.
-          </p>
-          <ul class="divide-y rounded-lg border text-xs" aria-label="Contrast issues">
-            @for (issue of issues(); track issue.mode + issue.text + issue.surface) {
-              <li class="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-                <span>
-                  <code class="font-mono text-xs">{{ issue.text }}</code> on
-                  <code class="font-mono text-xs">{{ issue.surface }}</code>
-                  <span class="text-muted-foreground">, {{ issue.mode }} mode</span>
-                </span>
-                <span class="font-mono text-xs tabular-nums text-destructive">
-                  {{ issue.ratio.toFixed(2) }}:1, needs {{ issue.min }}:1
-                </span>
-              </li>
-            }
-          </ul>
-        }
-      </section>
-    </div>
-
-    <div t0CardFooter class="gap-2">
-      <button t0Button variant="outline" type="button" class="min-w-0 flex-1" (click)="copyLink()">
-        {{ copiedLink() ? 'Link copied' : 'Copy link' }}
-      </button>
-      <button t0Button variant="outline" type="button" class="min-w-0 flex-1" (click)="reset()">
-        Reset
-      </button>
-      <button t0Button type="button" class="min-w-0 flex-1" (click)="codeOpen.set(true)">
-        Get Code
-      </button>
-      <span class="sr-only" aria-live="polite">{{ copiedLink() ? 'Link copied' : '' }}</span>
-    </div>
-  </aside>
-
+<div data-slot="designer" class="flex min-h-0 flex-1 flex-col gap-(--gap) p-(--gap) pt-[calc(var(--gap)*0.25)] md:flex-row-reverse">
   <section
     aria-labelledby="preview-heading"
-    class="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl ring-1 ring-foreground/10"
+    class="relative flex flex-1 flex-col justify-center overflow-hidden rounded-2xl ring ring-foreground/10 md:ring-muted dark:ring-foreground/10"
   >
     <h2 id="preview-heading" class="sr-only">
       Preview in {{ mode() }} mode, from the switch in the header
     </h2>
-    <div
-      docsStyleRhea
-      data-slot="theme-preview"
-      class="relative flex-1 overflow-auto bg-background text-foreground [font-family:var(--font-sans)] tracking-[var(--tracking-normal)]"
-      [style]="previewVars()"
-    >
-      @if (item() === sample) {
-        <docs-theme-preview />
-      } @else {
-        <docs-view [name]="item()" />
-      }
+    <div class="relative z-0 mx-auto flex w-full flex-1 flex-col overflow-hidden">
+      <div class="absolute inset-0 bg-muted dark:bg-muted/30"></div>
+      <div
+        docsStyleRhea
+        data-slot="theme-preview"
+        class="relative z-10 size-full flex-1 overflow-auto text-foreground [font-family:var(--font-sans)] tracking-[var(--tracking-normal)]"
+        [style]="previewVars()"
+      >
+        @if (item() === sample) {
+          <docs-theme-preview />
+        } @else {
+          <docs-view [name]="item()" />
+        }
+      </div>
     </div>
     @if (switched()) {
       <div
         role="group"
         aria-label="Preview block"
-        class="dark absolute right-3 bottom-4 z-20 flex items-center gap-1 rounded-xl bg-card p-1 text-card-foreground shadow-xl"
+        class="dark absolute right-3 bottom-3 z-20 flex items-center gap-1 rounded-xl bg-card/90 p-1 shadow-xl backdrop-blur-xl"
       >
         @for (option of switcher; track option.value) {
           <button
             t0Button
-            [variant]="item() === option.value ? 'secondary' : 'ghost'"
+            variant="ghost"
             size="sm"
             type="button"
-            class="min-w-8 text-xs"
+            class="h-7 min-w-8 cursor-pointer rounded-lg border-0 px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground data-[active=true]:bg-accent data-[active=true]:text-accent-foreground"
+            [attr.data-active]="item() === option.value"
             [attr.aria-pressed]="item() === option.value"
             (click)="setItem(option.value)"
           >
@@ -216,6 +46,240 @@
       </div>
     }
   </section>
+
+  <aside
+    #card
+    t0Card
+    size="sm"
+    aria-label="Settings"
+    class="dark isolate z-10 max-h-full min-h-0 w-full self-start rounded-2xl bg-card/90 backdrop-blur-xl md:w-(--customizer-width)"
+  >
+    <div t0CardHeader class="hidden items-center justify-between gap-2 border-b md:flex">
+      <ng-container t0Menu>
+        <button t0MenuTrigger type="button" [class]="menuTrigger">
+          <span class="font-medium">Menu</span>
+          <svg [siteIcon]="menuIcon" class="size-5" />
+        </button>
+        <div t0MenuContent side="right" align="start" [sideOffset]="20" [alignOffset]="-8" [class]="pickerContent">
+          <ng-container *t0PopupLazy>
+            <div t0MenuGroup>
+              <div t0MenuItem [class]="pickerItem" (select)="presetOpen.set(true)">Open Preset...</div>
+              <div t0MenuItem [class]="pickerItem" (select)="shuffle()">Shuffle</div>
+              <div t0MenuItem [class]="pickerItem" (select)="copyLink()">Copy Link</div>
+            </div>
+            <div t0MenuSeparator [class]="pickerSeparator"></div>
+            <div t0MenuGroup>
+              <div t0MenuItem [class]="pickerItem" (select)="reset()">Reset</div>
+            </div>
+          </ng-container>
+        </div>
+      </ng-container>
+    </div>
+
+    @if (errorMessage(); as message) {
+      <div
+        role="alert"
+        class="motion-enter mx-3 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+      >
+        <p class="font-medium">This link's preset could not be read.</p>
+        <p>{{ message }} The default theme is shown instead.</p>
+      </div>
+    }
+
+    <div t0CardContent class="scrollbar-none min-h-0 flex-1 overflow-x-auto overflow-y-hidden md:overflow-y-auto">
+      <div
+        t0FieldGroup
+        class="flex-row gap-2.5 py-px **:data-[slot=field-separator]:-mx-4 **:data-[slot=field-separator]:w-auto md:flex-col md:gap-3.25"
+      >
+        @for (row of rows(); track row.key) {
+          @if (row.separated) {
+            <div t0FieldSeparator class="hidden md:block"></div>
+          }
+          <docs-create-picker
+            [label]="row.label"
+            [value]="row.value"
+            [valueLabel]="row.valueLabel"
+            [groups]="row.groups"
+            [placement]="placement()"
+            (valueChange)="setRow(row, $event)"
+          >
+            @switch (row.glyph.kind) {
+              @case ('swatch') {
+                <div [class]="swatchGlyph" [style.--color]="row.glyph.color"></div>
+              }
+              @case ('font') {
+                <div [class]="markGlyph" [style.font-family]="row.glyph.family">
+                  Aa
+                </div>
+              }
+              @case ('icon') {
+                <div [class]="markGlyph" [class.rotate-90]="row.glyph.name === 'radius'">
+                  <svg [siteIcon]="icons[row.glyph.name]" class="size-4" />
+                </div>
+              }
+            }
+          </docs-create-picker>
+        }
+
+        <div t0FieldSeparator class="hidden md:block"></div>
+        <div class="group/picker relative">
+          <ng-container t0Popover>
+            <button t0PopoverTrigger type="button" [class]="pickerTrigger">
+              <div class="flex flex-col justify-start text-left">
+                <div class="text-xs text-muted-foreground" id="custom-primary-label">Custom Primary</div>
+                <div class="text-sm font-medium text-foreground">{{ state().primary ? 'Custom' : 'None' }}</div>
+              </div>
+              <div [class]="swatchGlyph" [style.--color]="state().primary ?? compiled().dark.primary"></div>
+            </button>
+            <div
+              t0PopoverContent
+              [side]="placement().mobile ? 'top' : 'right'"
+              [align]="placement().mobile ? 'center' : 'start'"
+              [sideOffset]="20"
+              [anchor]="placement().mobile ? placement().anchor : undefined"
+              class="w-64 gap-3"
+            >
+              <ng-container *t0PopupLazy>
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-xs text-muted-foreground">
+                    Any color. Its text color is picked for contrast in light and dark.
+                  </p>
+                  @if (state().primary) {
+                    <button t0Button variant="ghost" size="xs" type="button" (click)="clearPrimary()">Clear</button>
+                  }
+                </div>
+                <div
+                  uiColorPicker
+                  space="oklch"
+                  aria-labelledby="custom-primary-label"
+                  [value]="pickerValue()"
+                  (valueChange)="setPrimary($event, false)"
+                  (valueCommit)="setPrimary($event.value, true)"
+                  class="grid gap-3"
+                >
+                  <div uiColorPickerArea class="relative h-32 rounded-lg ring-1 ring-foreground/10">
+                    <canvas uiColorPickerAreaCanvas class="absolute inset-0 size-full rounded-lg"></canvas>
+                    <div
+                      uiColorPickerAreaThumb
+                      class="size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-(--color-picker-color) shadow-sm ring-1 ring-black/30 outline-none has-focus-visible:ring-3 has-focus-visible:ring-ring focus-visible:ring-3 focus-visible:ring-ring"
+                    ></div>
+                  </div>
+                  <div
+                    uiColorPickerSlider
+                    channel="hue"
+                    aria-label="Hue"
+                    class="relative h-3 rounded-full bg-(image:--color-slider-background) ring-1 ring-foreground/10"
+                  >
+                    <div
+                      uiColorPickerSliderThumb
+                      class="top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-(--color-picker-color) shadow-sm ring-1 ring-black/30 outline-none has-focus-visible:ring-3 has-focus-visible:ring-ring focus-visible:ring-3 focus-visible:ring-ring"
+                    ></div>
+                  </div>
+                  <input
+                    uiColorPickerInput
+                    aria-label="Custom primary as a CSS color"
+                    class="h-8 rounded-lg border border-input bg-transparent px-2.5 font-mono text-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+                  />
+                </div>
+              </ng-container>
+            </div>
+          </ng-container>
+        </div>
+
+        <div class="group/picker relative">
+          <ng-container t0Popover>
+            <button t0PopoverTrigger type="button" [class]="pickerTrigger">
+              <div class="flex flex-col justify-start text-left">
+                <div class="text-xs text-muted-foreground">Contrast</div>
+                <div class="text-sm font-medium text-foreground" data-testid="contrast-summary">
+                  {{ issues().length === 0 ? 'All pass' : issues().length + ' below 4.5:1' }}
+                </div>
+              </div>
+            </button>
+            <div
+              t0PopoverContent
+              [side]="placement().mobile ? 'top' : 'right'"
+              [align]="placement().mobile ? 'center' : 'start'"
+              [sideOffset]="20"
+              [anchor]="placement().mobile ? placement().anchor : undefined"
+              class="max-h-(--available-height) w-72 overflow-y-auto"
+            >
+              <ng-container *t0PopupLazy>
+                @if (issues().length === 0) {
+                  <p class="text-xs text-muted-foreground" data-testid="contrast-ok">
+                    All {{ pairCount }} text and surface pairs reach 4.5:1 in light and dark mode.
+                  </p>
+                } @else {
+                  <p class="text-xs text-muted-foreground">
+                    {{ issues().length }} of {{ pairCount }} text and surface pairs fall below 4.5:1.
+                  </p>
+                  <ul class="divide-y rounded-lg border text-xs" aria-label="Contrast issues">
+                    @for (issue of issues(); track issue.mode + issue.text + issue.surface) {
+                      <li class="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                        <span>
+                          <code class="font-mono text-xs">{{ issue.text }}</code> on
+                          <code class="font-mono text-xs">{{ issue.surface }}</code>
+                          <span class="text-muted-foreground">, {{ issue.mode }} mode</span>
+                        </span>
+                        <span class="font-mono text-xs tabular-nums text-destructive">
+                          {{ issue.ratio.toFixed(2) }}:1, needs {{ issue.min }}:1
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                }
+              </ng-container>
+            </div>
+          </ng-container>
+        </div>
+
+        <docs-create-picker
+          class="pr-3 md:pr-0"
+          label="Preview"
+          [value]="item()"
+          [valueLabel]="itemLabel()"
+          [groups]="itemGroups"
+          [placement]="placement()"
+          (valueChange)="setItem($event)"
+        />
+      </div>
+    </div>
+
+    <div t0CardFooter class="flex min-w-0 gap-2 md:flex-col md:rounded-b-none md:**:[button,a]:w-full">
+      <button
+        t0Button
+        variant="outline"
+        type="button"
+        [attr.title]="presetLabel()"
+        [class]="['min-w-0 flex-1 md:flex-none', footerButton]"
+        (click)="copyPreset()"
+      >
+        <span class="block min-w-0 truncate" data-testid="preset-code">{{ presetLabel() }}</span>
+      </button>
+      <button
+        t0Button
+        variant="outline"
+        type="button"
+        [class]="['max-w-20 min-w-0 flex-1 sm:max-w-none md:flex-none', footerButton]"
+        (click)="presetOpen.set(true)"
+      >
+        {{ placement().mobile ? 'Open' : 'Open Preset' }}
+      </button>
+      <button
+        t0Button
+        variant="outline"
+        type="button"
+        [class]="['max-w-20 min-w-0 flex-1 sm:max-w-none md:flex-none', footerButton]"
+        (click)="shuffle()"
+      >
+        <span class="w-full truncate text-center font-medium">Shuffle</span>
+      </button>
+      <span class="sr-only" aria-live="polite">{{ copied() === 'preset' ? 'Preset copied' : copied() === 'link' ? 'Link copied' : '' }}</span>
+    </div>
+    <div t0CardFooter class="-mt-3 hidden min-w-0 gap-2 md:flex md:flex-col md:**:[button,a]:w-full">
+      <button t0Button type="button" (click)="codeOpen.set(true)">Get Code</button>
+    </div>
+  </aside>
 </div>
 
 <ng-template #headerActions>
@@ -273,5 +337,36 @@
         <docs-plain-code label="Font install command" [code]="fontInstall()" [wrap]="true" />
       </div>
     </div>
+  </div>
+</ng-container>
+
+<ng-container t0Dialog [open]="presetOpen()" (openChange)="setPresetOpen($event)">
+  <div t0DialogBackdrop></div>
+  <div t0DialogContent class="dark">
+    <form (submit)="openPreset($event)">
+      <div t0DialogHeader>
+        <h2 t0DialogTitle>Open Preset</h2>
+        <p t0DialogDescription>Paste a preset code to load a saved configuration.</p>
+      </div>
+      <div class="py-4">
+        <label for="preset-code" class="sr-only">Preset code</label>
+        <input
+          t0Input
+          id="preset-code"
+          [value]="presetInput()"
+          (input)="presetInput.set($any($event.target).value)"
+          [attr.placeholder]="presetPlaceholder"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          [attr.aria-invalid]="presetInvalid() ? 'true' : null"
+          class="h-10 md:h-8"
+        />
+      </div>
+      <div t0DialogFooter>
+        <button t0DialogClose variant="outline" type="button">Cancel</button>
+        <button t0Button type="submit" [disabled]="!nextPreset()">Open</button>
+      </div>
+    </form>
   </div>
 </ng-container>

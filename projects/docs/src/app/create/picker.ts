@@ -1,0 +1,99 @@
+import { Component, input, output } from '@angular/core';
+import {
+  Menu,
+  MenuContent,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '@/components/ui/dropdown-menu/dropdown-menu';
+import { PopupLazy } from '@/lib/popup';
+import type { PickerGroup } from './builder';
+
+// Upstream's components/picker.tsx: PickerTrigger, PickerContent, PickerRadioItem, PickerLabel and
+// PickerSeparator, as the classes the registry's menu parts take.
+
+export const PICKER_TRIGGER =
+  'relative w-36 shrink-0 touch-manipulation rounded-xl p-3 ring-1 ring-foreground/10 select-none hover:bg-muted focus-visible:ring-foreground/50 focus-visible:outline-none disabled:opacity-50 data-open:bg-muted md:w-full md:rounded-lg md:px-2.5 md:py-2';
+
+/** The list is dark in both schemes, so it names its grays and reads no token. */
+export const PICKER_CONTENT =
+  'z-50 scrollbar-none max-h-[min(var(--available-height),--spacing(96))] w-[calc(var(--available-width)-(--spacing(6)))] min-w-32 translate-y-2 rounded-xl border-0 bg-neutral-950/80 p-1.5 text-neutral-100 shadow-none ring-1 ring-neutral-950/80 backdrop-blur-xl md:w-52 dark:bg-neutral-800/90 dark:ring-neutral-700/50';
+
+export const PICKER_ITEM =
+  'gap-2 rounded-lg px-2 py-1.5 text-sm font-medium **:text-neutral-100 focus:bg-neutral-600 focus:text-neutral-100 focus:**:text-neutral-100 dark:focus:bg-neutral-700/80 pointer-coarse:gap-3 pointer-coarse:py-2.5 pointer-coarse:pl-3 pointer-coarse:text-base';
+
+const RADIO_ITEM =
+  'gap-2 rounded-lg py-1.5 pr-8 pl-2 text-sm font-medium **:text-neutral-100 focus:bg-neutral-600 focus:text-neutral-100 focus:**:text-neutral-100 dark:focus:bg-neutral-700/80 pointer-coarse:gap-3 pointer-coarse:py-2.5 pointer-coarse:pl-3 pointer-coarse:text-base';
+
+export const PICKER_LABEL = 'px-2 py-1.5 text-xs font-medium text-neutral-400';
+export const PICKER_SEPARATOR = '-mx-1.5 my-1.5 h-px bg-neutral-600 dark:bg-neutral-700';
+
+/** Where a picker's list opens: beside its row from `md`, above the card below it. */
+export interface PickerPlacement {
+  readonly mobile: boolean;
+  readonly anchor: HTMLElement | undefined;
+}
+
+// One row of the customizer: a small label over the value, a glyph at the end, and the values as
+// a menu of radio items. The glyph is the content.
+@Component({
+  selector: 'docs-create-picker',
+  imports: [Menu, MenuContent, MenuGroup, MenuGroupLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger, PopupLazy],
+  host: { class: 'group/picker relative block' },
+  template: `
+    <ng-container t0Menu>
+      <button t0MenuTrigger type="button" [class]="trigger">
+        <div class="flex flex-col justify-start text-left">
+          <div class="text-xs text-muted-foreground">{{ label() }}</div>
+          <div class="line-clamp-1 max-w-[80%] truncate text-sm font-medium text-foreground">{{ valueLabel() }}</div>
+        </div>
+        <ng-content />
+      </button>
+      <div
+        t0MenuContent
+        [side]="placement().mobile ? 'top' : 'right'"
+        [align]="placement().mobile ? 'center' : 'start'"
+        [sideOffset]="20"
+        [anchor]="placement().mobile ? placement().anchor : undefined"
+        [class]="content"
+      >
+        <ng-container *t0PopupLazy>
+          <div t0MenuRadioGroup [value]="value()" (valueChange)="valueChange.emit($event)">
+            @for (group of groups(); track $index) {
+              @if ($index > 0) {
+                <div t0MenuSeparator [class]="separator"></div>
+              }
+              <div t0MenuGroup>
+                @if (group.label) {
+                  <div t0MenuGroupLabel [class]="groupLabel">{{ group.label }}</div>
+                }
+                @for (option of group.options; track option.value) {
+                  <div t0MenuRadioItem [value]="option.value" [closeOnSelect]="placement().mobile" [class]="item">
+                    {{ option.label }}
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </ng-container>
+      </div>
+    </ng-container>
+  `,
+})
+export class CreatePicker {
+  readonly label = input.required<string>();
+  readonly value = input.required<string>();
+  readonly valueLabel = input.required<string>();
+  readonly groups = input.required<readonly PickerGroup[]>();
+  readonly placement = input.required<PickerPlacement>();
+  readonly valueChange = output<string>();
+
+  protected readonly trigger = PICKER_TRIGGER;
+  protected readonly content = PICKER_CONTENT;
+  protected readonly item = RADIO_ITEM;
+  protected readonly groupLabel = PICKER_LABEL;
+  protected readonly separator = PICKER_SEPARATOR;
+}
