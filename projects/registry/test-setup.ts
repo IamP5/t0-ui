@@ -1,8 +1,9 @@
 import '@testing-library/jest-dom/vitest';
 import { configure } from '@testing-library/dom';
-import { afterEach, beforeEach, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, vi } from 'vitest';
 
 import { removeAnnouncers } from './testing/announcers';
+import { rememberGlobals, restoreGlobals } from './testing/globals';
 import { scaled } from './testing/timeouts';
 
 // A K4 search or a first render can pass the 5s default when other suites run beside this one.
@@ -40,3 +41,13 @@ document.head.append(
 // even after the last test of a file, so each test also starts by clearing them.
 beforeEach(() => removeAnnouncers());
 afterEach(() => removeAnnouncers());
+
+// The files of one worker share a page, so a file that leaves a global replaced fails here, by name,
+// and not as a timeout in the next file. `keepFramesRunning` of the docs app is left out on purpose:
+// it keeps jsdom's focus check running too, and the K4 rules of the menus then see other states.
+rememberGlobals();
+afterAll(() => {
+  vi.useRealTimers();
+  const left = restoreGlobals();
+  if (left.length) throw new Error(`This spec file left ${left.join(', ')} replaced. Call vi.unstubAllGlobals() before vi.useRealTimers().`);
+});
