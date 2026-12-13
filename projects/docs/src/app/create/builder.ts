@@ -307,16 +307,47 @@ export interface PickerRow {
 
 const dark = (preset: ThemePreset) => compileTheme(preset).dark;
 
-const FONT_TYPES = ['sans', 'serif', 'mono'] as const;
+/** The fonts of the Font and Heading pickers: FONTS of upstream's app/(app)/(create)/lib/fonts.ts, in its order. */
+export const PICKER_FONTS = [
+  'geist',
+  'inter',
+  'noto-sans',
+  'nunito-sans',
+  'figtree',
+  'roboto',
+  'raleway',
+  'dm-sans',
+  'public-sans',
+  'outfit',
+  'oxanium',
+  'manrope',
+  'space-grotesk',
+  'montserrat',
+  'ibm-plex-sans',
+  'source-sans-3',
+  'instrument-sans',
+  'geist-mono',
+  'jetbrains-mono',
+  'noto-serif',
+  'roboto-slab',
+  'merriweather',
+  'lora',
+  'playfair-display',
+  'eb-garamond',
+  'instrument-serif',
+] as const satisfies readonly (typeof FONTS)[number][];
 
-const fontGroups = (): PickerGroup[] =>
-  FONT_TYPES.map((type) => ({
+/** font-picker.tsx's `groupedFonts`: one group per type, in the order its first font comes in the list. */
+const fontGroups = (): PickerGroup[] => {
+  const types = [...new Set(PICKER_FONTS.map((font) => FONT_DEFINITIONS[font].type))];
+  return types.map((type) => ({
     label: valueLabel(type),
-    options: FONTS.filter((font) => FONT_DEFINITIONS[font].type === type).map((font) => ({
+    options: PICKER_FONTS.filter((font) => FONT_DEFINITIONS[font].type === type).map((font) => ({
       value: font,
       label: FONT_DEFINITIONS[font].title,
     })),
   }));
+};
 
 const plain = (values: readonly string[]): PickerOption[] => values.map((value) => ({ value, label: valueLabel(value) }));
 

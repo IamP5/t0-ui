@@ -254,6 +254,51 @@ describe('theme builder state', () => {
     }
   });
 
+  it("lists upstream's fonts in the Font and Heading pickers, grouped by type as font-picker.tsx groups them", () => {
+    const groups = (key: 'font' | 'fontHeading') =>
+      pickerRows(DEFAULT_STATE)
+        .find((row) => row.key === key)!
+        .groups.map((group) => [group.label ?? null, group.options.map((option) => option.label)]);
+    const fonts = [
+      ['Sans', ['Geist', 'Inter', 'Noto Sans', 'Nunito Sans', 'Figtree', 'Roboto', 'Raleway', 'DM Sans', 'Public Sans', 'Outfit', 'Oxanium', 'Manrope', 'Space Grotesk', 'Montserrat', 'IBM Plex Sans', 'Source Sans 3', 'Instrument Sans']],
+      ['Mono', ['Geist Mono', 'JetBrains Mono']],
+      ['Serif', ['Noto Serif', 'Roboto Slab', 'Merriweather', 'Lora', 'Playfair Display', 'EB Garamond', 'Instrument Serif']],
+    ];
+    expect(groups('font')).toEqual(fonts);
+    // The heading's first item is the body font it inherits.
+    expect(groups('fontHeading')).toEqual([[null, ['Inter']], ...fonts]);
+  });
+
+  // shadcn's decoder on each code of the list: its font and its heading font.
+  it('reads the fonts of every code of the Shuffle list as upstream does', () => {
+    const upstream = [
+      ['geist', 'inherit'], ['dm-sans', 'outfit'], ['inter', 'inherit'], ['raleway', 'inherit'], ['geist-mono', 'instrument-sans'],
+      ['noto-sans', 'eb-garamond'], ['oxanium', 'geist'], ['outfit', 'raleway'], ['inter', 'inherit'], ['public-sans', 'inherit'],
+      ['roboto-slab', 'public-sans'], ['ibm-plex-sans', 'inherit'], ['inter', 'inherit'], ['outfit', 'oxanium'], ['geist', 'inherit'],
+      ['noto-serif', 'public-sans'], ['inter', 'inherit'], ['ibm-plex-sans', 'space-grotesk'], ['inter', 'inherit'], ['ibm-plex-sans', 'merriweather'],
+      ['dm-sans', 'noto-serif'], ['inter', 'inherit'], ['ibm-plex-sans', 'source-sans-3'], ['jetbrains-mono', 'merriweather'], ['inter', 'inherit'],
+    ];
+    expect(SHUFFLE_PRESETS).toHaveLength(upstream.length);
+    const fonts = SHUFFLE_PRESETS.map((code) => {
+      const parsed = parseUrl({ preset: code });
+      return parsed.ok ? [parsed.state.preset.font, parsed.state.preset.fontHeading] : null;
+    });
+    expect(fonts).toEqual(upstream);
+  });
+
+  it("gives each style preset upstream's fonts: sera is in Noto Sans with Playfair Display headings", () => {
+    expect(Object.fromEntries(Object.entries(STYLE_PRESETS).map(([style, preset]) => [style, [preset.font, preset.fontHeading]]))).toEqual({
+      vega: ['inter', 'inherit'],
+      nova: ['geist', 'inherit'],
+      maia: ['figtree', 'inherit'],
+      lyra: ['jetbrains-mono', 'inherit'],
+      mira: ['inter', 'inherit'],
+      luma: ['inter', 'inherit'],
+      rhea: ['inter', 'inherit'],
+      sera: ['noto-sans', 'playfair-display'],
+    });
+  });
+
   it('names the value of a row as its menu does', () => {
     const rows = pickerRows(setAxis(setAxis(DEFAULT_STATE, 'radius', 'small'), 'accent', 'blue'));
     const shown = (label: string) => rows.find((row) => row.label === label)?.valueLabel;
