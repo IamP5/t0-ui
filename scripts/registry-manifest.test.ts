@@ -15,6 +15,8 @@ import {
   buildRegistry,
   classifyImport,
   deriveDependencies,
+  fontItems,
+  initStylesheet,
   parseImports,
   themeCss,
   type RegistryItem,
@@ -157,6 +159,63 @@ describe('buildRegistry', () => {
     expect(init.type).toBe('registry:item');
     expect(init.files?.every((f) => f.type === 'registry:file' && f.target.startsWith('~/'))).toBe(true);
     expect(init.files?.map((f) => f.target)).toContain('~/components.json');
+    // The default preset's font, as shadcn's registry:base item installs it through font-inter.
+    expect(init.dependencies).toContain('@fontsource-variable/inter');
+    expect(initStylesheet()).toContain('@import "@fontsource-variable/inter";');
+    expect(initStylesheet()).toContain("--font-sans: 'Inter Variable', sans-serif;");
+  });
+});
+
+// shadcn's apps/v4/registry/fonts.ts over FONT_DEFINITIONS of apps/v4/lib/font-definitions.ts.
+describe('fontItems', () => {
+  const items = fontItems();
+
+  it("has shadcn's body item and heading item of each of its 26 fonts, bodies first, in shadcn's order", () => {
+    expect(items).toHaveLength(52);
+    expect(items.slice(0, 3).map((i) => i.name)).toEqual(['font-geist', 'font-inter', 'font-noto-sans']);
+    expect(items.slice(26, 28).map((i) => i.name)).toEqual(['font-heading-geist', 'font-heading-inter']);
+    expect(items.at(-1)!.name).toBe('font-heading-instrument-serif');
+    expect(new Set(items.map((i) => i.type))).toEqual(new Set(['registry:font']));
+  });
+
+  it("writes each item as shadcn's", () => {
+    const find = (name: string) => items.find((i) => i.name === name);
+    expect(find('font-inter')).toEqual({
+      name: 'font-inter',
+      title: 'Inter',
+      type: 'registry:font',
+      font: { family: "'Inter Variable', sans-serif", provider: 'google', variable: '--font-sans', subsets: ['latin'], import: 'Inter', dependency: '@fontsource-variable/inter' },
+    });
+    expect(find('font-jetbrains-mono')!.font).toMatchObject({ family: "'JetBrains Mono Variable', monospace", variable: '--font-mono', import: 'JetBrains_Mono' });
+    expect(find('font-lora')!.font).toMatchObject({ family: "'Lora Variable', serif", variable: '--font-serif' });
+    expect(find('font-heading-playfair-display')).toEqual({
+      name: 'font-heading-playfair-display',
+      title: 'Playfair Display (Heading)',
+      type: 'registry:font',
+      font: {
+        family: "'Playfair Display Variable', serif",
+        provider: 'google',
+        variable: '--font-heading',
+        subsets: ['latin'],
+        import: 'Playfair_Display',
+        dependency: '@fontsource-variable/playfair-display',
+      },
+    });
+    expect(find('font-instrument-serif')!.font).toEqual({
+      family: "'Instrument Serif', serif",
+      provider: 'google',
+      variable: '--font-serif',
+      weight: ['400'],
+      subsets: ['latin'],
+      import: 'Instrument_Serif',
+      dependency: '@fontsource/instrument-serif',
+    });
+  });
+
+  it('names a package the repo has, so each font the create page draws is the one the item installs', () => {
+    const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+    const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { devDependencies: Record<string, string> };
+    for (const i of items) expect(pkg.devDependencies, i.name).toHaveProperty([i.font!.dependency]);
   });
 });
 

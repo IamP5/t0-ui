@@ -17,9 +17,9 @@ A style with `extends: none` starts from nothing instead of shadcn/ui's defaults
 
 On `npx shadcn add`, the following will:
 
-- Install `@ui-sdk/core`, `clsx` and `tailwind-merge` as dependencies.
+- Install `@ui-sdk/core`, `clsx`, `tailwind-merge` and the theme's font, `@fontsource-variable/inter`, as dependencies.
 - Write `components.json`, with the `@t0` registry under `registries`.
-- Write `src/styles.css` with the default theme, and the motion and typeset stylesheets.
+- Write `src/styles.css` with the default theme, the import of its font, and the motion and typeset stylesheets.
 - Write the `cn` helper to `src/app/lib/utils.ts`.
 
 ```json title="init.json" showLineNumbers
@@ -27,8 +27,9 @@ On `npx shadcn add`, the following will:
   "name": "init",
   "type": "registry:item",
   "title": "Init",
-  "description": "Sets up a new Angular app: components.json, src/styles.css with the default theme, motion and typeset, and the cn helper.",
+  "description": "Sets up a new Angular app: components.json, src/styles.css with the default theme and its fonts, motion and typeset, and the cn helper.",
   "dependencies": [
+    "@fontsource-variable/inter",
     "@ui-sdk/core@0.1.0-beta.24",
     "clsx@^2.1.1",
     "tailwind-merge@^3.7.3"
@@ -307,31 +308,85 @@ The `target` controls where the file is written, even when it differs from the f
 
 ### Custom font
 
-A `registry:font` item installs a Google Font through its `font` field. t0 has no font items. Its themes name their fonts in `cssVars.theme`, Inter and Geist Mono in the default theme, and the app loads the fonts itself.
+A `registry:font` item installs a Google Font. The `font` field is required and configures the font family, provider, import name, and CSS variable. t0 serves one for each font of the create page: `font-<name>` sets the font's own variable, and `font-heading-<name>` sets `--font-heading`.
 
-```json title="theme.json" showLineNumbers
+```json title="font-inter.json" showLineNumbers
 {
-  "cssVars": {
-    "theme": {
-      "font-sans": "'Inter Variable', sans-serif",
-      "font-heading": "'Inter Variable', sans-serif",
-      "font-mono": "'Geist Mono Variable', monospace"
-    }
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "font-inter",
+  "type": "registry:font",
+  "title": "Inter",
+  "font": {
+    "family": "'Inter Variable', sans-serif",
+    "provider": "google",
+    "variable": "--font-sans",
+    "subsets": ["latin"],
+    "import": "Inter",
+    "dependency": "@fontsource-variable/inter"
   }
 }
 ```
 
 ### Monospace font
 
-t0's monospace font is the `font-mono` variable above. No item installs it.
+```json title="font-jetbrains-mono.json" showLineNumbers
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "font-jetbrains-mono",
+  "type": "registry:font",
+  "title": "JetBrains Mono",
+  "font": {
+    "family": "'JetBrains Mono Variable', monospace",
+    "provider": "google",
+    "variable": "--font-mono",
+    "subsets": ["latin"],
+    "import": "JetBrains_Mono",
+    "dependency": "@fontsource-variable/jetbrains-mono"
+  }
+}
+```
 
 ### Serif font
 
-t0's themes set no serif font.
+```json title="font-lora.json" showLineNumbers
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "font-lora",
+  "type": "registry:font",
+  "title": "Lora",
+  "font": {
+    "family": "'Lora Variable', serif",
+    "provider": "google",
+    "variable": "--font-serif",
+    "subsets": ["latin"],
+    "import": "Lora",
+    "dependency": "@fontsource-variable/lora"
+  }
+}
+```
 
 ### Font with custom selector
 
-A font item's `selector` applies its font to some elements only, such as headings. t0 has no font items. The themes set `font-heading` as a variable, and the components that draw headings use it.
+Use the `selector` field to apply a font to specific CSS selectors instead of globally on `html`. This is useful for heading fonts or other targeted font applications. t0's `font-heading-<name>` items set no selector: the components that draw headings use `font-heading`.
+
+```json title="font-playfair-display.json" showLineNumbers
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "font-playfair-display",
+  "type": "registry:font",
+  "font": {
+    "family": "'Playfair Display Variable', serif",
+    "provider": "google",
+    "import": "Playfair_Display",
+    "variable": "--font-heading",
+    "subsets": ["latin"],
+    "selector": "h1, h2, h3, h4, h5, h6",
+    "dependency": "@fontsource-variable/playfair-display"
+  }
+}
+```
+
+When `selector` is set, the font utility class (e.g. `font-heading`) is applied via CSS `@apply` on the specified selector within `@layer base`, instead of being added to the `<html>` element. The CSS variable is still injected on `<html>` so it's available globally.
 
 ## registry:base
 

@@ -18,6 +18,7 @@ import {
   ACCENTS,
   BASE_COLORS,
   DEFAULT_PRESET,
+  FONT_DEFINITIONS,
   MOTION_LEVELS,
   MOTION_LEVEL_SELECTOR,
   compileTheme,
@@ -38,6 +39,7 @@ export type ItemType =
   | 'registry:block'
   | 'registry:theme'
   | 'registry:style'
+  | 'registry:font'
   | 'registry:item';
 export type FileType =
   | 'registry:ui'
@@ -63,11 +65,24 @@ export interface CssVars {
   readonly dark: Readonly<Record<string, string>>;
 }
 
+/** The `font` of a `registry:font` item, as shadcn's apps/v4/registry/fonts.ts writes it. */
+export interface RegistryFont {
+  readonly family: string;
+  readonly provider: 'google';
+  readonly variable: string;
+  readonly weight?: readonly string[];
+  readonly subsets: readonly string[];
+  readonly import: string;
+  readonly dependency: string;
+}
+
 export interface RegistryItem {
   readonly name: string;
   readonly type: ItemType;
   readonly title: string;
-  readonly description: string;
+  /** Every item has one but a font item, which has none upstream either. */
+  readonly description?: string;
+  readonly font?: RegistryFont;
   readonly dependencies?: readonly string[];
   readonly registryDependencies?: readonly string[];
   readonly files?: readonly RegistryFile[];
@@ -501,6 +516,30 @@ export function themeItems(style: StyleName = DEFAULT_STYLE): RegistryItem[] {
   ];
 }
 
+/**
+ * shadcn's font items, apps/v4/registry/fonts.ts: `font-<name>` sets the font's own variable, and
+ * `font-heading-<name>` sets `--font-heading`. An app that is not on Next.js gets the fontsource
+ * package of `dependency`, its `@import`, and the variable set to `family`.
+ */
+export function fontItems(): RegistryItem[] {
+  const fonts = Object.entries(FONT_DEFINITIONS);
+  const item = ([name, definition]: (typeof fonts)[number], role: 'body' | 'heading'): RegistryItem => ({
+    name: role === 'body' ? `font-${name}` : `font-heading-${name}`,
+    title: role === 'body' ? definition.title : `${definition.title} (Heading)`,
+    type: 'registry:font',
+    font: {
+      family: definition.stack,
+      provider: 'google',
+      variable: role === 'body' ? definition.variable : '--font-heading',
+      ...(definition.weight ? { weight: [...definition.weight] } : {}),
+      subsets: ['latin'],
+      import: definition.import,
+      dependency: definition.package,
+    },
+  });
+  return [...fonts.map((font) => item(font, 'body')), ...fonts.map((font) => item(font, 'heading'))];
+}
+
 const STYLESHEETS = ['motion', 'typeset'] as const;
 
 const stylesheetFile = (name: string): RegistryFile => ({
@@ -575,12 +614,26 @@ export function presetOf(_style: StyleName): ThemePreset {
   return DEFAULT_PRESET;
 }
 
-/** `@ui-sdk/core/layer.css` declares the layer order, so it must come before Tailwind. */
+/**
+ * The fontsource packages of a preset's fonts: what shadcn's `registry:base` item installs through
+ * its `font-<name>` and `font-heading-<name>` dependencies. A heading font that is the body font
+ * is the body font's, as `buildRegistryBase` of apps/v4/registry/config.ts reads it.
+ */
+export function fontPackages(preset: ThemePreset): string[] {
+  const heading = preset.fontHeading === 'inherit' ? [] : [FONT_DEFINITIONS[preset.fontHeading].package];
+  return [...new Set([FONT_DEFINITIONS[preset.font].package, ...heading])];
+}
+
+/**
+ * `@ui-sdk/core/layer.css` declares the layer order, so it must come before Tailwind. The fonts are
+ * imported after the other imports, where the CLI puts the `@import` of a font item.
+ */
 export function initStylesheet(style: StyleName = DEFAULT_STYLE): string {
   return [
     `@import "@ui-sdk/core/layer.css";`,
     `@import "tailwindcss";`,
     ...STYLESHEETS.map((s) => `${stylesheetImport(s)};`),
+    ...fontPackages(presetOf(style)).map((name) => `@import "${name}";`),
     '',
     themeToCss(compileTheme(presetOf(style))),
   ].join('\n');
@@ -611,7 +664,7 @@ export function agentGuide(registry: Registry, tree: SourceTree): string {
           example: demoTemplate(read(tree.root, demo).content, demo),
         };
       }),
-    items: registry.items.map(({ name, type, description }) => ({ name, type, description })),
+    items: registry.items.map(({ name, type, title, description }) => ({ name, type, description: description ?? title })),
   });
 }
 
@@ -698,8 +751,8 @@ export function initItem(tree: SourceTree): RegistryItem {
     type: 'registry:item',
     title: 'Init',
     description:
-      'Sets up a new Angular app: components.json, src/styles.css with the default theme, motion and typeset, and the cn helper.',
-    dependencies: [...new Set([core, ...dependencies])].sort(),
+      'Sets up a new Angular app: components.json, src/styles.css with the default theme and its fonts, motion and typeset, and the cn helper.',
+    dependencies: [...new Set([core, ...dependencies, ...fontPackages(presetOf(styleOf(tree)))])].sort(),
     files: [
       { path: `${GENERATED_DIR}/init/components.json`, type: 'registry:file', target: '~/components.json' },
       { path: `${GENERATED_DIR}/init/styles.css`, type: 'registry:file', target: `~/${APP_LAYOUT.css}` },
@@ -723,6 +776,7 @@ export function buildRegistry(tree: SourceTree): Registry {
     ...libItems(tree, known),
     ...stylesheetItems(),
     ...themeItems(styleOf(tree)),
+    ...fontItems(),
     ...componentItems(tree, known),
     ...exampleFrameItems(tree, known),
     ...exampleItems(tree, known),
