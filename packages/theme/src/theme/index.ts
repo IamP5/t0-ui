@@ -52,7 +52,9 @@ export {
   type ThemeMode,
 } from './contrast';
 export {
+  LEGACY_PRESET_CODE_VERSION,
   PRESET_CODE_VERSION,
+  SHADCN_PRESET_CODE_VERSION,
   decodePreset,
   encodePreset,
   type DecodePresetResult,

@@ -2,7 +2,8 @@ import '../../testing/jsdom';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { RouterOutlet, provideRouter, type Routes } from '@angular/router';
+import { By } from '@angular/platform-browser';
+import { Router, RouterOutlet, provideRouter, type Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { fireEvent, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -69,6 +70,7 @@ const settings = (harness: RouterTestingHarness) =>
 const surface = () => document.querySelector('[data-slot="theme-preview"]') as HTMLElement;
 const previewVar = (name: string) => surface().style.getPropertyValue(name);
 const DEFAULT_CODE = encodePreset(DEFAULT_PRESET);
+const pageOf = (harness: RouterTestingHarness) => harness.fixture.debugElement.query(By.directive(CreatePage)).componentInstance as CreatePage;
 /** The styles whose stylesheet the page has put in the document. */
 /** The dialog that asks to reset. Its title is read: jsdom computes no accessible name for it. */
 async function resetDialog(): Promise<HTMLElement> {
@@ -179,6 +181,122 @@ describe('/create', () => {
     fireEvent.keyDown(document.body, { key: 'R', shiftKey: true });
     await harness.fixture.whenStable();
     expect(code()).toBe(DEFAULT_CODE);
+  });
+
+  it("lists upstream's menu: its items in its order, each with its key", async () => {
+    await open('/create');
+    await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    await screen.findByRole('menuitem', { name: /^Reset/, hidden: true });
+    const items = screen.getAllByRole('menuitem', { hidden: true }).map((item) => item.textContent?.replace(/\s+/g, ' ').trim());
+    // jsdom is no Apple platform, so the keys are named as main-menu.tsx names them elsewhere.
+    expect(items).toEqual(['Navigate... Ctrl+P', 'Open Preset... O', 'Shuffle R', 'Light/Dark D', 'Undo Ctrl+Z', 'Redo Ctrl+Shift+Z', 'Reset ⇧R']);
+    const disabled = (name: RegExp) => screen.getByRole('menuitem', { name, hidden: true }).getAttribute('aria-disabled');
+    expect(disabled(/^Undo/)).toBe('true');
+    expect(disabled(/^Redo/)).toBe('true');
+  });
+
+  it('undoes and redoes a change of the preset, from the keys and from the menu, and not from a field', async () => {
+    const harness = await open('/create');
+    const page = pageOf(harness);
+    const set = async (axis: 'accent' | 'radius', value: string) => {
+      page.setAxis(axis, value);
+      await harness.fixture.whenStable();
+    };
+    await set('accent', 'blue');
+    await set('radius', 'small');
+    const blue = encodePreset({ ...DEFAULT_PRESET, accent: 'blue' });
+    const small = encodePreset({ ...DEFAULT_PRESET, accent: 'blue', radius: 'small' });
+    expect(code()).toBe(small);
+    const key = async (init: KeyboardEventInit, target: Element = document.body) => {
+      fireEvent.keyDown(target, init);
+      await harness.fixture.whenStable();
+    };
+
+    const field = document.createElement('input');
+    document.body.append(field);
+    await key({ key: 'z', metaKey: true }, field);
+    expect(code()).toBe(small);
+    field.remove();
+
+    await key({ key: 'z', metaKey: true });
+    expect(code()).toBe(blue);
+    await key({ key: 'z', ctrlKey: true });
+    expect(code()).toBe(DEFAULT_CODE);
+    await key({ key: 'z', ctrlKey: true });
+    expect(code()).toBe(DEFAULT_CODE);
+    await key({ key: 'Z', metaKey: true, shiftKey: true });
+    expect(code()).toBe(blue);
+    await key({ key: 'y', ctrlKey: true });
+    expect(code()).toBe(small);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /^Undo/, hidden: true }));
+    await harness.fixture.whenStable();
+    expect(code()).toBe(blue);
+    // A change made after an undo drops what was undone.
+    await set('radius', 'none');
+    await key({ key: 'z', metaKey: true, shiftKey: true });
+    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, accent: 'blue', radius: 'none' }));
+  });
+
+  it('undoes a preset the link named to the default, as upstream does', async () => {
+    const harness = await open(`/create?preset=${encodePreset({ ...DEFAULT_PRESET, accent: 'blue' })}`);
+    fireEvent.keyDown(document.body, { key: 'z', metaKey: true });
+    await harness.fixture.whenStable();
+    expect(code()).toBe(DEFAULT_CODE);
+  });
+
+  it('opens the preset dialog on O and shuffles on R, but not from a field or with a modifier', async () => {
+    const harness = await open('/create');
+    const page = pageOf(harness);
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const field = document.createElement('input');
+    document.body.append(field);
+    for (const init of [{ key: 'r' }, { key: 'o' }]) fireEvent.keyDown(field, init);
+    field.remove();
+    for (const init of [{ key: 'r', metaKey: true }, { key: 'r', ctrlKey: true }, { key: 'o', metaKey: true }, { key: 'o', altKey: true }, { key: 'O', shiftKey: true }])
+      fireEvent.keyDown(document.body, init);
+    await harness.fixture.whenStable();
+    expect(code()).toBe(DEFAULT_CODE);
+    expect(page.presetOpen()).toBe(false);
+
+    fireEvent.keyDown(document.body, { key: 'r' });
+    await harness.fixture.whenStable();
+    random.mockRestore();
+    expect(code()).toBe(encodePreset(shuffle(() => 0.99).preset));
+
+    fireEvent.keyDown(document.body, { key: 'o' });
+    await harness.fixture.whenStable();
+    expect(page.presetOpen()).toBe(true);
+  });
+
+  it('searches the items on Cmd+P and from Navigate..., and draws the one that is chosen', async () => {
+    const harness = await open('/create');
+    fireEvent.keyDown(document.body, { key: 'p', metaKey: true });
+    await harness.fixture.whenStable();
+    const search = await screen.findByRole('combobox', { name: 'Search', hidden: true });
+    // A previewed block has options of its own.
+    const options = () => within(search.closest<HTMLElement>('[role="dialog"]')!).getAllByRole('option', { hidden: true });
+    expect(options().map((option) => option.textContent?.trim())).toEqual(EXPLORER_ITEMS.map((item) => item.label));
+    expect(options().filter((option) => option.getAttribute('data-checked') === 'true').map((option) => option.textContent?.trim())).toEqual(['Preview 01']);
+    expect(search.getAttribute('placeholder')).toBe('Search');
+
+    await userEvent.click(options().find((option) => option.textContent?.trim() === 'Components')!);
+    await harness.fixture.whenStable();
+    expect(within(surface()).getByRole('heading', { name: 'Create an account' })).toBeTruthy();
+    expect(new URL(TestBed.inject(Router).url, 'http://t0').searchParams.get('item')).toBe(SAMPLE);
+
+    // Choosing closed it. The same key opens and closes it, and so does the menu's item.
+    const page = pageOf(harness);
+    expect(page.navigateOpen()).toBe(false);
+    fireEvent.keyDown(document.body, { key: 'p', ctrlKey: true });
+    expect(page.navigateOpen()).toBe(true);
+    fireEvent.keyDown(search, { key: 'p', ctrlKey: true });
+    expect(page.navigateOpen()).toBe(false);
+    await harness.fixture.whenStable();
+    await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /^Navigate/, hidden: true }));
+    expect(page.navigateOpen()).toBe(true);
   });
 
   it("draws upstream's rows in upstream's order, then the options upstream does not have", async () => {

@@ -63,7 +63,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Separator } from '@/components/ui/separator/separator';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/ui/tabs/tabs';
 import { PopupLazy } from '@/lib/popup';
-import { colorScheme } from '../shell/color-scheme';
+import { colorScheme, toggleColorScheme } from '../shell/color-scheme';
 import { PlainCode } from '../docs/code/plain-code';
 import { ViewOutlet } from '../pages/preview/view';
 import { HeaderActions } from '../site/header-actions';
@@ -92,6 +92,7 @@ import {
 import { FRAME_STYLES } from './frame';
 import { findView } from './generated/views';
 import { PICKER_ICONS, menuIcon, v0Icon } from './icons';
+import { ActionMenu } from './action-menu';
 import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, PREVIEW_SWITCH, SAMPLE, parseItem, type ItemName } from './items';
 import { CreatePicker, PICKER_CONTENT, PICKER_ITEM, PICKER_SEPARATOR, PICKER_TRIGGER, type PickerPlacement } from './picker';
 import { previewStyle } from './preview-style';
@@ -116,6 +117,7 @@ const BUILDER_STATE = new InjectionToken<WritableSignal<BuilderState>>('BUILDER_
 @Component({
   selector: 'docs-create-page',
   imports: [
+    ActionMenu,
     AlertDialog,
     AlertDialogBackdrop,
     AlertDialogClose,
@@ -219,7 +221,6 @@ export class CreatePage {
   readonly previewVars = computed(() => themeStyle(this.compiled(), this.mode()));
   protected readonly style = previewStyle(() => this.state().preset.style);
   protected readonly findView = findView;
-  readonly shareUrl = computed(() => `${this.origin}/create?${new URLSearchParams(this.query())}`);
   readonly addCommand = computed(() => shadcnAddCommand(this.state(), this.origin));
   readonly v0Url = computed(() => v0Url(this.state(), this.origin));
   readonly fontInstall = computed(() => {
@@ -230,7 +231,7 @@ export class CreatePage {
   });
 
   readonly rows = computed(() => pickerRows(this.state()));
-  readonly presetLabel = computed(() => (this.copied() === 'preset' ? 'Copied' : presetCommand(this.state())));
+  readonly presetLabel = computed(() => (this.copied() ? 'Copied' : presetCommand(this.state())));
   /** Starts on the preset's primary; a gray one would leave the hue slider with nothing to show. */
   readonly pickerValue = computed(() => {
     const current = this.state().primary ?? this.compiled().light.primary;
@@ -241,10 +242,18 @@ export class CreatePage {
     const e = this.urlError();
     return e && describeCodeError(e.code, e.error);
   });
-  /** What was copied last, for 2s: the preset button reads `Copied`, and a live region says it. */
-  readonly copied = signal<'' | 'preset' | 'link'>('');
+  /** True for 2s after the preset is copied: its button reads `Copied`, and a live region says it. */
+  readonly copied = signal(false);
   readonly codeOpen = signal(false);
   readonly resetOpen = signal(false);
+  readonly navigateOpen = signal(false);
+  // Upstream's hooks/use-history.tsx: every state the URL has held, and which of them it holds now.
+  // The first is the default, so a link that names a preset can be undone to the default, as upstream's.
+  private readonly history = signal<{ readonly entries: readonly BuilderState[]; readonly index: number }>({ entries: [DEFAULT_STATE], index: 0 });
+  readonly canUndo = computed(() => this.history().index > 0);
+  readonly canRedo = computed(() => this.history().index < this.history().entries.length - 1);
+  // main-menu.tsx names the keys of an Apple keyboard on Apple's platforms.
+  protected readonly mac = /Mac|iPhone|iPad|iPod/.test(this.document.defaultView?.navigator.platform || this.document.defaultView?.navigator.userAgent || '');
   readonly presetOpen = signal(false);
   readonly presetInput = signal('');
   readonly nextPreset = computed(() => parsePresetInput(this.presetInput(), this.state()));
@@ -277,7 +286,8 @@ export class CreatePage {
   // copy-preset.tsx, open-preset.tsx and random-button.tsx give their outline buttons these.
   protected readonly footerButton =
     'touch-manipulation bg-transparent! px-2! py-0! text-sm! transition-none select-none hover:bg-muted! pointer-coarse:h-10!';
-  protected readonly presetPlaceholder = 'a or --preset a';
+  // open-preset.tsx's PRESET_EXAMPLE.
+  protected readonly presetPlaceholder = 'b2D0wqNxT or --preset b2D0wqNxT';
 
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
@@ -290,6 +300,7 @@ export class CreatePage {
       }
       this.urlError.set(null);
       this.state.set(parsed.state);
+      this.record(parsed.state);
     });
 
     const media = this.document.defaultView?.matchMedia?.(MOBILE);
@@ -341,10 +352,16 @@ export class CreatePage {
     this.resetOpen.set(false);
   }
 
-  // Upstream's hooks/use-reset.tsx: Shift+R asks to reset, and confirms when it is already asking.
-  // A key typed into a field is the field's.
+  // Upstream's hooks: use-action-menu.ts, use-history.tsx, use-open-preset.tsx, use-random.tsx and
+  // use-reset.tsx. The shell toggles the theme on D on every page. A key typed into a field is the
+  // field's, but for Cmd+P, which upstream takes from anywhere.
   onKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'R' || !event.shiftKey || event.metaKey || event.ctrlKey) return;
+    const command = event.metaKey || event.ctrlKey;
+    if (event.key === 'p' && command) {
+      event.preventDefault();
+      this.navigateOpen.update((open) => !open);
+      return;
+    }
     const target = event.target;
     if (
       (target instanceof HTMLElement && target.isContentEditable) ||
@@ -353,21 +370,53 @@ export class CreatePage {
       target instanceof HTMLSelectElement
     )
       return;
-    event.preventDefault();
-    if (this.resetOpen()) this.confirmReset();
-    else this.resetOpen.set(true);
+    const key = event.key.toLowerCase();
+    if (command) {
+      if ((key === 'z' && event.shiftKey) || (key === 'y' && event.ctrlKey)) {
+        event.preventDefault();
+        this.redo();
+      } else if (key === 'z') {
+        event.preventDefault();
+        this.undo();
+      }
+    } else if (event.key === 'o' && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      this.presetOpen.set(true);
+    } else if (event.key === 'r' && !event.shiftKey) {
+      event.preventDefault();
+      this.shuffle();
+    } else if (event.key === 'R' && event.shiftKey) {
+      // Shift+R asks to reset, and confirms when it is already asking.
+      event.preventDefault();
+      if (this.resetOpen()) this.confirmReset();
+      else this.resetOpen.set(true);
+    }
+  }
+
+  undo(): void {
+    this.go(-1);
+  }
+
+  redo(): void {
+    this.go(1);
+  }
+
+  toggleTheme(): void {
+    toggleColorScheme();
   }
 
   shuffle(): void {
     this.commit(shuffle());
   }
 
-  copyLink(): Promise<void> {
-    return this.copy(this.shareUrl(), 'link');
-  }
-
-  copyPreset(): Promise<void> {
-    return this.copy(presetCommand(this.state()), 'preset');
+  async copyPreset(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(presetCommand(this.state()));
+    } catch {
+      return;
+    }
+    this.copied.set(true);
+    setTimeout(() => this.copied.set(false), 2000);
   }
 
   setPresetOpen(open: boolean): void {
@@ -383,14 +432,21 @@ export class CreatePage {
     this.setPresetOpen(false);
   }
 
-  private async copy(text: string, what: 'preset' | 'link'): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      return;
-    }
-    this.copied.set(what);
-    setTimeout(() => this.copied.set(''), 2000);
+  /** A state the URL comes to hold is a new entry after the one it held, and drops the ones undone. */
+  private record(state: BuilderState): void {
+    const { entries, index } = this.history();
+    if (sameState(entries[index], state)) return;
+    this.history.set({ entries: [...entries.slice(0, index + 1), state], index: index + 1 });
+  }
+
+  private go(step: 1 | -1): void {
+    const { entries, index } = this.history();
+    const next = entries[index + step];
+    if (!next) return;
+    this.history.set({ entries, index: index + step });
+    this.state.set(next);
+    this.urlError.set(null);
+    this.navigate();
   }
 
   private commit(next: BuilderState): void {
@@ -410,3 +466,8 @@ export class CreatePage {
     void this.router.navigate([], { relativeTo: this.route, queryParams: this.query(), replaceUrl: true });
   }
 }
+
+const sameState = (a: BuilderState, b: BuilderState): boolean => {
+  const [x, y] = [toUrl(a), toUrl(b)];
+  return x.preset === y.preset && x.primary === y.primary;
+};
