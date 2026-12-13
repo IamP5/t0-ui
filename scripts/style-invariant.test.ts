@@ -9,6 +9,11 @@
 //     reads a class list as a set. A pair tailwind-merge would touch must keep its order.
 //   - The lines of EXPLAINED, each with its reason. Each must leave what `cn()` returns for the
 //     part as it was, but for the tokens its entry in BESIDE names, which the reason accounts for.
+//
+// The fixture holds the folders that port a shadcn name, and only those are compared: the keys of
+// projects/registry/shadcn-map.json, each as the folder `folderFor` of scripts/verify.ts gives it.
+// A folder outside the map was never written in another form, so it has no reading to keep. It is
+// not compared, and it needs no `--port`.
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,10 +21,23 @@ import { describe, expect, it } from 'vitest';
 
 import { twMerge } from 'tailwind-merge';
 
-import { FIXTURE_PATH, compareBags, differences, readBags, type Fixture } from './style-invariant';
+import { FIXTURE_PATH, compareBags, differences, readBags, type Bags, type Fixture } from './style-invariant';
 import { treeUiDir } from './styles';
+import { folderFor, readLocals, readMap } from './verify';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+/**
+ * The folders that port a shadcn name. A name with no folder yet stands for itself, so a folder
+ * of the fixture that is gone from the tree is still reported.
+ */
+function shadcnFolders(root: string = ROOT): Set<string> {
+  const locals = readLocals(root);
+  return new Set(Object.keys(readMap(root).components).map((name) => folderFor(name, locals) ?? name));
+}
+
+/** `bags` without the folders outside `folders`. */
+const only = (bags: Bags, folders: ReadonlySet<string>): Bags => Object.fromEntries(Object.entries(bags).filter(([folder]) => folders.has(folder)));
 
 /** A difference the comparison reports, to why the part draws as before. */
 const EXPLAINED: Readonly<Record<string, string>> = {
@@ -73,7 +91,9 @@ const BESIDE: Readonly<Record<string, Readonly<Record<string, string>>>> = {
 
 describe('the nova tree and the components before the cn-* names', () => {
   const fixture = JSON.parse(readFileSync(join(ROOT, FIXTURE_PATH), 'utf8')) as Fixture;
-  const tree = readBags(treeUiDir('nova'));
+  const folders = shadcnFolders();
+  const whole = readBags(treeUiDir('nova'));
+  const tree = only(whole, folders);
   const found = compareBags(fixture.components, tree);
 
   it('gives every part and every cva value the tokens it had', () => {
@@ -103,6 +123,19 @@ describe('the nova tree and the components before the cn-* names', () => {
     const units = Object.values(fixture.components).flatMap((component) => Object.keys(component));
     expect(Object.keys(fixture.components)).toHaveLength(62);
     expect(units.length).toBeGreaterThanOrEqual(395);
+  });
+
+  it("holds and compares the folders of shadcn's map, and no other", () => {
+    expect(Object.keys(fixture.components).sort()).toEqual([...folders].sort());
+    expect(Object.keys(tree).sort()).toEqual([...folders].sort());
+  });
+
+  it("leaves a folder outside shadcn's map out, so a new component needs no --port", () => {
+    const outside = 'a-folder-outside-the-map';
+    expect(folders.has(outside)).toBe(false);
+    const grown: Bags = { ...whole, [outside]: { Part: { '': ['flex', 'gap-2'] } } };
+    expect(compareBags(fixture.components, grown)).toContain(`${outside}: is new`);
+    expect(compareBags(fixture.components, only(grown, folders))).toEqual(found);
   });
 });
 

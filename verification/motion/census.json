@@ -1,0 +1,1053 @@
+{
+ "about": [
+  "The transition and motion tokens of every part of every folder that ports a shadcn name, in each of the eight styles. scripts/motion-census.ts writes this file, and scripts/motion-census.test.ts fails when it is not current. Do not edit it.",
+  "Read the rows of a part before you add a motion utility to it. `from` says where a token is written: `source` is the string of the part in projects/registry/src/ui, and `rule` is the rule of the `cn-*` names in `names`, in projects/registry/src/styles/style-<style>.css, for the styles in `styles`.",
+  "A part whose rows hold a `transition` from a rule must not get a driver or a list owner in the source: the two would both set `transition`. To change what such a part transitions, write an explicit transition-[...] with duration-motion-* and ease-motion-* in the source, which replaces the token of the rule in the tree, and record it in `classDifferences` of the meta.json.",
+  "A row with `dropped` is a token a rule has and the tree does not, because the source set the same property. A part with no row has no such token in any style.",
+  "A cva function is listed by segment: `base`, `<axis>=<value>` and `compound`. `carries` names, for a part, the cva functions it calls and the parts it hosts, whose tokens are on the same element. `beside` lists every transition that stands beside a driver or a list owner today, on one element."
+ ],
+ "kinds": {
+  "driver": "One of motion-presence, motion-effects, motion-press, motion-morph. It writes `transition` for every property the motion layer moves, so no transition utility may stand beside it.",
+  "list owner": "One of motion-fold, motion-wipe, motion-draw, motion-follow, motion-roll. It writes the transition of the properties it moves, so no transition utility may stand beside it.",
+  "motion": "Any other motion-* utility. It says what moves, or animates by itself, and writes no `transition`.",
+  "transition": "A utility that sets `transition` or its property list: transition, transition-colors, transition-[...], transition-none, or an arbitrary [transition:...].",
+  "timing": "duration-*, delay-* or ease-*. It times the transition of the part, whoever wrote that.",
+  "animation": "A keyframe animation: animate-*, shimmer, or an arbitrary [animation:...].",
+  "variable": "An arbitrary property that sets a --motion-* variable, such as [--motion-slide-distance:2.5rem].",
+  "state": "Any other token under data-starting-style or data-ending-style: what the part is before it enters and after it leaves."
+ },
+ "styles": ["vega","nova","maia","lyra","mira","luma","sera","rhea"],
+ "components": {
+  "accordion": {
+   "Accordion": [],
+   "AccordionItem": [],
+   "AccordionHeader": [],
+   "AccordionTrigger": [
+    {"token":"transition-all","kind":"transition","from":"source","styles":"all"}
+   ],
+   "AccordionPanel": [
+    {"token":"motion-collapse","kind":"motion","from":"source","styles":"all"}
+   ]
+  },
+  "alert": {
+   "alertVariants base": [],
+   "alertVariants variant=default": [],
+   "alertVariants variant=destructive": [],
+   "Alert": [],
+   "AlertTitle": [],
+   "AlertDescription": [],
+   "AlertAction": []
+  },
+  "alert-dialog": {
+   "AlertDialog": [],
+   "AlertDialogTrigger": [],
+   "AlertDialogBackdrop": [
+    {"token":"motion-effects","kind":"driver","from":"rule","names":["cn-alert-dialog-overlay"],"styles":"all"},
+    {"token":"data-starting-style:opacity-0","kind":"state","from":"rule","names":["cn-alert-dialog-overlay"],"styles":"all"},
+    {"token":"data-ending-style:opacity-0","kind":"state","from":"rule","names":["cn-alert-dialog-overlay"],"styles":"all"}
+   ],
+   "AlertDialogContent": [
+    {"token":"motion-presence","kind":"driver","from":"rule","names":["cn-alert-dialog-content"],"styles":"all"},
+    {"token":"motion-fade","kind":"motion","from":"rule","names":["cn-alert-dialog-content"],"styles":"all"},
+    {"token":"motion-zoom","kind":"motion","from":"rule","names":["cn-alert-dialog-content"],"styles":"all"}
+   ],
+   "AlertDialogHeader": [],
+   "AlertDialogFooter": [],
+   "AlertDialogMedia": [],
+   "AlertDialogTitle": [],
+   "AlertDialogDescription": [],
+   "AlertDialogClose": [],
+   "AlertDialogAction": []
+  },
+  "aspect-ratio": {
+   "AspectRatio": []
+  },
+  "attachment": {
+   "attachmentVariants base": [
+    {"token":"transition-colors","kind":"transition","from":"source","styles":"all"}
+   ],
+   "attachmentVariants size=default": [],
+   "attachmentVariants size=sm": [],
+   "attachmentVariants size=xs": [],
+   "attachmentVariants orientation=horizontal": [],
+   "attachmentVariants orientation=vertical": [],
+   "attachmentMediaVariants base": [],
+   "attachmentMediaVariants variant=icon": [],
+   "attachmentMediaVariants variant=image": [],
+   "AttachmentGroup": [],
+   "Attachment": [],
+   "AttachmentMedia": [],
+   "AttachmentContent": [],
+   "AttachmentTitle": [
+    {"token":"group-data-[state=processing]/attachment:shimmer","kind":"animation","from":"source","styles":"all"},
+    {"token":"group-data-[state=uploading]/attachment:shimmer","kind":"animation","from":"source","styles":"all"}
+   ],
+   "AttachmentDescription": [],
+   "AttachmentActions": [],
+   "AttachmentAction": [],
+   "AttachmentTrigger": []
+  },
+  "avatar": {
+   "Avatar": [],
+   "AvatarImage": [],
+   "AvatarFallback": [],
+   "AvatarBadge": [],
+   "AvatarGroup": [],
+   "AvatarGroupCount": []
+  },
+  "badge": {
+   "badgeVariants base": [
+    {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-badge"],"styles":"all"},
+    {"token":"duration-motion-effects","kind":"timing","from":"rule","names":["cn-badge"],"styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"rule","names":["cn-badge"],"styles":"all"}
+   ],
+   "badgeVariants variant=default": [],
+   "badgeVariants variant=secondary": [],
+   "badgeVariants variant=destructive": [],
+   "badgeVariants variant=outline": [],
+   "badgeVariants variant=ghost": [],
+   "badgeVariants variant=link": [],
+   "Badge": [],
+   "BadgeLink": []
+  },
+  "breadcrumb": {
+   "Breadcrumb": [],
+   "BreadcrumbList": [],
+   "BreadcrumbItem": [],
+   "BreadcrumbLink": [
+    {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-breadcrumb-link"],"styles":"all"},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"}
+   ],
+   "BreadcrumbPage": [],
+   "BreadcrumbSeparator": [],
+   "BreadcrumbEllipsis": []
+  },
+  "bubble": {
+   "BubbleGroup": [],
+   "bubbleVariants base": [],
+   "bubbleVariants variant=default": [],
+   "bubbleVariants variant=secondary": [],
+   "bubbleVariants variant=muted": [],
+   "bubbleVariants variant=tinted": [],
+   "bubbleVariants variant=outline": [],
+   "bubbleVariants variant=ghost": [],
+   "bubbleVariants variant=destructive": [],
+   "Bubble": [],
+   "BubbleContent": [
+    {"token":"[button,a]:transition-colors","kind":"transition","from":"source","styles":"all"},
+    {"token":"[button,a]:duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"[button,a]:ease-motion-effects","kind":"timing","from":"source","styles":"all"}
+   ],
+   "bubbleReactionsVariants base": [],
+   "bubbleReactionsVariants side=top": [],
+   "bubbleReactionsVariants side=bottom": [],
+   "bubbleReactionsVariants align=start": [],
+   "bubbleReactionsVariants align=end": [],
+   "BubbleReactions": []
+  },
+  "button": {
+   "buttonVariants base": [
+    {"token":"motion-press","kind":"driver","from":"source","styles":"all"}
+   ],
+   "buttonVariants variant=default": [],
+   "buttonVariants variant=secondary": [],
+   "buttonVariants variant=outline": [],
+   "buttonVariants variant=ghost": [],
+   "buttonVariants variant=destructive": [],
+   "buttonVariants variant=link": [],
+   "buttonVariants size=default": [],
+   "buttonVariants size=xs": [],
+   "buttonVariants size=sm": [],
+   "buttonVariants size=lg": [],
+   "buttonVariants size=icon": [],
+   "buttonVariants size=icon-xs": [],
+   "buttonVariants size=icon-sm": [],
+   "buttonVariants size=icon-lg": [],
+   "ButtonStyle": [],
+   "Button": []
+  },
+  "button-group": {
+   "buttonGroupVariants base": [],
+   "buttonGroupVariants orientation=horizontal": [],
+   "buttonGroupVariants orientation=vertical": [],
+   "ButtonGroup": [],
+   "ButtonGroupText": [],
+   "ButtonGroupSeparator": []
+  },
+  "calendar": {
+   "CalendarDay": [],
+   "CalendarDropdown": [],
+   "CalendarGrid": [],
+   "Calendar": []
+  },
+  "card": {
+   "Card": [],
+   "CardHeader": [],
+   "CardTitle": [],
+   "CardDescription": [],
+   "CardAction": [],
+   "CardContent": [],
+   "CardFooter": []
+  },
+  "carousel": {
+   "Carousel": [],
+   "CarouselViewport": [],
+   "CarouselItem": [],
+   "CarouselPrevious": [],
+   "CarouselNext": []
+  },
+  "chart": {
+   "ChartStyle": [],
+   "ChartPlot": [],
+   "ChartContainer": [],
+   "ChartTooltip": [],
+   "ChartCrosshair": [],
+   "ChartTooltipContent": [],
+   "ChartLegendContent": []
+  },
+  "checkbox": {
+   "Checkbox": [
+    {"token":"transition-shadow","kind":"transition","from":"rule","names":["cn-checkbox"],"styles":["vega","maia","mira","luma","sera","rhea"]},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"transition-none","kind":"transition","from":"source","styles":"all"},
+    {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-checkbox"],"styles":["nova","lyra"]}
+   ]
+  },
+  "code-block": {
+   "codeBlockVariants base": [],
+   "codeBlockVariants variant=default": [],
+   "codeBlockVariants variant=destructive": [],
+   "CodeBlock": [],
+   "CodeBlockHeader": [],
+   "CodeBlockTitle": [],
+   "CodeBlockActions": [
+    {"token":"[[data-slot=code-block]>&]:transition-opacity","kind":"transition","from":"source","styles":"all"}
+   ],
+   "CodeBlockCopyButton": [],
+   "codeBlockLineVariants base": [],
+   "codeBlockLineVariants variant=default": [],
+   "codeBlockLineVariants variant=added": [],
+   "codeBlockLineVariants variant=removed": [],
+   "codeBlockLineVariants variant=highlighted": [],
+   "CodeBlockLine": [],
+   "CodeBlockContent": [],
+   "CodeBlockFooter": []
+  },
+  "collapsible": {
+   "Collapsible": [],
+   "CollapsibleTrigger": [],
+   "CollapsiblePanel": []
+  },
+  "combobox": {
+   "Combobox": [],
+   "ComboboxValue": [],
+   "ComboboxTrigger": [],
+   "ComboboxInputGroup": [
+    {"token":"transition-[color,box-shadow]","kind":"transition","from":"rule","names":["cn-input-group"],"styles":["vega","rhea"]},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-input-group"],"styles":["nova","maia","lyra","mira"]},
+    {"token":"transition-[color,box-shadow,background-color]","kind":"transition","from":"rule","names":["cn-input-group"],"styles":["luma"]},
+    {"token":"transition-[color,border-color]","kind":"transition","from":"rule","names":["cn-input-group"],"styles":["sera"]},
+    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-input-group"],"styles":["rhea"]}
+   ],
+   "ComboboxInput": [
+    {"token":"transition-[color,box-shadow]","kind":"transition","from":"rule","names":["cn-input"],"styles":["vega","rhea"]},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-input"],"styles":["nova","maia","lyra","mira"]},
+    {"token":"transition-[color,box-shadow,background-color]","kind":"transition","from":"rule","names":["cn-input"],"styles":["luma"]},
+    {"token":"transition-[color,border-color]","kind":"transition","from":"rule","names":["cn-input"],"styles":["sera"]},
+    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-input"],"styles":["rhea"]}
+   ],
+   "ComboboxContent": [
+    {"token":"motion-presence","kind":"driver","from":"rule","names":["cn-combobox-content"],"styles":"all"},
+    {"token":"motion-fade","kind":"motion","from":"rule","names":["cn-combobox-content"],"styles":"all"},
+    {"token":"motion-zoom","kind":"motion","from":"rule","names":["cn-combobox-content"],"styles":"all"},
+    {"token":"motion-slide","kind":"motion","from":"rule","names":["cn-combobox-content"],"styles":"all"}
+   ],
+   "ComboboxList": [],
+   "ComboboxItem": [],
+   "ComboboxGroup": [],
+   "ComboboxGroupLabel": [],
+   "ComboboxEmpty": [],
+   "ComboboxSeparator": [],
+   "ComboboxChips": [
+    {"token":"transition-[color,box-shadow]","kind":"transition","from":"rule","names":["cn-combobox-chips"],"styles":["vega","rhea"]},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-combobox-chips"],"styles":["nova","maia","lyra","mira"]},
+    {"token":"transition-[color,box-shadow,background-color]","kind":"transition","from":"rule","names":["cn-combobox-chips"],"styles":["luma"]},
+    {"token":"transition-[color,border-color]","kind":"transition","from":"rule","names":["cn-combobox-chips"],"styles":["sera"]},
+    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-combobox-chips"],"styles":["rhea"]}
+   ],
+   "ComboboxChip": [],
+   "ComboboxChipsInput": []
+  },
+  "command": {
+   "Command": [],
+   "CommandDialog": [],
+   "CommandInput": [],
+   "CommandList": [],
+   "CommandEmpty": [],
+   "CommandGroup": [],
+   "CommandSeparator": [],
+   "CommandItem": [],
+   "CommandShortcut": []
+  },
+  "context-menu": {
+   "ContextMenu": [],
+   "MenuContextTrigger": [],
+   "ContextMenuContent": [
+    {"token":"motion-presence","kind":"driver","from":"rule","names":["cn-context-menu-content"],"styles":"all"},
+    {"token":"motion-fade","kind":"motion","from":"rule","names":["cn-context-menu-content"],"styles":"all"},
+    {"token":"motion-zoom","kind":"motion","from":"rule","names":["cn-context-menu-content"],"styles":"all"},
+    {"token":"motion-slide","kind":"motion","from":"rule","names":["cn-context-menu-content"],"styles":"all"}
+   ],
+   "ContextMenuItem": [],
+   "ContextMenuCheckboxItem": [],
+   "ContextMenuRadioGroup": [],
+   "ContextMenuRadioItem": [],
+   "ContextMenuGroup": [],
+   "ContextMenuLabel": [],
+   "ContextMenuSeparator": [],
+   "ContextMenuShortcut": [],
+   "ContextMenuSub": [],
+   "ContextMenuSubTrigger": [],
+   "ContextMenuSubContent": [
+    {"token":"motion-presence","kind":"driver","from":"rule","names":["cn-context-menu-content"],"styles":"all"},
+    {"token":"motion-fade","kind":"motion","from":"rule","names":["cn-context-menu-content"],"styles":"all"},
+    {"token":"motion-zoom","kind":"motion","from":"rule","names":["cn-context-menu-content"],"styles":"all"},
+    {"token":"motion-slide","kind":"motion","from":"rule","names":["cn-context-menu-content"],"styles":"all"}
+   ]
+  },
+  "dialog": {
+   "Dialog": [],
+   "DialogTrigger": [],
+   "DialogClose": [],
+   "DialogBackdrop": [
+    {"token":"motion-effects","kind":"driver","from":"rule","names":["cn-dialog-overlay"],"styles":"all"},
+    {"token":"data-starting-style:opacity-0","kind":"state","from":"rule","names":["cn-dialog-overlay"],"styles":"all"},
+    {"token":"data-ending-style:opacity-0","kind":"state","from":"rule","names":["cn-dialog-overlay"],"styles":"all"}
+   ],
+   "DialogContent": [
+    {"token":"motion-presence","kind":"driver","from":"rule","names":["cn-dialog-content"],"styles":"all"},
+    {"token":"motion-fade","kind":"motion","from":"rule","names":["cn-dialog-content"],"styles":"all"},
+    {"token":"motion-zoom","kind":"motion","from":"rule","names":["cn-dialog-content"],"styles":"all"}
+   ],
+   "DialogHeader": [],
+   "DialogFooter": [],
+   "DialogTitle": [],
+   "DialogDescription": []
+  },
+  "drawer": {
+   "Drawer": [],
+   "DrawerTrigger": [],
+   "DrawerClose": [],
+   "DrawerBackdrop": [],
+   "DrawerHandle": [],
+   "DrawerContent": [
+    {"token":"transition-opacity","kind":"transition","from":"source","styles":"all"},
+    {"token":"duration-motion-slow","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-decelerate","kind":"timing","from":"source","styles":"all"}
+   ],
+   "DrawerHeader": [],
+   "DrawerFooter": [],
+   "DrawerTitle": [],
+   "DrawerDescription": []
+  },
+  "dropdown-menu": {
+   "Menu": [],
+   "MenuTrigger": [],
+   "MenuContent": [
+    {"token":"motion-presence","kind":"driver","from":"rule","names":["cn-dropdown-menu-content"],"styles":"all"},
+    {"token":"motion-fade","kind":"motion","from":"rule","names":["cn-dropdown-menu-content"],"styles":"all"},
+    {"token":"motion-zoom","kind":"motion","from":"rule","names":["cn-dropdown-menu-content"],"styles":"all"},
+    {"token":"motion-slide","kind":"motion","from":"rule","names":["cn-dropdown-menu-content"],"styles":"all"}
+   ],
+   "MenuItem": [],
+   "MenuCheckboxItem": [],
+   "MenuRadioGroup": [],
+   "MenuRadioItem": [],
+   "MenuGroup": [],
+   "MenuGroupLabel": [],
+   "MenuSeparator": [],
+   "MenuShortcut": [],
+   "MenuSub": [],
+   "MenuSubTrigger": [],
+   "MenuSubContent": [
+    {"token":"motion-presence","kind":"driver","from":"rule","names":["cn-dropdown-menu-content","cn-dropdown-menu-sub-content"],"styles":"all"},
+    {"token":"motion-fade","kind":"motion","from":"rule","names":["cn-dropdown-menu-content","cn-dropdown-menu-sub-content"],"styles":"all"},
+    {"token":"motion-zoom","kind":"motion","from":"rule","names":["cn-dropdown-menu-content","cn-dropdown-menu-sub-content"],"styles":"all"},
+    {"token":"motion-slide","kind":"motion","from":"rule","names":["cn-dropdown-menu-content","cn-dropdown-menu-sub-content"],"styles":"all"}
+   ]
+  },
+  "empty": {
+   "emptyMediaVariants base": [],
+   "emptyMediaVariants variant=default": [],
+   "emptyMediaVariants variant=icon": [],
+   "Empty": [],
+   "EmptyHeader": [],
+   "EmptyMedia": [],
+   "EmptyTitle": [],
+   "EmptyDescription": [],
+   "EmptyContent": []
+  },
+  "field": {
+   "fieldVariants base": [],
+   "fieldVariants orientation=vertical": [],
+   "fieldVariants orientation=horizontal": [],
+   "fieldVariants orientation=responsive": [],
+   "Field": [],
+   "FieldLabel": [],
+   "FieldTitle": [],
+   "FieldDescription": [],
+   "FieldError": [],
+   "FieldControl": [],
+   "FieldContent": [],
+   "FieldGroup": [],
+   "FieldSet": [],
+   "FieldLegend": [],
+   "FieldSeparator": []
+  },
+  "hover-card": {
+   "HoverCard": [],
+   "HoverCardTrigger": [],
+   "HoverCardContent": [
+    {"token":"motion-presence","kind":"driver","from":"rule","names":["cn-hover-card-content"],"styles":"all"},
+    {"token":"motion-fade","kind":"motion","from":"rule","names":["cn-hover-card-content"],"styles":"all"},
+    {"token":"motion-zoom","kind":"motion","from":"rule","names":["cn-hover-card-content"],"styles":"all"},
+    {"token":"motion-slide","kind":"motion","from":"rule","names":["cn-hover-card-content"],"styles":"all"}
+   ]
+  },
+  "input": {
+   "Input": [
+    {"token":"transition-[color,box-shadow]","kind":"transition","from":"rule","names":["cn-input"],"styles":["vega","rhea"]},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-input"],"styles":["nova","maia","lyra","mira"]},
+    {"token":"transition-[color,box-shadow,background-color]","kind":"transition","from":"rule","names":["cn-input"],"styles":["luma"]},
+    {"token":"transition-[color,border-color]","kind":"transition","from":"rule","names":["cn-input"],"styles":["sera"]},
+    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-input"],"styles":["rhea"]}
+   ]
+  },
+  "input-group": {
+   "InputGroup": [
+    {"token":"transition-[color,box-shadow]","kind":"transition","from":"rule","names":["cn-input-group"],"styles":["vega","rhea"]},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-input-group"],"styles":["nova","maia","lyra","mira"]},
+    {"token":"transition-[color,box-shadow,background-color]","kind":"transition","from":"rule","names":["cn-input-group"],"styles":["luma"]},
+    {"token":"transition-[color,border-color]","kind":"transition","from":"rule","names":["cn-input-group"],"styles":["sera"]},
+    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-input-group"],"styles":["rhea"]}
+   ],
+   "inputGroupAddonVariants base": [],
+   "inputGroupAddonVariants align=inline-start": [],
+   "inputGroupAddonVariants align=inline-end": [],
+   "inputGroupAddonVariants align=block-start": [],
+   "inputGroupAddonVariants align=block-end": [],
+   "InputGroupAddon": [],
+   "inputGroupButtonVariants base": [],
+   "inputGroupButtonVariants size=xs": [],
+   "inputGroupButtonVariants size=sm": [],
+   "inputGroupButtonVariants size=icon-xs": [],
+   "inputGroupButtonVariants size=icon-sm": [],
+   "InputGroupButton": [],
+   "InputGroupText": [],
+   "InputGroupInput": [
+    {"token":"transition-[color,box-shadow]","kind":"transition","from":"rule","names":["cn-input"],"styles":["vega","rhea"]},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-input"],"styles":["nova","maia","lyra","mira"]},
+    {"token":"transition-[color,box-shadow,background-color]","kind":"transition","from":"rule","names":["cn-input"],"styles":["luma"]},
+    {"token":"transition-[color,border-color]","kind":"transition","from":"rule","names":["cn-input"],"styles":["sera"]},
+    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-input"],"styles":["rhea"]}
+   ],
+   "InputGroupTextarea": [
+    {"token":"transition-[color,box-shadow]","kind":"transition","from":"rule","names":["cn-textarea"],"styles":["vega","rhea"]},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-textarea"],"styles":["nova","maia","lyra","mira"]},
+    {"token":"transition-[color,box-shadow,background-color]","kind":"transition","from":"rule","names":["cn-textarea"],"styles":["luma"]},
+    {"token":"transition-[color,border-color]","kind":"transition","from":"rule","names":["cn-textarea"],"styles":["sera"]},
+    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-textarea"],"styles":["rhea"]}
+   ]
+  },
+  "input-otp": {
+   "OTPInput": [],
+   "OTPInputGroup": [],
+   "OTPInputSlot": [
+    {"token":"transition-all","kind":"transition","from":"rule","names":["cn-input-otp-slot"],"styles":["vega","nova","maia","lyra","mira","luma"]},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"animate-caret-blink","kind":"animation","from":"rule","names":["cn-input-otp-caret-line"],"styles":"all"},
+    {"token":"transition-[color,border-color]","kind":"transition","from":"rule","names":["cn-input-otp-slot"],"styles":["sera"]},
+    {"token":"transition-[color,box-shadow]","kind":"transition","from":"rule","names":["cn-input-otp-slot"],"styles":["rhea"]},
+    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-input-otp-slot"],"styles":["rhea"]}
+   ],
+   "OTPInputSeparator": []
+  },
+  "item": {
+   "itemVariants base": [
+    {"token":"transition-colors","kind":"transition","from":"source","styles":"all"},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"[a]:transition-colors","kind":"transition","from":"source","styles":"all"}
+   ],
+   "itemVariants variant=default": [],
+   "itemVariants variant=outline": [],
+   "itemVariants variant=muted": [],
+   "itemVariants size=default": [],
+   "itemVariants size=sm": [],
+   "itemVariants size=xs": [],
+   "itemMediaVariants base": [],
+   "itemMediaVariants variant=default": [],
+   "itemMediaVariants variant=icon": [],
+   "itemMediaVariants variant=image": [],
+   "ItemGroup": [],
+   "ItemSeparator": [],
+   "Item": [],
+   "ItemLink": [],
+   "ItemMedia": [],
+   "ItemContent": [],
+   "ItemTitle": [],
+   "ItemDescription": [],
+   "ItemActions": [],
+   "ItemHeader": [],
+   "ItemFooter": []
+  },
+  "kbd": {
+   "Kbd": [],
+   "KbdGroup": []
+  },
+  "label": {
+   "Label": []
+  },
+  "marker": {
+   "markerVariants base": [],
+   "markerVariants variant=default": [],
+   "markerVariants variant=separator": [],
+   "markerVariants variant=border": [],
+   "Marker": [],
+   "MarkerIcon": [],
+   "MarkerContent": []
+  },
+  "menubar": {
+   "Menubar": [],
+   "MenubarMenu": [],
+   "MenubarTrigger": [],
+   "MenubarContent": [
+    {"token":"motion-presence","kind":"driver","from":"rule","names":["cn-dropdown-menu-content","cn-menubar-content"],"styles":"all"},
+    {"token":"motion-fade","kind":"motion","from":"rule","names":["cn-dropdown-menu-content","cn-menubar-content"],"styles":"all"},
+    {"token":"motion-zoom","kind":"motion","from":"rule","names":["cn-dropdown-menu-content","cn-menubar-content"],"styles":"all"},
+    {"token":"motion-slide","kind":"motion","from":"rule","names":["cn-dropdown-menu-content","cn-menubar-content"],"styles":"all"}
+   ],
+   "MenubarItem": [],
+   "MenubarCheckboxItem": [],
+   "MenubarRadioGroup": [],
+   "MenubarRadioItem": [],
+   "MenubarGroup": [],
+   "MenubarLabel": [],
+   "MenubarSeparator": [],
+   "MenubarShortcut": [],
+   "MenubarSub": [],
+   "MenubarSubTrigger": [],
+   "MenubarSubContent": [
+    {"token":"motion-presence","kind":"driver","from":"rule","names":["cn-dropdown-menu-content","cn-dropdown-menu-sub-content","cn-menubar-sub-content"],"styles":"all"},
+    {"token":"motion-fade","kind":"motion","from":"rule","names":["cn-dropdown-menu-content","cn-dropdown-menu-sub-content","cn-menubar-sub-content"],"styles":"all"},
+    {"token":"motion-zoom","kind":"motion","from":"rule","names":["cn-dropdown-menu-content","cn-dropdown-menu-sub-content","cn-menubar-sub-content"],"styles":"all"},
+    {"token":"motion-slide","kind":"motion","from":"rule","names":["cn-dropdown-menu-content","cn-dropdown-menu-sub-content","cn-menubar-sub-content"],"styles":"all"}
+   ]
+  },
+  "message": {
+   "MessageGroup": [],
+   "Message": [],
+   "MessageAvatar": [],
+   "MessageContent": [],
+   "MessageHeader": [],
+   "MessageFooter": []
+  },
+  "message-scroller": {
+   "MessageScrollerProvider": [],
+   "MessageScroller": [],
+   "MessageScrollerEdge": [],
+   "ScrollAreaViewport": [],
+   "MessageScrollerContent": [],
+   "MessageScrollerItem": [],
+   "MessageScrollerButton": [
+    {"token":"transition-[translate,scale,opacity]","kind":"transition","from":"source","styles":"all"},
+    {"token":"duration-motion-moderate","kind":"timing","from":"source","styles":"all"},
+    {"token":"data-[active=false]:duration-motion-slower","kind":"timing","from":"source","styles":"all"},
+    {"token":"data-[active=false]:ease-motion-accelerate","kind":"timing","from":"source","styles":"all"},
+    {"token":"data-[active=true]:ease-motion-decelerate","kind":"timing","from":"source","styles":"all"}
+   ]
+  },
+  "native-select": {
+   "NativeSelectWrapper": [],
+   "NativeSelect": [
+    {"token":"transition-[color,box-shadow]","kind":"transition","from":"rule","names":["cn-native-select"],"styles":["vega","rhea"]},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-native-select"],"styles":["nova","maia","lyra","mira"]},
+    {"token":"transition-[color,box-shadow,background-color]","kind":"transition","from":"rule","names":["cn-native-select"],"styles":["luma"]},
+    {"token":"transition-[color,border-color]","kind":"transition","from":"rule","names":["cn-native-select"],"styles":["sera"]},
+    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-native-select"],"styles":["rhea"]}
+   ],
+   "NativeSelectOption": [],
+   "NativeSelectOptGroup": []
+  },
+  "navigation-menu": {
+   "navigationMenuTriggerStyle base": [
+    {"token":"transition-all","kind":"transition","from":"rule","names":["cn-navigation-menu-trigger"],"styles":"all"}
+   ],
+   "NavigationMenuViewport": [
+    {"token":"data-ending-style:scale-90","kind":"state","from":"rule","names":["cn-navigation-menu-popup"],"styles":"all"},
+    {"token":"data-ending-style:opacity-0","kind":"state","from":"rule","names":["cn-navigation-menu-popup"],"styles":"all"},
+    {"token":"data-starting-style:scale-90","kind":"state","from":"rule","names":["cn-navigation-menu-popup"],"styles":"all"},
+    {"token":"data-starting-style:opacity-0","kind":"state","from":"rule","names":["cn-navigation-menu-popup"],"styles":"all"},
+    {"token":"transition-all","kind":"transition","from":"source and rule","names":["cn-navigation-menu-popup"],"styles":"all"},
+    {"token":"transition-[opacity,transform,width,height,scale,translate]","kind":"transition","from":"source","styles":"all"},
+    {"token":"duration-motion-spatial","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-spatial","kind":"timing","from":"source","styles":"all"},
+    {"token":"data-ending-style:duration-motion-exit","kind":"timing","from":"source","styles":"all"}
+   ],
+   "NavigationMenu": [],
+   "NavigationMenuList": [],
+   "NavigationMenuItem": [],
+   "NavigationMenuTrigger": [
+    {"token":"transition","kind":"transition","from":"rule","names":["cn-navigation-menu-trigger-icon"],"styles":"all"},
+    {"token":"duration-motion-slow","kind":"timing","from":"rule","names":["cn-navigation-menu-trigger-icon"],"styles":"all"}
+   ],
+   "NavigationMenuContent": [
+    {"token":"motion-presence","kind":"driver","from":"rule","names":["cn-navigation-menu-content"],"styles":"all"},
+    {"token":"data-[motion]:motion-fade","kind":"motion","from":"rule","names":["cn-navigation-menu-content"],"styles":"all"},
+    {"token":"data-[motion]:motion-slide","kind":"motion","from":"rule","names":["cn-navigation-menu-content"],"styles":"all"},
+    {"token":"data-[motion]:[--motion-slide-distance:13rem]","kind":"variable","from":"rule","names":["cn-navigation-menu-content"],"styles":"all"},
+    {"token":"data-[motion$=end]:motion-slide-from-right!","kind":"motion","from":"rule","names":["cn-navigation-menu-content"],"styles":"all"},
+    {"token":"data-[motion$=start]:motion-slide-from-left!","kind":"motion","from":"rule","names":["cn-navigation-menu-content"],"styles":"all"},
+    {"token":"group-data-[viewport=false]/navigation-menu:motion-fade","kind":"motion","from":"rule","names":["cn-navigation-menu-content"],"styles":"all"},
+    {"token":"group-data-[viewport=false]/navigation-menu:motion-zoom","kind":"motion","from":"rule","names":["cn-navigation-menu-content"],"styles":"all"}
+   ],
+   "NavigationMenuLink": [
+    {"token":"transition-all","kind":"transition","from":"rule","names":["cn-navigation-menu-link"],"styles":"all"}
+   ],
+   "NavigationMenuIndicator": [
+    {"token":"motion-effects","kind":"driver","from":"rule","names":["cn-navigation-menu-indicator"],"styles":"all"}
+   ]
+  },
+  "pagination": {
+   "Pagination": [],
+   "PaginationContent": [],
+   "PaginationItem": [],
+   "PaginationLink": [],
+   "PaginationPrevious": [],
+   "PaginationNext": [],
+   "PaginationEllipsis": []
+  },
+  "popover": {
+   "Popover": [],
+   "PopoverTrigger": [],
+   "PopoverClose": [],
+   "PopoverContent": [
+    {"token":"motion-presence","kind":"driver","from":"rule","names":["cn-popover-content"],"styles":"all"},
+    {"token":"motion-fade","kind":"motion","from":"rule","names":["cn-popover-content"],"styles":"all"},
+    {"token":"motion-zoom","kind":"motion","from":"rule","names":["cn-popover-content"],"styles":"all"},
+    {"token":"motion-slide","kind":"motion","from":"rule","names":["cn-popover-content"],"styles":"all"}
+   ],
+   "PopoverArrow": [],
+   "PopoverHeader": [],
+   "PopoverTitle": [],
+   "PopoverDescription": []
+  },
+  "progress": {
+   "ProgressIndicator": [
+    {"token":"transition-all","kind":"transition","from":"source","styles":"all"}
+   ],
+   "ProgressTrack": [],
+   "ProgressLabel": [],
+   "ProgressValue": [],
+   "Progress": []
+  },
+  "questionnaire": {
+   "Questionnaire": [],
+   "QuestionnaireProgress": [],
+   "QuestionnaireItem": [],
+   "QuestionnaireTitle": [],
+   "QuestionnaireDescription": [],
+   "QuestionnaireChoices": [],
+   "QuestionnaireChoicesMultiple": [],
+   "QuestionnaireChoice": [
+    {"token":"transition-colors","kind":"transition","from":"source","styles":"all"},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"}
+   ],
+   "QuestionnaireChoiceDescription": [],
+   "QuestionnaireInput": [
+    {"token":"transition-[color,box-shadow,background-color]","kind":"transition","from":"source","styles":"all"},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-questionnaire-input"],"styles":["rhea"]}
+   ],
+   "QuestionnaireError": [],
+   "QuestionnaireActions": [],
+   "QuestionnairePrevious": [],
+   "QuestionnaireSkip": [],
+   "QuestionnaireNext": [],
+   "QuestionnaireSubmit": []
+  },
+  "radio-group": {
+   "RadioGroup": [],
+   "Radio": []
+  },
+  "resizable": {
+   "Resizable": [],
+   "ResizablePanel": [],
+   "ResizableHandle": []
+  },
+  "scroll-area": {
+   "ScrollAreaScrollbar": [
+    {"token":"transition-colors","kind":"transition","from":"source","styles":"all"},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"}
+   ],
+   "ScrollArea": [
+    {"token":"transition-[color,box-shadow]","kind":"transition","from":"source","styles":"all"},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"}
+   ]
+  },
+  "select": {
+   "Select": [],
+   "SelectTrigger": [
+    {"token":"transition-[color,box-shadow]","kind":"transition","from":"rule","names":["cn-select-trigger"],"styles":["vega","rhea"]},
+    {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-select-trigger"],"styles":["nova","maia","lyra","mira"]},
+    {"token":"transition-[color,box-shadow,background-color]","kind":"transition","from":"rule","names":["cn-select-trigger"],"styles":["luma"]},
+    {"token":"transition-[color,border-color]","kind":"transition","from":"rule","names":["cn-select-trigger"],"styles":["sera"]},
+    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-select-trigger"],"styles":["rhea"]}
+   ],
+   "SelectValue": [],
+   "SelectContent": [
+    {"token":"motion-presence","kind":"driver","from":"rule","names":["cn-select-content"],"styles":"all"},
+    {"token":"motion-fade","kind":"motion","from":"rule","names":["cn-select-content"],"styles":"all"},
+    {"token":"motion-zoom","kind":"motion","from":"rule","names":["cn-select-content"],"styles":"all"},
+    {"token":"motion-slide","kind":"motion","from":"rule","names":["cn-select-content"],"styles":"all"},
+    {"token":"data-[align-trigger=true]:[--motion-duration:0s]","kind":"variable","from":"source","styles":"all"},
+    {"token":"data-[align-trigger=true]:[--motion-exit-duration:0s]","kind":"variable","from":"source","styles":"all"}
+   ],
+   "SelectGroup": [],
+   "SelectGroupLabel": [],
+   "SelectItem": [],
+   "SelectSeparator": []
+  },
+  "separator": {
+   "Separator": []
+  },
+  "sheet": {
+   "Sheet": [],
+   "SheetTrigger": [],
+   "SheetClose": [],
+   "SheetBackdrop": [
+    {"token":"motion-effects","kind":"driver","from":"source","styles":"all"},
+    {"token":"data-starting-style:opacity-0","kind":"state","from":"source","styles":"all"},
+    {"token":"data-ending-style:opacity-0","kind":"state","from":"source","styles":"all"}
+   ],
+   "SheetContent": [
+    {"token":"motion-presence","kind":"driver","from":"source","styles":"all"},
+    {"token":"motion-fade","kind":"motion","from":"source","styles":"all"},
+    {"token":"motion-slide","kind":"motion","from":"source","styles":"all"},
+    {"token":"[--motion-slide-distance:2.5rem]","kind":"variable","from":"source","styles":"all"},
+    {"token":"data-[side=bottom]:motion-slide-from-bottom","kind":"motion","from":"source","styles":"all"},
+    {"token":"data-[side=left]:motion-slide-from-left","kind":"motion","from":"source","styles":"all"},
+    {"token":"data-[side=right]:motion-slide-from-right","kind":"motion","from":"source","styles":"all"},
+    {"token":"data-[side=top]:motion-slide-from-top","kind":"motion","from":"source","styles":"all"}
+   ],
+   "SheetHeader": [],
+   "SheetFooter": [],
+   "SheetTitle": [],
+   "SheetDescription": []
+  },
+  "sidebar": {
+   "SidebarProvider": [],
+   "Sidebar": [
+    {"token":"transition-[width]","kind":"transition","from":"rule","names":["cn-sidebar-gap"],"styles":"all"},
+    {"token":"duration-motion-moderate","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-linear","kind":"timing","from":"source","styles":"all"},
+    {"token":"transition-[left,right,width]","kind":"transition","from":"source","styles":"all"}
+   ],
+   "SidebarTrigger": [],
+   "SidebarRail": [
+    {"token":"transition-all","kind":"transition","from":"source","styles":"all"},
+    {"token":"ease-motion-linear","kind":"timing","from":"source","styles":"all"}
+   ],
+   "SidebarInset": [],
+   "SidebarInput": [
+    {"token":"transition-[color,box-shadow]","kind":"transition","from":"rule","names":["cn-input"],"styles":["vega","rhea"]},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-input"],"styles":["nova","maia","lyra","mira"]},
+    {"token":"transition-[color,box-shadow,background-color]","kind":"transition","from":"rule","names":["cn-input"],"styles":["luma"]},
+    {"token":"transition-[color,border-color]","kind":"transition","from":"rule","names":["cn-input"],"styles":["sera"]},
+    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-input"],"styles":["rhea"]}
+   ],
+   "SidebarHeader": [],
+   "SidebarFooter": [],
+   "SidebarSeparator": [],
+   "SidebarContent": [],
+   "SidebarGroup": [],
+   "SidebarGroupLabel": [
+    {"token":"transition-[margin,opacity]","kind":"transition","from":"rule","names":["cn-sidebar-group-label"],"styles":"all"},
+    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-sidebar-group-label"],"styles":"all"},
+    {"token":"ease-motion-linear","kind":"timing","from":"rule","names":["cn-sidebar-group-label"],"styles":"all"}
+   ],
+   "SidebarGroupAction": [
+    {"token":"transition-transform","kind":"transition","from":"source","styles":"all"}
+   ],
+   "SidebarGroupContent": [],
+   "SidebarMenu": [],
+   "SidebarMenuItem": [],
+   "sidebarMenuButtonVariants base": [
+    {"token":"transition-[width,height,padding]","kind":"transition","from":"rule","names":["cn-sidebar-menu-button"],"styles":"all"},
+    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-sidebar-menu-button"],"styles":["rhea"]}
+   ],
+   "sidebarMenuButtonVariants variant=default": [],
+   "sidebarMenuButtonVariants variant=outline": [],
+   "sidebarMenuButtonVariants size=default": [],
+   "sidebarMenuButtonVariants size=sm": [],
+   "sidebarMenuButtonVariants size=lg": [],
+   "SidebarMenuButton": [],
+   "SidebarMenuAction": [
+    {"token":"transition-transform","kind":"transition","from":"source","styles":"all"}
+   ],
+   "SidebarMenuBadge": [],
+   "SidebarMenuSkeleton": [],
+   "SidebarMenuSub": [],
+   "SidebarMenuSubItem": [],
+   "SidebarMenuSubButton": []
+  },
+  "skeleton": {
+   "Skeleton": [
+    {"token":"animate-pulse","kind":"animation","from":"source","styles":"all"}
+   ]
+  },
+  "slider": {
+   "Slider": [
+    {"token":"transition-[color,box-shadow]","kind":"transition","from":"rule","names":["cn-slider-thumb"],"styles":["vega","nova","lyra","mira","rhea"]},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-slider-thumb"],"styles":["maia","sera"]},
+    {"token":"transition-[color,box-shadow,background-color]","kind":"transition","from":"rule","names":["cn-slider-thumb"],"styles":["luma"]},
+    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-slider-thumb"],"styles":["rhea"]}
+   ]
+  },
+  "spinner": {
+   "Spinner": [
+    {"token":"animate-spin","kind":"animation","from":"source","styles":"all"}
+   ]
+  },
+  "switch": {
+   "Switch": [
+    {"token":"transition-colors","kind":"transition","from":"source","styles":"all"},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"transition-transform","kind":"transition","from":"source","styles":"all"},
+    {"token":"duration-motion-spatial","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-spatial","kind":"timing","from":"source","styles":"all"}
+   ]
+  },
+  "table": {
+   "TableContainer": [],
+   "Table": [],
+   "TableHeader": [],
+   "TableBody": [],
+   "TableFooter": [],
+   "TableRow": [
+    {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-table-row"],"styles":"all"},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"}
+   ],
+   "TableHead": [],
+   "TableCell": [],
+   "TableCaption": []
+  },
+  "tabs": {
+   "Tabs": [],
+   "tabsListVariants base": [],
+   "tabsListVariants variant=default": [],
+   "tabsListVariants variant=line": [],
+   "tabsIndicatorVariants base": [
+    {"token":"motion-indicator","kind":"motion","from":"source","styles":"all"}
+   ],
+   "tabsIndicatorVariants variant=default": [],
+   "tabsIndicatorVariants variant=line": [
+    {"token":"data-[orientation=horizontal]:[--motion-indicator-left:calc(var(--active-tab-left)+1px)]","kind":"variable","from":"source","styles":"all"},
+    {"token":"data-[orientation=horizontal]:[--motion-indicator-top:calc(var(--active-tab-top)+var(--active-tab-height)+2px)]","kind":"variable","from":"source","styles":"all"},
+    {"token":"data-[orientation=horizontal]:[--motion-indicator-width:calc(var(--active-tab-width)-2px)]","kind":"variable","from":"source","styles":"all"},
+    {"token":"data-[orientation=horizontal]:[--motion-indicator-height:2px]","kind":"variable","from":"source","styles":"all"},
+    {"token":"data-[orientation=vertical]:[--motion-indicator-left:calc(var(--active-tab-left)+var(--active-tab-width)+1px)]","kind":"variable","from":"source","styles":"all"},
+    {"token":"data-[orientation=vertical]:[--motion-indicator-top:calc(var(--active-tab-top)+1px)]","kind":"variable","from":"source","styles":"all"},
+    {"token":"data-[orientation=vertical]:[--motion-indicator-width:2px]","kind":"variable","from":"source","styles":"all"},
+    {"token":"data-[orientation=vertical]:[--motion-indicator-height:calc(var(--active-tab-height)-2px)]","kind":"variable","from":"source","styles":"all"}
+   ],
+   "TabsList": [],
+   "TabsTab": [
+    {"token":"transition-all","kind":"transition","from":"source","styles":"all"}
+   ],
+   "TabsPanel": []
+  },
+  "textarea": {
+   "Textarea": [
+    {"token":"transition-[color,box-shadow]","kind":"transition","from":"rule","names":["cn-textarea"],"styles":["vega","rhea"]},
+    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"transition-colors","kind":"transition","from":"rule","names":["cn-textarea"],"styles":["nova","maia","lyra","mira"]},
+    {"token":"transition-[color,box-shadow,background-color]","kind":"transition","from":"rule","names":["cn-textarea"],"styles":["luma"]},
+    {"token":"transition-[color,border-color]","kind":"transition","from":"rule","names":["cn-textarea"],"styles":["sera"]},
+    {"token":"duration-motion-moderate","kind":"timing","from":"rule","names":["cn-textarea"],"styles":["rhea"]}
+   ]
+  },
+  "toast": {
+   "ToastRegion": [],
+   "Toast": [
+    {"token":"[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]","kind":"transition","from":"source","styles":"all"},
+    {"token":"data-swiping:transition-none","kind":"transition","from":"source","styles":"all"},
+    {"token":"data-starting-style:[transform:translateY(150%)]","kind":"state","from":"source","styles":"all"},
+    {"token":"data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-y,0px)+150%))]","kind":"state","from":"source","styles":"all"},
+    {"token":"data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-x,0px)-150%))_translateY(var(--offset-y))]","kind":"state","from":"source","styles":"all"},
+    {"token":"data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-x,0px)+150%))_translateY(var(--offset-y))]","kind":"state","from":"source","styles":"all"},
+    {"token":"data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-y,0px)-150%))]","kind":"state","from":"source","styles":"all"},
+    {"token":"data-expanded:data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-y,0px)+150%))]","kind":"state","from":"source","styles":"all"},
+    {"token":"data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-x,0px)-150%))_translateY(var(--offset-y))]","kind":"state","from":"source","styles":"all"},
+    {"token":"data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-x,0px)+150%))_translateY(var(--offset-y))]","kind":"state","from":"source","styles":"all"},
+    {"token":"data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-y,0px)-150%))]","kind":"state","from":"source","styles":"all"}
+   ],
+   "ToastContent": [
+    {"token":"transition-opacity","kind":"transition","from":"source","styles":"all"},
+    {"token":"duration-motion-slow","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-decelerate","kind":"timing","from":"source","styles":"all"}
+   ],
+   "ToastTitle": [],
+   "ToastDescription": [],
+   "ToastAction": [],
+   "ToastClose": [],
+   "ToastIcon": [
+    {"token":"animate-spin","kind":"animation","from":"source","styles":"all"}
+   ],
+   "Toaster": []
+  },
+  "toggle": {
+   "toggleVariants base": [
+    {"token":"motion-press","kind":"driver","from":"rule","names":["cn-toggle"],"styles":"all"}
+   ],
+   "toggleVariants variant=default": [],
+   "toggleVariants variant=outline": [],
+   "toggleVariants size=default": [],
+   "toggleVariants size=sm": [],
+   "toggleVariants size=lg": [],
+   "Toggle": []
+  },
+  "toggle-group": {
+   "ToggleGroup": [],
+   "ToggleGroupItem": []
+  },
+  "tooltip": {
+   "Tooltip": [],
+   "TooltipTrigger": [],
+   "TooltipContent": [
+    {"token":"motion-effects","kind":"driver","from":"rule","names":["cn-tooltip-content"],"styles":"all"},
+    {"token":"motion-zoom","kind":"motion","from":"rule","names":["cn-tooltip-content"],"styles":"all"},
+    {"token":"motion-slide","kind":"motion","from":"rule","names":["cn-tooltip-content"],"styles":"all"}
+   ]
+  },
+  "trace": {
+   "Trace": [],
+   "TraceLine": [
+    {"token":"transition-colors","kind":"transition","from":"source","styles":"all"},
+    {"token":"data-[status=running]:*:data-[slot=trace-title]:shimmer","kind":"animation","from":"source","styles":"all"}
+   ],
+   "TraceIcon": [],
+   "TraceTitle": [],
+   "TraceDescription": [],
+   "TraceCollapsible": [],
+   "TraceCollapsibleTrigger": [
+    {"token":"transition-colors","kind":"transition","from":"source","styles":"all"},
+    {"token":"transition-transform","kind":"transition","from":"source","styles":"all"}
+   ],
+   "TraceCollapsiblePanel": [
+    {"token":"motion-collapse","kind":"motion","from":"source","styles":"all"}
+   ]
+  }
+ },
+ "carries": {
+  "alert Alert": ["alert alertVariants"],
+  "alert-dialog AlertDialogAction": ["button ButtonStyle","button buttonVariants"],
+  "alert-dialog AlertDialogClose": ["button ButtonStyle","button buttonVariants"],
+  "alert-dialog AlertDialogTrigger": ["button ButtonStyle","button buttonVariants"],
+  "attachment Attachment": ["attachment attachmentVariants"],
+  "attachment AttachmentAction": ["button buttonVariants"],
+  "attachment AttachmentMedia": ["attachment attachmentMediaVariants"],
+  "badge Badge": ["badge badgeVariants"],
+  "badge BadgeLink": ["badge badgeVariants"],
+  "bubble Bubble": ["bubble bubbleVariants"],
+  "bubble BubbleReactions": ["bubble bubbleReactionsVariants"],
+  "button Button": ["button ButtonStyle","button buttonVariants"],
+  "button ButtonStyle": ["button buttonVariants"],
+  "button-group ButtonGroup": ["button-group buttonGroupVariants"],
+  "calendar Calendar": ["button buttonVariants"],
+  "calendar CalendarDay": ["button buttonVariants"],
+  "carousel CarouselNext": ["button buttonVariants"],
+  "carousel CarouselPrevious": ["button buttonVariants"],
+  "code-block CodeBlock": ["code-block codeBlockVariants"],
+  "code-block CodeBlockCopyButton": ["button buttonVariants"],
+  "code-block CodeBlockLine": ["code-block codeBlockLineVariants"],
+  "collapsible CollapsibleTrigger": ["button ButtonStyle","button buttonVariants"],
+  "combobox ComboboxChip": ["button buttonVariants"],
+  "combobox ComboboxInputGroup": ["button buttonVariants","input-group inputGroupButtonVariants"],
+  "combobox ComboboxTrigger": ["button ButtonStyle","button buttonVariants"],
+  "dialog DialogClose": ["button ButtonStyle","button buttonVariants"],
+  "dialog DialogContent": ["button buttonVariants"],
+  "dialog DialogFooter": ["button buttonVariants"],
+  "dialog DialogTrigger": ["button ButtonStyle","button buttonVariants"],
+  "drawer DrawerClose": ["button ButtonStyle","button buttonVariants"],
+  "drawer DrawerTrigger": ["button ButtonStyle","button buttonVariants"],
+  "dropdown-menu MenuTrigger": ["button ButtonStyle","button buttonVariants"],
+  "empty EmptyMedia": ["empty emptyMediaVariants"],
+  "field Field": ["field fieldVariants"],
+  "hover-card HoverCardTrigger": ["button ButtonStyle","button buttonVariants"],
+  "input-group InputGroupAddon": ["input-group inputGroupAddonVariants"],
+  "input-group InputGroupButton": ["button buttonVariants","input-group inputGroupButtonVariants"],
+  "item Item": ["item itemVariants"],
+  "item ItemLink": ["item itemVariants"],
+  "item ItemMedia": ["item itemMediaVariants"],
+  "marker Marker": ["marker markerVariants"],
+  "message-scroller MessageScrollerButton": ["button buttonVariants"],
+  "navigation-menu NavigationMenuTrigger": ["navigation-menu navigationMenuTriggerStyle"],
+  "pagination PaginationLink": ["button buttonVariants"],
+  "pagination PaginationNext": ["button buttonVariants"],
+  "pagination PaginationPrevious": ["button buttonVariants"],
+  "popover PopoverClose": ["button ButtonStyle","button buttonVariants"],
+  "popover PopoverTrigger": ["button ButtonStyle","button buttonVariants"],
+  "questionnaire QuestionnaireNext": ["button buttonVariants"],
+  "questionnaire QuestionnairePrevious": ["button buttonVariants"],
+  "questionnaire QuestionnaireSkip": ["button buttonVariants"],
+  "questionnaire QuestionnaireSubmit": ["button buttonVariants"],
+  "sheet SheetClose": ["button ButtonStyle","button buttonVariants"],
+  "sheet SheetContent": ["button buttonVariants"],
+  "sheet SheetTrigger": ["button ButtonStyle","button buttonVariants"],
+  "sidebar SidebarMenuButton": ["sidebar sidebarMenuButtonVariants"],
+  "sidebar SidebarTrigger": ["button buttonVariants"],
+  "tabs TabsList": ["tabs tabsIndicatorVariants","tabs tabsListVariants"],
+  "toast ToastAction": ["button buttonVariants"],
+  "toast ToastClose": ["button buttonVariants"],
+  "toggle Toggle": ["toggle toggleVariants"],
+  "toggle-group ToggleGroupItem": ["toggle toggleVariants"]
+ },
+ "beside": [
+  {"line":"combobox ComboboxInputGroup: transition-[color,border-color] (the rule of cn-input-group) beside motion-press (button buttonVariants base, the source)","styles":["sera"]},
+  {"line":"combobox ComboboxInputGroup: transition-[color,box-shadow,background-color] (the rule of cn-input-group) beside motion-press (button buttonVariants base, the source)","styles":["luma"]},
+  {"line":"combobox ComboboxInputGroup: transition-[color,box-shadow] (the rule of cn-input-group) beside motion-press (button buttonVariants base, the source)","styles":["vega","rhea"]},
+  {"line":"combobox ComboboxInputGroup: transition-colors (the rule of cn-input-group) beside motion-press (button buttonVariants base, the source)","styles":["nova","maia","lyra","mira"]},
+  {"line":"message-scroller MessageScrollerButton: transition-[translate,scale,opacity] (the source) beside motion-press (button buttonVariants base, the source)","styles":"all"}
+ ]
+}

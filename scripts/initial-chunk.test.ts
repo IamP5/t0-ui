@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { scaled } from '../projects/registry/testing/timeouts';
-import { ALLOWED, buildDocs, checkInitial, readMetafile, report, type Metafile } from './initial-chunk';
+import { ALLOWED, GUARDED, MOTION_LIB, buildDocs, checkInitial, readMetafile, report, type Metafile } from './initial-chunk';
 import { linkProblem, readSheets, sizeProblem, supersetProblem, type Sheets } from './stylesheets';
 
 const BUTTON = `${UI_DIR}/button/button.ts`;
@@ -66,6 +66,25 @@ describe('checkInitial', () => {
 
   it('reports an allowed file that is no longer in the initial bundle', () => {
     expect(checkInitial(build('lazy'), { ...allowed, [DIALOG]: 'Once drawn by the header.' }).stale).toEqual([DIALOG]);
+  });
+
+  // The button is in the initial script, so a motion file it imported would be too.
+  it.each(MOTION_LIB)('catches %s when the button pulls it in', (file) => {
+    const meta = build('lazy');
+    const leaky: Metafile = {
+      inputs: { ...meta.inputs, [BUTTON]: { imports: [statically(file)] }, [file]: { imports: [] } },
+      outputs: { ...meta.outputs, 'main.js': { ...meta.outputs['main.js']!, inputs: bytes([MAIN, HEADER, BUTTON, file]) } },
+    };
+    expect(checkInitial(leaky, allowed).leaks).toEqual([{ file, bytes: 100, chain: [MAIN, HEADER, BUTTON, file] }]);
+  });
+
+  it('guards the nine motion files of the lib folder and no other file of it', () => {
+    expect(MOTION_LIB).toHaveLength(9);
+    expect(GUARDED).toEqual(expect.arrayContaining([...MOTION_LIB]));
+    const meta = build('lazy');
+    const others = ['utils', 'icon', 'motion.spec', 'motion-extra'].map((name) => `projects/registry/src/lib/${name}.ts`);
+    const withLib: Metafile = { ...meta, outputs: { ...meta.outputs, 'main.js': { ...meta.outputs['main.js']!, inputs: bytes([MAIN, HEADER, BUTTON, ...others]) } } };
+    expect(checkInitial(withLib, allowed).leaks).toEqual([]);
   });
 });
 

@@ -42,6 +42,12 @@ describe('the classes of the shell sheet', () => {
 });
 
 describe('the size of the content sheet', () => {
+  // Every page downloads the sheet, so a raise is a decision. Change the number here together with
+  // the reason in the comment of CONTENT_LIMIT.
+  it('has a limit of 520,000 bytes', () => {
+    expect(CONTENT_LIMIT).toBe(520_000);
+  });
+
   it('passes at the limit and fails one byte over it', () => {
     expect(sizeProblem('a'.repeat(CONTENT_LIMIT))).toBeUndefined();
     expect(sizeProblem('a'.repeat(CONTENT_LIMIT + 1))).toContain(`${CONTENT_LIMIT + 1} bytes, over the limit of ${CONTENT_LIMIT}`);

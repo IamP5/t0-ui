@@ -62,7 +62,9 @@ export const RULES = {
   'soft-destructive':
     'text-destructive on a bg-destructive tint measures 3.97 to 1 in light mode. Use `text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]`, which measures 4.74 or more in both modes.',
   'motion-transition':
-    'motion-presence, motion-effects and motion-press set `transition` themselves, colors included. Remove the transition utility beside them.',
+    'motion-presence, motion-effects, motion-press and motion-morph set `transition` themselves, colors included. Remove the transition utility beside them.',
+  'motion-list-owner':
+    'motion-fold, motion-wipe, motion-draw, motion-follow and motion-roll each write the transition of the properties they move. A transition utility beside one replaces that list, and the motion stops. Remove the transition utility. To transition another property of the same part, put it on a child or on a wrapper.',
   'motion-timing':
     'Durations, delays and easings come from motion tokens (`duration-motion-*`, `ease-motion-*`, or a motion-* utility), so --motion-speed and the motion level scale them. Reduced motion is handled once in motion.css.',
   'motion-indicator':
@@ -332,7 +334,16 @@ const within = (inner: readonly string[], outer: readonly string[]) => inner.eve
 
 const SOFT_TEXT = /^text-\[color:color-mix\(/;
 const TINT = /^bg-destructive\/\d+$/;
-const SELF_TRANSITIONING = ['motion-presence', 'motion-effects', 'motion-press'];
+/**
+ * The driver utilities of motion.css: each writes one `transition` for every property the motion
+ * layer moves. `motion-morph` is here before packages/theme writes it, so that the first part that
+ * uses it is held to the rule.
+ */
+export const SELF_TRANSITIONING: readonly string[] = ['motion-presence', 'motion-effects', 'motion-press', 'motion-morph'];
+/** The utilities that write the transition of their own properties and of no other: see `motion-list-owner`. */
+export const LIST_OWNERS: readonly string[] = ['motion-fold', 'motion-wipe', 'motion-draw', 'motion-follow', 'motion-roll'];
+/** A utility that sets `transition` or one of its longhands by the property list: `transition`, `transition-colors`, `transition-[...]`, `transition-none`. */
+export const TRANSITION_UTILITY = /^transition(-|$)/;
 const LITERAL_TIMING = /^(duration|delay)-(\d|\[)|^ease-(linear|in|out|in-out|\[)/;
 const INDICATOR_GEOMETRY = /^(left|top|w|h|size|inset(-[xy])?)-[[(].*--(?!motion-indicator-)/;
 
@@ -354,8 +365,10 @@ function classViolations(group: readonly string[]): Array<[RuleId, string]> {
   }
 
   const driver = SELF_TRANSITIONING.find((utility) => utilities.has(utility));
-  const transition = all.find((token) => /^transition(-|$)/.test(token.utility));
+  const owner = LIST_OWNERS.find((utility) => utilities.has(utility));
+  const transition = all.find((token) => TRANSITION_UTILITY.test(token.utility));
   if (driver && transition) found.push(['motion-transition', `${transition.utility} beside ${driver}`]);
+  if (owner && transition) found.push(['motion-list-owner', `${transition.utility} beside ${owner}`]);
 
   for (const token of all) {
     if (LITERAL_TIMING.test(token.utility)) found.push(['motion-timing', token.utility]);

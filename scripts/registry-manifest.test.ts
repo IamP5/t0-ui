@@ -340,7 +340,19 @@ describe('the registry of this repo', () => {
     ]);
     expect(names('registry:component')).toEqual(['example']);
     expect(names('registry:hook')).toEqual(['use-highlighted-code', 'use-mobile']);
-    expect(names('registry:ui')).toHaveLength(62);
+  });
+
+  // A folder under src/ui is one ui item, whether shadcn has the name or not. The 62 names of
+  // shadcn's map must all be there; a component of t0's own adds a folder and an item.
+  it("holds one ui item per folder of src/ui, the 62 names of shadcn's map among them", () => {
+    const folders = readdirSync(join(ROOT, UI_DIR), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
+    const { components } = JSON.parse(readFileSync(join(ROOT, 'projects/registry/shadcn-map.json'), 'utf8')) as { components: Record<string, unknown> };
+    const shadcn = Object.keys(components);
+    expect(shadcn).toHaveLength(62);
+    expect(names('registry:ui').sort()).toEqual(folders.sort());
+    expect(shadcn.filter((name) => !names('registry:ui').includes(name))).toEqual([]);
   });
 
   it.each(['preview', 'preview-02'])('ships the index of %s, every card in its folder and the preview context', (name) => {

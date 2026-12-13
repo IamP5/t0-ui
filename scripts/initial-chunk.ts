@@ -5,6 +5,7 @@
 //
 // A file under GUARDED that ships in the initial script must be in ALLOWED, with the reason the
 // shell needs it before a route loads. scripts/initial-chunk.test.ts runs this in `pnpm test`.
+// GUARDED holds folders, and the files of MOTION_LIB one by one.
 //
 // It reads the build's metafile and not the import statements, because Angular turns the imports
 // of a `@defer` block into dynamic ones, which only the build knows.
@@ -18,7 +19,20 @@ import { docsBuild } from './docs-build';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ENTRY = 'projects/docs/src/main.ts';
 
-export const GUARDED: readonly string[] = [`${UI_DIR}/`, `${SOURCE_UI_DIR}/`, 'projects/docs/src/app/examples/'];
+/**
+ * The motion and gesture layer of `@/lib`: the policy, the spring, the gestures and the directives
+ * over them. `button.ts` and `separator.ts` are in the initial script, and a motion they need is
+ * CSS, so no import may lead from the shell to one of these files. The rest of the lib folder is
+ * not guarded: `utils.ts` and `icon.ts` are rightly in the initial script, through the button.
+ */
+export const MOTION_LIB: readonly string[] = ['motion', 'spring', 'gesture', 'presence', 'in-view', 'highlight', 'auto-size', 'flip', 'text'].map(
+  (name) => `projects/registry/src/lib/${name}.ts`,
+);
+
+/** A folder ends in `/`, and every file under it is guarded. Any other entry is one file. */
+export const GUARDED: readonly string[] = [`${UI_DIR}/`, `${SOURCE_UI_DIR}/`, 'projects/docs/src/app/examples/', ...MOTION_LIB];
+
+const guarded = (file: string) => GUARDED.some((entry) => (entry.endsWith('/') ? file.startsWith(entry) : file === entry));
 
 /** Guarded files the shell may load eagerly, each with why it cannot wait for a route. */
 export const ALLOWED: Readonly<Record<string, string>> = {
@@ -97,7 +111,7 @@ function chainTo(meta: Metafile, file: string): string[] {
 export function checkInitial(meta: Metafile, allowed: Readonly<Record<string, string>> = ALLOWED): InitialCheck {
   const initial = initialInputs(meta);
   const leaks = [...initial]
-    .filter(([file]) => GUARDED.some((folder) => file.startsWith(folder)) && !(file in allowed))
+    .filter(([file]) => guarded(file) && !(file in allowed))
     .map(([file, bytes]) => ({ file, bytes, chain: chainTo(meta, file) }))
     .sort((a, b) => b.bytes - a.bytes);
   return { initial, leaks, stale: Object.keys(allowed).filter((file) => !initial.has(file)) };
@@ -115,8 +129,8 @@ export function report({ initial, leaks, stale }: InitialCheck): string {
     );
   for (const file of stale) lines.push(`${file} is in ALLOWED in scripts/initial-chunk.ts and no longer in the initial bundle. Remove the entry.`);
   if (!lines.length) {
-    const guarded = [...initial].filter(([file]) => GUARDED.some((folder) => file.startsWith(folder)));
-    lines.push(`The initial bundle holds ${guarded.length} guarded files, all in ALLOWED: ${guarded.map(([file, bytes]) => `${file} (${bytes})`).join(', ')}.`);
+    const held = [...initial].filter(([file]) => guarded(file));
+    lines.push(`The initial bundle holds ${held.length} guarded files, all in ALLOWED: ${held.map(([file, bytes]) => `${file} (${bytes})`).join(', ')}.`);
   }
   return lines.join('\n');
 }

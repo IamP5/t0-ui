@@ -18,8 +18,13 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
 
-/** Bytes. The content sheet was 364,633 bytes on 2026-12-11, so this leaves 9.7% to grow into. */
-export const CONTENT_LIMIT = 400_000;
+/**
+ * Bytes. The content sheet was 391,073 bytes on 2026-12-13, 97.8% of the limit of 400,000 it had
+ * then. The motion layer adds about 45 components, each with its own utilities, so the limit is
+ * 520,000, which leaves 33% to grow into. It is a ceiling and not a budget to fill: when the sheet
+ * passes 480,000 bytes, stop adding components and split the sheet before the next one.
+ */
+export const CONTENT_LIMIT = 520_000;
 
 const SHELL = /^styles-[A-Z0-9]{8}\.css$/;
 /** As the build names it, or as scripts/stage-public-build.ts renames it for a deploy. */

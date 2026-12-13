@@ -155,6 +155,10 @@ const BREAKS: readonly Break[] = [
   ['variants', 'variants that are not exported', 'export const dialogVariants', 'const dialogVariants'],
   ['soft-destructive', 'text-destructive on a tint', SOFT, 'text-destructive'],
   ['motion-transition', 'a transition beside motion-presence', 'motion-presence motion-fade', 'motion-presence motion-fade transition-opacity'],
+  ['motion-transition', 'a transition beside motion-morph', 'motion-presence motion-fade', 'motion-morph transition-[width]'],
+  ...(['motion-fold', 'motion-wipe', 'motion-draw', 'motion-follow', 'motion-roll'] as const).map(
+    (owner): Break => ['motion-list-owner', `a transition beside ${owner}`, 'motion-presence motion-fade', `${owner} transition-colors`],
+  ),
   ['motion-timing', 'a literal duration', 'motion-presence motion-fade', 'motion-presence duration-200'],
   ['motion-timing', 'a literal easing', 'motion-presence motion-fade', 'motion-presence ease-in-out'],
   ['motion-timing', 'its own reduced-motion variant', 'motion-presence motion-fade', 'motion-presence motion-reduce:hidden'],
@@ -369,6 +373,18 @@ export class DialogTrigger {}
   it('allows motion tokens and overrides of the indicator variables', () => {
     const classes = `cn('transition-colors duration-motion-effects ease-motion-effects', 'motion-indicator top-auto [--motion-indicator-top:0px]')`;
     expect(rulesFor(classes)).toEqual([]);
+  });
+
+  it('holds a utility that owns its transition list to that list, and to nothing else', () => {
+    // With no transition utility beside it, alone or with a driver, it is as it should be.
+    expect(rulesFor(`cn('motion-fold')`)).toEqual([]);
+    expect(rulesFor(`cn('motion-follow motion-press')`)).toEqual([]);
+    // A transition under a variant replaces the list in that state, so it counts too.
+    expect(rulesFor(`cn('motion-roll data-dragging:transition-none')`)).toEqual(['motion-list-owner']);
+    // Beside a driver as well, each rule says its own part.
+    expect(rulesFor(`cn('motion-wipe motion-effects transition-opacity')`).sort()).toEqual(['motion-list-owner', 'motion-transition']);
+    // A timing token is not a transition utility.
+    expect(rulesFor(`cn('motion-draw duration-motion-slow ease-motion-standard')`)).toEqual([]);
   });
 });
 
