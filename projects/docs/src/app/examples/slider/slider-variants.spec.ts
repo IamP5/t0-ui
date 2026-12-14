@@ -9,9 +9,11 @@ import { checkAgentReady, probeBridge } from '../../../../../registry/testing/ag
 import { PreviewLanguage } from '../../docs/preview/language';
 import { SliderControlledDemo } from './controlled-demo';
 import { SliderDisabledDemo } from './disabled-demo';
+import { SliderHistogramDemo } from './histogram-demo';
 import { SliderMultipleDemo } from './multiple-demo';
 import { SliderRangeDemo } from './range-demo';
 import { SliderRtlDemo } from './rtl-demo';
+import { SliderTooltipDemo } from './tooltip-demo';
 import { SliderVerticalDemo } from './vertical-demo';
 
 type Thumb = readonly [name: string, value: string];
@@ -53,6 +55,15 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, thumbs: reado
   ],
   ['slider-disabled', SliderDisabledDemo, [['Volume', '50']]],
   ['slider-rtl', SliderRtlDemo, [['مستوى الصوت', '75']]],
+  ['slider-tooltip', SliderTooltipDemo, [['Opacity', '60']]],
+  [
+    'slider-histogram',
+    SliderHistogramDemo,
+    [
+      ['Lowest price', '60'],
+      ['Highest price', '185'],
+    ],
+  ],
 ];
 
 const thumbs = (): HTMLInputElement[] => screen.getAllByRole<HTMLInputElement>('slider');
@@ -127,6 +138,30 @@ describe('slider variant demos', () => {
     screen.getByRole<HTMLInputElement>('slider', { name: 'Highest temperature' }).focus();
     await user.keyboard('{ArrowLeft}{ArrowLeft}');
     expect(text.textContent).toBe('0.4, 0.5');
+  });
+
+  it('shows the value of the tooltip demo over its thumb, as a screen reader hears it', async () => {
+    const user = userEvent.setup();
+    const { container } = await render(SliderTooltipDemo);
+    const thumb = screen.getByRole('slider', { name: 'Opacity' });
+    thumb.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(container.querySelector('[data-slot="slider-tooltip"]')!.textContent!.trim()).toBe('65%');
+    expect(thumb.getAttribute('aria-valuetext')).toBe('65%');
+  });
+
+  it('counts the stays of the histogram demo between its thumbs', async () => {
+    const user = userEvent.setup();
+    const { container } = await render(SliderHistogramDemo);
+    const stays = () => Number(container.querySelector('p')!.textContent!.replace(' stays', ''));
+    expect(container.querySelector('[data-slot="slider-histogram"]')).not.toBeNull();
+    const before = stays();
+    screen.getByRole('slider', { name: 'Highest price' }).focus();
+    await user.keyboard('{End}');
+    expect(stays()).toBeGreaterThan(before);
+    screen.getByRole('slider', { name: 'Lowest price' }).focus();
+    await user.keyboard('{Home}');
+    expect(stays()).toBe(250);
   });
 
   it('keeps the disabled slider out of reach', async () => {

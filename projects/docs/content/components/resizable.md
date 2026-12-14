@@ -79,7 +79,7 @@ Use `orientation="vertical"` for vertical resizing.
 
 ## Handle
 
-Use the `withHandle` input on `t0ResizableHandle` to show a visible handle.
+Use the `withHandle` input on `t0ResizableHandle` to show a visible handle. The grip grows and takes the ring color while the pointer can grab it and during a drag, and takes the color on keyboard focus.
 
 ::preview name="resizable-handle"
 

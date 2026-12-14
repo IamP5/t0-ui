@@ -6,10 +6,25 @@
       "part": "Slider",
       "shadcn": [],
       "t0": [
-        "duration-motion-effects",
-        "ease-motion-effects"
+        "[--slider-glide:calc(var(--motion-duration-morph)*var(--motion-speed)*var(--motion-movement))]",
+        "data-dragging:[--slider-glide:0s]",
+        "transition-[inset,width,height]",
+        "[transition-duration:var(--slider-glide)]",
+        "ease-motion-morph"
       ],
-      "reason": "House motion convention: durations and easings come from the motion tokens."
+      "reason": "House motion convention: a value that a key, a form or the app sets is reached with a glide, and a drag is under the pointer at once. The range reads the time from the slider, as the thumbs do, so they arrive together. The time is 0 at level none and under reduced motion."
+    },
+    {
+      "part": "Slider",
+      "shadcn": [],
+      "t0": [
+        "group/slider-thumb",
+        "transition-[inset,box-shadow,translate,scale]",
+        "[transition-duration:var(--slider-glide),calc(var(--motion-duration-effects)*var(--motion-speed))]",
+        "[transition-timing-function:var(--motion-ease-morph),var(--motion-ease-effects)]",
+        "data-dragging:scale-[calc(1+0.1*var(--motion-intensity)*var(--motion-movement))]"
+      ],
+      "reason": "House motion convention: the thumb glides to its value with the range, and grows by a tenth while it is dragged. It takes the place of the `transition-[color,box-shadow]` of shadcn's rule, because one element has one transition. No style changes a color of the thumb in a state: the ring is a shadow."
     },
     {
       "part": "Slider",
@@ -26,6 +41,71 @@
       ],
       "t0": [],
       "reason": "House convention: `data-disabled:` in place of `disabled:`. The thumb is a `div`, which `disabled:` never matches, so shadcn's thumb is faded only by the control's `data-disabled:opacity-50`. A second `opacity-50` on the thumb would fade it twice."
+    },
+    {
+      "part": "Slider",
+      "shadcn": [],
+      "t0": [
+        "cn-tooltip-content",
+        "pointer-events-none",
+        "absolute",
+        "bottom-full",
+        "start-1/2",
+        "mb-2",
+        "w-max",
+        "-translate-x-1/2",
+        "rtl:translate-x-1/2",
+        "bg-foreground",
+        "text-background",
+        "tabular-nums",
+        "opacity-0",
+        "group-hover/slider-thumb:opacity-100",
+        "group-has-[:focus-visible]/slider-thumb:opacity-100",
+        "group-data-dragging/slider-thumb:opacity-100",
+        "group-data-[orientation=vertical]/slider-thumb:start-full",
+        "group-data-[orientation=vertical]/slider-thumb:bottom-1/2",
+        "group-data-[orientation=vertical]/slider-thumb:ms-2",
+        "group-data-[orientation=vertical]/slider-thumb:mb-0",
+        "group-data-[orientation=vertical]/slider-thumb:translate-x-0",
+        "rtl:group-data-[orientation=vertical]/slider-thumb:-translate-x-0",
+        "group-data-[orientation=vertical]/slider-thumb:translate-y-1/2"
+      ],
+      "reason": "The bubble over a thumb, which a slider draws only for a `t0SliderTooltip` template. shadcn has no such part. It has the look of the tooltip."
+    },
+    {
+      "part": "SliderHistogram",
+      "shadcn": [],
+      "t0": [
+        "h-16",
+        "w-full",
+        "relative",
+        "size-full",
+        "select-none",
+        "data-disabled:opacity-50",
+        "flex",
+        "items-end",
+        "gap-px",
+        "min-w-0",
+        "flex-1",
+        "cn-slider-histogram-bar",
+        "bg-muted-foreground/20",
+        "cn-slider-range",
+        "inset-0!",
+        "w-auto!",
+        "transition-[clip-path]",
+        "[transition-duration:var(--slider-glide)]",
+        "ease-motion-morph",
+        "[clip-path:inset(0_calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size))_0_var(--slider-indicator-start))]",
+        "rtl:[clip-path:inset(0_var(--slider-indicator-start)_0_calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size)))]",
+        "cn-slider-histogram-bar",
+        "flex",
+        "flex-1",
+        "gap-px",
+        "items-end",
+        "min-w-0",
+        "size-full"
+      ],
+      "reason": "The bars over a slider. shadcn has no such part."
     }
   ],
   "defaultDifferences": [

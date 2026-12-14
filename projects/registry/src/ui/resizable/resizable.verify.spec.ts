@@ -120,6 +120,7 @@ const handleParts = ({ orientation = 'horizontal', groupDisabled, disabled, with
         tabindex: fixed ? null : '0',
       },
       classes: [
+        'group/resizable-handle',
         'relative',
         'flex',
         'w-px',
@@ -143,7 +144,21 @@ const handleParts = ({ orientation = 'horizontal', groupDisabled, disabled, with
       part: 'ResizableHandle grip',
       selector: '[data-slot="resizable-handle"] > [data-slot="resizable-handle-icon"]',
       count: withHandle ? 1 : 0,
-      classes: ['z-10', 'flex', 'h-6', 'w-1', 'shrink-0', 'rounded-lg', 'bg-border'],
+      classes: [
+        'z-10',
+        'flex',
+        'h-6',
+        'w-1',
+        'shrink-0',
+        'rounded-lg',
+        'bg-border',
+        'motion-effects',
+        'group-focus-visible/resizable-handle:bg-ring',
+        ...['hovering', 'dragging'].flatMap((state) => [
+          `group-data-${state}/resizable-handle:bg-ring`,
+          `group-data-${state}/resizable-handle:scale-[calc(1+0.25*var(--motion-intensity)*var(--motion-movement))]`,
+        ]),
+      ],
     },
   ];
 };

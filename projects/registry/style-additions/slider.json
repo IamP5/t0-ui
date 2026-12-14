@@ -1,0 +1,27 @@
+{
+  "cn-slider-histogram-bar": {
+    "why": "The corners of a bar over the slider. The styles that draw square controls draw square bars.",
+    "like": null,
+    "add": [
+      "rounded-t-[2px]"
+    ],
+    "styles": {
+      "lyra": {
+        "remove": [
+          "rounded-t-[2px]"
+        ],
+        "add": [
+          "rounded-none"
+        ]
+      },
+      "sera": {
+        "remove": [
+          "rounded-t-[2px]"
+        ],
+        "add": [
+          "rounded-none"
+        ]
+      }
+    }
+  }
+}

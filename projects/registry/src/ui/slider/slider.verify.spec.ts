@@ -9,6 +9,7 @@
 // thumb that assistive tech and agents cannot name or tell disabled.
 // K3 scope: `min`, `max`, `step`, `name`, `form` and `thumbAlignment` are sampled in their own
 // product. `largeStep` and `minStepsBetweenThumbs` show only in what a key does, so K4 has them.
+// The bubble and the bars have a product of their own.
 // `format`, `locale`, `controller` and `debug` take objects and are not in a product.
 //
 // K4 property: from the first render, every state the steps below can reach agrees with the
@@ -26,10 +27,10 @@
 import { Slider as SliderPrimitive } from '@ui-sdk/angular/slider';
 import { click, explore, press, type Model, type Step } from '../../../testing/explore';
 import { COMMON, type Invariant } from '../../../testing/invariants';
-import { attrs, forkPart, mount, withHost, withoutInput, withTemplate } from '../../../testing/mount';
+import { attrs, forkPart, mount, swap, withHost, withoutInput, withTemplate } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { checkVariants, type Combination, type PartContract } from '../../../testing/variants';
-import { Slider } from './slider';
+import { Slider, SliderHistogram, SliderTooltip } from './slider';
 import { scaled } from '../../../testing/timeouts';
 
 // A K3 test renders up to 576 sliders, and a K4 test mounts its fixture several hundred times.
@@ -41,18 +42,20 @@ const RULE_TIMEOUT_MS = scaled(120_000);
 // The classes of shadcn's slider.tsx with the `.cn-slider*` rules of style-nova.css, part by
 // part, with `data-horizontal:` and `data-vertical:` written as the `data-[orientation=…]:`
 // variants that slider.meta.json records. The other recorded differences are listed apart.
-const ROOT = 'data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full';
+const ROOT =
+  'data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full [--slider-glide:calc(var(--motion-duration-morph)*var(--motion-speed)*var(--motion-movement))] data-dragging:[--slider-glide:0s]';
 const CONTROL =
   'relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col ' +
   'data-[orientation=vertical]:min-h-40';
 const TRACK =
   'relative grow overflow-hidden select-none ' +
   'bg-muted rounded-full data-[orientation=horizontal]:h-1 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1';
-const INDICATOR = 'select-none data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full bg-primary';
+const INDICATOR = 'select-none data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full bg-primary transition-[inset,width,height] [transition-duration:var(--slider-glide)] ease-motion-morph';
 const SHADCN_THUMB =
   'block shrink-0 select-none ' +
-  'border-ring ring-ring/50 relative size-3 rounded-full border bg-white transition-[color,box-shadow] after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3';
-const HOUSE_THUMB = 'duration-motion-effects ease-motion-effects has-[:focus-visible]:ring-3 data-disabled:pointer-events-none';
+  'border-ring ring-ring/50 relative size-3 rounded-full border bg-white after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3';
+const HOUSE_THUMB =
+  'group/slider-thumb transition-[inset,box-shadow,translate,scale] [transition-duration:var(--slider-glide),calc(var(--motion-duration-effects)*var(--motion-speed))] [transition-timing-function:var(--motion-ease-morph),var(--motion-ease-effects)] data-dragging:scale-[calc(1+0.1*var(--motion-intensity)*var(--motion-movement))] has-[:focus-visible]:ring-3 data-disabled:pointer-events-none';
 
 const flag = (on: boolean | undefined) => (on ? '' : null);
 const classes = (list: string) => list.split(' ');
@@ -192,6 +195,57 @@ const markPlacement = async (_: unknown, inputs: AlignInputs) => {
   handle.setAttribute('data-placed', placed(handle.getAttribute('style') ?? '', inputs));
 };
 
+// The bubble and the bars, beside a slider of one or two thumbs.
+const extraAxes = {
+  tooltip: [false, true],
+  histogram: [false, true],
+  orientation: ['horizontal', 'vertical'],
+  defaultValue: [30, [20, 80]],
+  disabled: [false, true],
+  bins: [undefined, 5],
+  userClass: [undefined, 'h-10'],
+} as const;
+type ExtraInputs = Combination<typeof extraAxes>;
+const extraTemplate = ({ tooltip, histogram, orientation, defaultValue, disabled, bins, userClass }: ExtraInputs) =>
+  `<div t0Slider aria-label="Volume" ${attrs({ orientation, defaultValue, disabled })}>
+    ${histogram ? `<div t0SliderHistogram [values]="[10, 10, 90]" ${attrs({ bins, class: userClass })}></div>` : ''}
+    ${tooltip ? '<b *t0SliderTooltip="let value">{{ value }}%</b>' : ''}
+  </div>`;
+const VERTICAL_BUBBLE = 'group-data-[orientation=vertical]/slider-thumb:';
+const BUBBLE =
+  'motion-effects inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs pointer-events-none absolute bottom-full start-1/2 mb-2 w-max -translate-x-1/2 rtl:translate-x-1/2 bg-foreground text-background tabular-nums opacity-0 ' +
+  'group-hover/slider-thumb:opacity-100 group-has-[:focus-visible]/slider-thumb:opacity-100 group-data-dragging/slider-thumb:opacity-100 ' +
+  ['start-full', 'bottom-1/2', 'ms-2', 'mb-0', 'translate-x-0', 'translate-y-1/2'].map((token) => VERTICAL_BUBBLE + token).join(' ') +
+  ` rtl:${VERTICAL_BUBBLE}-translate-x-0`;
+const BARS = 'flex items-end gap-px';
+const BAR = 'rounded-t-[2px] min-w-0 flex-1';
+const LIT =
+  'inset-0! w-auto! transition-[clip-path] [transition-duration:var(--slider-glide)] ease-motion-morph [clip-path:inset(0_calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size))_0_var(--slider-indicator-start))] rtl:[clip-path:inset(0_var(--slider-indicator-start)_0_calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size)))]';
+const extraParts = ({ tooltip, histogram, orientation, defaultValue, disabled, bins, userClass }: ExtraInputs): PartContract[] => {
+  const values = [defaultValue].flat();
+  const chart = '[data-slot="slider-histogram"] > [data-slot="slider-control"]';
+  const state = { 'data-orientation': orientation, 'data-disabled': flag(disabled) };
+  return [
+    { part: 'every bubble', selector: '[data-slot="slider-thumb"] > [data-slot="slider-tooltip"]', count: tooltip ? values.length : 0 },
+    ...(tooltip ? values.map((_, index): PartContract => ({ part: `the bubble of thumb ${index}`, selector: `${thumbAt(index)} > [data-slot="slider-tooltip"]`, attributes: { 'aria-hidden': 'true' }, classes: classes(BUBBLE) })) : []),
+    { part: 'every SliderHistogram', selector: '[data-slot="slider"] > [data-slot="slider-histogram"]', count: histogram ? 1 : 0 },
+    ...(histogram
+      ? [
+          { part: 'SliderHistogram', selector: '[data-slot="slider-histogram"]', attributes: { 'aria-hidden': 'true' }, classes: ['w-full', userClass ?? 'h-16'], absent: userClass ? ['h-16'] : [] },
+          { part: 'the control of the bars', selector: chart, attributes: state, classes: classes('relative size-full select-none data-disabled:opacity-50') },
+          { part: 'the bars', selector: `${chart} > div:first-child`, classes: classes(`${BARS} size-full`) },
+          { part: 'every bar', selector: `${chart} > div:first-child > span`, count: bins ?? 24 },
+          { part: 'a bar', selector: `${chart} > div:first-child > span:first-child`, classes: classes(`${BAR} bg-muted-foreground/20`) },
+          { part: 'the lit bars', selector: `${chart} > [data-slot="slider-indicator"]`, attributes: state, classes: classes(`${BARS} ${LIT}`) },
+          { part: 'every lit bar', selector: `${chart} > [data-slot="slider-indicator"] > span`, count: bins ?? 24 },
+          { part: 'a lit bar', selector: `${chart} > [data-slot="slider-indicator"] > span:first-child`, classes: classes(`${BAR} bg-primary`) },
+        ]
+      : []),
+  ];
+};
+const checkExtras = (parts: readonly unknown[]) => checkVariants({ component: 'slider', axes: extraAxes, imports: parts, template: extraTemplate, parts: extraParts });
+const extras = [Slider, SliderHistogram, SliderTooltip];
+
 describe('Slider rules: K3', { timeout: RULE_TIMEOUT_MS }, () => {
   it('K3: holds its contract for every combination of orientation, value and state', async ({ task }) => {
     holds(task, await checkVariants({ component: 'slider', axes, imports: [Slider], template, parts }));
@@ -207,6 +261,26 @@ describe('Slider rules: K3', { timeout: RULE_TIMEOUT_MS }, () => {
 
   it('K3: the thumb is placed for every combination of thumbAlignment and orientation', async ({ task }) => {
     holds(task, await checkVariants({ component: 'slider', axes: alignAxes, imports: [Slider], template: alignTemplate, parts: alignParts, prepare: markPlacement }));
+  });
+
+  it('K3: the bubbles and the bars hold their contract for every combination of inputs', async ({ task }) => {
+    holds(task, await checkExtras(extras));
+  });
+
+  it('catches a broken bubble: a Slider that draws one only over its first thumb', async ({ task }) => {
+    const Broken = forkPart(
+      Slider,
+      withTemplate((source) => source.replace('@if (tooltip(); as tooltip)', '@if (thumb.index === 0 && tooltip(); as tooltip)')),
+    );
+    catches(task, await checkExtras(swap(extras, Slider, Broken)), /every bubble \[tooltip=true, .*1 elements match .*, expected 2/);
+  });
+
+  it('catches a broken cut of the lit bars: a SliderHistogram that does not bind the classes that cut them', async ({ task }) => {
+    const Broken = forkPart(
+      SliderHistogram,
+      withTemplate((source) => source.replace(' [class]="litClasses"', '')),
+    );
+    catches(task, await checkExtras(swap(extras, SliderHistogram, Broken)), /the lit bars \[.*lacks the class \[clip-path:/);
   });
 
   it('catches a broken class binding: a Slider that does not bind its classes to the host', async ({ task }) => {

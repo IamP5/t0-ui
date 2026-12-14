@@ -1,10 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field/field';
-import { Slider } from '@/components/ui/slider/slider';
+import { Slider, SliderHistogram, SliderTooltip } from '@/components/ui/slider/slider';
 
 @Component({
   selector: 'docs-slider-lab',
-  imports: [Field, FieldDescription, FieldLabel, Slider],
+  imports: [Field, FieldDescription, FieldLabel, Slider, SliderHistogram, SliderTooltip],
   template: `
     <div class="flex max-w-sm flex-col gap-8">
       <div t0Slider aria-label="Brightness" [defaultValue]="40"></div>
@@ -55,10 +55,44 @@ import { Slider } from '@/components/ui/slider/slider';
         <div t0Slider name="loudness" [defaultValue]="30" required></div>
         <p t0FieldDescription>How loud notifications play.</p>
       </div>
+      <div
+        t0Slider
+        aria-label="Meeting hours"
+        [thumbLabels]="['Meetings start', 'Meetings end']"
+        [defaultValue]="[540, 1020]"
+        [max]="1440"
+        [step]="15"
+        [format]="time"
+      >
+        <span *t0SliderTooltip="let value">{{ time(value) }}</span>
+      </div>
+      <div class="h-40">
+        <div t0Slider aria-label="Fader" orientation="vertical" [defaultValue]="60">
+          <span *t0SliderTooltip="let value">{{ value }}</span>
+        </div>
+      </div>
+      <div t0Slider aria-label="Minutes to work" [thumbLabels]="['Shortest commute', 'Longest commute']" [defaultValue]="[15, 40]" [max]="60">
+        <div t0SliderHistogram [values]="commutes" [bins]="12"></div>
+      </div>
+      <div t0Slider aria-label="Longest wait" [defaultValue]="20" [max]="60">
+        <div t0SliderHistogram [values]="commutes" [bins]="60" class="h-10"></div>
+      </div>
+      <div
+        t0Slider
+        aria-label="Closed route"
+        [thumbLabels]="['Closed start', 'Closed end']"
+        [defaultValue]="[15, 40]"
+        [max]="60"
+        disabled
+      >
+        <div t0SliderHistogram [values]="commutes" [bins]="12"></div>
+      </div>
     </div>
   `,
 })
 export class SliderLab {
   protected readonly temperature = signal<number | number[]>(21);
+  // Minutes, with the most around 28.
+  protected readonly commutes = Array.from({ length: 400 }, (_, i) => Math.round((((i * 37) % 60) + ((i * 53) % 31) + ((i * 17) % 23)) / 2));
   protected readonly time = (minutes: number) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
 }

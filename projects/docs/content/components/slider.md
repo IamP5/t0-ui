@@ -92,6 +92,44 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="slider-rtl" direction="rtl"
 
+## Tooltip
+
+Write a template with `*t0SliderTooltip` in the slider to show the value over each thumb. The bubble shows on hover, on keyboard focus and during a drag, and it follows the thumb. `let value` is the number of the thumb, and `let index = index` says which thumb it is.
+
+::preview name="slider-tooltip"
+
+```angular-html
+<div t0Slider aria-label="Opacity" [defaultValue]="60">
+  <span *t0SliderTooltip="let value">{{ value }}%</span>
+</div>
+```
+
+Screen readers skip the bubble, because the thumb says its value already. Set `format` on the slider to say the same text.
+
+## Histogram
+
+Put `t0SliderHistogram` in a horizontal slider to show how many of your items are at each place of the scale. Give it the numbers, and it counts them into bars. The bars between the thumbs are lit, and a press on a bar moves the nearest thumb there.
+
+::preview name="slider-histogram"
+
+```angular-html
+<div t0Slider aria-label="Price" [thumbLabels]="['Lowest price', 'Highest price']" [defaultValue]="[60, 185]" [max]="300">
+  <div t0SliderHistogram [values]="prices" [bins]="30"></div>
+</div>
+```
+
+Screen readers skip the bars. If the number of results matters, write it as text too, as the demo does.
+
+## Motion
+
+A thumb is under the pointer during a drag, and grows a little. When a key, a form or your code changes the value, the thumb and the range glide to it. Set the time of that glide to 0 on a slider that you move many times per second, such as the position in a playing track:
+
+```angular-html
+<div t0Slider aria-label="Position" [value]="position()" class="[--slider-glide:0s]"></div>
+```
+
+Nothing glides or grows at motion level `none` or under reduced motion.
+
 ## API Reference
 
 ### Slider
@@ -135,5 +173,26 @@ With no `value` and no `defaultValue`, the slider has one thumb at `min`, where 
 `aria-label` on a slider with one thumb names that thumb. On a slider with several thumbs it names the group, and `thumbLabels` names each thumb in order. Inside a `t0Field`, the `t0FieldLabel` names the slider, and a `t0Label` names it through `for` and the slider's `id`.
 
 Bind `[(value)]` to control the slider. The value keeps its shape: a number stays a number and an array stays an array. `(beforeValueChange)` runs on every step of a drag or a key: `$event.reason` says why, and `$event.cancel()` keeps the current value. `(valueCommit)` runs once, when the interaction ends. `(touch)` fires when focus leaves the slider, so a Signal Forms `[formField]` marks its field touched. The slider also works with `[formControl]`.
+
+### SliderTooltip
+
+The `t0SliderTooltip` directive goes on an `ng-template`, or on an element with `*`, inside the slider. Its template gets:
+
+| Name        | Type     | What it is                           |
+| ----------- | -------- | ------------------------------------ |
+| `$implicit` | `number` | The value of the thumb               |
+| `index`     | `number` | Which thumb it is, from 0            |
+
+### SliderHistogram
+
+The `t0SliderHistogram` component goes on a `div` element inside a horizontal slider.
+
+| Input    | Type         | Default |
+| -------- | ------------ | ------- |
+| `values` | `number[]`   | `[]`    |
+| `bins`   | `number`     | `24`    |
+| `class`  | `ClassValue` | -       |
+
+The bars cover the scale from `min` to `max` of the slider. A value outside it is left out. The tallest bar fills the height, which is 4rem unless you set another with `class`.
 
 See the [ui-sdk Slider](https://ui-sdk.dev/docs/components/slider#api-reference) documentation for the rest.

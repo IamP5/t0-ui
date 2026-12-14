@@ -11,12 +11,13 @@ export const noText: readonly NoText[] = [
 
 export const mutations: readonly Mutation[] = [
   {
-    name: 'the grip loses its color, so the noText entry excuses nothing',
+    name: 'the grip loses its colors, so the noText entry excuses nothing',
     file: FILE,
-    find: 'bg-border h-6 w-1 rounded-lg',
-    replace: 'rounded-lg h-6 w-1',
+    find:
+      'bg-border h-6 w-1 rounded-lg z-10 flex shrink-0 motion-effects group-data-hovering/resizable-handle:bg-ring group-data-dragging/resizable-handle:bg-ring group-focus-visible/resizable-handle:bg-ring',
+    replace: 'h-6 w-1 rounded-lg z-10 flex shrink-0 motion-effects',
     expect: 'OUT OF STEP',
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '527fd4df5b00', commit: '0f02ee1' };
+export const confirmed: Confirmed = { fingerprint: '685a6887bf25', commit: '78aae6a' };

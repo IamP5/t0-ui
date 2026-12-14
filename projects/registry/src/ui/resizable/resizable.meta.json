@@ -6,5 +6,21 @@
       "shadcn": "`ResizablePanelGroup`",
       "t0": "`t0Resizable`"
     }
+  ],
+  "classDifferences": [
+    {
+      "part": "ResizableHandle",
+      "shadcn": [],
+      "t0": [
+        "group/resizable-handle",
+        "motion-effects",
+        "group-data-hovering/resizable-handle:bg-ring",
+        "group-data-dragging/resizable-handle:bg-ring",
+        "group-focus-visible/resizable-handle:bg-ring",
+        "group-data-hovering/resizable-handle:scale-[calc(1+0.25*var(--motion-intensity)*var(--motion-movement))]",
+        "group-data-dragging/resizable-handle:scale-[calc(1+0.25*var(--motion-intensity)*var(--motion-movement))]"
+      ],
+      "reason": "House motion convention: the grip grows and takes the ring color while the pointer can grab the handle and during a drag, and takes the color on keyboard focus. At rest it draws what shadcn's draws."
+    }
   ]
 }

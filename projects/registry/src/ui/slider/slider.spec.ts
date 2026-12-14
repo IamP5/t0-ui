@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
 import type { SliderValueChange, SliderValueCommit } from '@ui-sdk/angular/slider';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field/field';
-import { Slider } from './slider';
+import { Slider, SliderHistogram, SliderTooltip } from './slider';
 
 // `more` and `closed` summarize components the snapshot left out; they are not controls.
 const summaries = ['more', 'closed'];
@@ -191,8 +191,43 @@ describe('Slider', () => {
     });
     expect(container.querySelector('[data-slot="slider"]')).toHaveClass('mx-auto', 'max-w-xs', 'data-[orientation=horizontal]:w-full');
     const handle = container.querySelector('[data-slot="slider-thumb"]');
-    expect(handle).toHaveClass('has-[:focus-visible]:ring-3', 'duration-motion-effects', 'ease-motion-effects');
+    expect(handle).toHaveClass('has-[:focus-visible]:ring-3', 'transition-[inset,box-shadow,translate,scale]');
     expect(handle?.className).not.toMatch(/duration-\d/);
+  });
+
+  it('draws a bubble in each thumb for a t0SliderTooltip template, and none without one', async () => {
+    const user = userEvent.setup();
+    const { container } = await render(
+      `<div t0Slider aria-label="Price" [thumbLabels]="['Low', 'High']" [defaultValue]="[20, 80]">
+         <span *t0SliderTooltip="let value; let index = index">{{ index }}: {{ value }} euros</span>
+       </div>
+       <div t0Slider aria-label="Volume"></div>`,
+      { imports: [Slider, SliderTooltip] },
+    );
+    const bubbles = () => [...container.querySelectorAll('[data-slot="slider-tooltip"]')].map((bubble) => bubble.textContent?.trim());
+    expect(bubbles()).toEqual(['0: 20 euros', '1: 80 euros']);
+    // The range input says the value, so a screen reader does not hear it twice.
+    expect(container.querySelector('[data-slot="slider-tooltip"]')).toHaveAttribute('aria-hidden', 'true');
+    thumb('Low').focus();
+    await user.keyboard('{ArrowRight}');
+    expect(bubbles()).toEqual(['0: 21 euros', '1: 80 euros']);
+  });
+
+  it('counts its values into bars, leaves out those off the scale, and hides the bars from assistive tech', async () => {
+    const { container } = await render(
+      `<div t0Slider aria-label="Price" [thumbLabels]="['Low', 'High']" [defaultValue]="[20, 40]" [min]="10" [max]="50">
+         <div t0SliderHistogram [values]="values" [bins]="4"></div>
+       </div>`,
+      { imports: [Slider, SliderHistogram], componentProperties: { values: [10, 11, 12, 19.9, 20, 45, 50, 9, 51, Number.NaN] } },
+    );
+    const chart = container.querySelector('[data-slot="slider-histogram"]')!;
+    expect(chart).toHaveAttribute('aria-hidden', 'true');
+    const heights = [...chart.querySelectorAll('span')].map((bar) => bar.style.height);
+    // Four from 10 to 20, one at 20, none from 30 to 40, and two from 40 on, with 50 itself. Drawn twice: plain and lit.
+    expect(heights).toEqual(['100%', '25%', '0%', '50%', '100%', '25%', '0%', '50%']);
+    const lit = chart.querySelector<HTMLElement>('[data-slot="slider-indicator"]')!;
+    expect(lit.style.getPropertyValue('--slider-indicator-start')).toBe('25%');
+    expect(lit.style.getPropertyValue('--slider-indicator-size')).toBe('50%');
   });
 
   describe('with Signal Forms', () => {
