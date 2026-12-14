@@ -130,6 +130,13 @@ export const messageScroller = definePrimitive({
     const viewport = () => context.element('content')?.closest<HTMLElement>(VIEWPORT) ?? null;
     const row = (messageId: string) => rows().find((part) => part.key === messageId);
     const offset = (el: HTMLElement, view: HTMLElement) => el.getBoundingClientRect().top - view.getBoundingClientRect().top;
+    // Where the layout puts an element. A box is where it is drawn, and a row that slides in is drawn
+    // below its place when it is added.
+    const layoutTop = (el: HTMLElement) => {
+      let top = 0;
+      for (let at: HTMLElement | null = el; at; at = at.offsetParent as HTMLElement | null) top += at.offsetTop;
+      return top;
+    };
 
     const report = () => {
       const all = rows();
@@ -203,9 +210,10 @@ export const messageScroller = definePrimitive({
       if (!view || !content) return undefined;
       unseat();
       const { scrollMargin = 0, scrollPreviousItemPeek = PREVIOUS_ITEM_PEEK } = context.options();
-      const top = Math.max(0, offset(el, view) + view.scrollTop - scrollMargin - scrollPreviousItemPeek);
+      const start = offset(content, view) + view.scrollTop;
+      const top = Math.max(0, start + layoutTop(el) - layoutTop(content) - scrollMargin - scrollPreviousItemPeek);
       turn = el;
-      content.style.minHeight = `${Math.ceil(top + view.clientHeight - offset(content, view) - view.scrollTop)}px`;
+      content.style.minHeight = `${Math.ceil(top + view.clientHeight - start)}px`;
       return top;
     };
 

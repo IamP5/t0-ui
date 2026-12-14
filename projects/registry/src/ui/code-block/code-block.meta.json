@@ -19,6 +19,14 @@
       ],
       "t0": [],
       "reason": "shadcn renders a `sr-only` live region beside its Button. `t0CodeBlockCopyButton` is an attribute on the `<button>`, which cannot render an element beside itself, and the Platform section of ui-sdk's `docs/core.md` says a copy button calls `announce(\"Copied\")` from `@ui-sdk/core`, which writes to ui-sdk's shared live region. The spec checks that the region says Copied."
+    },
+    {
+      "part": "CodeBlockCopyButton",
+      "shadcn": [],
+      "t0": [
+        "motion-swap"
+      ],
+      "reason": "shadcn draws either the check or the copy icon. t0 draws both in one place, and `motion-swap` fades and zooms one out as the other comes in. At rest the button looks as shadcn's does: the icon that is out is hidden."
     }
   ],
   "defaultDifferences": []

@@ -29,6 +29,9 @@ const agent = createAgent();
 
 const slot = (name: string) => document.querySelector<HTMLElement>(`[data-slot="${name}"]`)!;
 const lines = () => [...document.querySelectorAll<HTMLElement>('[data-slot="code-block-line"]')];
+/** The icons the copy button shows. `motion-swap` hides the one with `data-swap="out"`. */
+const icons = (button: HTMLElement) =>
+  [...button.querySelectorAll('.motion-swap > svg:not([data-swap="out"])')].map((icon) => (icon.classList.contains('lucide-check') ? 'check' : 'copy'));
 const announced = () => [...document.querySelectorAll('[aria-live]')].map((region) => region.textContent).join('');
 
 const block = `
@@ -112,7 +115,7 @@ describe('CodeBlock', () => {
     expect(button).toHaveAttribute('data-variant', 'ghost');
     expect(button).toHaveAttribute('data-size', 'icon-xs');
     expect(button).not.toHaveAttribute('data-copied');
-    expect(button.querySelector('svg')).toHaveClass('lucide-copy');
+    expect(icons(button)).toEqual(['copy']);
 
     await user.click(button);
     await vi.advanceTimersByTimeAsync(0);
@@ -120,8 +123,8 @@ describe('CodeBlock', () => {
     expect(pressed).toHaveBeenCalledTimes(1);
     expect(button).toHaveAccessibleName('Copied');
     expect(button).toHaveAttribute('data-copied', '');
-    expect(button.querySelector('svg')).toHaveClass('lucide-check');
-    expect(button.querySelectorAll('svg')).toHaveLength(1);
+    expect(icons(button)).toEqual(['check']);
+    expect(button.querySelectorAll('svg')).toHaveLength(2);
     // ui-sdk writes to its live region a moment later, so a screen reader hears the change.
     await vi.advanceTimersByTimeAsync(500);
     expect(announced()).toContain('Copied');
@@ -132,7 +135,7 @@ describe('CodeBlock', () => {
     await view.fixture.whenStable();
     expect(button).toHaveAccessibleName('Copy');
     expect(button).not.toHaveAttribute('data-copied');
-    expect(button.querySelector('svg')).toHaveClass('lucide-copy');
+    expect(icons(button)).toEqual(['copy']);
   });
 
   it('copies with Enter and with Space', async () => {

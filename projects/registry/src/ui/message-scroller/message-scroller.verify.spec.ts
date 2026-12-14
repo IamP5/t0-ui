@@ -152,6 +152,10 @@ function stubLayout() {
     const index = rowsOf(this).indexOf(this);
     return index >= 0 ? new DOMRect(0, ROW * index - top, ROW, ROW) : new DOMRect();
   });
+  // The place of a row in the log, which is the same wherever the viewport is scrolled.
+  vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (this: HTMLElement) {
+    return ROW * Math.max(0, rowsOf(this).indexOf(this));
+  });
   Element.prototype.scrollTo = function (this: Element, options?: ScrollToOptions | number) {
     if (typeof options === 'object' && options.top !== undefined) this.scrollTop = options.top;
   } as Element['scrollTo'];

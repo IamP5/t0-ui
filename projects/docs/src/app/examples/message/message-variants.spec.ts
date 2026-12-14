@@ -4,17 +4,19 @@
 import '../../../testing/jsdom';
 import { type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen } from '@testing-library/angular';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { MessageActionsDemo } from './actions-demo';
 import { MessageAttachmentDemo } from './attachment-demo';
 import { MessageAvatarDemo } from './avatar-demo';
 import { MessageGroupDemo } from './group-demo';
 import { MessageHeaderFooterDemo } from './header-footer-demo';
+import { MessageNewMessagesDemo } from './new-messages-demo';
+import { MessageTypingDemo } from './typing-demo';
 
 interface Row {
   readonly align: string;
-  /** The `alt` of the avatar image, `''` for an empty avatar slot, and `null` for a row with no slot. */
+  /** The `alt` of the avatar image, the text of one with no image, `''` for an empty slot, and `null` for a row with no slot. */
   readonly avatar: string | null;
   readonly bubbles: readonly string[];
 }
@@ -74,6 +76,18 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, rows: readonl
     ],
     ['Download sales-dashboard.pdf'],
   ],
+  [
+    'message-new-messages',
+    MessageNewMessagesDemo,
+    [row('start', null, 'Is the release out?'), row('end', null, 'Almost. The last check is running.')],
+    ['Add a message'],
+  ],
+  [
+    'message-typing',
+    MessageTypingDemo,
+    [row('end', null, 'Did the build pass?'), row('start', 'OL', 'Olivia is typing')],
+    ['Show the reply'],
+  ],
 ];
 
 const text = (element: Element): string => element.textContent!.replace(/\s+/g, ' ').trim();
@@ -88,10 +102,14 @@ const drawn = (message: Element): Row => {
 };
 
 describe('message variant demos', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it.each(DEMOS)('%s draws its rows with their side, avatar, bubbles and controls', async (_key, demo, rows, controls) => {
     const { container } = await render(demo);
     expect([...container.querySelectorAll('[data-slot=message]')].map(drawn)).toEqual(rows);
-    expect(screen.queryAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(controls);
+    expect(screen.queryAllByRole('button').map((button) => button.getAttribute('aria-label') ?? text(button))).toEqual(controls);
   });
 
   it.each(DEMOS)('%s keeps the align attribute off its rows, so no row sets text-align', async (_key, demo) => {
@@ -128,6 +146,29 @@ describe('message variant demos', () => {
     expect(image.getAttribute('data-orientation')).toBe('vertical');
     expect(image.querySelector('img')!.getAttribute('alt')).toBe('Workspace');
     expect(text(file.querySelector('[data-slot=attachment-title]')!)).toBe('sales-dashboard.pdf');
+  });
+
+  it('plays the enter of a message that is added, and of none the page opens with', async () => {
+    vi.stubGlobal('requestAnimationFrame', () => 1);
+    const { container } = await render(MessageNewMessagesDemo);
+    const entering = () => [...container.querySelectorAll('[data-slot=message]')].map((message) => message.hasAttribute('data-starting-style'));
+    expect(entering()).toEqual([false, false]);
+    fireEvent.click(screen.getByRole('button', { name: 'Add a message' }));
+    expect(await screen.findByText('It passed. The release is live.')).toBeTruthy();
+    expect(entering()).toEqual([false, false, true]);
+  });
+
+  it('shows three dots while Olivia types, says so to a screen reader, and puts the reply in the same bubble', async () => {
+    const { container } = await render(MessageTypingDemo);
+    const bubble = container.querySelector('[role=status]')!;
+    const dots = [...bubble.querySelectorAll<HTMLElement>('[aria-hidden=true] > .motion-pulse')];
+    expect(dots.map((dot) => dot.style.getPropertyValue('--motion-index'))).toEqual(['0', '1', '2']);
+    expect(text(bubble)).toBe('Olivia is typing');
+    fireEvent.click(screen.getByRole('button', { name: 'Show the reply' }));
+    expect(await screen.findByText('It did, on the second run.')).toBeTruthy();
+    expect(container.querySelector('[role=status]')).toBe(bubble);
+    expect(text(bubble)).toBe('It did, on the second run.');
+    expect(bubble.querySelector('.motion-pulse')).toBe(null);
   });
 
   // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.

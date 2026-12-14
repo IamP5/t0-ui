@@ -122,11 +122,10 @@ const COPIED_MS = 2000;
     '[class]': 'classes()',
   },
   template: `
-    @if (copied()) {
-      <svg lucideCheck />
-    } @else {
-      <svg lucideCopy />
-    }
+    <span class="motion-swap">
+      <svg lucideCopy [attr.data-swap]="copied() ? 'out' : null" />
+      <svg lucideCheck [attr.data-swap]="copied() ? null : 'out'" />
+    </span>
   `,
 })
 export class CodeBlockCopyButton {

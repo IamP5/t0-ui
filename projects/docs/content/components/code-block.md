@@ -371,7 +371,7 @@ The `t0CodeBlockActions` directive goes on a `div`. It holds buttons at the end 
 
 ### CodeBlockCopyButton
 
-The `t0CodeBlockCopyButton` component goes on a `button` and draws its own icon. It copies `value` to the clipboard and sets `data-copied` for two seconds. It is a ui-sdk button, so it carries `data-slot="button"`.
+The `t0CodeBlockCopyButton` component goes on a `button` and draws its own icons. It copies `value` to the clipboard and sets `data-copied` for two seconds. The check fades in where the copy icon fades out, and with the motion level at `none` it changes at once. It is a ui-sdk button, so it carries `data-slot="button"`.
 
 | Input or output         | Type            | Default                   | Description                                                    |
 | ----------------------- | --------------- | ------------------------- | -------------------------------------------------------------- |

@@ -263,6 +263,8 @@ A common chat pattern is to animate the user's message when it is sent, then let
 
 Avoid animating height, margin, or padding for row entrances; those changes can fight the scroller's positioning work. The motion utilities animate only transform, opacity and filter, and they hold still when the reader prefers reduced motion, while the scroll behavior stays the same.
 
+`motion-enter` plays each time a row is created, also for the saved messages a page opens with and for history that loads above. To play it only for a message that is added later, use `t0Presence` with the rows of `presenceList`, as [Message](/docs/components/message#new-messages) shows, and put them on the `t0MessageScrollerItem`.
+
 ### Jumping to Messages
 
 Search results, permalinks, outline items, and toolbar buttons often need to drive the transcript from outside the message list. Take the provider for those controls, with a template reference or with `inject(MessageScrollerProvider)` in a component inside it. Both work anywhere inside the provider, including controls rendered outside the `t0MessageScroller` frame.

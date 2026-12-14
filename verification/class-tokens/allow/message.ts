@@ -13,7 +13,7 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the MessageFooter text names a color the theme does not have',
     file: FILE,
-    find: 'text-muted-foreground group-has-data-[variant=ghost]/message:px-0 group-data-[align=end]/message:justify-end',
-    replace: 'text-muted-foregound group-has-data-[variant=ghost]/message:px-0 group-data-[align=end]/message:justify-end',
+    find: 'text-muted-foreground px-3 group-has-data-[variant=ghost]/message:px-0 flex max-w-full min-w-0 items-center group-data-[align=end]/message:justify-end',
+    replace: 'text-muted-foregound px-3 group-has-data-[variant=ghost]/message:px-0 flex max-w-full min-w-0 items-center group-data-[align=end]/message:justify-end',
   },
 ];

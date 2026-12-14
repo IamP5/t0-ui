@@ -189,10 +189,21 @@ const copyParts = ({ variant = 'ghost', size = 'icon-xs', disabled, label, userC
     absent: userClass ? ['rounded-lg'] : [],
   },
   {
-    part: 'CodeBlockCopyButton icon',
-    selector: 'button[data-slot="button"] > svg',
-    attributes: { 'aria-hidden': 'true' },
+    part: 'CodeBlockCopyButton icons',
+    selector: 'button[data-slot="button"] > span',
+    classes: ['motion-swap'],
+  },
+  {
+    part: 'CodeBlockCopyButton copy icon',
+    selector: 'button[data-slot="button"] > .motion-swap > svg:first-child',
+    attributes: { 'aria-hidden': 'true', 'data-swap': null },
     classes: ['lucide-copy'],
+  },
+  {
+    part: 'CodeBlockCopyButton check icon',
+    selector: 'button[data-slot="button"] > .motion-swap > svg:last-child',
+    attributes: { 'aria-hidden': 'true', 'data-swap': 'out' },
+    classes: ['lucide-check'],
   },
 ];
 
@@ -305,7 +316,7 @@ const theCopyButtonShowsWhatItSays: Invariant = {
     const button = copyButton(body)!;
     const copied = button.hasAttribute('data-copied');
     const name = button.getAttribute('aria-label');
-    const icons = [...button.querySelectorAll('svg')].map((icon) => (icon.classList.contains('lucide-check') ? 'check' : 'copy'));
+    const icons = [...button.querySelectorAll('.motion-swap > svg:not([data-swap="out"])')].map((icon) => (icon.classList.contains('lucide-check') ? 'check' : 'copy'));
     return name === (copied ? 'Copied' : 'Copy') && icons.join() === (copied ? 'check' : 'copy')
       ? undefined
       : `the copy button ${copied ? 'has' : 'lacks'} data-copied, is named "${name}" and draws the icons [${icons.join(', ')}]`;
@@ -334,7 +345,7 @@ describe('CodeBlock rules: K4', { timeout: scaled(120_000) }, () => {
   it('catches a broken icon: a copy button that keeps the copy icon after it copied', async ({ task }) => {
     const Broken = forkPart(
       CodeBlockCopyButton,
-      withTemplate((template) => template.replace('@if (copied())', '@if (false)')),
+      withTemplate((template) => template.replaceAll('copied()', 'false')),
     );
     const result = await explore(exploration(swap(imports, CodeBlockCopyButton, Broken)));
     catches(task, result, /the name and the icon of the copy button match data-copied: the copy button has data-copied, is named "Copied" and draws the icons \[copy\]/);

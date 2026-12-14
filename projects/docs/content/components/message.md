@@ -165,6 +165,46 @@ For in-progress messages, use a [`t0Marker`](/docs/components/marker) with `role
 </div>
 ```
 
+## New Messages
+
+A new message can rise into its place while it fades in. Add `t0Presence` and four motion classes to the `t0Message`. `presenceList` says which messages came after the page opened, so a saved conversation stays still when it loads.
+
+::preview name="message-new-messages"
+
+Install both with `npx shadcn@4.24.1 add @t0/presence`.
+
+```ts showLineNumbers
+import { presenceList } from '@/lib/presence';
+
+readonly rows = presenceList(this.messages, (message) => message.id);
+```
+
+```angular-html showLineNumbers
+@for (row of rows(); track row.item.id) {
+  <div
+    t0Message
+    class="motion-presence motion-fade motion-slide motion-slide-from-bottom"
+    [t0Presence]="row.present"
+    [presenceEnter]="row.added"
+    (exited)="row.done()"
+  >
+    <div t0MessageContent>...</div>
+  </div>
+}
+```
+
+With reduced motion the message only fades. With the motion level at `none` it is there at once. Inside a [`t0MessageScroller`](/docs/components/message-scroller), put the same attributes on the `t0MessageScrollerItem` and not on the message: a row cuts off what its content draws below its edge.
+
+Do not animate the words of a reply that streams. The text already moves as it arrives.
+
+## Typing
+
+Show three dots in a bubble while the other side writes. `motion-pulse` fades each dot, and `--motion-index` sets its turn. Put the reply in the same bubble, so the row keeps its place when the text arrives.
+
+::preview name="message-typing"
+
+The dots are hidden from screen readers. The bubble has `role="status"`, which announces the hidden text "Olivia is typing" and then the reply. Leave the role out when the messages are in a `t0MessageScrollerContent`, which is a live region itself. With reduced motion the dots stand still.
+
 ## API Reference
 
 ### Message
