@@ -1,0 +1,57 @@
+{
+  "cn-inline-edit-preview": {
+    "why": "The text has the height, the corners, the padding and the type of the field that takes its place, so nothing moves when editing starts. Its hover look is that of a ghost button.",
+    "like": "cn-input",
+    "remove": [
+      "aria-invalid:border-b-destructive",
+      "aria-invalid:border-destructive",
+      "aria-invalid:ring-1",
+      "aria-invalid:ring-2",
+      "aria-invalid:ring-3",
+      "aria-invalid:ring-[3px]",
+      "aria-invalid:ring-destructive/20",
+      "bg-input/20",
+      "bg-input/30",
+      "bg-transparent",
+      "border-b-input",
+      "border-input",
+      "border-transparent",
+      "dark:aria-invalid:border-b-destructive/50",
+      "dark:aria-invalid:border-destructive/50",
+      "dark:aria-invalid:ring-destructive/40",
+      "dark:bg-input/30",
+      "dark:disabled:bg-input/80",
+      "disabled:bg-input/50",
+      "duration-motion-moderate",
+      "file:font-medium",
+      "file:h-6",
+      "file:h-7",
+      "file:text-sm",
+      "file:text-xs",
+      "file:text-xs/relaxed",
+      "shadow-xs",
+      "transition-[color,border-color]",
+      "transition-[color,box-shadow,background-color]",
+      "transition-[color,box-shadow]",
+      "transition-colors"
+    ],
+    "add": [
+      "border-transparent",
+      "hover:bg-muted",
+      "hover:text-foreground",
+      "dark:hover:bg-muted/50"
+    ],
+    "styles": {
+      "sera": {
+        "remove": [
+          "hover:bg-muted",
+          "hover:text-foreground",
+          "dark:hover:bg-muted/50"
+        ],
+        "add": [
+          "hover:border-b-input"
+        ]
+      }
+    }
+  }
+}
