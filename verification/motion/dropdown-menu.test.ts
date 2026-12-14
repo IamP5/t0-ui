@@ -318,7 +318,7 @@ describeMotion('dropdown menu', source, ({ open }) => {
     const page = await open();
     await page.evaluate(() => document.body.setAttribute('data-highlight', ''));
     const timing = (id: string) => page.evaluate((id) => getComputedStyle(probe.at(id)).transitionDuration, id);
-    expect([await timing('plain-undo'), await timing('brand-four'), await timing('undo')]).toEqual(['0s', '0s', '0.2s']);
+    expect([await timing('plain-undo'), await timing('brand-four'), await timing('undo')]).toEqual(['0s', '0s', '0.15s']);
   });
 
   it('takes the color of a translucent menu, where each row drops the one the theme gives it', async () => {

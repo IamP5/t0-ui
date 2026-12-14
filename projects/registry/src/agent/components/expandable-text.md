@@ -2,7 +2,7 @@ Use it for text of unknown length that should take only a few lines at first, su
 
 Write the text in `t0ExpandableTextContent`, on a `p`, or on a `div` when it holds paragraphs. Do not add `line-clamp-*`. Set `lines` on `t0ExpandableText` for the number of lines that show.
 
-Write `<button t0ExpandableTextTrigger></button>` empty. It draws its own labels, "Show more" and "Show less". Set `more` and `less` to translate them, or to tell several buttons on a page apart. An icon goes inside the button. Turn a chevron with `in-data-open:rotate-180`.
+Write `<button t0ExpandableTextTrigger></button>` empty. It draws its own labels, "Show more" and "Show less". Set `more` and `less` to translate them, or to tell several buttons on a page apart. An icon goes inside the button. Turn a chevron with `motion-morph group-aria-expanded/button:rotate-180`.
 
 The trigger is hidden when the text fits, so do not check the length of the text yourself.
 

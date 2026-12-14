@@ -158,10 +158,6 @@
    "why": "The loader of a toast fades out as the icon of the result fades in, the success icon pops, and the loader turns with motion-spin."
   },
   {
-   "part": "kbd Kbd",
-   "why": "House motion convention: `pressed` draws a key that is held down, sunk by a pixel and with a ring in its text color. A key that is not pressed draws as before."
-  },
-  {
    "part": "scroll-area ScrollArea",
    "why": "`fade` fades the ends of the viewport that have content beyond them. A scroll area without `fade` draws as before."
   },
@@ -188,30 +184,6 @@
   {
    "part": "dialog DialogBackdrop",
    "why": "A dialog inside another draws no second scrim: the first one already dims the page, and two make it darker at each level."
-  },
-  {
-   "part": "dropdown-menu MenuItem",
-   "why": "The text fades with a MenuHighlight only in a menu that has one, at the speed of the highlight, and what the item holds takes its color."
-  },
-  {
-   "part": "dropdown-menu MenuCheckboxItem",
-   "why": "The text fades with a MenuHighlight only in a menu that has one, and a check that was set when the row was made is drawn at once."
-  },
-  {
-   "part": "dropdown-menu MenuRadioItem",
-   "why": "The text fades with a MenuHighlight only in a menu that has one, and a check that was set when the row was made is drawn at once."
-  },
-  {
-   "part": "dropdown-menu MenuShortcut",
-   "why": "A shortcut fades its color with its item, behind a MenuHighlight."
-  },
-  {
-   "part": "dropdown-menu MenuSubTrigger",
-   "why": "The text fades with a MenuHighlight only in a menu that has one, at the speed of the highlight, and what the item holds takes its color."
-  },
-  {
-   "part": "dropdown-menu MenuHighlight",
-   "why": "The tint of a destructive item changes at the speed of the move, so it does not arrive before the highlight."
   },
   {
    "part": "navigation-menu NavigationMenuViewport",
@@ -262,30 +234,6 @@
    "why": "A new part that fades one item out before the next comes in and moves the height with it. shadcn has no such part."
   },
   {
-   "part": "context-menu ContextMenuItem",
-   "why": "The row drops its background behind the optional ContextMenuHighlight, and its text fades only in a menu that has one."
-  },
-  {
-   "part": "context-menu ContextMenuCheckboxItem",
-   "why": "The row drops its background behind the optional ContextMenuHighlight, and its text fades only in a menu that has one."
-  },
-  {
-   "part": "context-menu ContextMenuRadioItem",
-   "why": "The row drops its background behind the optional ContextMenuHighlight, and its text fades only in a menu that has one."
-  },
-  {
-   "part": "context-menu ContextMenuSubTrigger",
-   "why": "The row drops its background behind the optional ContextMenuHighlight, and its text fades only in a menu that has one."
-  },
-  {
-   "part": "context-menu ContextMenuShortcut",
-   "why": "It was ported before for a look patch, and that reason is kept. It now also fades with its row in a menu with a ContextMenuHighlight."
-  },
-  {
-   "part": "context-menu ContextMenuHighlight",
-   "why": "New part, which shadcn does not have."
-  },
-  {
    "part": "menubar Menubar",
    "why": "The bar is the frame of the optional MenubarHighlight and names its group. A bar without one draws as before."
   },
@@ -298,40 +246,8 @@
    "why": "New part, which shadcn does not have."
   },
   {
-   "part": "menubar MenubarContentHighlight",
-   "why": "New part, which shadcn does not have."
-  },
-  {
-   "part": "menubar MenubarRow",
-   "why": "New unexported host directive with the gate of the rows, so the pinned parts keep their own tokens."
-  },
-  {
-   "part": "menubar MenubarShortcutFade",
-   "why": "New unexported host directive that fades a shortcut with its row, so MenubarShortcut keeps its own tokens."
-  },
-  {
-   "part": "select SelectItem",
-   "why": "the row gives up its background to the SelectHighlight of its list, behind marks only that part sets, and its check is drawn with motion-wipe"
-  },
-  {
-   "part": "select SelectHighlight",
-   "why": "a new optional part, drawn behind the highlighted option in the background the style gives a focused option"
-  },
-  {
    "part": "combobox ComboboxList",
    "why": "the list is the container of a ComboboxHighlight, behind a mark only that part sets"
-  },
-  {
-   "part": "combobox ComboboxItem",
-   "why": "the row gives up its background to the ComboboxHighlight of its list, behind marks only that part sets, and its check is drawn with motion-wipe"
-  },
-  {
-   "part": "combobox ComboboxEmpty",
-   "why": "the empty text fades in with motion-fade when no item matches"
-  },
-  {
-   "part": "combobox ComboboxHighlight",
-   "why": "a new optional part, drawn behind the highlighted item in the background the style gives a highlighted item"
   },
   {
    "part": "command CommandList",
@@ -342,24 +258,12 @@
    "why": "the row gives up its background to the CommandHighlight of its list, behind a mark only that part sets"
   },
   {
-   "part": "command CommandEmpty",
-   "why": "shadcn-ui/ui at c666d3c writes `not-data-empty:py-0` beside the name, which takes the place of t0's own `data-empty:py-6` patch. The empty text fades in with motion-fade when no command matches."
-  },
-  {
-   "part": "command CommandHighlight",
-   "why": "a new optional part, drawn behind the highlighted command in the background the style gives a highlighted command"
-  },
-  {
    "part": "alert-dialog AlertDialogContent",
    "why": "An alert dialog steps back while a dialog opened from inside it is open, as a dialog does, so the two do not look like one layer. shadcn draws the lower one at its full size."
   },
   {
    "part": "alert-dialog AlertDialogBackdrop",
    "why": "The backdrop of an alert dialog opened from inside a dialog or a sheet draws nothing, as in shadcn, where Base UI does not render it. Before, the page went darker with each layer."
-  },
-  {
-   "part": "sheet SheetContent",
-   "why": "The slide takes the morph timing. The spring of motion-presence passed its place and pulled the sheet off its edge, by 3px at the expressive level, with the page showing in the gap."
   },
   {
    "part": "sheet SheetBackdrop",
@@ -384,6 +288,106 @@
   {
    "part": "button-group ButtonGroupIndicator",
    "why": "A new part, which shadcn does not have: it draws the hover background of a ghost button and glides from button to button."
+  },
+  {
+   "part": "context-menu ContextMenuItem",
+   "why": "The row drops its background behind the optional ContextMenuHighlight, and its text fades only in a menu that has one. The highlight and the text now change on the effects role, so a person who looks for the next row does not wait for them."
+  },
+  {
+   "part": "context-menu ContextMenuCheckboxItem",
+   "why": "The row drops its background behind the optional ContextMenuHighlight, and its text fades only in a menu that has one. The highlight and the text now change on the effects role, so a person who looks for the next row does not wait for them."
+  },
+  {
+   "part": "context-menu ContextMenuRadioItem",
+   "why": "The row drops its background behind the optional ContextMenuHighlight, and its text fades only in a menu that has one. The highlight and the text now change on the effects role, so a person who looks for the next row does not wait for them."
+  },
+  {
+   "part": "context-menu ContextMenuSubTrigger",
+   "why": "The row drops its background behind the optional ContextMenuHighlight, and its text fades only in a menu that has one. The highlight and the text now change on the effects role, so a person who looks for the next row does not wait for them."
+  },
+  {
+   "part": "context-menu ContextMenuShortcut",
+   "why": "It was ported before for a look patch, and that reason is kept. It now also fades with its row in a menu with a ContextMenuHighlight. The highlight and the text now change on the effects role, so a person who looks for the next row does not wait for them."
+  },
+  {
+   "part": "context-menu ContextMenuHighlight",
+   "why": "New part, which shadcn does not have. It moves on the effects role, so a person who looks for the next row does not wait for it."
+  },
+  {
+   "part": "menubar MenubarContentHighlight",
+   "why": "New part, which shadcn does not have. It moves on the effects role, so a person who looks for the next row does not wait for it."
+  },
+  {
+   "part": "menubar MenubarRow",
+   "why": "New unexported host directive with the gate of the rows, so the pinned parts keep their own tokens. The highlight and the text now change on the effects role, so a person who looks for the next row does not wait for them."
+  },
+  {
+   "part": "menubar MenubarShortcutFade",
+   "why": "New unexported host directive that fades a shortcut with its row, so MenubarShortcut keeps its own tokens. The highlight and the text now change on the effects role, so a person who looks for the next row does not wait for them."
+  },
+  {
+   "part": "select SelectItem",
+   "why": "The row gives up its background to the SelectHighlight of its list, behind marks only that part sets, and its check is drawn with motion-wipe. The highlight and the text now change on the effects role, so a person who looks for the next row does not wait for them."
+  },
+  {
+   "part": "select SelectHighlight",
+   "why": "A new optional part, drawn behind the highlighted option in the background the style gives a focused option. It moves on the effects role, so a person who looks for the next row does not wait for it."
+  },
+  {
+   "part": "combobox ComboboxItem",
+   "why": "The row gives up its background to the ComboboxHighlight of its list, behind marks only that part sets, and its check is drawn with motion-wipe. The highlight and the text now change on the effects role, so a person who looks for the next row does not wait for them."
+  },
+  {
+   "part": "combobox ComboboxHighlight",
+   "why": "A new optional part, drawn behind the highlighted item in the background the style gives a highlighted item. It moves on the effects role, so a person who looks for the next row does not wait for it."
+  },
+  {
+   "part": "combobox ComboboxEmpty",
+   "why": "The part has the tokens of shadcn again. The empty text faded in before, in a popup that shrinks at once, so an empty box showed first."
+  },
+  {
+   "part": "command CommandHighlight",
+   "why": "A new optional part, drawn behind the highlighted command in the background the style gives a highlighted command. It moves on the effects role, so a person who looks for the next row does not wait for it."
+  },
+  {
+   "part": "command CommandEmpty",
+   "why": "shadcn-ui/ui at c666d3c writes `not-data-empty:py-0` beside the name, which takes the place of t0's own `data-empty:py-6` patch. The text does not fade in, because the box around it changes its height at once. The palette of the docs, whose height moves, gives the part the fade."
+  },
+  {
+   "part": "kbd Kbd",
+   "why": "The key moves on motion-morph with the timing of the effects role. motion-effects gives translate no time, so a pressed key jumped."
+  },
+  {
+   "part": "button-group buttonGroupVariants",
+   "why": "shadcn's sera rule of cn-button-group-text reads group/button-group, which shadcn's group does not write. The token draws nothing in nova."
+  },
+  {
+   "part": "sheet SheetContent",
+   "why": "A sheet that opened a dialog or another sheet is as dark as the page behind it, because the backdrop of the inner one draws nothing. Recorded in scripts/style-invariant.fixture.json and as a classDifferences row in sheet.meta.json."
+  },
+  {
+   "part": "dropdown-menu MenuItem",
+   "why": "The text fades with a MenuHighlight only in a menu that has one, at the speed of the highlight, and what the item holds takes its color. The highlight and the text now change on the effects role, so a person who looks for the next row does not wait for them."
+  },
+  {
+   "part": "dropdown-menu MenuCheckboxItem",
+   "why": "The text fades with a MenuHighlight only in a menu that has one, and a check that was set when the row was made is drawn at once. The highlight and the text now change on the effects role, so a person who looks for the next row does not wait for them."
+  },
+  {
+   "part": "dropdown-menu MenuRadioItem",
+   "why": "The text fades with a MenuHighlight only in a menu that has one, and a check that was set when the row was made is drawn at once. The highlight and the text now change on the effects role, so a person who looks for the next row does not wait for them."
+  },
+  {
+   "part": "dropdown-menu MenuSubTrigger",
+   "why": "The text fades with a MenuHighlight only in a menu that has one, at the speed of the highlight, and what the item holds takes its color. The highlight and the text now change on the effects role, so a person who looks for the next row does not wait for them."
+  },
+  {
+   "part": "dropdown-menu MenuShortcut",
+   "why": "A shortcut fades its color with its item, behind a MenuHighlight. The highlight and the text now change on the effects role, so a person who looks for the next row does not wait for them."
+  },
+  {
+   "part": "dropdown-menu MenuHighlight",
+   "why": "The tint of a destructive item changes at the speed of the move, so it does not arrive before the highlight. The highlight and the text now change on the effects role, so a person who looks for the next row does not wait for them."
   }
  ],
  "components": {
@@ -1381,28 +1385,29 @@
   "button-group": {
    "buttonGroupVariants": {
     "base": [
+     "has-[>[data-slot=button-group]]:gap-2",
+     "has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-e-lg",
+     "group/button-group",
      "flex",
      "w-fit",
      "items-stretch",
      "*:focus-visible:relative",
      "*:focus-visible:z-10",
-     "has-[>[data-slot=button-group]]:gap-2",
-     "has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-e-lg",
      "[&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit",
      "[&>input]:flex-1"
     ],
     "orientation=horizontal": [
      "[&>[data-slot]:not(:has(~[data-slot]))]:rounded-e-lg!",
-     "[&>[data-slot]:not([popover]):not([hidden])]:rounded-e-none",
      "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-e-lg!",
+     "[&>[data-slot]:not([popover]):not([hidden])]:rounded-e-none",
      "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-s-none",
      "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-s-0"
     ],
     "orientation=vertical": [
-     "flex-col",
      "[&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-lg!",
-     "[&>[data-slot]:not([popover]):not([hidden])]:rounded-b-none",
      "[&>[data-slot]:not([popover]):not([hidden]):not(:has(~[data-slot]:not([popover]):not([hidden])))]:rounded-b-lg!",
+     "flex-col",
+     "[&>[data-slot]:not([popover]):not([hidden])]:rounded-b-none",
      "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-t-none",
      "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-t-0"
     ]
@@ -2374,8 +2379,8 @@
      "data-highlight-target:bg-transparent!",
      "data-highlight-target:not-data-[variant=destructive]:[&_*]:text-inherit",
      "in-[[data-slot=combobox-list][data-highlight]]:transition-[color]",
-     "in-[[data-slot=combobox-list][data-highlight]]:duration-motion-moderate",
-     "in-[[data-slot=combobox-list][data-highlight]]:ease-motion-in-out",
+     "in-[[data-slot=combobox-list][data-highlight]]:duration-motion-effects",
+     "in-[[data-slot=combobox-list][data-highlight]]:ease-motion-effects",
      "pointer-events-none",
      "absolute",
      "end-2",
@@ -2409,9 +2414,7 @@
      "py-2",
      "text-center",
      "text-sm",
-     "data-empty:flex",
-     "motion-fade",
-     "data-empty:motion-enter"
+     "data-empty:flex"
     ]
    },
    "ComboboxSeparator": {
@@ -2488,7 +2491,9 @@
    "ComboboxHighlight": {
     "": [
      "bg-accent",
-     "-z-10"
+     "-z-10",
+     "[--motion-duration:var(--motion-duration-effects)]",
+     "[--motion-ease:var(--motion-ease-effects)]"
     ]
    }
   },
@@ -2553,9 +2558,7 @@
      "py-6",
      "text-center",
      "text-sm",
-     "motion-fade",
-     "not-data-empty:py-0",
-     "data-empty:motion-enter"
+     "not-data-empty:py-0"
     ]
    },
    "CommandGroup": {
@@ -2623,7 +2626,9 @@
    "CommandHighlight": {
     "": [
      "bg-muted",
-     "-z-10"
+     "-z-10",
+     "[--motion-duration:var(--motion-duration-effects)]",
+     "[--motion-ease:var(--motion-ease-effects)]"
     ]
    }
   },
@@ -2690,8 +2695,8 @@
      "relative",
      "data-highlight-target:bg-transparent!",
      "transition-[color]",
-     "duration-motion-moderate",
-     "ease-motion-in-out",
+     "duration-motion-effects",
+     "ease-motion-effects",
      "data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit"
     ]
    },
@@ -2719,8 +2724,8 @@
      "[&_svg:not([class*='size-'])]:size-4",
      "data-highlight-target:bg-transparent!",
      "transition-[color]",
-     "duration-motion-moderate",
-     "ease-motion-in-out",
+     "duration-motion-effects",
+     "ease-motion-effects",
      "data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit",
      "absolute",
      "end-2",
@@ -2754,8 +2759,8 @@
      "[&_svg:not([class*='size-'])]:size-4",
      "data-highlight-target:bg-transparent!",
      "transition-[color]",
-     "duration-motion-moderate",
-     "ease-motion-in-out",
+     "duration-motion-effects",
+     "ease-motion-effects",
      "data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit",
      "absolute",
      "end-2",
@@ -2792,8 +2797,8 @@
      "tracking-widest",
      "group-data-[variant=destructive]/context-menu-item:group-focus/context-menu-item:text-popover-foreground",
      "transition-[color]",
-     "duration-motion-moderate",
-     "ease-motion-in-out"
+     "duration-motion-effects",
+     "ease-motion-effects"
     ]
    },
    "ContextMenuSub": {
@@ -2821,8 +2826,8 @@
      "[&_svg:not([class*='size-'])]:size-4",
      "data-highlight-target:bg-transparent!",
      "transition-[color]",
-     "duration-motion-moderate",
-     "ease-motion-in-out",
+     "duration-motion-effects",
+     "ease-motion-effects",
      "data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit",
      "ms-auto",
      "rtl:rotate-180"
@@ -2860,8 +2865,8 @@
      "dark:data-[variant=destructive]:bg-destructive/20",
      "-z-1",
      "has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50",
-     "[--motion-duration-effects:var(--motion-duration-moderate)]",
-     "[--motion-ease-effects:var(--motion-ease-in-out)]"
+     "[--motion-duration:var(--motion-duration-effects)]",
+     "[--motion-ease:var(--motion-ease-effects)]"
     ]
    }
   },
@@ -3152,8 +3157,8 @@
      "relative",
      "data-highlight-target:bg-transparent!",
      "transition-[color]",
-     "duration-motion-moderate",
-     "ease-motion-in-out",
+     "duration-motion-effects",
+     "ease-motion-effects",
      "data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit"
     ]
    },
@@ -3182,8 +3187,8 @@
      "[&_svg:not([class*='size-'])]:size-4",
      "data-highlight-target:bg-transparent!",
      "transition-[color]",
-     "duration-motion-moderate",
-     "ease-motion-in-out",
+     "duration-motion-effects",
+     "ease-motion-effects",
      "data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit",
      "absolute",
      "end-2",
@@ -3224,8 +3229,8 @@
      "[&_svg:not([class*='size-'])]:size-4",
      "data-highlight-target:bg-transparent!",
      "transition-[color]",
-     "duration-motion-moderate",
-     "ease-motion-in-out",
+     "duration-motion-effects",
+     "ease-motion-effects",
      "data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit",
      "absolute",
      "end-2",
@@ -3268,8 +3273,8 @@
      "tracking-widest",
      "group-data-[variant=destructive]/dropdown-menu-item:group-focus/dropdown-menu-item:text-popover-foreground",
      "transition-[color]",
-     "duration-motion-moderate",
-     "ease-motion-in-out"
+     "duration-motion-effects",
+     "ease-motion-effects"
     ]
    },
    "MenuSub": {
@@ -3298,8 +3303,8 @@
      "data-open:text-accent-foreground",
      "data-highlight-target:bg-transparent!",
      "transition-[color]",
-     "duration-motion-moderate",
-     "ease-motion-in-out",
+     "duration-motion-effects",
+     "ease-motion-effects",
      "data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit",
      "ms-auto",
      "rtl:rotate-180"
@@ -3338,8 +3343,8 @@
      "dark:data-[variant=destructive]:bg-destructive/20",
      "-z-1",
      "has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50",
-     "[--motion-duration-effects:var(--motion-duration-moderate)]",
-     "[--motion-ease-effects:var(--motion-ease-in-out)]"
+     "[--motion-duration:var(--motion-duration-effects)]",
+     "[--motion-ease:var(--motion-ease-effects)]"
     ]
    }
   },
@@ -4171,7 +4176,9 @@
      "items-center",
      "justify-center",
      "select-none",
-     "motion-effects",
+     "motion-morph",
+     "[--motion-duration:var(--motion-duration-effects)]",
+     "[--motion-ease:var(--motion-ease-effects)]",
      "data-pressed:translate-y-[calc(1px*var(--motion-movement))]",
      "data-pressed:inset-ring"
     ]
@@ -4515,24 +4522,24 @@
      "dark:data-[variant=destructive]:bg-destructive/20",
      "-z-1",
      "has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50",
-     "[--motion-duration-effects:var(--motion-duration-moderate)]",
-     "[--motion-ease-effects:var(--motion-ease-in-out)]"
+     "[--motion-duration:var(--motion-duration-effects)]",
+     "[--motion-ease:var(--motion-ease-effects)]"
     ]
    },
    "MenubarRow": {
     "": [
      "data-highlight-target:bg-transparent!",
      "transition-[color]",
-     "duration-motion-moderate",
-     "ease-motion-in-out",
+     "duration-motion-effects",
+     "ease-motion-effects",
      "data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit"
     ]
    },
    "MenubarShortcutFade": {
     "": [
      "transition-[color]",
-     "duration-motion-moderate",
-     "ease-motion-in-out"
+     "duration-motion-effects",
+     "ease-motion-effects"
     ]
    }
   },
@@ -5714,8 +5721,8 @@
      "data-highlight-target:text-accent-foreground",
      "data-highlight-target:not-data-[variant=destructive]:[&_*]:text-inherit",
      "in-[[data-slot=select-content][data-highlight]]:transition-[color]",
-     "in-[[data-slot=select-content][data-highlight]]:duration-motion-moderate",
-     "in-[[data-slot=select-content][data-highlight]]:ease-motion-in-out",
+     "in-[[data-slot=select-content][data-highlight]]:duration-motion-effects",
+     "in-[[data-slot=select-content][data-highlight]]:ease-motion-effects",
      "flex",
      "flex-1",
      "gap-2",
@@ -5746,7 +5753,9 @@
    "SelectHighlight": {
     "": [
      "bg-accent",
-     "-z-1"
+     "-z-1",
+     "[--motion-duration:var(--motion-duration-effects)]",
+     "[--motion-ease:var(--motion-ease-effects)]"
     ]
    }
   },
@@ -5815,6 +5824,8 @@
      "data-[side=top]:border-b",
      "data-[side=left]:sm:max-w-sm",
      "data-[side=right]:sm:max-w-sm",
+     "data-nested-open:brightness-90",
+     "dark:data-nested-open:brightness-50",
      "motion-presence",
      "motion-fade",
      "motion-slide",

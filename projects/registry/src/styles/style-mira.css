@@ -1751,7 +1751,7 @@
   }
 
   .cn-color-picker-swatch-item {
-    @apply size-6 rounded-md focus-visible:ring-2 focus-visible:ring-ring/30;
+    @apply focus-visible:ring-3 focus-visible:ring-ring data-selected:focus-visible:ring-6 size-6 rounded-md;
   }
 
   .cn-color-picker-swatch-size-default {
@@ -1763,11 +1763,11 @@
   }
 
   .cn-color-picker-thumb {
-    @apply ring-ring/30 rounded-md hover:ring-2 focus-visible:outline-hidden active:ring-2 border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.25),0_1px_4px_rgb(0_0_0/0.25)] size-4 focus-visible:ring-3 focus-visible:ring-ring;
+    @apply ring-ring/30 rounded-md hover:ring-2 focus-visible:outline-hidden active:ring-2 border-2 border-white focus-visible:ring-ring shadow-[0_0_0_1px_rgb(0_0_0/0.25),0_1px_4px_rgb(0_0_0/0.25)] size-4 focus-visible:ring-3;
   }
 
   .cn-color-picker-track {
-    @apply rounded-md data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=horizontal]:h-2 data-[orientation=vertical]:w-2;
+    @apply rounded-md [--color-picker-end:--spacing(2)] data-[orientation=horizontal]:h-2 data-[orientation=vertical]:w-2;
   }
 
   .cn-combobox-highlight {
@@ -1778,6 +1778,10 @@
     @apply bg-muted;
   }
 
+  .cn-confirm-morph-question {
+    @apply group-has-[>[data-size=xs]]/button-group:text-[0.625rem];
+  }
+
   .cn-context-menu-highlight {
     @apply bg-accent data-[variant=destructive]:bg-destructive/10 dark:data-[variant=destructive]:bg-destructive/20;
   }
@@ -1786,8 +1790,16 @@
     @apply text-[0.625rem];
   }
 
+  .cn-date-picker-presets {
+    @apply p-3;
+  }
+
   .cn-dropdown-menu-highlight {
     @apply bg-accent data-[variant=destructive]:bg-destructive/10 dark:data-[variant=destructive]:bg-destructive/20;
+  }
+
+  .cn-expanding-search {
+    @apply data-closed:has-[button:focus-visible]:border-ring data-closed:has-[button:focus-visible]:ring-2 data-closed:has-[button:focus-visible]:ring-ring/30;
   }
 
   .cn-file-input-dropzone {
@@ -1859,7 +1871,7 @@
   }
 
   .cn-reaction {
-    @apply rounded-full border text-[0.625rem] font-medium gap-1.5 border-border text-foreground hover:bg-muted/50 data-pressed:border-foreground/30 data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:hover:bg-secondary/80 h-6 px-1.5;
+    @apply rounded-full border text-[0.625rem] font-medium gap-1.5 border-border text-foreground hover:bg-muted/50 data-pressed:border-foreground/30 data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:hover:bg-secondary/80 focus-visible:border-ring data-pressed:focus-visible:border-ring h-6 px-1.5 focus-visible:ring-2 focus-visible:ring-ring/30;
   }
 
   .cn-reaction-emoji {
@@ -1867,7 +1879,7 @@
   }
 
   .cn-reorderable-item {
-    @apply data-lifted:shadow-md;
+    @apply data-lifted:bg-popover data-lifted:shadow-md;
   }
 
   .cn-ruler-slider-indicator {
@@ -1914,8 +1926,12 @@
     @apply bg-accent;
   }
 
+  .cn-sheet-content-behind {
+    @apply data-nested-open:brightness-20;
+  }
+
   .cn-shortcut-recorder {
-    @apply bg-input/20 dark:bg-input/30 border-input focus-visible:border-ring focus-visible:ring-ring/30 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 h-7 rounded-md border px-2 py-0.5 text-sm transition-colors focus-visible:ring-2 aria-invalid:ring-2 md:text-xs/relaxed data-recording:border-ring data-recording:ring-2 data-recording:ring-ring/30 **:data-[slot=kbd]:bg-muted-foreground/10 **:data-[slot=kbd]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)];
+    @apply bg-input/20 dark:bg-input/30 border-input focus-visible:border-ring focus-visible:ring-ring/30 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 h-7 rounded-md border px-2 py-0.5 text-sm transition-colors focus-visible:ring-2 aria-invalid:ring-2 md:text-xs/relaxed not-aria-invalid:data-recording:border-ring not-aria-invalid:data-recording:ring-2 not-aria-invalid:data-recording:ring-ring/30 **:data-[slot=kbd]:bg-muted-foreground/10 **:data-[slot=kbd]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)];
   }
 
   .cn-shortcut-recorder-keys {

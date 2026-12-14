@@ -41,11 +41,10 @@ export class Reactions {
   ],
   host: { '[class]': 'classes()' },
   // The pop is on an element around the emoji, because the press already scales the button.
-  // It asks for the text color by name: while an inherited color changes, WebKit holds a pop at its start.
   // The space is not drawn. It parts the emoji and the count in the name of the button.
   template: `
     <span
-      class="cn-reaction-emoji inline-flex shrink-0 items-center leading-none text-inherit"
+      class="cn-reaction-emoji inline-flex shrink-0 items-center leading-none"
       [class.motion-pop]="pops()"
       (animationend)="rest($event)"
       (animationcancel)="rest($event)"

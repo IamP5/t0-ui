@@ -1736,7 +1736,7 @@
   }
 
   .cn-color-picker-swatch-item {
-    @apply size-7 rounded-none focus-visible:ring-2 focus-visible:ring-ring/30;
+    @apply focus-visible:ring-3 focus-visible:ring-ring data-selected:focus-visible:ring-6 size-7 rounded-none;
   }
 
   .cn-color-picker-swatch-size-default {
@@ -1748,11 +1748,11 @@
   }
 
   .cn-color-picker-thumb {
-    @apply hover:ring-2 hover:ring-ring/30 focus-visible:outline-hidden border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.25),0_1px_4px_rgb(0_0_0/0.25)] size-4 focus-visible:ring-3 focus-visible:ring-ring;
+    @apply hover:ring-2 hover:ring-ring/30 focus-visible:outline-hidden border-2 border-white focus-visible:ring-ring shadow-[0_0_0_1px_rgb(0_0_0/0.25),0_1px_4px_rgb(0_0_0/0.25)] size-4 focus-visible:ring-3;
   }
 
   .cn-color-picker-track {
-    @apply data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=horizontal]:h-2 data-[orientation=vertical]:w-2;
+    @apply [--color-picker-end:--spacing(2)] data-[orientation=horizontal]:h-2 data-[orientation=vertical]:w-2;
   }
 
   .cn-combobox-highlight {
@@ -1763,6 +1763,10 @@
     @apply bg-muted;
   }
 
+  .cn-confirm-morph-question {
+    @apply group-has-[>[data-size=xs]]/button-group:text-xs;
+  }
+
   .cn-context-menu-highlight {
     @apply bg-accent data-[variant=destructive]:bg-destructive/10 dark:data-[variant=destructive]:bg-destructive/20;
   }
@@ -1771,8 +1775,16 @@
     @apply text-[0.625rem] uppercase tracking-wider;
   }
 
+  .cn-date-picker-presets {
+    @apply p-3;
+  }
+
   .cn-dropdown-menu-highlight {
     @apply bg-accent data-[variant=destructive]:bg-destructive/10 dark:data-[variant=destructive]:bg-destructive/20;
+  }
+
+  .cn-expanding-search {
+    @apply data-closed:has-[button:focus-visible]:border-b-ring;
   }
 
   .cn-file-input-dropzone {
@@ -1844,7 +1856,7 @@
   }
 
   .cn-reaction {
-    @apply rounded-none text-[0.625rem] font-semibold gap-1.5 border-border text-foreground hover:bg-muted/50 data-pressed:border-foreground/30 data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:hover:bg-secondary/80 border h-9 px-3;
+    @apply rounded-none text-[0.625rem] font-semibold gap-1.5 border-border text-foreground hover:bg-muted/50 data-pressed:border-foreground/30 data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:hover:bg-secondary/80 focus-visible:border-ring data-pressed:focus-visible:border-ring border h-9 px-3 focus-visible:ring-2 focus-visible:ring-ring/30;
   }
 
   .cn-reaction-emoji {
@@ -1852,7 +1864,7 @@
   }
 
   .cn-reorderable-item {
-    @apply data-lifted:shadow-md;
+    @apply data-lifted:bg-popover data-lifted:shadow-md;
   }
 
   .cn-ruler-slider-indicator {
@@ -1899,8 +1911,12 @@
     @apply bg-accent;
   }
 
+  .cn-sheet-content-behind {
+    @apply data-nested-open:brightness-80 dark:data-nested-open:brightness-50;
+  }
+
   .cn-shortcut-recorder {
-    @apply border-transparent border-b-input bg-transparent focus-visible:border-b-ring aria-invalid:border-b-destructive dark:aria-invalid:border-b-destructive/50 h-10 border px-0 py-1 text-base transition-[color,border-color] md:text-sm data-recording:border-b-ring **:data-[slot=kbd]:bg-muted-foreground/10 **:data-[slot=kbd]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)];
+    @apply border-transparent border-b-input bg-transparent focus-visible:border-b-ring aria-invalid:border-b-destructive dark:aria-invalid:border-b-destructive/50 h-10 border px-0 py-1 text-base transition-[color,border-color] md:text-sm not-aria-invalid:data-recording:border-b-ring **:data-[slot=kbd]:bg-muted-foreground/10 **:data-[slot=kbd]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)];
   }
 
   .cn-shortcut-recorder-keys {

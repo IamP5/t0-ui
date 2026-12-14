@@ -72,7 +72,7 @@ const highlightClasses = 'data-highlight-target:bg-transparent!';
 
 // In a menu with a highlight the text changes color while the highlight is on its way: with a bold menu
 // accent it turns white, as the popup under it is.
-const fadeClasses = 'transition-[color] duration-motion-moderate ease-motion-in-out';
+const fadeClasses = 'transition-[color] duration-motion-effects ease-motion-effects';
 // The style file colors each part in a focused row, so the parts would not wait for the text. The
 // shortcut has a color of its own at rest and fades by itself.
 const fadeInsideClasses =
@@ -424,8 +424,8 @@ export class MenuSubContent {
 // The rule of a translucent menu colors the focused row through `data-slot$=-item` with
 // `data-highlighted`. This element carries both, so it gets that color too. Such a menu also has a
 // blur at `z-index: -1`, so this is `-z-1` and not `-z-10`: later in the page, it is drawn over the blur.
-// The tint of a destructive row comes at the pace of the text of the rows. At the pace of the effects role
-// it would be there while the highlight is still behind the rows before.
+// It moves at the pace of the effects role, as the text of the rows and the tint of a destructive row change:
+// a person who looks for the next row does not wait for it.
 @Directive({
   selector: '[t0MenuHighlight]',
   exportAs: 't0MenuHighlight',
@@ -437,7 +437,7 @@ export class MenuHighlight {
 
   protected readonly classes = computed(() =>
     override(
-      'cn-dropdown-menu-highlight -z-1 has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50 [--motion-duration-effects:var(--motion-duration-moderate)] [--motion-ease-effects:var(--motion-ease-in-out)]',
+      'cn-dropdown-menu-highlight -z-1 has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50 [--motion-duration:var(--motion-duration-effects)] [--motion-ease:var(--motion-ease-effects)]',
       this.userClass(),
     ),
   );
