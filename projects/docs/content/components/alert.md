@@ -98,6 +98,32 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="alert-rtl" direction="rtl" previewClass="h-auto sm:h-72 p-6"
 
+## Dismissible
+
+An alert has no close button of its own. Put one in `t0AlertAction`, and keep the alerts in a list. `presenceList` holds an alert that left the list until its exit is over. Add it with the CLI:
+
+```bash
+npx shadcn@4.24.1 add @t0/presence
+```
+
+::preview name="alert-dismiss" previewClass="h-auto sm:h-96 p-6"
+
+The alert folds away, so the content below moves up with it. Three things make that work:
+
+- The outer element has the two `grid-rows-[0fr]` classes and the `t0Presence` directive.
+- Its one child has `min-h-0 overflow-clip`, so it can shrink to nothing.
+- The space under the alert is padding inside that child. A margin, or a `gap` on the parent, stays until the alert is gone and then jumps.
+
+When the alert with focus goes, focus moves to the close button of the next alert, else of the one before. After the last alert it moves to the parent element, so give that element a name with `aria-label`. Give each close button a name that says which alert it closes.
+
+## Changing Status
+
+Draw every state of a status at once, and fade between them. The text uses `motion-swap`, where the children with `inert` are out. The icons stay direct children of the alert, so it still sizes them and makes their column.
+
+::preview name="alert-status" previewClass="h-auto sm:h-72 p-6"
+
+The alert keeps the height of its longest text, so the content below does not move. `role="status"` replaces the `alert` role here. A screen reader then finishes its sentence before it reads the new status. Keep `role="alert"` for a message that has to interrupt.
+
 ## API Reference
 
 ### Alert

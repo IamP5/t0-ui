@@ -127,6 +127,20 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="breadcrumb-rtl" direction="rtl" previewClass="p-2"
 
+## Changing path
+
+When the path changes while the breadcrumb stays on the page, a new step can slide in and an old one fade out. `presenceList` holds a step that left the path until its exit is over. Add it with the CLI:
+
+```bash
+npx shadcn@4.24.1 add @t0/presence
+```
+
+::preview name="breadcrumb-path" previewClass="p-6"
+
+Put `t0Presence` and the same classes on the item and on the separator in front of it, so the two move together. `(exited)` goes on the item alone. `[presenceEnter]="row.added"` keeps the steps still that the page opens with.
+
+A step that becomes the current page is no link any more, so it cannot keep the focus of the press. Move focus to the content that the new path shows, as the demo does. In an app with a router, read the path from the URL and put `routerLink` on each link.
+
 ## API Reference
 
 ### Breadcrumb

@@ -13,6 +13,7 @@ import { BreadcrumbBasicDemo } from './basic-demo';
 import { BreadcrumbDropdownDemo } from './dropdown-demo';
 import { BreadcrumbEllipsisDemo } from './ellipsis-demo';
 import { BreadcrumbLinkDemo } from './link-demo';
+import { BreadcrumbPathDemo } from './path-demo';
 import { BreadcrumbRtlDemo } from './rtl-demo';
 import { BreadcrumbSeparatorDemo } from './separator-demo';
 
@@ -43,6 +44,26 @@ const openMenu = async (name: string) => {
 };
 
 describe('breadcrumb variant demos', () => {
+  // jsdom draws no frame of a slide. verification/motion/breadcrumb.test.ts holds the motion.
+  it('opens a folder, goes back to one, and moves focus to the text that names it', async () => {
+    const user = userEvent.setup();
+    const { container } = await render(BreadcrumbPathDemo);
+    const current = () => screen.getByRole('link', { current: 'page' }).textContent!.trim();
+    expect(steps(container)).toEqual(['Home', 'Projects']);
+
+    await user.click(screen.getByRole('button', { name: 'Website' }));
+    expect(steps(container)).toEqual(['Home', 'Projects', 'Website']);
+    expect(separators(container)).toHaveLength(2);
+    expect(current()).toBe('Website');
+    expect(document.activeElement!.textContent).toBe('2 folders in Website');
+
+    await user.click(screen.getByRole('link', { name: 'Home' }));
+    await vi.waitFor(() => expect(steps(container)).toEqual(['Home']));
+    expect(separators(container)).toHaveLength(0);
+    expect(current()).toBe('Home');
+    expect(document.activeElement!.textContent).toBe('2 folders in Home');
+  });
+
   it.each(DEMOS)('%s draws its steps, links and current page', async (_key, demo, texts, links) => {
     const { container } = await render(demo);
     const nav = screen.getByRole('navigation', { name: 'breadcrumb' });
@@ -57,7 +78,7 @@ describe('breadcrumb variant demos', () => {
   // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
   const bridge = probeBridge();
 
-  it.each(DEMOS)('%s is agent-ready', async (key, demo) => {
+  it.each([...DEMOS.map(([key, demo]) => [key, demo] as const), ['breadcrumb-path', BreadcrumbPathDemo] as const])('%s is agent-ready', async (key, demo) => {
     TestBed.resetTestingModule();
     const fixture = TestBed.createComponent(demo);
     fixture.detectChanges();
