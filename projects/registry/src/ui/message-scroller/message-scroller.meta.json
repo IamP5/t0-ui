@@ -51,6 +51,18 @@
       "reason": "ui-sdk's scroll area measures a content element inside its viewport. The viewport renders that element, and these classes let the log inside it fill the viewport as it does in shadcn"
     },
     {
+      "part": "MessageScrollerViewport",
+      "shadcn": [
+        "scroll-fade-b"
+      ],
+      "t0": [
+        "data-[scrollable=end]:scroll-fade-b",
+        "data-[scrollable=start]:scroll-fade-t",
+        "data-[scrollable=start_end]:scroll-fade-y"
+      ],
+      "reason": "shadcn fades the end of the viewport alone, so its start edge cuts a line of text in two wherever a transcript is not at its start, which is how a chat opens. Here each end fades, and only while messages are scrolled under it, which `data-scrollable` says. A view at its start draws as shadcn's does. Each state has one utility, because WebKit keeps the size of a running fade when only a variable changes, and it fades the end of a transcript that does not scroll"
+    },
+    {
       "part": "MessageScrollerContent",
       "shadcn": [],
       "t0": [

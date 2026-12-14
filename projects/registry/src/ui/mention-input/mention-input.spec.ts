@@ -166,24 +166,49 @@ describe('TriggerMenu', () => {
     expect(chosen.map(({ value, trigger }) => [value, trigger])).toEqual([['hollis', '@']]);
   });
 
-  // The docs page says so of a field that sends on Enter. An argument without items has no list.
-  it('keeps Enter for the list and for an argument, in a field that sends on Enter', async () => {
-    const send = vi.fn();
-    const chosen: TriggerMenuSelect<string>[] = [];
-    const { type, text } = await open(LIST, {
+  // The recipe of the docs page for a field that sends on Enter, as it is written there.
+  const sends = (properties: Record<string, unknown>) =>
+    open(`<div t0TriggerMenuEmpty #empty="t0TriggerMenuEmpty">Nothing found</div>${LIST}`, {
       triggers: [...people, { char: '/', items: [{ value: 'remind', label: 'remind', arguments: [{ name: 'text', hint: '<what>', required: true }] }] }],
       root: '[(open)]="suggesting" (itemSelect)="chosen.push($event)"',
-      field: `<textarea t0Textarea t0TriggerMenuInput [submitShortcut]="suggesting() || status.state().argument ? undefined : 'enter'" (submit)="send()" aria-label="Comment"></textarea>
+      field: `<textarea t0Textarea t0TriggerMenuInput [submitShortcut]="(suggesting() && !empty.state().empty) || status.state().argument ? undefined : 'enter'" (submit)="send()" aria-label="Comment"></textarea>
         <div t0TriggerMenuStatus #status="t0TriggerMenuStatus"></div>`,
-      suggesting: signal(false),
-      chosen,
-      send,
+      ...properties,
     });
+
+  it('keeps Enter for a list with a row to choose, and sends while the list says that nothing was found', async () => {
+    const send = vi.fn();
+    const suggesting = signal(false);
+    const { type, text } = await sends({ suggesting, chosen: [], send });
     await type('@', 'kof', '{Enter}');
     expect(text.value).toBe('@Kofi Mensah ');
-    await type('/', '{Enter}', 'call Wren', '{Enter}');
+    expect(send).not.toHaveBeenCalled();
+    // The list stays open to say so, and has no row that Enter could choose.
+    await type('@', 'zz');
+    expect(suggesting()).toBe(true);
+    expect(options()).toEqual([]);
+    expect(within(content()).getByText('Nothing found')).toBeVisible();
+    await type('{Enter}');
+    expect(send).toHaveBeenCalledOnce();
+    // The app owns `open` here. Left open, ui-sdk asks the page that is taken down to close it, and reports no answer.
+    await type('{Escape}');
+    expect(suggesting()).toBe(false);
+  });
+
+  // An argument without items has no list, so only the second part of the recipe holds Enter back.
+  it('keeps Enter for an argument that has no list, in a field that sends on Enter', async () => {
+    const send = vi.fn();
+    const suggesting = signal(false);
+    const chosen: TriggerMenuSelect<string>[] = [];
+    const { type } = await sends({ suggesting, chosen, send });
+    await type('/', '{Enter}', 'call Wren');
+    expect(suggesting()).toBe(false);
+    expect(isOpen()).toBe(false);
+    expect(chosen).toEqual([]);
+    await type('{Enter}');
     expect(send).not.toHaveBeenCalled();
     expect(chosen.at(-1)).toMatchObject({ value: 'remind', arguments: { text: 'call Wren' } });
+    // The argument is written, so the next Enter sends.
     await type('{Enter}');
     expect(send).toHaveBeenCalledOnce();
   });

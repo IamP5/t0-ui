@@ -539,9 +539,14 @@ export class ScrollAreaViewport implements DoCheck {
   readonly state = inject(ScrollAreaViewportPrimitive).state;
   protected readonly scroller = inject(MessageScrollerProvider);
 
+  // shadcn fades the end alone, and the start edge then cuts a line of text in two wherever the view is
+  // not at its start. So each end fades, and only while messages are scrolled under it, which
+  // `data-scrollable` says in every browser: a fade follows the scroll only where there is a scroll
+  // timeline, and WebKit fades the end of a transcript that does not scroll at all. Each state has a
+  // utility of its own, because WebKit does not size a running fade again when a variable changes.
   protected readonly classes = computed(() =>
     override(
-      'size-full min-h-0 min-w-0 scroll-fade-b scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent data-pending-scroll:invisible',
+      'size-full min-h-0 min-w-0 scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content data-[scrollable=end]:scroll-fade-b data-[scrollable=start]:scroll-fade-t data-[scrollable=start_end]:scroll-fade-y data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent data-pending-scroll:invisible',
       this.userClass(),
     ),
   );
@@ -623,8 +628,13 @@ export class MessageScrollerButton {
   readonly #scroller = inject(MessageScrollerProvider);
   readonly #host = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
 
-  // Whether there is anything to scroll toward. The button is inert while there is not.
-  readonly active = computed(() => this.#scroller.scrollable()[this.direction()]);
+  // Whether there is anything to scroll toward. The button is inert while there is not. The view is not
+  // at its end while the scroller itself scrolls there, with a sent message or after a press of this
+  // button, and the button to the end would show for that long and leave again. So it waits for that
+  // scroll to end, or for the reader to stop it.
+  readonly active = computed(
+    () => this.#scroller.scrollable()[this.direction()] && !(this.direction() === 'end' && this.#scroller.autoscrolling()),
+  );
 
   protected readonly classes = computed(() =>
     override(

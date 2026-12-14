@@ -116,7 +116,7 @@ Use `accept`, `maxFiles` and `maxSize` to say what the field takes. A file that 
 
 ## Upload State
 
-Set `state` on an item to show how its upload goes. The component does not upload files.
+Set `state` on an item to show how its upload goes. The component does not upload files. The [Spinner](/docs/components/spinner) of a file that uploads still turns with reduced motion, because it says that work goes on. It stands still at the motion level `none`.
 
 ::preview name="file-dropzone-upload"
 

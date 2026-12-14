@@ -160,6 +160,7 @@ const growing = (provider = '', viewport = '') => `
           }
         </div>
       </section>
+      <button t0MessageScrollerButton></button>
     </div>
     <button (click)="messages = messages.concat([{ id: 'm' + (messages.length + 1), anchor: true }])">Send</button>
     <button (click)="messages = messages.concat([{ id: 'm' + (messages.length + 1), anchor: false }])">Reply</button>
@@ -320,6 +321,32 @@ describe('MessageScroller', () => {
     expect(view().scrollTop).toBe(336);
     expect(rowTop('m5')).toBe(64);
     expect(rowTop('m6')).toBe(164);
+  });
+
+  it('keeps the end button inert while the scroller takes a new turn up, and gives it to a reader who scrolls away', async () => {
+    const user = userEvent.setup();
+    height = 300;
+    await render(growing(), { imports, componentProperties: { messages: saved() } });
+    await at(100);
+    await active('Scroll to end', 'false');
+    // Every value of `data-active` from here on. The view is away from its end for as long as the scroll takes.
+    const seen: (string | null)[] = [];
+    const watcher = new MutationObserver(() => seen.push(jump('Scroll to end').getAttribute('data-active')));
+    watcher.observe(jump('Scroll to end'), { attributes: true, attributeFilter: ['data-active'] });
+
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(view()).toHaveAttribute('data-autoscrolling'));
+    expect(view().scrollTop).toBeLessThan(336);
+    expect(jump('Scroll to end')).toHaveAttribute('inert');
+    await at(336);
+    await waitFor(() => expect(view()).not.toHaveAttribute('data-autoscrolling'));
+    await pause();
+    watcher.disconnect();
+    expect(seen).not.toContain('true');
+
+    view().scrollTop = 100;
+    await active('Scroll to end', 'true');
+    expect(jump('Scroll to end')).not.toHaveAttribute('inert');
   });
 
   it('takes the peek from scrollPreviousItemPeek and adds scrollMargin to it', async () => {

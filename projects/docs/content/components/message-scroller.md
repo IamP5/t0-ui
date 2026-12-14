@@ -137,10 +137,10 @@ t0MessageScrollerProvider
 
 - **`t0MessageScrollerProvider`**: the headless root. It owns the scroll state and the inputs for the opening position, anchoring and the edge threshold, and it holds the scroll commands and the visibility signals.
 - **`t0MessageScroller`**: the styled frame. It is ui-sdk's scroll area, so it takes `stickToEnd`, and it lays out the viewport and the button inside the provider.
-- **`t0ScrollAreaViewport`**: the scrollable element, on a `<section>`. It receives native scroll events and keeps the visible row in place when older messages are added above. It renders ui-sdk's scroll area content element around your log, with a line at each end that measures the edges.
+- **`t0ScrollAreaViewport`**: the scrollable element, on a `<section>`. It receives native scroll events and keeps the visible row in place when older messages are added above. It renders ui-sdk's scroll area content element around your log, with a line at each end that measures the edges. Each end of it fades while messages are scrolled under it, so an edge never cuts a line of text in two.
 - **`t0MessageScrollerContent`**: the transcript container. It holds the rows and is a live region for new messages.
 - **`t0MessageScrollerItem`**: the transcript row. Wrap every direct child of the content so the scroller can measure, anchor, keep the place of, track the visibility of, and jump to it. An item can be a message, marker, typing indicator, separator, join or leave event, or "load earlier" row.
-- **`t0MessageScrollerButton`**: the scroll control. It scrolls to the start or end of the transcript and is inert until there is content in its direction.
+- **`t0MessageScrollerButton`**: the scroll control. It scrolls to the start or end of the transcript and is inert until there is content in its direction. The button to the end also waits while the scroller itself scrolls there, with a new turn or after a press.
 
 ## Core Concepts
 
@@ -206,7 +206,7 @@ When the reader is at the live edge, either because they stayed there or returne
 
 ::preview name="message-scroller-streaming" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
 
-Calling `scrollToEnd()` on the provider, or pressing `t0MessageScrollerButton`, follows the end again when `stickToEnd` is set, so a reader who scrolled away can return to the live edge and keep following. The root and the viewport have `data-autoscrolling` while that scroll to the latest message runs, so you can style the transition. The viewport hides its scrollbar during it.
+Calling `scrollToEnd()` on the provider, or pressing `t0MessageScrollerButton`, follows the end again when `stickToEnd` is set, so a reader who scrolled away can return to the live edge and keep following. The root and the viewport have `data-autoscrolling` while that scroll to the latest message runs, so you can style the transition. The viewport hides its scrollbar during it, and the button to the end stays away until the scroll ends or the reader stops it.
 
 ### Opening Saved Threads
 
@@ -384,7 +384,7 @@ The scroller keeps the scroll container keyboard reachable and the transcript an
 
 Bind `aria-busy` while a turn streams if announcements should wait for the completed message row.
 
-`t0MessageScrollerButton` is a real button with a screen reader label, "Scroll to end" or "Scroll to start". When there is nothing to scroll toward, it sets `inert`, uses `tabindex="-1"`, and exposes `data-active="false"`, so inactive scroll controls do not create extra focus stops. If it has focus when it goes inert, focus moves to the viewport.
+`t0MessageScrollerButton` is a real button with a screen reader label, "Scroll to end" or "Scroll to start". When there is nothing to scroll toward, and while the scroller is on its own way to the end, it sets `inert`, uses `tabindex="-1"`, and exposes `data-active="false"`, so inactive scroll controls do not create extra focus stops. If it has focus when it goes inert, focus moves to the viewport.
 
 ## Unstyled
 
