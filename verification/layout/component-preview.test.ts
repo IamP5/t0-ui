@@ -7,6 +7,7 @@
 // code strip, where a click lands on the fade over the code. jsdom lays nothing out, so only a
 // browser sees it.
 // Set T0_DOCS_DIST to the `browser` folder of a docs build to check that build instead of a new one.
+// Set T0_PREVIEW_NAMES to a comma-separated list, such as gauge,timeline, to check only those pages.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -165,7 +166,9 @@ describe('the preview frames of /docs/components/<name> in Chromium', () => {
     // ExamplePage draws every name with a demo that has no page file yet, and DocsPage every name with one.
     const { componentNames } = await import('../../projects/docs/src/app/examples/index');
     const written = readdirSync(content).filter((file) => file.endsWith('.md')).map((file) => file.slice(0, -3));
-    names = [...new Set([...componentNames, ...written])].sort();
+    const only = process.env['T0_PREVIEW_NAMES']?.split(',');
+    names = [...new Set([...componentNames, ...written])].sort().filter((name) => !only || only.includes(name));
+    if (only && names.length !== only.length) throw new Error(`T0_PREVIEW_NAMES: no page for ${only.filter((name) => !names.includes(name)).join(', ')}`);
     served = await serve(resolve(dist));
     browser = await chromium.launch();
   }, 600_000);
@@ -213,7 +216,7 @@ describe('the preview frames of /docs/components/<name> in Chromium', () => {
     }
     await page.close();
     for (const key of Object.keys(KNOWN)) {
-      if (key.endsWith(` ${width}`) && !known.has(key)) failures.push(`${key}: shows whole now, so take it out of KNOWN`);
+      if (key.endsWith(` ${width}`) && names.includes(key.split(' ')[0]!) && !known.has(key)) failures.push(`${key}: shows whole now, so take it out of KNOWN`);
     }
     expect(failures, failures.join('\n')).toEqual([]);
   }, 600_000);
