@@ -45,6 +45,11 @@ const timeOf = (page: Page, id: string) =>
     return time;
   }, id);
 const between = (places: readonly number[]) => places.filter((at) => at !== places[0] && at !== places.at(-1));
+/**
+ * A jump is an animation of 1 ms, the shortest ui-sdk plays, and a frame can fall inside it. So one
+ * place in between is a jump too. A sheet that moves shows more than three.
+ */
+const jumps = (places: readonly number[], what = 'places') => expect(between(places).length, `${what}: ${places.join(', ')}`).toBeLessThanOrEqual(1);
 
 describeMotion('drawer', source, ({ open }) => {
   it.each(['pointer', 'scroll-snap'] as const)('passes through the places in between, and never over its place, at every level: %s', async (driver) => {
@@ -82,7 +87,7 @@ describeMotion('drawer', source, ({ open }) => {
     await page.evaluate(([driver, side]) => (app.driver.set(driver), app.side.set(side)), [driver, side] as const);
     // The sheet fills the height of a side, so it has one place there.
     for (const id of side === 'bottom' ? ['open', 'handle', 'close'] : ['open', 'close']) {
-      expect(between(await placesAfter(page, id)), id).toEqual([]);
+      jumps(await placesAfter(page, id), id);
     }
     expect(await page.evaluate(() => probe.at('sheet').checkVisibility())).toBe(false);
   });
@@ -90,7 +95,7 @@ describeMotion('drawer', source, ({ open }) => {
   it.each(STILL)('jumps whatever physics the user passes, and after a drag and a refused Escape: %s', async (_name, options) => {
     const page = await open(options);
     await page.evaluate(() => (app.physics.set({ response: 2, dampingRatio: 0.5 }), app.dismissible.set(false)));
-    expect(between(await placesAfter(page, 'open'))).toEqual([]);
+    jumps(await placesAfter(page, 'open'));
 
     const rests = (await page.evaluate(() => probe.box('sheet'))).y;
     expect(await watch(page, () => probe.box('sheet').y, () => page.keyboard.press('Escape'))).toEqual([rests]);
@@ -115,7 +120,7 @@ describeMotion('drawer', source, ({ open }) => {
         await probe.drawn();
       }, level);
     await setAround('none');
-    expect(between(await placesAfter(page, 'open'))).toEqual([]);
+    jumps(await placesAfter(page, 'open'));
     await setAround(null);
     expect(between(await placesAfter(page, 'close')).length).toBeGreaterThan(3);
   });
@@ -123,7 +128,7 @@ describeMotion('drawer', source, ({ open }) => {
   it("fades under the system's setting, as ui-sdk does", async () => {
     const page = await open({ system: 'reduce' });
     const opacities = await watch(page, () => Number(getComputedStyle(probe.at('sheet')).opacity), async () => {
-      expect(between(await placesAfter(page, 'open'))).toEqual([]);
+      jumps(await placesAfter(page, 'open'));
     });
     expect(opacities.filter((opacity) => opacity > 0 && opacity < 1).length).toBeGreaterThan(0);
   });
