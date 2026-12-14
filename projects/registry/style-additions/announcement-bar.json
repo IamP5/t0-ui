@@ -1,0 +1,111 @@
+{
+  "cn-announcement-bar": {
+    "why": "The bar has the border, the corners and the text of an alert, and less padding above and below, because it is one line with small buttons at its end. What lays out the icon, the title and the action of an alert is taken off.",
+    "like": "cn-alert",
+    "remove": [
+      "grid",
+      "gap-0.5",
+      "gap-1",
+      "text-start",
+      "has-data-[slot=alert-action]:relative",
+      "has-data-[slot=alert-action]:pe-18",
+      "has-[>svg]:grid-cols-[auto_1fr]",
+      "has-[>svg]:gap-x-2.5",
+      "has-[>svg]:gap-x-2",
+      "has-[>svg]:gap-x-1.5",
+      "*:[svg]:row-span-2",
+      "*:[svg]:translate-y-0.5",
+      "*:[svg]:translate-y-0",
+      "*:[svg]:text-current",
+      "*:[svg:not([class*='size-'])]:size-4",
+      "*:[svg:not([class*='size-'])]:size-3.5",
+      "bg-background",
+      "px-4",
+      "px-2.5",
+      "px-2",
+      "py-3",
+      "py-2",
+      "py-1.5"
+    ],
+    "styles": {
+      "vega": {
+        "add": [
+          "py-2",
+          "ps-4",
+          "pe-2",
+          "[&_[data-slot=announcement-bar-item]>svg:not([class*='size-'])]:size-4"
+        ]
+      },
+      "nova": {
+        "add": [
+          "py-1.5",
+          "ps-2.5",
+          "pe-1.5",
+          "[&_[data-slot=announcement-bar-item]>svg:not([class*='size-'])]:size-4"
+        ]
+      },
+      "maia": {
+        "add": [
+          "py-2",
+          "ps-4",
+          "pe-2",
+          "[&_[data-slot=announcement-bar-item]>svg:not([class*='size-'])]:size-4"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "py-1.5",
+          "ps-2.5",
+          "pe-1.5",
+          "[&_[data-slot=announcement-bar-item]>svg:not([class*='size-'])]:size-4"
+        ]
+      },
+      "mira": {
+        "add": [
+          "py-1",
+          "ps-2",
+          "pe-1",
+          "[&_[data-slot=announcement-bar-item]>svg:not([class*='size-'])]:size-3.5"
+        ]
+      },
+      "luma": {
+        "add": [
+          "py-2",
+          "ps-4",
+          "pe-2",
+          "[&_[data-slot=announcement-bar-item]>svg:not([class*='size-'])]:size-4"
+        ]
+      },
+      "sera": {
+        "add": [
+          "py-2",
+          "ps-4",
+          "pe-2",
+          "[&_[data-slot=announcement-bar-item]>svg:not([class*='size-'])]:size-4"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "py-2",
+          "ps-4",
+          "pe-2",
+          "[&_[data-slot=announcement-bar-item]>svg:not([class*='size-'])]:size-4"
+        ]
+      }
+    }
+  },
+  "cn-announcement-bar-variant-default": {
+    "why": "The surface and the text of an alert, with the line at the start that sera draws.",
+    "like": "cn-alert-variant-default"
+  },
+  "cn-announcement-bar-variant-primary": {
+    "why": "The colors of a primary button. The bar is not pressed, so it does not change under the pointer.",
+    "like": "cn-button-variant-default",
+    "remove": [
+      "hover:bg-primary/80"
+    ],
+    "add": [
+      "border-transparent"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "ui/announcement-bar/announcement-bar.ts": {
+    "LucidePause": {
+      "tabler": "IconPlayerPause",
+      "hugeicons": "PauseIcon",
+      "phosphor": "PauseIcon",
+      "remixicon": "RiPauseLine"
+    },
+    "LucidePlay": {
+      "tabler": "IconPlayerPlay",
+      "hugeicons": "PlayIcon",
+      "phosphor": "PlayIcon",
+      "remixicon": "RiPlayLine"
+    },
+    "LucideX": "same"
+  }
+}
