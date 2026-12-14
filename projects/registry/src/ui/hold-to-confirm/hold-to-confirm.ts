@@ -17,7 +17,7 @@ import type { ClassValue } from 'clsx';
 import { Button, buttonVariants } from '@/components/ui/button/button';
 import { AutoSize } from '@/lib/auto-size';
 import { Hold } from '@/lib/gesture';
-import { isSecondClick, pressOnce } from '@/lib/press';
+import { afterPress, isSecondClick, pressOnce } from '@/lib/press';
 import { cn, override } from '@/lib/utils';
 
 export type HoldToConfirmVariant = 'destructive' | 'secondary' | 'outline';
@@ -109,6 +109,8 @@ export class HoldToConfirm {
   private readonly choice = viewChild.required<ElementRef<HTMLElement>>('choice');
   private readonly safe = viewChild.required<string, ElementRef<HTMLElement>>('safe', { read: ElementRef });
   #askedAt = -Infinity;
+  /** A press elsewhere is not over yet. The question goes away after it. */
+  #leaving = false;
 
   protected readonly classes = computed(() => override('inline-grid max-w-full shrink-0 grid-cols-1', this.userClass()));
   protected readonly triggerClasses = computed(() =>
@@ -127,7 +129,7 @@ export class HoldToConfirm {
     this.#host.addEventListener('keydown', pressOnce);
     afterRenderEffect((onCleanup) => {
       // As a layer, the question takes Escape before a dialog around the button does.
-      if (this.armed()) onCleanup(bindLayer(this.choice().nativeElement, { onDismiss: () => this.back() }));
+      if (this.armed()) onCleanup(bindLayer(this.choice().nativeElement, { onDismiss: (_, event) => this.#backAfter(event) }));
       untracked(() => this.#keepFocus());
     });
   }
@@ -143,6 +145,7 @@ export class HoldToConfirm {
     // Safari gives a button no focus when it is clicked, and the focus here goes on to the new buttons.
     this.trigger().nativeElement.focus({ preventScroll: true });
     this.#askedAt = performance.now();
+    this.#leaving = false;
     this.#armed.set(true);
   }
 
@@ -162,7 +165,17 @@ export class HoldToConfirm {
 
   /** Safari names no element when a press on a button takes focus away, so only a known one counts. */
   protected leave({ relatedTarget }: FocusEvent): void {
-    if (this.armed() && relatedTarget instanceof Node && !this.#host.contains(relatedTarget)) this.back();
+    if (this.armed() && !this.#leaving && relatedTarget instanceof Node && !this.#host.contains(relatedTarget)) this.back();
+  }
+
+  #backAfter(event: Event): void {
+    if (event.type !== 'pointerdown') return this.back();
+    if (this.#leaving) return;
+    this.#leaving = true;
+    afterPress(this.#host.ownerDocument, () => {
+      if (this.#leaving && this.armed() && this.#host.isConnected) this.back();
+      this.#leaving = false;
+    });
   }
 
   #hasFocus(element: HTMLElement): boolean {

@@ -39,3 +39,19 @@ export function pressOnce(event: KeyboardEvent): void {
   doc.addEventListener('keyup', (event) => event.key === key && down.abort(), options);
   doc.defaultView?.addEventListener('blur', (event) => event.target === event.currentTarget && down.abort(), options);
 }
+
+/**
+ * Runs `then` once the press that is down now is over, and its click too.
+ *
+ * A part that closes on a press elsewhere moves what is beside it. Closed at once, the button under the
+ * mouse would be gone before the click, and the press would do nothing.
+ */
+export function afterPress(doc: Document, then: () => void): void {
+  const press = new AbortController();
+  const over = (): void => {
+    press.abort();
+    // The click comes after `pointerup`.
+    setTimeout(then);
+  };
+  for (const type of ['pointerup', 'pointercancel']) doc.addEventListener(type, over, { capture: true, signal: press.signal });
+}

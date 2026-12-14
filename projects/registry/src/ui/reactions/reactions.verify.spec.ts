@@ -35,7 +35,7 @@ const GROUP =
   'flex flex-wrap items-center gap-1.5 data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-start';
 const REACTION =
   'rounded-4xl border text-xs font-medium gap-1.5 border-border text-foreground hover:bg-muted/50 data-pressed:border-foreground/30 data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:hover:bg-secondary/80 h-7 px-2 ' +
-  'inline-flex w-fit shrink-0 items-center justify-center whitespace-nowrap outline-none motion-press select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0';
+  'inline-flex w-fit shrink-0 items-center justify-center whitespace-nowrap outline-none motion-press select-none focus-visible:border-ring data-pressed:focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0';
 const EMOJI = "text-sm [&_svg:not([class*='size-'])]:size-3.5 inline-flex shrink-0 items-center leading-none text-inherit";
 
 const groupAxes = {

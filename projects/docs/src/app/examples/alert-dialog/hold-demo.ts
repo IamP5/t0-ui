@@ -13,8 +13,8 @@ import {
 import { HoldToConfirm, HoldToConfirmProgress } from '@/components/ui/hold-to-confirm/hold-to-confirm';
 import { PopupLazy } from '@/lib/popup';
 
-// The button that is held does not close the dialog, so `(confirm)` does. `cancelLabel` is not "Cancel",
-// which is the name of the answer beside it.
+// The button that is held does not close the dialog, so `(confirm)` does. `cancelLabel` goes back
+// to the hold and leaves the dialog open, so its name says so.
 @Component({
   selector: 'docs-alert-dialog-hold-demo',
   imports: [
@@ -45,10 +45,10 @@ import { PopupLazy } from '@/lib/popup';
               </p>
             </div>
             <div t0AlertDialogFooter>
-              <button t0AlertDialogClose>Cancel</button>
+              <button t0AlertDialogClose>Keep it</button>
               <div
                 t0HoldToConfirm
-                cancelLabel="Back"
+                cancelLabel="Hold"
                 confirmLabel="Delete now"
                 question="Delete the workspace for good?"
                 data-agent-confirm="Deletes the workspace and its 14 projects for everyone"

@@ -30,7 +30,7 @@ npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 clsx tailwi
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/auto-size @t0/button @t0/button-group @t0/press
+npx shadcn@4.24.1 add @t0/auto-size @t0/button @t0/button-group @t0/motion-policy @t0/press
 ```
 
 ::step Copy and paste the following code into your project.
@@ -71,6 +71,8 @@ import {
 
 A press of the trigger shows the question in its place. Only a press of the confirm button emits `confirm`.
 
+Rest it at the end of its row, as the demo does with `justify-between`. The question then grows toward the start, and the cancel button takes the place of the trigger, so a second press in the same place cancels. In the middle of a page, the confirm button would be there. Keep the text of the trigger as short as that of the cancel button.
+
 Use [Hold to Confirm](/docs/components/hold-to-confirm) for one large action that must not happen by accident, and [Alert Dialog](/docs/components/alert-dialog) when a person has to read what will happen.
 
 ## Composition
@@ -90,7 +92,7 @@ The three buttons take the `variant` and the `size` of a [Button](/docs/componen
 
 ## In a List
 
-The trigger can be an icon. Give it an `aria-label` that names the row. When the row goes away with the action, move focus to something that stays.
+The trigger can be an icon. Give it an `aria-label` that names the row. When the row goes away with the action, move focus to something that stays. Here it is the list, which has `tabindex="-1"`.
 
 ::preview name="confirm-morph-icon"
 
@@ -114,7 +116,7 @@ Set `timeout` in milliseconds to go back when nobody answers. The time stands st
 
 ## Full Width
 
-The width moves with the two states. With `class="w-full"` it keeps the width of the element around it, and nothing beside it moves. A question that does not fit ends with an ellipsis, and the buttons stay whole.
+The width moves with the two states. With `class="w-full"` it keeps the width of the element around it, and nothing beside it moves. A question that does not fit ends with an ellipsis, and the buttons stay whole. Nobody should confirm a question they cannot read, so in a narrow place keep it to one or two words.
 
 ::preview name="confirm-morph-full-width"
 
@@ -122,7 +124,8 @@ The width moves with the two states. With `class="w-full"` it keeps the width of
 
 - Focus goes to the cancel button when the question appears, and back to the trigger after an answer. The question is the name of the group, so a screen reader reads it with the button.
 - Escape, a press outside and the Tab key out of the buttons cancel. In a dialog, Escape cancels first and leaves the dialog open.
-- The second click of a double click answers nothing. Neither does a key that is still down.
+- The second click of a double click answers nothing. Neither does a key that is still down. A double click on the confirm button confirms once.
+- A press on something beside the question reaches it. The question goes away when the press is over.
 - Where the action cannot be undone, add `data-agent-confirm="Deletes the project"` to the confirm button. An agent then asks the person before it presses it.
 
 ## API Reference

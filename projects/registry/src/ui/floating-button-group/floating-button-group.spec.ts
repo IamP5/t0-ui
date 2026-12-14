@@ -43,12 +43,14 @@ describe('FloatingButtonGroup', () => {
     const { fixture } = await render(Host);
     const host = fixture.componentInstance;
     expect(bar().hidden).toBe(true);
+    expect(host.exits).toBe(0);
     expect(screen.queryByRole('toolbar')).toBeNull();
     host.open.set(true);
     await fixture.whenStable();
     expect(screen.getByRole('toolbar', { name: 'Selection' }).hidden).toBe(false);
     host.open.set(false);
     await vi.waitFor(() => expect(bar().hidden).toBe(true));
+    expect(host.exits).toBe(1);
     expect(bar()).not.toHaveAttribute('inert');
   });
 

@@ -84,7 +84,7 @@ The count must be a direct child of the reaction. Leave it out for a reaction wi
 
 ## Motion
 
-The emoji pops when its reaction is given, also when your code gives it. It does not pop when the reaction is taken back or when the page opens with it. The digits of the count roll, and the reaction makes room for a new digit.
+The emoji pops when its reaction is given, also when your code gives it. It does not pop when the reaction is taken back, when the page opens with it, or when a hidden reaction is shown again. The digits of the count roll, and the reaction makes room for a new digit.
 
 With reduced motion, or with the motion level at `none`, nothing pops or rolls.
 

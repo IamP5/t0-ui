@@ -62,6 +62,23 @@ describeMotion('reactions', source, ({ open }) => {
     expect(seen).toBe(0);
   });
 
+  it('does not pop again when a reaction that was given is hidden and shown', async () => {
+    const page = await open();
+    await page.focus('#nine');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => probe.at('nine').getAttribute('aria-pressed') === 'true' && !document.querySelector('.motion-pop'));
+    const again = await page.evaluate(async () => {
+      const group = document.querySelector<HTMLElement>('[t0Reactions]')!;
+      group.hidden = true;
+      await probe.drawn();
+      const width = probe.rest(() => probe.box('emoji').width);
+      group.hidden = false;
+      await width;
+      return probe.at('emoji').parentElement!.getAnimations().length;
+    });
+    expect(again).toBe(0);
+  });
+
   it('changes at once at level none', async () => {
     const page = await open({ motion: 'none' });
     const seen = await page.evaluate(async () => {

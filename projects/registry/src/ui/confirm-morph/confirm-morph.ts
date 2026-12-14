@@ -23,7 +23,8 @@ import type { ClassValue } from 'clsx';
 import { BUTTON_DEFAULT_VARIANT, ButtonStyle } from '@/components/ui/button/button';
 import { buttonGroupVariants } from '@/components/ui/button-group/button-group';
 import { AutoSize } from '@/lib/auto-size';
-import { isSecondClick, pressOnce } from '@/lib/press';
+import { motionOf } from '@/lib/motion-policy';
+import { afterPress, isSecondClick, pressOnce } from '@/lib/press';
 import { cn, override } from '@/lib/utils';
 
 export type ConfirmMorphChangeReason =
@@ -66,24 +67,44 @@ export const confirmMorph = definePrimitive({
   api: (context) => {
     const change = createChange(context);
     let changedAt = -Infinity;
+    /** A press elsewhere is not over yet. The question goes away after it. */
+    let leaving = false;
 
     const set = (confirming: boolean, reason: ConfirmMorphChangeReason, event?: Event) => {
       if (context.store.get().confirming === confirming || !change('confirming', confirming, { reason, event })) return;
       changedAt = performance.now();
     };
 
+    const leave = (reason: 'outside-press' | 'focus-out', event: Event) => {
+      if (leaving) return;
+      if (event.type !== 'pointerdown') return set(false, reason, event);
+      leaving = true;
+      const root = context.element('root')!;
+      afterPress(root.ownerDocument, () => {
+        if (leaving && root.isConnected) set(false, reason, event);
+        leaving = false;
+      });
+    };
+
     return {
-      ask: (event?: Event) => isSecondClick(event, changedAt) || set(true, event ? 'trigger-press' : 'imperative', event),
+      leave,
+      ask(event?: Event) {
+        leaving = false;
+        if (!isSecondClick(event, changedAt)) set(true, event ? 'trigger-press' : 'imperative', event);
+      },
       cancel: (reason: ConfirmMorphChangeReason = 'imperative', event?: Event) =>
         (reason === 'cancel-press' && isSecondClick(event, changedAt)) || set(false, reason, event),
       confirm(event?: Event) {
         if (!context.store.get().confirming || isSecondClick(event, changedAt)) return;
+        // Also where the app keeps the question, so a double click confirms once.
+        changedAt = performance.now();
         set(false, 'confirm-press', event);
         context.options().onConfirm?.();
       },
-      focusout({ relatedTarget, currentTarget }: FocusEvent) {
+      focusout(event: FocusEvent) {
+        const { relatedTarget, currentTarget } = event;
         // Safari names no element when a press on a button takes focus away, so only a known one counts.
-        if (relatedTarget instanceof Node && !(currentTarget as Element).contains(relatedTarget)) set(false, 'focus-out');
+        if (relatedTarget instanceof Node && !(currentTarget as Element).contains(relatedTarget)) leave('focus-out', event);
       },
     };
   },
@@ -189,11 +210,16 @@ export class ConfirmMorph {
       if (this.#confirming()) {
         onCleanup(
           bindLayer(this.choice().nativeElement, {
-            onDismiss: (reason, event) => this.handle.api.cancel(reason === 'escape-key' ? 'escape-key' : 'outside-press', event),
+            onDismiss: (reason, event) =>
+              reason === 'escape-key' ? this.handle.api.cancel('escape-key', event) : this.handle.api.leave('outside-press', event),
           }),
         );
       }
-      untracked(() => this.#keepFocus());
+      untracked(() => {
+        this.#keepFocus();
+        // Nothing fades at level none, so no transition ends either.
+        if (this.swapping() && motionOf(this.#host).mode === 'instant') this.swapping.set(false);
+      });
     });
     afterRenderEffect((onCleanup) => {
       const timeout = this.timeout();
@@ -273,6 +299,8 @@ export class ConfirmMorphActions {
 
 let questions = 0;
 
+// A text that does not fit ends with an ellipsis. While the box still grows there is none, or it would
+// run through the text. `data-instant` is on the box once the two states have changed places.
 @Component({
   selector: '[t0ConfirmMorphQuestion]',
   host: {
@@ -282,7 +310,7 @@ let questions = 0;
     '(mousedown)': '$event.preventDefault()',
     '[class]': 'classes()',
   },
-  template: `<span class="truncate"><ng-content /></span>`,
+  template: `<span class="overflow-hidden whitespace-nowrap in-data-instant:text-ellipsis"><ng-content /></span>`,
 })
 export class ConfirmMorphQuestion {
   readonly id = input(`confirm-morph-question-${++questions}`);
@@ -290,7 +318,7 @@ export class ConfirmMorphQuestion {
 
   protected readonly classes = computed(() =>
     override(
-      cn('cn-button-group-text flex min-w-0 grow items-center [&_svg]:pointer-events-none', 'group-has-[>[data-size=xs]]/button-group:text-xs'),
+      'cn-button-group-text cn-confirm-morph-question flex min-w-0 grow items-center [&_svg]:pointer-events-none',
       this.userClass(),
     ),
   );

@@ -9,6 +9,7 @@ import {
   inject,
   input,
   output,
+  signal,
   untracked,
 } from '@angular/core';
 import { useFieldControl } from '@ui-sdk/angular/field';
@@ -334,6 +335,8 @@ export class ShortcutRecorder {
 
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   readonly #field = useFieldControl();
+  /** What a new value will be announced as. An app that holds the value may not take it, or take it later. */
+  readonly #news = signal<{ readonly value: string; readonly text: string } | undefined>(undefined);
   readonly handle = usePrimitive(shortcutRecorder, () => ({
     value: this.value(),
     defaultValue: this.defaultValue(),
@@ -346,8 +349,11 @@ export class ShortcutRecorder {
     onRecordingChange: (recording) => this.recordingChange.emit(recording),
     onNotice: (notice) => {
       const message = this.texts()[notice];
-      const keys = () => spoken(keysOf(this.handle.instance.get().held.join('+'), apple()), apple());
-      announce(typeof message === 'string' ? message : message(keys()), { doc: this.#host.ownerDocument });
+      const value = notice === 'recorded' ? this.handle.instance.get().held.join('+') : '';
+      const text = typeof message === 'string' ? message : message(spoken(keysOf(value, apple()), apple()));
+      const sets = notice === 'recorded' || notice === 'cleared';
+      this.#news.set(sets ? { value, text } : undefined);
+      if (!sets) this.#say(text);
     },
   }));
   /** `value`, `recording`, `held`, `refused` and `disabled`. */
@@ -377,6 +383,12 @@ export class ShortcutRecorder {
       const { disabled, recording } = this.state();
       if (disabled && recording) untracked(() => this.stop());
     });
+    effect(() => {
+      const news = this.#news();
+      if (!news || this.state().value !== news.value) return;
+      this.#news.set(undefined);
+      untracked(() => this.#say(news.text));
+    });
     // The name is the `aria-label` or the `aria-labelledby`, and then the keys.
     afterNextRender(() => {
       const name = this.#host.getAttribute('aria-labelledby') ?? (this.#host.hasAttribute('aria-label') ? this.#host.id : null);
@@ -398,6 +410,10 @@ export class ShortcutRecorder {
 
   clear(): void {
     this.handle.api.clear();
+  }
+
+  #say(text: string): void {
+    announce(text, { doc: this.#host.ownerDocument });
   }
 }
 

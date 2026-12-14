@@ -191,6 +191,33 @@ describe('ConfirmMorph', () => {
     expect(asks()).toBe(true);
   });
 
+  it('confirms once for a double click when the app keeps the question', async () => {
+    const { user, page, wait } = await open();
+    await user.click(button('Delete'));
+    await wait(500);
+    page.refuses = true;
+    await user.click(button('Yes'));
+    await wait(120);
+    await user.click(button('Yes'));
+    expect(page.log).toEqual(['asks', 'confirm']);
+    await wait(500);
+    await user.click(button('Yes'));
+    expect(page.log).toEqual(['asks', 'confirm', 'confirm']);
+  });
+
+  it('keeps the question while a press elsewhere is down, and says nothing once it is off the page', async () => {
+    const { user, page, wait } = await open();
+    await user.click(button('Delete'));
+    await wait(0);
+    await user.pointer({ keys: '[MouseLeft>]', target: button('Elsewhere') });
+    await wait(1000);
+    expect(asks()).toBe(true);
+    await user.pointer('[/MouseLeft]');
+    await wait(0);
+    expect(asks()).toBe(false);
+    expect(page.reasons).toEqual(['trigger-press', 'outside-press']);
+  });
+
   it('takes no focus when the app asks, and nothing while the trigger is disabled', async () => {
     const { user, page, wait } = await open();
     await user.click(button('Ask from here'));

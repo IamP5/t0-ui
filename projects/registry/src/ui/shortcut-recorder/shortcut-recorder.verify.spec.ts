@@ -27,7 +27,7 @@ afterEach(() => removeAnnouncers());
 // ---- K3 ----------------------------------------------------------------------------------
 
 const ROOT =
-  'dark:bg-input/30 border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 h-8 rounded-lg border bg-transparent px-2.5 py-1 text-base transition-colors focus-visible:ring-3 aria-invalid:ring-3 md:text-sm data-recording:border-ring data-recording:ring-3 data-recording:ring-ring/50 flex w-full min-w-0 items-center gap-2 text-start duration-motion-effects ease-motion-effects outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50';
+  'dark:bg-input/30 border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 h-8 rounded-lg border bg-transparent px-2.5 py-1 text-base transition-colors focus-visible:ring-3 aria-invalid:ring-3 md:text-sm not-aria-invalid:data-recording:border-ring not-aria-invalid:data-recording:ring-3 not-aria-invalid:data-recording:ring-ring/50 flex w-full min-w-0 items-center gap-2 text-start duration-motion-effects ease-motion-effects outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50';
 const KEYS = 'text-muted-foreground flex min-w-0 flex-1 items-center';
 const flag = (on: boolean) => (on ? '' : null);
 

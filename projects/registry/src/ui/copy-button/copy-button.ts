@@ -56,9 +56,10 @@ export class CopyButton {
   /** The browser refused the text. It emits the error, and the button stays as it was. */
   readonly copyError = output<unknown>();
 
-  readonly #copied = signal(false);
-  /** Whether it shows the check. */
-  readonly copied = this.#copied.asReadonly();
+  /** The text that it copied in the last two seconds. */
+  readonly #copied = signal<string | undefined>(undefined);
+  /** Whether it shows the check. A new `value` is not on the clipboard, so the check goes with the old one. */
+  readonly copied = computed(() => this.#copied() === this.value());
   readonly state = inject(ButtonPrimitive).state;
 
   readonly #style = inject(ButtonStyle);
@@ -87,20 +88,20 @@ export class CopyButton {
       await navigator.clipboard.writeText(value);
     } catch (error) {
       if (this.#destroyed) return;
-      this.#show(false);
+      this.#show(undefined);
       this.copyError.emit(error);
       return;
     }
     announce(this.copiedLabel());
     // The press may have closed the menu or the dialog that holds the button.
     if (this.#destroyed) return;
-    this.#show(true);
+    this.#show(value);
     this.copySuccess.emit(value);
   }
 
-  #show(copied: boolean): void {
+  #show(copied: string | undefined): void {
     clearTimeout(this.#timer);
     this.#copied.set(copied);
-    if (copied) this.#timer = setTimeout(() => this.#copied.set(false), COPIED_MS);
+    if (copied !== undefined) this.#timer = setTimeout(() => this.#copied.set(undefined), COPIED_MS);
   }
 }

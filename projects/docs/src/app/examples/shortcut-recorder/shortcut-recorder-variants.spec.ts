@@ -57,8 +57,13 @@ describe('shortcut recorder demos', () => {
   it('clears one shortcut of a list', async () => {
     const user = userEvent.setup();
     await render(ShortcutRecorderClearDemo);
-    await user.click(screen.getByRole('button', { name: 'Clear Duplicate' }));
+    const clear = screen.getByRole('button', { name: 'Clear Duplicate' });
+    clear.focus();
+    await user.keyboard('{Enter}');
     expect(screen.getByRole('button', { name: 'Duplicate None' })).toBeTruthy();
+    // It is disabled now, and its press loses no focus.
+    expect(clear.getAttribute('aria-disabled')).toBe('true');
+    expect(document.activeElement).toBe(clear);
     expect(screen.getByRole('button', { name: 'New file Control Alt N' })).toBeTruthy();
   });
 

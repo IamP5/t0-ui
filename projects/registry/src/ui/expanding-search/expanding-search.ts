@@ -91,7 +91,8 @@ export const expandingSearch = definePrimitive({
 });
 
 // The frame is that of an input group, and has transitions of its own. So the grid that widens is an
-// element inside it. The frame follows its width.
+// element inside it. The frame follows its width. A column of `auto` takes the room that the other one
+// leaves while it grows, and would push the text away from the icon, so both start at the edge.
 @Component({
   selector: '[t0ExpandingSearch]',
   exportAs: 't0ExpandingSearch',
@@ -102,7 +103,7 @@ export const expandingSearch = definePrimitive({
   },
   template: `
     <span
-      class="motion-morph grid min-w-0 items-center"
+      class="motion-morph grid min-w-0 items-center justify-start"
       [class.grid-cols-[auto_0fr]]="!state().open"
       [class.grid-cols-[auto_1fr]]="state().open"
     >
@@ -141,7 +142,7 @@ export class ExpandingSearch {
   private readonly inputPart = contentChild(forwardRef(() => ExpandingSearchInput), { descendants: true });
 
   protected readonly classes = computed(() =>
-    override('cn-input-group flex w-fit max-w-full min-w-0 items-center duration-motion-effects ease-motion-effects outline-none has-[[aria-expanded=false][data-disabled]]:opacity-50', this.userClass()),
+    override('cn-input-group cn-expanding-search flex w-fit max-w-full min-w-0 items-center duration-motion-effects ease-motion-effects outline-none has-[[aria-expanded=false][data-disabled]]:opacity-50', this.userClass()),
   );
 
   constructor() {
@@ -184,7 +185,7 @@ export class ExpandingSearch {
   protected leave(event: FocusEvent): void {
     if (this.#stays(event.relatedTarget)) return;
     const close = () => {
-      if (!this.#stays(this.#root.activeElement) && !this.inputPart()?.element.value.trim()) this.handle.api.close(event, 'focus-out');
+      if (this.#host.isConnected && !this.#stays(this.#root.activeElement) && !this.inputPart()?.element.value.trim()) this.handle.api.close(event, 'focus-out');
     };
     if (!this.#pressed) return close();
     // What is next to the search moves when it closes, so it waits until the press that took the
@@ -243,6 +244,7 @@ export class ExpandingSearch {
 }
 
 // It covers the frame while the search is closed. While it is open, its icon stands before the text.
+// The frame draws the focus of both, or a ring around the icon would stand in a field that still closes.
 @Directive({
   selector: 'button[t0ExpandingSearchTrigger]',
   exportAs: 't0ExpandingSearchTrigger',
@@ -267,7 +269,7 @@ export class ExpandingSearchTrigger {
   readonly state = inject(ButtonPrimitive).state;
 
   protected readonly classes = computed(() =>
-    override(cn(buttonVariants({ variant: 'ghost', size: 'icon' }), '-m-px inert:text-muted-foreground data-disabled:opacity-100'), this.userClass()),
+    override(cn(buttonVariants({ variant: 'ghost', size: 'icon' }), '-m-px inert:text-muted-foreground focus-visible:border-transparent focus-visible:ring-0 data-disabled:opacity-100'), this.userClass()),
   );
 
   constructor() {

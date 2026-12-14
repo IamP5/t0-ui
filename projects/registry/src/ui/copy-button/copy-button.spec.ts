@@ -76,13 +76,26 @@ describe('CopyButton', () => {
     await wait(1500);
     page.value.set('two');
     await wait(0);
-    await user.click(button('Copied'));
+    await user.click(button('Copy link'));
     await wait(1500);
     expect(await navigator.clipboard.readText()).toBe('two');
     expect(page.log).toEqual(['copied one', 'copied two']);
     expect(button('Copied')).toBeVisible();
     await wait(600);
     expect(button('Copy link')).toBeVisible();
+  });
+
+  it('drops the check when it gets a new value, which is not on the clipboard', async () => {
+    const { user, page, wait } = await open();
+    await user.click(button('Copy link'));
+    await wait(200);
+    page.value.set('two');
+    await wait(0);
+    expect(button('Copy link')).not.toHaveAttribute('data-copied');
+    expect(screen.getByText('idle')).toBeVisible();
+    page.value.set('one');
+    await wait(0);
+    expect(button('Copied')).toBeVisible();
   });
 
   it('stays as it is when the browser refuses the clipboard, says nothing, and emits the error', async () => {

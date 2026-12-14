@@ -14,10 +14,10 @@ import { ConfirmMorphTimeoutDemo } from './timeout-demo';
 
 // Every demo with the name of each of its buttons at rest.
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, names: readonly string[]])[] = [
-  ['confirm-morph', ConfirmMorphDemo, ['Delete drafts']],
+  ['confirm-morph', ConfirmMorphDemo, ['Delete']],
   ['confirm-morph-icon', ConfirmMorphIconDemo, ['Revoke Laptop', 'Revoke Build server', 'Revoke Old phone']],
-  ['confirm-morph-sizes', ConfirmMorphSizesDemo, ['Clear filter', 'Leave channel', 'End trial', 'Reset account']],
-  ['confirm-morph-timeout', ConfirmMorphTimeoutDemo, ['Stop the timer']],
+  ['confirm-morph-sizes', ConfirmMorphSizesDemo, ['Clear', 'Leave', 'End', 'Reset']],
+  ['confirm-morph-timeout', ConfirmMorphTimeoutDemo, ['Stop']],
   ['confirm-morph-full-width', ConfirmMorphFullWidthDemo, ['Sign out of this workspace']],
   ['confirm-morph-pending', ConfirmMorphPendingDemo, ['Publish']],
 ];
@@ -50,14 +50,14 @@ describe('confirm-morph demos', () => {
 
   it('deletes the drafts after Yes, and then has nothing more to delete', async () => {
     const { fixture } = await render(ConfirmMorphDemo);
-    press('Delete drafts');
+    press('Delete');
     await fixture.whenStable();
     expect(screen.getByRole('group', { name: 'Sure?' })).toBeTruthy();
     expect(screen.getByText('4 drafts')).toBeTruthy();
     press('Yes');
     await fixture.whenStable();
     expect(screen.getByText('No drafts')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Delete drafts' }).getAttribute('aria-disabled')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Delete' }).getAttribute('aria-disabled')).toBe('true');
   });
 
   it('takes one key off the list, and leaves the others after No', async () => {
@@ -73,5 +73,7 @@ describe('confirm-morph demos', () => {
     await fixture.whenStable();
     expect(screen.queryByText('Build server')).toBeNull();
     expect(screen.getByText('Old phone')).toBeTruthy();
+    // The button that had focus is gone with its row.
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Access keys');
   });
 });

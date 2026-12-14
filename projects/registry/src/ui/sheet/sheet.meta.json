@@ -46,6 +46,12 @@
       "reason": "The motion foundation draws the fade and the slide from the sheet's edge, with shadcn's distance. A component writes no duration or easing of its own."
     },
     {
+      "part": "SheetContent",
+      "shadcn": [],
+      "t0": ["cn-sheet-content-behind"],
+      "reason": "A sheet that opened a dialog or another sheet is as dark as the page behind it. The backdrop of the inner one draws nothing, so without this a white dialog lies on a white sheet with no edge between them."
+    },
+    {
       "part": "SheetOverlay",
       "shadcn": [
         "transition-opacity",

@@ -14,7 +14,7 @@ import { ShortcutRecorder, ShortcutRecorderKeys } from '@/components/ui/shortcut
           <button t0ShortcutRecorder #recorder="t0ShortcutRecorder" [(value)]="action.keys" placeholder="None" [attr.aria-label]="action.name" class="w-40">
             <span t0ShortcutRecorderKeys></span>
           </button>
-          <button t0Button variant="ghost" size="icon" [attr.aria-label]="'Clear ' + action.name" [disabled]="!action.keys()" (action)="recorder.clear()">
+          <button t0Button variant="ghost" size="icon" [attr.aria-label]="'Clear ' + action.name" [disabled]="!action.keys()" focusableWhenDisabled (action)="recorder.clear()">
             <svg lucideX />
           </button>
         </li>

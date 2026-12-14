@@ -42,7 +42,7 @@ const aria = (on: boolean | undefined) => (on ? 'true' : null);
 // ---- K3 ----------------------------------------------------------------------------------
 
 const BAR =
-  'bg-popover text-popover-foreground ring-foreground/10 text-sm shadow-md ring-1 p-1 rounded-xl flex w-fit items-center gap-1 motion-presence motion-fade motion-slide data-[orientation=vertical]:flex-col data-[side=bottom]:motion-slide-from-bottom data-[side=end]:motion-slide-from-end data-[side=start]:motion-slide-from-start data-[side=top]:motion-slide-from-top';
+  'bg-popover text-popover-foreground ring-foreground/10 text-sm shadow-md ring-1 p-1 rounded-xl flex w-fit max-w-full items-center gap-1 overflow-x-auto scrollbar-none whitespace-nowrap motion-presence motion-fade motion-slide data-[orientation=vertical]:flex-col data-[side=bottom]:motion-slide-from-bottom data-[side=end]:motion-slide-from-end data-[side=start]:motion-slide-from-start data-[side=top]:motion-slide-from-top';
 const SEPARATOR =
   'shrink-0 self-stretch bg-border data-[orientation=horizontal]:mx-1 data-[orientation=horizontal]:h-px data-[orientation=vertical]:my-1 data-[orientation=vertical]:w-px';
 const HOVER = 'data-[variant=default]:hover:bg-primary';

@@ -113,7 +113,7 @@ describe('alert dialog variant demos', () => {
     const { container } = await render(AlertDialogHoldDemo);
     const trigger = await open(user, 'Delete Workspace');
     const dialog = screen.getByRole('alertdialog', { name: 'Delete this workspace?' });
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cancel' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep it' }));
     await user.click(screen.getByRole('button', { name: 'Hold to delete' }));
     await settle();
     expect(screen.queryByRole('alertdialog')).toBe(dialog);

@@ -1,0 +1,54 @@
+{
+  "cn-sheet-content-behind": {
+    "why": "While a dialog or another sheet is open from inside a sheet, the sheet has the shade that the overlay of the style gives the page: `brightness-90` draws what `bg-black/10` does. A filter covers the whole sheet, also one that scrolls. In a dark theme a light shade of black on black is hardly seen, so it is half there.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "data-nested-open:brightness-90",
+          "dark:data-nested-open:brightness-50"
+        ]
+      },
+      "nova": {
+        "add": [
+          "data-nested-open:brightness-90",
+          "dark:data-nested-open:brightness-50"
+        ]
+      },
+      "maia": {
+        "add": [
+          "data-nested-open:brightness-20"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "data-nested-open:brightness-90",
+          "dark:data-nested-open:brightness-50"
+        ]
+      },
+      "mira": {
+        "add": [
+          "data-nested-open:brightness-20"
+        ]
+      },
+      "luma": {
+        "add": [
+          "data-nested-open:brightness-70",
+          "dark:data-nested-open:brightness-50"
+        ]
+      },
+      "sera": {
+        "add": [
+          "data-nested-open:brightness-80",
+          "dark:data-nested-open:brightness-50"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "data-nested-open:brightness-70",
+          "dark:data-nested-open:brightness-50"
+        ]
+      }
+    }
+  }
+}

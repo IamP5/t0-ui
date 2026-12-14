@@ -186,6 +186,20 @@ describe('ShortcutRecorder', () => {
     await user.click(root());
     await user.keyboard('{Meta>}j{/Meta}');
     expect([recording(), keys()]).toEqual([false, ['⌘', 'K']]);
+    await new Promise((done) => setTimeout(done, 300));
+    expect(said()).not.toContain('Shortcut set');
+  });
+
+  it('reads a new value aloud once an app that saves it first has set it', async () => {
+    const user = userEvent.setup();
+    const value = signal('mod+k');
+    const { fixture } = await render(recorder('[value]="value()"'), { imports, componentProperties: { value } });
+    await user.click(root());
+    await user.keyboard('{Meta>}j{/Meta}');
+    await fixture.whenStable();
+    expect(said()).not.toContain('Shortcut set');
+    value.set('mod+j');
+    await vi.waitFor(() => expect(said()).toBe('Shortcut set to Command J.'));
   });
 
   it('reads aloud what happens', async () => {

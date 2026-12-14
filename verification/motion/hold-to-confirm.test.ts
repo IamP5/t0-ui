@@ -57,6 +57,21 @@ describeMotion('hold to confirm', source, ({ open }) => {
     expect(seen.at(-1)!.color).not.toMatch(/^rgba\(0, 0, 0, 0\)$|\/ 0\)$/);
   });
 
+  it('a press on a button beside the question reaches the button, and then the question goes away', async () => {
+    const page = await open();
+    await page.click(held('row'));
+    await focuses(page, choice('row', 1));
+    await rests(page, 'row');
+    const { x, y } = await page.evaluate(() => probe.box('beside'));
+    await page.mouse.move(x + 10, y + 10);
+    await page.mouse.down();
+    await page.evaluate(() => probe.wait(400));
+    expect(Math.abs((await page.evaluate(() => probe.box('beside').x)) - x)).toBeLessThan(2);
+    await page.mouse.up();
+    await page.waitForFunction(() => document.querySelector('#row fieldset')!.hasAttribute('inert'));
+    expect(await log(page)).toEqual(['beside', 'cancel']);
+  });
+
   it('draws the ring as far as the hold is', async () => {
     const page = await open({ speed: 4 });
     await pressDown(page, 'sign-out');

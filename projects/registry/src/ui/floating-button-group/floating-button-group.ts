@@ -1,5 +1,5 @@
 import { isPlatformServer } from '@angular/common';
-import { Directive, ElementRef, PLATFORM_ID, afterRenderEffect, computed, inject, input, linkedSignal } from '@angular/core';
+import { Directive, ElementRef, PLATFORM_ID, afterRenderEffect, computed, inject, input, linkedSignal, output } from '@angular/core';
 import {
   Toolbar as ToolbarPrimitive,
   ToolbarButton as ToolbarButtonPrimitive,
@@ -17,13 +17,14 @@ export type FloatingButtonGroupSide = 'top' | 'bottom' | 'start' | 'end';
 // palettes. Here the fill stays.
 const HOVER = 'data-[variant=default]:hover:bg-primary';
 
-// The bar sets no position. Where it floats, and over what, is up to the page.
+// The bar sets no position. Where it floats, and over what, is up to the page. It is never wider than
+// its place: the buttons keep their size and their text in one line, and the bar scrolls.
 @Directive({
   selector: '[t0FloatingButtonGroup]',
   exportAs: 't0FloatingButtonGroup',
   hostDirectives: [
     { directive: ToolbarPrimitive, inputs: ['orientation', 'loop', 'disabled', 'controller', 'debug'] },
-    { directive: Presence, inputs: ['t0Presence: open', 'presenceEnter'], outputs: ['exited'] },
+    { directive: Presence, inputs: ['t0Presence: open', 'presenceEnter'] },
   ],
   host: {
     '[class]': 'classes()',
@@ -36,6 +37,9 @@ export class FloatingButtonGroup {
   /** The side the bar comes in from and leaves to. */
   readonly side = input<FloatingButtonGroupSide>('bottom');
   readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  /** The exit is over and the bar is hidden. A bar that is closed when the page loads had no exit. */
+  readonly exited = output<void>();
 
   readonly state = inject(ToolbarPrimitive).state;
   readonly #presence = inject(Presence);
@@ -51,13 +55,17 @@ export class FloatingButtonGroup {
 
   protected readonly classes = computed(() =>
     override(
-      'cn-floating-button-group flex w-fit items-center gap-1 motion-presence motion-fade motion-slide data-[orientation=vertical]:flex-col data-[side=bottom]:motion-slide-from-bottom data-[side=end]:motion-slide-from-end data-[side=start]:motion-slide-from-start data-[side=top]:motion-slide-from-top',
+      'cn-floating-button-group flex w-fit max-w-full items-center gap-1 overflow-x-auto scrollbar-none whitespace-nowrap motion-presence motion-fade motion-slide data-[orientation=vertical]:flex-col data-[side=bottom]:motion-slide-from-bottom data-[side=end]:motion-slide-from-end data-[side=start]:motion-slide-from-start data-[side=top]:motion-slide-from-top',
       this.userClass(),
     ),
   );
 
   constructor() {
-    this.#presence.exited.subscribe(() => this.shown.set(false));
+    this.#presence.exited.subscribe(() => {
+      if (!this.shown()) return;
+      this.shown.set(false);
+      this.exited.emit();
+    });
     if (isPlatformServer(inject(PLATFORM_ID))) return;
     // `Presence` moves focus out of a leaving bar in a later phase of the same render. It knows only
     // the places around the bar, so focus goes back to where it came from first.

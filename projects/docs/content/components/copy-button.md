@@ -85,7 +85,7 @@ The width follows the label on show. Set `stable` to keep the width of the wider
 - A button with text takes its name from the label on show. A button with an icon alone is named Copy, then Copied, unless it has an `aria-label`.
 - Set `copiedLabel` in the language of the page. It is drawn and announced.
 - A key that is held down copies once.
-- A browser gives the clipboard only to a page served over https, or from `localhost`. A page in an iframe needs `allow="clipboard-write"` on it.
+- A browser gives the clipboard only to a page served over https, such as `https://example.com`, and to one on your own machine while you develop. A page in an iframe needs `allow="clipboard-write"` on it.
 
 ## API Reference
 
@@ -111,4 +111,4 @@ The `t0CopyButton` component goes on a `<button>`. Its content is the label, and
 | `copyError`   | `unknown`      | The browser refused it. It emits the error  |
 | `action`      | `ButtonAction` | Every press, before the text is copied      |
 
-`exportAs` is `t0CopyButton`, and `copied()` tells whether the check is on show. The element has `data-copied` then: `class="data-copied:text-primary"` gives the check and its label another color.
+`exportAs` is `t0CopyButton`, and `copied()` tells whether the check is on show. It goes when `value` changes, because the new text is not on the clipboard. The element has `data-copied` then: `class="data-copied:text-primary"` gives the check and its label another color.

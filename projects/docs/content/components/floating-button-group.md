@@ -87,6 +87,10 @@ t0FloatingButtonGroup
 └── t0FloatingButtonGroupItem
 ```
 
+## Narrow Screens
+
+The bar is never wider than the element it is placed in. Its buttons keep their size and their text in one line, and the bar scrolls when they do not all fit. The button that gets focus comes into view. On a phone, use `size="icon-sm"` for most of them, so that a person sees every action.
+
 ## Motion
 
 The bar slides in and fades, and leaves the way it came. When `open` changes while it moves, it turns back from where it is. `side` sets where it comes from: `bottom`, `top`, `start` or `end`.
@@ -145,7 +149,7 @@ The `t0FloatingButtonGroup` directive goes on any element and wraps the ui-sdk t
 | ---------- | ------ |
 | `(exited)` | `void` |
 
-`(exited)` emits when the exit is over and the bar is hidden.
+`(exited)` emits when the exit is over and the bar is hidden. A bar that is closed when the page loads emits nothing.
 
 ### FloatingButtonGroupItem
 

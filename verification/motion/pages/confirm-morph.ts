@@ -1,11 +1,18 @@
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogTitle } from '@/components/ui/alert-dialog/alert-dialog';
+import { Button } from '@/components/ui/button/button';
+import { ConfirmMorphDemo } from '../../../projects/docs/src/app/examples/confirm-morph-demo';
+import { ConfirmMorphFullWidthDemo } from '../../../projects/docs/src/app/examples/confirm-morph/full-width-demo';
+import { ConfirmMorphPendingDemo } from '../../../projects/docs/src/app/examples/confirm-morph/pending-demo';
+import { ConfirmMorphSizesDemo } from '../../../projects/docs/src/app/examples/confirm-morph/sizes-demo';
+import { ConfirmMorphTimeoutDemo } from '../../../projects/docs/src/app/examples/confirm-morph/timeout-demo';
 import { ConfirmMorph, ConfirmMorphActions, ConfirmMorphCancel, ConfirmMorphConfirm, ConfirmMorphQuestion, ConfirmMorphTrigger } from '@/components/ui/confirm-morph/confirm-morph';
 
 @Component({
   selector: 'app-root',
   imports: [
+    Button,
     AlertDialog,
     AlertDialogClose,
     AlertDialogContent,
@@ -14,7 +21,12 @@ import { ConfirmMorph, ConfirmMorphActions, ConfirmMorphCancel, ConfirmMorphConf
     ConfirmMorphActions,
     ConfirmMorphCancel,
     ConfirmMorphConfirm,
+    ConfirmMorphDemo,
+    ConfirmMorphFullWidthDemo,
+    ConfirmMorphPendingDemo,
     ConfirmMorphQuestion,
+    ConfirmMorphSizesDemo,
+    ConfirmMorphTimeoutDemo,
     ConfirmMorphTrigger,
   ],
   template: `
@@ -51,7 +63,25 @@ import { ConfirmMorph, ConfirmMorphActions, ConfirmMorphCancel, ConfirmMorphConf
           <button t0AlertDialogClose id="close">Close</button>
         </div>
       </ng-container>
+      <div class="flex items-center gap-2">
+        <div t0ConfirmMorph id="row" (confirm)="log.push('row')" (beforeConfirmingChange)="keeps && $event.reason === 'confirm-press' && $event.cancel()">
+          <button id="row-trigger" t0ConfirmMorphTrigger>Delete one</button>
+          <div t0ConfirmMorphActions>
+            <span t0ConfirmMorphQuestion>Delete the first one?</span>
+            <button id="row-yes" t0ConfirmMorphConfirm>Yes</button>
+            <button id="row-no" t0ConfirmMorphCancel>No</button>
+          </div>
+        </div>
+        <button id="beside" t0Button (click)="log.push('beside')">Beside</button>
+      </div>
       <button id="after">After</button>
+      <div id="demos" class="flex w-100 flex-col gap-6">
+        <docs-confirm-morph-demo />
+        <docs-confirm-morph-sizes-demo />
+        <docs-confirm-morph-pending-demo />
+        <docs-confirm-morph-timeout-demo />
+        <docs-confirm-morph-full-width-demo />
+      </div>
     </div>
   `,
 })
@@ -59,6 +89,8 @@ export class App {
   readonly timeout = signal(0);
   readonly width = signal(260);
   readonly asking = signal(false);
+  /** The app keeps the question of the row after a press of Yes. */
+  keeps = false;
   readonly log: string[] = [];
 
   constructor() {

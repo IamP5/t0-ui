@@ -1,6 +1,6 @@
 {
   "cn-reaction": {
-    "why": "A reaction has the corners and the type of a badge and the colors of its outline variant. It is a control, so it has the height of the small toggle of the style, which a badge is too low for. One that a person has pressed has the fill of the secondary badge and a darker border, so it stands out from one under the mouse.",
+    "why": "A reaction has the corners and the type of a badge and the colors of its outline variant. It is a control, so it has the height of the small toggle of the style, which a badge is too low for. One that a person has pressed has the fill of the secondary badge and a darker border, so it stands out from one under the mouse. The focus ring is that of the button of the style.",
     "like": "cn-badge",
     "remove": [
       "h-5", "gap-1", "gap-1.5", "px-0", "px-2", "py-0", "py-0.5",
@@ -13,17 +13,18 @@
     ],
     "add": [
       "gap-1.5", "border-border", "text-foreground", "hover:bg-muted/50",
-      "data-pressed:border-foreground/30", "data-pressed:bg-secondary", "data-pressed:text-secondary-foreground", "data-pressed:hover:bg-secondary/80"
+      "data-pressed:border-foreground/30", "data-pressed:bg-secondary", "data-pressed:text-secondary-foreground", "data-pressed:hover:bg-secondary/80",
+      "focus-visible:border-ring", "data-pressed:focus-visible:border-ring"
     ],
     "styles": {
-      "vega": { "add": ["h-8", "px-2.5"] },
-      "nova": { "add": ["h-7", "px-2"] },
-      "maia": { "add": ["h-8", "px-2.5"] },
-      "lyra": { "add": ["h-7", "px-2"] },
-      "mira": { "add": ["h-6", "px-1.5"] },
-      "luma": { "add": ["h-8", "px-2.5"] },
-      "sera": { "add": ["border", "h-9", "px-3"] },
-      "rhea": { "add": ["h-7", "px-2.5"] }
+      "vega": { "add": ["h-8", "px-2.5", "focus-visible:ring-3", "focus-visible:ring-ring/50"] },
+      "nova": { "add": ["h-7", "px-2", "focus-visible:ring-3", "focus-visible:ring-ring/50"] },
+      "maia": { "add": ["h-8", "px-2.5", "focus-visible:ring-[3px]", "focus-visible:ring-ring/50"] },
+      "lyra": { "add": ["h-7", "px-2", "focus-visible:ring-1", "focus-visible:ring-ring/50"] },
+      "mira": { "add": ["h-6", "px-1.5", "focus-visible:ring-2", "focus-visible:ring-ring/30"] },
+      "luma": { "add": ["h-8", "px-2.5", "focus-visible:ring-3", "focus-visible:ring-ring/30"] },
+      "sera": { "add": ["border", "h-9", "px-3", "focus-visible:ring-2", "focus-visible:ring-ring/30"] },
+      "rhea": { "add": ["h-7", "px-2.5", "focus-visible:ring-3", "focus-visible:ring-ring/30"] }
     }
   },
   "cn-reaction-emoji": {

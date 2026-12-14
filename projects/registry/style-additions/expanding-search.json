@@ -1,0 +1,62 @@
+{
+  "cn-expanding-search": {
+    "why": "The focus of the closed search is drawn on its frame, as an input group draws the focus of its field. The ring then goes with the frame while it closes, where a ring of the button would stand inside it.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "data-closed:has-[button:focus-visible]:border-ring",
+          "data-closed:has-[button:focus-visible]:ring-3",
+          "data-closed:has-[button:focus-visible]:ring-ring/50"
+        ]
+      },
+      "nova": {
+        "add": [
+          "data-closed:has-[button:focus-visible]:border-ring",
+          "data-closed:has-[button:focus-visible]:ring-3",
+          "data-closed:has-[button:focus-visible]:ring-ring/50"
+        ]
+      },
+      "maia": {
+        "add": [
+          "data-closed:has-[button:focus-visible]:border-ring",
+          "data-closed:has-[button:focus-visible]:ring-[3px]",
+          "data-closed:has-[button:focus-visible]:ring-ring/50"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "data-closed:has-[button:focus-visible]:border-ring",
+          "data-closed:has-[button:focus-visible]:ring-1",
+          "data-closed:has-[button:focus-visible]:ring-ring/50"
+        ]
+      },
+      "mira": {
+        "add": [
+          "data-closed:has-[button:focus-visible]:border-ring",
+          "data-closed:has-[button:focus-visible]:ring-2",
+          "data-closed:has-[button:focus-visible]:ring-ring/30"
+        ]
+      },
+      "luma": {
+        "add": [
+          "data-closed:has-[button:focus-visible]:border-ring",
+          "data-closed:has-[button:focus-visible]:ring-3",
+          "data-closed:has-[button:focus-visible]:ring-ring/30"
+        ]
+      },
+      "sera": {
+        "add": [
+          "data-closed:has-[button:focus-visible]:border-b-ring"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "data-closed:has-[button:focus-visible]:border-ring",
+          "data-closed:has-[button:focus-visible]:ring-3",
+          "data-closed:has-[button:focus-visible]:ring-ring/30"
+        ]
+      }
+    }
+  }
+}

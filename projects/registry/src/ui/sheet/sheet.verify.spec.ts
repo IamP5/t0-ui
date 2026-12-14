@@ -81,7 +81,7 @@ const contentParts = ({ side = 'right', showCloseButton = true, closeLabel, user
     name: 'Profile',
     slot: 'dialog-content',
     attributes: { 'aria-modal': 'true', hidden: null, 'data-side': side },
-    classes: ['bg-popover', 'text-popover-foreground', 'motion-slide', '[--motion-duration:var(--motion-duration-morph)]', '[--motion-ease:var(--motion-ease-morph)]', `data-[side=${side}]:motion-slide-from-${side}`, userClass ?? 'gap-4'],
+    classes: ['bg-popover', 'text-popover-foreground', 'data-nested-open:brightness-90', 'dark:data-nested-open:brightness-50', 'motion-slide', '[--motion-duration:var(--motion-duration-morph)]', '[--motion-ease:var(--motion-ease-morph)]', `data-[side=${side}]:motion-slide-from-${side}`, userClass ?? 'gap-4'],
     absent: userClass ? ['gap-4'] : [],
   },
   {

@@ -44,7 +44,12 @@ export class Reactions {
   // It asks for the text color by name: while an inherited color changes, WebKit holds a pop at its start.
   // The space is not drawn. It parts the emoji and the count in the name of the button.
   template: `
-    <span class="cn-reaction-emoji inline-flex shrink-0 items-center leading-none text-inherit" [class.motion-pop]="pops()"><ng-content /></span
+    <span
+      class="cn-reaction-emoji inline-flex shrink-0 items-center leading-none text-inherit"
+      [class.motion-pop]="pops()"
+      (animationend)="rest($event)"
+      (animationcancel)="rest($event)"
+      ><ng-content /></span
     >&ngsp;<ng-content select="[t0ReactionCount]" />
   `,
 })
@@ -59,9 +64,14 @@ export class Reaction {
     computation: (pressed, previous) => pressed === true && previous !== undefined,
   });
 
+  /** A pop that is over leaves nothing behind. Else it plays again each time a hidden reaction is shown. */
+  protected rest({ target, currentTarget }: Event): void {
+    if (target === currentTarget) this.pops.set(false);
+  }
+
   protected readonly classes = computed(() =>
     override(
-      'cn-reaction inline-flex w-fit shrink-0 items-center justify-center whitespace-nowrap outline-none motion-press select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+      'cn-reaction inline-flex w-fit shrink-0 items-center justify-center whitespace-nowrap outline-none motion-press select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
       this.userClass(),
     ),
   );

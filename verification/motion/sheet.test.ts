@@ -72,4 +72,24 @@ describeMotion('sheet', source, ({ open }) => {
     });
     for (const shade of shades) expect(shade).toEqual([1, 0]);
   });
+
+  // `brightness-90` is what the overlay of nova, `bg-black/10`, gives the page.
+  it('gives a sheet the shade of the page while another one is open from inside it, and not that one', async () => {
+    const page = await open({ speed: 3 });
+    await way(page, 'right', 'open');
+    const dark = (act: 'open' | 'close') =>
+      page.evaluate(async (act) => {
+        const read = (id: string) => Number(/brightness\(([\d.]+)\)/.exec(getComputedStyle(probe.at(id)).filter)?.[1] ?? 1);
+        const seen = probe.rest(() => ['right', 'over-right'].map(read));
+        if (act === 'open') probe.at('more-right').click();
+        else document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        return await seen;
+      }, act);
+    const into = await dark('open');
+    expect([into[0], into.at(-1)]).toEqual([[1, 1], [0.9, 1]]);
+    expect(into.some(([sheet]) => sheet! > 0.9 && sheet! < 1)).toBe(true);
+    // The inner sheet is drawn over the shade, and at its own edge of the window.
+    expect(await page.evaluate(() => [probe.box('over-right'), probe.box('right')].map(({ x, y }) => [x, y].join()))).toEqual(Array(2).fill(await page.evaluate(() => [probe.box('right').x, 0].join())));
+    expect((await dark('close')).at(-1)).toEqual([1, 1]);
+  });
 });

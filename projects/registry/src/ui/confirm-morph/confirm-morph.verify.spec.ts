@@ -99,7 +99,7 @@ const parts = ({ asks, variant, size, disabled, userClass }: Inputs): PartContra
       slot: 'confirm-morph-question',
       classes: ['flex', 'items-center', 'bg-muted', 'min-w-0', 'grow', 'group-has-[>[data-size=xs]]/button-group:text-xs', ...(userClass ? [userClass] : [])],
     },
-    { part: 'ConfirmMorphQuestion, its text', selector: '[t0ConfirmMorphQuestion] > span', classes: ['truncate'] },
+    { part: 'ConfirmMorphQuestion, its text', selector: '[t0ConfirmMorphQuestion] > span', classes: ['overflow-hidden', 'whitespace-nowrap', 'in-data-instant:text-ellipsis'] },
     button('Confirm', 'Yes', asks, 'destructive'),
     button('Cancel', 'No', asks, 'outline'),
   ];

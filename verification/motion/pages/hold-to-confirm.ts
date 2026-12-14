@@ -30,6 +30,10 @@ import { HoldToConfirm, HoldToConfirmProgress } from '@/components/ui/hold-to-co
         <div id="long" t0HoldToConfirm class="w-full" confirmLabel="Delete all of it" cancelLabel="Keep everything here"><span id="long-text">Hold to delete this project for good</span></div>
       </div>
       <button id="after">After</button>
+      <div class="flex gap-2">
+        <div id="row" t0HoldToConfirm confirmLabel="Delete for good" cancelLabel="Keep everything here" (cancel)="add('cancel')">Delete</div>
+        <button id="beside" (click)="add('beside')">Beside</button>
+      </div>
     </div>
   `,
 })

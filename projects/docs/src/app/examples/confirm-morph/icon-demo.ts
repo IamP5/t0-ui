@@ -7,14 +7,14 @@ import { Item, ItemActions, ItemContent, ItemGroup, ItemTitle } from '@/componen
   selector: 'docs-confirm-morph-icon-demo',
   imports: [ConfirmMorph, ConfirmMorphActions, ConfirmMorphCancel, ConfirmMorphConfirm, ConfirmMorphQuestion, ConfirmMorphTrigger, Item, ItemActions, ItemContent, ItemGroup, ItemTitle, LucideTrash2],
   template: `
-    <div t0ItemGroup class="w-full max-w-sm">
+    <div t0ItemGroup #list tabindex="-1" aria-label="Access keys" class="w-full max-w-sm outline-none">
       @for (key of keys(); track key) {
         <div t0Item variant="outline" size="sm">
           <div t0ItemContent>
             <div t0ItemTitle>{{ key }}</div>
           </div>
           <div t0ItemActions>
-            <div t0ConfirmMorph (confirm)="revoke(key)">
+            <div t0ConfirmMorph (confirm)="revoke(key); list.focus()">
               <button t0ConfirmMorphTrigger variant="ghost" size="icon-sm" [attr.aria-label]="'Revoke ' + key"><svg lucideTrash2 /></button>
               <div t0ConfirmMorphActions>
                 <span t0ConfirmMorphQuestion>Revoke?</span>

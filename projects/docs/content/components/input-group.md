@@ -173,6 +173,8 @@ A search field with a result count, and a button that clears it. The button show
 
 ::preview name="input-group-search" previewClass="h-80"
 
+Where there is little room, use [Expanding Search](/docs/components/expanding-search), an icon button that widens into a search field.
+
 ## API Reference
 
 ### InputGroup

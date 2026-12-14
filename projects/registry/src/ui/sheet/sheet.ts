@@ -133,9 +133,11 @@ export class SheetContent {
   // `motion-slide` reads `data-side` as the side of an anchor and slides toward it. A sheet slides
   // in from its own edge, so each side names its direction. It takes the timing of a morph: a spring
   // that passes its place would pull the sheet off its edge and show the page behind it.
+  // A dialog that opens from inside a dialog makes it step back. A sheet rests on its edge, so it
+  // gets the shade of the page instead, or the question over it would lie on its own color.
   protected readonly classes = computed(() =>
     override(
-      'cn-sheet-content motion-presence motion-fade motion-slide [--motion-slide-distance:2.5rem] [--motion-duration:var(--motion-duration-morph)] [--motion-ease:var(--motion-ease-morph)] data-[side=bottom]:motion-slide-from-bottom data-[side=left]:motion-slide-from-left data-[side=right]:motion-slide-from-right data-[side=top]:motion-slide-from-top',
+      'cn-sheet-content cn-sheet-content-behind motion-presence motion-fade motion-slide [--motion-slide-distance:2.5rem] [--motion-duration:var(--motion-duration-morph)] [--motion-ease:var(--motion-ease-morph)] data-[side=bottom]:motion-slide-from-bottom data-[side=left]:motion-slide-from-left data-[side=right]:motion-slide-from-right data-[side=top]:motion-slide-from-top',
       this.userClass(),
     ),
   );

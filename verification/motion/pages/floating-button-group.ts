@@ -21,6 +21,14 @@ import { FloatingButtonGroup, FloatingButtonGroupItem } from '@/components/ui/fl
       </div>
     }
     <div id="start-open" t0FloatingButtonGroup [presenceEnter]="false" aria-label="Open at first"><button t0FloatingButtonGroupItem>Fit</button></div>
+    <div class="mt-20 w-60">
+      <div id="narrow" t0FloatingButtonGroup [presenceEnter]="false" aria-label="Narrow">
+        <span id="text">12 of 48 selected</span>
+        <button id="first-item" t0FloatingButtonGroupItem>Archive</button>
+        <button t0FloatingButtonGroupItem>Move to a folder</button>
+        <button id="last-item" t0FloatingButtonGroupItem>Delete</button>
+      </div>
+    </div>
     <button id="after">After</button>
   `,
 })

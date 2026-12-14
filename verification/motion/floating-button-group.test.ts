@@ -110,6 +110,22 @@ describeMotion('floating button group', source, ({ open }) => {
     expect(enter.at(-1)!.opacity).toBe(1);
   });
 
+  it('stays in a place that is too narrow, keeps its text in one line, and scrolls to the button with focus', async () => {
+    const page = await open();
+    const look = () => {
+      const { left, right } = probe.at('narrow').getBoundingClientRect();
+      const last = probe.at('last-item').getBoundingClientRect();
+      return { width: right - left, lines: probe.at('text').getClientRects().length, height: probe.box('text').height, last: last.right <= right && last.left >= left };
+    };
+    const rest = await page.evaluate(look);
+    expect([rest.width, rest.last]).toEqual([240, false]);
+    expect(rest.height).toBeLessThan(25);
+    await page.focus('#first-item');
+    await page.keyboard.press('End');
+    await page.waitForFunction(() => document.activeElement?.id === 'last-item');
+    await page.waitForFunction(() => probe.at('last-item').getBoundingClientRect().right <= probe.at('narrow').getBoundingClientRect().right);
+  });
+
   it('is in its place on the first frame with `presenceEnter` off', async () => {
     const page = await open();
     const started = await page.evaluate(async () => {

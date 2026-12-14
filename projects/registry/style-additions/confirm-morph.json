@@ -1,0 +1,13 @@
+{
+  "cn-confirm-morph-question": {
+    "why": "The text of a button group has one size, and the buttons beside the question have one of their own at `xs`. The question takes that of the smallest button of the style.",
+    "like": null,
+    "add": ["group-has-[>[data-size=xs]]/button-group:text-xs"],
+    "styles": {
+      "mira": {
+        "remove": ["group-has-[>[data-size=xs]]/button-group:text-xs"],
+        "add": ["group-has-[>[data-size=xs]]/button-group:text-[0.625rem]"]
+      }
+    }
+  }
+}

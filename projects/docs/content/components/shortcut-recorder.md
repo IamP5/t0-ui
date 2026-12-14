@@ -91,13 +91,13 @@ Pass the same signal to `useShortcut`. The action does not run while its keys ar
 
 ## Taken Shortcuts
 
-Listen to `(beforeValueChange)` and call `cancel()` on the keys that another action has. The field goes on recording.
+Listen to `(beforeValueChange)` and call `cancel()` on the keys that another action has. The field goes on recording. Say why in a `t0FieldError`, which a screen reader hears. An app that only leaves `value` as it was ends the recording, and the person is told nothing.
 
 ::preview name="shortcut-recorder-conflict"
 
 ## Clear Button
 
-Call `clear()` from a button, because a phone or a mouse has no Backspace. Export the recorder with `#recorder="t0ShortcutRecorder"`.
+Call `clear()` from a button, because a phone or a mouse has no Backspace. Export the recorder with `#recorder="t0ShortcutRecorder"`. A button that is disabled once the field is empty needs `focusableWhenDisabled`, or the press that empties the field takes focus off the page.
 
 ::preview name="shortcut-recorder-clear"
 
@@ -132,7 +132,7 @@ Set `disabled` on the recorder, or on the [Field](/docs/components/field) around
 | `cleared`   | `string`                   | `"Shortcut cleared."`                               |
 | `canceled`  | `string`                   | `"Recording canceled."`                             |
 
-`prompt` and `modifier` show in the field. A screen reader reads all but `prompt` aloud.
+`prompt` and `modifier` show in the field. A screen reader reads all but `prompt` aloud. `recorded` and `cleared` are read once `value` has changed.
 
 ## API Reference
 

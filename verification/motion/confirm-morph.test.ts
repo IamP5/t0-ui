@@ -9,7 +9,11 @@ import type { App } from './pages/confirm-morph';
 
 declare const app: App;
 
-const source = () => buildPage('confirm-morph', ['confirm-morph', 'button-group', 'button'].map((name) => `projects/registry/styles/ui-sdk-nova/ui/${name}/${name}.ts`));
+const source = () =>
+  buildPage('confirm-morph', [
+    ...['confirm-morph', 'button-group', 'button'].map((name) => `projects/registry/styles/ui-sdk-nova/ui/${name}/${name}.ts`),
+    ...['confirm-morph-demo', ...['full-width', 'pending', 'sizes', 'timeout'].map((name) => `confirm-morph/${name}-demo`)].map((name) => `projects/docs/src/app/examples/${name}.ts`),
+  ]);
 const sorted = (values: readonly number[]) => [...values].sort((a, b) => a - b);
 const log = (page: Page) => page.evaluate(() => app.log);
 const focuses = (page: Page, id: string) => page.waitForFunction((id) => document.activeElement?.id === id, id);
@@ -134,6 +138,78 @@ describeMotion('confirm morph', source, ({ open }) => {
     await page.waitForFunction(() => !probe.at('short').hasAttribute('data-confirming'));
     await focuses(page, 'delete');
     expect(await log(page)).toEqual(['asks', 'rests', 'asks', 'rests']);
+  });
+
+  // The button beside the question moves when the question goes away, and a press that takes longer
+  // than that would end on something else.
+  it('a press on a button beside the question reaches the button, and then the question goes away', async () => {
+    const page = await open();
+    await page.click('#row-trigger');
+    await focuses(page, 'row-no');
+    await rests(page, 'row');
+    const { x, y } = await page.evaluate(() => probe.box('beside'));
+    await page.mouse.move(x + 10, y + 10);
+    await page.mouse.down();
+    await page.evaluate(() => probe.wait(400));
+    expect(Math.abs((await page.evaluate(() => probe.box('beside').x)) - x)).toBeLessThan(2);
+    expect(await page.evaluate(() => probe.at('row').hasAttribute('data-confirming'))).toBe(true);
+    await page.mouse.up();
+    await page.waitForFunction(() => !probe.at('row').hasAttribute('data-confirming'));
+    expect(await log(page)).toEqual(['beside']);
+  });
+
+  it('confirms a double click once, also when the app keeps the question', async () => {
+    const page = await open();
+    await page.evaluate(() => void (app.keeps = true));
+    await page.click('#row-trigger');
+    await focuses(page, 'row-no');
+    await page.evaluate(() => probe.wait(600));
+    await page.locator('#row-yes').dblclick();
+    expect(await log(page)).toEqual(['row']);
+  });
+
+  it('in the demos a second press in the same place cancels, and never confirms', async () => {
+    const page = await open({ viewport: { width: 900, height: 1200 } });
+    const triggers = page.locator('#demos [t0ConfirmMorphTrigger]');
+    const under: string[] = [];
+    for (let at = 0; at < (await triggers.count()); at++) {
+      const { x, y, width, height } = (await triggers.nth(at).boundingBox())!;
+      const point = [x + width / 2, y + height / 2] as const;
+      await page.mouse.click(...point);
+      await page.waitForFunction(() => !!document.activeElement?.matches('[t0ConfirmMorphCancel]'));
+      await page.evaluate(() => probe.rest(() => document.activeElement!.getBoundingClientRect().x));
+      under.push(
+        await page.evaluate((point) => {
+          const part = document.elementFromPoint(...point)!.closest('[t0ConfirmMorphConfirm], [t0ConfirmMorphCancel], [t0ConfirmMorphQuestion]');
+          return part?.hasAttribute('t0ConfirmMorphCancel') ? 'cancel' : part?.hasAttribute('t0ConfirmMorphConfirm') ? 'confirm' : 'question';
+        }, point),
+      );
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !!document.activeElement?.matches('[t0ConfirmMorphTrigger]'));
+    }
+    // At full width the question is in the middle.
+    expect(under).toEqual([...Array(7).fill('cancel'), 'question']);
+  });
+
+  it('draws no ellipsis while the question still gets its width', async () => {
+    const page = await open({ speed: 6 });
+    const seen = await page.evaluate(async () => {
+      await probe.wait(100);
+      const text = document.querySelector('#answers > span')!.firstElementChild!;
+      const frames = probe.rest(() => ({ width: text.clientWidth, cut: text.scrollWidth > text.clientWidth, end: getComputedStyle(text).textOverflow }));
+      probe.at('delete').click();
+      return await frames;
+    });
+    expect(seen.some(({ cut }) => cut)).toBe(true);
+    for (const { cut, end } of seen.slice(1)) if (cut) expect(end).toBe('clip');
+    expect(seen.at(-1)).toMatchObject({ cut: false, end: 'ellipsis' });
+  });
+
+  it('ends a question that does not fit with an ellipsis at level none too', async () => {
+    const page = await open({ motion: 'none' });
+    await page.click('#wide-trigger');
+    await focuses(page, 'wide-no');
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('#wide-answers > span')!.firstElementChild!).textOverflow === 'ellipsis');
   });
 
   it('keeps the width it is given, cuts the question and not the buttons, and follows a new width at once', async () => {

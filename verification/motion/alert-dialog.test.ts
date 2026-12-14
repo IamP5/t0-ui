@@ -68,7 +68,7 @@ describeMotion('alert dialog with a button that is held', source, ({ open }) => 
   it('deletes and closes when the button is held to the end', async () => {
     const page = await open();
     await trigger(page).click();
-    await focused(page, 'Cancel');
+    await focused(page, 'Keep it');
     const { x, y, width, height } = (await page.getByRole('button', { name: 'Hold to delete' }).boundingBox())!;
     await page.mouse.move(x + width / 2, y + height / 2);
     await page.mouse.down();
@@ -96,13 +96,13 @@ describeMotion('alert dialog with a button that is held', source, ({ open }) => 
     await trigger(page).click();
     await page.getByRole('button', { name: 'Hold to delete' }).focus();
     await page.keyboard.press('Enter');
-    await focused(page, 'Back');
+    await focused(page, 'Hold');
     await page.keyboard.press('Escape');
     await focused(page, 'Hold to delete');
     expect(await dialog(page).isVisible()).toBe(true);
     await page.keyboard.press('Enter');
-    await focused(page, 'Back');
-    // Both answers stay inside the dialog, beside Cancel.
+    await focused(page, 'Hold');
+    // Both answers stay inside the dialog, beside Keep it.
     const [box, last] = [(await dialog(page).boundingBox())!, (await page.getByRole('button', { name: 'Delete now' }).boundingBox())!];
     expect(last.x + last.width).toBeLessThan(box.x + box.width);
     await page.getByRole('button', { name: 'Delete now' }).focus();

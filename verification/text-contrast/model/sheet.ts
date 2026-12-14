@@ -3,7 +3,8 @@ import { PAGE, part, type Confirmed, type Mutation, type NoText, type Root } fro
 const FILE = 'sheet/sheet.ts';
 
 // The panel is `bg-popover text-popover-foreground`, the POPOVER container, and `model/button.ts`
-// measures every Button there. So the buttons of a footer are not listed again.
+// measures every Button there. So the buttons of a footer are not listed again. The shade of a sheet that
+// opened a dialog is not measured: it lies behind that dialog, inert, as the page does.
 export const roots: readonly Root[] = [
   {
     ...part(FILE, 'SheetContent', {
@@ -51,4 +52,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '65eb79d31694', commit: '55511186' };
+export const confirmed: Confirmed = { fingerprint: '10f8fafdf967', commit: '826afece' };

@@ -41,6 +41,25 @@ describeMotion('expanding search', source, ({ open }) => {
     expect(new Set(seen.map(String)).size).toBe(1);
   });
 
+  it('keeps the text beside the icon while it widens and closes', async () => {
+    const page = await open({ speed: 6 });
+    const gap = () => Math.round(probe.box('first-field').x - probe.box('first-icon').x - probe.box('first-icon').width);
+    const there = await watch(page, gap, () => page.click('#first-icon'));
+    const back = await watch(page, gap, () => page.keyboard.press('Escape'));
+    expect([there, back]).toEqual([[-1], [-1]]);
+  });
+
+  it('draws the focus of the closed search on the frame, and no ring around the icon in it', async () => {
+    const page = await open();
+    await page.focus('#first-icon');
+    await page.keyboard.press('Enter');
+    await focuses(page, 'first-field');
+    await page.keyboard.press('Escape');
+    await focuses(page, 'first-icon');
+    const ring = (id: string) => /0px 0px 0px 3px/.test(getComputedStyle(probe.at(id)).boxShadow);
+    expect(await page.evaluate(`[${['first', 'first-icon'].map((id) => `(${ring})('${id}')`)}]`)).toEqual([true, false]);
+  });
+
   it('grows away from the side it rests on', async () => {
     const page = await open({ speed: 6 });
     const seen = await watch(page, () => Math.round(probe.box('end').x + probe.box('end').width), () => page.click('#end-icon'));

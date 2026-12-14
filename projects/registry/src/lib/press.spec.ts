@@ -1,4 +1,4 @@
-import { isSecondClick, pressOnce } from './press';
+import { afterPress, isSecondClick, pressOnce } from './press';
 
 const key = (type: 'keydown' | 'keyup', target: EventTarget, init: KeyboardEventInit) => {
   const event = new KeyboardEvent(type, { bubbles: true, cancelable: true, ...init });
@@ -55,6 +55,19 @@ describe('press', () => {
     expect(key('keydown', part, { key: 'Tab', repeat: true }).defaultPrevented).toBe(false);
     key('keydown', part, { key: 'Tab' });
     expect(key('keydown', elsewhere, { key: 'Tab', repeat: true }).defaultPrevented).toBe(false);
+  });
+
+  it.each(['pointerup', 'pointercancel'])('runs once, after the click of the press that ends with %s', async (end) => {
+    const order: string[] = [];
+    document.body.addEventListener('click', () => order.push('click'), { once: true });
+    afterPress(document, () => order.push('then'));
+    part.dispatchEvent(new Event(end, { bubbles: true }));
+    part.click();
+    expect(order).toEqual(['click']);
+    await new Promise((resolve) => setTimeout(resolve));
+    part.dispatchEvent(new Event(end, { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(order).toEqual(['click', 'then']);
   });
 
   it('tells the second click of a double click from a later one and from a key', () => {

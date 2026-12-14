@@ -10,7 +10,7 @@ import { ConfirmMorph, ConfirmMorphActions, ConfirmMorphCancel, ConfirmMorphConf
         <button t0ConfirmMorphTrigger>Sign out of this workspace</button>
         <div t0ConfirmMorphActions>
           <span t0ConfirmMorphQuestion>Sign out now?</span>
-          <button t0ConfirmMorphConfirm>Sign out</button>
+          <button t0ConfirmMorphConfirm>Yes</button>
           <button t0ConfirmMorphCancel>Stay</button>
         </div>
       </div>
