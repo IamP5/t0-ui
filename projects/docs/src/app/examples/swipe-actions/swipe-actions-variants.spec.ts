@@ -3,7 +3,7 @@
 import '../../../testing/jsdom';
 import { type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { SwipeActionsDemo } from '../swipe-actions-demo';
@@ -61,12 +61,23 @@ describe('swipe actions demos', () => {
     await render(SwipeActionsDemo);
     await user.click(screen.getByRole('button', { name: 'Actions for Jackson Lee' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Archive' }));
-    expect(rows()).toEqual(['Message from Olivia Martin', 'Message from Sofia Davis']);
+    await waitFor(() => expect(rows()).toEqual(['Message from Olivia Martin', 'Message from Sofia Davis']));
     screen.getByRole('group', { name: 'Message from Olivia Martin' }).focus();
     await user.keyboard('{ArrowLeft}{Enter}');
-    expect(rows()).toEqual(['Message from Sofia Davis']);
+    await waitFor(() => expect(rows()).toEqual(['Message from Sofia Davis']));
     await user.click(screen.getByRole('button', { name: 'Restore 2' }));
     expect(rows()).toHaveLength(3);
+  });
+
+  it('shows the actions of the first row at first, and not again when the row comes back', async () => {
+    const user = userEvent.setup();
+    await render(SwipeActionsDemo);
+    const open = () => [...document.querySelectorAll('[data-slot="swipe-actions"][data-open]')].map((row) => row.getAttribute('aria-label'));
+    expect(open()).toEqual(['Message from Olivia Martin']);
+    await user.click(screen.getByRole('button', { name: 'Archive Olivia Martin' }));
+    await waitFor(() => expect(rows()).toHaveLength(2));
+    await user.click(screen.getByRole('button', { name: 'Restore 1' }));
+    expect([rows().length, open()]).toEqual([3, []]);
   });
 
   it('opens and closes the controlled row with its button', async () => {

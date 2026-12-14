@@ -94,7 +94,7 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ## Tooltip
 
-Write a template with `*t0SliderTooltip` in the slider to show the value over each thumb. The bubble shows on hover, on keyboard focus and during a drag, and it follows the thumb. `let value` is the number of the thumb, and `let index = index` says which thumb it is.
+Write a template with `*t0SliderTooltip` in the slider to show the value over each thumb. The bubble shows on hover, on keyboard focus and during a drag, and it follows the thumb. At an end of a horizontal track it moves aside and stays over the track. `let value` is the number of the thumb, and `let index = index` says which thumb it is.
 
 ::preview name="slider-tooltip"
 

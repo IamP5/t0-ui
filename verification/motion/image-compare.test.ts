@@ -1,7 +1,10 @@
 // Where the split, the line and the thumb of the image compare are on the page, and how they get
 // there. The clip, the line and the thumb read one place, so a test reads all three at once.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
+import { STYLES } from '../../scripts/styles';
 import { buildPage, describeMotion } from './harness';
 import type { App } from './pages/image-compare';
 
@@ -57,6 +60,16 @@ describeMotion('t0ImageCompare', source, ({ engine, open: openPage }) => {
     expect(await look(page)).toEqual({ clip: [0, 200, 0, 0], line: 200, thumb: 200, inside: true });
     // Vertical counts from the bottom, as the ui-sdk slider does. The before image is above.
     expect(await look(page, 'tall')).toMatchObject({ clip: [0, 0, 50], line: 150, thumb: 150, inside: true });
+  });
+
+  // A form writes the first value after the first render.
+  it('is at the value of a form at load with no glide', async () => {
+    const page = await open({ speed: 8 });
+    await page.evaluate(() => probe.drawn());
+    expect(await look(page, 'model')).toMatchObject({ line: 300, thumb: 300 });
+    await page.evaluate(() => (app as App).model.set(25));
+    const path = await rest(page, 'model');
+    expect(path.filter(({ line }) => line > 105 && line < 295).length).toBeGreaterThan(2);
   });
 
   it('takes the height of its image, or the shape of its class', async () => {
@@ -234,3 +247,39 @@ describeMotion('t0ImageCompare', source, ({ engine, open: openPage }) => {
     expect(await state()).toEqual({ place: 25, commits: [75, 25] });
   });
 });
+
+// The frame clips what is outside it, and the thumb and its ring are as large as the style says. The
+// app draws nova, so the thumb of each style is drawn alone, in the place ui-sdk gives it.
+for (const style of STYLES) {
+  const file = `projects/registry/styles/ui-sdk-${style}/ui/image-compare/image-compare.ts`;
+  const thumb = /thumbClasses =\s*"([^"]+)"/.exec(readFileSync(join(import.meta.dirname, '../..', file), 'utf8'))![1]!;
+  const frame = (orientation: string, at: string) => `
+    <div style="position: relative; width: 400px; height: 200px; --image-compare-at: ${at}">
+      <div class="${thumb}" data-orientation="${orientation}" style="position: absolute; ${orientation === 'horizontal' ? 'top' : 'left'}: 50%"><input style="position: absolute; opacity: 0" /></div>
+    </div>`;
+  const html = ['horizontal', 'vertical'].flatMap((orientation) => ['0%', '100%'].map((at) => frame(orientation, at))).join('');
+  describeMotion(`the thumb of t0ImageCompare in ${style}`, async () => ({ ...(await source()), js: '', css: (await buildPage('image-compare', [file])).css }), ({ open }) => {
+    it('keeps its focus ring whole at every edge, and draws it opaque with a white line around it', async () => {
+      const page = await open({ html });
+      for (const index of [0, 1, 2, 3]) {
+        await page.locator('input').nth(index).focus();
+        const seen = await page.evaluate(async (index) => {
+          // Two styles fade the color of the line in.
+          await probe.wait(300);
+          const thumb = document.querySelectorAll('input')[index]!.parentElement!;
+          const [box, at, style] = [thumb.parentElement!.getBoundingClientRect(), thumb.getBoundingClientRect(), getComputedStyle(thumb)];
+          const ring = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
+          return {
+            line: [style.outlineStyle, style.outlineWidth, style.outlineColor],
+            ring: style.getPropertyValue('--tw-ring-color'),
+            own: style.getPropertyValue('--ring'),
+            room: Math.min(at.left - box.left, box.right - at.right, at.top - box.top, box.bottom - at.bottom) - ring,
+          };
+        }, index);
+        expect(seen.line).toEqual(['solid', '2px', 'rgb(255, 255, 255)']);
+        expect(seen.ring).toBe(seen.own);
+        expect(seen.room, `thumb ${index}`).toBeGreaterThanOrEqual(0);
+      }
+    });
+  });
+}

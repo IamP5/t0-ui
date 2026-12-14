@@ -1,6 +1,8 @@
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogTitle } from '@/components/ui/alert-dialog/alert-dialog';
+import { SwipeActionsExitDemo } from '../../../projects/docs/src/app/examples/swipe-actions/exit-demo';
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
 import {
   SwipeAction,
   SwipeActions,
@@ -12,7 +14,21 @@ import {
 
 @Component({
   selector: 'app-root',
-  imports: [AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogTitle, SwipeAction, SwipeActions, SwipeActionsContent, SwipeActionsGroup],
+  imports: [
+    AlertDialog,
+    AlertDialogClose,
+    AlertDialogContent,
+    AlertDialogTitle,
+    Menu,
+    MenuContent,
+    MenuItem,
+    MenuTrigger,
+    SwipeAction,
+    SwipeActions,
+    SwipeActionsContent,
+    SwipeActionsExitDemo,
+    SwipeActionsGroup,
+  ],
   template: `
     <div class="flex w-100 flex-col gap-6 p-10">
       <button id="before">Before</button>
@@ -47,6 +63,17 @@ import {
         <div t0SwipeActionsContent id="bound-content"><div class="h-16">Bound</div></div>
         <div t0SwipeActionsGroup side="end" id="bound-end"><button t0SwipeAction>Bound</button></div>
       </div>
+      <div t0SwipeActions id="menu" aria-label="With a menu">
+        <div t0SwipeActionsContent id="menu-content">
+          <div class="flex h-16 items-center justify-end">
+            <ng-container t0Menu (openChange)="menu.push($event)">
+              <button t0MenuTrigger id="menu-trigger">Menu</button>
+              <div t0MenuContent id="menu-popup"><div t0MenuItem value="rename">Rename</div></div>
+            </ng-container>
+          </div>
+        </div>
+        <div t0SwipeActionsGroup side="end" id="menu-end"><button t0SwipeAction>Keep</button></div>
+      </div>
       <button id="after">After</button>
       <ng-container t0AlertDialog [(open)]="asking">
         <div t0AlertDialogContent>
@@ -54,6 +81,7 @@ import {
           <button t0AlertDialogClose id="cancel">Cancel</button>
         </div>
       </ng-container>
+      <docs-swipe-actions-exit-demo id="exit" />
     </div>
   `,
 })
@@ -69,6 +97,8 @@ export class App {
   readonly side = signal<SwipeActionsSide | null>(null);
   readonly logged: string[] = [];
   readonly changes: string[] = [];
+  /** What the menu of the last row said. */
+  readonly menu: boolean[] = [];
 
   constructor() {
     Object.assign(globalThis, { app: this });

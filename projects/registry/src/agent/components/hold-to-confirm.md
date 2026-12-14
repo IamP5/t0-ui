@@ -6,6 +6,6 @@ Do the work in `(confirm)`. It comes after a full hold, and after Confirm is pre
 
 `(cancel)` comes when a person leaves the question, and not when the hold was too short. `(confirm)` returns nothing to wait for, so set `[disabled]` while a request runs, and report the result in a toast or a live region.
 
-`duration` is in milliseconds, and a hold takes 400ms at least. Change `--motion-hold-duration` in the theme to change every one. Use `class="w-full"` in a card or on a phone, so nothing moves when the two buttons appear.
+`duration` is in milliseconds, and a hold takes 400ms at least. Change `--motion-hold-duration` in the theme to change every one. Use `class="w-full"` in a card or on a phone, so nothing moves when the two buttons appear. A text stays on one line, so where it may not fit, write it in a `<span class="truncate">`.
 
 Where the action cannot be undone, write `data-agent-confirm="Deletes the project"` on the element, so that an agent asks the person first. Without it, the agent calls the action `confirm` of the button.

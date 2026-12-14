@@ -11,5 +11,5 @@ import { Slider, SliderTooltip } from '@/components/ui/slider/slider';
   `,
 })
 export class SliderTooltipDemo {
-  protected readonly percent = (value: number) => `${value}%`;
+  protected readonly percent = (value: number) => value + '%';
 }

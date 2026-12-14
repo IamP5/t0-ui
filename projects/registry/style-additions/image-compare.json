@@ -14,7 +14,7 @@
     }
   },
   "cn-image-compare-thumb": {
-    "why": "The thumb of a slider, large enough for an icon. Focus is on the range input inside it, so the ring of each style asks for that.",
+    "why": "The thumb of a slider, large enough for an icon. Focus is on the range input inside it, so the ring of each style asks for that. It lies over a photo, so it is opaque, with a white line around it, and both show on any picture. The thumb stays far enough inside the frame for both, and luma's is wider than the others.",
     "like": "cn-slider-thumb",
     "remove": [
       "size-3",
@@ -33,29 +33,31 @@
       "focus-visible:ring-ring/30",
       "focus-visible:outline-hidden"
     ],
+    "add": ["has-[:focus-visible]:ring-ring!", "has-[:focus-visible]:outline-2", "has-[:focus-visible]:outline-white"],
     "styles": {
-      "vega": { "add": ["size-9", "text-black", "has-[:focus-visible]:ring-4", "[&_svg:not([class*='size-'])]:size-4"] },
-      "nova": { "add": ["size-8", "text-black", "has-[:focus-visible]:ring-3", "[&_svg:not([class*='size-'])]:size-4"] },
-      "maia": { "add": ["size-9", "text-black", "has-[:focus-visible]:ring-4", "[&_svg:not([class*='size-'])]:size-4"] },
-      "lyra": { "add": ["size-8", "text-black", "has-[:focus-visible]:ring-1", "[&_svg:not([class*='size-'])]:size-4"] },
-      "mira": { "add": ["size-7", "text-black", "has-[:focus-visible]:ring-2", "[&_svg:not([class*='size-'])]:size-3.5"] },
+      "vega": { "add": ["size-9", "text-black", "has-[:focus-visible]:ring-4", "has-[:focus-visible]:outline-offset-4", "[&_svg:not([class*='size-'])]:size-4"] },
+      "nova": { "add": ["size-8", "text-black", "has-[:focus-visible]:ring-3", "has-[:focus-visible]:outline-offset-3", "[&_svg:not([class*='size-'])]:size-4"] },
+      "maia": { "add": ["size-9", "text-black", "has-[:focus-visible]:ring-4", "has-[:focus-visible]:outline-offset-4", "[&_svg:not([class*='size-'])]:size-4"] },
+      "lyra": { "add": ["size-8", "text-black", "has-[:focus-visible]:ring-2", "has-[:focus-visible]:outline-offset-2", "[&_svg:not([class*='size-'])]:size-4"] },
+      "mira": { "add": ["size-7", "text-black", "has-[:focus-visible]:ring-2", "has-[:focus-visible]:outline-offset-2", "[&_svg:not([class*='size-'])]:size-3.5"] },
       "luma": {
         "add": [
           "h-8",
           "w-11",
+          "[--image-compare-inset:--spacing(7)]",
           "data-[orientation=vertical]:h-11",
           "data-[orientation=vertical]:w-8",
           "text-black",
           "has-[:focus-visible]:ring-4",
-          "has-[:focus-visible]:ring-ring/30",
+          "has-[:focus-visible]:outline-offset-4",
           "[&_svg:not([class*='size-'])]:size-4"
         ]
       },
       "sera": {
-        "add": ["size-9", "text-primary-foreground", "has-[:focus-visible]:ring-2", "has-[:focus-visible]:ring-ring/30", "[&_svg:not([class*='size-'])]:size-3.5"]
+        "add": ["size-9", "text-primary-foreground", "has-[:focus-visible]:ring-2", "has-[:focus-visible]:outline-offset-2", "[&_svg:not([class*='size-'])]:size-3.5"]
       },
       "rhea": {
-        "add": ["size-8", "text-black", "has-[:focus-visible]:ring-4", "has-[:focus-visible]:ring-ring/30", "[&_svg:not([class*='size-'])]:size-4"]
+        "add": ["size-8", "text-black", "has-[:focus-visible]:ring-4", "has-[:focus-visible]:outline-offset-4", "[&_svg:not([class*='size-'])]:size-4"]
       }
     }
   }

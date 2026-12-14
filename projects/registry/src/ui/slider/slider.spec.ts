@@ -207,7 +207,7 @@ describe('Slider', () => {
     const bubbles = () => [...container.querySelectorAll('[data-slot="slider-tooltip"]')].map((bubble) => bubble.textContent?.trim());
     expect(bubbles()).toEqual(['0: 20 euros', '1: 80 euros']);
     // The range input says the value, so a screen reader does not hear it twice.
-    expect(container.querySelector('[data-slot="slider-tooltip"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('[data-slot="slider-tooltip"]')?.parentElement).toHaveAttribute('aria-hidden', 'true');
     thumb('Low').focus();
     await user.keyboard('{ArrowRight}');
     expect(bubbles()).toEqual(['0: 21 euros', '1: 80 euros']);

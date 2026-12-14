@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Directive, ElementRef, NgZone, computed, effect, inject, input, untracked } from '@angular/core';
+import { Component, DestroyRef, Directive, ElementRef, NgZone, afterNextRender, computed, effect, inject, input, untracked } from '@angular/core';
 import { LucideChevronsUpDown } from '@lucide/angular';
 import {
   Slider as SliderPrimitive,
@@ -101,9 +101,12 @@ export class ImageCompare {
     // So a drag that starts during the glide follows the pointer, and the glide goes on to its end.
     let last: number | undefined;
     let glide: SpringAnimation | undefined;
+    // `ngModel` writes its first value after the first render, and nothing glides to that.
+    let settled = false;
+    afterNextRender(() => requestAnimationFrame(() => requestAnimationFrame(() => (settled = true))));
     effect(() => {
       const percent = this.percent();
-      if (last !== undefined && percent !== last && !this.dragged) {
+      if (last !== undefined && percent !== last && settled && !this.dragged) {
         const from = last - percent + (glide?.value() ?? 0);
         glide = untracked(() => this.glide(from, glide));
       }
@@ -221,5 +224,5 @@ export class ImageCompareHandle {
   // ui-sdk places the thumb with inline styles, at the value. These place it on the line instead,
   // which glides, and keep it whole at an edge of the frame. So they have to win.
   protected readonly thumbClasses =
-    "cn-image-compare-thumb pointer-events-auto flex touch-none items-center justify-center group-data-disabled/image-compare:pointer-events-none group-data-disabled/image-compare:opacity-50 [--image-compare-thumb:clamp(--spacing(6),var(--image-compare-at),100%-(--spacing(6)))] data-[orientation=horizontal]:mx-auto! data-[orientation=horizontal]:[inset-inline:calc(var(--image-compare-thumb)-50%)_calc(50%-var(--image-compare-thumb))]! data-[orientation=horizontal]:[translate:0_-50%]! data-[orientation=vertical]:bottom-(--image-compare-thumb)! data-[orientation=vertical]:[translate:-50%_50%]! [&_svg]:pointer-events-none [&_svg]:shrink-0";
+    "cn-image-compare-thumb pointer-events-auto flex touch-none items-center justify-center group-data-disabled/image-compare:pointer-events-none group-data-disabled/image-compare:opacity-50 [--image-compare-thumb:clamp(var(--image-compare-inset,--spacing(6)),var(--image-compare-at),100%-var(--image-compare-inset,--spacing(6)))] data-[orientation=horizontal]:mx-auto! data-[orientation=horizontal]:[inset-inline:calc(var(--image-compare-thumb)-50%)_calc(50%-var(--image-compare-thumb))]! data-[orientation=horizontal]:[translate:0_-50%]! data-[orientation=vertical]:bottom-(--image-compare-thumb)! data-[orientation=vertical]:[translate:-50%_50%]! [&_svg]:pointer-events-none [&_svg]:shrink-0";
 }

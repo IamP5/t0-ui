@@ -1,4 +1,6 @@
 import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router, RouterLink, provideRouter } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
@@ -19,7 +21,7 @@ const imports = [SwipeAction, SwipeActions, SwipeActionsContent, SwipeActionsGro
 const row = (name = 'Invoice') => screen.getByRole('group', { name });
 const group = (side: SwipeActionsSide, name?: string) => row(name).querySelector<HTMLElement>(`[data-side="${side}"]`)!;
 const content = () => row().querySelector<HTMLElement>('[data-slot="swipe-actions-content"]')!;
-const open = (name?: string) => (row(name).hasAttribute('data-open') ? (group('start', name).hasAttribute('inert') ? 'end' : 'start') : null);
+const open = (name?: string) => (row(name).hasAttribute('data-open') ? (group('end', name).hasAttribute('inert') ? 'start' : 'end') : null);
 const button = (name: string) => screen.getByRole('button', { name, hidden: true });
 // A row closes two frames after its action.
 const later = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 20))));
@@ -139,6 +141,48 @@ describe('SwipeActions', () => {
     expect([open(), document.activeElement]).toEqual(['end', button('Mute Invoice')]);
   });
 
+  it('hears a press elsewhere again after a close was refused', async () => {
+    const { user, host } = await list();
+    host.keepOpen = true;
+    await user.tab();
+    await user.keyboard('{ArrowLeft}{Enter}');
+    await later();
+    expect(open()).toBe('end');
+    await user.click(screen.getByRole('button', { name: 'After' }));
+    expect([open(), host.reasons.at(-1)]).toEqual([null, 'null:outside-press']);
+  });
+
+  it('asks an app that keeps its row open on each press elsewhere', async () => {
+    const user = userEvent.setup();
+    const changes: unknown[] = [];
+    const template = `
+      <div t0SwipeActions aria-label="Invoice" open="end" (openChange)="changes.push($event)">
+        <div t0SwipeActionsContent>Text</div>
+        <div t0SwipeActionsGroup side="end"><button t0SwipeAction>Mute</button></div>
+      </div>
+      <button>After</button>`;
+    await render(template, { imports, componentProperties: { changes } });
+    for (const asked of [1, 2, 3]) {
+      await user.click(screen.getByRole('button', { name: 'After' }));
+      await later();
+      expect([open(), changes.length]).toEqual(['end', asked]);
+    }
+  });
+
+  it('closes after an action that is a router link', async () => {
+    const user = userEvent.setup();
+    await render(
+      `<div t0SwipeActions aria-label="Invoice" defaultOpen="end">
+        <div t0SwipeActionsContent>Text</div>
+        <div t0SwipeActionsGroup side="end"><a t0SwipeAction routerLink="/" [queryParams]="{ id: 1 }">Details</a></div>
+      </div>`,
+      { imports: [...imports, RouterLink], providers: [provideRouter([{ path: '**', children: [] }])] },
+    );
+    await user.click(screen.getByRole('link', { name: 'Details' }));
+    await later();
+    expect([TestBed.inject(Router).url, open()]).toEqual(['/?id=1', null]);
+  });
+
   it('keeps one row of the page open', async () => {
     const { user } = await list();
     await user.tab();
@@ -175,6 +219,46 @@ describe('SwipeActions', () => {
     row().focus();
     await user.keyboard('{ArrowLeft}');
     expect(open()).toBeNull();
+  });
+
+  it('closes when it is disabled, with focus on the row, and tells the app', async () => {
+    const { user, host, fixture } = await list();
+    await user.tab();
+    await user.keyboard('{ArrowLeft}');
+    host.disabled.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect([open(), host.opened, document.activeElement]).toEqual([null, ['end', null], row()]);
+  });
+
+  it('does not start open while it is disabled', async () => {
+    await render(
+      `<div t0SwipeActions aria-label="Invoice" disabled defaultOpen="end"><div t0SwipeActionsContent>Text</div><div t0SwipeActionsGroup side="end"><button t0SwipeAction>Mute</button></div></div>`,
+      { imports },
+    );
+    expect(open()).toBeNull();
+    expect(group('end')).toHaveAttribute('inert');
+  });
+
+  it('offers no action where the app keeps a disabled row open, and closes it on Escape', async () => {
+    const user = userEvent.setup();
+    const changes: unknown[] = [];
+    const template = `
+      <div t0SwipeActions aria-label="Invoice" open="end" [disabled]="disabled" (openChange)="changes.push($event)">
+        <div t0SwipeActionsContent><button>Inside</button></div>
+        <div t0SwipeActionsGroup side="end"><button t0SwipeAction>Mute</button></div>
+      </div>
+      <button>After</button>`;
+    const { rerender } = await render(template, { imports, componentProperties: { changes, disabled: true } });
+    expect(row()).toHaveAttribute('data-open');
+    expect(group('end')).toHaveAttribute('inert');
+    button('Inside').focus();
+    await user.keyboard('{Escape}');
+    expect(changes).toEqual([null]);
+    await rerender({ componentProperties: { changes, disabled: false } });
+    expect(group('end')).not.toHaveAttribute('inert');
+    await user.click(button('After'));
+    expect(changes).toEqual([null, null]);
   });
 
   it('follows its input, and asks to change it', async () => {

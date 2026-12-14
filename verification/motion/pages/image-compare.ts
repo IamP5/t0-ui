@@ -1,5 +1,6 @@
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
+import { FormsModule } from '@angular/forms';
 import type { SliderValueChange } from '@ui-sdk/angular/slider';
 import { ImageCompare, ImageCompareAfter, ImageCompareBefore, ImageCompareHandle } from '@/components/ui/image-compare/image-compare';
 
@@ -8,7 +9,7 @@ const picture = (color: string, width = 400, height = 200) =>
 
 @Component({
   selector: 'app-root',
-  imports: [ImageCompare, ImageCompareAfter, ImageCompareBefore, ImageCompareHandle],
+  imports: [FormsModule, ImageCompare, ImageCompareAfter, ImageCompareBefore, ImageCompareHandle],
   template: `
     <div class="flex flex-col items-start gap-8 p-10">
       <div id="frame" t0ImageCompare class="w-100" [(value)]="place" (beforeValueChange)="log($event)" (valueCommit)="commits.push($event.value)">
@@ -29,6 +30,13 @@ const picture = (color: string, width = 400, height = 200) =>
         <div t0ImageCompareHandle aria-label="Framed"></div>
       </div>
     </div>
+    <div class="flex flex-col p-10">
+      <div id="model" t0ImageCompare class="w-100" [(ngModel)]="model">
+        <img t0ImageCompareBefore [src]="red" alt="Before" />
+        <img t0ImageCompareAfter [src]="blue" alt="After" width="400" height="200" />
+        <div t0ImageCompareHandle aria-label="Model"></div>
+      </div>
+    </div>
     <div class="h-400"></div>
   `,
 })
@@ -37,6 +45,7 @@ export class App {
   readonly blue = picture('blue');
   readonly portrait = picture('green', 400, 800);
   readonly place = signal<number | number[]>(50);
+  readonly model = signal<number | number[]>(75);
   readonly reasons: string[] = [];
   readonly commits: (number | number[])[] = [];
   readonly heights: (number | number[])[] = [];

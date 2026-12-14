@@ -55,7 +55,7 @@ import { AnimatedCounter } from '@/components/ui/animated-counter/animated-count
 <p t0AnimatedCounter [value]="followers()" class="text-4xl font-semibold"></p>
 ```
 
-Bind `value` to your number. The first value is drawn as it is, and each change rolls the digits that differ: up when the number grows, down when it shrinks. A digit goes from 9 on to 0, as on an odometer.
+Bind `value` to your number. The first value is drawn as it is, and each change rolls the digits that differ: up when the number grows, down when it shrinks. The sign does not count, so from -5 to -3 the digits roll down. A digit goes from 9 on to 0, as on an odometer.
 
 ## Composition
 

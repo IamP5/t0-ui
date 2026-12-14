@@ -138,7 +138,7 @@ describeMotion('animated counter', source, ({ open: start }) => {
     const seen = await page.evaluate(async () => {
       app.value.set(999);
       await probe.rest(() => [read.width(), read.shown()]);
-      const right = () => probe.box('counter').x + read.width() - [...probe.at('counter').querySelectorAll('.motion-roll')].at(-1)!.getBoundingClientRect().right;
+      const right = () => probe.box('counter').x + read.width() - [...probe.at('counter').querySelectorAll('.motion-roll')].at(-1)!.previousElementSibling!.getBoundingClientRect().right;
       const before = read.shown();
       const all = probe.rest(() => [read.width(), Math.abs(Math.round(right()))]);
       app.value.set(1000);
@@ -302,6 +302,30 @@ describeMotion('animated counter', source, ({ open: start }) => {
     expect(seen.off).toHaveLength(4);
     for (const off of seen.off) expect(off).toBeLessThan(0.6);
     expect(seen.height).toBe(seen.line);
+  });
+
+  // An italic digit leans out of its own width. The picture says what is drawn of it, and no box does.
+  it('draws an italic number whole, as wide as its text', async () => {
+    const page = await open();
+    const lines = page.locator('#italic p');
+    const ink = async (line: number) => {
+      const picture = (await lines.nth(line).screenshot()).toString('base64');
+      return page.evaluate(async (picture) => {
+        const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${picture}`)).blob());
+        const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+        context.drawImage(image, 0, 0);
+        const { data, width } = context.getImageData(0, 0, image.width, image.height);
+        const dark: number[] = Array.from({ length: width }, () => 0);
+        for (let at = 0; at < data.length; at += 4) dark[(at / 4) % width]! += 1 - data[at]! / 255;
+        const drawn = dark.flatMap((sum, x) => (sum > 0.5 ? [x] : []));
+        return { from: drawn[0]!, to: drawn.at(-1)!, all: dark.reduce((sum, value) => sum + value, 0) };
+      }, picture);
+    };
+    const [counter, text] = [await ink(0), await ink(1)];
+    expect(text.all).toBeGreaterThan(300);
+    expect(Math.abs(counter.from - text.from)).toBeLessThanOrEqual(1);
+    expect(Math.abs(counter.to - text.to)).toBeLessThanOrEqual(1);
+    expect(counter.all / text.all).toBeGreaterThan(0.98);
   });
 
   it('takes another duration for the wheels from a class on the component', async () => {

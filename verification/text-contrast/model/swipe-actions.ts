@@ -7,7 +7,7 @@ export const roots: readonly Root[] = [
     ...part(FILE, 'SwipeActions', {
       children: [
         part(FILE, 'SwipeActionsContent'),
-        // The band of a full swipe is the `::before` of its action. It takes the color of the action and holds no text.
+        // The band of a full swipe is a span of its action. It takes the color of the action and holds no text.
         part(FILE, 'SwipeActionsGroup', { children: [part(FILE, 'SwipeAction')] }),
       ],
     }),
@@ -25,4 +25,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: 'c9736e4e24ae', commit: '78aae6a' };
+export const confirmed: Confirmed = { fingerprint: 'fe7047e38e5f', commit: '104b929' };

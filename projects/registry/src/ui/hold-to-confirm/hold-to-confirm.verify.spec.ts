@@ -78,8 +78,8 @@ const parts = ({ variant = 'destructive', size = 'default', disabled, userClass 
       // `t0Hold` offers an agent nothing while it is disabled, so the button says it is left out.
       'data-agent-hidden': flag(disabled),
     },
-    classes: cn(buttonVariants({ variant, size }), 'relative isolate shrink grow overflow-hidden data-holding:text-foreground').split(' '),
-    absent: ['shrink-0'],
+    classes: cn(buttonVariants({ variant, size }), 'relative isolate shrink grow justify-center-safe overflow-hidden data-holding:text-foreground').split(' '),
+    absent: ['shrink-0', 'justify-center'],
   },
   {
     part: 'HoldToConfirm, the state that asks',
@@ -95,6 +95,11 @@ const parts = ({ variant = 'destructive', size = 'default', disabled, userClass 
     selector: `fieldset > button:nth-child(${at + 1})`,
     attributes: { 'data-variant': look, 'data-size': size },
     classes: override(buttonVariants({ variant: look, size }), 'min-w-0 shrink grow overflow-hidden').split(' '),
+  })),
+  ...['Cancel', 'Confirm'].map((text, at): PartContract => ({
+    part: `HoldToConfirm, the text of ${text}`,
+    selector: `fieldset > button:nth-child(${at + 1}) > span`,
+    classes: ['min-w-0', 'truncate'],
   })),
 ];
 const rule = { component: 'hold-to-confirm', axes, template, parts };

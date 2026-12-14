@@ -59,7 +59,8 @@ const rowTemplate = ({ defaultOpen, disabled, userClass, contentClass }: RowInpu
     <div t0SwipeActionsContent ${attrs({ class: contentClass })}>Text</div>
     <div t0SwipeActionsGroup side="end"><button t0SwipeAction>Mute</button></div>
   </div>`;
-const rowParts = ({ defaultOpen, disabled, userClass, contentClass }: RowInputs): PartContract[] => [
+// A disabled row does not start open.
+const rowParts = ({ defaultOpen: asked, disabled, userClass, contentClass }: RowInputs, defaultOpen = disabled ? undefined : asked): PartContract[] => [
   {
     part: 'SwipeActions',
     selector: '[data-slot="swipe-actions"]',
@@ -105,6 +106,9 @@ const actionTemplate = ({ variant, size, disabled, fullSwipe, userClass, groupCl
       <button t0SwipeAction ${attrs({ variant, size, disabled, fullSwipe, class: userClass })}>Delete</button>
     </div>
   </div>`;
+const SIZE = 'h-auto min-w-12';
+const FULL = 'group-data-full/swipe-actions-group:group-data-[side=end]/swipe-actions-group:rounded-s-none group-data-full/swipe-actions-group:group-data-[side=start]/swipe-actions-group:rounded-e-none';
+const BAND = 'pointer-events-none absolute inset-y-0 w-screen [background-color:inherit] opacity-0 motion-effects group-data-full/swipe-actions-group:opacity-100 group-data-[side=end]/swipe-actions-group:end-full group-data-[side=start]/swipe-actions-group:start-full';
 const actionParts = ({ variant, size, disabled, fullSwipe, userClass, groupClass }: ActionInputs): PartContract[] => [
   {
     part: 'SwipeAction',
@@ -120,9 +124,15 @@ const actionParts = ({ variant, size, disabled, fullSwipe, userClass, groupClass
       'data-disabled': flag(disabled),
       disabled: flag(disabled),
     },
-    classes: override(cn(swipeActionVariants({ variant, size }), 'h-auto', fullSwipe && 'before:w-screen'), userClass).split(' '),
+    classes: override(cn(swipeActionVariants({ variant, size }), SIZE, fullSwipe && FULL), userClass).split(' '),
     // It is as tall as the row, so no size sets its height.
-    absent: ['h-7', 'h-8', ...(fullSwipe ? [] : ['before:w-screen'])],
+    absent: ['h-7', 'h-8', ...(fullSwipe ? [] : FULL.split(' '))],
+  },
+  {
+    part: 'SwipeAction, the band',
+    selector: '[data-slot="button"] > span',
+    count: fullSwipe ? 1 : 0,
+    ...(fullSwipe && { attributes: { 'aria-hidden': 'true' }, classes: BAND.split(' ') }),
   },
   {
     part: 'SwipeActionsGroup',

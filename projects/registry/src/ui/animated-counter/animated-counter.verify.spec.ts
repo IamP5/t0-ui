@@ -58,7 +58,7 @@ const parts = ({ value, format, userClass }: Inputs): PartContract[] => {
       count: text.length,
       attributes: { inert: null },
       classes:
-        'motion-morph motion-fade grid shrink-0 grid-cols-[minmax(0,1fr)] overflow-x-clip data-ending-style:grid-cols-[minmax(0,0fr)] data-starting-style:grid-cols-[minmax(0,0fr)]'.split(' '),
+        'motion-morph motion-fade -mx-[0.15em] grid shrink-0 grid-cols-[minmax(0,1fr)] overflow-x-clip px-[0.15em] data-ending-style:grid-cols-[minmax(0,0fr)] data-starting-style:grid-cols-[minmax(0,0fr)]'.split(' '),
     },
     ...(text.length > digits.length ? [{ part, selector: `${SCREEN} > span > :not(.relative)`, count: text.length - digits.length, classes: ['w-max'] }] : []),
     {
@@ -66,7 +66,7 @@ const parts = ({ value, format, userClass }: Inputs): PartContract[] => {
       selector: `${SCREEN} > span > .relative`,
       count: digits.length,
       classes:
-        '-my-[0.25em] w-max overflow-clip py-[0.25em] [mask-image:linear-gradient(transparent,#000_0.1em,#000_calc(100%-0.1em),transparent)]'.split(' '),
+        '-mx-[0.15em] -my-[0.25em] w-max overflow-clip px-[0.15em] py-[0.25em] [mask-image:linear-gradient(transparent,#000_0.1em,#000_calc(100%-0.1em),transparent)]'.split(' '),
     },
     { part, selector: `${SCREEN} > span > .relative > .invisible`, count: digits.length },
     {

@@ -100,9 +100,30 @@ An action is a button. It takes text or an icon, and most of the variants and si
 
 ## Removing a Row
 
-Put `t0Presence` on the list item to fade a row out. The row stays where it was let go while it fades.
+Hold the rows with `presenceList` and put `t0Presence` on the list item. The row stays where it was let go while it fades, and its height closes, so the rows below move up with it.
 
 ::preview name="swipe-actions-exit"
+
+```angular-html
+<ul class="flex flex-col">
+  @for (row of rows(); track row.item.id) {
+    <li
+      class="motion-presence motion-fade motion-morph grid grid-rows-[1fr] data-starting-style:grid-rows-[0fr] data-ending-style:grid-rows-[0fr]"
+      [t0Presence]="row.present"
+      [presenceEnter]="row.added"
+      (exited)="row.done()"
+    >
+      <div class="-mx-1 min-h-0 overflow-clip">
+        <div class="p-1">
+          <div t0SwipeActions>…</div>
+        </div>
+      </div>
+    </li>
+  }
+</ul>
+```
+
+The space between two rows is a padding inside the part that closes. A `gap` on the list would stay until the row is gone, and then jump.
 
 When a row leaves the page with focus in it, focus moves to the next row, or to the one before when it was the last.
 
@@ -123,6 +144,10 @@ stayOpen(change: SwipeActionsOpenChange) {
 ```angular-html
 <div t0SwipeActions (beforeOpenChange)="stayOpen($event)">…</div>
 ```
+
+## Disabled
+
+Set `disabled` on a row to take its actions away for a while. A row that is open closes, `(openChange)` says so, and `defaultOpen` does nothing. If you keep `[open]` set all the same, the actions stay in view but cannot be pressed, and `Escape` still asks to close the row. The content of the row works as before.
 
 ## Keyboard
 

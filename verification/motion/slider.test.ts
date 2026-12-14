@@ -64,6 +64,21 @@ describeMotion('slider', () => buildPage('slider', [file('nova')]), ({ open }) =
     expect(await page.evaluate(() => ['price-thumb-0', 'price-range', 'lit'].flatMap((id) => probe.transitions(id)))).toEqual([]);
   });
 
+  // A form writes the first value after the first render.
+  it('is at the value of a form at load with no glide, and glides to the next one', async () => {
+    const page = await open({ speed: 3 });
+    const place = () => Math.round(((probe.box('model-thumb-0').x + probe.box('model-thumb-0').width / 2 - probe.box('model-track').x) / probe.box('model-track').width) * 100);
+    await page.evaluate(() => probe.drawn());
+    expect(await page.evaluate(`(${place.toString()})()`)).toBe(70);
+    expect(await page.evaluate(() => probe.transitions('model-thumb-0'))).toEqual([]);
+    const seen = await page.evaluate(() => {
+      const seen = probe.rest(() => probe.box('model-thumb-0').x);
+      app.model.set(20);
+      return seen;
+    });
+    expect(seen.length).toBeGreaterThan(4);
+  });
+
   it.each(['ltr', 'rtl'] as const)('glides to the end a key goes to, with the thumb, the range and the bars together: %s', async (dir) => {
     const page = await open({ dir, speed: 3 });
     await setup(page);
@@ -196,6 +211,30 @@ describeMotion('slider', () => buildPage('slider', [file('nova')]), ({ open }) =
     expect(await opacity('bass-tooltip')).toBe(1);
     expect(Math.abs((await apart('bass')).y)).toBeLessThan(0.6);
     expect((await apart('bass')).after).toBeGreaterThan(4);
+  });
+
+  it.each(['ltr', 'rtl'] as const)('keeps the bubble over the track at both ends, and at its size during a drag: %s', async (dir) => {
+    const page = await open({ dir });
+    const over = () =>
+      page.evaluate(async () => {
+        await probe.rest(() => probe.box('volume-tooltip').x);
+        const [track, bubble] = ['volume-track', 'volume-tooltip'].map((id) => probe.at(id).getBoundingClientRect());
+        return { before: track!.left - bubble!.left, after: bubble!.right - track!.right, width: bubble!.width };
+      });
+    for (const value of [0, 100]) {
+      await page.evaluate((value) => app.volume.set(value), value);
+      const { before, after, width } = await over();
+      expect([Math.max(before, after), value]).toEqual([expect.closeTo(4, 0), value]);
+      const { x, y } = await at(page, 'volume-thumb-0');
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x, y + 5);
+      const held = await over();
+      expect(await page.evaluate(() => probe.at('volume-thumb-0').hasAttribute('data-dragging'))).toBe(true);
+      expect(held.width).toBeCloseTo(width, 1);
+      expect(Math.max(held.before, held.after)).toBeCloseTo(4, 0);
+      await page.mouse.up();
+    }
   });
 
   it.each(['reduced', 'none', 'system'] as const)('jumps to the value, and the thumb does not grow: %s', async (motion) => {

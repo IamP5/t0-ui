@@ -24,7 +24,7 @@ import { Marquee, MarqueeContent, MarqueeToggle, type MarqueeDirection } from '.
 const imports = [Marquee, MarqueeContent, MarqueeToggle];
 const flag = (on: boolean) => (on ? '' : null);
 const ROOT =
-  'flex w-full min-w-0 items-center gap-2 [--marquee-gap:--spacing(8)] data-[orientation=vertical]:h-64 data-[orientation=vertical]:flex-col has-[[data-slot=marquee-viewport]:focus-visible]:ring-[3px] has-[[data-slot=marquee-viewport]:focus-visible]:ring-ring/50';
+  'rounded-lg has-[[data-slot=marquee-viewport]:focus-visible]:outline-3 has-[[data-slot=marquee-viewport]:focus-visible]:outline-ring/50 has-[[data-slot=marquee-viewport]:focus-visible]:outline-offset-2 flex w-full min-w-0 items-center gap-2 [--marquee-gap:--spacing(8)] data-[orientation=vertical]:h-64 data-[orientation=vertical]:flex-col';
 
 const axes = {
   direction: allOf<MarqueeDirection>()(['start', 'end', 'up', 'down']),

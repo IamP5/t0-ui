@@ -97,11 +97,15 @@ Set `duration` in milliseconds. Without it the hold takes `--motion-hold-duratio
 
 ## Disabled
 
+`(confirm)` waits for nothing. Set `disabled` while the request it starts runs, so a second hold cannot start another one.
+
 ::preview name="hold-to-confirm-disabled"
 
 ## Full Width
 
 The button is as wide as its text, and the width moves when Cancel and Confirm take its place. With `class="w-full"` it keeps the width of the element around it, and nothing beside it moves.
+
+A text stays on one line. Where it does not fit, Cancel and Confirm end it with an ellipsis. For the same on the button that is held, write its text in a `<span class="truncate">`. Without one the end of the text is cut off.
 
 ::preview name="hold-to-confirm-full-width"
 
@@ -110,7 +114,7 @@ The button is as wide as its text, and the width moves when Cancel and Confirm t
 - Write in the text that the button is held, such as "Hold to delete". The text is the name of the button.
 - Set `question` to what is asked, such as "Delete the project?". It is not drawn. A screen reader reads it as the name of the group when focus comes to Cancel.
 - Focus goes to Cancel after a short press, and back to the button after an answer. Escape, a press outside and the Tab key out of the two buttons cancel. In a dialog, Escape cancels first and leaves the dialog open.
-- The second click of a double click does not confirm.
+- The second click of a double click does not confirm. A key that is still down after the answer presses nothing more, such as a button of a dialog you open in `(confirm)`.
 - Where the action cannot be undone, add `data-agent-confirm="Deletes the project"`. An agent then asks the person before it presses anything in here.
 
 ## API Reference

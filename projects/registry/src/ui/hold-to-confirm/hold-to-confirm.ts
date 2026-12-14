@@ -25,6 +25,25 @@ export type HoldToConfirmSize = 'xs' | 'sm' | 'default' | 'lg';
 /** The second click of a double click comes within this time, in ms. It must not confirm what the first one asked. */
 const DOUBLE_CLICK = 400;
 
+/**
+ * A key that stays down goes on to press whatever has focus, and an answer moves the focus: to the
+ * other button, or to a dialog that `(confirm)` opened. So one press of a key is one press, until the
+ * key goes up. It outlives the button, which an answer may take off the page.
+ */
+function pressOnce(doc: Document, key: string): void {
+  const down = new AbortController();
+  const options = { capture: true, signal: down.signal };
+  const repeat = (event: KeyboardEvent): void => {
+    if (event.key !== key) return;
+    if (!event.repeat) return down.abort();
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  doc.addEventListener('keydown', repeat, options);
+  doc.addEventListener('keyup', (event) => event.key === key && down.abort(), options);
+  doc.defaultView?.addEventListener('blur', (event) => event.target === doc.defaultView && down.abort(), options);
+}
+
 // Both states lie in one grid cell. The one that is out leaves the flow, so the width is that of the
 // state on show, and `t0AutoSize` moves it from one to the other on the timing of the fade. Any other
 // change of the width, such as a window that is resized, is not animated: `data-instant` is off only
@@ -75,8 +94,8 @@ const DOUBLE_CLICK = 400;
           [attr.aria-hidden]="armed() ? null : 'true'"
           (focusout)="leave($event)"
         >
-          <button #safe t0Button variant="outline" class="min-w-0 shrink grow overflow-hidden" [size]="size()" (click)="isSecondClick($event) || back()">{{ cancelLabel() }}</button>
-          <button t0Button class="min-w-0 shrink grow overflow-hidden" [variant]="variant()" [size]="size()" (click)="isSecondClick($event) || accept()">{{ confirmLabel() }}</button>
+          <button #safe t0Button variant="outline" class="min-w-0 shrink grow overflow-hidden" [size]="size()" (click)="isSecondClick($event) || back()"><span class="min-w-0 truncate">{{ cancelLabel() }}</span></button>
+          <button t0Button class="min-w-0 shrink grow overflow-hidden" [variant]="variant()" [size]="size()" (click)="isSecondClick($event) || accept()"><span class="min-w-0 truncate">{{ confirmLabel() }}</span></button>
         </fieldset>
       </span>
     </span>
@@ -120,15 +139,17 @@ export class HoldToConfirm {
         : this.variant() === 'secondary'
           ? buttonVariants({ variant: 'secondary', size: this.size() })
           : buttonVariants({ variant: 'outline', size: this.size() }),
-      'relative isolate shrink grow overflow-hidden data-holding:text-foreground',
+      // A text that is too long loses its end, and not both ends.
+      'relative isolate shrink grow justify-center-safe overflow-hidden data-holding:text-foreground',
     ),
   );
 
   constructor() {
-    // A key that stays down presses the button that has focus again and again. After an answer that is
-    // the other one, so a key held a little long would ask again and take its own question back.
     this.#host.addEventListener('keydown', (event) => {
-      if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      // One that was down before the focus came here presses nothing here either.
+      if (event.repeat) event.preventDefault();
+      else pressOnce(this.#host.ownerDocument, event.key);
     });
     afterRenderEffect((onCleanup) => {
       // As a layer, the question takes Escape before a dialog around the button does.

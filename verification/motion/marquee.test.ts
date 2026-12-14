@@ -203,13 +203,18 @@ describeMotion('marquee', source, ({ engine, open }) => {
         await probe.drawn();
         const view = document.querySelector('#long [data-slot="marquee-viewport"]')!;
         const [a, b] = [link.getBoundingClientRect(), view.getBoundingClientRect()];
+        // Where the content fades at the two ends, a link with focus would be dim.
+        const mask = getComputedStyle(view).maskImage;
+        const tall = document.querySelector('#long')!.getAttribute('data-orientation') === 'vertical';
+        const [x, y] = tall ? [0, b.height * 0.08] : [b.width * 0.08, 0];
         return {
+          fades: mask.includes('92%'),
           focused: document.activeElement === link,
-          inside: a.left >= b.left - 0.5 && a.right <= b.right + 0.5 && a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5,
+          inside: a.left >= b.left + x - 0.5 && a.right <= b.right - x + 0.5 && a.top >= b.top + y - 0.5 && a.bottom <= b.bottom - y + 0.5,
           scrolled: [view.scrollLeft, view.scrollTop],
         };
       }, letter);
-      expect(seen, letter).toEqual({ focused: true, inside: true, scrolled: [0, 0] });
+      expect(seen, letter).toEqual({ fades: true, focused: true, inside: true, scrolled: [0, 0] });
     }
   });
 
@@ -248,8 +253,11 @@ describeMotion('marquee', source, ({ engine, open }) => {
     expect(await strip.getAttribute('tabindex')).toBe('0');
     expect(await travel(page)).toEqual([0, 0]);
     await strip.focus();
-    const ring = await page.evaluate(() => getComputedStyle(probe.at('long')).boxShadow);
-    expect(ring).not.toBe('none');
+    const ring = await page.evaluate(() => {
+      const { outlineStyle, outlineWidth, outlineOffset, borderRadius } = getComputedStyle(probe.at('long'));
+      return [outlineStyle, outlineWidth, outlineOffset, borderRadius !== '0px'];
+    });
+    expect(ring).toEqual(['solid', '3px', '2px', true]);
     // A headless WebKit scrolls no element for an arrow key, not even a plain one.
     if (engine !== 'webkit') {
       await page.keyboard.press('ArrowRight');

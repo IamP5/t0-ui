@@ -9,7 +9,10 @@ import type { App } from './pages/swipe-actions';
 declare const app: App;
 
 const source = () =>
-  buildPage('swipe-actions', ['projects/registry/styles/ui-sdk-nova/ui/swipe-actions/swipe-actions.ts']);
+  buildPage('swipe-actions', [
+    'projects/registry/styles/ui-sdk-nova/ui/swipe-actions/swipe-actions.ts',
+    'projects/docs/src/app/examples/swipe-actions/exit-demo.ts',
+  ]);
 
 /** Puts the pointer down on the middle of the element, and moves it by `dx`, slowly. */
 async function drag(page: Page, id: string, dx: number): Promise<void> {
@@ -190,6 +193,28 @@ describeMotion('swipe actions', source, ({ open }) => {
     expect(await page.evaluate(() => app.logged)).toEqual(['inside one', 'link one']);
   });
 
+  // A menu opens as the mouse goes down, before anyone can tell a swipe from a press.
+  it('closes a menu that the press of a swipe opened, and leaves one that a click opens', async () => {
+    const page = await open();
+    const menu = () => page.evaluate(() => [app.menu, probe.at('menu-trigger').getAttribute('aria-expanded')]);
+    await drag(page, 'menu-trigger', -60);
+    expect(await menu()).toEqual([[true, false], 'false']);
+    await release(page);
+    near(await offset(page, 'menu'), -(await width(page, 'menu-end')));
+    expect(await menu()).toEqual([[true, false], 'false']);
+    await page.mouse.click(5, 5);
+    await way(page, 'menu');
+    await page.click('#menu-trigger');
+    await page.evaluate(() => probe.wait(400));
+    expect(await menu()).toEqual([[true, false, true], 'true']);
+  });
+
+  it('gives an action room for a finger, however short its text', async () => {
+    const page = await open();
+    await page.evaluate(() => app.label.set('i'));
+    expect(await width(page, 'one-keep')).toBe(48);
+  });
+
   it('leaves a drag in a text field to the field, and one down the page to the page', async () => {
     const page = await open();
     await drag(page, 'one-input', 60);
@@ -242,6 +267,20 @@ describeMotion('swipe actions', source, ({ open }) => {
     }
     expect(await page.evaluate(() => app.names())).toEqual(['one']);
     expect(await page.evaluate(() => app.changes[0])).toBe('end:list-navigation:keyboard');
+  });
+
+  it('closes the space of a row that leaves, with no jump at the end: the demo of the docs', async () => {
+    const page = await open({ speed: 4 });
+    const seen = await page.evaluate(() => {
+      const row = (name: string) => probe.at('exit').querySelector<HTMLElement>(`[aria-label="${name}"]`)!;
+      const last = row('Logo.svg');
+      const places = probe.rest(() => Math.round(last.getBoundingClientRect().y));
+      row('Contract.pdf').querySelector<HTMLElement>('[aria-label^="Delete"]')!.click();
+      return places;
+    });
+    const way = seen[0]! - seen.at(-1)!;
+    expect(way).toBeGreaterThan(20);
+    expect(Math.max(...seen.slice(1).map((place, index) => seen[index]! - place))).toBeLessThan(way / 2);
   });
 
   it('is in place at load with no glide, and follows a new size of the actions at once', async () => {

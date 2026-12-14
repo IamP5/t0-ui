@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, Directive, TemplateRef, computed, contentChild, inject, input, numberAttribute } from '@angular/core';
+import { Component, Directive, TemplateRef, afterNextRender, computed, contentChild, inject, input, numberAttribute, signal } from '@angular/core';
 import {
   Slider as SliderPrimitive,
   SliderControl as SliderControlPrimitive,
@@ -21,7 +21,7 @@ export interface SliderTooltipContext {
 
 /**
  * A bubble over each thumb with what the template draws, such as `<span *t0SliderTooltip="let value">{{ value }}%</span>`.
- * It is inside the thumb, so it follows it. It shows on hover, on keyboard focus and during a drag.
+ * It is inside the thumb, so it follows it, and it stays over the track at both ends. It shows on hover, on keyboard focus and during a drag.
  */
 @Directive({ selector: 'ng-template[t0SliderTooltip]', exportAs: 't0SliderTooltip' })
 export class SliderTooltip {
@@ -64,18 +64,25 @@ export class SliderTooltip {
     { directive: FormTouch, outputs: ['touch'] },
   ],
   // Focus is on the range input inside a thumb, and `blur` does not bubble to the host.
-  host: { '[class]': 'classes()', '[attr.aria-label]': 'groupLabel()', '(focusout)': 'touch.emit()' },
+  host: {
+    '[class]': 'classes()',
+    '[style.--slider-glide]': "settled() ? null : '0s'",
+    '[attr.aria-label]': 'groupLabel()',
+    '(focusout)': 'touch.emit()',
+  },
   template: `
     <ng-content select="[t0SliderHistogram]" />
-    <div uiSliderControl [class]="controlClasses">
+    <div uiSliderControl [class]="controlClasses" [style.container-type]="measured() ? 'inline-size' : null">
       <div uiSliderTrack [class]="trackClasses">
         <div uiSliderIndicator [class]="indicatorClasses"></div>
       </div>
       @for (thumb of thumbs(); track thumb.index) {
         <div uiSliderThumb [index]="thumb.index" [aria-label]="thumb.label" [class]="thumbClasses">
           @if (tooltip(); as tooltip) {
-            <div data-slot="slider-tooltip" aria-hidden="true" [class]="tooltipClasses">
-              <ng-container *ngTemplateOutlet="tooltip.template; context: { $implicit: thumb.value, index: thumb.index }" />
+            <div aria-hidden="true" [class]="tooltipPlaceClasses" [style.--slider-tooltip-at]="thumb.at">
+              <div data-slot="slider-tooltip" [class]="tooltipClasses">
+                <ng-container *ngTemplateOutlet="tooltip.template; context: { $implicit: thumb.value, index: thumb.index }" />
+              </div>
             </div>
           }
         </div>
@@ -88,10 +95,14 @@ export class Slider {
   readonly thumbLabels = input<readonly string[]>([]);
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  readonly state = inject(SliderPrimitive).state;
+  private readonly slider = inject(SliderPrimitive);
+  readonly state = this.slider.state;
   protected readonly touch = inject(FormTouch).touch;
 
   protected readonly tooltip = contentChild(SliderTooltip);
+
+  /** The bubbles read the width of a horizontal control. A vertical one is as wide as its content, which a container is not. */
+  protected readonly measured = computed(() => !!this.tooltip() && this.state().orientation !== 'vertical');
 
   private readonly values = computed(() => [this.state().value].flat());
   private readonly count = computed(() => this.values().length);
@@ -103,9 +114,24 @@ export class Slider {
     this.values().map((value, index) => ({
       index,
       value,
+      at: this.place(value),
       label: this.thumbLabels()[index] ?? (this.count() > 1 ? undefined : this.ariaLabel()),
     })),
   );
+
+  /** Where a value is on the scale, from 0 to 1. */
+  private place(value: number): number {
+    const min = this.slider.min() ?? 0;
+    const size = (this.slider.max() ?? 100) - min;
+    return size > 0 ? Math.min(1, Math.max(0, (value - min) / size)) : 0;
+  }
+
+  /** False until the page has drawn the slider. `ngModel` writes its first value after the first render, and nothing glides to that. */
+  protected readonly settled = signal(false);
+
+  constructor() {
+    afterNextRender(() => requestAnimationFrame(() => requestAnimationFrame(() => this.settled.set(true))));
+  }
 
   // `--slider-glide` is how long the thumbs, the range and the lit bars take to reach a value that a key,
   // a form or the app sets. All three read it, so they arrive together. It is 0 during a drag, where they
@@ -131,8 +157,14 @@ export class Slider {
   protected readonly thumbClasses =
     'cn-slider-thumb group/slider-thumb block shrink-0 transition-[inset,box-shadow,translate,scale] [transition-duration:var(--slider-glide),calc(var(--motion-duration-effects)*var(--motion-speed))] [transition-timing-function:var(--motion-ease-morph),var(--motion-ease-effects)] select-none data-dragging:scale-[calc(1+0.1*var(--motion-intensity)*var(--motion-movement))] has-[:focus-visible]:ring-3 data-disabled:pointer-events-none';
 
+  // The bubble is over the middle of its thumb, and at an end of the track it moves aside, so it goes no
+  // more than 4px past the track and the page never scrolls to it. `cqw` is the width of the control.
+  // While the thumb is dragged and larger, this is smaller by as much, around the middle of the thumb.
+  protected readonly tooltipPlaceClasses =
+    'pointer-events-none absolute bottom-full start-1/2 mb-2 flex w-max [--slider-tooltip-x:clamp(calc(var(--slider-tooltip-at)*-100cqw-(--spacing(1))),-50%,calc((1-var(--slider-tooltip-at))*100cqw-100%+(--spacing(1))))] [translate:var(--slider-tooltip-x)] rtl:[translate:calc(-1*var(--slider-tooltip-x))] origin-[calc(-1*var(--slider-tooltip-x))_100%] rtl:origin-[calc(100%+var(--slider-tooltip-x))_100%] transition-[translate,scale] [transition-duration:var(--slider-glide),calc(var(--motion-duration-effects)*var(--motion-speed))] [transition-timing-function:var(--motion-ease-morph),var(--motion-ease-effects)] group-data-dragging/slider-thumb:scale-[calc(1/(1+0.1*var(--motion-intensity)*var(--motion-movement)))] group-data-[orientation=vertical]/slider-thumb:start-full group-data-[orientation=vertical]/slider-thumb:bottom-1/2 group-data-[orientation=vertical]/slider-thumb:ms-2 group-data-[orientation=vertical]/slider-thumb:mb-0 group-data-[orientation=vertical]/slider-thumb:[translate:0_50%] group-data-[orientation=vertical]/slider-thumb:origin-[0_50%] rtl:group-data-[orientation=vertical]/slider-thumb:origin-[100%_50%]';
+
   protected readonly tooltipClasses =
-    'cn-tooltip-content pointer-events-none absolute bottom-full start-1/2 mb-2 w-max -translate-x-1/2 rtl:translate-x-1/2 bg-foreground text-background tabular-nums opacity-0 group-hover/slider-thumb:opacity-100 group-has-[:focus-visible]/slider-thumb:opacity-100 group-data-dragging/slider-thumb:opacity-100 group-data-[orientation=vertical]/slider-thumb:start-full group-data-[orientation=vertical]/slider-thumb:bottom-1/2 group-data-[orientation=vertical]/slider-thumb:ms-2 group-data-[orientation=vertical]/slider-thumb:mb-0 group-data-[orientation=vertical]/slider-thumb:translate-x-0 rtl:group-data-[orientation=vertical]/slider-thumb:-translate-x-0 group-data-[orientation=vertical]/slider-thumb:translate-y-1/2';
+    'cn-tooltip-content bg-foreground text-background tabular-nums opacity-0 group-hover/slider-thumb:opacity-100 group-has-[:focus-visible]/slider-thumb:opacity-100 group-data-dragging/slider-thumb:opacity-100';
 }
 
 /**

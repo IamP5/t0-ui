@@ -118,6 +118,8 @@ const turn = (row: number) => ((row % 10) + 10) % 10;
 //
 // The window of a wheel is a quarter of an em taller than the line on both sides, and fades there. The
 // rows are as far apart as the window is high, so at rest it shows one digit and nothing of the next.
+// A window, and the piece around it, is also wider than its text by a part of an em on both sides, which
+// a negative margin takes back. An italic digit leans that far out of its own width.
 @Component({
   selector: '[t0AnimatedCounter]',
   imports: [Presence],
@@ -130,13 +132,13 @@ const turn = (row: number) => ((row % 10) + 10) % 10;
           [t0Presence]="row.present"
           [presenceEnter]="row.added"
           (exited)="row.done()"
-          class="motion-morph motion-fade grid shrink-0 grid-cols-[minmax(0,1fr)] overflow-x-clip data-ending-style:grid-cols-[minmax(0,0fr)] data-starting-style:grid-cols-[minmax(0,0fr)]"
+          class="motion-morph motion-fade -mx-[0.15em] grid shrink-0 grid-cols-[minmax(0,1fr)] overflow-x-clip px-[0.15em] data-ending-style:grid-cols-[minmax(0,0fr)] data-starting-style:grid-cols-[minmax(0,0fr)]"
         >
           @if (row.item.digit === undefined) {
             <span class="w-max" [attr.dir]="row.item.dir">{{ row.item.text }}</span>
           } @else {
             <span
-              class="relative -my-[0.25em] w-max overflow-clip py-[0.25em] [mask-image:linear-gradient(transparent,#000_0.1em,#000_calc(100%-0.1em),transparent)]"
+              class="relative -mx-[0.15em] -my-[0.25em] w-max overflow-clip px-[0.15em] py-[0.25em] [mask-image:linear-gradient(transparent,#000_0.1em,#000_calc(100%-0.1em),transparent)]"
             >
               <span class="invisible">{{ zero() }}</span>
               @for (wheel of [row.item.wheel]; track wheel) {
@@ -158,7 +160,10 @@ const turn = (row: number) => ((row % 10) + 10) % 10;
   `,
 })
 export class AnimatedCounter {
-  /** The number to show. A change rolls the digits that differ: up when the number grows, else down. */
+  /**
+   * The number to show. A change rolls the digits that differ: up when the number
+   * without its sign grows, else down, as on an odometer.
+   */
   readonly value = input.required<number>();
   /** The options of `Intl.NumberFormat`. */
   readonly format = input<Intl.NumberFormatOptions>({});

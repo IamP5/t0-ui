@@ -8,6 +8,8 @@ Each action is a `<button t0SwipeAction>` and listens to `(action)`. Give an ico
 
 The row closes by itself after an action, on Escape and on a press elsewhere, so do not close it in the handler. To keep it open, call `cancel()` in `(beforeOpenChange)` when `reason` is `item-press`. Bind `[(open)]` only when the app has to know the side.
 
+`disabled` on the row closes it and takes the actions away, not the controls of its content. To animate a row out of the list, use `presenceList`, and put `t0Presence` with `class="motion-presence motion-fade motion-morph grid grid-rows-[1fr] data-starting-style:grid-rows-[0fr] data-ending-style:grid-rows-[0fr]"` on the `<li>`, around a `min-h-0 overflow-clip` element. Write the space between rows as a padding inside that, not as a `gap`.
+
 The content draws `bg-background`. On another surface give it the color of that surface, such as `class="bg-card"`. Do not set a `translate` or a `transition` on it.
 
 An agent sees one `swipe-actions` entry by the label of the row, with `openStart`, `openEnd` and `close`, and one `button` entry for each action that shows.

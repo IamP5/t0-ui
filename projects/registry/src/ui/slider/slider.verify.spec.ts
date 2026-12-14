@@ -211,12 +211,9 @@ const extraTemplate = ({ tooltip, histogram, orientation, defaultValue, disabled
     ${histogram ? `<div t0SliderHistogram [values]="[10, 10, 90]" ${attrs({ bins, class: userClass })}></div>` : ''}
     ${tooltip ? '<b *t0SliderTooltip="let value">{{ value }}%</b>' : ''}
   </div>`;
-const VERTICAL_BUBBLE = 'group-data-[orientation=vertical]/slider-thumb:';
-const BUBBLE =
-  'motion-effects inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs pointer-events-none absolute bottom-full start-1/2 mb-2 w-max -translate-x-1/2 rtl:translate-x-1/2 bg-foreground text-background tabular-nums opacity-0 ' +
-  'group-hover/slider-thumb:opacity-100 group-has-[:focus-visible]/slider-thumb:opacity-100 group-data-dragging/slider-thumb:opacity-100 ' +
-  ['start-full', 'bottom-1/2', 'ms-2', 'mb-0', 'translate-x-0', 'translate-y-1/2'].map((token) => VERTICAL_BUBBLE + token).join(' ') +
-  ` rtl:${VERTICAL_BUBBLE}-translate-x-0`;
+const BUBBLE_PLACE =
+  'pointer-events-none absolute bottom-full start-1/2 mb-2 flex w-max [--slider-tooltip-x:clamp(calc(var(--slider-tooltip-at)*-100cqw-(--spacing(1))),-50%,calc((1-var(--slider-tooltip-at))*100cqw-100%+(--spacing(1))))] [translate:var(--slider-tooltip-x)] rtl:[translate:calc(-1*var(--slider-tooltip-x))] origin-[calc(-1*var(--slider-tooltip-x))_100%] rtl:origin-[calc(100%+var(--slider-tooltip-x))_100%] transition-[translate,scale] [transition-duration:var(--slider-glide),calc(var(--motion-duration-effects)*var(--motion-speed))] [transition-timing-function:var(--motion-ease-morph),var(--motion-ease-effects)] group-data-dragging/slider-thumb:scale-[calc(1/(1+0.1*var(--motion-intensity)*var(--motion-movement)))] group-data-[orientation=vertical]/slider-thumb:start-full group-data-[orientation=vertical]/slider-thumb:bottom-1/2 group-data-[orientation=vertical]/slider-thumb:ms-2 group-data-[orientation=vertical]/slider-thumb:mb-0 group-data-[orientation=vertical]/slider-thumb:[translate:0_50%] group-data-[orientation=vertical]/slider-thumb:origin-[0_50%] rtl:group-data-[orientation=vertical]/slider-thumb:origin-[100%_50%]';
+const BUBBLE = 'motion-effects inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs bg-foreground text-background tabular-nums opacity-0 group-hover/slider-thumb:opacity-100 group-has-[:focus-visible]/slider-thumb:opacity-100 group-data-dragging/slider-thumb:opacity-100';
 const BARS = 'flex items-end gap-px';
 const BAR = 'rounded-t-[2px] min-w-0 flex-1';
 const LIT =
@@ -226,8 +223,13 @@ const extraParts = ({ tooltip, histogram, orientation, defaultValue, disabled, b
   const chart = '[data-slot="slider-histogram"] > [data-slot="slider-control"]';
   const state = { 'data-orientation': orientation, 'data-disabled': flag(disabled) };
   return [
-    { part: 'every bubble', selector: '[data-slot="slider-thumb"] > [data-slot="slider-tooltip"]', count: tooltip ? values.length : 0 },
-    ...(tooltip ? values.map((_, index): PartContract => ({ part: `the bubble of thumb ${index}`, selector: `${thumbAt(index)} > [data-slot="slider-tooltip"]`, attributes: { 'aria-hidden': 'true' }, classes: classes(BUBBLE) })) : []),
+    { part: 'every bubble', selector: '[data-slot="slider-thumb"] > div > [data-slot="slider-tooltip"]', count: tooltip ? values.length : 0 },
+    ...(tooltip
+      ? values.flatMap((_, index): PartContract[] => [
+          { part: `the place of the bubble of thumb ${index}`, selector: `${thumbAt(index)} > div`, attributes: { 'aria-hidden': 'true' }, classes: classes(BUBBLE_PLACE) },
+          { part: `the bubble of thumb ${index}`, selector: `${thumbAt(index)} > div > [data-slot="slider-tooltip"]`, classes: classes(BUBBLE) },
+        ])
+      : []),
     { part: 'every SliderHistogram', selector: '[data-slot="slider"] > [data-slot="slider-histogram"]', count: histogram ? 1 : 0 },
     ...(histogram
       ? [

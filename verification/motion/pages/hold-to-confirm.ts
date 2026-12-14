@@ -1,10 +1,11 @@
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
+import { AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogTitle } from '@/components/ui/alert-dialog/alert-dialog';
 import { HoldToConfirm, HoldToConfirmProgress } from '@/components/ui/hold-to-confirm/hold-to-confirm';
 
 @Component({
   selector: 'app-root',
-  imports: [HoldToConfirm, HoldToConfirmProgress],
+  imports: [AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogTitle, HoldToConfirm, HoldToConfirmProgress],
   template: `
     <div class="flex flex-col items-start gap-6 p-10">
       <div id="remove" t0HoldToConfirm [duration]="duration()" (confirm)="add('confirm')" (cancel)="add('cancel')">
@@ -18,6 +19,16 @@ import { HoldToConfirm, HoldToConfirmProgress } from '@/components/ui/hold-to-co
       <div id="box" [style.width.px]="width()">
         <div id="wide" t0HoldToConfirm class="w-full">Hold to reset</div>
       </div>
+      <div id="asks" t0HoldToConfirm (confirm)="asking.set(true); add('asks')">Hold to ask again</div>
+      <ng-container t0AlertDialog [(open)]="asking">
+        <div t0AlertDialogContent>
+          <h2 t0AlertDialogTitle>The password, please</h2>
+          <button t0AlertDialogClose id="close">Close</button>
+        </div>
+      </ng-container>
+      <div class="w-40">
+        <div id="long" t0HoldToConfirm class="w-full" confirmLabel="Delete all of it" cancelLabel="Keep everything here"><span id="long-text">Hold to delete this project for good</span></div>
+      </div>
       <button id="after">After</button>
     </div>
   `,
@@ -25,6 +36,7 @@ import { HoldToConfirm, HoldToConfirmProgress } from '@/components/ui/hold-to-co
 export class App {
   readonly duration = signal<number | null>(null);
   readonly width = signal(300);
+  readonly asking = signal(false);
   readonly log: string[] = [];
   /** When each of `log` came. */
   readonly times: number[] = [];

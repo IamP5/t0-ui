@@ -32,10 +32,14 @@ interface MarqueeOptions {
   defaultPaused?: boolean;
   moving?: boolean;
   orientation?: MarqueeOrientation;
+  fade?: boolean;
   onPausedChange?: (paused: boolean, details: ChangeDetails<MarqueePausedChangeReason>) => void;
 }
 
 const optionalBoolean = (value: unknown) => (value === undefined ? undefined : booleanAttribute(value));
+/** How much of the viewport each end fades, as `mask-x-from-92%` and `mask-y-from-92%` do. */
+const FADE = 0.08;
+
 const holds = (box: DOMRect, x: number, y: number) => x >= box.left && x < box.right && y >= box.top && y < box.bottom;
 
 // The track holds the content and a copy of it, and moves by the length of one. The copy is inert,
@@ -48,6 +52,7 @@ export const marquee = definePrimitive({
     defaultPaused: 'boolean',
     moving: 'boolean',
     orientation: 'string',
+    fade: 'boolean',
     onPausedChange: 'callback',
   },
   controlled: ['paused'],
@@ -56,11 +61,13 @@ export const marquee = definePrimitive({
     /** False under reduced motion and at level none. The content is then a strip that scrolls. */
     moving: options.moving ?? true,
     orientation: options.orientation ?? 'horizontal',
+    fade: options.fade ?? false,
   }),
   sync: (options) => ({
     ...(options.paused === undefined ? {} : { paused: options.paused }),
     moving: options.moving ?? true,
     orientation: options.orientation ?? 'horizontal',
+    fade: options.fade ?? false,
   }),
   api: (context) => {
     const change = createChange(context);
@@ -88,9 +95,13 @@ export const marquee = definePrimitive({
         const animation = row?.getAnimations?.()[0];
         const content = row?.firstElementChild;
         if (!view || !animation?.effect || !content?.contains(el) || el.matches(':active')) return;
+        const { orientation, fade } = context.store.get();
+        const vertical = orientation === 'vertical';
+        // A link in the part that fades is as hard to see as one that is cut off.
         const shown = () => {
           const [a, b] = [el.getBoundingClientRect(), view.getBoundingClientRect()];
-          return a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom;
+          const [x, y] = fade ? (vertical ? [0, b.height * FADE] : [b.width * FADE, 0]) : [0, 0];
+          return a.left >= b.left + x && a.right <= b.right - x && a.top >= b.top + y && a.bottom <= b.bottom - y;
         };
         if (shown()) return;
         trade();
@@ -98,10 +109,12 @@ export const marquee = definePrimitive({
         trade(false);
 
         const [item, whole, room] = [el, content, view].map((part) => part.getBoundingClientRect()) as [DOMRect, DOMRect, DOMRect];
-        const vertical = context.store.get().orientation === 'vertical';
         const size = vertical ? 'height' : 'width';
         const from = vertical ? item.top - whole.top : isRTL(view) ? whole.right - item.right : item.left - whole.left;
-        const at = Math.min(Math.max((from - Math.max((room[size] - item[size]) / 2, 0)) / whole[size], 0), 1);
+        const place = (from - Math.max((room[size] - item[size]) / 2, 0)) / whole[size];
+        // The first items have nothing in front of them but the end of the copy, so the copy goes first.
+        if (place < 0) trade(true);
+        const at = Math.min(place < 0 ? place + 1 : place, 1);
         const { duration, direction } = animation.effect.getComputedTiming();
         // 1ms before the end of the round, as at the end the copy has taken the place of the content.
         animation.currentTime = Math.min(Number(duration) * (direction === 'reverse' ? 1 - at : at), Number(duration) - 1);
@@ -246,6 +259,7 @@ export class Marquee {
     defaultPaused: this.defaultPaused(),
     moving: !this.#ready() || this.#motion().mode === 'full',
     orientation: this.#orientation(),
+    fade: this.fade(),
     onPausedChange: (value, details) => {
       this.beforePausedChange.emit({ ...details, value });
       if (!details.canceled) this.pausedChange.emit(value);
@@ -292,7 +306,7 @@ export class Marquee {
 
   protected readonly classes = computed(() =>
     override(
-      'flex w-full min-w-0 items-center gap-2 [--marquee-gap:--spacing(8)] data-[orientation=vertical]:h-64 data-[orientation=vertical]:flex-col has-[[data-slot=marquee-viewport]:focus-visible]:ring-[3px] has-[[data-slot=marquee-viewport]:focus-visible]:ring-ring/50',
+      'cn-marquee flex w-full min-w-0 items-center gap-2 [--marquee-gap:--spacing(8)] data-[orientation=vertical]:h-64 data-[orientation=vertical]:flex-col',
       this.userClass(),
     ),
   );

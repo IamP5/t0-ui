@@ -6,7 +6,7 @@ import { ImageCompare, ImageCompareAfter, ImageCompareBefore, ImageCompareHandle
   selector: 'docs-image-compare-controlled-demo',
   imports: [Button, ImageCompare, ImageCompareAfter, ImageCompareBefore, ImageCompareHandle],
   template: `
-    <div class="flex w-full max-w-lg flex-col gap-4">
+    <div class="flex w-full max-w-sm flex-col gap-4">
       <div t0ImageCompare [(value)]="position" class="aspect-video w-full">
         <img t0ImageCompareBefore class="grayscale" src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=900&auto=format&fit=crop&q=80" alt="The meeting room in black and white" />
         <img t0ImageCompareAfter src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=900&auto=format&fit=crop&q=80" alt="The meeting room in color" />

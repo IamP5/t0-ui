@@ -1,4 +1,4 @@
-import { Directive, booleanAttribute, computed, inject, input, output } from '@angular/core';
+import { Component, Directive, booleanAttribute, computed, inject, input, output } from '@angular/core';
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { rubberBand } from '@ui-sdk/angular/gesture';
 import { usePart, usePrimitive } from '@ui-sdk/angular/primitive';
@@ -79,13 +79,10 @@ export const swipeActions = definePrimitive({
   name: 'swipe-actions',
   options: { open: 'string', defaultOpen: 'string', disabled: 'boolean', onOpenChange: 'callback' },
   controlled: ['open'],
-  state: (options: SwipeActionsOptions): SwipeActionsStore => ({
-    open: options.open ?? options.defaultOpen ?? null,
-    swiping: null,
-    facing: options.open ?? options.defaultOpen ?? null,
-    disabled: options.disabled ?? false,
-    placing: !!(options.open ?? options.defaultOpen),
-  }),
+  state: (options: SwipeActionsOptions): SwipeActionsStore => {
+    const open = options.open ?? (options.disabled ? null : options.defaultOpen) ?? null;
+    return { open, swiping: null, facing: open, disabled: options.disabled ?? false, placing: !!open };
+  },
   live: ['swiping', 'facing', 'placing'],
   sync: (options) => ({
     ...(options.open === undefined ? {} : { open: options.open }),
@@ -133,6 +130,15 @@ export const swipeActions = definePrimitive({
     };
     /** The press that a swipe or a tap on this row began with. */
     let down: PointerEvent | undefined;
+    /** The control under that press, if it opens a popup. */
+    let opener: Element | null = null;
+    /** A mouse opens a menu or a select as it goes down. A swipe closes it again, as Escape does. */
+    const dismissPopup = (): void => {
+      if (opener?.getAttribute('aria-expanded') !== 'true') return;
+      const doc = opener.ownerDocument;
+      opener = null;
+      doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    };
 
     /** `(beforeOpenChange)` canceled the last change. */
     let refused = false;
@@ -154,6 +160,15 @@ export const swipeActions = definePrimitive({
       if (refused) check();
       else setTimeout(check);
       return done && !refused;
+    };
+
+    /**
+     * ui-sdk stops listening for a press elsewhere as it asks to close. Where the row stays open, as
+     * `(beforeOpenChange)` or the app that owns `[open]` refused, it has to hear the next press too.
+     */
+    const listenAgain = (): void => {
+      const { open, swiping } = store.get();
+      if (open && !swiping && !running) swipe.show(ROW, open);
     };
 
     const closeThis = () => void because('imperative', undefined, () => swipe.close());
@@ -190,8 +205,11 @@ export const swipeActions = definePrimitive({
       ...store,
       get: () => rowState(store.get()),
       set: (patch: Partial<RowState>) => {
-        if (patch.open !== undefined) settle(patch.open?.side ?? null);
-        else if (patch.swiping) {
+        if (patch.open !== undefined) {
+          settle(patch.open?.side ?? null);
+          if (!patch.open && store.get().open) setTimeout(listenAgain);
+        } else if (patch.swiping) {
+          dismissPopup();
           const el = root()!;
           const facing = patch.swiping.x > 0 !== isRTL(el) ? 'start' : 'end';
           store.set({ swiping: limit(patch.swiping, el, facing), facing });
@@ -239,8 +257,16 @@ export const swipeActions = definePrimitive({
         return;
       }
       running = undefined;
-      if (!event?.defaultPrevented) leave('item-press', event);
+      leave('item-press', event);
       store.set({ swiping: null });
+    };
+
+    /** Closes the row after one of its actions, once the page has drawn what the action did. */
+    const press = (side: SwipeActionsSide, event: Event): void => {
+      const action = (event.target as Element).closest('button, a[href]');
+      if (!action || action.matches('[data-disabled]')) return;
+      running = side;
+      drawn(() => finish(event));
     };
 
     context.onDestroy(() => stop?.());
@@ -275,26 +301,26 @@ export const swipeActions = definePrimitive({
       pointerdown(event: PointerEvent, el: HTMLElement) {
         if (running || (event.target as Element).closest(NO_SWIPE)) return;
         down = event;
+        opener = (event.target as Element).closest('[aria-haspopup]');
         swipe.pointerdown(event, ROW, el);
       },
       keydown(event: KeyboardEvent, el: HTMLElement) {
         // The arrow keys of a control inside the content stay with that control.
         const ours = event.target === el || SIDES.some((side) => group(side)?.contains(event.target as Node));
-        if (store.get().disabled || (!ours && event.key !== 'Escape')) return;
+        if (event.key !== 'Escape' && (store.get().disabled || !ours)) return;
         reach(() => because(event.key === 'Escape' ? 'escape-key' : 'list-navigation', event, () => swipe.keydown(event, ROW)));
-      },
-      /** Closes the row after one of its actions, once the page has drawn what the action did. */
-      pressed(side: SwipeActionsSide, event: Event) {
-        const action = (event.target as Element).closest('button, a[href]');
-        if (!action || action.matches('[data-disabled]')) return;
-        running = side;
-        drawn(() => finish(event));
       },
 
       bindRow(el: HTMLElement, part: Parameters<typeof recovery.bind>[1]) {
         const doc = el.ownerDocument;
-        let shown = store.get().open;
+        let { open: shown, disabled: off } = store.get();
         const follow = () => {
+          if (store.get().disabled !== off) {
+            off = !off;
+            // Where the app keeps the row open all the same, its actions are `inert` until it is enabled again.
+            if (off) leave('imperative');
+            else listenAgain();
+          }
           const { open } = store.get();
           if (open === shown) return;
           shown = open;
@@ -328,8 +354,12 @@ export const swipeActions = definePrimitive({
         const unbind = swipe.bindActions(el, ROW, side);
         const sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : undefined;
         sizes?.observe(el);
+        // Not `on`, which skips a click whose default is prevented. A router link prevents it on each one.
+        const pressed = (event: Event) => press(side, event);
+        el.addEventListener('click', pressed);
         place();
         return () => {
+          el.removeEventListener('click', pressed);
           sizes?.disconnect();
           unbind();
         };
@@ -370,12 +400,11 @@ export const swipeActions = definePrimitive({
     group: slot<{ value: SwipeActionsSide }, { open: boolean }>({
       props: { value: 'string' },
       state: (state, { props }) => ({ open: state.open === props.value }),
-      attrs: (state, { props, api }) => api.groupAttrs(state, props.value),
+      attrs: (state, { props, api }) => ({ ...api.groupAttrs(state, props.value), ...(state.disabled && { inert: '' }) }),
       live: live((state, { props }) => {
         const here = !state.facing || state.facing === props.value;
         return { 'data-full': here && state.swiping?.full ? '' : undefined, 'data-away': here ? undefined : '' };
       }),
-      on: { click: (event, { props, api }) => api.pressed(props.value, event) },
       bind: (el, { props, api }) => api.bindGroup(el, props.value),
     }),
   }),
@@ -462,10 +491,10 @@ export class SwipeActionsGroup {
   );
 }
 
-// Once letting go would run the action, the band in its `::before` carries its color on under the
+// Once letting go would run the action, the band beside its text carries its color on under the
 // content, its inner corners go square to meet the band, and the other actions fade out.
 const FULL_LOOK =
-  "before:pointer-events-none before:absolute before:inset-y-0 before:w-screen before:[background-color:inherit] before:opacity-0 before:content-[''] before:motion-effects group-data-full/swipe-actions-group:before:opacity-100 group-data-[side=end]/swipe-actions-group:before:end-full group-data-[side=start]/swipe-actions-group:before:start-full group-data-full/swipe-actions-group:group-data-[side=end]/swipe-actions-group:rounded-s-none group-data-full/swipe-actions-group:group-data-[side=start]/swipe-actions-group:rounded-e-none";
+  'group-data-full/swipe-actions-group:group-data-[side=end]/swipe-actions-group:rounded-s-none group-data-full/swipe-actions-group:group-data-[side=start]/swipe-actions-group:rounded-e-none';
 
 // The button of each style. Only the primary one has a name of its own here.
 export const swipeActionVariants = cva(
@@ -493,7 +522,7 @@ export type SwipeActionVariants = VariantProps<typeof swipeActionVariants>;
 export type SwipeActionVariant = NonNullable<SwipeActionVariants['variant']>;
 export type SwipeActionSize = NonNullable<SwipeActionVariants['size']>;
 
-@Directive({
+@Component({
   selector: 'button[t0SwipeAction], a[t0SwipeAction]',
   exportAs: 't0SwipeAction',
   hostDirectives: [
@@ -509,6 +538,12 @@ export type SwipeActionSize = NonNullable<SwipeActionVariants['size']>;
     '[attr.data-full-swipe]': "fullSwipe() ? '' : null",
     '[class]': 'classes()',
   },
+  template: `
+    @if (fullSwipe()) {
+      <span aria-hidden="true" [class]="bandClasses"></span>
+    }
+    <ng-content />
+  `,
 })
 export class SwipeAction {
   readonly variant = input<SwipeActionVariant>('secondary');
@@ -519,12 +554,15 @@ export class SwipeAction {
 
   readonly state = inject(ButtonPrimitive).state;
 
+  protected readonly bandClasses =
+    'pointer-events-none absolute inset-y-0 w-screen [background-color:inherit] opacity-0 motion-effects group-data-full/swipe-actions-group:opacity-100 group-data-[side=end]/swipe-actions-group:end-full group-data-[side=start]/swipe-actions-group:start-full';
+
   protected readonly classes = computed(() =>
     override(
       cn(
         swipeActionVariants({ variant: this.variant(), size: this.size() }),
-        // As tall as the row. After the size, which sets the height of a button.
-        'h-auto',
+        // As tall as the row, and wide enough for a finger. After the size, which is that of a button.
+        'h-auto min-w-12',
         this.fullSwipe() && FULL_LOOK,
       ),
       this.userClass(),

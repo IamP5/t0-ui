@@ -167,6 +167,35 @@ describeMotion('hold to confirm', source, ({ open }) => {
     expect(await page.locator('#remove').getAttribute('data-armed')).toBeNull();
   });
 
+  it('presses nothing in a dialog that opens while the key is still down, and hears the next press', async () => {
+    const page = await open();
+    await page.locator(held('asks')).focus();
+    const start = Date.now();
+    while (Date.now() - start < 2000) await page.keyboard.down('Enter');
+    expect(await page.evaluate(() => [app.log, app.asking(), document.activeElement?.id])).toEqual([['asks'], true, 'close']);
+    await page.keyboard.up('Enter');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !app.asking());
+  });
+
+  it('shows the start of a text that is too long, and keeps the sides of the two buttons free', async () => {
+    const page = await open();
+    const [button, text] = await page.evaluate(() => [document.querySelector('#long [t0Hold]')!, probe.at('long-text')].map((element) => element.getBoundingClientRect().x));
+    expect(text! - button!).toBeGreaterThan(4);
+    await page.locator(held('long')).click();
+    await rests(page, 'long');
+    const sides = await page.evaluate(() =>
+      [...document.querySelectorAll('#long fieldset button')].flatMap((button) => {
+        const [box, text] = [button, button.firstElementChild!].map((element) => element.getBoundingClientRect());
+        return [text!.left - box!.left, box!.right - text!.right];
+      }),
+    );
+    const cut = await page.evaluate(() => [...document.querySelectorAll('#long fieldset span')].map((text) => [getComputedStyle(text).textOverflow, text.scrollWidth > text.clientWidth]));
+    expect(cut).toEqual([['ellipsis', true], ['ellipsis', true]]);
+    expect(sides).toHaveLength(4);
+    expect(Math.min(...sides)).toBeGreaterThan(4);
+  });
+
   // Safari takes focus off a button that is pressed with the pointer, which would end the hold.
   it('can be held with the pointer while it has focus', async () => {
     const page = await open();
