@@ -33,7 +33,7 @@ npm install @lucide/angular @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-bet
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/form-touch @t0/popup
+npx shadcn@4.24.1 add @t0/form-touch @t0/highlight @t0/popup
 ```
 
 ::step Copy and paste the following code into your project.
@@ -89,6 +89,7 @@ t0Select
 ├── t0SelectTrigger
 │   └── t0SelectValue
 └── t0SelectContent
+    ├── t0SelectHighlight
     ├── t0SelectGroup
     │   ├── t0SelectGroupLabel
     │   ├── t0SelectItem
@@ -99,6 +100,8 @@ t0Select
         ├── t0SelectItem
         └── t0SelectItem
 ```
+
+The highlight is optional. See [Highlight](#highlight).
 
 ## Align Item With Trigger
 
@@ -145,6 +148,20 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="select-rtl" direction="rtl"
 
+## Highlight
+
+Add a `t0SelectHighlight` as the first child of the content. It draws the background of the highlighted option, and glides when you move to another one with the mouse or the keyboard. With reduced motion, or with the motion level at `none`, it does not glide.
+
+::preview name="select-highlight"
+
+With `*t0PopupLazy`, write the highlight inside the lazy block, before the options.
+
+## Time Slots
+
+A list of times is a select with generated options. Pass them to `[items]` as well, so the trigger shows the label of the value before the list has opened, and shows the new label when the clock changes. The value stays the same on both clocks. The list opens with the chosen time in view.
+
+::preview name="select-time-slots"
+
 ## API Reference
 
 Each part is a directive that puts a ui-sdk select part on an element you write. See the [ui-sdk](https://ui-sdk.dev/docs/components/select#api-reference) documentation for every input.
@@ -180,6 +197,14 @@ The `t0SelectTrigger` component goes on a `button` element. It opens the list an
 | `disabled` | `boolean`           | `false`     |
 | `class`    | `ClassValue`        | -           |
 
+The chevron stands still, as shadcn's does. To turn it while the list is open, give the trigger these classes:
+
+```angular-html
+<button t0SelectTrigger class="[&>svg:last-child]:motion-morph data-open:[&>svg:last-child]:rotate-180">
+  <span t0SelectValue></span>
+</button>
+```
+
 ### SelectValue
 
 The `t0SelectValue` directive goes on a `span` inside the trigger and shows the chosen item's text.
@@ -206,13 +231,30 @@ The `t0SelectContent` directive goes on the element that holds the list.
 
 ### SelectItem
 
-The `t0SelectItem` component goes on each option and draws a check while it is selected.
+The `t0SelectItem` component goes on each option and draws a check while it is selected. A check that is set while the list is open is drawn in from its start edge.
 
 | Input      | Type      | Default |
 | ---------- | --------- | ------- |
 | `value`    | `T`       | -       |
 | `label`    | `string`  | -       |
 | `disabled` | `boolean` | `false` |
+
+### SelectHighlight
+
+The `t0SelectHighlight` directive goes on an empty `span`, the first child of a `t0SelectContent`. shadcn/ui has no such part.
+
+| Input   | Type         | Default |
+| ------- | ------------ | ------- |
+| `class` | `ClassValue` | -       |
+
+It takes its place, its size and its corners from the highlighted option, and its color from the style. To change the color, set the two accent variables on the content. The highlight reads the first, and the options read the second for their text and icons:
+
+```angular-html
+<div t0SelectContent class="[--accent:var(--primary)] [--accent-foreground:var(--primary-foreground)]">
+  <span t0SelectHighlight></span>
+  <div t0SelectItem value="apple">Apple</div>
+</div>
+```
 
 ### SelectGroup, SelectGroupLabel and SelectSeparator
 

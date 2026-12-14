@@ -1,4 +1,15 @@
-import { Component, Directive, ElementRef, booleanAttribute, computed, forwardRef, inject, input } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  Directive,
+  ElementRef,
+  booleanAttribute,
+  computed,
+  forwardRef,
+  inject,
+  input,
+  linkedSignal,
+} from '@angular/core';
 import { LucideCheck, LucideChevronDown, LucideX } from '@lucide/angular';
 import {
   Combobox as ComboboxPrimitive,
@@ -23,8 +34,29 @@ import type { ClassValue } from 'clsx';
 import { ButtonStyle, buttonVariants } from '@/components/ui/button/button';
 import { InputGroupAddon, inputGroupButtonVariants } from '@/components/ui/input-group/input-group';
 import { FormTouch } from '@/lib/form-touch';
+import { Highlight, HighlightIndicator, HighlightItem, provideHighlight } from '@/lib/highlight';
 import { POPUP_CONTENT } from '@/lib/popup';
 import { cn, override } from '@/lib/utils';
+
+// In a list with a ComboboxHighlight the row gives its background to it, and its text changes color
+// while the highlight is on its way: with a bold accent the text is white, as the list under it is. The
+// `!` is for a translucent menu, whose rule is in no cascade layer. The style file also colors each part
+// in a highlighted row, so those parts take the color of the row.
+const highlightClasses = cn(
+  'data-highlight-target:bg-transparent! data-highlight-target:not-data-[variant=destructive]:[&_*]:text-inherit',
+  'in-[[data-slot=combobox-list][data-highlight]]:transition-[color] in-[[data-slot=combobox-list][data-highlight]]:duration-motion-moderate in-[[data-slot=combobox-list][data-highlight]]:ease-motion-in-out',
+);
+
+/**
+ * Whether a row has been selected since it was made. ui-sdk gives a check that appears `data-starting-style`,
+ * also the checks of a lazy list that opens for the first time. Those were set before, so they are drawn
+ * at once, as in any list that opens.
+ */
+const selectedFromTheStart = (selected: () => boolean) =>
+  linkedSignal<boolean, boolean>({
+    source: selected,
+    computation: (selected, previous) => selected && (previous?.value ?? true),
+  });
 
 @Directive({
   selector: '[t0Combobox]',
@@ -252,7 +284,8 @@ export class ComboboxContent {
 
 @Directive({
   selector: '[t0ComboboxList]',
-  hostDirectives: [ComboboxListPrimitive],
+  providers: [provideHighlight({ mode: 'state', stateSelector: '[data-highlighted]' })],
+  hostDirectives: [ComboboxListPrimitive, Highlight],
   host: { '[class]': 'classes()' },
 })
 export class ComboboxList {
@@ -260,9 +293,15 @@ export class ComboboxList {
 
   readonly state = inject(ComboboxListPrimitive).state;
 
+  constructor() {
+    const highlight = inject(Highlight);
+    const moves = inject(ComboboxPrimitive).highlight.subscribe(() => highlight.refresh());
+    inject(DestroyRef).onDestroy(() => moves.unsubscribe());
+  }
+
   protected readonly classes = computed(() =>
     override(
-      'cn-combobox-list overflow-y-auto overscroll-contain',
+      'cn-combobox-list overflow-y-auto overscroll-contain data-highlight:relative data-highlight:isolate',
       this.userClass(),
     ),
   );
@@ -273,11 +312,18 @@ export class ComboboxList {
   imports: [ComboboxItemIndicatorPrimitive, LucideCheck],
   hostDirectives: [
     { directive: ComboboxItemPrimitive, inputs: ['value', 'label', 'keywords', 'disabled', 'index'] },
+    HighlightItem,
   ],
   host: { '[class]': 'classes()' },
+  // `@let` reads the signal as the row is made. Inside the check it would be read when the check appears.
   template: `
+    @let atOnce = selectedBefore();
     <ng-content />
-    <span *uiComboboxItemIndicator class="cn-combobox-item-indicator">
+    <span
+      *uiComboboxItemIndicator
+      class="cn-combobox-item-indicator motion-wipe"
+      [class]="atOnce ? 'data-starting-style:opacity-100! data-starting-style:[clip-path:none]!' : ''"
+    >
       <svg lucideCheck class="pointer-events-none" />
     </span>
   `,
@@ -286,12 +332,14 @@ export class ComboboxItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   readonly state = inject(ComboboxItemPrimitive).state;
+  protected readonly selectedBefore = selectedFromTheStart(() => this.state().selected);
 
   protected readonly classes = computed(() =>
     override(
       cn(
         'cn-combobox-item',
         'relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+        highlightClasses,
       ),
       this.userClass(),
     ),
@@ -334,7 +382,7 @@ export class ComboboxEmpty {
 
   protected readonly classes = computed(() =>
     override(
-      'cn-combobox-empty',
+      'cn-combobox-empty motion-fade data-empty:motion-enter',
       this.userClass(),
     ),
   );
@@ -416,4 +464,22 @@ export class ComboboxChipsInput {
   protected readonly touch = inject(FormTouch, { optional: true })?.touch;
 
   protected readonly classes = computed(() => override('min-w-16 flex-1 outline-none', this.userClass()));
+}
+
+/**
+ * The background of the highlighted row, as one element that glides from row to row. Write it as the
+ * first child of a `t0ComboboxList`. Without it each row draws its own.
+ */
+// The rule of a translucent menu colors the highlighted row through `data-slot$=-item` with
+// `data-highlighted`. This element carries both, so it gets that color too.
+@Directive({
+  selector: '[t0ComboboxHighlight]',
+  exportAs: 't0ComboboxHighlight',
+  hostDirectives: [{ directive: HighlightIndicator, inputs: ['class'] }],
+  host: { 'data-slot': 'combobox-highlight-item', 'data-highlighted': '', '[class]': 'classes()' },
+})
+export class ComboboxHighlight {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() => override('cn-combobox-highlight -z-10', this.userClass()));
 }

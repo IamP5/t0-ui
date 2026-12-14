@@ -1,4 +1,13 @@
-import { Component, Directive, computed, forwardRef, inject, input } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  Directive,
+  computed,
+  forwardRef,
+  inject,
+  input,
+  linkedSignal,
+} from '@angular/core';
 import { LucideCheck, LucideChevronDown } from '@lucide/angular';
 import {
   Select as SelectPrimitive,
@@ -14,8 +23,30 @@ import {
 } from '@ui-sdk/angular/select';
 import type { ClassValue } from 'clsx';
 import { FormTouch } from '@/lib/form-touch';
+import { Highlight, HighlightIndicator, HighlightItem, provideHighlight } from '@/lib/highlight';
 import { POPUP_CONTENT } from '@/lib/popup';
-import { override } from '@/lib/utils';
+import { cn, override } from '@/lib/utils';
+
+// In a list with a SelectHighlight the row gives its background to it, and its text changes color while
+// the highlight is on its way: with a bold accent the text is white, as the list under it is. The `!` is
+// for a translucent menu, whose rule is in no cascade layer. The style file also colors each part in a
+// focused row, so those parts take the color of the row.
+const highlightClasses = cn(
+  'data-highlight-target:bg-transparent! data-highlight-target:text-accent-foreground',
+  'data-highlight-target:not-data-[variant=destructive]:[&_*]:text-inherit',
+  'in-[[data-slot=select-content][data-highlight]]:transition-[color] in-[[data-slot=select-content][data-highlight]]:duration-motion-moderate in-[[data-slot=select-content][data-highlight]]:ease-motion-in-out',
+);
+
+/**
+ * Whether a row has been selected since it was made. ui-sdk gives a check that appears `data-starting-style`,
+ * also the checks of a lazy list that opens for the first time. Those were set before, so they are drawn
+ * at once, as in any list that opens.
+ */
+const selectedFromTheStart = (selected: () => boolean) =>
+  linkedSignal<boolean, boolean>({
+    source: selected,
+    computation: (selected, previous) => selected && (previous?.value ?? true),
+  });
 
 export type SelectTriggerSize = 'default' | 'sm';
 
@@ -129,8 +160,12 @@ export class SelectValue {
 @Directive({
   selector: '[t0SelectContent]',
   exportAs: 't0SelectContent',
-  providers: [{ provide: POPUP_CONTENT, useExisting: forwardRef(() => SelectContent) }],
+  providers: [
+    { provide: POPUP_CONTENT, useExisting: forwardRef(() => SelectContent) },
+    provideHighlight({ mode: 'state', stateSelector: '[data-highlighted]' }),
+  ],
   hostDirectives: [
+    Highlight,
     {
       directive: SelectContentPrimitive,
       inputs: [
@@ -156,6 +191,12 @@ export class SelectContent {
 
   readonly #primitive = inject(SelectContentPrimitive);
   readonly state = this.#primitive.state;
+
+  constructor() {
+    const highlight = inject(Highlight);
+    const moves = inject(SelectPrimitive).highlight.subscribe(() => highlight.refresh());
+    inject(DestroyRef).onDestroy(() => moves.unsubscribe());
+  }
 
   protected readonly alignTrigger = computed(() => !!this.#primitive.alignItemWithTrigger());
 
@@ -198,11 +239,18 @@ export class SelectGroupLabel {
   imports: [LucideCheck, SelectItemIndicatorPrimitive, SelectItemTextPrimitive],
   hostDirectives: [
     { directive: SelectItemPrimitive, inputs: ['value', 'label', 'disabled', 'index'] },
+    HighlightItem,
   ],
   host: { '[class]': 'classes()' },
+  // `@let` reads the signal as the row is made. Inside the check it would be read when the check appears.
   template: `
+    @let atOnce = selectedBefore();
     <span uiSelectItemText class="cn-select-item-text shrink-0 whitespace-nowrap"><ng-content /></span>
-    <span *uiSelectItemIndicator class="cn-select-item-indicator">
+    <span
+      *uiSelectItemIndicator
+      class="cn-select-item-indicator motion-wipe"
+      [class]="atOnce ? 'data-starting-style:opacity-100! data-starting-style:[clip-path:none]!' : ''"
+    >
       <svg lucideCheck class="pointer-events-none" />
     </span>
   `,
@@ -211,10 +259,14 @@ export class SelectItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   readonly state = inject(SelectItemPrimitive).state;
+  protected readonly selectedBefore = selectedFromTheStart(() => this.state().selected);
 
   protected readonly classes = computed(() =>
     override(
-      'cn-select-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+      cn(
+        'cn-select-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+        highlightClasses,
+      ),
       this.userClass(),
     ),
   );
@@ -231,4 +283,23 @@ export class SelectSeparator {
   protected readonly classes = computed(() =>
     override('cn-select-separator pointer-events-none', this.userClass()),
   );
+}
+
+/**
+ * The background of the highlighted row, as one element that glides from row to row. Write it as the
+ * first child of a `t0SelectContent`. Without it each row draws its own.
+ */
+// The rule of a translucent menu colors the highlighted row through `data-slot$=-item` with
+// `data-highlighted`. This element carries both, so it gets that color too. Such a menu also has a
+// blur at `z-index: -1`, so this is `-z-1` and not `-z-10`: later in the page, it is drawn over the blur.
+@Directive({
+  selector: '[t0SelectHighlight]',
+  exportAs: 't0SelectHighlight',
+  hostDirectives: [{ directive: HighlightIndicator, inputs: ['class'] }],
+  host: { 'data-slot': 'select-highlight-item', 'data-highlighted': '', '[class]': 'classes()' },
+})
+export class SelectHighlight {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() => override('cn-select-highlight -z-1', this.userClass()));
 }

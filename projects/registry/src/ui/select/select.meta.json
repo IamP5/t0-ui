@@ -35,6 +35,38 @@
       ],
       "t0": [],
       "reason": "shadcn animates the list with the keyframes of tw-animate-css and turns the element's transitions off beside them. Here `motion-presence` draws enter and exit with a transition, so `transition-none` would stop the list from animating at all. tw-animate-css is not installed."
+    },
+    {
+      "part": "SelectItem",
+      "shadcn": [],
+      "t0": [
+        "data-highlight-target:bg-transparent!",
+        "data-highlight-target:text-accent-foreground",
+        "data-highlight-target:not-data-[variant=destructive]:[&_*]:text-inherit",
+        "in-[[data-slot=select-content][data-highlight]]:duration-motion-moderate",
+        "in-[[data-slot=select-content][data-highlight]]:ease-motion-in-out",
+        "in-[[data-slot=select-content][data-highlight]]:transition-[color]"
+      ],
+      "reason": "House motion convention: an element that glides from row to row draws the background of the highlighted one. shadcn has no such part, and a list without it draws what shadcn's draws, because each of these tokens waits for an attribute that only the highlight sets. The row it is behind drops its own background. `!` does that in a translucent menu too, whose rule is in no cascade layer. The text takes its new color while the highlight is on its way, because with a bold menu accent it is white and cannot be read on the popup before the highlight is there. The parts inside the row take the color of its text, so they change with it. `data-highlight-target:text-accent-foreground` is for a list with `virtualFocus`, where the row has no focus and shadcn's `focus:` tokens do not apply."
+    },
+    {
+      "part": "SelectItem",
+      "shadcn": [],
+      "t0": [
+        "motion-wipe",
+        "data-starting-style:[clip-path:none]!",
+        "data-starting-style:opacity-100!"
+      ],
+      "reason": "House motion convention: a check that is set draws in from its start edge. ui-sdk gives the indicator `data-starting-style` for that moment, and also when it makes the rows of a lazy list as the list opens. Those checks were set before, so the other two tokens draw them at once. The part writes those two only for a check that was set when its row was made. At rest it is shadcn's."
+    },
+    {
+      "part": "SelectHighlight",
+      "shadcn": [],
+      "t0": [
+        "-z-1",
+        "cn-select-highlight"
+      ],
+      "reason": "House motion convention: an element that glides from row to row draws the background of the highlighted one. shadcn has no such part, and a list without it draws what shadcn's draws. It is `-z-1` because a translucent menu has its blur at that level."
     }
   ],
   "defaultDifferences": [

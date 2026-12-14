@@ -8,6 +8,7 @@ import {
   ComboboxEmpty,
   ComboboxGroup,
   ComboboxGroupLabel,
+  ComboboxHighlight,
   ComboboxInput,
   ComboboxInputGroup,
   ComboboxItem,
@@ -29,6 +30,7 @@ import { Field, FieldError, FieldLabel } from '@/components/ui/field/field';
     ComboboxEmpty,
     ComboboxGroup,
     ComboboxGroupLabel,
+    ComboboxHighlight,
     ComboboxInput,
     ComboboxInputGroup,
     ComboboxItem,
@@ -184,11 +186,32 @@ import { Field, FieldError, FieldLabel } from '@/components/ui/field/field';
         </ng-container>
         <p t0FieldError>Choose a fruit.</p>
       </div>
+
+      @for (look of looks; track look) {
+        <div t0Field>
+          <label t0FieldLabel>{{ look }}</label>
+          <ng-container t0Combobox multiple [defaultValue]="['Banana']" [autoHighlight]="true">
+            <div t0ComboboxInputGroup class="w-full">
+              <input t0ComboboxInput placeholder="Select fruits" />
+            </div>
+            <div t0ComboboxContent>
+              <div t0ComboboxEmpty>No fruits found.</div>
+              <div t0ComboboxList [class]="look === 'Highlight in another color' ? '[--accent-foreground:var(--primary-foreground)] [--accent:var(--primary)]' : ''">
+                <span t0ComboboxHighlight></span>
+                @for (fruit of fruits; track fruit) {
+                  <div t0ComboboxItem [value]="fruit">{{ fruit }}</div>
+                }
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      }
     </div>
   `,
 })
 export class ComboboxLab {
   protected readonly fruits = ['Apple', 'Banana', 'Blueberry', 'Grapes', 'Pineapple'];
+  protected readonly looks = ['Highlight in the accent color', 'Highlight in another color'];
   protected readonly countries = ['Argentina', 'Brazil', 'Canada', 'Japan', 'Spain', 'Sweden'];
   protected readonly zone = signal<string | null>('cst');
   protected readonly toppings = signal<string[]>(['Apple', 'Grapes']);

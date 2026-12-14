@@ -33,7 +33,7 @@ npm install @lucide/angular @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-bet
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/button @t0/form-touch @t0/input-group @t0/popup
+npx shadcn@4.24.1 add @t0/button @t0/form-touch @t0/highlight @t0/input-group @t0/popup
 ```
 
 ::step Copy and paste the following code into your project.
@@ -310,6 +310,25 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="combobox-rtl" direction="rtl" align="start"
 
+## Highlight
+
+Add a `t0ComboboxHighlight` as the first child of the list. It draws the background of the highlighted item, and glides when you move to another one with the mouse or the keyboard. Focus stays in the input. With reduced motion, or with the motion level at `none`, it does not glide.
+
+::preview name="combobox-highlight"
+
+```text
+t0ComboboxList
+├── t0ComboboxHighlight
+├── t0ComboboxItem
+└── t0ComboboxItem
+```
+
+## Animated Chips
+
+Chips that grow in when you choose an item and shrink away when you take one out. `presenceList` from `@/lib/presence` keeps a chip in the template until `t0Presence` has played its exit. Install it with `npx shadcn@4.24.1 add @t0/presence`.
+
+::preview name="combobox-animated-chips"
+
 ## API Reference
 
 Each part is a directive or component that puts a ui-sdk combobox part on an element you write. See the [ui-sdk](https://ui-sdk.dev/docs/components/combobox#api-reference) documentation for every input.
@@ -366,7 +385,7 @@ The `t0ComboboxContent` directive goes on the element that holds the list.
 
 ### ComboboxItem
 
-The `t0ComboboxItem` component goes on each option and draws a check while it is selected.
+The `t0ComboboxItem` component goes on each option and draws a check while it is selected. A check that is set while the list is open is drawn in from its start edge.
 
 | Input      | Type       | Default |
 | ---------- | ---------- | ------- |
@@ -374,6 +393,23 @@ The `t0ComboboxItem` component goes on each option and draws a check while it is
 | `label`    | `string`   | -       |
 | `keywords` | `string[]` | -       |
 | `disabled` | `boolean`  | `false` |
+
+### ComboboxHighlight
+
+The `t0ComboboxHighlight` directive goes on an empty `span`, the first child of a `t0ComboboxList`. shadcn/ui has no such part.
+
+| Input   | Type         | Default |
+| ------- | ------------ | ------- |
+| `class` | `ClassValue` | -       |
+
+It takes its place, its size and its corners from the highlighted item, and its color from the style. To change the color, set the two accent variables on the list. The highlight reads the first, and the items read the second for their text and icons:
+
+```angular-html
+<div t0ComboboxList class="[--accent:var(--primary)] [--accent-foreground:var(--primary-foreground)]">
+  <span t0ComboboxHighlight></span>
+  <div t0ComboboxItem value="apple">Apple</div>
+</div>
+```
 
 ### ComboboxChips, ComboboxChip and ComboboxChipsInput
 
@@ -385,4 +421,4 @@ The `t0ComboboxItem` component goes on each option and draws a check while it is
 
 ### ComboboxGroup, ComboboxGroupLabel, ComboboxSeparator and ComboboxEmpty
 
-`t0ComboboxGroup` groups items, and `t0ComboboxGroupLabel` names the group it sits in. It is shadcn/ui's `ComboboxLabel`. `t0ComboboxSeparator` draws a line between groups. `t0ComboboxEmpty` shows while no item matches the query.
+`t0ComboboxGroup` groups items, and `t0ComboboxGroupLabel` names the group it sits in. It is shadcn/ui's `ComboboxLabel`. `t0ComboboxSeparator` draws a line between groups. `t0ComboboxEmpty` shows while no item matches the query, and fades in.

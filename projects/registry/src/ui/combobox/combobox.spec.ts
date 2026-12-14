@@ -15,6 +15,7 @@ import {
   ComboboxEmpty,
   ComboboxGroup,
   ComboboxGroupLabel,
+  ComboboxHighlight,
   ComboboxInput,
   ComboboxInputGroup,
   ComboboxItem,
@@ -33,6 +34,7 @@ const imports = [
   ComboboxEmpty,
   ComboboxGroup,
   ComboboxGroupLabel,
+  ComboboxHighlight,
   ComboboxInput,
   ComboboxInputGroup,
   ComboboxItem,
@@ -138,6 +140,49 @@ describe('Combobox', () => {
     expect(trigger.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     expect(document.querySelector('[data-slot="combobox-clear"]')).toBeNull();
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  it('writes no mark of the highlight in a list without one', async () => {
+    const { user, input } = await setup();
+    await user.click(input);
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    await settle();
+    expect(document.querySelector('[data-slot="combobox-item"][data-highlighted]')).not.toBeNull();
+    expect(document.querySelector('[data-highlight], [data-highlight-target], [data-slot="combobox-highlight-item"]')).toBeNull();
+  });
+
+  it('puts its highlight behind the highlighted item while focus stays in the input', async () => {
+    const user = userEvent.setup();
+    await render(
+      `<ng-container t0Combobox [autoHighlight]="true">
+        <div t0ComboboxInputGroup><input t0ComboboxInput aria-label="Fruit" /></div>
+        <div t0ComboboxContent>
+          <div t0ComboboxList>
+            <span t0ComboboxHighlight class="bg-primary"></span>
+            <div t0ComboboxItem value="apple">Apple</div>
+            <div t0ComboboxItem value="apricot" disabled>Apricot</div>
+            <div t0ComboboxItem value="avocado">Avocado</div>
+          </div>
+        </div>
+      </ng-container>`,
+      { imports },
+    );
+    const input = screen.getByRole('combobox', { name: 'Fruit' });
+    const targets = () => [...document.querySelectorAll('[data-highlight-target]')].map((row) => row.textContent!.trim());
+    const fill = document.querySelector('[data-slot="combobox-highlight-item"]')!;
+    expect(fill).toHaveAttribute('aria-hidden', 'true');
+    expect(fill).toHaveClass('bg-primary');
+    expect(fill).not.toHaveClass('bg-accent');
+    await user.type(input, 'a');
+    await settle();
+    expect(targets()).toEqual(['Apple']);
+    await user.keyboard('{ArrowDown}');
+    await settle();
+    expect(targets()).toEqual(['Avocado']);
+    expect(input).toHaveFocus();
+    await user.type(input, 'zz');
+    await settle();
+    expect(targets()).toEqual([]);
   });
 
   it('opens from the trigger button and lists the options in named groups', async () => {

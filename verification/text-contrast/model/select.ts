@@ -11,11 +11,14 @@ import {
 
 const FILE = 'select/select.ts';
 
+// With a SelectHighlight the highlighted row drops its own background and sits on the highlight.
+const under = [{ when: 'data-highlight-target', cls: 'SelectHighlight', member: 'classes' }];
+
 export const roots: readonly Root[] = [
   { ...part(FILE, 'SelectTrigger'), on: ANYWHERE },
   {
     ...part(FILE, 'SelectContent', {
-      children: [part(FILE, 'SelectGroupLabel'), part(FILE, 'SelectItem')],
+      children: [part(FILE, 'SelectGroupLabel'), part(FILE, 'SelectItem', { under })],
     }),
     on: [PAGE],
   },
@@ -49,6 +52,13 @@ export const mutations: readonly Mutation[] = [
     replace: 'focus:bg-accent focus:text-accent ',
     expect: 'NEW',
   },
+  {
+    name: 'the SelectHighlight is drawn in the color of the text on it',
+    file: FILE,
+    find: "'bg-accent ",
+    replace: "'bg-accent-foreground ",
+    expect: 'NEW',
+  },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '9c7d385e77dc', commit: '55511186' };
+export const confirmed: Confirmed = { fingerprint: 'e41451ee12a2', commit: '55511186' };

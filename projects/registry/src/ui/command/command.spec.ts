@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
@@ -8,6 +9,7 @@ import {
   CommandDialog,
   CommandEmpty,
   CommandGroup,
+  CommandHighlight,
   CommandInput,
   CommandItem,
   CommandList,
@@ -20,6 +22,7 @@ const imports = [
   CommandDialog,
   CommandEmpty,
   CommandGroup,
+  CommandHighlight,
   CommandInput,
   CommandItem,
   CommandList,
@@ -73,6 +76,33 @@ describe('Command', () => {
     expect(field()).toHaveAttribute('aria-activedescendant', option('Calendar').id);
     expect(option('Calculator')).toHaveAttribute('aria-disabled', 'true');
     expect(option('Calendar')).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('puts its highlight behind the highlighted command, and writes no mark without one', async () => {
+    const user = userEvent.setup();
+    await render(palette(), { imports, componentProperties: { action: vi.fn() } });
+    expect(document.querySelector('[data-highlight], [data-highlight-target], [data-slot="command-highlight"]')).toBeNull();
+    TestBed.resetTestingModule();
+    await render(palette().replace('<div t0CommandList>', '<div t0CommandList><span t0CommandHighlight class="bg-primary"></span>'), {
+      imports,
+      componentProperties: { action: vi.fn() },
+    });
+    const targets = () => [...document.querySelectorAll('[data-highlight-target]')].map((row) => row.querySelector('span')!.textContent);
+    const fill = document.querySelector('[data-slot="command-highlight"]')!;
+    expect(fill).toHaveAttribute('aria-hidden', 'true');
+    expect(fill).toHaveClass('bg-primary');
+    expect(fill).not.toHaveClass('bg-muted');
+    await settle();
+    expect(targets()).toEqual(['Calendar']);
+    await user.click(field());
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    await settle();
+    expect(targets()).toEqual(['Profile']);
+    expect(field()).toHaveFocus();
+    await user.keyboard('zzz');
+    await settle();
+    expect(targets()).toEqual([]);
+    expect(empty()).toHaveClass('data-empty:motion-enter');
   });
 
   it('moves the highlight with the arrow keys, past a disabled command, while focus stays in the field', async () => {

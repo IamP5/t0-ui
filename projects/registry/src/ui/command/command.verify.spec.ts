@@ -5,6 +5,10 @@
 // cannot name, a disabled command that runs, a heading or a close button that an input should draw
 // and does not.
 //
+// K3 also holds the marks of a CommandHighlight: the highlighted row is `data-highlight-target`, and a list
+// without a highlight has no mark. Harm: a highlighted row with no background, or with two. Where the
+// highlight is drawn is in `verification/motion/command.test.ts`.
+//
 // K4 property: from the first render, every state the steps below can reach agrees with the
 // reference model `model`, and the invariants hold in each. Harm: the highlight and
 // `aria-activedescendant` part ways, so Enter runs a command other than the one a screen reader
@@ -15,6 +19,8 @@
 // async results, a controlled value or query, `loop` and `autoHighlight` set to false, and
 // CommandDialog, whose open and close states are the dialog's own K4.
 import { Command as CommandPrimitive, CommandItem as CommandItemPrimitive } from '@ui-sdk/angular/command';
+import { settle } from '@ui-sdk/core/testing';
+import { HighlightItem } from '@/lib/highlight';
 import { click, explore, hover, press, type Model, type Step } from '../../../testing/explore';
 import {
   COMMON,
@@ -24,7 +30,7 @@ import {
   oneTabStop,
   type Invariant,
 } from '../../../testing/invariants';
-import { attrs, forkPart, mount, swap, withoutInput, withoutOutput, withTemplate } from '../../../testing/mount';
+import { attrs, forkPart, mount, swap, withoutHostDirective, withoutInput, withoutOutput, withTemplate } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import {
@@ -32,6 +38,7 @@ import {
   CommandDialog,
   CommandEmpty,
   CommandGroup,
+  CommandHighlight,
   CommandInput,
   CommandItem,
   CommandList,
@@ -45,6 +52,7 @@ const imports = [
   CommandDialog,
   CommandEmpty,
   CommandGroup,
+  CommandHighlight,
   CommandInput,
   CommandItem,
   CommandList,
@@ -251,6 +259,41 @@ const dialogParts = ({ title, description, showCloseButton = false, userClass }:
   { part: 'Command in the dialog', selector: `${CONTENT} > [data-slot="command"]`, slot: 'command' },
 ];
 
+// A list with a CommandHighlight, and the same list without one. Its first row is highlighted.
+const highlightAxes = {
+  highlight: [true, undefined],
+  userClass: [undefined, 'bg-primary'],
+} as const;
+type HighlightInputs = Combination<typeof highlightAxes>;
+const highlightTemplate = ({ highlight, userClass }: HighlightInputs) => `
+  <div t0Command>
+    <div t0CommandInput placeholder="Search commands"></div>
+    <div t0CommandList>
+      ${highlight ? `<span t0CommandHighlight ${attrs({ class: userClass })}></span>` : ''}
+      <div t0CommandItem value="calendar">Calendar</div>
+      <div t0CommandItem value="billing">Billing</div>
+    </div>
+  </div>`;
+const highlightParts = ({ highlight, userClass }: HighlightInputs): PartContract[] => [
+  {
+    part: 'CommandHighlight',
+    selector: '[data-slot="command-highlight"]',
+    count: highlight ? 1 : 0,
+    slot: 'command-highlight',
+    attributes: { 'aria-hidden': 'true', 'data-visible': '' },
+    classes: ['-z-10', userClass ?? 'bg-muted'],
+    absent: userClass ? ['bg-muted'] : [],
+  },
+  { part: 'CommandList', selector: '[data-slot="command-list"]', classes: ['data-highlight:relative', 'data-highlight:isolate'], attributes: { 'data-highlight': highlight ? '' : null } },
+  {
+    part: 'the highlighted row',
+    selector: '[data-slot="command-item"][id$="-option-calendar"]',
+    attributes: { 'data-highlighted': '', 'data-highlight-target': highlight ? '' : null },
+    classes: ['data-highlight-target:bg-transparent!'],
+  },
+  { part: 'another row', selector: '[data-slot="command-item"][id$="-option-billing"]', attributes: { 'data-highlighted': null, 'data-highlight-target': null } },
+];
+
 describe('Command rules: K3', { timeout: scaled(120_000) }, () => {
   it('K3: the list parts hold their contract for every combination of inputs', async ({ task }) => {
     holds(task, await checkVariants({ component: 'command', axes: listAxes, imports, template: listTemplate, parts: listParts }));
@@ -262,6 +305,26 @@ describe('Command rules: K3', { timeout: scaled(120_000) }, () => {
 
   it('K3: CommandDialog holds its contract for every combination of inputs', async ({ task }) => {
     holds(task, await checkVariants({ component: 'command', axes: dialogAxes, imports, template: dialogTemplate, parts: dialogParts }));
+  });
+
+  it('K3: a CommandHighlight marks the highlighted command, and a list without one marks nothing', async ({ task }) => {
+    holds(
+      task,
+      await checkVariants({ component: 'command', axes: highlightAxes, imports, template: highlightTemplate, parts: highlightParts, prepare: () => settle() }),
+    );
+  });
+
+  it('catches a broken row: a CommandItem that does not host HighlightItem', async ({ task }) => {
+    const Broken = forkPart(CommandItem, withoutHostDirective(HighlightItem));
+    const result = await checkVariants({
+      component: 'command',
+      axes: highlightAxes,
+      imports: swap(imports, CommandItem, Broken),
+      template: highlightTemplate,
+      parts: highlightParts,
+      prepare: () => settle(),
+    });
+    catches(task, result, /the highlighted row \[highlight=true, .*data-highlight-target is null, expected ""/);
   });
 
   it('catches a broken disabled input: a CommandItem that does not forward `disabled`', async ({ task }) => {

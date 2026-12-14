@@ -11,6 +11,7 @@ import { checkAgentReady, probeBridge } from '../../../../../registry/testing/ag
 import { PreviewLanguage } from '../../docs/preview/language';
 import { CommandBasicDemo } from './basic-demo';
 import { CommandGroupsDemo } from './groups-demo';
+import { CommandPaletteDemo } from './palette-demo';
 import { CommandRtlDemo } from './rtl-demo';
 import { CommandScrollableDemo } from './scrollable-demo';
 import { CommandShortcutsDemo } from './shortcuts-demo';
@@ -27,6 +28,7 @@ const DIALOGS: readonly (readonly [key: string, demo: Type<unknown>, count: numb
   ['command-shortcuts', CommandShortcutsDemo, 3, 'bill', ['Billing']],
   ['command-groups', CommandGroupsDemo, 6, 'cal', ['Calendar', 'Calculator']],
   ['command-scrollable', CommandScrollableDemo, 23, 'zoom', ['Zoom In', 'Zoom Out']],
+  ['command-palette', CommandPaletteDemo, 6, 'zoom', ['Zoom in', 'Zoom out']],
 ];
 
 const names = (root: HTMLElement) =>
@@ -98,6 +100,16 @@ describe('command variant demos', () => {
     await user.keyboard('{Control>}b{/Control}');
     await settle();
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('draws the highlight of the palette behind the highlighted command', async () => {
+    const { user, dialog, field } = await open(CommandPaletteDemo);
+    const target = () => dialog.querySelector('[data-highlight-target]');
+    expect(target()?.id).toBe(field.getAttribute('aria-activedescendant'));
+    await user.keyboard('{ArrowDown}');
+    await settle();
+    expect(target()?.textContent?.trim()).toBe('Rename file');
+    expect(dialog.querySelector('[data-slot="command-highlight"]')!.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('scrolls the long list inside the dialog', async () => {

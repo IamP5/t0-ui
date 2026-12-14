@@ -11,6 +11,9 @@ import {
 
 const FILE = 'combobox/combobox.ts';
 
+// With a ComboboxHighlight the highlighted row drops its own background and sits on the highlight.
+const under = [{ when: 'data-highlight-target', cls: 'ComboboxHighlight', member: 'classes' }];
+
 // The group draws the surface of the field: `dark:bg-input/30` over the container. The input and
 // the two icon buttons sit on it. The buttons hold an icon, measured here as if it were text.
 const INPUT_GROUP = part(FILE, 'ComboboxInputGroup', {
@@ -40,7 +43,7 @@ export const roots: readonly Root[] = [
       slot: 'combobox-content',
       children: [
         part(FILE, 'ComboboxGroupLabel'),
-        part(FILE, 'ComboboxItem'),
+        part(FILE, 'ComboboxItem', { under }),
         part(FILE, 'ComboboxEmpty'),
         // A combobox that opens from a button has its input inside the list.
         INPUT_GROUP,
@@ -91,6 +94,13 @@ export const mutations: readonly Mutation[] = [
     replace: 'text-brand',
     expect: 'OUT OF STEP',
   },
+  {
+    name: 'the ComboboxHighlight is drawn in the color of the text on it',
+    file: FILE,
+    find: "'bg-accent ",
+    replace: "'bg-accent-foreground ",
+    expect: 'NEW',
+  },
 ];
 
-export const confirmed: Confirmed = { fingerprint: 'b135849257b9', commit: '55511186' };
+export const confirmed: Confirmed = { fingerprint: '535f952e44e2', commit: '55511186' };

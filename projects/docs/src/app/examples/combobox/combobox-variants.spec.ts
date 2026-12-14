@@ -8,12 +8,14 @@ import userEvent from '@testing-library/user-event';
 import { settle } from '@ui-sdk/core/testing';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { PreviewLanguage } from '../../docs/preview/language';
+import { ComboboxAnimatedChipsDemo } from './animated-chips-demo';
 import { ComboboxAutoHighlightDemo } from './auto-highlight-demo';
 import { ComboboxBasicDemo } from './basic-demo';
 import { ComboboxClearDemo } from './clear-demo';
 import { ComboboxCustomDemo } from './custom-demo';
 import { ComboboxDisabledDemo } from './disabled-demo';
 import { ComboboxGroupsDemo } from './groups-demo';
+import { ComboboxHighlightDemo } from './highlight-demo';
 import { ComboboxInputGroupDemo } from './input-group-demo';
 import { ComboboxInvalidDemo } from './invalid-demo';
 import { ComboboxMultipleDemo } from './multiple-demo';
@@ -32,6 +34,8 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>])[] = [
   ['combobox-popup', ComboboxPopupDemo],
   ['combobox-input-group', ComboboxInputGroupDemo],
   ['combobox-rtl', ComboboxRtlDemo],
+  ['combobox-highlight', ComboboxHighlightDemo],
+  ['combobox-animated-chips', ComboboxAnimatedChipsDemo],
 ];
 
 // Each demo with one text input, its name, what to type, the options left, and the one to choose.
@@ -49,6 +53,7 @@ const FILTERABLE: readonly (readonly [
   ['combobox-invalid', ComboboxInvalidDemo, 'Framework', 'sv', ['SvelteKit'], 'SvelteKit'],
   ['combobox-auto-highlight', ComboboxAutoHighlightDemo, 'Framework', 'rem', ['Remix'], 'Remix'],
   ['combobox-input-group', ComboboxInputGroupDemo, 'Timezone', 'tok', ['(GMT+9) Tokyo'], '(GMT+9) Tokyo'],
+  ['combobox-highlight', ComboboxHighlightDemo, 'Time zone', 'lo', ['London'], 'London'],
 ];
 
 // jsdom has no top layer, so an open list stays `display: none` and out of the accessibility tree.
@@ -105,6 +110,36 @@ describe('combobox variant demos', () => {
     await user.click(within(container.querySelector('[data-slot="combobox-chip"]')!).getByRole('button'));
     await settle();
     expect(chips()).toEqual(['SvelteKit']);
+  });
+
+  it('moves the highlight with the arrow keys while focus stays in the input', async () => {
+    const user = userEvent.setup();
+    const { container } = await render(ComboboxHighlightDemo);
+    const input = screen.getByRole('combobox', { name: 'Time zone' });
+    await user.click(input);
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    await settle();
+    expect(document.activeElement).toBe(input);
+    const target = container.querySelector('[data-highlight-target]');
+    expect(target?.id).toBe(input.getAttribute('aria-activedescendant'));
+    expect(container.querySelector('[data-slot="combobox-highlight-item"]')!.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('adds and removes the animated chips, with focus kept in the input', async () => {
+    const user = userEvent.setup();
+    const { container } = await render(ComboboxAnimatedChipsDemo);
+    const chips = () => [...container.querySelectorAll('[data-slot="combobox-chip"]')].map((chip) => chip.textContent?.trim());
+    expect(chips()).toEqual(['Bug', 'Docs']);
+    const input = screen.getByRole('combobox', { name: 'Labels' });
+    await user.type(input, 'des');
+    await settle();
+    await user.keyboard('{Enter}');
+    await settle();
+    expect(chips()).toEqual(['Bug', 'Docs', 'Design']);
+    await user.click(within(container.querySelector('[data-slot="combobox-chip"]')!).getByRole('button'));
+    await settle();
+    expect(chips()).toEqual(['Docs', 'Design']);
+    expect(document.activeElement).toBe(input);
   });
 
   it('starts the clear demo on Next.js and empties it with the clear button', async () => {

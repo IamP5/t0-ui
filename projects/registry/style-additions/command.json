@@ -1,0 +1,9 @@
+{
+  "cn-command-highlight": {
+    "why": "The highlight draws the background of the highlighted row in place of the row, so each style gives it the background that the `data-highlighted:` tokens of its cn-command-item-ui-sdk have. It is the same in all eight styles. It takes its corners from the row.",
+    "like": null,
+    "add": [
+      "bg-muted"
+    ]
+  }
+}

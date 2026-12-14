@@ -4,6 +4,10 @@
 // name, data-slot, attributes and classes. Harm: a select assistive tech cannot name, a size that
 // draws as the other one, or a chosen option with no mark.
 //
+// K3 also holds the marks of a SelectHighlight: the highlighted row is `data-highlight-target`, and a list
+// without a highlight has no mark. Harm: a highlighted row with no background, or with two. Where the
+// highlight is drawn is in `verification/motion/select.test.ts`.
+//
 // K4 property: from the first render, every state the steps below can reach agrees with the
 // reference model `model`, and the invariants hold in each. Harm: a keyboard user cannot reach an
 // option, a disabled option gets chosen, or focus is lost when the list closes.
@@ -15,9 +19,11 @@ import {
   SelectContent as SelectContentPrimitive,
   SelectItem as SelectItemPrimitive,
 } from '@ui-sdk/angular/select';
+import { settle } from '@ui-sdk/core/testing';
+import { HighlightItem } from '@/lib/highlight';
 import { click, clickOutside, explore, press, type Model } from '../../../testing/explore';
 import { COMMON, isHidden, type Invariant } from '../../../testing/invariants';
-import { attrs, forkPart, mount, swap, withHost, withoutInput } from '../../../testing/mount';
+import { attrs, forkPart, mount, swap, withHost, withoutHostDirective, withoutInput, type Mounted } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import {
@@ -25,6 +31,7 @@ import {
   SelectContent,
   SelectGroup,
   SelectGroupLabel,
+  SelectHighlight,
   SelectItem,
   SelectSeparator,
   SelectTrigger,
@@ -37,6 +44,7 @@ const imports = [
   SelectContent,
   SelectGroup,
   SelectGroupLabel,
+  SelectHighlight,
   SelectItem,
   SelectSeparator,
   SelectTrigger,
@@ -207,6 +215,48 @@ const listParts = ({ alignItemWithTrigger, defaultValue, contentClass, itemClass
   { part: 'SelectSeparator', selector: '[data-slot="select-separator"]', slot: 'select-separator', attributes: { 'aria-hidden': 'true' }, classes: ['-mx-1', 'my-1', 'h-px', 'bg-border', 'pointer-events-none'] },
 ];
 
+// A list with a SelectHighlight, and the same list without one. Its first row is highlighted.
+const highlightAxes = {
+  highlight: [true, undefined],
+  virtualFocus: [undefined, true],
+  userClass: [undefined, 'bg-primary'],
+} as const;
+type HighlightInputs = Combination<typeof highlightAxes>;
+const highlightTemplate = ({ highlight, virtualFocus, userClass }: HighlightInputs) => `
+  <ng-container t0Select defaultValue="apple" ${attrs({ virtualFocus })}>
+    <button t0SelectTrigger aria-label="Fruit"><span t0SelectValue></span></button>
+    <div t0SelectContent>
+      ${highlight ? `<span t0SelectHighlight ${attrs({ class: userClass })}></span>` : ''}
+      <div t0SelectItem value="apple">Apple</div>
+      <div t0SelectItem value="cherry">Cherry</div>
+    </div>
+  </ng-container>`;
+const openWithAClick = async ({ root }: Mounted) => {
+  root.querySelector<HTMLElement>('[data-slot="select-trigger"]')!.click();
+  await settle();
+};
+const highlightParts = ({ highlight, userClass }: HighlightInputs): PartContract[] => [
+  {
+    part: 'SelectHighlight',
+    selector: '[data-slot="select-highlight-item"]',
+    count: highlight ? 1 : 0,
+    slot: 'select-highlight-item',
+    attributes: { 'aria-hidden': 'true', 'data-visible': '' },
+    classes: ['-z-1', userClass ?? 'bg-accent'],
+    absent: userClass ? ['bg-accent'] : [],
+  },
+  { part: 'SelectContent', selector: '[data-slot="select-content"]', attributes: { 'data-highlight': highlight ? '' : null } },
+  {
+    part: 'the highlighted row',
+    selector: '[data-slot="select-item"][value="apple"]',
+    attributes: { 'data-highlighted': '', 'data-highlight-target': highlight ? '' : null },
+    classes: ['data-highlight-target:bg-transparent!', 'data-highlight-target:text-accent-foreground', 'in-[[data-slot=select-content][data-highlight]]:transition-[color]'],
+  },
+  { part: 'another row', selector: '[data-slot="select-item"][value="cherry"]', attributes: { 'data-highlighted': null, 'data-highlight-target': null } },
+  // The check was set when the row was made, so it is drawn at once.
+  { part: 'the check', selector: '[data-slot="select-item-indicator"]', classes: ['motion-wipe', 'data-starting-style:opacity-100!', 'data-starting-style:[clip-path:none]!'] },
+];
+
 describe('Select rules: K3', () => {
   it('K3: the trigger, its value and its icon hold their contract for every size, value, disabled state and user class', async ({ task }) => {
     holds(task, await checkVariants({ component: 'select', axes: triggerAxes, imports, template: triggerTemplate, parts: triggerParts }));
@@ -218,6 +268,26 @@ describe('Select rules: K3', () => {
 
   it('K3: the open list holds its contract for every user class on the content and on an item', async ({ task }) => {
     holds(task, await checkVariants({ component: 'select', axes: listClassAxes, imports, template: listTemplate, parts: listParts }));
+  });
+
+  it('K3: a SelectHighlight marks the highlighted option, with real and with virtual focus, and a list without one marks nothing', async ({ task }) => {
+    holds(
+      task,
+      await checkVariants({ component: 'select', axes: highlightAxes, imports, template: highlightTemplate, parts: highlightParts, prepare: openWithAClick }),
+    );
+  });
+
+  it('catches a broken row: a SelectItem that does not host HighlightItem', async ({ task }) => {
+    const Broken = forkPart(SelectItem, withoutHostDirective(HighlightItem));
+    const result = await checkVariants({
+      component: 'select',
+      axes: highlightAxes,
+      imports: swap(imports, SelectItem, Broken),
+      template: highlightTemplate,
+      parts: highlightParts,
+      prepare: openWithAClick,
+    });
+    catches(task, result, /the highlighted row \[highlight=true, .*data-highlight-target is null, expected ""/);
   });
 
   it('catches a broken size: a SelectTrigger that does not write `data-size`', async ({ task }) => {

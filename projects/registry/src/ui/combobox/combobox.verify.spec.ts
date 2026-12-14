@@ -5,6 +5,10 @@
 // button that shows with nothing to clear, a chip that cannot be removed, or a list that is as wide
 // as the chips when it has no chips.
 //
+// K3 also holds the marks of a ComboboxHighlight: the highlighted row is `data-highlight-target`, and a list
+// without a highlight has no mark. Harm: a highlighted row with no background, or with two. Where the
+// highlight is drawn is in `verification/motion/combobox.test.ts`.
+//
 // K4 property: from the first render, every state the steps below can reach agrees with the
 // reference model `model`, and the invariants hold in each. Harm: a keyboard user cannot reach an
 // option, a disabled option gets chosen, the input shows a label the value does not have, or
@@ -16,10 +20,12 @@
 // `allowCustomValue`, `[loop]="false"`, a controlled `value`, `query` or `open`, an input inside
 // the content, the sheet presentation, and a press, drag and release.
 import { ComboboxItem as ComboboxItemPrimitive } from '@ui-sdk/angular/combobox';
+import { settle } from '@ui-sdk/core/testing';
 import { ButtonStyle } from '@/components/ui/button/button';
+import { HighlightItem } from '@/lib/highlight';
 import { click, clickOutside, explore, press, type Model } from '../../../testing/explore';
 import { COMMON, isHidden, oneTabStop, type Invariant } from '../../../testing/invariants';
-import { attrs, forkPart, mount, swap, withHost, withoutInput } from '../../../testing/mount';
+import { attrs, forkPart, mount, swap, withHost, withoutHostDirective, withoutInput } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import {
@@ -31,6 +37,7 @@ import {
   ComboboxEmpty,
   ComboboxGroup,
   ComboboxGroupLabel,
+  ComboboxHighlight,
   ComboboxInput,
   ComboboxInputGroup,
   ComboboxItem,
@@ -50,6 +57,7 @@ const imports = [
   ComboboxEmpty,
   ComboboxGroup,
   ComboboxGroupLabel,
+  ComboboxHighlight,
   ComboboxInput,
   ComboboxInputGroup,
   ComboboxItem,
@@ -430,6 +438,45 @@ const triggerParts = ({ variant, size, userClass }: TriggerInputs): PartContract
   },
 ];
 
+// A list with a ComboboxHighlight, and the same list without one. Its first row is highlighted.
+const highlightAxes = {
+  highlight: [true, undefined],
+  userClass: [undefined, 'bg-primary'],
+} as const;
+type HighlightInputs = Combination<typeof highlightAxes>;
+const highlightTemplate = ({ highlight, userClass }: HighlightInputs) => `
+  <ng-container t0Combobox defaultValue="apple" [defaultOpen]="true" autoHighlight="always">
+    <div t0ComboboxInputGroup><input t0ComboboxInput aria-label="Fruit" /></div>
+    <div t0ComboboxContent>
+      <div t0ComboboxList>
+        ${highlight ? `<span t0ComboboxHighlight ${attrs({ class: userClass })}></span>` : ''}
+        <div t0ComboboxItem value="apple">Apple</div>
+        <div t0ComboboxItem value="cherry">Cherry</div>
+      </div>
+    </div>
+  </ng-container>`;
+const highlightParts = ({ highlight, userClass }: HighlightInputs): PartContract[] => [
+  {
+    part: 'ComboboxHighlight',
+    selector: '[data-slot="combobox-highlight-item"]',
+    count: highlight ? 1 : 0,
+    slot: 'combobox-highlight-item',
+    attributes: { 'aria-hidden': 'true', 'data-visible': '' },
+    classes: ['-z-10', userClass ?? 'bg-accent'],
+    absent: userClass ? ['bg-accent'] : [],
+  },
+  { part: 'ComboboxList', selector: '[data-slot="combobox-list"]', classes: ['data-highlight:relative', 'data-highlight:isolate'], attributes: { 'data-highlight': highlight ? '' : null } },
+  {
+    part: 'the highlighted row',
+    selector: '[data-slot="combobox-item"][value="apple"]',
+    attributes: { 'data-highlighted': '', 'data-highlight-target': highlight ? '' : null },
+    classes: ['data-highlight-target:bg-transparent!', 'in-[[data-slot=combobox-list][data-highlight]]:transition-[color]'],
+  },
+  { part: 'another row', selector: '[data-slot="combobox-item"][value="cherry"]', attributes: { 'data-highlighted': null, 'data-highlight-target': null } },
+  // The check was set when the row was made, so it is drawn at once.
+  { part: 'the check', selector: '[data-slot="combobox-item-indicator"]', classes: ['motion-wipe', 'data-starting-style:opacity-100!', 'data-starting-style:[clip-path:none]!'] },
+];
+
 describe('Combobox rules: K3', { timeout: scaled(120_000) }, () => {
   it('K3: the input group, its input and its two buttons hold their contract for every button, value and disabled state', async ({ task }) => {
     holds(task, await checkVariants({ component: 'combobox', axes: fieldAxes, imports, template: fieldTemplate, parts: fieldParts }));
@@ -453,6 +500,26 @@ describe('Combobox rules: K3', { timeout: scaled(120_000) }, () => {
 
   it('K3: the button trigger, its value and its icon hold their contract for every variant, size, value and user class', async ({ task }) => {
     holds(task, await checkVariants({ component: 'combobox', axes: triggerAxes, imports, template: triggerTemplate, parts: triggerParts }));
+  });
+
+  it('K3: a ComboboxHighlight marks the highlighted item, and a list without one marks nothing', async ({ task }) => {
+    holds(
+      task,
+      await checkVariants({ component: 'combobox', axes: highlightAxes, imports, template: highlightTemplate, parts: highlightParts, prepare: () => settle() }),
+    );
+  });
+
+  it('catches a broken row: a ComboboxItem that does not host HighlightItem', async ({ task }) => {
+    const Broken = forkPart(ComboboxItem, withoutHostDirective(HighlightItem));
+    const result = await checkVariants({
+      component: 'combobox',
+      axes: highlightAxes,
+      imports: swap(imports, ComboboxItem, Broken),
+      template: highlightTemplate,
+      parts: highlightParts,
+      prepare: () => settle(),
+    });
+    catches(task, result, /the highlighted row \[highlight=true, .*data-highlight-target is null, expected ""/);
   });
 
   it('catches a broken list width: a ComboboxContent that does not write `data-chips`', async ({ task }) => {

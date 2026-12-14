@@ -7,7 +7,7 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the surface of the ComboboxContent is a token the theme does not have',
     file: FILE,
-    find: 'rounded-lg bg-popover text-popover-foreground',
-    replace: 'rounded-lg bg-popver text-popover-foreground',
+    find: "'bg-popover text-popover-foreground motion-presence",
+    replace: "'bg-popver text-popover-foreground motion-presence",
   },
 ];

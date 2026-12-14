@@ -2,7 +2,9 @@ import { ANYWHERE, part, type Confirmed, type Mutation, type NoText, type Root }
 
 const FILE = 'command/command.ts';
 
-const item = part(FILE, 'CommandItem', { children: [part(FILE, 'CommandShortcut')] });
+// With a CommandHighlight the highlighted command drops its own background and sits on the highlight.
+const under = [{ when: 'data-highlight-target', cls: 'CommandHighlight', member: 'classes' }];
+const item = part(FILE, 'CommandItem', { children: [part(FILE, 'CommandShortcut')], under });
 
 // Command draws its own surface, `bg-popover`, wherever it sits, also inside CommandDialog, whose
 // content has the same surface. The field sits on the tint of its input group, and a command sits
@@ -50,6 +52,13 @@ export const mutations: readonly Mutation[] = [
     replace: 'text-brand **:[[cmdk-group-heading]]:text-muted-foreground',
     expect: 'OUT OF STEP',
   },
+  {
+    name: 'the CommandHighlight is drawn in the color of the text on it',
+    file: FILE,
+    find: "'bg-muted ",
+    replace: "'bg-foreground ",
+    expect: 'NEW',
+  },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '7dee94d9b38a', commit: '55511186' };
+export const confirmed: Confirmed = { fingerprint: '4cb43a392f15', commit: '55511186' };

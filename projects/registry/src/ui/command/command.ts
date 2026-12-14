@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   Directive,
   booleanAttribute,
   computed,
@@ -30,6 +31,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog/dialog';
 import { InputGroup, InputGroupAddon } from '@/components/ui/input-group/input-group';
+import { Highlight, HighlightIndicator, HighlightItem, provideHighlight } from '@/lib/highlight';
 import { POPUP_CONTENT } from '@/lib/popup';
 import { override } from '@/lib/utils';
 
@@ -191,7 +193,8 @@ export class CommandInput {
 @Directive({
   selector: '[t0CommandList]',
   exportAs: 't0CommandList',
-  hostDirectives: [CommandListPrimitive],
+  providers: [provideHighlight({ mode: 'state', stateSelector: '[data-highlighted]' })],
+  hostDirectives: [CommandListPrimitive, Highlight],
   host: { '[class]': 'classes()' },
 })
 export class CommandList {
@@ -199,9 +202,15 @@ export class CommandList {
 
   readonly state = inject(CommandListPrimitive).state;
 
+  constructor() {
+    const highlight = inject(Highlight);
+    const moves = inject(CommandPrimitive).valueChange.subscribe(() => highlight.refresh());
+    inject(DestroyRef).onDestroy(() => moves.unsubscribe());
+  }
+
   protected readonly classes = computed(() =>
     override(
-      'cn-command-list overflow-x-hidden overflow-y-auto',
+      'cn-command-list overflow-x-hidden overflow-y-auto data-highlight:relative data-highlight:isolate',
       this.userClass(),
     ),
   );
@@ -218,7 +227,7 @@ export class CommandEmpty {
 
   readonly state = inject(CommandEmptyPrimitive).state;
 
-  protected readonly classes = computed(() => override('cn-command-empty not-data-empty:py-0', this.userClass()));
+  protected readonly classes = computed(() => override('cn-command-empty motion-fade not-data-empty:py-0 data-empty:motion-enter', this.userClass()));
 }
 
 @Component({
@@ -266,6 +275,7 @@ export class CommandSeparator {
       inputs: ['value', 'label', 'keywords', 'disabled', 'shortcut', 'page', 'index'],
       outputs: ['select'],
     },
+    HighlightItem,
   ],
   host: { '[class]': 'classes()' },
   template: `
@@ -283,7 +293,7 @@ export class CommandItem {
 
   protected readonly classes = computed(() =>
     override(
-      'cn-command-item cn-command-item-ui-sdk group/command-item data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+      'cn-command-item cn-command-item-ui-sdk group/command-item data-highlight-target:bg-transparent! data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
       this.userClass(),
     ),
   );
@@ -306,4 +316,20 @@ export class CommandShortcut {
       this.userClass(),
     ),
   );
+}
+
+/**
+ * The background of the highlighted command, as one element that glides from command to command. Write
+ * it as the first child of a `t0CommandList`. Without it each command draws its own.
+ */
+@Directive({
+  selector: '[t0CommandHighlight]',
+  exportAs: 't0CommandHighlight',
+  hostDirectives: [{ directive: HighlightIndicator, inputs: ['class'] }],
+  host: { 'data-slot': 'command-highlight', '[class]': 'classes()' },
+})
+export class CommandHighlight {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() => override('cn-command-highlight -z-10', this.userClass()));
 }

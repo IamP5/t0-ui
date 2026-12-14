@@ -5,6 +5,7 @@ import {
   SelectContent,
   SelectGroup,
   SelectGroupLabel,
+  SelectHighlight,
   SelectItem,
   SelectSeparator,
   SelectTrigger,
@@ -21,6 +22,7 @@ import {
     SelectContent,
     SelectGroup,
     SelectGroupLabel,
+    SelectHighlight,
     SelectItem,
     SelectSeparator,
     SelectTrigger,
@@ -132,10 +134,32 @@ import {
         </ng-container>
         <p t0FieldError>Choose a fruit.</p>
       </div>
+
+      @for (look of looks; track look) {
+        <div t0Field>
+          <label t0FieldLabel>{{ look }}</label>
+          <ng-container t0Select multiple [defaultValue]="['Banana']" [virtualFocus]="look === 'Highlight with virtualFocus'">
+            <button
+              t0SelectTrigger
+              class="w-full"
+              [class]="look === 'Highlight in another color' ? '[&>svg:last-child]:motion-morph data-open:[&>svg:last-child]:rotate-180' : ''"
+            ><span t0SelectValue></span></button>
+            <div t0SelectContent [class]="look === 'Highlight in another color' ? '[--accent-foreground:var(--primary-foreground)] [--accent:var(--primary)]' : ''">
+              <span t0SelectHighlight></span>
+              <div t0SelectGroup>
+                @for (fruit of fruits; track fruit) {
+                  <div t0SelectItem [value]="fruit">{{ fruit }}</div>
+                }
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      }
     </div>
   `,
 })
 export class SelectLab {
   protected readonly fruits = ['Apple', 'Banana', 'Blueberry', 'Grapes', 'Pineapple'];
+  protected readonly looks = ['Highlight in the accent color', 'Highlight in another color', 'Highlight with virtualFocus'];
   protected readonly zone = signal<string | null>('cst');
 }

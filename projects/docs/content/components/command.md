@@ -37,7 +37,7 @@ npm install @lucide/angular @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-bet
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/dialog @t0/input-group @t0/popup
+npx shadcn@4.24.1 add @t0/dialog @t0/highlight @t0/input-group @t0/popup
 ```
 
 ::step Copy and paste the following code into your project.
@@ -97,6 +97,7 @@ t0Command
 ├── t0CommandInput
 ├── t0CommandEmpty
 └── t0CommandList
+    ├── t0CommandHighlight
     ├── t0CommandGroup
     │   ├── t0CommandItem
     │   └── t0CommandItem
@@ -107,6 +108,8 @@ t0Command
 ```
 
 `t0CommandEmpty` sits beside the list, not inside it as upstream's `CommandEmpty` does: ui-sdk keeps it in the page as a live region and fills it only while no command matches.
+
+The highlight is optional. See [Highlight](#highlight).
 
 ## Basic
 
@@ -137,6 +140,14 @@ Scrollable command menu with multiple items.
 To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="command-rtl" direction="rtl" align="start" previewClass="h-[24.5rem]"
+
+## Highlight
+
+Add a `t0CommandHighlight` as the first child of the list. It draws the background of the highlighted command, and glides when you move to another one with the mouse or the keyboard. Focus stays in the field. With reduced motion, or with the motion level at `none`, it does not glide.
+
+The palette here also changes its height with the number of results. Put the empty message and the list in one element, and put `t0AutoSize` on a wrapper around it. Install it with `npx shadcn@4.24.1 add @t0/auto-size`.
+
+::preview name="command-palette"
 
 ## API Reference
 
@@ -194,7 +205,7 @@ The `t0CommandList` directive goes on the `div` that holds the commands, with th
 
 ### CommandEmpty
 
-The `t0CommandEmpty` directive goes on a `div` beside the list. It holds its text only while no command matches, and screen readers read it when it appears. It takes a `class`.
+The `t0CommandEmpty` directive goes on a `div` beside the list. It holds its text only while no command matches, and screen readers read it when it appears. The text fades in. It takes a `class`.
 
 ### CommandGroup
 
@@ -224,6 +235,16 @@ The `t0CommandItem` component goes on the `div` of one command. It sets `data-hi
 | `(select)`      | `{ event, waitUntil() }` | -       |
 
 Give every item a `value`: `(action)` reports it. `label` is the text the search matches when the content is not plain text, and `keywords` adds words the text does not hold. A `disabled` item stays in the list, and the arrow keys and the pointer skip it. `(select)` runs before the command's `(action)`; call `$event.event.preventDefault()` to skip it.
+
+### CommandHighlight
+
+The `t0CommandHighlight` directive goes on an empty `span`, the first child of a `t0CommandList`. shadcn/ui has no such part.
+
+| Input   | Type         | Default |
+| ------- | ------------ | ------- |
+| `class` | `ClassValue` | -       |
+
+It takes its place, its size and its corners from the highlighted command, and its color from the style. For another color, give it a `bg-*` class that the text of the commands reads on.
 
 ### CommandShortcut
 

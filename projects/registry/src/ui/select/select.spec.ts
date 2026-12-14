@@ -11,6 +11,7 @@ import {
   SelectContent,
   SelectGroup,
   SelectGroupLabel,
+  SelectHighlight,
   SelectItem,
   SelectSeparator,
   SelectTrigger,
@@ -22,6 +23,7 @@ const imports = [
   SelectContent,
   SelectGroup,
   SelectGroupLabel,
+  SelectHighlight,
   SelectItem,
   SelectSeparator,
   SelectTrigger,
@@ -86,6 +88,59 @@ describe('Select', () => {
     expect(trigger).toHaveAttribute('data-size', 'default');
     expect(trigger.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  it('writes no mark of the highlight in a list without one', async () => {
+    const { user, trigger } = await setup();
+    await user.click(trigger);
+    await settle();
+    expect(screen.getByRole('option', { name: 'Apple' })).toHaveFocus();
+    expect(document.querySelector('[data-highlight], [data-highlight-target], [data-slot="select-highlight-item"]')).toBeNull();
+  });
+
+  it.each(['', '[virtualFocus]="true"'])('puts its highlight behind the highlighted option, and takes it away with the list: %s', async (root) => {
+    const user = userEvent.setup();
+    await render(
+      `<ng-container t0Select ${root}>
+        <button t0SelectTrigger aria-label="Fruit"><span t0SelectValue></span></button>
+        <div t0SelectContent>
+          <span t0SelectHighlight class="bg-primary"></span>
+          <div t0SelectItem value="apple">Apple</div>
+          <div t0SelectItem value="banana" disabled>Banana</div>
+          <div t0SelectItem value="cherry">Cherry</div>
+        </div>
+      </ng-container>`,
+      { imports },
+    );
+    const targets = () => [...document.querySelectorAll('[data-highlight-target]')].map((row) => row.textContent!.trim());
+    const fill = document.querySelector('[data-slot="select-highlight-item"]')!;
+    expect(fill).toHaveAttribute('aria-hidden', 'true');
+    expect(fill).toHaveClass('bg-primary');
+    expect(fill).not.toHaveClass('bg-accent');
+    await user.click(screen.getByRole('combobox', { name: 'Fruit' }));
+    await settle();
+    expect(targets()).toEqual(['Apple']);
+    await user.keyboard('{ArrowDown}');
+    await settle();
+    expect(targets()).toEqual(['Cherry']);
+    expect(screen.getAllByRole('option')).toHaveLength(3);
+  });
+
+  it('draws in a check that is set while the list is open, and not one that was set before', async () => {
+    const user = userEvent.setup();
+    await render(fruitSelect({ root: 'multiple [defaultValue]="[\'apple\']"' }), { imports });
+    await user.click(screen.getByRole('combobox', { name: 'Fruit' }));
+    await settle();
+    const check = (name: string) => screen.getByRole('option', { name }).querySelector('[data-slot="select-item-indicator"]');
+    expect(check('Apple')).toHaveClass('motion-wipe', 'data-starting-style:opacity-100!');
+    await user.click(screen.getByRole('option', { name: 'Cherry' }));
+    await user.click(screen.getByRole('option', { name: 'Apple' }));
+    await user.click(screen.getByRole('option', { name: 'Apple' }));
+    await settle();
+    for (const name of ['Apple', 'Cherry']) {
+      expect(check(name)).toHaveClass('motion-wipe');
+      expect(check(name)).not.toHaveClass('data-starting-style:opacity-100!');
+    }
   });
 
   it('opens a list of options in named groups', async () => {

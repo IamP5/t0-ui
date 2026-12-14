@@ -1,0 +1,9 @@
+{
+  "cn-select-highlight": {
+    "why": "The highlight draws the background of the highlighted row in place of the row, so each style gives it the background that the `focus:` tokens of its cn-select-item have. It is the same in all eight styles. It takes its corners from the row.",
+    "like": null,
+    "add": [
+      "bg-accent"
+    ]
+  }
+}

@@ -6,6 +6,7 @@ import {
   CommandDialog,
   CommandEmpty,
   CommandGroup,
+  CommandHighlight,
   CommandInput,
   CommandItem,
   CommandList,
@@ -22,6 +23,7 @@ import { PopupLazy } from '@/lib/popup';
     CommandDialog,
     CommandEmpty,
     CommandGroup,
+    CommandHighlight,
     CommandInput,
     CommandItem,
     CommandList,
@@ -112,6 +114,19 @@ import { PopupLazy } from '@/lib/popup';
           <div t0CommandList>
             <div t0CommandItem value="archive">Archive</div>
             <div t0CommandItem value="restore">Restore</div>
+          </div>
+        </div>
+
+        <div t0Command class="rounded-lg border" (action)="run($event.value)">
+          <div t0CommandInput placeholder="Find a setting..."></div>
+          <div t0CommandEmpty>No setting has that name.</div>
+          <div t0CommandList>
+            <span t0CommandHighlight></span>
+            <div t0CommandGroup heading="Highlight">
+              <div t0CommandItem value="appearance">Appearance</div>
+              <div t0CommandItem value="language" disabled>Language</div>
+              <div t0CommandItem value="privacy">Privacy</div>
+            </div>
           </div>
         </div>
       </div>

@@ -12,9 +12,11 @@ import { SelectDemo } from '../select-demo';
 import { SelectAlignItemDemo } from './align-item-demo';
 import { SelectDisabledDemo } from './disabled-demo';
 import { SelectGroupsDemo } from './groups-demo';
+import { SelectHighlightDemo } from './highlight-demo';
 import { SelectInvalidDemo } from './invalid-demo';
 import { SelectRtlDemo } from './rtl-demo';
 import { SelectScrollableDemo } from './scrollable-demo';
+import { SelectTimeSlotsDemo } from './time-slots-demo';
 
 // Each demo, the name of its trigger, and an option to choose. The disabled demo has no option to choose.
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, trigger: string, option: string | null])[] = [
@@ -24,6 +26,8 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, trigger: stri
   ['select-disabled', SelectDisabledDemo, 'Fruit', null],
   ['select-invalid', SelectInvalidDemo, 'Fruit', 'Banana'],
   ['select-rtl', SelectRtlDemo, 'طعام', 'موز'],
+  ['select-highlight', SelectHighlightDemo, 'Role', 'Editor'],
+  ['select-time-slots', SelectTimeSlotsDemo, 'Start time', '9:30 AM'],
 ];
 
 const CHOOSABLE = DEMOS.filter(([, , , option]) => option !== null);
@@ -139,6 +143,43 @@ describe('select variant demos', () => {
     expect(screen.getAllByRole('group')).toHaveLength(5);
     expect(screen.getAllByRole('option')).toHaveLength(27);
     expect(screen.getByRole('group', { name: 'Australia & Pacific' })).toBeTruthy();
+  });
+
+  it('draws one highlight, which a screen reader does not see, and moves it to the row with focus', async () => {
+    const user = userEvent.setup();
+    const { container } = await render(SelectHighlightDemo);
+    await user.click(screen.getByRole('combobox', { name: 'Role' }));
+    await settle();
+    const highlight = container.querySelector('[data-slot="select-highlight-item"]')!;
+    expect(highlight.getAttribute('aria-hidden')).toBe('true');
+    expect(screen.getAllByRole('option')).toHaveLength(6);
+    await user.keyboard('{ArrowDown}');
+    await settle();
+    expect(container.querySelector('[data-highlight-target]')).toBe(document.activeElement);
+    expect(document.activeElement?.textContent?.trim()).toBe('Commenter');
+  });
+
+  it('lists a time every half hour, opens on the chosen one, and keeps the value when the clock changes', async () => {
+    const user = userEvent.setup();
+    await render(SelectTimeSlotsDemo);
+    const trigger = screen.getByRole('combobox', { name: 'Start time' });
+    expect(trigger.textContent).toContain('2:30 PM');
+    await user.click(trigger);
+    await settle();
+    const names = () => screen.getAllByRole('option').map((option) => option.textContent?.trim());
+    expect(names()).toHaveLength(48);
+    expect(names().filter((_, at) => [0, 1, 24, 47].includes(at))).toEqual(['12:00 AM', '12:30 AM', '12:00 PM', '11:30 PM']);
+    expect(document.activeElement?.textContent?.trim()).toBe('2:30 PM');
+    await user.keyboard('{ArrowDown}{Enter}');
+    await settle();
+    expect(trigger.textContent).toContain('3:00 PM');
+    await user.click(screen.getByRole('radio', { name: '24 hours' }));
+    await settle();
+    expect(trigger.textContent).toContain('15:00');
+    await user.click(trigger);
+    await settle();
+    expect(names().filter((_, at) => [0, 47].includes(at))).toEqual(['00:00', '23:30']);
+    expect(document.activeElement?.textContent?.trim()).toBe('15:00');
   });
 
   it('keeps the disabled select shut and marks its disabled item', async () => {
