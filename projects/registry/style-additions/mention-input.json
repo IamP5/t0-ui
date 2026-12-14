@@ -1,0 +1,33 @@
+{
+  "cn-trigger-menu-item": {
+    "why": "A suggestion is an option of a list whose field keeps the focus, as a row of shadcn's combobox is. It has no check, so the room for one is left out and the row has the padding that cn-dropdown-menu-item has in the style. It does not start from that rule, because sera writes a menu in capitals, and a suggestion shows the text it inserts. A highlighted row colors its texts and its icons, but not what else is in the icon slot: an avatar has a background of its own, and with a bold accent its initials would be white on gray.",
+    "like": "cn-combobox-item",
+    "remove": ["pe-8", "ps-1.5", "ps-2", "ps-3", "px-2", "not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground"],
+    "add": ["data-highlighted:[&_*:not([aria-hidden]_*)]:text-accent-foreground", "data-highlighted:[&_svg]:text-accent-foreground"],
+    "styles": {
+      "vega": { "add": ["px-2"] },
+      "nova": { "add": ["px-1.5"] },
+      "maia": { "add": ["px-3"] },
+      "lyra": { "add": ["px-2"] },
+      "mira": { "add": ["px-2"] },
+      "luma": { "add": ["px-3"] },
+      "sera": { "add": ["px-3"] },
+      "rhea": { "add": ["px-2"] }
+    }
+  },
+  "cn-trigger-menu-hint": {
+    "why": "The hint goes on from the text of the field, so each style gives it the text size that its cn-textarea and cn-input have.",
+    "like": null,
+    "add": ["text-muted-foreground"],
+    "styles": {
+      "vega": { "add": ["text-base", "md:text-sm"] },
+      "nova": { "add": ["text-base", "md:text-sm"] },
+      "maia": { "add": ["text-base", "md:text-sm"] },
+      "lyra": { "add": ["text-xs"] },
+      "mira": { "add": ["text-sm", "md:text-xs/relaxed"] },
+      "luma": { "add": ["text-base", "md:text-sm"] },
+      "sera": { "add": ["text-base", "md:text-sm"] },
+      "rhea": { "add": ["text-base", "md:text-sm"] }
+    }
+  }
+}

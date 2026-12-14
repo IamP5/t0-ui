@@ -1,0 +1,4 @@
+{
+  "title": "Mention Input",
+  "description": "A text field that suggests people, commands or channels at the caret when someone types a trigger such as @."
+}
