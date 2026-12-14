@@ -1,0 +1,56 @@
+{
+  "cn-token-input": {
+    "why": "shadcn has no field of tags and text. Its combobox with chips is the same field, so a tag input beside one is as tall and has its border, corners, ring and padding. The rows come from the line height of the editor, so the gap of the flex row and its wrap are left out.",
+    "like": "cn-combobox-chips",
+    "remove": [
+      "flex-wrap",
+      "gap-1",
+      "gap-1.5",
+      "py-0.5",
+      "py-1",
+      "py-1.5",
+      "has-data-[slot=combobox-chip]:px-1",
+      "has-data-[slot=combobox-chip]:px-1.5",
+      "has-data-[slot=combobox-chip]:px-0"
+    ],
+    "add": ["py-0.5"],
+    "styles": {
+      "vega": { "add": ["has-data-[slot=token-input-token]:ps-1.5"] },
+      "nova": { "add": ["has-data-[slot=token-input-token]:ps-1"] },
+      "maia": { "add": ["has-data-[slot=token-input-token]:ps-1.5"] },
+      "lyra": { "add": ["has-data-[slot=token-input-token]:ps-1"] },
+      "mira": { "add": ["has-data-[slot=token-input-token]:ps-1"] },
+      "luma": { "add": ["has-data-[slot=token-input-token]:ps-1.5"] },
+      "rhea": { "add": ["has-data-[slot=token-input-token]:ps-1"] }
+    }
+  },
+  "cn-token-input-editor": {
+    "why": "A row is as high as a chip and the gap of shadcn's chips, which each style sets. The editor is text, so the line height gives it.",
+    "like": null,
+    "styles": {
+      "vega": { "add": ["leading-7"] },
+      "nova": { "add": ["leading-6.25"] },
+      "maia": { "add": ["leading-7"] },
+      "lyra": { "add": ["leading-6.25"] },
+      "mira": { "add": ["leading-5.75"] },
+      "luma": { "add": ["leading-7"] },
+      "sera": { "add": ["leading-7"] },
+      "rhea": { "add": ["leading-6.25"] }
+    }
+  },
+  "cn-token-input-token": {
+    "why": "The chip of shadcn's combobox, inside a line of text: it stands in the line with the margin that the gap of the chips gives there.",
+    "like": "cn-combobox-chip",
+    "remove": ["flex", "has-data-[slot=combobox-chip-remove]:pe-0", "has-data-[slot=combobox-chip-remove]:pe-0.5"],
+    "styles": {
+      "vega": { "add": ["me-1.5", "not-data-readonly:has-data-[slot=token-input-token-remove]:pe-0"] },
+      "nova": { "add": ["me-1", "not-data-readonly:has-data-[slot=token-input-token-remove]:pe-0"] },
+      "maia": { "add": ["me-1.5", "not-data-readonly:has-data-[slot=token-input-token-remove]:pe-0"] },
+      "lyra": { "add": ["me-1", "not-data-readonly:has-data-[slot=token-input-token-remove]:pe-0"] },
+      "mira": { "add": ["me-1", "not-data-readonly:has-data-[slot=token-input-token-remove]:pe-0"] },
+      "luma": { "add": ["me-1.5", "not-data-readonly:has-data-[slot=token-input-token-remove]:pe-0"] },
+      "sera": { "add": ["me-1.5", "not-data-readonly:has-data-[slot=token-input-token-remove]:pe-0"] },
+      "rhea": { "add": ["me-1", "not-data-readonly:has-data-[slot=token-input-token-remove]:pe-0.5"] }
+    }
+  }
+}
