@@ -264,7 +264,10 @@ describe('trace variant demos', () => {
   it('adds a step to the staggered list with each press, with a pulse on the one that runs', async () => {
     const user = userEvent.setup();
     const { container } = await render(TraceStaggerDemo);
-    await user.click(trigger('Fixing the login redirect'));
+    // The steps are in the panel, so the first press opens it and adds nothing.
+    expect(trigger('Fixing the login redirect').getAttribute('aria-expanded')).toBe('false');
+    await user.click(trigger('Show the steps'));
+    expect(trigger('Fixing the login redirect').getAttribute('aria-expanded')).toBe('true');
     expect(linesOf(container).slice(1)).toEqual([
       ['Searched for the redirect'],
       ['Read lib/auth/redirect.ts'],

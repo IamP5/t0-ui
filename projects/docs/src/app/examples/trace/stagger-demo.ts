@@ -36,7 +36,7 @@ const START = 2;
   ],
   template: `
     <div class="flex min-h-72 w-full max-w-sm flex-col gap-4 py-6">
-      <div t0TraceCollapsible>
+      <div t0TraceCollapsible [open]="open()" (openChange)="open.set($event)">
         <button t0TraceCollapsibleTrigger>
           <span t0TraceLine [status]="finished() ? undefined : 'running'">
             <span t0TraceTitle>{{ finished() ? 'Fixed the login redirect' : 'Fixing the login redirect' }}</span>
@@ -61,17 +61,20 @@ const START = 2;
         </div>
       </div>
       <button t0Button variant="outline" size="sm" class="mt-auto self-start" (action)="next()">
-        {{ finished() ? 'Start again' : 'Next step' }}
+        {{ !open() ? 'Show the steps' : finished() ? 'Start again' : 'Next step' }}
       </button>
     </div>
   `,
 })
 export class TraceStaggerDemo {
+  protected readonly open = signal(false);
   protected readonly current = signal(START);
   protected readonly finished = computed(() => this.current() === STEPS.length);
   protected readonly steps = computed(() => STEPS.slice(0, this.current() + 1));
 
+  // The steps are in the panel, so the button opens it first.
   protected next(): void {
+    if (!this.open()) return this.open.set(true);
     this.current.update((current) => (current === STEPS.length ? START : current + 1));
   }
 }

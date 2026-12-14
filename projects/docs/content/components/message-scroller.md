@@ -265,6 +265,19 @@ Avoid animating height, margin, or padding for row entrances; those changes can 
 
 `motion-enter` plays each time a row is created, also for the saved messages a page opens with and for history that loads above. To play it only for a message that is added later, use `t0Presence` with the rows of `presenceList`, as [Message](/docs/components/message#new-messages) shows, and put them on the `t0MessageScrollerItem`.
 
+`row.added` is also true for history that loads above, because those rows are new to the list. Leave them out with a condition of your own, such as the id or the time of the newest message the page opened with:
+
+```angular-html showLineNumbers
+<div
+  t0MessageScrollerItem
+  class="motion-presence motion-fade motion-slide motion-slide-from-bottom"
+  [messageId]="row.item.id"
+  [t0Presence]="row.present"
+  [presenceEnter]="row.added && row.item.sentAt > openedAt"
+  (exited)="row.done()"
+></div>
+```
+
 ### Jumping to Messages
 
 Search results, permalinks, outline items, and toolbar buttons often need to drive the transcript from outside the message list. Take the provider for those controls, with a template reference or with `inject(MessageScrollerProvider)` in a component inside it. Both work anywhere inside the provider, including controls rendered outside the `t0MessageScroller` frame.

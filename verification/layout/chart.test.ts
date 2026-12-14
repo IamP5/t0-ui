@@ -112,7 +112,7 @@ describe('a chart laid out by Chromium', () => {
       format: 'iife',
       platform: 'browser',
       logLevel: 'silent',
-      alias: { '@/lib/utils': join(repo, 'projects/registry/src/lib/utils.ts') },
+      alias: { '@/lib': join(repo, 'projects/registry/src/lib') },
       tsconfigRaw: { compilerOptions: { experimentalDecorators: true } },
     });
 

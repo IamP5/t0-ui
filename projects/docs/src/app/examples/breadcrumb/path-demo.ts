@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -27,14 +27,14 @@ const FOLDERS: Readonly<Record<string, readonly string[]>> = {
             @if (!first) {
               <li
                 t0BreadcrumbSeparator
-                class="motion-presence motion-fade motion-slide motion-slide-from-start"
+                class="motion-presence motion-fade motion-slide motion-slide-from-start [--motion-slide-distance:var(--motion-distance-sm)]"
                 [t0Presence]="row.present"
                 [presenceEnter]="row.added"
               ></li>
             }
             <li
               t0BreadcrumbItem
-              class="motion-presence motion-fade motion-slide motion-slide-from-start"
+              class="motion-presence motion-fade motion-slide motion-slide-from-start [--motion-slide-distance:var(--motion-distance-sm)]"
               [t0Presence]="row.present"
               [presenceEnter]="row.added"
               (exited)="row.done()"
@@ -58,6 +58,7 @@ const FOLDERS: Readonly<Record<string, readonly string[]>> = {
   `,
 })
 export class BreadcrumbPathDemo {
+  private readonly injector = inject(Injector);
   private readonly place = viewChild.required<ElementRef<HTMLElement>>('place');
 
   protected readonly path = signal<readonly string[]>(['Home', 'Projects']);
@@ -73,9 +74,12 @@ export class BreadcrumbPathDemo {
     this.#show(this.path().slice(0, this.path().indexOf(folder) + 1));
   }
 
-  // The pressed link or button leaves the page with the old path, so focus moves before it does.
   #show(path: readonly string[]) {
-    this.place().nativeElement.focus({ preventScroll: true });
+    // A step that is still leaving goes at once, so the new one does not appear behind it.
+    for (const row of this.rows()) if (!row.present) row.done();
     this.path.set(path);
+    // The pressed link or button leaves the page with the old path. Focus moves once the new path is
+    // there, so a screen reader reads the new text.
+    afterNextRender({ write: () => this.place().nativeElement.focus({ preventScroll: true }) }, { injector: this.injector });
   }
 }

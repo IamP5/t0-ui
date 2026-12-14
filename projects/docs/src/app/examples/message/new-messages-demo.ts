@@ -2,6 +2,7 @@ import { Component, computed, signal } from '@angular/core';
 import { Bubble, BubbleContent } from '@/components/ui/bubble/bubble';
 import { Button } from '@/components/ui/button/button';
 import { Message, MessageContent } from '@/components/ui/message/message';
+import { Flip, FlipItem } from '@/lib/flip';
 import { Presence, presenceList } from '@/lib/presence';
 
 const MESSAGES = [
@@ -14,15 +15,16 @@ const SAVED = 2;
 
 @Component({
   selector: 'docs-message-new-messages-demo',
-  imports: [Bubble, BubbleContent, Button, Message, MessageContent, Presence],
+  imports: [Bubble, BubbleContent, Button, Flip, FlipItem, Message, MessageContent, Presence],
   template: `
     <div class="flex w-full max-w-sm flex-col items-center gap-8 py-12">
-      <div role="log" aria-label="Release chat" class="flex h-64 w-full flex-col justify-end gap-4">
+      <div t0Flip role="log" aria-label="Release chat" class="flex h-64 w-full flex-col justify-end gap-4">
         @for (row of rows(); track row.item.id) {
           <div
             t0Message
             [align]="row.item.mine ? 'end' : 'start'"
             class="motion-presence motion-fade motion-slide motion-slide-from-bottom"
+            [t0FlipItem]="row.item.id"
             [t0Presence]="row.present"
             [presenceEnter]="row.added"
             (exited)="row.done()"

@@ -167,11 +167,11 @@ For in-progress messages, use a [`t0Marker`](/docs/components/marker) with `role
 
 ## New Messages
 
-A new message can rise into its place while it fades in. Add `t0Presence` and four motion classes to the `t0Message`. `presenceList` says which messages came after the page opened, so a saved conversation stays still when it loads.
+A new message can rise into its place while it fades in. Add `t0Presence` and four motion classes to the `t0Message`. `presenceList` says which messages came after its first reading of the list, so the messages that are there then stay still. `t0Flip` moves the older messages up to make room.
 
-::preview name="message-new-messages"
+::preview name="message-new-messages" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
-Install both with `npx shadcn@4.24.1 add @t0/presence`.
+Install them with `npx shadcn@4.24.1 add @t0/presence @t0/flip`.
 
 ```ts showLineNumbers
 import { presenceList } from '@/lib/presence';
@@ -180,28 +180,39 @@ readonly rows = presenceList(this.messages, (message) => message.id);
 ```
 
 ```angular-html showLineNumbers
-@for (row of rows(); track row.item.id) {
-  <div
-    t0Message
-    class="motion-presence motion-fade motion-slide motion-slide-from-bottom"
-    [t0Presence]="row.present"
-    [presenceEnter]="row.added"
-    (exited)="row.done()"
-  >
-    <div t0MessageContent>...</div>
-  </div>
+<div t0Flip>
+  @for (row of rows(); track row.item.id) {
+    <div
+      t0Message
+      class="motion-presence motion-fade motion-slide motion-slide-from-bottom"
+      [t0FlipItem]="row.item.id"
+      [t0Presence]="row.present"
+      [presenceEnter]="row.added"
+      (exited)="row.done()"
+    >
+      <div t0MessageContent>...</div>
+    </div>
+  }
+</div>
+```
+
+A saved conversation that comes from a server is not there yet when the page opens, and a list that starts empty counts all of it as new. Put the messages in a component of their own and create it once they have arrived, so its first reading holds them all:
+
+```angular-html showLineNumbers
+@if (messages.hasValue()) {
+  <app-transcript [messages]="messages.value()" />
 }
 ```
 
-With reduced motion the message only fades. With the motion level at `none` it is there at once. Inside a [`t0MessageScroller`](/docs/components/message-scroller), put the same attributes on the `t0MessageScrollerItem` and not on the message: a row cuts off what its content draws below its edge.
+With reduced motion the message only fades. With the motion level at `none` it is there at once. Inside a [`t0MessageScroller`](/docs/components/message-scroller), put the attributes of `t0Presence` on the `t0MessageScrollerItem` and not on the message: a row cuts off what its content draws below its edge. Leave `t0Flip` out there, because the scroller moves the older messages itself.
 
 Do not animate the words of a reply that streams. The text already moves as it arrives.
 
 ## Typing
 
-Show three dots in a bubble while the other side writes. `motion-pulse` fades each dot, and `--motion-index` sets its turn. Put the reply in the same bubble, so the row keeps its place when the text arrives.
+Show three dots in a bubble while the other side writes. `motion-pulse` fades each dot, and `--motion-index` sets its turn. Put the reply in the same bubble, so the row keeps its place when the text arrives. `t0AutoSize` of `@t0/auto-size` with `motion-morph` grows the bubble to the width of the text.
 
-::preview name="message-typing"
+::preview name="message-typing" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 The dots are hidden from screen readers. The bubble has `role="status"`, which announces the hidden text "Olivia is typing" and then the reply. Leave the role out when the messages are in a `t0MessageScrollerContent`, which is a live region itself. With reduced motion the dots stand still.
 

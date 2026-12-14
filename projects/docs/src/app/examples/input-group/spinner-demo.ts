@@ -30,7 +30,7 @@ import { Spinner } from '@/components/ui/spinner/spinner';
       <div t0InputGroup>
         <input t0InputGroupInput aria-label="Refreshing data" placeholder="Refreshing data..." />
         <div t0InputGroupAddon>
-          <svg lucideLoader class="animate-spin" />
+          <svg lucideLoader class="motion-spin" />
         </div>
         <div t0InputGroupAddon align="inline-end">
           <span t0InputGroupText class="text-muted-foreground">Please wait...</span>

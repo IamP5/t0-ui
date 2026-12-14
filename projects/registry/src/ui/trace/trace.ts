@@ -1,4 +1,5 @@
-import { Component, Directive, booleanAttribute, computed, input } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
+import { Component, DestroyRef, Directive, ElementRef, PLATFORM_ID, afterEveryRender, booleanAttribute, computed, inject, input } from '@angular/core';
 import { LucideChevronRight } from '@lucide/angular';
 import {
   Collapsible as CollapsiblePrimitive,
@@ -25,6 +26,40 @@ export class Trace {
       this.userClass(),
     ),
   );
+
+  constructor() {
+    if (isPlatformServer(inject(PLATFORM_ID)) || typeof ResizeObserver === 'undefined') return;
+    const list = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    // The delay of a row is its place in the list, so a row that comes alone would wait for the rows
+    // before it, which are there. It counts from the first row that came with it. The whole list
+    // plays again when its panel opens again, so the delays go when the list is out of sight.
+    const late = new Set<HTMLElement>();
+    const hidden = new ResizeObserver(() => {
+      if (list.offsetHeight) return;
+      hidden.disconnect();
+      for (const row of late) row.style.removeProperty('--motion-delay');
+      late.clear();
+    });
+    inject(DestroyRef).onDestroy(() => hidden.disconnect());
+
+    let known: ReadonlySet<Element> = new Set();
+    afterEveryRender({
+      mixedReadWrite: () => {
+        const rows = this.stagger() ? ([...list.children] as HTMLElement[]) : [];
+        const there = rows.filter((row) => known.has(row));
+        const added = rows.filter((row) => !known.has(row));
+        known = new Set(rows);
+        // Rows that are still on their way in keep the order of the list.
+        const arriving = () => there.some((row) => row.getAnimations().some((animation) => animation.playState === 'running' && 'animationName' in animation));
+        if (!added.length || !there.length || !list.offsetHeight || arriving()) return;
+        hidden.observe(list);
+        added.forEach((row, index) => {
+          row.style.setProperty('--motion-delay', `min(${index} * var(--motion-stagger) * var(--motion-movement), var(--motion-stagger-max))`);
+          late.add(row);
+        });
+      },
+    });
+  }
 }
 
 @Directive({

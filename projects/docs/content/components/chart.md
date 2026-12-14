@@ -601,7 +601,7 @@ A chart plays the enter animation of Unovis when a reader first sees it. A chart
 
 ::preview name="chart-enter" previewClass="h-80"
 
-The motion level of the page sets the length of every Unovis animation, also the one of the crosshair. With reduced motion, or with the motion level at `none`, the chart draws at once. Set `duration` on a Unovis component to change its length, or `duration: 0` on the Unovis container for a chart that only fades in.
+The motion level of the page sets the length of every Unovis animation, also the one of the crosshair. With reduced motion, or with the motion level at `none`, the chart draws at once. A chart that is already drawn takes a new level for its tooltip and for its next change of data. Set `duration` on a Unovis component to change its length, or `duration: 0` on the Unovis container for a chart that only fades in.
 
 ```ts
 new XYContainer<Row>(element, { duration: 0, components: [...] }, chartData);

@@ -26,6 +26,7 @@ import {
   type ChartContext,
   type ChartFactory,
 } from './chart';
+import { MOTION_CHANGE } from '@/lib/motion-policy';
 
 const imports = [ChartContainer, ChartLegendContent, ChartStyle, ChartTooltipContent];
 
@@ -313,6 +314,36 @@ describe('ChartContainer with a size', () => {
     );
     expect([bar, xAxis, crosshair, donut].map((part) => part.config.duration)).toEqual(expected);
     expect(new Crosshair<Row>().config.duration).toBe(100);
+  });
+
+  // A factory may draw with a part that is made once, outside it.
+  it('takes each speed from the duration the app set, for a part that is drawn again and for a level that changes', async () => {
+    const bar = new GroupedBar<Row>({ x: (_, index) => index, y: (row) => row.desktop, duration: 400 });
+    const crosshair = new Crosshair<Row>({ duration: 80 });
+    let drawn = 0;
+    const factory = (): ChartFactory => (element) => {
+      drawn++;
+      return new XYContainer<Row>(element, { components: [bar], crosshair }, rows);
+    };
+    const { fixture, rerender, container } = await render(`<div t0ChartContainer [style.--motion-speed]="speed" [config]="config" [chart]="chart"></div>`, {
+      imports,
+      componentProperties: { config, chart: factory(), speed: 0.5 as number },
+    });
+    const durations = () => [bar.config.duration, crosshair.config.duration];
+    expect(durations()).toEqual([200, 40]);
+    await rerender({ componentProperties: { config, chart: factory(), speed: 0.5 } });
+    await waitFor(() => expect(drawn).toBe(2));
+    expect(durations()).toEqual([200, 40]);
+
+    const root = container.querySelector<HTMLElement>('[t0ChartContainer]')!;
+    for (const [speed, expected] of [['0', [0, 0]], ['1', [400, 80]], ['0.5', [200, 40]]] as const) {
+      root.style.setProperty('--motion-speed', speed);
+      document.documentElement.dispatchEvent(new Event(MOTION_CHANGE));
+      await fixture.whenStable();
+      expect(durations()).toEqual(expected);
+    }
+    // A change of the level draws nothing again.
+    expect(drawn).toBe(2);
   });
 
   it('draws with the duration of the Unovis container at the speed of the page', async () => {

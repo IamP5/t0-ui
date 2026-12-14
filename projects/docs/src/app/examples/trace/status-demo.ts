@@ -16,7 +16,7 @@ import { Trace, TraceIcon, TraceLine, TraceTitle } from '@/components/ui/trace/t
         <span t0TraceTitle>Failed to run pnpm lint</span>
       </span>
       <span t0TraceLine status="running">
-        <span t0TraceIcon><svg lucideLoaderCircle class="animate-spin" /></span>
+        <span t0TraceIcon><svg lucideLoaderCircle class="motion-spin" /></span>
         <span t0TraceTitle>Running pnpm build</span>
       </span>
       <span t0TraceLine status="pending">

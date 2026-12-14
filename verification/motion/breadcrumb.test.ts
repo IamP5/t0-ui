@@ -73,6 +73,47 @@ describeMotion('breadcrumb', source, ({ open }) => {
     expect(await page.evaluate(() => document.querySelectorAll('ol > li').length)).toBe(1);
   });
 
+  it('does not draw a new step behind the hole of one that is leaving', async () => {
+    const page = await open({ speed: 4 });
+    await press(page, 'Website');
+    const gaps = await page.evaluate(async () => {
+      const press = (name: string) => [...document.querySelectorAll<HTMLElement>('a[href], button')].find((control) => control.textContent!.trim() === name)!.click();
+      press('Home');
+      await probe.wait(100);
+      press('Invoices');
+      const frames = await probe.rest(() => [...document.querySelectorAll('[data-slot="breadcrumb-item"]')].map((item) => item.textContent!.trim()));
+      return frames.slice(1);
+    });
+    // The first reading is the one before the press has been drawn.
+    expect(new Set(gaps.map(String))).toEqual(new Set(['Home,Invoices']));
+  });
+
+  it('keeps a separator clear of the step before it while it slides in', async () => {
+    const page = await open({ speed: 3 });
+    const gaps = await page.evaluate(async () => {
+      const frames = probe.rest(() => {
+        const items = [...document.querySelectorAll('ol > li')];
+        return items.length < 5 ? null : Math.round(items[3]!.getBoundingClientRect().left - items[2]!.getBoundingClientRect().right);
+      });
+      [...document.querySelectorAll('button')].find((button) => button.textContent!.trim() === 'Website')!.click();
+      return (await frames).filter((gap) => gap !== null);
+    });
+    expect(Math.min(...gaps)).toBeGreaterThan(0);
+    expect(gaps.at(-1)).toBeGreaterThan(gaps[0]!);
+  });
+
+  it('focuses the new path, not the old text', async () => {
+    const page = await open();
+    const texts = await page.evaluate(async () => {
+      const texts: string[] = [];
+      document.addEventListener('focusin', (event) => texts.push((event.target as HTMLElement).textContent!.trim()));
+      [...document.querySelectorAll('button')].find((button) => button.textContent!.trim() === 'Website')!.click();
+      await probe.wait(100);
+      return texts;
+    });
+    expect(texts).toEqual(['2 folders in Website']);
+  });
+
   it('keeps the focus of a keyboard press, and says where it is', async () => {
     const page = await open();
     await page.getByRole('button', { name: 'Website' }).press('Enter');

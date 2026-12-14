@@ -205,17 +205,19 @@ Put `t0AttachmentProgress` in the place of the description while a file uploads.
 ```angular-html showLineNumbers
 <div t0AttachmentContent>
   <span t0AttachmentTitle>{{ file.name }}</span>
-  @if (file.progress < 100) {
+  <div class="motion-swap w-full grid-cols-1 justify-items-stretch [--motion-swap-scale:1]">
     <div
       t0AttachmentProgress
       [value]="file.progress"
       [attr.aria-label]="'Upload of ' + file.name"
+      [attr.inert]="file.done ? '' : null"
     ></div>
-  } @else {
-    <span t0AttachmentDescription>{{ file.size }}</span>
-  }
+    <span t0AttachmentDescription [attr.inert]="file.done ? null : ''">{{ file.size }}</span>
+  </div>
 </div>
 ```
+
+`motion-swap` fades the bar into the description. Set `done` a moment after the progress is 100, so a reader sees the bar fill. To swap them without a fade, write `@if` in its place.
 
 `t0AttachmentProgress` is a `progressbar`, so give it an `aria-label` that names the file. A screen reader reads the percent when a reader moves to it. Say in a `role="status"` element when the upload is done.
 

@@ -26,7 +26,7 @@ import { Tooltip } from '@unovis/ts/components/tooltip';
 import type { TooltipConfigInterface } from '@unovis/ts/components/tooltip/config';
 import type { ClassValue } from 'clsx';
 import { InView } from '@/lib/in-view';
-import { motionOf } from '@/lib/motion-policy';
+import { injectMotion, motionOf, type MotionState } from '@/lib/motion-policy';
 import { cn } from '@/lib/utils';
 
 const THEMES = { light: '', dark: '.dark' } as const;
@@ -118,22 +118,37 @@ interface TimedContainer {
   render?(): unknown;
 }
 
+// The duration the app gave a container or a part, and the one `paceChart` set in its place. A factory may return the
+// same part twice, and a level may change, so the app's own is never lost.
+const paced = new WeakMap<object, { readonly own: number; readonly set: number }>();
+
+function pace(timed: object, duration: number, speed: number): number {
+  const last = paced.get(timed);
+  const own = last?.set === duration ? last.own : duration;
+  paced.set(timed, { own, set: own * speed });
+  return own * speed;
+}
+
 /**
- * Multiplies the durations of a Unovis container and of its parts by `speed`. Unovis reads those of the parts in the
- * frame after the container was made, and the one of the container when it asks for that frame.
+ * Sets the durations of a Unovis container and of its parts to the app's own times `speed`. Unovis reads those of the
+ * parts in the frame after the container was made, and the one of the container when it asks for that frame. Returns
+ * whether the one of the container changed, so a first drawing has to ask again.
  */
-function paceChart(chart: TimedContainer, speed: number): void {
+function paceChart(chart: TimedContainer, speed: number): boolean {
   const { config } = chart;
-  if (!config || speed === 1) return;
+  if (!config) return false;
   const { components = [], component, xAxis, yAxis, crosshair, annotations } = config;
   for (const part of [...components, component, xAxis, yAxis, crosshair, annotations]) {
     // A new object, because a part made with no config shares the defaults of Unovis.
-    if (part?.config?.duration) part.config = { ...part.config, duration: part.config.duration * speed };
+    if (part?.config?.duration !== undefined) part.config = { ...part.config, duration: pace(part, part.config.duration, speed) };
   }
-  if (!config.duration) return;
-  config.duration *= speed;
-  chart.render?.();
+  const before = config.duration;
+  if (before === undefined) return false;
+  config.duration = pace(chart, before, speed);
+  return config.duration !== before;
 }
+
+const chartSpeed = ({ mode, speed }: MotionState): number => (mode === 'full' ? speed : 0);
 
 /** The `<style>` text that gives each config key its `--color-<key>`, for light and for dark. */
 export function chartStyle(id: string, config: ChartConfig): string {
@@ -254,7 +269,7 @@ export class ChartContainer {
   private readonly injector = inject(Injector);
   private readonly environment = inject(EnvironmentInjector);
   private tooltip: ComponentRef<ChartTooltipContent> | undefined;
-  private drawn: { destroy(): void } | undefined;
+  private drawn: TimedContainer | undefined;
   private waiting: ResizeObserver | undefined;
 
   constructor() {
@@ -264,6 +279,12 @@ export class ChartContainer {
       // Unovis plays its enter animation as it draws, so a chart that comes into view is drawn again.
       this.revealed();
       untracked(() => this.draw(factory, element));
+    });
+    // The tooltip and the next change of the data take the new level. The drawing itself stays as it is.
+    const motion = injectMotion();
+    effect(() => {
+      const speed = chartSpeed(motion());
+      if (this.drawn) paceChart(this.drawn, speed);
     });
     inject(DestroyRef).onDestroy(() => {
       this.clear();
@@ -287,8 +308,7 @@ export class ChartContainer {
         config: this.config(),
         tooltipContent: (inputs) => this.tooltipContent(inputs),
       });
-      const { mode, speed } = motionOf(element);
-      paceChart(this.drawn, mode === 'full' ? speed : 0);
+      if (paceChart(this.drawn, chartSpeed(motionOf(element)))) this.drawn.render?.();
     };
     if (element.clientWidth > 0) return start();
     if (typeof ResizeObserver === 'undefined') return;

@@ -65,6 +65,38 @@ describeMotion('attachment upload', source, ({ open }) => {
     for (const [uploading, done] of heights) expect(uploading).toBe(done);
   });
 
+  it('fills the bar, then fades it into the description, and keeps the focus of the last press', async () => {
+    // The demo takes a step each 450ms, whatever the speed of the page.
+    const page = await open();
+    const seen = await page.evaluate(async () => {
+      const demo = probe.at('demo');
+      const attach = demo.querySelector('button')!;
+      const opacity = (element: Element) => Number(getComputedStyle(element).opacity);
+      attach.focus();
+      for (let press = 0; press < 5; press++) {
+        attach.click();
+        await probe.drawn();
+      }
+      const focus = [document.activeElement === attach, attach.getAttribute('aria-disabled')];
+      const file = demo.querySelectorAll('li')[1]!;
+      const [bar, text] = [file.querySelector('[data-slot=progress]')!, file.querySelector('[data-slot=attachment-description]')!];
+      const fill = bar.querySelector('[data-slot=progress-indicator]')!;
+      const track = bar.querySelector('[data-slot=progress-track]')!;
+      const frames: [number, number, number][] = [];
+      while (opacity(text) < 1 && frames.length < 2000) {
+        frames.push([fill.getBoundingClientRect().width / track.getBoundingClientRect().width, opacity(bar), opacity(text)]);
+        await new Promise(requestAnimationFrame);
+      }
+      return { focus, after: document.activeElement === attach, frames, size: file.getBoundingClientRect().height === demo.querySelector('li')!.getBoundingClientRect().height };
+    });
+    expect(seen.focus).toEqual([true, 'true']);
+    expect(seen.after).toBe(true);
+    // Full while nothing covers it.
+    expect(seen.frames.some(([full, bar]) => full > 0.995 && bar === 1)).toBe(true);
+    expect(seen.frames.some(([, bar, text]) => bar < 1 && text > 0 && text < 1)).toBe(true);
+    expect(seen.size).toBe(true);
+  });
+
   it('fades a file in, uploads it, fades it out, and hands focus to the file beside it', async () => {
     const page = await open({ speed: 2 });
     const seen = await page.evaluate(async () => {

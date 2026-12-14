@@ -44,11 +44,7 @@ export class AvatarImage {
   readonly state = inject(AvatarImagePrimitive).state;
 
   protected readonly classes = computed(() =>
-    override(
-      // ui-sdk keeps the image at opacity 0 until it has loaded, so this fades it in.
-      'cn-avatar-image aspect-square size-full object-cover transition-opacity duration-motion-effects ease-motion-effects',
-      this.userClass(),
-    ),
+    override('cn-avatar-image aspect-square size-full object-cover', this.userClass()),
   );
 }
 
@@ -63,7 +59,9 @@ export class AvatarFallback {
 
   protected readonly classes = computed(() =>
     override(
-      'cn-avatar-fallback flex size-full items-center justify-center text-sm group-data-[size=sm]/avatar:text-xs',
+      // Once the image has loaded it is there at once, and the fallback fades out over it. So the
+      // circle is never empty, and a browser without `transition-discrete` hides the fallback at once.
+      'cn-avatar-fallback flex size-full items-center justify-center text-sm group-data-[size=sm]/avatar:text-xs data-[loading-status=loaded]:absolute data-[loading-status=loaded]:inset-0 data-[loading-status=loaded]:opacity-0 data-[loading-status=loaded]:transition-[opacity,display] data-[loading-status=loaded]:transition-discrete data-[loading-status=loaded]:duration-motion-effects data-[loading-status=loaded]:ease-motion-effects',
       this.userClass(),
     ),
   );

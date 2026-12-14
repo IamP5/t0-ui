@@ -287,7 +287,7 @@ Set `stagger` on `t0Trace` and its rows come in one after the other when the lis
 ::preview name="trace-stagger" style="rhea" previewClass="h-auto"
 
 - A list that is open when the page loads plays as well. Leave `stagger` off there.
-- A new row waits as long as its place in the list says, 300 ms at most.
+- A row that is added to an open list comes in at once. Rows that are added together come in one after the other.
 - Track the rows by a stable key, so a row that changes its status keeps its element and does not come in again.
 - The order comes from the CSS function `sibling-index()`. Where a browser lacks it, every row comes in at once. To stagger them there too, bind `[style.--motion-index]="$index"` on each row.
 - With reduced motion the rows fade in together and nothing moves or pulses.

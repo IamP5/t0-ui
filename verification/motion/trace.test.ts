@@ -53,6 +53,31 @@ describeMotion('trace stagger and pulse', source, ({ open }) => {
     expect(seen.at(-1)!.slice(0, 3)).toEqual([1, 1, 1]);
   });
 
+  it('does not let a new row wait for the rows that are there, and gives it its place again when the panel opens', async () => {
+    const page = await open({ speed: 3 });
+    const seen = await page.evaluate(async () => {
+      const delay = (id: string) => parseFloat(getComputedStyle(probe.at(id)).animationDelay);
+      app.open.set(true);
+      await probe.wait(2500);
+      const before = delay('three');
+      app.rows.set(['one', 'two', 'three', 'four', 'five']);
+      await probe.drawn();
+      const added = [delay('three'), delay('four'), delay('five')];
+      await probe.wait(2000);
+      app.open.set(false);
+      await probe.wait(1500);
+      app.open.set(true);
+      await probe.drawn();
+      return { before, added, again: ['one', 'two', 'three', 'four', 'five'].map(delay) };
+    });
+    // 30ms a place, three times as slow.
+    expect(seen.before).toBeCloseTo(0.18);
+    expect(seen.added[0]).toBeCloseTo(0.18);
+    expect(seen.added[1]).toBe(0);
+    expect(seen.added[2]).toBeCloseTo(0.09);
+    seen.again.forEach((value, place) => expect(value).toBeCloseTo(place * 0.09));
+  });
+
   it('opens with the rows at rest without `stagger`', async () => {
     const page = await open({ speed: 4 });
     const seen = await page.evaluate(async () => {

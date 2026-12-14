@@ -3,14 +3,18 @@
   "description": "An image of a person or a team, with a fallback while it loads or when it fails, a status badge and a stacked group.",
   "classDifferences": [
     {
-      "part": "AvatarImage",
+      "part": "AvatarFallback",
       "shadcn": [],
       "t0": [
-        "duration-motion-effects",
-        "ease-motion-effects",
-        "transition-opacity"
+        "data-[loading-status=loaded]:absolute",
+        "data-[loading-status=loaded]:duration-motion-effects",
+        "data-[loading-status=loaded]:ease-motion-effects",
+        "data-[loading-status=loaded]:inset-0",
+        "data-[loading-status=loaded]:opacity-0",
+        "data-[loading-status=loaded]:transition-[opacity,display]",
+        "data-[loading-status=loaded]:transition-discrete"
       ],
-      "reason": "House motion convention: an image that has loaded fades in. shadcn's appears at once. ui-sdk keeps the image at opacity 0 until then, so a transition is all it takes, and an image the browser has in its cache does not fade."
+      "reason": "House motion convention: the initials fade out over an image that has loaded. shadcn's are gone at once. The image is there at once under them, so the circle is never empty, and an image the browser has in its cache does not fade."
     }
   ]
 }

@@ -44,6 +44,34 @@ describeMotion('message', source, ({ open }) => {
     expect(frames.at(-1)).toEqual({ opacity: 1, below: 0 });
   });
 
+  it('moves the older messages up to make room', async () => {
+    const page = await open({ speed: 3 });
+    const tops = await page.evaluate(() => {
+      const demo = probe.at('new');
+      const first = demo.querySelector('[data-slot=message]')!;
+      const frames = probe.rest(() => Math.round(first.getBoundingClientRect().y * 10) / 10);
+      demo.querySelector('button')!.click();
+      return frames;
+    });
+    const [from, to] = [tops[0]!, tops.at(-1)!];
+    expect(from - to).toBeGreaterThan(20);
+    expect(tops.filter((top) => top < from - 2 && top > to + 2).length).toBeGreaterThan(3);
+  });
+
+  it('grows the bubble to the width of the reply', async () => {
+    const page = await open({ speed: 3 });
+    const widths = await page.evaluate(() => {
+      const demo = probe.at('typing');
+      const frames = probe.rest(() => Math.round(demo.querySelector('[role=status]')!.getBoundingClientRect().width));
+      demo.querySelector('button')!.click();
+      return frames;
+    });
+    const [from, to] = [widths[0]!, widths.at(-1)!];
+    expect(to - from).toBeGreaterThan(50);
+    expect(widths.filter((width) => width > from + 2 && width < to - 2).length).toBeGreaterThan(2);
+    expect(widths).toEqual([...widths].sort((a, b) => a - b));
+  });
+
   it.each(['reduced', 'system'] as const)('only fades a new message: %s', async (motion) => {
     const page = await open({ ...(motion === 'system' ? { system: 'reduce' } : { motion }), speed: 3 });
     const frames = await add(page);

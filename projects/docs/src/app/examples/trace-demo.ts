@@ -73,7 +73,7 @@ const SOURCES_MS = 1000;
                 <span t0TraceLine [status]="step() === 0 ? 'running' : undefined">
                   <span t0TraceIcon>
                     @if (step() === 0) {
-                      <svg lucideLoaderCircle class="animate-spin" />
+                      <svg lucideLoaderCircle class="motion-spin" />
                     } @else {
                       <svg lucideCircleCheck />
                     }
@@ -87,7 +87,7 @@ const SOURCES_MS = 1000;
             @for (item of commands; track item.command; let index = $index) {
               @if (step() === index + 1) {
                 <span t0TraceLine status="running">
-                  <span t0TraceIcon><svg lucideLoaderCircle class="animate-spin" /></span>
+                  <span t0TraceIcon><svg lucideLoaderCircle class="motion-spin" /></span>
                   <span t0TraceTitle>Running {{ item.command }}</span>
                 </span>
               } @else if (step() > index + 1) {
@@ -121,7 +121,7 @@ const SOURCES_MS = 1000;
                       @if (step() === done) {
                         <svg lucideGlobe />
                       } @else {
-                        <svg lucideLoaderCircle class="animate-spin" />
+                        <svg lucideLoaderCircle class="motion-spin" />
                       }
                     </span>
                     <span t0TraceTitle>{{ step() === done ? 'Used' : 'Using' }} {{ sources.length }} sources</span>

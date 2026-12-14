@@ -98,4 +98,13 @@ describeMotion('alert', source, ({ open }) => {
     expect(Math.abs(seen.tops[0]! - seen.tops[1]!)).toBeLessThan(6);
     expect(seen.gone).toBe('hidden');
   });
+
+  it('fades the bar that the sera style draws with ::after, and adds no box where a style draws none', async () => {
+    const page = await open();
+    const bar = await page.evaluate(() => {
+      const { content, transitionProperty, transitionDuration } = getComputedStyle(probe.at('status').querySelector('[data-slot="alert"]')!, '::after');
+      return { content, transitionProperty, transitionDuration };
+    });
+    expect(bar).toEqual({ content: 'none', transitionProperty: 'background-color', transitionDuration: '0.15s' });
+  });
 });

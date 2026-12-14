@@ -18,13 +18,15 @@ interface Upload {
   readonly name: string;
   readonly size: string;
   readonly progress: number;
+  /** Set one step after the progress is 100, so the bar is seen to fill. */
+  readonly done: boolean;
 }
 
 const FILES: readonly Upload[] = [
-  { name: 'brand-guidelines.pdf', size: '4.2 MB', progress: 100 },
-  { name: 'launch-plan.docx', size: '860 KB', progress: 0 },
-  { name: 'audience-survey.csv', size: '1.3 MB', progress: 0 },
-  { name: 'press-release.md', size: '12 KB', progress: 0 },
+  { name: 'brand-guidelines.pdf', size: '4.2 MB', progress: 100, done: true },
+  { name: 'launch-plan.docx', size: '860 KB', progress: 0, done: false },
+  { name: 'audience-survey.csv', size: '1.3 MB', progress: 0, done: false },
+  { name: 'press-release.md', size: '12 KB', progress: 0, done: false },
 ];
 const STEP = 20;
 const STEP_MS = 450;
@@ -49,7 +51,7 @@ const STEP_MS = 450;
   ],
   template: `
     <div class="mx-auto flex min-h-96 w-full max-w-sm flex-col items-start gap-4 py-12">
-      <button t0Button variant="outline" size="sm" [disabled]="uploads().length === files.length" (action)="attach()">
+      <button t0Button variant="outline" size="sm" [disabled]="uploads().length === files.length" focusableWhenDisabled (action)="attach()">
         Attach a file
       </button>
       <ul t0Flip aria-label="Attached files" class="flex w-full flex-col gap-2 outline-none">
@@ -61,26 +63,26 @@ const STEP_MS = 450;
             [presenceEnter]="row.added"
             (exited)="row.done()"
           >
-            <div t0Attachment [state]="row.item.progress < 100 ? 'uploading' : 'done'" class="w-full">
+            <div t0Attachment [state]="row.item.done ? 'done' : 'uploading'" class="w-full">
               <div t0AttachmentMedia>
                 <svg lucideFileText />
               </div>
               <div t0AttachmentContent>
                 <span t0AttachmentTitle>{{ row.item.name }}</span>
-                @if (row.item.progress < 100) {
+                <div class="motion-swap w-full align-top grid-cols-1 justify-items-stretch [--motion-swap-scale:1]">
                   <div
                     t0AttachmentProgress
                     [value]="row.item.progress"
                     [attr.aria-label]="'Upload of ' + row.item.name"
+                    [attr.inert]="row.item.done ? '' : null"
                   ></div>
-                } @else {
-                  <span t0AttachmentDescription>Uploaded · {{ row.item.size }}</span>
-                }
+                  <span t0AttachmentDescription [attr.inert]="row.item.done ? null : ''">Uploaded · {{ row.item.size }}</span>
+                </div>
               </div>
               <div t0AttachmentActions>
                 <button
                   t0AttachmentAction
-                  [attr.aria-label]="(row.item.progress < 100 ? 'Cancel upload of ' : 'Remove ') + row.item.name"
+                  [attr.aria-label]="(row.item.done ? 'Remove ' : 'Cancel upload of ') + row.item.name"
                   [attr.data-agent-confirm]="'Removes ' + row.item.name + ' from the message'"
                   (action)="remove(row.item.name)"
                 >
@@ -110,7 +112,7 @@ export class AttachmentUploadDemo {
   protected attach(): void {
     const next = FILES.find((file) => !this.uploads().some((upload) => upload.name === file.name));
     if (!next) return;
-    this.uploads.update((uploads) => [...uploads, { ...next, progress: 0 }]);
+    this.uploads.update((uploads) => [...uploads, next]);
     this.run();
   }
 
@@ -121,14 +123,14 @@ export class AttachmentUploadDemo {
   // Stands in for a real upload: every file that is not done goes one step further.
   private run(): void {
     clearTimeout(this.timer);
-    if (this.uploads().every((upload) => upload.progress === 100)) return;
+    if (this.uploads().every((upload) => upload.done)) return;
     this.timer = setTimeout(() => {
       const before = this.uploads();
       const after = before.map((upload) =>
-        upload.progress === 100 ? upload : { ...upload, progress: Math.min(100, upload.progress + STEP) },
+        upload.progress === 100 ? { ...upload, done: true } : { ...upload, progress: upload.progress + STEP },
       );
       this.uploads.set(after);
-      const done = after.filter((upload, index) => upload.progress === 100 && before[index]!.progress < 100);
+      const done = after.filter((upload, index) => upload.done && !before[index]!.done);
       if (done.length) this.news.set(done.map((upload) => upload.name).join(', ') + ' uploaded');
       this.run();
     }, STEP_MS);

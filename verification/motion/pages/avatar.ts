@@ -12,12 +12,12 @@ import { AvatarGroupSpreadDemo } from '../../../projects/docs/src/app/examples/a
       <docs-avatar-group-spread-demo id="spread" class="block w-fit" />
       <span t0Avatar>
         <img id="image" t0AvatarImage [src]="src()" alt="Ada" />
-        <span t0AvatarFallback>AL</span>
+        <span id="initials" t0AvatarFallback>AL</span>
       </span>
       @if (again()) {
         <span t0Avatar>
           <img id="cached" t0AvatarImage [src]="src()" alt="Ada again" />
-          <span t0AvatarFallback>AL</span>
+          <span id="cached-initials" t0AvatarFallback>AL</span>
         </span>
       }
     </div>

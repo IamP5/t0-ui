@@ -50,6 +50,9 @@ import {
               <label t0QuestionnaireChoice value="c">By hand</label>
               <label t0QuestionnaireChoice value="d">Not at all</label>
             </div>
+            @if (more()) {
+              <p id="more">Name the checks.</p>
+            }
             <p id="error" t0QuestionnaireError>Choose one.</p>
           </fieldset>
           <fieldset id="text" t0QuestionnaireItem name="text" required>
@@ -63,11 +66,24 @@ import {
           <button t0QuestionnaireSubmit></button>
         </div>
       </form>
+      @if (later()) {
+        <form t0Questionnaire aria-label="Later">
+          <div id="later" t0QuestionnaireItems>
+            <fieldset t0QuestionnaireItem name="a"><legend t0QuestionnaireTitle>Which one?</legend></fieldset>
+            <fieldset t0QuestionnaireItem name="b"><legend t0QuestionnaireTitle>Anything else?</legend></fieldset>
+          </div>
+        </form>
+      }
     </div>
   `,
 })
 export class App {
   readonly item = signal('short');
+  /** Draws a paragraph in the second item. */
+  readonly more = signal(false);
+
+  /** Adds a second questionnaire while the page is open. */
+  readonly later = signal(false);
 
   constructor() {
     Object.assign(globalThis, { app: this });

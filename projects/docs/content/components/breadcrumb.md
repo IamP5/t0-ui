@@ -139,7 +139,7 @@ npx shadcn@4.24.1 add @t0/presence
 
 Put `t0Presence` and the same classes on the item and on the separator in front of it, so the two move together. `(exited)` goes on the item alone. `[presenceEnter]="row.added"` keeps the steps still that the page opens with.
 
-A step that becomes the current page is no link any more, so it cannot keep the focus of the press. Move focus to the content that the new path shows, as the demo does. In an app with a router, read the path from the URL and put `routerLink` on each link.
+A step that becomes the current page is no link any more, so it cannot keep the focus of the press. Move focus to the content that the new path shows, once it is on the page, as the demo does. In an app with a router, read the path from the URL and put `routerLink` on each link.
 
 ## API Reference
 

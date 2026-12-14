@@ -130,6 +130,14 @@ You can also see an example of a data table in the [Tasks](/examples/tasks) demo
 
 Sort the table by a column, or remove a row. `t0Flip` from `@/lib/flip` on the `<tbody>` and `t0FlipItem` on each row make the rows glide to their new places. `presenceList` and `t0Presence` from `@/lib/presence` keep a removed row until it has faded out, and move the focus to the next one. Set `aria-sort` on the header cell, so a screen reader says the order.
 
+Add them with the CLI:
+
+```bash
+npx shadcn@4.24.1 add @t0/flip @t0/presence @t0/auto-size
+```
+
+A row that glides passes over the others, so give it `bg-background`. Its line goes with it when the table has `border-separate border-spacing-0` and the cells have the border. `t0AutoSize` around the table, inside the container, lets the height follow the rows.
+
 ::preview name="table-reorder" previewClass="h-auto"
 
 With reduced motion the rows are in their new places at once, and a removed row still fades.

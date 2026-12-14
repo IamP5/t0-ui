@@ -18,7 +18,7 @@ import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from '@/components/u
             t0Avatar
             type="button"
             size="lg"
-            class="motion-follow [--motion-x:calc(var(--spread)*var(--place))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rtl:[--motion-x:calc(var(--spread)*var(--place)*-1)]"
+            class="motion-follow [--motion-x:calc(var(--spread)*var(--place))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:ring-primary! rtl:[--motion-x:calc(var(--spread)*var(--place)*-1)]"
             [style.--place]="i - (count - 1) / 2"
             [attr.aria-label]="person.name"
             [attr.aria-pressed]="chosen() === person.name"

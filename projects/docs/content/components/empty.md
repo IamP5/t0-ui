@@ -114,6 +114,12 @@ You can add an input group to the `t0EmptyContent` element. A link in `t0EmptyDe
 
 Put `t0InView` from `@/lib/in-view` with the class `motion-reveal` on the parts of an empty state to let them come in when it scrolls into view. `t0Stagger` on `t0Empty` and `t0StaggerItem` on each part make them follow one another. An empty state that is on the screen at load does not move. Nothing moves with reduced motion or with the motion level at `none`.
 
+Add it with the CLI:
+
+```bash
+npx shadcn@4.24.1 add @t0/in-view
+```
+
 ::preview name="empty-reveal" previewClass="h-96 p-0"
 
 ## RTL

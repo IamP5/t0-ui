@@ -35,11 +35,14 @@ const SHADCN = {
   avatar:
     'group/avatar relative flex shrink-0 select-none after:absolute after:inset-0 after:border after:border-border after:mix-blend-darken dark:after:mix-blend-lighten ' +
     'size-8 rounded-full after:rounded-full data-[size=lg]:size-10 data-[size=sm]:size-6',
-  // The last three are t0's own: the fade of an image that has loaded.
-  image: 'aspect-square size-full object-cover ' + 'rounded-full ' + 'transition-opacity duration-motion-effects ease-motion-effects',
+  image: 'aspect-square size-full object-cover ' + 'rounded-full',
   fallback:
     'flex size-full items-center justify-center text-sm group-data-[size=sm]/avatar:text-xs ' +
-    'bg-muted text-muted-foreground rounded-full',
+    'bg-muted text-muted-foreground rounded-full ' +
+    // These are t0's own: the fallback fades out over an image that has loaded.
+    'data-[loading-status=loaded]:absolute data-[loading-status=loaded]:inset-0 data-[loading-status=loaded]:opacity-0 ' +
+    'data-[loading-status=loaded]:transition-[opacity,display] data-[loading-status=loaded]:transition-discrete ' +
+    'data-[loading-status=loaded]:duration-motion-effects data-[loading-status=loaded]:ease-motion-effects',
   badge:
     'absolute end-0 bottom-0 z-10 inline-flex items-center justify-center rounded-full bg-blend-color ring-2 select-none ' +
     'group-data-[size=sm]/avatar:size-2 group-data-[size=sm]/avatar:[&>svg]:hidden ' +

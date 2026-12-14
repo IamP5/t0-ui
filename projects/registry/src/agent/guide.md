@@ -141,7 +141,7 @@ These helpers do what CSS cannot do alone. Add one with `npx shadcn@{{shadcn}} a
 
 | Item | Use |
 | --- | --- |
-| `presence` | `t0Presence` plays the enter and the exit of an element that Angular adds and removes. `presenceList` does it for the rows of a list. Do not use it on a t0 part |
+| `presence` | `t0Presence` plays the enter and the exit of an element that Angular adds and removes. `presenceList` does it for the rows of a list. Do not use it on a t0 part that opens and closes itself |
 | `auto-size` | `t0AutoSize` moves a wrapper to the size of its one child. Write `class="motion-morph flow-root overflow-clip"` on the wrapper |
 | `in-view` | `t0InView` with `motion-reveal` shows content when it scrolls into view. `t0Stagger` and `t0StaggerItem` delay each item of a list |
 | `highlight` | `t0Highlight`, `t0HighlightItem`, and `t0HighlightIndicator` draw one indicator that glides between options. `t0Tabs` has its own |

@@ -38,7 +38,7 @@ describeMotion('questionnaire items', source, ({ open }) => {
   it.each([
     ['ltr', 1],
     ['rtl', -1],
-  ] as const)('fades one item out as the other comes in from the side of the move: %s', async (dir, side) => {
+  ] as const)('fades one item out, and then the other in from the side of the move: %s', async (dir, side) => {
     const page = await open({ dir, speed: 4 });
     const seen = await page.evaluate(async () => {
       const fade = (id: string) => Number(getComputedStyle(probe.at(id)).opacity);
@@ -54,10 +54,14 @@ describeMotion('questionnaire items', source, ({ open }) => {
     });
     for (const [frames, from] of [[seen.forward, side], [seen.back, -side]] as const) {
       expect(frames.at(-1)!.slice(0, 3)).toEqual([0, 1, 0]);
-      expect(frames.some(([out, into]) => out > 0 && out < 1 && into > 0 && into < 1)).toBe(true);
+      expect(frames.some(([out]) => out > 0 && out < 1)).toBe(true);
+      expect(frames.some(([, into]) => into > 0 && into < 1)).toBe(true);
+      // No frame draws two items that can both be read.
+      expect(frames.filter(([out, into]) => Math.min(out, into) > 0.1)).toEqual([]);
       const way = frames.map(([, , x]) => x * from);
-      expect(Math.max(...way)).toBeGreaterThan(8);
-      expect(Math.max(...way)).toBeLessThanOrEqual(16);
+      expect(Math.max(...way)).toBeGreaterThan(2);
+      // The room the clip leaves on each side, so no border of an answer is cut off.
+      expect(Math.max(...way)).toBeLessThanOrEqual(4);
       expect(frames.every(([, , , x]) => x === 0)).toBe(true);
     }
     expect(seen.hidden).toBe('hidden');
@@ -77,6 +81,45 @@ describeMotion('questionnaire items', source, ({ open }) => {
       };
     });
     expect(seen).toEqual({ running: 0, opacity: '1', wide: [0, 0, 0], tall: 8, hidden: [[false, 'hidden'], [false, 'hidden']] });
+  });
+
+  it('shows the first item of a form that is added at once, at its height', async () => {
+    const page = await open({ speed: 4 });
+    const frames = await page.evaluate(async () => {
+      // The item is inert until the questionnaire has counted its items. Something that reads the
+      // layout before that, such as a part that measures itself, has the browser start a transition.
+      const remove = Element.prototype.removeAttribute;
+      Element.prototype.removeAttribute = function (name) {
+        if (name === 'inert') void getComputedStyle(this).opacity;
+        remove.call(this, name);
+      };
+      const frames = probe.rest(() => {
+        const later = document.getElementById('later');
+        return later && [Number(getComputedStyle(later.querySelector('fieldset')!).opacity), later.offsetHeight];
+      });
+      app.later.set(true);
+      return (await frames).filter((frame) => frame !== null);
+    });
+    expect(frames).toHaveLength(1);
+    expect(frames[0]![0]).toBe(1);
+  });
+
+  it('does not slide what the app adds to the item on show later', async () => {
+    const page = await open({ speed: 4 });
+    const seen = await page.evaluate(async () => {
+      app.item.set('long');
+      await probe.drawn();
+      const moving = probe.at('items').dataset['direction'];
+      for (let at = 0; at < 100 && probe.at('items').dataset['direction']; at++) await probe.wait(50);
+      const direction = [moving, probe.at('items').dataset['direction'] ?? null];
+      const places = probe.rest(() => {
+        const more = document.getElementById('more');
+        return more ? [more.getAnimations().length, new DOMMatrix(getComputedStyle(more).transform).m41] : null;
+      });
+      app.more.set(true);
+      return { direction, places: (await places).filter((place) => place !== null) };
+    });
+    expect(seen).toEqual({ direction: ['next', null], places: [[0, 0]] });
   });
 
   it('draws the whole focus ring of an answer at the edge', async () => {
@@ -136,13 +179,14 @@ describeMotion('questionnaire items', source, ({ open }) => {
       await probe.wait(100);
       const style = () => getComputedStyle(probe.at('long'));
       const heights = probe.rest(() => probe.box('items').height);
-      const fades = probe.rest(() => Number(style().opacity));
+      // With the item that goes first, because the new one waits for it.
+      const fades = probe.rest(() => [Number(getComputedStyle(probe.at('short')).opacity), Number(style().opacity)] as const);
       const places = probe.rest(() => new DOMMatrix(getComputedStyle(probe.at('long').firstElementChild!).transform).m41);
       app.item.set('long');
       return { heights: await heights, fades: await fades, places: await places };
     });
     expect(seen.heights).toHaveLength(2);
-    expect(seen.fades.length).toBeGreaterThan(3);
+    expect(seen.fades.filter(([, into]) => into > 0 && into < 1).length).toBeGreaterThan(1);
     expect(seen.places).toEqual([0]);
   });
 

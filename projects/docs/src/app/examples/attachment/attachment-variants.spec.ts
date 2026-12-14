@@ -180,6 +180,7 @@ describe('attachment variant demos', () => {
       const view = await render(AttachmentUploadDemo);
       await user.click(screen.getByRole('button', { name: 'Attach a file' }));
       expect(bar()!.getAttribute('aria-valuenow')).toBe('0');
+      expect(bar()!.hasAttribute('inert')).toBe(false);
 
       await vi.advanceTimersByTimeAsync(1000);
       view.fixture.detectChanges();
@@ -189,8 +190,10 @@ describe('attachment variant demos', () => {
 
       await vi.advanceTimersByTimeAsync(2000);
       view.fixture.detectChanges();
-      expect(bar()).toBe(null);
-      expect(screen.getByText('Uploaded · 860 KB')).toBeTruthy();
+      // Full for one step, and then out of reach while it fades.
+      expect(bar()!.getAttribute('aria-valuenow')).toBe('100');
+      expect(bar()!.hasAttribute('inert')).toBe(true);
+      expect(screen.getByText('Uploaded · 860 KB').hasAttribute('inert')).toBe(false);
       expect(screen.getByRole('button', { name: 'Remove launch-plan.docx' })).toBeTruthy();
       expect(screen.getByRole('status').textContent).toBe('launch-plan.docx uploaded');
     });

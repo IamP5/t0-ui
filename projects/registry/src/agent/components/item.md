@@ -6,4 +6,4 @@ Put `t0Item` on a `<div>` for a row, and `t0ItemLink` on an `<a href>` when the 
 
 `t0ItemSeparator` is a ui-sdk `Separator`. It takes `orientation` and `decorative`, and it carries `data-slot="separator"`, where shadcn's carries `data-slot="item-separator"`.
 
-To reveal a list on scroll, put `t0Stagger` on `t0ItemGroup` and wrap each item in `<div role="listitem" t0StaggerItem t0InView class="motion-reveal">`, from `@/lib/in-view`. `motion-reveal` does not go on `t0Item` itself, which has a transition of its own.
+To reveal a list on scroll, put `t0Stagger` on `t0ItemGroup` and wrap each item in `<div role="listitem" t0StaggerItem t0InView class="motion-reveal">`, from `@/lib/in-view` (the registry item `@t0/in-view`). `motion-reveal` does not go on `t0Item` itself, which has a transition of its own.

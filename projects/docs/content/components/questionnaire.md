@@ -249,7 +249,7 @@ Put the items in `t0QuestionnaireItems` to fade one out as the next comes in. Th
 
 - Put every `t0QuestionnaireItem` straight inside it, and leave the progress and the actions outside.
 - Do not also put `motion-enter` on an item inside it.
-- Nothing plays when the page loads. The direction comes from the places of the two items, so a move with `goTo()` or `[item]` has one too.
+- Nothing plays when the page loads, and what you add to an item later, such as a question that depends on an answer, does not slide. The direction comes from the places of the two items, so a move with `goTo()` or `[item]` has one too.
 - With reduced motion the items still fade, and the height changes at once.
 
 ```angular-html showLineNumbers
@@ -295,4 +295,4 @@ Every part is an attribute on the element you write and takes `class`. The navig
 
 `(submitted)` emits a `QuestionnaireSubmission`: `answers` maps each enabled item to a string, a `string[]` under `t0QuestionnaireChoicesMultiple`, or `null`, and `statuses` maps it to `"unanswered"`, `"answered"` or `"skipped"`. The root's `state()` holds `item`, `current`, `total`, `first`, `last`, `status`, `required` and `shortcuts`, and its methods `next()`, `previous()`, `skip()`, `submit()` and `goTo(item)` move the steps from code.
 
-The parts write `data-active`, `data-status`, `data-required`, `data-multiple`, `data-disabled` and `data-invalid` on an item, `data-checked`, `data-type` and `data-shortcut` on a choice, and `data-current`, `data-total`, `data-first` and `data-last` on the root and the progress. `t0QuestionnaireItems` writes `data-direction`, `next` or `previous`, from the first move on. `data-questionnaire` keeps shadcn's name on the parts whose `data-slot` belongs to a ui-sdk part, such as `data-questionnaire="next"` on a button with `data-slot="button"`.
+The parts write `data-active`, `data-status`, `data-required`, `data-multiple`, `data-disabled` and `data-invalid` on an item, `data-checked`, `data-type` and `data-shortcut` on a choice, and `data-current`, `data-total`, `data-first` and `data-last` on the root and the progress. `t0QuestionnaireItems` writes `data-direction`, `next` or `previous`, while an item comes in. `data-questionnaire` keeps shadcn's name on the parts whose `data-slot` belongs to a ui-sdk part, such as `data-questionnaire="next"` on a button with `data-slot="button"`.

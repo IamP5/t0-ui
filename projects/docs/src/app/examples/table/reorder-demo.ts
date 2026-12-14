@@ -1,5 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { LucideArrowUp, LucideX } from '@lucide/angular';
+import { AutoSize } from '@/lib/auto-size';
 import { Flip, FlipItem } from '@/lib/flip';
 import { Presence, presenceList } from '@/lib/presence';
 import { Button } from '@/components/ui/button/button';
@@ -24,6 +25,7 @@ type Column = 'customer' | 'amount';
 @Component({
   selector: 'docs-table-reorder-demo',
   imports: [
+    AutoSize,
     Button,
     Flip,
     FlipItem,
@@ -41,44 +43,51 @@ type Column = 'customer' | 'amount';
   template: `
     <div class="flex w-full max-w-lg flex-col items-center gap-4">
       <div t0TableContainer>
-        <table t0Table aria-label="Invoices">
-          <thead t0TableHeader>
-            <tr t0TableRow>
-              @for (column of columns; track column.key) {
-                <th t0TableHead [attr.aria-sort]="sorted(column.key)" class="group/head w-1/2">
-                  <button t0Button variant="ghost" size="sm" class="-ms-2" (action)="sort(column.key)">
-                    {{ column.label }}
-                    <svg
-                      lucideArrowUp
-                      class="motion-follow [--motion-duration:var(--motion-duration-effects)] [--motion-ease:var(--motion-ease-effects)] group-aria-[sort=descending]/head:[--motion-rotate:180deg] group-aria-[sort=none]/head:opacity-40"
-                    />
-                  </button>
-                </th>
-              }
-              <th t0TableHead><span class="sr-only">Remove</span></th>
-            </tr>
-          </thead>
-          <tbody t0TableBody t0Flip>
-            @for (row of rows(); track row.item.id) {
-              <tr
-                t0TableRow
-                class="transition-[background-color,opacity] data-ending-style:opacity-0 data-starting-style:opacity-0"
-                [t0FlipItem]="row.item.id"
-                [t0Presence]="row.present"
-                [presenceEnter]="row.added"
-                (exited)="row.done()"
-              >
-                <td t0TableCell class="font-medium">{{ row.item.customer }}</td>
-                <td t0TableCell class="tabular-nums">{{ '$' + row.item.amount }}</td>
-                <td t0TableCell>
-                  <button t0Button variant="ghost" size="icon-sm" [aria-label]="'Remove ' + row.item.customer" (action)="remove(row.item.id)">
-                    <svg lucideX />
-                  </button>
-                </td>
+        <!-- The height runs on the spring of the rows, so the last row is never cut off. -->
+        <div
+          t0AutoSize
+          class="motion-morph flow-root overflow-clip [--motion-duration:var(--motion-duration-spatial)] [--motion-ease:var(--motion-ease-spatial)]"
+        >
+          <!-- Separate borders belong to the cells, so a line moves with its row. -->
+          <table t0Table aria-label="Invoices" class="border-separate border-spacing-0">
+            <thead t0TableHeader>
+              <tr t0TableRow class="*:border-b">
+                @for (column of columns; track column.key) {
+                  <th t0TableHead [attr.aria-sort]="sorted(column.key)" class="group/head w-1/2">
+                    <button t0Button variant="link" size="sm" class="border-0 px-0 text-inherit" (action)="sort(column.key)">
+                      {{ column.label }}
+                      <svg
+                        lucideArrowUp
+                        class="motion-follow [--motion-duration:var(--motion-duration-effects)] [--motion-ease:var(--motion-ease-effects)] group-aria-[sort=descending]/head:[--motion-rotate:180deg] group-aria-[sort=none]/head:opacity-40"
+                      />
+                    </button>
+                  </th>
+                }
+                <th t0TableHead><span class="sr-only">Remove</span></th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody t0TableBody t0Flip>
+              @for (row of rows(); track row.item.id) {
+                <tr
+                  t0TableRow
+                  class="not-has-aria-expanded:bg-background *:border-b last:*:border-b-0 transition-[background-color,opacity] data-ending-style:opacity-0 data-starting-style:opacity-0"
+                  [t0FlipItem]="row.item.id"
+                  [t0Presence]="row.present"
+                  [presenceEnter]="row.added"
+                  (exited)="row.done()"
+                >
+                  <td t0TableCell class="font-medium">{{ row.item.customer }}</td>
+                  <td t0TableCell class="tabular-nums">{{ '$' + row.item.amount }}</td>
+                  <td t0TableCell>
+                    <button t0Button variant="ghost" size="icon-sm" [aria-label]="'Remove ' + row.item.customer" (action)="remove(row.item.id)">
+                      <svg lucideX />
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
       <button t0Button variant="outline" size="sm" [disabled]="!removed().size" focusableWhenDisabled (action)="removed.set(none)">
         Restore all

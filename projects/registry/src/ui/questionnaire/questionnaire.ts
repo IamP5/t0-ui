@@ -746,21 +746,26 @@ export class QuestionnaireProgress {
 // out of the flow, and the item on show alone gives the height. `motion-swap` and `t0AutoSize` each
 // need an element of their own. The height takes the timing of the fade, so an item is never clearer
 // than the part of its room that is open. What slides is inside the item: Chromium starts no transition
-// of the opacity on an element that has an animation of it. An error comes later and does not slide.
-// The padding, which the margin takes back, leaves room for
-// the focus ring of an answer at the edge.
+// of the opacity on an element that has an animation of it. The old item goes first, and the new one
+// starts when it has gone, so two forms are never read through each other. The padding, which the
+// margin takes back, leaves room for the slide and for the focus ring of an answer at the edge.
 @Component({
   selector: '[t0QuestionnaireItems]',
   hostDirectives: [AutoSize],
   host: { 'data-slot': 'questionnaire-items', '[attr.data-direction]': 'direction()', '[class]': 'classes()' },
-  template: `<div [class]="stackClasses"><ng-content /></div>`,
+  template: `
+    <div #stack [class]="stackClasses" [attr.data-instant]="direction() ? null : ''" (animationend)="settle(stack)"><ng-content /></div>
+  `,
 })
 export class QuestionnaireItems {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   private readonly root = inject(Questionnaire);
 
-  /** Which way the last move went, from the places of the two items. It is null until the first move. */
+  /**
+   * Which way the move goes, from the places of the two items. It is null when no item is on its way
+   * in. Then nothing fades either, so the first item is there when the form is.
+   */
   protected readonly direction = linkedSignal<{ item: string | null; current: number }, 'next' | 'previous' | null>({
     source: () => ({ item: this.root.state().item, current: this.root.state().current }),
     computation: (to, from) => {
@@ -776,7 +781,14 @@ export class QuestionnaireItems {
     ),
   );
   protected readonly stackClasses =
-    'motion-swap relative min-w-0 grid-cols-1 items-start justify-items-stretch p-1 [--motion-duration:var(--motion-duration-moderate)] [--motion-ease:var(--motion-ease-effects)] *:[--motion-swap-scale:1] [&>[inert]]:absolute [&>[inert]]:inset-x-0 [&>[inert]]:top-0 group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-enter group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-slide group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:[--motion-slide-distance:var(--motion-distance-lg)] group-data-[direction=next]/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-slide-from-end group-data-[direction=previous]/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-slide-from-start';
+    'motion-swap relative min-w-0 grid-cols-1 items-start justify-items-stretch p-1 *:[--motion-swap-scale:1] [&>[inert]]:absolute [&>[inert]]:inset-x-0 [&>[inert]]:top-0 group-data-direction/questionnaire-items:[&>[inert]]:duration-motion-instant group-data-direction/questionnaire-items:[&>[inert]]:ease-motion-exit group-data-direction/questionnaire-items:[&>[data-active]]:[transition-delay:calc(var(--motion-duration-instant)*var(--motion-speed)),0s] group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-enter group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:[--motion-delay:var(--motion-duration-instant)] group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-slide group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:[--motion-slide-distance:var(--motion-distance-sm)] group-data-[direction=next]/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-slide-from-end group-data-[direction=previous]/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-slide-from-start';
+
+  /** Ends the move once the new item is in its place. What the app adds to the item later does not slide. */
+  protected settle(stack: HTMLElement): void {
+    const entering = (animation: Animation) =>
+      animation.playState !== 'finished' && !!(animation as Partial<CSSAnimation>).animationName?.startsWith('motion-enter');
+    if (!stack.getAnimations({ subtree: true }).some(entering)) this.direction.set(null);
+  }
 }
 
 @Directive({

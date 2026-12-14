@@ -165,7 +165,7 @@ The `t0Avatar` directive is the root that wraps the avatar image and fallback. I
 
 ### AvatarImage
 
-The `t0AvatarImage` directive goes on an `img` element and displays the avatar image. The image stays hidden until it has loaded, and then fades in. Every image attribute passes through to the `img`.
+The `t0AvatarImage` directive goes on an `img` element and displays the avatar image. The image stays hidden until it has loaded. Then it is there at once, and the fallback fades out over it. Every image attribute passes through to the `img`.
 
 | Input or attribute | Type     | Default |
 | ------------------ | -------- | ------- |

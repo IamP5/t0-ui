@@ -60,6 +60,55 @@ describeMotion('table', source, ({ open }) => {
     expect(below.filter((top) => top > below.at(-1)! + 2 && top < below[0]! - 2).length).toBeGreaterThan(1);
   });
 
+  it('never cuts off a row or jumps in height when one is removed, and moves the line with its row', async () => {
+    const page = await open({ speed: 3 });
+    const { frames, overflow } = await page.evaluate(async () => {
+      const container = document.querySelector('[data-slot=table-container]')!;
+      const clip = document.querySelector('[t0autosize]')!;
+      const body = document.querySelector('tbody')!;
+      const gone = body.rows[1]!;
+      const read = () => ({
+        height: Math.round(container.getBoundingClientRect().height),
+        cut: Math.max(...[...body.rows].map((row) => row.getBoundingClientRect().bottom)) - clip.getBoundingClientRect().bottom,
+        lines: [...body.rows].slice(0, -1).every((row) => [...row.cells].every((cell) => getComputedStyle(cell).borderBottomWidth === '1px')),
+        fill: [...body.rows].every((row) => getComputedStyle(row).backgroundColor !== 'rgba(0, 0, 0, 0)'),
+      });
+      // After each frame is drawn: the height is measured between the callbacks of a frame and its paint.
+      const painted = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+      const frames = [read()];
+      gone.querySelector('button')!.click();
+      for (let still = 0; still < 20; ) {
+        await painted();
+        const before = frames.at(-1)!.height;
+        frames.push(read());
+        still = !gone.isConnected && frames.at(-1)!.height === before ? still + 1 : 0;
+      }
+      return { frames, overflow: container.scrollHeight - container.clientHeight };
+    });
+    const heights = frames.map(({ height }) => height);
+    expect(heights.at(-1)).toBeLessThan(heights[0]! - 20);
+    expect(heights.filter((height) => height < heights[0]! - 2 && height > heights.at(-1)! + 2).length).toBeGreaterThan(2);
+    expect(Math.max(...frames.map(({ cut }) => cut))).toBeLessThanOrEqual(2);
+    expect(frames.every(({ lines, fill }) => lines && fill)).toBe(true);
+    expect(overflow).toBe(0);
+  });
+
+  it('starts each header label where the cells below it start', async () => {
+    const page = await open();
+    const off = await page.evaluate(() => {
+      const left = (cell: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(cell);
+        const text = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+        while (text.nextNode()) if (text.currentNode.textContent!.trim()) { range.selectNodeContents(text.currentNode); break; }
+        return range.getBoundingClientRect().left;
+      };
+      const [head, row] = [document.querySelector('thead tr')!, document.querySelector('tbody tr')!];
+      return [0, 1].map((at) => Math.round(left(head.children[at]!) - left(row.children[at]!)));
+    });
+    expect(off).toEqual([0, 0]);
+  });
+
   it.each([
     ['none', [1]],
     ['reduced', undefined],

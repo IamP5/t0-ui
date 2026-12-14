@@ -22,7 +22,13 @@ const STATES = [
   ],
   template: `
     <div class="grid w-full max-w-md justify-items-start gap-4">
-      <div t0Alert role="status" class="motion-effects" [variant]="status() === 'missing' ? 'destructive' : 'default'">
+      <!-- The sera style draws a bar with ::after, which changes color with the text. -->
+      <div
+        t0Alert
+        role="status"
+        class="motion-effects [&::after]:transition-[background-color] [&::after]:duration-motion-effects [&::after]:ease-motion-effects"
+        [variant]="status() === 'missing' ? 'destructive' : 'default'"
+      >
         <svg lucideClock [class]="icon" [attr.data-ending-style]="status() === 'checking' ? null : ''" />
         <svg lucideTriangleExclamationPoint [class]="icon" [attr.data-ending-style]="status() === 'missing' ? null : ''" />
         <svg lucideCircleCheck [class]="icon" [attr.data-ending-style]="status() === 'connected' ? null : ''" />

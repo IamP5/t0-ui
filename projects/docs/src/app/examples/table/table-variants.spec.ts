@@ -111,7 +111,7 @@ describe('table variant demos', () => {
   it.each(DEMOS)('%s draws its table', async (_key, demo, table) => {
     const { container } = await render(demo);
     expect(drawn(container)).toEqual(table);
-    expect(container.querySelector('[data-slot="table-container"] > table[data-slot="table"]')).toBeTruthy();
+    expect(container.querySelector(':is([data-slot="table-container"], [data-slot="table-container"] > [t0AutoSize]) > table[data-slot="table"]')).toBeTruthy();
   });
 
   // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.

@@ -47,7 +47,7 @@ import {
           <span t0TraceDescription>1.2s</span>
         </span>
         <span t0TraceLine status="running">
-          <span t0TraceIcon><svg lucideLoaderCircle class="animate-spin" /></span>
+          <span t0TraceIcon><svg lucideLoaderCircle class="motion-spin" /></span>
           <span t0TraceTitle>Running: pnpm install</span>
           <span t0TraceDescription>4s</span>
         </span>
@@ -108,7 +108,7 @@ import {
         <div t0TraceCollapsible defaultOpen>
           <button t0TraceCollapsibleTrigger>
             <span t0TraceLine status="running">
-              <span t0TraceIcon><svg lucideLoaderCircle class="animate-spin" /></span>
+              <span t0TraceIcon><svg lucideLoaderCircle class="motion-spin" /></span>
               <span t0TraceTitle>Starts open and running</span>
             </span>
           </button>

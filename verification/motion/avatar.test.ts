@@ -1,4 +1,4 @@
-// The fade of an avatar image that has loaded, and the group of the spread demo. jsdom loads no image
+// The initials that fade out over an image that has loaded, and the group of the spread demo. jsdom loads no image
 // and has no transition and no layout.
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
@@ -29,38 +29,61 @@ describeMotion('avatar', source, ({ open }) => {
     });
     return page;
   };
+  /** How opaque the image and the initials are drawn on each frame, 0 for a part that is not drawn. */
   const load = (page: Page) =>
     page.evaluate(async (src) => {
-      const opacities = probe.rest(() => Number(getComputedStyle(probe.at('image')).opacity));
+      const drawn = (id: string) => {
+        const style = getComputedStyle(probe.at(id));
+        return style.display === 'none' ? 0 : Number(style.opacity);
+      };
+      const frames = probe.rest(() => [drawn('image'), drawn('initials')] as const);
       app.src.set(src);
-      return opacities;
+      return frames;
     }, PICTURE);
 
   it.each([
     ['the default level', {}],
     ['reduced motion', { motion: 'reduced' }],
-  ] as const)('fades the image in when it has loaded, under %s', async (_name, options) => {
+  ] as const)('fades the initials out over the image that has loaded, and never leaves the circle empty, under %s', async (_name, options) => {
     const page = await openPage({ ...options, speed: 4 });
-    const opacities = await load(page);
-    expect(opacities[0]).toBe(0);
-    expect(opacities.some((opacity) => opacity > 0 && opacity < 1)).toBe(true);
-    expect(opacities.at(-1)).toBe(1);
-    expect(await page.evaluate(() => probe.box('image').width)).toBe(32);
+    const frames = await load(page);
+    expect(frames[0]).toEqual([0, 1]);
+    expect(frames.at(-1)).toEqual([1, 0]);
+    expect(frames.some(([image, initials]) => image === 1 && initials > 0 && initials < 1)).toBe(true);
+    // One of the two covers the circle on every frame.
+    expect(frames.filter(([image, initials]) => image < 1 && initials < 1)).toEqual([]);
+    const [image, avatar] = await page.evaluate(() => [probe.box('image'), probe.at('image').parentElement!.getBoundingClientRect()].map(({ width, x, y }) => [width, x, y]));
+    expect(image).toEqual(avatar);
   });
 
-  it('does not fade an image the browser already has', async () => {
+  it('shows an image the browser already has at once, with no initials over it', async () => {
     const page = await openPage({ speed: 4 });
     await load(page);
-    const opacities = await page.evaluate(async () => {
+    const seen = await page.evaluate(async () => {
       app.again.set(true);
-      return probe.rest(() => Number(getComputedStyle(document.getElementById('cached') ?? document.body).opacity));
+      return probe.rest(() => {
+        const [image, initials] = ['cached', 'cached-initials'].map((id) => document.getElementById(id));
+        return image ? [Number(getComputedStyle(image).opacity), getComputedStyle(initials!).display] : null;
+      });
     });
-    expect([...new Set(opacities)]).toEqual([1]);
+    expect(seen.filter((frame) => frame !== null)).toEqual([[1, 'none']]);
   });
 
   it('shows the image at once at level none', async () => {
     const page = await openPage({ motion: 'none' });
-    expect([...new Set(await load(page))]).toEqual([0, 1]);
+    expect(await load(page)).toEqual([[0, 1], [1, 0]]);
+  });
+
+  it('marks the avatar that is pressed', async () => {
+    const page = await openPage({ motion: 'none' });
+    const rings = () => page.evaluate(() => [...document.querySelectorAll('#spread button')].map((avatar) => [avatar.getAttribute('aria-pressed'), getComputedStyle(avatar).boxShadow] as const));
+    for (const at of [0, 2]) {
+      await page.evaluate((at) => document.querySelectorAll<HTMLElement>('#spread button')[at]!.click(), at);
+      await page.evaluate(() => probe.drawn());
+      const seen = await rings();
+      expect(seen.map(([pressed]) => pressed)).toEqual([0, 1, 2, 3].map((index) => String(index === at)));
+      expect(seen.filter(([, ring]) => ring === seen[at]![1])).toHaveLength(1);
+    }
   });
 
   /** Moves the focus into the group with the keyboard. WebKit on macOS goes to a button with Option and Tab. */
