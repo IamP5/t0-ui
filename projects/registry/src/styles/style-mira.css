@@ -2019,7 +2019,7 @@
   }
 
   .cn-treemap-item {
-    @apply rounded-sm;
+    @apply rounded-sm in-data-[slot=treemap-item]:rounded-[calc(var(--radius-sm)-4px)];
   }
 
   .cn-treemap-label {

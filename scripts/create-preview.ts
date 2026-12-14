@@ -156,10 +156,18 @@ export function styleSource(style: StyleName, root: string = ROOT, page = false)
     ...THEME_VARS.filter((name) => name !== 'font-serif').map((name) => `  --${name}: var(--${name});`),
     `}`,
     `@import '${posix.relative(DOCS_SRC, styleCssPath(style))}' layer(base);`,
+    // `@reference` writes no variable of the theme, and a rule of a style computes with some, such as the radius of rhea's card.
+    `@layer base { .style-${style} { ${themeScales(root)} } }`,
     ...(composed.length === 0 ? [] : [`@layer base {`, ...composed, `}`]),
     '',
   ].join('\n');
 }
+
+/** The steps of the radius, the shadow and the tracking, as theme.css writes them for an app. The builder sets its own over them. */
+const themeScales = (root: string): string => {
+  const [, theme = ''] = /@theme inline \{([^}]*)\}/.exec(readFileSync(join(root, 'projects/registry/src/styles/theme.css'), 'utf8')) ?? [];
+  return [...theme.matchAll(/--(?:radius|shadow|tracking)[\w-]*: [^;]+;/g)].map(([line]) => line).join(' ');
+};
 
 /**
  * ui.shadcn.com draws the preview in a frame, so a breakpoint of a style rule is measured against

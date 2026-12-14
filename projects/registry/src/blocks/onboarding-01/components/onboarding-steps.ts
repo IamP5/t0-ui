@@ -157,7 +157,7 @@ import { isSecondClick } from '@/lib/press';
                   <p t0FieldDescription>You can paste a list.</p>
                 }
               </div>
-              <div class="flex justify-between" (mousedown)="$event.preventDefault()">
+              <div class="flex justify-between">
                 <button t0Button type="button" variant="outline" (click)="back('goals', $event)">Back <span class="sr-only">to step 2</span></button>
                 <button t0Button type="submit" (click)="skipSecondClick($event)">Finish setup</button>
               </div>

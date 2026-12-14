@@ -8,8 +8,8 @@
     "ui": 17,
     "uses": {
       "files": 98,
-      "icons": 277,
-      "sites": 253
+      "icons": 278,
+      "sites": 254
     },
     "lucideOnly": {
       "files": 49,
@@ -6053,6 +6053,13 @@
           "hugeicons": "ArrowDown01Icon",
           "phosphor": "CaretDownIcon",
           "remixicon": "RiArrowDownSLine"
+        },
+        "LucideChevronsUpDown": {
+          "lucide": "ChevronsUpDownIcon",
+          "tabler": "IconSelector",
+          "hugeicons": "UnfoldMoreIcon",
+          "phosphor": "CaretUpDownIcon",
+          "remixicon": "RiExpandUpDownLine"
         },
         "LucideCircleCheck": {
           "lucide": "CircleCheckIcon",

@@ -146,6 +146,7 @@ describe('Onboarding01', () => {
   });
 
   // A tag that is made as the mouse goes down can wrap to a new line and move the button away from the click.
+  // TokenInput waits for the end of the press.
   it('makes no tag while the mouse is down on a button', async () => {
     const { page, field, user, type, next } = await open();
     await type('Full name', 'Ada');
@@ -154,7 +155,6 @@ describe('Onboarding01', () => {
     await type('Email addresses', 'grace@example.com');
     for (const name of ['Back to step 2', 'Finish setup']) {
       await user.pointer({ target: page.getByRole('button', { name }), keys: '[MouseLeft>]' });
-      expect(document.activeElement).toBe(field('Email addresses'));
       expect(field('Email addresses').querySelector('[data-slot="token-input-token"]')).toBeNull();
       await user.pointer({ target: document.body, keys: '[/MouseLeft]' });
     }

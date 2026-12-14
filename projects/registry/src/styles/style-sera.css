@@ -1924,7 +1924,7 @@
   }
 
   .cn-signature-pad-canvas {
-    @apply border-transparent border-b-input bg-transparent aria-invalid:border-b-destructive dark:aria-invalid:border-b-destructive/50 rounded-none border [--signature-pad-line:transparent];
+    @apply border-transparent border-b-input bg-transparent aria-invalid:border-b-destructive dark:aria-invalid:border-b-destructive/50 rounded-none border [--signature-pad-line:color-mix(in_oklab,var(--foreground)_20%,transparent)];
   }
 
   .cn-slider-histogram-bar {

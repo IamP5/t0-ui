@@ -89,8 +89,25 @@ describe('the files the preview of the create page draws with', () => {
     for (const style of STYLES) {
       const rules = createStyleMap(read(styleCssPath(style)));
       expect(rules.get('cn-label'), style).toBeDefined();
-      expect(styleSource(style, ROOT).split('layer(base);')[1]!.trim(), style).toBe('');
+      // What follows the style file is the theme's own steps, and no rule of a part.
+      expect(styleSource(style, ROOT).split('layer(base);')[1]!.trim(), style).toMatch(new RegExp(`^@layer base \\{ \\.style-${style} \\{ [^{}]* \\} \\}$`));
     }
+  });
+
+  // The sheet is compiled with `@reference`, which writes no variable of the theme, and the docs app
+  // writes only those its own pages use. rhea's card is `rounded-[min(var(--radius-4xl),24px)]`: with
+  // no `--radius-4xl` the whole declaration is dropped and the card has square corners.
+  it('writes each step of the theme that a rule of a style reads as a variable', () => {
+    const steps = /var\(--((?:radius|shadow|tracking)-[\w-]+)/g;
+    expect([...read(styleCssPath('rhea')).matchAll(steps)].map(([, name]) => name)).toContain('radius-4xl');
+    for (const style of STYLES) {
+      for (const page of [false, true]) {
+        const source = styleSource(style, ROOT, page);
+        const scales = source.slice(source.indexOf(`.style-${style} {`));
+        for (const [, name] of read(styleCssPath(style)).matchAll(steps)) expect(scales, `${style} ${name}`).toContain(` --${name}: `);
+      }
+    }
+    expect(styleSource('rhea', ROOT)).toContain('--radius-4xl: calc(var(--radius) * 2.6);');
   });
 
   // A page of ui.shadcn.com draws the built files, where cn() merged both names and the field

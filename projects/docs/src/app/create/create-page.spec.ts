@@ -488,6 +488,9 @@ describe('/create', () => {
     const harness = await open('/create?item=tooltip-example');
     await vi.waitFor(() => expect(surface().querySelector('t0-tooltip-example')).not.toBeNull(), LOAD_TIMEOUT_MS);
     expect(harness.routeNativeElement?.querySelector('[data-slot="designer"]')).not.toBeNull();
+    // As in upstream's frame: on the background of the page, and what the item fixes to the window, a toast or a bar, stays in the preview.
+    expect(surface().classList.contains('bg-background')).toBe(true);
+    expect(surface().parentElement!.classList.contains('contain-layout')).toBe(true);
   }, LOAD_TIMEOUT_MS);
 
   // components/preview-override.tsx and picker.tsx: a highlighted item is drawn in the preview, not committed.
@@ -802,6 +805,8 @@ describe('/create', () => {
   it('keeps its own page of components as an item', async () => {
     await open(`/create?item=${SAMPLE}`);
     expect(within(surface()).getByRole('heading', { name: 'Create an account' })).toBeTruthy();
+    // Its cards lie on the muted surface behind the preview.
+    expect(surface().classList.contains('bg-background')).toBe(false);
   });
 
   it('draws its actions in the site header and takes them away when it leaves', async () => {

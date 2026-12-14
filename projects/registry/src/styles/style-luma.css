@@ -2014,7 +2014,7 @@
   }
 
   .cn-treemap-item {
-    @apply rounded-xl;
+    @apply rounded-lg in-data-[slot=treemap-item]:rounded-[calc(var(--radius-lg)-4px)];
   }
 
   .cn-treemap-label {

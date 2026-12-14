@@ -8,7 +8,8 @@
     <h2 id="preview-heading" class="sr-only">
       Preview in {{ mode() }} mode, from the switch in the header
     </h2>
-    <div class="relative z-0 mx-auto flex w-full flex-1 flex-col overflow-hidden">
+    <!-- Upstream's preview is a frame: an item is drawn on the background of the page, and what it fixes to the window stays in the preview. -->
+    <div class="relative z-0 mx-auto flex w-full flex-1 flex-col overflow-hidden contain-layout">
       <div class="absolute inset-0 bg-muted dark:bg-muted/30"></div>
       @if (style.failed(); as failed) {
         <p role="alert" class="relative z-10 p-6 text-center text-sm font-medium text-muted-foreground">
@@ -20,6 +21,7 @@
           [docsMenuColor]="shownCompiled()"
           [attr.data-menu-color]="shown().preset.menuColor"
           class="relative z-10 size-full flex-1 overflow-auto text-foreground [font-family:var(--font-sans)] tracking-[var(--tracking-normal)]"
+          [class.bg-background]="item() !== sample"
           [class]="style.scope()"
           [style]="previewVars()"
           [style.visibility]="style.scope() ? null : 'hidden'"
