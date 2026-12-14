@@ -1,0 +1,101 @@
+{
+  "cn-chip": {
+    "why": "A chip has the corners and the type of a badge and the colors of its outline variant. It is a control, so it has the height and the padding of the small toggle of the style, which a badge is too low for. A selected chip has the fill of the secondary badge. The outline badge of maia and mira has a fill of its own, which is left out, because a selected chip would look the same.",
+    "like": "cn-badge",
+    "remove": [
+      "h-5",
+      "gap-1",
+      "gap-1.5",
+      "px-0",
+      "px-2",
+      "py-0",
+      "py-0.5",
+      "border-0",
+      "border-transparent",
+      "bg-transparent",
+      "transition-colors",
+      "duration-motion-effects",
+      "ease-motion-effects",
+      "has-data-[icon=inline-end]:pe-0",
+      "has-data-[icon=inline-end]:pe-1.5",
+      "has-data-[icon=inline-start]:ps-0",
+      "has-data-[icon=inline-start]:ps-1.5",
+      "[&>svg]:size-3!",
+      "[&>svg]:size-2.5!"
+    ],
+    "add": [
+      "text-foreground",
+      "hover:bg-muted",
+      "data-pressed:bg-secondary",
+      "data-pressed:text-secondary-foreground",
+      "data-pressed:hover:bg-secondary/80"
+    ],
+    "styles": {
+      "vega": {
+        "add": [
+          "h-8",
+          "border-border",
+          "px-2.5",
+          "[&_svg:not([class*='size-'])]:size-3.5"
+        ]
+      },
+      "nova": {
+        "add": [
+          "h-7",
+          "border-border",
+          "px-2.5",
+          "[&_svg:not([class*='size-'])]:size-3.5"
+        ]
+      },
+      "maia": {
+        "add": [
+          "h-8",
+          "border-border",
+          "px-3",
+          "[&_svg:not([class*='size-'])]:size-3.5"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "h-7",
+          "border-border",
+          "px-2.5",
+          "[&_svg:not([class*='size-'])]:size-3.5"
+        ]
+      },
+      "mira": {
+        "add": [
+          "h-6",
+          "border-border",
+          "px-2",
+          "[&_svg:not([class*='size-'])]:size-3"
+        ]
+      },
+      "luma": {
+        "add": [
+          "h-8",
+          "border-border",
+          "px-3",
+          "[&_svg:not([class*='size-'])]:size-3.5"
+        ]
+      },
+      "sera": {
+        "add": [
+          "h-9",
+          "border",
+          "border-border",
+          "px-4",
+          "[&_svg:not([class*='size-'])]:size-3"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "h-7",
+          "border-border",
+          "px-2.5",
+          "[&_svg:not([class*='size-'])]:size-3.5"
+        ]
+      }
+    }
+  }
+}

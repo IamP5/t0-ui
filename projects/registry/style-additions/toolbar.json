@@ -1,0 +1,61 @@
+{
+  "cn-toolbar": {
+    "why": "The bar has the border, the corners and the padding of a menubar. The height is that of its buttons, which are taller than the triggers of a menubar.",
+    "like": "cn-menubar",
+    "remove": [
+      "h-8",
+      "h-9",
+      "h-10",
+      "gap-0.5",
+      "gap-1"
+    ]
+  },
+  "cn-toolbar-input": {
+    "why": "A field in the bar has the height and the corners of the small buttons beside it, which are the ones the bar leaves room for.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "h-8",
+          "rounded-[min(var(--radius-md),10px)]"
+        ]
+      },
+      "nova": {
+        "add": [
+          "h-7",
+          "rounded-[min(var(--radius-md),12px)]"
+        ]
+      },
+      "maia": {
+        "add": [
+          "h-8"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "h-7"
+        ]
+      },
+      "mira": {
+        "add": [
+          "h-6"
+        ]
+      },
+      "luma": {
+        "add": [
+          "h-8"
+        ]
+      },
+      "sera": {
+        "add": [
+          "h-9"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "h-7"
+        ]
+      }
+    }
+  }
+}
