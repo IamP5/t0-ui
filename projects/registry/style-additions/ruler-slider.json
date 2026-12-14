@@ -1,0 +1,16 @@
+{
+  "cn-ruler-slider-indicator": {
+    "why": "The mark over the ruler is the thumb of a slider drawn as a line. It has the color of the filled track, the thickness and the corners the style gives a progress bar, and the focus ring of the thumb. Focus is on the range input inside it. Around a line the 30% ring of luma and rhea and the narrow ring of lyra, mira and sera can hardly be seen, so the first two take the 50% ring of the other styles and the last three an opaque outline with a gap.",
+    "like": "cn-slider-range",
+    "styles": {
+      "vega": { "add": ["w-1", "rounded-full", "ring-ring/50", "has-[:focus-visible]:ring-4"] },
+      "nova": { "add": ["w-0.75", "rounded-full", "ring-ring/50", "has-[:focus-visible]:ring-3"] },
+      "maia": { "add": ["w-1.5", "rounded-4xl", "ring-ring/50", "has-[:focus-visible]:ring-4"] },
+      "lyra": { "add": ["w-0.5", "rounded-none", "outline-ring", "has-[:focus-visible]:outline-2", "has-[:focus-visible]:outline-offset-2"] },
+      "mira": { "add": ["w-0.75", "rounded-md", "outline-ring", "has-[:focus-visible]:outline-2", "has-[:focus-visible]:outline-offset-2"] },
+      "luma": { "add": ["w-1.5", "rounded-full", "ring-ring/50", "has-[:focus-visible]:ring-4"] },
+      "sera": { "add": ["w-0.5", "rounded-none", "outline-ring", "has-[:focus-visible]:outline-2", "has-[:focus-visible]:outline-offset-2"] },
+      "rhea": { "add": ["w-1", "rounded-2xl", "ring-ring/50", "has-[:focus-visible]:ring-4"] }
+    }
+  }
+}
