@@ -1,0 +1,16 @@
+{
+  "cn-date-picker-presets": {
+    "why": "The row of presets under the calendar starts where the calendar does, and each style gives the calendar another padding.",
+    "like": null,
+    "styles": {
+      "vega": { "add": ["p-3"] },
+      "nova": { "add": ["p-2"] },
+      "maia": { "add": ["p-3"] },
+      "lyra": { "add": ["p-2"] },
+      "mira": { "add": ["p-3"] },
+      "luma": { "add": ["p-3"] },
+      "sera": { "add": ["p-3"] },
+      "rhea": { "add": ["p-3"] }
+    }
+  }
+}

@@ -9,7 +9,7 @@ import { RulerSlider, RulerSliderIndicator, RulerSliderTrack } from '@/component
   imports: [FormsModule, RulerSlider, RulerSliderIndicator, RulerSliderTrack],
   template: `
     <div class="flex w-80 flex-col gap-8 p-10" style="box-sizing: content-box">
-      <div id="ruler" t0RulerSlider [(value)]="value" [step]="step()" (beforeValueChange)="log($event)" (valueCommit)="commit($event)" (touch)="touches = touches + 1">
+      <div id="ruler" t0RulerSlider [(value)]="value" [step]="step()" [disabled]="disabled()" (beforeValueChange)="log($event)" (valueCommit)="commit($event)" (touch)="touches = touches + 1">
         <div id="track" t0RulerSliderTrack [spacing]="spacing()"><div id="mark" t0RulerSliderIndicator aria-label="Place"></div></div>
       </div>
       <div id="model" t0RulerSlider [(ngModel)]="model">
@@ -23,6 +23,13 @@ import { RulerSlider, RulerSliderIndicator, RulerSliderTrack } from '@/component
           <div t0RulerSliderTrack><div t0RulerSliderIndicator aria-label="Late"></div></div>
         </div>
       </div>
+      <div id="list">
+        @for (name of order(); track name) {
+          <div [id]="name" t0RulerSlider [defaultValue]="50">
+            <div t0RulerSliderTrack><div t0RulerSliderIndicator [aria-label]="name"></div></div>
+          </div>
+        }
+      </div>
       <button id="after">After</button>
     </div>
     <div class="h-400"></div>
@@ -34,6 +41,8 @@ export class App {
   readonly step = signal(1);
   readonly spacing = signal(10);
   readonly hidden = signal(true);
+  readonly disabled = signal(false);
+  readonly order = signal(['a', 'b', 'c']);
   readonly reasons: string[] = [];
   readonly commits: unknown[] = [];
   refuse = false;

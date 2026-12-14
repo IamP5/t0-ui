@@ -6,10 +6,11 @@ export const roots: readonly Root[] = [
   // The field: the input and its two buttons sit on an input group, which draws the surface.
   {
     ...part('input-group/input-group.ts', 'InputGroup', {
-      children: [part(FILE, 'DatePickerInput'), part(FILE, 'DatePickerClear'), part(FILE, 'DatePickerTrigger')],
+      children: [part(FILE, 'DatePickerInput', { member: 'groupedClasses' }), part(FILE, 'DatePickerClear'), part(FILE, 'DatePickerTrigger')],
     }),
     on: ANYWHERE,
   },
+  { ...part(FILE, 'DatePickerInput'), on: ANYWHERE },
   // A trigger with no input is a button on whatever the picker sits on.
   { ...part(FILE, 'DatePicker', { children: [part(FILE, 'DatePickerTrigger'), part(FILE, 'DatePickerHint')] }), on: ANYWHERE },
   // The calendar is drawn by the grid and the days of `calendar`, whose own model measures them in a
@@ -43,4 +44,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '66965fde1fc4', commit: 'e8ada096' };
+export const confirmed: Confirmed = { fingerprint: 'c2c10dceb112', commit: '826afece' };

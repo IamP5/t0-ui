@@ -6,8 +6,9 @@ import { createAgent } from '@ui-sdk/angular/agent';
 import type { DatePickerValueChange } from '@ui-sdk/angular/date-picker';
 import { settle } from '@ui-sdk/core/testing';
 import { CalendarDay } from '@/components/ui/calendar/calendar';
-import { Field, FieldLabel } from '@/components/ui/field/field';
+import { Field, FieldControl, FieldLabel } from '@/components/ui/field/field';
 import { InputGroup, InputGroupAddon } from '@/components/ui/input-group/input-group';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover/popover';
 import {
   DatePicker,
   DatePickerClear,
@@ -149,7 +150,36 @@ describe('DatePicker', () => {
     expect(field()).toHaveValue('');
     expect(field()).toHaveFocus();
     expect(slot('clear')).toHaveAttribute('data-empty');
-    expect(slot('clear')).toHaveClass('data-empty:invisible');
+    expect(slot('clear')).toHaveClass('data-empty:not-data-invalid:invisible');
+  });
+
+  it('offers Clear for a text that is no date, and takes the text away', async () => {
+    const user = userEvent.setup();
+    await render(picker(), { imports });
+    expect(slot('clear')).not.toHaveAttribute('data-invalid');
+    await user.type(field(), 'soon{Enter}');
+    expect(slot('clear')).toHaveAttribute('data-invalid');
+    await user.click(slot('clear'));
+    expect(field()).toHaveValue('');
+    expect(field()).not.toHaveAttribute('aria-invalid');
+    expect(slot('clear')).not.toHaveAttribute('data-invalid');
+  });
+
+  it('draws the input as a field of its own, and in an input group as part of it', async () => {
+    await render(
+      `<div t0InputGroup>
+        <div t0Popover defaultOpen>
+          <button t0PopoverTrigger>Open</button>
+          <div t0PopoverContent>${picker().replace('<div t0InputGroup>', '<p>').replace('</div>\n', '</p>\n').replace(buttons, '')}</div>
+        </div>
+      </div>
+      <div t0DatePicker><ng-template><input t0DatePickerInput aria-label="Alone" /></ng-template></div>
+      <div t0DatePicker><ng-template><div t0InputGroup><input t0DatePickerInput aria-label="Grouped" /></div></ng-template></div>`,
+      { imports: [...imports, Popover, PopoverContent, PopoverTrigger] },
+    );
+    await settle();
+    const boxes = [...document.querySelectorAll('[data-slot="date-picker-input"]')].map((input) => [input.getAttribute('aria-label'), input.classList.contains('border')]);
+    expect(boxes).toEqual([['Due date', true], ['Alone', true], ['Grouped', false]]);
   });
 
   it('draws presets below the calendar, marks the chosen one, and disables one outside the limits', async () => {
@@ -255,12 +285,31 @@ describe('DatePicker', () => {
       { imports },
     );
     expect(trigger()).toHaveClass('h-8', 'border-border');
+    expect(trigger()).toHaveAttribute('data-empty');
     expect(trigger().querySelector('svg')).toBeNull();
     const user = await open();
     await user.click(day('2026-10-20'));
     await settle();
     expect(trigger()).toHaveTextContent('2026-10-20');
+    expect(trigger()).not.toHaveAttribute('data-empty');
     expect(trigger()).toHaveFocus();
+  });
+
+  it('takes the label of a field on a button with `t0FieldControl`', async () => {
+    const { rerender } = await render(
+      `<div t0Field [disabled]="off">
+        <label t0FieldLabel>Start date</label>
+        <div t0DatePicker today="2026-10-16" defaultValue="2026-10-16">
+          <ng-template><button t0DatePickerTrigger t0FieldControl variant="outline">October 16, 2026</button><div t0DatePickerContent></div></ng-template>
+        </div>
+      </div>`,
+      { imports: [...imports, Field, FieldControl, FieldLabel], componentProperties: { off: false } },
+    );
+    const button = screen.getByRole('button', { name: /Start date/ });
+    // Its name is the label, then the date. The slot is that of the field's control, as on any control that joins one.
+    expect(button).toHaveAccessibleName(/^Start date/);
+    await rerender({ componentProperties: { off: true } });
+    expect(button).toBeDisabled();
   });
 
   it('describes the field with the format, or with your own text', async () => {
@@ -365,6 +414,44 @@ describe('DatePicker', () => {
       expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
       expect(host.touches).toBe(1);
       expect(host.visit.date().touched()).toBe(true);
+    });
+
+    it('waits for the calendar to close, also where `container` puts it outside the picker', async () => {
+      const frame = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+      const touch = vi.fn();
+      await render(
+        picker('[container]="container" (touch)="touch()"') + '<button>Next</button>',
+        { imports, componentProperties: { container: document.body, touch } },
+      );
+      const user = await open();
+      expect(slot('content').parentElement).toBe(document.body);
+      const inside = document.activeElement as HTMLElement;
+      expect(slot('content').contains(inside)).toBe(true);
+      // Chromium says this when the day that has focus is taken away.
+      inside.blur();
+      await frame();
+      expect(touch).not.toHaveBeenCalled();
+      await user.keyboard('{Escape}');
+      await settle();
+      await user.click(screen.getByRole('button', { name: 'Next' }));
+      await frame();
+      expect(touch).toHaveBeenCalledTimes(1);
+    });
+
+    it('takes a text that is no date away when the field is reset', async () => {
+      const { fixture } = await render(SignalFormHost);
+      const host = fixture.componentInstance;
+      const user = userEvent.setup();
+      await user.clear(field());
+      await user.type(field(), 'soon{Enter}');
+      expect(field()).toHaveAttribute('aria-invalid', 'true');
+      host.visit.date().reset(null);
+      await fixture.whenStable();
+      expect(field()).toHaveValue('');
+      await user.type(field(), 'soon{Enter}');
+      host.visit.date().reset();
+      await fixture.whenStable();
+      expect([field().value, field().getAttribute('aria-invalid'), host.model().date]).toEqual(['', null, null]);
     });
 
     it('takes the disabled state from the form', async () => {

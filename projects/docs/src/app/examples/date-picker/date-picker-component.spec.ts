@@ -30,7 +30,8 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, months: reado
 ];
 
 const day = (date: string) => document.querySelector<HTMLElement>(`[data-slot="calendar-day"][data-value="${date}"]:not([data-outside])`)!;
-const trigger = () => document.querySelector<HTMLButtonElement>('[data-slot="date-picker-trigger"]')!;
+// By its directive: a trigger that is the control of a field has the slot of one.
+const trigger = () => document.querySelector<HTMLButtonElement>('[t0DatePickerTrigger]')!;
 const field = (name: string) => screen.getByRole<HTMLInputElement>('textbox', { name });
 
 async function open(user = userEvent.setup()) {
@@ -106,6 +107,8 @@ describe('demos of the date-picker component', () => {
 
   it('writes the picked day in the button', async () => {
     await render(DatePickerButtonDemo);
+    expect(screen.getByRole('button', { name: /Start date/ })).toBe(trigger());
+    expect(trigger().hasAttribute('data-empty')).toBe(true);
     expect(trigger().textContent!.trim()).toBe('Choose date');
     const user = await open();
     await user.click(day('2026-12-16'));
@@ -124,6 +127,13 @@ describe('demos of the date-picker component', () => {
     await settle();
     expect(error()).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Book' }));
-    expect(container.querySelector('p[role="status"]')!.textContent!.trim()).toBe('Booked for 2026-12-16.');
+    const booked = () => container.querySelector('p[role="status"]')!.textContent!.trim();
+    expect(booked()).toBe('Booked for 2026-12-16.');
+    // Text that is no date keeps the old day, which is not the one to book.
+    await user.clear(field('Day of the visit'));
+    await user.type(field('Day of the visit'), 'soon');
+    await user.click(screen.getByRole('button', { name: 'Book' }));
+    expect(booked()).toBe('');
+    expect(error()?.textContent!.trim()).toBe('Enter a valid date.');
   });
 });

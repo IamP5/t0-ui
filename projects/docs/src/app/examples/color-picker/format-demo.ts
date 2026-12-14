@@ -26,7 +26,7 @@ type Format = 'hex' | 'srgb' | 'hsl' | 'oklch';
     SegmentedControlItem,
   ],
   template: `
-    <div t0ColorPicker [format]="format()" [(value)]="color" aria-label="Theme color" class="max-w-64">
+    <div t0ColorPicker [format]="format()" [(value)]="color" aria-label="Theme color" class="max-w-72">
       <div t0ColorPickerArea class="h-32">
         <div t0ColorPickerAreaThumb></div>
       </div>

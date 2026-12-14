@@ -4,9 +4,11 @@ import {
   Directive,
   ElementRef,
   NgZone,
+  afterEveryRender,
   afterNextRender,
   afterRenderEffect,
   computed,
+  effect,
   inject,
   input,
   numberAttribute,
@@ -91,6 +93,7 @@ export class RulerSlider {
     '[class]': 'classes()',
     '[attr.data-disabled]': "slider.state().disabled ? '' : null",
     '[attr.data-scrolling]': "scrolling() ? '' : null",
+    '[attr.data-dragging]': "moving() ? '' : null",
   },
   template: `
     <div
@@ -197,6 +200,8 @@ export class RulerSliderTrack {
 
   /** Whether the ruler moves. */
   protected readonly scrolling = signal(false);
+  /** Set while a person moves the ruler, or it goes on from a throw. Then the ruler sets the value, and else the value the ruler. */
+  protected readonly moving = signal<{ readonly from: number } | undefined>(undefined);
   /** False until a script has scrolled the ruler to its value. Until then a margin shows it there, also on the server. */
   protected readonly placed = signal(false);
   /** What a person did last, once it has ended. */
@@ -204,8 +209,6 @@ export class RulerSliderTrack {
 
   private language = '';
   private rtl = false;
-  /** Set while a person moves the ruler, or it goes on from a throw. Then the ruler sets the value, and else the value the ruler. */
-  private moving: { readonly from: number } | undefined;
   /** The last press or move on the ruler, which ui-sdk reports with a change. A wheel and a scroll of a script have none. */
   private pointer: PointerEvent | undefined;
   private held = false;
@@ -234,10 +237,14 @@ export class RulerSliderTrack {
       untracked(() => {
         // Another scale is another picture, also in the middle of a scroll.
         if (!same || !settled) this.put(to);
-        else if (!this.moving) this.glide(to);
+        else if (!this.moving()) this.glide(to);
         if (finished !== committed) this.commit((committed = finished)!);
       });
     });
+    // A list that is put in another order takes the ruler out of the page for a moment.
+    afterEveryRender({ read: () => this.restore() });
+    // A ruler that is locked under the hand stops there, as the drag of a slider does.
+    effect(() => this.locked() && untracked(() => this.drop()));
 
     const destroyed = new AbortController();
     afterNextRender(() => {
@@ -272,6 +279,11 @@ export class RulerSliderTrack {
     this.written = this.position;
   }
 
+  /** A box that is moved in the page forgets how far it was scrolled. Nothing else takes it to its start while it rests. */
+  private restore() {
+    if (this.written >= 1 && !this.spring && !this.moving() && this.position < 1) this.position = this.written;
+  }
+
   /** Shows a place at once. */
   private put(to: number) {
     this.halt();
@@ -285,12 +297,13 @@ export class RulerSliderTrack {
     this.rtl = isRTL(this.viewport().nativeElement);
   }
 
-  private glide(to: number, { velocity = this.spring?.velocity() ?? 0, spring = springOf(this.viewport().nativeElement, 'morph'), onRest = () => {} }: { velocity?: number; spring?: Spring; onRest?: () => void } = {}) {
+  private glide(to: number, { velocity = this.spring?.velocity() ?? 0, spring = springOf(this.viewport().nativeElement, 'morph'), onUpdate, onRest }: { velocity?: number; spring?: Spring; onUpdate?: (value: number) => void; onRest?: () => void } = {}) {
+    this.restore();
     const from = this.spring?.value() ?? this.position;
     this.halt();
     if (Math.abs(to - from) < 0.5 && !velocity) {
       this.position = to;
-      return onRest();
+      return onRest?.();
     }
     this.scrolling.set(true);
     this.spring = this.zone.runOutsideAngular(() =>
@@ -301,11 +314,11 @@ export class RulerSliderTrack {
         spring,
         onUpdate: (value) => {
           this.position = value;
-          if (this.moving) this.follow();
+          onUpdate?.(value);
         },
         onRest: () => {
           this.halt();
-          onRest();
+          onRest?.();
         },
       }),
     );
@@ -321,16 +334,19 @@ export class RulerSliderTrack {
     on('scroll', () => {
       // A page that turns to the other direction scrolls every box back to its start.
       if (this.rtl !== isRTL(viewport)) return this.put(this.place());
-      if (this.spring || this.dragging || (!this.moving && Math.abs(this.position - this.written) < 1)) return;
+      if (this.spring || this.dragging || (!this.moving() && Math.abs(this.position - this.written) < 1)) return;
       this.scrolling.set(true);
       this.missed = false;
       this.follow();
       if (native) clearTimeout(this.timer);
       else this.wait();
     });
-    if (native) on('scrollend', () => this.moving && !this.spring && this.rest());
+    if (native) on('scrollend', () => this.moving() && !this.spring && this.rest());
     on('wheel', (event) => {
-      if (!(event.shiftKey ? event.deltaY || event.deltaX : event.deltaX) || this.locked()) return;
+      // A hand that scrolls the page is never quite straight.
+      const sideways = event.shiftKey ? event.deltaY || event.deltaX : Math.abs(event.deltaX) > Math.abs(event.deltaY);
+      if (!sideways || this.locked()) return;
+      this.restore();
       this.wheeled = performance.now();
       this.pointer = undefined;
       if (!this.spring) return;
@@ -339,6 +355,7 @@ export class RulerSliderTrack {
     });
     on('touchstart', () => {
       if (this.locked()) return;
+      this.restore();
       this.held = true;
       this.missed = false;
       if (this.spring) this.grasp();
@@ -348,18 +365,19 @@ export class RulerSliderTrack {
       this.held = false;
       if (this.missed) this.rest();
       // The finger only stopped the ruler, so no scroll follows. A tap does, and takes over.
-      else if (this.moving && !this.scrolling()) this.wait();
+      else if (this.moving() && !this.scrolling()) this.wait();
     };
     on('touchend', lift);
     on('touchcancel', lift);
     on('pointerdown', (event) => {
+      this.restore();
       this.pointer = event;
       if (event.pointerType !== 'touch') this.press(event);
     });
     on('click', (event) => this.tap(event));
     // A key takes over from a throw. It comes here before the mark hears it.
     viewport.parentElement!.addEventListener('keydown', () => {
-      if (!this.moving || !this.spring) return;
+      if (!this.moving() || !this.spring) return;
       this.halt();
       this.settle();
     }, { ...options, capture: true });
@@ -369,7 +387,7 @@ export class RulerSliderTrack {
     // A hidden ruler cannot scroll, so it finds its place when it is shown.
     if (typeof ResizeObserver !== 'function') return;
     const sizes = new ResizeObserver(() => {
-      if (!this.spring && !this.moving) this.position = this.place();
+      if (!this.spring && !this.moving()) this.position = this.place();
     });
     sizes.observe(viewport);
     options.signal!.addEventListener('abort', () => sizes.disconnect());
@@ -378,12 +396,25 @@ export class RulerSliderTrack {
   /** Stops the ruler where it is, and lets the person go on from there. */
   private grasp() {
     this.halt();
-    this.moving ??= { from: this.value() };
+    this.begin();
+  }
+
+  private begin() {
+    if (!this.moving()) this.moving.set({ from: this.value() });
+  }
+
+  /** Lets go of a ruler that can no longer be set. */
+  private drop() {
+    this.stopDrag();
+    this.held = this.dragging = false;
+    if (!this.moving()) return;
+    this.halt();
+    this.settle();
   }
 
   /** Sets the value to the tick under the mark. */
   private follow() {
-    this.moving ??= { from: this.value() };
+    this.begin();
     this.setTick(this.position / this.spacing(), 'drag');
   }
 
@@ -410,7 +441,7 @@ export class RulerSliderTrack {
 
   private settle() {
     clearTimeout(this.timer);
-    const { moving } = this;
+    const moving = this.moving();
     if (!moving) return;
     this.follow();
     this.finish(moving.from, 'drag');
@@ -421,7 +452,7 @@ export class RulerSliderTrack {
    * compares it with the start then, and puts the ruler on it: the nearest tick, or the value the app kept.
    */
   private finish(from: number, reason: Finished['reason']) {
-    this.moving = undefined;
+    this.moving.set(undefined);
     this.scrolling.set(false);
     this.finished.set({ from, reason, event: this.pointer });
   }
@@ -478,12 +509,15 @@ export class RulerSliderTrack {
 
   /** Escape puts the value back. */
   private cancel() {
-    const { from } = this.moving!;
+    const { from } = this.moving()!;
     this.set(from, 'drag');
     this.finish(from, 'drag');
   }
 
-  /** Sends the ruler on with the speed of the hand. It loses that speed evenly, and stops on a tick. */
+  /**
+   * Sends the ruler on with the speed of the hand. It loses that speed evenly. The last tick would take as
+   * long as all before it, so there the throw ends, and the ruler glides to its value as after a key.
+   */
   private release(velocity: number) {
     const { mode, speed } = motionOf(this.viewport().nativeElement);
     const time = mode === 'full' ? THROW * speed : 0;
@@ -492,7 +526,13 @@ export class RulerSliderTrack {
     this.glide(tick * this.spacing(), {
       velocity,
       spring: { response: (2 * Math.PI * time) / 1000, damping: 1 },
-      onRest: () => this.settle(),
+      onUpdate: (value) => {
+        const { from } = this.moving() ?? {};
+        if (from === undefined) return;
+        if (Math.abs(tick * this.spacing() - value) > this.spacing()) return this.follow();
+        this.setTick(tick, 'drag');
+        this.finish(from, 'drag');
+      },
     });
   }
 
@@ -501,7 +541,7 @@ export class RulerSliderTrack {
     if (this.locked() || !event.detail) return;
     const { left, width } = this.viewport().nativeElement.getBoundingClientRect();
     const away = (event.clientX - left - width / 2) * (this.rtl ? -1 : 1);
-    const from = this.moving?.from ?? this.value();
+    const from = this.moving()?.from ?? this.value();
     clearTimeout(this.timer);
     this.halt();
     this.focus();
@@ -537,10 +577,10 @@ export class RulerSliderIndicator {
   readonly ariaDescribedby = input<string | undefined>(undefined, { alias: 'aria-describedby' });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  // It grows a little while the ruler moves, as the thumb of a slider does under a drag.
+  // It grows a little while a person moves the ruler, as the thumb of a slider does under a drag.
   protected readonly classes = computed(() =>
     override(
-      'cn-ruler-slider-indicator pointer-events-none absolute top-0 start-1/2 h-7 origin-top -translate-x-1/2 transition-[scale,box-shadow] duration-motion-effects ease-motion-effects rtl:translate-x-1/2 group-data-scrolling/ruler-slider-track:scale-y-[calc(1+0.15*var(--motion-intensity)*var(--motion-movement))]',
+      'cn-ruler-slider-indicator pointer-events-none absolute top-0 start-1/2 h-7 origin-top -translate-x-1/2 transition-[scale,box-shadow] duration-motion-effects ease-motion-effects rtl:translate-x-1/2 group-data-dragging/ruler-slider-track:scale-y-[calc(1+0.15*var(--motion-intensity)*var(--motion-movement))]',
       this.userClass(),
     ),
   );

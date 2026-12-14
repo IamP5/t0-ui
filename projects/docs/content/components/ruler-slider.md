@@ -135,7 +135,7 @@ Set `disabled` to keep the ruler where it is. With `readOnly` the mark takes foc
 
 ## Motion
 
-The ruler is under the finger and the mouse with no delay. It glides to a key, a press or a value your app sets, and the mark grows a little while the ruler moves.
+The ruler is under the finger and the mouse with no delay. It glides to a key, a press or a value your app sets. The mark grows a little while a person drags, scrolls or flicks the ruler.
 
 With reduced motion, or with the motion level at `none`, the ruler goes to its place at once and a flick with the mouse stops where you let go. A scroll with a finger or a trackpad is the browser's own, and goes on as it does on the rest of the page.
 
@@ -188,7 +188,7 @@ The `t0RulerSliderTrack` component goes on a `div` around the mark. It draws the
 
 The ticks are one background image, so a long range costs nothing. Each number is an element, so raise `majorEvery` where there would be more than some hundred of them.
 
-The track has the attribute `data-scrolling` while the ruler moves.
+The track has the attribute `data-scrolling` while the ruler moves, and `data-dragging` while a person moves it.
 
 ### RulerSliderIndicator
 

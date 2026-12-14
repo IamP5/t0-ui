@@ -7,19 +7,23 @@ import {
   DatePickerTrigger,
   type DatePickerValue,
 } from '@/components/ui/date-picker/date-picker';
+import { Field, FieldControl, FieldLabel } from '@/components/ui/field/field';
 
 @Component({
   selector: 'docs-date-picker-button-demo',
-  imports: [DatePicker, DatePickerContent, DatePickerTrigger, LucideChevronDown],
+  imports: [DatePicker, DatePickerContent, DatePickerTrigger, Field, FieldControl, FieldLabel, LucideChevronDown],
   template: `
-    <div t0DatePicker [(value)]="date" class="max-w-64">
-      <ng-template>
-        <button t0DatePickerTrigger variant="outline">
-          {{ label() }}
-          <svg lucideChevronDown data-icon="inline-end" />
-        </button>
-        <div t0DatePickerContent></div>
-      </ng-template>
+    <div t0Field class="max-w-64">
+      <label t0FieldLabel>Start date</label>
+      <div t0DatePicker [(value)]="date">
+        <ng-template>
+          <button t0DatePickerTrigger t0FieldControl variant="outline">
+            {{ label() }}
+            <svg lucideChevronDown data-icon="inline-end" />
+          </button>
+          <div t0DatePickerContent></div>
+        </ng-template>
+      </div>
     </div>
   `,
 })

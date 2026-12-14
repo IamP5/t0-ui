@@ -151,6 +151,21 @@ describeMotion('t0RulerSlider', source, ({ engine, open: openPage }) => {
     expect(await commits(page)).toHaveLength(1);
   });
 
+  it('ends a flick at the last tick, and does not crawl over it', async () => {
+    const page = await open({ speed: 2 });
+    const hand = await grab(page, 'track');
+    await hand.move(-60, 0, { ms: 150 });
+    const path = await watch(page, () => [under('ruler'), (app as App).commits.length] as const, async () => {
+      await hand.release();
+      await still(page);
+    });
+    const [last] = path.at(-1)!;
+    const left = last - path.find(([, saved]) => saved)![0];
+    // The value is saved as the last tick begins, and the ruler glides over that tick.
+    expect(left).toBeGreaterThan(0.1);
+    expect(left).toBeLessThanOrEqual(1);
+  });
+
   it('stops a flick under a press, and a key takes over from one', async () => {
     const page = await open({ speed: 8 });
     const first = await grab(page, 'track');
@@ -211,6 +226,65 @@ describeMotion('t0RulerSlider', source, ({ engine, open: openPage }) => {
     expect(await end(page)).toBe(0);
     // The scroll of a glide is not one of a person.
     expect(await page.evaluate(() => [...new Set((app as App).reasons)])).toEqual(['step-key']);
+  });
+
+  it('grows the mark while a person moves the ruler, and not for a key', async () => {
+    const page = await open({ speed: 4 });
+    const height = () => page.evaluate(() => probe.box('mark').height);
+    await focus(page);
+    const heights = await watch(page, () => probe.box('mark').height, () => page.keyboard.press('PageUp').then(() => still(page)));
+    expect(new Set(heights)).toEqual(new Set([28]));
+    const hand = await grab(page, 'track');
+    await hand.move(-40);
+    await page.waitForFunction(() => probe.box('mark').height > 31);
+    await hand.wait(200);
+    await hand.release();
+    await page.waitForFunction(() => probe.box('mark').height === 28);
+    expect(await height()).toBe(28);
+  });
+
+  it('keeps its place when a list is put in another order', async () => {
+    const page = await open({ speed: 8 });
+    const places = () => page.evaluate(() => ['a', 'b', 'c'].map((id) => under(id)));
+    await page.evaluate(() => (app as App).order.set(['c', 'a', 'b']));
+    await page.evaluate(() => probe.drawn());
+    expect(await places()).toEqual([50, 50, 50]);
+    // A script of the page that moves it renders nothing, so the place comes back with the press.
+    await page.evaluate(() => probe.at('list').prepend(probe.at('a')));
+    const hand = await grab(page, await page.evaluate(() => {
+      const { x, y } = probe.box('a');
+      return { x: x + 160, y: y + 10 };
+    }));
+    await hand.move(-20);
+    expect(await under(page, 'a')).toBe(52);
+    await hand.wait(200);
+    await hand.release();
+    expect(await end(page, 'a')).toBe(52);
+    expect(await page.evaluate(() => probe.at('a').querySelector('input')!.valueAsNumber)).toBe(52);
+  });
+
+  it('lets go when it is disabled under the hand', async () => {
+    const page = await open({ speed: 8 });
+    const hand = await grab(page, 'track');
+    await hand.move(-43);
+    expect(await value(page)).toBe(54);
+    await page.evaluate(() => (app as App).disabled.set(true));
+    expect(await end(page)).toBe(54);
+    // As the slider of ui-sdk: what the drag set until then is saved.
+    expect(await commits(page)).toHaveLength(1);
+    await hand.move(-100);
+    expect([await value(page), await under(page)]).toEqual([54, 54]);
+    await hand.release();
+    expect([await value(page), await end(page), (await commits(page)).length]).toEqual([54, 54, 1]);
+  });
+
+  it('leaves a glide alone when the page is scrolled over it with a hand that is not straight', async () => {
+    const page = await open();
+    await page.evaluate(() => (app as App).value.set(90));
+    await page.waitForFunction(() => under('ruler') > 55);
+    await page.evaluate(() => probe.at('ruler').querySelector('[data-slot="ruler-slider-viewport"]')!.dispatchEvent(new WheelEvent('wheel', { deltaX: 1, deltaY: 60, bubbles: true })));
+    expect(await end(page)).toBe(90);
+    expect([await value(page), await commits(page)]).toEqual([90, []]);
   });
 
   it('keeps the value under the mark when the scale changes or the ruler is shown', async () => {

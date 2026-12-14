@@ -30,7 +30,7 @@ npm install @lucide/angular@1.88.0 @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/button @t0/form-touch @t0/input @t0/input-group
+npx shadcn@4.24.1 add @t0/button @t0/form-touch @t0/input @t0/input-group @t0/popup
 ```
 
 ::step Copy and paste the following code into your project.
@@ -104,7 +104,7 @@ t0ColorPicker
 
 A thumb is under the pointer while you drag it, and it grows a little. When a key, a preset, a typed color or your app changes the color, the thumbs glide to their new places. With reduced motion, or with the motion level at `none`, they are there at once.
 
-The thumb stands on the exact color, so at the end of a track half of it is past the edge. Leave 16 pixels beside the picker where something clips it.
+The thumb of a slider stays inside its track, and the track is as long as the space it is in. Set the width on an element around it. The thumb of the area stands on the exact color, so at an edge half of it is past the edge. Leave 16 pixels beside the picker where something clips it.
 
 ## Popover
 

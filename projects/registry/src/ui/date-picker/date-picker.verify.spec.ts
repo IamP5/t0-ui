@@ -59,10 +59,10 @@ const ICON_BUTTON = 'motion-press size-6 p-0 hover:bg-muted data-disabled:pointe
 const CONTENT =
   'flex flex-col gap-0 rounded-lg bg-popover p-0 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden motion-presence motion-fade motion-zoom motion-slide origin-(--transform-origin) max-h-(--available-height) w-auto overflow-y-auto data-[presentation=sheet]:rounded-b-none';
 const PRESET =
-  'inline-flex h-7 w-fit shrink-0 items-center rounded-4xl border border-border px-2.5 text-xs font-medium text-foreground motion-press hover:bg-muted/50 data-selected:bg-secondary data-selected:text-secondary-foreground disabled:pointer-events-none disabled:opacity-50';
+  'block h-7 w-fit max-w-full truncate rounded-4xl border border-border px-2.5 text-xs font-medium text-foreground motion-press hover:bg-muted/50 data-selected:bg-secondary data-selected:text-secondary-foreground disabled:pointer-events-none disabled:opacity-50';
 const CALENDAR = 'group/calendar relative mx-auto flex w-fit flex-col gap-4 p-2 [--cell-size:--spacing(7)] md:flex-row';
 const STEP = 'z-10 size-(--cell-size) p-0 select-none data-disabled:opacity-50';
-const ROW = 'flex w-0 min-w-full flex-wrap gap-1.5 border-t p-2 empty:hidden';
+const ROW = 'flex w-0 min-w-full flex-wrap gap-1.5 border-t p-2 empty:hidden in-data-[presentation=sheet]:justify-center';
 
 const DATE = '2026-10-16';
 const stateAxes = {
@@ -108,8 +108,8 @@ const stateRule = {
       selector: part('clear'),
       role: 'button',
       name: 'Clear date',
-      attributes: { type: 'button', 'data-empty': flag(defaultValue === undefined), disabled: flag(disabled || readOnly) },
-      classes: [...list(ICON_BUTTON), 'data-empty:invisible', 'data-empty:opacity-0', 'disabled:opacity-50'],
+      attributes: { type: 'button', 'data-empty': flag(defaultValue === undefined), 'data-invalid': null, disabled: flag(disabled || readOnly) },
+      classes: [...list(ICON_BUTTON), 'data-empty:not-data-invalid:invisible', 'data-empty:not-data-invalid:opacity-0', 'disabled:opacity-50'],
     },
     {
       part: 'DatePickerTrigger',
@@ -184,7 +184,8 @@ const triggerRule = {
       selector: part('trigger'),
       role: 'button',
       name: 'Choose date',
-      classes: list(variant === 'outline' ? 'motion-press h-8 border border-border bg-background px-2.5 justify-between font-normal' : ICON_BUTTON),
+      attributes: { 'data-empty': flag(variant === 'outline') },
+      classes: list(variant === 'outline' ? 'motion-press h-8 border border-border bg-background px-2.5 justify-between font-normal data-empty:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]' : ICON_BUTTON),
       absent: variant === 'outline' ? ['size-6', 'justify-center', 'font-medium'] : ['h-8'],
     },
   ],

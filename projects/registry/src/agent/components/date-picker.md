@@ -8,10 +8,10 @@ Options go on `t0DatePicker`: `mode`, `min`, `max`, `unavailable`, `months`, `lo
 
 For a range write two inputs, with `end` on the second, and give `t0DatePickerContent` the input group as `[anchor]`.
 
-Name the field: put it in a `t0Field` with a `t0FieldLabel`, or set `aria-label` on the input. In a range each input needs its own `aria-label`. The trigger names itself "Choose date" and the date. With more than one picker on a page, give each trigger and each clear button its own `aria-label`.
+Name the field: put it in a `t0Field` with a `t0FieldLabel`, or set `aria-label` on the input. In a range each input needs its own `aria-label`, and a `t0FieldSet` with a `t0FieldLegend` names the two. The trigger names itself "Choose date" and the date. With more than one picker on a page, give each trigger and each clear button its own `aria-label`.
 
-For a button with no input, set `variant="outline"` on the trigger and write the date as its text.
+For a button with no input, set `variant="outline"` on the trigger and write the date as its text. In a `t0Field` write `t0FieldControl` on that trigger, or the label names nothing.
 
 Set `presentation="auto"` to open a sheet on small touch screens.
 
-Date picker does not support `[formControl]` or `ngModel`. Use Signal Forms with `[formField]` on `t0DatePicker`, or bind `[value]` and `(valueChange)`. `readonly()` of the form is not passed on: write `[readOnly]` beside `[formField]`.
+Date picker does not support `[formControl]` or `ngModel`. Use Signal Forms with `[formField]` on `t0DatePicker`, or bind `[value]` and `(valueChange)`. Text that is no date makes the field red and keeps the old value, so add `validate(path.date, () => this.picker()?.state().invalid ? { kind: 'date', message: 'Enter a valid date.' } : undefined)` with `picker = viewChild(DatePicker)`. Without it the form submits the old date. `readonly()` of the form is not passed on: write `[readOnly]` beside `[formField]`.

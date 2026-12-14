@@ -11,6 +11,8 @@ The Date Picker is built using a composition of the `t0Popover` and the `t0Calen
 
 See installation instructions for the [Popover](/docs/components/popover#installation) and the [Calendar](/docs/components/calendar#installation) components.
 
+For a field that reads a typed date and opens a calendar, with nothing to put together, add [the date-picker component](#the-date-picker-component) with `npx shadcn@4.24.1 add @t0/date-picker`.
+
 ## Usage
 
 ```angular-ts showLineNumbers title="components/example-date-picker.ts"
@@ -200,7 +202,7 @@ t0DatePicker
         └── t0DatePickerPreset
 ```
 
-The field reads a date in the format of `locale` on Enter and when focus leaves it. Text that is not a date makes the field invalid, and the value stays as it was. Alt and the Down arrow open the calendar. The content draws the calendar itself the first time it opens.
+The field reads a date in the format of `locale` on Enter and when focus leaves it. Text that is not a date makes the field invalid, and the value stays as it was. Clear takes such a text away too. Alt and the Down arrow open the calendar. The content draws the calendar itself the first time it opens.
 
 ### Presets
 
@@ -210,7 +212,7 @@ A preset sets its `value` and closes the calendar. The one that matches the valu
 
 ### Range field
 
-Set `mode="range"`, and `end` on the second input. Give `t0DatePickerContent` the box as its `anchor`, so the calendar lines up with it. `minDays` and `maxDays` limit the length.
+Set `mode="range"`, and `end` on the second input. Give each input an `aria-label`, and name the two together with a `t0FieldLegend` in a `t0FieldSet`. Give `t0DatePickerContent` the box as its `anchor`, so the calendar lines up with it. `minDays` and `maxDays` limit the length.
 
 ::preview name="date-picker-range-field"
 
@@ -222,13 +224,17 @@ Set `mode="range"`, and `end` on the second input. Give `t0DatePickerContent` th
 
 ### Button
 
-Leave the input out to pick from the calendar alone. `variant="outline"` makes the trigger a button that shows the date you write in it. Its name for a screen reader is "Choose date" with the chosen date, so begin the text of an empty one with those words.
+Leave the input out to pick from the calendar alone. `variant="outline"` makes the trigger a button that shows the date you write in it. Its name for a screen reader is "Choose date" with the chosen date, so begin the text of an empty one with those words. The text of an empty one is muted.
+
+With no input, a [Field](/docs/components/field) has no control to name. Write `t0FieldControl` on the trigger, and the label of the field names it.
 
 ::preview name="date-picker-button"
 
 ### Form
 
-`[formField]` binds the picker to a Signal Forms field. In a plain form, set `name`, or `startName` and `endName` for a range: the form submits ISO dates.
+`[formField]` binds the picker to a Signal Forms field. Text that is not a date leaves the value as it was, so the form alone does not know of it. Read `state().invalid` of the picker in a `validate` rule, as here, and the form does not submit the old date. `reset()` of the field takes the text away.
+
+In a plain form, set `name`, or `startName` and `endName` for a range: the form submits ISO dates, and the browser stops a submit while a text is not a date.
 
 ::preview name="date-picker-form"
 

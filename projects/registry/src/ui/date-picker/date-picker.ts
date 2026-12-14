@@ -1,18 +1,22 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
+  DestroyRef,
   Directive,
   ElementRef,
   Injector,
   TemplateRef,
+  afterNextRender,
   booleanAttribute,
   computed,
   contentChild,
+  effect,
   forwardRef,
   inject,
   input,
   numberAttribute,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
 import { LucideCalendar, LucideChevronLeft, LucideChevronRight, LucideX } from '@lucide/angular';
@@ -38,7 +42,7 @@ import type { ClassValue } from 'clsx';
 import { buttonVariants } from '@/components/ui/button/button';
 import { CalendarGrid, type CalendarCaptionLayout } from '@/components/ui/calendar/calendar';
 import { inputClasses } from '@/components/ui/input/input';
-import { inputGroupButtonVariants } from '@/components/ui/input-group/input-group';
+import { InputGroup, inputGroupButtonVariants } from '@/components/ui/input-group/input-group';
 import { FormTouch } from '@/lib/form-touch';
 import { POPUP_CONTENT, PopupLazy } from '@/lib/popup';
 import { cn, override } from '@/lib/utils';
@@ -59,7 +63,7 @@ const bound = (value: DatePickerValue | undefined) => (typeof value === 'string'
   exportAs: 't0DatePicker',
   imports: [DatePickerPrimitive, NgTemplateOutlet],
   hostDirectives: [{ directive: FormTouch, outputs: ['touch'] }],
-  host: { '[class]': 'hostClasses', '(focusout)': 'touchWhenFocusLeaves($event)' },
+  host: { '[class]': 'hostClasses', '(focusin)': 'enter()', '(focusout)': 'leave($event)' },
   template: `
     <div
       uiDatePicker
@@ -164,8 +168,19 @@ export class DatePicker<Value extends DatePickerValue = any> {
   readonly openChangeComplete = output<boolean>();
   readonly dismissAttempt = output<{ readonly reason: DatePickerDismissReason; readonly event?: Event | undefined }>();
 
-  private readonly primitive = viewChild.required(DatePickerPrimitive);
-  readonly state = computed(() => this.primitive().state());
+  private readonly primitive = viewChild(DatePickerPrimitive);
+  // A validator of a form can read it before the ui-sdk root below is drawn.
+  readonly state = computed(
+    () =>
+      this.primitive()?.state() ?? {
+        value: this.value() ?? this.defaultValue() ?? null,
+        mode: this.mode() ?? 'single',
+        open: false,
+        disabled: !!this.disabled(),
+        readOnly: !!this.readOnly(),
+        invalid: false,
+      },
+  );
   // The parts are rendered with the injector of the ui-sdk root, so they find it.
   protected readonly rootInjector = viewChild.required(DatePickerPrimitive, { read: Injector });
   protected readonly parts = contentChild.required(TemplateRef);
@@ -177,24 +192,90 @@ export class DatePicker<Value extends DatePickerValue = any> {
   protected readonly hostClasses = 'contents!';
   protected readonly classes = computed(() => override('flex w-full min-w-0 flex-col gap-2', this.userClass()));
 
-  // The root never has focus, so FormTouch's blur never fires on it.
-  protected touchWhenFocusLeaves(event: FocusEvent) {
-    if (!(event.relatedTarget instanceof Node && this.host.contains(event.relatedTarget))) this.touch.emit();
+  /** The content, which `container` can put outside this element. */
+  private content: HTMLElement | undefined;
+  private entered = false;
+  private frame: number | undefined;
+
+  constructor() {
+    // Focus that left while the calendar was open has left the picker when it closes.
+    effect(() => {
+      if (!this.state().open) this.look();
+    });
+    inject(DestroyRef).onDestroy(() => this.frame !== undefined && cancelAnimationFrame(this.frame));
   }
+
+  /** @internal The content tells the picker where it is. */
+  hold(content: HTMLElement) {
+    this.content = content;
+  }
+
+  /** @internal */
+  enter() {
+    this.entered = true;
+  }
+
+  // The root never has focus, so FormTouch's blur never fires on it. A day that the calendar draws again
+  // takes focus with it for a moment, and Safari gives none to a button, so an event that names no new
+  // place says nothing yet.
+  /** @internal */
+  leave({ relatedTarget }: FocusEvent) {
+    if (relatedTarget instanceof Node && !this.holds(relatedTarget)) this.left();
+    else this.look();
+  }
+
+  private holds(node: Node | null) {
+    return !!node && (this.host.contains(node) || !!this.content?.contains(node));
+  }
+
+  private look() {
+    if (!this.entered || this.frame !== undefined) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = undefined;
+      if (!this.holds(this.host.ownerDocument.activeElement)) this.left();
+    });
+  }
+
+  private left() {
+    if (!this.entered || this.state().open) return;
+    this.entered = false;
+    this.touch.emit();
+  }
+
+  /** Signal Forms calls it on `reset()` of the field. A text that is no date goes with the rest. */
+  reset() {
+    const api = this.primitive()?.handle.api;
+    api?.internal.pickValue(api.getValue(), 'reset');
+  }
+}
+
+/** Whether an input group draws the box of this input. A group around the popup that the input is in does not. */
+function injectGrouped() {
+  const grouped = signal(!!inject(InputGroup, { optional: true }));
+  if (grouped() && inject(POPUP_CONTENT, { optional: true })) {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterNextRender({
+      read: () => grouped.set(!!host.closest('[data-slot="input-group"], [popover], dialog')?.matches('[data-slot="input-group"]')),
+    });
+  }
+  return grouped;
 }
 
 @Directive({
   selector: 'input[t0DatePickerInput]',
   exportAs: 't0DatePickerInput',
   hostDirectives: [{ directive: DatePickerInputPrimitive, inputs: ['end'] }],
-  host: { '[class]': 'classes()' },
+  host: { '[class]': 'grouped() ? groupedClasses() : classes()' },
 })
 export class DatePickerInput {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   readonly state = inject(DatePickerInputPrimitive).state;
 
-  protected readonly classes = computed(() =>
+  protected readonly grouped = injectGrouped();
+
+  protected readonly classes = computed(() => override(cn(inputClasses, 'tabular-nums'), this.userClass()));
+  protected readonly groupedClasses = computed(() =>
     override(cn(inputClasses, 'cn-input-group-input flex-1 tabular-nums'), this.userClass()),
   );
 }
@@ -206,7 +287,7 @@ export class DatePickerInput {
   exportAs: 't0DatePickerTrigger',
   imports: [LucideCalendar],
   hostDirectives: [DatePickerTriggerPrimitive],
-  host: { '[class]': 'classes()' },
+  host: { '[class]': 'classes()', '[attr.data-empty]': "empty() ? '' : null" },
   template: `<ng-content><svg lucideCalendar /></ng-content>`,
 })
 export class DatePickerTrigger {
@@ -216,37 +297,43 @@ export class DatePickerTrigger {
 
   readonly state = inject(DatePickerTriggerPrimitive).state;
 
+  private readonly root = inject(DatePickerPrimitive).state;
+  /** The text of a button that shows no date yet is a placeholder. The color is one that reads on the hover fill of every style. */
+  protected readonly empty = computed(() => this.variant() === 'outline' && this.root().value === null);
+
   protected readonly classes = computed(() =>
     override(
       this.variant() === 'outline'
-        ? cn(buttonVariants({ variant: 'outline', size: 'default' }), 'justify-between font-normal')
+        ? cn(buttonVariants({ variant: 'outline', size: 'default' }), 'justify-between font-normal data-empty:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]')
         : cn(buttonVariants({ variant: 'ghost', size: 'default' }), inputGroupButtonVariants({ size: 'icon-xs' })),
       this.userClass(),
     ),
   );
 }
 
-// With nothing to clear the button keeps its place, so the text beside it does not move. ui-sdk sets
-// `disabled` on it and on a preset, and no `data-disabled`.
+// With nothing to clear the button keeps its place, so the text beside it does not move. Text that is no
+// date is something to clear, and ui-sdk counts only a date. ui-sdk sets `disabled` on it and on a
+// preset, and no `data-disabled`.
 @Component({
   selector: 'button[t0DatePickerClear]',
   exportAs: 't0DatePickerClear',
   imports: [LucideX],
   hostDirectives: [DatePickerClearPrimitive],
-  host: { 'aria-label': 'Clear date', '[class]': 'classes()' },
+  host: { 'aria-label': 'Clear date', '[class]': 'classes()', '[attr.data-invalid]': "root().invalid ? '' : null" },
   template: `<ng-content><svg lucideX /></ng-content>`,
 })
 export class DatePickerClear {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   readonly state = inject(DatePickerClearPrimitive).state;
+  protected readonly root = inject(DatePickerPrimitive).state;
 
   protected readonly classes = computed(() =>
     override(
       cn(
         buttonVariants({ variant: 'ghost', size: 'default' }),
         inputGroupButtonVariants({ size: 'icon-xs' }),
-        'data-empty:invisible data-empty:opacity-0 disabled:pointer-events-none disabled:opacity-50',
+        'data-empty:not-data-invalid:invisible data-empty:not-data-invalid:opacity-0 disabled:pointer-events-none disabled:opacity-50',
       ),
       this.userClass(),
     ),
@@ -291,7 +378,7 @@ export class DatePickerHint {
       ],
     },
   ],
-  host: { '[attr.align]': 'null', '[class]': 'classes()' },
+  host: { '[attr.align]': 'null', '[class]': 'classes()', '(focusin)': 'picker.enter()', '(focusout)': 'picker.leave($event)' },
   template: `
     <ng-container *t0PopupLazy>
       <div [class]="calendarClasses">
@@ -322,7 +409,7 @@ export class DatePickerContent {
 
   readonly state = inject(DatePickerContentPrimitive).state;
 
-  private readonly picker = inject(DatePicker);
+  protected readonly picker = inject(DatePicker);
 
   /** An `<ng-template #day let-cell>` in the content draws each day in place of the default cell. */
   protected readonly day = contentChild<string, TemplateRef<{ $implicit: CalendarGridCell }>>('day', { read: TemplateRef });
@@ -349,10 +436,17 @@ export class DatePickerContent {
     buttonVariants({ variant: 'ghost' }),
     'z-10 size-(--cell-size) p-0 select-none data-disabled:opacity-50',
   );
-  // The chips wrap at the width of the calendar, so they never make the popup wider than it.
-  protected readonly presetsClasses = 'flex w-0 min-w-full flex-wrap gap-1.5 border-t p-2 empty:hidden';
+  // The chips wrap at the width of the calendar, so they never make the popup wider than it. In a sheet
+  // the calendar is in the middle of the screen, and so are they.
+  protected readonly presetsClasses =
+    'cn-date-picker-presets flex w-0 min-w-full flex-wrap gap-1.5 border-t empty:hidden in-data-[presentation=sheet]:justify-center';
+
+  constructor() {
+    this.picker.hold(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement);
+  }
 }
 
+// A button has its text in the middle of its height as a block too, and only a block cuts a long one with dots.
 @Directive({
   selector: 'button[t0DatePickerPreset]',
   exportAs: 't0DatePickerPreset',
@@ -366,7 +460,7 @@ export class DatePickerPreset {
 
   protected readonly classes = computed(() =>
     override(
-      'cn-chip inline-flex w-fit shrink-0 items-center justify-center whitespace-nowrap outline-none motion-press select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-selected:bg-secondary data-selected:text-secondary-foreground data-selected:hover:bg-secondary/80 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+      'cn-chip block w-fit max-w-full truncate outline-none motion-press select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-selected:bg-secondary data-selected:text-secondary-foreground data-selected:hover:bg-secondary/80 [&_svg]:pointer-events-none [&_svg]:inline',
       this.userClass(),
     ),
   );

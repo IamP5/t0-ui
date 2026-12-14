@@ -57,6 +57,18 @@ describeMotion('date picker', source, ({ engine, open }) => {
     });
     expect(popup).toBe(calendar);
     expect(rows).toBeGreaterThan(1);
+    // The row starts where the calendar does, and a long text ends in dots before the other edge.
+    const ends = await page.evaluate(() => {
+      const popup = probe.at('popup');
+      const chips = [...popup.querySelectorAll<HTMLElement>('[data-slot="date-picker-preset"]')];
+      const grid = popup.querySelector('table')!.getBoundingClientRect();
+      const long = chips.at(-1)!;
+      const box = long.getBoundingClientRect();
+      return { start: chips[0]!.getBoundingClientRect().x - grid.x, end: grid.right - box.right, cut: long.scrollWidth > long.clientWidth, dots: getComputedStyle(long).textOverflow, height: box.height };
+    });
+    expect(Math.abs(ends.start)).toBeLessThan(0.6);
+    expect(ends.end).toBeGreaterThan(-0.6);
+    expect([ends.cut, ends.dots, ends.height]).toEqual([true, 'ellipsis', 28]);
   });
 
   it('closes on a preset and gives focus to the trigger', async () => {
@@ -67,6 +79,30 @@ describeMotion('date picker', source, ({ engine, open }) => {
     expect(seen.at(-1)!.shown).toBe(false);
     expect(await focused(page)).toBe('trigger');
     expect(await page.evaluate(() => app.date())).toBe('2026-10-17');
+  });
+
+  it.each(['in place', 'in a container'])('is touched when focus has left it and its calendar, once: %s', async (where) => {
+    const page = await open({ motion: 'none' });
+    const touches = () => page.evaluate(() => probe.wait(60).then(() => app.touches));
+    if (where !== 'in place') await page.evaluate(() => (app.container.set(document.body), probe.frame()));
+    await page.click('#input');
+    await page.click('#trigger');
+    await page.waitForFunction(() => document.activeElement!.getAttribute('data-value') === '2026-10-16');
+    expect(await touches()).toBe(0);
+    // The page of the next month draws other days, and the one with focus goes.
+    for (const key of ['PageDown', 'PageDown', 'ArrowRight']) await page.keyboard.press(key);
+    expect(await touches()).toBe(0);
+    await page.keyboard.press('Escape');
+    expect(await focused(page)).toBe('trigger');
+    expect(await touches()).toBe(0);
+    await page.evaluate(() => probe.at('after').focus());
+    expect(await touches()).toBe(1);
+    // A press outside closes the calendar, and takes focus with it.
+    await page.click('#trigger');
+    await page.waitForFunction(() => document.activeElement!.hasAttribute('data-value'));
+    await page.evaluate(() => probe.at('range-box').querySelector('input')!.focus());
+    await page.waitForFunction(() => getComputedStyle(probe.at('popup')).display === 'none');
+    expect(await touches()).toBe(2);
   });
 
   it('takes Clear away with its place kept, focus in the field and no tab stop', async () => {
@@ -81,6 +117,12 @@ describeMotion('date picker', source, ({ engine, open }) => {
     await page.keyboard.press(engine === 'webkit' ? 'Alt+Tab' : 'Tab');
     expect(await focused(page)).toBe('trigger');
     await page.evaluate(() => app.date.set('2026-10-20'));
+    await expect.poll(look).toBe('visible');
+    // Text that is no date can be cleared too.
+    await page.click('#clear');
+    await expect.poll(look).toBe('hidden');
+    await page.fill('#input', 'soon');
+    await page.keyboard.press('Enter');
     await expect.poll(look).toBe('visible');
   });
 

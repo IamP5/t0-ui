@@ -55,6 +55,7 @@ import { PopupLazy } from '@/lib/popup';
         <div id="upright" t0ColorPickerSlider channel="lightness" orientation="vertical">
           <div id="upright-thumb" t0ColorPickerSliderThumb></div>
         </div>
+        <div id="oklch-hue" t0ColorPickerSlider channel="hue"><div t0ColorPickerSliderThumb></div></div>
         <ng-container t0Popover>
           <button id="open" t0PopoverTrigger>Open</button>
           <div t0PopoverContent aria-label="In a popover">

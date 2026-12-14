@@ -86,16 +86,18 @@ describeMotion('color picker', source, ({ open }) => {
   it.each(['ltr', 'rtl'] as const)('glides to the color of a preset, a key and the app: %s', async (dir) => {
     const page = await open({ speed: 4, dir });
     await page.evaluate(() => probe.wait(100));
-    const x = (share: number) => 240 * (dir === 'ltr' ? share : 1 - share);
+    const x = (share: number, width = 240) => width * (dir === 'ltr' ? share : 1 - share);
+    // Half a thumb of 16px is left free at each end of a slider.
+    const hue = (share: number) => x(share, 224);
     // #1a66cc is hue 214, saturation 87% and brightness 80%.
     const preset = await watch(page, place, () => page.click('#preset'), AREA);
     expect([glides(preset.map(([x]) => x)), glides(preset.map(([, y]) => y))]).toEqual([true, true]);
     near(preset.at(-1)!, [x(0.873), 32]);
-    near([(await page.evaluate(place, HUE))[0]], [x(214.4 / 360)]);
+    near([(await page.evaluate(place, HUE))[0]], [hue(214.4 / 360)]);
     await page.focus('#hue-thumb');
     const key = await watch(page, place, () => page.keyboard.press('Home'), HUE);
     expect(glides(key.map(([x]) => x))).toBe(true);
-    near([key.at(-1)![0]], [x(0)]);
+    near([key.at(-1)![0]], [hue(0)]);
     const set = await watch(page, place, () => page.evaluate(() => app.color.set('#804040')), AREA);
     expect(glides(set.map(([x]) => x))).toBe(true);
     near(set.at(-1)!, [120, 80]);
@@ -103,10 +105,10 @@ describeMotion('color picker', source, ({ open }) => {
 
   it('follows the pointer from the right end to the left in RTL, and up on an upright slider', async () => {
     const page = await open({ dir: 'rtl' });
-    const hand = await grab(page, await at(page, 'hue', 180, 5));
+    const hand = await grab(page, await at(page, 'hue', 172, 5));
     await hand.move(-60, 0);
     await hand.release();
-    near([(await page.evaluate(() => probe.rest(() => probe.box('hue-thumb').x + probe.box('hue-thumb').width / 2 - probe.box('hue').x))).at(-1)!], [120]);
+    near([(await page.evaluate(() => probe.rest(() => probe.box('hue-thumb').x + probe.box('hue-thumb').width / 2 - probe.box('hue').x))).at(-1)!], [112]);
     expect(await page.evaluate(() => probe.at('hue-thumb').getAttribute('aria-valuenow'))).toBe('180');
     const up = await grab(page, await at(page, 'upright', 5, 120));
     await up.move(0, -40);
@@ -124,6 +126,72 @@ describeMotion('color picker', source, ({ open }) => {
     expect(back.at(-1)![0]).toBeLessThan(220);
   });
 
+  it.each(['ltr', 'rtl'] as const)('draws a track as long as its column, with a whole thumb at each end: %s', async (dir) => {
+    const page = await open({ motion: 'none', dir });
+    const read = () =>
+      page.evaluate(() => {
+        const box = (id: string) => probe.at(id).getBoundingClientRect();
+        const drawn = (id: string) => {
+          const [{ left, right, top, bottom }, style] = [box(id), getComputedStyle(probe.at(id), '::after')];
+          return { left: left + parseFloat(style.left), right: right - parseFloat(style.right), top: top + parseFloat(style.top), bottom: bottom - parseFloat(style.bottom) };
+        };
+        const [area, hue, hueThumb, upright, uprightThumb] = [box('area'), drawn('hue'), box('hue-thumb'), drawn('upright'), box('upright-thumb')];
+        return {
+          column: [hue.left - area.left, hue.right - area.right],
+          across: [hueThumb.left - hue.left, hue.right - hueThumb.right],
+          // Its box is lower than the least height of an upright track.
+          height: upright.bottom - upright.top,
+          up: [uprightThumb.top - upright.top, upright.bottom - uprightThumb.bottom],
+        };
+      });
+    for (const key of ['Home', 'End']) {
+      for (const id of ['hue-thumb', 'upright-thumb']) {
+        await page.focus(`#${id}`);
+        await page.keyboard.press(key);
+        await page.evaluate(() => probe.drawn());
+      }
+      const { column, across, up, height } = await read();
+      near([...column, height], [0, 0, 160], 0.1);
+      expect(Math.min(...across), key).toBeCloseTo(0, 0);
+      expect(Math.min(...up), key).toBeCloseTo(0, 0);
+    }
+  });
+
+  it('keeps the hues of OKLCH as they are while a drag goes past the colors of the screen', async () => {
+    const page = await open();
+    // The color of the second picker has the chroma it is drawn with. ui-sdk holds a larger one until the drag ends.
+    const chroma = () =>
+      page.evaluate(() => [...getComputedStyle(probe.at('oklch-hue'), '::after').backgroundImage.matchAll(/oklch\([\d.]+ ([\d.]+)/g)].map((match) => Number(match[1])));
+    const hand = await grab(page, await at(page, 'wide', 120, 60));
+    await hand.move(110, 0);
+    const during = Math.max(...(await chroma()));
+    await hand.release();
+    await page.evaluate(() => probe.drawn());
+    const after = Math.max(...(await chroma()));
+    expect(after).toBeGreaterThan(0.05);
+    expect(during).toBeCloseTo(after, 2);
+  });
+
+  it('shows which preset has focus, the chosen one too', async () => {
+    const page = await open({ motion: 'none' });
+    const look = () =>
+      page.evaluate(() => {
+        const { boxShadow, outlineStyle } = getComputedStyle(probe.at('preset'));
+        const [, color, width] = /(?:^|, )((?:oklch|lab|rgb)a?\([^)]*\)) 0px 0px 0px ([1-9][\d.]*)px(?! inset)/.exec(boxShadow) ?? [];
+        return { color, width: Number(width ?? 0), outlineStyle };
+      });
+    await page.focus('#channel');
+    await page.keyboard.press('Tab');
+    if ((await page.evaluate(() => document.activeElement!.id)) !== 'preset') await page.focus('#preset');
+    const focused = await look();
+    expect([focused.width, focused.outlineStyle]).toEqual([3, 'none']);
+    expect(focused.color).not.toMatch(/\/|rgba/);
+    await page.keyboard.press('Enter');
+    // The line around it ends at 4px.
+    const chosen = await look();
+    expect([chosen.width, chosen.outlineStyle]).toEqual([6, 'solid']);
+  });
+
   it('does not glide when a popover draws its thumb for the first time', async () => {
     const page = await open({ speed: 4 });
     const places = await watch(
@@ -139,7 +207,7 @@ describeMotion('color picker', source, ({ open }) => {
 
   it('shows every hue on the hue slider, whatever the color is', async () => {
     const page = await open();
-    const image = () => page.evaluate(() => getComputedStyle(probe.at('hue')).backgroundImage);
+    const image = () => page.evaluate(() => getComputedStyle(probe.at('hue'), '::after').backgroundImage);
     expect(await image()).toMatch(/linear-gradient\(to right in hsl longer hue/);
     await page.evaluate(() => app.color.set('#000000'));
     expect(await image()).toMatch(/linear-gradient\(to right in hsl longer hue/);

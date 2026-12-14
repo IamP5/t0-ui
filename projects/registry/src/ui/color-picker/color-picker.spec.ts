@@ -5,6 +5,7 @@ import { fireEvent, render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
 import { createColorPickerController, type ColorPickerValueChange, type ColorPickerValueCommit } from '@ui-sdk/angular/color-picker';
+import { settle } from '@ui-sdk/core/testing';
 import { Field, FieldLabel } from '@/components/ui/field/field';
 import { InputGroup } from '@/components/ui/input-group/input-group';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover/popover';
@@ -237,6 +238,37 @@ describe('ColorPicker', () => {
       [false, true],
       [false, true],
     ]);
+  });
+
+  it('draws an input in a popover as a field of its own, also when an input group opens the popover', async () => {
+    const field = (inner: string) => `<div t0ColorPicker aria-label="Accent"><div t0InputGroup>${HEX}<ng-container t0Popover><button t0PopoverTrigger>Edit</button>
+      <div t0PopoverContent aria-label="Edit"><ng-container *t0PopupLazy>${inner}</ng-container></div></ng-container></div></div>`;
+    const channel = '<input t0ColorPickerChannelInput channel="hue" />';
+    await render(field(`${channel}<div t0InputGroup>${channel}</div>`), { imports: [...imports, InputGroup, Popover, PopoverContent, PopoverTrigger, PopupLazy] });
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Edit' }));
+    await settle();
+    const inputs = [...document.querySelectorAll('[data-slot="color-picker-input"], [data-slot="color-picker-channel-input"]')];
+    expect(inputs.map((input) => input.classList.contains('border'))).toEqual([false, true, false]);
+  });
+
+  it('touches when focus leaves the picker and a popover that `container` puts outside it', async () => {
+    const touch = vi.fn();
+    await render(
+      `<div t0ColorPicker aria-label="Accent" (touch)="touch()"><ng-container t0Popover>
+        <button t0PopoverTrigger>Edit</button>
+        <div t0PopoverContent aria-label="Edit" [container]="container"><ng-container *t0PopupLazy>${HEX}<input t0ColorPickerChannelInput channel="hue" /></ng-container></div>
+      </ng-container></div><button>Next</button>`,
+      { imports: [...imports, Popover, PopoverContent, PopoverTrigger, PopupLazy], componentProperties: { container: document.body, touch } },
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await settle();
+    expect(document.querySelector('[data-slot="popover-content"]')!.parentElement).toBe(document.body);
+    screen.getByRole('spinbutton').focus();
+    screen.getByRole('textbox').focus();
+    expect(touch).not.toHaveBeenCalled();
+    screen.getByRole('button', { name: 'Next' }).focus();
+    expect(touch).toHaveBeenCalledTimes(1);
   });
 
   it('edits the color from inside a popover', async () => {

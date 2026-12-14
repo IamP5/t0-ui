@@ -40,7 +40,7 @@ const TICKS =
   'absolute inset-x-[-0.5px] top-0 h-6 bg-repeat-x rtl:-scale-x-100 [--ruler-slider-tick:color-mix(in_oklab,var(--muted-foreground)_45%,transparent)] [background-image:linear-gradient(to_right,var(--muted-foreground)_1px,transparent_1px),linear-gradient(to_right,var(--ruler-slider-tick)_1px,transparent_1px),linear-gradient(to_right,var(--ruler-slider-tick)_1px,transparent_1px)] [background-size:var(--ruler-slider-major)_100%,var(--ruler-slider-half)_--spacing(1.5),var(--ruler-slider-minor)_--spacing(2.5)] [background-position:var(--ruler-slider-start)_0,var(--ruler-slider-start)_--spacing(2.5),0_0]';
 const LABEL = 'absolute top-8 -translate-x-1/2 text-xs leading-4 whitespace-nowrap text-muted-foreground tabular-nums rtl:translate-x-1/2';
 const INDICATOR =
-  'bg-primary w-0.75 rounded-full ring-ring/50 has-[:focus-visible]:ring-3 pointer-events-none absolute top-0 start-1/2 h-7 origin-top -translate-x-1/2 transition-[scale,box-shadow] duration-motion-effects ease-motion-effects rtl:translate-x-1/2 group-data-scrolling/ruler-slider-track:scale-y-[calc(1+0.15*var(--motion-intensity)*var(--motion-movement))]';
+  'bg-primary w-0.75 rounded-full ring-ring/50 has-[:focus-visible]:ring-3 pointer-events-none absolute top-0 start-1/2 h-7 origin-top -translate-x-1/2 transition-[scale,box-shadow] duration-motion-effects ease-motion-effects rtl:translate-x-1/2 group-data-dragging/ruler-slider-track:scale-y-[calc(1+0.15*var(--motion-intensity)*var(--motion-movement))]';
 const THUMB = 'inset-0! m-0! translate-none!';
 
 const RULE_TIMEOUT_MS = scaled(120_000);
@@ -86,7 +86,7 @@ const parts = ({ value, disabled, readOnly, required, ...bounds }: Inputs): Part
       part: 'RulerSliderTrack',
       selector: `${ROOT_SELECTOR} > [data-slot="ruler-slider-track"]`,
       slot: 'ruler-slider-track',
-      attributes: { 'data-disabled': flag(disabled), 'data-scrolling': null },
+      attributes: { 'data-disabled': flag(disabled), 'data-scrolling': null, 'data-dragging': null },
       classes: split(TRACK),
     },
     {

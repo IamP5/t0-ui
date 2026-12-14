@@ -1,5 +1,6 @@
 import { Component, DestroyRef, Directive, ElementRef, Renderer2, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import { LucidePipette } from '@lucide/angular';
+import { convertColor, parseColor } from '@ui-sdk/angular/color';
 import {
   ColorPicker as ColorPickerPrimitive,
   ColorPickerArea as ColorPickerAreaPrimitive,
@@ -20,6 +21,7 @@ import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/component
 import { inputClasses } from '@/components/ui/input/input';
 import { InputGroup } from '@/components/ui/input-group/input-group';
 import { FormTouch } from '@/lib/form-touch';
+import { POPUP_CONTENT } from '@/lib/popup';
 import { cn, override } from '@/lib/utils';
 
 // The checkerboard behind a color that lets light through, in the two ends of the page's own colors.
@@ -63,7 +65,7 @@ const thumbClasses = cn(
     },
     { directive: FormTouch, outputs: ['touch'] },
   ],
-  host: { '[class]': 'classes()', '(focusout)': 'touchWhenFocusLeaves($event)' },
+  host: { '[class]': 'classes()', '(focusout)': 'leave($event)' },
 })
 export class ColorPicker {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
@@ -78,10 +80,17 @@ export class ColorPicker {
 
   protected readonly classes = computed(() => override('flex w-full min-w-0 flex-col gap-3', this.userClass()));
 
-  // The root never has focus, so FormTouch's blur never fires on it.
-  protected touchWhenFocusLeaves(event: FocusEvent) {
-    if (!(event.relatedTarget instanceof Node && this.host.contains(event.relatedTarget))) this.touch.emit();
-  }
+  // The root never has focus, so FormTouch's blur never fires on it. A popover inside the picker can have a
+  // `container` outside it. Its trigger names it, and what leaves the popover then is heard there.
+  protected readonly leave = ({ relatedTarget }: FocusEvent) => {
+    if (relatedTarget instanceof Node) {
+      if (this.host.contains(relatedTarget)) return;
+      const ids = [...this.host.querySelectorAll('[aria-expanded="true"][aria-controls]')].map((trigger) => trigger.getAttribute('aria-controls')!);
+      const popup = ids.map((id) => this.host.ownerDocument.getElementById(id)).find((popup) => popup?.contains(relatedTarget));
+      if (popup) return popup.addEventListener('focusout', this.leave, { once: true });
+    }
+    this.touch.emit();
+  };
 }
 
 /**
@@ -182,7 +191,7 @@ export class ColorPickerAreaThumb {
   selector: '[t0ColorPickerSlider]',
   exportAs: 't0ColorPickerSlider',
   hostDirectives: [{ directive: ColorPickerSliderPrimitive, inputs: ['channel', 'orientation'] }],
-  host: { '[class]': 'classes()', '[attr.data-hues]': "hues() ? '' : null" },
+  host: { '[class]': 'classes()', '[attr.data-hues]': "hues() ? '' : null", '[style.--color-picker-hues]': 'mappedHues()' },
 })
 export class ColorPickerSlider {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
@@ -193,12 +202,26 @@ export class ColorPickerSlider {
   // slider has one color from end to end. In HSV and HSL this one shows the hues themselves.
   protected readonly hues = computed(() => this.state().channel === 'hue' && this.state().space !== 'oklch');
 
-  // `before:` takes the presses that land beside a thin track. It is under the thumb.
+  // In OKLCH a drag can go past the colors a screen shows, and the value is then the nearest one it does show.
+  // ui-sdk draws the hues of the color under the pointer, so the track would turn brighter until the drag ends.
+  private readonly picker = inject(ColorPicker);
+  protected readonly mappedHues = computed(() => {
+    if (this.state().channel !== 'hue' || this.state().space !== 'oklch') return null;
+    const color = parseColor(this.picker.state().value);
+    if (!color) return null;
+    const [lightness, chroma] = convertColor(color, 'oklch').coords.map((value) => Number((value ?? 0).toFixed(4)));
+    const stops = Array.from({ length: 13 }, (_, at) => `oklch(${lightness} ${chroma} ${at * 30})`);
+    return `linear-gradient(var(--color-picker-toward), ${stops.join(', ')})`;
+  });
+
+  // ui-sdk stands the thumb on the exact place between the two ends of this element, and half of it would be
+  // past an end. So the element is half a thumb shorter on each side, and `after:` draws the track as long as
+  // the space there is. `before:` takes the presses that land beside a thin track. Both are under the thumb.
   protected readonly classes = computed(() =>
     override(
       cn(
         checkerClasses,
-        'cn-color-picker-track group/color-picker-track shrink-0 [background:var(--color-picker-hues,var(--color-slider-background)),var(--color-picker-checker)] data-hues:[--color-picker-hues:linear-gradient(var(--color-picker-toward)_in_hsl_longer_hue,red,red)] [--color-picker-toward:to_right] rtl:[--color-picker-toward:to_left] data-[orientation=vertical]:[--color-picker-toward:to_top] inset-ring-1 inset-ring-foreground/10 select-none before:absolute before:-inset-2 data-disabled:opacity-50 data-[orientation=vertical]:min-h-40',
+        'cn-color-picker-track group/color-picker-track shrink-0 data-[orientation=horizontal]:mx-(--color-picker-end) data-[orientation=horizontal]:w-[calc(100%-2*var(--color-picker-end))] data-[orientation=vertical]:my-(--color-picker-end) data-[orientation=vertical]:h-[calc(100%-2*var(--color-picker-end))] data-hues:[--color-picker-hues:linear-gradient(var(--color-picker-toward)_in_hsl_longer_hue,red,red)] [--color-picker-toward:to_right] rtl:[--color-picker-toward:to_left] data-[orientation=vertical]:[--color-picker-toward:to_top] select-none before:absolute before:-inset-2 after:absolute after:rounded-[inherit] after:inset-ring-1 after:inset-ring-foreground/10 after:[background:var(--color-picker-hues,var(--color-slider-background)),var(--color-picker-checker)] data-[orientation=horizontal]:after:inset-x-[calc(-1*var(--color-picker-end))] data-[orientation=horizontal]:after:inset-y-0 data-[orientation=vertical]:after:inset-x-0 data-[orientation=vertical]:after:inset-y-[calc(-1*var(--color-picker-end))] data-disabled:opacity-50 data-[orientation=vertical]:min-h-[calc(--spacing(40)-2*var(--color-picker-end))]',
       ),
       this.userClass(),
     ),
@@ -232,6 +255,18 @@ export class ColorPickerSliderThumb {
   );
 }
 
+/** Whether an input group draws the box of this input. A group around the popup that the input is in does not. */
+function injectGrouped() {
+  const grouped = signal(!!inject(InputGroup, { optional: true }));
+  if (grouped() && inject(POPUP_CONTENT, { optional: true })) {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterNextRender({
+      read: () => grouped.set(!!host.closest('[data-slot="input-group"], [popover], dialog')?.matches('[data-slot="input-group"]')),
+    });
+  }
+  return grouped;
+}
+
 // Inside an input group the group draws the box, as it does for any input.
 const groupedInputClasses = cn(inputClasses, 'cn-input-group-input flex-1');
 
@@ -240,13 +275,13 @@ const groupedInputClasses = cn(inputClasses, 'cn-input-group-input flex-1');
   selector: 'input[t0ColorPickerInput]',
   exportAs: 't0ColorPickerInput',
   hostDirectives: [ColorPickerInputPrimitive],
-  host: { '[class]': 'grouped ? groupedClasses() : classes()' },
+  host: { '[class]': 'grouped() ? groupedClasses() : classes()' },
 })
 export class ColorPickerInput {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   readonly state = inject(ColorPickerInputPrimitive).state;
-  protected readonly grouped = !!inject(InputGroup, { optional: true });
+  protected readonly grouped = injectGrouped();
 
   protected readonly classes = computed(() => override(inputClasses, this.userClass()));
   protected readonly groupedClasses = computed(() => override(groupedInputClasses, this.userClass()));
@@ -260,13 +295,13 @@ const numberClasses = 'tabular-nums [appearance:textfield] [&::-webkit-inner-spi
   selector: 'input[t0ColorPickerChannelInput]',
   exportAs: 't0ColorPickerChannelInput',
   hostDirectives: [{ directive: ColorPickerChannelInputPrimitive, inputs: ['channel'] }],
-  host: { '[class]': 'grouped ? groupedClasses() : classes()' },
+  host: { '[class]': 'grouped() ? groupedClasses() : classes()' },
 })
 export class ColorPickerChannelInput {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   readonly state = inject(ColorPickerChannelInputPrimitive).state;
-  protected readonly grouped = !!inject(InputGroup, { optional: true });
+  protected readonly grouped = injectGrouped();
 
   protected readonly classes = computed(() => override(cn(inputClasses, numberClasses), this.userClass()));
   protected readonly groupedClasses = computed(() =>

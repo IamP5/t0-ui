@@ -14,12 +14,14 @@
     }
   },
   "cn-color-picker-track": {
-    "why": "The corners of a slider track. The track of a slider is too thin to tell its colors apart, so this one is thicker.",
+    "why": "The corners of a slider track. The track of a slider is too thin to tell its colors apart, so this one is thicker. `--color-picker-end` is half the length of the thumb, which is how far the track goes on past its first and its last color.",
     "like": "cn-slider-track",
     "remove": [
       "bg-muted",
       "bg-input/90",
       "bg-input/50",
+      "data-[orientation=horizontal]:w-full",
+      "data-[orientation=vertical]:h-full",
       "data-[orientation=horizontal]:h-0.5",
       "data-[orientation=horizontal]:h-1",
       "data-[orientation=horizontal]:h-1.5",
@@ -32,18 +34,18 @@
       "data-[orientation=vertical]:w-3"
     ],
     "styles": {
-      "vega": { "add": ["data-[orientation=horizontal]:h-3", "data-[orientation=vertical]:w-3"] },
-      "nova": { "add": ["data-[orientation=horizontal]:h-2.5", "data-[orientation=vertical]:w-2.5"] },
-      "maia": { "add": ["data-[orientation=horizontal]:h-4", "data-[orientation=vertical]:w-4"] },
-      "lyra": { "add": ["data-[orientation=horizontal]:h-2.5", "data-[orientation=vertical]:w-2.5"] },
-      "mira": { "add": ["data-[orientation=horizontal]:h-2", "data-[orientation=vertical]:w-2"] },
-      "luma": { "add": ["data-[orientation=horizontal]:h-3", "data-[orientation=vertical]:w-3"] },
-      "sera": { "add": ["data-[orientation=horizontal]:h-2", "data-[orientation=vertical]:w-2"] },
-      "rhea": { "add": ["data-[orientation=horizontal]:h-2.5", "data-[orientation=vertical]:w-2.5"] }
+      "vega": { "add": ["[--color-picker-end:--spacing(2.5)]", "data-[orientation=horizontal]:h-3", "data-[orientation=vertical]:w-3"] },
+      "nova": { "add": ["[--color-picker-end:--spacing(2)]", "data-[orientation=horizontal]:h-2.5", "data-[orientation=vertical]:w-2.5"] },
+      "maia": { "add": ["[--color-picker-end:--spacing(3)]", "data-[orientation=horizontal]:h-4", "data-[orientation=vertical]:w-4"] },
+      "lyra": { "add": ["[--color-picker-end:--spacing(2)]", "data-[orientation=horizontal]:h-2.5", "data-[orientation=vertical]:w-2.5"] },
+      "mira": { "add": ["[--color-picker-end:--spacing(2)]", "data-[orientation=horizontal]:h-2", "data-[orientation=vertical]:w-2"] },
+      "luma": { "add": ["[--color-picker-end:--spacing(3.5)]", "data-[orientation=horizontal]:h-3", "data-[orientation=vertical]:w-3"] },
+      "sera": { "add": ["[--color-picker-end:--spacing(2)]", "data-[orientation=horizontal]:h-2", "data-[orientation=vertical]:w-2"] },
+      "rhea": { "add": ["[--color-picker-end:--spacing(2.5)]", "data-[orientation=horizontal]:h-2.5", "data-[orientation=vertical]:w-2.5"] }
     }
   },
   "cn-color-picker-thumb": {
-    "why": "The shape and the ring of a slider thumb, one size larger. It is filled with the color, so a white border and a dark line around it keep it visible on every color. The line would hide the ring of one or two pixels that lyra, mira and sera draw on focus, so theirs is wider.",
+    "why": "The shape and the ring of a slider thumb, one size larger. It is filled with the color, so a white border and a dark line around it keep it visible on every color. The line would hide the ring of one or two pixels that lyra, mira and sera draw on focus, so theirs is wider. A ring that lets the color under it through is lost on half of the colors, so on focus it is opaque.",
     "like": "cn-slider-thumb",
     "remove": [
       "relative",
@@ -69,17 +71,18 @@
       "transition-[color,box-shadow]",
       "transition-[color,box-shadow,background-color]",
       "transition-colors",
-      "duration-motion-moderate"
+      "duration-motion-moderate",
+      "focus-visible:ring-ring/30"
     ],
-    "add": ["border-2", "border-white", "shadow-[0_0_0_1px_rgb(0_0_0/0.25),0_1px_4px_rgb(0_0_0/0.25)]"],
+    "add": ["border-2", "border-white", "focus-visible:ring-ring", "shadow-[0_0_0_1px_rgb(0_0_0/0.25),0_1px_4px_rgb(0_0_0/0.25)]"],
     "styles": {
       "vega": { "add": ["size-5"] },
       "nova": { "add": ["size-4"] },
       "maia": { "add": ["size-6"] },
-      "lyra": { "remove": ["focus-visible:ring-1"], "add": ["size-4", "focus-visible:ring-3", "focus-visible:ring-ring"] },
-      "mira": { "remove": ["focus-visible:ring-2"], "add": ["size-4", "focus-visible:ring-3", "focus-visible:ring-ring"] },
+      "lyra": { "remove": ["focus-visible:ring-1"], "add": ["size-4", "focus-visible:ring-3"] },
+      "mira": { "remove": ["focus-visible:ring-2"], "add": ["size-4", "focus-visible:ring-3"] },
       "luma": { "add": ["size-5", "data-[orientation=horizontal]:w-7", "data-[orientation=vertical]:h-7"] },
-      "sera": { "remove": ["focus-visible:ring-2", "focus-visible:ring-ring/30"], "add": ["size-4", "focus-visible:ring-3", "focus-visible:ring-ring"] },
+      "sera": { "remove": ["focus-visible:ring-2"], "add": ["size-4", "focus-visible:ring-3"] },
       "rhea": { "add": ["size-5"] }
     }
   },
@@ -113,17 +116,18 @@
     }
   },
   "cn-color-picker-swatch-item": {
-    "why": "A preset has the corners of the controls and their focus ring.",
+    "why": "A preset has the corners of the controls. Its focus ring is opaque and as wide in every style, because it is all that says which preset has focus. The line around the chosen preset is from 2 to 4 pixels out and covers a ring of 3, so there the ring goes on past the line.",
     "like": null,
+    "add": ["focus-visible:ring-3", "focus-visible:ring-ring", "data-selected:focus-visible:ring-6"],
     "styles": {
-      "vega": { "add": ["size-6", "rounded-md", "focus-visible:ring-3", "focus-visible:ring-ring/50"] },
-      "nova": { "add": ["size-6", "rounded-md", "focus-visible:ring-3", "focus-visible:ring-ring/50"] },
-      "maia": { "add": ["size-7", "rounded-4xl", "focus-visible:ring-3", "focus-visible:ring-ring/50"] },
-      "lyra": { "add": ["size-6", "rounded-none", "focus-visible:ring-1", "focus-visible:ring-ring/50"] },
-      "mira": { "add": ["size-6", "rounded-md", "focus-visible:ring-2", "focus-visible:ring-ring/30"] },
-      "luma": { "add": ["size-7", "rounded-3xl", "focus-visible:ring-3", "focus-visible:ring-ring/30"] },
-      "sera": { "add": ["size-7", "rounded-none", "focus-visible:ring-2", "focus-visible:ring-ring/30"] },
-      "rhea": { "add": ["size-6", "rounded-2xl", "focus-visible:ring-3", "focus-visible:ring-ring/30"] }
+      "vega": { "add": ["size-6", "rounded-md"] },
+      "nova": { "add": ["size-6", "rounded-md"] },
+      "maia": { "add": ["size-7", "rounded-4xl"] },
+      "lyra": { "add": ["size-6", "rounded-none"] },
+      "mira": { "add": ["size-6", "rounded-md"] },
+      "luma": { "add": ["size-7", "rounded-3xl"] },
+      "sera": { "add": ["size-7", "rounded-none"] },
+      "rhea": { "add": ["size-6", "rounded-2xl"] }
     }
   }
 }

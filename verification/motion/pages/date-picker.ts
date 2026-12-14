@@ -27,7 +27,7 @@ import { InputGroup, InputGroupAddon } from '@/components/ui/input-group/input-g
   ],
   template: `
     <div class="flex w-64 flex-col gap-6 p-10">
-      <div t0DatePicker [(value)]="date" today="2026-10-16" [presentation]="presentation()">
+      <div t0DatePicker [(value)]="date" today="2026-10-16" [presentation]="presentation()" [container]="container()" (touch)="touches = touches + 1">
         <ng-template>
           <div id="box" t0InputGroup>
             <input id="input" t0DatePickerInput aria-label="Due date" />
@@ -61,12 +61,15 @@ import { InputGroup, InputGroupAddon } from '@/components/ui/input-group/input-g
 export class App {
   readonly date = signal<DatePickerValue>('2026-10-16');
   readonly presentation = signal<'popover' | 'sheet' | 'auto'>('popover');
+  readonly container = signal<Element | undefined>(undefined);
+  touches = 0;
   readonly presets = [
     { label: 'Today', value: '2026-10-16' },
     { label: 'Tomorrow', value: '2026-10-17' },
     { label: 'In a week', value: '2026-10-23' },
     { label: 'In a month', value: '2026-11-16' },
     { label: 'End of the year', value: '2026-12-31' },
+    { label: 'The last day on which the old contract still holds', value: '2026-11-30' },
   ];
 
   constructor() {

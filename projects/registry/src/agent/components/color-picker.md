@@ -12,6 +12,6 @@ For a popover, put `t0Popover` inside `t0ColorPicker`, and never the picker insi
 
 `t0ColorPickerEyeDropper` hides itself where the browser has no EyeDropper API. Do not check for the API yourself. Put it beside a `t0InputGroup`, not inside one.
 
-Give `t0ColorPicker` a width, such as `class="max-w-64"`, and the area a height with `h-*`. A thumb at the end of a track is half outside it, so leave 16 pixels beside it where an element clips.
+Give `t0ColorPicker` a width, such as `class="max-w-64"`, and the area a height with `h-*`. The thumb of the area is half outside it at an edge, so leave 16 pixels beside it where an element clips.
 
 Use `[formField]` on `t0ColorPicker` with Signal Forms. `readonly()` of the form is not passed on: write `[readOnly]="team.color().readonly()"` beside it. Set `name` to submit the color with a native form.
