@@ -54,7 +54,7 @@ const LABEL = 'text-muted-foreground px-1.5 py-1 text-xs font-medium data-inset:
 const SEPARATOR = 'bg-border -mx-1 my-1 h-px';
 const EMPTY = 'text-muted-foreground hidden w-full justify-center py-2 text-center text-sm data-empty:flex';
 const LIST = 'transition-opacity duration-motion-effects ease-motion-effects aria-busy:opacity-50';
-const HINT = 'text-muted-foreground text-base md:text-sm pointer-events-none whitespace-nowrap';
+const HINT = 'text-muted-foreground text-base md:text-sm pointer-events-none overflow-hidden text-ellipsis whitespace-nowrap';
 
 const imports = [
   Input,

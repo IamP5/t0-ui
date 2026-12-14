@@ -109,6 +109,23 @@ describeMotion('t0SignaturePad', source, ({ engine, open: openPage }) => {
     expect(sum).toBeLessThan((slow + fast) * 1.25);
   });
 
+  // No speed is known at the press. The first points take the width of the first speeds.
+  it('starts a fast line thin, and keeps a tap as a dot of the full width', async () => {
+    const page = await open();
+    const fast = await down(page, 30, 110);
+    await fast.move(300, 0, { ms: 60, steps: 14 });
+    await fast.release();
+    const tap = await down(page, 30, 40);
+    await tap.release();
+    const starts = await page.evaluate(() => (app as App).value()!.strokes.map((points) => [points.length, points[0]!.width, points[1]?.width]));
+    expect(starts[0]![1]).toBeLessThan(1.5);
+    expect(starts[0]![2]).toBeLessThan(1.5);
+    expect(starts[1]).toEqual([1, 3, undefined]);
+    // The start is as thin on the canvas as it is in the middle.
+    const [start, middle] = await page.evaluate(() => [thick('pad', 32), thick('pad', 180)]);
+    expect(start).toBeLessThan(middle * 1.5);
+  });
+
   it('draws on past its edge, and not with the pointer of a hand that did not press it', async () => {
     const page = await open();
     const hand = await down(page, 350, 60);
@@ -177,6 +194,21 @@ describeMotion('t0SignaturePad', source, ({ engine, open: openPage }) => {
     expect((await rest(page)).box[3]).toBe(152);
   });
 
+  it('cuts a signature at its own edge on a pad of another shape', async () => {
+    const page = await open();
+    // Signed on a pad half as wide, with a line that went on past its right edge and its lower one.
+    await page.evaluate(() =>
+      (app as App).value.set({ width: 200, height: 160, strokes: [[100, 180, 260, 340].map((x) => ({ x, y: 40, width: 4 })), [120, 160, 200].map((y) => ({ x: 50, y, width: 4 }))] }),
+    );
+    expect((await rest(page)).box).toEqual([48, 38, 200, 160]);
+    // What is taken away fades inside the same edge.
+    const page2 = await open({ speed: 6 });
+    await page2.evaluate(() => (app as App).value.set({ width: 200, height: 160, strokes: [[100, 180, 260, 340].map((x) => ({ x, y: 40, width: 4 }))] }));
+    await rest(page2);
+    const seen = await watch(page2, () => ink('pad').box[2]!, () => page2.click('#clear'));
+    expect(Math.max(...seen.filter((right) => right > 0))).toBe(200);
+  });
+
   it('draws on a pad that is hidden at first', async () => {
     const page = await open();
     await page.evaluate(() => (probe.at('closed').hidden = false));
@@ -199,6 +231,17 @@ describeMotion('t0SignaturePad', source, ({ engine, open: openPage }) => {
     const page = await open({ motion });
     await page.evaluate(() => (app as App).value.set((app as App).saved));
     expect((await rest(page)).red).toBeLessThan(40);
+    await page.evaluate(() => document.documentElement.classList.add('dark'));
+    await expect.poll(async () => (await ink(page)).red).toBeGreaterThan(200);
+    // An app that switches its theme may turn every transition off for that moment.
+    await page.evaluate(async () => {
+      const off = document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '* { transition: none !important }' }));
+      document.documentElement.classList.remove('dark');
+      void getComputedStyle(document.body).color;
+      await new Promise((done) => setTimeout(done, 1));
+      off.remove();
+    });
+    await expect.poll(async () => (await ink(page)).red).toBeLessThan(40);
     await page.evaluate(() => document.documentElement.classList.add('dark'));
     await expect.poll(async () => (await ink(page)).red).toBeGreaterThan(200);
     // And when a class on the canvas alone changes it.
@@ -281,6 +324,10 @@ describeMotion('t0SignaturePad', source, ({ engine, open: openPage }) => {
     expect(photo.line[0]).toBeLessThan(40);
     // 40 to 160 and 40 to 120, and 4 pixels on each side.
     expect((await read({ trim: true, scale: 1 })).size).toEqual([128, 88]);
+    // A line that went on past the edge has points out there. The image ends where the pad did.
+    await page.evaluate(() => (app as App).value.set({ width: 400, height: 160, strokes: [[200, 330, 460, 590].map((x) => ({ x, y: 80, width: 4 }))] }));
+    await rest(page);
+    expect((await read({ trim: true, scale: 1 })).size).toEqual([204, 8]);
     expect(await page.evaluate(() => ((app as App).value.set(null), new Promise((done) => setTimeout(() => done((app as App).pad().toDataURL()), 50))))).toBe('');
   });
 });

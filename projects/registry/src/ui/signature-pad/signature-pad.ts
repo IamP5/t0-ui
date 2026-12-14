@@ -65,6 +65,8 @@ const STROKE_WIDTH = 3;
 const THINNEST = 0.35;
 /** A point nearer to the last one than this, in CSS pixels, is the shake of a hand. */
 const NEAR = 1.5;
+/** How many points at the start of a line wait for a speed to give them their width. */
+const START = 2;
 
 const round = (value: number) => Math.round(value * 100) / 100;
 /** How large a signature is drawn in a box. All of it is in the box, also when the box has another shape. */
@@ -132,12 +134,15 @@ function dye(context: CanvasRenderingContext2D, color: string) {
   context.fillStyle = 'black';
 }
 
-/** The box of the ink. */
-function boundsOf({ strokes }: Signature) {
+/**
+ * The box of the ink that is on the pad. A line that went on past the edge has points out there, which
+ * the signer never saw.
+ */
+function boundsOf({ width, height, strokes }: Signature) {
   const points = strokes.flat();
-  const [left, top] = [Math.min(...points.map(({ x, width }) => x - width)), Math.min(...points.map(({ y, width }) => y - width))];
-  const [right, bottom] = [Math.max(...points.map(({ x, width }) => x + width)), Math.max(...points.map(({ y, width }) => y + width))];
-  return { x: left, y: top, width: right - left, height: bottom - top };
+  const [left, top] = [Math.max(0, Math.min(...points.map(({ x, width }) => x - width))), Math.max(0, Math.min(...points.map(({ y, width }) => y - width)))];
+  const [right, bottom] = [Math.min(width, Math.max(...points.map(({ x, width }) => x + width))), Math.min(height, Math.max(...points.map(({ y, width }) => y + width)))];
+  return { x: left, y: top, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
 }
 
 /** Draws the state of the pad on its canvas, at the resolution of the screen, whenever one of them changes. */
@@ -147,14 +152,23 @@ function paintOn(canvas: HTMLCanvasElement, store: { get(): SignaturePadState; s
   let shown = store.get().value;
   let ink: { readonly of: Signature; readonly pieces: readonly Path2D[] } | undefined;
   /** What was cleared fades, as the colors of a part do. */
-  let leaving: { readonly pieces: readonly Path2D[]; readonly scale: number; readonly time: number; start?: number } | undefined;
+  let leaving: { readonly pieces: readonly Path2D[]; readonly of: Signature; readonly scale: number; readonly time: number; start?: number } | undefined;
   let frame = 0;
   /** The size in pixels of the screen, where the browser says it. */
   let exact: ResizeObserverSize | undefined;
 
-  const draw = (pieces: readonly Path2D[], scale: number) => {
+  // A signature is cut at its own edge. A pad of another shape has room beside it, and what a line
+  // drew on past the edge was never on the pad it was signed on.
+  const draw = (pieces: readonly Path2D[], scale: number, box?: Signature) => {
+    context.save();
     context.setTransform(scale, 0, 0, scale, 0, 0);
+    if (box) {
+      context.beginPath();
+      context.rect(0, 0, box.width, box.height);
+      context.clip();
+    }
     for (const piece of pieces) context.fill(piece);
+    context.restore();
   };
   const paint = (now: number) => {
     const { clientWidth: width, clientHeight: height } = canvas;
@@ -172,13 +186,13 @@ function paintOn(canvas: HTMLCanvasElement, store: { get(): SignaturePadState; s
     if (leaving) {
       leaving.start ??= now;
       context.globalAlpha = Math.max(0, 1 - (now - leaving.start) / leaving.time);
-      draw(leaving.pieces, leaving.scale * density);
+      draw(leaving.pieces, leaving.scale * density, leaving.of);
       if (!context.globalAlpha) leaving = undefined;
       else soon();
       context.globalAlpha = 1;
     }
     if (value && ink?.of !== value) ink = { of: value, pieces: inkOf(value.strokes) };
-    if (value) draw(ink!.pieces, scale);
+    if (value) draw(ink!.pieces, scale, value);
     if (stroke) draw(inkOf([stroke]), scale);
     dye(context, getComputedStyle(canvas).color);
   };
@@ -193,7 +207,7 @@ function paintOn(canvas: HTMLCanvasElement, store: { get(): SignaturePadState; s
       const gone = shown?.strokes.filter((stroke) => !value?.strokes.includes(stroke)) ?? [];
       const { mode, speed } = motionOf(canvas);
       const time = (parseFloat(getComputedStyle(canvas).getPropertyValue('--motion-duration-effects')) || 150) * speed;
-      leaving = gone.length && mode !== 'instant' ? { pieces: inkOf(gone), scale: scaleIn(shown, canvas.clientWidth, canvas.clientHeight), time } : undefined;
+      leaving = shown && gone.length && mode !== 'instant' ? { pieces: inkOf(gone), of: shown, scale: scaleIn(shown, canvas.clientWidth, canvas.clientHeight), time } : undefined;
       shown = value;
     }
     soon();
@@ -210,8 +224,9 @@ function paintOn(canvas: HTMLCanvasElement, store: { get(): SignaturePadState; s
     observer.observe(canvas);
   }
   // The ink has the color of the text. No event says that a color changed, but a transition of it has
-  // one. It lasts a moment and begins at its end, so nothing moves.
-  canvas.style.transition = 'color 1ms step-start';
+  // one. It lasts a moment and begins at its end, so nothing moves. It is `important`, because an app
+  // that changes its theme may switch every transition off for that moment, with `!important`.
+  canvas.style.setProperty('transition', 'color 1ms step-start', 'important');
   canvas.addEventListener('transitionrun', soon);
   return () => {
     stop();
@@ -282,7 +297,13 @@ export const signaturePad = definePrimitive({
       const speed = Math.hypot(speeds[0].velocity(event.timeStamp), speeds[1].velocity(event.timeStamp));
       const pressure = event.pointerType === 'pen' ? 0.5 + event.pressure : 1;
       const width = (strokeWidth / scale) * pressure * Math.max(THINNEST, 1 / (1 + speed));
-      points.push({ x: round(point.x), y: round(point.y), width: round(last ? last.width + (width - last.width) * 0.3 : width) });
+      // No speed is known at the press, so a line starts as thick as a dot. Its first points take the
+      // width of the first speeds, or a fast line would begin with a blob.
+      if (last && points.length <= START) {
+        for (const [index, { x, y }] of points.entries()) points[index] = { x, y, width: round(width) };
+      }
+      const from = points.at(-1);
+      points.push({ x: round(point.x), y: round(point.y), width: round(from ? from.width + (width - from.width) * 0.3 : width) });
     };
 
     const undo = () => {
@@ -329,7 +350,8 @@ export const signaturePad = definePrimitive({
                 strokes: [...(value?.strokes ?? []), stroke!],
               };
               if (!change('value', next, { reason: 'draw', event: end })) return drop();
-              // It stays on the pad until an app that holds the value gives it back.
+              // It stays on the pad until an app that holds the value gives it back, for a second at most:
+              // then ui-sdk takes it that the app refused the stroke.
               unsettle = settleDraft(store, () => store.get().value, value, () => {
                 if (store.get().stroke === stroke) store.set({ stroke: null });
               });

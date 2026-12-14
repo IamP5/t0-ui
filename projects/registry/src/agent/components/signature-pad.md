@@ -6,7 +6,7 @@ Always put a `t0Input` for a typed name beside the pad, and accept either of the
 
 Name the canvas with `t0FieldLabel` in a `t0Field`, or with `aria-label` on the canvas. Without one it is called "Signature", so two pads on a page each need a name.
 
-The value is `{ width, height, strokes }`, or `null` while the pad is empty. Save it as JSON, and show it again with `readOnly` and `[value]`. Do not read pixels from the canvas, because its ink has the color of the theme. Call `pad.toDataURL()` of `#pad="t0SignaturePad"` in the browser, which draws black ink and returns `''` for an empty pad. Pass `{ background: 'white', trim: true }` for an image that is put in a document.
+The value is `{ width, height, strokes }`, or `null` while the pad is empty. Save it as JSON, and show it again with `readOnly` and `[value]`. With `[value]` and `(valueChange)` in place of `[(value)]`, set the value in the handler before you save it: a stroke whose value does not come within a second leaves the pad. Do not read pixels from the canvas, because its ink has the color of the theme. Call `pad.toDataURL()` of `#pad="t0SignaturePad"` in the browser, which draws black ink and returns `''` for an empty pad. Pass `{ background: 'white', trim: true }` for an image that is put in a document.
 
 Size the pad with a class on the canvas, such as `aspect-[3/1]` or `aspect-auto h-40`, and never with its `width` and `height` attributes. Color the ink with a text color on the canvas.
 

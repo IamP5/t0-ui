@@ -14,6 +14,7 @@ import type { ClassValue } from 'clsx';
 import { buttonVariants } from '@/components/ui/button/button';
 import { FormTouch } from '@/lib/form-touch';
 import { motionOf } from '@/lib/motion-policy';
+import { afterPress } from '@/lib/press';
 import { cn, override } from '@/lib/utils';
 
 /** Makes a token of typed text. Return `null` to leave the text in the field. */
@@ -86,6 +87,8 @@ export class TokenInput {
   /** Holds the ghosts and cuts them at the edge of the field. */
   #layer: HTMLElement | undefined;
   #drawn = false;
+  /** A press outside the field is down, and the text waits for its end. */
+  #pressed = false;
 
   protected readonly classes = computed(() =>
     override(
@@ -121,8 +124,13 @@ export class TokenInput {
     });
 
     // ui-sdk draws the first tokens in the render after this one.
-    afterNextRender(() => globalThis.requestAnimationFrame?.(() => (this.#drawn = true)));
+    const pressing = new AbortController();
+    afterNextRender(() => {
+      globalThis.requestAnimationFrame?.(() => (this.#drawn = true));
+      this.#host.ownerDocument.addEventListener('pointerdown', (event) => this.#press(event), { capture: true, signal: pressing.signal });
+    });
     inject(DestroyRef).onDestroy(() => {
+      pressing.abort();
       for (const remove of this.#ghosts) remove();
     });
   }
@@ -135,9 +143,38 @@ export class TokenInput {
   protected leave(event: FocusEvent): void {
     // Focus of another window comes back to the same place, and leaves the text as it is.
     const to = event.relatedTarget;
-    if ((to instanceof Node && this.#host.contains(to)) || this.#host.contains(this.#host.ownerDocument.activeElement)) return;
+    if ((to instanceof Node && this.#host.contains(to)) || this.#focused() || this.#pressed) return;
+    this.#left();
+  }
+
+  #focused(): boolean {
+    return this.#host.contains(this.#host.ownerDocument.activeElement);
+  }
+
+  #left(): void {
     this.#commit(this.#primitive.handle.api.getValue(), true);
     this.#touch.emit();
+  }
+
+  /**
+   * A press on a button takes the focus away at once, and a tag that wraps to a new line, or the error
+   * of a field that was touched, would move that button from under the pointer before its click. So
+   * the text waits until the press is over. A handler of the click still finds the tag: by the time
+   * of a click the browser has chosen the button.
+   */
+  #press({ target }: PointerEvent): void {
+    if (this.#pressed || !this.#focused() || (target instanceof Node && this.#host.contains(target))) return;
+    const doc = this.#host.ownerDocument;
+    const click = new AbortController();
+    const over = (): void => {
+      if (!this.#pressed) return;
+      this.#pressed = false;
+      click.abort();
+      if (this.#host.isConnected && !this.#focused()) this.#left();
+    };
+    this.#pressed = true;
+    doc.addEventListener('click', over, { capture: true, signal: click.signal });
+    afterPress(doc, over);
   }
 
   /**

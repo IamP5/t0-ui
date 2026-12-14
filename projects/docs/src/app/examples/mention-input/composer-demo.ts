@@ -33,12 +33,12 @@ import { createTriggerMenuController } from '@ui-sdk/angular/trigger-menu';
   template: `
     <ng-container t0TriggerMenu [triggers]="triggers" [controller]="menu">
       <div t0InputGroup class="w-full max-w-sm">
-        <textarea t0InputGroupTextarea t0TriggerMenuInput aria-label="Chat message" placeholder="Write a message"></textarea>
+        <textarea #field t0InputGroupTextarea t0TriggerMenuInput aria-label="Chat message" placeholder="Write a message"></textarea>
         <div t0InputGroupAddon align="block-end">
-          <button t0InputGroupButton size="icon-xs" aria-label="Mention a person" (mousedown)="$event.preventDefault()" (click)="menu.open({ trigger: '@' })">
+          <button t0InputGroupButton size="icon-xs" aria-label="Mention a person" (mousedown)="$event.preventDefault()" (click)="suggest('@', field)">
             <svg lucideAtSign />
           </button>
-          <button t0InputGroupButton size="icon-xs" aria-label="Link a channel" (mousedown)="$event.preventDefault()" (click)="menu.open({ trigger: '#' })">
+          <button t0InputGroupButton size="icon-xs" aria-label="Link a channel" (mousedown)="$event.preventDefault()" (click)="suggest('#', field)">
             <svg lucideHash />
           </button>
           <button t0InputGroupButton size="icon-xs" variant="default" aria-label="Send" class="ms-auto"><svg lucideArrowUp /></button>
@@ -59,4 +59,14 @@ export class MentionInputComposerDemo {
     { char: '@', items: ['Hollis Grant', 'Inès Moreau', 'Kofi Mensah', 'Wren Takahashi'] },
     { char: '#', items: ['design', 'engineering', 'general', 'support'] },
   ];
+
+  /** A trigger opens the list only after a space, so this writes one after a word. */
+  protected suggest(trigger: string, { value, selectionStart }: HTMLTextAreaElement): void {
+    const word = value.slice(0, selectionStart).split(/\s/).at(-1)!;
+    if (word && !word.startsWith(trigger)) {
+      this.menu.close();
+      this.menu.insert(' ');
+    }
+    this.menu.open({ trigger });
+  }
 }

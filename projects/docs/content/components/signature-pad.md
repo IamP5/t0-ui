@@ -68,7 +68,7 @@ The ink has the color of the text, so it follows the theme. The canvas is as sha
 
 ## Typed Name
 
-Nobody can draw a signature with a keyboard or a screen reader. Always put a field for a typed name beside the pad, and accept either of the two, as the first example does. [Form](#form) shows how to check that one is there.
+Nobody can draw a signature with a keyboard or a screen reader. Always put a field for a typed name beside the pad, as the first example does, and accept either of the two. [Form](#form) shows how to check that one is there.
 
 ## Composition
 
@@ -132,6 +132,8 @@ interface Signature {
 }
 ```
 
+When you bind `[value]` and `(valueChange)` yourself, set the value at once and save it afterwards. A stroke waits on the pad for its value for one second. After that the pad takes it that you refused the stroke, and the stroke goes away until the value has it.
+
 It holds no times and no pressure. In many places the way a person writes is biometric data, which the law protects more than an image. If you need to prove who signed, this component is not enough. Use a signing service.
 
 ## API Reference
@@ -174,7 +176,7 @@ Export it with `#pad="t0SignaturePad"` to call its methods from the template.
 | `trim`       | `boolean` | `false`                          |
 | `scale`      | `number`  | `2`                              |
 
-`trim` cuts the image to the ink. `scale` is how many pixels the image has for each CSS pixel of the pad.
+`trim` cuts the image to the ink that is on the pad. A line that went on past the edge ends at the edge, in the image as on the pad. `scale` is how many pixels the image has for each CSS pixel of the pad.
 
 ### SignaturePadCanvas
 

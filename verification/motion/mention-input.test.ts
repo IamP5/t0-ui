@@ -241,6 +241,95 @@ describeMotion('mention-input', source, ({ open }) => {
     expect(Math.abs(seen.y + seen.height / 2 - seen.line / 2)).toBeLessThan(2);
   });
 
+  // ui-sdk forgets what was typed as it closes, so every row matches again while the list fades out.
+  it.each([
+    ['', 'Enter', 'ki'],
+    ['', 'Escape', 'ki'],
+    ['', 'Escape', 'pea'],
+    ['group-', 'Enter', 'ki'],
+    ['group-', 'Escape', 'plu'],
+    ['edge-', 'Escape', 'ki'],
+  ])('keeps its rows and its height while it fades out: %s%s after %s', async (prefix, key, text) => {
+    const page = await open({ speed: 6 });
+    await openList(page, prefix);
+    await page.keyboard.type(text);
+    await page.waitForFunction(() => document.querySelectorAll('[role="option"]').length > 0);
+    await settled(page, `${prefix}popup`);
+    if (prefix !== 'edge-') await settled(page, `${prefix}fill`);
+    const seen = await watch(
+      page,
+      (prefix) => {
+        const popup = probe.at(`${prefix}popup`);
+        if (!popup.checkVisibility()) return 'gone';
+        const rows = [...popup.querySelectorAll<HTMLElement>('[data-slot="trigger-menu-item"], [data-slot="trigger-menu-group-label"]')].filter((row) => row.checkVisibility());
+        const fill = document.getElementById(`${prefix}fill`);
+        return JSON.stringify([popup.offsetHeight, fill?.offsetTop, rows.map((row) => row.textContent!.trim())]);
+      },
+      () => page.keyboard.press(key),
+      prefix,
+    );
+    expect(seen.length).toBeGreaterThan(0);
+    expect(new Set(seen.filter((look) => look !== 'gone')).size, seen.join('\n')).toBe(1);
+    expect(seen.at(-1)).toBe('gone');
+    // The next list starts with every row again.
+    await page.fill(`#${prefix}field`, '');
+    await openList(page, prefix);
+    expect(await page.evaluate((prefix) => [...probe.at(`${prefix}popup`).querySelectorAll('[role="option"]')].filter((row) => row.checkVisibility()).length, prefix)).toBeGreaterThan(4);
+  });
+
+  describe.each(['textarea', 'input'])('a hint late on the line of a %s', (kind) => {
+    /** The places of the hint, the caret's side of the field and the text in it, in pixels. */
+    const places = (page: Page) =>
+      page.evaluate((kind) => {
+        const [hint, field] = [probe.at(`${kind}-hint`), probe.at(`${kind}-hinted`)];
+        const [a, b] = [hint.getBoundingClientRect(), field.getBoundingClientRect()];
+        const { visibility, direction } = getComputedStyle(hint);
+        const before = direction === 'rtl' ? b.right - a.right : a.left - b.left;
+        const after = direction === 'rtl' ? a.left - b.left : b.right - a.right;
+        return { before, after, width: a.width, full: hint.scrollWidth, drawn: hint.checkVisibility() && visibility === 'visible' };
+      }, kind);
+    const write = async (page: Page, text: string) => {
+      await page.focus(`#${kind}-hinted`);
+      await page.keyboard.type(`${text}/rem`);
+      await page.waitForFunction(() => [...document.querySelectorAll('[role="option"][data-highlighted]')].some((row) => row.checkVisibility()));
+      await page.keyboard.press('Enter');
+      await page.waitForFunction((kind) => probe.at(`${kind}-hint`).textContent!.includes('person'), kind);
+      return page.evaluate((id) => probe.rest(() => Object.values(probe.box(id))), `${kind}-hint`);
+    };
+
+    it.each(['ltr', 'rtl'] as const)('ends at the edge of the field, after the text: %s', async (dir) => {
+      const page = await open({ dir });
+      await write(page, 'ok so ');
+      const { before, after, width, full, drawn } = await places(page);
+      expect(drawn).toBe(true);
+      // After the text, and cut inside the field.
+      expect(before).toBeGreaterThan(60);
+      expect(after).toBeGreaterThanOrEqual(8);
+      expect(width).toBeLessThan(full);
+    });
+
+    it('is not drawn over the text when there is no room', async () => {
+      const page = await open();
+      await write(page, 'well then, yes ');
+      expect((await places(page)).drawn).toBe(false);
+    });
+  });
+
+  it('marks and writes no row while the rows of the next text load', async () => {
+    const page = await open();
+    const row = () => [...document.querySelectorAll<HTMLElement>('#loading [role="option"], [role="option"]')].filter((row) => row.checkVisibility() && row.hasAttribute('data-highlighted')).map((row) => row.textContent!.trim()).join();
+    await page.focus('#loading textarea');
+    await page.keyboard.type('#');
+    await page.waitForFunction(() => [...document.querySelectorAll('[role="option"][data-highlighted]')].some((row) => row.textContent?.includes('announcements') && row.checkVisibility()));
+    await page.keyboard.type('sup');
+    await page.keyboard.press('Enter');
+    expect(await page.inputValue('#loading textarea')).toBe('#sup');
+    expect(await page.evaluate(row)).toBe('');
+    await page.waitForFunction(() => [...document.querySelectorAll('[role="option"][data-highlighted]')].some((row) => row.textContent?.includes('support') && row.checkVisibility()));
+    await page.keyboard.press('Enter');
+    expect(await page.inputValue('#loading textarea')).toBe('#support ');
+  });
+
   it('shows a text while the first items load, and then the rows', async () => {
     const page = await open();
     await page.focus('#loading textarea');

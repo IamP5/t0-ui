@@ -46,11 +46,11 @@ const searchChannels: TriggerItemsLoader = (query, { signal }) =>
         <label t0FieldLabel>Message</label>
         <textarea t0Textarea t0TriggerMenuInput placeholder="Type # for a channel, @ for a person"></textarea>
       </div>
-      <div t0TriggerMenuStatus></div>
+      <div t0TriggerMenuStatus #menu="t0TriggerMenuStatus"></div>
       <div t0TriggerMenuContent>
         <span t0TriggerMenuHighlight></span>
         <div t0TriggerMenuLoading>Loading channels</div>
-        <div t0TriggerMenuEmpty>Nothing found</div>
+        <div t0TriggerMenuEmpty>{{ menu.state().status === 'error' ? 'Channels did not load' : 'Nothing found' }}</div>
         <div t0TriggerMenuList></div>
       </div>
     </ng-container>

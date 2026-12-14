@@ -140,9 +140,13 @@ Rows you write are on the page from the start. For a long list, write `*t0PopupL
 
 ## Loading
 
-`items` can be a function that gets the typed text and returns a promise. `t0TriggerMenuLoading` is the text while there are no rows yet. After that, the last results stay, at half strength, while the next ones load. A field can have more than one trigger.
+`items` can be a function that gets the typed text and returns a promise. `t0TriggerMenuLoading` is the text while there are no rows yet. After that, the last results stay, at half strength, while the next ones load. No row is highlighted until those are there, so Enter never writes a row of the text before. A field can have more than one trigger.
+
+Your function finds the rows itself. `filter` and `keywords` do not apply to what it returns.
 
 ::preview name="mention-input-loading"
+
+When the promise rejects, `state().status` of `t0TriggerMenuStatus` is `'error'`. Read it to say so in the `t0TriggerMenuEmpty`, as this demo does. Otherwise a failed request reads as "Nothing found".
 
 ## Mentions as tokens
 
@@ -152,21 +156,22 @@ In a textarea a mention is text, and someone can change half of it. Use a [Tag I
 
 ## Open from a button
 
-Create a controller with `createTriggerMenuController()` and pass it as `controller`. `open({ trigger: '@' })` types the trigger at the caret and opens the list. Prevent the default of `mousedown` on the button, so the field keeps the focus.
+Create a controller with `createTriggerMenuController()` and pass it as `controller`. `open({ trigger: '@' })` types the trigger at the caret and opens the list. A trigger counts only after a space, or where its `boundary` says. After a word, write the space first with `insert(' ')`. Prevent the default of `mousedown` on the button, so the field keeps the focus.
 
 ::preview name="mention-input-composer"
 
-For a field that sends on Enter, give `t0Textarea` the `submitShortcut` only while the list is closed. With it on all the time, the textarea takes Enter before the list does, and sends in place of writing the suggestion.
+For a field that sends on Enter, give `t0Textarea` the `submitShortcut` only while the menu does not need the key. With it on all the time, the textarea takes Enter before the menu does, and sends in place of writing the suggestion. The menu needs Enter while the list is open, and while someone types an argument of a command that has no list.
 
 ```angular-html
 <ng-container t0TriggerMenu [triggers]="triggers" [(open)]="suggesting">
   <textarea
     t0Textarea
     t0TriggerMenuInput
-    [submitShortcut]="suggesting() ? undefined : 'enter'"
+    [submitShortcut]="suggesting() || status.state().argument ? undefined : 'enter'"
     (submit)="send($event.value)"
     aria-label="Message"
   ></textarea>
+  <div t0TriggerMenuStatus #status="t0TriggerMenuStatus"></div>
   <div t0TriggerMenuContent><div t0TriggerMenuList></div></div>
 </ng-container>
 ```
@@ -182,6 +187,8 @@ The highlighted row takes the accent color. Set another one for a single list wi
 ## RTL
 
 The list opens from the other side of the caret, and the rows follow the direction of the page.
+
+An empty `t0TriggerMenuStatus` speaks English. Write your own text in it for another language, as this demo does with `state().count`.
 
 ::preview name="mention-input-rtl"
 
@@ -224,11 +231,11 @@ The fields of a trigger:
 | `char`       | `string`                                      | Required                    |
 | `items`      | A list of items, or a function that loads one | -                           |
 | `boundary`   | `"start" \| "line" \| "word" \| "anywhere"`   | `"word"`                    |
-| `filter`     | `"contains" \| "startsWith" \| false`, or a function | `"contains"`         |
+| `filter`     | `"contains" \| "startsWith" \| false`, or a function. Not for a function in `items` | `"contains"` |
 | `maxVisible` | `number`                                      | -                           |
 | `spaces`     | `boolean \| number`                           | `false`                     |
 | `pattern`    | `RegExp`                                      | Letters, digits, `_ - .`    |
-| `maxLength`  | `number`                                      | -                           |
+| `maxLength`  | `number`                                      | `50`                        |
 | `insert`     | `(item, details) => string`                   | The trigger, the label and a space |
 
 An item is a string, or `{ value, label, keywords, disabled, arguments, after }`. `{ type: 'group', label, items }` is a group and `{ type: 'separator' }` a line.
@@ -299,7 +306,7 @@ The `t0TriggerMenuHighlight` directive goes on an empty element, as the first ch
 | `t0TriggerMenuItemIcon`     | An icon or an avatar. `mirror` flips an arrow in right to left         |
 | `t0TriggerMenuEmpty`        | The text when nothing matches. `state()` has `empty` and `query`       |
 | `t0TriggerMenuLoading`      | The text while the first items of a trigger load                       |
-| `t0TriggerMenuStatus`       | What a screen reader hears. `state()` has `open`, `loading` and `count` |
-| `t0TriggerMenuHint`         | The missing arguments of a command, at the caret                       |
+| `t0TriggerMenuStatus`       | What a screen reader hears. `state()` has `open`, `status`, `count` and `argument` |
+| `t0TriggerMenuHint`         | The missing arguments of a command, at the caret. It ends at the edge of the field |
 
 Each takes a `class`, except the group.

@@ -80,6 +80,28 @@ describe('mention input demos', () => {
     expect(document.activeElement).toBe(field('Chat message'));
   });
 
+  it.each([
+    ['Thanks', 'Mention a person', 'Thanks @'],
+    ['Thanks ', 'Mention a person', 'Thanks @'],
+    ['Thanks @ho', 'Mention a person', 'Thanks @ho'],
+    ['Thanks @ho', 'Link a channel', 'Thanks @ho #'],
+  ])('opens the list from a button after "%s": %s', async (text, button, value) => {
+    const user = userEvent.setup();
+    await render(MentionInputComposerDemo);
+    await user.click(field('Chat message'));
+    await user.keyboard(text);
+    await user.click(screen.getByRole('button', { name: button }));
+    await settle();
+    expect(field('Chat message').value).toBe(value);
+    expect(names().length).toBeGreaterThan(0);
+  });
+
+  it('says the number of suggestions in the language of the page', async () => {
+    await render(MentionInputRtlDemo);
+    await type('تعليق', '@');
+    expect(document.querySelector('[data-slot="trigger-menu-status"]')!.textContent!.trim()).toBe('عدد الاقتراحات: 3');
+  });
+
   it('shows the channels once they are there, and a text until then', async () => {
     await render(MentionInputLoadingDemo);
     await type('Message', '#');

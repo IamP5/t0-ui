@@ -132,6 +132,42 @@ describe('TokenInput', () => {
     expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
   });
 
+  // A tag that wraps to a new line would move the button from under the pointer before its click.
+  it('waits for the end of a press that takes the focus, and has the tag by the click', async () => {
+    const { user, value, fixture } = await open('[createToken]="tag" (touch)="touched.push(1)"', { touched: [] });
+    const touched = (fixture.componentInstance as unknown as { touched: number[] }).touched;
+    const after = screen.getByRole('button', { name: 'After' });
+    const seen: string[][] = [];
+    after.addEventListener('click', () => seen.push(value()));
+    await user.keyboard('late');
+    await user.pointer({ keys: '[MouseLeft>]', target: after });
+    expect(after).toHaveFocus();
+    expect([value(), touched.length]).toEqual([['"late"'], 0]);
+    await user.pointer({ keys: '[/MouseLeft]', target: after });
+    expect(seen).toEqual([['late']]);
+    expect([value(), touched.length]).toEqual([['late'], 1]);
+  });
+
+  it('makes the tag after a press that ends elsewhere, with no click', async () => {
+    const { user, value } = await open();
+    await user.keyboard('late');
+    await user.pointer({ keys: '[MouseLeft>]', target: screen.getByRole('button', { name: 'After' }) });
+    document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    expect(value()).toEqual(['"late"']);
+    await vi.waitFor(() => expect(value()).toEqual(['late']));
+  });
+
+  it('leaves the text alone after a press that did not take the focus', async () => {
+    const { user, value } = await open();
+    await user.keyboard('late');
+    const after = screen.getByRole('button', { name: 'After' });
+    after.addEventListener('mousedown', (event) => event.preventDefault());
+    await user.click(after);
+    await new Promise((done) => setTimeout(done));
+    expect(editor()).toHaveFocus();
+    expect(value()).toEqual(['"late"']);
+  });
+
   it('keeps text as text without createToken', async () => {
     const { user, value } = await open('[separator]="separator"', { separator: ',' });
     await user.keyboard('a,b');

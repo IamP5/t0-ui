@@ -166,18 +166,24 @@ describe('TriggerMenu', () => {
     expect(chosen.map(({ value, trigger }) => [value, trigger])).toEqual([['hollis', '@']]);
   });
 
-  // The docs page says so of a field that sends on Enter.
-  it('keeps Enter for the list while it is open, in a field that sends on Enter', async () => {
+  // The docs page says so of a field that sends on Enter. An argument without items has no list.
+  it('keeps Enter for the list and for an argument, in a field that sends on Enter', async () => {
     const send = vi.fn();
+    const chosen: TriggerMenuSelect<string>[] = [];
     const { type, text } = await open(LIST, {
-      root: '[(open)]="suggesting"',
-      field: `<textarea t0Textarea t0TriggerMenuInput [submitShortcut]="suggesting() ? undefined : 'enter'" (submit)="send()" aria-label="Comment"></textarea>`,
+      triggers: [...people, { char: '/', items: [{ value: 'remind', label: 'remind', arguments: [{ name: 'text', hint: '<what>', required: true }] }] }],
+      root: '[(open)]="suggesting" (itemSelect)="chosen.push($event)"',
+      field: `<textarea t0Textarea t0TriggerMenuInput [submitShortcut]="suggesting() || status.state().argument ? undefined : 'enter'" (submit)="send()" aria-label="Comment"></textarea>
+        <div t0TriggerMenuStatus #status="t0TriggerMenuStatus"></div>`,
       suggesting: signal(false),
+      chosen,
       send,
     });
     await type('@', 'kof', '{Enter}');
     expect(text.value).toBe('@Kofi Mensah ');
+    await type('/', '{Enter}', 'call Wren', '{Enter}');
     expect(send).not.toHaveBeenCalled();
+    expect(chosen.at(-1)).toMatchObject({ value: 'remind', arguments: { text: 'call Wren' } });
     await type('{Enter}');
     expect(send).toHaveBeenCalledOnce();
   });
@@ -223,6 +229,29 @@ describe('TriggerMenuList', () => {
     await type('sup');
     expect(options()).toEqual(['support']);
     expect(document.querySelector('[data-slot="trigger-menu-separator"]')).toBeNull();
+  });
+
+  it('takes numbers as values, beside groups and lines', async () => {
+    const error = vi.spyOn(console, 'error');
+    const warn = vi.spyOn(console, 'warn');
+    const triggers: TriggerDefinition[] = [
+      {
+        char: '#',
+        items: [
+          { type: 'group', label: 'Open', items: [{ value: 7, label: 'first' }] },
+          { type: 'separator' },
+          { value: 0, label: 'zero' },
+          { value: 1, label: 'one' },
+        ],
+      },
+    ] as TriggerDefinition[];
+    const chosen: TriggerMenuSelect<unknown>[] = [];
+    const { type } = await open(LIST, { triggers, root: '(itemSelect)="chosen.push($event)"', chosen });
+    await type('#');
+    expect(options()).toEqual(['first', 'zero', 'one']);
+    await type('one', '{Enter}');
+    expect(chosen[0]!.value).toBe(1);
+    expect([...error.mock.calls, ...warn.mock.calls].flat().join()).not.toContain('NG0955');
   });
 
   it('draws the rows written in it in place of the data', async () => {
@@ -278,6 +307,17 @@ describe('TriggerMenuEmpty', () => {
     expect(screen.queryByText('No one found')).toBeNull();
   });
 
+  // The demo of the docs page changes its text by this state.
+  it('can say that the items did not load', async () => {
+    const triggers = [{ char: '#', items: () => Promise.reject(new Error('offline')) }];
+    const { type } = await open(
+      `<div t0TriggerMenuStatus #menu="t0TriggerMenuStatus"></div>
+      <div t0TriggerMenuEmpty>{{ menu.state().status === 'error' ? 'Channels did not load' : 'Nothing found' }}</div>${LIST}`,
+      { triggers },
+    );
+    await type('#');
+    await vi.waitFor(() => expect(screen.getByText('Channels did not load')).toHaveAttribute('data-empty'));
+  });
 });
 
 describe('TriggerMenuLoading', () => {

@@ -7,6 +7,7 @@ import {
   TriggerMenuHighlight,
   TriggerMenuInput,
   TriggerMenuList,
+  TriggerMenuStatus,
 } from '@/components/ui/mention-input/mention-input';
 import { Textarea } from '@/components/ui/textarea/textarea';
 
@@ -22,6 +23,7 @@ import { Textarea } from '@/components/ui/textarea/textarea';
     TriggerMenuHighlight,
     TriggerMenuInput,
     TriggerMenuList,
+    TriggerMenuStatus,
   ],
   template: `
     <div class="w-full max-w-sm" dir="rtl">
@@ -29,6 +31,11 @@ import { Textarea } from '@/components/ui/textarea/textarea';
         <div t0Field>
           <label t0FieldLabel>تعليق</label>
           <textarea t0Textarea t0TriggerMenuInput placeholder="اكتب @ للإشارة إلى شخص"></textarea>
+        </div>
+        <div t0TriggerMenuStatus #status="t0TriggerMenuStatus">
+          @if (status.state().open) {
+            عدد الاقتراحات: {{ status.state().count }}
+          }
         </div>
         <div t0TriggerMenuContent>
           <span t0TriggerMenuHighlight></span>

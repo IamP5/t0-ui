@@ -17,7 +17,7 @@ import { SignaturePad, SignaturePadCanvas, SignaturePadClear } from '@/component
         </div>
       </div>
       @if (image()) {
-        <img [src]="image()" alt="The signature as an image" class="max-h-24 self-start rounded-md border" />
+        <img [src]="image()" alt="The signature as an image" class="max-h-24 self-start border bg-white p-2" />
       }
     </div>
   `,
