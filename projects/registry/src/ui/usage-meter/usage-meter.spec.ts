@@ -17,6 +17,7 @@ describe('meterLevel', () => {
     ['more is better', { low: 10, high: 30, optimum: 100 }, { 0: 'critical', 9: 'critical', 10: 'warning', 29: 'warning', 30: 'good', 100: 'good' }],
     ['the middle is best', { low: 20, high: 80, optimum: 50 }, { 19: 'warning', 20: 'good', 80: 'good', 81: 'warning' }],
     ['no optimum', { low: 20, high: 80 }, { 19: 'warning', 50: 'good', 81: 'warning' }],
+    ['no optimum, and halfway is in the lowest part', { low: 75, high: 90 }, { 50: 'good', 75: 'good', 82: 'warning', 95: 'critical' }],
     ['no low and no high', {}, { 0: 'good', 50: 'good', 100: 'good' }],
     ['only high, and less is better', { high: 90, optimum: 0 }, { 0: 'good', 90: 'good', 91: 'warning' }],
   ] as const)('%s', (_name, range, levels) => {

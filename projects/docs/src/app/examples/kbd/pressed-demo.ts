@@ -5,8 +5,8 @@ import { Kbd, KbdGroup } from '@/components/ui/kbd/kbd';
   selector: 'docs-kbd-pressed-demo',
   imports: [Kbd, KbdGroup],
   host: {
-    '(document:keydown)': 'hold($event.key, true)',
-    '(document:keyup)': 'hold($event.key, false)',
+    '(document:keydown)': 'hold($event, true)',
+    '(document:keyup)': 'hold($event, false)',
     '(window:blur)': 'held.set([])',
   },
   template: `
@@ -23,7 +23,11 @@ import { Kbd, KbdGroup } from '@/components/ui/kbd/kbd';
 export class KbdPressedDemo {
   protected readonly held = signal<readonly string[]>([]);
 
-  protected hold(key: string, down: boolean): void {
+  protected hold({ key }: KeyboardEvent, down: boolean): void {
+    // A browser that fills in a form sends an event with no key.
+    if (!key) return;
+    // macOS sends no keyup for a key that goes up while Command is down.
+    if (key === 'Meta' && !down) return this.held.set([]);
     const name = key.toLowerCase();
     this.held.update((held) => [...held.filter((other) => other !== name), ...(down ? [name] : [])]);
   }

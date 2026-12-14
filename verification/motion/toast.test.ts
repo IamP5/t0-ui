@@ -57,6 +57,20 @@ describeMotion('toast', source, ({ open }) => {
     expect(Math.max(...shown(seen).map((look) => look.y))).toBeGreaterThan(y + 20);
   });
 
+  it('stays above the toast that takes its place while it leaves', async () => {
+    const page = await open({ speed: 6 });
+    await enter(page, 'One');
+    await enter(page, 'Two');
+    const order = await page.evaluate(async () => {
+      const depth = (title: string) => Number(getComputedStyle(app.find(title)!).zIndex);
+      const before = depth('Two') - depth('One');
+      app.queue.dismiss('Two');
+      const seen = await probe.record(() => (app.find('Two') ? depth('Two') - depth('One') : 1), 600);
+      return [before, Math.min(...seen)];
+    });
+    expect(Math.min(...order)).toBeGreaterThan(0);
+  });
+
   it.each(STILL)('fades in and out in its place under reduced motion: %s', async (_name, options) => {
     const page = await open({ ...options, speed: 6 });
     const into = await enter(page, 'One');

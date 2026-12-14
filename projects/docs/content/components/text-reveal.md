@@ -79,7 +79,7 @@ Use the `by` input to choose what enters as one: a word, a character, or a line.
 
 ::preview name="text-reveal-parts"
 
-The parts start 30 ms after one another, and the last one starts after 300 ms at most. Change both on the headline:
+The parts start 30 ms after one another. When there are more than eleven, the steps get shorter, so that the last part starts after 300 ms. Change both on the headline:
 
 ```angular-html
 <h2 t0TextReveal text="Slow and steady" class="[--motion-stagger:60ms] [--motion-stagger-max:600ms]"></h2>

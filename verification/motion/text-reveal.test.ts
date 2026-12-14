@@ -55,6 +55,22 @@ describeMotion('text-reveal', source, ({ open }) => {
     expect(reveal).toBe('shown');
   });
 
+  it.each([
+    ['long', 0.3],
+    ['slow', 0.6],
+  ] as const)('gives each letter of a long headline a turn of its own, within the maximum: %s', async (id, last) => {
+    const page = await open();
+    const delays = await page.evaluate(
+      (id) => [...probe.at(id).querySelectorAll('[aria-hidden] [style]')].map((piece) => parseFloat(getComputedStyle(piece).animationDelay)),
+      id,
+    );
+    expect(delays.length).toBeGreaterThan(20);
+    expect(new Set(delays).size).toBe(delays.length);
+    expect(delays).toEqual([...delays].sort((a, b) => a - b));
+    expect(delays[0]).toBe(0);
+    expect(delays.at(-1)).toBeCloseTo(last, 3);
+  });
+
   it('takes the same room before, during and after', async () => {
     const page = await open({ speed: 2 });
     const { before, boxes } = await page.evaluate(async () => {

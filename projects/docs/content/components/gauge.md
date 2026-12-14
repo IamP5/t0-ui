@@ -6,7 +6,7 @@ links:
   api: https://ui-sdk.dev/docs/components/meter#api-reference
 ---
 
-::preview name="gauge"
+::preview name="gauge" previewClass="h-auto sm:h-72"
 
 ## Installation
 
@@ -83,25 +83,27 @@ t0Gauge
 
 `shape` is three quarters of a circle, half of one, or a whole one. The line runs clockwise in every shape, also in right to left.
 
-::preview name="gauge-shapes"
+::preview name="gauge-shapes" previewClass="h-auto sm:h-72"
 
 ## Sizes
 
 Use the `size` input to change the width of the gauge and the text of `t0GaugeValue`. Another width, such as `class="w-72"`, scales the dial and leaves the text as it is.
 
-::preview name="gauge-sizes"
+The text in the middle wraps inside the dial. A label of about 18 characters stays on one line in the default size, and one of about 25 in `lg`. Keep the value to 4 characters in `sm`, 7 in the default size and 8 in `lg`.
+
+::preview name="gauge-sizes" previewClass="h-auto sm:h-96"
 
 ## Levels
 
 `low`, `high` and `optimum` set when the line changes color, by the same rules as in [Usage Meter](/docs/components/usage-meter#levels).
 
-::preview name="gauge-levels"
+::preview name="gauge-levels" previewClass="h-auto sm:h-72"
 
 Say the level in words too, since some people do not see the color. `#gauge="t0Gauge"` gives `gauge.level()`, which is `good`, `warning` or `critical`.
 
 ## Counting
 
-Put a `t0CountUp` of `@/lib/text` in the value to count with the line. Bind its `start` to `gauge.entered()`, so that it counts from zero when the line sweeps from zero.
+Put a `t0CountUp` of `@/lib/text` in the value to count with the line. Bind its `start` to `!gauge.pending()`. It then counts from zero when the line sweeps from zero, and from the old value when `value` changes.
 
 ::preview name="gauge-count"
 
@@ -131,7 +133,7 @@ The `t0Gauge` component goes on the element that holds the gauge. It has the `me
 
 `low`, `high` and `optimum` are in the unit of `value`. `getValueLabel` sets only what screen readers hear.
 
-`#gauge="t0Gauge"` gives `gauge.level()`, `gauge.state()`, which holds the value and its percentage, and `gauge.entered()`, which turns true when the gauge scrolls into view.
+`#gauge="t0Gauge"` gives `gauge.level()`, `gauge.state()`, which holds the value and its percentage, and `gauge.pending()`, which is true while the line is empty because the gauge is still below the screen.
 
 ### GaugeValue
 

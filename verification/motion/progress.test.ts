@@ -53,13 +53,26 @@ describeMotion('progress', () => buildPage('progress', ['projects/registry/style
     const tracks = async (page: Page) =>
       page.evaluate(() => {
         const track = probe.at('bar').querySelector('[data-slot="progress-track"]')!;
-        const seen = probe.rest(() => Math.round(track.getBoundingClientRect().width));
+        const seen = probe.record(() => Math.round(track.getBoundingClientRect().width), 2500);
         app.value.set(100);
         return seen;
       });
     const seen = await tracks(await open({ speed: 3 }));
     expect(Math.min(...seen)).toBeLessThan(395);
     expect(seen.at(-1)).toBe(400);
-    expect(await tracks(await open({ motion: 'reduced' }))).toEqual([400]);
+    expect(new Set(await tracks(await open({ motion: 'reduced' })))).toEqual(new Set([400]));
+  });
+
+  it('pops only once the bar has reached the end', async () => {
+    const page = await open({ speed: 3 });
+    const seen = await page.evaluate(() => {
+      const [track, indicator] = ['track', 'indicator'].map((part) => probe.at('bar').querySelector(`[data-slot="progress-${part}"]`)!);
+      const seen = probe.record(() => [track!, indicator!].map((part) => part.getBoundingClientRect().width), 2500);
+      app.value.set(100);
+      return seen;
+    });
+    const popped = seen.findIndex(([track]) => track! < 399);
+    expect(popped).toBeGreaterThan(3);
+    for (const [track, indicator] of seen.slice(popped)) expect(indicator! / track!).toBeGreaterThan(0.98);
   });
 });

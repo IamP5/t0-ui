@@ -30,6 +30,15 @@ const PARTS = [InView, Timeline, TimelineConnector, TimelineDescription, Timelin
         }
       </div>
     }
+    <div t0Timeline id="narrow" orientation="horizontal" aria-label="narrow" class="w-64">
+      @for (title of ['Internationalization', 'Kickoff', 'Documentation', 'Launch']; track title) {
+        <div t0TimelineItem>
+          <div t0TimelineMarker></div>
+          <div t0TimelineConnector></div>
+          <div t0TimelineTitle>{{ title }}</div>
+        </div>
+      }
+    </div>
     <div style="height: 900px"></div>
     <div t0Timeline id="below" aria-label="below">
       @for (title of titles; track title; let i = $index) {
@@ -40,11 +49,20 @@ const PARTS = [InView, Timeline, TimelineConnector, TimelineDescription, Timelin
         </div>
       }
     </div>
+    <div t0Timeline id="many" aria-label="many">
+      @for (place of places; track place) {
+        <div t0TimelineItem t0InView class="motion-reveal [--motion-index:mod(var(--timeline-index),5)]">
+          <div t0TimelineMarker></div>
+          <div t0TimelineTitle>{{ place }}</div>
+        </div>
+      }
+    </div>
     <div style="height: 900px"></div>
   `,
 })
 export class App {
   readonly at = signal(0);
+  readonly places = Array.from({ length: 12 }, (_, at) => `Event ${at + 1}`);
   readonly titles = ['Placed', 'Packed at the warehouse in Lisbon', 'Shipped'];
   readonly lists = [
     { id: 'column', variant: 'default', orientation: 'vertical', class: 'w-40', space: 0 },

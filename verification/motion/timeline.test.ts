@@ -113,4 +113,28 @@ describeMotion('timeline', source, ({ open }) => {
     );
     expect(delays).toEqual(['0s', '0.03s', '0.06s']);
   });
+
+  it('counts the delay again after every five events, as the docs page says for a long list', async () => {
+    const page = await open();
+    const delays = await page.evaluate(() =>
+      [...probe.at('many').querySelectorAll('[data-slot="timeline-item"]')].map((item) => {
+        item.removeAttribute('data-reveal');
+        return parseFloat(getComputedStyle(item).transitionDelay);
+      }),
+    );
+    expect(delays).toEqual([0, 0.03, 0.06, 0.09, 0.12, 0, 0.03, 0.06, 0.09, 0.12, 0, 0.03]);
+  });
+
+  it('breaks a long word of a narrow row before it reaches the next event', async () => {
+    const page = await open();
+    const spaces = await page.evaluate(() => {
+      const boxes = [...probe.at('narrow').querySelectorAll('[data-slot="timeline-title"]')].map((title) => {
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        return range.getBoundingClientRect();
+      });
+      return boxes.slice(1).map((box, at) => box.left - boxes[at]!.right);
+    });
+    expect(Math.min(...spaces)).toBeGreaterThan(4);
+  });
 });

@@ -1,4 +1,4 @@
-Write each message as a `t0AnnouncementBarItem` in one `t0AnnouncementBarContent`, also when there is only one. Put `<button t0AnnouncementBarClose></button>` after the content, empty, because it draws its own icon.
+Write each message as a `t0AnnouncementBarItem` in one `t0AnnouncementBarContent`, also when there is only one. Put each message straight inside `t0AnnouncementBarContent`, in the template that holds the bar. For a message in a component of yours, put the directive on the element of that component: `<my-message t0AnnouncementBarItem></my-message>`. An item anywhere else throws an error. Put `<button t0AnnouncementBarClose></button>` after the content, empty, because it draws its own icon.
 
 With two or more messages the bar shows them in turn, and draws its own pause button, named "Pause announcements". Do not write one. Write `<button t0AnnouncementBarPause aria-label="..."></button>` only to change its name or its look. It takes the place of the built-in one.
 

@@ -19,5 +19,5 @@ import { Meter, MeterLabel, MeterValue } from '@/components/ui/usage-meter/usage
 })
 export class UsageMeterFormatDemo {
   protected readonly gigabytes = { style: 'unit', unit: 'gigabyte' } as const;
-  protected readonly seats = (value: number) => `${value} of 25`;
+  protected readonly seats = (value: number) => value + ' of 25';
 }

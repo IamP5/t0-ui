@@ -45,6 +45,29 @@ describeMotion('announcement bar', source, ({ engine, open }) => {
     expect(seen.opened.at(-1)).toBe(seen.folded[0]);
   });
 
+  it('slides up behind its upper edge as it closes, with its lower edge in view to the end', async () => {
+    const page = await open({ speed: 3 });
+    await hold(page);
+    const seen = await page.evaluate(async () => {
+      await probe.wait(100);
+      const [fold, panel] = ['fold', 'panel'].map((part) => probe.at('bar').querySelector(`[data-slot="announcement-bar-${part}"]`)!);
+      const edges = probe.rest(() => [fold!.getBoundingClientRect().height, panel!.getBoundingClientRect().bottom - fold!.getBoundingClientRect().bottom]);
+      app.open.set(false);
+      return edges;
+    });
+    const open_ = seen.filter(([height]) => height! > 1);
+    expect(open_.length).toBeGreaterThan(4);
+    expect(Math.max(...open_.map(([, below]) => Math.abs(below!)))).toBeLessThan(1);
+  });
+
+  it('goes on when the message that has focus is taken away', async () => {
+    const page = await open();
+    await page.focus('#link-a');
+    expect(await turns(page)).toBe(0);
+    await page.evaluate(() => app.gone.set(true));
+    expect(await turns(page)).toBeGreaterThan(1);
+  });
+
   it.each(['none', 'reduced'] as const)('closes at once and is gone: %s', async (motion) => {
     const page = await open({ motion });
     await page.locator('#close').click();
@@ -124,6 +147,25 @@ describeMotion('announcement bar', source, ({ engine, open }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1300);
     await page.evaluate(() => app.align.set('start'));
     expect((await read())[1]).toBeLessThan(40);
+  });
+
+  it.each(['ltr', 'rtl'] as const)('keeps every line of a message at the start beside its icon: %s', async (dir) => {
+    const page = await open({ dir, viewport: { width: 420, height: 700 } });
+    await hold(page);
+    const { lines, gaps } = await page.evaluate(async () => {
+      app.align.set('start');
+      app.item.set('b');
+      await probe.drawn();
+      const icon = probe.at('icon-b').getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents([...probe.at('b').childNodes].find((node) => node.nodeType === 3 && node.textContent!.trim())!);
+      const rects = [...range.getClientRects()];
+      return { lines: rects.length, gaps: rects.map((line) => Math.round(document.dir === 'rtl' ? icon.left - line.right : line.left - icon.right)) };
+    });
+    expect(lines).toBeGreaterThan(1);
+    // A line of a right to left page may end in a space, which hangs past the text.
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(4);
+    if (dir === 'ltr') expect(new Set(gaps)).toEqual(new Set([6]));
   });
 
   it('takes turns, and waits for its button, a pointer and focus', async () => {

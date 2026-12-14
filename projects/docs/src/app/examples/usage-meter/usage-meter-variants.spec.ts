@@ -13,7 +13,7 @@ import { UsageMeterLevelsDemo } from './levels-demo';
 import { UsageMeterStatusDemo } from './status-demo';
 
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, meters: readonly string[]])[] = [
-  ['usage-meter', UsageMeterDemo, ['Workspace storage 62% good']],
+  ['usage-meter', UsageMeterDemo, ['Workspace storage 62% good', 'Build minutes 84% warning', 'Team seats 96% critical']],
   ['usage-meter-levels', UsageMeterLevelsDemo, ['Website 48% good', 'Mobile app 82% warning', 'Video archive 96% critical']],
   ['usage-meter-battery', UsageMeterBatteryDemo, ['Headphones 74% good', 'Keyboard 22% warning', 'Mouse 6% critical']],
   ['usage-meter-format', UsageMeterFormatDemo, ['Storage 120 GB good', 'Team seats 18 of 25 good']],

@@ -133,6 +133,21 @@ describe('kbd variant demos', () => {
     expect(await held()).toEqual([]);
   });
 
+  it('lets go of every key with Command, and takes an event with no key', async () => {
+    const { container, fixture } = await render(KbdPressedDemo);
+    const after = async (type: string, key: string | undefined) => {
+      const event = new Event(type, { bubbles: true });
+      Object.assign(event, { key });
+      document.dispatchEvent(event);
+      await fixture.whenStable();
+      return container.querySelectorAll('kbd[data-pressed]').length;
+    };
+    expect(await after('keydown', 'Meta')).toBe(0);
+    expect(await after('keydown', 'k')).toBe(1);
+    expect(await after('keydown', undefined)).toBe(1);
+    expect(await after('keyup', 'Meta')).toBe(0);
+  });
+
   it('draws the RTL demo right to left by default, and follows the language of the frame', async () => {
     const preview = new PreviewLanguage();
     const { container, fixture } = await render(KbdRtlDemo, { providers: [{ provide: PreviewLanguage, useValue: preview }] });

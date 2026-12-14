@@ -20,7 +20,7 @@ export const headingAnchor = (href: string, html: string) =>
  * inside bound HTML, so the tag is written out, and html.spec.ts fails when it and the part differ.
  */
 export const KBD_OPEN =
-  '<kbd data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 [&amp;_svg:not([class*=\'size-\'])]:size-3">';
+  '<kbd data-slot="kbd" class="pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none motion-effects data-pressed:translate-y-[calc(1px*var(--motion-movement))] data-pressed:inset-ring in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 [&amp;_svg:not([class*=\'size-\'])]:size-3">';
 
 export interface ProseImage {
   readonly src: string;

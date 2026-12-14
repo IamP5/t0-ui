@@ -3,7 +3,7 @@ title: Timeline
 description: Dated events in order, such as an activity feed, a changelog or the progress of an order.
 ---
 
-::preview name="timeline"
+::preview name="timeline" previewClass="h-auto"
 
 ## Installation
 
@@ -90,7 +90,7 @@ Write a connector in every event. The last one hides its own. Anything else you 
 
 Give each event a `status` to show how far a process is. The line of a complete event draws in the primary color when the status changes. `variant="icon"` makes the markers large enough for an icon or a number.
 
-::preview name="timeline-status"
+::preview name="timeline-status" previewClass="h-auto"
 
 The marker shows the status to the eye alone. Say it in the title or the description too. The event with the status `current` is also where Tab enters the list.
 
@@ -100,7 +100,7 @@ Set `orientation="horizontal"` for a row. The events share the width, and the le
 
 ::preview name="timeline-horizontal"
 
-On a narrow screen, use the vertical timeline or fewer events.
+A title wraps in its share of the width, and a long word breaks. On a narrow screen, use the vertical timeline or fewer events.
 
 ## Details
 
@@ -110,9 +110,9 @@ Put a [Collapsible](/docs/components/collapsible) in an event for details that o
 
 ## Reveal on Scroll
 
-Put `t0InView` and `motion-reveal` on each event. An event that starts below the screen fades in when you scroll to it, and the line of a complete event draws then. `--timeline-index` is the place of the event in the list, so events that come into view together follow one another.
+Put `t0InView` and `motion-reveal` on each event. An event that starts below the screen fades in when you scroll to it, and the line of a complete event draws then. `--timeline-index` is the place of the event in the list, so events that come into view together follow one another. The delay stops growing at `--motion-stagger-max`, so from the eleventh event on they all enter at once. For a longer list, write `[--motion-index:mod(var(--timeline-index),5)]` to count again after every five events, or leave `--motion-index` out so each event enters as you reach it.
 
-::preview name="timeline-reveal"
+::preview name="timeline-reveal" previewClass="h-auto"
 
 Add it with `npx shadcn@4.24.1 add @t0/in-view`. An event that is on the screen when the page loads is never hidden.
 

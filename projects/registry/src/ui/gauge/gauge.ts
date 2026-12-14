@@ -1,4 +1,4 @@
-import { Component, Directive, computed, inject, input } from '@angular/core';
+import { Component, DestroyRef, Directive, ElementRef, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import {
   Meter as MeterPrimitive,
   MeterLabel as MeterLabelPrimitive,
@@ -93,7 +93,7 @@ export class GaugeIndicator {
   protected readonly level = computed(() => this.gauge.level());
   protected readonly classes = computed(() =>
     override(
-      'motion-effects stroke-primary data-[level=critical]:stroke-destructive data-[level=warning]:stroke-[oklch(from_var(--destructive)_calc(l_+_0.1)_calc(c*0.7)_60)]',
+      'motion-effects stroke-primary data-[level=critical]:stroke-destructive data-[level=warning]:stroke-[oklch(from_var(--destructive)_calc(l_+_0.05)_calc(c*0.7)_60)]',
       this.userClass(),
     ),
   );
@@ -123,7 +123,7 @@ export class GaugeLabel {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
   readonly state = inject(MeterLabelPrimitive).state;
 
-  protected readonly classes = computed(() => override('text-xs text-muted-foreground', this.userClass()));
+  protected readonly classes = computed(() => override('text-xs text-balance text-muted-foreground', this.userClass()));
 }
 
 @Component({
@@ -149,7 +149,7 @@ export class GaugeLabel {
       <g t0GaugeIndicator></g>
     </svg>
     <div
-      class="absolute inset-x-0 top-0 flex aspect-square flex-col items-center justify-center gap-1 text-center group-data-[shape=half]/gauge:top-auto group-data-[shape=half]/gauge:bottom-0 group-data-[shape=half]/gauge:aspect-auto"
+      class="absolute inset-x-0 top-0 flex aspect-square flex-col items-center justify-center gap-1 px-[15%] text-center group-data-[shape=half]/gauge:top-auto group-data-[shape=half]/gauge:bottom-0 group-data-[shape=half]/gauge:aspect-auto"
     >
       <ng-content />
     </div>
@@ -181,9 +181,32 @@ export class Gauge {
       optimum: this.optimum(),
     }),
   );
-  /** True once the gauge scrolled into view, which is when its line starts to sweep. False for a gauge on the screen at load. */
-  readonly entered = inject(InView).entered;
+  readonly #inView = inject(InView);
+  readonly #held = signal(false);
+  /**
+   * True while the line is empty because the gauge is below the screen. The line sweeps from zero when
+   * it turns false. A gauge that has nothing to sweep, such as one on the screen at load, is never pending.
+   */
+  readonly pending = computed(() => this.#held() && !this.#inView.entered());
 
   protected readonly box = computed(() => SHAPES[this.shape()].box);
   protected readonly classes = computed(() => override(gaugeVariants({ size: this.size() }), this.userClass()));
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    let observer: IntersectionObserver | undefined;
+    // `t0InView` says with an attribute alone that it holds its host back, and does so in its first
+    // answer. It began to watch before this one, so it has answered when this one does.
+    afterNextRender({
+      read: () => {
+        if (typeof IntersectionObserver === 'undefined') return;
+        observer = new IntersectionObserver(() => {
+          observer!.disconnect();
+          this.#held.set(host.dataset['reveal'] === 'pending');
+        });
+        observer.observe(host);
+      },
+    });
+    inject(DestroyRef).onDestroy(() => observer?.disconnect());
+  }
 }

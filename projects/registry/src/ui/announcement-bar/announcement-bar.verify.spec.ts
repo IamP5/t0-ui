@@ -78,11 +78,12 @@ const contract =
           'data-closed': flag(!open),
           'data-paused': flag(rotates && defaultPaused),
           'data-stacked': flag(stacked),
+          align: null,
         },
         classes: ['motion-fold', 'w-full'],
         absent: ['rounded-none', 'border'],
       },
-      { part: 'AnnouncementBar fold', selector: '[t0AnnouncementBar] > *', slot: 'announcement-bar-fold', attributes: { inert: flag(!open), class: null } },
+      { part: 'AnnouncementBar fold', selector: '[t0AnnouncementBar] > *', slot: 'announcement-bar-fold', attributes: { inert: flag(!open) }, classes: ['[align-content:unsafe_end]'] },
       {
         part: 'AnnouncementBar panel',
         selector: '[data-slot="announcement-bar-panel"]',
@@ -109,7 +110,13 @@ const contract =
           selector: `[t0AnnouncementBarItem][data-value="${at}"]`,
           slot: 'announcement-bar-item',
           attributes: { inert: flag(out), 'aria-hidden': out ? 'true' : null },
-          classes: 'min-w-0 text-balance [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-3 [&>svg]:me-1.5 [&>svg]:inline [&>svg]:align-text-bottom'.split(' '),
+          classes: [
+            ...'min-w-0 text-balance [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-3'.split(' '),
+            ...(align === 'start'
+              ? 'relative has-[>svg:first-child]:ps-5.5 [&>svg]:absolute [&>svg]:start-0 [&>svg]:top-[0.5lh] [&>svg]:-translate-y-1/2'
+              : '[&>svg]:me-1.5 [&>svg]:inline [&>svg]:align-text-bottom'
+            ).split(' '),
+          ],
         };
       }),
       {

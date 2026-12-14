@@ -21,14 +21,14 @@ const LINE = 'stroke-6 [stroke-linecap:round]';
 const CLASSES = {
   root: 'group/gauge relative block max-w-full shrink-0',
   middle:
-    'absolute inset-x-0 top-0 flex aspect-square flex-col items-center justify-center gap-1 text-center group-data-[shape=half]/gauge:top-auto group-data-[shape=half]/gauge:bottom-0 group-data-[shape=half]/gauge:aspect-auto',
+    'absolute inset-x-0 top-0 flex aspect-square flex-col items-center justify-center gap-1 px-[15%] text-center group-data-[shape=half]/gauge:top-auto group-data-[shape=half]/gauge:bottom-0 group-data-[shape=half]/gauge:aspect-auto',
   track: 'stroke-muted',
   indicator:
-    'motion-effects stroke-primary data-[level=critical]:stroke-destructive data-[level=warning]:stroke-[oklch(from_var(--destructive)_calc(l_+_0.1)_calc(c*0.7)_60)]',
+    'motion-effects stroke-primary data-[level=critical]:stroke-destructive data-[level=warning]:stroke-[oklch(from_var(--destructive)_calc(l_+_0.05)_calc(c*0.7)_60)]',
   indicatorLine: `${LINE} motion-draw [--motion-draw-amount:var(--gauge-amount)] not-print:group-data-[reveal=pending]/gauge:[--motion-draw-amount:0]`,
   value:
     'motion-effects font-heading font-semibold text-foreground tabular-nums not-print:group-data-[reveal=pending]/gauge:opacity-0',
-  label: 'text-xs text-muted-foreground',
+  label: 'text-xs text-balance text-muted-foreground',
 } as const;
 const SIZES = { sm: ['w-24', 'text-lg/none'], default: ['w-40', 'text-2xl/none'], lg: ['w-56', 'text-4xl/none'] } as const;
 const BOXES = { arc: '0 0 100 88', half: '0 0 100 56', ring: '0 0 100 100' } as const;

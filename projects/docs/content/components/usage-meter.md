@@ -83,7 +83,7 @@ For an amount that should stay large, such as a charge, set `optimum` to the top
 
 ::preview name="usage-meter-battery"
 
-Without `optimum` the middle part is the good one, and both ends warn. Without `low` and `high` every value is good.
+Without `optimum` the best value is halfway between `min` and `max`, and the part that holds it is the good one. With `[low]="75" [high]="90"` that is the lowest part. Without `low` and `high` every value is good.
 
 ## Status text
 
@@ -91,7 +91,7 @@ Some people do not see the color, and a screen reader does not read it. `level()
 
 ::preview name="usage-meter-status"
 
-The level is also in the `data-level` attribute of `t0Meter` and of its indicator. The theme has no color for a warning, so `MeterIndicator` makes an amber from `--destructive`. If your theme has a warning color of its own, write it there.
+The level is also in the `data-level` attribute of `t0Meter` and of its indicator. The theme has no color for a warning, so `t0MeterIndicator` makes an amber from `--destructive`. If your theme has a warning color of its own, write it there.
 
 ## Format
 

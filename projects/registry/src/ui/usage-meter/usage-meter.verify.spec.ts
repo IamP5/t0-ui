@@ -19,7 +19,7 @@ import { Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue } from './usa
 const CLASSES = {
   track: 'bg-muted h-1 rounded-full relative flex w-full items-center overflow-x-hidden',
   indicator:
-    'bg-primary motion-morph h-full data-[level=critical]:bg-destructive data-[level=warning]:bg-[oklch(from_var(--destructive)_calc(l_+_0.1)_calc(c*0.7)_60)]',
+    'bg-primary motion-morph h-full data-[level=critical]:bg-destructive data-[level=warning]:bg-[oklch(from_var(--destructive)_calc(l_+_0.05)_calc(c*0.7)_60)]',
   label: 'text-sm font-medium',
   value: 'text-muted-foreground ms-auto text-sm tabular-nums',
 } as const;

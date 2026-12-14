@@ -16,7 +16,7 @@ import { ProgressRtlDemo } from './rtl-demo';
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, name: string, value: string, shown: string | null])[] = [
   ['progress-label', ProgressLabelDemo, 'Upload progress', '56', '56%'],
   ['progress-controlled', ProgressControlledDemo, 'Task progress', '50', null],
-  ['progress-complete', ProgressCompleteDemo, 'Uploading photos', '60', '60%'],
+  ['progress-complete', ProgressCompleteDemo, 'Photos', '0', '0%'],
   ['progress-rtl', ProgressRtlDemo, 'تقدم الرفع', '56', '٥٦٪؜'],
 ];
 
@@ -63,7 +63,7 @@ describe('progress variant demos', () => {
     try {
       const { fixture } = await render(ProgressCompleteDemo);
       const bar = () => screen.getByRole('progressbar');
-      await bridge.agent.act({ steps: [{ ref: 'Upload again', action: 'press' }] });
+      await bridge.agent.act({ steps: [{ ref: 'Upload', action: 'press' }] });
       fixture.detectChanges();
       expect(bar().getAttribute('aria-valuenow')).toBe('0');
       vi.advanceTimersByTime(5000);

@@ -10,17 +10,17 @@ import { Progress, ProgressLabel, ProgressValue } from '@/components/ui/progress
       <div
         t0Progress
         [value]="value()"
-        class="w-full *:data-[slot=progress-track]:data-complete:motion-pop *:data-[slot=progress-track]:data-complete:[--motion-pop-from:0.96]"
+        class="w-full *:data-[slot=progress-track]:data-complete:motion-pop *:data-[slot=progress-track]:data-complete:[--motion-pop-from:0.96] *:data-[slot=progress-track]:data-complete:[--motion-delay:var(--motion-duration-morph)] *:data-[slot=progress-track]:data-complete:[animation-fill-mode:none]"
       >
-        <span t0ProgressLabel>{{ value() === 100 ? 'Photos uploaded' : 'Uploading photos' }}</span>
+        <span t0ProgressLabel>{{ value() === 100 ? 'Photos uploaded' : 'Photos' }}</span>
         <span t0ProgressValue></span>
       </div>
-      <button t0Button variant="outline" size="sm" (action)="upload()">Upload again</button>
+      <button t0Button variant="outline" size="sm" (action)="upload()">{{ value() === 100 ? 'Upload again' : 'Upload' }}</button>
     </div>
   `,
 })
 export class ProgressCompleteDemo {
-  protected readonly value = signal(60);
+  protected readonly value = signal(0);
   private timer: ReturnType<typeof setInterval> | undefined;
 
   constructor() {

@@ -205,7 +205,7 @@ Dates stay Gregorian whatever the locale. The `-u-ca-gregory-nu-latn` extension 
 
 ## Month Change
 
-When the month changes, the new weeks fade in and slide a short way from the side the month is on. A later month comes from the end of the line and an earlier one from the start, whether you use the buttons, the keys, the dropdowns or `[(month)]`. Focus is on the new day at once, so you can go on with the keys.
+When the month changes, the new weeks fade in and slide a short way from the side the month is on. A later month comes from the end of the line and an earlier one from the start, whether you use the buttons, the keys, the dropdowns or `[(month)]`. Focus is on the new day at once, so you can go on with the keys. While a key is held down, the months change at once.
 
 With reduced motion the weeks only fade. To change the month at once, set the motion level of the calendar, or of any element around it, to `none`:
 

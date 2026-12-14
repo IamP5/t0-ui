@@ -90,7 +90,7 @@ You can put a `t0Kbd` key inside a `t0InputGroupAddon` to display a keyboard key
 
 ::preview name="kbd-pressed"
 
-macOS sends no `keyup` for another key while Command is down, so a key held with Command stays pressed until you clear it. Clear every key when the window loses focus, as the example does, and when Command goes up.
+macOS sends no `keyup` for another key while Command is down, so a key held with Command stays pressed until you clear it. Clear every key when Command goes up and when the window loses focus, as the example does.
 
 ## RTL
 

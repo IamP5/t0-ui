@@ -13,7 +13,7 @@ import { GaugeShapesDemo } from './shapes-demo';
 import { GaugeSizesDemo } from './sizes-demo';
 
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, gauges: readonly string[]])[] = [
-  ['gauge', GaugeDemo, ['CPU load 64% arc default good']],
+  ['gauge', GaugeDemo, ['CPU load 64% arc default good', 'Memory 82% arc default warning', 'Disk 96% arc default critical']],
   ['gauge-shapes', GaugeShapesDemo, ['Arc 72% arc default good', 'Half 72% half default good', 'Ring 72% ring default good']],
   ['gauge-sizes', GaugeSizesDemo, ['Small 45% arc sm good', 'Default 45% arc default good', 'Large 45% arc lg good']],
   ['gauge-levels', GaugeLevelsDemo, ['Frankfurt 86 ms arc default good', 'São Paulo 212 ms arc default warning', 'Sydney 340 ms arc default critical']],

@@ -81,6 +81,8 @@ t0AnnouncementBar
 └── t0AnnouncementBarClose (optional)
 ```
 
+Put each message straight inside `t0AnnouncementBarContent`, in the template that holds the bar. For a message in a component of yours, put the directive on the element of that component: `<my-message t0AnnouncementBarItem></my-message>`. An item anywhere else throws an error.
+
 Write a `t0AnnouncementBarPause` to change the name or the look of the pause button. Yours takes the place of the one the bar draws. Other buttons go in the bar too, after the content.
 
 ## Primary
@@ -99,7 +101,7 @@ For a bar that stays at the top while the page scrolls, put it in an element tha
 
 ## Start
 
-`align="start"` puts the messages at the start of the bar. An icon goes before the text, in the item.
+`align="start"` puts the messages at the start of the bar. An icon goes before the text, in the item, and the text keeps to its side when it wraps.
 
 ::preview name="announcement-bar-start"
 

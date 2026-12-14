@@ -69,6 +69,54 @@ describeMotion('gauge', source, ({ open }) => {
     expect(await page.evaluate(() => getComputedStyle(probe.at('value')).opacity)).toBe('1');
   });
 
+  it('counts from the old value to the new one in a gauge that was on the screen at load', async () => {
+    const page = await open({ speed: 3, before: readers });
+    const seen = await page.evaluate(() => {
+      const values = probe.rest(() => Number(probe.at('count-seen').lastElementChild!.textContent));
+      app.load.set(80);
+      return values;
+    });
+    expect([Math.min(...seen), seen.at(-1)]).toEqual([20, 80]);
+    expect(seen.filter((at) => at > 20 && at < 80).length).toBeGreaterThan(2);
+  });
+
+  it.each(['panel', 'late'] as const)('never drops its count to zero beside a line that stands still: %s', async (id) => {
+    const page = await open({ speed: 3, before: readers });
+    const seen = await page.evaluate(async (id) => {
+      const read = () => [drawn(id), Number(probe.at(`count-${id}`).lastElementChild!.textContent)].join();
+      if (id === 'late') {
+        // As a page that loads scrolled to its end: the gauge is above the screen from the start.
+        scrollTo(0, document.documentElement.scrollHeight);
+        await probe.wait(100);
+        app.late.set(true);
+        await probe.wait(200);
+        const seen = probe.record(read, 700);
+        probe.at(id).scrollIntoView({ block: 'center' });
+        return seen;
+      }
+      probe.at('top').scrollIntoView();
+      app.shown.set(true);
+      await probe.drawn();
+      const seen = probe.record(read, 700);
+      probe.at(id).scrollIntoView({ block: 'center' });
+      return seen;
+    }, id);
+    expect(new Set(seen)).toEqual(new Set(['0.8,80']));
+  });
+
+  it('keeps a label of a few words inside the dial', async () => {
+    const page = await open({ before: readers });
+    const far = await page.evaluate(() => {
+      const dial = probe.at('words').getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(probe.at('label'));
+      const [x, y] = [dial.left + dial.width / 2, dial.top + dial.width / 2];
+      // How far the corners of each line of text are from the middle, in halves of the width.
+      return Math.max(...[...range.getClientRects()].flatMap((line) => [line.left, line.right].map((side) => Math.hypot(side - x, (line.top + line.bottom) / 2 - y) / (dial.width / 2))));
+    });
+    expect(far).toBeLessThan(0.85);
+  });
+
   it.each(['reduced', 'none', 'system'] as const)('holds nothing back and jumps to a new value: %s', async (motion) => {
     const page = await open({ before: readers, ...(motion === 'system' ? { system: 'reduce' } : { motion }) });
     const { seen, below } = await page.evaluate(async () => {

@@ -56,7 +56,7 @@ describeMotion('usage meter', source, ({ open }) => {
       return { colors: await seen, critical };
     });
     expect(colors.length).toBeGreaterThan(2);
-    expect(colors.at(-1)).toMatch(/^oklch\(0\.67\d* 0\.17\d* 60\)$/);
+    expect(colors.at(-1)).toMatch(/^oklch\(0\.62\d* 0\.17\d* 60\)$/);
     expect([colors[0], colors.at(-1)]).not.toContain(critical);
   });
 

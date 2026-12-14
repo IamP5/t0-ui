@@ -104,7 +104,7 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ## Completion
 
-The bar moves to each new value, and is there at once with reduced motion or with the motion level at `none`. Each part has `data-complete` when the value reaches `max`. Style it to mark the end of the task. Here the track grows a little when the upload is done.
+The bar moves to each new value, and is there at once with reduced motion or with the motion level at `none`. Each part has `data-complete` when the value reaches `max`. Style it to mark the end of the task. Here the track pops once the bar has reached the end: `--motion-delay` waits for the bar, which takes `--motion-duration-morph`.
 
 ::preview name="progress-complete"
 

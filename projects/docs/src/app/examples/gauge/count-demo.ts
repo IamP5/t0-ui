@@ -9,7 +9,7 @@ import { CountUp } from '@/lib/text';
   template: `
     <div class="flex flex-col items-center gap-4">
       <div t0Gauge #gauge="t0Gauge" size="lg" [value]="score()" [format]="{ style: 'decimal' }">
-        <span t0GaugeValue><span t0CountUp [value]="score()" [start]="gauge.entered()"></span></span>
+        <span t0GaugeValue><span t0CountUp [value]="score()" [start]="!gauge.pending()"></span></span>
         <span t0GaugeLabel>Page speed score</span>
       </div>
       <button t0Button variant="outline" size="sm" (click)="measure()">Measure again</button>

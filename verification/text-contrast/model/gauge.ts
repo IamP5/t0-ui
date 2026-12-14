@@ -12,7 +12,7 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the GaugeLabel draws its text in the muted color at 60% opacity',
     file: FILE,
-    find: 'text-xs text-muted-foreground',
+    find: 'text-xs text-balance text-muted-foreground',
     replace: 'text-xs text-muted-foreground/60',
     expect: 'NEW',
   },
@@ -25,4 +25,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '5c53a029cd97', commit: '78aae6a' };
+export const confirmed: Confirmed = { fingerprint: '2e2fc769c316', commit: '104b929' };

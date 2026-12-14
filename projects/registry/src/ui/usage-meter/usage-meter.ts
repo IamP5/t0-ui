@@ -23,7 +23,8 @@ export interface MeterRange {
 /**
  * How good a value is, by the rules of the HTML `<meter>` element. `low` and `high` split the range
  * into three parts, and the part that holds `optimum` is the good one. The part next to it is a
- * warning, and the one after that is critical. Without `optimum` the middle part is the good one.
+ * warning, and the one after that is critical. Without `optimum` the best value is
+ * halfway between `min` and `max`, and the part that holds it is the good one.
  */
 export function meterLevel({ value, min = 0, max = 100, low = min, high = max, optimum = (min + max) / 2 }: MeterRange): MeterLevel {
   const at = Math.min(Math.max(value, min), max);
@@ -35,7 +36,8 @@ export function meterLevel({ value, min = 0, max = 100, low = min, high = max, o
 /** A number, or undefined for an input that is not set. */
 export const optionalNumber = (value: unknown): number | undefined => (value == null ? undefined : numberAttribute(value));
 
-// The theme has no color for a warning, so it is `--destructive` turned to amber and a step lighter.
+// The theme has no color for a warning, so it is `--destructive` turned to amber and a step lighter,
+// which is 3.4:1 on the track in light. A tenth lighter would be 2.8:1.
 // It follows the theme and its dark mode.
 @Directive({
   selector: '[t0MeterIndicator]',
@@ -51,7 +53,7 @@ export class MeterIndicator {
   protected readonly level = computed(() => this.meter?.level());
   protected readonly classes = computed(() =>
     override(
-      'cn-progress-indicator motion-morph h-full data-[level=critical]:bg-destructive data-[level=warning]:bg-[oklch(from_var(--destructive)_calc(l_+_0.1)_calc(c*0.7)_60)]',
+      'cn-progress-indicator motion-morph h-full data-[level=critical]:bg-destructive data-[level=warning]:bg-[oklch(from_var(--destructive)_calc(l_+_0.05)_calc(c*0.7)_60)]',
       this.userClass(),
     ),
   );

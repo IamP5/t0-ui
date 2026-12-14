@@ -1,4 +1,5 @@
-import { Component, afterNextRender, signal } from '@angular/core';
+import { Component, ErrorHandler, afterNextRender, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
@@ -85,6 +86,25 @@ describe('AnnouncementBar', () => {
     };
     return { user, pass, fixture: view.fixture, app: view.fixture.componentInstance };
   };
+
+  it('says it when a message is not straight inside the content of its own template', async () => {
+    @Component({ selector: 'inner-message', imports: [AnnouncementBarItem], template: '<div t0AnnouncementBarItem>Two</div>' })
+    class InnerMessage {}
+    const errors: string[] = [];
+    const opened = async (item: string) => {
+      TestBed.resetTestingModule();
+      errors.length = 0;
+      await render(`<div t0AnnouncementBar><div t0AnnouncementBarContent><div t0AnnouncementBarItem>One</div>${item}</div></div>`, {
+        imports: [...parts, InnerMessage],
+        configureTestBed: (bed) => bed.configureTestingModule({ rethrowApplicationErrors: false, providers: [{ provide: ErrorHandler, useValue: { handleError: (error: Error) => errors.push(error.message) } }] }),
+      });
+      return [...errors];
+    };
+    expect(await opened('<inner-message />')).toEqual([expect.stringContaining('must be a direct child of t0AnnouncementBarContent')]);
+    expect(await opened('<p><span t0AnnouncementBarItem>Two</span></p>')).toEqual([expect.stringContaining('must be a direct child')]);
+    expect(await opened('<inner-message t0AnnouncementBarItem />')).toHaveLength(1);
+    expect(await opened('<div t0AnnouncementBarItem>Two</div>')).toEqual([]);
+  });
 
   it('shows one message after the other and begins again after the last', async () => {
     const { pass, app } = await setup();

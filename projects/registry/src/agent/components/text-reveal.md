@@ -4,4 +4,4 @@ Put `t0TextReveal` on the heading and pass the words as `text`. Write nothing be
 
 A headline that is on the screen at load does not move, on purpose. So it does nothing in a hero. Do not work around that. `replay()` is for a button or a preview.
 
-`variant` is `rise`, `fade` or `blur`. `by` is `word`, `char` or `line`, and a line is one you ended with a newline. Use `char` for a few words at most. Style the text with classes on the heading, and change the steps with `[--motion-stagger:60ms]` and `[--motion-stagger-max:600ms]` there. Add no `motion-*` utility to the heading.
+`variant` is `rise`, `fade` or `blur`. `by` is `word`, `char` or `line`, and a line is one you ended with a newline. Use `char` for a few words at most. Style the text with classes on the heading, and change the steps with `[--motion-stagger:60ms]` and `[--motion-stagger-max:600ms]` there. A headline of many parts takes shorter steps, so that the last one starts at the maximum. Add no `motion-*` utility to the heading.

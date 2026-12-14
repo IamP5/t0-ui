@@ -15,7 +15,7 @@ import { allOf, checkVariants, type Combination, type PartContract } from '../..
 import { TextReveal, type TextRevealVariant } from './text-reveal';
 
 const PIECE =
-  'group-data-reveal/text-reveal:motion-enter motion-fade [--motion-duration:var(--motion-duration-slow)] group-data-[reveal=pending]/text-reveal:[animation-play-state:paused] print:opacity-100!';
+  'group-data-reveal/text-reveal:motion-enter motion-fade [--motion-duration:var(--motion-duration-slow)] [--motion-delay:calc(var(--motion-index)*min(var(--motion-stagger),var(--motion-stagger-max)/max(1,var(--text-reveal-last,1)))*var(--motion-movement))] group-data-[reveal=pending]/text-reveal:[animation-play-state:paused] print:opacity-100!';
 const MOVE = { rise: 'motion-slide [--motion-slide-distance:0.5em] print:transform-none!', fade: '', blur: 'motion-blur [--motion-blur-from:0.15em] print:filter-none!' } as const;
 // `Go to sea` has seven letters.
 const COUNT = { word: 3, char: 7, line: 1 } as const;

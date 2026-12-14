@@ -11,7 +11,7 @@ import { Progress } from '@/components/ui/progress/progress';
       t0Progress
       [value]="value()"
       aria-label="Upload"
-      class="w-[400px] *:data-[slot=progress-track]:data-complete:motion-pop *:data-[slot=progress-track]:data-complete:[--motion-pop-from:0.96]"
+      class="w-[400px] *:data-[slot=progress-track]:data-complete:motion-pop *:data-[slot=progress-track]:data-complete:[--motion-pop-from:0.96] *:data-[slot=progress-track]:data-complete:[--motion-delay:var(--motion-duration-morph)] *:data-[slot=progress-track]:data-complete:[animation-fill-mode:none]"
     ></div>
   `,
 })

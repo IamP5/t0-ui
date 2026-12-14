@@ -125,6 +125,8 @@ export class Toast {
         // swiped toast on the page: ui-sdk waits for a transition, and the one of `transform` starts again when
         // `data-swipe-direction` arrives.
         'data-starting-style:opacity-0 data-ending-style:opacity-0',
+        // A toast that leaves gives its place in the stack to the next one, which would then cover it.
+        'data-ending-style:z-[1001]',
         // The region counts no toast that enters or leaves, so its front height is 0 for the only one.
         'data-starting-style:[--height:var(--toast-height)] data-front:data-ending-style:[--height:var(--toast-height)]',
         '[&[data-ending-style]:not([data-swipe-direction])]:[transition:transform_calc(var(--motion-duration-exit)*var(--pace))_var(--motion-ease-exit),opacity_calc(var(--motion-duration-exit)*var(--motion-speed))_var(--motion-ease-exit)]',

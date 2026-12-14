@@ -19,4 +19,4 @@ To draw a day yourself, put an `<ng-template let-cell>` inside the calendar with
 
 `--cell-size` sets the size of a day, and `--cell-radius` its corner.
 
-The weeks fade and slide in when the month changes. Put `data-motion="none"` on the `t0Calendar` element to change the month at once. Do not add an enter animation of your own to the calendar's weeks.
+The weeks fade and slide in when the month changes, and while a key is held down the months change at once. Put `data-motion="none"` on the `t0Calendar` element to change the month at once. Do not add an enter animation of your own to the calendar's weeks.

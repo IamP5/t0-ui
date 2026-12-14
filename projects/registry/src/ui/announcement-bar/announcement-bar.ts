@@ -185,6 +185,8 @@ export const announcementBar = definePrimitive({
           };
           // It runs before the page shows the new state, so focus moves while its element can still lose it.
           const follow = () => {
+            // WebKit sends no `focusout` from an element that is removed, such as a message with focus in it.
+            if (held.focus && !root.contains(focused())) hold({ focus: false });
             const state = store.get();
             const [from, to] = [shownItem(last), shownItem(state)];
             const [closes, moves] = [last.open && !state.open, from !== to];
@@ -411,14 +413,34 @@ export class AnnouncementBarItem {
 
   protected readonly classes = computed(() =>
     override(
-      'min-w-0 text-balance [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-3 [&>svg]:me-1.5 [&>svg]:inline [&>svg]:align-text-bottom',
+      cn(
+        'min-w-0 text-balance [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-3',
+        // At the start the text keeps to the side of its icon on every line, as that of an alert does.
+        this.#bar.align() === 'start'
+          ? 'relative has-[>svg:first-child]:ps-5.5 [&>svg]:absolute [&>svg]:start-0 [&>svg]:top-[0.5lh] [&>svg]:-translate-y-1/2'
+          : '[&>svg]:me-1.5 [&>svg]:inline [&>svg]:align-text-bottom',
+      ),
       this.userClass(),
     ),
   );
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    // The bar does not see a message in the template of another component, and `motion-swap` hides no
+    // element inside another one. Such a message would be drawn and never be in reach, so say it.
+    afterNextRender(() => {
+      if (this.#bar.items().includes(this) && host.parentElement?.dataset['slot'] === 'announcement-bar-content') return;
+      throw new Error(
+        't0AnnouncementBarItem must be a direct child of t0AnnouncementBarContent, in the same template as the bar. ' +
+          'For a message in a component of yours, put it on the element of that component: <my-message t0AnnouncementBarItem>.',
+      );
+    });
+  }
 }
 
 // `motion-fold` needs an element of its own, and the one in it, which is cut off as it closes, may
 // have no border and no padding, or they would stay. So the bar that a person sees is inside both.
+// `unsafe end` holds its lower edge in view as it closes, so it slides up and is not cut from below.
 @Component({
   selector: '[t0AnnouncementBar]',
   exportAs: 't0AnnouncementBar',
@@ -428,10 +450,11 @@ export class AnnouncementBarItem {
     // ui-sdk writes it too, a moment later. `injectMotion` reads the styles of this element, so without
     // it here a bar that starts open would fold open as the page loads.
     '[attr.data-open]': 'state().open ? "" : null',
+    '[attr.align]': 'null',
     '[attr.aria-label]': 'state().open ? ariaLabel() : null',
   },
   template: `
-    <div data-slot="announcement-bar-fold" [attr.inert]="state().open ? null : ''">
+    <div data-slot="announcement-bar-fold" class="[align-content:unsafe_end]" [attr.inert]="state().open ? null : ''">
       <div data-slot="announcement-bar-panel" [attr.data-variant]="variant()" [attr.data-align]="align()" [class]="classes()">
         <ng-content select="[t0AnnouncementBarContent]" />
         <div data-slot="announcement-bar-controls" [class]="endClasses()">
@@ -475,7 +498,8 @@ export class AnnouncementBar {
   })();
   // The server does not know the motion settings, so the first render in the browser draws what it drew.
   readonly #ready = signal(false);
-  private readonly items = contentChildren(AnnouncementBarItem, { descendants: true });
+  /** @internal The messages the bar knows, in the order of the page. */
+  readonly items = contentChildren(AnnouncementBarItem, { descendants: true });
 
   readonly handle = usePrimitive(announcementBar, () => ({
     open: this.open(),

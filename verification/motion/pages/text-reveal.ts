@@ -12,6 +12,8 @@ import { TextReveal } from '@/components/ui/text-reveal/text-reveal';
     <h2 id="rise" t0TextReveal text="Four words that rise" class="w-40 text-4xl"></h2>
     <h2 id="fade" t0TextReveal variant="fade" text="Four words that fade" class="text-4xl"></h2>
     <h2 id="blur" t0TextReveal variant="blur" text="Four words that clear" class="text-4xl"></h2>
+    <h2 id="long" t0TextReveal by="char" text="Every letter of this has a turn" class="text-4xl"></h2>
+    <h2 id="slow" t0TextReveal by="char" text="Every letter of this has a turn" class="text-4xl [--motion-stagger:60ms] [--motion-stagger-max:600ms]"></h2>
     <div style="height: 1400px"></div>
   `,
 })

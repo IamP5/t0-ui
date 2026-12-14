@@ -37,7 +37,7 @@ export const timelineMarkerVariants = cva(
       variant: {
         default:
           'border-transparent bg-muted-foreground/60 data-current:bg-background data-upcoming:border-muted-foreground/60 data-upcoming:bg-transparent',
-        icon: "cn-timeline-marker-variant-icon text-foreground dark:data-complete:bg-primary [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+        icon: "cn-timeline-marker-variant-icon text-foreground data-upcoming:text-foreground/70 dark:data-complete:bg-primary [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
       },
     },
     defaultVariants: {
@@ -86,7 +86,7 @@ export class TimelineItem {
 
   protected readonly classes = computed(() =>
     override(
-      'cn-timeline-item group/timeline-item relative flex flex-col gap-1 ps-[calc(var(--timeline-marker)+--spacing(3))] pt-[calc((max(var(--timeline-marker),1lh)-1lh)/2)] [--timeline-marker-top:calc((max(var(--timeline-marker),1lh)-var(--timeline-marker))/2)] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring/50 data-[orientation=horizontal]:min-w-0 data-[orientation=horizontal]:flex-1 data-[orientation=horizontal]:ps-0 data-[orientation=horizontal]:pt-[calc(var(--timeline-marker)+--spacing(2))]',
+      'cn-timeline-item group/timeline-item relative flex flex-col gap-1 ps-[calc(var(--timeline-marker)+--spacing(3))] pt-[calc((max(var(--timeline-marker),1lh)-1lh)/2)] [--timeline-marker-top:calc((max(var(--timeline-marker),1lh)-var(--timeline-marker))/2)] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring/50 data-[orientation=horizontal]:min-w-0 data-[orientation=horizontal]:flex-1 data-[orientation=horizontal]:ps-0 data-[orientation=horizontal]:pt-[calc(var(--timeline-marker)+--spacing(2))] data-[orientation=horizontal]:wrap-anywhere data-[orientation=horizontal]:hyphens-auto',
       this.userClass(),
     ),
   );

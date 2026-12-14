@@ -50,6 +50,9 @@ export type CalendarCaptionLayout = 'label' | 'dropdown';
 const optionalBoolean = (value: unknown) => (value === undefined ? undefined : booleanAttribute(value));
 const optionalNumber = (value: unknown) => (value === undefined ? undefined : numberAttribute(value));
 
+/** Two changes of the month closer than this, in milliseconds, are a key held down or a fast hand. */
+const HURRIED = 200;
+
 @Component({
   selector: '[t0CalendarDay]',
   exportAs: 't0CalendarDay',
@@ -212,6 +215,7 @@ export class CalendarGrid {
 
   constructor() {
     let shown: string | undefined;
+    let changed = -Infinity;
     let stop = () => {};
     // ui-sdk keeps the table when the month changes and does not say which way it went.
     afterRenderEffect({
@@ -219,19 +223,24 @@ export class CalendarGrid {
         const { month } = this.state();
         const before = shown;
         shown = month;
-        if (before !== undefined && before !== month) stop = untracked(() => this.#enter(month > before, stop));
+        if (before === undefined || before === month) return;
+        const hurried = performance.now() - changed < HURRIED;
+        changed = performance.now();
+        stop();
+        stop = untracked(() => this.#enter(month > before, hurried));
       },
     });
     inject(DestroyRef).onDestroy(() => stop());
   }
 
-  #enter(forward: boolean, stop: () => void): () => void {
-    stop();
+  #enter(forward: boolean, hurried: boolean): () => void {
     const weeks = this.weeks().nativeElement;
     const { direction } = getComputedStyle(weeks);
     weeks.setAttribute('data-activation-direction', forward === (direction !== 'rtl') ? 'right' : 'left');
-    // At speed 0 the first frame of an enter would draw an empty month.
-    return motionOf(weeks).mode === 'instant' ? () => {} : animateIn(weeks);
+    // Each entrance would begin again before the last one got anywhere, so the months that fly by are just drawn.
+    if (hurried) for (const animation of weeks.getAnimations?.() ?? []) animation.finish();
+    // At speed 0 the first frame of an enter would draw the weeks half visible.
+    return hurried || motionOf(weeks).mode === 'instant' ? () => {} : animateIn(weeks);
   }
 
   protected readonly hostClasses = 'contents!';
@@ -247,7 +256,8 @@ export class CalendarGrid {
   protected readonly weekdaysClasses = '[&>tr]:flex';
   protected readonly weekdayClasses =
     'flex-1 rounded-(--cell-radius) text-[0.8rem] font-normal text-muted-foreground select-none';
-  protected readonly weeksClasses = 'motion-presence motion-fade motion-slide [&>tr]:mt-2 [&>tr]:flex [&>tr]:w-full [&>tr>td]:flex-1 [&>tr>td]:aspect-square';
+  // The weeks start half visible, so that the calendar is never empty.
+  protected readonly weeksClasses = 'motion-presence motion-fade motion-slide [--motion-fade-from:0.5] [&>tr]:mt-2 [&>tr]:flex [&>tr]:w-full [&>tr>td]:flex-1 [&>tr>td]:aspect-square';
 }
 
 // Trade-off: the ui-sdk calendar is a component, which Angular cannot compose as a host

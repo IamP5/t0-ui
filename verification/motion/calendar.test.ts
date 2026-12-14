@@ -60,7 +60,10 @@ describeMotion('calendar', source, ({ open }) => {
     expect(moving.length).toBeGreaterThan(2);
     expect(Math.sign(moving[0]!.x)).toBe(side);
     expect(Math.abs(moving[0]!.x)).toBeGreaterThan(4);
-    expect(Math.min(...frames!.map(({ opacity }) => opacity))).toBeLessThan(0.5);
+    const least = Math.min(...frames!.map(({ opacity }) => opacity));
+    expect(least).toBeLessThan(0.8);
+    // It starts half visible, so the calendar is never empty.
+    expect(least).toBeGreaterThanOrEqual(0.5);
     expect(frames!.at(-1)).toEqual({ x: 0, opacity: 1 });
   });
 
@@ -89,6 +92,27 @@ describeMotion('calendar', source, ({ open }) => {
     expect(await label(page)).toBe('January 2027');
   });
 
+  it('never empties while a key is held down, and is at rest when it is let go', async () => {
+    const page = await open();
+    await page.evaluate(() => probe.at('one').querySelector<HTMLElement>('[data-slot="calendar-day"][tabindex="0"]')!.focus());
+    const { seen, text } = await page.evaluate(async () => {
+      const weeks = () => probe.at('one').querySelector('tbody')!;
+      const seen = probe.record(() => ({ opacity: Number(getComputedStyle(weeks()).opacity), transform: getComputedStyle(weeks()).transform }), 900);
+      // As macOS repeats a key at its fastest setting.
+      for (let press = 0; press < 20; press++) {
+        document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', bubbles: true, cancelable: true, repeat: press > 0 }));
+        await probe.wait(33);
+      }
+      return { seen: await seen, text: probe.at('one').querySelector('table')!.getAttribute('aria-label') };
+    });
+    expect(text).toBe('June 2028');
+    const opacities = seen.map(({ opacity }) => opacity);
+    expect(Math.min(...opacities)).toBeGreaterThanOrEqual(0.5);
+    // Only the first month comes in. The others are there at once.
+    expect(opacities.filter((opacity) => opacity === 1).length / opacities.length).toBeGreaterThan(0.6);
+    expect(seen.at(-1)).toEqual({ opacity: 1, transform: 'none' });
+  });
+
   it('is still when a day of the same month is chosen', async () => {
     const page = await open();
     const seen = await page.evaluate(async () => {
@@ -104,7 +128,10 @@ describeMotion('calendar', source, ({ open }) => {
     const page = await open(motion === 'system' ? { system: 'reduce', speed: 3 } : { motion, speed: 3 });
     const [frames] = await turn(page, 'next');
     expect(middle(frames!)).toEqual([]);
-    expect(Math.min(...frames!.map(({ opacity }) => opacity))).toBeLessThan(0.5);
+    const least = Math.min(...frames!.map(({ opacity }) => opacity));
+    expect(least).toBeLessThan(0.8);
+    // It starts half visible, so the calendar is never empty.
+    expect(least).toBeGreaterThanOrEqual(0.5);
     expect(frames!.at(-1)).toEqual({ x: 0, opacity: 1 });
   });
 
