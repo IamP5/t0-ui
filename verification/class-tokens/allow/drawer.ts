@@ -7,7 +7,7 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the surface of the DrawerContent is a token the theme does not have',
     file: FILE,
-    find: 'flex-col bg-popover text-sm',
-    replace: 'flex-col bg-popver text-sm',
+    find: 'bg-popover text-popover-foreground text-sm',
+    replace: 'bg-popver text-popover-foreground text-sm',
   },
 ];

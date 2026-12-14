@@ -1,11 +1,13 @@
 import {
   Component,
   Directive,
+  ElementRef,
   booleanAttribute,
   computed,
   forwardRef,
   inject,
   input,
+  signal,
 } from '@angular/core';
 import {
   Drawer as DrawerPrimitive,
@@ -19,11 +21,16 @@ import {
 } from '@ui-sdk/angular/drawer';
 import type { ClassValue } from 'clsx';
 import { ButtonStyle } from '@/components/ui/button/button';
+import { injectMotion } from '@/lib/motion-policy';
 import { POPUP_CONTENT } from '@/lib/popup';
+import { springOf } from '@/lib/spring';
 import { override } from '@/lib/utils';
 
 // ui-sdk names the edge a drawer comes from. shadcn's classes name the way it swipes out.
 const SWIPE_DIRECTIONS = { bottom: 'down', top: 'up', left: 'left', right: 'right' } as const;
+
+// The response of a sheet that jumps, in seconds. ui-sdk divides by it, so a 0 never comes to rest.
+const JUMP = 0.0001;
 
 @Directive({
   selector: '[t0Drawer]',
@@ -68,9 +75,32 @@ const SWIPE_DIRECTIONS = { bottom: 'down', top: 'up', left: 'left', right: 'righ
 export class Drawer {
   readonly showSwipeHandle = input(false, { transform: booleanAttribute });
 
-  readonly #snapPoints = inject(DrawerPrimitive).snapPoints;
+  readonly #drawer = inject(DrawerPrimitive);
 
-  readonly hasSnapPoints = computed(() => (this.#snapPoints()?.length ?? 0) > 0);
+  readonly hasSnapPoints = computed(() => (this.#drawer.snapPoints()?.length ?? 0) > 0);
+
+  /** The content adds itself. This directive often sits on an `ng-container`, which has no style to read. */
+  readonly content = signal<DrawerContent | undefined>(undefined);
+
+  readonly #given = this.#drawer.physics;
+  // The spring of the motion level, under what the user passes. Where nothing may move, the sheet
+  // jumps whatever the user passes.
+  readonly #physics = computed(() => {
+    const given = this.#given();
+    const spring = this.content()?.spring();
+    if (!spring) return given;
+    return spring.response > 0
+      ? { response: spring.response, dampingRatio: spring.damping, ...given }
+      : { ...given, response: JUMP };
+  });
+
+  constructor() {
+    // Trade-off: a directive cannot set an input of its host directive. ui-sdk calls `physics()` for
+    // its options, so that call gets the computed value. Angular still writes the input itself.
+    Object.assign(this.#drawer, {
+      physics: new Proxy(this.#given, { apply: () => this.#physics() }),
+    });
+  }
 }
 
 @Directive({
@@ -159,6 +189,15 @@ export class DrawerContent {
 
   readonly state = inject(DrawerContentPrimitive).state;
 
+  readonly #element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  readonly #motion = injectMotion();
+  // The morph role never bounces, as ui-sdk's own spring: a sheet that passes its place shows a gap
+  // at the edge it came from.
+  readonly spring = computed(() => {
+    this.#motion();
+    return springOf(this.#element, 'morph');
+  });
+
   protected readonly drawer = inject(Drawer);
   protected readonly swipeDirection = computed(() => SWIPE_DIRECTIONS[this.state().side]);
   protected readonly swipeAxis = computed(() =>
@@ -173,6 +212,10 @@ export class DrawerContent {
       this.userClass(),
     ),
   );
+
+  constructor() {
+    this.drawer.content.set(this);
+  }
 }
 
 @Directive({

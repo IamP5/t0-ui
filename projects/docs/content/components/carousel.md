@@ -251,6 +251,10 @@ The carousel takes no plugins. Autoplay is built in: `defaultPlaying` starts it,
 
 ::preview name="carousel-plugin" previewClass="sm:h-[32rem]"
 
+## Motion
+
+The slides move with a spring that ui-sdk sets. It reads the reduced motion setting of the visitor's system, and then each page shows at once. It does not read the [motion level](/motion) of the page, so the slides still move under `data-motion="none"` and `data-motion="reduced"`, and `defaultPlaying` still starts them. If your app lets people turn motion off, leave out `defaultPlaying` while it is off.
+
 ## RTL
 
 To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).

@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
@@ -8,9 +8,11 @@ import {
   DrawerContent as UiDrawerContent,
   DrawerTitle as UiDrawerTitle,
   DrawerTrigger as UiDrawerTrigger,
+  type SheetPhysics,
   type SnapPoint,
 } from '@ui-sdk/angular/drawer';
 import { Button } from '@/components/ui/button/button';
+import { MOTION_CHANGE } from '@/lib/motion-policy';
 import {
   Drawer,
   DrawerBackdrop,
@@ -306,6 +308,51 @@ describe('Drawer', () => {
     fixture.componentInstance.open.set(false);
     await fixture.whenStable();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  describe('the spring of the sheet', () => {
+    // `verification/motion/drawer.test.ts` draws it. Here it is what ui-sdk reads for its options.
+    @Component({
+      imports: [Drawer, DrawerContent, DrawerTitle],
+      template: `
+        <ng-container t0Drawer [physics]="physics()">
+          <div t0DrawerContent><h2 t0DrawerTitle>Sheet</h2></div>
+        </ng-container>`,
+    })
+    class Sprung {
+      readonly physics = signal<Partial<SheetPhysics> | undefined>(undefined);
+      readonly drawer = viewChild.required(Drawer, { read: UiDrawer });
+    }
+    const setLevel = (name: string, value: string) => {
+      document.documentElement.style.setProperty(name, value);
+      document.documentElement.dispatchEvent(new Event(MOTION_CHANGE));
+    };
+    afterEach(() => document.documentElement.removeAttribute('style'));
+
+    it('is the one of the motion level, with what the user passes on top', async () => {
+      const { fixture } = await render(Sprung);
+      const { drawer, physics } = fixture.componentInstance;
+      expect(drawer().physics()).toEqual({ response: 0.35, dampingRatio: 1 });
+
+      physics.set({ response: 0.5, rubberBand: 1 });
+      await fixture.whenStable();
+      expect(drawer().physics()).toEqual({ response: 0.5, dampingRatio: 1, rubberBand: 1 });
+
+      physics.set(undefined);
+      setLevel('--motion-speed', '2');
+      await fixture.whenStable();
+      expect(drawer().physics()).toEqual({ response: 0.7, dampingRatio: 1 });
+    });
+
+    it.each(['--motion-speed', '--motion-movement'])('jumps while %s is 0, also with physics of the user', async (name) => {
+      const { fixture } = await render(Sprung);
+      const { drawer, physics } = fixture.componentInstance;
+      physics.set({ response: 0.5, rubberBand: 1 });
+      setLevel(name, '0');
+      await fixture.whenStable();
+      // Not 0: ui-sdk divides by the response.
+      expect(drawer().physics()).toEqual({ response: 0.0001, rubberBand: 1 });
+    });
   });
 
   it('keeps a nested drawer on top: Escape closes only the inner one, and the outer one is marked', async () => {

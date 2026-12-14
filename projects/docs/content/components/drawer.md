@@ -37,7 +37,7 @@ npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 class-varia
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/button @t0/popup
+npx shadcn@4.24.1 add @t0/button @t0/popup @t0/motion-policy @t0/spring
 ```
 
 ::step Copy and paste the following code into your project.
@@ -202,6 +202,18 @@ You can combine the `Dialog` and `Drawer` components to create a responsive dial
 
 ::preview name="drawer-dialog" style="rhea"
 
+## Motion
+
+The sheet moves with the spring of the [motion level](/motion): faster at `subtle` and slower at `expressive`. It does not bounce when it opens or closes. At level `none` and under `data-motion="reduced"` it opens, snaps and closes at once. When the visitor's system asks for reduced motion, it fades in and out.
+
+Pass `physics` to set the spring of one drawer. `response` is its length in seconds. What you leave out comes from the motion level. Where nothing may move, the sheet still jumps.
+
+```angular-html
+<ng-container t0Drawer [physics]="{ response: 0.7 }">
+```
+
+The drawer follows the level of the element around its content, so `data-motion` also works on a part of the page. After you change the level in a running app, dispatch `t0-motion-change`, as the [motion page](/motion) shows.
+
 ## Migrating from React
 
 shadcn/ui's drawer is a React component on Base UI. Each part here is an Angular directive on ui-sdk, so a drawer moves over in these steps.
@@ -286,6 +298,7 @@ The `t0Drawer` directive goes on the element that holds the trigger, the backdro
 | `defaultSnapPoint`      | `SnapPoint`                                                | -             |
 | `driver`                | `"auto" \| "pointer" \| "scroll-snap"`                     | `"auto"`      |
 | `expandOnScroll`        | `boolean`                                                  | `true`        |
+| `physics`               | `Partial<SheetPhysics>`                                    | The spring of the motion level |
 | `controller`            | `DrawerController`                                         | -             |
 | `container`             | `Element \| DocumentFragment \| null`                      | -             |
 | `(openChange)`          | `boolean`                                                  | -             |
