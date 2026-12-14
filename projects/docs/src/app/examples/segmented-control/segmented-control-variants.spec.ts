@@ -32,9 +32,9 @@ const shown = (item: HTMLElement): string =>
 
 describe('segmented control demos', () => {
   it.each(DEMOS)('%s draws its items with their names and checked state, and one indicator in each control', async (_key, demo, items) => {
-    const { container } = await render(demo);
+    const { container, getAllByRole } = await render(demo);
     expect(itemsOf(container).map(shown)).toEqual(items);
-    for (const control of screen.getAllByRole('radiogroup')) {
+    for (const control of getAllByRole('radiogroup')) {
       expect(control.getAttribute('aria-label') ?? control.getAttribute('aria-labelledby')).toBeTruthy();
       expect(control.querySelectorAll('[t0SegmentedControlIndicator][data-visible]')).toHaveLength(1);
     }
@@ -66,8 +66,8 @@ describe('segmented control demos', () => {
   });
 
   it('gives each control of the sizes demo its own height', async () => {
-    await render(SegmentedControlSizesDemo);
-    const heights = screen.getAllByRole('radiogroup').map((control) => /\]:(h-\d+)/.exec(control.className)?.[1]);
+    const { getAllByRole } = await render(SegmentedControlSizesDemo);
+    const heights = getAllByRole('radiogroup').map((control) => /\]:(h-\d+)/.exec(control.className)?.[1]);
     expect(heights).toEqual(['h-7', 'h-8', 'h-9']);
   });
 

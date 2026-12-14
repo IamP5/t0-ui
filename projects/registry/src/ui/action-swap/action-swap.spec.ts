@@ -148,7 +148,7 @@ describe('ActionSwap', () => {
   });
 
   it('keeps a swap inside an item to its own value', async () => {
-    await render(
+    const { container } = await render(
       `<div t0ActionSwap value="in">
         <span t0ActionSwapItem value="in">
           <span t0ActionSwap value="b"><span t0ActionSwapItem value="in">A</span><span t0ActionSwapItem value="b">B</span></span>
@@ -156,7 +156,7 @@ describe('ActionSwap', () => {
       </div>`,
       { imports },
     );
-    expect([...document.querySelectorAll('[data-slot="action-swap-item"]')].map((found) => found.hasAttribute('inert'))).toEqual([false, true, false]);
+    expect([...container.querySelectorAll('[data-slot="action-swap-item"]')].map((found) => found.hasAttribute('inert'))).toEqual([false, true, false]);
   });
 
   it('draws the item of its value on the server, with no size of its own', async () => {

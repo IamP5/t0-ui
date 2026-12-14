@@ -24,8 +24,8 @@ const tagsOf = (name: string) => [...field(name).querySelectorAll('[data-slot="t
 
 describe('tag input demos', () => {
   it.each(DEMOS)('%s draws each field with its name and its tags', async (_key, demo, fields) => {
-    await render(demo);
-    expect(screen.getAllByRole('textbox')).toHaveLength(Object.keys(fields).length);
+    const { getAllByRole } = await render(demo);
+    expect(getAllByRole('textbox')).toHaveLength(Object.keys(fields).length);
     for (const [name, tags] of Object.entries(fields)) expect(tagsOf(name)).toEqual(tags);
   });
 

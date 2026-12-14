@@ -52,8 +52,8 @@ class ReadonlyFormHost {
 
 describe('Rating', () => {
   it('draws one star per score, five unless max says otherwise', async () => {
-    const { rerender } = await render('<div t0Rating aria-label="Score" [max]="max"></div>', { imports, componentProperties: { max: 5 } });
-    expect(screen.getAllByRole('radio').map((radio) => radio.getAttribute('aria-label'))).toEqual(['1 star', '2 stars', '3 stars', '4 stars', '5 stars']);
+    const { getAllByRole, rerender } = await render('<div t0Rating aria-label="Score" [max]="max"></div>', { imports, componentProperties: { max: 5 } });
+    expect(getAllByRole('radio').map((radio) => radio.getAttribute('aria-label'))).toEqual(['1 star', '2 stars', '3 stars', '4 stars', '5 stars']);
     await rerender({ componentProperties: { max: 3 } });
     expect(items()).toHaveLength(3);
   });

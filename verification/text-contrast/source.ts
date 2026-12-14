@@ -226,7 +226,7 @@ export interface ComponentClass {
   readonly name: string;
   /** Property name to initializer. */
   readonly members: ReadonlyMap<string, ts.Expression>;
-  /** Every string in the class's decorators: selector, host bindings and template. */
+  /** Every string in the class's decorators but its `data-slot`: selector, host bindings and template. */
   readonly decoratorStrings: readonly string[];
   /** The `data-slot` the class's own `host` sets, when it is a plain string there. */
   readonly slot: string | undefined;
@@ -324,7 +324,9 @@ function readCva(call: ts.CallExpression): Cva {
   return { base, variants, literals };
 }
 
+/** The strings of a decorator that can hold a class. A `data-slot` is a name, such as `text-reveal`. */
 function collectStrings(node: ts.Node, into: string[]): void {
+  if (ts.isPropertyAssignment(node) && propertyName(node.name) === 'data-slot') return;
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) into.push(node.text);
   else if (ts.isTemplateExpression(node)) into.push(node.getText());
   node.forEachChild((child) => collectStrings(child, into));

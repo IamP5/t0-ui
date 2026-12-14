@@ -27,9 +27,9 @@ const press = (name: string) => userEvent.setup().click(screen.getByRole('button
 
 describe('chip group demos', () => {
   it.each(DEMOS)('%s draws its chips with their names and state, and a mark in each', async (_key, demo, chips) => {
-    const { container } = await render(demo);
+    const { container, getAllByRole } = await render(demo);
     expect(chipsOf(container).map(shown)).toEqual(chips);
-    for (const group of screen.getAllByRole('group')) expect(group.getAttribute('aria-label')).toBeTruthy();
+    for (const group of getAllByRole('group')) expect(group.getAttribute('aria-label')).toBeTruthy();
     for (const chip of chipsOf(container)) expect(chip.querySelectorAll('[data-show="selected"]')).toHaveLength(1);
   });
 

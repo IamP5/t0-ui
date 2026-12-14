@@ -26,8 +26,8 @@ const slider = (name: string) => screen.getByRole<HTMLInputElement>('slider', { 
 
 describe('image compare demos', () => {
   it.each(DEMOS)('%s draws two images with their text and one named slider', async (_key, demo, name, value) => {
-    await render(demo);
-    const texts = screen.getAllByRole('img').map((image) => image.getAttribute('alt'));
+    const { getAllByRole } = await render(demo);
+    const texts = getAllByRole('img').map((image) => image.getAttribute('alt'));
     expect(texts).toHaveLength(2);
     expect(new Set(texts).size).toBe(2);
     expect(texts.every(Boolean)).toBe(true);

@@ -3,7 +3,7 @@
 import '../../../testing/jsdom';
 import { type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { HoldToConfirmDemo } from '../hold-to-confirm-demo';
@@ -29,12 +29,12 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, names: readon
   ['hold-to-confirm-full-width', HoldToConfirmFullWidthDemo, ['Hold to transfer']],
 ];
 
-const shown = (): string[] => screen.getAllByRole('button').map((button) => button.textContent!.trim());
+const shown = (container: Element): string[] => within(container as HTMLElement).getAllByRole('button').map((button) => button.textContent!.trim());
 
 describe('hold-to-confirm demos', () => {
   it.each(DEMOS)('%s draws its buttons with their names, and asks nothing yet', async (_key, demo, names) => {
-    await render(demo);
-    expect(shown()).toEqual(names);
+    const { container } = await render(demo);
+    expect(shown(container)).toEqual(names);
   });
 
   // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
@@ -70,12 +70,12 @@ describe('hold-to-confirm demos', () => {
 
   it('keeps the devices signed in after Cancel', async () => {
     const user = userEvent.setup();
-    const { fixture } = await render(HoldToConfirmRingDemo);
+    const { container, fixture } = await render(HoldToConfirmRingDemo);
     await user.click(screen.getByRole('button', { name: 'Hold to sign out everywhere' }));
     await fixture.whenStable();
     screen.getByRole('button', { name: 'Cancel' }).click();
     await fixture.whenStable();
-    expect(shown()).toEqual(['Hold to sign out everywhere']);
+    expect(shown(container)).toEqual(['Hold to sign out everywhere']);
     expect(screen.getByText('Signed in on 4 devices')).toBeTruthy();
   });
 });

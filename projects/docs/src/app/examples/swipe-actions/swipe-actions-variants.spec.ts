@@ -17,7 +17,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, rows: readonl
   ['swipe-actions-exit', SwipeActionsExitDemo, ['Budget.xlsx', 'Contract.pdf', 'Logo.svg']],
   ['swipe-actions-controlled', SwipeActionsControlledDemo, ['Wi-Fi Office']],
 ];
-const rows = () => [...document.querySelectorAll('[data-slot="swipe-actions"]')].map((row) => row.getAttribute('aria-label'));
+const rows = (container: Element) => [...container.querySelectorAll('[data-slot="swipe-actions"]')].map((row) => row.getAttribute('aria-label'));
 
 // jsdom has no top layer, so an open popover counts as hidden unless a rule shows it.
 document.head.append(Object.assign(document.createElement('style'), { textContent: '[popover] { display: block !important }' }));
@@ -31,9 +31,9 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('swipe actions demos', () => {
   it.each(DEMOS)('%s names its rows and every action, and each row has a visible button', async (_key, demo, names) => {
-    await render(demo);
-    expect(rows()).toEqual(names);
-    for (const row of document.querySelectorAll('[data-slot="swipe-actions"]')) {
+    const { container } = await render(demo);
+    expect(rows(container)).toEqual(names);
+    for (const row of container.querySelectorAll('[data-slot="swipe-actions"]')) {
       expect(row.querySelectorAll('[data-slot="swipe-actions-content"] button')).toHaveLength(1);
       for (const button of row.querySelectorAll('button')) expect(button.getAttribute('aria-label') ?? button.textContent!.trim()).not.toBe('');
     }
@@ -58,26 +58,26 @@ describe('swipe actions demos', () => {
 
   it('archives a message from its menu and from its actions, and restores both', async () => {
     const user = userEvent.setup();
-    await render(SwipeActionsDemo);
+    const { container } = await render(SwipeActionsDemo);
     await user.click(screen.getByRole('button', { name: 'Actions for Jackson Lee' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Archive' }));
-    await waitFor(() => expect(rows()).toEqual(['Message from Olivia Martin', 'Message from Sofia Davis']));
+    await waitFor(() => expect(rows(container)).toEqual(['Message from Olivia Martin', 'Message from Sofia Davis']));
     screen.getByRole('group', { name: 'Message from Olivia Martin' }).focus();
     await user.keyboard('{ArrowLeft}{Enter}');
-    await waitFor(() => expect(rows()).toEqual(['Message from Sofia Davis']));
+    await waitFor(() => expect(rows(container)).toEqual(['Message from Sofia Davis']));
     await user.click(screen.getByRole('button', { name: 'Restore 2' }));
-    expect(rows()).toHaveLength(3);
+    expect(rows(container)).toHaveLength(3);
   });
 
   it('shows the actions of the first row at first, and not again when the row comes back', async () => {
     const user = userEvent.setup();
-    await render(SwipeActionsDemo);
-    const open = () => [...document.querySelectorAll('[data-slot="swipe-actions"][data-open]')].map((row) => row.getAttribute('aria-label'));
+    const { container } = await render(SwipeActionsDemo);
+    const open = () => [...container.querySelectorAll('[data-slot="swipe-actions"][data-open]')].map((row) => row.getAttribute('aria-label'));
     expect(open()).toEqual(['Message from Olivia Martin']);
     await user.click(screen.getByRole('button', { name: 'Archive Olivia Martin' }));
-    await waitFor(() => expect(rows()).toHaveLength(2));
+    await waitFor(() => expect(rows(container)).toHaveLength(2));
     await user.click(screen.getByRole('button', { name: 'Restore 1' }));
-    expect([rows().length, open()]).toEqual([3, []]);
+    expect([rows(container).length, open()]).toEqual([3, []]);
   });
 
   it('opens and closes the controlled row with its button', async () => {

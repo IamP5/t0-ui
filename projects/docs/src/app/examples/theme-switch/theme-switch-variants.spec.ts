@@ -3,7 +3,7 @@
 import '../../../testing/jsdom';
 import { type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { ThemeSwitchDemo } from '../theme-switch-demo';
@@ -14,7 +14,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, switches: num
   ['theme-switch', ThemeSwitchDemo, 1, 3],
   ['theme-switch-sizes', ThemeSwitchSizesDemo, 4, 4],
 ];
-const pressed = () => screen.getAllByRole('button').map((button) => button.getAttribute('aria-pressed'));
+const pressed = (container: Element) => within(container as HTMLElement).getAllByRole('button').map((button) => button.getAttribute('aria-pressed'));
 
 describe('theme switch demos', () => {
   // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
@@ -25,7 +25,7 @@ describe('theme switch demos', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     try {
-      expect(pressed()).toEqual(Array(switches).fill('false'));
+      expect(pressed(fixture.nativeElement)).toEqual(Array(switches).fill('false'));
       const result = await checkAgentReady(bridge, fixture, key);
       expect(result.failures.join('\n')).toBe('');
       expect(result.entries).toBe(entries);
@@ -44,9 +44,9 @@ describe('theme switch demos', () => {
   });
 
   it('keeps the four sizes in one mode', async () => {
-    await render(ThemeSwitchSizesDemo);
+    const { container, getAllByRole } = await render(ThemeSwitchSizesDemo);
     await userEvent.click(screen.getByRole('button', { name: 'Dark mode, small' }));
-    expect(pressed()).toEqual(['true', 'true', 'true', 'true']);
-    expect(screen.getAllByRole('button').map((button) => button.getAttribute('data-size'))).toEqual(['icon-xs', 'icon-sm', 'icon', 'icon-lg']);
+    expect(pressed(container)).toEqual(['true', 'true', 'true', 'true']);
+    expect(getAllByRole('button').map((button) => button.getAttribute('data-size'))).toEqual(['icon-xs', 'icon-sm', 'icon', 'icon-lg']);
   });
 });

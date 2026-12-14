@@ -55,10 +55,10 @@ class SignalFormHost {
 
 describe('SegmentedControl', () => {
   it('renders a named group with the default item checked, and an indicator that names nothing', async () => {
-    await render(range('defaultValue="week"'), { imports });
+    const { getAllByRole } = await render(range('defaultValue="week"'), { imports });
     expect(control()).toHaveAttribute('data-slot', 'segmented-control');
     expect(control()).toHaveAttribute('data-size', 'default');
-    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    expect(getAllByRole('radio')).toHaveLength(3);
     expect(checked()).toEqual(['week']);
     expect(item('Week')).toHaveAttribute('data-slot', 'segmented-control-item');
     expect(indicator()).toHaveAttribute('role', 'presentation');
@@ -219,10 +219,10 @@ describe('SegmentedControl', () => {
     });
 
     it('takes the disabled state from the form', async () => {
-      const { fixture } = await render(SignalFormHost);
+      const { fixture, getAllByRole } = await render(SignalFormHost);
       fixture.componentInstance.model.update((value) => ({ ...value, locked: true }));
       await fixture.whenStable();
-      for (const element of screen.getAllByRole('radio')) expect(element).toHaveAttribute('aria-disabled', 'true');
+      for (const element of getAllByRole('radio')) expect(element).toHaveAttribute('aria-disabled', 'true');
     });
 
     it('touches the field when focus leaves the control, not when it moves between items', async () => {

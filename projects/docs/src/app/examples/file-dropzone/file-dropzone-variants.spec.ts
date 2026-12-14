@@ -21,14 +21,14 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, trigger: stri
   ['file-dropzone-disabled', FileDropzoneDisabledDemo, 'Choose files', []],
 ];
 
-const textOf = (slot: string) => [...document.querySelectorAll(`[data-slot="${slot}"]`)].map((element) => element.textContent!.trim());
+const textOf = (container: Element, slot: string) => [...container.querySelectorAll(`[data-slot="${slot}"]`)].map((element) => element.textContent!.trim());
 
 describe('file dropzone demos', () => {
   it.each(DEMOS)('%s draws its trigger and its files by name', async (_key, demo, trigger, files) => {
-    await render(demo);
-    expect(textOf('file-input-trigger')).toEqual(trigger ? [trigger] : []);
-    expect(textOf('attachment-title')).toEqual(files);
-    expect(screen.queryAllByRole('listitem')).toHaveLength(files.length);
+    const { container, queryAllByRole } = await render(demo);
+    expect(textOf(container, 'file-input-trigger')).toEqual(trigger ? [trigger] : []);
+    expect(textOf(container, 'attachment-title')).toEqual(files);
+    expect(queryAllByRole('listitem')).toHaveLength(files.length);
   });
 
   // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
@@ -50,23 +50,23 @@ describe('file dropzone demos', () => {
 
   it('removes a file with its button', async () => {
     const user = userEvent.setup();
-    await render(FileDropzoneDemo);
+    const { queryAllByRole } = await render(FileDropzoneDemo);
     await user.click(screen.getByRole('button', { name: 'Remove report.pdf' }));
-    await vi.waitFor(() => expect(screen.queryAllByRole('listitem')).toHaveLength(0));
+    await vi.waitFor(() => expect(queryAllByRole('listitem')).toHaveLength(0));
   });
 
   it('says why each refused file was left out', async () => {
-    const { fixture } = await render(FileDropzoneLimitsDemo);
+    const { container, fixture } = await render(FileDropzoneLimitsDemo);
     const file = new File(['text'], 'notes.txt', { type: 'text/plain' });
-    fireEvent.drop(document.querySelector('[data-slot="file-input-dropzone"]')!, {
+    fireEvent.drop(container.querySelector('[data-slot="file-input-dropzone"]')!, {
       dataTransfer: { files: [file], items: [{ kind: 'file', type: file.type, getAsFile: () => file }], types: ['Files'] },
     });
     await fixture.whenStable();
-    expect(textOf('field-error')).toEqual(['notes.txt is not a photo.']);
+    expect(textOf(container, 'field-error')).toEqual(['notes.txt is not a photo.']);
   });
 
   it('shows the state of each upload', async () => {
-    await render(FileDropzoneUploadDemo);
-    expect([...document.querySelectorAll('[data-slot="attachment"]')].map((one) => one.getAttribute('data-state'))).toEqual(['done', 'uploading', 'error']);
+    const { container } = await render(FileDropzoneUploadDemo);
+    expect([...container.querySelectorAll('[data-slot="attachment"]')].map((one) => one.getAttribute('data-state'))).toEqual(['done', 'uploading', 'error']);
   });
 });

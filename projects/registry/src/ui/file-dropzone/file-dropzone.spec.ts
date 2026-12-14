@@ -147,18 +147,18 @@ describe('FileInput', () => {
 
   it('names each remove button by its file, removes it, and keeps the others', async () => {
     const user = userEvent.setup();
-    const { fixture } = await render(Host);
+    const { fixture, getAllByRole } = await render(Host);
     await user.click(screen.getByRole('button', { name: 'Remove a.txt', hidden: true }));
-    await vi.waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1));
+    await vi.waitFor(() => expect(getAllByRole('listitem')).toHaveLength(1));
     expect(names(fixture.componentInstance.files())).toEqual(['b.txt']);
   });
 
   it('emits touch when focus leaves the field, not when it moves inside', async () => {
     const user = userEvent.setup();
-    const { fixture } = await render(Host);
+    const { fixture, getAllByRole } = await render(Host);
     trigger().focus();
     await user.tab();
-    expect(screen.getAllByRole('listitem')[0]).toHaveFocus();
+    expect(getAllByRole('listitem')[0]).toHaveFocus();
     expect(fixture.componentInstance.touches).toBe(0);
     await user.tab();
     expect(fixture.componentInstance.touches).toBe(1);

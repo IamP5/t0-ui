@@ -224,7 +224,7 @@ describe('Toolbar', () => {
   it('binds a form control and a model to the input', async () => {
     const user = userEvent.setup();
     const control = new FormControl('one');
-    const { fixture } = await render(
+    const { fixture, getAllByRole } = await render(
       `<div t0Toolbar aria-label="Find">
          <input t0ToolbarInput aria-label="Control" [formControl]="control" />
          <input t0ToolbarInput aria-label="Model" [(ngModel)]="model" />
@@ -232,7 +232,7 @@ describe('Toolbar', () => {
       { imports: [...parts, FormsModule, ReactiveFormsModule], componentProperties: { control, model: 'two' } },
     );
     await fixture.whenStable();
-    expect(screen.getAllByRole<HTMLInputElement>('textbox').map((field) => field.value)).toEqual(['one', 'two']);
+    expect(getAllByRole<HTMLInputElement>('textbox').map((field) => field.value)).toEqual(['one', 'two']);
     await user.type(screen.getByRole('textbox', { name: 'Control' }), '!');
     await user.type(screen.getByRole('textbox', { name: 'Model' }), '!');
     expect([control.value, (fixture.componentInstance as unknown as { model: string }).model]).toEqual(['one!', 'two!']);

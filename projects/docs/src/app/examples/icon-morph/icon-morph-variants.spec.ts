@@ -19,8 +19,8 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, pairs: readon
   ['icon-morph-disclosure', IconMorphDisclosureDemo, ['plus-minus', 'chevron-down-up']],
   ['icon-morph-size', IconMorphSizeDemo, ['menu-close', 'menu-close', 'menu-close', 'menu-close']],
 ];
-const icons = () => [...document.querySelectorAll('svg[t0IconMorph]')];
-const states = () => icons().map((icon) => icon.getAttribute('data-state'));
+const icons = (container: Element) => [...container.querySelectorAll('svg[t0IconMorph]')];
+const states = (container: Element) => icons(container).map((icon) => icon.getAttribute('data-state'));
 const button = (name: string) => screen.getByRole('button', { name });
 
 describe('icon morph demos', () => {
@@ -32,8 +32,8 @@ describe('icon morph demos', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     try {
-      expect(icons().map((icon) => icon.getAttribute('data-pair'))).toEqual(pairs);
-      expect(new Set(states())).toEqual(new Set(['first']));
+      expect(icons(fixture.nativeElement).map((icon) => icon.getAttribute('data-pair'))).toEqual(pairs);
+      expect(new Set(states(fixture.nativeElement))).toEqual(new Set(['first']));
       const result = await checkAgentReady(bridge, fixture, key);
       expect(result.failures.join('\n')).toBe('');
       expect(result.entries).toBeGreaterThan(0);
@@ -43,35 +43,35 @@ describe('icon morph demos', () => {
   });
 
   it('renames the play button with its icon, and keeps focus', async () => {
-    await render(IconMorphDemo);
+    const { container } = await render(IconMorphDemo);
     await userEvent.tab();
     await userEvent.keyboard('{Enter}');
     expect(document.activeElement).toBe(button('Pause'));
     await userEvent.click(button('Continue'));
     expect(button('All set')).toBeTruthy();
-    expect(states()).toEqual(['second', 'second']);
+    expect(states(container)).toEqual(['second', 'second']);
   });
 
   it('changes every pair', async () => {
-    await render(IconMorphPairsDemo);
+    const { container } = await render(IconMorphPairsDemo);
     await userEvent.click(button('Change state'));
-    expect(new Set(states())).toEqual(new Set(['second']));
+    expect(new Set(states(container))).toEqual(new Set(['second']));
   });
 
   it('shows the cross while the menu is open, and the menu again after Escape', async () => {
-    await render(IconMorphMenuDemo);
+    const { container } = await render(IconMorphMenuDemo);
     await userEvent.tab();
     await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(states()).toEqual(['second']));
+    await waitFor(() => expect(states(container)).toEqual(['second']));
     expect(button('Menu').getAttribute('aria-expanded')).toBe('true');
     await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(states()).toEqual(['first']));
+    await waitFor(() => expect(states(container)).toEqual(['first']));
   });
 
   it('follows each collapsible on its own', async () => {
-    await render(IconMorphDisclosureDemo);
+    const { container } = await render(IconMorphDisclosureDemo);
     await userEvent.click(button('Returns'));
-    expect(states()).toEqual(['first', 'second']);
+    expect(states(container)).toEqual(['first', 'second']);
     expect(button('Returns').getAttribute('aria-expanded')).toBe('true');
   });
 });

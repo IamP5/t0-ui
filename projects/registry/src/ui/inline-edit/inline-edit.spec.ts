@@ -338,8 +338,8 @@ describe('InlineEdit', () => {
   it('opens and shows the message of the browser when its form finds it empty, after the first wrong field', async () => {
     const report = vi.spyOn(HTMLInputElement.prototype, 'reportValidity');
     const required = (name: string) => edit().replace('defaultValue="Ada"', '').replace('name="name"', `name="${name}" required`);
-    await render(`<form>${required('first')}${required('second')}</form>`, { imports });
-    const roots = [...document.querySelectorAll('[t0InlineEdit]')];
+    const { container } = await render(`<form>${required('first')}${required('second')}</form>`, { imports });
+    const roots = [...container.querySelectorAll('[t0InlineEdit]')];
     expect(document.querySelector('form')!.checkValidity()).toBe(false);
     await vi.waitFor(() => expect(document.activeElement).toBe(field()));
     expect(roots.map((one) => one.hasAttribute('data-editing'))).toEqual([true, false]);

@@ -82,8 +82,8 @@ describe('Timeline', () => {
   });
 
   it('draws the list on the server, with nothing hidden and one tab stop', async () => {
-    await render(order('', 't0InView'), { imports, componentProperties, providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
-    const items = screen.getAllByRole('listitem');
+    const { getAllByRole } = await render(order('', 't0InView'), { imports, componentProperties, providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+    const items = getAllByRole('listitem');
     expect(items.map((item) => item.getAttribute('data-reveal'))).toEqual([null, null, null]);
     expect(items.filter((item) => item.getAttribute('tabindex') === '0')).toHaveLength(1);
   });

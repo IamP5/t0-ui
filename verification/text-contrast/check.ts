@@ -1780,7 +1780,8 @@ const NAME_IN_SOURCE = /(?<![\w-])cn-[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])/g;
  * the order of the rules until the check catches one. That none is caught says the check does not
  * see the colors of the style file: a failure. A model whose files write no `cn-*` name with a
  * text color of its own in this style has nothing to break, and says so. A color that the model
- * lists in `templateNoText` is on an element with no text, so it is no candidate.
+ * lists in `templateNoText` is on an element with no text, so it is no candidate. Nor is a name
+ * that only members under `noText` write, such as the empty stars of a rating.
  */
 function proveStyle(
   fragment: Fragment,
@@ -1803,6 +1804,19 @@ function proveStyle(
   const names = [
     ...new Set([...sources.values()].flatMap((text) => text.match(NAME_IN_SOURCE) ?? [])),
   ];
+  const uses = (text: string, name: string) =>
+    (text.match(NAME_IN_SOURCE) ?? []).filter((found) => found === name).length;
+  /** Every `cn-*` name that `file` writes inside its members under `noText`, once for each use. */
+  const withoutText = new Map(
+    [...sources].map(([file, text]) => {
+      const { classes } = readComponentFile(file, SOURCE_UI_DIR, () => text);
+      const members = fragment.noText.filter((entry) => entry.file === file);
+      return [
+        file,
+        members.map((entry) => classes.get(entry.cls)?.members.get(entry.member)?.getText()).join(' '),
+      ] as const;
+    }),
+  );
   const label = `${fragment.name}: a text color of ${styleCssPath(STYLE)} at 20% opacity`;
   let tried = 0;
   for (const name of names) {
@@ -1823,6 +1837,8 @@ function proveStyle(
       if (
         fragment.templateNoText.some((entry) => entry.raw === cls.raw && files.includes(entry.file))
       )
+        continue;
+      if (files.every((f) => uses(sources.get(f)!, name) === uses(withoutText.get(f)!, name)))
         continue;
       tried++;
       const broken = new Map(map);

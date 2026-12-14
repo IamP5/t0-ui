@@ -1,6 +1,6 @@
 import { Component, ErrorHandler, afterNextRender, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
 import { agentEntries } from '../../../testing/agent';
@@ -109,8 +109,8 @@ describe('AnnouncementBar', () => {
   });
 
   it('shows one message after the other and begins again after the last', async () => {
-    const { pass, app } = await setup();
-    expect([shown(), screen.getAllByRole('link').length]).toEqual([['one one link'], 1]);
+    const { pass, app, fixture } = await setup();
+    expect([shown(), within(fixture.nativeElement).getAllByRole('link').length]).toEqual([['one one link'], 1]);
     const order: (string | undefined)[] = [];
     for (let at = 0; at < 4; at++) {
       await pass(1000);
@@ -288,8 +288,8 @@ describe('AnnouncementBar', () => {
   });
 
   it('takes a pause button of its own in place of the one it draws', async () => {
-    await render(simple(2, '', '<button t0AnnouncementBarPause aria-label="Hold the news"></button>'), { imports });
-    expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(['Hold the news']);
+    const { getAllByRole } = await render(simple(2, '', '<button t0AnnouncementBarPause aria-label="Hold the news"></button>'), { imports });
+    expect(getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(['Hold the news']);
   });
 
   it('is for an agent one bar it can turn, pause and close', async () => {

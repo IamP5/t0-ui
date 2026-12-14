@@ -43,9 +43,9 @@ describe('Marquee', () => {
   afterEach(() => document.documentElement.style.removeProperty('--motion-speed'));
 
   it('draws its content twice, and gives a screen reader and Tab one of them', async () => {
-    const { fixture } = await render(Controlled);
+    const { fixture, getAllByRole } = await render(Controlled);
     expect([slot('content')!.textContent!.trim(), slot('copy')!.textContent!.trim()]).toEqual(['LumenQuill', 'LumenQuill']);
-    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['Lumen', 'Quill']);
+    expect(getAllByRole('link').map((link) => link.textContent)).toEqual(['Lumen', 'Quill']);
 
     fixture.componentInstance.names.set(['Nimbus']);
     await fixture.whenStable();
@@ -95,9 +95,9 @@ describe('Marquee', () => {
       }
     }
     document.documentElement.style.setProperty('--motion-speed', '0');
-    await render('<div t0Marquee aria-label="Customers"><ng-template t0MarqueeContent><spec-item /></ng-template></div>', { imports: [...imports, Item] });
+    const { container } = await render('<div t0Marquee aria-label="Customers"><ng-template t0MarqueeContent><spec-item /></ng-template></div>', { imports: [...imports, Item] });
     expect(drawn).toHaveLength(2);
-    expect(document.querySelectorAll('spec-item')).toHaveLength(1);
+    expect(container.querySelectorAll('spec-item')).toHaveLength(1);
     expect(slot('copy')).toBeNull();
   });
 

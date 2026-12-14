@@ -29,10 +29,11 @@ export const noText: readonly NoText[] = [
 
 export const mutations: readonly Mutation[] = [
   {
-    name: 'ContextMenuShortcut keeps its muted text on a highlighted item',
+    // On any other row the class of ContextMenuItem for everything inside it colors the shortcut as well.
+    name: 'ContextMenuShortcut keeps its muted text on a highlighted destructive item',
     file: FILE,
-    find: ' group-focus/context-menu-item:text-accent-foreground',
-    replace: '',
+    find: ' group-focus/context-menu-item:text-accent-foreground ms-auto text-xs tracking-widest group-data-[variant=destructive]/context-menu-item:group-focus/context-menu-item:text-popover-foreground',
+    replace: ' ms-auto text-xs tracking-widest',
     expect: 'NEW',
   },
   {
@@ -45,4 +46,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '7d0c1aa7ff84', commit: 'a4a3000' };
+export const confirmed: Confirmed = { fingerprint: '70a881e205a4', commit: '55511186' };

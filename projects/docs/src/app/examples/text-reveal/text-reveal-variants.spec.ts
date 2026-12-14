@@ -34,10 +34,10 @@ describe('text reveal demos', () => {
   });
 
   it.each(DEMOS)('%s reads each headline as one text, and plays it again', async (_key, demo, headlines, button) => {
-    await render(demo);
+    const { container, getAllByRole } = await render(demo);
     // The name keeps the newline of the third one, and a screen reader reads it as a space.
-    expect(screen.getAllByRole('heading').map((heading) => heading.querySelector('.sr-only')!.textContent.replace('\n', ' '))).toEqual(headlines);
-    const hosts = [...document.querySelectorAll('[data-slot="text-reveal"]')];
+    expect(getAllByRole('heading').map((heading) => heading.querySelector('.sr-only')!.textContent.replace('\n', ' '))).toEqual(headlines);
+    const hosts = [...container.querySelectorAll('[data-slot="text-reveal"]')];
     const played: Element[] = [];
     for (const host of hosts) Object.assign(host, { getAnimations: () => (played.push(host), []) });
     await userEvent.click(screen.getByRole('button', { name: button }));

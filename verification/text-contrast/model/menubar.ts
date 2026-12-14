@@ -31,10 +31,11 @@ export const noText: readonly NoText[] = [
 
 export const mutations: readonly Mutation[] = [
   {
-    name: 'MenubarShortcut keeps its muted text on a highlighted item',
+    // On any other row the class of MenubarItem for everything inside it colors the shortcut as well.
+    name: 'MenubarShortcut keeps its muted text on a highlighted destructive item',
     file: FILE,
     // MenubarShortcut writes the rule of shadcn's DropdownMenuShortcut and its own. Both go.
-    find: "cn('text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground ms-auto text-xs tracking-widest', 'text-muted-foreground group-focus/menubar-item:text-accent-foreground text-xs tracking-widest ms-auto')",
+    find: "cn('text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground ms-auto text-xs tracking-widest group-data-[variant=destructive]/dropdown-menu-item:group-focus/dropdown-menu-item:text-popover-foreground', 'text-muted-foreground group-focus/menubar-item:text-accent-foreground text-xs tracking-widest group-data-[variant=destructive]/menubar-item:group-focus/menubar-item:text-popover-foreground ms-auto')",
     replace:
       "cn('text-muted-foreground ms-auto text-xs tracking-widest', 'text-muted-foreground text-xs tracking-widest ms-auto')",
     expect: 'NEW',
@@ -52,4 +53,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: 'c7e6ae577b6d', commit: 'abfe07d' };
+export const confirmed: Confirmed = { fingerprint: '4f7621f8e3cf', commit: '55511186' };

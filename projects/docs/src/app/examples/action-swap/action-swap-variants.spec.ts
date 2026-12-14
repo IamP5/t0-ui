@@ -22,7 +22,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>])[] = [
   ['action-swap-controls', ActionSwapControlsDemo],
 ];
 /** The values of the items on show. */
-const shown = () => [...document.querySelectorAll('[data-slot="action-swap-item"]:not([inert])')].map((item) => item.getAttribute('data-value'));
+const shown = (container: Element) => [...container.querySelectorAll('[data-slot="action-swap-item"]:not([inert])')].map((item) => item.getAttribute('data-value'));
 const button = (name: string) => screen.getByRole('button', { name });
 
 describe('action swap demos', () => {
@@ -44,20 +44,20 @@ describe('action swap demos', () => {
   });
 
   it('saves: the button is pending and named Saving, then Saved, and keeps focus', { timeout: scaled(8000) }, async () => {
-    await render(ActionSwapDemo);
+    const { container } = await render(ActionSwapDemo);
     await userEvent.tab();
     await userEvent.keyboard('{Enter}');
     expect(button('Saving').hasAttribute('data-pending')).toBe(true);
     await waitFor(() => expect(button('Saved').hasAttribute('data-pending')).toBe(false), { timeout: scaled(4000) });
     expect(document.activeElement).toBe(button('Saved'));
-    await waitFor(() => expect(shown()).toEqual(['idle']), { timeout: scaled(4000) });
+    await waitFor(() => expect(shown(container)).toEqual(['idle']), { timeout: scaled(4000) });
   });
 
   it('copies: the check takes the place of the copy icon, and the name stays', async () => {
     const user = userEvent.setup();
-    await render(ActionSwapIconDemo);
+    const { container } = await render(ActionSwapIconDemo);
     await user.click(button('Copy link'));
-    await waitFor(() => expect(shown()).toEqual(['copied']));
+    await waitFor(() => expect(shown(container)).toEqual(['copied']));
     expect(await navigator.clipboard.readText()).toBe('https://example.com/invite');
     expect(button('Copy link').textContent.trim()).toBe('');
   });
@@ -72,7 +72,7 @@ describe('action swap demos', () => {
     const { container } = await render(ActionSwapStatusDemo);
     const seen = [];
     for (let step = 0; step < 4; step++) {
-      seen.push(...shown());
+      seen.push(...shown(container));
       await userEvent.click(button('Next status'));
     }
     expect(seen).toEqual(['saved', 'saving', 'offline', 'saved']);
@@ -80,13 +80,13 @@ describe('action swap demos', () => {
   });
 
   it('asks before it archives, with focus on Cancel and then on Undo', async () => {
-    await render(ActionSwapControlsDemo);
+    const { container } = await render(ActionSwapControlsDemo);
     await userEvent.tab();
     await userEvent.keyboard('{Enter}');
     expect(document.activeElement).toBe(button('Cancel'));
     await userEvent.tab();
     await userEvent.keyboard('{Enter}');
     expect(document.activeElement).toBe(button('Undo'));
-    expect(shown()).toEqual(['done']);
+    expect(shown(container)).toEqual(['done']);
   });
 });

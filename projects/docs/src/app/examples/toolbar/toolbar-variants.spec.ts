@@ -31,8 +31,8 @@ const focused = () => document.activeElement!.getAttribute('aria-label') ?? docu
 describe('toolbar demos', () => {
   it.each(DEMOS)('%s is one tab stop whose arrow keys visit each item and come round', async (_key, demo, key, items) => {
     const user = userEvent.setup();
-    await render(demo);
-    for (const bar of screen.getAllByRole('toolbar')) expect(bar.getAttribute('aria-label')).toBeTruthy();
+    const { getAllByRole } = await render(demo);
+    for (const bar of getAllByRole('toolbar')) expect(bar.getAttribute('aria-label')).toBeTruthy();
     await user.tab();
     const first = focused();
     const seen = [first];
@@ -64,9 +64,9 @@ describe('toolbar demos', () => {
 
   it('steps the zoom, and disables a button at its end without taking focus from it', async () => {
     const user = userEvent.setup();
-    await render(ToolbarMenusDemo);
+    const { container } = await render(ToolbarMenusDemo);
     const larger = screen.getByRole('button', { name: 'Larger' });
-    const zoom = () => document.querySelector('[t0SelectValue]')!.textContent!.trim();
+    const zoom = () => container.querySelector('[t0SelectValue]')!.textContent!.trim();
     expect(zoom()).toBe('100%');
     await user.click(larger);
     await user.click(larger);

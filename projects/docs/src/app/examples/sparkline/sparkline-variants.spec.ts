@@ -1,14 +1,14 @@
 // The demos of the sparkline page, as a reader sees them: which sparklines a screen reader reads, and
 // that each one draws its data.
 import '../../../testing/jsdom';
-import { render, screen } from '@testing-library/angular';
+import { render, within } from '@testing-library/angular';
 import { SparklineDemo } from '../sparkline-demo';
 import { SparklineLab } from '../sparkline-lab';
 import { SparklineColorDemo } from './color-demo';
 import { SparklineTableDemo } from './table-demo';
 import { SparklineVariantsDemo } from './variants-demo';
 
-const names = () => screen.queryAllByRole('img').map((image) => image.getAttribute('aria-label'));
+const names = (container: Element) => within(container as HTMLElement).queryAllByRole('img').map((image) => image.getAttribute('aria-label'));
 const drawn = (container: Element) => [...container.querySelectorAll('[t0Sparkline]')].map((sparkline) => [...sparkline.querySelectorAll('path')].every((path) => path.getAttribute('d')));
 
 describe('sparkline demos', () => {
@@ -19,7 +19,7 @@ describe('sparkline demos', () => {
     ['sparkline-table', SparklineTableDemo, [], 3],
   ] as const)('%s draws its data, and names only what the text does not say', async (_key, demo, expected, count) => {
     const { container } = await render<unknown>(demo);
-    expect(names()).toEqual(expected);
+    expect(names(container)).toEqual(expected);
     expect(drawn(container)).toEqual(Array.from({ length: count }, () => true));
   });
 

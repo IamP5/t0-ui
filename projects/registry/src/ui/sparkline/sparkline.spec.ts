@@ -116,10 +116,10 @@ describe('Sparkline', () => {
   });
 
   it('reads as one image with its label', async () => {
-    await render('<span t0Sparkline [data]="[1, 2]" label="Going up"></span>', { imports });
+    const { getAllByRole } = await render('<span t0Sparkline [data]="[1, 2]" label="Going up"></span>', { imports });
     const image = screen.getByRole('img', { name: 'Going up' });
     expect(image).not.toHaveAttribute('aria-hidden');
-    expect(screen.getAllByRole('img')).toEqual([image]);
+    expect(getAllByRole('img')).toEqual([image]);
   });
 
   it('gives an agent nothing to act on', async () => {

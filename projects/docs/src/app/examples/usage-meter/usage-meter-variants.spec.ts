@@ -3,7 +3,7 @@
 import '../../../testing/jsdom';
 import { type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { UsageMeterDemo } from '../usage-meter-demo';
@@ -19,16 +19,16 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, meters: reado
   ['usage-meter-format', UsageMeterFormatDemo, ['Storage 120 GB good', 'Team seats 18 of 25 good']],
   ['usage-meter-status', UsageMeterStatusDemo, ['Backups 30 GB good']],
 ];
-const shown = () =>
-  screen.getAllByRole('meter').map((meter) => {
+const shown = (container: Element) =>
+  within(container as HTMLElement).getAllByRole('meter').map((meter) => {
     const label = document.getElementById(meter.getAttribute('aria-labelledby')!)!.textContent;
     return `${label} ${meter.querySelector('[t0MeterValue]')!.textContent} ${meter.dataset['level']}`;
   });
 
 describe('usage meter demos', () => {
   it.each(DEMOS)('%s draws its meters with their names, values and levels', async (_key, demo, meters) => {
-    await render(demo);
-    expect(shown()).toEqual(meters);
+    const { container } = await render(demo);
+    expect(shown(container)).toEqual(meters);
   });
 
   // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
@@ -50,12 +50,12 @@ describe('usage meter demos', () => {
 
   it('says the level in words as the amount grows', async () => {
     const user = userEvent.setup();
-    await render(UsageMeterStatusDemo);
+    const { container } = await render(UsageMeterStatusDemo);
     const add = screen.getByRole('button', { name: 'Add a backup' });
     const seen: string[] = [];
     for (let i = 0; i < 2; i++) {
       await user.click(add);
-      seen.push(`${shown()[0]}: ${screen.getByRole('status').textContent}`);
+      seen.push(`${shown(container)[0]}: ${screen.getByRole('status').textContent}`);
     }
     expect(seen).toEqual([
       'Backups 40 GB warning: The space is almost full.',

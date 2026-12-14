@@ -200,6 +200,9 @@ const parse = (html: string): HTMLElement => {
 };
 
 describe('the prose HTML', () => {
+  // The files of one worker share a page, and `parse` writes to it outside of any fixture.
+  afterEach(() => document.body.replaceChildren());
+
   it('links a heading to itself by the name of the heading, with a "#" that a screen reader skips', () => {
     const holder = parse(`<h2 id="usage">${headingAnchor('/docs/installation#usage', 'Usage of <code>Button</code>')}</h2>`);
     const link = getByRole(holder, 'link', { name: 'Usage of Button' });

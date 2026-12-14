@@ -291,7 +291,7 @@ describe('Flip', () => {
     await fixture.whenStable();
     fixture.componentInstance.keys.set(['a', 'b']);
     await fixture.whenStable();
-    expect(document.querySelectorAll('li')).toHaveLength(2);
+    expect(fixture.nativeElement.querySelectorAll('li')).toHaveLength(2);
     expect(document.querySelector('[data-starting-style]')).toBeNull();
   });
 
@@ -306,7 +306,7 @@ describe('Flip', () => {
     const fixture = TestBed.createComponent(ByIndex);
     document.body.append(fixture.nativeElement);
     await fixture.whenStable();
-    const [first, second] = document.querySelectorAll('li');
+    const [first, second] = fixture.nativeElement.querySelectorAll('li');
     fixture.componentInstance.keys.set(['b', 'a']);
     await fixture.whenStable();
     expect(animations.map(({ element, frames }) => [element, frames.translate[0]])).toEqual([

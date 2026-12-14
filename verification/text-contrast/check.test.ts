@@ -134,3 +134,24 @@ describe('a background on a pseudo-element', () => {
     expect(result.pairs.filter((p) => p.on.includes('before:'))).toEqual([]);
   });
 });
+
+describe('the host of a part', () => {
+  const SLOT = "'data-slot': 'table-caption'";
+  /** The check on the table, with `host` in place of the caption's `data-slot`. */
+  const captionHost = (host: string) => {
+    const source = readFileSync(TABLE, 'utf8');
+    expect(source.split(SLOT).length - 1).toBe(1);
+    const text = source.replace(SLOT, () => host);
+    return run(fragments, { only: 'table', read: (p) => (p === TABLE ? text : readFileSync(p, 'utf8')) });
+  };
+
+  it('reads a data-slot that starts like a color class as a name', () => {
+    expect(captionHost("'data-slot': 'text-caption'").problems).toEqual([]);
+  });
+
+  it('reads a class on the host', () => {
+    expect(captionHost(`${SLOT}, class: 'text-caption'`).problems.join('\n')).toContain(
+      'cannot tell whether text-caption sets a color',
+    );
+  });
+});

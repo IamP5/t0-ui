@@ -19,7 +19,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, entries: numb
   ['animated-counter-in-view', AnimatedCounterInViewDemo, 0],
   ['animated-counter-slot', AnimatedCounterSlotDemo, 1],
 ];
-const texts = () => [...document.querySelectorAll('.sr-only')].map((text) => text.textContent!.trim());
+const texts = (container: Element) => [...container.querySelectorAll('.sr-only')].map((text) => text.textContent!.trim());
 const button = (name: string) => screen.getByRole('button', { name });
 
 describe('animated counter demos', () => {
@@ -40,44 +40,44 @@ describe('animated counter demos', () => {
   });
 
   it('adds and removes followers, from the keyboard too', async () => {
-    await render(AnimatedCounterDemo);
+    const { container } = await render(AnimatedCounterDemo);
     await userEvent.click(button('Add 1'));
-    expect(texts()).toEqual(['1,250']);
+    expect(texts(container)).toEqual(['1,250']);
     button('Remove 250').focus();
     await userEvent.keyboard('{Enter}');
-    expect(texts()).toEqual(['1,000']);
+    expect(texts(container)).toEqual(['1,000']);
   });
 
   it('shows the price of the chosen billing, in a live region', async () => {
     const { container } = await render(AnimatedCounterCurrencyDemo);
-    expect(texts()).toEqual(['$12.00']);
+    expect(texts(container)).toEqual(['$12.00']);
     await userEvent.click(screen.getByRole('radio', { name: 'Yearly' }));
-    expect(texts()).toEqual(['$9.50']);
+    expect(texts(container)).toEqual(['$9.50']);
     expect(container.querySelectorAll('[aria-live="polite"] [t0AnimatedCounter]')).toHaveLength(1);
   });
 
   it('shows the sign of each week', async () => {
-    await render(AnimatedCounterPercentDemo);
+    const { container } = await render(AnimatedCounterPercentDemo);
     const seen = [];
     for (let week = 0; week < 5; week++) {
-      seen.push(...texts());
+      seen.push(...texts(container));
       await userEvent.click(button('Next week'));
     }
     expect(seen).toEqual(['+12.4%', '+8.7%', '-3.2%', '0.0%', '+105.0%']);
   });
 
   it('shows the numbers before they scroll into view', async () => {
-    await render(AnimatedCounterInViewDemo);
-    expect(texts()).toEqual(['48.25M', '99.98%', '37']);
+    const { container } = await render(AnimatedCounterInViewDemo);
+    expect(texts(container)).toEqual(['48.25M', '99.98%', '37']);
   });
 
   it('stops each reel at its digit, and spins two turns for each draw', async () => {
     const { container } = await render(AnimatedCounterSlotDemo);
     const reels = () => [...container.querySelectorAll<HTMLElement>('.motion-roll')].map((reel) => Number(reel.style.getPropertyValue('--motion-roll-index')));
-    expect([texts(), reels()]).toEqual([['Winning ticket 4072'], [4, 0, 7, 2]]);
+    expect([texts(container), reels()]).toEqual([['Winning ticket 4072'], [4, 0, 7, 2]]);
     await userEvent.click(button('Draw a ticket'));
-    expect([texts(), reels()]).toEqual([['Winning ticket 9315'], [29, 23, 21, 25]]);
+    expect([texts(container), reels()]).toEqual([['Winning ticket 9315'], [29, 23, 21, 25]]);
     await userEvent.click(button('Draw a ticket'));
-    expect([texts(), reels()]).toEqual([['Winning ticket 0688'], [0, 6, 8, 8]]);
+    expect([texts(container), reels()]).toEqual([['Winning ticket 0688'], [0, 6, 8, 8]]);
   });
 });

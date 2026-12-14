@@ -29,8 +29,8 @@ const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', {
 
 describe('number field demos', () => {
   it.each(DEMOS)('%s draws its controls with their names and formatted numbers', async (_key, demo, controls) => {
-    await render(demo);
-    expect(screen.getAllByRole('textbox')).toHaveLength(Object.keys(controls).length);
+    const { getAllByRole } = await render(demo);
+    expect(getAllByRole('textbox')).toHaveLength(Object.keys(controls).length);
     // Intl writes a no-break space in some formats.
     for (const [name, text] of Object.entries(controls)) expect(control(name).value.replace(/ /g, ' ')).toBe(text);
   });
@@ -79,8 +79,8 @@ describe('number field demos', () => {
 
   it('keeps the number of a disabled and of a read-only field', async () => {
     const user = userEvent.setup();
-    await render(NumberFieldDisabledDemo);
-    for (const more of screen.getAllByRole('button', { name: 'Increase' })) await user.click(more);
+    const { getAllByRole } = await render(NumberFieldDisabledDemo);
+    for (const more of getAllByRole('button', { name: 'Increase' })) await user.click(more);
     expect([control('Tickets').value, control('Seats').value]).toEqual(['3', '5']);
     expect([control('Tickets').disabled, control('Seats').readOnly]).toEqual([true, true]);
   });

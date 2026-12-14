@@ -51,12 +51,12 @@ describe('timeline demos', () => {
   });
 
   it('moves the order one step on, and starts over', async () => {
-    await render(TimelineStatusDemo);
-    const texts = () => screen.getAllByRole('listitem').map((item) => item.querySelector('[data-slot="timeline-description"]')!.textContent);
+    const { container, getAllByRole } = await render(TimelineStatusDemo);
+    const texts = () => getAllByRole('listitem').map((item) => item.querySelector('[data-slot="timeline-description"]')!.textContent);
     expect(texts()).toEqual(['Done', 'Done', 'In progress', 'Not started']);
     await userEvent.click(button('Next step'));
     expect(texts()).toEqual(['Done', 'Done', 'Done', 'In progress']);
-    expect(document.querySelector('[aria-current="step"]')!.textContent).toContain('Delivered');
+    expect(container.querySelector('[aria-current="step"]')!.textContent).toContain('Delivered');
     await userEvent.click(button('Next step'));
     expect(texts()).toEqual(['Done', 'Done', 'Done', 'Done']);
     await userEvent.click(button('Start over'));
@@ -73,11 +73,11 @@ describe('timeline demos', () => {
   });
 
   it('adds articles to the feed, and is busy while it loads', { timeout: scaled(8000) }, async () => {
-    await render(TimelineFeedDemo);
+    const { getAllByRole } = await render(TimelineFeedDemo);
     await userEvent.click(button('Load more'));
     expect(screen.getByRole('feed').getAttribute('aria-busy')).toBe('true');
-    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(4), { timeout: scaled(4000) });
+    await waitFor(() => expect(getAllByRole('article')).toHaveLength(4), { timeout: scaled(4000) });
     expect(screen.getByRole('feed').getAttribute('aria-busy')).not.toBe('true');
-    expect(screen.getAllByRole('article').map((item) => item.getAttribute('aria-posinset'))).toEqual(['1', '2', '3', '4']);
+    expect(getAllByRole('article').map((item) => item.getAttribute('aria-posinset'))).toEqual(['1', '2', '3', '4']);
   });
 });

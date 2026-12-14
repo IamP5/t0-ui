@@ -3,7 +3,7 @@
 import '../../../testing/jsdom';
 import { type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { GaugeDemo } from '../gauge-demo';
@@ -19,8 +19,8 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, gauges: reado
   ['gauge-levels', GaugeLevelsDemo, ['Frankfurt 86 ms arc default good', 'São Paulo 212 ms arc default warning', 'Sydney 340 ms arc default critical']],
   ['gauge-count', GaugeCountDemo, ['Page speed score 78 arc lg good']],
 ];
-const shown = () =>
-  screen.getAllByRole('meter').map((gauge) => {
+const shown = (container: Element) =>
+  within(container as HTMLElement).getAllByRole('meter').map((gauge) => {
     const label = gauge.getAttribute('aria-label') ?? document.getElementById(gauge.getAttribute('aria-labelledby')!)!.textContent;
     const { shape, size, level } = gauge.dataset;
     return `${label} ${gauge.getAttribute('aria-valuetext')} ${shape} ${size} ${level}`;
@@ -28,8 +28,8 @@ const shown = () =>
 
 describe('gauge demos', () => {
   it.each(DEMOS)('%s draws its gauges with their names, values, shapes and levels', async (_key, demo, gauges) => {
-    await render(demo);
-    expect(shown()).toEqual(gauges);
+    const { container } = await render(demo);
+    expect(shown(container)).toEqual(gauges);
   });
 
   // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
@@ -53,7 +53,7 @@ describe('gauge demos', () => {
     const user = userEvent.setup();
     const { container } = await render(GaugeCountDemo);
     await user.click(screen.getByRole('button', { name: 'Measure again' }));
-    expect(shown()).toEqual(['Page speed score 92 arc lg good']);
+    expect(shown(container)).toEqual(['Page speed score 92 arc lg good']);
     expect(container.querySelector('[t0CountUp] .sr-only')!.textContent).toBe('92');
     expect(container.querySelector('[t0GaugeValue]')!.getAttribute('aria-hidden')).toBe('true');
   });
