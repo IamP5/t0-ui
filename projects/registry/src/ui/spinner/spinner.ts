@@ -17,5 +17,5 @@ import { override } from '@/lib/utils';
 export class Spinner extends LucideLoaderCircle {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('size-4 animate-spin', this.userClass()));
+  protected readonly classes = computed(() => override('size-4 motion-spin', this.userClass()));
 }

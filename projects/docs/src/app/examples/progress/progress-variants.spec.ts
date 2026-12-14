@@ -7,6 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { render, screen } from '@testing-library/angular';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { PreviewLanguage } from '../../docs/preview/language';
+import { ProgressCompleteDemo } from './complete-demo';
 import { ProgressControlledDemo } from './controlled-demo';
 import { ProgressLabelDemo } from './label-demo';
 import { ProgressRtlDemo } from './rtl-demo';
@@ -15,6 +16,7 @@ import { ProgressRtlDemo } from './rtl-demo';
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, name: string, value: string, shown: string | null])[] = [
   ['progress-label', ProgressLabelDemo, 'Upload progress', '56', '56%'],
   ['progress-controlled', ProgressControlledDemo, 'Task progress', '50', null],
+  ['progress-complete', ProgressCompleteDemo, 'Uploading photos', '60', '60%'],
   ['progress-rtl', ProgressRtlDemo, 'تقدم الرفع', '56', '٥٦٪؜'],
 ];
 
@@ -54,6 +56,24 @@ describe('progress variant demos', () => {
     const bar = screen.getByRole('progressbar', { name: 'Task progress' });
     expect(bar.getAttribute('aria-valuenow')).toBe('80');
     expect(bar.querySelector<HTMLElement>('[data-slot="progress-indicator"]')?.style.width).toBe('80%');
+  });
+
+  it('fills the completion demo in steps, then says that it is done', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      const { fixture } = await render(ProgressCompleteDemo);
+      const bar = () => screen.getByRole('progressbar');
+      await bridge.agent.act({ steps: [{ ref: 'Upload again', action: 'press' }] });
+      fixture.detectChanges();
+      expect(bar().getAttribute('aria-valuenow')).toBe('0');
+      vi.advanceTimersByTime(5000);
+      fixture.detectChanges();
+      expect(screen.getByRole('progressbar', { name: 'Photos uploaded' })).toBe(bar());
+      expect(bar().getAttribute('aria-valuenow')).toBe('100');
+      expect(bar().querySelector('[data-slot="progress-track"]')?.hasAttribute('data-complete')).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('draws the RTL demo in the language of the frame around it, and follows a new choice', async () => {

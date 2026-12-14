@@ -7,7 +7,7 @@ import { LucideLoader } from '@lucide/angular';
   imports: [LucideLoader],
   template: `
     <div class="flex items-center gap-4">
-      <svg lucideLoader data-slot="spinner" role="status" aria-label="Loading" class="size-4 animate-spin" />
+      <svg lucideLoader data-slot="spinner" role="status" aria-label="Loading" class="size-4 motion-spin" />
     </div>
   `,
 })

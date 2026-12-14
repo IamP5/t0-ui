@@ -1,4 +1,28 @@
 {
   "title": "Skeleton",
-  "description": "A placeholder that shows where content will be while it loads."
+  "description": "A placeholder that shows where content will be while it loads.",
+  "classDifferences": [
+    {
+      "part": "Skeleton",
+      "shadcn": [
+        "animate-pulse"
+      ],
+      "t0": [
+        "motion-pulse"
+      ],
+      "reason": "House motion convention: a loop follows `data-motion` and `--motion-speed`, and stops under reduced motion. `animate-pulse` does neither. The pulse takes 1.5 seconds, the house time of a loop, where Tailwind's takes 2."
+    },
+    {
+      "part": "Skeleton",
+      "shadcn": [],
+      "t0": [
+        "[--shimmer-color:--alpha(var(--background)/80%)]",
+        "bg-clip-border",
+        "dark:[--shimmer-color:--alpha(var(--foreground)/12%)]",
+        "shimmer",
+        "text-transparent"
+      ],
+      "reason": "The `shimmer` variant, which shadcn does not have. A band moves over the block in place of the pulse. A skeleton without it has none of these tokens."
+    }
+  ]
 }

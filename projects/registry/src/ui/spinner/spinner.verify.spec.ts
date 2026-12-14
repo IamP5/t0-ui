@@ -31,7 +31,7 @@ const parts = ({ userClass, label }: Inputs): PartContract[] => [
       'aria-hidden': 'false',
       viewBox: '0 0 24 24',
     },
-    classes: override('size-4 animate-spin', userClass).split(' '),
+    classes: override('size-4 motion-spin', userClass).split(' '),
     absent: userClass ? ['size-4'] : [],
   },
   { part: 'Spinner glyph', selector: 'svg[data-slot="spinner"] > path' },
@@ -46,7 +46,7 @@ describe('Spinner rules', () => {
 
   it('catches a broken class binding: a Spinner that does not bind its classes to the host', async ({ task }) => {
     const Broken = forkPart(Spinner, withHost('[class]', undefined));
-    catches(task, await check(Broken), /Spinner .*lacks the class animate-spin/);
+    catches(task, await check(Broken), /Spinner .*lacks the class motion-spin/);
   });
 
   it('catches a broken role: a Spinner a screen reader does not announce', async ({ task }) => {

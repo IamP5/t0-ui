@@ -1,4 +1,16 @@
 {
   "title": "Spinner",
-  "description": "A turning icon that says something is loading."
+  "description": "A turning icon that says something is loading.",
+  "classDifferences": [
+    {
+      "part": "Spinner",
+      "shadcn": [
+        "animate-spin"
+      ],
+      "t0": [
+        "motion-spin"
+      ],
+      "reason": "House motion convention: a loop follows `data-motion` and `--motion-speed`. The turn takes one second, as Tailwind's does. The spinner stands still at level none and still turns under reduced motion."
+    }
+  ]
 }

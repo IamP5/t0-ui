@@ -10,7 +10,7 @@ describe('Skeleton', () => {
     await render(`<div t0Skeleton data-testid="block"></div>`, { imports });
     const block = screen.getByTestId('block');
     expect(block).toHaveAttribute('data-slot', 'skeleton');
-    expect(block).toHaveClass('animate-pulse', 'rounded-md', 'bg-muted');
+    expect(block).toHaveClass('motion-pulse', 'rounded-md', 'bg-muted');
   });
 
   it('takes its size from the user class and lets a user class win', async () => {
@@ -18,9 +18,24 @@ describe('Skeleton', () => {
       imports,
     });
     const block = screen.getByTestId('block');
-    expect(block).toHaveClass('size-12', 'rounded-full', 'bg-primary', 'animate-pulse');
+    expect(block).toHaveClass('size-12', 'rounded-full', 'bg-primary', 'motion-pulse');
     expect(block).not.toHaveClass('rounded-md');
     expect(block).not.toHaveClass('bg-muted');
+  });
+
+  it('sweeps a band over the block in place of the pulse with the shimmer variant', async () => {
+    const { rerender } = await render(`<div t0Skeleton [variant]="variant" class="h-4" data-testid="block"></div>`, {
+      imports,
+      componentProperties: { variant: 'shimmer' },
+    });
+    const block = screen.getByTestId('block');
+    expect(block).toHaveAttribute('data-variant', 'shimmer');
+    expect(block).toHaveClass('shimmer', 'bg-clip-border', 'rounded-md', 'bg-muted', 'h-4');
+    expect(block).not.toHaveClass('motion-pulse');
+    await rerender({ componentProperties: { variant: 'pulse' } });
+    expect(block).toHaveAttribute('data-variant', 'pulse');
+    expect(block).toHaveClass('motion-pulse');
+    expect(block).not.toHaveClass('shimmer');
   });
 
   it('adds no role and no name, so the region around it says what is loading', async () => {

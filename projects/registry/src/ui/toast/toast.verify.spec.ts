@@ -90,7 +90,7 @@ const ICONS: Readonly<Record<ToastType, string | null>> = {
 const REGION = '[data-slot="toast-region"]';
 const TOAST = '[data-slot="toast"]';
 const REGION_CLASSES = ['pointer-events-none', 'fixed', 'inset-x-4', 'bottom-4', 'z-50', 'bg-transparent', 'sm:end-4', 'sm:w-full'];
-const TOAST_CLASSES = ['group/toast', 'pointer-events-auto', 'absolute', 'bg-popover', 'text-popover-foreground', 'shadow-lg', 'h-(--height)', 'data-swiping:transition-none'];
+const TOAST_CLASSES = ['group/toast', 'pointer-events-auto', 'absolute', 'bg-popover', 'text-popover-foreground', 'shadow-lg', 'h-(--height)', 'data-swiping:transition-none', 'data-starting-style:opacity-0', 'data-ending-style:opacity-0'];
 const CONTENT_CLASSES = ['flex', 'h-full', 'items-center', 'gap-3', 'overflow-hidden', 'group-not-data-front/toast:opacity-0', 'group-data-expanded/toast:opacity-100'];
 const closeClasses = (userClass?: string) =>
   cn(
@@ -130,13 +130,13 @@ const toasterParts = ({ type = 'default', description, action, userClass }: Toas
     classes: [...TOAST_CLASSES, 'rounded-2xl'],
   },
   { part: 'ToastContent', selector: `${TOAST} > [data-slot="toast-content"]`, slot: 'toast-content', classes: [...CONTENT_CLASSES, 'p-4'] },
-  { part: 'ToastIcon', selector: '[data-slot="toast-icon"]', count: ICONS[type] ? 1 : 0, classes: ['shrink-0', '[&_svg]:pointer-events-none'] },
+  { part: 'ToastIcon', selector: '[data-slot="toast-icon"]', count: ICONS[type] ? 1 : 0, classes: ['motion-swap', '*:starting:opacity-0', 'shrink-0', '[&_svg]:pointer-events-none'] },
   {
     part: 'ToastIcon glyph',
     selector: '[data-slot="toast-icon"] > svg',
     count: ICONS[type] ? 1 : 0,
-    attributes: { [ICONS[type] ?? 'none']: '', 'aria-hidden': 'true' },
-    classes: type === 'error' ? ['text-destructive'] : type === 'loading' ? ['animate-spin'] : [],
+    attributes: { [ICONS[type] ?? 'none']: '', 'aria-hidden': 'true', 'data-swap': null },
+    classes: type === 'error' ? ['text-destructive'] : type === 'loading' ? ['motion-spin'] : type === 'success' ? ['motion-pop'] : [],
   },
   { part: 'ToastTitle', selector: '[data-slot="toast-title"]', slot: 'toast-title', attributes: { hidden: null }, classes: ['text-sm', 'font-medium'] },
   {

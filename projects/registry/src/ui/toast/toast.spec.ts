@@ -78,6 +78,21 @@ describe('Toast', () => {
     expect(success!.querySelector('[data-slot="toast-icon"] svg')).not.toHaveClass('text-destructive');
   });
 
+  it('keeps the loader, faded out, under the icon of the result', async () => {
+    const { queue, user } = await setup((queue) => queue.loading('Uploading', { id: 'upload' }));
+    await user.click(screen.getByRole('button', { name: 'Show Toast' }));
+    const icons = () =>
+      [...screen.getByRole('listitem').querySelectorAll('[data-slot="toast-icon"] > svg')].map((icon) => [
+        icon.classList.contains('motion-spin') ? 'loader' : 'result',
+        icon.getAttribute('data-swap'),
+      ]);
+    expect(icons()).toEqual([['loader', null]]);
+    queue.success('Uploaded', { id: 'upload' });
+    await waitFor(() => expect(icons()).toEqual([['loader', 'out'], ['result', null]]));
+    queue.loading('Uploading again', { id: 'upload' });
+    await waitFor(() => expect(icons()).toEqual([['loader', null]]));
+  });
+
   it('runs the action and closes', async () => {
     const undo = vi.fn();
     const { user } = await setup(eventToast(undo));

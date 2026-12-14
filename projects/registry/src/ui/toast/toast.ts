@@ -8,6 +8,7 @@ import {
   computed,
   contentChild,
   input,
+  linkedSignal,
   numberAttribute,
   viewChild,
 } from '@angular/core';
@@ -116,20 +117,27 @@ export class Toast {
     override(
       cn(
         'cn-toast group/toast pointer-events-auto absolute end-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom border bg-popover text-popover-foreground shadow-lg will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
-        '[--gap:0.75rem] [--height:var(--toast-front-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset,0px)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-y,0px))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]',
-        'h-(--height) [transform:translateX(var(--toast-swipe-x,0px))_translateY(calc(var(--toast-swipe-y,0px)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms] data-swiping:transition-none',
+        '[--gap:0.75rem] [--height:var(--toast-front-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset,0px)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-y,0px))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))] [--pace:calc(var(--motion-speed)*var(--motion-movement))]',
+        'h-(--height) [transform:translateX(var(--toast-swipe-x,0px))_translateY(calc(var(--toast-swipe-y,0px)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_calc(var(--motion-duration-spatial)*var(--pace))_var(--motion-ease-spatial),opacity_calc(var(--motion-duration-effects)*var(--motion-speed))_var(--motion-ease-effects),height_calc(var(--motion-duration-morph)*var(--pace))_var(--motion-ease-morph)] data-swiping:transition-none',
         "after:absolute after:top-full after:start-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
         'data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--toast-swipe-x,0px))_translateY(var(--offset-y))]',
-        'data-starting-style:[transform:translateY(150%)]',
-        '[&[data-ending-style]:not([data-swipe-direction])]:[transform:translateY(150%)]',
-        'data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-y,0px)+150%))]',
-        'data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-x,0px)-150%))_translateY(var(--offset-y))]',
-        'data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-x,0px)+150%))_translateY(var(--offset-y))]',
-        'data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-y,0px)-150%))]',
-        'data-expanded:data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-y,0px)+150%))]',
-        'data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-x,0px)-150%))_translateY(var(--offset-y))]',
-        'data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-x,0px)+150%))_translateY(var(--offset-y))]',
-        'data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-y,0px)-150%))]',
+        // Under reduced motion `--motion-movement` is 0, so the toast fades in its place. The fade also keeps a
+        // swiped toast on the page: ui-sdk waits for a transition, and the one of `transform` starts again when
+        // `data-swipe-direction` arrives.
+        'data-starting-style:opacity-0 data-ending-style:opacity-0',
+        // The region counts no toast that enters or leaves, so its front height is 0 for the only one.
+        'data-starting-style:[--height:var(--toast-height)] data-front:data-ending-style:[--height:var(--toast-height)]',
+        '[&[data-ending-style]:not([data-swipe-direction])]:[transition:transform_calc(var(--motion-duration-exit)*var(--pace))_var(--motion-ease-exit),opacity_calc(var(--motion-duration-exit)*var(--motion-speed))_var(--motion-ease-exit)]',
+        'data-starting-style:[transform:translateY(calc(150%*var(--motion-movement)))]',
+        '[&[data-ending-style]:not([data-swipe-direction])]:[transform:translateY(calc(150%*var(--motion-movement)))]',
+        'data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-y,0px)+150%*var(--motion-movement)))]',
+        'data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-x,0px)-150%*var(--motion-movement)))_translateY(var(--offset-y))]',
+        'data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-x,0px)+150%*var(--motion-movement)))_translateY(var(--offset-y))]',
+        'data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-y,0px)-150%*var(--motion-movement)))]',
+        'data-expanded:data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-y,0px)+150%*var(--motion-movement)))]',
+        'data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-x,0px)-150%*var(--motion-movement)))_translateY(var(--offset-y))]',
+        'data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-x,0px)+150%*var(--motion-movement)))_translateY(var(--offset-y))]',
+        'data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-y,0px)-150%*var(--motion-movement)))]',
       ),
       this.userClass(),
     ),
@@ -216,15 +224,19 @@ export class ToastClose {
   );
 }
 
-// The icon of a toast's type. It draws nothing for a type it does not know.
+// The icon of a toast's type. It draws nothing for a type it does not know. A toast that was loading
+// keeps its loader, which `motion-swap` fades out as the icon of the result fades in.
 @Component({
   selector: '[t0ToastIcon]',
   imports: [LucideCircleCheck, LucideInfo, LucideLoaderCircle, LucideOctagonX, LucideTriangleExclamationPoint],
   host: { 'data-slot': 'toast-icon', '[class]': 'classes()' },
   template: `
+    @if (loaded()) {
+      <svg lucideLoaderCircle class="motion-spin" [attr.data-swap]="type() === 'loading' ? null : 'out'" />
+    }
     @switch (type()) {
       @case ('success') {
-        <svg lucideCircleCheck />
+        <svg lucideCircleCheck class="motion-pop" />
       }
       @case ('info') {
         <svg lucideInfo />
@@ -235,9 +247,6 @@ export class ToastClose {
       @case ('error') {
         <svg lucideOctagonX [class]="errorIconClasses" />
       }
-      @case ('loading') {
-        <svg lucideLoaderCircle class="animate-spin" />
-      }
     }
   `,
 })
@@ -245,8 +254,13 @@ export class ToastIcon {
   readonly type = input<string>();
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
+  protected readonly loaded = linkedSignal<string | undefined, boolean>({
+    source: this.type,
+    computation: (type, previous) => type === 'loading' || previous?.value === true,
+  });
+
   protected readonly classes = computed(() =>
-    override("shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4", this.userClass()),
+    override("motion-swap shrink-0 *:starting:opacity-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4", this.userClass()),
   );
   protected readonly errorIconClasses = 'text-destructive';
 }

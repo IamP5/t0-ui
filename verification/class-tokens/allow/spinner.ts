@@ -15,7 +15,7 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the animation of the Spinner is a token that compiles to nothing',
     file: FILE,
-    find: "'size-4 animate-spin'",
-    replace: "'size-4 animate-spinn'",
+    find: "'size-4 motion-spin'",
+    replace: "'size-4 motion-spinn'",
   },
 ];

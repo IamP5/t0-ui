@@ -102,6 +102,12 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="progress-rtl" direction="rtl"
 
+## Completion
+
+The bar moves to each new value, and is there at once with reduced motion or with the motion level at `none`. Each part has `data-complete` when the value reaches `max`. Style it to mark the end of the task. Here the track grows a little when the upload is done.
+
+::preview name="progress-complete"
+
 ## API Reference
 
 Each part is a directive that puts a ui-sdk progress part on an element you write. See the [ui-sdk](https://ui-sdk.dev/docs/components/progress#api-reference) documentation for more information.

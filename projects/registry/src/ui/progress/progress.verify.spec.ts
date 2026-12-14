@@ -17,11 +17,11 @@ import { checkVariants, type Combination, type PartContract } from '../../../tes
 import { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from './progress';
 
 // The classes of shadcn's progress.tsx: each part's own list, then its `.cn-*` rule in
-// style-nova.css. `.cn-progress-root` has no rule there.
+// style-nova.css. The indicator has `motion-morph` in place of `transition-all`. `.cn-progress-root` has no rule there.
 const SHADCN = {
   root: 'flex flex-wrap gap-3',
   track: 'relative flex w-full items-center overflow-x-hidden ' + 'bg-muted h-1 rounded-full',
-  indicator: 'h-full transition-all ' + 'bg-primary',
+  indicator: 'h-full motion-morph ' + 'bg-primary',
   label: 'text-sm font-medium',
   value: 'text-muted-foreground ms-auto text-sm tabular-nums',
 } as const;

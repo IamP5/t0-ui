@@ -75,7 +75,7 @@ import { override } from '@/lib/utils';
 })
 export class Spinner extends LucideLoader {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
-  protected readonly classes = computed(() => override('size-4 animate-spin', this.userClass()));
+  protected readonly classes = computed(() => override('size-4 motion-spin', this.userClass()));
 }
 ```
 
@@ -115,7 +115,7 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ### Spinner
 
-The `t0Spinner` component goes on an empty `<svg>` and draws lucide's `loader-circle` icon, turning. It sets `data-slot="spinner"`, `role="status"` and `aria-label="Loading"`; write your own `aria-label` to give it another name. A class you pass wins over the class it replaces, so `size-8` replaces `size-4`, and a `text-*` class sets its color.
+The `t0Spinner` component goes on an empty `<svg>` and draws lucide's `loader-circle` icon, turning. It turns once a second and follows `--motion-speed`. It stands still with the motion level at `none`, and still turns with reduced motion, because it says that work is in progress. It sets `data-slot="spinner"`, `role="status"` and `aria-label="Loading"`; write your own `aria-label` to give it another name. A class you pass wins over the class it replaces, so `size-8` replaces `size-4`, and a `text-*` class sets its color.
 
 | Input         | Type      | Default |
 | ------------- | --------- | ------- |

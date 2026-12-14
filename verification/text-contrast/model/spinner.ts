@@ -11,17 +11,17 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'Spinner stroke in the muted text color at 50% opacity',
     file: FILE,
-    find: "'size-4 animate-spin'",
-    replace: "'size-4 animate-spin text-muted-foreground/50'",
+    find: "'size-4 motion-spin'",
+    replace: "'size-4 motion-spin text-muted-foreground/50'",
     expect: 'NEW',
   },
   {
     name: 'Spinner names a text color that is not a theme token',
     file: FILE,
-    find: "'size-4 animate-spin'",
-    replace: "'size-4 animate-spin text-brand'",
+    find: "'size-4 motion-spin'",
+    replace: "'size-4 motion-spin text-brand'",
     expect: 'OUT OF STEP',
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '8df4dffd1d6f', commit: '537c222' };
+export const confirmed: Confirmed = { fingerprint: '627f08c05148', commit: '78aae6a' };

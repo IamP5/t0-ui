@@ -34,10 +34,10 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the indicator loses its color, so its noText entry excuses nothing',
     file: FILE,
-    find: 'bg-primary h-full transition-all',
-    replace: 'transition-all h-full',
+    find: 'bg-primary h-full motion-morph',
+    replace: 'motion-morph h-full',
     expect: 'OUT OF STEP',
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '8335355fcba6', commit: 'c69aa1a' };
+export const confirmed: Confirmed = { fingerprint: 'ee35331fa585', commit: '78aae6a' };

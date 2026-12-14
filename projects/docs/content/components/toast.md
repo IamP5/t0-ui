@@ -128,6 +128,12 @@ Use `toast.promise` to update one toast as an asynchronous task moves through lo
 
 ::preview name="toast-promise"
 
+The loader fades out under the icon of the result.
+
+## Motion
+
+A toast slides in and follows the pointer in a swipe, and the stack closes up when one leaves. With reduced motion a toast fades in and out in its place. With the motion level at `none` it is there at once. Set the level with `data-motion` on an ancestor of the toaster, such as `<html>`.
+
 ## API Reference
 
 ### Toaster

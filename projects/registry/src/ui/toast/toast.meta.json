@@ -39,6 +39,55 @@
         "ease-motion-decelerate"
       ],
       "reason": "The Motion section of guide.md: do not write a duration or an easing value in a component, use a token. The fade of the content then follows `--motion-speed` and `data-motion`."
+    },
+    {
+      "part": "Toast",
+      "shadcn": [
+        "[&[data-ending-style]:not([data-swipe-direction])]:[transform:translateY(150%)]",
+        "[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]",
+        "data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-y,0px)+150%))]",
+        "data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-x,0px)-150%))_translateY(var(--offset-y))]",
+        "data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-x,0px)+150%))_translateY(var(--offset-y))]",
+        "data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-y,0px)-150%))]",
+        "data-expanded:data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-y,0px)+150%))]",
+        "data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-x,0px)-150%))_translateY(var(--offset-y))]",
+        "data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-x,0px)+150%))_translateY(var(--offset-y))]",
+        "data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-y,0px)-150%))]",
+        "data-starting-style:[transform:translateY(150%)]"
+      ],
+      "t0": [
+        "[&[data-ending-style]:not([data-swipe-direction])]:[transform:translateY(calc(150%*var(--motion-movement)))]",
+        "[&[data-ending-style]:not([data-swipe-direction])]:[transition:transform_calc(var(--motion-duration-exit)*var(--pace))_var(--motion-ease-exit),opacity_calc(var(--motion-duration-exit)*var(--motion-speed))_var(--motion-ease-exit)]",
+        "[--pace:calc(var(--motion-speed)*var(--motion-movement))]",
+        "[transition:transform_calc(var(--motion-duration-spatial)*var(--pace))_var(--motion-ease-spatial),opacity_calc(var(--motion-duration-effects)*var(--motion-speed))_var(--motion-ease-effects),height_calc(var(--motion-duration-morph)*var(--pace))_var(--motion-ease-morph)]",
+        "data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-y,0px)+150%*var(--motion-movement)))]",
+        "data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-x,0px)-150%*var(--motion-movement)))_translateY(var(--offset-y))]",
+        "data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-x,0px)+150%*var(--motion-movement)))_translateY(var(--offset-y))]",
+        "data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-y,0px)-150%*var(--motion-movement)))]",
+        "data-ending-style:opacity-0",
+        "data-expanded:data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-y,0px)+150%*var(--motion-movement)))]",
+        "data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-x,0px)-150%*var(--motion-movement)))_translateY(var(--offset-y))]",
+        "data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-x,0px)+150%*var(--motion-movement)))_translateY(var(--offset-y))]",
+        "data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-y,0px)-150%*var(--motion-movement)))]",
+        "data-front:data-ending-style:[--height:var(--toast-height)]",
+        "data-starting-style:[--height:var(--toast-height)]",
+        "data-starting-style:[transform:translateY(calc(150%*var(--motion-movement)))]",
+        "data-starting-style:opacity-0"
+      ],
+      "reason": "House motion convention: the place of a toast takes the spatial timing, its height morph, and its opacity effects. A toast that leaves on its own or by its close button takes the exit timing, and a swiped one moves on with the spatial timing. All of it follows `data-motion` and `--motion-speed`. Under reduced motion `--motion-movement` is 0, so a toast fades in its place and does not slide. It also fades when it slides: ui-sdk waits for the transitions it finds when `data-ending-style` arrives, and the one of `transform` is replaced when `data-swipe-direction` follows, so without the fade a swiped toast is gone at once. The only toast keeps its own height as it enters and leaves, because `--toast-front-height` is 0 then and shadcn's toast grows out of the edge in place of sliding."
+    },
+    {
+      "part": "ToastIcon",
+      "shadcn": [
+        "animate-spin"
+      ],
+      "t0": [
+        "motion-spin",
+        "motion-swap",
+        "motion-pop",
+        "*:starting:opacity-0"
+      ],
+      "reason": "House motion convention: one of two states in the same place takes `motion-swap`. The loader of a promise toast fades out under the icon of the result, and the success icon pops. The loader turns with `motion-spin`, which follows `data-motion`."
     }
   ],
   "defaultDifferences": []

@@ -50,6 +50,15 @@ import { Skeleton } from '@/components/ui/skeleton/skeleton';
         </div>
       </div>
       <div class="flex flex-col gap-2">
+        <span>With a shimmer</span>
+        <div class="flex items-center gap-4">
+          <div t0Skeleton variant="shimmer" class="size-12 shrink-0 rounded-full"></div>
+          <div t0Skeleton variant="shimmer" class="h-4 w-32"></div>
+          <div t0Skeleton variant="shimmer" class="h-4 w-32 bg-primary/10"></div>
+        </div>
+        <div t0Skeleton variant="shimmer" class="aspect-video w-full"></div>
+      </div>
+      <div class="flex flex-col gap-2">
         <span>A region that says it is loading</span>
         <div role="status" aria-busy="true" aria-label="Loading comments" class="flex flex-col gap-2">
           <div t0Skeleton class="h-4 w-full"></div>

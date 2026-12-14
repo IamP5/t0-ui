@@ -1,4 +1,16 @@
 {
   "title": "Progress",
-  "description": "A bar that shows how far a task has come, or that it is under way."
+  "description": "A bar that shows how far a task has come, or that it is under way.",
+  "classDifferences": [
+    {
+      "part": "ProgressIndicator",
+      "shadcn": [
+        "transition-all"
+      ],
+      "t0": [
+        "motion-morph"
+      ],
+      "reason": "House motion convention: a size that changes takes `motion-morph`. The bar then follows `data-motion` and `--motion-speed`, never passes its value, and is in place at once under reduced motion. `transition-all` still moves it there."
+    }
+  ]
 }

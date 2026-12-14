@@ -56,7 +56,7 @@ describe('spinner page demos', () => {
     const view = within(container as HTMLElement);
     const spinners = spinnersOf(container);
     expect(spinners).toHaveLength(expected.announced + expected.hidden);
-    for (const spinner of spinners) expect(spinner.classList).toContain('animate-spin');
+    for (const spinner of spinners) expect(spinner.classList).toContain('motion-spin');
     expect(view.queryAllByRole('status', { name: 'Loading' })).toHaveLength(expected.announced);
     expect(spinners.filter((spinner) => spinner.getAttribute('aria-hidden') === 'true')).toHaveLength(expected.hidden);
     expect(view.queryAllByRole('button').map((button) => [button.getAttribute('aria-label') ?? button.textContent!.trim(), button.hasAttribute('disabled')])).toEqual(

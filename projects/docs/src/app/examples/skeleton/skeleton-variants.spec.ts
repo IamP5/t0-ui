@@ -11,6 +11,7 @@ import { SkeletonAvatarDemo } from './avatar-demo';
 import { SkeletonCardDemo } from './card-demo';
 import { SkeletonFormDemo } from './form-demo';
 import { SkeletonRtlDemo } from './rtl-demo';
+import { SkeletonShimmerDemo } from './shimmer-demo';
 import { SkeletonTableDemo } from './table-demo';
 import { SkeletonTextDemo } from './text-demo';
 
@@ -24,19 +25,20 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, blocks: reado
   ['skeleton-text', SkeletonTextDemo, ['h-4 w-full', 'h-4 w-full', 'h-4 w-3/4']],
   ['skeleton-form', SkeletonFormDemo, ['h-4 w-20', 'h-8 w-full', 'h-4 w-24', 'h-8 w-full', 'h-8 w-24']],
   ['skeleton-table', SkeletonTableDemo, [...row, ...row, ...row, ...row, ...row]],
+  ['skeleton-shimmer', SkeletonShimmerDemo, ['size-10 shrink-0 rounded-full', 'h-4 w-[150px]', 'h-4 w-[100px]', 'aspect-video w-full']],
   ['skeleton-rtl', SkeletonRtlDemo, ['h-12 w-12 rounded-full', 'h-4 w-[250px]', 'h-4 w-[200px]']],
 ];
 
 const blocksOf = (container: Element) => [...container.querySelectorAll<HTMLElement>('[t0Skeleton]')];
 
 describe('skeleton page demos', () => {
-  it.each(DEMOS)('%s draws its pulsing blocks with their sizes', async (_key, demo, blocks) => {
+  it.each(DEMOS)('%s draws its blocks with their sizes', async (key, demo, blocks) => {
     const { container } = await render(demo);
     const drawn = blocksOf(container);
     expect(drawn).toHaveLength(blocks.length);
     drawn.forEach((block, index) => {
       expect(block.getAttribute('data-slot')).toBe('skeleton');
-      expect(block.classList).toContain('animate-pulse');
+      expect(block.classList).toContain(key === 'skeleton-shimmer' ? 'shimmer' : 'motion-pulse');
       for (const token of blocks[index].split(' ')) expect(block.classList).toContain(token);
     });
   });

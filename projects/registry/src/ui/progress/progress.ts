@@ -18,7 +18,7 @@ export class ProgressIndicator {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
   readonly state = inject(ProgressIndicatorPrimitive).state;
 
-  protected readonly classes = computed(() => override('cn-progress-indicator h-full transition-all', this.userClass()));
+  protected readonly classes = computed(() => override('cn-progress-indicator h-full motion-morph', this.userClass()));
 }
 
 @Directive({

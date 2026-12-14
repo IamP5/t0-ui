@@ -77,12 +77,23 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="skeleton-rtl" direction="rtl"
 
+## Shimmer
+
+Set `variant="shimmer"` to move a band over the block in place of the pulse. With reduced motion, or with the motion level at `none`, both variants stand still.
+
+::preview name="skeleton-shimmer"
+
+To change the color of the band, set `--shimmer-color`, such as `[--shimmer-color:var(--border)]`, and the same with `dark:` in front for dark mode. `--shimmer-duration` is the time of one pass, 2 seconds unless you set it.
+
 ## API Reference
 
 ### Skeleton
 
-The `t0Skeleton` directive goes on any element, usually an empty `div`, and draws a pulsing muted block. It sets `data-slot="skeleton"`. A class you pass wins over the class it replaces, so `rounded-full` replaces `rounded-md` and a `bg-*` class replaces `bg-muted`.
+The `t0Skeleton` directive goes on any element, usually an empty `div`, and draws a muted block that pulses. It sets `data-slot="skeleton"`. A class you pass wins over the class it replaces, so `rounded-full` replaces `rounded-md` and a `bg-*` class replaces `bg-muted`.
 
-| Input   | Type     | Default |
-| ------- | -------- | ------- |
-| `class` | `string` | -       |
+| Input     | Type                   | Default   |
+| --------- | ---------------------- | --------- |
+| `variant` | `"pulse" \| "shimmer"` | `"pulse"` |
+| `class`   | `string`               | -         |
+
+The shimmer draws the band as a background image and hides the text of the block, so give it no `bg-linear-*` class of its own. shadcn/ui has no `variant`.

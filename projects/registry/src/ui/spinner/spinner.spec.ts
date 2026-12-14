@@ -11,7 +11,7 @@ describe('Spinner', () => {
     const spinner = screen.getByRole('status', { name: 'Loading' });
     expect(spinner).toHaveAttribute('data-slot', 'spinner');
     expect(spinner).toHaveAttribute('aria-hidden', 'false');
-    expect(spinner).toHaveClass('size-4', 'animate-spin');
+    expect(spinner).toHaveClass('size-4', 'motion-spin');
   });
 
   it('draws the icon inside the element it sits on', async () => {
@@ -39,7 +39,7 @@ describe('Spinner', () => {
   it('lets a user class win and keeps turning', async () => {
     const { container } = await render(`<svg t0Spinner class="size-8 text-muted-foreground" />`, { imports });
     const spinner = within(container).getByRole('status');
-    expect(spinner).toHaveClass('size-8', 'text-muted-foreground', 'animate-spin');
+    expect(spinner).toHaveClass('size-8', 'text-muted-foreground', 'motion-spin');
     expect(spinner).not.toHaveClass('size-4');
   });
 

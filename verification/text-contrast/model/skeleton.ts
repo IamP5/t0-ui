@@ -12,8 +12,9 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the block loses its color, so the noText entry excuses nothing',
     file: FILE,
-    find: 'bg-muted rounded-md',
-    replace: 'rounded-md',
+    // The shimmer goes too: its `text-transparent` is a color.
+    find: "'bg-muted rounded-md', this.variant() === 'shimmer' ? SHIMMER : 'motion-pulse'",
+    replace: "'rounded-md', 'motion-pulse'",
     expect: 'OUT OF STEP',
   },
   {
@@ -25,4 +26,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '30dc3b932a34', commit: '7b89aa3' };
+export const confirmed: Confirmed = { fingerprint: '0662f4eb9eb1', commit: '78aae6a' };
