@@ -1,0 +1,30 @@
+{
+  "blocks/onboarding-01/index.ts": {
+    "LucideGalleryVerticalEnd": {
+      "tabler": "IconLayoutRows",
+      "hugeicons": "LayoutBottomIcon",
+      "phosphor": "RowsIcon",
+      "remixicon": "RiGalleryLine"
+    }
+  },
+  "blocks/onboarding-01/components/onboarding-steps.ts": {
+    "LucideBug": {
+      "tabler": "IconBug",
+      "hugeicons": "Bug01Icon",
+      "phosphor": "BugIcon",
+      "remixicon": "RiBugLine"
+    },
+    "LucideCalendar": "same",
+    "LucideChartBar": "same",
+    "LucideCheck": "same",
+    "LucideFileText": "same",
+    "LucideMap": {
+      "tabler": "IconMap",
+      "hugeicons": "MapsIcon",
+      "phosphor": "MapTrifoldIcon",
+      "remixicon": "RiMapLine"
+    },
+    "LucideTarget": "same",
+    "LucideX": "same"
+  }
+}
