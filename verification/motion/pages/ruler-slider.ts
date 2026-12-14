@@ -32,6 +32,14 @@ import { RulerSlider, RulerSliderIndicator, RulerSliderTrack } from '@/component
       </div>
       <button id="after">After</button>
     </div>
+    <!-- A form: one column as wide as a phone, and a field around the ruler. -->
+    <div id="form" class="grid w-80">
+      <div id="field">
+        <div t0RulerSlider [defaultValue]="50">
+          <div t0RulerSliderTrack><div t0RulerSliderIndicator aria-label="In a form"></div></div>
+        </div>
+      </div>
+    </div>
     <div class="h-400"></div>
   `,
 })

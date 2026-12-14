@@ -275,7 +275,9 @@ const groupedInputClasses = cn(inputClasses, 'cn-input-group-input flex-1');
   selector: 'input[t0ColorPickerInput]',
   exportAs: 't0ColorPickerInput',
   hostDirectives: [ColorPickerInputPrimitive],
-  host: { '[class]': 'grouped() ? groupedClasses() : classes()' },
+  // A color is code and reads from left to right in every language. Without this a page that reads
+  // from the right draws "#f97316" as "f97316#". The text stays at the side where the page starts.
+  host: { dir: 'ltr', '[class]': 'grouped() ? groupedClasses() : classes()' },
 })
 export class ColorPickerInput {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
@@ -283,8 +285,8 @@ export class ColorPickerInput {
   readonly state = inject(ColorPickerInputPrimitive).state;
   protected readonly grouped = injectGrouped();
 
-  protected readonly classes = computed(() => override(inputClasses, this.userClass()));
-  protected readonly groupedClasses = computed(() => override(groupedInputClasses, this.userClass()));
+  protected readonly classes = computed(() => override(cn(inputClasses, 'rtl:text-right'), this.userClass()));
+  protected readonly groupedClasses = computed(() => override(cn(groupedInputClasses, 'rtl:text-right'), this.userClass()));
 }
 
 // The arrows of the browser are hidden, because they cover a number in a narrow field. The arrow keys step it.

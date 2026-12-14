@@ -116,6 +116,14 @@ describeMotion('color picker', source, ({ open }) => {
     await up.release();
   });
 
+  // "#f97316" in a field that reads from the right is drawn as "f97316#": the sign has no direction, the letter after it has.
+  it('writes a color from left to right in RTL, at the side where the page starts', async () => {
+    const page = await open({ dir: 'rtl' });
+    expect(await page.evaluate(() => [getComputedStyle(probe.at('text')).direction, getComputedStyle(probe.at('text')).textAlign])).toEqual(['ltr', 'right']);
+    const ltr = await open();
+    expect(await ltr.evaluate(() => [getComputedStyle(probe.at('text')).direction, getComputedStyle(probe.at('text')).textAlign])).toEqual(['ltr', 'start']);
+  });
+
   it('glides to the nearest color that a screen can show when a drag ends past it', async () => {
     const page = await open({ speed: 4 });
     const hand = await grab(page, await at(page, 'wide', 120, 60));

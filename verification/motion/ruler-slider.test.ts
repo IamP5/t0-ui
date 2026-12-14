@@ -360,6 +360,12 @@ describeMotion('t0RulerSlider', source, ({ engine, open: openPage }) => {
     expect([await value(page), await under(page)]).toEqual([50, 50]);
   });
 
+  // A ruler is as long as its ticks, and a column of a grid is as wide as what is in it asks for.
+  it('is as wide as the column of a form, and not as long as its ruler', async () => {
+    const page = await open();
+    expect(await page.evaluate(() => [probe.box('form').width, probe.box('field').width])).toEqual([320, 320]);
+  });
+
   // Playwright sends the touches of a finger, with the scroll they start, to Chromium alone.
   it.skipIf(engine !== 'chromium')('scrolls under a finger, lets it scroll the page, and takes a tap', async () => {
     const page = await open();

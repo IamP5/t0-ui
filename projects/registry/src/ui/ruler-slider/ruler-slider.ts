@@ -187,9 +187,10 @@ export class RulerSliderTrack {
   protected readonly classes = computed(() =>
     override('group/ruler-slider-track relative isolate h-12 w-full min-w-0 select-none data-disabled:opacity-50', this.userClass()),
   );
-  // The mask is on the box that scrolls, so it stays in place while the ruler moves.
+  // The mask is on the box that scrolls, so it stays in place while the ruler moves. The box asks for
+  // no width of its own: without that, a column of a grid around it grows as long as the ruler.
   protected readonly viewportClasses =
-    'flex size-full mask-x-from-70% no-scrollbar overflow-y-hidden overscroll-x-contain outline-none before:w-1/2 before:shrink-0 after:w-1/2 after:shrink-0';
+    'flex size-full contain-inline-size mask-x-from-70% no-scrollbar overflow-y-hidden overscroll-x-contain outline-none before:w-1/2 before:shrink-0 after:w-1/2 after:shrink-0';
   protected readonly scaleClasses = 'relative h-full shrink-0';
   // A tick is 1px wide and stands with its middle on its number. The three sizes do not cover each
   // other, because their colors are translucent: the middle one is only the part below a small one.
