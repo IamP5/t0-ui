@@ -66,18 +66,24 @@ describeMotion('chat-01', source, ({ open, engine }) => {
   });
 
   it('writes the person on Enter while the list is open, and sends on the next Enter', async () => {
-    const page = await open();
+    // As high as the frame of the blocks page, where a list below the caret would leave the card.
+    const page = await open({ viewport: { width: 1280, height: 720 } });
     await page.evaluate(() => app.script());
     await field(page).click();
     await page.keyboard.type('Tell @');
     await page.waitForFunction(() => document.querySelectorAll('[role=option]').length === 4);
-    // The list is at the caret, inside the window.
-    const list = await page.evaluate(() => {
+    // The list is at the caret, inside the window, and above its line: below it are the buttons and the edge of the card.
+    const list = await page.evaluate(async () => {
+      await probe.rest(() => Math.round(document.querySelector('[role=listbox]')!.getBoundingClientRect().top));
       const box = document.querySelector('[role=listbox]')!.getBoundingClientRect();
       const text = document.querySelector('textarea')!.getBoundingClientRect();
-      return { inside: box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth, near: Math.abs(box.left - text.left) < 120 };
+      return {
+        inside: box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth,
+        near: Math.abs(box.left - text.left) < 120,
+        above: box.bottom <= document.querySelector('[aria-label="Mention someone"]')!.getBoundingClientRect().top && box.top < text.top,
+      };
     });
-    expect(list).toEqual({ inside: true, near: true });
+    expect(list).toEqual({ inside: true, near: true, above: true });
     await page.keyboard.type('Le');
     await page.waitForFunction(() => document.querySelectorAll('[role=option]').length === 1);
     // The key stays down after it chose the person. It sends nothing until it is pressed again.
@@ -94,8 +100,53 @@ describeMotion('chat-01', source, ({ open, engine }) => {
     await page.keyboard.press('Enter');
     await count(page, 6);
     expect((await rows(page)).slice(4)).toEqual(['Tell @Leo Martin now', '']);
-    expect(await page.evaluate(() => [...document.querySelectorAll('[data-slot=bubble-content] .font-medium')].at(-1)?.textContent)).toBe('@Leo Martin');
+    expect(await page.evaluate(() => [...document.querySelectorAll('[data-slot=bubble-content] .font-semibold')].at(-1)?.textContent)).toBe('@Leo Martin');
     expect(await focused(page)).toBe('Message');
+  });
+
+  it('sends on Enter while the list says that it found no one', async () => {
+    const page = await open();
+    await page.evaluate(() => app.script());
+    await field(page).click();
+    await page.keyboard.type('Meet me @5pm');
+    await page.waitForFunction(() => document.querySelector('[data-slot=trigger-menu-content][data-open] [data-slot=trigger-menu-empty][data-empty]'));
+    expect(await page.evaluate(() => document.querySelectorAll('[role=option]').length)).toBe(0);
+    await page.keyboard.press('Enter');
+    await count(page, 6);
+    expect((await rows(page))[4]).toBe('Meet me @5pm');
+    expect(await page.evaluate(() => document.querySelector('textarea')!.value)).toBe('');
+  });
+
+  it('writes the mention after what is selected, and after the word the caret is in', async () => {
+    const page = await open();
+    const select = (text: string, from: number, to: number) =>
+      page.evaluate(
+        ([text, from, to]) => {
+          const field = document.querySelector('textarea')!;
+          field.setSelectionRange(0, field.value.length);
+          document.execCommand('insertText', false, text);
+          field.setSelectionRange(from, to);
+        },
+        [text, from, to] as const,
+      );
+    const value = () => page.evaluate(() => document.querySelector('textarea')!.value);
+    const options = (count: number) => page.waitForFunction((count) => document.querySelectorAll('[role=option]').length === count, count);
+    await field(page).click();
+    await select('one two', 4, 7);
+    await page.getByRole('button', { name: 'Mention someone' }).click();
+    await options(4);
+    expect(await value()).toBe('one two @');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('[data-slot=trigger-menu-content][data-open]'));
+
+    await select('Hello world', 8, 8);
+    await page.getByRole('button', { name: 'Mention someone' }).click();
+    await options(4);
+    expect(await value()).toBe('Hello world @');
+    await page.keyboard.type('May');
+    await options(1);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelector('textarea')!.value === 'Hello world @Maya Chen ');
   });
 
   it('lets a sent message rise into its place at the top of the view, and writes the answer below it', async () => {
@@ -108,11 +159,13 @@ describeMotion('chat-01', source, ({ open, engine }) => {
     expect(seen.filter((value) => below(value) > 0).length).toBeGreaterThan(2);
     expect([opacity(seen.at(-1)!), below(seen.at(-1)!)]).toEqual([100, 0]);
 
-    // It sits under a piece of the answer before it, with the dots below and room for the answer.
+    // It sits under the gap that parts it from the answer before it, and nothing of that answer shows, which the
+    // edge would cut through a line. The dots are below, with room for the answer.
     await count(page, 6);
     const sent = await place(page, 4);
-    expect(sent.under).toBeGreaterThanOrEqual(48);
-    expect(sent.under).toBeLessThanOrEqual(80);
+    expect(sent.under).toBeGreaterThanOrEqual(12);
+    expect(sent.under).toBeLessThanOrEqual(20);
+    expect(await page.evaluate(() => (document.querySelectorAll('[data-slot=message-scroller-item]')[3]!.getBoundingClientRect().bottom <= document.querySelector('[data-slot=scroll-area-viewport]')!.getBoundingClientRect().top))).toBe(true);
     expect(await page.evaluate(() => document.querySelectorAll('[role=log] .motion-pulse').length)).toBe(3);
 
     await page.evaluate(() => app.say('It shipped on Tuesday. '));
@@ -129,6 +182,29 @@ describeMotion('chat-01', source, ({ open, engine }) => {
     const end = await place(page, 5);
     expect(end.scrolled).toBeGreaterThan(sent.scrolled);
     expect(Math.round(end.room)).toBe(0);
+  });
+
+  it('keeps the button that scrolls to the end hidden while the view takes a sent message up', async () => {
+    const page = await open({ speed: 3 });
+    await page.evaluate(() => app.script());
+    await field(page).click();
+    await page.keyboard.type('When did it ship?');
+    const seen = await watch(
+      page,
+      () => {
+        const view = document.querySelector<HTMLElement>('[data-slot=scroll-area-viewport]')!;
+        return { button: Math.round(Number(getComputedStyle(document.querySelector('button[data-direction=end]')!).opacity) * 100), scrolled: Math.round(view.scrollTop) };
+      },
+      async () => {
+        await page.keyboard.press('Enter');
+        await count(page, 6);
+      },
+    );
+    expect(seen.at(-1)!.scrolled).toBeGreaterThan(seen[0]!.scrolled);
+    expect(seen.filter(({ button }) => button > 0)).toEqual([]);
+    // It is there for a reader who scrolled away from the end.
+    await page.evaluate(() => (document.querySelector<HTMLElement>('[data-slot=scroll-area-viewport]')!.scrollTop = 0));
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('button[data-direction=end]')!).opacity === '1');
   });
 
   it.each([
@@ -214,6 +290,17 @@ describeMotion('chat-01', source, ({ open, engine }) => {
     await busy(page, false);
   });
 
+  it('stops with a click on the button right after Enter sent', async () => {
+    const page = await open();
+    await page.evaluate(() => app.script());
+    await field(page).click();
+    await page.keyboard.type('When did it ship?');
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Stop' }).click();
+    await busy(page, false);
+    expect(await page.evaluate(() => document.querySelector('[data-slot=message-footer]')?.textContent)).toBe('Stopped');
+  });
+
   it('opens the list once while Enter stays down on the mention button, with the focus in the field', async () => {
     const page = await open();
     await field(page).click();
@@ -249,6 +336,35 @@ describeMotion('chat-01', source, ({ open, engine }) => {
     const [asked, answer] = await rows(page);
     expect(asked).toBe('Draft a reply to a customer');
     expect(answer).toMatch(/^Here is a short version\. .* blocks the next one\.$/);
+  });
+
+  it('fades the empty chat in after New chat, and draws it at once at level none', async () => {
+    const emptiness = () => {
+      const empty = document.querySelector('[data-slot=empty]');
+      return empty ? Math.round(Number(getComputedStyle(empty).opacity) * 100) : -1;
+    };
+    const page = await open({ speed: 6 });
+    const seen = (await watch(page, emptiness, () => page.getByRole('button', { name: 'New chat' }).click())).filter((value) => value !== -1);
+    expect(seen.filter((value) => value > 0 && value < 100).length).toBeGreaterThan(2);
+    expect(seen.at(-1)).toBe(100);
+    expect(await focused(page)).toBe('Message');
+
+    const still = await open({ motion: 'none' });
+    expect((await watch(still, emptiness, () => still.getByRole('button', { name: 'New chat' }).click())).filter((value) => value !== -1)).toEqual([100]);
+  });
+
+  it('is as high as the window, and no higher than a box that has a height', async () => {
+    const page = await open({ viewport: { width: 900, height: 700 } });
+    const seen = () =>
+      page.evaluate(() => ({
+        block: Math.round(document.querySelector('t0-chat-01')!.getBoundingClientRect().height),
+        field: Math.round(document.querySelector('textarea')!.getBoundingClientRect().bottom),
+      }));
+    expect((await seen()).block).toBe(700);
+    // A preview frame is lower than the window. The field must not be under its edge.
+    await page.evaluate(() => app.box.set('420px'));
+    await page.waitForFunction(() => Math.round(document.querySelector('t0-chat-01')!.getBoundingClientRect().height) === 420);
+    expect((await seen()).field).toBeLessThan(420);
   });
 
   it('is as wide as a phone, with every control in it', async () => {

@@ -156,24 +156,35 @@ In a textarea a mention is text, and someone can change half of it. Use a [Tag I
 
 ## Open from a button
 
-Create a controller with `createTriggerMenuController()` and pass it as `controller`. `open({ trigger: '@' })` types the trigger at the caret and opens the list. A trigger counts only after a space, or where its `boundary` says. After a word, write the space first with `insert(' ')`. Prevent the default of `mousedown` on the button, so the field keeps the focus.
+Create a controller with `createTriggerMenuController()` and pass it as `controller`. `open({ trigger: '@' })` types the trigger at the caret and opens the list. A trigger counts only at a caret and after a space, or where its `boundary` says. So move the caret to the end of the selection and of the word it is in with `setSelectionRange`, and after a word write the space first with `insert(' ')`. Prevent the default of `mousedown` on the button, so the field keeps the focus.
 
 ::preview name="mention-input-composer"
 
-For a field that sends on Enter, give `t0Textarea` the `submitShortcut` only while the menu does not need the key. With it on all the time, the textarea takes Enter before the menu does, and sends in place of writing the suggestion. The menu needs Enter while the list is open, and while someone types an argument of a command that has no list.
+The field above sends on Enter. For that, give `t0Textarea` the `submitShortcut` only while the menu does not need the key. With it on all the time, the textarea takes Enter before the menu does, and sends in place of writing the suggestion. The menu needs Enter while the list has a row to choose, and while someone types an argument of a command that has no list. A list with a `t0TriggerMenuEmpty` stays open when nothing matches. It has no row then, so Enter sends.
+
+A key that stays down repeats. After Enter chose a suggestion the list is closed, so the repeat would send the text. Ignore a `(submit)` whose `event.repeat` is true.
 
 ```angular-html
 <ng-container t0TriggerMenu [triggers]="triggers" [(open)]="suggesting">
   <textarea
     t0Textarea
     t0TriggerMenuInput
-    [submitShortcut]="suggesting() || status.state().argument ? undefined : 'enter'"
-    (submit)="send($event.value)"
+    [submitShortcut]="(suggesting() && !empty.state().empty) || status.state().argument ? undefined : 'enter'"
+    (submit)="enter($event.value, $event.event)"
     aria-label="Message"
   ></textarea>
   <div t0TriggerMenuStatus #status="t0TriggerMenuStatus"></div>
-  <div t0TriggerMenuContent><div t0TriggerMenuList></div></div>
+  <div t0TriggerMenuContent>
+    <div t0TriggerMenuEmpty #empty="t0TriggerMenuEmpty">Nothing found</div>
+    <div t0TriggerMenuList></div>
+  </div>
 </ng-container>
+```
+
+```ts
+protected enter(text: string, event?: Event): void {
+  if (!(event as KeyboardEvent | undefined)?.repeat) this.send(text);
+}
 ```
 
 ## Another color

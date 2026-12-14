@@ -77,11 +77,25 @@ export interface TextPart {
   readonly mention: boolean;
 }
 
-const MENTION = new RegExp('(@(?:' + PEOPLE.join('|') + '))');
+const patterns = new WeakMap<readonly string[], RegExp | null>();
 
-/** A text cut at each mention of one of `PEOPLE`, so a message can draw the names apart. */
-export const partsOf = (text: string): TextPart[] =>
-  text
-    .split(MENTION)
-    .filter(Boolean)
-    .map((part) => ({ text: part, mention: MENTION.test(part) }));
+/** Finds a mention of one of `people`, the longest name first: "@Sam Okafor" is not "@Sam" and a word. */
+function mentionOf(people: readonly string[]): RegExp | null {
+  let pattern = patterns.get(people);
+  if (pattern === undefined) {
+    const names = people
+      .filter(Boolean)
+      .sort((a, b) => b.length - a.length)
+      // A name is text: "C++ Team" and "Ana (QA)" are no patterns.
+      .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    pattern = names.length ? new RegExp('(@(?:' + names.join('|') + '))') : null;
+    patterns.set(people, pattern);
+  }
+  return pattern;
+}
+
+/** A text cut at each mention of one of `people`, so a message can draw the names apart. */
+export function partsOf(text: string, people: readonly string[] = PEOPLE): TextPart[] {
+  const mention = mentionOf(people);
+  return (mention ? text.split(mention) : [text]).filter(Boolean).map((part) => ({ text: part, mention: !!mention?.test(part) }));
+}

@@ -37,7 +37,10 @@ import { PEOPLE } from './replies';
   template: `
     <ng-container t0TriggerMenu [triggers]="triggers" [controller]="menu" [(open)]="suggesting">
       <div t0InputGroup>
-        <!-- While the list is open, Enter writes the suggestion. Otherwise it sends, and Shift+Enter starts a line. -->
+        <!--
+          While the list has a person to choose, Enter writes that one. Otherwise it sends, also while the list says
+          that it found no one, and Shift+Enter starts a line.
+        -->
         <textarea
           #field
           t0InputGroupTextarea
@@ -45,9 +48,9 @@ import { PEOPLE } from './replies';
           autoResize
           class="max-h-40"
           aria-label="Message"
-          placeholder="Ask anything, or type @ to mention someone"
+          placeholder="Ask anything, @ to mention"
           [(value)]="text"
-          [submitShortcut]="suggesting() ? undefined : 'enter'"
+          [submitShortcut]="suggesting() && !empty.state().empty ? undefined : 'enter'"
           (submit)="enter($event.event)"
         ></textarea>
         <div t0InputGroupAddon align="block-end">
@@ -81,9 +84,10 @@ import { PEOPLE } from './replies';
         </div>
       </div>
       <div t0TriggerMenuStatus></div>
-      <div t0TriggerMenuContent>
+      <!-- Above the field, over the conversation. Below it, the list would cover the buttons and leave the card. -->
+      <div t0TriggerMenuContent side="top">
         <span t0TriggerMenuHighlight></span>
-        <div t0TriggerMenuEmpty>No one found</div>
+        <div t0TriggerMenuEmpty #empty="t0TriggerMenuEmpty">No one found</div>
         <div t0TriggerMenuList></div>
       </div>
     </ng-container>
@@ -108,12 +112,20 @@ export class ChatComposer {
     this.field().nativeElement.focus();
   }
 
+  /** Puts a message that got no answer back in the field. A draft that was written since then stays. */
+  restore(text: string): void {
+    if (!this.text()) this.text.set(text);
+  }
+
   #sentAt = -Infinity;
 
-  /** The second click of a double click on Send lands on Stop, and must not stop the answer it asked for. */
+  /**
+   * The second click of a double click on Send lands on Stop, and must not stop the answer it asked for. The
+   * browser counts the clicks in `detail`, so a first click on Stop stops at any time, also right after Enter sent.
+   */
   protected press({ event }: ButtonAction): void {
     if (!this.busy()) this.submit();
-    else if (!isSecondClick(event, this.#sentAt)) this.stop.emit();
+    else if (!(((event as UIEvent | undefined)?.detail ?? 0) > 1 && isSecondClick(event, this.#sentAt))) this.stop.emit();
   }
 
   /** Enter that chose a person and stays down must not send the message it wrote the name in. */
@@ -130,9 +142,14 @@ export class ChatComposer {
     this.send.emit(text);
   }
 
-  /** A trigger opens the list only after a space, so this writes one after a word. */
-  protected suggest({ value, selectionStart }: HTMLTextAreaElement): void {
-    const word = value.slice(0, selectionStart).split(/\s/).at(-1)!;
+  /**
+   * A trigger opens the list only at a caret and after a space. So the caret goes to the end of what is selected
+   * and of the word it is in, which a mention would cut in two, and a space is written after a word.
+   */
+  protected suggest(field: HTMLTextAreaElement): void {
+    const end = field.selectionEnd + /^\S*/.exec(field.value.slice(field.selectionEnd))![0].length;
+    field.setSelectionRange(end, end);
+    const word = field.value.slice(0, end).split(/\s/).at(-1)!;
     if (word && !word.startsWith('@')) {
       this.menu.close();
       this.menu.insert(' ');

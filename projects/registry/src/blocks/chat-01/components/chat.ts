@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, Injector, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { LucidePlus, LucideSparkles } from '@lucide/angular';
 import { Bubble, BubbleContent } from '@/components/ui/bubble/bubble';
@@ -47,6 +48,7 @@ import { SAVED, SUGGESTIONS, answer, partsOf, type ChatMessage } from './replies
     MessageScrollerContent,
     MessageScrollerItem,
     MessageScrollerProvider,
+    NgTemplateOutlet,
     Presence,
     ScrollAreaViewport,
   ],
@@ -64,8 +66,12 @@ import { SAVED, SUGGESTIONS, answer, partsOf, type ChatMessage } from './replies
       </div>
       <div t0CardContent class="min-h-0 flex-1 overflow-hidden p-0">
         @if (messages().length) {
-          <!-- Your message goes to the top of the view and leaves room for the answer, which the view then follows. -->
-          <div t0MessageScrollerProvider t0MessageScroller stickToEnd>
+          <!--
+            Your message goes to the top of the view and leaves room for the answer, which the view then follows.
+            The view shows the gap above your message and nothing of the answer before it, whose last line the
+            edge would cut in two.
+          -->
+          <div t0MessageScrollerProvider t0MessageScroller stickToEnd scrollPreviousItemPeek="0" scrollMargin="16">
             <section t0ScrollAreaViewport>
               <div t0MessageScrollerContent aria-label="Conversation" [attr.aria-busy]="busy()" class="p-(--card-spacing)">
                 @for (message of messages(); track message.id) {
@@ -83,23 +89,33 @@ import { SAVED, SUGGESTIONS, answer, partsOf, type ChatMessage } from './replies
                         @if (message.text || message.state === 'writing') {
                           <div t0Bubble [variant]="message.from === 'you' ? 'default' : 'ghost'">
                             <div t0BubbleContent class="whitespace-pre-wrap">
-                              @for (part of partsOf(message.text); track $index) {
-                                <span [class.font-medium]="part.mention">{{ part.text }}</span>
-                              } @empty {
-                                <span class="sr-only">Writing an answer</span>
-                                <span aria-hidden="true" class="flex h-lh items-center gap-1 [--motion-stagger:var(--motion-duration-fast)]">
-                                  @for (dot of [0, 1, 2]; track dot) {
-                                    <span class="size-1.5 rounded-full bg-muted-foreground motion-pulse [--motion-pulse-from:0.3]" [style.--motion-index]="dot"></span>
+                              @if (message.state === 'writing') {
+                                <!--
+                                  The log tells a screen reader of a row that is added, and not of words that are
+                                  written into one. So the words that arrive are for the eye, and the answer is
+                                  added whole when it ends.
+                                -->
+                                <div aria-hidden="true">
+                                  <ng-container [ngTemplateOutlet]="words" [ngTemplateOutletContext]="{ $implicit: message.text }" />
+                                  @if (!message.text) {
+                                    <span class="flex h-lh items-center gap-1 [--motion-stagger:var(--motion-duration-fast)]">
+                                      @for (dot of [0, 1, 2]; track dot) {
+                                        <span class="size-1.5 rounded-full bg-muted-foreground motion-pulse [--motion-pulse-from:0.3]" [style.--motion-index]="dot"></span>
+                                      }
+                                    </span>
                                   }
-                                </span>
+                                </div>
+                              } @else {
+                                <ng-container [ngTemplateOutlet]="words" [ngTemplateOutletContext]="{ $implicit: message.text }" />
                               }
                             </div>
                           </div>
                         }
+                        <!-- An answer has no bubble around it, so the line under it starts where its text does. -->
                         @if (message.state === 'stopped') {
-                          <div t0MessageFooter>Stopped</div>
+                          <div t0MessageFooter class="px-0">Stopped</div>
                         } @else if (message.state === 'failed') {
-                          <div t0MessageFooter>No answer came. Send your message again.</div>
+                          <div t0MessageFooter class="px-0">No answer came. Send your message again.</div>
                         }
                       </div>
                     </div>
@@ -107,27 +123,38 @@ import { SAVED, SUGGESTIONS, answer, partsOf, type ChatMessage } from './replies
                 }
               </div>
             </section>
-            <button t0MessageScrollerButton></button>
+            <!--
+              The view is not at its end while it takes a sent message up, and it is on its way there. The button is
+              for a reader who scrolled away, which is when the view no longer follows the end.
+            -->
+            <button t0MessageScrollerButton class="group-data-sticking/message-scroller:pointer-events-none group-data-sticking/message-scroller:opacity-0!"></button>
           </div>
         } @else {
-          <div t0Empty class="h-full">
+          <div t0Empty t0Presence [presenceEnter]="cleared()" class="h-full motion-presence motion-fade">
             <div t0EmptyHeader>
               <div t0EmptyMedia variant="icon"><svg lucideSparkles /></div>
               <h3 t0EmptyTitle>Start a new chat</h3>
               <p t0EmptyDescription>Write a message below, or begin with one of these.</p>
             </div>
-            <div t0EmptyContent class="flex-row flex-wrap justify-center gap-2">
+            <div t0EmptyContent class="gap-2">
               @for (suggestion of suggestions; track suggestion) {
                 <button t0Button variant="outline" size="sm" (action)="ask(suggestion)">{{ suggestion }}</button>
               }
             </div>
           </div>
         }
+        <!-- Outside the log, which holds back what it has to say until the answer ends. -->
+        <p role="status" class="sr-only">{{ busy() ? 'Writing an answer' : '' }}</p>
       </div>
       <div t0CardFooter class="border-t">
         <t0-chat-composer class="w-full" [busy]="busy()" (send)="send($event)" (stop)="stop()" />
       </div>
     </section>
+    <ng-template #words let-text>
+      @for (part of partsOf(text); track $index) {
+        <span [class.font-semibold]="part.mention">{{ part.text }}</span>
+      }
+    </ng-template>
   `,
 })
 export class Chat {
@@ -136,6 +163,8 @@ export class Chat {
   protected readonly messages = signal<readonly ChatMessage[]>(SAVED);
   /** True from a sent message until its answer ends or is stopped. */
   protected readonly busy = signal(false);
+  /** True once a new chat was started. The empty chat fades in then, and one that a page opens with is drawn at once. */
+  protected readonly cleared = signal(false);
   private readonly composer = viewChild.required(ChatComposer);
 
   readonly #injector = inject(Injector);
@@ -175,15 +204,24 @@ export class Chat {
       failed = true;
     }
     if (request.signal.aborted) return;
+    // An answer that ends with no text would leave a row that draws nothing, so it counts as none.
+    failed ||= !this.messages().find(({ id }) => id === theirs)?.text;
     this.#change(theirs, (message) => ({ ...message, state: failed ? 'failed' : undefined }));
     this.busy.set(false);
+    // The row says to send the message again, so the field gets it back.
+    if (failed) this.composer().restore(text);
   }
 
   // The request may take a while to end, so the message says at once that it stopped.
   protected stop(): void {
     if (!this.busy()) return;
     this.#request?.abort();
-    this.messages.update((all) => all.map((message) => (message.state === 'writing' ? { ...message, state: 'stopped' } : message)));
+    this.messages.update((all) =>
+      // The row of the answer comes one render after the message. Stopped before that, the message still gets its line.
+      all.at(-1)?.from === 'you'
+        ? [...all, { id: ++this.#lastId, from: 'assistant', text: '', state: 'stopped' }]
+        : all.map((message) => (message.state === 'writing' ? { ...message, state: 'stopped' } : message)),
+    );
     this.busy.set(false);
   }
 
@@ -195,6 +233,7 @@ export class Chat {
 
   protected clear(): void {
     this.stop();
+    this.cleared.set(true);
     this.messages.set([]);
     this.composer().focus();
   }
