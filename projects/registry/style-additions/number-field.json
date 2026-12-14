@@ -1,0 +1,81 @@
+{
+  "cn-number-input-group": {
+    "why": "The box of an input group. A step button is disabled at its bound, so the box fades with the state of the field and not with any disabled element in it.",
+    "like": "cn-input-group",
+    "remove": [
+      "has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/50",
+      "dark:has-disabled:[&:not(:has([popover]_:disabled))]:bg-input/80",
+      "has-disabled:[&:not(:has([popover]_:disabled))]:opacity-50"
+    ],
+    "styles": {
+      "nova": {
+        "add": [
+          "data-disabled:bg-input/50",
+          "dark:data-disabled:bg-input/80",
+          "data-disabled:opacity-50"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "data-disabled:bg-input/50",
+          "dark:data-disabled:bg-input/80",
+          "data-disabled:opacity-50"
+        ]
+      }
+    }
+  },
+  "cn-number-input-step": {
+    "why": "The space between a step button and the edge of the box, which follows the height and the corners of the box in each style.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "first:ms-1",
+          "last:me-1"
+        ]
+      },
+      "nova": {
+        "add": [
+          "first:ms-1",
+          "last:me-1"
+        ]
+      },
+      "maia": {
+        "add": [
+          "first:ms-1.5",
+          "last:me-1.5"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "first:ms-1",
+          "last:me-1"
+        ]
+      },
+      "mira": {
+        "add": [
+          "first:ms-0.5",
+          "last:me-0.5"
+        ]
+      },
+      "luma": {
+        "add": [
+          "first:ms-1.5",
+          "last:me-1.5"
+        ]
+      },
+      "sera": {
+        "add": [
+          "first:-ms-1",
+          "last:-me-1"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "first:ms-1",
+          "last:me-1"
+        ]
+      }
+    }
+  }
+}

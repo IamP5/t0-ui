@@ -1,0 +1,12 @@
+{
+  "ui/number-field/number-field.ts": {
+    "LucideMinus": "same",
+    "LucideMoveHorizontal": {
+      "tabler": "IconArrowsHorizontal",
+      "hugeicons": "ArrowHorizontalIcon",
+      "phosphor": "ArrowsHorizontalIcon",
+      "remixicon": "RiExpandHorizontalLine"
+    },
+    "LucidePlus": "same"
+  }
+}
