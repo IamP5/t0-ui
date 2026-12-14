@@ -97,6 +97,7 @@ interface Source {
   readonly split: Split;
   readonly value: number;
   readonly start: boolean;
+  readonly direction: 'auto' | 'up' | 'down';
 }
 
 interface State {
@@ -169,6 +170,8 @@ export class AnimatedCounter {
   readonly format = input<Intl.NumberFormatOptions>({});
   /** The language of the format, such as `de-DE`. Unset, it is the `LOCALE_ID` of the app. */
   readonly locale = input<string>();
+  /** Which way the digits roll. `auto` is up for a number that grows, without its sign, and down for another. */
+  readonly direction = input<'auto' | 'up' | 'down'>('auto');
   /** Each time it turns from false to true, every digit rolls up from 0. While it is false the value is shown as it is. */
   readonly start = input(true, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
@@ -176,14 +179,14 @@ export class AnimatedCounter {
   readonly #locale = inject(LOCALE_ID);
   readonly #formatter = computed(() => new Intl.NumberFormat(this.locale() ?? this.#locale, this.format()));
   readonly #split = computed(() => split(this.#formatter(), this.value()));
-  readonly #source = computed((): Source => ({ split: this.#split(), value: this.value(), start: this.start() }));
+  readonly #source = computed((): Source => ({ split: this.#split(), value: this.value(), start: this.start(), direction: this.direction() }));
 
   readonly #drawn = linkedSignal<Source, State>({
     source: this.#source,
-    computation: ({ split: { pieces, digits }, value, start }, previous) => {
+    computation: ({ split: { pieces, digits }, value, start, direction }, previous) => {
       const change = (previous?.value.change ?? -1) + 1;
       const restart = !!previous && start && !previous.source.start;
-      const down = !!previous && Math.abs(value) < Math.abs(previous.source.value);
+      const down = direction === 'auto' ? !!previous && Math.abs(value) < Math.abs(previous.source.value) : direction === 'down';
       const before = new Map(previous?.value.pieces.map((piece) => [piece.key, piece]));
       let order = 0;
 

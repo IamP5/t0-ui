@@ -107,7 +107,7 @@ describe('a transition beside a utility that writes its own', () => {
 
   it('is found between two cva functions on one element', () => {
     expect(gained(written('input-group', 'inputGroupButtonVariants', 'transition-colors', 'inputGroupButtonVariants', 'base'))).toEqual(
-      ['combobox ComboboxInputGroup [triggerClasses]', 'combobox ComboboxInputGroup [clearClasses]', 'input-group InputGroupButton', 'number-field NumberInputDecrement', 'number-field NumberInputIncrement', 'password-field PasswordInputToggle'].map(
+      ['combobox ComboboxInputGroup [triggerClasses]', 'combobox ComboboxInputGroup [clearClasses]', 'date-picker DatePickerTrigger', 'date-picker DatePickerClear', 'input-group InputGroupButton', 'number-field NumberInputDecrement', 'number-field NumberInputIncrement', 'password-field PasswordInputToggle'].map(
         (at) => `${at}: transition-colors (input-group inputGroupButtonVariants base, the source) beside motion-press (button buttonVariants base, the source)`,
       ),
     );

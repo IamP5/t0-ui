@@ -1683,6 +1683,14 @@
 
 /* t0 additions: written by scripts/gen-style-additions.ts from projects/registry/style-additions. Do not edit. */
 .style-lyra {
+  .cn-activity-heatmap-day {
+    @apply rounded-none;
+  }
+
+  .cn-activity-heatmap-label {
+    @apply text-xs;
+  }
+
   .cn-announcement-bar {
     @apply rounded-none border text-xs py-1.5 ps-2.5 pe-1.5 [&_[data-slot=announcement-bar-item]>svg:not([class*='size-'])]:size-4;
   }
@@ -1695,8 +1703,52 @@
     @apply bg-primary text-primary-foreground border-transparent;
   }
 
+  .cn-button-group-indicator {
+    @apply bg-muted dark:bg-muted/50 [&~[data-variant=ghost]]:rounded-none!;
+  }
+
   .cn-chip {
     @apply rounded-none border text-xs font-medium text-foreground hover:bg-muted/50 data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:hover:bg-secondary/80 h-7 border-border px-2.5 [&_svg:not([class*='size-'])]:size-3.5;
+  }
+
+  .cn-color-picker-area {
+    @apply rounded-none;
+  }
+
+  .cn-color-picker-swatch-item {
+    @apply size-6 rounded-none focus-visible:ring-1 focus-visible:ring-ring/50;
+  }
+
+  .cn-color-picker-swatch-size-default {
+    @apply size-8 rounded-none;
+  }
+
+  .cn-color-picker-swatch-size-sm {
+    @apply size-4 rounded-none;
+  }
+
+  .cn-color-picker-thumb {
+    @apply ring-ring/50 rounded-none hover:ring-1 focus-visible:outline-hidden active:ring-1 border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.25),0_1px_4px_rgb(0_0_0/0.25)] size-4 focus-visible:ring-3 focus-visible:ring-ring;
+  }
+
+  .cn-color-picker-track {
+    @apply rounded-none data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=horizontal]:h-2.5 data-[orientation=vertical]:w-2.5;
+  }
+
+  .cn-combobox-highlight {
+    @apply bg-accent;
+  }
+
+  .cn-command-highlight {
+    @apply bg-muted;
+  }
+
+  .cn-context-menu-highlight {
+    @apply bg-accent data-[variant=destructive]:bg-destructive/10 dark:data-[variant=destructive]:bg-destructive/20;
+  }
+
+  .cn-countdown-label {
+    @apply text-xs;
   }
 
   .cn-dropdown-menu-highlight {
@@ -1705,6 +1757,10 @@
 
   .cn-file-input-dropzone {
     @apply gap-4 rounded-none border-dashed p-6 border-muted-foreground/40;
+  }
+
+  .cn-floating-button-group {
+    @apply bg-popover text-popover-foreground ring-foreground/10 rounded-none text-xs shadow-md ring-1 p-1;
   }
 
   .cn-gauge-line {
@@ -1727,12 +1783,20 @@
     @apply rounded-none has-[[data-slot=marquee-viewport]:focus-visible]:outline-1 has-[[data-slot=marquee-viewport]:focus-visible]:outline-ring/50 has-[[data-slot=marquee-viewport]:focus-visible]:outline-offset-2;
   }
 
+  .cn-menubar-highlight {
+    @apply bg-muted;
+  }
+
   .cn-number-input-group {
     @apply border-input dark:bg-input/30 has-[:is(input,textarea):focus-visible]:[&:not(:has([popover]_:is(input,textarea):focus-visible))]:border-ring has-[:is(input,textarea):focus-visible]:[&:not(:has([popover]_:is(input,textarea):focus-visible))]:ring-ring/50 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/40 h-8 rounded-none border transition-colors in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[:is(input,textarea):focus-visible]:[&:not(:has([popover]_:is(input,textarea):focus-visible))]:ring-1 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-1 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5 data-disabled:bg-input/50 dark:data-disabled:bg-input/80 data-disabled:opacity-50;
   }
 
   .cn-number-input-step {
     @apply first:ms-1 last:me-1;
+  }
+
+  .cn-pagination-indicator {
+    @apply border-border bg-background dark:bg-input/30 dark:border-input;
   }
 
   .cn-password-input-toggle {
@@ -1757,6 +1821,22 @@
 
   .cn-rating-size-sm {
     @apply [&_svg:not([class*='size-'])]:size-3.5;
+  }
+
+  .cn-reaction {
+    @apply rounded-none border text-xs font-medium gap-1.5 border-border text-foreground hover:bg-muted/50 data-pressed:border-foreground/30 data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:hover:bg-secondary/80 h-7 px-2;
+  }
+
+  .cn-reaction-emoji {
+    @apply text-sm [&_svg:not([class*='size-'])]:size-3.5;
+  }
+
+  .cn-reorderable-item {
+    @apply data-lifted:shadow-md;
+  }
+
+  .cn-ruler-slider-indicator {
+    @apply bg-primary w-0.5 rounded-none outline-ring has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2;
   }
 
   .cn-segmented-control {
@@ -1795,8 +1875,28 @@
     @apply data-[orientation=horizontal]:h-7;
   }
 
+  .cn-select-highlight {
+    @apply bg-accent;
+  }
+
+  .cn-shortcut-recorder {
+    @apply dark:bg-input/30 border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 h-8 rounded-none border bg-transparent px-2.5 py-1 text-xs transition-colors focus-visible:ring-1 aria-invalid:ring-1 md:text-xs data-recording:border-ring data-recording:ring-1 data-recording:ring-ring/50;
+  }
+
+  .cn-shortcut-recorder-keys {
+    @apply text-muted-foreground;
+  }
+
   .cn-slider-histogram-bar {
     @apply rounded-none;
+  }
+
+  .cn-stepper {
+    @apply [--stepper-marker:--spacing(7)];
+  }
+
+  .cn-stepper-indicator {
+    @apply rounded-none border-input dark:bg-input/30 text-xs [&_svg:not([class*='size-'])]:size-3.5 group-focus-visible/stepper-trigger:border-ring group-focus-visible/stepper-trigger:ring-1 group-focus-visible/stepper-trigger:ring-ring/50;
   }
 
   .cn-swipe-action-variant-default {
@@ -1845,5 +1945,13 @@
 
   .cn-toolbar-input {
     @apply h-7;
+  }
+
+  .cn-tree {
+    @apply [--tree-gap:0px] [--tree-padding:--spacing(2)];
+  }
+
+  .cn-tree-item-label {
+    @apply gap-2 rounded-none text-start text-xs min-h-8;
   }
 }

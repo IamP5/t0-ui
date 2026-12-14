@@ -7,9 +7,9 @@
     "uiAndBlocks": 72,
     "ui": 17,
     "uses": {
-      "files": 63,
-      "icons": 184,
-      "sites": 163
+      "files": 68,
+      "icons": 197,
+      "sites": 176
     },
     "lucideOnly": {
       "files": 49,
@@ -5951,6 +5951,70 @@
         }
       }
     },
+    "ui/color-picker/color-picker.ts": {
+      "from": "projects/registry/icon-additions/color-picker.json",
+      "icons": {
+        "LucidePipette": {
+          "lucide": "PipetteIcon",
+          "tabler": "IconColorPicker",
+          "hugeicons": "ColorPickerIcon",
+          "phosphor": "EyedropperIcon",
+          "remixicon": "RiSipLine"
+        }
+      }
+    },
+    "ui/copy-button/copy-button.ts": {
+      "from": "projects/registry/icon-additions/copy-button.json",
+      "icons": {
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        },
+        "LucideCopy": {
+          "lucide": "CopyIcon",
+          "tabler": "IconCopy",
+          "hugeicons": "Copy01Icon",
+          "phosphor": "CopyIcon",
+          "remixicon": "RiFileCopyLine"
+        }
+      }
+    },
+    "ui/date-picker/date-picker.ts": {
+      "from": "projects/registry/icon-additions/date-picker.json",
+      "icons": {
+        "LucideCalendar": {
+          "lucide": "CalendarIcon",
+          "tabler": "IconCalendar",
+          "hugeicons": "Calendar03Icon",
+          "phosphor": "CalendarIcon",
+          "remixicon": "RiCalendarLine"
+        },
+        "LucideChevronLeft": {
+          "lucide": "ChevronLeftIcon",
+          "tabler": "IconChevronLeft",
+          "hugeicons": "ArrowLeft01Icon",
+          "phosphor": "CaretLeftIcon",
+          "remixicon": "RiArrowLeftSLine"
+        },
+        "LucideChevronRight": {
+          "lucide": "ChevronRightIcon",
+          "tabler": "IconChevronRight",
+          "hugeicons": "ArrowRight01Icon",
+          "phosphor": "CaretRightIcon",
+          "remixicon": "RiArrowRightSLine"
+        },
+        "LucideX": {
+          "lucide": "XIcon",
+          "tabler": "IconX",
+          "hugeicons": "Cancel01Icon",
+          "phosphor": "XIcon",
+          "remixicon": "RiCloseLine"
+        }
+      }
+    },
     "ui/image-compare/image-compare.ts": {
       "from": "projects/registry/icon-additions/image-compare.json",
       "icons": {
@@ -6036,6 +6100,58 @@
           "hugeicons": "StarIcon",
           "phosphor": "StarFillIcon",
           "remixicon": "RiStarFill"
+        }
+      }
+    },
+    "ui/stepper/stepper.ts": {
+      "from": "projects/registry/icon-additions/stepper.json",
+      "icons": {
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        }
+      }
+    },
+    "ui/tree-view/tree-view.ts": {
+      "from": "projects/registry/icon-additions/tree-view.json",
+      "icons": {
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        },
+        "LucideChevronRight": {
+          "lucide": "ChevronRightIcon",
+          "tabler": "IconChevronRight",
+          "hugeicons": "ArrowRight01Icon",
+          "phosphor": "CaretRightIcon",
+          "remixicon": "RiArrowRightSLine"
+        },
+        "LucideLoaderCircle": {
+          "lucide": "LoaderCircleIcon",
+          "tabler": "IconLoader",
+          "hugeicons": "Loading03Icon",
+          "phosphor": "SpinnerIcon",
+          "remixicon": "RiLoaderLine"
+        },
+        "LucideMinus": {
+          "lucide": "MinusIcon",
+          "tabler": "IconMinus",
+          "hugeicons": "MinusSignIcon",
+          "phosphor": "MinusIcon",
+          "remixicon": "RiSubtractLine"
+        },
+        "LucideRotateCw": {
+          "lucide": "RotateCwIcon",
+          "tabler": "IconRotateClockwise",
+          "hugeicons": "RotateClockwiseIcon",
+          "phosphor": "ArrowClockwiseIcon",
+          "remixicon": "RiResetRightLine"
         }
       }
     }

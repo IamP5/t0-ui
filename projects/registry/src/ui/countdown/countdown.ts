@@ -179,7 +179,7 @@ export class Countdown {
   template: `
     <span data-slot="countdown-value" [class]="valueClasses">
       @if (amount(); as at) {
-        <span t0AnimatedCounter [value]="at.value" [format]="format()" [locale]="countdown.language()"></span>
+        <span t0AnimatedCounter [value]="at.value" [format]="format()" direction="down" [locale]="countdown.language()"></span>
       } @else {
         <span aria-hidden="true" class="relative tabular-nums">
           <span class="invisible">00</span>

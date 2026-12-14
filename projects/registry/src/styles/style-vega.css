@@ -1712,6 +1712,14 @@
 
 /* t0 additions: written by scripts/gen-style-additions.ts from projects/registry/style-additions. Do not edit. */
 .style-vega {
+  .cn-activity-heatmap-day {
+    @apply rounded-[3px];
+  }
+
+  .cn-activity-heatmap-label {
+    @apply text-xs;
+  }
+
   .cn-announcement-bar {
     @apply rounded-lg border text-sm py-2 ps-4 pe-2 [&_[data-slot=announcement-bar-item]>svg:not([class*='size-'])]:size-4;
   }
@@ -1724,8 +1732,52 @@
     @apply bg-primary text-primary-foreground border-transparent;
   }
 
+  .cn-button-group-indicator {
+    @apply bg-muted dark:bg-muted/50 [&~[data-variant=ghost]]:rounded-md!;
+  }
+
   .cn-chip {
     @apply rounded-4xl border text-xs font-medium text-foreground hover:bg-muted/50 data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:hover:bg-secondary/80 h-8 border-border px-2.5 [&_svg:not([class*='size-'])]:size-3.5;
+  }
+
+  .cn-color-picker-area {
+    @apply rounded-md;
+  }
+
+  .cn-color-picker-swatch-item {
+    @apply size-6 rounded-md focus-visible:ring-3 focus-visible:ring-ring/50;
+  }
+
+  .cn-color-picker-swatch-size-default {
+    @apply size-9 rounded-md;
+  }
+
+  .cn-color-picker-swatch-size-sm {
+    @apply size-4 rounded-[4px];
+  }
+
+  .cn-color-picker-thumb {
+    @apply ring-ring/50 rounded-full hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.25),0_1px_4px_rgb(0_0_0/0.25)] size-5;
+  }
+
+  .cn-color-picker-track {
+    @apply rounded-full data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=horizontal]:h-3 data-[orientation=vertical]:w-3;
+  }
+
+  .cn-combobox-highlight {
+    @apply bg-accent;
+  }
+
+  .cn-command-highlight {
+    @apply bg-muted;
+  }
+
+  .cn-context-menu-highlight {
+    @apply bg-accent data-[variant=destructive]:bg-destructive/10 dark:data-[variant=destructive]:bg-destructive/20;
+  }
+
+  .cn-countdown-label {
+    @apply text-xs;
   }
 
   .cn-dropdown-menu-highlight {
@@ -1734,6 +1786,10 @@
 
   .cn-file-input-dropzone {
     @apply gap-4 rounded-lg border-dashed p-12 border-muted-foreground/40;
+  }
+
+  .cn-floating-button-group {
+    @apply bg-popover text-popover-foreground ring-foreground/10 text-sm shadow-md ring-1 p-1 rounded-xl;
   }
 
   .cn-gauge-line {
@@ -1756,12 +1812,20 @@
     @apply rounded-md has-[[data-slot=marquee-viewport]:focus-visible]:outline-3 has-[[data-slot=marquee-viewport]:focus-visible]:outline-ring/50 has-[[data-slot=marquee-viewport]:focus-visible]:outline-offset-2;
   }
 
+  .cn-menubar-highlight {
+    @apply bg-muted;
+  }
+
   .cn-number-input-group {
     @apply border-input dark:bg-input/30 has-[:is(input,textarea):focus-visible]:[&:not(:has([popover]_:is(input,textarea):focus-visible))]:border-ring has-[:is(input,textarea):focus-visible]:[&:not(:has([popover]_:is(input,textarea):focus-visible))]:ring-ring/50 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/40 h-9 rounded-md border shadow-xs transition-[color,box-shadow] in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[:is(input,textarea):focus-visible]:[&:not(:has([popover]_:is(input,textarea):focus-visible))]:ring-3 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5;
   }
 
   .cn-number-input-step {
     @apply first:ms-1 last:me-1;
+  }
+
+  .cn-pagination-indicator {
+    @apply border-border bg-background dark:bg-input/30 dark:border-input shadow-xs;
   }
 
   .cn-password-input-toggle {
@@ -1786,6 +1850,22 @@
 
   .cn-rating-size-sm {
     @apply [&_svg:not([class*='size-'])]:size-4;
+  }
+
+  .cn-reaction {
+    @apply rounded-4xl border text-xs font-medium gap-1.5 border-border text-foreground hover:bg-muted/50 data-pressed:border-foreground/30 data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:hover:bg-secondary/80 h-8 px-2.5;
+  }
+
+  .cn-reaction-emoji {
+    @apply text-sm [&_svg:not([class*='size-'])]:size-3.5;
+  }
+
+  .cn-reorderable-item {
+    @apply data-lifted:shadow-md;
+  }
+
+  .cn-ruler-slider-indicator {
+    @apply bg-primary w-1 rounded-full ring-ring/50 has-[:focus-visible]:ring-4;
   }
 
   .cn-segmented-control {
@@ -1824,8 +1904,28 @@
     @apply data-[orientation=horizontal]:h-8;
   }
 
+  .cn-select-highlight {
+    @apply bg-accent;
+  }
+
+  .cn-shortcut-recorder {
+    @apply dark:bg-input/30 border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 h-9 rounded-md border bg-transparent px-2.5 py-1 text-base shadow-xs transition-[color,box-shadow] focus-visible:ring-3 aria-invalid:ring-3 md:text-sm data-recording:border-ring data-recording:ring-3 data-recording:ring-ring/50;
+  }
+
+  .cn-shortcut-recorder-keys {
+    @apply text-muted-foreground;
+  }
+
   .cn-slider-histogram-bar {
     @apply rounded-t-[2px];
+  }
+
+  .cn-stepper {
+    @apply [--stepper-marker:--spacing(8)];
+  }
+
+  .cn-stepper-indicator {
+    @apply rounded-full border-input dark:bg-input/30 shadow-xs text-sm [&_svg:not([class*='size-'])]:size-4 group-focus-visible/stepper-trigger:border-ring group-focus-visible/stepper-trigger:ring-3 group-focus-visible/stepper-trigger:ring-ring/50;
   }
 
   .cn-swipe-action-variant-default {
@@ -1874,5 +1974,13 @@
 
   .cn-toolbar-input {
     @apply h-8 rounded-[min(var(--radius-md),10px)];
+  }
+
+  .cn-tree {
+    @apply [--tree-gap:--spacing(1)] [--tree-padding:--spacing(2)];
+  }
+
+  .cn-tree-item-label {
+    @apply gap-2 rounded-md text-start text-sm min-h-8;
   }
 }
