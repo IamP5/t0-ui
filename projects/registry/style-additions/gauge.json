@@ -1,0 +1,54 @@
+{
+  "cn-gauge-line": {
+    "why": "The line of a gauge is a progress bar in a circle. An SVG line takes no height and no radius, so no token of cn-progress-track fits. Each style gives it the thickness of its bar, and the round or square ends.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "stroke-7",
+          "[stroke-linecap:round]"
+        ]
+      },
+      "nova": {
+        "add": [
+          "stroke-6",
+          "[stroke-linecap:round]"
+        ]
+      },
+      "maia": {
+        "add": [
+          "stroke-10",
+          "[stroke-linecap:round]"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "stroke-6"
+        ]
+      },
+      "mira": {
+        "add": [
+          "stroke-6",
+          "[stroke-linecap:round]"
+        ]
+      },
+      "luma": {
+        "add": [
+          "stroke-10",
+          "[stroke-linecap:round]"
+        ]
+      },
+      "sera": {
+        "add": [
+          "stroke-3"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "stroke-8",
+          "[stroke-linecap:round]"
+        ]
+      }
+    }
+  }
+}

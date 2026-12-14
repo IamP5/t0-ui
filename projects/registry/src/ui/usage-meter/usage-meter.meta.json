@@ -1,0 +1,4 @@
+{
+  "title": "Usage Meter",
+  "description": "A bar that shows how much of a fixed amount is used, and changes color near the limit."
+}
