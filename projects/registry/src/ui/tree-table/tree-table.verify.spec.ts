@@ -29,6 +29,8 @@ const TABLE = 'w-full caption-bottom text-sm [--tree-table-indent:--spacing(5)]'
 const ROW =
   'hover:bg-muted/50 data-selected:bg-muted group/tree-table-row motion-presence motion-fade motion-morph outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid data-branch:cursor-default data-disabled:opacity-50';
 const CELL = 'align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0 px-2 [--tree-table-cell-y:--spacing(2)] relative after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:border-b after:border-border group-last/tree-table-row:after:hidden';
+const FOLD =
+  'motion-morph grid grid-rows-[1fr] content-center overflow-y-clip group-data-ending-style/tree-table-row:grid-rows-[0fr] group-data-starting-style/tree-table-row:grid-rows-[0fr]';
 const TOGGLE =
   'relative ms-[calc((var(--tree-table-level)-1)*var(--tree-table-indent))] me-1.5 inline-flex h-lh w-4 items-center justify-center align-top text-muted-foreground motion-morph not-[[data-branch],[data-loading]]:invisible after:absolute after:-inset-1.5 rtl:rotate-180 data-expanded:rotate-90 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-4';
 
@@ -119,6 +121,10 @@ const rowRule = {
         classes: override(CELL, userClass).split(' '),
         absent: userClass ? ['px-2'] : [],
       },
+      // The three elements that fold a cell: the first cuts off, the second stays in its middle, the third is the space.
+      { part: 'TreeTableCell src, the fold', selector: `${rowAt('src')} > td > div`, classes: FOLD.split(' ') },
+      { part: 'TreeTableCell src, what folds', selector: `${rowAt('src')} > td > div > div`, classes: ['grid', 'min-h-0', 'content-center'], absent: ['overflow-y-clip'] },
+      { part: 'TreeTableCell src, the space', selector: `${rowAt('src')} > td > div > div > div`, classes: ['py-(--tree-table-cell-y)'] },
       {
         part: 'TreeTableToggle src',
         selector: `${rowAt('src')} [data-slot="tree-table-toggle"]`,
@@ -156,6 +162,14 @@ describe('TreeTable rules: K3', () => {
   it('catches a broken spinner: a TreeTableToggle that always shows its chevron', async ({ task }) => {
     const Broken = forkPart(TreeTableToggle, withTemplate((source) => source.replace('@if (state().loading)', '@if (false)')));
     catches(task, await checkVariants({ ...rowRule, imports: swap(imports, TreeTableToggle, Broken) }), /loading=true, .*(chevron|spinner)/);
+  });
+
+  it('catches a broken fold: a TreeTableCell that cuts its content off at the track and not at the cell', async ({ task }) => {
+    const Broken = forkPart(
+      TreeTableCell,
+      withTemplate((source) => source.replace(' content-center overflow-y-clip', '').replace('min-h-0 content-center', 'min-h-0 content-center overflow-y-clip')),
+    );
+    catches(task, await checkVariants({ ...rowRule, imports: swap(imports, TreeTableCell, Broken) }), /TreeTableCell src, the fold/);
   });
 
   it('catches a broken cell: a TreeTableCell that leaves out what is in it', async ({ task }) => {

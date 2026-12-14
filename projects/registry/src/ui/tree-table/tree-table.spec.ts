@@ -150,14 +150,37 @@ describe('TreeTable', () => {
     expect([host.expanded(), host.value(), host.log]).toEqual([['src'], [], []]);
   });
 
-  it('does nothing on the press that ends a selection of text', async () => {
+  it('does nothing on the press that ends a selection of text, and takes a click from code', async () => {
     const { user, host } = await setup();
+    const click = (detail: number) => cell('docs').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail }));
     getSelection()!.selectAllChildren(cell('docs'));
-    cell('docs').click();
+    click(1);
     expect(host.expanded()).toEqual(['src']);
+    // A screen reader and an agent have no pointer that could have selected the text.
+    click(0);
+    expect(host.expanded()).toEqual(['src', 'docs']);
     getSelection()!.removeAllRanges();
     await user.click(cell('docs'));
-    expect(host.expanded()).toEqual(['src', 'docs']);
+    expect(host.expanded()).toEqual(['src']);
+  });
+
+  it('keeps Shift with a press from selecting the text of the rows, and leaves it to a control in a cell', async () => {
+    await setup({ mode: 'multiple' });
+    const prevented = (target: Element) => !target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, shiftKey: true }));
+    expect(prevented(cell('docs'))).toBe(true);
+    expect(prevented(screen.getByRole('checkbox', { name: 'Keep docs' }))).toBe(false);
+  });
+
+  it('keeps the indent and the toggle of a row that the data drops, until it is gone', async () => {
+    const { host, fixture } = await setup();
+    host.expanded.set(['src', 'app']);
+    await fixture.whenStable();
+    const leaving = row('app');
+    const look = () => ['aria-level', 'data-branch', 'data-expanded'].map((name) => leaving.getAttribute(name)).concat(leaving.style.getPropertyValue('--tree-table-level'));
+    expect(look()).toEqual(['2', '', '', '2']);
+    host.items.set(FILES.map((item) => (item.value === 'src' ? { ...item, children: item.children!.slice(1) } : item)));
+    fixture.detectChanges();
+    expect(look()).toEqual(['2', '', '', '2']);
   });
 
   it('is one tab stop, which is the row that had focus last', async () => {

@@ -85,11 +85,11 @@ readonly teams: readonly Team[] = [
 
 ```angular-html
 <div t0TableContainer>
-  <table t0TreeTable #table="t0TreeTable" aria-label="Teams" [items]="teams">
+  <table t0TreeTable class="table-fixed" #table="t0TreeTable" aria-label="Teams" [items]="teams">
     <thead t0TableHeader>
       <tr t0TableRow>
         <th t0TableHead>Team</th>
-        <th t0TableHead>People</th>
+        <th t0TableHead class="w-24">People</th>
       </tr>
     </thead>
     <tbody t0TableBody>
@@ -112,7 +112,7 @@ Put a `t0TreeTableToggle` at the start of the first cell, also in a row with not
 
 When a row opens, the rows inside it unfold and push the others down. They fold away when it closes. With reduced motion they take their place at once and fade in.
 
-A table gives its columns the width of what is in them, so a row with a longer text can move the columns when it opens. Give a `th` a width, or the table `table-fixed`, where that is in the way.
+Without `table-fixed`, a table gives its columns the width of what is in them, so a row with a longer text moves the columns when it opens. With it, the columns stay where they are: give the short ones a width on their `th`, and the first one takes the rest.
 
 ## Composition
 

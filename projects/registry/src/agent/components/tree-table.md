@@ -12,6 +12,8 @@ Draw the rows from `rows()` of the table, and always with these bindings, which 
 }
 ```
 
+Give the table `class="table-fixed"` and each short column a width on its `th`, or the columns move when a row with a longer text opens.
+
 Start the first cell of every row with `<span t0TreeTableToggle></span>`, also in a row with nothing inside. It indents the text. Use `t0TreeTableCell` in these rows and not `t0TableCell`, which does not fold. Do not put `t0Presence` or `motion-presence` on a row, which has both.
 
 `[(expanded)]` is the list of open rows, and `expandAll()` and `collapseAll()` of the table change it. `defaultExpanded` opens rows at first. Set `mode="single"` or `mode="multiple"` and `[(value)]`, which is always a list, to select rows. With a selection also set `[expandOnPress]="false"`, so a press selects and the toggle opens.

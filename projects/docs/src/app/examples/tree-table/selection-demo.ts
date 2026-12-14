@@ -16,6 +16,7 @@ interface Page extends TreeTableItem {
       <div t0TableContainer>
         <table
           t0TreeTable
+          class="table-fixed"
           #table="t0TreeTable"
           aria-label="Pages"
           mode="multiple"
@@ -27,7 +28,7 @@ interface Page extends TreeTableItem {
           <thead t0TableHeader>
             <tr t0TableRow>
               <th t0TableHead>Page</th>
-              <th t0TableHead>Owner</th>
+              <th t0TableHead class="w-2/5">Owner</th>
             </tr>
           </thead>
           <tbody t0TableBody>

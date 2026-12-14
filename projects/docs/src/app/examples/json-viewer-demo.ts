@@ -4,7 +4,16 @@ import { JsonViewer } from '@/components/ui/json-viewer/json-viewer';
 @Component({
   selector: 'docs-json-viewer-demo',
   imports: [JsonViewer],
-  template: `<div t0JsonViewer aria-label="Order" name="order" class="max-w-md" [value]="order" [defaultExpandedDepth]="2"></div>`,
+  template: `
+    <div
+      t0JsonViewer
+      aria-label="Order"
+      name="order"
+      class="max-w-md **:data-[type=boolean]:text-violet-700 **:data-[type=number]:text-blue-700 **:data-[type=string]:text-emerald-700 dark:**:data-[type=boolean]:text-violet-300 dark:**:data-[type=number]:text-blue-300 dark:**:data-[type=string]:text-emerald-300"
+      [value]="order"
+      [defaultExpandedDepth]="2"
+    ></div>
+  `,
 })
 export class JsonViewerDemo {
   protected readonly order = {

@@ -1,4 +1,5 @@
 import { Component, computed, signal, viewChild } from '@angular/core';
+import { LucideFolder } from '@lucide/angular';
 import { Button } from '@/components/ui/button/button';
 import { Treemap, TreemapButton, TreemapItem, TreemapLabel, TreemapValue } from '@/components/ui/treemap/treemap';
 
@@ -31,13 +32,13 @@ const PROJECT: Entry = {
       ],
     },
     { name: 'data.json', size: 110 },
-    { name: 'readme.md', size: 50 },
+    { name: 'todo.md', size: 50 },
   ],
 };
 
 @Component({
   selector: 'docs-treemap-folders-demo',
-  imports: [Button, Treemap, TreemapButton, TreemapItem, TreemapLabel, TreemapValue],
+  imports: [Button, LucideFolder, Treemap, TreemapButton, TreemapItem, TreemapLabel, TreemapValue],
   template: `
     <div class="flex w-full max-w-md flex-col gap-3">
       <div class="flex items-center justify-between gap-3">
@@ -49,7 +50,7 @@ const PROJECT: Entry = {
           <li animate.leave="motion-leave" [t0TreemapItem]="entry.name" [value]="entry.size" [level]="entry.entries ? 3 : 1">
             @if (entry.entries) {
               <button t0TreemapButton (click)="open(entry)">
-                <span t0TreemapLabel>{{ entry.name }}</span>
+                <span t0TreemapLabel><svg lucideFolder class="me-1.5 inline size-3.5 align-[-0.125em]" />{{ entry.name }}</span>
                 <span t0TreemapValue>{{ entry.size }} MB</span>
               </button>
             } @else {

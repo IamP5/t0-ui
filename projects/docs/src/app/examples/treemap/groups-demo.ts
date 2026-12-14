@@ -11,7 +11,12 @@ interface Region {
   selector: 'docs-treemap-groups-demo',
   imports: [Treemap, TreemapItem, TreemapLabel],
   template: `
-    <ul t0Treemap aria-label="Orders by region" class="max-w-2xl max-sm:aspect-square">
+    <!-- A theme with chart colors of one hue does not tell the groups apart, so the map has three of its own. -->
+    <ul
+      t0Treemap
+      aria-label="Orders by region"
+      class="max-w-2xl [--chart-2:var(--color-emerald-500)] [--chart-3:var(--color-blue-500)] [--chart-4:var(--color-amber-500)] max-sm:aspect-square"
+    >
       @for (region of regions; track region.name) {
         <li [t0TreemapItem]="region.name" [value]="total(region)" [color]="region.color" [level]="1">
           <span t0TreemapLabel>{{ region.name }}</span>

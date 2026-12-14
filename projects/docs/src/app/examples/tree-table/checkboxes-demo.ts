@@ -15,11 +15,11 @@ interface Right extends TreeTableItem {
   imports: [Checkbox, TableBody, TableContainer, TableHead, TableHeader, TableRow, TreeTable, TreeTableCell, TreeTableRow, TreeTableToggle],
   template: `
     <div t0TableContainer class="max-w-md">
-      <table t0TreeTable #table="t0TreeTable" aria-label="Rights of the key" [items]="rights" [defaultExpanded]="['projects']">
+      <table t0TreeTable class="table-fixed" #table="t0TreeTable" aria-label="Rights of the key" [items]="rights" [defaultExpanded]="['projects']">
         <thead t0TableHeader>
           <tr t0TableRow>
             <th t0TableHead>Right</th>
-            <th t0TableHead>Scope</th>
+            <th t0TableHead class="w-2/5">Scope</th>
           </tr>
         </thead>
         <tbody t0TableBody>

@@ -46,6 +46,12 @@ describe('tree table demos', () => {
     expect(treeRows().every((element) => element.querySelector('td [data-slot="tree-table-toggle"]'))).toBe(true);
   });
 
+  it.each(DEMOS)('%s gives its columns a width, so they stay where they are when a row opens', async (_key, demo) => {
+    await render(demo);
+    expect(screen.getByRole('treegrid').className).toContain('table-fixed');
+    expect(screen.getAllByRole('columnheader').slice(1).filter((head) => !/(^| )w-/.test(head.className))).toEqual([]);
+  });
+
   // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
   const bridge = probeBridge();
 

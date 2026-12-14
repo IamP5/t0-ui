@@ -61,11 +61,11 @@ An object shows its first three keys and a list shows how many items it has. `na
 
 ## Open Rows
 
-`defaultExpandedDepth` is the number of levels that are open at first. It is 1 unless you set it, and 0 shows one closed row.
+`defaultExpandedDepth` is the number of levels that are open at first. It is 1 unless you set it, 0 shows one closed row, and `Infinity` opens all of them.
 
 When `value` changes, the rows a person opened stay open and the ones they closed stay closed.
 
-To open and close rows from elsewhere, pass a controller of ui-sdk. `expand('package.scripts')` opens one row.
+To open and close rows from elsewhere, pass a controller of ui-sdk. `expand('package.scripts')` opens one row. A row that a person closes after `expandAll()` stays closed until the next one.
 
 ::preview name="json-viewer-controller" previewClass="h-120"
 
@@ -75,7 +75,7 @@ A list or an object shows `pageSize` children, 100 unless you set it. A row at t
 
 ::preview name="json-viewer-long" previewClass="h-120"
 
-A text of more than 300 characters is cut, and a press on its row shows all of it.
+A text of more than 300 characters is cut, and a press on its row shows all of it. A part of it can be selected with the mouse before that.
 
 The viewer is as tall as its rows. To keep it at one height, put it in a [Scroll Area](/docs/components/scroll-area).
 
@@ -83,15 +83,41 @@ The viewer is as tall as its rows. To keep it at one height, put it in a [Scroll
 
 The row under the mouse and the row with focus have a copy button. It copies a text without its quotes, and an object or a list as indented JSON. It copies the whole value, also the part that does not show.
 
-An object that holds itself has no copy button, because it is not JSON. An empty text has none either.
+JSON has no bigint and no object that holds itself. A bigint inside an object is copied as its digits in quotes. An object inside itself shows as `[circular]`, does not open, and is copied as the text `[circular]`.
+
+An empty text has no copy button.
 
 ## Colors
 
-The colors come from the theme: `--chart-4` and `--chart-1` for a text, and `--primary` for a number, `true` and `false`. A theme in grays gives grays. Each value has `data-type`, so a class on the viewer can set other ones.
+The colors come from the theme: `--chart-4` and `--chart-1` for a text, and `--primary` for a number, `true` and `false`. A theme in grays gives grays, so the examples on this page set their own. Each value has `data-type`, and a class on the viewer sets its color. Check that each color can be read on a light and on a dark page.
 
 ::preview name="json-viewer-colors"
 
 The type is `string`, `number`, `boolean`, `null`, `undefined`, `object` or `array`.
+
+## Other Languages
+
+The viewer writes a few words of its own, in English. Each has an input:
+
+```ts
+protected readonly copy = (path: string) => `${path} kopieren`;
+protected readonly items = (size: number) => (size === 1 ? '1 Eintrag' : `${size} Einträge`);
+protected readonly more = (next: number, rest: number) => `${next} von ${rest} weiteren zeigen`;
+protected readonly hidden = (hidden: number) => `${hidden} weitere Zeichen`;
+```
+
+```angular-html
+<div
+  t0JsonViewer
+  aria-label="Bestellung"
+  copiedLabel="Kopiert"
+  [copyLabel]="copy"
+  [itemsLabel]="items"
+  [moreLabel]="more"
+  [hiddenLabel]="hidden"
+  [value]="order()"
+></div>
+```
 
 ## Keyboard
 
@@ -127,6 +153,11 @@ The other keys are those of the [Tree View](/docs/components/tree-view#keyboard)
 | `pageSize`             | `number`         | `100`    |
 | `controller`           | `TreeController` | -        |
 | `aria-label`           | `string`         | `'JSON'` |
+| `copyLabel`            | `(path: string) => string` | "Copy order.id" |
+| `copiedLabel`          | `string`         | `'Copied'` |
+| `itemsLabel`           | `(size: number) => string` | "2 items" |
+| `moreLabel`            | `(next: number, rest: number) => string` | "Show 100 more of 240" |
+| `hiddenLabel`          | `(hidden: number) => string` | "51 more characters" |
 | `class`                | `string`         | -        |
 
 `createTreeController()` comes from `@ui-sdk/angular/tree`. Each row has its path in `data-path`.

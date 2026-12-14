@@ -42,7 +42,7 @@ function wrong(tiles: readonly number[][], width: number, height: number, near =
   return problems;
 }
 
-describeMotion('treemap', source, ({ open }) => {
+describeMotion('treemap', source, ({ open, engine }) => {
   it.each(['ltr', 'rtl'] as const)('fills the box by value, with the largest tile where the text starts: %s', async (dir) => {
     const page = await open({ before: readers, dir });
     const [tiles, root] = await page.evaluate(() => [boxes('top'), probe.box('top')] as const);
@@ -103,6 +103,101 @@ describeMotion('treemap', source, ({ open }) => {
       expect(x! + width!).toBeLessThan(root.width + 2);
       expect(y! + height!).toBeLessThan(root.height + 2);
     }
+  });
+
+  it('glides and grows its tiles from where they are when new data changes their order, also halfway', async () => {
+    const page = await open({ speed: 6, before: readers });
+    const read = () => ['Rent', 'Food', 'Travel', 'Health', 'Books'].map((name) => [probe.box(name).x, probe.box(name).y, probe.box(name).width, probe.box(name).height]);
+    const before = await page.evaluate(read);
+    const seen = await watch(page, read, () =>
+      page.evaluate(async () => {
+        app.period.set('summer');
+        await probe.wait(300);
+        app.period.set('spring');
+        await probe.wait(300);
+        app.period.set('summer');
+      }),
+    );
+    expect(seen[0]).toEqual(before);
+    expect(seen.length).toBeGreaterThan(10);
+    for (let at = 0; at < 5; at++) {
+      for (let side = 0; side < 4; side++) {
+        const way = seen.map((tiles) => tiles[at]![side]!);
+        const span = Math.max(...way) - Math.min(...way);
+        const steps = way.slice(1).map((value, index) => Math.abs(value - way[index]!));
+        if (span > 20) expect(Math.max(...steps), `side ${side} of tile ${at}: ${way}`).toBeLessThan(0.6 * span);
+      }
+    }
+    const root = await page.evaluate(() => probe.box('sorted'));
+    expect(wrong(await page.evaluate(() => boxes('sorted')), root.width, root.height)).toEqual([]);
+  });
+
+  // Travel grows from the third tile to the largest, and new data puts it first in the list, so the page
+  // would paint it below all others. Two tiles of about one size that change places, as Health and Books
+  // do, still pass over each other: one of them is in front, whichever it is.
+  it('keeps the tile that grows most in front of the larger ones it passes on the way', async () => {
+    const page = await open({ speed: 6 });
+    const seen = await watch(
+      page,
+      () => {
+        const tiles = [...document.querySelectorAll<HTMLElement>('#sorted > li')].map((tile) => ({ name: tile.id, z: Number(getComputedStyle(tile).zIndex) || 0, box: tile.getBoundingClientRect() }));
+        /** The largest part of each tile that one tile in front of it covers. */
+        return Object.fromEntries(
+          tiles.map((tile, at) => {
+            const parts = tiles.map((other, next) => {
+              if (other === tile || !(other.z > tile.z || (other.z === tile.z && next > at))) return 0;
+              const width = Math.min(other.box.right, tile.box.right) - Math.max(other.box.left, tile.box.left);
+              const height = Math.min(other.box.bottom, tile.box.bottom) - Math.max(other.box.top, tile.box.top);
+              return width > 0 && height > 0 ? (width * height) / (tile.box.width * tile.box.height) : 0;
+            });
+            return [tile.name, Math.max(...parts)];
+          }),
+        );
+      },
+      () => page.evaluate(() => app.period.set('summer')),
+    );
+    expect(seen.length).toBeGreaterThan(8);
+    const most = (name: string) => Math.max(...seen.map((covered) => covered[name]!));
+    expect(most('Travel')).toBeLessThan(0.1);
+    // Rent and Food are the large ones, and a small tile in front of them leaves most of them in sight.
+    expect(most('Rent')).toBeLessThan(0.75);
+    expect(most('Food')).toBeLessThan(0.75);
+    expect(await page.evaluate(() => [...document.querySelectorAll('#sorted > li')].map((tile) => tile.id))).toEqual(['Travel', 'Rent', 'Food', 'Books', 'Health']);
+  });
+
+  it('draws the line of the focus outside the tile in the ring color, apart from the line of a pressed one', async () => {
+    const page = await open({ motion: 'none' });
+    const look = () =>
+      page.evaluate(() => {
+        const tile = getComputedStyle(probe.at('Rent'));
+        const ring = Object.assign(document.createElement('i'), { style: 'color: var(--ring)' });
+        document.body.append(ring);
+        const color = getComputedStyle(ring).color;
+        ring.remove();
+        return tile.outlineStyle !== 'none' && tile.outlineColor === color && tile.outlineOffset === '1px';
+      });
+    await page.evaluate(() => probe.at('Rent-press').setAttribute('aria-pressed', 'true'));
+    expect(await look()).toBe(false);
+    await page.focus('#back');
+    // WebKit on macOS tabs to a button with Alt alone.
+    await page.keyboard.press(engine === 'webkit' ? 'Alt+Tab' : 'Tab');
+    expect(await page.evaluate(() => document.activeElement!.id)).toBe('Rent-press');
+    expect(await look()).toBe(true);
+  });
+
+  it('keeps the focus on a tile that new data moves to another place in the list', async () => {
+    const page = await open({ speed: 3 });
+    for (const name of ['Rent', 'Travel', 'Books']) {
+      await page.focus(`#${name}-press`);
+      for (const period of ['summer', 'spring']) {
+        await page.evaluate(async (period) => (app.period.set(period), await probe.drawn()), period);
+        expect(await page.evaluate(() => document.activeElement!.id), `${name} in ${period}`).toBe(`${name}-press`);
+      }
+    }
+    // A person who left does not get it back.
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+    await page.evaluate(async () => (app.period.set('summer'), await probe.drawn()));
+    expect(await page.evaluate(() => document.activeElement!.tagName)).toBe('BODY');
   });
 
   it('keeps the space between two tiles while the line between them moves', async () => {

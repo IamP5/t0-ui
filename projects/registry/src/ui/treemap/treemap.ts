@@ -15,6 +15,7 @@ import {
   untracked,
   type OnInit,
 } from '@angular/core';
+import { solveSpring } from '@ui-sdk/angular/gesture';
 import { usePart, usePrimitive } from '@ui-sdk/angular/primitive';
 import {
   createFocusRecovery,
@@ -29,6 +30,7 @@ import type { ClassValue } from 'clsx';
 import { Flip, FlipItem } from '@/lib/flip';
 import { InView } from '@/lib/in-view';
 import { isSecondClick, pressOnce } from '@/lib/press';
+import { springOf, type Spring } from '@/lib/spring';
 import { cn, override } from '@/lib/utils';
 
 /** Which color of the theme a tile has: `1` is `--chart-1`. */
@@ -97,6 +99,55 @@ function squarify(values: readonly number[], ratio: number): Rect[] {
 interface Drawn {
   readonly element: HTMLElement;
   readonly rect: Rect;
+  /** What gives the tile its size while it changes. */
+  growth?: Growth | undefined;
+}
+
+/** A tile on its way to its size. */
+interface Growth {
+  /** How far each side is from its size now, as a part of the area, and how fast it goes there, per millisecond. */
+  now(): { readonly offset: Size; readonly velocity: Size };
+  cancel(): void;
+}
+
+type Size = Pick<Rect, 'width' | 'height'>;
+
+const ZERO: Size = { width: 0, height: 0 };
+const SIDES = ['width', 'height'] as const;
+/** The milliseconds between two keyframes. */
+const STEP = 1000 / 60;
+/** The part of the area that counts as no distance, about a third of a pixel. */
+const REST = 0.0007;
+/** Ends a spring that a damping near 0 would keep swinging. */
+const MAX_FRAMES = 600;
+const sideOf = (part: number) => `calc(${part.toFixed(5)} * (100% + var(--treemap-gap)) - var(--treemap-gap))`;
+
+/**
+ * Takes a tile from a size that is `offset` away to its own. It is a Web Animation, as the glide of
+ * `t0Flip` is, because the browser drops a transition when the element moves in the DOM, and new data
+ * in a new order moves it. The sides are parts of the area, so they go on to follow a box that changes.
+ */
+function grow(element: HTMLElement, spring: Spring, rect: Size, offset: Size, velocity: Size): Growth | undefined {
+  if (!(spring.response > 0) || typeof element.animate !== 'function') return undefined;
+  const ways = SIDES.map((side) => solveSpring(spring.response, spring.damping, offset[side], velocity[side]));
+  const swing = (spring.response * 1000) / STEP;
+  let last = 0;
+  for (let i = 0; i <= last + swing && i < MAX_FRAMES; i++) if (ways.some((way) => Math.abs(way.position(i * STEP)) > REST)) last = i;
+  if (!last) return undefined;
+  const frames = (side: 0 | 1) => [
+    ...Array.from({ length: last + 1 }, (_, i) => sideOf(Math.max(0, rect[SIDES[side]] + ways[side]!.position(i * STEP)))),
+    sideOf(rect[SIDES[side]]),
+  ];
+  const animation = element.animate({ width: frames(0), height: frames(1) }, { duration: (last + 1) * STEP, id: 't0-treemap' });
+  const at = (read: 'position' | 'velocity', t: number): Size => ({ width: ways[0]![read](t), height: ways[1]![read](t) });
+  return {
+    now: () => {
+      if (animation.currentTime === null || animation.playState === 'finished') return { offset: ZERO, velocity: ZERO };
+      const t = Number(animation.currentTime);
+      return { offset: at('position', t), velocity: at('velocity', t) };
+    },
+    cancel: () => animation.cancel(),
+  };
 }
 
 interface TreemapState {
@@ -166,7 +217,8 @@ export const treemap = definePrimitive({
     };
   },
   slots: (slot) => ({
-    root: slot({}),
+    // Safari takes the role of a list with no markers away, unless it is written.
+    root: slot({ role: 'list' }),
     item: slot<OfTile>({ props: { value: 'string' } }),
     button: slot<OfButton>({
       props: { value: 'string', hidden: 'boolean' },
@@ -211,8 +263,8 @@ export const treemapButton = definePrimitive({
 
 // A level that zooms passes the box for a moment, and is cut off there. A browser that can't leave room
 // for the line around the tile with the focus cuts nothing.
-// `t0Flip` moves a tile and `motion-morph` gives it its size. Both take the spring of the morph role, so
-// the edges that two tiles share stay together on the way.
+// `t0Flip` moves a tile and `grow` gives it its size. Both take the spring of the morph role, so the
+// edges that two tiles share stay together on the way.
 @Directive({
   selector: '[t0Treemap]',
   exportAs: 't0Treemap',
@@ -242,7 +294,7 @@ export class Treemap {
 
   protected readonly classes = computed(() =>
     override(
-      'relative aspect-video w-full min-w-0 list-none outline-none [overflow-clip-margin:--spacing(1)] supports-[overflow-clip-margin:1px]:overflow-clip [--treemap-gap:--spacing(0.75)] [--motion-spring-spatial-damping:var(--motion-spring-morph-damping)] [--motion-spring-spatial-response:var(--motion-spring-morph-response)] [--motion-stagger:var(--motion-duration-moderate)]',
+      'relative isolate aspect-video w-full min-w-0 list-none outline-none [overflow-clip-margin:--spacing(1)] supports-[overflow-clip-margin:1px]:overflow-clip [--treemap-gap:--spacing(0.75)] [--motion-spring-spatial-damping:var(--motion-spring-morph-damping)] [--motion-spring-spatial-response:var(--motion-spring-morph-response)] [--motion-stagger:var(--motion-duration-moderate)]',
       this.userClass(),
     ),
   );
@@ -252,6 +304,10 @@ export class Treemap {
   /** The keys of the tiles that led to the level on show. */
   #path: readonly string[] = [];
   #changedAt = -Infinity;
+  /** The tiles with a new size, until this render starts their way to it. */
+  #resized: { readonly tile: Drawn; readonly from: Drawn }[] = [];
+  /** What has the focus in here. */
+  #focused: HTMLElement | undefined;
 
   constructor() {
     if (isPlatformServer(inject(PLATFORM_ID))) return;
@@ -287,6 +343,11 @@ export class Treemap {
       event.stopImmediatePropagation();
     };
     host.addEventListener('click', onClick, true);
+    const onFocusIn = (event: Event) => void (this.#focused = event.target as HTMLElement);
+    // A render that takes the focus away gives it back before this runs.
+    const onFocusOut = () => queueMicrotask(() => !host.contains(host.ownerDocument.activeElement) && (this.#focused = undefined));
+    host.addEventListener('focusin', onFocusIn);
+    host.addEventListener('focusout', onFocusOut);
 
     afterRenderEffect({
       write: () => {
@@ -303,6 +364,8 @@ export class Treemap {
         [width, height] = [clientWidth, clientHeight];
       },
       read: () => {
+        this.#grow();
+        this.#keepFocus();
         // The layout of the first size comes with the next render and moves nothing either.
         if (!measured && measure()) return;
         host.style.removeProperty('--motion-speed');
@@ -312,6 +375,8 @@ export class Treemap {
       clearTimeout(timer);
       sizes?.disconnect();
       host.removeEventListener('click', onClick, true);
+      host.removeEventListener('focusin', onFocusIn);
+      host.removeEventListener('focusout', onFocusOut);
     });
   }
 
@@ -324,6 +389,27 @@ export class Treemap {
   register(item: TreemapItem): () => void {
     this.#items.update((items) => [...items, item]);
     return () => this.#items.update((items) => items.filter((other) => other !== item));
+  }
+
+  /** Starts the way of each tile to its new size, from the one it was drawn in last. */
+  #grow(): void {
+    if (!this.#resized.length) return;
+    const spring = springOf(this.#host, 'morph');
+    for (const { tile, from } of this.#resized) {
+      const { offset, velocity } = from.growth?.now() ?? { offset: ZERO, velocity: ZERO };
+      from.growth?.cancel();
+      const way = { width: from.rect.width + offset.width - tile.rect.width, height: from.rect.height + offset.height - tile.rect.height };
+      tile.growth = grow(tile.element, spring, tile.rect, way, velocity);
+    }
+    this.#resized = [];
+  }
+
+  /** A tile that new data puts in another place of the list leaves the page for a moment, and the focus in it is lost. */
+  #keepFocus(): void {
+    const { activeElement, body } = this.#host.ownerDocument;
+    const lost = this.#focused;
+    if (!lost || (activeElement && activeElement !== body)) return;
+    if (this.#host.contains(lost) && !lost.closest('[hidden], [inert]')) lost.focus({ preventScroll: true });
   }
 
   /**
@@ -341,8 +427,24 @@ export class Treemap {
     const before = this.#tiles;
     this.#tiles = tiles;
     if (before.size) for (const [key, { element }] of tiles) if (before.get(key)?.element !== element) stopTransitions(element);
-    const replaced = before.size > 0 && ![...tiles.keys()].some((key) => before.has(key));
-    for (const { element } of [...before.values(), ...tiles.values()]) setZoom(element, undefined);
+    const stayed = [...tiles].flatMap(([key, tile]) => {
+      const from = before.get(key);
+      return from ? [{ tile, from }] : [];
+    });
+    const replaced = before.size > 0 && !stayed.length;
+    for (const { element } of [...before.values(), ...tiles.values()]) {
+      setZoom(element, undefined);
+      element.style.removeProperty('--treemap-z');
+    }
+    this.#resized = [];
+    for (const { tile, from } of stayed) {
+      if (tile.element === from.element && SIDES.every((side) => Math.abs(tile.rect[side] - from.rect[side]) < 1e-6)) tile.growth = from.growth;
+      else this.#resized.push({ tile, from });
+    }
+    // The tiles pass over each other on the way. A small one is in front of a large one, by its smaller
+    // size of the two, so none is out of sight behind another, also the one that grows most.
+    const least = ({ tile, from }: (typeof stayed)[number]) => Math.min(...[tile.rect, from.rect].map(({ width, height }) => width * height));
+    stayed.sort((a, b) => least(a) - least(b)).forEach(({ tile }, at) => tile.element.style.setProperty('--treemap-z', `${-at}`));
     if (!replaced) return;
     this.#changedAt = performance.now();
 
@@ -454,12 +556,14 @@ export class TreemapItem implements OnInit {
 
   /** The place of the tile. None without a value. */
   readonly rect = computed(() => this.treemap.layout().get(this));
+  // The focus line is in the gap beside the tile, and no shadow: a shadow would fade when the tile leaves
+  // with the focus, and Angular then waits for that and not for the exit.
   protected readonly classes = computed(() => {
     const color = this.color();
     const fill = `${color ? (`chart-${color}` as const) : ('primary' as const)}-${this.level()}` as const;
     return override(
       cn(
-        'cn-treemap-item absolute start-[calc(var(--treemap-x)*(100%+var(--treemap-gap)))] top-[calc(var(--treemap-y)*(100%+var(--treemap-gap)))] flex h-[calc(var(--treemap-height)*(100%+var(--treemap-gap))-var(--treemap-gap))] w-[calc(var(--treemap-width)*(100%+var(--treemap-gap))-var(--treemap-gap))] flex-col overflow-clip text-foreground inset-ring inset-ring-foreground/10 outline-foreground [container:treemap-item/size] has-[>:focus-visible]:z-1 has-[>:focus-visible]:outline-2 motion-morph motion-fade motion-zoom print:[--motion-fade-from:1] print:[--motion-zoom-from:1]',
+        'cn-treemap-item absolute start-[calc(var(--treemap-x)*(100%+var(--treemap-gap)))] top-[calc(var(--treemap-y)*(100%+var(--treemap-gap)))] flex h-[calc(var(--treemap-height)*(100%+var(--treemap-gap))-var(--treemap-gap))] w-[calc(var(--treemap-width)*(100%+var(--treemap-gap))-var(--treemap-gap))] flex-col overflow-clip text-foreground inset-ring inset-ring-foreground/10 outline-ring z-(--treemap-z) [container:treemap-item/size] has-[>:focus-visible]:z-1 has-[>:focus-visible]:outline-2 has-[>:focus-visible]:outline-offset-1 motion-presence motion-fade motion-zoom print:[--motion-fade-from:1] print:[--motion-zoom-from:1]',
         treemapItemVariants({ fill }),
       ),
       this.userClass(),

@@ -1,21 +1,24 @@
 {
   "cn-treemap-item": {
-    "why": "The corners of a skeleton of the style, a step smaller where those are large, because a tile can be small.",
+    "why": "The corners of a skeleton of the style, a step smaller where those are large, because a tile can be small. A tile in a tile has the corner of the outer one less the space between them.",
     "like": null,
     "styles": {
       "vega": {
         "add": [
-          "rounded-md"
+          "rounded-md",
+          "in-data-[slot=treemap-item]:rounded-[calc(var(--radius-md)-4px)]"
         ]
       },
       "nova": {
         "add": [
-          "rounded-md"
+          "rounded-md",
+          "in-data-[slot=treemap-item]:rounded-[calc(var(--radius-md)-4px)]"
         ]
       },
       "maia": {
         "add": [
-          "rounded-lg"
+          "rounded-lg",
+          "in-data-[slot=treemap-item]:rounded-[calc(var(--radius-lg)-4px)]"
         ]
       },
       "lyra": {
@@ -25,12 +28,14 @@
       },
       "mira": {
         "add": [
-          "rounded-sm"
+          "rounded-sm",
+          "in-data-[slot=treemap-item]:rounded-[calc(var(--radius-sm)-4px)]"
         ]
       },
       "luma": {
         "add": [
-          "rounded-xl"
+          "rounded-lg",
+          "in-data-[slot=treemap-item]:rounded-[calc(var(--radius-lg)-4px)]"
         ]
       },
       "sera": {
@@ -40,7 +45,8 @@
       },
       "rhea": {
         "add": [
-          "rounded-xl"
+          "rounded-lg",
+          "in-data-[slot=treemap-item]:rounded-[calc(var(--radius-lg)-4px)]"
         ]
       }
     }

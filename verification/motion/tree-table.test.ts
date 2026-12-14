@@ -77,6 +77,22 @@ describeMotion('tree-table', () => buildPage('tree-table', SOURCES), ({ open }) 
     expect(steps.at(-1)).toBeLessThan(8);
   });
 
+  it('keeps the text of a row in the middle of it on the way, so no row is an empty strip', async () => {
+    const tab = await open({ speed: 4 });
+    const middles = await tab.evaluate(async () => {
+      const middle = (id: string) => probe.box(id).y + probe.box(id).height / 2;
+      const read = () => (document.getElementById('app') ? middle('text-app') - middle('app') : 0);
+      app.expanded.set(['docs', 'src']);
+      await probe.drawn();
+      const opened = await probe.rest(() => [probe.box('app').height, read()]);
+      app.expanded.set(['docs']);
+      await probe.drawn();
+      return [...opened, ...(await probe.rest(() => [document.getElementById('app')?.offsetHeight ?? 0, read()]))];
+    });
+    expect(middles.filter(([height]) => height! > 4 && height! < ROW - 4).length).toBeGreaterThan(4);
+    for (const [height, off] of middles) expect(Math.abs(off!), `at ${height}px`).toBeLessThan(3);
+  });
+
   it('turns around from where it is when the row closes while it opens', async () => {
     const tab = await open({ speed: 8 });
     const heights = await tab.evaluate(async (full) => {
@@ -184,6 +200,25 @@ describeMotion('tree-table', () => buildPage('tree-table', SOURCES), ({ open }) 
     await tab.mouse.up();
     expect(await tab.evaluate(() => getSelection()!.toString())).not.toBe('');
     expect(await tab.evaluate(() => [app.value(), app.expanded()])).toEqual([[], ['docs']]);
+  });
+
+  it('selects the text of a field in a cell with Shift and a press', async () => {
+    const tab = await open({ motion: 'none' });
+    const field = await tab.evaluate(() => {
+      const input = Object.assign(document.createElement('input'), { value: 'a name to change', id: 'field' });
+      probe.at('more-src').replaceWith(input);
+      return input.getBoundingClientRect().toJSON() as DOMRect;
+    });
+    await tab.mouse.click(field.x + 4, field.y + field.height / 2);
+    await tab.keyboard.down('Shift');
+    await tab.mouse.click(field.x + 70, field.y + field.height / 2);
+    await tab.keyboard.up('Shift');
+    const [selected, value] = await tab.evaluate(() => {
+      const input = probe.at('field') as HTMLInputElement;
+      return [input.selectionEnd! - input.selectionStart!, app.value()] as const;
+    });
+    expect(selected).toBeGreaterThan(3);
+    expect(value).toEqual([]);
   });
 
   it('gives the toggle 28px to press, and a press there does not select the row', async () => {

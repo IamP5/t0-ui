@@ -161,27 +161,118 @@ describe('JsonViewer', () => {
     expect(copyButton('order')).toHaveFocus();
   });
 
-  it('gives no copy button to an empty string, and writes a large value as text once', async () => {
+  it('gives no copy button to an empty string, and writes a large value as text only when the button is pressed', async () => {
     const write = vi.fn(() => ({ a: 1 }));
     const { user, settle } = await open({ value: { note: '', inner: { deep: { toJSON: write } } } });
     await user.hover(row('order.note'));
     expect(screen.queryAllByRole('button')).toEqual([]);
-    await user.hover(row('order.inner'));
     const before = write.mock.calls.length;
-    await user.hover(item('order.inner'));
     await user.hover(row('order.inner'));
     await settle();
     expect(copyButton('order.inner')).toBeInTheDocument();
     expect(write).toHaveBeenCalledTimes(before);
+    await user.click(copyButton('order.inner')!);
+    expect(write).toHaveBeenCalledTimes(before + 1);
+    expect(JSON.parse(await navigator.clipboard.readText())).toEqual({ deep: { a: 1 } });
+    // Its check stays, and goes with the value that was copied.
+    expect(copyButton('order.inner')).toHaveAttribute('data-copied');
   });
 
-  it('gives no copy button to a value that holds itself, and still shows it', async () => {
-    const loop: Record<string, unknown> = { a: 1 };
+  it('shows a value that holds itself with one row for the inner one, however deep it opens, and copies it so', async () => {
+    const loop: Record<string, unknown> = { a: 1, list: [] };
     loop['self'] = loop;
-    const { user } = await open({ value: loop });
-    expect(labels()).toEqual(['order: {a, self}', 'a: 1', 'self: {a, self}']);
+    (loop['list'] as unknown[]).push(loop, loop['list']);
+    const { user, page, settle } = await open({ value: loop, depth: Infinity });
+    const all = ['order: {a, list, self}', 'a: 1', 'list: [2 items]', '0: [circular]', '1: [circular]', 'self: [circular]'];
+    expect(labels()).toEqual(all);
+    expect(item('order.self')).not.toHaveAttribute('aria-expanded');
+    page.controller.collapseAll();
+    await settle();
+    page.controller.expandAll();
+    await vi.waitFor(() => expect(labels()).toEqual(all));
     await user.hover(row('order'));
-    expect(screen.queryAllByRole('button')).toEqual([]);
+    await user.click(copyButton('order')!);
+    expect(JSON.parse(await navigator.clipboard.readText())).toEqual({ a: 1, list: ['[circular]', '[circular]'], self: '[circular]' });
+  });
+
+  it('does not take two places of one value for a loop', async () => {
+    const shared = { a: 1 };
+    const { user } = await open({ value: { one: shared, two: shared }, depth: 2 });
+    expect(labels()).toEqual(['order: {one, two}', 'one: {a}', 'a: 1', 'two: {a}', 'a: 1']);
+    await user.hover(row('order'));
+    await user.click(copyButton('order')!);
+    expect(JSON.parse(await navigator.clipboard.readText())).toEqual({ one: { a: 1 }, two: { a: 1 } });
+  });
+
+  it('shows the places of a list that hold nothing', async () => {
+    const value = [1, , 3]; // eslint-disable-line no-sparse-arrays
+    await open({ value });
+    expect(labels()).toEqual(['order: [3 items]', '0: 1', '1: undefined', '2: 3']);
+  });
+
+  it('copies an object that holds a bigint, with its digits as a text', async () => {
+    const { user } = await open({ value: { id: 9007199254740993n, in: [1n] } });
+    await user.hover(row('order'));
+    await user.click(copyButton('order')!);
+    expect(JSON.parse(await navigator.clipboard.readText())).toEqual({ id: '9007199254740993', in: ['1'] });
+  });
+
+  it.each([
+    ['Caps Lock', { key: 'C', code: 'KeyC', ctrlKey: true }, true],
+    ['a Cyrillic layout', { key: '\u0441', code: 'KeyC', ctrlKey: true }, true],
+    ['Command', { key: 'c', code: 'KeyC', metaKey: true }, true],
+    ['Shift, which is another shortcut', { key: 'C', code: 'KeyC', ctrlKey: true, shiftKey: true }, false],
+    ['another key', { key: 'x', code: 'KeyX', ctrlKey: true }, false],
+  ])('copies the row with focus with Ctrl+C: %s', async (_name, key, copies) => {
+    const { user } = await open();
+    await navigator.clipboard.writeText('before');
+    await user.tab();
+    await user.keyboard('{ArrowDown}');
+    await vi.waitFor(() => expect(copyButton('order.id')).toBeInTheDocument());
+    item('order.id').dispatchEvent(new KeyboardEvent('keydown', { ...key, bubbles: true, cancelable: true }));
+    expect(await navigator.clipboard.readText()).toBe(copies ? '7' : 'before');
+  });
+
+  it('leaves what a person closed after "Expand all" closed when the row around it opens again', async () => {
+    const { user, page, settle } = await open({ value: { a: { b: { c: { d: 1 } } } } });
+    page.controller.expandAll();
+    await vi.waitFor(() => expect(labels()).toContain('d: 1'));
+    const rest = async () => {
+      await settle();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      await settle();
+    };
+    await rest();
+    await user.click(row('order.a.b.c'));
+    await user.click(row('order.a'));
+    await rest();
+    await user.click(row('order.a'));
+    await rest();
+    expect(labels()).toEqual(['order: {a}', 'a: {b}', 'b: {c}', 'c: {d}']);
+    // "Expand all" opens it again.
+    page.controller.expandAll();
+    await vi.waitFor(() => expect(labels()).toContain('d: 1'));
+  });
+
+  it('takes every text it writes from the app', async () => {
+    const user = userEvent.setup();
+    await render(
+      `<div t0JsonViewer name="body" pageSize="2" [value]="value" [copyLabel]="copy" copiedLabel="Kopiert" [itemsLabel]="items" [moreLabel]="more" [hiddenLabel]="hidden"></div>`,
+      {
+        imports: [JsonViewer],
+        componentProperties: {
+          value: ['x'.repeat(310), [1], 2],
+          copy: (path: string) => `${path} kopieren`,
+          items: (size: number) => `${size} Eintr\u00e4ge`,
+          more: (next: number, rest: number) => `${next} von ${rest} zeigen`,
+          hidden: (hidden: number) => `${hidden} weitere Zeichen`,
+        },
+      },
+    );
+    expect(labels()).toEqual(['body: [3 Eintr\u00e4ge]', `0: "${'x'.repeat(300)} … 10 weitere Zeichen`, '1: [1 Eintr\u00e4ge]', '1 von 1 zeigen']);
+    await user.hover(row('body[1]'));
+    await user.click(screen.getByRole('button', { name: 'body[1] kopieren' }));
+    await vi.waitFor(() => expect(document.body.textContent).toContain('Kopiert'));
   });
 
   it('shows a page of a long list, and the next one on "Show more", with the focus on the first new row', async () => {

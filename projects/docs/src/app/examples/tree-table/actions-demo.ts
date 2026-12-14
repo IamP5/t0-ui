@@ -30,12 +30,12 @@ interface FileRow extends TreeTableItem {
   template: `
     <div class="flex w-full max-w-lg flex-col gap-3">
       <div t0TableContainer>
-        <table t0TreeTable #table="t0TreeTable" aria-label="Files" [items]="files" [defaultExpanded]="['photos']" (action)="opened.set($event.value)">
+        <table t0TreeTable class="table-fixed" #table="t0TreeTable" aria-label="Files" [items]="files" [defaultExpanded]="['photos']" (action)="opened.set($event.value)">
           <thead t0TableHeader>
             <tr t0TableRow>
               <th t0TableHead>Name</th>
-              <th t0TableHead class="text-end">Size</th>
-              <th t0TableHead><span class="sr-only">Starred</span></th>
+              <th t0TableHead class="w-24 text-end">Size</th>
+              <th t0TableHead class="w-12"><span class="sr-only">Starred</span></th>
             </tr>
           </thead>
           <tbody t0TableBody>
@@ -55,7 +55,7 @@ interface FileRow extends TreeTableItem {
                   </span>
                 </td>
                 <td t0TreeTableCell class="text-end tabular-nums">{{ row.item.size }}</td>
-                <td t0TreeTableCell class="w-0">
+                <td t0TreeTableCell>
                   <button
                     t0Button
                     variant="ghost"

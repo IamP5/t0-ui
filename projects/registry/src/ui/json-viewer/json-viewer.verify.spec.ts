@@ -80,8 +80,8 @@ const parts = ({ type, depth, pageSize, label, userClass }: Inputs): PartContrac
     {
       part: 'JsonViewer, the text',
       selector: `${at('body')} > * > code`,
-      classes: ['min-w-0', 'flex-1', 'wrap-anywhere', ...(branch ? [] : ['select-text'])],
-      absent: branch ? ['select-text'] : [],
+      classes: ['min-w-0', 'flex-1', ...(branch ? ['truncate'] : ['wrap-anywhere', 'select-text'])],
+      absent: branch ? ['wrap-anywhere', 'select-text'] : ['truncate'],
     },
     { part: 'JsonViewer, the value', selector: `${at('body')} > * > code > [data-type]`, attributes: { 'data-type': type }, classes: VALUES[type].color.split(' ') },
     { part: 'JsonViewer, the group', selector: '[role="group"]', count: open ? 1 : 0, role: 'group', attributes: { 'data-open': '' }, classes: GROUP.split(' ') },

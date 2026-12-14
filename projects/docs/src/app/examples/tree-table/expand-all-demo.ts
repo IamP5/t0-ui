@@ -19,11 +19,11 @@ interface Part extends TreeTableItem {
         <button t0Button variant="outline" size="sm" [disabled]="!expanded().length" (click)="table.collapseAll()">Collapse all</button>
       </div>
       <div t0TableContainer>
-        <table t0TreeTable #table="t0TreeTable" aria-label="Parts of a desk" [items]="parts" [(expanded)]="expanded">
+        <table t0TreeTable class="table-fixed" #table="t0TreeTable" aria-label="Parts of a desk" [items]="parts" [(expanded)]="expanded">
           <thead t0TableHeader>
             <tr t0TableRow>
               <th t0TableHead>Part</th>
-              <th t0TableHead class="text-end">Amount</th>
+              <th t0TableHead class="w-24 text-end">Amount</th>
             </tr>
           </thead>
           <tbody t0TableBody>

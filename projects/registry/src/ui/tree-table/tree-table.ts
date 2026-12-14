@@ -1,4 +1,4 @@
-import { Component, Directive, ElementRef, booleanAttribute, computed, inject, input, output, type Signal } from '@angular/core';
+import { Component, Directive, ElementRef, booleanAttribute, computed, inject, input, linkedSignal, output, type Signal } from '@angular/core';
 import { LucideChevronRight, LucideLoaderCircle } from '@lucide/angular';
 import { usePart, usePrimitive } from '@ui-sdk/angular/primitive';
 import {
@@ -83,9 +83,17 @@ interface TreeTableStore {
   focused: string | null;
 }
 
+/** Where a row is in the data. */
+interface Place {
+  level: number;
+  branch: boolean;
+}
+
 interface OfRow {
   value: string;
   loading?: boolean;
+  /** Where it was last, for a row on its way out that the data no longer holds. */
+  place?: Place;
 }
 
 const shapes = new WeakMap<readonly TreeTableItem[], Shape>();
@@ -110,14 +118,16 @@ function shapeOf(items: readonly TreeTableItem[] = NO_ITEMS): Shape {
 
 const visibleOf = ({ shape, expanded }: Pick<TreeTableStore, 'shape' | 'expanded'>) => shape.tree.visible(expanded);
 
-const rowOf = ({ shape: { tree, items }, expanded, value }: TreeTableStore, { value: key, loading }: OfRow): TreeTableRowState => {
-  const branch = tree.has(key) && tree.isBranch(key);
+const placeOf = ({ tree }: Shape, key: string): Place | undefined => (tree.has(key) ? { level: tree.level(key), branch: tree.isBranch(key) } : undefined);
+
+const rowOf = ({ shape, expanded, value }: TreeTableStore, { value: key, loading, place }: OfRow): TreeTableRowState => {
+  const { level, branch } = placeOf(shape, key) ?? place ?? { level: 1, branch: false };
   return {
-    level: tree.has(key) ? tree.level(key) : 1,
+    level,
     branch,
     expanded: branch && expanded.includes(key),
     selected: value.includes(key),
-    disabled: !!items.get(key)?.disabled,
+    disabled: !!shape.items.get(key)?.disabled,
     loading: !!loading,
   };
 };
@@ -135,6 +145,10 @@ const rowAttrs = (state: TreeTableStore, props: OfRow) => {
 
 // A press on one of these is for the control, and not for the row it is in.
 const CONTROLS = 'a[href], button, input, select, textarea, label, summary, [contenteditable], [tabindex]';
+const onControl = (event: Event, row: HTMLElement) => {
+  const control = (event.target as Element).closest(CONTROLS);
+  return !!control && control !== row && row.contains(control);
+};
 /** How many rows Page Up and Page Down go. */
 const PAGE = 10;
 
@@ -343,10 +357,10 @@ export const treeTable = definePrimitive({
       keydown,
       click(event: MouseEvent, row: HTMLElement, key: string) {
         if (event.defaultPrevented) return;
-        const control = (event.target as Element).closest(CONTROLS);
-        if (control && control !== row && row.contains(control)) return;
-        // The press that ends a selection of text is not for the row.
-        const text = row.ownerDocument.getSelection();
+        if (onControl(event, row)) return;
+        // The press that ends a selection of text is not for the row. A click from code or from a screen
+        // reader has no `detail` and ends none.
+        const text = event.detail > 0 && row.ownerDocument.getSelection();
         if (text && !text.isCollapsed && row.contains(text.anchorNode)) return;
         press(key, event);
       },
@@ -372,7 +386,7 @@ export const treeTable = definePrimitive({
       attrs: (state) => ({ 'aria-multiselectable': state.mode === 'multiple' ? 'true' : undefined }),
     }),
     row: slot<OfRow, TreeTableRowState>({
-      props: { value: 'string', loading: 'boolean' },
+      props: { value: 'string', loading: 'boolean', place: 'value' },
       role: 'row',
       focus: 'roving',
       keys: ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', 'Enter', ' ', '*', 'mod+a', 'typeahead'],
@@ -398,14 +412,14 @@ export const treeTable = definePrimitive({
         keydown: (event, { el, api, key }) => void (el && api.keydown(event, el, key)),
         click: (event, { el, api, key }) => void (el && api.click(event, el, key)),
         // Shift with a press selects the rows up to this one, and the browser would select their text.
-        mousedown: (event, { store }) => void (event.shiftKey && store.get().mode === 'multiple' && event.preventDefault()),
+        mousedown: (event, { el, store }) => void (el && event.shiftKey && store.get().mode === 'multiple' && !onControl(event, el) && event.preventDefault()),
       },
       bind: (el, part) => part.api.roving.bind(el, part),
     }),
     // A cell of a tree grid is a `gridcell` with no role written.
     cell: slot({}),
     toggle: slot<OfRow, TreeTableRowState>({
-      props: { value: 'string', loading: 'boolean' },
+      props: { value: 'string', loading: 'boolean', place: 'value' },
       state: (state, part) => rowOf(state, part.props),
       attrs: (state, part) => ({ ...rowAttrs(state, part.props), 'aria-hidden': 'true' }),
       on: {
@@ -502,6 +516,11 @@ export class TreeTable<T extends TreeTableItem = TreeTableItem> {
 
   protected readonly classes = computed(() => override('cn-table [--tree-table-indent:--spacing(5)]', this.userClass()));
 
+  /** @internal */
+  placeOf(value: string): Place | undefined {
+    return placeOf(shapeOf(this.items()), value);
+  }
+
   /** Opens every row that has rows inside it, but a disabled one. */
   expandAll(): void {
     this.handle.api.expandAll();
@@ -528,8 +547,13 @@ export class TreeTableRow {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   readonly table = inject(TreeTable);
+  // A row that the data drops keeps its indent and its toggle until it is gone.
+  readonly #place = linkedSignal<Place | undefined, Place | undefined>({
+    source: () => this.table.placeOf(this.value()),
+    computation: (place, before) => place ?? before?.value,
+  });
   /** @internal */
-  readonly props = computed(() => ({ value: this.value(), loading: this.loading() }));
+  readonly props = computed(() => ({ value: this.value(), loading: this.loading(), place: this.#place() }));
   /** `level`, `branch`, `expanded`, `selected`, `disabled` and `loading`. */
   readonly state = usePart(this.table.handle, 'row', this.props).state;
 
@@ -548,16 +572,19 @@ export class TreeTableRow {
 
 // A row of a table has the height of its cells and cannot be made lower than them. So each cell folds
 // what is in it, with its space above and below, and the row goes along. The line below a row is drawn
-// over the cells, because a border would keep a closed row a pixel high.
+// over the cells, because a border would keep a closed row a pixel high. What is in a cell stays in the
+// middle of it while it folds, so a row that opens shows its text and not an empty strip. The outer
+// element cuts it off and not the inner one: on the way a browser makes the track lower than the grid,
+// by the same part again, and what the track cut would leave the rest of the row empty.
 @Component({
   selector: 'td[t0TreeTableCell]',
   exportAs: 't0TreeTableCell',
   host: { '[class]': 'classes()' },
   template: `
     <div
-      class="motion-morph grid grid-rows-[1fr] group-data-ending-style/tree-table-row:grid-rows-[0fr] group-data-starting-style/tree-table-row:grid-rows-[0fr]"
+      class="motion-morph grid grid-rows-[1fr] content-center overflow-y-clip group-data-ending-style/tree-table-row:grid-rows-[0fr] group-data-starting-style/tree-table-row:grid-rows-[0fr]"
     >
-      <div class="min-h-0 overflow-y-clip">
+      <div class="grid min-h-0 content-center">
         <div class="py-(--tree-table-cell-y)"><ng-content /></div>
       </div>
     </div>

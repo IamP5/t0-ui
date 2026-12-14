@@ -1,4 +1,5 @@
 import {
+  ChangeDetectorRef,
   Component,
   DOCUMENT,
   ElementRef,
@@ -11,7 +12,8 @@ import {
   numberAttribute,
   signal,
 } from '@angular/core';
-import { TreeGroup as TreeGroupPrimitive, type TreeAction, type TreeController } from '@ui-sdk/angular/tree';
+import { TreeGroup as TreeGroupPrimitive, type TreeAction, type TreeController, type TreeExpandedChange } from '@ui-sdk/angular/tree';
+import { matchesShortcut } from '@ui-sdk/core';
 import type { ClassValue } from 'clsx';
 import { CopyButton } from '@/components/ui/copy-button/copy-button';
 import { Tree, TreeItem, TreeItemIndicator, TreeItemLabel } from '@/components/ui/tree-view/tree-view';
@@ -26,50 +28,69 @@ interface JsonNode {
   readonly key: string | number;
   readonly value: unknown;
   readonly type: JsonType;
-  /** How many items or keys it holds. */
+  /** How many items or keys there are to open. */
   readonly size: number;
+  /** The object or the list that holds it. */
+  readonly parent?: JsonNode | undefined;
+  /** Whether it is one of the values that hold it. It has no end, so it does not open. */
+  readonly circular?: boolean;
 }
 
 /** A longer string shows this many characters until its row is pressed. */
 const STRING_LIMIT = 300;
+/** Stands for a value inside itself, in its row and in what is copied. */
+const CIRCULAR = '[circular]';
 /** An object shows its first keys, which tells the items of a list apart from other lists. */
 const KEYS_SHOWN = 3;
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 /** Ends the `value` of the row that shows more. No path ends so: such a key is written in brackets. */
 const MORE = '::more';
 
-function nodeOf(path: string, key: string | number, given: unknown): JsonNode {
+function nodeOf(path: string, key: string | number, given: unknown, parent?: JsonNode): JsonNode {
   // A date and the like show what JSON.stringify writes for them.
   const toJson = (given as { toJSON?: unknown } | null | undefined)?.toJSON;
   const value: unknown = typeof toJson === 'function' ? toJson.call(given) : given;
-  if (value === null) return { path, key, value, type: 'null', size: 0 };
-  if (Array.isArray(value)) return { path, key, value, type: 'array', size: value.length };
-  if (typeof value === 'object') return { path, key, value, type: 'object', size: Object.keys(value).length };
+  const leaf = (type: JsonType): JsonNode => ({ path, key, value, type, size: 0, parent });
+  if (value === null) return leaf('null');
+  if (typeof value === 'object') {
+    const type = Array.isArray(value) ? 'array' : 'object';
+    for (let holder = parent; holder; holder = holder.parent) if (holder.value === value) return { ...leaf(type), circular: true };
+    return { ...leaf(type), size: Array.isArray(value) ? value.length : Object.keys(value).length };
+  }
   const type = typeof value;
-  if (type === 'string' || type === 'boolean' || type === 'number') return { path, key, value, type, size: 0 };
-  if (type === 'bigint') return { path, key, value, type: 'number', size: 0 };
+  if (type === 'string' || type === 'boolean' || type === 'number') return leaf(type);
+  if (type === 'bigint') return leaf('number');
   // JSON has no functions and no symbols.
-  return { path, key, value: undefined, type: 'undefined', size: 0 };
+  return { ...leaf('undefined'), value: undefined };
 }
 
 /** The first `limit` children. The rest are not read, so a long list costs no more than a short one. */
-function childrenOf({ path, value, type }: JsonNode, limit: number): JsonNode[] {
-  if (type === 'array') return (value as unknown[]).slice(0, limit).map((item, index) => nodeOf(`${path}[${index}]`, index, item));
+function childrenOf(node: JsonNode, limit: number): JsonNode[] {
+  const { path, value, type, size } = node;
+  // Not `map` on the list itself, which leaves out the places that hold nothing.
+  if (type === 'array') return Array.from({ length: Math.min(limit, size) }, (_, index) => nodeOf(`${path}[${index}]`, index, (value as unknown[])[index], node));
   const object = value as Record<string, unknown>;
   return Object.keys(object)
     .slice(0, limit)
-    .map((key) => nodeOf(IDENTIFIER.test(key) ? `${path}.${key}` : `${path}[${JSON.stringify(key)}]`, key, object[key]));
+    .map((key) => nodeOf(IDENTIFIER.test(key) ? `${path}.${key}` : `${path}[${JSON.stringify(key)}]`, key, object[key], node));
 }
 
-/** A string is copied without its quotes, and an object or a list indented. */
-function copyText({ value }: JsonNode): string | undefined {
+/**
+ * A string is copied without its quotes, and an object or a list indented. A bigint inside one is copied
+ * as its digits in a text and a value inside itself as `[circular]`, because JSON has neither.
+ */
+function copyText(value: unknown): string {
   if (typeof value !== 'object' || value === null) return String(value);
-  try {
-    return JSON.stringify(value, null, 2);
-  } catch {
-    // A value that is not JSON, such as an object that holds itself.
-    return undefined;
-  }
+  const holders: unknown[] = [];
+  const write = function (this: unknown, _key: string, inner: unknown): unknown {
+    if (typeof inner === 'bigint') return String(inner);
+    if (typeof inner !== 'object' || inner === null) return inner;
+    while (holders.length && holders.at(-1) !== this) holders.pop();
+    if (holders.includes(inner)) return CIRCULAR;
+    holders.push(inner);
+    return inner;
+  };
+  return JSON.stringify(value, write, 2);
 }
 
 const MUTED = 'text-muted-foreground';
@@ -85,24 +106,26 @@ const MUTED = 'text-muted-foreground';
       <div t0TreeItem class="relative" [attr.data-path]="node.path" [value]="node.path" [branch]="node.size > 0">
         <span t0TreeItemLabel [class]="labelClasses">
           <span t0TreeItemIndicator class="h-lh rtl:not-data-expanded:rotate-0"></span>
-          <code class="min-w-0 flex-1 wrap-anywhere" [class.select-text]="!node.size">
+          <!-- A branch keeps to one line. What its summary cuts off is in the rows below it. -->
+          <code class="min-w-0 flex-1" [class.truncate]="node.size" [class.wrap-anywhere]="!node.size" [class.select-text]="!node.size">
             <span [class]="keyClasses(node.key)">{{ node.key }}</span><span [class]="mutedClasses">:</span>&ngsp;
             <span [attr.data-type]="node.type" [class]="valueClasses(node.type)">{{ textOf(node) }}</span>
             @if (hiddenIn(node); as hidden) {
-              <span [class]="mutedClasses"> … {{ hidden }} more characters</span>
+              <span [class]="mutedClasses"> … {{ viewer.hiddenLabel()(hidden) }}</span>
             }
           </code>
         </span>
         @if (viewer.active() === node.path || viewer.hovered() === node.path) {
           <!-- An empty string has nothing to copy. -->
-          @if (copyTextOf(node); as text) {
+          @if (node.value !== '') {
             <button
               t0CopyButton
               variant="ghost"
               size="icon-xs"
               class="absolute end-1 top-4 -translate-y-1/2"
-              [value]="text"
-              [aria-label]="'Copy ' + node.path"
+              [value]="viewer.copied(node)"
+              [copiedLabel]="viewer.copiedLabel()"
+              [aria-label]="viewer.copyLabel()(node.path)"
               (click)="$event.stopPropagation()"
             ></button>
           }
@@ -116,7 +139,7 @@ const MUTED = 'text-muted-foreground';
       <div t0TreeItem [value]="of()!.path + more">
         <span t0TreeItemLabel [class]="labelClasses">
           <span t0TreeItemIndicator class="h-lh"></span>
-          <span>Show {{ next() }} more <span [class]="mutedClasses">of {{ rest }}</span></span>
+          <span>{{ viewer.moreLabel()(next(), rest) }}</span>
         </span>
       </div>
     }
@@ -127,7 +150,7 @@ export class JsonViewerRows {
   readonly of = input<JsonNode>();
 
   protected readonly viewer = inject(JsonViewer);
-  readonly #texts = new WeakMap<JsonNode, string | undefined>();
+  readonly #changes = inject(ChangeDetectorRef);
   protected readonly mutedClasses = MUTED;
   protected readonly keyClasses = (key: string | number) => (typeof key === 'number' ? MUTED : '');
   // The quotes, the brackets and the words say the type too, so nobody needs the color to read it.
@@ -153,8 +176,21 @@ export class JsonViewerRows {
   protected readonly rest = computed(() => Math.max(0, (this.of()?.size ?? 1) - this.nodes().length));
   protected readonly next = computed(() => Math.min(this.rest(), this.viewer.pageSize()));
 
-  protected textOf({ path, value, type, size }: JsonNode): string {
-    if (type === 'array') return size ? `[${size} ${size === 1 ? 'item' : 'items'}]` : '[]';
+  constructor() {
+    // Before the copy button sees the press, which it answers with the text it holds.
+    const write = (event: Event) => {
+      const path = (event.target as Element).closest('[t0CopyButton]') && this.viewer.pathAt(event);
+      const node = path ? this.nodes().find((node) => node.path === path) : undefined;
+      if (!node) return;
+      this.viewer.write(node);
+      this.#changes.detectChanges();
+    };
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.addEventListener('click', write, { capture: true });
+  }
+
+  protected textOf({ path, value, type, size, circular }: JsonNode): string {
+    if (circular) return CIRCULAR;
+    if (type === 'array') return size ? `[${this.viewer.itemsLabel()(size)}]` : '[]';
     if (type === 'object') return `{${Object.keys(value as object).slice(0, KEYS_SHOWN).join(', ')}${size > KEYS_SHOWN ? ', …' : ''}}`;
     if (type !== 'string') return String(value);
     const text = value as string;
@@ -165,12 +201,6 @@ export class JsonViewerRows {
 
   protected hiddenIn({ path, value, type }: JsonNode): number {
     return type === 'string' && !this.viewer.unfolded().has(path) ? Math.max(0, (value as string).length - STRING_LIMIT) : 0;
-  }
-
-  /** The text is written once per row, because a large value takes long to write. */
-  protected copyTextOf(node: JsonNode): string | undefined {
-    if (!this.#texts.has(node)) this.#texts.set(node, copyText(node));
-    return this.#texts.get(node);
   }
 }
 
@@ -193,7 +223,7 @@ export class JsonViewerRows {
       [attr.aria-label]="label()"
       [expanded]="expanded()"
       [controller]="controller()"
-      (expandedChange)="setExpanded($event)"
+      (beforeExpandedChange)="change($event)"
       (action)="press($event)"
       (focusin)="active.set(pathAt($event))"
       (focusout)="leave($event)"
@@ -217,6 +247,16 @@ export class JsonViewer {
   readonly controller = input<TreeController>();
   /** Names the tree for a screen reader. */
   readonly label = input('JSON', { alias: 'aria-label' });
+  /** Names the copy button of a row. It gets the path of the row. */
+  readonly copyLabel = input((path: string): string => `Copy ${path}`);
+  /** What a screen reader hears once a value is copied. */
+  readonly copiedLabel = input('Copied');
+  /** The text of the row that shows more. It gets how many it shows and how many are left. */
+  readonly moreLabel = input((next: number, rest: number): string => `Show ${next} more of ${rest}`);
+  /** Says how many items a list has. */
+  readonly itemsLabel = input((size: number): string => (size === 1 ? '1 item' : `${size} items`));
+  /** Says how many characters of a long text do not show. */
+  readonly hiddenLabel = input((hidden: number): string => `${hidden} more characters`);
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   /** The path of the row with focus, or with the focus on its copy button. */
@@ -228,6 +268,10 @@ export class JsonViewer {
   readonly #injector = inject(Injector);
   /** What the person opened and closed. It outlives a new `value`, as a response that is loaded again. */
   readonly #toggled = signal<ReadonlyMap<string, boolean>>(new Map());
+  /** Set while the rows come that a press has just brought. */
+  #opening = false;
+  /** The last value copied, as text. */
+  readonly #copied = signal<{ readonly path: string; readonly value: unknown; readonly text: string } | undefined>(undefined);
   /** How many children show, where it is more than a page. */
   readonly #limits = signal<ReadonlyMap<string, number>>(new Map());
   /** The long strings that show in full. */
@@ -266,19 +310,39 @@ export class JsonViewer {
     return this.#limits().get(path) ?? this.pageSize();
   }
 
-  protected setExpanded(next: readonly string[]): void {
+  /** The text that the copy button of a row holds: none until it is pressed, because a large value takes long to write. */
+  copied({ path, value }: JsonNode): string {
+    const copied = this.#copied();
+    return copied?.path === path && Object.is(copied.value, value) ? copied.text : '';
+  }
+
+  /** Called by the row whose copy button is pressed, just before the button reads its text. */
+  write({ path, value }: JsonNode): void {
+    this.#copied.set({ path, value, text: copyText(value) });
+  }
+
+  protected change({ value: next, reason, event }: TreeExpandedChange): void {
     const before = new Set(this.expanded());
     const after = new Set(next);
+    // After "Expand all" the tree opens every branch that comes, also one that a person closed and that
+    // comes back with the row around it.
+    const again = this.#opening ? new Set([...this.#toggled()].flatMap(([path, open]) => (open ? [] : [path]))) : undefined;
+    const opened = [...after].filter((path) => !before.has(path) && !again?.has(path));
     this.#toggled.update((toggled) => {
       const changed = new Map(toggled);
-      for (const path of after) if (!before.has(path)) changed.set(path, true);
+      for (const path of opened) changed.set(path, true);
       for (const path of before) if (!after.has(path)) changed.set(path, false);
       return changed;
     });
+    // With Alt a press opens all that is in the row, also what was closed.
+    if (!opened.length || reason === 'imperative' || (event as KeyboardEvent | undefined)?.altKey) return;
+    this.#opening = true;
+    afterNextRender(() => setTimeout(() => (this.#opening = false)), { injector: this.#injector });
   }
 
   protected press({ value: path, event }: TreeAction): void {
     if (!path.endsWith(MORE)) {
+      if (this.#selects(event)) return;
       this.unfolded.update((unfolded) => new Set(unfolded).add(path));
       return;
     }
@@ -289,6 +353,13 @@ export class JsonViewer {
     afterNextRender(() => (last?.nextElementSibling as HTMLElement | null | undefined)?.focus(), { injector: this.#injector });
   }
 
+  /** Whether the click is the end of a drag that selected a part of the text. */
+  #selects(event: Event | undefined): boolean {
+    if (event?.type !== 'click' || !(event as MouseEvent).detail) return false;
+    const selection = this.#document.getSelection();
+    return !!selection && !selection.isCollapsed && !!(event.target as Element).closest('[role="treeitem"]')?.contains(selection.anchorNode);
+  }
+
   #beforeKey(event: KeyboardEvent): void {
     // A key that stays down would go on to press the row that the focus moves to.
     pressOnce(event);
@@ -296,14 +367,14 @@ export class JsonViewer {
     const onButton = (event.target as Element).closest('button');
     if (onButton && (event.key === 'Enter' || event.key === ' ')) event.stopPropagation();
 
-    if (event.key !== 'c' || !(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey) return;
+    if (!matchesShortcut(event, 'meta+c control+c')) return;
     if (this.#document.getSelection()?.toString()) return;
     const button = (event.target as Element).closest('[role="treeitem"]')?.querySelector<HTMLElement>(':scope > button');
     button?.click();
   }
 
   /** The path of the row an event comes from. A row that shows more holds no value. */
-  protected pathAt(event: Event): string | null {
+  pathAt(event: Event): string | null {
     return (event.target as Element).closest<HTMLElement>('[role="treeitem"]')?.dataset['path'] ?? null;
   }
 

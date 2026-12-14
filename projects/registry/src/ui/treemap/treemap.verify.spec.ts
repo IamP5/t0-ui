@@ -39,7 +39,7 @@ const template = ({ color, level, button, userClass }: Inputs) => {
       <li t0TreemapItem="none" value="0">None</li>
     </ul>`;
 };
-const ITEM = 'absolute flex flex-col overflow-clip rounded-md text-foreground [container:treemap-item/size] motion-morph motion-fade motion-zoom';
+const ITEM = 'absolute flex flex-col overflow-clip rounded-md text-foreground [container:treemap-item/size] has-[>:focus-visible]:outline-2 outline-ring motion-presence motion-fade motion-zoom';
 const parts = ({ color, level, button, userClass }: Inputs): PartContract[] => {
   const fill = `bg-[color-mix(in_oklab,var(--${color ? `chart-${color}` : 'primary'})_${(level ?? 2) * 10}%,var(--background))]`;
   return [
@@ -47,6 +47,8 @@ const parts = ({ color, level, button, userClass }: Inputs): PartContract[] => {
       part: 'Treemap',
       selector: 'ul',
       role: 'list',
+      // Safari takes the role away from a list with no markers, unless it is written.
+      attributes: { role: 'list' },
       name: 'Storage',
       slot: 'treemap',
       classes: override('relative aspect-video w-full list-none', userClass && 'aspect-square').split(' '),

@@ -28,12 +28,12 @@ interface Team extends TreeTableItem {
   ],
   template: `
     <div t0TableContainer class="max-w-xl">
-      <table t0TreeTable #table="t0TreeTable" aria-label="Budget by team" [items]="teams" [defaultExpanded]="['engineering', 'product']">
+      <table t0TreeTable class="table-fixed" #table="t0TreeTable" aria-label="Budget by team" [items]="teams" [defaultExpanded]="['engineering', 'product']">
         <thead t0TableHeader>
           <tr t0TableRow>
             <th t0TableHead>Team</th>
-            <th t0TableHead class="text-end">People</th>
-            <th t0TableHead class="text-end">Budget</th>
+            <th t0TableHead class="w-20 text-end">People</th>
+            <th t0TableHead class="w-24 text-end">Budget</th>
           </tr>
         </thead>
         <tbody t0TableBody>

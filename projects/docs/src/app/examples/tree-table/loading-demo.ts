@@ -13,11 +13,11 @@ interface Bucket extends TreeTableItem {
   imports: [TableBody, TableContainer, TableHead, TableHeader, TableRow, TreeTable, TreeTableCell, TreeTableRow, TreeTableToggle],
   template: `
     <div t0TableContainer class="max-w-md">
-      <table t0TreeTable #table="t0TreeTable" aria-label="Buckets" [items]="buckets()" (expandedChange)="load($event)">
+      <table t0TreeTable class="table-fixed" #table="t0TreeTable" aria-label="Buckets" [items]="buckets()" (expandedChange)="load($event)">
         <thead t0TableHeader>
           <tr t0TableRow>
             <th t0TableHead>Bucket</th>
-            <th t0TableHead class="text-end">Size</th>
+            <th t0TableHead class="w-24 text-end">Size</th>
           </tr>
         </thead>
         <tbody t0TableBody>

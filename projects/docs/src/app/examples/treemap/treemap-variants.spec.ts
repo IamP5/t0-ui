@@ -13,9 +13,9 @@ import { TreemapGroupsDemo } from './groups-demo';
 import { TreemapPeriodDemo } from './period-demo';
 
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, lists: readonly string[]])[] = [
-  ['treemap', TreemapDemo, ['Storage by kind of file: Photos, Videos, Apps, System, Music, Documents, Mail']],
+  ['treemap', TreemapDemo, ['Storage of the laptop: Photos, Videos, Apps, System, Music, Other']],
   ['treemap-period', TreemapPeriodDemo, ['Spending in spring: Rent, Food, Travel, Health, Books']],
-  ['treemap-folders', TreemapFoldersDemo, ['Files in project: media, src, data.json, readme.md']],
+  ['treemap-folders', TreemapFoldersDemo, ['Files in project: media, src, data.json, todo.md']],
   ['treemap-details', TreemapDetailsDemo, ['Requests by route: /search, /cart, /checkout, /orders, /profile, /login, /invoices, /export']],
   [
     'treemap-groups',
@@ -37,7 +37,7 @@ describe('treemap demos', () => {
   // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
   const bridge = probeBridge();
 
-  it.each(DEMOS.filter(([, demo]) => demo === TreemapPeriodDemo || demo === TreemapFoldersDemo || demo === TreemapDetailsDemo))('%s is agent-ready', async (key, demo) => {
+  it.each(DEMOS.filter(([, demo]) => demo === TreemapDemo || demo === TreemapPeriodDemo || demo === TreemapFoldersDemo || demo === TreemapDetailsDemo))('%s is agent-ready', async (key, demo) => {
     TestBed.resetTestingModule();
     const fixture = TestBed.createComponent(demo);
     fixture.detectChanges();
@@ -57,6 +57,13 @@ describe('treemap demos', () => {
     expect(shown(container)).toEqual(['Spending in summer: Travel, Rent, Food, Books, Health']);
   });
 
+  it('shows the storage of the other device, with its largest kind first', async () => {
+    const { container } = await render(TreemapDemo);
+    await userEvent.click(screen.getByRole('radio', { name: 'Phone' }));
+    expect(shown(container)).toEqual(['Storage of the phone: Apps, Photos, Music, Videos, System, Other']);
+    expect(screen.getByText('192 GB used')).toBeTruthy();
+  });
+
   it('opens a folder, says where the reader is, and goes back to the folder it came from', async () => {
     const user = userEvent.setup();
     const { container } = await render(TreemapFoldersDemo);
@@ -64,7 +71,7 @@ describe('treemap demos', () => {
     expect(shown(container)).toEqual(['Files in src: pages, theme.css, main.ts']);
     expect(screen.getByText('project / src').getAttribute('aria-live')).toBe('polite');
     await user.click(screen.getByRole('button', { name: 'Back' }));
-    expect(shown(container)).toEqual(['Files in project: media, src, data.json, readme.md']);
+    expect(shown(container)).toEqual(['Files in project: media, src, data.json, todo.md']);
     expect(document.activeElement!.textContent).toContain('src');
     expect(screen.getByRole('button', { name: 'Back' }).getAttribute('aria-disabled')).toBe('true');
   });

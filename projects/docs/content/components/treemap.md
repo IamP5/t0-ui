@@ -30,7 +30,7 @@ npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 class-varia
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/flip @t0/in-view @t0/press
+npx shadcn@4.24.1 add @t0/flip @t0/in-view @t0/press @t0/spring
 ```
 
 ::step Copy and paste the following code into your project.
@@ -86,7 +86,7 @@ A tile holds its label and value itself, or a `TreemapButton` that holds them.
 
 ## Changing data
 
-When the data changes, the tiles glide and grow to their new places. Keep the key of a tile the same, and it is the same tile for the animation. `track` in the `@for` needs the same key.
+When the data changes, the tiles glide and grow to their new places, also when they come in a new order. On the way a small tile passes in front of a large one, so the tile that grows most stays in sight, and a button keeps the focus. Keep the key of a tile the same, and it is the same tile for the animation. `track` in the `@for` needs the same key.
 
 ::preview name="treemap-period" previewClass="h-auto"
 
@@ -94,7 +94,7 @@ With reduced motion, or with the motion level at `none`, the tiles are in their 
 
 ## Levels of folders
 
-Put a `TreemapButton` into a tile that leads to more. It fills the tile, and its text is its name. Change the data when it is pressed. The new tiles grow out of the pressed one, and the focus goes to the first of them.
+Put a `TreemapButton` into a tile that leads to more. It fills the tile, and its text is its name. A mark such as a folder beside the label tells these tiles from the others. Change the data when it is pressed. The new tiles grow out of the pressed one, and the focus goes to the first of them.
 
 ::preview name="treemap-folders" previewClass="h-auto"
 
@@ -114,7 +114,7 @@ protected back(): void {
 
 ## Details of a tile
 
-Some tiles are too small for their text. When a reader needs it, give each tile a button and show the details of the pressed one in a place of their own. That works on a touch screen too, where there is no mouse to show a tooltip. With `aria-pressed`, the button of the chosen tile has a line around it.
+Some tiles are too small for their text. When a reader needs it, give each tile a button and show the details of the pressed one in a place of their own. That works on a touch screen too, where there is no mouse to show a tooltip. With `aria-pressed`, the button of the chosen tile has a line inside it. The line of the keyboard focus is outside the tile and has the ring color.
 
 ::preview name="treemap-details" previewClass="h-auto"
 
@@ -123,6 +123,8 @@ Some tiles are too small for their text. When a reader needs it, give each tile 
 ## Groups
 
 A tile can hold a treemap of its own. Give the inner one a name, and the classes `aspect-auto min-h-0 flex-1` to fill the rest of the tile. `color` takes one of the five chart colors of your theme.
+
+The groups look different only when those chart colors do. The default theme has five grays, and many themes have five shades of one color. Then set the colors you use on the treemap, as this example does with `[--chart-2:var(--color-emerald-500)]`. A color of middle strength works on a light and on a dark page. One as dark as the page does not show in dark mode at level 1 and 2.
 
 ::preview name="treemap-groups" previewClass="h-auto"
 

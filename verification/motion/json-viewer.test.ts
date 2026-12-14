@@ -141,6 +141,31 @@ describeMotion('json viewer', source, ({ open, engine }) => {
     expect(await more.count()).toBe(0);
   });
 
+  it('leaves a cut text cut when a drag selects a part of it, and shows all of it on a press', async () => {
+    const page = await open();
+    const text = () => page.evaluate(() => document.querySelector('[data-path="texts.long"]')!.textContent!);
+    const line = (await page.locator(`${item('texts.long')} [data-type]`).boundingBox())!;
+    await page.mouse.move(line.x + 40, line.y + 8);
+    await page.mouse.down();
+    await page.mouse.move(line.x + 120, line.y + 8, { steps: 4 });
+    await page.mouse.up();
+    expect((await page.evaluate(() => getSelection()!.toString())).length).toBeGreaterThan(3);
+    expect(await text()).toContain('100 more characters');
+    // The first press takes the selection away, and the browser does that before the click.
+    await page.mouse.click(line.x + 60, line.y + 30);
+    await page.waitForFunction(() => !document.querySelector('[data-path="texts.long"]')!.textContent!.includes('more characters'));
+  });
+
+  it('keeps the row of a branch to one line, with its summary cut off', async () => {
+    const page = await open();
+    const [height, code] = await page.evaluate(() => {
+      const row = document.querySelector<HTMLElement>('[data-path="texts.wide"] > [data-slot="tree-label"]')!;
+      const code = row.querySelector('code')!;
+      return [row.offsetHeight, code.scrollWidth > code.clientWidth];
+    });
+    expect([height, code]).toEqual([32, true]);
+  });
+
   it('stays left to right in a page from right to left', async () => {
     const page = await open({ dir: 'rtl' });
     await page.focus(item('order.customer'));
