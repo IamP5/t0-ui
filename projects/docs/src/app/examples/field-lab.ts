@@ -1,6 +1,7 @@
 import { JsonPipe } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { FormField, disabled, email, form, required } from '@angular/forms/signals';
+import { Button } from '@/components/ui/button/button';
 import { Checkbox } from '@/components/ui/checkbox/checkbox';
 import {
   Field,
@@ -21,6 +22,7 @@ import { Textarea } from '@/components/ui/textarea/textarea';
 @Component({
   selector: 'docs-field-lab',
   imports: [
+    Button,
     Checkbox,
     Field,
     FieldContent,
@@ -79,6 +81,18 @@ import { Textarea } from '@/components/ui/textarea/textarea';
           <input t0Input defaultValue="not an email" />
           <p t0FieldError>This needs to be an email.</p>
         </div>
+        <div t0Field [invalid]="refusals() > 0" [shake]="refusals()">
+          <div class="flex items-center justify-between">
+            <label t0FieldLabel>Refused input</label>
+            <span class="text-sm">refused {{ refusals() }} times</span>
+          </div>
+          <input t0Input defaultValue="taken" />
+          <p t0FieldError>This is taken.</p>
+        </div>
+        <div class="flex gap-2">
+          <button t0Button variant="outline" (click)="refusals.set(refusals() + 1)">Refuse the value</button>
+          <button t0Button variant="outline" (click)="refusals.set(0)">Clear the refusal</button>
+        </div>
         <div t0Field disabled>
           <label t0FieldLabel>Disabled input</label>
           <input t0Input defaultValue="read me" />
@@ -134,6 +148,7 @@ export class FieldLab {
     disabled(path.email, ({ valueOf }) => valueOf(path.locked));
   });
   readonly lastSource = signal('none');
+  readonly refusals = signal(0);
 
   showError(field: typeof this.settings.email): boolean | undefined {
     const state = field();

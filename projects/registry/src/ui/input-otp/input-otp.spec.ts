@@ -323,3 +323,49 @@ describe('OTPInput', () => {
     });
   });
 });
+
+describe('OTPInput shake', () => {
+  const part = () => box().closest('[t0OTPInput]')!;
+  const setUp = (shake: boolean | number) => render(code('[shake]="shake"'), { imports, componentProperties: { shake } });
+  const ended = (name: string) => Object.assign(new Event('animationend', { bubbles: true }), { animationName: name });
+
+  it('is off at the first render, whatever its value, and on after each new count', async () => {
+    const { rerender } = await setUp(3);
+    expect(part()).not.toHaveAttribute('data-shake');
+    await rerender({ componentProperties: { shake: 4 } });
+    expect(part()).toHaveAttribute('data-shake');
+    part().dispatchEvent(ended('motion-pop'));
+    expect(part()).toHaveAttribute('data-shake');
+    part().dispatchEvent(ended('motion-shake'));
+    expect(part()).not.toHaveAttribute('data-shake');
+    await rerender({ componentProperties: { shake: 4 } });
+    expect(part()).not.toHaveAttribute('data-shake');
+    await rerender({ componentProperties: { shake: 5 } });
+    expect(part()).toHaveAttribute('data-shake');
+  });
+
+  it('takes a boolean, and does nothing when it goes back to false or to 0', async () => {
+    const { rerender } = await setUp(false);
+    for (const [shake, on] of [[true, true], [false, false], [1, true], [0, false]] as const) {
+      part().dispatchEvent(ended('motion-shake'));
+      await rerender({ componentProperties: { shake } });
+      expect(part().hasAttribute('data-shake')).toBe(on);
+    }
+  });
+});
+
+describe('OTPInputSlot character', () => {
+  const pops = () => slots().map((slot) => slot.querySelector('span')?.classList.contains('motion-pop') ?? null);
+
+  it('pops when it is typed or replaced, and not when it is there at the first render', async () => {
+    const user = userEvent.setup();
+    await render(code('defaultValue="12"'), { imports });
+    expect(pops()).toEqual([false, false, null, null]);
+    box().focus();
+    await user.keyboard('{End}3');
+    expect(pops()).toEqual([false, false, true, null]);
+    await user.keyboard('{Home}9');
+    expect(shown()).toEqual(['9', '2', '3', '']);
+    expect(pops()).toEqual([true, false, true, null]);
+  });
+});

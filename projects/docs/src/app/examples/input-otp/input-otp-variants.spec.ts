@@ -16,6 +16,7 @@ import { InputOtpInvalidDemo } from './invalid-demo';
 import { InputOtpPatternDemo } from './pattern-demo';
 import { InputOtpRtlDemo } from './rtl-demo';
 import { InputOtpSeparatorDemo } from './separator-demo';
+import { InputOtpShakeDemo } from './shake-demo';
 
 // The input's accessible name, the characters its slots show in order ('' for an empty slot), and how many separators it draws.
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, name: string, slots: string, separators: number])[] = [
@@ -27,6 +28,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, name: string,
   ['input-otp-four-digits', InputOtpFourDigitsDemo, 'PIN', '____', 0],
   ['input-otp-alphanumeric', InputOtpAlphanumericDemo, 'Letters and digits code', '______', 1],
   ['input-otp-form', InputOtpFormDemo, 'Verification code', '______', 1],
+  ['input-otp-shake', InputOtpShakeDemo, 'Device code', '____', 0],
   ['input-otp-rtl', InputOtpRtlDemo, 'رمز التحقق', '123456', 0],
 ];
 
@@ -77,6 +79,18 @@ describe('input OTP variant demos', () => {
     expect(slotsOf(container)).toBe('1234');
     expect(input.maxLength).toBe(4);
     expect(container.querySelector('[data-slot="otp-input"]')!.hasAttribute('data-complete')).toBe(true);
+  });
+
+  it('refuses a wrong code, keeps it in the slots, and clears the error on the next edit', async () => {
+    const { container } = await render(InputOtpShakeDemo);
+    const input = screen.getByRole('textbox', { name: 'Device code' });
+    const part = container.querySelector('[t0OTPInput]')!;
+    await userEvent.type(input, '1111');
+    expect(slotsOf(container)).toBe('1111');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(part.hasAttribute('data-shake')).toBe(true);
+    await userEvent.type(input, '{Backspace}');
+    expect(input.getAttribute('aria-invalid')).toBe(null);
   });
 
   it('disables the input of the disabled demo', async () => {

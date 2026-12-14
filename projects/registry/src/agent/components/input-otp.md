@@ -5,3 +5,5 @@ The slots are a picture of one input. Name that input with `aria-label`, `aria-l
 `pattern` is `digits`, `letters`, `alphanumeric` or a regular expression that one character must match. With `[formField]`, set the length with `maxLength()` in the form schema, because Angular refuses `[maxLength]` beside `[formField]`. A `pattern()` rule of the schema is a rule for the whole code, so it validates the form and does not filter what is typed.
 
 An agent may fill and clear the code and never reads it.
+
+Raise a count and bind it to `[shake]` each time your code refuses the code, as `t0Field` does. Inside a `t0Field`, bind it on one of the two. A typed character pops in its slot: do not add an animation to the slot.

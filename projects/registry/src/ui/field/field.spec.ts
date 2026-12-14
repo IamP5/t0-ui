@@ -209,3 +209,56 @@ describe('Field', () => {
     expect(screen.getByRole('switch', { name: 'Weekly digest' })).toHaveAttribute('aria-checked', 'true');
   });
 });
+
+describe('FieldError entrance', () => {
+  const field = (error: string) => `<div t0Field [invalid]="invalid"><label t0FieldLabel>Name</label><input t0Input />${error}</div>`;
+  const error = () => screen.getByText('Taken');
+
+  it('holds an error still that is there at the first render, until it has been hidden once', async () => {
+    const { rerender } = await render(field('<p t0FieldError>Taken</p>'), { imports, componentProperties: { invalid: true } });
+    expect(error()).toBeVisible();
+    expect(error()).not.toHaveAttribute('data-enter');
+    await rerender({ componentProperties: { invalid: false } });
+    expect(error()).not.toBeVisible();
+    await rerender({ componentProperties: { invalid: true } });
+    expect(error()).toBeVisible();
+    expect(error()).toHaveAttribute('data-enter');
+  });
+
+  it('lets an error enter that Angular adds to a field on the page', async () => {
+    const { rerender } = await render(field('@if (invalid) { <p t0FieldError>Taken</p> }'), { imports, componentProperties: { invalid: false } });
+    await rerender({ componentProperties: { invalid: true } });
+    expect(error()).toHaveAttribute('data-enter');
+  });
+});
+
+describe('Field shake', () => {
+  const part = () => screen.getByTestId('field');
+  const setUp = (shake: boolean | number) =>
+    render('<div t0Field data-testid="field" [shake]="shake"><input t0Input aria-label="Name" /></div>', { imports, componentProperties: { shake } });
+  const ended = (name: string) => Object.assign(new Event('animationend', { bubbles: true }), { animationName: name });
+
+  it('is off at the first render, whatever its value, and on after each new count', async () => {
+    const { rerender } = await setUp(3);
+    expect(part()).not.toHaveAttribute('data-shake');
+    await rerender({ componentProperties: { shake: 4 } });
+    expect(part()).toHaveAttribute('data-shake');
+    part().dispatchEvent(ended('motion-pop'));
+    expect(part()).toHaveAttribute('data-shake');
+    part().dispatchEvent(ended('motion-shake'));
+    expect(part()).not.toHaveAttribute('data-shake');
+    await rerender({ componentProperties: { shake: 4 } });
+    expect(part()).not.toHaveAttribute('data-shake');
+    await rerender({ componentProperties: { shake: 5 } });
+    expect(part()).toHaveAttribute('data-shake');
+  });
+
+  it('takes a boolean, and does nothing when it goes back to false or to 0', async () => {
+    const { rerender } = await setUp(false);
+    for (const [shake, on] of [[true, true], [false, false], [1, true], [0, false]] as const) {
+      part().dispatchEvent(ended('motion-shake'));
+      await rerender({ componentProperties: { shake } });
+      expect(part().hasAttribute('data-shake')).toBe(on);
+    }
+  });
+});

@@ -2,7 +2,10 @@ import {
   Component,
   Directive,
   ElementRef,
+  afterNextRender,
+  afterRenderEffect,
   computed,
+  effect,
   inject,
   input,
   signal,
@@ -24,7 +27,7 @@ import { Separator } from '@/components/ui/separator/separator';
 import { cn, override } from '@/lib/utils';
 
 export const fieldVariants = cva(
-  'cn-field group/field flex w-full group-has-data-checked/field-label:data-invalid:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]',
+  'cn-field group/field flex w-full data-shake:[&>:not([data-slot^=field-],:has([data-slot=field-label])),&>[data-slot=field-control]]:motion-shake group-has-data-checked/field-label:data-invalid:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]',
   {
     variants: {
       orientation: {
@@ -47,15 +50,44 @@ export type FieldVariants = VariantProps<typeof fieldVariants>;
   hostDirectives: [
     { directive: FieldPrimitive, inputs: ['name', 'disabled', 'invalid', 'debug'] },
   ],
-  host: { '[class]': 'classes()', '[attr.data-orientation]': 'orientation()' },
+  host: {
+    '[class]': 'classes()',
+    '[attr.data-orientation]': 'orientation()',
+    '(animationend)': 'endShake($event)',
+  },
 })
 export class Field {
   readonly orientation = input<NonNullable<FieldVariants['orientation']>>('vertical');
+  /** Shakes the control once each time it changes to `true` or to another number than 0. */
+  readonly shake = input<boolean | number>(false);
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
     override(fieldVariants({ orientation: this.orientation() }), this.userClass()),
   );
+
+  readonly #host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  /** Whether the field has been on the page. An error added to it after that enters. */
+  drawn = false;
+
+  constructor() {
+    afterNextRender(() => (this.drawn = true));
+    let last: boolean | number | undefined;
+    effect(() => {
+      const shake = this.shake();
+      const first = last === undefined;
+      last = shake;
+      if (first || !shake) return;
+      // Reading the layout in between starts a shake again that is still running.
+      this.#host.removeAttribute('data-shake');
+      void this.#host.offsetWidth;
+      this.#host.setAttribute('data-shake', '');
+    });
+  }
+
+  protected endShake(event: AnimationEvent): void {
+    if (event.animationName === 'motion-shake') this.#host.removeAttribute('data-shake');
+  }
 }
 
 @Directive({
@@ -111,17 +143,29 @@ export class FieldDescription {
 @Directive({
   selector: '[t0FieldError]',
   hostDirectives: [{ directive: FieldErrorPrimitive, inputs: ['match'] }],
-  host: { '[class]': 'classes()' },
+  host: { '[class]': 'classes()', '[attr.data-enter]': "enters() ? '' : null" },
 })
 export class FieldError {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
     override(
-      'cn-field-error font-normal group-has-data-checked/field-label:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]',
+      'cn-field-error font-normal motion-fade motion-slide motion-slide-from-top [--motion-slide-distance:var(--motion-distance-sm)] data-enter:motion-enter group-has-data-checked/field-label:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]',
       this.userClass(),
     ),
   );
+
+  // An error that is there when the page loads does not move. One that shows later does.
+  protected readonly enters = signal(inject(Field, { optional: true })?.drawn ?? false);
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const { state } = inject(FieldErrorPrimitive);
+    afterRenderEffect(() => {
+      state?.();
+      if (host.hidden) this.enters.set(true);
+    });
+  }
 }
 
 @Directive({

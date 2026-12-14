@@ -2,11 +2,14 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   Directive,
+  ElementRef,
   Injector,
   TemplateRef,
+  afterNextRender,
   booleanAttribute,
   computed,
   contentChild,
+  effect,
   inject,
   input,
   numberAttribute,
@@ -45,7 +48,7 @@ const characterPattern = (value: OTPInputOptions['pattern'] | readonly RegExp[])
   imports: [NgTemplateOutlet, OTPInputPrimitive],
   hostDirectives: [{ directive: FormTouch, outputs: ['touch'] }],
   // Focus is on the input the ui-sdk root renders, and `blur` does not bubble to the host.
-  host: { '[class]': 'classes()', '(focusout)': 'touch.emit()' },
+  host: { '[class]': 'classes()', '(focusout)': 'touch.emit()', '(animationend)': 'endShake($event)' },
   template: `
     <div
       uiOTPInput
@@ -95,6 +98,8 @@ export class OTPInput {
   readonly form = input<OTPInputOptions['form']>();
   readonly controller = input<OTPInputOptions['controller']>();
   readonly debug = input<boolean | undefined, unknown>(undefined, { transform: optionalBoolean });
+  /** Shakes the slots once each time it changes to `true` or to another number than 0. */
+  readonly shake = input<boolean | number>(false);
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   readonly valueChange = output<string>();
@@ -112,13 +117,33 @@ export class OTPInput {
   // The ui-sdk root sets `data-disabled` on itself, one element below the host.
   protected readonly classes = computed(() =>
     override(
-      'cn-input-otp relative flex items-center has-disabled:opacity-50 has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50',
+      'cn-input-otp relative flex items-center data-shake:motion-shake has-disabled:opacity-50 has-data-disabled:cursor-not-allowed has-data-disabled:opacity-50',
       this.userClass(),
     ),
   );
 
   // The host draws the box. The ui-sdk root's input is placed against the host.
   protected readonly rootClasses = 'contents';
+
+  readonly #host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  constructor() {
+    let last: boolean | number | undefined;
+    effect(() => {
+      const shake = this.shake();
+      const first = last === undefined;
+      last = shake;
+      if (first || !shake) return;
+      // Reading the layout in between starts a shake again that is still running.
+      this.#host.removeAttribute('data-shake');
+      void this.#host.offsetWidth;
+      this.#host.setAttribute('data-shake', '');
+    });
+  }
+
+  protected endShake(event: AnimationEvent): void {
+    if (event.animationName === 'motion-shake') this.#host.removeAttribute('data-shake');
+  }
 }
 
 @Directive({
@@ -145,7 +170,7 @@ export class OTPInputGroup {
   exportAs: 't0OTPInputSlot',
   hostDirectives: [{ directive: OTPInputSlotPrimitive, inputs: ['index'] }],
   host: { '[class]': 'classes()' },
-  template: `{{ state().char }}@if (state().hasFakeCaret) {<div [class]="caretClasses"><div [class]="caretLineClasses"></div></div>}`,
+  template: `@for (character of characters(); track character) {<span [class.motion-pop]="character.typed">{{ character.text }}</span>}@if (state().hasFakeCaret) {<div [class]="caretClasses"><div [class]="caretLineClasses"></div></div>}`,
 })
 export class OTPInputSlot {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
@@ -158,6 +183,18 @@ export class OTPInputSlot {
       this.userClass(),
     ),
   );
+
+  #drawn = false;
+  readonly #char = computed(() => this.state().char);
+  // A new object for each new character, so each gets an element that pops. Those of the first render do not.
+  protected readonly characters = computed(() => {
+    const text = this.#char();
+    return text === null ? [] : [{ text, typed: this.#drawn }];
+  });
+
+  constructor() {
+    afterNextRender(() => (this.#drawn = true));
+  }
 
   protected readonly caretClasses = 'pointer-events-none absolute inset-0 flex items-center justify-center';
 

@@ -7,6 +7,7 @@ import { render, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { PreviewLanguage } from '../../docs/preview/language';
+import { TextareaAutoResizeDemo } from './auto-resize-demo';
 import { TextareaButtonDemo } from './button-demo';
 import { TextareaDisabledDemo } from './disabled-demo';
 import { TextareaFieldDemo } from './field-demo';
@@ -21,6 +22,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, textareas: re
   ['textarea-disabled', TextareaDisabledDemo, ['Message'], []],
   ['textarea-invalid', TextareaInvalidDemo, ['Message'], []],
   ['textarea-button', TextareaButtonDemo, ['Your message'], ['Send message']],
+  ['textarea-auto-resize', TextareaAutoResizeDemo, ['Delivery notes'], []],
   ['textarea-rtl', TextareaRtlDemo, ['التعليقات'], []],
 ];
 

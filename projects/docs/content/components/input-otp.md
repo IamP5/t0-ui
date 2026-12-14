@@ -158,6 +158,16 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="input-otp-rtl" direction="rtl"
 
+## Shake
+
+Bind `shake` to a count and raise it each time your code refuses the code. The slots shake once for each new count. With reduced motion they stay still, so mark the slots with `aria-invalid` too.
+
+::preview name="input-otp-shake"
+
+Inside a `t0Field`, `shake` on the field does the same.
+
+A character pops in its slot when it is typed or pasted. A code that is there when the page loads does not move.
+
 ## API Reference
 
 ### OTPInput
@@ -179,6 +189,7 @@ The `t0OTPInput` component goes on a `div` and holds the code. It renders one na
 | `name`         | `string`                                                 | -                  |
 | `form`         | `string`                                                 | -                  |
 | `controller`   | `OTPInputController`                                     | -                  |
+| `shake`        | `boolean \| number`                                      | `false`            |
 | `class`        | `ClassValue`                                             | -                  |
 
 | Output                | Type                  |

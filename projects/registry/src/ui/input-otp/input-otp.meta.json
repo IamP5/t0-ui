@@ -67,6 +67,22 @@
         "ease-motion-effects"
       ],
       "reason": "On the slot, beside transition-all. House motion convention: durations and easings come from the motion tokens."
+    },
+    {
+      "part": "InputOTP",
+      "shadcn": [],
+      "t0": [
+        "data-shake:motion-shake"
+      ],
+      "reason": "House motion convention: the slots of a refused code shake. shadcn's InputOTP has no such option. The part has `data-shake` for one animation, after its `shake` input changed."
+    },
+    {
+      "part": "InputOTPSlot",
+      "shadcn": [],
+      "t0": [
+        "motion-pop"
+      ],
+      "reason": "House motion convention: a character that is typed or pasted pops. The class is on a `<span>` around the character, so the borders of the slots stay joined. shadcn writes the character without an element, and the slot draws it in the same place. A code that is there at the first render does not have the class."
     }
   ]
 }

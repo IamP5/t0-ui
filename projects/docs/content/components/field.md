@@ -232,6 +232,19 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 Leave `invalid` out to show the browser's own validation once a submit finds the field invalid. An empty `t0FieldError` then shows the browser's message.
 
+## Shake
+
+Bind `shake` to a count and raise it each time your code refuses the value. The control shakes once for each new count, also when the same value is refused twice. The label and the messages stay still.
+
+::preview name="field-shake"
+
+- A boolean works too. It shakes when it changes to `true`.
+- The shake lasts as long as `--motion-duration-slower` and is as wide as `--motion-distance-sm`. Set `--motion-shake-distance` on the control to change the width.
+- With reduced motion, or with the motion level at `none`, nothing moves. Set `invalid` as well, so the color and the message say what is wrong.
+- The shake moves the direct child of `t0Field` that holds the control. A child with a `t0FieldLabel` in it, such as a label beside a link, stays still.
+
+`t0FieldError` fades in and slides down a few pixels when it shows. An error that is there when the page loads does not move.
+
 ## Accessibility
 
 - `t0FieldSet` and `t0FieldLegend` keep related controls grouped for keyboard and assistive tech users.
@@ -298,9 +311,10 @@ The core wrapper for a single field. Provides orientation control, invalid state
 | `invalid`     | `boolean`                                    | -            |
 | `disabled`    | `boolean`                                    | `false`      |
 | `name`        | `string`                                     | -            |
+| `shake`       | `boolean \| number`                          | `false`      |
 | `class`       | `string`                                     | -            |
 
-`invalid` shows the field as invalid when your code decides; leave it out for the browser's own validation. `disabled` disables the control and marks every part with `data-disabled`. `name` is the name the control submits under when it sets none of its own.
+`invalid` shows the field as invalid when your code decides; leave it out for the browser's own validation. `disabled` disables the control and marks every part with `data-disabled`. `name` is the name the control submits under when it sets none of its own. `shake` shakes the control once each time it changes to `true` or to another number than 0. Its first value does not.
 
 ```angular-html
 <div t0Field orientation="horizontal">

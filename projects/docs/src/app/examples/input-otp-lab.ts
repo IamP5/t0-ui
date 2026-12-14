@@ -1,10 +1,11 @@
 import { Component, signal } from '@angular/core';
+import { Button } from '@/components/ui/button/button';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field/field';
 import { OTPInput, OTPInputGroup, OTPInputSeparator, OTPInputSlot } from '@/components/ui/input-otp/input-otp';
 
 @Component({
   selector: 'docs-input-otp-lab',
-  imports: [Field, FieldDescription, FieldError, FieldLabel, OTPInput, OTPInputGroup, OTPInputSeparator, OTPInputSlot],
+  imports: [Button, Field, FieldDescription, FieldError, FieldLabel, OTPInput, OTPInputGroup, OTPInputSeparator, OTPInputSlot],
   template: `
     <div class="flex flex-col items-start gap-8">
       <div t0OTPInput aria-label="Sign-in passcode" [maxLength]="6">
@@ -119,9 +120,23 @@ import { OTPInput, OTPInputGroup, OTPInputSeparator, OTPInputSlot } from '@/comp
         </div>
         <p t0FieldError>That coupon has run out. Ask for a new one.</p>
       </div>
+
+      <div class="flex items-center gap-4">
+        <div t0OTPInput aria-label="Refused pairing digits" [maxLength]="4" defaultValue="1357" [shake]="refusals()">
+          <ng-template>
+            <div t0OTPInputGroup>
+              @for (index of [0, 1, 2, 3]; track index) {
+                <div t0OTPInputSlot [index]="index" [attr.aria-invalid]="refusals() > 0 || null"></div>
+              }
+            </div>
+          </ng-template>
+        </div>
+        <button t0Button variant="outline" (click)="refusals.set(refusals() + 1)">Shake the slots</button>
+      </div>
     </div>
   `,
 })
 export class InputOtpLab {
   protected readonly token = signal('');
+  protected readonly refusals = signal(0);
 }

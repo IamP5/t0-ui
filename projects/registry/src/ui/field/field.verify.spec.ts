@@ -101,8 +101,9 @@ const fieldParts = ({ orientation = 'vertical', invalid, disabled, userClass }: 
       slot: 'field-error',
       // ui-sdk shows the error only while the field is invalid and not disabled, and marks it only
       // while it shows.
-      attributes: { 'data-invalid': flag(shown), 'data-disabled': null, hidden: shown ? null : '' },
-      classes: ['text-sm', 'font-normal', 'text-destructive', ...user],
+      // An error that shows at the first render does not enter. A hidden one will.
+      attributes: { 'data-invalid': flag(shown), 'data-disabled': null, hidden: shown ? null : '', 'data-enter': shown ? null : '' },
+      classes: ['text-sm', 'font-normal', 'text-destructive', 'data-enter:motion-enter', 'motion-fade', 'motion-slide-from-top', ...user],
     },
   ];
 };
@@ -230,6 +231,12 @@ describe('Field rules', () => {
     const Broken = forkPart(Field, withHost('[attr.data-orientation]', undefined));
     const result = await checkVariants({ component: 'field', axes: fieldAxes, imports: swap(fieldImports, Field, Broken), template: fieldTemplate, parts: fieldParts });
     catches(task, result, /orientation=horizontal, .*data-orientation is null, expected "horizontal"/);
+  });
+
+  it('catches a broken entrance: a FieldError that does not write `data-enter`', async ({ task }) => {
+    const Broken = forkPart(FieldError, withHost('[attr.data-enter]', undefined));
+    const result = await checkVariants({ component: 'field', axes: fieldAxes, imports: swap(fieldImports, FieldError, Broken), template: fieldTemplate, parts: fieldParts });
+    catches(task, result, /FieldError \[.*data-enter is null, expected ""/);
   });
 
   it('catches a broken label: a FieldLabel that does not compose the ui-sdk FieldLabel', async ({ task }) => {

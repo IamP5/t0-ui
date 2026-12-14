@@ -57,7 +57,7 @@ import { Textarea } from '@/components/ui/textarea/textarea';
 
 The `t0Textarea` directive goes on a `textarea` element. Every native attribute, such as `placeholder` and `rows`, stays on the element. It takes `value`, `defaultValue`, `disabled`, `readOnly` and `required`, and emits `(valueChange)` with the new text. Bind the text both ways with `[(value)]`. `(beforeValueChange)` comes first, with the reason for the change and a `cancel()` that keeps the text as it was.
 
-The textarea grows with its text through CSS `field-sizing` in the browsers that support it. Add `autoResize` to make it grow in every browser, and bound it with a `max-h-*` class, past which the text scrolls.
+The textarea grows with its text through CSS `field-sizing` in the browsers that support it. See [Auto Resize](#auto-resize) for the others.
 
 Without `submitShortcut`, Enter always starts a new line. Set `submitShortcut="enter"` to submit on Enter, with Shift+Enter for a new line, or `submitShortcut="mod+enter"` to submit on Cmd+Enter or Ctrl+Enter. The shortcut emits `(submit)` with the text as `$event.value`, or submits the form the textarea is in when nothing listens to `(submit)`.
 
@@ -90,3 +90,9 @@ Pair with `t0Button` to create a textarea with a submit button.
 To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="textarea-rtl" direction="rtl"
+
+## Auto Resize
+
+Add `autoResize` to make the textarea grow in every browser. Where the browser has CSS `field-sizing`, that does the work. Elsewhere the textarea is measured when its text changes. It is never smaller than `min-h-16`. Bound it with a `max-h-*` class, past which the text scrolls.
+
+::preview name="textarea-auto-resize" previewClass="*:*:max-w-xs"

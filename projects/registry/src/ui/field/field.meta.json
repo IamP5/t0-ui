@@ -76,6 +76,27 @@
         "group-has-data-checked/field-label:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
       ],
       "reason": "K1: on the tint has-data-checked:bg-primary/5, text-destructive and text-muted-foreground fall to 4.31:1, so inside a checked card they mix 20% of --foreground in"
+    },
+    {
+      "part": "fieldVariants",
+      "variant": "base",
+      "shadcn": [],
+      "t0": [
+        "data-shake:[&>:not([data-slot^=field-],:has([data-slot=field-label])),&>[data-slot=field-control]]:motion-shake"
+      ],
+      "reason": "House motion convention: the control of a refused field shakes. shadcn's Field has no such option, and a field whose `shake` does not change draws what shadcn's draws. The field has `data-shake` for one animation. The variant picks the child that is or holds the control, and not the label, the messages, or a row that holds the label."
+    },
+    {
+      "part": "FieldError",
+      "shadcn": [],
+      "t0": [
+        "motion-fade",
+        "motion-slide",
+        "motion-slide-from-top",
+        "[--motion-slide-distance:var(--motion-distance-sm)]",
+        "data-enter:motion-enter"
+      ],
+      "reason": "House motion convention: an error that shows after the page has loaded fades in and slides down a few pixels. The first four only set what `motion-enter` reads. shadcn's error is there at once, and so is this one when the page loads."
     }
   ]
 }

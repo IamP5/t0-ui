@@ -18,6 +18,7 @@ import { FieldRadioDemo } from './radio-demo';
 import { FieldResponsiveDemo } from './responsive-demo';
 import { FieldRtlDemo } from './rtl-demo';
 import { FieldSelectDemo } from './select-demo';
+import { FieldShakeDemo } from './shake-demo';
 import { FieldSliderDemo } from './slider-demo';
 import { FieldSwitchDemo } from './switch-demo';
 import { FieldTextareaDemo } from './textarea-demo';
@@ -64,6 +65,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, controls: rea
       ['checkbox', 'Email notifications, tasks'],
     ],
   ],
+  ['field-shake', FieldShakeDemo, [['textbox', 'Workspace name']]],
   ['field-responsive', FieldResponsiveDemo, [['textbox', /^Name/]]],
   [
     'field-rtl',
@@ -188,6 +190,21 @@ describe('field variant demos', () => {
     const email = screen.getByRole('checkbox', { name: 'Email notifications, tasks' });
     await user.click(email);
     expect(email.getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('refuses the taken name on Enter, shakes for each refusal, and clears the error on the next edit', async () => {
+    const user = userEvent.setup();
+    const { container } = await render(FieldShakeDemo);
+    const field = container.querySelector('[t0Field]')!;
+    const name = screen.getByRole('textbox', { name: 'Workspace name' });
+    expect(field.hasAttribute('data-shake')).toBe(false);
+    await user.type(name, '{Enter}');
+    expect(name.getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByText('That name is taken. Try another.').hidden).toBe(false);
+    expect(field.hasAttribute('data-shake')).toBe(true);
+    await user.type(name, '2');
+    expect(name.getAttribute('aria-invalid')).toBe(null);
+    expect(screen.getByText('That name is taken. Try another.').hidden).toBe(true);
   });
 
   it('lays the responsive fields out as responsive fields in a field group container', async () => {
