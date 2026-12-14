@@ -185,6 +185,8 @@ describe('what a style ships', () => {
     }
   });
 
+  // It formats every file of one tree: 3.7 and 4.1 s alone at load 6 to 10 on 2026-12-14, which the 5 s
+  // of vitest did not hold under load.
   it('is, for nova, the tree the docs draw and the invariant holds, formatted and nothing else', async () => {
     ensureTrees();
     const options = (await resolveConfig(join(ROOT, UI_DIR, 'x.ts')))!;
@@ -192,7 +194,7 @@ describe('what a style ships', () => {
       const tree = readFileSync(join(ROOT, treeUiDir('nova'), path.slice(UI_DIR.length + 1)), 'utf8');
       expect(text, path).toBe(await format(tree, { ...options, filepath: path }));
     }
-  });
+  }, scaled(30_000));
 });
 
 describe('the static registry', () => {

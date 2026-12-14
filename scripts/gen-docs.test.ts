@@ -28,6 +28,7 @@ import {
   type Docs,
 } from './gen-docs';
 import { CARD_ICONS,KBD_OPEN, headingAnchor, imageHtml } from '../projects/docs/src/app/docs/prose/html';
+import { scaled } from '../projects/registry/testing/timeouts';
 import { styledByTheme, themeRuled } from '../verification/class-tokens/preview-themes';
 import upstreamOrder from './gen-docs.upstream-order.json';
 
@@ -478,10 +479,11 @@ describe('the generated folder', () => {
 
   // One build of every checked-in page, which the stylesheet test below reuses. Shiki colors each block
   // in two themes, and that is nearly all of it: 97 pages took 5.0 to 7.6 s wall and 4.5 to 6.6 s CPU
-  // at load 16 to 20 on 2026-12-08, and the pages keep growing.
+  // at load 16 to 20 on 2026-12-08, and the pages keep growing. Alone it took 6.4 and 6.5 s at load 6 to 10
+  // on 2026-12-14, and a fixed 30 s was over once while every package test ran beside other worktrees.
   it('builds from the content that is checked in', () => {
     expect(checkedInDocs().pages.map((entry) => entry.slug)).toContain('installation');
-  }, 30_000);
+  }, scaled(60_000));
 });
 
 describe('the stylesheet of the docs app', () => {

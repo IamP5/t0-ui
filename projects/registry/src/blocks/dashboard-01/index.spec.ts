@@ -392,9 +392,11 @@ describe('Dashboard01', () => {
     expect(headers(block).slice(0, 3)).toEqual([data[1]!.header, data[2]!.header, data[0]!.header]);
   });
 
+  // The search of checkAgentReady took 17.9 and 21.2 s alone at load 13 on 2026-12-14, which is close to
+  // the 30 s every spec has.
   it('is agent-ready, with no name that two controls share', async () => {
     const { fixture } = await renderBlock();
     const ready = await checkAgentReady(bridge, fixture, 'dashboard-01');
     expect(ready.failures).toEqual([]);
-  });
+  }, scaled(90_000));
 });
