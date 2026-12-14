@@ -1,0 +1,127 @@
+{
+  "cn-tree": {
+    "why": "The space between two rows is the gap of a sidebar menu of the style, and the space at their ends is the inline padding of its sidebar button. They are variables, because a row inside a branch adds its indent to the padding and has its gap inside the group that opens.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "[--tree-gap:--spacing(1)]",
+          "[--tree-padding:--spacing(2)]"
+        ]
+      },
+      "nova": {
+        "add": [
+          "[--tree-gap:0px]",
+          "[--tree-padding:--spacing(2)]"
+        ]
+      },
+      "maia": {
+        "add": [
+          "[--tree-gap:--spacing(1)]",
+          "[--tree-padding:--spacing(3)]"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "[--tree-gap:0px]",
+          "[--tree-padding:--spacing(2)]"
+        ]
+      },
+      "mira": {
+        "add": [
+          "[--tree-gap:1px]",
+          "[--tree-padding:--spacing(2)]"
+        ]
+      },
+      "luma": {
+        "add": [
+          "[--tree-gap:--spacing(0.5)]",
+          "[--tree-padding:--spacing(3)]"
+        ]
+      },
+      "sera": {
+        "add": [
+          "[--tree-gap:--spacing(0.5)]",
+          "[--tree-padding:--spacing(3)]"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "[--tree-gap:--spacing(0.5)]",
+          "[--tree-padding:--spacing(3)]"
+        ]
+      }
+    }
+  },
+  "cn-tree-item-label": {
+    "why": "A row has the corners, the text size and the gap of a sidebar button, and its height as the least height. Its colors are those of an accent row, because a tree is not only for a sidebar. Its padding is in cn-tree.",
+    "like": "cn-sidebar-menu-button",
+    "remove": [
+      "ring-sidebar-ring",
+      "hover:bg-sidebar-accent",
+      "hover:text-sidebar-accent-foreground",
+      "active:bg-sidebar-accent",
+      "active:text-sidebar-accent-foreground",
+      "data-active:bg-sidebar-accent",
+      "data-active:text-sidebar-accent-foreground",
+      "data-open:hover:bg-sidebar-accent",
+      "data-open:hover:text-sidebar-accent-foreground",
+      "transition-[width,height,padding]",
+      "duration-motion-moderate",
+      "group-has-data-[sidebar=menu-action]/menu-item:pe-8",
+      "group-data-[collapsible=icon]:size-8!",
+      "group-data-[collapsible=icon]:p-2!",
+      "focus-visible:ring-2",
+      "focus-visible:ring-3",
+      "data-active:font-medium",
+      "p-2",
+      "px-3",
+      "py-2",
+      "has-[>svg:first-child]:ps-2.5",
+      "has-[>svg:last-child]:pe-2.5",
+      "whitespace-nowrap"
+    ],
+    "styles": {
+      "vega": {
+        "add": [
+          "min-h-8"
+        ]
+      },
+      "nova": {
+        "add": [
+          "min-h-8"
+        ]
+      },
+      "maia": {
+        "add": [
+          "min-h-9"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "min-h-8"
+        ]
+      },
+      "mira": {
+        "add": [
+          "min-h-8"
+        ]
+      },
+      "luma": {
+        "add": [
+          "min-h-9"
+        ]
+      },
+      "sera": {
+        "add": [
+          "min-h-9"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "min-h-8"
+        ]
+      }
+    }
+  }
+}

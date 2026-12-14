@@ -1,0 +1,14 @@
+{
+  "ui/tree-view/tree-view.ts": {
+    "LucideCheck": "same",
+    "LucideChevronRight": "same",
+    "LucideLoaderCircle": "same",
+    "LucideMinus": "same",
+    "LucideRotateCw": {
+      "tabler": "IconRotateClockwise",
+      "hugeicons": "RotateClockwiseIcon",
+      "phosphor": "ArrowClockwiseIcon",
+      "remixicon": "RiResetRightLine"
+    }
+  }
+}
