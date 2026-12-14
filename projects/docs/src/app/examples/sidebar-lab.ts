@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { LucideEllipsis, LucideFolder, LucideHouse, LucideInbox, LucidePlus, LucideSettings } from '@lucide/angular';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@/components/ui/collapsible/collapsible';
 import {
@@ -16,6 +16,7 @@ import {
   SidebarMenuAction,
   SidebarMenuBadge,
   SidebarMenuButton,
+  SidebarMenuHighlight,
   SidebarMenuItem,
   SidebarMenuSkeleton,
   SidebarMenuSub,
@@ -30,8 +31,8 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip/tooltip';
 
 // Each sidebar sits in a box with a transform, which makes the box the frame of the fixed panel.
-// Each trigger takes an `aria-label`, because three triggers named "Toggle Sidebar" are two too many
-// for an agent. Control+B toggles all three, as it would on a page with three sidebars.
+// Each trigger takes an `aria-label`, because several triggers named "Toggle Sidebar" are too many
+// for an agent. Control+B toggles every sidebar, as it would on a page with several.
 @Component({
   selector: 'docs-sidebar-lab',
   imports: [
@@ -58,6 +59,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
     SidebarMenuAction,
     SidebarMenuBadge,
     SidebarMenuButton,
+    SidebarMenuHighlight,
     SidebarMenuItem,
     SidebarMenuSkeleton,
     SidebarMenuSub,
@@ -223,9 +225,85 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
           <main t0SidebarInset><p class="p-4 text-sm">collapsible="none"</p></main>
         </div>
       </div>
+
+      <div class="relative h-[36rem] overflow-hidden rounded-lg border [transform:translateZ(0)]">
+        <div t0SidebarProvider class="h-full min-h-0">
+          <aside t0Sidebar collapsible="icon" aria-label="Highlighted navigation" containerClass="h-full">
+            <div t0SidebarContent>
+              <div t0SidebarGroup>
+                <div t0SidebarGroupLabel>Highlight on the active button</div>
+                <ul t0SidebarMenu>
+                  <li t0SidebarMenuHighlight></li>
+                  @for (page of pages; track page) {
+                    <li t0SidebarMenuItem>
+                      <button t0SidebarMenuButton [isActive]="active() === page" (click)="active.set(page)">
+                        <svg lucideFolder />
+                        <span>{{ page }}</span>
+                      </button>
+                    </li>
+                  }
+                  <li t0SidebarMenuItem>
+                    <button t0SidebarMenuButton size="lg" [isActive]="active() === 'Accounts'" (click)="active.set('Accounts')">
+                      <svg lucideFolder />
+                      <span>Accounts</span>
+                    </button>
+                  </li>
+                </ul>
+              </div>
+              <div t0SidebarGroup>
+                <div t0SidebarGroupLabel>Disabled</div>
+                <ul t0SidebarMenu>
+                  <li t0SidebarMenuHighlight></li>
+                  <li t0SidebarMenuItem>
+                    <button t0SidebarMenuButton isActive disabled><svg lucideFolder /><span>Locked</span></button>
+                  </li>
+                </ul>
+              </div>
+              <div t0SidebarGroup>
+                <div t0SidebarGroupLabel>Highlight under the mouse and the focus</div>
+                <ul t0SidebarMenu highlight="hover">
+                  <li t0SidebarMenuHighlight></li>
+                  <li t0SidebarMenuItem>
+                    <div t0Collapsible defaultOpen>
+                      <button t0CollapsibleTrigger data-sidebar="menu-button" data-size="default" [class]="menuButton()">
+                        <svg lucideFolder />
+                        <span>Guides</span>
+                      </button>
+                      <div t0CollapsiblePanel class="motion-collapse">
+                        <ul t0SidebarMenuSub highlight="hover">
+                          <li t0SidebarMenuHighlight></li>
+                          @for (guide of guides; track guide) {
+                            <li t0SidebarMenuSubItem>
+                              <a t0SidebarMenuSubButton href="#"><span>{{ guide }}</span></a>
+                            </li>
+                          }
+                        </ul>
+                      </div>
+                    </div>
+                  </li>
+                  <li t0SidebarMenuItem>
+                    <a t0SidebarMenuButton href="#" isActive><svg lucideSettings /><span>Active and under the mouse</span></a>
+                  </li>
+                  <li t0SidebarMenuItem>
+                    <a t0SidebarMenuButton href="#"><svg lucideInbox /><span>Changelog</span></a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </aside>
+          <main t0SidebarInset>
+            <header class="flex h-12 items-center gap-2 px-4">
+              <button t0SidebarTrigger aria-label="Toggle the highlighted panel"></button>
+            </header>
+          </main>
+        </div>
+      </div>
     </div>
   `,
 })
 export class SidebarLab {
   protected readonly menuButton = sidebarMenuButtonVariants;
+  protected readonly pages = ['Orders', 'Customers', 'Products'];
+  protected readonly guides = ['Install', 'Deploy', 'Upgrade'];
+  protected readonly active = signal('Orders');
 }

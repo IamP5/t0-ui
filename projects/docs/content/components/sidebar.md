@@ -36,7 +36,7 @@ npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 @lucide/ang
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/button @t0/input @t0/sheet @t0/skeleton @t0/form-touch @t0/use-mobile
+npx shadcn@4.24.1 add @t0/button @t0/input @t0/sheet @t0/skeleton @t0/form-touch @t0/highlight @t0/use-mobile
 ```
 
 ::step Copy and paste the following code into your project.
@@ -550,6 +550,61 @@ An active menu button carries an empty `data-active` attribute, so match it with
 To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="sidebar-rtl" direction="rtl" previewClass="h-auto p-0"
+
+## SidebarMenuHighlight
+
+Add a `t0SidebarMenuHighlight` as the first child of a `t0SidebarMenu`. It draws the background of the active button, and glides when another button becomes active. shadcn/ui has no such part. A menu without it looks the same as before.
+
+::preview name="sidebar-highlight" previewClass="h-auto p-0"
+
+```angular-html showLineNumbers
+<ul t0SidebarMenu>
+  <li t0SidebarMenuHighlight></li>
+  @for (page of pages; track page.url) {
+    <li t0SidebarMenuItem>
+      <a t0SidebarMenuButton [href]="page.url" [isActive]="page.url === current()">{{ page.name }}</a>
+    </li>
+  }
+</ul>
+```
+
+Set `highlight` on the menu to choose what it follows.
+
+| `highlight`         | The highlight is behind                                                                       |
+| ------------------- | --------------------------------------------------------------------------------------------- |
+| `state`, by default | The active button                                                                             |
+| `hover`             | The button under the mouse or with the focus. The active button keeps a background of its own |
+
+A highlight belongs to one menu. It does not glide to a button of another `t0SidebarMenu` or of a `t0SidebarMenuSub`: it fades out there, and the highlight of the other menu fades in. With reduced motion, or with the motion level at `none`, it moves at once.
+
+Its color is `--sidebar-accent`, as that of an active button. To change it, write the background on the highlight. The text color stays on each button, which also has to drop the background it has under the mouse:
+
+```angular-html
+<li t0SidebarMenuHighlight class="bg-sidebar-primary"></li>
+<li t0SidebarMenuItem>
+  <a
+    t0SidebarMenuButton
+    href="#"
+    isActive
+    class="data-active:text-sidebar-primary-foreground data-active:hover:bg-transparent data-active:hover:text-sidebar-primary-foreground"
+  >Home</a>
+</li>
+```
+
+### Sub Menus
+
+A `t0SidebarMenuSub` takes a highlight and the `highlight` input in the same way. To move the height of a sub menu when it opens and closes, write `class="motion-collapse"` on the collapsible panel around it. The sub menu then fades too, so its text is not cut at the edge of the panel.
+
+```angular-html showLineNumbers
+<div t0CollapsiblePanel class="motion-collapse">
+  <ul t0SidebarMenuSub>
+    <li t0SidebarMenuHighlight></li>
+    <li t0SidebarMenuSubItem>
+      <a t0SidebarMenuSubButton href="#" isActive>Invoices</a>
+    </li>
+  </ul>
+</div>
+```
 
 ## Changelog
 

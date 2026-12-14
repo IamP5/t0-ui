@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { LucidePanelLeft } from '@lucide/angular';
@@ -19,6 +20,7 @@ import {
   SidebarMenuAction,
   SidebarMenuBadge,
   SidebarMenuButton,
+  SidebarMenuHighlight,
   SidebarMenuItem,
   SidebarMenuSkeleton,
   SidebarMenuSub,
@@ -28,6 +30,7 @@ import {
   SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
+  sidebarMenuButtonVariants,
   type SidebarOpenChange,
 } from './sidebar';
 
@@ -50,6 +53,7 @@ const imports = [
   SidebarMenuAction,
   SidebarMenuBadge,
   SidebarMenuButton,
+  SidebarMenuHighlight,
   SidebarMenuItem,
   SidebarMenuSkeleton,
   SidebarMenuSub,
@@ -386,6 +390,89 @@ describe('Sidebar', () => {
         .style.getPropertyValue('--skeleton-width');
       expect(Number.parseInt(width, 10)).toBeGreaterThanOrEqual(50);
       expect(Number.parseInt(width, 10)).toBeLessThan(90);
+    });
+  });
+
+  describe('its highlight', () => {
+    const highlighted = (highlight = '<li t0SidebarMenuHighlight></li>', menu = '') => `
+      <div t0SidebarProvider>
+        <aside t0Sidebar aria-label="Mail" collapsible="none">
+          <ul t0SidebarMenu ${menu}>
+            ${highlight}
+            <li t0SidebarMenuItem><a t0SidebarMenuButton href="#inbox" [isActive]="open() === 'inbox'">Inbox</a></li>
+            <li t0SidebarMenuItem>
+              <button data-sidebar="menu-button" [class]="look" [attr.data-active]="open() === 'folders' ? '' : null">Folders</button>
+              <ul t0SidebarMenuSub ${menu}>
+                ${highlight}
+                <li t0SidebarMenuSubItem><a t0SidebarMenuSubButton href="#bills" [isActive]="open() === 'bills'">Bills</a></li>
+              </ul>
+            </li>
+            <li t0SidebarMenuItem><button t0SidebarMenuButton disabled>Trash</button></li>
+          </ul>
+        </aside>
+      </div>`;
+    const draw = async (template: string, first = 'inbox') => {
+      const open = signal(first);
+      const { fixture } = await render(template, { imports, componentProperties: { open, look: sidebarMenuButtonVariants() } });
+      const go = async (to: string) => {
+        open.set(to);
+        await fixture.whenStable();
+      };
+      return go;
+    };
+    /** The buttons a highlight is behind. */
+    const targets = () => [...document.querySelectorAll('[data-highlight-target]')].map((button) => button.textContent?.trim());
+    const highlights = () => [...document.querySelectorAll<HTMLElement>('[data-slot="sidebar-menu-highlight"]')];
+
+    it('writes nothing for a highlight the menu does not have', async () => {
+      await draw(highlighted(''));
+      expect(document.querySelector('[data-highlight]')).toBeNull();
+      expect(targets()).toEqual([]);
+    });
+
+    it('is behind the active button, also one that is a trigger, and drops its background', async () => {
+      const go = await draw(highlighted());
+      expect(targets()).toEqual(['Inbox']);
+      expect(screen.getByRole('link', { name: 'Inbox' })).toHaveClass('data-highlight-target:data-active:not-hover:bg-transparent');
+      await go('folders');
+      expect(targets()).toEqual(['Folders']);
+      expect(screen.getByRole('button', { name: 'Folders' })).toHaveClass('data-highlight-target:data-active:not-hover:bg-transparent');
+      await go('nothing');
+      expect(targets()).toEqual([]);
+      expect(highlights()[0]).toHaveAttribute('data-hidden');
+    });
+
+    it('leaves the buttons of a sub menu to the highlight of the sub menu', async () => {
+      const go = await draw(highlighted());
+      await go('bills');
+      expect(targets()).toEqual(['Bills']);
+      const [outer, inner] = highlights();
+      expect(outer).toHaveAttribute('data-hidden');
+      expect(inner).toHaveAttribute('data-visible');
+      expect(inner).not.toHaveAttribute('data-hidden');
+    });
+
+    it('follows the mouse and the focus with `highlight="hover"`, and no disabled button', async () => {
+      const user = userEvent.setup();
+      await draw(highlighted(undefined, 'highlight="hover"'));
+      expect(targets()).toEqual([]);
+      await user.hover(screen.getByRole('button', { name: 'Folders' }));
+      expect(targets()).toEqual(['Folders']);
+      await user.hover(document.body);
+      expect(targets()).toEqual([]);
+      await user.tab();
+      expect(targets()).toEqual(['Inbox']);
+      screen.getByRole('link', { name: 'Bills' }).focus();
+      expect(targets()).toContain('Bills');
+    });
+
+    it('is a list item that assistive tech and an agent do not see, and takes a user class', async () => {
+      await draw(highlighted('<li t0SidebarMenuHighlight class="bg-primary"></li>'));
+      expect(highlights()[0]).toHaveAttribute('aria-hidden', 'true');
+      expect(highlights()[0]).toHaveClass('bg-primary', '-z-10', 'motion-indicator');
+      expect(highlights()[0]).not.toHaveClass('bg-sidebar-accent');
+      expect(within(document.querySelector<HTMLElement>('[data-slot="sidebar-menu"]')!).getAllByRole('listitem')).toHaveLength(4);
+      expect(agentEntries(agent).map((entry) => entry.label)).toEqual(['Inbox', 'Bills', 'Trash']);
     });
   });
 

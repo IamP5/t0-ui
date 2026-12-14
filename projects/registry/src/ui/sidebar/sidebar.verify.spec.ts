@@ -2,24 +2,29 @@
 //
 // K3 property: for every combination of each part's finite inputs, the part renders with its role,
 // name, data-slot, attributes and classes. Harm: a sidebar whose classes read a hook that is not
-// there, so it never collapses on screen, or a menu button that draws as the wrong variant.
+// there, so it never collapses on screen, a menu button that draws as the wrong variant, or an active
+// button that drops its background with no SidebarMenuHighlight behind it.
 //
 // K4 property: from the first render, every state the steps below can reach agrees with the
 // reference model, and the invariants hold in each. Harm: a trigger, a rail or the shortcut that
 // leaves the panel where it was, a cookie that says the opposite of the panel, a keyboard user
-// who tabs into the rail, or a sheet that keeps focus when it closes.
-// K4 scope: two fixtures in jsdom. One is a wide viewport: a sidebar that collapses to icons, with
+// who tabs into the rail, a sheet that keeps focus when it closes, or a highlight that stays behind a
+// button the focus has left.
+// K4 scope: three fixtures in jsdom. The third is a menu with `highlight="hover"`, whose highlight is
+// behind the button with the focus. One is a wide viewport: a sidebar that collapses to icons, with
 // a link, a rail and a trigger. The other is a narrow viewport: the same parts, where the sidebar
 // is a sheet. `matchMedia` is a stub that answers once, and the cookie is cleared before each mount.
 // Not covered: a viewport that crosses 768px while the page is open, a controlled `open`, Command+B
 // on an Apple device (jsdom is not one, so `mod` is Control), a cookie read back on the next visit
-// (the app reads it and passes `defaultOpen`), layout, and what the classes paint in each state.
+// (the app reads it and passes `defaultOpen`), layout, and what the classes paint in each state. Where a
+// highlight is on the page is measured in a browser by verification/motion/sidebar.test.ts.
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
+import { Highlight } from '@/lib/highlight';
 import { cn, override } from '@/lib/utils';
 import { click, explore, press, type Model, type Step } from '../../../testing/explore';
 import { COMMON, isHidden } from '../../../testing/invariants';
-import { attrs, forkPart, mount, swap, withHost, withTemplate, withoutInput } from '../../../testing/mount';
+import { attrs, forkPart, mount, swap, withHost, withTemplate, withoutHostDirective, withoutInput } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import {
@@ -38,6 +43,7 @@ import {
   SidebarMenuAction,
   SidebarMenuBadge,
   SidebarMenuButton,
+  SidebarMenuHighlight,
   SidebarMenuItem,
   SidebarMenuSkeleton,
   SidebarMenuSub,
@@ -74,6 +80,7 @@ const imports = [
   SidebarMenuAction,
   SidebarMenuBadge,
   SidebarMenuButton,
+  SidebarMenuHighlight,
   SidebarMenuItem,
   SidebarMenuSkeleton,
   SidebarMenuSub,
@@ -253,8 +260,16 @@ const buttonParts = ({ element, variant = 'default', size = 'default', isActive 
     absent: userClass ? ['h-8', 'h-7', 'h-12'] : variant === 'default' ? ['bg-background'] : [],
   },
   { part: 'SidebarMenuItem', selector: '[data-slot="sidebar-menu-item"]', role: 'listitem', slot: 'sidebar-menu-item', classes: ['group/menu-item', 'relative'] },
-  { part: 'SidebarMenu', selector: '[data-slot="sidebar-menu"]', role: 'list', slot: 'sidebar-menu', classes: ['flex', 'w-full', 'min-w-0', 'flex-col'] },
+  { part: 'SidebarMenu', selector: '[data-slot="sidebar-menu"]', role: 'list', slot: 'sidebar-menu', classes: ['flex', 'w-full', 'min-w-0', 'flex-col'], attributes: { 'data-highlight': null } },
 ];
+
+// What a button writes for the highlight behind it, and a sub menu for its own and for the panel around it.
+const SUB_BUTTON = '-translate-x-px group-data-highlight/menu-sub:translate-x-0';
+const ON_HIGHLIGHT =
+  'data-highlight-target:not-data-active:bg-transparent data-highlight-target:not-data-active:text-sidebar-accent-foreground data-highlight-target:data-active:not-hover:bg-transparent';
+const SUB =
+  'group/menu-sub data-highlight:relative data-highlight:isolate [.motion-collapse>&]:transition-opacity [.motion-collapse>&]:duration-motion-effects [.motion-collapse>&]:ease-motion-effects ' +
+  '[.motion-collapse:is([data-starting-style],[data-ending-style])>&]:opacity-0';
 
 const smallAxes = {
   showOnHover: [undefined, true, false],
@@ -346,9 +361,9 @@ const smallParts = ({ showOnHover = false, size = 'md', isActive = false, showIc
       selector: '[data-slot="sidebar-menu-badge"]',
       slot: 'sidebar-menu-badge',
       attributes: { 'data-sidebar': 'menu-badge' },
-      classes: ['pointer-events-none', 'absolute', 'end-1', 'text-xs', 'text-sidebar-foreground', 'tabular-nums', ...user],
+      classes: ['pointer-events-none', 'absolute', 'end-1', 'text-xs', 'text-sidebar-foreground', 'tabular-nums', 'peer-[[data-highlight-target]:not([data-active])]/menu-button:text-sidebar-accent-foreground', ...user],
     },
-    { part: 'SidebarMenuSub', selector: '[data-slot="sidebar-menu-sub"]', role: 'list', slot: 'sidebar-menu-sub', attributes: { 'data-sidebar': 'menu-sub' }, classes: ['mx-3.5', 'flex', 'flex-col', 'border-s', 'border-sidebar-border', ...user] },
+    { part: 'SidebarMenuSub', selector: '[data-slot="sidebar-menu-sub"]', role: 'list', slot: 'sidebar-menu-sub', attributes: { 'data-sidebar': 'menu-sub' }, classes: ['mx-3.5', 'flex', 'flex-col', 'border-s', 'border-sidebar-border', ...tokens(SUB), ...user] },
     { part: 'SidebarMenuSubItem', selector: '[data-slot="sidebar-menu-sub-item"]', role: 'listitem', slot: 'sidebar-menu-sub-item', classes: ['group/menu-sub-item', 'relative', ...user] },
     {
       part: 'SidebarMenuSubButton',
@@ -357,7 +372,7 @@ const smallParts = ({ showOnHover = false, size = 'md', isActive = false, showIc
       name: 'Tokens',
       slot: 'button',
       attributes: { 'data-size': size, 'data-active': isActive ? '' : null },
-      classes: ['flex', 'h-7', 'text-sidebar-foreground', 'data-[size=md]:text-sm', 'data-[size=sm]:text-xs', ...user],
+      classes: ['flex', 'h-7', 'text-sidebar-foreground', 'data-[size=md]:text-sm', 'data-[size=sm]:text-xs', ...tokens(SUB_BUTTON), ...tokens(ON_HIGHLIGHT), ...user],
     },
     {
       part: 'SidebarMenuSkeleton',
@@ -379,6 +394,66 @@ const smallParts = ({ showOnHover = false, size = 'md', isActive = false, showIc
       slot: 'skeleton',
       classes: ['h-4', 'max-w-(--skeleton-width)', 'flex-1'],
     },
+  ];
+};
+
+// A menu and its sub menu, each with a highlight. A menu that names no mode follows the active button.
+const HIGHLIGHT = '-z-10 has-[~*_[data-highlight-target][data-disabled]]:opacity-50 motion-indicator pointer-events-none data-hidden:opacity-0';
+const AWAY = 'has-[~*_[data-sidebar=menu-sub]:is(:hover,:focus-within)]:not-has-[~*_[data-highlight-target]:hover:not([data-sidebar=menu-sub]_*)]:opacity-0';
+const highlightAxes = {
+  highlight: [undefined, 'state', 'hover'],
+  active: [undefined, 'Inbox', 'Sent'],
+  subActive: [false, true],
+  userClass: [undefined, 'bg-primary'],
+} as const;
+type HighlightInputs = Combination<typeof highlightAxes>;
+const highlightTemplate = ({ highlight, active, subActive, userClass }: HighlightInputs) => `
+  <div t0SidebarProvider>
+    <aside t0Sidebar aria-label="Main navigation">
+      <ul t0SidebarMenu ${attrs({ highlight })}>
+        <li t0SidebarMenuHighlight ${attrs({ class: userClass })}></li>
+        <li t0SidebarMenuItem><a t0SidebarMenuButton href="#" ${attrs({ isActive: active === 'Inbox' })}>Inbox</a></li>
+        <li t0SidebarMenuItem>
+          <a t0SidebarMenuButton href="#" ${attrs({ isActive: active === 'Sent' })}>Sent</a>
+          <ul t0SidebarMenuSub ${attrs({ highlight })}>
+            <li t0SidebarMenuHighlight ${attrs({ class: userClass })}></li>
+            <li t0SidebarMenuSubItem><a t0SidebarMenuSubButton href="#" ${attrs({ isActive: subActive })}>Tokens</a></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+  </div>`;
+const highlightParts = ({ highlight, active, subActive, userClass }: HighlightInputs): PartContract[] => {
+  const follows = highlight !== 'hover';
+  const highlightOf = (menu: string, on: boolean): PartContract => ({
+    part: 'SidebarMenuHighlight',
+    selector: `[data-slot="${menu}"] > [data-slot="sidebar-menu-highlight"]`,
+    slot: 'sidebar-menu-highlight',
+    attributes: {
+      'aria-hidden': 'true',
+      'data-sidebar': 'menu-highlight',
+      'data-visible': follows && on ? '' : null,
+      'data-hidden': follows && on ? null : '',
+    },
+    classes: [userClass ?? 'bg-sidebar-accent', ...tokens(HIGHLIGHT), ...(follows ? [] : [AWAY])],
+    absent: [...(userClass ? ['bg-sidebar-accent'] : []), ...(follows ? [AWAY] : [])],
+  });
+  const buttonOf = (part: string, name: string, on: boolean): PartContract => ({
+    part,
+    selector: `[data-sidebar="${part === 'SidebarMenuButton' ? 'menu-button' : 'menu-sub-button'}"]${name === 'Sent' ? ':has(~ ul)' : name === 'Inbox' ? ':only-child' : ''}`,
+    role: 'link',
+    name,
+    attributes: { 'data-active': on ? '' : null, 'data-highlight-target': follows && on ? '' : null },
+    classes: tokens(ON_HIGHLIGHT),
+  });
+  return [
+    { part: 'SidebarMenu', selector: '[data-slot="sidebar-menu"]', attributes: { 'data-highlight': '' }, classes: ['data-highlight:relative', 'data-highlight:isolate'] },
+    { part: 'SidebarMenuSub', selector: '[data-slot="sidebar-menu-sub"]', attributes: { 'data-highlight': '' }, classes: tokens(SUB) },
+    highlightOf('sidebar-menu', active !== undefined),
+    highlightOf('sidebar-menu-sub', subActive),
+    buttonOf('SidebarMenuButton', 'Inbox', active === 'Inbox'),
+    buttonOf('SidebarMenuButton', 'Sent', active === 'Sent'),
+    buttonOf('SidebarMenuSubButton', 'Tokens', subActive),
   ];
 };
 
@@ -439,6 +514,22 @@ describe('Sidebar rules: K3', { timeout: scaled(120_000) }, () => {
 
   it('K3: the group, menu, input, separator and skeleton parts hold their contract for every input and user class', async ({ task }) => {
     holds(task, await checkVariants({ component: 'sidebar', axes: smallAxes, imports, template: smallTemplate, parts: smallParts }));
+  });
+
+  it('K3: the highlight of a menu and of its sub menu hold their contract for every mode, active button and user class', async ({ task }) => {
+    holds(task, await checkVariants({ component: 'sidebar', axes: highlightAxes, imports, template: highlightTemplate, parts: highlightParts }));
+  });
+
+  it('catches a broken sub menu: a SidebarMenuSub with no highlight of its own, whose buttons go to the one of the menu', async ({ task }) => {
+    const Broken = forkPart(SidebarMenuSub, withoutHostDirective(Highlight));
+    const result = await checkVariants({
+      component: 'sidebar',
+      axes: highlightAxes,
+      imports: swap(imports, SidebarMenuSub, Broken),
+      template: highlightTemplate,
+      parts: highlightParts,
+    });
+    catches(task, result, /SidebarMenuSub \[highlight=unset, .*data-highlight is null, expected ""/);
   });
 });
 
@@ -590,6 +681,55 @@ const narrow = (parts: readonly unknown[]) => ({
   invariants: COMMON,
 });
 
+// The reference model of a menu with `highlight="hover"`: the highlight is behind the button with the
+// focus, which the mouse gives a button as it presses it, and behind none once the focus is elsewhere.
+const hoverFixture = `
+  <button>Before</button>
+  <div t0SidebarProvider>
+    <aside t0Sidebar aria-label="Main navigation" collapsible="none">
+      <ul t0SidebarMenu highlight="hover">
+        <li t0SidebarMenuHighlight></li>
+        <li t0SidebarMenuItem><button t0SidebarMenuButton>Inbox</button></li>
+        <li t0SidebarMenuItem><button t0SidebarMenuButton>Sent</button></li>
+      </ul>
+    </aside>
+  </div>
+  <button>After</button>`;
+const HOVER_ORDER = ['Before', 'Inbox', 'Sent', 'After'] as const;
+type HoverFocus = (typeof HOVER_ORDER)[number] | 'page';
+interface Hover {
+  readonly focus: HoverFocus;
+  readonly behind: string;
+}
+const onHover = (focus: HoverFocus): Hover => ({ focus, behind: focus === 'Inbox' || focus === 'Sent' ? focus : 'none' });
+const hoverModel: Model<Hover> = {
+  initial: onHover('page'),
+  next(state, step) {
+    if (step.startsWith('click ')) return onHover(step.slice('click '.length) as HoverFocus);
+    const by = step === 'press Tab' ? 1 : step === 'press Shift+Tab' ? -1 : 0;
+    if (by === 0) return state;
+    if (state.focus === 'page') return onHover(by === 1 ? 'Before' : 'After');
+    return onHover(HOVER_ORDER[HOVER_ORDER.indexOf(state.focus) + by] ?? 'page');
+  },
+  view(body) {
+    const highlight = body.querySelector('[data-slot="sidebar-menu-highlight"]')!;
+    const shown = highlight.hasAttribute('data-visible') && !highlight.hasAttribute('data-hidden');
+    const marked = body.querySelector('[data-highlight-target]')?.textContent?.trim() ?? 'none';
+    const behind = shown === (marked !== 'none') ? marked : `${marked}, with the highlight ${shown ? 'shown' : 'hidden'}`;
+    return { focus: focusOf(body) as HoverFocus, behind };
+  },
+};
+const menuButton = (name: string) => (body: HTMLElement) =>
+  [...body.querySelectorAll('[data-sidebar="menu-button"]')].find((button) => button.textContent?.trim() === name) ?? null;
+const hovering = (parts: readonly unknown[]) => ({
+  component: 'sidebar',
+  mount: () => mount(hoverFixture, parts),
+  steps: [press('Enter'), press('Space'), press('Tab'), press('Shift+Tab'), click('Inbox', menuButton('Inbox')), click('Sent', menuButton('Sent'))],
+  model: hoverModel,
+  observe: (body: HTMLElement) => JSON.stringify(hoverModel.view(body)),
+  invariants: COMMON,
+});
+
 describe('Sidebar rules: K4', { timeout: scaled(120_000) }, () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -621,5 +761,17 @@ describe('Sidebar rules: K4', { timeout: scaled(120_000) }, () => {
     );
     const result = await explore(narrow(swap(imports, Sidebar, Broken)));
     catches(task, result, /reference model: the model expects \{"open":true,"cookie":false,"focus":"Inbox"\}/);
+  });
+
+  it('K4: in a menu with a highlight on hover every reachable state agrees with the model of the focus and the highlight', async ({ task }) => {
+    viewport(false);
+    holds(task, await explore(hovering(imports)));
+  });
+
+  it('catches a broken mode: a SidebarMenu that does not pass `highlight` on', async ({ task }) => {
+    viewport(false);
+    const Broken = forkPart(SidebarMenu, withoutInput(Highlight, 'mode'));
+    const result = await explore(hovering(swap(imports, SidebarMenu, Broken)));
+    catches(task, result, /reference model: the model expects \{"focus":"Inbox","behind":"Inbox"\}, the page shows \{"focus":"Inbox","behind":"none"/);
   });
 });

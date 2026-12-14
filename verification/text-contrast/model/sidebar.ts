@@ -3,15 +3,18 @@ import { BUTTON } from './button';
 
 const FILE = 'sidebar/sidebar.ts';
 
+// With a highlight in its menu a button drops its own background and sits on the highlight.
+const HIGHLIGHT = [{ when: 'data-highlight-target', cls: 'SidebarMenuHighlight', member: 'classes' }] as const;
+
 // What an app puts in the panel. Every one inherits `text-sidebar-foreground` and sits on
 // `bg-sidebar`. BUTTON is there because a header or a footer often holds a Button.
 const PANEL: readonly Part[] = [
   part(FILE, 'SidebarGroupLabel'),
   part(FILE, 'SidebarGroupAction'),
-  part(FILE, 'SidebarMenuButton'),
+  part(FILE, 'SidebarMenuButton', { under: HIGHLIGHT }),
   part(FILE, 'SidebarMenuAction'),
   part(FILE, 'SidebarMenuBadge'),
-  part(FILE, 'SidebarMenuSubButton'),
+  part(FILE, 'SidebarMenuSubButton', { under: HIGHLIGHT }),
   part(FILE, 'SidebarInput'),
   part(FILE, 'SidebarTrigger'),
   BUTTON,
@@ -66,6 +69,13 @@ export const mutations: readonly Mutation[] = [
     replace: 'text-brand',
     expect: 'OUT OF STEP',
   },
+  {
+    name: 'the SidebarMenuHighlight is drawn in the color of the label on it',
+    file: FILE,
+    find: "'-z-10 bg-sidebar-accent has",
+    replace: "'-z-10 bg-sidebar-accent-foreground has",
+    expect: 'NEW',
+  },
 ];
 
-export const confirmed: Confirmed = { fingerprint: 'cb35ef2677df', commit: '4f8baa2' };
+export const confirmed: Confirmed = { fingerprint: '80f2a9d07b06', commit: '78aae6a' };

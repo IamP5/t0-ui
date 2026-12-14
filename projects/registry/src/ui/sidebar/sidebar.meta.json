@@ -105,6 +105,70 @@
         "w-full"
       ],
       "reason": "shadcn's part renders its `Input` component, which carries these classes in `input.tsx`. An Angular directive cannot render another one, so the part hosts the ui-sdk `Input` and writes `inputClasses` of `input` itself. The differences of those classes from shadcn's `Input` are rows of `input.meta.json`"
+    },
+    {
+      "part": "SidebarMenu",
+      "shadcn": [],
+      "t0": [
+        "data-highlight:isolate",
+        "data-highlight:relative"
+      ],
+      "reason": "House motion convention: an element that glides from button to button draws the background of the one it is behind. shadcn has no such part, and a menu without it draws what shadcn's draws. The menu has `data-highlight` only while its highlight works. The highlight is placed in the menu, and `isolate` keeps its `-z-10` above the panel."
+    },
+    {
+      "part": "SidebarMenuHighlight",
+      "shadcn": [],
+      "t0": [
+        "-z-10",
+        "bg-sidebar-accent",
+        "has-[~*_[data-highlight-target][data-disabled]]:opacity-50",
+        "has-[~*_[data-sidebar=menu-sub]:is(:hover,:focus-within)]:not-has-[~*_[data-highlight-target]:hover:not([data-sidebar=menu-sub]_*)]:opacity-0"
+      ],
+      "reason": "House motion convention: an element that glides from button to button draws the background of the one it is behind. shadcn has no such part, and a menu without it draws what shadcn's draws. Every style fills an active and a hovered button with `bg-sidebar-accent`, and the highlight takes its corners from the button. With `highlight=\"hover\"` it hides while the mouse or the focus is in a sub menu, whose buttons are not its own."
+    },
+    {
+      "part": "sidebarMenuButtonVariants",
+      "variant": "base",
+      "shadcn": [],
+      "t0": [
+        "data-highlight-target:data-active:not-hover:bg-transparent",
+        "data-highlight-target:not-data-active:bg-transparent",
+        "data-highlight-target:not-data-active:text-sidebar-accent-foreground"
+      ],
+      "reason": "House motion convention: an element that glides from button to button draws the background of the one it is behind. shadcn has no such part, and a menu without it draws what shadcn's draws. The button it is behind drops its own background and takes the text color of an active or hovered one. The active button keeps its background under the mouse, so a press does not empty it before the highlight arrives."
+    },
+    {
+      "part": "SidebarMenuBadge",
+      "shadcn": [],
+      "t0": [
+        "peer-[[data-highlight-target]:not([data-active])]/menu-button:text-sidebar-accent-foreground"
+      ],
+      "reason": "House motion convention: an element that glides from button to button draws the background of the one it is behind. shadcn has no such part, and a menu without it draws what shadcn's draws. The badge lies on the button, so it takes the same text color."
+    },
+    {
+      "part": "SidebarMenuSub",
+      "shadcn": [],
+      "t0": [
+        "[.motion-collapse:is([data-starting-style],[data-ending-style])>&]:opacity-0",
+        "[.motion-collapse>&]:duration-motion-effects",
+        "[.motion-collapse>&]:ease-motion-effects",
+        "[.motion-collapse>&]:transition-opacity",
+        "data-highlight:isolate",
+        "data-highlight:relative",
+        "group/menu-sub"
+      ],
+      "reason": "House motion convention: a sub menu can have a highlight of its own, as the menu around it, and in a collapsible panel with the class `motion-collapse` it fades while the panel moves its height, so its text is not cut at the edge. Without either it draws what shadcn's draws. `group/menu-sub` draws nothing. The buttons read from it whether the highlight works."
+    },
+    {
+      "part": "SidebarMenuSubButton",
+      "shadcn": [],
+      "t0": [
+        "data-highlight-target:data-active:not-hover:bg-transparent",
+        "data-highlight-target:not-data-active:bg-transparent",
+        "data-highlight-target:not-data-active:text-sidebar-accent-foreground",
+        "group-data-highlight/menu-sub:translate-x-0"
+      ],
+      "reason": "House motion convention: an element that glides from button to button draws the background of the one it is behind. shadcn has no such part, and a menu without it draws what shadcn's draws. The button it is behind drops its own background and takes the text color of an active or hovered one. The active button keeps its background under the mouse, so a press does not empty it before the highlight arrives. The highlight reads the place of a button without its transform, so the buttons of a sub menu with a highlight give up the 1px of `-translate-x-px`."
     }
   ]
 }

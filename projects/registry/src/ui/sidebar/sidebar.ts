@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/sheet/sheet';
 import { Skeleton } from '@/components/ui/skeleton/skeleton';
 import { FormTouch } from '@/lib/form-touch';
+import { Highlight, HighlightIndicator, provideHighlight } from '@/lib/highlight';
 import { injectIsMobile } from '@/lib/use-mobile';
 import { cn, override } from '@/lib/utils';
 
@@ -541,14 +542,55 @@ export class SidebarGroupContent {
   protected readonly classes = computed(() => override('cn-sidebar-group-content w-full', this.userClass()));
 }
 
+// The items are found by name and not with `HighlightItem`, because a menu button can be the trigger of
+// a menu or a collapsible. A sub menu is a highlight of its own: the one of the menu around it lies
+// outside the collapsible panel, which could not clip it while the panel opens.
+const MENU_HIGHLIGHT = provideHighlight({
+  itemSelector: '[data-sidebar=menu-button], [data-sidebar=menu-sub-button]',
+  stateSelector: '[data-active]',
+});
+
 @Directive({
   selector: '[t0SidebarMenu]',
+  hostDirectives: [{ directive: Highlight, inputs: ['mode: highlight'] }],
+  providers: [MENU_HIGHLIGHT],
   host: { 'data-slot': 'sidebar-menu', 'data-sidebar': 'menu', '[class]': 'classes()' },
 })
 export class SidebarMenu {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('cn-sidebar-menu flex w-full min-w-0 flex-col', this.userClass()));
+  protected readonly classes = computed(() =>
+    override(
+      'cn-sidebar-menu flex w-full min-w-0 flex-col data-highlight:relative data-highlight:isolate',
+      this.userClass(),
+    ),
+  );
+}
+
+// Behind the active button, or with `highlight="hover"` on the menu behind the one the mouse or the
+// focus is on. Every style fills both with the same color, so the part needs no name in the style
+// files. In that mode it hides while the mouse or the focus is in a sub menu, unless the button it is
+// behind has the mouse.
+@Directive({
+  selector: '[t0SidebarMenuHighlight]',
+  hostDirectives: [{ directive: HighlightIndicator, inputs: ['class'] }],
+  host: { 'data-slot': 'sidebar-menu-highlight', 'data-sidebar': 'menu-highlight', '[class]': 'classes()' },
+})
+export class SidebarMenuHighlight {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  private readonly mode = inject(Highlight).mode;
+
+  protected readonly classes = computed(() =>
+    override(
+      cn(
+        '-z-10 bg-sidebar-accent has-[~*_[data-highlight-target][data-disabled]]:opacity-50',
+        this.mode() === 'hover' &&
+          'has-[~*_[data-sidebar=menu-sub]:is(:hover,:focus-within)]:not-has-[~*_[data-highlight-target]:hover:not([data-sidebar=menu-sub]_*)]:opacity-0',
+      ),
+      this.userClass(),
+    ),
+  );
 }
 
 @Directive({
@@ -561,8 +603,10 @@ export class SidebarMenuItem {
   protected readonly classes = computed(() => override('group/menu-item relative', this.userClass()));
 }
 
+// With a highlight behind it a button drops its own background. The active one keeps it under the mouse,
+// so that a press does not empty the button before the highlight arrives.
 export const sidebarMenuButtonVariants = cva(
-  'cn-sidebar-menu-button peer/menu-button group/menu-button flex w-full items-center overflow-hidden outline-hidden data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate',
+  'cn-sidebar-menu-button peer/menu-button group/menu-button flex w-full items-center overflow-hidden outline-hidden data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate data-highlight-target:not-data-active:bg-transparent data-highlight-target:not-data-active:text-sidebar-accent-foreground data-highlight-target:data-active:not-hover:bg-transparent',
   {
     variants: {
       variant: {
@@ -660,7 +704,7 @@ export class SidebarMenuBadge {
 
   protected readonly classes = computed(() =>
     override(
-      'cn-sidebar-menu-badge flex items-center justify-center tabular-nums select-none group-data-[collapsible=icon]:hidden',
+      'cn-sidebar-menu-badge flex items-center justify-center tabular-nums select-none group-data-[collapsible=icon]:hidden peer-[[data-highlight-target]:not([data-active])]/menu-button:text-sidebar-accent-foreground',
       this.userClass(),
     ),
   );
@@ -694,8 +738,12 @@ export class SidebarMenuSkeleton {
   );
 }
 
+// In a collapsible panel that moves its height, with `motion-collapse`, the sub menu also fades. Else its
+// text is cut at the edge of the panel.
 @Directive({
   selector: '[t0SidebarMenuSub]',
+  hostDirectives: [{ directive: Highlight, inputs: ['mode: highlight'] }],
+  providers: [MENU_HIGHLIGHT],
   host: { 'data-slot': 'sidebar-menu-sub', 'data-sidebar': 'menu-sub', '[class]': 'classes()' },
 })
 export class SidebarMenuSub {
@@ -703,7 +751,7 @@ export class SidebarMenuSub {
 
   protected readonly classes = computed(() =>
     override(
-      'cn-sidebar-menu-sub flex min-w-0 flex-col',
+      'cn-sidebar-menu-sub group/menu-sub flex min-w-0 flex-col data-highlight:relative data-highlight:isolate [.motion-collapse>&]:transition-opacity [.motion-collapse>&]:duration-motion-effects [.motion-collapse>&]:ease-motion-effects [.motion-collapse:is([data-starting-style],[data-ending-style])>&]:opacity-0',
       this.userClass(),
     ),
   );
@@ -721,6 +769,7 @@ export class SidebarMenuSubItem {
 
 export type SidebarMenuSubButtonSize = 'sm' | 'md';
 
+// `Highlight` reads a place without the transforms, so a button in a sub menu with a highlight has none.
 @Directive({
   selector: 'a[t0SidebarMenuSubButton], button[t0SidebarMenuSubButton]',
   hostDirectives: [
@@ -746,7 +795,7 @@ export class SidebarMenuSubButton {
 
   protected readonly classes = computed(() =>
     override(
-      'cn-sidebar-menu-sub-button flex min-w-0 -translate-x-px rtl:translate-x-px items-center overflow-hidden outline-hidden group-data-[collapsible=icon]:hidden data-disabled:pointer-events-none data-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:shrink-0',
+      'cn-sidebar-menu-sub-button flex min-w-0 -translate-x-px rtl:translate-x-px items-center overflow-hidden outline-hidden group-data-[collapsible=icon]:hidden data-disabled:pointer-events-none data-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:shrink-0 group-data-highlight/menu-sub:translate-x-0 data-highlight-target:not-data-active:bg-transparent data-highlight-target:not-data-active:text-sidebar-accent-foreground data-highlight-target:data-active:not-hover:bg-transparent',
       this.userClass(),
     ),
   );
