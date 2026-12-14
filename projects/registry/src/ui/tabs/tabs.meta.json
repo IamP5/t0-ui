@@ -84,6 +84,17 @@
         "data-[orientation=vertical]:[--motion-indicator-width:2px]"
       ],
       "reason": "House motion convention: one `motion-indicator` element can slide from tab to tab, which a line on each tab cannot. It is placed from ui-sdk's --active-tab-* box where shadcn draws the selected tab's ::after: inside the tab's 1px border, 5px below it in a horizontal list and 4px past its end in a vertical one. verification/layout/tabs.test.ts checks in Chromium that the two boxes match"
+    },
+    {
+      "part": "TabsContent",
+      "shadcn": [],
+      "t0": [
+        "data-ending-style:hidden!",
+        "motion-fade",
+        "motion-presence",
+        "motion-slide"
+      ],
+      "reason": "House motion convention: the new panel fades in and slides from the side of its tab, from the `data-activation-direction` ui-sdk sets. The old panel is hidden at once, because ui-sdk keeps it in the flow until its exit ends, and it would push down what is below. At rest the panel draws what shadcn's draws"
     }
   ]
 }

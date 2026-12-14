@@ -35,6 +35,15 @@
         "flex"
       ],
       "reason": "The `flex` of the heading that shadcn's AccordionTrigger renders around its button. Here the heading is a part of its own."
+    },
+    {
+      "part": "AccordionContent",
+      "shadcn": [],
+      "t0": [
+        "data-ending-style:opacity-0",
+        "data-starting-style:opacity-0"
+      ],
+      "reason": "House motion convention: the content fades while the panel opens and closes, so the moving edge does not cut through solid text. `motion-collapse` holds the transition of the opacity"
     }
   ]
 }

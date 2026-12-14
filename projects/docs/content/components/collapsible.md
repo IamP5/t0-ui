@@ -117,6 +117,20 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="collapsible-rtl" direction="rtl" align="start"
 
+## Animation
+
+The panel opens and closes at once, as in shadcn/ui. Add `class="motion-collapse"` to it to move its height and fade its content. Put any padding on an element inside the panel, because padding on the panel itself stops it from closing to nothing.
+
+```angular-html
+<div t0CollapsiblePanel class="motion-collapse">
+  <div class="pt-3">…</div>
+</div>
+```
+
+With reduced motion the content only fades. With the motion level at `none` the panel opens at once.
+
+::preview name="collapsible-animated" align="start" previewClass="h-72"
+
 ## API Reference
 
 Each part is a directive that puts a ui-sdk collapsible part on an element you write. See the [ui-sdk](https://ui-sdk.dev/docs/components/collapsible#api-reference) documentation for more information.
@@ -147,9 +161,10 @@ The `t0CollapsibleTrigger` directive goes on a `button` element that opens and c
 
 ### CollapsiblePanel
 
-The `t0CollapsiblePanel` directive goes on the element that holds the content. It is shadcn's `CollapsibleContent`. A closed panel stays in the page, hidden. Set `hiddenUntilFound` to let the browser's find in page match its text and open it. To animate its height, add `class="motion-collapse"` and put any padding on an element inside it.
+The `t0CollapsiblePanel` directive goes on the element that holds the content. It is shadcn's `CollapsibleContent`. A closed panel stays in the page, hidden. Set `hiddenUntilFound` to let the browser's find in page match its text and open it. To animate it, see [Animation](#animation).
 
-| Input              | Type      | Default |
-| ------------------ | --------- | ------- |
-| `keepMounted`      | `boolean` | `false` |
-| `hiddenUntilFound` | `boolean` | `false` |
+| Input              | Type         | Default |
+| ------------------ | ------------ | ------- |
+| `keepMounted`      | `boolean`    | `false` |
+| `hiddenUntilFound` | `boolean`    | `false` |
+| `class`            | `ClassValue` | -       |

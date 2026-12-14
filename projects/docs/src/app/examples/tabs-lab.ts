@@ -31,6 +31,16 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/ui/tabs/tabs';
           <div t0TabsPanel value="code">The source of the component.</div>
         </div>
       }
+      <div t0Tabs defaultValue="preview">
+        <div t0TabsList aria-label="View, crossfade">
+          <button t0TabsTab value="preview">Preview</button>
+          <button t0TabsTab value="code">Code</button>
+        </div>
+        <div class="grid *:[grid-area:1/1]">
+          <div t0TabsPanel value="preview" class="data-ending-style:block!">The rendered component.</div>
+          <div t0TabsPanel value="code" class="data-ending-style:block!">The source of the component.</div>
+        </div>
+      </div>
     </div>
   `,
 })

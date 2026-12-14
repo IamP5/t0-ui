@@ -109,6 +109,46 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="tabs-rtl" direction="rtl"
 
+## Animation
+
+A new panel fades in and slides a short way from the side of its tab. The panel before it is hidden at once, so what is below the tabs does not move twice. With reduced motion the panel only fades. With the motion level at `none` it shows at once.
+
+To change the distance, set `class="[--motion-slide-distance:16px]"` on the panel. `0px` leaves the fade.
+
+The slide starts a short way outside the place of the panel. Where the panels are as wide as a box that scrolls, put them in an element with `overflow-x-clip`, so the box does not show a scrollbar for a moment. A `t0AutoSize` wrapper clips too.
+
+## Auto Height
+
+The panels have different heights, so what is below the tabs jumps when the tab changes. To move it instead, put the panels in one element, and that element in a wrapper with `t0AutoSize`. The directive is the registry item `auto-size`.
+
+```bash
+npx shadcn@4.24.1 add @t0/auto-size
+```
+
+```angular-html
+<div t0AutoSize class="motion-morph flow-root overflow-clip">
+  <div>
+    <div t0TabsPanel value="summary">…</div>
+    <div t0TabsPanel value="items">…</div>
+  </div>
+</div>
+```
+
+::preview name="tabs-auto-height" align="start" previewClass="h-80"
+
+The wrapper clips what is outside it, such as the ring of a card. Put the card around the tabs, as here, or give the inner element a padding.
+
+## Crossfade
+
+To let the panel before it fade out too, draw the panels in one grid cell and keep the leaving one visible.
+
+```angular-html
+<div class="grid *:[grid-area:1/1]">
+  <div t0TabsPanel value="account" class="data-ending-style:block!">…</div>
+  <div t0TabsPanel value="password" class="data-ending-style:block!">…</div>
+</div>
+```
+
 ## API Reference
 
 Each part is a directive that puts a ui-sdk tabs part on an element you write. See the [ui-sdk](https://ui-sdk.dev/docs/components/tabs#api-reference) documentation for every input.
@@ -151,7 +191,7 @@ The `t0TabsTab` directive goes on a `button` element. Name it with its text. Giv
 
 ### TabsPanel
 
-The `t0TabsPanel` directive goes on the element that shows while the tab of the same `value` is selected.
+The `t0TabsPanel` directive goes on the element that shows while the tab of the same `value` is selected. It animates with `motion-presence`, so add no `transition-*` class to it. Put that on an element inside.
 
 | Input              | Type         | Default |
 | ------------------ | ------------ | ------- |

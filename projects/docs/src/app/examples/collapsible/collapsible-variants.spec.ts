@@ -7,6 +7,7 @@ import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { PreviewLanguage } from '../../docs/preview/language';
+import { CollapsibleAnimatedDemo } from './animated-demo';
 import { CollapsibleBasicDemo } from './basic-demo';
 import { CollapsibleFileTreeDemo } from './file-tree-demo';
 import { CollapsibleRtlDemo } from './rtl-demo';
@@ -18,6 +19,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, trigger: stri
   ['collapsible-settings', CollapsibleSettingsDemo, 'Separate corner radii'],
   ['collapsible-file-tree', CollapsibleFileTreeDemo, 'components'],
   ['collapsible-rtl', CollapsibleRtlDemo, 'Toggle details'],
+  ['collapsible-animated', CollapsibleAnimatedDemo, 'Delivery notes'],
 ];
 
 const visible = (element: Element): boolean => element.isConnected && element.closest('[hidden]') === null;

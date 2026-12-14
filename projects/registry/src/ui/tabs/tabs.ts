@@ -105,6 +105,9 @@ export class TabsTab {
   );
 }
 
+// The new panel fades in and slides from the side of its tab. The old one leaves at once, because two
+// panels in the flow would push down what is below them. It is `hidden!` so that a display class of an
+// app, such as `flex`, does not bring it back.
 @Directive({
   selector: '[t0TabsPanel]',
   hostDirectives: [
@@ -116,6 +119,9 @@ export class TabsPanel {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('cn-tabs-content flex-1 outline-none', this.userClass()),
+    override(
+      'cn-tabs-content flex-1 outline-none motion-presence motion-fade motion-slide data-ending-style:hidden!',
+      this.userClass(),
+    ),
   );
 }

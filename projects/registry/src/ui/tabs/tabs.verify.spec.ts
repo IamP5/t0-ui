@@ -125,7 +125,7 @@ const panelParts = ({ selected, userClass }: PanelInputs): PartContract[] => [
     ...(selected ? { role: 'tabpanel', name: 'Billing' } : {}),
     slot: 'tabs-panel',
     attributes: { hidden: selected ? null : '', 'data-selected': selected ? '' : null },
-    classes: ['flex-1', 'outline-none', userClass ?? 'text-sm'],
+    classes: ['flex-1', 'outline-none', 'motion-presence', 'motion-fade', 'motion-slide', 'data-ending-style:hidden!', userClass ?? 'text-sm'],
     absent: userClass ? ['text-sm'] : [],
   },
 ];

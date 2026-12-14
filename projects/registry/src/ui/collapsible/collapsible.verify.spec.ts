@@ -74,7 +74,8 @@ const partsOf = ({ open, disabled = false, closedPanel = { kept: false, hidden: 
         'data-closed': flag(!open && closedPanel.kept),
         'data-disabled': flag(disabled && panelShows),
       },
-      classes: panelClass ? [panelClass] : [],
+      // They match nothing until the app gives the panel `motion-collapse`.
+      classes: ['[&.motion-collapse]:data-starting-style:opacity-0', '[&.motion-collapse]:data-ending-style:opacity-0', ...(panelClass ? [panelClass] : [])],
     },
   ];
 };

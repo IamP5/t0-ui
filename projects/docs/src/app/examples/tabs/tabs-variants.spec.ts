@@ -8,6 +8,7 @@ import { render, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { PreviewLanguage } from '../../docs/preview/language';
+import { TabsAutoHeightDemo } from './auto-height-demo';
 import { TabsDisabledDemo } from './disabled-demo';
 import { TabsIconsDemo } from './icons-demo';
 import { TabsLeadDemo } from './lead-demo';
@@ -23,6 +24,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, list: string,
   ['tabs-disabled', TabsDisabledDemo, 'Site sections', 'Home', 'Home'],
   ['tabs-icons', TabsIconsDemo, 'Component views', 'Preview', 'Code'],
   ['tabs-rtl', TabsRtlDemo, 'أقسام المشروع', 'نظرة عامة', 'التقارير'],
+  ['tabs-auto-height', TabsAutoHeightDemo, 'Order', 'Summary', 'Items'],
 ];
 
 const selected = (tab: HTMLElement): boolean => tab.getAttribute('aria-selected') === 'true';
