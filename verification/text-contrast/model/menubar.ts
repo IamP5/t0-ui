@@ -11,22 +11,44 @@ import {
 
 const FILE = 'menubar/menubar.ts';
 
+// With a MenubarContentHighlight the focused row drops its own background and sits on the highlight.
+const under = [{ when: 'data-highlight-target', cls: 'MenubarContentHighlight', member: 'classes' }];
 const items: readonly Part[] = [
-  part(FILE, 'MenubarItem', { children: [part(FILE, 'MenubarShortcut')] }),
-  part(FILE, 'MenubarCheckboxItem'),
-  part(FILE, 'MenubarRadioItem'),
-  part(FILE, 'MenubarSubTrigger'),
+  part(FILE, 'MenubarItem', { children: [part(FILE, 'MenubarShortcut')], under }),
+  part(FILE, 'MenubarCheckboxItem', { under }),
+  part(FILE, 'MenubarRadioItem', { under }),
+  part(FILE, 'MenubarSubTrigger', { under }),
   part(FILE, 'MenubarLabel'),
 ];
 
 export const roots: readonly Root[] = [
-  { ...part(FILE, 'Menubar', { children: [part(FILE, 'MenubarTrigger')] }), on: ANYWHERE },
+  {
+    ...part(FILE, 'Menubar', {
+      // With a MenubarHighlight a trigger draws no background of its own and sits on the highlight.
+      children: [part(FILE, 'MenubarTrigger', { under: [{ when: 'group-data-highlight/menubar', cls: 'MenubarHighlight', member: 'classes' }] })],
+    }),
+    on: ANYWHERE,
+  },
   { ...part(FILE, 'MenubarContent', { children: items }), on: [PAGE] },
   { ...part(FILE, 'MenubarSubContent', { children: items }), on: [PAGE] },
 ];
 
+// A destructive row on the highlight does exist. `!` then clears its own tint, and the highlight draws
+// that same tint under the same text, which is the pair the check measures without a highlight. The
+// check does not read `!`, so it would also measure the two tints on top of each other, and the text
+// the row has without focus, which a row on the highlight always has.
+// `verification/motion/menubar.test.ts` holds the tint of the highlight equal to that of the row
+// in every style.
+export const impossible: readonly (readonly string[])[] = [['data-highlight-target', 'data-[variant=destructive]']];
+
 export const noText: readonly NoText[] = [
   { file: FILE, cls: 'MenubarSeparator', member: 'classes', why: 'a 1px line' },
+  {
+    file: FILE,
+    cls: 'MenubarRow',
+    member: 'classes',
+    why: 'a directive on the rows: it takes their background off and lets what they hold inherit their text color, and `under` says what is behind them then',
+  },
 ];
 
 export const mutations: readonly Mutation[] = [
@@ -51,6 +73,20 @@ export const mutations: readonly Mutation[] = [
       'data-[variant=destructive]:focus:text-destructive data-[variant=destructive]:*:[svg]:text-destructive!',
     expect: 'NEW',
   },
+  {
+    name: 'the MenubarHighlight is drawn in the color of the text on it',
+    file: FILE,
+    find: "override('bg-muted -z-10'",
+    replace: "override('bg-foreground -z-10'",
+    expect: 'NEW',
+  },
+  {
+    name: 'the MenubarContentHighlight is drawn in the color of the text on it',
+    file: FILE,
+    find: "'bg-accent data-[variant",
+    replace: "'bg-accent-foreground data-[variant",
+    expect: 'NEW',
+  },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '4f7621f8e3cf', commit: '55511186' };
+export const confirmed: Confirmed = { fingerprint: '7dd80a112fb2', commit: '55511186' };

@@ -1,11 +1,18 @@
 import {
   Component,
+  DestroyRef,
   Directive,
+  ElementRef,
+  InjectionToken,
   booleanAttribute,
   computed,
   forwardRef,
   inject,
   input,
+  signal,
+  untracked,
+  type Provider,
+  type WritableSignal,
 } from '@angular/core';
 import { LucideCheck, LucideChevronRight } from '@lucide/angular';
 import {
@@ -26,6 +33,7 @@ import {
 } from '@ui-sdk/angular/menu';
 import { Menubar as MenubarPrimitive } from '@ui-sdk/angular/menubar';
 import type { ClassValue } from 'clsx';
+import { Highlight, HighlightIndicator, HighlightItem, provideHighlight } from '@/lib/highlight';
 import { POPUP_CONTENT } from '@/lib/popup';
 import { cn, override } from '@/lib/utils';
 
@@ -56,6 +64,55 @@ const rowClasses =
 
 const checkableClasses = 'relative';
 
+/** Whether the bar, the menu or the submenu around a part has a highlight. Each has one of its own. */
+const HAS_HIGHLIGHT = new InjectionToken<WritableSignal<boolean>>('t0 menubar has a highlight');
+const provideHasHighlight = (): Provider => ({ provide: HAS_HIGHLIGHT, useFactory: () => signal(false) });
+
+/** Tells the parts around a highlight that it is there. */
+function announceHighlight(): void {
+  const hasHighlight = inject(HAS_HIGHLIGHT);
+  untracked(() => hasHighlight.set(true));
+  inject(DestroyRef).onDestroy(() => untracked(() => hasHighlight.set(false)));
+}
+
+// In a menu with a highlight the text changes color while the highlight is on its way: with a bold menu
+// accent it turns white, as the popup under it is.
+const fadeClasses = 'transition-[color] duration-motion-moderate ease-motion-in-out';
+
+/**
+ * What a row of a menu writes for a `MenubarContentHighlight`. The highlight draws the background of
+ * the row it is behind. The `!` is for a translucent menu, whose rule is in no cascade layer and gives
+ * the focused row a background of its own.
+ */
+// The style file colors each part in a focused row, so the parts would not wait for the text. The
+// shortcut has a color of its own at rest and fades by itself.
+@Directive({ hostDirectives: [HighlightItem], host: { '[class]': 'classes()' } })
+class MenubarRow {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+  readonly #hasHighlight = inject(HAS_HIGHLIGHT, { optional: true });
+
+  protected readonly classes = computed(() =>
+    override(
+      cn(
+        'data-highlight-target:bg-transparent!',
+        this.#hasHighlight?.() && fadeClasses,
+        this.#hasHighlight?.() &&
+          'data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit',
+      ),
+      this.userClass(),
+    ),
+  );
+}
+
+/** Fades the shortcut of a row with the text of the row. */
+@Directive({ host: { '[class]': 'classes()' } })
+class MenubarShortcutFade {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+  readonly #hasHighlight = inject(HAS_HIGHLIGHT, { optional: true });
+
+  protected readonly classes = computed(() => override(this.#hasHighlight?.() && fadeClasses, this.userClass()));
+}
+
 export type MenubarItemVariant = 'default' | 'destructive';
 
 @Directive({
@@ -65,17 +122,60 @@ export type MenubarItemVariant = 'default' | 'destructive';
       directive: MenubarPrimitive,
       inputs: ['orientation', 'loop', 'disabled', 'modal', 'controller', 'debug'],
     },
+    Highlight,
   ],
-  host: { '[class]': 'classes()' },
+  providers: [provideHighlight({ stateSelector: '[aria-expanded="true"], [data-reached]' }), provideHasHighlight()],
+  host: { '[class]': 'classes()', '(pointerleave)': 'reached.set(focused)', '(focusout)': 'leave($event)' },
 })
 export class Menubar {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   readonly state = inject(MenubarPrimitive).state;
+  readonly #element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  /** The trigger a `MenubarHighlight` goes behind while no menu is open: the one the mouse or the keyboard reached last. */
+  readonly reached = signal<MenubarTrigger | null>(null);
+  /** The trigger with keyboard focus. The highlight goes back to it when the mouse leaves the bar. */
+  protected focused: MenubarTrigger | null = null;
 
   protected readonly classes = computed(() =>
-    override('cn-menubar flex items-center', this.userClass()),
+    override(
+      'cn-menubar group/menubar flex items-center data-highlight:relative data-highlight:isolate',
+      this.userClass(),
+    ),
   );
+
+  /** Follows the keyboard focus. `null` says that no trigger shows one, which takes no highlight from the mouse. */
+  focus(trigger: MenubarTrigger | null): void {
+    const before = this.focused;
+    this.focused = trigger;
+    if (trigger || this.reached() === before) this.reached.set(trigger);
+  }
+
+  protected leave(event: FocusEvent): void {
+    if (!this.#element.contains(event.relatedTarget as Node | null)) this.focus(null);
+  }
+}
+
+/**
+ * The background of the triggers, as one element that glides from trigger to trigger. It is behind the
+ * trigger of the open menu, and while none is open behind the one the mouse or the keyboard reached
+ * last. Write it as the first child of a `t0Menubar`. Without one each trigger draws its own.
+ */
+@Directive({
+  selector: '[t0MenubarHighlight]',
+  exportAs: 't0MenubarHighlight',
+  hostDirectives: [{ directive: HighlightIndicator, inputs: ['class'] }],
+  host: { 'data-slot': 'menubar-highlight', '[class]': 'classes()' },
+})
+export class MenubarHighlight {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() => override('cn-menubar-highlight -z-10', this.userClass()));
+
+  constructor() {
+    announceHighlight();
+  }
 }
 
 @Directive({
@@ -121,25 +221,52 @@ export class MenubarMenu {}
       directive: MenuTriggerPrimitive,
       inputs: ['disabled', 'focusableWhenDisabled', 'payload', 'shortcut', 'controller'],
     },
+    HighlightItem,
   ],
-  host: { '[class]': 'classes()' },
+  host: {
+    '[attr.data-reached]': 'reached() ? "" : null',
+    '[class]': 'classes()',
+    '(pointerenter)': 'hover($event)',
+    '(focus)': 'focus($event)',
+  },
 })
 export class MenubarTrigger {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
+  readonly #bar = inject(Menubar, { optional: true });
+  readonly #hasHighlight = inject(HAS_HIGHLIGHT, { optional: true });
+
+  /** Whether a `MenubarHighlight` goes behind this trigger although no menu is open. */
+  protected readonly reached = computed(
+    () => !!this.#hasHighlight?.() && !this.#bar?.state().open && this.#bar?.reached() === this,
+  );
+
   protected readonly classes = computed(() =>
     override(
-      'cn-menubar-trigger flex items-center outline-hidden select-none',
+      'cn-menubar-trigger flex items-center outline-hidden select-none group-data-highlight/menubar:hover:bg-transparent group-data-highlight/menubar:aria-expanded:bg-transparent',
       this.userClass(),
     ),
   );
+
+  protected hover(event: PointerEvent): void {
+    if (event.pointerType !== 'touch') this.#bar?.reached.set(this);
+  }
+
+  // A menu closed with the mouse gives its trigger the focus back, and that is no reason to highlight it.
+  protected focus(event: FocusEvent): void {
+    this.#bar?.focus((event.target as HTMLElement).matches(':focus-visible') ? this : null);
+  }
 }
 
 @Directive({
   selector: '[t0MenubarContent]',
   exportAs: 't0MenubarContent',
-  providers: [{ provide: POPUP_CONTENT, useExisting: forwardRef(() => MenubarContent) }],
-  hostDirectives: [{ directive: MenuContentPrimitive, inputs: contentInputs }],
+  providers: [
+    { provide: POPUP_CONTENT, useExisting: forwardRef(() => MenubarContent) },
+    provideHighlight({ mode: 'focus' }),
+    provideHasHighlight(),
+  ],
+  hostDirectives: [{ directive: MenuContentPrimitive, inputs: contentInputs }, Highlight],
   host: { '[attr.align]': 'null', '[class]': 'classes()' },
 })
 export class MenubarContent {
@@ -160,6 +287,7 @@ export class MenubarContent {
       inputs: ['value', 'label', 'disabled', 'destructive', 'shortcut', 'closeOnSelect'],
       outputs: ['select'],
     },
+    { directive: MenubarRow, inputs: ['class'] },
   ],
   host: {
     '[attr.data-variant]': 'shownVariant()',
@@ -216,6 +344,7 @@ const radioIndicator = `
       inputs: ['value', 'label', 'disabled', 'checked', 'defaultChecked', 'closeOnSelect'],
       outputs: ['checkedChange', 'beforeCheckedChange'],
     },
+    { directive: MenubarRow, inputs: ['class'] },
   ],
   host: { '[attr.data-inset]': 'inset() ? "" : null', '[class]': 'classes()' },
   template: checkboxIndicator,
@@ -256,6 +385,7 @@ export class MenubarRadioGroup {}
       directive: MenuRadioItemPrimitive,
       inputs: ['value', 'label', 'disabled', 'closeOnSelect'],
     },
+    { directive: MenubarRow, inputs: ['class'] },
   ],
   host: { '[attr.data-inset]': 'inset() ? "" : null', '[class]': 'classes()' },
   template: radioIndicator,
@@ -309,7 +439,7 @@ export class MenubarSeparator {
 
 @Directive({
   selector: '[t0MenubarShortcut]',
-  hostDirectives: [MenuShortcutPrimitive],
+  hostDirectives: [MenuShortcutPrimitive, { directive: MenubarShortcutFade, inputs: ['class'] }],
   host: { '[class]': 'classes()' },
 })
 export class MenubarShortcut {
@@ -335,7 +465,10 @@ export class MenubarSub {}
 @Component({
   selector: '[t0MenubarSubTrigger]',
   imports: [LucideChevronRight],
-  hostDirectives: [{ directive: MenuSubTriggerPrimitive, inputs: ['disabled'] }],
+  hostDirectives: [
+    { directive: MenuSubTriggerPrimitive, inputs: ['disabled'] },
+    { directive: MenubarRow, inputs: ['class'] },
+  ],
   host: { '[attr.data-inset]': 'inset() ? "" : null', '[class]': 'classes()' },
   template: `
     <ng-content />
@@ -361,8 +494,12 @@ export class MenubarSubTrigger {
 @Directive({
   selector: '[t0MenubarSubContent]',
   exportAs: 't0MenubarSubContent',
-  providers: [{ provide: POPUP_CONTENT, useExisting: forwardRef(() => MenubarSubContent) }],
-  hostDirectives: [{ directive: MenuContentPrimitive, inputs: contentInputs }],
+  providers: [
+    { provide: POPUP_CONTENT, useExisting: forwardRef(() => MenubarSubContent) },
+    provideHighlight({ mode: 'focus' }),
+    provideHasHighlight(),
+  ],
+  hostDirectives: [{ directive: MenuContentPrimitive, inputs: contentInputs }, Highlight],
   host: { '[attr.align]': 'null', '[class]': 'classes()' },
 })
 export class MenubarSubContent {
@@ -373,4 +510,35 @@ export class MenubarSubContent {
   protected readonly classes = computed(() =>
     override(cn(contentClasses, 'cn-dropdown-menu-sub-content w-auto', 'cn-menubar-sub-content'), this.userClass()),
   );
+}
+
+/**
+ * The background of the row with the focus, as one element that glides from row to row. Write it as the
+ * first child of a `t0MenubarContent` or a `t0MenubarSubContent`. Without one each row draws its own.
+ */
+// It has the look of the highlight of a dropdown menu, as every part in a menu of the bar does.
+// The rule of a translucent menu colors the focused row through `data-slot$=-item` with
+// `data-highlighted`. This element carries both, so it gets that color too. Such a menu also has a
+// blur at `z-index: -1`, so this is `-z-1` and not `-z-10`: later in the page, it is drawn over the blur.
+// The tint of a destructive row comes at the pace of the text of the rows. At the pace of the effects role
+// it would be there while the highlight is still behind the rows before.
+@Directive({
+  selector: '[t0MenubarContentHighlight]',
+  exportAs: 't0MenubarContentHighlight',
+  hostDirectives: [{ directive: HighlightIndicator, inputs: ['class'] }],
+  host: { 'data-slot': 'menubar-highlight-item', 'data-highlighted': '', '[class]': 'classes()' },
+})
+export class MenubarContentHighlight {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() =>
+    override(
+      'cn-dropdown-menu-highlight -z-1 has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50 [--motion-duration-effects:var(--motion-duration-moderate)] [--motion-ease-effects:var(--motion-ease-in-out)]',
+      this.userClass(),
+    ),
+  );
+
+  constructor() {
+    announceHighlight();
+  }
 }

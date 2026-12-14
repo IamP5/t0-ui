@@ -1,0 +1,9 @@
+{
+  "cn-menubar-highlight": {
+    "why": "The highlight draws the background of the open or hovered trigger in place of the trigger, so it has the background that the `hover:` and `aria-expanded:` tokens of cn-menubar-trigger have in all eight styles. It takes its corners from the trigger.",
+    "like": null,
+    "add": [
+      "bg-muted"
+    ]
+  }
+}

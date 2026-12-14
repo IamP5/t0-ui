@@ -3,7 +3,9 @@ import {
   Menubar,
   MenubarCheckboxItem,
   MenubarContent,
+  MenubarContentHighlight,
   MenubarGroup,
+  MenubarHighlight,
   MenubarItem,
   MenubarLabel,
   MenubarMenu,
@@ -23,7 +25,9 @@ import {
     Menubar,
     MenubarCheckboxItem,
     MenubarContent,
+    MenubarContentHighlight,
     MenubarGroup,
+    MenubarHighlight,
     MenubarItem,
     MenubarLabel,
     MenubarMenu,
@@ -124,6 +128,72 @@ import {
           <button t0MenubarTrigger>Compare</button>
           <div t0MenubarContent>
             <div t0MenubarItem value="previous">Previous version</div>
+          </div>
+        </ng-container>
+      </div>
+
+      <div t0Menubar aria-label="Highlight">
+        <span t0MenubarHighlight></span>
+        <ng-container t0MenubarMenu (action)="last = $event.value">
+          <button t0MenubarTrigger>Page</button>
+          <div t0MenubarContent class="w-52">
+            <span t0MenubarContentHighlight></span>
+            <div t0MenubarItem value="cut" shortcut="mod+x">Cut <span t0MenubarShortcut></span></div>
+            <div t0MenubarItem value="paste" disabled>Paste</div>
+            <div t0MenubarSeparator></div>
+            <div t0MenubarCheckboxItem value="ruler" defaultChecked>Ruler</div>
+            <div t0MenubarRadioGroup defaultValue="page">
+              <div t0MenubarLabel inset>Zoom</div>
+              <div t0MenubarRadioItem value="page">Whole page</div>
+              <div t0MenubarRadioItem value="width">Page width</div>
+            </div>
+            <div t0MenubarSeparator></div>
+            <ng-container t0MenubarSub>
+              <div t0MenubarSubTrigger>Print</div>
+              <div t0MenubarSubContent>
+                <span t0MenubarContentHighlight></span>
+                <div t0MenubarItem value="one">One page</div>
+                <div t0MenubarItem value="every">Every page</div>
+              </div>
+            </ng-container>
+            <div t0MenubarItem value="remove" variant="destructive" data-agent-confirm="Removes the page">Remove page</div>
+          </div>
+        </ng-container>
+        <ng-container t0MenubarMenu (action)="last = $event.value">
+          <button t0MenubarTrigger>Color</button>
+          <div t0MenubarContent class="[--accent:var(--primary)] [--accent-foreground:var(--primary-foreground)]">
+            <span t0MenubarContentHighlight></span>
+            <div t0MenubarItem value="fill" shortcut="mod+f">Fill <span t0MenubarShortcut></span></div>
+            <div t0MenubarCheckboxItem value="outline" defaultChecked>Outline</div>
+          </div>
+        </ng-container>
+        <ng-container t0MenubarMenu (action)="last = $event.value">
+          <button t0MenubarTrigger>Plain</button>
+          <div t0MenubarContent>
+            <div t0MenubarItem value="first">First</div>
+            <div t0MenubarItem value="second">Second</div>
+          </div>
+        </ng-container>
+        <ng-container t0MenubarMenu>
+          <button t0MenubarTrigger disabled>Off</button>
+          <div t0MenubarContent>
+            <div t0MenubarItem value="never">Never</div>
+          </div>
+        </ng-container>
+      </div>
+
+      <div t0Menubar orientation="vertical" aria-label="Mailbox" class="h-auto flex-col items-stretch">
+        <span t0MenubarHighlight></span>
+        <ng-container t0MenubarMenu (action)="last = $event.value">
+          <button t0MenubarTrigger>Inbox</button>
+          <div t0MenubarContent side="right" align="start">
+            <div t0MenubarItem value="unread">Unread</div>
+          </div>
+        </ng-container>
+        <ng-container t0MenubarMenu (action)="last = $event.value">
+          <button t0MenubarTrigger>Calendar</button>
+          <div t0MenubarContent side="right" align="start">
+            <div t0MenubarItem value="today">Today</div>
           </div>
         </ng-container>
       </div>

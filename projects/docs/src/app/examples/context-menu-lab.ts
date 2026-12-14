@@ -5,6 +5,7 @@ import {
   ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuGroup,
+  ContextMenuHighlight,
   ContextMenuItem,
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
@@ -24,6 +25,7 @@ import {
     ContextMenuCheckboxItem,
     ContextMenuContent,
     ContextMenuGroup,
+    ContextMenuHighlight,
     ContextMenuItem,
     ContextMenuRadioGroup,
     ContextMenuRadioItem,
@@ -109,6 +111,33 @@ import {
             <div t0ContextMenuItem value="unlock">Unlock</div>
           </div>
         </ng-container>
+        @for (look of looks; track look) {
+          <ng-container t0ContextMenu (action)="last = $event.value">
+            <div t0MenuContextTrigger tabindex="0" [attr.aria-label]="look" [class]="area">{{ look }}</div>
+            <div t0ContextMenuContent class="w-52" [class]="look === 'Highlight' ? '' : '[--accent:var(--primary)] [--accent-foreground:var(--primary-foreground)]'">
+              <span t0ContextMenuHighlight></span>
+              <div t0ContextMenuItem value="cut" shortcut="mod+x">Cut <span t0ContextMenuShortcut></span></div>
+              <div t0ContextMenuItem value="paste" disabled>Paste</div>
+              <div t0ContextMenuSeparator></div>
+              <div t0ContextMenuCheckboxItem value="ruler" defaultChecked>Ruler</div>
+              <div t0ContextMenuRadioGroup defaultValue="page">
+                <div t0ContextMenuLabel>Zoom</div>
+                <div t0ContextMenuRadioItem value="page">Whole page</div>
+                <div t0ContextMenuRadioItem value="width">Page width</div>
+              </div>
+              <div t0ContextMenuSeparator></div>
+              <ng-container t0ContextMenuSub>
+                <div t0ContextMenuSubTrigger>{{ look === 'Highlight' ? 'Export' : 'Share' }}</div>
+                <div t0ContextMenuSubContent>
+                  <span t0ContextMenuHighlight></span>
+                  <div t0ContextMenuItem value="pdf">PDF</div>
+                  <div t0ContextMenuItem value="text">Plain text</div>
+                </div>
+              </ng-container>
+              <div t0ContextMenuItem value="remove" variant="destructive" data-agent-confirm="Removes the page">Remove page</div>
+            </div>
+          </ng-container>
+        }
       </div>
       <output class="text-sm text-muted-foreground">Last action: {{ last }}</output>
     </div>
@@ -117,6 +146,7 @@ import {
 export class ContextMenuLab {
   protected readonly area =
     'flex h-24 items-center justify-center rounded-xl border border-dashed px-3 text-center text-sm data-disabled:opacity-50';
+  protected readonly looks = ['Highlight', 'Another color'];
   protected readonly items = ['Open', 'Duplicate', 'Archive', 'Move', 'Share', 'Remove'];
   protected last = '';
 }

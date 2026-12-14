@@ -1,0 +1,386 @@
+// The highlight of the context menu against the focused row, in pixels, and the rows of a menu with a
+// highlight against those of a menu without one. jsdom has no layout and no cascade layers, so the
+// specs of the component see a box of 0px and no computed background.
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import type { Page } from '@playwright/test';
+import postcss from 'postcss';
+import { expect, it } from 'vitest';
+
+import { MENU_TRANSLUCENT_CLASS, compileTheme, themeToCss } from '../../packages/theme/src/theme/compile';
+import { DEFAULT_PRESET } from '../../packages/theme/src/theme/preset';
+import { STYLES, createStyleMap, styleCssPath } from '../../scripts/styles';
+import { watch } from './hand';
+import { buildPage, describeMotion } from './harness';
+import type { App } from './pages/context-menu';
+
+declare const app: App;
+
+const ROOT = resolve(import.meta.dirname, '../..');
+const TREE = 'projects/registry/styles/ui-sdk-nova/ui';
+const source = () => buildPage('context-menu', [`${TREE}/context-menu/context-menu.ts`]);
+
+const CLEAR = 'rgba(0, 0, 0, 0)';
+const MOVES = ['transform', 'width', 'height'];
+
+/** How far the edges of two elements are apart, at most. */
+const apart = (page: Page, one: string, other: string) =>
+  page.evaluate(
+    ([one, other]) => {
+      const [a, b] = [probe.at(one!).getBoundingClientRect(), probe.at(other!).getBoundingClientRect()];
+      return Math.max(...(['left', 'top', 'width', 'height'] as const).map((edge) => Math.abs(a[edge] - b[edge])));
+    },
+    [one, other],
+  );
+const settled = (page: Page, id: string) =>
+  page.evaluate(async (id) => void (await probe.rest(() => [...Object.values(probe.box(id)), getComputedStyle(probe.at(id)).opacity, getComputedStyle(probe.at(id)).backgroundColor])), id);
+const style = (page: Page, id: string, property: 'backgroundColor' | 'color' | 'opacity' | 'visibility') =>
+  page.evaluate(async ([id, property]) => (await probe.rest(() => getComputedStyle(probe.at(id!))[property as 'color'])).at(-1)!, [id, property]);
+/** Opens a menu with the right button, and waits until it no longer grows. */
+const openMenu = async (page: Page, prefix = '') => {
+  await page.click(`#${prefix}area`, { button: 'right', position: { x: 20, y: 20 } });
+  await settled(page, `${prefix}menu`);
+};
+
+// The highlight replaces the background of the row, so it has to be the same one.
+it.each(STYLES)('gives the highlight the background its style gives a focused row: %s', (name) => {
+  const rules = createStyleMap(readFileSync(join(ROOT, styleCssPath(name)), 'utf8'));
+  const fills = (rule: string) =>
+    rules
+      .get(rule)!
+      .filter((token) => /(^|:)focus:bg-/.test(token))
+      .map((token) => token.replace('focus:', ''))
+      .sort();
+  expect([...rules.get('cn-context-menu-highlight')!].sort()).toEqual(fills('cn-context-menu-item'));
+  for (const row of ['checkbox-item', 'radio-item', 'sub-trigger']) expect(fills(`cn-context-menu-${row}`), row).toEqual(['bg-accent']);
+});
+
+/** What the theme of an app with a translucent menu says about a menu. */
+function translucentRules(): string {
+  const dir = mkdtempSync(join(tmpdir(), 't0-menu-'));
+  try {
+    writeFileSync(join(dir, 'theme.css'), themeToCss(compileTheme({ ...DEFAULT_PRESET, menuColor: 'default-translucent' })));
+    writeFileSync(join(dir, 'input.css'), `@import "${join(ROOT, 'node_modules/tailwindcss/index.css')}" source(none);\n@import "./theme.css";`);
+    execFileSync('pnpm', ['exec', 'tailwindcss', '-i', join(dir, 'input.css'), '-o', join(dir, 'output.css')], { cwd: ROOT, stdio: 'pipe' });
+    const rules: string[] = [];
+    postcss.parse(readFileSync(join(dir, 'output.css'), 'utf8')).walkRules((rule) => {
+      if (rule.selector.includes(MENU_TRANSLUCENT_CLASS)) rules.push(rule.toString());
+    });
+    return rules.join('\n');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+describeMotion('context menu', source, ({ open }) => {
+  it('is hidden until a row has focus, then is behind that row without a glide', async () => {
+    const page = await open();
+    await openMenu(page);
+    expect(await style(page, 'fill', 'visibility')).toBe('hidden');
+    await page.evaluate(() => probe.transitions('fill'));
+    await page.keyboard.press('ArrowDown');
+    await settled(page, 'fill');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('undo');
+    expect(await apart(page, 'fill', 'undo')).toBeLessThan(0.1);
+    expect((await page.evaluate(() => probe.transitions('fill'))).filter((property) => MOVES.includes(property))).toEqual([]);
+  });
+
+  // A browser answers Shift+F10 and the menu key with this event, with `button` 0. A headless one sends nothing.
+  it('is behind the first row when the keyboard opens the menu', async () => {
+    const page = await open();
+    await page.focus('#area');
+    await page.evaluate(() => probe.at('area').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 0 })));
+    await page.waitForFunction(() => document.activeElement?.id === 'undo');
+    await settled(page, 'menu');
+    await settled(page, 'fill');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('undo');
+    expect(await apart(page, 'fill', 'undo')).toBeLessThan(0.1);
+  });
+
+  // The area takes the focus from the row at the second click, and ui-sdk does not move it back into the menu.
+  it('is gone when a second right click opens the menu in another place, until a row has the focus again', async () => {
+    const page = await open();
+    await openMenu(page);
+    await page.hover('#redo');
+    await settled(page, 'fill');
+    const { area, menu } = await page.evaluate(() => ({ area: probe.box('area'), menu: probe.box('menu').x }));
+    await page.mouse.click(area.x + 290, area.y + 20, { button: 'right' });
+    await page.waitForFunction((x) => probe.box('menu').x - x > 200, menu);
+    await settled(page, 'menu');
+    expect(await style(page, 'fill', 'opacity')).toBe('0');
+    await page.hover('#wrap');
+    await settled(page, 'fill');
+    expect(await apart(page, 'fill', 'wrap')).toBeLessThan(0.1);
+    expect(await style(page, 'fill', 'opacity')).toBe('1');
+  });
+
+  // `--transform-origin` of ui-sdk is the point that was clicked, also where the menu had to move to stay in the window.
+  it.each(['', 'plain-'])('grows out of the pointer: %smenu', async (prefix) => {
+    const page = await open({ viewport: { width: 900, height: 360 } });
+    const area = await page.evaluate((id) => probe.box(id), `${prefix}area`);
+    const above: boolean[] = [];
+    for (const [x, y] of [
+      [area.x + 20, area.y + 20],
+      [area.x + 200, area.y + 240],
+    ] as const) {
+      await page.mouse.click(x, y, { button: 'right' });
+      await settled(page, `${prefix}menu`);
+      const { origin, menu } = await page.evaluate(
+        (id) => ({ origin: getComputedStyle(probe.at(id)).transformOrigin.split(' ').map(parseFloat), menu: probe.box(id) }),
+        `${prefix}menu`,
+      );
+      expect([menu.x + origin[0]!, menu.y + origin[1]!]).toEqual([expect.closeTo(x, 0), expect.closeTo(y, 0)]);
+      above.push(menu.y < y);
+      await page.keyboard.press('Escape');
+      await page.waitForFunction((id) => !document.getElementById(id)?.checkVisibility(), `${prefix}menu`);
+    }
+    expect(above).toEqual([false, true]);
+  });
+
+  it.each(['mouse', 'keys'] as const)('glides to the next row through the places in between: %s', async (by) => {
+    const page = await open({ speed: 6 });
+    await openMenu(page);
+    await page.hover('#undo');
+    await settled(page, 'fill');
+    const [from, to] = await page.evaluate(() => [probe.box('undo').y, probe.box('delete').y] as const);
+    const tops = await watch(page, () => probe.box('fill').y, () => (by === 'mouse' ? page.hover('#delete') : page.keyboard.press('End')));
+    expect(tops.filter((top) => top > from + 2 && top < to - 2).length).toBeGreaterThan(2);
+    expect(await apart(page, 'fill', 'delete')).toBeLessThan(0.1);
+    expect(await page.evaluate(() => getComputedStyle(probe.at('fill')).borderRadius)).toBe(await page.evaluate(() => getComputedStyle(probe.at('delete')).borderRadius));
+  });
+
+  it.each(['light', 'dark'] as const)('looks like the focused row of a menu without a highlight: %s', async (scheme) => {
+    const page = await open();
+    await page.evaluate((dark) => document.documentElement.classList.toggle('dark', dark), scheme === 'dark');
+    const looks: Record<string, Buffer[]> = { '': [], 'plain-': [] };
+    for (const prefix of ['', 'plain-']) {
+      await openMenu(page, prefix);
+      for (const row of ['redo', 'wrap', 'spaces', 'delete']) {
+        await page.hover(`#${prefix}${row}`);
+        await settled(page, prefix ? `${prefix}${row}` : 'fill');
+        await settled(page, `${prefix}${row}`);
+        if (!prefix) {
+          expect(await style(page, row, 'backgroundColor')).toBe(CLEAR);
+          expect(await style(page, 'fill', 'backgroundColor')).not.toBe(CLEAR);
+        }
+        looks[prefix]!.push(await page.locator(`#${prefix}menu`).screenshot());
+      }
+      await page.keyboard.press('Escape');
+      await page.waitForFunction((id) => !document.getElementById(id)?.checkVisibility(), `${prefix}menu`);
+    }
+    for (const [at, look] of looks['']!.entries()) expect(look.equals(looks['plain-']![at]!), `row ${at}`).toBe(true);
+  });
+
+  it('is as faint as a disabled row, and draws the tint of a destructive one', async () => {
+    const page = await open();
+    await openMenu(page, 'plain-');
+    await page.hover('#plain-delete');
+    const tint = await style(page, 'plain-delete', 'backgroundColor');
+    await page.keyboard.press('Escape');
+    await openMenu(page);
+    await page.hover('#redo');
+    await page.keyboard.press('ArrowDown');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('paste');
+    expect([await style(page, 'fill', 'opacity'), await style(page, 'paste', 'opacity')]).toEqual(['0.5', '0.5']);
+    await page.keyboard.press('End');
+    expect(await style(page, 'fill', 'opacity')).toBe('1');
+    expect(await style(page, 'fill', 'backgroundColor')).toBe(tint);
+  });
+
+  // A spring that passes its target would draw the highlight over the edge of the menu.
+  it('stays inside the menu on the way to its last row at level expressive', async () => {
+    const page = await open({ motion: 'expressive', speed: 6 });
+    await openMenu(page);
+    await page.hover('#undo');
+    await settled(page, 'fill');
+    const over = await page.evaluate(async () => {
+      const menu = probe.at('menu').getBoundingClientRect();
+      const edges = probe.rest(() => probe.at('fill').getBoundingClientRect().bottom - menu.bottom);
+      probe.at('delete').focus();
+      return edges;
+    });
+    expect(over.length).toBeGreaterThan(4);
+    expect(Math.max(...over)).toBeLessThan(0);
+  });
+
+  it('fades out when the mouse leaves the menu', async () => {
+    const page = await open();
+    await openMenu(page);
+    await page.hover('#redo');
+    expect(await style(page, 'fill', 'opacity')).toBe('1');
+    await page.mouse.move(850, 650);
+    expect(await style(page, 'fill', 'opacity')).toBe('0');
+  });
+
+  it.each(['ltr', 'rtl'] as const)('stays behind the row of an open submenu, which has a highlight of its own: %s', async (dir) => {
+    const page = await open({ dir });
+    await openMenu(page);
+    await page.hover('#undo');
+    for (let presses = 0; presses < 6; presses++) await page.keyboard.press('ArrowDown');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('find');
+    await page.keyboard.press(dir === 'ltr' ? 'ArrowRight' : 'ArrowLeft');
+    await settled(page, 'sub');
+    await settled(page, 'fill');
+    await page.keyboard.press('ArrowDown');
+    await settled(page, 'sub-fill');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('replace');
+    expect(await apart(page, 'sub-fill', 'replace')).toBeLessThan(0.1);
+    expect(await apart(page, 'fill', 'find')).toBeLessThan(0.1);
+    expect([await style(page, 'find', 'backgroundColor'), await style(page, 'fill', 'opacity')]).toEqual([CLEAR, '1']);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('ArrowDown');
+    await settled(page, 'fill');
+    expect(await apart(page, 'fill', 'delete')).toBeLessThan(0.1);
+  });
+
+  it('is behind the focused row after the menu scrolled to it', async () => {
+    const page = await open();
+    await page.evaluate(async () => {
+      app.short.set(true);
+      await probe.drawn();
+    });
+    await openMenu(page);
+    await page.hover('#undo');
+    await page.keyboard.press('End');
+    await settled(page, 'fill');
+    expect(await page.evaluate(() => probe.at('menu').scrollTop)).toBeGreaterThan(20);
+    expect(await apart(page, 'fill', 'delete')).toBeLessThan(0.1);
+  });
+
+  it.each(['reduced', 'none', 'system'] as const)('jumps from row to row: %s', async (motion) => {
+    const page = await open(motion === 'system' ? { system: 'reduce' } : { motion });
+    await openMenu(page);
+    await page.hover('#undo');
+    await settled(page, 'fill');
+    const { tops, ends } = await page.evaluate(async () => {
+      const ends = [probe.box('undo').y, probe.box('delete').y];
+      const tops = probe.rest(() => probe.box('fill').y);
+      probe.at('delete').focus();
+      return { tops: await tops, ends };
+    });
+    expect(tops.every((top) => ends.some((end) => Math.abs(end - top) < 0.2))).toBe(true);
+    expect(await apart(page, 'fill', 'delete')).toBeLessThan(0.1);
+  });
+
+  // The docs page gives these two variables for another color.
+  it('takes the accent color of its menu, and the rows their text color', async () => {
+    const page = await open();
+    const [fill, ink] = await page.evaluate(() =>
+      ['var(--primary)', 'var(--primary-foreground)'].map((color) => {
+        const swatch = document.body.appendChild(document.createElement('i'));
+        swatch.style.backgroundColor = color;
+        return getComputedStyle(swatch).backgroundColor;
+      }),
+    );
+    await openMenu(page, 'brand-');
+    for (const row of ['one', 'two', 'sub']) {
+      await page.hover(`#brand-${row}`);
+      expect(await style(page, 'brand-fill', 'backgroundColor')).toBe(fill);
+      expect(await style(page, `brand-${row}`, 'color'), row).toBe(ink);
+      expect(await style(page, `brand-${row}`, 'backgroundColor')).toBe(CLEAR);
+      const inner = await page.evaluate((id) => [...probe.at(id).querySelectorAll('*')].map((element) => getComputedStyle(element).color), `brand-${row}`);
+      expect(inner.every((color) => color === ink), `${row}: ${inner.join(' ')}`).toBe(true);
+    }
+  });
+
+  // With a bold menu accent the text of a focused row is the color of the popup, or close to it.
+  it('keeps the text of a row readable until the highlight is there', async () => {
+    const page = await open({ speed: 6 });
+    await page.addStyleTag({ content: ':root { --accent: rgb(20 20 20); --accent-foreground: rgb(255 255 255); --popover: rgb(255 255 255); --popover-foreground: rgb(0 0 0) }' });
+    await openMenu(page);
+    await page.hover('#undo');
+    await settled(page, 'fill');
+    await settled(page, 'undo');
+    const seen = await page.evaluate(async () => {
+      const row = probe.box('redo');
+      const inks = probe.rest(() => {
+        const ink = Number(/\d+(\.\d+)?/.exec(getComputedStyle(probe.at('redo')).color)![0]);
+        return { ink, covered: probe.box('fill').y + row.height / 2 > row.y };
+      });
+      probe.at('redo').focus();
+      return inks;
+    });
+    const before = seen.filter(({ covered }) => !covered).map(({ ink }) => ink);
+    expect(before.length).toBeGreaterThan(1);
+    expect(Math.max(...before)).toBeLessThan(140);
+    expect(seen.at(-1)).toEqual({ ink: 255, covered: true });
+  });
+
+  it('fades the icon and the shortcut of a row with its text', async () => {
+    const page = await open({ speed: 4 });
+    await openMenu(page, 'brand-');
+    const watch = (to: string) =>
+      page.evaluate(async (to) => {
+        const color = (element: Element) => getComputedStyle(element).color;
+        const [row, shortcut] = [probe.at('brand-one'), document.querySelector('#brand-one [data-slot="menu-shortcut"]')!];
+        const [two, check] = [probe.at('brand-two'), document.querySelector('#brand-two svg')!];
+        const frames = probe.rest(() => ({ row: color(row), shortcut: color(shortcut), two: color(two), check: color(check) }));
+        probe.at(to).focus();
+        return frames;
+      }, to);
+    for (const frames of [await watch('brand-one'), await watch('brand-two'), await watch('brand-one')]) {
+      for (const { two, check } of frames) expect(check).toBe(two);
+      const ends = [frames[0]!.shortcut, frames.at(-1)!.shortcut];
+      if (ends[0] === ends[1]) continue;
+      expect(frames.filter(({ shortcut }) => !ends.includes(shortcut)).length).toBeGreaterThan(3);
+    }
+  });
+
+  it('gives a destructive row its tint when it gets there', async () => {
+    const page = await open({ speed: 4 });
+    await openMenu(page);
+    await page.hover('#undo');
+    await settled(page, 'fill');
+    const frames = await page.evaluate(async () => {
+      const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+      const [from, to] = [probe.box('undo').y, probe.box('delete').y];
+      const seen = probe.rest(() => {
+        canvas.clearRect(0, 0, 1, 1);
+        canvas.fillStyle = getComputedStyle(probe.at('fill')).backgroundColor;
+        canvas.fillRect(0, 0, 1, 1);
+        return { way: (probe.box('fill').y - from) / (to - from), alpha: canvas.getImageData(0, 0, 1, 1).data[3]! / 255 };
+      });
+      probe.at('delete').focus();
+      return seen;
+    });
+    // The accent is opaque and the tint is at 10%.
+    const start = frames.filter(({ way }) => way < 0.4);
+    expect(start.length).toBeGreaterThan(2);
+    for (const { alpha } of start) expect(alpha).toBeGreaterThan(0.5);
+    expect(frames.at(-1)!.alpha).toBeLessThan(0.2);
+  });
+
+  // The color of a row without a highlight changes at once, as its background does.
+  it('changes nothing in a menu without a highlight that is inside another highlight', async () => {
+    const page = await open();
+    await page.evaluate(() => document.body.setAttribute('data-highlight', ''));
+    const timing = (id: string) => page.evaluate((id) => getComputedStyle(probe.at(id)).transitionDuration, id);
+    expect([await timing('plain-undo'), await timing('brand-four'), await timing('undo')]).toEqual(['0s', '0s', '0.2s']);
+  });
+
+  it('takes the color of a translucent menu, where each row drops the one the theme gives it', async () => {
+    const page = await open();
+    await page.addStyleTag({ content: translucentRules() });
+    const fills: string[][] = [];
+    for (const prefix of ['plain-', '']) {
+      await openMenu(page, prefix);
+      const seen: string[] = [];
+      for (const row of ['redo', 'delete', 'find']) {
+        await page.hover(`#${prefix}${row}`);
+        if (row === 'find') await page.waitForFunction((id) => document.getElementById(id)?.checkVisibility(), `${prefix}sub`);
+        if (!prefix) expect(await style(page, row, 'backgroundColor'), row).toBe(CLEAR);
+        seen.push(await style(page, prefix ? `${prefix}${row}` : 'fill', 'backgroundColor'));
+      }
+      fills.push(seen);
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
+    }
+    expect(fills[0]).toEqual(fills[1]);
+    expect(new Set(fills[0]).size).toBe(1);
+    // The blur of the popup is at -1 and comes first in it, so the highlight is drawn over the blur.
+    expect(await page.evaluate(() => [getComputedStyle(probe.at('menu'), '::before').zIndex, getComputedStyle(probe.at('fill')).zIndex])).toEqual(['-1', '-1']);
+  });
+
+});

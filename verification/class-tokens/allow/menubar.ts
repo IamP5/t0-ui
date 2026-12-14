@@ -7,8 +7,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the inset padding of a menu row is a token that compiles to nothing',
     file: FILE,
-    find: 'data-inset:ps-7 [&_svg]:pointer-events-none',
-    replace: 'data-inset:pll-7 [&_svg]:pointer-events-none',
+    find: "data-inset:ps-7 [&_svg:not([class*='size-'])]:size-4 group/dropdown-menu-item",
+    replace: "data-inset:pll-7 [&_svg:not([class*='size-'])]:size-4 group/dropdown-menu-item",
   },
   {
     name: 'the background of the open trigger names a color the theme does not have',

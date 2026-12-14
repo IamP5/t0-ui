@@ -1,0 +1,11 @@
+{
+  "cn-context-menu-highlight": {
+    "why": "The highlight draws the background of the focused row in place of the row, so each style gives it the background that the `focus:` tokens of its cn-context-menu-item have, the tint of a destructive row among them. They are the same in all eight styles. It takes its corners from the row.",
+    "like": null,
+    "add": [
+      "bg-accent",
+      "data-[variant=destructive]:bg-destructive/10",
+      "dark:data-[variant=destructive]:bg-destructive/20"
+    ]
+  }
+}

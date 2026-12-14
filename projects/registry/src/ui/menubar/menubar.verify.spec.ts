@@ -5,6 +5,11 @@
 // destructive item that draws as a plain one, an inset row that does not line up, a checkbox item
 // that does not say it is checked.
 //
+// K3 also holds the marks of the two highlights: the trigger of the open menu and the row with the focus are
+// `data-highlight-target`, the bar and the menu around them are `data-highlight`, and a bar or a menu
+// without a highlight has neither. Harm: an open trigger or a focused row with no background,
+// or with two. Where the highlight is drawn is in `verification/motion/menubar.test.ts`.
+//
 // K4 property: from the first render, every state the steps below can reach agrees with the
 // reference model `model`, and the invariants hold in each. Harm: a keyboard user cannot move
 // between the menus of the bar, runs a disabled item, tabs through every trigger, or loses focus
@@ -41,7 +46,9 @@ import {
   Menubar,
   MenubarCheckboxItem,
   MenubarContent,
+  MenubarContentHighlight,
   MenubarGroup,
+  MenubarHighlight,
   MenubarItem,
   MenubarLabel,
   MenubarMenu,
@@ -60,7 +67,9 @@ const imports = [
   Menubar,
   MenubarCheckboxItem,
   MenubarContent,
+  MenubarContentHighlight,
   MenubarGroup,
+  MenubarHighlight,
   MenubarItem,
   MenubarLabel,
   MenubarMenu,
@@ -83,6 +92,10 @@ const SUB_TRIGGER = '[data-slot="menu-content"] [data-slot="menu-trigger"]';
 const ROOT_CONTENT = `${BAR_TRIGGER} + [data-slot="menu-content"]`;
 const SUB_CONTENT = `${SUB_TRIGGER} + [data-slot="menu-content"]`;
 const present = (on: boolean | undefined) => (on ? '' : null);
+/** What each row writes for a MenubarContentHighlight behind it, and what it writes only in a menu that has one. */
+const HIGHLIGHTED = ['data-highlight-target:bg-transparent!'];
+const FADE = ['transition-[color]', 'duration-motion-moderate', 'ease-motion-in-out'];
+const FADE_ROW = [...FADE, 'data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit'];
 
 // The bar and its trigger. A disabled bar disables every trigger, and both stay in the tab order.
 const barAxes = {
@@ -166,7 +179,7 @@ const itemParts = ({ variant, destructive, inset, disabled, userClass }: ItemInp
       'aria-disabled': disabled ? 'true' : null,
       'data-disabled': present(disabled),
     },
-    classes: ['group/menubar-item', 'data-[variant=destructive]:text-destructive', ...(userClass ? [userClass] : ['px-1.5', 'data-inset:ps-7'])],
+    classes: ['group/menubar-item', ...HIGHLIGHTED, 'data-[variant=destructive]:text-destructive', ...(userClass ? [userClass] : ['px-1.5', 'data-inset:ps-7'])],
     absent: userClass ? ['px-1.5', 'data-inset:ps-7'] : [],
   },
 ];
@@ -215,7 +228,7 @@ const menuParts = ({ inset, checked, profile, userClass }: MenuInputs): PartCont
     name: label,
     slot: 'menu-radio-item',
     attributes: { ...insetOf, 'aria-checked': String(profile === value) },
-    classes: ['relative', 'pe-1.5', 'ps-7', 'data-inset:ps-7', 'data-disabled:opacity-50'],
+    classes: ['relative', 'pe-1.5', 'ps-7', 'data-inset:ps-7', 'data-disabled:opacity-50', ...HIGHLIGHTED],
   });
   return [
     { part: 'Menubar', selector: BAR, role: 'menubar', name: 'Main', slot: 'menubar', attributes: { 'data-open': '' } },
@@ -260,7 +273,7 @@ const menuParts = ({ inset, checked, profile, userClass }: MenuInputs): PartCont
       name: 'Full URLs',
       slot: 'menu-checkbox-item',
       attributes: { ...insetOf, 'aria-checked': String(!!checked) },
-      classes: ['relative', 'pe-1.5', 'ps-7', 'data-inset:ps-7', 'data-disabled:opacity-50'],
+      classes: ['relative', 'pe-1.5', 'ps-7', 'data-inset:ps-7', 'data-disabled:opacity-50', ...HIGHLIGHTED],
     },
     {
       part: 'MenubarCheckboxItem indicator',
@@ -291,7 +304,7 @@ const menuParts = ({ inset, checked, profile, userClass }: MenuInputs): PartCont
       name: 'Share',
       slot: 'menu-trigger',
       attributes: { ...insetOf, 'aria-haspopup': 'menu', 'aria-expanded': 'false' },
-      classes: ['px-1.5', 'data-inset:ps-7', 'data-open:bg-accent', 'data-open:text-accent-foreground'],
+      classes: ['px-1.5', 'data-inset:ps-7', 'data-open:bg-accent', 'data-open:text-accent-foreground', ...HIGHLIGHTED],
     },
     {
       part: 'MenubarSubTrigger chevron icon',
@@ -332,6 +345,125 @@ const subParts = ({ userClass }: SubInputs): PartContract[] => [
   { part: 'MenubarItem in the submenu', selector: `${SUB_CONTENT} [data-slot="menu-item"]`, role: 'menuitem', name: 'Email link' },
 ];
 
+// A menu with a MenubarContentHighlight, and the same menu without one, with the focus on one of its rows.
+const ROWS = {
+  item: `${ROOT_CONTENT} > [data-slot="menu-item"]`,
+  checkbox: '[data-slot="menu-checkbox-item"]',
+  radio: '[data-slot="menu-radio-item"]',
+  sub: SUB_TRIGGER,
+} as const;
+const highlightAxes = {
+  highlight: [true, undefined],
+  row: ['item', 'checkbox', 'radio', 'sub'],
+  variant: [undefined, 'destructive'],
+  userClass: [undefined, 'bg-primary'],
+} as const;
+/** A background of the app replaces all of these, the one for a destructive row too. */
+const FILL = ['bg-accent', 'data-[variant=destructive]:bg-destructive/10', 'dark:data-[variant=destructive]:bg-destructive/20'];
+type HighlightInputs = Combination<typeof highlightAxes>;
+const highlightTemplate = ({ highlight, variant, userClass }: HighlightInputs) => `
+  <div t0Menubar aria-label="Main"><ng-container t0MenubarMenu>
+    <button t0MenubarTrigger>Edit</button>
+    <div t0MenubarContent>
+      ${highlight ? `<span t0MenubarContentHighlight ${attrs({ class: userClass })}></span>` : ''}
+      <div t0MenubarItem value="undo" ${attrs({ variant })}>Undo <span t0MenubarShortcut>Z</span></div>
+      <div t0MenubarCheckboxItem value="wrap">Word wrap</div>
+      <div t0MenubarRadioGroup defaultValue="spaces"><div t0MenubarRadioItem value="spaces">Spaces</div></div>
+      <ng-container t0MenubarSub>
+        <div t0MenubarSubTrigger>Find</div>
+        <div t0MenubarSubContent><div t0MenubarItem value="file">In this file</div></div>
+      </ng-container>
+    </div>
+  </ng-container></div>`;
+const focusRow = async (mounted: Mounted, { row }: HighlightInputs) => {
+  await openWithAClick(mounted);
+  mounted.root.querySelector<HTMLElement>(ROWS[row])!.focus();
+  await settle();
+};
+const highlightParts = ({ highlight, row, variant, userClass }: HighlightInputs): PartContract[] => [
+  {
+    part: 'MenubarContentHighlight',
+    selector: '[data-slot="menubar-highlight-item"]',
+    count: highlight ? 1 : 0,
+    slot: 'menubar-highlight-item',
+    attributes: {
+      'aria-hidden': 'true',
+      'data-highlighted': '',
+      'data-visible': '',
+      'data-variant': row === 'item' ? (variant ?? 'default') : null,
+    },
+    classes: [
+      '-z-1',
+      'has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50',
+      '[--motion-duration-effects:var(--motion-duration-moderate)]',
+      '[--motion-ease-effects:var(--motion-ease-in-out)]',
+      ...(userClass ? [userClass] : FILL),
+    ],
+    absent: userClass ? FILL : [],
+  },
+  { part: 'MenubarContent', selector: ROOT_CONTENT, attributes: { 'data-highlight': present(highlight) } },
+  ...Object.entries(ROWS).map(([name, selector]) => ({
+    part: `the ${name} row`,
+    selector,
+    attributes: { 'data-highlight-target': present(highlight && name === row) },
+    classes: highlight ? FADE_ROW : [],
+    absent: highlight ? [] : FADE_ROW,
+  })),
+  { part: 'MenubarShortcut', selector: '[data-slot="menu-shortcut"]', classes: highlight ? FADE : [], absent: highlight ? [] : FADE },
+  // The submenu has no highlight, whatever the menu around it has.
+  { part: 'MenubarItem in the submenu', selector: `${SUB_CONTENT} [data-slot="menu-item"]`, classes: HIGHLIGHTED, absent: FADE_ROW },
+];
+
+// A bar with a MenubarHighlight, and the same bar without one: with nothing in it reached, with the mouse on
+// its second trigger, and with its first menu open.
+const barHighlightAxes = { highlight: [true, undefined], at: ['rest', 'hover', 'open'], userClass: [undefined, 'bg-primary'] } as const;
+type BarHighlightInputs = Combination<typeof barHighlightAxes>;
+const barHighlightTemplate = ({ highlight, userClass }: BarHighlightInputs) => `
+  <div t0Menubar aria-label="Main">
+    ${highlight ? `<span t0MenubarHighlight ${attrs({ class: userClass })}></span>` : ''}
+    <ng-container t0MenubarMenu>
+      <button t0MenubarTrigger id="file">File</button>
+      <div t0MenubarContent><div t0MenubarItem value="new">New</div></div>
+    </ng-container>
+    <ng-container t0MenubarMenu>
+      <button t0MenubarTrigger id="edit">Edit</button>
+      <div t0MenubarContent><div t0MenubarItem value="undo">Undo</div></div>
+    </ng-container>
+  </div>`;
+const reachTrigger = async (mounted: Mounted, { at }: BarHighlightInputs) => {
+  if (at === 'open') await openWithAClick(mounted);
+  if (at === 'hover') mounted.root.querySelector('#edit')!.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+  await settle();
+};
+const barHighlightParts = ({ highlight, at, userClass }: BarHighlightInputs): PartContract[] => [
+  {
+    part: 'MenubarHighlight',
+    selector: '[data-slot="menubar-highlight"]',
+    count: highlight ? 1 : 0,
+    slot: 'menubar-highlight',
+    attributes: { 'aria-hidden': 'true', 'data-visible': present(at !== 'rest') },
+    classes: ['-z-10', userClass ?? 'bg-muted'],
+    absent: userClass ? ['bg-muted'] : [],
+  },
+  {
+    part: 'Menubar',
+    selector: BAR,
+    attributes: { 'data-highlight': present(highlight) },
+    classes: ['group/menubar', 'data-highlight:relative', 'data-highlight:isolate'],
+  },
+  ...(['file', 'edit'] as const).map((id) => ({
+    part: `the ${id} trigger`,
+    selector: `#${id}`,
+    attributes: {
+      'data-highlight-target': present(highlight && at === (id === 'file' ? 'open' : 'hover')),
+      'data-reached': present(highlight && at === 'hover' && id === 'edit'),
+    },
+    classes: ['group-data-highlight/menubar:hover:bg-transparent', 'group-data-highlight/menubar:aria-expanded:bg-transparent'],
+  })),
+  // The highlight of the bar is not one of its menus.
+  { part: 'MenubarItem', selector: '[data-slot="menu-item"]', count: 2, classes: HIGHLIGHTED, absent: FADE_ROW },
+];
+
 describe('Menubar rules: K3', () => {
   it('K3: Menubar and MenubarTrigger hold their contract for every orientation, disabled state and user class', async ({ task }) => {
     holds(task, await checkVariants({ component: 'menubar', axes: barAxes, imports, template: barTemplate, parts: barParts }));
@@ -350,6 +482,56 @@ describe('Menubar rules: K3', () => {
 
   it('K3: an open submenu holds its contract', async ({ task }) => {
     holds(task, await checkVariants({ component: 'menubar', axes: subAxes, imports, template: subTemplate, parts: subParts }));
+  });
+
+  it('K3: a MenubarContentHighlight marks the row with the focus, and a menu without one marks nothing', async ({ task }) => {
+    holds(
+      task,
+      await checkVariants({ component: 'menubar', axes: highlightAxes, imports, template: highlightTemplate, parts: highlightParts, prepare: focusRow }),
+    );
+  });
+
+  it('catches a broken row: a MenubarSubTrigger that hosts nothing for a highlight', async ({ task }) => {
+    const Broken = forkPart(MenubarSubTrigger, (config) => ({
+      ...config,
+      hostDirectives: config.hostDirectives!.filter((entry) => typeof entry !== 'function' && entry.directive === MenuSubTriggerPrimitive),
+    }));
+    const result = await checkVariants({
+      component: 'menubar',
+      axes: highlightAxes,
+      imports: swap(imports, MenubarSubTrigger, Broken),
+      template: highlightTemplate,
+      parts: highlightParts,
+      prepare: focusRow,
+    });
+    catches(task, result, /the sub row \[highlight=true, row=sub.*data-highlight-target is null, expected ""/);
+  });
+
+  it('K3: a MenubarHighlight marks the trigger of the open menu or the one that was reached, and a bar without one marks nothing', async ({ task }) => {
+    holds(
+      task,
+      await checkVariants({
+        component: 'menubar',
+        axes: barHighlightAxes,
+        imports,
+        template: barHighlightTemplate,
+        parts: barHighlightParts,
+        prepare: reachTrigger,
+      }),
+    );
+  });
+
+  it('catches a broken trigger: a MenubarTrigger that does not say the mouse reached it', async ({ task }) => {
+    const Broken = forkPart(MenubarTrigger, withHost('(pointerenter)', undefined));
+    const result = await checkVariants({
+      component: 'menubar',
+      axes: barHighlightAxes,
+      imports: swap(imports, MenubarTrigger, Broken),
+      template: barHighlightTemplate,
+      parts: barHighlightParts,
+      prepare: reachTrigger,
+    });
+    catches(task, result, /the edit trigger \[highlight=true, at=hover.*data-highlight-target is null, expected ""/);
   });
 
   it('catches a broken orientation: a Menubar that does not forward `orientation`', async ({ task }) => {

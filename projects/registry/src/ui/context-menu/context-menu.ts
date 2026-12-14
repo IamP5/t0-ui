@@ -1,11 +1,17 @@
 import {
   Component,
+  DestroyRef,
   Directive,
+  InjectionToken,
   booleanAttribute,
   computed,
   forwardRef,
   inject,
   input,
+  signal,
+  untracked,
+  type Provider,
+  type WritableSignal,
 } from '@angular/core';
 import { LucideCheck, LucideChevronRight } from '@lucide/angular';
 import {
@@ -25,6 +31,7 @@ import {
   MenuSubTrigger as MenuSubTriggerPrimitive,
 } from '@ui-sdk/angular/menu';
 import type { ClassValue } from 'clsx';
+import { Highlight, HighlightIndicator, HighlightItem, provideHighlight } from '@/lib/highlight';
 import { POPUP_CONTENT } from '@/lib/popup';
 import { cn, override } from '@/lib/utils';
 
@@ -52,6 +59,22 @@ const rowClasses =
 const disabledClasses = 'data-disabled:pointer-events-none data-disabled:opacity-50';
 
 const checkableClasses = 'relative';
+
+/** Whether the menu or the submenu a row is in has a `ContextMenuHighlight`. Each content has one of its own. */
+const MENU_HAS_HIGHLIGHT = new InjectionToken<WritableSignal<boolean>>('t0 context menu has a highlight');
+const provideHasHighlight = (): Provider => ({ provide: MENU_HAS_HIGHLIGHT, useFactory: () => signal(false) });
+
+// A ContextMenuHighlight behind the row draws the background. The `!` is for a translucent menu, whose
+// rule is in no cascade layer and gives the focused row a background of its own.
+const highlightClasses = 'data-highlight-target:bg-transparent!';
+
+// In a menu with a highlight the text changes color while the highlight is on its way: with a bold menu
+// accent it turns white, as the popup under it is.
+const fadeClasses = 'transition-[color] duration-motion-moderate ease-motion-in-out';
+// The style file colors the icons of a focused row, so they would not wait for the text. The shortcut
+// has a color of its own at rest and fades by itself.
+const fadeInsideClasses =
+  'data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit';
 
 export type ContextMenuItemVariant = 'default' | 'destructive';
 
@@ -107,8 +130,12 @@ export class MenuContextTrigger {
 @Directive({
   selector: '[t0ContextMenuContent]',
   exportAs: 't0ContextMenuContent',
-  providers: [{ provide: POPUP_CONTENT, useExisting: forwardRef(() => ContextMenuContent) }],
-  hostDirectives: [{ directive: MenuContentPrimitive, inputs: contentInputs }],
+  providers: [
+    { provide: POPUP_CONTENT, useExisting: forwardRef(() => ContextMenuContent) },
+    provideHighlight({ mode: 'focus' }),
+    provideHasHighlight(),
+  ],
+  hostDirectives: [{ directive: MenuContentPrimitive, inputs: contentInputs }, Highlight],
   host: { '[attr.align]': 'null', '[class]': 'classes()' },
 })
 export class ContextMenuContent {
@@ -127,6 +154,7 @@ export class ContextMenuContent {
       inputs: ['value', 'label', 'disabled', 'destructive', 'shortcut', 'closeOnSelect'],
       outputs: ['select'],
     },
+    HighlightItem,
   ],
   host: {
     '[attr.data-variant]': 'shownVariant()',
@@ -138,6 +166,7 @@ export class ContextMenuItem {
   readonly variant = input<ContextMenuItemVariant>('default');
   readonly inset = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
+  readonly #hasHighlight = inject(MENU_HAS_HIGHLIGHT, { optional: true });
 
   readonly #item = inject(MenuItemPrimitive);
   readonly state = this.#item.state;
@@ -155,6 +184,9 @@ export class ContextMenuItem {
         rowClasses,
         disabledClasses,
         'cn-context-menu-item group/context-menu-item relative',
+        highlightClasses,
+        this.#hasHighlight?.() && fadeClasses,
+        this.#hasHighlight?.() && fadeInsideClasses,
       ),
       this.userClass(),
     ),
@@ -177,6 +209,7 @@ const indicator = `
       inputs: ['value', 'label', 'disabled', 'checked', 'defaultChecked', 'closeOnSelect'],
       outputs: ['checkedChange', 'beforeCheckedChange'],
     },
+    HighlightItem,
   ],
   host: { '[attr.data-inset]': 'inset() ? "" : null', '[class]': 'classes()' },
   template: indicator,
@@ -184,9 +217,21 @@ const indicator = `
 export class ContextMenuCheckboxItem {
   readonly inset = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
+  readonly #hasHighlight = inject(MENU_HAS_HIGHLIGHT, { optional: true });
 
   protected readonly classes = computed(() =>
-    override(cn(rowClasses, disabledClasses, checkableClasses, 'cn-context-menu-checkbox-item'), this.userClass()),
+    override(
+      cn(
+        rowClasses,
+        disabledClasses,
+        checkableClasses,
+        'cn-context-menu-checkbox-item',
+        highlightClasses,
+        this.#hasHighlight?.() && fadeClasses,
+        this.#hasHighlight?.() && fadeInsideClasses,
+      ),
+      this.userClass(),
+    ),
   );
 }
 
@@ -210,6 +255,7 @@ export class ContextMenuRadioGroup {}
       directive: MenuRadioItemPrimitive,
       inputs: ['value', 'label', 'disabled', 'closeOnSelect'],
     },
+    HighlightItem,
   ],
   host: { '[attr.data-inset]': 'inset() ? "" : null', '[class]': 'classes()' },
   template: indicator,
@@ -217,9 +263,21 @@ export class ContextMenuRadioGroup {}
 export class ContextMenuRadioItem {
   readonly inset = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
+  readonly #hasHighlight = inject(MENU_HAS_HIGHLIGHT, { optional: true });
 
   protected readonly classes = computed(() =>
-    override(cn(rowClasses, disabledClasses, checkableClasses, 'cn-context-menu-radio-item'), this.userClass()),
+    override(
+      cn(
+        rowClasses,
+        disabledClasses,
+        checkableClasses,
+        'cn-context-menu-radio-item',
+        highlightClasses,
+        this.#hasHighlight?.() && fadeClasses,
+        this.#hasHighlight?.() && fadeInsideClasses,
+      ),
+      this.userClass(),
+    ),
   );
 }
 
@@ -265,11 +323,10 @@ export class ContextMenuSeparator {
 export class ContextMenuShortcut {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
+  readonly #hasHighlight = inject(MENU_HAS_HIGHLIGHT, { optional: true });
+
   protected readonly classes = computed(() =>
-    override(
-      'cn-context-menu-shortcut',
-      this.userClass(),
-    ),
+    override(cn('cn-context-menu-shortcut', this.#hasHighlight?.() && fadeClasses), this.userClass()),
   );
 }
 
@@ -288,7 +345,7 @@ export class ContextMenuSub {}
 @Component({
   selector: '[t0ContextMenuSubTrigger]',
   imports: [LucideChevronRight],
-  hostDirectives: [{ directive: MenuSubTriggerPrimitive, inputs: ['disabled'] }],
+  hostDirectives: [{ directive: MenuSubTriggerPrimitive, inputs: ['disabled'] }, HighlightItem],
   host: { '[attr.data-inset]': 'inset() ? "" : null', '[class]': 'classes()' },
   template: `
     <ng-content />
@@ -298,12 +355,16 @@ export class ContextMenuSub {}
 export class ContextMenuSubTrigger {
   readonly inset = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
+  readonly #hasHighlight = inject(MENU_HAS_HIGHLIGHT, { optional: true });
 
   protected readonly classes = computed(() =>
     override(
       cn(
         rowClasses,
         'cn-context-menu-sub-trigger',
+        highlightClasses,
+        this.#hasHighlight?.() && fadeClasses,
+        this.#hasHighlight?.() && fadeInsideClasses,
       ),
       this.userClass(),
     ),
@@ -313,8 +374,12 @@ export class ContextMenuSubTrigger {
 @Directive({
   selector: '[t0ContextMenuSubContent]',
   exportAs: 't0ContextMenuSubContent',
-  providers: [{ provide: POPUP_CONTENT, useExisting: forwardRef(() => ContextMenuSubContent) }],
-  hostDirectives: [{ directive: MenuContentPrimitive, inputs: contentInputs }],
+  providers: [
+    { provide: POPUP_CONTENT, useExisting: forwardRef(() => ContextMenuSubContent) },
+    provideHighlight({ mode: 'focus' }),
+    provideHasHighlight(),
+  ],
+  hostDirectives: [{ directive: MenuContentPrimitive, inputs: contentInputs }, Highlight],
   host: { '[attr.align]': 'null', '[class]': 'classes()' },
 })
 export class ContextMenuSubContent {
@@ -323,4 +388,36 @@ export class ContextMenuSubContent {
   readonly state = inject(MenuContentPrimitive).state;
 
   protected readonly classes = computed(() => override(cn(contentClasses, 'cn-context-menu-subcontent'), this.userClass()));
+}
+
+/**
+ * The background of the row with the focus, as one element that glides from row to row. Write it as the
+ * first child of a `t0ContextMenuContent` or a `t0ContextMenuSubContent`. Without one each row draws its own.
+ */
+// The rule of a translucent menu colors the focused row through `data-slot$=-item` with
+// `data-highlighted`. This element carries both, so it gets that color too. Such a menu also has a
+// blur at `z-index: -1`, so this is `-z-1` and not `-z-10`: later in the page, it is drawn over the blur.
+// The tint of a destructive row comes at the pace of the text of the rows. At the pace of the effects role
+// it would be there while the highlight is still behind the rows before.
+@Directive({
+  selector: '[t0ContextMenuHighlight]',
+  exportAs: 't0ContextMenuHighlight',
+  hostDirectives: [{ directive: HighlightIndicator, inputs: ['class'] }],
+  host: { 'data-slot': 'context-menu-highlight-item', 'data-highlighted': '', '[class]': 'classes()' },
+})
+export class ContextMenuHighlight {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() =>
+    override(
+      'cn-context-menu-highlight -z-1 has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50 [--motion-duration-effects:var(--motion-duration-moderate)] [--motion-ease-effects:var(--motion-ease-in-out)]',
+      this.userClass(),
+    ),
+  );
+
+  constructor() {
+    const hasHighlight = inject(MENU_HAS_HIGHLIGHT);
+    untracked(() => hasHighlight.set(true));
+    inject(DestroyRef).onDestroy(() => untracked(() => hasHighlight.set(false)));
+  }
 }

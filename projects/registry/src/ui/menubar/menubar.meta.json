@@ -110,6 +110,68 @@
         "cn-dropdown-menu-separator"
       ],
       "reason": "The structure differs. shadcn's `MenubarSeparator` renders its `DropdownMenuSeparator`, which writes `cn-dropdown-menu-separator`. The t0 part hosts ui-sdk's `MenuSeparator` itself and writes the name before its own."
+    },
+    {
+      "part": "Menubar",
+      "shadcn": [],
+      "t0": [
+        "data-highlight:isolate",
+        "data-highlight:relative",
+        "group/menubar"
+      ],
+      "reason": "House motion convention: an element that glides from trigger to trigger draws their background. It is placed in the bar and lies under the triggers, so the bar is its frame while it is there. `group/menubar` draws nothing: the triggers ask it whether the bar has a highlight."
+    },
+    {
+      "part": "MenubarTrigger",
+      "shadcn": [],
+      "t0": [
+        "group-data-highlight/menubar:aria-expanded:bg-transparent",
+        "group-data-highlight/menubar:hover:bg-transparent"
+      ],
+      "reason": "House motion convention: in a bar with the gliding highlight a trigger draws no background of its own, so there is one background in the bar. A bar without the highlight draws what shadcn's draws."
+    },
+    {
+      "part": "MenubarHighlight",
+      "shadcn": [],
+      "t0": [
+        "-z-10",
+        "cn-menubar-highlight"
+      ],
+      "reason": "House motion convention: an element that glides from trigger to trigger draws the background of the trigger of the open menu, or of the one the mouse or the keyboard reached. shadcn has no such part, and a bar without it draws what shadcn's draws."
+    },
+    {
+      "part": "MenubarRow",
+      "shadcn": [],
+      "t0": [
+        "data-highlight-target:bg-transparent!",
+        "data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit",
+        "duration-motion-moderate",
+        "ease-motion-in-out",
+        "transition-[color]"
+      ],
+      "reason": "House motion convention: the items and the submenu triggers host this directive for a highlight that glides from row to row. The row it is behind drops its own background. `!` does that in a translucent menu too, whose rule is in no cascade layer. Only in a menu with a highlight, the text takes its new color while the highlight is on its way, because with a bold menu accent it is white and cannot be read on the popup before the highlight is there. What the row holds takes the color of its text, so it changes with it."
+    },
+    {
+      "part": "MenubarShortcutFade",
+      "shadcn": [],
+      "t0": [
+        "duration-motion-moderate",
+        "ease-motion-in-out",
+        "transition-[color]"
+      ],
+      "reason": "House motion convention: in a menu with the gliding highlight the shortcut, which hosts this directive, changes color with the text of its row. A menu without the highlight draws what shadcn's draws."
+    },
+    {
+      "part": "MenubarContentHighlight",
+      "shadcn": [],
+      "t0": [
+        "-z-1",
+        "cn-dropdown-menu-highlight",
+        "has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50",
+        "[--motion-duration-effects:var(--motion-duration-moderate)]",
+        "[--motion-ease-effects:var(--motion-ease-in-out)]"
+      ],
+      "reason": "House motion convention: an element that glides from row to row draws the background of the focused one. shadcn has no such part, and a menu without it draws what shadcn's draws. It has the look of the highlight of dropdown-menu, whose parts the menubar draws. It is `-z-1` because a translucent menu has its blur at that level, and it fades with a disabled row. Its color changes at the pace of the text of the rows, so the tint of a destructive row does not come while the highlight is still behind the rows before."
     }
   ],
   "defaultDifferences": [

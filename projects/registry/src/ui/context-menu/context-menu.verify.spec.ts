@@ -5,6 +5,10 @@
 // inset row that does not line up, a checkbox item that does not say it is checked, a disabled
 // area that still looks live.
 //
+// K3 also holds the marks of a ContextMenuHighlight: the row with the focus is `data-highlight-target`, its menu
+// is `data-highlight`, and a menu without a highlight has neither. Harm: a focused row with no background,
+// or with two. Where the highlight is drawn is in `verification/motion/context-menu.test.ts`.
+//
 // K4 property: from the first render, every state the steps below can reach agrees with the
 // reference model `model`, and the invariants hold in each. Harm: a right-click or Shift+F10 that
 // opens nothing, a keyboard user who runs a disabled item, or who loses focus when the menu closes.
@@ -20,6 +24,7 @@ import {
   MenuItem as MenuItemPrimitive,
 } from '@ui-sdk/angular/menu';
 import { settle } from '@ui-sdk/core/testing';
+import { HighlightItem } from '@/lib/highlight';
 import { click, clickOutside, explore, press, type Model, type Step } from '../../../testing/explore';
 import {
   aKeyThatClosesAMenuReturnsFocus,
@@ -37,6 +42,7 @@ import {
   ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuGroup,
+  ContextMenuHighlight,
   ContextMenuItem,
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
@@ -55,6 +61,7 @@ const imports = [
   ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuGroup,
+  ContextMenuHighlight,
   ContextMenuItem,
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
@@ -73,6 +80,10 @@ const SUB_TRIGGER = '[role="menuitem"][data-slot="menu-trigger"]';
 const ROOT_CONTENT = `${AREA} + [data-slot="menu-content"]`;
 const SUB_CONTENT = `${SUB_TRIGGER} + [data-slot="menu-content"]`;
 const present = (on: boolean | undefined) => (on ? '' : null);
+/** What each row writes for a ContextMenuHighlight behind it, and what it writes only in a menu that has one. */
+const HIGHLIGHTED = ['data-highlight-target:bg-transparent!'];
+const FADE = ['transition-[color]', 'duration-motion-moderate', 'ease-motion-in-out'];
+const FADE_ROW = [...FADE, 'data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit'];
 
 /** What a browser sends for a right-click (`button` 2) and for Shift+F10 or the menu key (`button` 0). */
 const contextMenuEvent = (button: 0 | 2) => new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button });
@@ -108,7 +119,7 @@ const itemParts = ({ variant, destructive, inset, disabled, userClass }: ItemInp
       'aria-disabled': disabled ? 'true' : null,
       'data-disabled': present(disabled),
     },
-    classes: ['group/context-menu-item', 'data-[variant=destructive]:text-destructive', ...(userClass ? [userClass] : ['px-1.5', 'data-inset:ps-7'])],
+    classes: ['group/context-menu-item', ...HIGHLIGHTED, 'data-[variant=destructive]:text-destructive', ...(userClass ? [userClass] : ['px-1.5', 'data-inset:ps-7'])],
     absent: userClass ? ['px-1.5', 'data-inset:ps-7'] : [],
   },
 ];
@@ -155,7 +166,7 @@ const menuParts = ({ inset, checked, zoom, userClass }: MenuInputs): PartContrac
     name: label,
     slot: 'menu-radio-item',
     attributes: { ...insetOf, 'aria-checked': String(zoom === value) },
-    classes: ['pe-8', 'ps-1.5', 'data-inset:ps-7'],
+    classes: ['pe-8', 'ps-1.5', 'data-inset:ps-7', ...HIGHLIGHTED],
   });
   return [
     {
@@ -204,7 +215,7 @@ const menuParts = ({ inset, checked, zoom, userClass }: MenuInputs): PartContrac
       name: 'Show grid',
       slot: 'menu-checkbox-item',
       attributes: { ...insetOf, 'aria-checked': String(!!checked) },
-      classes: ['pe-8', 'ps-1.5', 'data-inset:ps-7'],
+      classes: ['pe-8', 'ps-1.5', 'data-inset:ps-7', ...HIGHLIGHTED],
     },
     {
       part: 'ContextMenuCheckboxItem check icon',
@@ -229,7 +240,7 @@ const menuParts = ({ inset, checked, zoom, userClass }: MenuInputs): PartContrac
       name: 'Arrange',
       slot: 'menu-trigger',
       attributes: { ...insetOf, 'aria-haspopup': 'menu', 'aria-expanded': 'false' },
-      classes: ['px-1.5', 'data-inset:ps-7', 'data-open:bg-accent'],
+      classes: ['px-1.5', 'data-inset:ps-7', 'data-open:bg-accent', ...HIGHLIGHTED],
     },
     {
       part: 'ContextMenuSubTrigger chevron icon',
@@ -268,6 +279,75 @@ const subParts = ({ userClass }: SubInputs): PartContract[] => [
   { part: 'ContextMenuItem in the submenu', selector: `${SUB_CONTENT} [data-slot="menu-item"]`, role: 'menuitem', name: 'Bring to front' },
 ];
 
+// A menu with a ContextMenuHighlight, and the same menu without one, with the focus on one of its rows.
+const ROWS = {
+  item: `${ROOT_CONTENT} > [data-slot="menu-item"]`,
+  checkbox: '[data-slot="menu-checkbox-item"]',
+  radio: '[data-slot="menu-radio-item"]',
+  sub: SUB_TRIGGER,
+} as const;
+const highlightAxes = {
+  highlight: [true, undefined],
+  row: ['item', 'checkbox', 'radio', 'sub'],
+  variant: [undefined, 'destructive'],
+  userClass: [undefined, 'bg-primary'],
+} as const;
+/** A background of the app replaces all of these, the one for a destructive row too. */
+const FILL = ['bg-accent', 'data-[variant=destructive]:bg-destructive/10', 'dark:data-[variant=destructive]:bg-destructive/20'];
+type HighlightInputs = Combination<typeof highlightAxes>;
+const highlightTemplate = ({ highlight, variant, userClass }: HighlightInputs) => `
+  <ng-container t0ContextMenu>
+    <div t0MenuContextTrigger tabindex="0">Canvas</div>
+    <div t0ContextMenuContent>
+      ${highlight ? `<span t0ContextMenuHighlight ${attrs({ class: userClass })}></span>` : ''}
+      <div t0ContextMenuItem value="undo" ${attrs({ variant })}>Undo <span t0ContextMenuShortcut>Z</span></div>
+      <div t0ContextMenuCheckboxItem value="wrap">Word wrap</div>
+      <div t0ContextMenuRadioGroup defaultValue="spaces"><div t0ContextMenuRadioItem value="spaces">Spaces</div></div>
+      <ng-container t0ContextMenuSub>
+        <div t0ContextMenuSubTrigger>Find</div>
+        <div t0ContextMenuSubContent><div t0ContextMenuItem value="file">In this file</div></div>
+      </ng-container>
+    </div>
+  </ng-container>`;
+const focusRow = async (mounted: Mounted, { row }: HighlightInputs) => {
+  await openWithARightClick(mounted);
+  mounted.root.querySelector<HTMLElement>(ROWS[row])!.focus();
+  await settle();
+};
+const highlightParts = ({ highlight, row, variant, userClass }: HighlightInputs): PartContract[] => [
+  {
+    part: 'ContextMenuHighlight',
+    selector: '[data-slot="context-menu-highlight-item"]',
+    count: highlight ? 1 : 0,
+    slot: 'context-menu-highlight-item',
+    attributes: {
+      'aria-hidden': 'true',
+      'data-highlighted': '',
+      'data-visible': '',
+      'data-variant': row === 'item' ? (variant ?? 'default') : null,
+    },
+    classes: [
+      '-z-1',
+      'has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50',
+      '[--motion-duration-effects:var(--motion-duration-moderate)]',
+      '[--motion-ease-effects:var(--motion-ease-in-out)]',
+      ...(userClass ? [userClass] : FILL),
+    ],
+    absent: userClass ? FILL : [],
+  },
+  { part: 'ContextMenuContent', selector: ROOT_CONTENT, attributes: { 'data-highlight': present(highlight) } },
+  ...Object.entries(ROWS).map(([name, selector]) => ({
+    part: `the ${name} row`,
+    selector,
+    attributes: { 'data-highlight-target': present(highlight && name === row) },
+    classes: highlight ? FADE_ROW : [],
+    absent: highlight ? [] : FADE_ROW,
+  })),
+  { part: 'ContextMenuShortcut', selector: '[data-slot="menu-shortcut"]', classes: highlight ? FADE : [], absent: highlight ? [] : FADE },
+  // The submenu has no highlight, whatever the menu around it has.
+  { part: 'ContextMenuItem in the submenu', selector: `${SUB_CONTENT} [data-slot="menu-item"]`, classes: HIGHLIGHTED, absent: FADE_ROW },
+];
+
 // The area. It has no role: it is the page content the menu is about.
 const areaAxes = { disabled: [undefined, true], userClass: [undefined, 'select-text'] } as const;
 type AreaInputs = Combination<typeof areaAxes>;
@@ -302,6 +382,26 @@ describe('Context menu rules: K3', () => {
 
   it('K3: an open submenu holds its contract', async ({ task }) => {
     holds(task, await checkVariants({ component: 'context-menu', axes: subAxes, imports, template: subTemplate, parts: subParts }));
+  });
+
+  it('K3: a ContextMenuHighlight marks the row with the focus, and a menu without one marks nothing', async ({ task }) => {
+    holds(
+      task,
+      await checkVariants({ component: 'context-menu', axes: highlightAxes, imports, template: highlightTemplate, parts: highlightParts, prepare: focusRow }),
+    );
+  });
+
+  it('catches a broken row: a ContextMenuSubTrigger that does not host HighlightItem', async ({ task }) => {
+    const Broken = forkPart(ContextMenuSubTrigger, withoutHostDirective(HighlightItem));
+    const result = await checkVariants({
+      component: 'context-menu',
+      axes: highlightAxes,
+      imports: swap(imports, ContextMenuSubTrigger, Broken),
+      template: highlightTemplate,
+      parts: highlightParts,
+      prepare: focusRow,
+    });
+    catches(task, result, /the sub row \[highlight=true, row=sub.*data-highlight-target is null, expected ""/);
   });
 
   it('K3: MenuContextTrigger holds its contract for disabled and a user class', async ({ task }) => {

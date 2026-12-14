@@ -13,6 +13,7 @@ import { ContextMenuBasicDemo } from './basic-demo';
 import { ContextMenuCheckboxesDemo } from './checkboxes-demo';
 import { ContextMenuDestructiveDemo } from './destructive-demo';
 import { ContextMenuGroupsDemo } from './groups-demo';
+import { ContextMenuHighlightDemo } from './highlight-demo';
 import { ContextMenuIconsDemo } from './icons-demo';
 import { ContextMenuRadioDemo } from './radio-demo';
 import { ContextMenuRtlDemo } from './rtl-demo';
@@ -45,6 +46,12 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, area: string,
     ContextMenuRtlDemo,
     'الصفحة',
     ['التنقل', 'المزيد من الأدوات', 'إظهار الإشارات المرجعية', 'إظهار عناوين URL الكاملة', 'Pedro Duarte', 'Colm Tuite'],
+  ],
+  [
+    'context-menu-highlight',
+    ContextMenuHighlightDemo,
+    'Document',
+    ['Rename', 'Duplicate', 'Move to', 'Archive', 'Outline', 'Comments', 'Delete'],
   ],
 ];
 
@@ -101,6 +108,18 @@ describe('context menu variant demos', () => {
     } finally {
       fixture.destroy();
     }
+  });
+
+  it('puts the highlight behind the row with the focus, in the menu and in its submenu', async () => {
+    const { container } = await render(ContextMenuHighlightDemo);
+    const { user } = await open('Document');
+    const targets = () => [...container.querySelectorAll('[data-highlight-target]')].map((row) => row.textContent!.trim());
+    await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+    expect(targets()).toEqual(['Move to']);
+    await user.keyboard('{ArrowRight}');
+    await settle();
+    expect(targets()).toEqual(['Move to', 'Drafts']);
+    expect(container.querySelectorAll('[t0ContextMenuHighlight]')).toHaveLength(2);
   });
 
   it('greys out the disabled Forward item of the basic menu', async () => {

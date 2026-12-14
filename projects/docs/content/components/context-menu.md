@@ -33,7 +33,7 @@ npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 @lucide/ang
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/popup
+npx shadcn@4.24.1 add @t0/highlight @t0/popup
 ```
 
 ::step Copy and paste the following code into your project.
@@ -79,6 +79,7 @@ Use the following composition to build a `ContextMenu`:
 t0ContextMenu
 ├── t0MenuContextTrigger
 └── t0ContextMenuContent
+    ├── t0ContextMenuHighlight
     ├── t0ContextMenuGroup
     │   ├── t0ContextMenuLabel
     │   ├── t0ContextMenuItem
@@ -97,10 +98,13 @@ t0ContextMenu
     └── t0ContextMenuSub
         ├── t0ContextMenuSubTrigger
         └── t0ContextMenuSubContent
+            ├── t0ContextMenuHighlight
             └── t0ContextMenuGroup
                 ├── t0ContextMenuItem
                 └── t0ContextMenuItem
 ```
+
+The highlight is optional. See [Highlight](#highlight).
 
 ## Basic
 
@@ -175,6 +179,14 @@ Use `side="inline-end"` to place the menu on the logical right side of the point
   </div>
 </ng-container>
 ```
+
+## Highlight
+
+Add a `t0ContextMenuHighlight` as the first child of the content. It draws the background of the highlighted row, and glides when you move to another one with the mouse or the keyboard. With reduced motion, or with the motion level at `none`, it does not glide.
+
+::preview name="context-menu-highlight"
+
+A submenu needs one of its own. Without it, the rows of the submenu draw their own background. With `*t0PopupLazy`, write the highlight inside the lazy block, before the rows.
 
 ## API Reference
 
@@ -312,6 +324,26 @@ The `t0ContextMenuSubTrigger` directive is the item that opens a submenu. It dra
 | ---------- | --------- | ------- |
 | `disabled` | `boolean` | `false` |
 | `inset`    | `boolean` | `false` |
+
+### ContextMenuHighlight
+
+The `t0ContextMenuHighlight` directive goes on an empty `span`, the first child of a `t0ContextMenuContent` or a `t0ContextMenuSubContent`. shadcn/ui has no such part.
+
+| Input   | Type         | Default |
+| ------- | ------------ | ------- |
+| `class` | `ClassValue` | -       |
+
+It takes its place, its size and its corners from the highlighted row, and its color from the style. It draws the tint of a destructive row, and is faint behind a disabled one.
+
+To change the color, set the two accent variables on the content. The highlight reads the first, and the text, the icons and the shortcuts of the rows read the second:
+
+```angular-html
+<div t0ContextMenuContent class="[--accent:var(--primary)] [--accent-foreground:var(--primary-foreground)]">
+  <span t0ContextMenuHighlight></span>
+  <div t0ContextMenuItem value="profile">Profile</div>
+  <div t0ContextMenuItem value="billing">Billing</div>
+</div>
+```
 
 ### ContextMenuSubContent
 

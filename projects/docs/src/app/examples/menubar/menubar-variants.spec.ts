@@ -10,6 +10,7 @@ import { settle } from '@ui-sdk/core/testing';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { PreviewLanguage } from '../../docs/preview/language';
 import { MenubarCheckboxDemo } from './checkbox-demo';
+import { MenubarHighlightDemo } from './highlight-demo';
 import { MenubarIconsDemo } from './icons-demo';
 import { MenubarRadioDemo } from './radio-demo';
 import { MenubarRtlDemo } from './rtl-demo';
@@ -69,6 +70,16 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, bar: string, 
         ['شريط الإشارات المرجعية', 'عناوين URL الكاملة', 'إعادة تحميل', 'إعادة تحميل قسري', 'تبديل وضع ملء الشاشة', 'إخفاء الشريط الجانبي'],
       ],
       ['الملفات الشخصية', ['Andy', 'Benoit', 'Luis', 'تعديل...', 'إضافة ملف شخصي...']],
+    ],
+  ],
+  [
+    'menubar-highlight',
+    MenubarHighlightDemo,
+    'Notes',
+    [
+      ['Note', ['New note', 'Duplicate', 'Export', 'Delete']],
+      ['Text', ['Bold', 'Italic', 'Underline']],
+      ['Window', ['Sidebar', 'Toolbar', 'Minimize']],
     ],
   ],
 ];
@@ -196,6 +207,22 @@ describe('menubar variant demos', () => {
     const redo = within(menu).getByRole('menuitem', { name: /Redo/ });
     expect(redo.getAttribute('aria-keyshortcuts')).toBe('Control+Shift+Z');
     expect(redo.querySelector('[data-slot="menu-shortcut"]')!.textContent).not.toBe('');
+  });
+
+  it('puts one highlight behind the trigger of the open menu and one behind the row with the focus', async () => {
+    const { container } = await render(MenubarHighlightDemo);
+    const { user } = await open('Note');
+    const targets = () => [...container.querySelectorAll('[data-highlight-target]')].map((element) => element.textContent!.trim());
+    await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+    expect(targets()).toEqual(['Note', 'Export']);
+    await user.keyboard('{ArrowRight}');
+    await settle();
+    expect(targets()).toEqual(['Note', 'Export', 'PDF']);
+    await user.keyboard('{ArrowRight}');
+    await settle();
+    expect(trigger('Text').getAttribute('aria-expanded')).toBe('true');
+    expect(targets().slice(0, 1)).toEqual(['Text']);
+    expect(container.querySelectorAll('[t0MenubarContentHighlight]')).toHaveLength(4);
   });
 
   it('draws an icon in each row and marks Delete destructive', async () => {

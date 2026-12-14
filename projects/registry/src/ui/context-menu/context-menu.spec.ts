@@ -8,6 +8,7 @@ import {
   ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuGroup,
+  ContextMenuHighlight,
   ContextMenuItem,
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
@@ -25,6 +26,7 @@ const imports = [
   ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuGroup,
+  ContextMenuHighlight,
   ContextMenuItem,
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
@@ -264,6 +266,60 @@ describe('ContextMenu', () => {
     await settle();
     // ui-sdk's own `destructive` input draws the same look.
     expect(screen.getByRole('menuitem', { name: 'Reset' })).toHaveAttribute('data-variant', 'destructive');
+  });
+
+  it('writes no mark of the highlight in a menu without one', async () => {
+    const { user, area } = await setup();
+    await rightClick(user, area);
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitem', { name: /Undo/ })).toHaveFocus();
+    expect(document.querySelector('[data-highlight], [data-highlight-target], [data-slot="context-menu-highlight-item"]')).toBeNull();
+  });
+
+  it('puts its highlight behind the row with the focus, and a submenu has one of its own', async () => {
+    const user = userEvent.setup();
+    await render(
+      `<ng-container t0ContextMenu>
+        <div t0MenuContextTrigger tabindex="0" aria-label="Canvas">Canvas</div>
+        <div t0ContextMenuContent>
+          <span t0ContextMenuHighlight></span>
+          <div t0ContextMenuItem value="undo">Undo</div>
+          <div t0ContextMenuCheckboxItem value="wrap">Word wrap</div>
+          <div t0ContextMenuRadioGroup defaultValue="tabs"><div t0ContextMenuRadioItem value="tabs">Tabs</div></div>
+          <ng-container t0ContextMenuSub>
+            <div t0ContextMenuSubTrigger>Find</div>
+            <div t0ContextMenuSubContent>
+              <span t0ContextMenuHighlight class="bg-primary"></span>
+              <div t0ContextMenuItem value="replace">Replace</div>
+            </div>
+          </ng-container>
+          <div t0ContextMenuItem value="delete" variant="destructive">Delete line</div>
+        </div>
+      </ng-container>`,
+      { imports },
+    );
+    const targets = () => [...document.querySelectorAll('[data-highlight-target]')].map((row) => row.textContent!.trim().split(' ')[0]);
+    const [fill, subFill] = document.querySelectorAll('[data-slot="context-menu-highlight-item"]');
+    expect(fill).toHaveAttribute('aria-hidden', 'true');
+    expect(subFill).toHaveClass('bg-primary');
+    expect(subFill).not.toHaveClass('bg-accent');
+
+    await rightClick(user, screen.getByText('Canvas'));
+    expect(targets()).toEqual([]);
+    for (const row of ['Undo', 'Word', 'Tabs', 'Find']) {
+      await user.keyboard('{ArrowDown}');
+      await settle();
+      expect(targets()).toEqual([row]);
+    }
+    await user.keyboard('{ArrowRight}');
+    await settle();
+    expect(targets()).toEqual(['Find', 'Replace']);
+    await user.keyboard('{ArrowLeft}{ArrowDown}');
+    await settle();
+    expect(targets()).toContain('Delete');
+    expect(targets()).not.toContain('Find');
+    expect(fill).toHaveAttribute('data-variant', 'destructive');
+    expect(screen.getByRole('menuitem', { name: 'Delete line' })).toHaveClass('data-highlight-target:bg-transparent!');
   });
 
   it('renders lazy items on first open and keeps them after closing', async () => {

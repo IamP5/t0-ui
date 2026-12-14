@@ -6,7 +6,9 @@ import {
   Menubar,
   MenubarCheckboxItem,
   MenubarContent,
+  MenubarContentHighlight,
   MenubarGroup,
+  MenubarHighlight,
   MenubarItem,
   MenubarLabel,
   MenubarMenu,
@@ -24,7 +26,9 @@ const imports = [
   Menubar,
   MenubarCheckboxItem,
   MenubarContent,
+  MenubarContentHighlight,
   MenubarGroup,
+  MenubarHighlight,
   MenubarItem,
   MenubarLabel,
   MenubarMenu,
@@ -248,6 +252,101 @@ describe('Menubar', () => {
     await user.click(account);
     expect(account).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('writes no mark of a highlight in a bar without one', async () => {
+    const { user, file } = await setup();
+    await user.hover(file);
+    await user.click(file);
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitem', { name: /New Tab/ })).toHaveFocus();
+    expect(document.querySelector('[data-highlight], [data-highlight-target], [data-reached], [data-slot*="highlight"]')).toBeNull();
+  });
+
+  it('puts the highlight of the bar behind the trigger that was reached, and behind the one of the open menu while there is one', async () => {
+    const user = userEvent.setup();
+    const menu = (name: string) => `<ng-container t0MenubarMenu>
+      <button t0MenubarTrigger>${name}</button>
+      <div t0MenubarContent><div t0MenubarItem value="${name}-one">${name} one</div></div>
+    </ng-container>`;
+    await render(`<button>Before</button><div t0Menubar aria-label="Main"><span t0MenubarHighlight class="bg-primary"></span>${menu('File')}${menu('Edit')}${menu('View')}</div>`, {
+      imports,
+    });
+    const fill = document.querySelector('[data-slot="menubar-highlight"]')!;
+    expect(fill).toHaveAttribute('aria-hidden', 'true');
+    expect(fill).toHaveClass('bg-primary');
+    expect(fill).not.toHaveClass('bg-muted');
+    const target = () => document.querySelector('[data-highlight-target]')?.textContent ?? null;
+    const trigger = (name: string) => screen.getByRole('menuitem', { name });
+    expect(target()).toBeNull();
+
+    await user.hover(trigger('Edit'));
+    await settle();
+    expect(target()).toBe('Edit');
+    await user.hover(screen.getByRole('button', { name: 'Before' }));
+    await settle();
+    expect(target()).toBeNull();
+
+    await user.tab();
+    await user.tab();
+    await settle();
+    expect(trigger('File')).toHaveFocus();
+    expect(target()).toBe('File');
+    await user.keyboard('{ArrowRight}');
+    await settle();
+    expect(target()).toBe('Edit');
+    await user.keyboard('{Enter}');
+    await settle();
+    await user.keyboard('{ArrowRight}');
+    await settle();
+    expect(trigger('View')).toHaveAttribute('aria-expanded', 'true');
+    expect(target()).toBe('View');
+  });
+
+  it('puts the highlight of a menu behind the row with the focus, and a submenu has one of its own', async () => {
+    const user = userEvent.setup();
+    await render(
+      `<div t0Menubar aria-label="Main"><ng-container t0MenubarMenu>
+        <button t0MenubarTrigger>Edit</button>
+        <div t0MenubarContent>
+          <span t0MenubarContentHighlight></span>
+          <div t0MenubarItem value="undo">Undo</div>
+          <div t0MenubarCheckboxItem value="wrap">Word wrap</div>
+          <div t0MenubarRadioGroup defaultValue="tabs"><div t0MenubarRadioItem value="tabs">Tabs</div></div>
+          <ng-container t0MenubarSub>
+            <div t0MenubarSubTrigger>Find</div>
+            <div t0MenubarSubContent>
+              <span t0MenubarContentHighlight class="bg-primary"></span>
+              <div t0MenubarItem value="replace">Replace</div>
+            </div>
+          </ng-container>
+          <div t0MenubarItem value="delete" variant="destructive">Delete line</div>
+        </div>
+      </ng-container></div>`,
+      { imports },
+    );
+    const targets = () => [...document.querySelectorAll('[data-highlight-target]')].map((row) => row.textContent!.trim().split(' ')[0]);
+    const [fill, subFill] = document.querySelectorAll('[data-slot="menubar-highlight-item"]');
+    expect(fill).toHaveAttribute('aria-hidden', 'true');
+    expect(subFill).toHaveClass('bg-primary');
+    expect(subFill).not.toHaveClass('bg-accent');
+
+    await user.click(screen.getByRole('menuitem', { name: 'Edit' }));
+    expect(targets()).toEqual([]);
+    for (const row of ['Undo', 'Word', 'Tabs', 'Find']) {
+      await user.keyboard('{ArrowDown}');
+      await settle();
+      expect(targets()).toEqual([row]);
+    }
+    await user.keyboard('{ArrowRight}');
+    await settle();
+    expect(targets()).toEqual(['Find', 'Replace']);
+    await user.keyboard('{ArrowLeft}{ArrowDown}');
+    await settle();
+    expect(targets()).toContain('Delete');
+    expect(targets()).not.toContain('Find');
+    expect(fill).toHaveAttribute('data-variant', 'destructive');
+    expect(screen.getByRole('menuitem', { name: 'Delete line' })).toHaveClass('data-highlight-target:bg-transparent!');
   });
 
   it('lets an agent find the bar, its menus and its submenu by name and run every kind of item', async () => {

@@ -33,7 +33,7 @@ npm install @lucide/angular @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-bet
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/popup
+npx shadcn@4.24.1 add @t0/highlight @t0/popup
 ```
 
 ::step Copy and paste the following code into your project.
@@ -90,9 +90,11 @@ Use the following composition to build a `Menubar`:
 
 ```text
 t0Menubar
+├── t0MenubarHighlight
 ├── t0MenubarMenu
 │   ├── t0MenubarTrigger
 │   └── t0MenubarContent
+│       ├── t0MenubarContentHighlight
 │       ├── t0MenubarGroup
 │       │   ├── t0MenubarLabel
 │       │   ├── t0MenubarItem
@@ -110,6 +112,7 @@ t0Menubar
 │       └── t0MenubarSub
 │           ├── t0MenubarSubTrigger
 │           └── t0MenubarSubContent
+│               ├── t0MenubarContentHighlight
 │               └── t0MenubarGroup
 │                   ├── t0MenubarLabel
 │                   ├── t0MenubarItem
@@ -117,11 +120,14 @@ t0Menubar
 └── t0MenubarMenu
     ├── t0MenubarTrigger
     └── t0MenubarContent
+        ├── t0MenubarContentHighlight
         └── t0MenubarGroup
             ├── t0MenubarLabel
             ├── t0MenubarItem
             └── t0MenubarItem
 ```
+
+The highlights are optional. See [Highlight](#highlight).
 
 ## Checkbox
 
@@ -151,6 +157,14 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="menubar-rtl" direction="rtl"
 
+## Highlight
+
+A menubar takes two kinds of highlight, and each works without the other. Add a `t0MenubarHighlight` as the first child of the bar. It draws the background of the trigger under the mouse or with keyboard focus, and follows the open menu when you move to the next one. Add a `t0MenubarContentHighlight` as the first child of a menu's content. It draws the background of the highlighted row. Both glide from one place to the next. With reduced motion, or with the motion level at `none`, they do not glide.
+
+::preview name="menubar-highlight"
+
+Each menu and each submenu needs a `t0MenubarContentHighlight` of its own. Without it, the rows of that menu draw their own background. With `*t0PopupLazy`, write the highlight inside the lazy block, before the rows.
+
 ## API Reference
 
 Each part is a directive that puts a ui-sdk menubar or menu part on an element you write. See the [ui-sdk](https://ui-sdk.dev/docs/components/menubar#api-reference) documentation for more information.
@@ -168,6 +182,14 @@ The `t0Menubar` directive goes on the bar that holds the menus. Give it an `aria
 | `class`       | `ClassValue`                   | -              |
 
 `modal` is the setting of every menu in the bar that does not set its own. `"pointer"` lets an outside press close the open menu and stops it there. A vertical bar opens its menus to the side; add the layout classes for it, such as `h-auto flex-col items-stretch`.
+
+The `t0MenubarHighlight` directive goes on an empty `span`, the first child of the bar. shadcn/ui has no such part. Its one input is `class`.
+
+It takes its place, its size and its corners from a trigger, and its color from the style. While a menu is open it stays behind the trigger of that menu. While none is open it is behind the trigger the mouse or the keyboard reached last, and fades out when the mouse has left the bar and no trigger has keyboard focus. It works in a vertical bar too.
+
+It also shows which trigger has keyboard focus. Without it, a trigger looks the same with and without focus until its menu opens, as in shadcn/ui.
+
+To change the color, give it a class, such as `class="bg-accent"`.
 
 ### MenubarMenu
 
@@ -208,6 +230,20 @@ The `t0MenubarContent` directive goes on the element that holds a menu's items. 
 | `class`       | `ClassValue`                             | -          |
 
 shadcn's `MenubarContent` sets `alignOffset` -4 and `sideOffset` 8. The part keeps ui-sdk's placement: bind `alignOffset="-4"` and `sideOffset="8"` for shadcn's.
+
+The `t0MenubarContentHighlight` directive goes on an empty `span`, the first child of a `t0MenubarContent` or a `t0MenubarSubContent`. shadcn/ui has no such part. Its one input is `class`.
+
+It takes its place, its size and its corners from the highlighted row, and its color from the style. It draws the tint of a destructive row, and is faint behind a disabled one.
+
+To change the color, set the two accent variables on the content. The highlight reads the first, and the text, the icons and the shortcuts of the rows read the second:
+
+```angular-html
+<div t0MenubarContent class="[--accent:var(--primary)] [--accent-foreground:var(--primary-foreground)]">
+  <span t0MenubarContentHighlight></span>
+  <div t0MenubarItem value="new-tab">New Tab</div>
+  <div t0MenubarItem value="new-window">New Window</div>
+</div>
+```
 
 ### MenubarGroup
 
