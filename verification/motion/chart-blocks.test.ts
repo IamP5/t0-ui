@@ -26,7 +26,10 @@ async function enter<T>(page: Page, id: string, read: () => T): Promise<T[]> {
 
 const opacities = () => [...document.querySelectorAll('#waffle [aria-hidden] > .aspect-square')].map((cell) => Number(getComputedStyle(cell).opacity));
 const slope = () => ({
-  left: [...document.querySelectorAll('#slope line.motion-draw')].map((line) => parseFloat(getComputedStyle(line).strokeDashoffset)),
+  // In the order of the rows, which the labels have. The line in focus is drawn last.
+  left: [...document.querySelectorAll<SVGLineElement>('#slope line.motion-draw')]
+    .sort((a, b) => Number(a.style.getPropertyValue('--motion-index')) - Number(b.style.getPropertyValue('--motion-index')))
+    .map((line) => parseFloat(getComputedStyle(line).strokeDashoffset)),
   ends: [...document.querySelectorAll('#slope [data-side="end"]')].map((label) => Number(getComputedStyle(label).opacity)),
 });
 /** How far the first digit of the first card is from its place, in px. */
@@ -108,6 +111,56 @@ describeMotion('chart blocks', source, ({ open }) => {
     expect(await rolls()).toBe(5 + 4 + 2 + 4);
   });
 
+  it('rolls the number of a card when the number is on the screen, and shows none before', async () => {
+    const page = await open({ speed: 6, viewport: { width: 375, height: 700 } });
+    await page.waitForFunction(() => document.querySelector('#stats [data-reveal="pending"]'));
+    const seen = await page.evaluate(async () => {
+      const card = document.querySelectorAll('#stats [data-slot="card"]')[3]!;
+      const title = card.querySelector('[data-slot="card-title"]')!;
+      const reading = probe.rest(() => ({
+        number: Number(getComputedStyle(title).opacity) > 0,
+        rolls: !!title.querySelector('.motion-roll[class*="starting:"]'),
+        onScreen: title.getBoundingClientRect().bottom <= innerHeight,
+      }));
+      const top = card.getBoundingClientRect().top + scrollY - innerHeight;
+      for (let step = 0; step < 50; step++) {
+        scrollTo(0, top + step * 6);
+        await probe.frame();
+      }
+      return reading;
+    });
+    expect(seen[0]).toEqual({ number: false, rolls: false, onScreen: false });
+    expect(seen.at(-1)).toEqual({ number: true, rolls: true, onScreen: true });
+    expect(seen.filter(({ number, rolls, onScreen }) => (number && !rolls) || (rolls && !onScreen))).toEqual([]);
+  });
+
+  it('leaves a number that is on the screen at load as it is when the rest of its card comes', async () => {
+    const atTop = () => void Object.assign(globalThis, { atTop: true });
+    const parts = () => {
+      const card = document.querySelectorAll('#stats [data-slot="card"]')[3]!;
+      return [card.querySelector('[data-slot="card-title"]')!, card.querySelector('[data-slot="sparkline"]')!];
+    };
+    const tall = await open({ viewport: { width: 375, height: 3000 }, before: atTop });
+    const [title, line] = await tall.evaluate(`(${parts})().map((part) => part.getBoundingClientRect())`) as DOMRect[];
+    expect(line!.top).toBeGreaterThan(title!.bottom + 8);
+    // The screen ends between the number and the line under it.
+    const page = await open({ speed: 6, viewport: { width: 375, height: Math.ceil(title!.bottom) + 4 }, before: atTop });
+    const seen = await page.evaluate(async (read) => {
+      const [title, line] = (new Function(`return (${read})()`) as () => Element[])();
+      const state = () => ({ number: getComputedStyle(title!).opacity, rolls: !!title!.querySelector('.motion-roll[class*="starting:"]'), line: line!.querySelector('[data-reveal]')?.getAttribute('data-reveal') });
+      const states = [state()];
+      for (let step = 0; step < 30; step++) {
+        scrollTo(0, step * 6);
+        await probe.frame();
+        states.push(state());
+      }
+      return states;
+    }, parts.toString());
+    expect(seen[0]).toEqual({ number: '1', rolls: false, line: 'pending' });
+    expect(seen.at(-1)).toEqual({ number: '1', rolls: false, line: 'shown' });
+    expect(seen.filter(({ number, rolls }) => number !== '1' || rolls)).toEqual([]);
+  });
+
   it.each([{ motion: 'reduced' }, { motion: 'none' }, { system: 'reduce' }] as const)('waits for nothing without motion: %o', async (options) => {
     const page = await open(options);
     await page.evaluate(() => probe.wait(200));
@@ -124,5 +177,40 @@ describeMotion('chart blocks', source, ({ open }) => {
     // Time runs from left to right in both directions.
     const [start, end] = await page.evaluate(() => ['start', 'end'].map((side) => document.querySelector(`#slope [data-side="${side}"]`)!.getBoundingClientRect().x));
     expect(start).toBeLessThan(end!);
+    // A sign stays before its number, and a unit after it.
+    const places = await page.evaluate(() =>
+      ['#stats [data-slot="badge"] [dir]', '#waffle td [dir]'].map((name) => {
+        const text = document.querySelector(name)!.firstChild!;
+        return [0, text.textContent!.length - 1].map((at) => {
+          const range = document.createRange();
+          range.setStart(text, at);
+          range.setEnd(text, at + 1);
+          return range.getBoundingClientRect().x;
+        });
+      }),
+    );
+    for (const [first, last] of places) expect(first).toBeLessThan(last!);
+  });
+
+  it('keeps the lines and the rows on a phone where a name is long', async () => {
+    const page = await open({ viewport: { width: 375, height: 700 }, before: () => void Object.assign(globalThis, { atTop: true }) });
+    const seen = await page.evaluate(() => {
+      const row = () => document.querySelectorAll('#waffle tbody tr')[1]!.getBoundingClientRect().height;
+      const before = row();
+      const name = [...document.querySelector('#waffle tbody th > span')!.childNodes].at(-1)!;
+      name.textContent = 'Recordings of meetings and webinars';
+      document.querySelector('#slope [data-side="start"] span')!.textContent = 'Partner referrals and affiliates';
+      const { scrollWidth } = document.documentElement;
+      return { row: row() - before, plot: document.querySelector('#slope svg')!.getBoundingClientRect().width, wide: scrollWidth - innerWidth };
+    });
+    expect(seen.row).toBe(0);
+    expect(seen.plot).toBeGreaterThanOrEqual(96);
+    expect(seen.wide).toBeLessThanOrEqual(0);
+  });
+
+  it('takes a width on each card, outside of the page of its block', async () => {
+    const page = await open();
+    const display = await page.evaluate(() => ['t0-chart-waffle', 't0-chart-slope', 't0-stats-cards'].map((name) => getComputedStyle(document.body.appendChild(document.querySelector(name)!.cloneNode() as Element)).display));
+    expect(display).toEqual(['block', 'block', 'block']);
   });
 });

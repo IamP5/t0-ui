@@ -57,6 +57,7 @@ const STATS: readonly Stat[] = [
 
 @Component({
   selector: 't0-stats-cards',
+  host: { class: 'block' },
   imports: [
     AnimatedCounter,
     Badge,
@@ -74,11 +75,14 @@ const STATS: readonly Stat[] = [
   template: `
     <ul role="list" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       @for (stat of stats; track stat.label) {
-        <li t0Card t0InView margin="0px" #view="t0InView">
+        <li t0Card>
           <div t0CardHeader>
             <div t0CardDescription>{{ stat.label }}</div>
-            <!-- A style may write titles in capitals, and MS is not ms. -->
-            <div t0CardTitle class="text-2xl font-semibold normal-case">
+            <!--
+              The number rolls when it is itself on the screen, and not when the first pixels of its card are. One that is
+              there at load is final and stays. A style may write titles in capitals, and MS is not ms.
+            -->
+            <div t0CardTitle t0InView #view="t0InView" class="motion-reveal text-2xl font-semibold normal-case [--motion-reveal-distance:0px]">
               <span t0AnimatedCounter [value]="stat.value" [format]="stat.format" [start]="view.entered()"></span>
             </div>
             <div t0CardAction>
@@ -88,7 +92,7 @@ const STATS: readonly Stat[] = [
                 } @else {
                   <svg lucideTrendingDown data-icon="inline-start" />
                 }
-                {{ stat.change }}
+                <span dir="ltr">{{ stat.change }}</span>
               </span>
             </div>
           </div>

@@ -1,19 +1,22 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, output } from '@angular/core';
 import {
   Slider as SliderPrimitive,
   SliderControl as SliderControlPrimitive,
   SliderThumb as SliderThumbPrimitive,
   SliderTrack as SliderTrackPrimitive,
+  type SliderValueChange,
 } from '@ui-sdk/angular/slider';
 import { Area } from '@unovis/ts/components/area';
 import { XYContainer } from '@unovis/ts/containers/xy-container';
 import { CurveType } from '@unovis/ts/types/curve';
 import { ChartContainer, type ChartConfig, type ChartFactory } from '@/components/ui/chart/chart';
 import { Slider, SliderTooltip } from '@/components/ui/slider/slider';
-import { longDate, rangeText, shortDate, type Day, type Range } from './days';
+import { longDate, needsYear, rangeText, shortDate, type Day, type Range } from './days';
 
 /** The shortest range a person can select is a week: six days from its first to its last. */
 const LEAST = 6;
+/** How far a finger moves, in px, before it is a drag and not the start of a scroll. */
+const SLOP = 6;
 
 /** The average of the week around each day. All days of a year in a strip this low would be a dark band. */
 const weekly = (days: readonly Day[]): number[] =>
@@ -26,11 +29,18 @@ const weekly = (days: readonly Day[]): number[] =>
  * All days in a strip, with the selected ones in a window. A thumb at each end moves that end, and the window itself
  * moves the whole range. They are two sliders of ui-sdk on one strip: a range with a thumb at each end, and under it a
  * slider whose one thumb is as wide as the window. So each has its keys, and a press beside the window brings it there.
+ *
+ * The thumbs stand outside the window, so a short one is never under them.
  */
 @Component({
   selector: 't0-chart-brush',
   imports: [ChartContainer, Slider, SliderControlPrimitive, SliderPrimitive, SliderThumbPrimitive, SliderTooltip, SliderTrackPrimitive],
-  host: { class: 'relative block h-16' },
+  host: {
+    class: 'relative block h-16',
+    '(pointerdown)': 'press($event)',
+    '(pointerup)': 'tap()',
+    '(pointercancel)': 'finger = undefined',
+  },
   template: `
     <div class="absolute inset-0 overflow-hidden rounded-md bg-muted/50">
       <div t0ChartContainer [config]="config()" [chart]="overview()" class="aspect-auto size-full"></div>
@@ -38,6 +48,7 @@ const weekly = (days: readonly Day[]): number[] =>
     <div
       uiSlider
       [value]="range()[0]"
+      (beforeValueChange)="wait($event, 'move')"
       (valueChange)="move($event)"
       [max]="most()"
       [largeStep]="30"
@@ -46,7 +57,7 @@ const weekly = (days: readonly Day[]): number[] =>
       thumbAlignment="edge"
       class="absolute inset-0"
     >
-      <div uiSliderControl class="size-full">
+      <div uiSliderControl class="size-full touch-pan-y!">
         <div uiSliderTrack class="size-full">
           <div
             uiSliderThumb
@@ -60,6 +71,7 @@ const weekly = (days: readonly Day[]): number[] =>
     <div
       t0Slider
       [value]="[range()[0], range()[1]]"
+      (beforeValueChange)="wait($event, 'resize')"
       (valueChange)="resize($event)"
       [max]="last()"
       [largeStep]="30"
@@ -69,7 +81,7 @@ const weekly = (days: readonly Day[]): number[] =>
       [thumbLabels]="['First day', 'Last day']"
       [class]="[sliderClasses, glide() ? '' : '[--slider-glide:0s]', whole() ? '' : 'pointer-events-none']"
     >
-      <span *t0SliderTooltip="let day">{{ shortDate(days()[day]) }}</span>
+      <span *t0SliderTooltip="let day">{{ dateText()(days()[day]) }}</span>
     </div>
   `,
 })
@@ -82,7 +94,11 @@ export class ChartBrush {
   readonly glide = input(false);
   readonly rangeChange = output<Range>();
 
-  protected readonly shortDate = shortDate;
+  /** The finger that is down and may still scroll the page, with what a tap of it does. */
+  protected finger: { readonly press: Event; readonly tap?: () => void } | undefined;
+  readonly #host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  protected readonly dateText = computed(() => (needsYear(0, this.last()) ? longDate : shortDate));
   protected readonly last = computed(() => this.days().length - 1);
   protected readonly least = computed(() => Math.min(LEAST, this.last()));
 
@@ -132,9 +148,47 @@ export class ChartBrush {
     };
   });
 
-  // The range of the slider is the window. Its shadow covers the days outside it, and it glides with the thumbs.
+  // The range of the slider is the window. Its shadow covers the days outside it, and it glides with the thumbs. A thumb is
+  // a slim grip in the look of the style, and what takes a press is as high as the strip and goes on away from the window.
   protected readonly sliderClasses =
-    'absolute inset-0 *:data-[slot=slider-control]:h-full **:data-[slot=slider-track]:h-full! **:data-[slot=slider-track]:rounded-md! **:data-[slot=slider-track]:bg-transparent! **:data-[slot=slider-indicator]:rounded-md **:data-[slot=slider-indicator]:bg-transparent! **:data-[slot=slider-indicator]:shadow-[0_0_0_100vmax_color-mix(in_oklab,var(--card)_65%,transparent)] **:data-[slot=slider-indicator]:inset-ring **:data-[slot=slider-indicator]:inset-ring-primary/40 **:data-[slot=slider-thumb]:pointer-events-auto';
+    'absolute inset-0 *:data-[slot=slider-control]:h-full *:data-[slot=slider-control]:touch-pan-y! **:data-[slot=slider-track]:h-full! **:data-[slot=slider-track]:rounded-md! **:data-[slot=slider-track]:bg-transparent! **:data-[slot=slider-indicator]:rounded-md **:data-[slot=slider-indicator]:bg-transparent! **:data-[slot=slider-indicator]:shadow-[0_0_0_100vmax_color-mix(in_oklab,var(--card)_65%,transparent)] **:data-[slot=slider-indicator]:inset-ring **:data-[slot=slider-indicator]:inset-ring-primary/40 **:data-[slot=slider-thumb]:pointer-events-auto **:data-[slot=slider-thumb]:h-6 **:data-[slot=slider-thumb]:w-2 **:data-[slot=slider-thumb]:cursor-ew-resize **:data-[slot=slider-thumb]:after:absolute **:data-[slot=slider-thumb]:after:-inset-y-5 **:data-[index=0]:[transform:translateX(-50%)] rtl:**:data-[index=0]:[transform:translateX(50%)] **:data-[index=0]:after:-start-4 **:data-[index=0]:after:end-0 **:data-[index=1]:[transform:translateX(50%)] rtl:**:data-[index=1]:[transform:translateX(-50%)] **:data-[index=1]:after:start-0 **:data-[index=1]:after:-end-4';
+
+  /** The days the window is around now. Nothing once it is at `range`, so `RangeChart` can follow it there. */
+  readonly ends = (): Range | undefined => {
+    const frame = this.#host.querySelector('[data-slot=slider-indicator]')!;
+    const [strip, box] = [frame.parentElement!.getBoundingClientRect(), frame.getBoundingClientRect()];
+    const perDay = strip.width / this.last();
+    const from = (getComputedStyle(frame).direction === 'rtl' ? strip.right - box.right : box.left - strip.left) / perDay;
+    const now: Range = [from, from + box.width / perDay];
+    return now.some((day, end) => Math.abs(day - this.range()[end]!) * perDay > 0.1) ? now : undefined;
+  };
+
+  // ui-sdk moves a thumb as soon as a finger is down. Here that finger may be scrolling the page, so the change waits
+  // until the finger moves along the strip, or is lifted.
+  protected wait(change: SliderValueChange, how: 'move' | 'resize'): void {
+    const event = change.event as PointerEvent | undefined;
+    if (change.reason === 'track-press' && event?.type === 'pointerdown' && event.pointerType === 'touch') {
+      const { value } = change;
+      this.finger = { press: event, tap: () => this[how](value) };
+      change.cancel();
+    } else if (this.finger && change.reason === 'drag') {
+      const from = this.finger.press as PointerEvent;
+      const [along, across] = [Math.abs(event!.clientX - from.clientX), Math.abs(event!.clientY - from.clientY)];
+      if (along > SLOP && along > across) this.finger = undefined;
+      else change.cancel();
+    }
+  }
+
+  /** Runs after the press of ui-sdk, which reports no change when the finger is on a thumb or on the window. */
+  protected press(event: PointerEvent): void {
+    if (event.pointerType === 'touch' && event.isPrimary && this.finger?.press !== event) this.finger = { press: event };
+  }
+
+  protected tap(): void {
+    const { finger } = this;
+    this.finger = undefined;
+    finger?.tap?.();
+  }
 
   protected move(value: number | number[]): void {
     const from = [value].flat()[0]!;

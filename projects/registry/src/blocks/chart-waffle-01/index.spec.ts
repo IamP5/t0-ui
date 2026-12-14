@@ -15,7 +15,7 @@ describe('ChartWaffle01', () => {
     const rows = within(container as HTMLElement).getAllByRole('row').slice(1);
     let at = 0;
     for (const row of rows) {
-      const color = row.querySelector<HTMLElement>('th span')!.style.backgroundColor;
+      const color = row.querySelector<HTMLElement>('th [aria-hidden]')!.style.backgroundColor;
       expect(color).toMatch(/^var\(--/);
       const share = parseInt(within(row).getAllByRole('cell')[1]!.textContent!);
       expect(squares.slice(at, at + share).every((square) => square.style.backgroundColor === color)).toBe(true);
@@ -34,6 +34,14 @@ describe('ChartWaffle01', () => {
       ['Documents', '260 GB', '13%'],
       ['Free', '400 GB', '20%'],
     ]);
+  });
+
+  it('lays the chart beside the table in an element of its own, because the content of a card is a column in vega', async () => {
+    const { container } = await render(ChartWaffle01);
+    const content = container.querySelector('[data-slot="card-content"]')!;
+    expect(content.className).not.toMatch(/grid-cols|flex-row/);
+    expect(content.children).toHaveLength(1);
+    expect([...content.firstElementChild!.children].map((child) => child.tagName)).toEqual(['DIV', 'TABLE']);
   });
 
   it('hides no square before it knows where it is', async () => {

@@ -5,7 +5,7 @@ import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../testing/agent';
 import { stubChartLayout } from '../../../testing/chart-layout';
-import { rangeText } from './components/days';
+import { rangeText, type Day } from './components/days';
 import { VisitorsChart } from './components/visitors-chart';
 import { days } from './data';
 import { ChartBrush01 } from './index';
@@ -104,6 +104,34 @@ describe('ChartBrush01', () => {
     await fixture.whenStable();
     expect(text()).toBe('No days');
     expect(screen.getByText('There are no visitors to show yet.')).toBeTruthy();
+  });
+
+  it('keeps the selected days when the rows are read again, and follows the latest ones', async () => {
+    const { container, fixture } = await render(VisitorsChart, { inputs: { days: days.slice(0, 300) } });
+    await fixture.whenStable();
+    const user = userEvent.setup();
+    const text = () => container.querySelector('[data-slot=card-description]')!.textContent;
+    const give = async (rows: readonly Day[]) => {
+      fixture.componentRef.setInput('days', rows);
+      await fixture.whenStable();
+    };
+    // The latest 90 days are still the latest ones when a day comes and the oldest goes.
+    await give(days.slice(1, 301));
+    expect(text()).toBe(`${rangeText(days, [211, 300])} (90 days)`);
+    within(container as HTMLElement).getByRole('slider', { name: 'Selected days' }).focus();
+    await user.keyboard('{PageDown}');
+    const chosen = `${rangeText(days, [181, 270])} (90 days)`;
+    expect(text()).toBe(chosen);
+    await give(days.slice(1, 301).map((day) => ({ ...day })));
+    expect(text()).toBe(chosen);
+    await give(days.slice(5, 310));
+    expect(text()).toBe(chosen);
+    // A day of the selection is gone.
+    await give(days.slice(200, 360));
+    expect(text()).toBe(`${rangeText(days, [270, 359])} (90 days)`);
+    await user.click(within(container as HTMLElement).getByRole('button', { name: 'All' }));
+    await give(days.slice(200));
+    expect(text()).toBe(`${rangeText(days, [200, LAST])} (165 days)`);
   });
 
   it('is agent-ready, and an agent selects days', async () => {

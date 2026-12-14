@@ -5,9 +5,10 @@ import { expect, it } from 'vitest';
 
 import { grab, watch } from './hand';
 import { buildPage, describeMotion } from './harness';
+import type { App } from './pages/chart-brush-01';
 
 const LAST = 364;
-const PARTS = ['card', 'chart', 'slider', 'toggle', 'toggle-group'];
+const PARTS = ['card', 'chart', 'slider', 'toggle', 'toggle-group', 'tooltip'];
 const source = () =>
   buildPage('chart-brush-01', ['projects/registry/src/blocks/chart-brush-01', ...PARTS.map((part) => `projects/registry/styles/ui-sdk-nova/ui/${part}`)]);
 
@@ -16,9 +17,10 @@ const read = () => {
   const strip = probe.at('strip').getBoundingClientRect();
   const rtl = document.documentElement.dir === 'rtl';
   const day = (x: number) => ((rtl ? strip.right - x : x - strip.left) / strip.width) * 364;
-  const middle = (id: string) => {
+  // A thumb stands outside the window, with its inner edge on its day.
+  const inner = (id: 'first' | 'last') => {
     const box = probe.at(id).getBoundingClientRect();
-    return day(box.left + box.width / 2);
+    return day((id === 'first') === rtl ? box.left : box.right);
   };
   const ends = (id: string) => {
     const box = probe.at(id).getBoundingClientRect();
@@ -34,7 +36,7 @@ const read = () => {
   const left = strip.left - line.getScreenCTM()!.e;
   const sides = [at(left), at(left + strip.width)];
   const drawn = rtl ? sides.reverse() : sides;
-  return { thumbs: [middle('first'), middle('last')], frame: ends('frame'), window: ends('window'), drawn, first: numbers[1]! };
+  return { thumbs: [inner('first'), inner('last')], frame: ends('frame'), window: ends('window'), drawn, first: numbers[1]! };
 };
 type Places = ReturnType<typeof read>;
 
@@ -50,7 +52,7 @@ function expectAll(places: Places, from: number, to: number, window = true) {
 }
 const choose = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
-describeMotion('chart-brush-01', source, ({ open }) => {
+describeMotion('chart-brush-01', source, ({ engine, open }) => {
   it.each(['ltr', 'rtl'] as const)('draws the days that are between the thumbs, and the drag of a thumb takes them along: %s', async (dir) => {
     const page = await open({ dir });
     expectAll(await now(page), LAST - 89, LAST);
@@ -104,9 +106,18 @@ describeMotion('chart-brush-01', source, ({ open }) => {
     expectAll(seen.at(-1)!, 0, LAST);
     const between = seen.filter(({ drawn }) => drawn[0]! > 5 && drawn[0]! < LAST - 95);
     expect(between.length).toBeGreaterThan(3);
-    // The thumbs and the frame are one transition. The drawing is a script of the same curve.
+    // The thumbs and the frame are one transition, and the drawing reads the frame.
     expect(Math.max(...seen.map(({ thumbs, frame }) => apart(thumbs, frame)))).toBeLessThan(1);
-    expect(Math.max(...between.map(({ thumbs, drawn }) => apart(thumbs, drawn)))).toBeLessThan(25);
+    expect(Math.max(...between.map(({ thumbs, drawn }) => apart(thumbs, drawn)))).toBeLessThan(2);
+  });
+
+  it.each([{ motion: 'default' }, { motion: 'subtle' }] as const)('keeps the chart and the window together where each frame is late: %o', async (options) => {
+    const page = await open(options);
+    await now(page);
+    await page.evaluate(() => probe.late(40));
+    const seen = (await watch(page, read, () => choose(page, 'All').click())) as Places[];
+    expectAll(seen.at(-1)!, 0, LAST);
+    expect(Math.max(...seen.map(({ frame, drawn }) => apart(frame, drawn)))).toBeLessThan(2);
   });
 
   it('glides to the scale of other days, and does not pass it', async () => {
@@ -158,5 +169,140 @@ describeMotion('chart-brush-01', source, ({ open }) => {
     await page.evaluate(() => probe.at('last').querySelector('input')!.focus());
     await page.keyboard.press('ArrowLeft');
     expectAll(await now(page), 0, LAST - 1);
+  });
+
+  it('shows other days at once, also on the way to the days of a button', async () => {
+    const page = await open({ speed: 6, before: () => void Object.assign(globalThis, { count: 365 }) });
+    await choose(page, '30 days').first().click();
+    await page.waitForFunction(() => probe.box('frame').width < probe.box('strip').width * 0.2);
+    const seen = await page.evaluate(() => {
+      const reading = probe.rest(() => {
+        const strip = probe.box('strip');
+        const line = [...probe.at('chart').querySelectorAll<SVGPathElement>('svg path')].find((path) => path.getAttribute('stroke')?.includes('visitors'))?.getBoundingClientRect();
+        const text = document.querySelector('[data-slot=card-description]')!.textContent!.trim();
+        // Chromium counts half the stroke in the box and WebKit does not.
+        return { text, frame: probe.box('frame').width === strip.width, line: line && line.width ? [line.left - strip.x, strip.x + strip.width - line.right].every((gap) => Math.abs(gap) < 3) : undefined };
+      });
+      (app as App).give(20);
+      return reading;
+    });
+    const after = seen.filter(({ text }) => text.endsWith('(20 days)'));
+    expect(after.at(-1)).toMatchObject({ frame: true, line: true });
+    expect(after.filter(({ frame, line }) => !frame || line === false)).toEqual([]);
+  });
+
+  it('gives each drawing the gradient of its own', async () => {
+    const page = await open({ before: () => void Object.assign(globalThis, { count: 100 }) });
+    const own = await page.evaluate(() =>
+      [...document.querySelectorAll('t0-range-chart svg')].flatMap((svg) =>
+        [...svg.querySelectorAll('path')]
+          .map((path) => /url\("?#([^")]+)/.exec(getComputedStyle(path).fill)?.[1])
+          .filter((id) => id !== undefined)
+          .map((id) => document.getElementById(id)?.closest('svg') === svg),
+      ),
+    );
+    expect(own).toEqual([true, true]);
+  });
+
+  it.each([
+    [1096, 375],
+    [1826, 375],
+    [1826, 900],
+    [4000, 375],
+  ])('names the dates of %i days apart at %ipx', async (count, width) => {
+    const page = await open({ viewport: { width, height: 800 }, before: `globalThis.count = ${count}` as unknown as () => void });
+    await choose(page, 'All').first().click();
+    await page.evaluate(() => probe.rest(() => probe.box('frame').width));
+    const labels = await page.evaluate(() =>
+      [...probe.at('chart').querySelectorAll('svg text')]
+        .filter((text) => /^[A-Z]/.test(text.textContent!))
+        .map((text) => ({ text: text.textContent!, left: text.getBoundingClientRect().left, right: text.getBoundingClientRect().right, height: text.getBoundingClientRect().height })),
+    );
+    expect(labels.length).toBeGreaterThan(1);
+    expect(new Set(labels.map(({ text }) => text)).size).toBe(labels.length);
+    for (const [at, { text, left, right, height }] of labels.entries()) {
+      expect(text).toMatch(/^[A-Z][a-z]{2} 20\d\d$/);
+      expect(height).toBeLessThan(20);
+      expect(right).toBeLessThan(width);
+      if (at) expect(left).toBeGreaterThan(labels[at - 1]!.right);
+    }
+  });
+
+  // A total of a million is longer than one of a hundred thousand, and a row that wraps would push the strip down. In nova that was at 394 to 408px.
+  it.each([375, 400, 412])('moves nothing under the hand on a phone of %ipx when a number gets longer', async (width) => {
+    const page = await open({ viewport: { width, height: 800 } });
+    const strip = await page.evaluate(() => probe.box('strip').y);
+    for (const name of ['All', '180 days', '30 days']) {
+      await choose(page, name).click();
+      await now(page);
+      expect(await page.evaluate(() => probe.box('strip').y)).toBe(strip);
+    }
+  });
+
+  it('leaves the window free between its thumbs on a phone', async () => {
+    const page = await open({ viewport: { width: 412, height: 800 } });
+    await choose(page, '30 days').click();
+    await now(page);
+    await page.evaluate(() => probe.at('first').querySelector('input')!.focus());
+    await page.keyboard.press('End');
+    const { thumbs } = await now(page);
+    expect(thumbs[1]! - thumbs[0]!).toBeCloseTo(6, 0);
+    const under = await page.evaluate(() => {
+      const { x, y, width, height } = probe.box('frame');
+      const at = (x: number) => document.elementFromPoint(x, y + height / 2)!.closest('[data-slot=slider-thumb]')!.id;
+      return [at(x - 8), at(x + width / 2), at(x + width + 8)];
+    });
+    expect(under).toEqual(['first', 'window', 'last']);
+  });
+
+  it('draws the date over a thumb under the dates of the chart', async () => {
+    const page = await open();
+    const hand = await grab(page, 'first');
+    await hand.move(-100);
+    await now(page);
+    const [bubble, dates] = await page.evaluate(() => [
+      probe.at('first').querySelector('[data-slot=slider-tooltip]')!.getBoundingClientRect().top,
+      Math.max(...[...probe.at('chart').querySelectorAll('svg text')].map((text) => text.getBoundingClientRect().bottom)),
+    ]);
+    expect(bubble).toBeGreaterThan(dates!);
+    await hand.release();
+  });
+
+  // Playwright sends the touches of a finger, with the scroll they start, to Chromium alone.
+  it.skipIf(engine !== 'chromium')('lets a finger scroll the page from the strip, and follows one that moves along it', async () => {
+    const page = await open({ viewport: { width: 375, height: 700 }, before: () => void Object.assign(globalThis, { count: 365 }) });
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) =>
+      session.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    const strip = () => page.evaluate(() => probe.box('strip'));
+    const before = (await now(page)).frame;
+    const { x, y, width } = await strip();
+    // Beside the window, on the window and on a thumb.
+    for (const part of [0.3, 0.9, 1 - 89 / 364 - 0.01]) {
+      await page.evaluate(() => scrollTo(0, 0));
+      const start = { x: x + width * part, y: y + 32 };
+      await touch('touchStart', start.x, start.y);
+      for (let step = 1; step < 10; step++) await touch('touchMove', start.x + step, start.y - step * 12);
+      await touch('touchEnd');
+      await page.waitForFunction(() => scrollY > 40);
+      await page.evaluate(() => probe.rest(() => scrollY));
+      expect((await now(page)).frame).toEqual(before);
+    }
+    await page.evaluate(() => scrollTo(0, 0));
+    await touch('touchStart', x + width * 0.9, y + 32);
+    for (let step = 1; step < 11; step++) await touch('touchMove', x + width * (0.9 - step * 0.05), y + 32 + step);
+    await touch('touchEnd');
+    const moved = await now(page);
+    // Chromium takes the first pixels of a finger for a shake, and a pixel is more than a day.
+    expect(Math.abs(moved.frame[0]! - (before[0]! - 182))).toBeLessThan(15);
+    expect(moved.frame[1]! - moved.frame[0]!).toBeCloseTo(89, 0);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    // A tap beside the window brings it there.
+    await touch('touchStart', x + width * 0.75, y + 8);
+    await touch('touchEnd');
+    const there = await now(page);
+    expect(Math.abs(there.frame[0]! - (273 - 44.5))).toBeLessThan(3);
+    expect(apart(there.drawn, there.frame)).toBeLessThan(0.5);
   });
 });

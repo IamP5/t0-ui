@@ -9,6 +9,7 @@ export type Range = readonly [from: number, to: number];
 
 const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' });
 const short = format({ month: 'short', day: 'numeric' });
+const month = format({ month: 'short', year: 'numeric' });
 const long = format({ month: 'short', day: 'numeric', year: 'numeric' });
 const dateOf = (day: Day | undefined) => (day ? new Date(day.date) : undefined);
 
@@ -18,11 +19,20 @@ export function shortDate(day: Day | undefined): string {
   return date ? short.format(date) : '';
 }
 
+/** `Mar 2025`. */
+export function monthDate(day: Day | undefined): string {
+  const date = dateOf(day);
+  return date ? month.format(date) : '';
+}
+
 /** `Mar 3, 2025`. */
 export function longDate(day: Day | undefined): string {
   const date = dateOf(day);
   return date ? long.format(date) : '';
 }
+
+/** Whether a date without its year can stand for two days between the places `from` and `to`. */
+export const needsYear = (from: number, to: number): boolean => to - from >= 365;
 
 /** `Mar 3 – Jun 12, 2025`. */
 export function rangeText(days: readonly Day[], [from, to]: Range): string {
