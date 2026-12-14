@@ -1,0 +1,26 @@
+{
+  "blocks/chat-01/components/chat.ts": {
+    "LucidePlus": "same",
+    "LucideSparkles": {
+      "tabler": "IconSparkles",
+      "hugeicons": "SparklesIcon",
+      "phosphor": "SparkleIcon",
+      "remixicon": "RiSparklingLine"
+    }
+  },
+  "blocks/chat-01/components/chat-composer.ts": {
+    "LucideArrowUp": "same",
+    "LucideAtSign": {
+      "tabler": "IconAt",
+      "hugeicons": "AtIcon",
+      "phosphor": "AtIcon",
+      "remixicon": "RiAtLine"
+    },
+    "LucideSquare": {
+      "tabler": "IconPlayerStop",
+      "hugeicons": "StopIcon",
+      "phosphor": "StopFillIcon",
+      "remixicon": "RiStopFill"
+    }
+  }
+}
