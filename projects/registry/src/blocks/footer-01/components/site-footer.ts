@@ -15,8 +15,8 @@ const columns = [
   imports: [ButtonPrimitive, NewsletterForm, Separator],
   host: { class: 'block' },
   template: `
-    <footer class="border-t">
-      <div class="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-12">
+    <footer class="border-t px-6 py-12">
+      <div class="mx-auto flex w-full max-w-5xl flex-col gap-10">
         <div class="grid gap-10 lg:grid-cols-5 lg:gap-16">
           <div class="flex max-w-sm flex-col gap-6 lg:col-span-2">
             <div class="flex flex-col items-start gap-2">

@@ -6,7 +6,7 @@ import { LOGOS } from './logos';
 @Component({
   selector: 't0-logo-cloud-01',
   imports: [Marquee, MarqueeContent, MarqueeToggle],
-  host: { class: 'block w-full px-6 py-12 md:py-16' },
+  host: { class: 'block w-full px-6 py-16 md:py-24' },
   template: `
     <section aria-labelledby="logo-cloud-01-title" class="mx-auto flex w-full max-w-5xl flex-col gap-8">
       <h2 id="logo-cloud-01-title" class="text-center text-sm text-balance text-muted-foreground">Teams that answer their customers with Acme</h2>

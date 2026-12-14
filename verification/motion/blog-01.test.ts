@@ -22,6 +22,21 @@ describeMotion('blog-01', source, ({ open }) => {
     expect(delays.map((delay) => Math.round(delay / step))).toEqual(places);
   });
 
+  it('keeps the text of the wide card as far from its picture as from its other edge', async () => {
+    const page = await open({ motion: 'none', viewport: { width: 1280, height: 1400 } });
+    const [start, end] = await page.evaluate(() => {
+      const card = document.querySelector('[data-wide]')!;
+      const header = card.querySelector('[data-slot=card-header]')!;
+      const { paddingLeft, paddingRight } = getComputedStyle(header);
+      const box = header.getBoundingClientRect();
+      return [
+        box.left + parseFloat(paddingLeft) - card.querySelector('img')!.getBoundingClientRect().right,
+        card.getBoundingClientRect().right - box.right + parseFloat(paddingRight),
+      ];
+    });
+    expect(start).toBe(end);
+  });
+
   it('hides no card that is on the screen at load, and reveals the ones below it', async () => {
     const page = await open({ viewport: { width: 1280, height: 600 } });
     const waiting = () => page.evaluate(() => [...document.querySelectorAll('li')].map((item) => item.getAttribute('data-reveal')));

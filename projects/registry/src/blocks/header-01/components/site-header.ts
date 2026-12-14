@@ -55,9 +55,11 @@ const navItems: readonly NavItem[] = [
     NavigationMenuTrigger,
     ThemeSwitch,
   ],
-  host: { class: 'block border-b bg-background' },
+  // The page around it sets --header-height, as index.ts does, so that what sticks below the header
+  // knows its height. Without it the header is as high as there.
+  host: { class: 'block h-(--header-height,4rem) border-b bg-background px-6' },
   template: `
-    <header class="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 md:gap-4 md:px-6">
+    <header class="mx-auto flex h-full w-full max-w-5xl items-center gap-2 md:gap-4">
       <a uiButton href="#" class="font-heading font-semibold whitespace-nowrap">Acme Inc</a>
       <nav t0NavigationMenu align="start" aria-label="Main" class="hidden lg:flex">
         <ul t0NavigationMenuList>

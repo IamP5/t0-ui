@@ -40,6 +40,15 @@ describe('newsletter-01', () => {
     expect(submit().getAttribute('aria-disabled')).not.toBe('true');
   });
 
+  it('keeps the address as it is while the request runs', async () => {
+    let arrive = () => {};
+    await subscribe(() => new Promise((resolve) => (arrive = resolve)));
+    await waitFor(() => expect(email().readOnly).toBe(true));
+    arrive();
+    await waitFor(() => expect(email().readOnly).toBe(false));
+    expect(note()).toContain(email().value);
+  });
+
   it('keeps an address that was not added, and says so until it changes', async () => {
     await subscribe(() => Promise.reject(new Error('offline')));
     await screen.findByText(/could not add your address/);

@@ -3,6 +3,7 @@
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
+import { watch } from './hand';
 import { buildPage, describeMotion } from './harness';
 
 const TREE = 'projects/registry/styles/ui-sdk-nova/ui';
@@ -54,6 +55,68 @@ describeMotion('comparison-01', source, ({ open }) => {
 
     const back = await press(page);
     expect(back.at(-1)).toEqual(first);
+  });
+
+  it.each([1280, 375])('keeps the tint of the product in one piece behind the rows while they move, at %i px', async (width) => {
+    const page = await open({ speed: 6, viewport: { width, height: 1400 } });
+    const run = () =>
+      page.evaluate(() => {
+        const box = document.querySelector('[t0AutoSize]')!;
+        const head = document.querySelector('thead th:nth-child(2)')!;
+        const strip = box.querySelector('[aria-hidden] > .bg-muted')!;
+        const clear = (element: Element) => /rgba\(0, 0, 0, 0\)|transparent|\/ 0/.test(getComputedStyle(element).backgroundColor);
+        const frames = probe.rest(() => {
+          const [at, under, around] = [head, strip, box].map((element) => element.getBoundingClientRect());
+          return {
+            beside: Math.max(Math.abs(at!.left - under!.left), Math.abs(at!.right - under!.right)) > 1,
+            short: Math.abs(under!.top - around!.top) > 1 || Math.abs(under!.bottom - around!.bottom) > 1,
+            painted: [...box.querySelectorAll('tbody tr, tbody th, tbody td')].filter((element) => !clear(element)).length,
+            height: Math.round(around!.height),
+          };
+        });
+        document.querySelector<HTMLElement>('[role=switch]')!.click();
+        return frames;
+      });
+    for (const frames of [await run(), await run()]) {
+      expect(frames.length).toBeGreaterThan(5);
+      expect(frames.filter(({ beside, short, painted }) => beside || short || painted)).toEqual([]);
+    }
+  });
+
+  it('shows a row that comes back only once the others have made room for its text', async () => {
+    const page = await open({ speed: 6, viewport: { width: 1280, height: 1400 } });
+    await press(page);
+    const frames = await page.evaluate(() => {
+      const row = (name: string) => [...document.querySelectorAll('tr')].find((row) => row.querySelector('th')!.textContent.trim().startsWith(name));
+      const frames = probe.rest(() => {
+        const back = row('Comments and mentions');
+        if (!back) return null;
+        // The text stands in the middle of its row, and the next row comes from above it.
+        const { top, height } = back.getBoundingClientRect();
+        return { opacity: Number(getComputedStyle(back).opacity), over: Math.round(top + height / 2 + 8 - row('Editing together')!.getBoundingClientRect().top) };
+      });
+      document.querySelector<HTMLElement>('[role=switch]')!.click();
+      return frames;
+    });
+    const back = frames.filter((frame) => frame !== null);
+    expect(back.filter(({ opacity }) => opacity > 0 && opacity < 1).length).toBeGreaterThan(1);
+    expect(back.filter(({ opacity, over }) => opacity > 0.05 && over > 0)).toEqual([]);
+    expect(back.at(-1)!.opacity).toBe(1);
+  });
+
+  it('ends as it began when the switch is pressed again before the rows are gone', async () => {
+    const page = await open({ viewport: { width: 1280, height: 1400 } });
+    const rows = () =>
+      [...document.querySelectorAll<HTMLElement>('tbody tr')].map((row) => `${row.querySelector('th')!.textContent.trim()} ${getComputedStyle(row).opacity} ${Math.round(row.getBoundingClientRect().y)}`);
+    const before = await page.evaluate(rows);
+    await page.getByRole('switch').focus();
+    const frames = await watch(page, rows, async () => {
+      await page.keyboard.press('Space');
+      await page.evaluate(() => probe.wait(100));
+      await page.keyboard.press('Space');
+    });
+    expect(frames.length).toBeGreaterThan(2);
+    expect(frames.at(-1)).toEqual(before);
   });
 
   it.each(['none', 'reduced'] as const)('has the rows in their new places at once at the level %s', async (motion) => {

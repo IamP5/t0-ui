@@ -57,18 +57,21 @@ describeMotion('marketing blocks', source, ({ open }) => {
     expect(frames.at(-1)).toEqual([1, 1, 1]);
   });
 
-  it('brings the text and the buttons of the band in after its first words', async () => {
+  it('brings the text and then the buttons of the band in after the last word of its headline', async () => {
     const page = await open({ speed: 6 });
     await page.waitForFunction(() => document.querySelectorAll('#cta [data-reveal=pending]').length === 3);
     const frames = await page.evaluate(() => {
-      const parts = [document.querySelector('#cta [aria-hidden] [style]')!, ...document.querySelectorAll('#cta .motion-reveal')];
+      const words = [...document.querySelectorAll('#cta h2 [aria-hidden] [style]')];
+      const parts = [words.at(-1)!, ...document.querySelectorAll('#cta .motion-reveal')];
       const read = () => parts.map((part) => Number(getComputedStyle(part).opacity));
       const result = probe.rest(read);
       probe.at('cta').scrollIntoView({ block: 'center' });
       return result;
     });
     expect(frames[0]).toEqual([0, 0, 0]);
-    expect(frames.some(([word, , buttons]) => word! > buttons!)).toBe(true);
+    expect(frames.filter(([, text]) => text! > 0 && text! < 1).length).toBeGreaterThan(1);
+    // What is read first is there first, in every frame.
+    expect(frames.filter(([word, text, buttons]) => word! < text! - 0.03 || text! < buttons! - 0.03)).toEqual([]);
     expect(frames.at(-1)).toEqual([1, 1, 1]);
   });
 
@@ -95,12 +98,18 @@ describeMotion('marketing blocks', source, ({ open }) => {
         return {
           roll: Math.round(wheels[wheels.length - 1]!.getBoundingClientRect().top),
           heights: cards.map((card) => Math.round(card.getBoundingClientRect().height)).join(),
+          // From the lowest place a digit is drawn at to the line below it.
+          room: Math.round(
+            cards[1]!.querySelector('[data-slot=animated-counter]')!.parentElement!.nextElementSibling!.getBoundingClientRect().top -
+              wheels[0]!.parentElement!.getBoundingClientRect().bottom,
+          ),
         };
       },
       () => page.getByRole('radio', { name: 'Yearly' }).click(),
     );
     expect(new Set(frames.map(({ roll }) => roll)).size).toBeGreaterThan(3);
     expect(new Set(frames.map(({ heights }) => heights)).size).toBe(1);
+    expect(Math.min(...frames.map(({ room }) => room))).toBeGreaterThanOrEqual(0);
   });
 
   it('moves the logos until a person presses the button', async () => {

@@ -24,13 +24,13 @@ import { POSTS } from './data';
     DatePipe,
     InView,
   ],
-  host: { class: 'block w-full' },
+  host: { class: 'block w-full px-6 py-16 md:py-24' },
   template: `
-    <section aria-labelledby="blog-title" class="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-16 md:px-6 md:py-24">
+    <section aria-labelledby="blog-title" class="mx-auto flex w-full max-w-5xl flex-col gap-10">
       <div class="flex flex-wrap items-end justify-between gap-6">
         <div class="flex max-w-xl flex-col gap-3">
-          <h2 id="blog-title" class="font-heading text-3xl font-semibold tracking-tight text-balance">From the blog</h2>
-          <p class="text-pretty text-muted-foreground">Notes on what we build, how we build it, and what we got wrong.</p>
+          <h2 id="blog-title" class="font-heading text-3xl font-semibold tracking-tight text-balance md:text-4xl">From the blog</h2>
+          <p class="text-base text-pretty text-muted-foreground">Notes on what we build, how we build it, and what we got wrong.</p>
         </div>
         <a t0Button variant="outline" href="#">All posts</a>
       </div>
@@ -47,7 +47,7 @@ import { POSTS } from './data';
             <a uiButton [href]="'#' + post.id" [attr.aria-labelledby]="post.id + '-title'" class="group/post block h-full outline-none">
               <article
                 t0Card
-                class="motion-morph h-full group-hover/post:-translate-y-[calc(--spacing(1)*var(--motion-intensity))] group-hover/post:shadow-lg group-focus-visible/post:outline-2 group-focus-visible/post:outline-ring md:data-wide:flex-row md:data-wide:py-0 md:data-wide:*:[img:first-child]:rounded-none"
+                class="motion-morph h-full group-hover/post:-translate-y-[calc(--spacing(1)*var(--motion-intensity))] group-hover/post:shadow-lg group-focus-visible/post:outline-2 group-focus-visible/post:outline-ring md:data-wide:flex-row md:data-wide:gap-0 md:data-wide:py-0 md:data-wide:*:[img:first-child]:rounded-none"
                 [attr.data-wide]="$first && post.image ? '' : null"
               >
                 @if (post.image) {

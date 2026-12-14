@@ -30,10 +30,18 @@ describe('footer-01', () => {
   });
 
   it('adds an address to the newsletter', async () => {
-    const request = vi.spyOn(NewsletterForm.prototype as unknown as { request: (email: string) => Promise<void> }, 'request').mockResolvedValue();
+    let arrive = () => {};
+    const request = vi
+      .spyOn(NewsletterForm.prototype as unknown as { request: (email: string) => Promise<void> }, 'request')
+      .mockImplementation(() => new Promise((resolve) => (arrive = resolve)));
     await render(Footer01);
-    fireEvent.input(screen.getByLabelText('Get the release notes by email'), { target: { value: 'ada@example.com' } });
+    const email = screen.getByLabelText<HTMLInputElement>('Get the release notes by email');
+    fireEvent.input(email, { target: { value: 'ada@example.com' } });
     fireEvent.click(document.querySelector('button[type="submit"]')!);
+    // Else the line below would speak of an address the field no longer shows.
+    await waitFor(() => expect(email.readOnly).toBe(true));
+    arrive();
+    await waitFor(() => expect(email.readOnly).toBe(false));
     await waitFor(() => expect(screen.getByText(/Open the link we sent to ada@example.com/)).toBeTruthy());
     expect(request.mock.calls).toEqual([['ada@example.com']]);
   });

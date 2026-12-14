@@ -31,13 +31,13 @@ import { RELEASES, type ChangeKind } from './data';
     TimelineTime,
     TimelineTitle,
   ],
-  host: { class: 'block w-full' },
+  host: { class: 'block w-full px-6 py-16 md:py-24' },
   template: `
-    <section aria-labelledby="changelog-title" class="mx-auto flex w-full max-w-2xl flex-col gap-12 px-4 py-16 md:px-6 md:py-24">
+    <section aria-labelledby="changelog-title" class="mx-auto flex w-full max-w-2xl flex-col gap-10">
       <div class="flex flex-wrap items-end justify-between gap-6">
         <div class="flex flex-col gap-3">
-          <h2 id="changelog-title" class="font-heading text-3xl font-semibold tracking-tight text-balance">Changelog</h2>
-          <p class="text-pretty text-muted-foreground">What is new in Acme, every two weeks or so.</p>
+          <h2 id="changelog-title" class="font-heading text-3xl font-semibold tracking-tight text-balance md:text-4xl">Changelog</h2>
+          <p class="text-base text-pretty text-muted-foreground">What is new in Acme, every two weeks or so.</p>
         </div>
         <a t0Button variant="outline" href="#">
           <svg lucideRss data-icon="inline-start" />
@@ -45,10 +45,11 @@ import { RELEASES, type ChangeKind } from './data';
         </a>
       </div>
 
-      <!-- Each release waits for its own turn on the screen, and the line grows to it. -->
+      <!-- Each release waits for its own turn on the screen, and the line grows to it. A link to a
+           version stops below a sticky site header whose height is in --header-height. -->
       <div t0Timeline aria-label="Releases" class="[--timeline-gap:--spacing(12)]">
         @for (release of releases; track release.version) {
-          <div t0TimelineItem status="complete" t0InView class="motion-reveal scroll-mt-6" [id]="'v' + release.version">
+          <div t0TimelineItem status="complete" t0InView class="motion-reveal scroll-mt-[calc(var(--header-height,0px)+--spacing(6))]" [id]="'v' + release.version">
             <div t0TimelineMarker></div>
             <div t0TimelineConnector></div>
             <div class="flex flex-wrap items-center gap-2">

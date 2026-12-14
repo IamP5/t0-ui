@@ -12,12 +12,22 @@ import { Textarea } from '@/components/ui/textarea/textarea';
   selector: 't0-contact-form',
   imports: [ActionSwap, ActionSwapItem, Button, Field, FieldDescription, FieldError, FieldGroup, FieldLabel, Input, LucideCheck, Spinner, Textarea],
   host: { class: 'block' },
+  // The fields are read-only while the message is sent, because the form is emptied when it arrived.
+  // What a person typed in the meantime would be lost, and the button would say it was sent.
   template: `
     <form #form method="post" aria-labelledby="contact-01-title">
       <div t0FieldGroup>
         <div t0Field [shake]="shakes().name">
           <label t0FieldLabel>Name</label>
-          <input t0Input name="name" autocomplete="name" required (invalid)="shake('name')" (valueChange)="edit($event)" />
+          <input
+            t0Input
+            name="name"
+            autocomplete="name"
+            required
+            [readOnly]="submit.state().pending"
+            (invalid)="shake('name')"
+            (valueChange)="edit($event)"
+          />
           <p t0FieldError></p>
         </div>
         <div t0Field [shake]="shakes().email">
@@ -29,6 +39,7 @@ import { Textarea } from '@/components/ui/textarea/textarea';
             autocomplete="email"
             placeholder="m@example.com"
             required
+            [readOnly]="submit.state().pending"
             (invalid)="shake('email')"
             (valueChange)="edit($event)"
           />
@@ -36,7 +47,15 @@ import { Textarea } from '@/components/ui/textarea/textarea';
         </div>
         <div t0Field [shake]="shakes().message">
           <label t0FieldLabel>Message</label>
-          <textarea t0Textarea name="message" class="min-h-32" required (invalid)="shake('message')" (valueChange)="edit($event)"></textarea>
+          <textarea
+            t0Textarea
+            name="message"
+            class="min-h-32"
+            required
+            [readOnly]="submit.state().pending"
+            (invalid)="shake('message')"
+            (valueChange)="edit($event)"
+          ></textarea>
           <p t0FieldError></p>
         </div>
         <div t0Field [invalid]="failed() ? true : undefined" [shake]="shakes().send">

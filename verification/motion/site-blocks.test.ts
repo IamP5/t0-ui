@@ -1,6 +1,7 @@
 // What the contact form, the newsletter field and the site header do in a browser: the shake, the
 // label of the button while a request runs, the line that says it arrived, and the header's sheet.
-// The field of footer-01 is the one of newsletter-01. jsdom draws nothing, so the specs of the blocks
+// The field of footer-01 is the one of newsletter-01. No text typed while a request runs is lost, and
+// the button of the newsletter takes no room from the address. jsdom draws nothing, so the specs of the blocks
 // see the attributes.
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
@@ -113,6 +114,43 @@ describeMotion('site blocks', source, ({ open }) => {
     }
   });
 
+  it.each([
+    ['contact', 'message', 'Hello'],
+    ['newsletter', 'email', 'ada@example.com'],
+  ] as const)('lets nobody change %s while it is sent, so nothing typed is lost', async (block, name, value) => {
+    const page = await open({ motion: 'none' });
+    await fill(page, block);
+    await submit(page, block).click();
+    await page.waitForFunction((block) => document.querySelector<HTMLInputElement>(`#${block} [name="email"]`)!.readOnly, block);
+    const control = page.locator(`#${block} [name="${name}"]`);
+    await control.focus();
+    await page.keyboard.type(' and more');
+    expect(await control.inputValue()).toBe(value);
+    await page.evaluate(() => app.settle('reject'));
+    await page.locator(`#${block} [data-slot="field-error"]:visible`).waitFor();
+    await control.press('End');
+    await page.keyboard.type('x');
+    expect(await control.inputValue()).toBe(`${value}x`);
+  });
+
+  it('shows a whole address on a phone, before, while and after it is sent', async () => {
+    const page = await open({ motion: 'none', viewport: { width: 375, height: 700 } });
+    await page.fill('#newsletter [name="email"]', 'olivia.martin@example.com');
+    const seen = () =>
+      page.evaluate(() => {
+        const input = document.querySelector<HTMLInputElement>('#newsletter [name="email"]')!;
+        return { cut: input.scrollWidth - input.clientWidth, button: document.querySelector<HTMLElement>('#newsletter button[type="submit"]')!.offsetWidth };
+      });
+    const idle = await seen();
+    expect(idle.cut).toBe(0);
+    await submit(page, 'newsletter').click();
+    await page.getByRole('button', { name: 'Subscribing' }).waitFor();
+    expect(await seen()).toEqual(idle);
+    await page.evaluate(() => app.settle('resolve'));
+    await page.getByRole('button', { name: 'Subscribed' }).waitFor();
+    expect(await seen()).toEqual(idle);
+  });
+
   it('opens the sheet on a phone, and a link in it goes to its address and closes it', async () => {
     const page = await open({ viewport: { width: 390, height: 700 } });
     expect(await page.getByRole('navigation', { name: 'Main' }).isVisible()).toBe(false);
@@ -124,6 +162,21 @@ describeMotion('site blocks', source, ({ open }) => {
     await link.click();
     await sheet(page).waitFor({ state: 'hidden' });
     expect(new URL(page.url()).hash).toBe('#guides');
+  });
+
+  it('opens a link of the sheet in a new tab with the key for that', async () => {
+    const page = await open({ viewport: { width: 390, height: 700 } });
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await sheet(page).waitFor();
+    const link = sheet(page).getByRole('link', { name: 'Guides' });
+    const prevented = await link.evaluate((link) => {
+      let prevented: boolean | undefined;
+      // The last to hear of it, and nothing opens in the test.
+      addEventListener('click', (event) => ((prevented = event.defaultPrevented), event.preventDefault()), { once: true });
+      link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, metaKey: true, ctrlKey: true, detail: 1 }));
+      return prevented;
+    });
+    expect(prevented).toBe(false);
   });
 
   it('closes the sheet when the window grows and the navigation takes its place', async () => {

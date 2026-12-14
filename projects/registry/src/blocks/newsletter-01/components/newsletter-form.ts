@@ -22,6 +22,8 @@ import { Spinner } from '@/components/ui/spinner/spinner';
     Spinner,
   ],
   host: { class: 'block w-full' },
+  // The button keeps its width, because a wider one would cut off the end of the address. The address
+  // is read-only while the request runs, so what the line under it says is about the address it shows.
   template: `
     <form #form method="post" aria-labelledby="newsletter-01-title">
       <div t0Field [invalid]="failed() ? true : undefined" [shake]="shakes()">
@@ -34,6 +36,7 @@ import { Spinner } from '@/components/ui/spinner/spinner';
             autocomplete="email"
             placeholder="m@example.com"
             required
+            [readOnly]="submit.state().pending"
             (invalid)="shake()"
             (valueChange)="edit()"
           />
@@ -49,10 +52,10 @@ import { Spinner } from '@/components/ui/spinner/spinner';
               class="px-2.5 data-disabled:opacity-100"
               (action)="subscribe($event, form)"
             >
-              <span t0ActionSwap [value]="submit.state().pending ? 'sending' : sent() ? 'sent' : 'idle'">
+              <span t0ActionSwap stable [value]="submit.state().pending ? 'sending' : sent() ? 'sent' : 'idle'">
                 <span t0ActionSwapItem value="idle">Subscribe</span>
-                <span t0ActionSwapItem value="sending"><svg t0Spinner aria-hidden="true" class="size-3.5" /> Subscribing</span>
-                <span t0ActionSwapItem value="sent"><svg lucideCheck class="size-3.5" /> Subscribed</span>
+                <span t0ActionSwapItem value="sending"><svg t0Spinner aria-hidden="true" class="size-3.5" /><span class="sr-only">Subscribing</span></span>
+                <span t0ActionSwapItem value="sent"><svg lucideCheck class="size-3.5" /><span class="sr-only">Subscribed</span></span>
               </span>
             </button>
           </div>

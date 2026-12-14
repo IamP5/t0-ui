@@ -42,12 +42,12 @@ interface Row {
     TableHeader,
     TableRow,
   ],
-  host: { class: 'block w-full' },
+  host: { class: 'block w-full px-6 py-16 md:py-24' },
   template: `
-    <section aria-labelledby="comparison-title" class="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-16 md:px-6 md:py-24">
+    <section aria-labelledby="comparison-title" class="mx-auto flex w-full max-w-5xl flex-col gap-10">
       <div class="flex max-w-xl flex-col gap-3">
-        <h2 id="comparison-title" class="font-heading text-3xl font-semibold tracking-tight text-balance">How Acme compares</h2>
-        <p class="text-pretty text-muted-foreground">
+        <h2 id="comparison-title" class="font-heading text-3xl font-semibold tracking-tight text-balance md:text-4xl">How Acme compares</h2>
+        <p class="text-base text-pretty text-muted-foreground">
           What you get for your money, next to the tools teams move from. Prices are per month.
         </p>
       </div>
@@ -71,22 +71,23 @@ interface Row {
       </div>
 
       <!-- The height runs on the spring of the rows, so the last row is never cut off. Clip, and not
-           hidden, because a box that scrolls would hold the header in place of the page. -->
+           hidden, because a box that scrolls would hold the header in place of the page. Give a page with
+           a sticky site header the height of it as --header-height, and the names stop below it. -->
       <div
         t0AutoSize
-        class="motion-morph flow-root overflow-clip [--motion-duration:var(--motion-duration-spatial)] [--motion-ease:var(--motion-ease-spatial)]"
+        class="relative isolate motion-morph flow-root overflow-clip [--motion-duration:var(--motion-duration-spatial)] [--motion-ease:var(--motion-ease-spatial)]"
       >
         <table t0Table t0Flip aria-labelledby="comparison-title" class="table-fixed border-separate border-spacing-0">
           <thead t0TableHeader>
             <tr t0TableRow>
-              <th t0TableHead class="sticky top-0 z-10 h-auto w-2/5 border-b bg-background md:w-1/3">
+              <th t0TableHead class="sticky top-(--header-height,0px) z-10 h-auto w-2/5 border-b bg-background md:w-1/3">
                 <span class="sr-only">Feature</span>
               </th>
               @for (column of columns; track column.id) {
                 <th
                   t0TableHead
                   scope="col"
-                  class="sticky top-0 z-10 h-auto border-b py-4 text-center align-bottom wrap-break-word whitespace-normal text-foreground"
+                  class="sticky top-(--header-height,0px) z-10 h-auto border-b py-4 text-center align-bottom wrap-break-word whitespace-normal text-foreground"
                   [class.bg-muted]="column === product"
                   [class.bg-background]="column !== product"
                   [class.max-md:hidden]="column !== product && column.id !== rival()"
@@ -102,9 +103,10 @@ interface Row {
           @for (section of sections; track section.id) {
             <tbody t0TableBody>
               @for (row of section.rows(); track row.item.id) {
+                <!-- A row that comes back waits until the others have made room, so no text runs over another. -->
                 <tr
                   t0TableRow
-                  class="not-has-aria-expanded:bg-background *:border-b transition-[background-color,opacity] data-ending-style:opacity-0 data-starting-style:opacity-0"
+                  class="*:border-b transition-[background-color,opacity] [transition-delay:0s,calc(var(--motion-duration-effects)*var(--motion-speed)*var(--motion-movement))] data-ending-style:opacity-0 data-ending-style:[transition-delay:0s] data-starting-style:opacity-0"
                   [t0FlipItem]="row.item.id"
                   [t0Presence]="row.present"
                   [presenceEnter]="row.added"
@@ -126,7 +128,6 @@ interface Row {
                       <td
                         t0TableCell
                         class="text-center wrap-break-word whitespace-normal"
-                        [class.bg-muted]="column === product"
                         [class.max-md:hidden]="column !== product && column.id !== rival()"
                       >
                         @let value = feature.values[column.id];
@@ -142,11 +143,7 @@ interface Row {
                   } @else {
                     <th t0TableHead scope="rowgroup" class="h-auto pt-8 pb-2 whitespace-normal text-muted-foreground">{{ section.title }}</th>
                     @for (column of columns; track column.id) {
-                      <td
-                        t0TableCell
-                        [class.bg-muted]="column === product"
-                        [class.max-md:hidden]="column !== product && column.id !== rival()"
-                      ></td>
+                      <td t0TableCell [class.max-md:hidden]="column !== product && column.id !== rival()"></td>
                     }
                   }
                 </tr>
@@ -154,6 +151,17 @@ interface Row {
             </tbody>
           }
         </table>
+        <!-- The columns once more, behind the rows. A tint on the cells would come apart as the rows glide. -->
+        <div aria-hidden="true" class="absolute inset-0 -z-10 flex">
+          <div class="w-2/5 md:w-1/3"></div>
+          @for (column of columns; track column.id) {
+            <div
+              class="flex-1"
+              [class.bg-muted]="column === product"
+              [class.max-md:hidden]="column !== product && column.id !== rival()"
+            ></div>
+          }
+        </div>
       </div>
 
       <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">

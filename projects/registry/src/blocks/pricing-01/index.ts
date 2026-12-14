@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, LOCALE_ID, computed, inject, signal } from '@angular/core';
 import { LucideCheck } from '@lucide/angular';
 import { AnimatedCounter } from '@/components/ui/animated-counter/animated-counter';
 import { Badge } from '@/components/ui/badge/badge';
@@ -7,6 +7,9 @@ import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader,
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@/components/ui/segmented-control/segmented-control';
 import { InView, Stagger, StaggerItem } from '@/lib/in-view';
 import { PLANS, type Plan } from './data';
+
+const CENTS: Intl.NumberFormatOptions = { style: 'currency', currency: 'USD' };
+const WHOLE: Intl.NumberFormatOptions = { ...CENTS, maximumFractionDigits: 0 };
 
 @Component({
   selector: 't0-pricing-01',
@@ -32,9 +35,11 @@ import { PLANS, type Plan } from './data';
   host: { class: 'block w-full px-6 py-16 md:py-24' },
   template: `
     <section aria-labelledby="pricing-01-title" class="mx-auto flex w-full max-w-5xl flex-col items-center gap-10">
-      <div class="flex flex-col items-center gap-4 text-center">
-        <h2 id="pricing-01-title" class="font-heading text-3xl font-semibold tracking-tight text-balance md:text-4xl">One price for each user</h2>
-        <p class="max-w-xl text-base text-balance text-muted-foreground">Change the plan or cancel it whenever you want. A year costs 20% less than 12 months.</p>
+      <div class="flex flex-col items-center gap-6 text-center">
+        <div class="flex flex-col items-center gap-3">
+          <h2 id="pricing-01-title" class="font-heading text-3xl font-semibold tracking-tight text-balance md:text-4xl">Pick the plan that fits your team</h2>
+          <p class="max-w-xl text-base text-balance text-muted-foreground">Change the plan or cancel it whenever you want. A year costs 20% less than 12 months.</p>
+        </div>
         <div t0SegmentedControl aria-label="Billing" [(value)]="billing">
           <span t0SegmentedControlIndicator></span>
           <button t0SegmentedControlItem value="monthly">Monthly</button>
@@ -53,9 +58,10 @@ import { PLANS, type Plan } from './data';
               }
             </div>
             <div t0CardContent class="flex flex-1 flex-col gap-6">
-              <div class="flex flex-col gap-1">
+              <!-- The digits roll a little past their line, so the text below keeps its distance. -->
+              <div class="flex flex-col gap-3">
                 <p class="flex items-baseline gap-2">
-                  <span t0AnimatedCounter class="font-heading text-4xl font-semibold" [value]="price(plan)" [format]="dollars"></span>
+                  <span t0AnimatedCounter class="font-heading text-4xl font-semibold" [value]="price(plan)" [format]="format(price(plan))"></span>
                   <span class="text-muted-foreground">per user a month</span>
                 </p>
                 <p class="text-muted-foreground">{{ billed(plan) }}</p>
@@ -77,16 +83,21 @@ import { PLANS, type Plan } from './data';
 })
 export class Pricing01 {
   protected readonly plans = PLANS;
-  protected readonly dollars: Intl.NumberFormatOptions = { style: 'currency', currency: 'USD', maximumFractionDigits: 0 };
+  readonly #locale = inject(LOCALE_ID);
 
   protected readonly billing = signal<string | null>('monthly');
   readonly #yearly = computed(() => this.billing() === 'yearly');
 
   /** What a screen reader says after a change. One sentence with all prices, because a price alone does not say whose it is. */
   protected readonly summary = computed(() => {
-    const prices = this.plans.map((plan) => `${plan.name} $${this.price(plan)}`).join(', ');
+    const prices = this.plans.map((plan) => `${plan.name} ${this.#write(this.price(plan))}`).join(', ');
     return `Prices per user a month, billed ${this.#yearly() ? 'yearly' : 'monthly'}: ${prices}.`;
   });
+
+  /** $30 and $9.99, and not $30.00. */
+  protected format(dollars: number): Intl.NumberFormatOptions {
+    return Number.isInteger(dollars) ? WHOLE : CENTS;
+  }
 
   protected price(plan: Plan): number {
     return this.#yearly() ? plan.yearly : plan.monthly;
@@ -94,6 +105,10 @@ export class Pricing01 {
 
   protected billed(plan: Plan): string {
     if (!plan.monthly) return 'No bill, ever';
-    return this.#yearly() ? `$${plan.yearly * 12} billed once a year` : 'Billed every month';
+    return this.#yearly() ? `${this.#write(plan.yearly * 12)} billed once a year` : 'Billed every month';
+  }
+
+  #write(dollars: number): string {
+    return new Intl.NumberFormat(this.#locale, this.format(dollars)).format(dollars);
   }
 }

@@ -5,15 +5,12 @@ import { Button } from '@/components/ui/button/button';
 @Component({
   selector: 't0-faq-01',
   imports: [Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger, Button],
-  host: { class: 'block w-full' },
+  host: { class: 'block w-full px-6 py-16 md:py-24' },
   template: `
-    <section
-      aria-labelledby="faq-title"
-      class="mx-auto grid w-full max-w-5xl gap-8 px-4 py-16 md:px-6 md:py-24 lg:grid-cols-[2fr_3fr] lg:gap-16"
-    >
-      <div class="flex flex-col items-start gap-3 lg:sticky lg:top-24 lg:self-start">
-        <h2 id="faq-title" class="font-heading text-3xl font-semibold tracking-tight text-balance">Frequently asked questions</h2>
-        <p class="text-pretty text-muted-foreground">Can't find your answer? Write to us, and a person replies within a day.</p>
+    <section aria-labelledby="faq-title" class="mx-auto grid w-full max-w-5xl gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
+      <div class="flex flex-col items-start gap-3 lg:sticky lg:top-[calc(var(--header-height,0px)+--spacing(8))] lg:self-start">
+        <h2 id="faq-title" class="font-heading text-3xl font-semibold tracking-tight text-balance md:text-4xl">Frequently asked questions</h2>
+        <p class="text-base text-pretty text-muted-foreground">Can't find your answer? Write to us, and a person replies within a day.</p>
         <a t0Button variant="outline" class="mt-3" href="mailto:hello@example.com">Ask a question</a>
       </div>
 

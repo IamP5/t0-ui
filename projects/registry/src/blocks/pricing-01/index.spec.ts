@@ -41,6 +41,25 @@ describe('Pricing01', () => {
     expect(screen.getByText('$288 billed once a year')).toBeTruthy();
   });
 
+  it('writes a price with cents the same way on the card, in the sentence and for the year', async () => {
+    const team = PLANS[1]! as { monthly: number; yearly: number };
+    const { monthly, yearly } = team;
+    try {
+      Object.assign(team, { monthly: 12.5, yearly: 8.3 });
+      const { container, fixture } = await render(Pricing01);
+      const said = () => container.querySelector('[aria-live=polite]')!.textContent;
+      expect(prices(container)).toEqual(['$0', '$12.50', '$80']);
+      expect(said()).toContain('Team $12.50, Business $80.');
+      await userEvent.click(screen.getByRole('radio', { name: 'Yearly' }));
+      await fixture.whenStable();
+      expect(prices(container)).toEqual(['$0', '$8.30', '$64']);
+      expect(said()).toContain('Team $8.30, Business $64.');
+      expect(screen.getByText('$99.60 billed once a year')).toBeTruthy();
+    } finally {
+      Object.assign(team, { monthly, yearly });
+    }
+  });
+
   it('changes the prices with the arrow keys', async () => {
     const { container, fixture } = await render(Pricing01);
     screen.getByRole('radio', { name: 'Monthly' }).focus();

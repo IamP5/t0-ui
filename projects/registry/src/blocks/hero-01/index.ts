@@ -28,7 +28,7 @@ import { InboxPreview } from './components/inbox-preview';
   ],
   host: { class: 'flex w-full flex-col items-center' },
   template: `
-    <div t0AnnouncementBar class="rounded-none border-x-0 border-t-0">
+    <div t0AnnouncementBar class="rounded-none border-x-0 border-t-0 after:hidden">
       <div t0AnnouncementBarContent>
         <p t0AnnouncementBarItem>We show the new inbox live on 12 March. <a uiButton href="#">Save your seat</a></p>
       </div>
