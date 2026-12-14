@@ -2,6 +2,7 @@
 // new one. jsdom has no layout and no `Element.animate`.
 import { expect, it } from 'vitest';
 
+import { grab } from './hand';
 import { describeMotion } from './harness';
 import type { App } from './pages/flip';
 
@@ -9,7 +10,7 @@ declare const app: App;
 
 describeMotion('flip', 'flip', ({ open }) => {
   it.each(['a', 'row-a'])('glides %s from its old place to its new one', async (id) => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const { tops, others } = await page.evaluate(async (id) => {
       const top = () => probe.box(id).y - probe.at(id).parentElement!.getBoundingClientRect().y;
       const moved = probe.rest(() => Math.round(top()));
@@ -87,13 +88,11 @@ describeMotion('flip', 'flip', ({ open }) => {
       const { x, y, height } = probe.at('card-a').getBoundingClientRect();
       return { x: x + 20, y: y + height / 2 };
     });
-    await page.mouse.move(middle.x, middle.y);
-    await page.mouse.down();
-    await page.mouse.move(middle.x, middle.y + 34, { steps: 4 });
-    await page.evaluate(() => probe.drawn());
+    const hand = await grab(page, middle);
+    await hand.move(0, 34);
     // 30px past the slop, from its place in the list.
     expect(await at()).toBe(70);
-    await page.mouse.up();
+    await hand.release();
   });
 
   it.each(['reduced', 'none'] as const)('puts a row in its new place at once: %s', async (motion) => {

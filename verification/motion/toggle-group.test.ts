@@ -7,6 +7,7 @@ import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
 import { STYLES, createStyleMap, styleCssPath } from '../../scripts/styles';
+import { watch } from './hand';
 import { buildPage, describeMotion } from './harness';
 import type { App } from './pages/toggle-group';
 
@@ -75,7 +76,7 @@ describeMotion('toggle group', source, ({ open }) => {
   });
 
   it('passes through the places between two toggles', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const { lefts, from, to } = await page.evaluate(async () => {
       const left = () => probe.box('fill').x;
       const [from, to] = [left(), probe.box('month').x];
@@ -101,16 +102,13 @@ describeMotion('toggle group', source, ({ open }) => {
   // The toggle has its fill under the mouse before the press. Cleared at the press, it would be empty
   // until the indicator arrives.
   it.each(['light', 'dark'] as const)('keeps the fill of the toggle under the mouse through a press, and drops it when the mouse leaves: %s', async (scheme) => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     await page.evaluate((dark) => document.documentElement.classList.toggle('dark', dark), scheme === 'dark');
     await page.hover('#month');
     const filled = await background(page, 'month');
-    const seen = page.evaluate(() => {
-      const fill = () => getComputedStyle(probe.at('month')).backgroundColor;
-      return new Promise<string[]>((done) => probe.at('month').addEventListener('click', () => void probe.rest(() => [probe.box('fill').x, fill()] as const).then((all) => done(all.map(([, color]) => color))), { once: true }));
-    });
-    await page.click('#month');
-    const colors = await seen;
+    // The place of the fill is in the reading because it changes while the color stays.
+    const seen = await watch(page, () => [probe.box('fill').x, getComputedStyle(probe.at('month')).backgroundColor] as const, () => page.click('#month'));
+    const colors = seen.map(([, color]) => color);
     expect(colors.length).toBeGreaterThan(3);
     expect(filled).not.toBe(CLEAR);
     expect(new Set(colors)).toEqual(new Set([filled]));
@@ -136,7 +134,7 @@ describeMotion('toggle group', source, ({ open }) => {
 
   // A spring that passes its target would draw the fill outside the border of the last toggle.
   it.each(['default', 'expressive'] as const)('stays inside a joined group on the way to its last toggle: %s', async (motion) => {
-    const page = await open({ motion, speed: 3 });
+    const page = await open({ motion, speed: 6 });
     const seen = await page.evaluate(async () => {
       const group = probe.at('row').parentElement!.getBoundingClientRect();
       const edges = probe.rest(() => probe.at('row').getBoundingClientRect().right - group.right);

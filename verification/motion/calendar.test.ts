@@ -53,7 +53,7 @@ describeMotion('calendar', source, ({ open }) => {
     ['next', 'rtl', -1],
     ['previous', 'rtl', 1],
   ] as const)('%s comes in from its side and ends in place: %s', async (button, dir, side) => {
-    const page = await open({ dir, speed: 3 });
+    const page = await open({ dir, speed: 6 });
     const [frames] = await turn(page, button);
     expect(await label(page)).toBe(button === 'next' ? 'November 2026' : 'September 2026');
     const moving = middle(frames!);

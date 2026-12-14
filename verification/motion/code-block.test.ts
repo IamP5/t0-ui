@@ -70,7 +70,7 @@ describeMotion('code block', source, ({ open }) => {
   });
 
   it.each(['reduced', 'system'] as const)('still fades, with no zoom: %s', async (motion) => {
-    const page = await open({ before, ...(motion === 'system' ? { system: 'reduce' } : { motion }), speed: 3 });
+    const page = await open({ before, ...(motion === 'system' ? { system: 'reduce' } : { motion }), speed: 6 });
     const frames = await page.evaluate(press);
     expect(frames.length).toBeGreaterThan(3);
     expect(frames.flat().every(({ scale }) => scale === 1)).toBe(true);

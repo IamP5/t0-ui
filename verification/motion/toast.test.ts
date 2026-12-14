@@ -4,6 +4,7 @@
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
+import { grab, watch } from './hand';
 import { buildPage, describeMotion, type OpenOptions } from './harness';
 import type { App } from './pages/toast';
 
@@ -38,7 +39,7 @@ const shown = (seen: readonly (Look | null)[]) => seen.filter((look) => look !==
 
 describeMotion('toast', source, ({ open }) => {
   it('slides in from below the window to the bottom, at its full height', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = await enter(page, 'One');
     const { y } = seen.at(-1)!;
     expect(seen[0]!.y).toBeGreaterThan(y + 50);
@@ -111,36 +112,22 @@ describeMotion('toast', source, ({ open }) => {
   });
 
   it('follows a swipe, returns after a short one, and leaves to the side of a long one', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const { x, y } = (await enter(page, 'One')).at(-1)!;
-    const look = () => page.evaluate(() => app.look('One') ?? null);
-    const drag = async (by: number) => {
-      await page.mouse.move(x + 60, y + 15);
-      await page.mouse.down();
-      for (const part of [0.25, 0.5, 0.75, 1]) await page.mouse.move(x + 60 + by * part, y + 15);
-      await page.evaluate(() => probe.wait(150));
+    /** Every look of the toast, from the end of a drag by this much to its rest. */
+    const swipe = async (by: number) => {
+      const hand = await grab(page, { x: x + 60, y: y + 15 });
+      await hand.move(by);
+      // With no speed, so the distance alone decides.
+      await hand.wait(150);
+      return watch(page, () => app.look('One') ?? null, () => hand.release());
     };
-    await drag(24);
-    const held = (await look())!;
-    expect(held.x).toBeGreaterThan(x + 10);
-    const back = page.evaluate(() => {
-      const gone = new Promise((done) => addEventListener('pointerup', done, { once: true }));
-      return gone.then(() => probe.rest(() => app.look('One')!.x));
-    });
-    await page.evaluate(() => probe.drawn());
-    await page.mouse.up();
-    const xs = await back;
-    expect(between(xs, held.x, x).length).toBeGreaterThan(0);
+    const xs = shown(await swipe(24)).map((look) => look.x);
+    expect(xs[0]).toBeGreaterThan(x + 10);
+    expect(between(xs, xs[0]!, x).length).toBeGreaterThan(0);
     expect(xs.at(-1)).toBe(x);
 
-    await drag(200);
-    const out = page.evaluate(() => {
-      const gone = new Promise((done) => addEventListener('pointerup', done, { once: true }));
-      return gone.then(() => probe.rest(() => app.look('One') ?? null));
-    });
-    await page.evaluate(() => probe.drawn());
-    await page.mouse.up();
-    const seen = await out;
+    const seen = await swipe(200);
     expect(seen.at(-1)).toBeNull();
     expect(Math.max(...shown(seen).map((look) => look.x))).toBeGreaterThan(x + 260);
   });
@@ -148,16 +135,9 @@ describeMotion('toast', source, ({ open }) => {
   it.each(STILL)('fades where a long swipe let go of it under reduced motion: %s', async (_name, options) => {
     const page = await open({ ...options, speed: 6 });
     const { x, y } = (await enter(page, 'One')).at(-1)!;
-    await page.mouse.move(x + 60, y + 15);
-    await page.mouse.down();
-    for (const by of [50, 100, 150, 200]) await page.mouse.move(x + 60 + by, y + 15);
-    const out = page.evaluate(() => {
-      const gone = new Promise((done) => addEventListener('pointerup', done, { once: true }));
-      return gone.then(() => probe.rest(() => app.look('One') ?? null));
-    });
-    await page.evaluate(() => probe.drawn());
-    await page.mouse.up();
-    const seen = shown(await out);
+    const hand = await grab(page, { x: x + 60, y: y + 15 });
+    await hand.move(200);
+    const seen = shown(await watch(page, () => app.look('One') ?? null, () => hand.release()));
     expect(new Set(seen.map((look) => look.x))).toEqual(new Set([x + 200]));
     expect(seen.filter((look) => look.opacity > 0.02 && look.opacity < 0.98).length).toBeGreaterThan(2);
   });

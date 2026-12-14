@@ -40,7 +40,7 @@ describeMotion(
   () => buildPage('checkbox', ['projects/registry/styles/ui-sdk-nova/ui/checkbox/checkbox.ts']),
   ({ open }) => {
     it.each(['ltr', 'rtl'] as const)('draws the check from its start side and lets it grow, around the middle of the box: %s', async (dir) => {
-      const page = await open({ dir, speed: 3 });
+      const page = await open({ dir, speed: 6 });
       const seen = await click(page, 'off');
       expect(await page.evaluate(() => app.off())).toBe(true);
       const cuts = seen.filter((frame) => frame.shown).map((frame) => cut(frame.clip, dir));
@@ -57,7 +57,7 @@ describeMotion(
       ['on', 'check'],
       ['off', 'check'],
     ] as const)('fades the mark it had when it is unchecked, whole: %s', async (id, icon) => {
-      const page = await open({ speed: 3 });
+      const page = await open({ speed: 6 });
       if (id === 'off') await click(page, id);
       const seen = await click(page, id);
       const leaving = seen.filter((frame) => frame.shown);
@@ -68,7 +68,7 @@ describeMotion(
     });
 
     it('keeps the dash while a mixed box is cleared', async () => {
-      const page = await open({ speed: 3 });
+      const page = await open({ speed: 6 });
       const icons = await page.evaluate(async () => {
         const mark = probe.at('all').querySelector<HTMLElement>('[data-slot="checkbox-indicator"]')!;
         const seen = probe.rest(() => [mark.hidden, getComputedStyle(mark).opacity, mark.querySelector('.lucide-minus') !== null] as const);

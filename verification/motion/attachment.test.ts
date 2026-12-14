@@ -18,7 +18,7 @@ const sorted = (values: readonly number[]) => [...values].sort((a, b) => a - b);
 describeMotion('attachment upload', source, ({ open }) => {
   it('moves the bar through the places between two values, from the start in both directions', async () => {
     for (const dir of ['ltr', 'rtl'] as const) {
-      const page = await open({ dir, speed: 3 });
+      const page = await open({ dir, speed: 6 });
       const seen = await page.evaluate(async () => {
         const bar = () => probe.at('progress').querySelector<HTMLElement>('[data-slot=progress-indicator]')!.getBoundingClientRect();
         const track = probe.at('progress').querySelector('[data-slot=progress-track]')!.getBoundingClientRect();

@@ -93,7 +93,7 @@ describeMotion('icon morph', source, ({ open }) => {
   });
 
   it('moves each line over places in between, and never past its place', async () => {
-    const page = await open({ motion: 'expressive', speed: 3 });
+    const page = await open({ motion: 'expressive', speed: 6 });
     await measure(page);
     const seen = await page.evaluate(async () => {
       const read = probe.rest(() => endsOf('menu-close')[0]!);
@@ -111,7 +111,7 @@ describeMotion('icon morph', source, ({ open }) => {
 
   // Two lines that cross on the way draw a third sign between the two.
   it('keeps the lines of the arrow and of the triangle joined at the tip, and crosses none of them', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     await measure(page);
     const seen = await page.evaluate(async () => {
       const opacity = () => Number(getComputedStyle(probe.at('arrow-right-check').querySelector('path')!).opacity);

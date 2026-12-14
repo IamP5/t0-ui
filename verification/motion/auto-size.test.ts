@@ -20,7 +20,7 @@ describeMotion('auto-size', 'auto-size', ({ open }) => {
     ['as the engine is', undefined],
     ['without interpolate-size', withoutInterpolateSize],
   ] as const)('moves to the size of its content, %s', async (_name, before) => {
-    const page = await open({ speed: 3, ...(before && { before }) });
+    const page = await open({ speed: 6, ...(before && { before }) });
     const seen = await page.evaluate(async () => {
       await probe.wait(100);
       const [box, plain, own, step, wide] = [
@@ -66,7 +66,7 @@ describeMotion('auto-size', 'auto-size', ({ open }) => {
   });
 
   it('follows a part inside that moves by itself', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const pairs = await page.evaluate(async () => {
       await probe.wait(100);
       app.inner.set(300);

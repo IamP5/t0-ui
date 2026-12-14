@@ -26,7 +26,7 @@ declare const starts: () => boolean[];
 
 describeMotion('usage meter', source, ({ open }) => {
   it.each(['default', 'expressive'] as const)('moves to a new value and never past it: %s', async (motion) => {
-    const page = await open({ motion, speed: 3, before: readers });
+    const page = await open({ motion, speed: 6, before: readers });
     const shares = await page.evaluate(() => {
       const seen = probe.rest(share);
       app.used.set(80);
@@ -48,7 +48,7 @@ describeMotion('usage meter', source, ({ open }) => {
   });
 
   it('draws a warning in a color of its own, and fades to it', async () => {
-    const page = await open({ speed: 3, before: readers });
+    const page = await open({ speed: 6, before: readers });
     const { colors, critical } = await page.evaluate(async () => {
       const seen = probe.rest(color);
       app.used.set(80);

@@ -32,7 +32,7 @@ describeMotion('inline edit', source, ({ open }) => {
   });
 
   it('keeps its size and its place when editing starts', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = await page.evaluate(async () => {
       const boxes = probe.rest(() => [probe.box('name'), probe.box('after'), getComputedStyle(probe.at('name-field').parentElement!).opacity]);
       probe.at('name-text').click();

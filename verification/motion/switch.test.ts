@@ -3,6 +3,7 @@
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
+import { watch } from './hand';
 import { buildPage, describeMotion } from './harness';
 
 /** The thumb inside its track: the room before it, the room after it and its width. */
@@ -54,17 +55,16 @@ describeMotion(
     });
 
     it.each(['default', 'expressive'] as const)('travels to the other end and stays inside the track: %s', async (motion) => {
-      const page = await open({ motion, speed: 3 });
+      const page = await open({ motion, speed: 6 });
       await hold(page, 'off');
-      const seen = page.evaluate(() => {
-        const read = () => {
+      const places = await watch(
+        page,
+        () => {
           const [track, box] = [probe.at('off'), probe.at('off').querySelector('[data-slot="switch-thumb"]')!].map((element) => element.getBoundingClientRect());
           return [box!.left - track!.left, track!.right - box!.right] as const;
-        };
-        return new Promise<(readonly [number, number])[]>((done) => probe.at('off').addEventListener('click', () => void probe.rest(read).then(done), { once: true }));
-      });
-      await page.mouse.up();
-      const places = await seen;
+        },
+        () => page.mouse.up(),
+      );
       expect(places.filter(([before, after]) => before > 2 && after > 2).length).toBeGreaterThan(2);
       expect(Math.min(...places.flat())).toBeGreaterThan(0);
     });

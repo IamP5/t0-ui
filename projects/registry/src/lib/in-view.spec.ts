@@ -109,6 +109,16 @@ describe('InView', () => {
     expect(state()).toEqual({ inView: true, entered: true });
   });
 
+  it('says that the host waits while it has the attribute', async () => {
+    const { el, host } = await render();
+    const pending = () => [host.view().pending(), reveal(el)];
+    expect(pending()).toEqual([false, null]);
+    place(el, 2000);
+    expect(pending()).toEqual([true, 'pending']);
+    place(el, 100);
+    expect(pending()).toEqual([false, 'shown']);
+  });
+
   it('hides a host that is below the screen at load, and shows and starts it in view', async () => {
     const { el, state } = await render();
     place(el, 2000);

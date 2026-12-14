@@ -13,7 +13,7 @@ const sorted = (values: readonly number[]) => [...values].sort((a, b) => a - b);
 
 describeMotion('questionnaire items', source, ({ open }) => {
   it('moves the height to the new item, and back', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = await page.evaluate(async () => {
       const height = () => probe.box('items').height;
       await probe.wait(100);
@@ -161,7 +161,7 @@ describeMotion('questionnaire items', source, ({ open }) => {
   });
 
   it('follows the content of the item on show, such as an error', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = await page.evaluate(async () => {
       app.item.set('long');
       await probe.rest(() => probe.box('items').height);

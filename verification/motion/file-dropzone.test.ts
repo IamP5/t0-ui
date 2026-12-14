@@ -150,7 +150,7 @@ describeMotion('file-dropzone', () => buildPage('file-dropzone', SOURCES), ({ op
   });
 
   it('fades a file with its row open at once under reduced motion, and does not move the icon or the zone', async () => {
-    const tab = await start({ motion: 'reduced', speed: 3 });
+    const tab = await start({ motion: 'reduced', speed: 6 });
     const seen = await tab.evaluate(async () => {
       app.add('d');
       await probe.drawn();

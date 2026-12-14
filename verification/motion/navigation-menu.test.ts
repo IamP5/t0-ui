@@ -27,7 +27,7 @@ const swap = (page: Page, to: 'first' | 'second') =>
 
 describeMotion('navigation menu', source, ({ engine, open }) => {
   it('slides the old panel out and the new one in, each by the whole distance, also the first time', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     await swap(page, 'first');
     const there = await swap(page, 'second');
     const back = await swap(page, 'first');
@@ -49,7 +49,7 @@ describeMotion('navigation menu', source, ({ engine, open }) => {
   });
 
   it('moves the popup to the next trigger while it takes the size of its panel', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     await swap(page, 'first');
     const seen = (await swap(page, 'second')).map(({ popup }) => popup);
     const [from, to] = [seen[0]!, seen.at(-1)!];
@@ -78,7 +78,7 @@ describeMotion('navigation menu', source, ({ engine, open }) => {
   it('only fades the panels under reduced motion', async () => {
     // The popup takes its next size in one step, as at level none, so WebKit has the same report here.
     const before = () => addEventListener('error', (event) => event.message.includes('ResizeObserver loop') && event.preventDefault());
-    const reduced = await open({ motion: 'reduced', speed: 3, before });
+    const reduced = await open({ motion: 'reduced', speed: 6, before });
     await swap(reduced, 'first');
     const seen = await swap(reduced, 'second');
     expect(seen.every(({ first, second }) => !first?.x && !second?.x)).toBe(true);

@@ -3,6 +3,7 @@
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
+import { grab, watch } from './hand';
 import { buildPage, describeMotion, type OpenOptions } from './harness';
 import type { App } from './pages/drawer';
 
@@ -48,7 +49,7 @@ const between = (places: readonly number[]) => places.filter((at) => at !== plac
 describeMotion('drawer', source, ({ open }) => {
   it.each(['pointer', 'scroll-snap'] as const)('passes through the places in between, and never over its place, at every level: %s', async (driver) => {
     for (const motion of ['subtle', 'default', 'expressive'] as const) {
-      const page = await open({ motion, speed: 3 });
+      const page = await open({ motion, speed: 6 });
       await page.evaluate((driver) => app.driver.set(driver), driver);
       for (const id of ['open', 'handle']) {
         const places = await placesAfter(page, id);
@@ -92,26 +93,20 @@ describeMotion('drawer', source, ({ open }) => {
     expect(between(await placesAfter(page, 'open'))).toEqual([]);
 
     const rests = (await page.evaluate(() => probe.box('sheet'))).y;
-    const escaped = page.evaluate(() => probe.record(() => probe.box('sheet').y, 400));
-    await page.keyboard.press('Escape');
-    expect(new Set(await escaped)).toEqual(new Set([rests]));
+    expect(await watch(page, () => probe.box('sheet').y, () => page.keyboard.press('Escape'))).toEqual([rests]);
 
     const title = await page.evaluate(() => probe.box('title'));
-    const [x, y] = [title.x + title.width - 20, title.y + title.height / 2];
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(x, y - 150, { steps: 8 });
-    await page.evaluate(() => probe.drawn());
+    const hand = await grab(page, { x: title.x + title.width - 20, y: title.y + title.height / 2 });
+    await hand.move(0, -150);
     // The sheet is under the pointer, and its release puts it on the snap point.
     expect((await page.evaluate(() => probe.box('sheet'))).y).toBeLessThan(rests - 100);
-    const released = page.evaluate(() => probe.record(() => Math.round(probe.box('sheet').y), 400));
-    await page.mouse.up();
-    expect(new Set(await released).size).toBeLessThanOrEqual(2);
+    const released = await watch(page, () => Math.round(probe.box('sheet').y), () => hand.release());
+    expect(released.length).toBeLessThanOrEqual(2);
     expect(await page.evaluate(() => app.snapPoint())).toBe(0.6);
   });
 
   it('follows the level of the element around it, and a level that changes', async () => {
-    const page = await open({ motion: 'expressive', speed: 3 });
+    const page = await open({ motion: 'expressive', speed: 6 });
     const setAround = (level: string | null) =>
       page.evaluate(async (level) => {
         app.around.set(level);
@@ -127,8 +122,9 @@ describeMotion('drawer', source, ({ open }) => {
 
   it("fades under the system's setting, as ui-sdk does", async () => {
     const page = await open({ system: 'reduce' });
-    const opacities = page.evaluate(() => probe.rest(() => Number(getComputedStyle(probe.at('sheet')).opacity)));
-    expect(between(await placesAfter(page, 'open'))).toEqual([]);
-    expect((await opacities).filter((opacity) => opacity > 0 && opacity < 1).length).toBeGreaterThan(0);
+    const opacities = await watch(page, () => Number(getComputedStyle(probe.at('sheet')).opacity), async () => {
+      expect(between(await placesAfter(page, 'open'))).toEqual([]);
+    });
+    expect(opacities.filter((opacity) => opacity > 0 && opacity < 1).length).toBeGreaterThan(0);
   });
 });

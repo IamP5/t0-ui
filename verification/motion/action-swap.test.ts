@@ -17,7 +17,7 @@ const focuses = (page: Page, id: string) => page.waitForFunction((id) => documen
 
 describeMotion('action swap', source, ({ open }) => {
   it('moves the width of the button to the new item, and back', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = await page.evaluate(async () => {
       const width = () => probe.box('button').width;
       await probe.wait(100);
@@ -54,7 +54,7 @@ describeMotion('action swap', source, ({ open }) => {
   });
 
   it('moves the height to the new item, and shows no more than 4px of it outside', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = await page.evaluate(async () => {
       await probe.wait(100);
       const heights = probe.rest(() => probe.box('tall').height);
@@ -94,7 +94,7 @@ describeMotion('action swap', source, ({ open }) => {
   });
 
   it('fades one item out as the other fades in, and then hides it', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = await page.evaluate(async () => {
       const opacity = (id: string) => Number(getComputedStyle(probe.at(id)).opacity);
       const both = probe.rest(() => [opacity('short'), opacity('long')]);
@@ -124,7 +124,7 @@ describeMotion('action swap', source, ({ open }) => {
   });
 
   it.each(['reduced', 'system'] as const)('takes the new width at once and still fades, with no zoom: %s', async (motion) => {
-    const page = await open({ ...(motion === 'system' ? { system: 'reduce' } : { motion }), speed: 3 });
+    const page = await open({ ...(motion === 'system' ? { system: 'reduce' } : { motion }), speed: 6 });
     const seen = await page.evaluate(async () => {
       await probe.wait(100);
       const style = () => getComputedStyle(probe.at('long'));

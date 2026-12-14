@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 import { STYLES } from '../../scripts/styles';
+import { watch } from './hand';
 import { buildPage, describeMotion } from './harness';
 import type { App } from './pages/image-compare';
 
@@ -41,6 +42,8 @@ const withLook = (page: Page) =>
   });
 const look = (page: Page, id = 'frame') => page.evaluate((frame) => look(frame), id);
 const rest = (page: Page, id = 'frame') => page.evaluate((frame) => probe.rest(() => look(frame)), id);
+/** Every look of a frame, from before `act` until it rests. */
+const glide = (page: Page, act: () => Promise<unknown>, id = 'frame') => watch(page, (frame: string) => look(frame), act, id);
 const press = async (page: Page, x: number, id = 'frame') => {
   const box = await page.evaluate((frame) => probe.box(frame), id);
   await page.mouse.move(box.x + x, box.y + 30);
@@ -67,8 +70,7 @@ describeMotion('t0ImageCompare', source, ({ engine, open: openPage }) => {
     const page = await open({ speed: 8 });
     await page.evaluate(() => probe.drawn());
     expect(await look(page, 'model')).toMatchObject({ line: 300, thumb: 300 });
-    await page.evaluate(() => (app as App).model.set(25));
-    const path = await rest(page, 'model');
+    const path = await glide(page, () => page.evaluate(() => (app as App).model.set(25)), 'model');
     expect(path.filter(({ line }) => line > 105 && line < 295).length).toBeGreaterThan(2);
   });
 
@@ -82,9 +84,8 @@ describeMotion('t0ImageCompare', source, ({ engine, open: openPage }) => {
   });
 
   it('glides to a press through the places between, and ends under the pointer', async () => {
-    const page = await open({ speed: 2 });
-    await press(page, 340);
-    const path = await rest(page);
+    const page = await open({ speed: 6 });
+    const path = await glide(page, () => press(page, 340));
     await page.mouse.up();
     expect(path.at(-1)).toEqual({ clip: [0, 60, 0, 0], line: 340, thumb: 340, inside: true });
     expect(path.filter(({ line }) => line > 205 && line < 335).length).toBeGreaterThan(2);
@@ -95,18 +96,16 @@ describeMotion('t0ImageCompare', source, ({ engine, open: openPage }) => {
   });
 
   it('glides with a key', async () => {
-    const page = await open({ speed: 2 });
+    const page = await open({ speed: 6 });
     await page.evaluate(() => probe.at('frame').querySelector('input')!.focus());
-    await page.keyboard.press('End');
-    const path = await rest(page);
+    const path = await glide(page, () => page.keyboard.press('End'));
     expect(path.filter(({ line }) => line > 205 && line < 395).length).toBeGreaterThan(2);
     expect(path.at(-1)).toEqual({ clip: [0, 0, 0, 0], line: 400, thumb: 376, inside: true });
   });
 
   it('keeps the thumb in the frame at the level expressive, where the spring passes its end', async () => {
     const page = await open({ motion: 'expressive', speed: 2 });
-    await press(page, 396);
-    const path = await rest(page);
+    const path = await glide(page, () => press(page, 396));
     await page.mouse.up();
     expect(path.every(({ inside }) => inside)).toBe(true);
     expect(path.at(-1)).toMatchObject({ line: 396, thumb: 376 });
@@ -134,24 +133,15 @@ describeMotion('t0ImageCompare', source, ({ engine, open: openPage }) => {
 
   it('goes on with the glide when a press turns into a drag', async () => {
     const page = await open({ speed: 4 });
-    await page.evaluate(() => {
-      const seen: number[] = [];
-      Object.assign(globalThis, { seen });
-      const read = () => {
-        seen.push(look('frame').line);
-        requestAnimationFrame(read);
-      };
-      read();
+    const path = await glide(page, async () => {
+      await press(page, 380);
+      const box = await page.evaluate(() => probe.box('frame'));
+      await page.mouse.move(box.x + 376, box.y + 30);
     });
-    await press(page, 380);
-    const box = await page.evaluate(() => probe.box('frame'));
-    await page.mouse.move(box.x + 376, box.y + 30);
-    const path = await rest(page);
     await page.mouse.up();
     expect(path.at(-1)!.line).toBe(376);
     // The first drag step does not skip the rest of the way.
-    const seen = await page.evaluate(() => (globalThis as unknown as { seen: number[] }).seen);
-    expect(seen.filter((line) => line > 205 && line < 370).length).toBeGreaterThan(2);
+    expect(path.filter(({ line }) => line > 205 && line < 370).length).toBeGreaterThan(2);
   });
 
   it('eases a value the app sets, from where it is', async () => {
@@ -176,8 +166,7 @@ describeMotion('t0ImageCompare', source, ({ engine, open: openPage }) => {
   ] as const) {
     it(`jumps ${name}`, async () => {
       const page = await open(options);
-      await press(page, 340);
-      const path = await rest(page);
+      const path = await glide(page, () => press(page, 340));
       await page.mouse.up();
       expect([...new Set(path.map(({ line }) => line))].filter((line) => line !== 200)).toEqual([340]);
     });

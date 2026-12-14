@@ -3,35 +3,27 @@
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
+import { grab, watch } from './hand';
 import { describeMotion } from './harness';
 import type { App } from './pages/gesture';
 
 declare const app: App;
 
-/** Where the pointer goes down: the middle of the element. */
-async function press(page: Page, id: string): Promise<{ readonly x: number; readonly y: number }> {
-  const at = await page.evaluate((id) => {
-    const { x, y, width, height } = probe.at(id).getBoundingClientRect();
-    return { x: x + width / 2, y: y + height / 2 };
-  }, id);
-  await page.mouse.move(at.x, at.y);
-  await page.mouse.down();
-  return at;
-}
 const left = (page: Page, id: string) => page.evaluate((id) => probe.box(id).x, id);
 const rest = (page: Page, id: string) => page.evaluate((id) => probe.rest(() => probe.box(id).x), id);
+/** Where the element is on each frame, from before `act` until it rests. */
+const way = (page: Page, id: string, act: () => Promise<unknown>) => watch(page, (id: string) => probe.box(id).x, act, id);
 
 describeMotion('gesture', 'gesture', ({ open }) => {
   it('follows the pointer from the edge of the slop, and stays where it is let go', async () => {
     const page = await open();
     const home = await left(page, 'photo');
-    const { x, y } = await press(page, 'photo');
-    await page.mouse.move(x + 3, y);
+    const hand = await grab(page, 'photo');
+    await hand.move(3, 0, { steps: 1 });
     expect(await left(page, 'photo')).toBe(home);
-    await page.mouse.move(x + 54, y, { steps: 6 });
-    await page.evaluate(() => probe.drawn());
+    await hand.move(51);
     expect(await left(page, 'photo')).toBe(home + 50);
-    await page.mouse.up();
+    await hand.release();
     expect((await rest(page, 'photo')).at(-1)).toBe(home + 50);
     expect(await page.evaluate(() => [app.clicks, app.settled])).toEqual([0, [50]]);
   });
@@ -43,22 +35,18 @@ describeMotion('gesture', 'gesture', ({ open }) => {
   });
 
   it('throws to the snap point its speed would reach, and a slow release returns', async () => {
-    const page = await open();
+    const page = await open({ speed: 3 });
     const home = await left(page, 'card');
-    let { x, y } = await press(page, 'card');
-    for (let step = 1; step <= 6; step++) {
-      await page.mouse.move(x + (80 * step) / 6, y);
-      await page.evaluate(() => probe.wait(8));
-    }
-    await page.mouse.up();
-    const thrown = await rest(page, 'card');
+    let hand = await grab(page, 'card');
+    await hand.move(80, 0, { ms: 60 });
+    const thrown = await way(page, 'card', () => hand.release());
     expect(thrown.at(-1)).toBe(home + 250);
     expect(thrown.filter((at) => at > home + 85 && at < home + 245).length).toBeGreaterThan(1);
 
-    ({ x, y } = await press(page, 'card'));
-    await page.mouse.move(x + 60, y, { steps: 6 });
-    await page.evaluate(() => probe.wait(200));
-    await page.mouse.up();
+    hand = await grab(page, 'card');
+    await hand.move(60, 0, { ms: 60 });
+    await hand.wait(200);
+    await hand.release();
     expect((await rest(page, 'card')).at(-1)).toBe(home + 250);
 
     const ends = await page.evaluate(() => app.ends.map(({ velocity, target, canceled }) => ({ velocity: velocity.x, target: target.x, canceled })));
@@ -68,15 +56,11 @@ describeMotion('gesture', 'gesture', ({ open }) => {
   });
 
   it('keeps the speed of the pointer on the way to a snap point', async () => {
-    const page = await open();
+    const page = await open({ speed: 3 });
     const home = await left(page, 'card');
-    const { x, y } = await press(page, 'card');
-    for (let step = 1; step <= 6; step++) {
-      await page.mouse.move(x + 80 * step, y);
-      await page.evaluate(() => probe.wait(8));
-    }
-    await page.mouse.up();
-    const places = await rest(page, 'card');
+    const hand = await grab(page, 'card');
+    await hand.move(480, 0, { ms: 80 });
+    const places = await way(page, 'card', () => hand.release());
     // Let go 24px before 500. From rest the spring would not pass it by a pixel.
     expect(Math.max(...places)).toBeGreaterThan(home + 500 + 3);
     expect(places.at(-1)).toBe(home + 500);
@@ -99,25 +83,23 @@ describeMotion('gesture', 'gesture', ({ open }) => {
     const page = await open();
     // 500px of room, 20px from its edge and 100px wide.
     const home = await left(page, 'photo');
-    const { x, y } = await press(page, 'photo');
-    await page.mouse.move(x + 800, y, { steps: 10 });
-    await page.evaluate(() => probe.drawn());
+    const hand = await grab(page, 'photo');
+    await hand.move(800);
     const pulled = (await left(page, 'photo')) - home;
     expect(pulled).toBeGreaterThan(372 + 20);
     expect(pulled).toBeLessThan(372 + 100);
-    await page.evaluate(() => probe.wait(150));
-    await page.mouse.up();
+    await hand.wait(150);
+    await hand.release();
     expect((await rest(page, 'photo')).at(-1)).toBe(home + 372);
   });
 
   it.each(['reduced', 'none'] as const)('stops at the edge and jumps to a snap point: %s', async (motion) => {
     const page = await open({ motion });
     const home = { photo: await left(page, 'photo'), card: await left(page, 'card') };
-    const { x, y } = await press(page, 'photo');
-    await page.mouse.move(x + 800, y, { steps: 10 });
-    await page.evaluate(() => probe.drawn());
+    const hand = await grab(page, 'photo');
+    await hand.move(800);
     expect((await left(page, 'photo')) - home.photo).toBe(372);
-    await page.mouse.up();
+    await hand.release();
     const seen = await page.evaluate(async () => {
       probe.at('card').focus();
       const moved = probe.rest(() => probe.box('card').x);
@@ -129,7 +111,8 @@ describeMotion('gesture', 'gesture', ({ open }) => {
   });
 
   it('is caught in the middle of a settle, and holds still under the pointer', async () => {
-    const page = await open({ speed: 6 });
+    // Nothing waits for the end, so the way is as slow as the busiest machine needs.
+    const page = await open({ speed: 40 });
     const home = await left(page, 'card');
     await page.focus('#card');
     await page.keyboard.press('End');
@@ -138,16 +121,15 @@ describeMotion('gesture', 'gesture', ({ open }) => {
       const { x, y, height } = probe.at('card').getBoundingClientRect();
       return { x: x + 90, y: y + height / 2 };
     });
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(x + 5, y);
+    const hand = await grab(page, { x, y });
+    await hand.move(5, 0, { steps: 1 });
     const held = await page.evaluate(() => probe.record(() => probe.box('card').x, 200));
     expect(await page.evaluate(() => probe.at('card').hasAttribute('data-dragging'))).toBe(true);
     const still = held.slice(2);
     expect(Math.max(...still) - Math.min(...still)).toBe(0);
     expect(still[0]).toBeGreaterThan(home + 60);
     expect(still[0]).toBeLessThan(home + 500);
-    await page.mouse.up();
+    await hand.release();
   });
 
   it.each(['pointercancel', 'blur'] as const)('goes back to where the drag began when the pointer is lost: %s', async (how) => {
@@ -156,15 +138,13 @@ describeMotion('gesture', 'gesture', ({ open }) => {
     await page.evaluate(() => {
       addEventListener('pointerdown', ({ pointerId }) => Object.assign(globalThis, { pointer: pointerId }), { capture: true });
     });
-    const { x, y } = await press(page, 'card');
+    const hand = await grab(page, 'card');
     // Nearer to the snap point at 250 than to the start, which a release here would go to.
-    await page.mouse.move(x + 160, y, { steps: 6 });
-    await page.evaluate(() => probe.drawn());
+    await hand.move(160);
     expect(await left(page, 'card')).toBe(home + 156);
     // Another element that takes the capture does not end the drag, because it hears the whole document.
     await page.evaluate(() => probe.at('card').releasePointerCapture((globalThis as unknown as { pointer: number }).pointer));
-    await page.mouse.move(x + 170, y);
-    await page.evaluate(() => probe.drawn());
+    await hand.move(10, 0, { steps: 1 });
     expect(await left(page, 'card')).toBe(home + 166);
 
     await page.evaluate((how) => {
@@ -174,7 +154,7 @@ describeMotion('gesture', 'gesture', ({ open }) => {
     }, how);
     expect((await rest(page, 'card')).at(-1)).toBe(home);
     expect(await page.evaluate(() => app.ends.map(({ canceled, target }) => [canceled, target.x]))).toEqual([[true, 0]]);
-    await page.mouse.up();
+    await hand.release();
   });
 
   it.each(['scrub', 'core', 'inner'] as const)('leaves the press to the gesture inside it: %s', async (id) => {
@@ -185,22 +165,21 @@ describeMotion('gesture', 'gesture', ({ open }) => {
         return id === 'scrub' ? probe.at('scrub').getAttribute('aria-valuenow') : `${app.followed}`;
       }, id);
     const [home, before] = [await left(page, 'panel'), await value()];
-    const { x, y } = await press(page, id);
-    await page.mouse.move(x + 40, y, { steps: 8 });
-    await page.evaluate(() => probe.drawn());
+    const hand = await grab(page, id);
+    await hand.move(40);
     expect(await value()).not.toBe(before);
     if (id === 'inner') expect(await value()).toBe('36px');
     expect(await left(page, 'panel')).toBe(home);
-    await page.mouse.up();
+    await hand.release();
   });
 
   it('comes back into a parent that gets smaller', async () => {
     const page = await open();
     const home = await left(page, 'photo');
-    const { x, y } = await press(page, 'photo');
-    await page.mouse.move(x + 344, y, { steps: 6 });
-    await page.evaluate(() => probe.wait(150));
-    await page.mouse.up();
+    const hand = await grab(page, 'photo');
+    await hand.move(344);
+    await hand.wait(150);
+    await hand.release();
     expect((await rest(page, 'photo')).at(-1)).toBe(home + 340);
     const resize = (width: string, display = '') =>
       page.evaluate(
@@ -218,9 +197,9 @@ describeMotion('gesture', 'gesture', ({ open }) => {
 
   it('completes a hold, and takes a short press for a click', async () => {
     const page = await open();
-    await press(page, 'hold');
+    const hand = await grab(page, 'hold');
     await page.waitForFunction(() => app.holds.length > 0);
-    await page.mouse.up();
+    await hand.release();
     expect(await page.evaluate(() => app.holds.splice(0))).toEqual(['complete']);
     await page.click('#hold');
     expect(await page.evaluate(() => app.holds)).toEqual(['cancel', 'click']);

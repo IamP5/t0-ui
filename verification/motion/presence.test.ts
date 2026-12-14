@@ -10,7 +10,7 @@ declare const app: App;
 
 describeMotion('presence', 'presence', ({ open }) => {
   it('fades in and grows, and is there until its exit is over', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const { enter, exit, exits } = await page.evaluate(async () => {
       const read = () => {
         const element = document.getElementById('note');
@@ -76,7 +76,7 @@ describeMotion('presence', 'presence', ({ open }) => {
   });
 
   it.each(['reduced', 'system'] as const)('fades with no change of size under reduced motion: %s', async (how) => {
-    const page = await open(how === 'system' ? { system: 'reduce', speed: 3 } : { motion: 'reduced', speed: 3 });
+    const page = await open(how === 'system' ? { system: 'reduce', speed: 6 } : { motion: 'reduced', speed: 6 });
     const { widths, opacities } = await page.evaluate(async () => {
       app.open.set(true);
       await probe.drawn();
@@ -89,7 +89,7 @@ describeMotion('presence', 'presence', ({ open }) => {
   });
 
   it('does not play the enter of the rows a page opens with, and closes the gap a row leaves', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = await page.evaluate(async () => {
       const opened = probe.transitions('a');
       const height = () => document.getElementById('b')?.getBoundingClientRect().height ?? null;

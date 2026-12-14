@@ -3,6 +3,7 @@
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
+import { watch } from './hand';
 import { buildPage, describeMotion } from './harness';
 import type { App } from './pages/input-otp';
 
@@ -10,20 +11,19 @@ declare const app: App;
 
 const source = () => buildPage('input-otp', ['projects/registry/styles/ui-sdk-nova/ui/input-otp/input-otp.ts']);
 
-/** The scale of the character of slot 2 and the width of the slot, on each frame after it is typed. */
+/** The scale of the character of slot 2 and the width of the slot, on each frame from the first that has it. */
 async function type(page: Page) {
   await page.focus('input');
   await page.keyboard.press('End');
-  const seen = page.evaluate(async () => {
-    const read = () => {
+  const seen = await watch(
+    page,
+    () => {
       const character = probe.at('slot-2').querySelector('span');
       return character ? { scale: Number(getComputedStyle(character).scale.replace('none', '1')), width: probe.box('slot-2').width } : null;
-    };
-    while (!read()) await new Promise(requestAnimationFrame);
-    return probe.rest(read);
-  });
-  await page.keyboard.press('3');
-  return (await seen).map((value) => value!);
+    },
+    () => page.keyboard.press('3'),
+  );
+  return seen.filter((value) => value !== null);
 }
 
 describeMotion('input otp', source, ({ open }) => {

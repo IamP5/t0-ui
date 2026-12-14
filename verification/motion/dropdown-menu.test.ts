@@ -12,6 +12,7 @@ import { expect, it } from 'vitest';
 import { MENU_TRANSLUCENT_CLASS, compileTheme, themeToCss } from '../../packages/theme/src/theme/compile';
 import { DEFAULT_PRESET } from '../../packages/theme/src/theme/preset';
 import { STYLES, createStyleMap, styleCssPath } from '../../scripts/styles';
+import { watch } from './hand';
 import { buildPage, describeMotion } from './harness';
 import type { App } from './pages/dropdown-menu';
 
@@ -100,20 +101,12 @@ describeMotion('dropdown menu', source, ({ open }) => {
   });
 
   it.each(['mouse', 'keys'] as const)('glides to the next row through the places in between: %s', async (by) => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     await openMenu(page);
     await page.hover('#undo');
     await settled(page, 'fill');
-    const seen = page.evaluate(
-      () =>
-        new Promise<{ tops: number[]; from: number; to: number }>((done) => {
-          const [from, to] = [probe.box('undo').y, probe.box('delete').y];
-          probe.at('delete').addEventListener('focus', () => void probe.rest(() => probe.box('fill').y).then((tops) => done({ tops, from, to })), { once: true });
-        }),
-    );
-    if (by === 'mouse') await page.hover('#delete');
-    else await page.keyboard.press('End');
-    const { tops, from, to } = await seen;
+    const [from, to] = await page.evaluate(() => [probe.box('undo').y, probe.box('delete').y] as const);
+    const tops = await watch(page, () => probe.box('fill').y, () => (by === 'mouse' ? page.hover('#delete') : page.keyboard.press('End')));
     expect(tops.filter((top) => top > from + 2 && top < to - 2).length).toBeGreaterThan(2);
     expect(await apart(page, 'fill', 'delete')).toBeLessThan(0.1);
     expect(await page.evaluate(() => getComputedStyle(probe.at('fill')).borderRadius)).toBe(await page.evaluate(() => getComputedStyle(probe.at('delete')).borderRadius));
@@ -159,7 +152,7 @@ describeMotion('dropdown menu', source, ({ open }) => {
 
   // A spring that passes its target would draw the highlight over the edge of the menu.
   it('stays inside the menu on the way to its last row at level expressive', async () => {
-    const page = await open({ motion: 'expressive', speed: 3 });
+    const page = await open({ motion: 'expressive', speed: 6 });
     await openMenu(page);
     await page.hover('#undo');
     await settled(page, 'fill');
@@ -255,7 +248,7 @@ describeMotion('dropdown menu', source, ({ open }) => {
 
   // With a bold menu accent the text of a focused row is the color of the popup, or close to it.
   it('keeps the text of a row readable until the highlight is there', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     await page.addStyleTag({ content: ':root { --accent: rgb(20 20 20); --accent-foreground: rgb(255 255 255); --popover: rgb(255 255 255); --popover-foreground: rgb(0 0 0) }' });
     await openMenu(page);
     await page.hover('#undo');
@@ -376,7 +369,7 @@ describeMotion('dropdown menu', source, ({ open }) => {
   });
 
   it('starts a check that is set with none of it drawn', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     await openMenu(page);
     const hidden = await page.evaluate(async () => {
       const row = probe.at('wrap');

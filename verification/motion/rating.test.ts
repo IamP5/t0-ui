@@ -3,6 +3,7 @@
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
+import { watch } from './hand';
 import { buildPage, describeMotion } from './harness';
 import type { App } from './pages/rating';
 
@@ -94,10 +95,10 @@ describeMotion('rating', source, ({ open }) => {
     const { x, y, width, height } = await starBox(page, 'rating', 3);
     await page.mouse.move(x + width / 2, y + height / 2);
     await page.evaluate(() => probe.rest(() => clips('rating')));
-    const seen = page.evaluate(() => probe.rest(() => scales('rating')));
-    await page.mouse.down();
-    await page.mouse.up();
-    const frames = await seen;
+    const frames = await watch(page, () => scales('rating'), async () => {
+      await page.mouse.down();
+      await page.mouse.up();
+    });
     expect(Math.max(...frames.map((scales) => scales[3]!))).toBeGreaterThan(1.1);
     expect(Math.min(...frames.flat())).toBeGreaterThan(0.95);
     expect(new Set(frames.flatMap((scales) => [scales[0], scales[1], scales[2], scales[4]]))).toEqual(new Set([1]));

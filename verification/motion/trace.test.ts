@@ -37,7 +37,7 @@ describeMotion('trace stagger and pulse', source, ({ open }) => {
   });
 
   it('brings in a new row and leaves the rows that are there', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = await page.evaluate(async () => {
       app.open.set(true);
       await probe.wait(2500);

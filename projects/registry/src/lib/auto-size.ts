@@ -119,8 +119,10 @@ export class AutoSize {
 
     const frame = (size: Size): Keyframe => Object.fromEntries(sides.map((side) => [side, `${size[side]}px`]));
     const animation = this.#host.animate([frame(from), frame(to)], { ...timing, id: ANIMATION_ID });
-    // Else it waits for the next frame, and a change on each frame would hold it at its start.
-    animation.startTime = document.timeline.currentTime;
+    // It starts with the frame that first shows it, as a CSS transition and `t0Flip` do: in a late
+    // frame a wrapper that went ahead would cut off the rows that still glide. One that takes over
+    // from another goes on now, because a change on each frame would hold it at its start.
+    if (running) animation.startTime = document.timeline.currentTime;
     animation.onfinish = () => {
       this.#running = undefined;
       this.#observer?.observe(this.#host, { box: 'border-box' });

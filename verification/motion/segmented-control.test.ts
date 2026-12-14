@@ -43,7 +43,7 @@ describeMotion('segmented control', source, ({ open }) => {
   });
 
   it('passes through the places between two items', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const { lefts, from, to } = await page.evaluate(async () => {
       const left = () => probe.box('pill').x;
       const [from, to] = [left(), probe.box('month').x];
@@ -55,7 +55,7 @@ describeMotion('segmented control', source, ({ open }) => {
 
   // A spring that passes its target would draw the indicator over the edge of the track.
   it.each(['default', 'expressive'] as const)('stays inside the track on the way to the last item: %s', async (motion) => {
-    const page = await open({ motion, speed: 3 });
+    const page = await open({ motion, speed: 6 });
     const seen = await page.evaluate(async () => {
       const end = probe.at('month').getBoundingClientRect().right;
       const edges = probe.rest(() => probe.at('pill').getBoundingClientRect().right - end);

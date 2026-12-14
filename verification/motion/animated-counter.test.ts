@@ -74,7 +74,7 @@ describeMotion('animated counter', source, ({ open: start }) => {
   });
 
   it('rolls up from 9 on to 0, and ends on the row', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = await page.evaluate(async () => {
       const rows = probe.rest(() => read.rows());
       app.value.set(1240);
@@ -134,7 +134,7 @@ describeMotion('animated counter', source, ({ open: start }) => {
   });
 
   it('opens the room of new digits as they fade in, and keeps the others in place at the end', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = await page.evaluate(async () => {
       app.value.set(999);
       await probe.rest(() => [read.width(), read.shown()]);
@@ -172,7 +172,7 @@ describeMotion('animated counter', source, ({ open: start }) => {
   });
 
   it('cross-fades a sign', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = await page.evaluate(async () => {
       app.format.set({ signDisplay: 'always' });
       await probe.rest(() => read.width());
@@ -225,7 +225,7 @@ describeMotion('animated counter', source, ({ open: start }) => {
   });
 
   it.each(['reduced', 'system'] as const)('puts digits and widths in place at once and still fades: %s', async (motion) => {
-    const page = await open({ ...(motion === 'system' ? { system: 'reduce' } : { motion }), speed: 3 });
+    const page = await open({ ...(motion === 'system' ? { system: 'reduce' } : { motion }), speed: 6 });
     const seen = await page.evaluate(async () => {
       const opacity = () => Number(getComputedStyle(probe.at('counter').querySelector('.motion-fade')!).opacity);
       const rows = probe.rest(() => read.rows().at(-1)!);

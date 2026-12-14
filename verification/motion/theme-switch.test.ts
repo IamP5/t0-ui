@@ -30,7 +30,8 @@ function watch(): void {
         if ((effect as KeyframeEffect).pseudoElement === '::view-transition-new(root)' && frames[0]?.['clipPath']) seen.circles.push(String(frames[0]['clipPath']));
       }
     };
-    void transition.ready.then(() => setTimeout(look));
+    // A key that comes while the circle opens ends this transition, perhaps before it is ready.
+    void transition.ready.then(() => setTimeout(look), () => {});
     return transition;
   };
 }
@@ -72,7 +73,7 @@ describeMotion('theme switch', source, ({ open }) => {
 
   // The pictures of a transition take the pointer, and not the keyboard. Chromium crashed the page here.
   it('takes the next key while the circle still opens, and a key that is held down', async () => {
-    const page = await open({ speed: 3, before: watch });
+    const page = await open({ speed: 6, before: watch });
     await page.focus('#switch');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => seen.circles.length === 1);

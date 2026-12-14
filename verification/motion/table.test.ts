@@ -27,7 +27,7 @@ const arrow = (page: Page) => page.evaluate(async () => (await probe.rest(() => 
 
 describeMotion('table', source, ({ open }) => {
   it('glides a row from its old place to its new one after a sort, and turns the arrow', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const tops = (await press(page, 'Customer', 'Acme')).map((frame) => frame![0]!);
     const [first, last] = [tops[0]!, tops.at(-1)!];
     expect(first).toBe(0);
@@ -37,7 +37,7 @@ describeMotion('table', source, ({ open }) => {
   });
 
   it('fades a removed row out in its place, and then closes the gap', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const frames = await page.evaluate(async () => {
       const body = document.querySelector('tbody')!;
       const [, row, next] = [...body.rows];
@@ -60,9 +60,12 @@ describeMotion('table', source, ({ open }) => {
     expect(below.filter((top) => top > below.at(-1)! + 2 && top < below[0]! - 2).length).toBeGreaterThan(1);
   });
 
-  it('never cuts off a row or jumps in height when one is removed, and moves the line with its row', async () => {
-    const page = await open({ speed: 3 });
-    const { frames, overflow } = await page.evaluate(async () => {
+  it.each([
+    ['on time', 0],
+    ['100ms late', 100],
+  ] as const)('never cuts off a row or jumps in height when one is removed, and moves the line with its row: frames %s', async (_name, late) => {
+    const page = await open({ speed: 6 });
+    const { frames, overflow } = await page.evaluate(async (late) => {
       const container = document.querySelector('[data-slot=table-container]')!;
       const clip = document.querySelector('[t0autosize]')!;
       const body = document.querySelector('tbody')!;
@@ -72,19 +75,15 @@ describeMotion('table', source, ({ open }) => {
         cut: Math.max(...[...body.rows].map((row) => row.getBoundingClientRect().bottom)) - clip.getBoundingClientRect().bottom,
         lines: [...body.rows].slice(0, -1).every((row) => [...row.cells].every((cell) => getComputedStyle(cell).borderBottomWidth === '1px')),
         fill: [...body.rows].every((row) => getComputedStyle(row).backgroundColor !== 'rgba(0, 0, 0, 0)'),
+        // It changes while the others still rest.
+        leaving: getComputedStyle(gone).opacity,
       });
-      // After each frame is drawn: the height is measured between the callbacks of a frame and its paint.
-      const painted = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
-      const frames = [read()];
+      const reading = probe.rest(read);
+      if (late) probe.late(late);
       gone.querySelector('button')!.click();
-      for (let still = 0; still < 20; ) {
-        await painted();
-        const before = frames.at(-1)!.height;
-        frames.push(read());
-        still = !gone.isConnected && frames.at(-1)!.height === before ? still + 1 : 0;
-      }
+      const frames = await reading;
       return { frames, overflow: container.scrollHeight - container.clientHeight };
-    });
+    }, late);
     const heights = frames.map(({ height }) => height);
     expect(heights.at(-1)).toBeLessThan(heights[0]! - 20);
     expect(heights.filter((height) => height < heights[0]! - 2 && height > heights.at(-1)! + 2).length).toBeGreaterThan(2);

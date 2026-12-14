@@ -24,7 +24,7 @@ const pause = (page: Page) => page.getByRole('button', { name: 'Pause announceme
 
 describeMotion('announcement bar', source, ({ engine, open }) => {
   it('folds to nothing with its margin, its border and its padding, and opens again', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     await hold(page);
     const seen = await page.evaluate(async () => {
       await probe.wait(100);
@@ -46,7 +46,7 @@ describeMotion('announcement bar', source, ({ engine, open }) => {
   });
 
   it('slides up behind its upper edge as it closes, with its lower edge in view to the end', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     await hold(page);
     const seen = await page.evaluate(async () => {
       await probe.wait(100);
@@ -112,7 +112,7 @@ describeMotion('announcement bar', source, ({ engine, open }) => {
   });
 
   it('keeps one height, one message and one center while the messages take turns', async () => {
-    const page = await open({ speed: 3, viewport: { width: 420, height: 700 } });
+    const page = await open({ speed: 6, viewport: { width: 420, height: 700 } });
     await hold(page);
     const seen = await page.evaluate(async () => {
       await probe.wait(100);

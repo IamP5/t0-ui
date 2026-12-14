@@ -34,7 +34,7 @@ const add = (page: Page) =>
 
 describeMotion('message', source, ({ open }) => {
   it('raises a new message by 8px into its place while it fades in, and leaves the saved ones still', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     expect(await page.evaluate(() => [...probe.at('new').querySelectorAll('[data-slot=message]')].flatMap((row) => row.getAnimations()).length)).toBe(0);
     const frames = await add(page);
     expect(frames[0]!.opacity).toBeLessThan(0.2);
@@ -45,7 +45,7 @@ describeMotion('message', source, ({ open }) => {
   });
 
   it('moves the older messages up to make room', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const tops = await page.evaluate(() => {
       const demo = probe.at('new');
       const first = demo.querySelector('[data-slot=message]')!;
@@ -59,7 +59,7 @@ describeMotion('message', source, ({ open }) => {
   });
 
   it('grows the bubble to the width of the reply', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const widths = await page.evaluate(() => {
       const demo = probe.at('typing');
       const frames = probe.rest(() => Math.round(demo.querySelector('[role=status]')!.getBoundingClientRect().width));
@@ -73,7 +73,7 @@ describeMotion('message', source, ({ open }) => {
   });
 
   it.each(['reduced', 'system'] as const)('only fades a new message: %s', async (motion) => {
-    const page = await open({ ...(motion === 'system' ? { system: 'reduce' } : { motion }), speed: 3 });
+    const page = await open({ ...(motion === 'system' ? { system: 'reduce' } : { motion }), speed: 6 });
     const frames = await add(page);
     expect(frames.every(({ below }) => below === 0)).toBe(true);
     expect(frames.length).toBeGreaterThan(3);

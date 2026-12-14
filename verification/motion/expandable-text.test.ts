@@ -56,7 +56,7 @@ describeMotion('expandable text', source, ({ open }) => {
   });
 
   it('opens to the whole text and closes again, through the heights between', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = await page.evaluate(async () => {
       const height = () => probe.box('content').height;
       const opening = probe.rest(height);
@@ -89,7 +89,7 @@ describeMotion('expandable text', source, ({ open }) => {
   });
 
   it('moves the fade out below the text as it opens, and back in', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const read = (id: string) =>
       page.evaluate(async (id) => {
         const size = probe.rest(() => getComputedStyle(probe.at('content')).maskSize.split(',')[0]);
@@ -122,7 +122,7 @@ describeMotion('expandable text', source, ({ open }) => {
   });
 
   it('starts open without a move, and closes from there', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const { shown, full } = await heights(page, 'opened');
     expect(shown).toBeCloseTo(full, 1);
     const closed = await page.evaluate(async () => {

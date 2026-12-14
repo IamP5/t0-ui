@@ -56,7 +56,7 @@ describeMotion('sparkline', source, ({ open }) => {
     ['bars', 'ltr'],
     ['line', 'rtl'],
   ] as const)('draws itself from left to right when it scrolls into view: %s, %s', async (id, dir) => {
-    const page = await open({ speed: 2, dir });
+    const page = await open({ speed: 6, dir });
     const clips = (await scrollTo(page, id)).map(sides);
     expect(clips[0]!.right).toBeGreaterThanOrEqual(100);
     expect(clips.every(({ left }) => left <= 0)).toBe(true);

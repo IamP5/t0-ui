@@ -2,6 +2,7 @@
 // jsdom has no layout and no transition, so the specs see neither.
 import { expect, it } from 'vitest';
 
+import { watch } from './hand';
 import { buildPage, describeMotion } from './harness';
 import type { App } from './pages/accordion';
 
@@ -18,12 +19,13 @@ describeMotion('accordion', source, ({ open }) => {
 
   it('moves the height and fades the content, from the keyboard, both ways', async () => {
     const page = await open({ speed: 4 });
-    const read = () => page.evaluate(() => probe.rest(() => ['a', 'b'].map((id) => [probe.box(`panel-${id}`).height, Number(getComputedStyle(probe.at(`panel-${id}`)).opacity)] as const)));
     await page.focus('#trigger-b');
-    const seen = read();
-    await page.keyboard.press('Enter');
-    const states = await seen;
-    const [full] = states[0]![0];
+    const states = await watch(
+      page,
+      () => ['a', 'b'].map((id) => [probe.box(`panel-${id}`).height, Number(getComputedStyle(probe.at(`panel-${id}`)).opacity)] as const),
+      () => page.keyboard.press('Enter'),
+    );
+    const full = states[0]![0]![0];
     for (const at of [0, 1]) {
       expect(between(states.map((state) => state[at]![0]), 2, full! - 2).length).toBeGreaterThan(2);
       expect(between(states.map((state) => state[at]![1]), 0.05, 0.95).length).toBeGreaterThan(2);
@@ -33,7 +35,8 @@ describeMotion('accordion', source, ({ open }) => {
   });
 
   it('does not grow while one item trades places with another of the same height', async () => {
-    const page = await open();
+    // Slow, so the frame between the starts of the two panels, however late it is, is a small part of the way.
+    const page = await open({ speed: 4 });
     const { heights, panel } = await page.evaluate(async () => {
       const panel = probe.box('panel-a').height;
       const read = probe.rest(() => document.querySelector('[data-slot="accordion"]')!.getBoundingClientRect().height);

@@ -2,6 +2,7 @@
 // in one frame, solid, as shadcn's does. jsdom has no layout and no transition.
 import { expect, it } from 'vitest';
 
+import { watch } from './hand';
 import { buildPage, describeMotion } from './harness';
 
 const source = () => buildPage('collapsible', ['projects/registry/styles/ui-sdk-nova/ui/collapsible/collapsible.ts']);
@@ -10,12 +11,13 @@ const between = (values: readonly number[], low: number, high: number) => values
 describeMotion('collapsible', source, ({ open }) => {
   it('moves the height and fades the content with motion-collapse, both ways, from the keyboard', async () => {
     const page = await open({ speed: 4 });
-    const read = () => page.evaluate(() => probe.rest(() => [probe.box('moving').height, Number(getComputedStyle(probe.at('moving')).opacity)] as const));
     await page.focus('#moves');
     for (const opens of [true, false]) {
-      const seen = read();
-      await page.keyboard.press('Enter');
-      const states = await seen;
+      const states = await watch(
+        page,
+        () => [probe.box('moving').height, Number(getComputedStyle(probe.at('moving')).opacity)] as const,
+        () => page.keyboard.press('Enter'),
+      );
       const full = Math.max(...states.map(([height]) => height));
       expect(full).toBeGreaterThan(40);
       expect(between(states.map(([height]) => height), 2, full - 2).length).toBeGreaterThan(2);

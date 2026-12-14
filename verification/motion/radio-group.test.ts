@@ -45,7 +45,7 @@ const UI = 'projects/registry/styles/ui-sdk-nova/ui';
 
 describeMotion('radio group', () => buildPage('radio-group', [`${UI}/radio-group/radio-group.ts`, `${UI}/field/field.ts`]), ({ open }) => {
   it.each(['b', 'large'])('grows the dot from the middle of its radio, also in a radio of another size: %s', async (id) => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = (await choose(page, id)).filter((frame) => frame.shown);
     expect(seen[0]!.width).toBeLessThan(4);
     expect(seen.filter((frame) => frame.width > 1 && frame.width < 7).length).toBeGreaterThan(1);
@@ -55,7 +55,7 @@ describeMotion('radio group', () => buildPage('radio-group', [`${UI}/radio-group
 
   // WebKit aborts the transitions of a dot whose radio is in no card, so ui-sdk hides that dot at once.
   it('fades the dot of the radio that was chosen before, and hides it', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = await choose(page, 'cards-pro-radio', 'cards-plus-radio');
     expect(seen.filter((frame) => frame.shown && frame.opacity > 0.05 && frame.opacity < 0.95).length).toBeGreaterThan(1);
     expect(seen.at(-1)!.shown).toBe(false);
@@ -93,7 +93,7 @@ describeMotion('radio group', () => buildPage('radio-group', [`${UI}/radio-group
   });
 
   it.each(['default', 'expressive'] as const)('passes between two cards, and draws one ring: %s', async (motion) => {
-    const page = await open({ motion, speed: 3 });
+    const page = await open({ motion, speed: 6 });
     const { lefts, from, to } = await page.evaluate(async () => {
       const left = () => probe.box('cards-ring').x;
       const [from, to] = [left(), probe.box('cards-pro').x];

@@ -4,6 +4,7 @@
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
+import { watch } from './hand';
 import { buildPage, describeMotion } from './harness';
 import type { App } from './pages/button';
 
@@ -32,7 +33,7 @@ const swap = (page: Page, id: string, act: 'press' | 'settle') =>
 
 describeMotion('button', source, ({ open }) => {
   it('fades one label out as the other fades in, and keeps its box all the way', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     for (const [act, from, to] of [['press', 'idle', 'pending'], ['settle', 'pending', 'idle']] as const) {
       const seen = await swap(page, 'text', act);
       const [first, last] = [seen[0]!, seen.at(-1)!];
@@ -59,7 +60,7 @@ describeMotion('button', source, ({ open }) => {
   });
 
   it('turns an icon into a spinner and leaves the label where it is', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const before = await page.evaluate(() => [probe.box('icon'), probe.box('icon-label')]);
     const seen = await swap(page, 'icon', 'press');
     expect(seen.some(({ idle, pending }) => idle.opacity > 0 && idle.opacity < 1 && pending.opacity > 0 && pending.opacity < 1)).toBe(true);
@@ -84,7 +85,7 @@ describeMotion('button', source, ({ open }) => {
   });
 
   it.each(['reduced', 'system'] as const)('fades with no zoom: %s', async (motion) => {
-    const page = await open({ ...(motion === 'system' ? { system: 'reduce' } : { motion }), speed: 3 });
+    const page = await open({ ...(motion === 'system' ? { system: 'reduce' } : { motion }), speed: 6 });
     const seen = await swap(page, 'text', 'press');
     expect(seen.filter(({ pending }) => pending.opacity > 0 && pending.opacity < 1).length).toBeGreaterThan(2);
     expect(seen.flatMap(({ idle, pending }) => [idle.scale, pending.scale]).every((scale) => ['1', 'none'].includes(scale))).toBe(true);
@@ -144,9 +145,7 @@ describeMotion('button', source, ({ open }) => {
     const page = await open({ speed: 3 });
     const scales = async (id: string) => {
       await page.hover(`#${id}`);
-      const seen = page.evaluate((id) => probe.record(() => getComputedStyle(probe.at(id)).scale, 600), id);
-      await page.mouse.down();
-      const scales = await seen;
+      const scales = await watch(page, (id: string) => getComputedStyle(probe.at(id)).scale, () => page.mouse.down(), id);
       await page.mouse.up();
       return new Set(scales.map((scale) => (scale === 'none' ? '1' : scale)));
     };

@@ -2,6 +2,7 @@
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
+import { watch } from './hand';
 import { buildPage, describeMotion } from './harness';
 
 const source = () => buildPage('resizable', ['projects/registry/styles/ui-sdk-nova/ui/resizable/resizable.ts']);
@@ -46,13 +47,9 @@ describeMotion('resizable handle', source, ({ open }) => {
   });
 
   it('passes through the sizes in between', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const { x, y } = await center(page, 'across');
-    const seen = page.evaluate(
-      () => new Promise<number[]>((done) => document.addEventListener('pointermove', () => void probe.rest(() => probe.box('across-grip').height).then(done), { once: true, capture: true })),
-    );
-    await page.mouse.move(x, y);
-    const sizes = await seen;
+    const sizes = await watch(page, () => probe.box('across-grip').height, () => page.mouse.move(x, y));
     expect(sizes.filter((size) => size > 24 && size < 30).length).toBeGreaterThan(2);
   });
 

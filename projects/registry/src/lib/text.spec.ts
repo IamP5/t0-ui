@@ -169,9 +169,12 @@ class Counter {
 describe('CountUp', () => {
   const numberIn = (el: Element) => Number(el.textContent!.replace(/[^\d.-]/g, ''));
 
+  /** A count starts with the first frame that comes. */
+  const begin = () => frame(0);
   /** Runs a frame every 10ms to the end and gives what each showed. */
   function play(drawn: Element): string[] {
     const seen: string[] = [];
+    begin();
     while (frames.size) {
       frame(10);
       seen.push(drawn.textContent!);
@@ -207,6 +210,7 @@ describe('CountUp', () => {
     const { spoken, drawn, set, host } = await render(Counter);
     set(() => host.value.set(200));
     expect([spoken.textContent, drawn.textContent]).toEqual(['200', '1,200']);
+    begin();
     frame(100);
     expect(numberIn(drawn)).toBeGreaterThan(200);
     expect(numberIn(drawn)).toBeLessThan(1200);
@@ -214,9 +218,20 @@ describe('CountUp', () => {
     expect(drawn.textContent).toBe('200');
   });
 
+  it('starts at its first number however late the first frame comes', async () => {
+    const { drawn, set, host } = await render(Counter);
+    set(() => host.value.set(0));
+    frame(2000);
+    expect(drawn.textContent).toBe('1,200');
+    frame(10);
+    expect(numberIn(drawn)).toBeGreaterThan(600);
+    expect(numberIn(drawn)).toBeLessThan(1200);
+  });
+
   it('goes on from the number on the screen when the value changes in the middle', async () => {
     const { drawn, set, host } = await render(Counter);
     set(() => host.value.set(2000));
+    begin();
     frame(50);
     const middle = drawn.textContent;
     set(() => host.value.set(0));
@@ -229,6 +244,7 @@ describe('CountUp', () => {
   it('shows the value when start turns off in the middle, and counts from 0 when it turns on again', async () => {
     const { drawn, set, host } = await render(Counter);
     set(() => host.value.set(2000));
+    begin();
     frame(50);
     set(() => host.start.set(false));
     expect([drawn.textContent, frames.size]).toEqual(['2,000', 0]);
@@ -266,6 +282,7 @@ describe('CountUp', () => {
   it('goes on in the new format when the format changes in the middle', async () => {
     const { drawn, set, host } = await render(Counter, (host) => host.value.set(0));
     set(() => host.value.set(100));
+    begin();
     frame(50);
     const middle = drawn.textContent;
     set(() => host.format.set({ style: 'unit', unit: 'percent' }));
@@ -285,6 +302,7 @@ describe('CountUp', () => {
       host.motion.set('--motion-speed: 2; --motion-duration-slower: .1s; --motion-ease-decelerate: cubic-bezier(0, 0, 1, 1)');
     });
     set(() => host.value.set(100));
+    begin();
     frame(100);
     expect(drawn.textContent).toBe('50');
     frame(100);

@@ -22,7 +22,7 @@ describeMotion('empty', source, ({ open }) => {
   };
 
   it('reveals the parts of the empty state one after the other', async () => {
-    const { before, frames } = await reveal({ speed: 3 });
+    const { before, frames } = await reveal({ speed: 6 });
     expect(before).toEqual([0, 0, 0, 0]);
     expect(frames.at(-1)).toEqual([1, 1, 1, 1]);
     // On each frame a part is at least as far as the one after it, and on some it is further.

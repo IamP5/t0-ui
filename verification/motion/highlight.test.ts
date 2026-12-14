@@ -28,7 +28,7 @@ describeMotion('highlight', 'highlight', ({ open }) => {
   });
 
   it.each(['ltr', 'rtl'] as const)('glides to the item chosen next: %s', async (dir) => {
-    const page = await open({ dir, speed: 3 });
+    const page = await open({ dir, speed: 6 });
     const { lefts, from, to } = await page.evaluate(async () => {
       const left = () => probe.box('toggled').x;
       const [from, to] = [left(), probe.box('c').x];

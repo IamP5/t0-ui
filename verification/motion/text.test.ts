@@ -77,7 +77,7 @@ describeMotion('text', 'text', ({ open }) => {
         return counted;
       });
     };
-    const full = await count({ speed: 3 });
+    const full = await count({ speed: 6 });
     expect([full[0], full.at(-1)]).toEqual([10, 1000]);
     expect(full.length).toBeGreaterThan(4);
     expect(full).toEqual([...full].sort((a, b) => a - b));

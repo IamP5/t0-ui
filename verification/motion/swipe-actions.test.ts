@@ -3,6 +3,7 @@
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
+import { grab, watch, type Hand } from './hand';
 import { buildPage, describeMotion } from './harness';
 import type { App } from './pages/swipe-actions';
 
@@ -14,24 +15,21 @@ const source = () =>
     'projects/docs/src/app/examples/swipe-actions/exit-demo.ts',
   ]);
 
-/** Puts the pointer down on the middle of the element, and moves it by `dx`, slowly. */
+/** What holds the mouse in the test that runs. */
+let hand: Hand;
+/** Puts the pointer down on the middle of the element, and moves it by `dx`. */
 async function drag(page: Page, id: string, dx: number): Promise<void> {
-  const at = await page.evaluate((id) => {
-    const { x, y, width, height } = probe.at(id).getBoundingClientRect();
-    return { x: x + width / 2, y: y + height / 2 };
-  }, id);
-  await page.mouse.move(at.x, at.y);
-  await page.mouse.down();
-  await page.mouse.move(at.x + dx, at.y, { steps: 8 });
-  await page.evaluate(() => probe.drawn());
+  hand = await grab(page, id);
+  await hand.move(dx);
 }
 /** Lets go with no speed left, so what decides is the place alone. */
-async function release(page: Page): Promise<void> {
-  await page.evaluate(() => probe.wait(200));
-  await page.mouse.up();
+async function release(): Promise<void> {
+  await hand.wait(200);
+  await hand.release();
 }
 /** How far the content of a row is from its place, after each frame until it rests. */
-const way = (page: Page, name: string) => page.evaluate((name) => probe.rest(() => probe.box(`${name}-content`).x - probe.box(name).x), name);
+const way = (page: Page, name: string, act: () => Promise<unknown> = async () => {}) =>
+  watch(page, (name: string) => probe.box(`${name}-content`).x - probe.box(name).x, act, name);
 const offset = async (page: Page, name: string) => (await way(page, name)).at(-1)!;
 const width = (page: Page, id: string) => page.evaluate((id) => probe.box(id).width, id);
 const focused = (page: Page) => page.evaluate(() => document.activeElement?.id);
@@ -43,10 +41,10 @@ describeMotion('swipe actions', source, ({ open }) => {
     const sign = dir === 'ltr' ? 1 : -1;
     await drag(page, 'one-content', sign * 40);
     near(await offset(page, 'one'), sign * 40);
-    await release(page);
+    await release();
     near(await offset(page, 'one'), sign * (await width(page, 'one-start')));
     await drag(page, 'two-content', -sign * 80);
-    await release(page);
+    await release();
     near(await offset(page, 'two'), -sign * (await width(page, 'two-end')));
     near(await offset(page, 'one'), 0);
     expect(await page.evaluate(() => app.changes)).toEqual(['start:swipe:mouse', 'null:outside-press:mouse', 'end:swipe:mouse']);
@@ -55,28 +53,23 @@ describeMotion('swipe actions', source, ({ open }) => {
   it('goes back when it is let go before the middle of the actions, and a flick opens it from there', async () => {
     const page = await open();
     await drag(page, 'one-content', 15);
-    await release(page);
+    await release();
     expect(await offset(page, 'one')).toBe(0);
     const { x, y } = await page.evaluate(() => probe.at('one-content').getBoundingClientRect().toJSON());
-    await page.mouse.move(x + 300, y + 5);
-    await page.mouse.down();
-    for (let step = 1; step <= 4; step++) {
-      await page.mouse.move(x + 300 - 10 * step, y + 5);
-      await page.evaluate(() => probe.wait(8));
-    }
-    await page.mouse.up();
+    hand = await grab(page, { x: x + 300, y: y + 5 });
+    await hand.move(-40, 0, { ms: 40 });
+    await hand.release();
     near(await offset(page, 'one'), -(await width(page, 'one-end')));
   });
 
   // The other side would show for a moment.
   it.each(['default', 'expressive'] as const)('never passes its place on the way home: %s', async (motion) => {
-    const page = await open({ motion, speed: 3 });
+    const page = await open({ motion, speed: 6 });
     await drag(page, 'one-content', 40);
-    await release(page);
+    await release();
     await way(page, 'one');
     await page.focus('#one-pin');
-    await page.keyboard.press('Escape');
-    const seen = await way(page, 'one');
+    const seen = await way(page, 'one', () => page.keyboard.press('Escape'));
     expect(seen.length).toBeGreaterThan(3);
     expect(Math.min(...seen)).toBeGreaterThanOrEqual(0);
     expect([seen.at(-1), await focused(page)]).toEqual([0, 'one']);
@@ -87,7 +80,7 @@ describeMotion('swipe actions', source, ({ open }) => {
     await page.evaluate(() => app.stays.set(true));
     await drag(page, 'one-content', -230);
     expect(await page.evaluate(() => [app.logged, probe.at('one-end').hasAttribute('data-full')])).toEqual([[], true]);
-    await release(page);
+    await release();
     expect(await offset(page, 'one')).toBe(0);
     expect(await page.evaluate(() => app.logged)).toEqual(['delete one']);
     expect(await page.evaluate(() => probe.at('one-end').inert)).toBe(true);
@@ -97,13 +90,12 @@ describeMotion('swipe actions', source, ({ open }) => {
     const page = await open();
     await page.evaluate(() => app.stays.set(true));
     await drag(page, 'one-content', -230);
-    await page.evaluate(() => probe.wait(200));
+    await hand.wait(200);
     await page.evaluate(() => app.leaving.set('one'));
-    await page.mouse.up();
-    await page.evaluate(() => probe.wait(300));
+    await hand.release();
+    await page.waitForFunction(() => app.logged.length > 0);
     expect([await page.evaluate(() => app.logged), await offset(page, 'one')]).toEqual([['delete one'], -230]);
     await page.evaluate(() => app.leaving.set(null));
-    await page.evaluate(() => probe.wait(150));
     expect(await offset(page, 'one')).toBe(0);
   });
 
@@ -120,19 +112,20 @@ describeMotion('swipe actions', source, ({ open }) => {
     await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('Enter');
-    await page.evaluate(() => probe.wait(400));
+    await page.waitForFunction(() => document.activeElement?.id === 'cancel');
+    // It stays there, and the row under the dialog stays open.
+    near(await offset(page, 'one'), -(await width(page, 'one-end')));
     expect(await focused(page)).toBe('cancel');
     await page.keyboard.press('Enter');
-    await page.evaluate(() => probe.wait(400));
-    expect([await focused(page), await offset(page, 'one')]).toEqual(['one', 0]);
+    await page.waitForFunction(() => document.activeElement?.id === 'one');
+    expect([await offset(page, 'one'), await focused(page)]).toEqual([0, 'one']);
   });
 
   it('takes a full swipe back when the pointer comes back', async () => {
     const page = await open();
     await drag(page, 'one-content', -230);
-    const { x, y } = await page.evaluate(() => probe.at('one').getBoundingClientRect().toJSON());
-    await page.mouse.move(x + 160 - 70, y + 32, { steps: 5 });
-    await release(page);
+    await hand.move(160);
+    await release();
     near(await offset(page, 'one'), -(await width(page, 'one-end')));
     expect(await page.evaluate(() => app.logged)).toEqual([]);
   });
@@ -143,14 +136,14 @@ describeMotion('swipe actions', source, ({ open }) => {
     const start = await offset(page, 'one');
     expect(start).toBeGreaterThan(await width(page, 'one-start'));
     expect(start).toBeLessThan(150);
-    await release(page);
+    await release();
     near(await offset(page, 'one'), await width(page, 'one-start'));
 
     await page.evaluate(() => app.locked.set(true));
     await drag(page, 'two-content', -230);
     expect(await page.evaluate(() => probe.at('two-end').hasAttribute('data-full'))).toBe(false);
     expect(await offset(page, 'two')).toBeGreaterThan(-230);
-    await release(page);
+    await release();
     near(await offset(page, 'two'), -(await width(page, 'two-end')));
     expect(await page.evaluate(() => app.logged)).toEqual([]);
   });
@@ -161,7 +154,7 @@ describeMotion('swipe actions', source, ({ open }) => {
     const wide = await width(page, 'one-end');
     expect(wide).toBeGreaterThan(0.6 * (await width(page, 'one')));
     await drag(page, 'one-content', -0.85 * wide);
-    await release(page);
+    await release();
     near(await offset(page, 'one'), -wide);
     expect(await page.evaluate(() => app.logged)).toEqual([]);
   });
@@ -172,7 +165,7 @@ describeMotion('swipe actions', source, ({ open }) => {
     await page.evaluate(() => app.stays.set(true));
     await drag(page, 'one-content', -230);
     expect(await seen()).toEqual(['hidden', 'visible']);
-    await release(page);
+    await release();
     expect(await seen()).toEqual(['hidden', 'visible']);
   });
 
@@ -180,7 +173,7 @@ describeMotion('swipe actions', source, ({ open }) => {
     const page = await open();
     for (const id of ['one-inside', 'one-link']) {
       await drag(page, id, 60);
-      await release(page);
+      await release();
       await page.evaluate(() => probe.wait(50));
       expect(await page.evaluate(() => [app.logged, location.hash])).toEqual([[], '']);
       near(await offset(page, 'one'), await width(page, 'one-start'));
@@ -199,13 +192,15 @@ describeMotion('swipe actions', source, ({ open }) => {
     const menu = () => page.evaluate(() => [app.menu, probe.at('menu-trigger').getAttribute('aria-expanded')]);
     await drag(page, 'menu-trigger', -60);
     expect(await menu()).toEqual([[true, false], 'false']);
-    await release(page);
+    await release();
     near(await offset(page, 'menu'), -(await width(page, 'menu-end')));
     expect(await menu()).toEqual([[true, false], 'false']);
     await page.mouse.click(5, 5);
     await way(page, 'menu');
     await page.click('#menu-trigger');
-    await page.evaluate(() => probe.wait(400));
+    await page.waitForFunction(() => probe.at('menu-trigger').getAttribute('aria-expanded') === 'true');
+    // A menu that closes again does so at once.
+    await page.evaluate(() => probe.wait(200));
     expect(await menu()).toEqual([[true, false, true], 'true']);
   });
 
@@ -218,15 +213,14 @@ describeMotion('swipe actions', source, ({ open }) => {
   it('leaves a drag in a text field to the field, and one down the page to the page', async () => {
     const page = await open();
     await drag(page, 'one-input', 60);
-    await release(page);
+    await release();
     expect(await offset(page, 'one')).toBe(0);
     const { x, y } = await page.evaluate(() => probe.at('two-content').getBoundingClientRect().toJSON());
-    await page.mouse.move(x + 250, y + 10);
-    await page.mouse.down();
-    await page.mouse.move(x + 260, y + 50, { steps: 5 });
-    await page.mouse.move(x + 180, y + 50, { steps: 5 });
+    hand = await grab(page, { x: x + 250, y: y + 10 });
+    await hand.move(10, 40);
+    await hand.move(-80);
     expect(await offset(page, 'two')).toBe(0);
-    await page.mouse.up();
+    await hand.release();
     expect(await page.evaluate(() => getComputedStyle(probe.at('two')).touchAction)).toBe('pan-y pinch-zoom');
   });
 
@@ -235,7 +229,7 @@ describeMotion('swipe actions', source, ({ open }) => {
     const row = await page.evaluate(() => probe.box('one'));
     for (const [x, y] of [[row.x + 100, row.y + 20], [5, 5]] as const) {
       await drag(page, 'one-content', -80);
-      await release(page);
+      await release();
       await way(page, 'one');
       await page.mouse.click(x, y);
       expect(await offset(page, 'one')).toBe(0);
@@ -262,8 +256,7 @@ describeMotion('swipe actions', source, ({ open }) => {
       await page.keyboard.press('ArrowRight');
       expect(await focused(page)).toBe(`${from}-delete`);
       await page.keyboard.press('Enter');
-      await page.evaluate(() => probe.wait(100));
-      expect(await focused(page)).toBe(to);
+      await page.waitForFunction((to) => document.activeElement?.id === to, to);
     }
     expect(await page.evaluate(() => app.names())).toEqual(['one']);
     expect(await page.evaluate(() => app.changes[0])).toBe('end:list-navigation:keyboard');
@@ -293,9 +286,8 @@ describeMotion('swipe actions', source, ({ open }) => {
   });
 
   it('glides when the app opens it through its input', async () => {
-    const page = await open({ speed: 3 });
-    await page.evaluate(() => app.side.set('end'));
-    const seen = await way(page, 'bound');
+    const page = await open({ speed: 6 });
+    const seen = await way(page, 'bound', () => page.evaluate(() => app.side.set('end')));
     near(seen.at(-1)!, -(await width(page, 'bound-end')));
     expect(seen.length).toBeGreaterThan(3);
     // The app says it is open, so a press elsewhere only asks to close it.
@@ -307,9 +299,8 @@ describeMotion('swipe actions', source, ({ open }) => {
     const page = await open(motion === 'system' ? { system: 'reduce' } : { motion });
     await drag(page, 'one-content', 30);
     near(await offset(page, 'one'), 30);
-    await release(page);
     const room = await width(page, 'one-start');
-    const seen = await way(page, 'one');
+    const seen = await way(page, 'one', release);
     expect(seen.every((at) => [30, room].some((end) => Math.abs(at - end) < 0.6))).toBe(true);
     near(seen.at(-1)!, room);
   });

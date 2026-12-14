@@ -342,13 +342,14 @@ export class CountUp {
   #play(count: Count): void {
     this.#stop();
     if (!count.duration) return this.#rest(count);
-    const began = performance.now();
+    // The first frame and not now: on a busy page it comes late, and the count would start in its
+    // middle, ahead of a line or a bar that a transition moves with it.
+    let began: number | undefined;
     const tick = (now: number) => {
-      const time = (now - began) / count.duration;
+      const time = (now - (began ??= now)) / count.duration;
       if (time >= 1) return this.#rest(count);
       this.#frame = requestAnimationFrame(tick);
-      // A frame may carry a time from before the count began.
-      this.#draw(count.from + (count.to - count.from) * ease(count.curve, Math.max(0, time)));
+      this.#draw(count.from + (count.to - count.from) * ease(count.curve, time));
     };
     this.#running = count;
     this.#draw(count.from);

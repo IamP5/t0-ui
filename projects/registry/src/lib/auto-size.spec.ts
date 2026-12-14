@@ -188,7 +188,16 @@ describe('AutoSize', () => {
     const { grow } = await render();
     grow(240);
     expect(page.animations[0]!.options).toMatchObject({ duration: 300, easing: 'linear(0, 0.5 20%, 1)' });
-    expect(page.animations[0]!.startTime).toBe(500);
+  });
+
+  // The rows of a list inside start to glide with the next frame. A wrapper that is ahead cuts them off.
+  it('leaves its start to the frame that shows it, and goes on at once when it takes over', async () => {
+    const { grow, advance } = await render();
+    grow(240);
+    expect(page.animations[0]!.startTime).toBe(null);
+    advance('block-size: 150px;');
+    grow(300);
+    expect(page.animations[1]!.startTime).toBe(500);
   });
 
   it.each([
@@ -232,6 +241,8 @@ describe('AutoSize', () => {
   it('goes on with its animation when the end stays the same', async () => {
     const { grow, advance } = await render();
     grow(240);
+    // As the browser writes it with the first frame.
+    page.animations[0]!.startTime = 500;
     advance('block-size: 150px;');
     grow(240, 90);
     expect(page.animations).toHaveLength(1);

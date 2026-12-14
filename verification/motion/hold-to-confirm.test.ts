@@ -100,7 +100,7 @@ describeMotion('hold to confirm', source, ({ open }) => {
   });
 
   it('asks in place after a click: the width moves to the two buttons, and focus is on the safe one', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = await page.evaluate(async () => {
       await probe.wait(100);
       const widths = probe.rest(() => probe.box('remove').width);

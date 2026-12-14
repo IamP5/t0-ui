@@ -29,14 +29,14 @@ async function dark(page: Page, id: string): Promise<number> {
   return count;
 }
 
-describeMotion('gauge', source, ({ open }) => {
+describeMotion('gauge', source, ({ engine, open }) => {
   it('shows a gauge on the screen at its value when the page loads', async () => {
     const page = await open({ before: readers });
     expect(await page.evaluate(() => [probe.at('top').getAttribute('data-reveal'), drawn('top')])).toEqual([null, 0.2]);
   });
 
   it.each(['default', 'expressive'] as const)('moves to a new value and never past it: %s', async (motion) => {
-    const page = await open({ motion, speed: 3, before: readers });
+    const page = await open({ motion, speed: 6, before: readers });
     const seen = await page.evaluate(() => {
       const values = probe.rest(() => drawn('top'));
       app.load.set(80);
@@ -48,7 +48,7 @@ describeMotion('gauge', source, ({ open }) => {
   });
 
   it('is empty below the screen, and sweeps from zero with its count when it comes into view', async () => {
-    const page = await open({ speed: 3, before: readers });
+    const page = await open({ speed: 6, before: readers });
     const before = await page.evaluate(async () => {
       await probe.rest(() => drawn('below'));
       return [probe.at('below').getAttribute('data-reveal'), drawn('below'), getComputedStyle(probe.at('value')).opacity];
@@ -69,8 +69,62 @@ describeMotion('gauge', source, ({ open }) => {
     expect(await page.evaluate(() => getComputedStyle(probe.at('value')).opacity)).toBe('1');
   });
 
+  it('starts the count with the line when the first frame comes late', async () => {
+    const page = await open({ speed: 6, before: readers });
+    const seen = await page.evaluate(async () => {
+      await probe.rest(() => drawn('below'));
+      const read = () => [probe.at('below').getAttribute('data-reveal'), drawn('below') * 100, Number(probe.at('count').lastElementChild!.textContent)] as const;
+      const values = probe.rest(read);
+      // The page does something else for 300ms right after the count was told to begin.
+      new MutationObserver((_, observer) => {
+        if (read()[2] !== 0) return;
+        observer.disconnect();
+        for (const end = performance.now() + 300; performance.now() < end; );
+      }).observe(probe.at('count'), { subtree: true, childList: true, characterData: true });
+      probe.at('below').scrollIntoView({ block: 'center' });
+      return values;
+    });
+    // While it waits, the number is hidden and not at zero.
+    const shown = seen.filter(([reveal]) => reveal === 'shown');
+    if (engine === 'webkit') {
+      // The probe may skip the first frame here. And WebKit starts a transition with the change and
+      // not with its first frame, so the line is ahead of the count, and never behind it.
+      expect(shown[0]![2]).toBeLessThan(20);
+    } else {
+      expect(shown[0]![1]).toBeLessThan(8);
+      expect(shown[0]![2]).toBe(0);
+    }
+    expect(shown.filter(([, , count]) => count > 0 && count < 80).length).toBeGreaterThan(2);
+  });
+
+  // Chromium tells two observers of one element in an order of its own, so the count may not depend on it.
+  it('counts in whatever order the observers of the page are told', async () => {
+    const lastFirst = () => {
+      const told: (() => void)[] = [];
+      globalThis.IntersectionObserver = class extends IntersectionObserver {
+        constructor(tell: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+          super((entries, observer) => {
+            told.unshift(() => tell(entries, observer));
+            setTimeout(() => told.splice(0).forEach((run) => run()));
+          }, options);
+        }
+      };
+      const drawn = () => Number(document.querySelector('#count')!.lastElementChild!.textContent);
+      Object.assign(globalThis, { drawn });
+    };
+    const page = await open({ speed: 3, before: lastFirst });
+    const seen = await page.evaluate(async () => {
+      await probe.rest(() => probe.at('below').getAttribute('data-reveal'));
+      const values = probe.rest(() => drawn(''));
+      probe.at('below').scrollIntoView({ block: 'center' });
+      return values;
+    });
+    expect(Math.min(...seen)).toBeLessThan(40);
+    expect(seen.at(-1)).toBe(80);
+  });
+
   it('counts from the old value to the new one in a gauge that was on the screen at load', async () => {
-    const page = await open({ speed: 3, before: readers });
+    const page = await open({ speed: 6, before: readers });
     const seen = await page.evaluate(() => {
       const values = probe.rest(() => Number(probe.at('count-seen').lastElementChild!.textContent));
       app.load.set(80);

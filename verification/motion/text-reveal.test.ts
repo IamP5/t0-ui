@@ -97,7 +97,7 @@ describeMotion('text-reveal', source, ({ open }) => {
   });
 
   it('plays the headline at the top on replay, and again', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const runs = await page.evaluate(async () => {
       const last = [...probe.at('hero').querySelectorAll('[aria-hidden] [style]')].at(-1)!;
       const opacity = () => Number(getComputedStyle(last).opacity);

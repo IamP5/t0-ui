@@ -12,7 +12,7 @@ const source = () =>
 
 describeMotion('password field', source, ({ open }) => {
   it('fades from one eye to the other in one place, and back', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = await page.evaluate(async () => {
       const eyes = [...probe.at('toggle').querySelectorAll('svg')];
       const opacity = () => eyes.map((eye) => Number(getComputedStyle(eye).opacity));
@@ -37,7 +37,7 @@ describeMotion('password field', source, ({ open }) => {
   });
 
   it.each(['none', 'reduced', 'system'] as const)('does not zoom the eye: %s', async (motion) => {
-    const page = await open(motion === 'system' ? { system: 'reduce', speed: 3 } : { motion, speed: motion === 'none' ? undefined : 3 });
+    const page = await open(motion === 'system' ? { system: 'reduce', speed: 6 } : { motion, speed: motion === 'none' ? undefined : 3 });
     const seen = await page.evaluate(async () => {
       const eye = probe.at('toggle').querySelectorAll('svg')[1]!;
       const seen = probe.rest(() => [Number(getComputedStyle(eye).opacity), getComputedStyle(eye).scale] as const);

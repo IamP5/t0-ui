@@ -19,7 +19,7 @@ const widths = (page: Page, value: number) =>
 
 describeMotion('progress', () => buildPage('progress', ['projects/registry/styles/ui-sdk-nova/ui/progress/progress.ts']), ({ open }) => {
   it.each(['default', 'expressive'] as const)('glides to a new value and never passes it: %s', async (motion) => {
-    const page = await open({ motion, speed: 3 });
+    const page = await open({ motion, speed: 6 });
     const seen = await widths(page, 70);
     expect(seen.at(0)).toBe(80);
     expect(seen.at(-1)).toBe(280);

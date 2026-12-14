@@ -210,13 +210,14 @@ export function describeMotion(title: string, source: Source, tests: (scope: Sco
         page = await (built ??= Promise.resolve(typeof source === 'string' ? buildPage(source) : source()));
         browser = await TYPES[engine].launch();
       }, scaled(180_000));
-      afterAll(() => browser?.close());
+      // Both take a moment alone. Vitest gives them 10s, which closing a browser passes on a busy machine.
+      afterAll(() => browser?.close(), scaled(60_000));
       afterEach(async () => {
         const [closing, seen] = [contexts, errors];
         [contexts, errors] = [[], []];
         await Promise.all(closing.map((context) => context.close()));
         expect(seen, 'errors in the page').toEqual([]);
-      });
+      }, scaled(60_000));
 
       const open = async ({ motion, system = 'no-preference', speed, dir = 'ltr', viewport = { width: 900, height: 700 }, before, html }: OpenOptions = {}) => {
         const context = await browser.newContext({ viewport, reducedMotion: system });

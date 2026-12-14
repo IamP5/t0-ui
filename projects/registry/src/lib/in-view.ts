@@ -77,6 +77,7 @@ export class InView {
 
   readonly #inView = signal(false);
   readonly #entered = signal(false);
+  readonly #pending = signal(false);
   readonly #host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   /** Whether the visitor has the host in front of them, or had it there at load. Undefined until the first answer. */
   #seen: boolean | undefined;
@@ -89,6 +90,9 @@ export class InView {
    * on the screen at load, so start a count or a drawing on it and show the final state while it is false.
    */
   readonly entered = this.#entered.asReadonly();
+
+  /** True while the host waits below the screen with `data-reveal="pending"`, for a part that starts empty and fills on the first view. */
+  readonly pending = this.#pending.asReadonly();
 
   constructor() {
     if (isPlatformServer(inject(PLATFORM_ID))) return;
@@ -128,7 +132,10 @@ export class InView {
       if (this.#seen === undefined) {
         // On the screen but under the shrunk edge is in front of the visitor too.
         this.#seen = isIntersecting || (below && box.top < screen && box.right > 0 && box.left < view.innerWidth);
-        if (box.top >= screen && !isIntersecting && motionOf(host).mode === 'full') host.setAttribute('data-reveal', 'pending');
+        if (box.top >= screen && !isIntersecting && motionOf(host).mode === 'full') {
+          host.setAttribute('data-reveal', 'pending');
+          this.#pending.set(true);
+        }
       }
       // Under a shrunk edge the last of the page may never be in view, and a reveal would stay hidden.
       if (below && edge < screen) {
@@ -149,6 +156,7 @@ export class InView {
     this.#inView.set(inView);
     this.#entered.set(inView && !this.#seen);
     this.#seen = inView;
+    if (inView) this.#pending.set(false);
     if (inView && this.#host.dataset['reveal'] === 'pending') this.#host.dataset['reveal'] = 'shown';
   }
 }

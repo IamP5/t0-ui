@@ -6,6 +6,7 @@ import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
 import { STYLES } from '../../scripts/styles';
+import { watch } from './hand';
 import { buildPage, describeMotion } from './harness';
 import type { App } from './pages/slider';
 
@@ -66,7 +67,7 @@ describeMotion('slider', () => buildPage('slider', [file('nova')]), ({ open }) =
 
   // A form writes the first value after the first render.
   it('is at the value of a form at load with no glide, and glides to the next one', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const place = () => Math.round(((probe.box('model-thumb-0').x + probe.box('model-thumb-0').width / 2 - probe.box('model-track').x) / probe.box('model-track').width) * 100);
     await page.evaluate(() => probe.drawn());
     expect(await page.evaluate(`(${place.toString()})()`)).toBe(70);
@@ -80,14 +81,10 @@ describeMotion('slider', () => buildPage('slider', [file('nova')]), ({ open }) =
   });
 
   it.each(['ltr', 'rtl'] as const)('glides to the end a key goes to, with the thumb, the range and the bars together: %s', async (dir) => {
-    const page = await open({ dir, speed: 3 });
+    const page = await open({ dir, speed: 6 });
     await setup(page);
     await page.focus('#price-thumb-1 input');
-    const seen = page.evaluate(
-      () => new Promise<Edges[]>((done) => document.addEventListener('keydown', () => void probe.rest(() => globalThis.edges()).then(done), { once: true, capture: true })),
-    );
-    await page.keyboard.press('End');
-    const all = await seen;
+    const all = await watch(page, () => globalThis.edges(), () => page.keyboard.press('End'));
     const places = all.map(({ thumbs, width }) => thumbs[1]! / width);
     expect(places.filter((place) => place > 0.62 && place < 0.98).length).toBeGreaterThan(2);
     expect(places.at(-1)).toBeCloseTo(1, 2);
@@ -96,7 +93,7 @@ describeMotion('slider', () => buildPage('slider', [file('nova')]), ({ open }) =
   });
 
   it('glides when the app sets both values', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     await setup(page);
     const all = await page.evaluate(() => {
       const seen = probe.rest(() => globalThis.edges());
@@ -151,7 +148,7 @@ describeMotion('slider', () => buildPage('slider', [file('nova')]), ({ open }) =
   });
 
   it('keeps an edge aligned thumb inside its track on the way', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const over = await page.evaluate(async () => {
       const track = probe.at('edge-track').getBoundingClientRect();
       const seen = probe.rest(() => probe.at('edge-thumb-0').getBoundingClientRect().right - track.right);
@@ -164,19 +161,17 @@ describeMotion('slider', () => buildPage('slider', [file('nova')]), ({ open }) =
   });
 
   it('moves a vertical thumb and its range together', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const gaps = await page.evaluate(async () => {
-      const read = () => {
+      const seen = probe.rest(() => {
         const thumb = probe.at('bass-thumb-0').getBoundingClientRect();
-        return thumb.top + thumb.height / 2 - probe.at('bass-range').getBoundingClientRect().top;
-      };
-      const seen: number[] = [];
-      const done = probe.rest(() => (seen.push(read()), probe.box('bass-thumb-0').y));
+        return { place: thumb.top, gap: thumb.top + thumb.height / 2 - probe.at('bass-range').getBoundingClientRect().top };
+      });
       app.bass.set(90);
-      return { seen: (await done, seen), places: await done };
+      return seen;
     });
-    expect(gaps.places.length).toBeGreaterThan(4);
-    expect(Math.max(...gaps.seen.map(Math.abs))).toBeLessThan(1);
+    expect(new Set(gaps.map(({ place }) => Math.round(place))).size).toBeGreaterThan(4);
+    expect(Math.max(...gaps.map(({ gap }) => Math.abs(gap)))).toBeLessThan(1);
   });
 
   it('shows the bubble on keyboard focus, on hover and during a drag, over the thumb, with its value', async () => {

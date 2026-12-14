@@ -28,7 +28,7 @@ const opened = async (page: Page, id: string) => {
 
 describeMotion('dialog', source, ({ open }) => {
   it('steps back while a dialog opened from inside it is open, once per layer, and comes forward again', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     await opened(page, 'one');
     const whole = await page.evaluate(() => probe.box('one'));
     const back = await scales(page, 'open-2', 'one');
@@ -83,7 +83,7 @@ describeMotion('dialog', source, ({ open }) => {
   });
 
   it('moves to the height of the next step from its middle, and focus goes to that step', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     await page.getByRole('button', { name: 'Invite teammate' }).click();
     const dialog = page.getByRole('dialog', { name: 'Invite a teammate' });
     const step = (button: string) =>

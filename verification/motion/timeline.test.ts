@@ -52,7 +52,7 @@ describeMotion('timeline', source, ({ open }) => {
   });
 
   it.each(['column', 'row'])('draws the line of an event once it is complete, and takes it back, in a %s', async (id) => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const { drawn, undrawn, length } = await page.evaluate(async (id) => {
       const line = probe.at(`${id}-line0`);
       const side = id === 'row' ? 'width' : 'height';
@@ -87,7 +87,7 @@ describeMotion('timeline', source, ({ open }) => {
   });
 
   it('holds the line of a complete event until the event is in view, then draws it', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const { pending, sizes, length } = await page.evaluate(async () => {
       const line = probe.at('below-line0');
       const size = () => parseFloat(getComputedStyle(line.firstElementChild!).height);

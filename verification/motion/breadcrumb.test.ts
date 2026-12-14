@@ -46,7 +46,7 @@ describeMotion('breadcrumb', source, ({ open }) => {
   });
 
   it.each(['ltr', 'rtl'] as const)('slides a new step in from its start side and leaves the others in place: %s', async (dir) => {
-    const page = await open({ speed: 3, dir });
+    const page = await open({ speed: 6, dir });
     const frames = await press(page, 'Website');
     const entering = of(frames, 'Website');
     const end = entering.at(-1)!;
@@ -131,7 +131,7 @@ describeMotion('breadcrumb', source, ({ open }) => {
   });
 
   it('fades in its place under reduced motion', async () => {
-    const page = await open({ motion: 'reduced', speed: 3 });
+    const page = await open({ motion: 'reduced', speed: 6 });
     const entering = of(await press(page, 'Website'), 'Website');
     expect(new Set(entering.map((step) => step.x)).size).toBe(1);
     expect(entering.some((step) => step.opacity > 0 && step.opacity < 1)).toBe(true);

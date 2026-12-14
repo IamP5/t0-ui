@@ -13,7 +13,7 @@ const sorted = (values: readonly number[]) => [...values].sort((a, b) => a - b);
 
 describeMotion('chip group', source, ({ open }) => {
   it('opens the chip for its mark and closes it again, and the next chip moves with it', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = await page.evaluate(async () => {
       const width = () => probe.box('chip').width;
       const gap = () => probe.box('after').x - probe.box('chip').x - width();
@@ -51,7 +51,7 @@ describeMotion('chip group', source, ({ open }) => {
   });
 
   it('keeps the width of a chip that shows a mark in both states, and fades one into the other', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const seen = await page.evaluate(async () => {
       const opacity = (id: string) => Number(getComputedStyle(probe.at(id)).opacity);
       await probe.wait(100);
@@ -84,7 +84,7 @@ describeMotion('chip group', source, ({ open }) => {
   });
 
   it.each(['reduced', 'system'] as const)('takes the new width at once and still fades: %s', async (motion) => {
-    const page = await open({ ...(motion === 'system' ? { system: 'reduce' } : { motion }), speed: 3 });
+    const page = await open({ ...(motion === 'system' ? { system: 'reduce' } : { motion }), speed: 6 });
     const seen = await page.evaluate(async () => {
       await probe.wait(100);
       const widths = probe.rest(() => probe.box('chip').width);

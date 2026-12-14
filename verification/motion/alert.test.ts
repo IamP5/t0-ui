@@ -42,7 +42,7 @@ describeMotion('alert', source, ({ open }) => {
   });
 
   it('opens the gap again for an alert that comes back, and draws the first ones at rest', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
     const [start] = await below(page, CARD);
     const places = await below(page, 'Show the alerts again');

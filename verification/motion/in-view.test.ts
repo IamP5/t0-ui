@@ -37,7 +37,7 @@ describeMotion('in-view', 'in-view', ({ open }) => {
   });
 
   it('hides what is below, and shows it when it scrolls into view', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     const { pending, opacities, reveal } = await page.evaluate(async () => {
       const below = probe.at('below');
       const opacity = () => Number(getComputedStyle(below).opacity);

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Directive, ElementRef, afterNextRender, computed, inject, input, signal } from '@angular/core';
+import { Component, Directive, computed, inject, input } from '@angular/core';
 import {
   Meter as MeterPrimitive,
   MeterLabel as MeterLabelPrimitive,
@@ -181,32 +181,12 @@ export class Gauge {
       optimum: this.optimum(),
     }),
   );
-  readonly #inView = inject(InView);
-  readonly #held = signal(false);
   /**
    * True while the line is empty because the gauge is below the screen. The line sweeps from zero when
    * it turns false. A gauge that has nothing to sweep, such as one on the screen at load, is never pending.
    */
-  readonly pending = computed(() => this.#held() && !this.#inView.entered());
+  readonly pending = inject(InView).pending;
 
   protected readonly box = computed(() => SHAPES[this.shape()].box);
   protected readonly classes = computed(() => override(gaugeVariants({ size: this.size() }), this.userClass()));
-
-  constructor() {
-    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    let observer: IntersectionObserver | undefined;
-    // `t0InView` says with an attribute alone that it holds its host back, and does so in its first
-    // answer. It began to watch before this one, so it has answered when this one does.
-    afterNextRender({
-      read: () => {
-        if (typeof IntersectionObserver === 'undefined') return;
-        observer = new IntersectionObserver(() => {
-          observer!.disconnect();
-          this.#held.set(host.dataset['reveal'] === 'pending');
-        });
-        observer.observe(host);
-      },
-    });
-    inject(DestroyRef).onDestroy(() => observer?.disconnect());
-  }
 }

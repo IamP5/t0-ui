@@ -3,6 +3,7 @@
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
+import { watch } from './hand';
 import { buildPage, describeMotion } from './harness';
 import type { App } from './pages/sidebar';
 
@@ -47,17 +48,14 @@ describeMotion('sidebar', source, ({ open }) => {
   });
 
   it.each(['default', 'expressive'] as const)('glides to the button that Enter presses, through the places between, and stays in the menu: %s', async (motion) => {
-    const page = await open({ motion, speed: 3 });
+    const page = await open({ motion, speed: 6 });
     await page.focus('#trash');
     const ends = await page.evaluate(() => ({ from: probe.box('fill').y, to: probe.box('trash').y }));
-    const seen = page.evaluate(
-      () =>
-        new Promise<{ top: number; bottom: number }[]>((done) =>
-          probe.at('trash').addEventListener('click', () => void probe.rest(() => ({ top: probe.box('fill').y, bottom: probe.at('fill').getBoundingClientRect().bottom - probe.at('trash').getBoundingClientRect().bottom })).then(done), { once: true }),
-        ),
+    const places = await watch(
+      page,
+      () => ({ top: probe.box('fill').y, bottom: probe.at('fill').getBoundingClientRect().bottom - probe.at('trash').getBoundingClientRect().bottom }),
+      () => page.keyboard.press('Enter'),
     );
-    await page.keyboard.press('Enter');
-    const places = await seen;
     expect(places.filter(({ top }) => top > ends.from + 2 && top < ends.to - 2).length).toBeGreaterThan(2);
     expect(Math.max(...places.map(({ bottom }) => bottom))).toBeLessThan(0.1);
     // The button it lands on is a large one.
@@ -65,17 +63,12 @@ describeMotion('sidebar', source, ({ open }) => {
   });
 
   it('keeps the fill of the button under the mouse through a press, and drops it when the mouse leaves', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     await page.hover('#sent');
     const filled = await style(page, 'sent', 'backgroundColor');
-    const seen = page.evaluate(
-      () =>
-        new Promise<string[]>((done) =>
-          probe.at('sent').addEventListener('click', () => void probe.rest(() => [probe.box('fill').y, getComputedStyle(probe.at('sent')).backgroundColor] as const).then((all) => done(all.map(([, color]) => color))), { once: true }),
-        ),
-    );
-    await page.click('#sent');
-    const colors = await seen;
+    // The place of the fill is in the reading because it changes while the color stays.
+    const seen = await watch(page, () => [probe.box('fill').y, getComputedStyle(probe.at('sent')).backgroundColor] as const, () => page.click('#sent'));
+    const colors = seen.map(([, color]) => color);
     expect(filled).not.toBe(CLEAR);
     expect(colors.length).toBeGreaterThan(3);
     expect(new Set(colors)).toEqual(new Set([filled]));
@@ -121,7 +114,7 @@ describeMotion('sidebar', source, ({ open }) => {
   });
 
   it('fades the sub menu with its highlight while the panel around it moves its height', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     await page.evaluate(() => app.active.set('travel'));
     await settled(page, 'sub-fill');
     for (const shown of [false, true]) {
@@ -238,7 +231,7 @@ describeMotion('sidebar', source, ({ open }) => {
 
   // The text of an active button is the color of the sidebar here, or close to it.
   it('keeps the text in another color readable until the highlight is there, also for a key', async () => {
-    const page = await open({ speed: 3 });
+    const page = await open({ speed: 6 });
     await page.evaluate(() => {
       const root = document.documentElement.style;
       for (const [name, level] of [['', 255], ['-foreground', 0], ['-accent', 240], ['-accent-foreground', 0], ['-primary', 0], ['-primary-foreground', 255]])
