@@ -1,0 +1,20 @@
+{
+  "blocks/notifications-01/index.ts": {
+    "LucideCheckCheck": { "tabler": "IconChecks", "hugeicons": "TickDouble02Icon", "phosphor": "ChecksIcon", "remixicon": "RiCheckDoubleLine" }
+  },
+  "blocks/notifications-01/components/notification-list.ts": {
+    "LucideArchive": "same",
+    "LucideBell": { "tabler": "IconBell", "hugeicons": "Notification03Icon", "phosphor": "BellIcon", "remixicon": "RiNotificationLine" },
+    "LucideCheckCheck": { "tabler": "IconChecks", "hugeicons": "TickDouble02Icon", "phosphor": "ChecksIcon", "remixicon": "RiCheckDoubleLine" }
+  },
+  "blocks/notifications-01/components/notification-row.ts": {
+    "LucideArchive": "same",
+    "LucideCircleCheck": { "tabler": "IconCircleCheck", "hugeicons": "CheckmarkCircle02Icon", "phosphor": "CheckCircleIcon", "remixicon": "RiCheckboxCircleLine" },
+    "LucideEllipsis": "same",
+    "LucideInbox": { "tabler": "IconInbox", "hugeicons": "InboxIcon", "phosphor": "TrayIcon", "remixicon": "RiInboxLine" },
+    "LucideMail": "same",
+    "LucideMailOpen": { "tabler": "IconMailOpened", "hugeicons": "MailOpen01Icon", "phosphor": "EnvelopeOpenIcon", "remixicon": "RiMailOpenLine" },
+    "LucideTrash": { "tabler": "IconTrash", "hugeicons": "Delete02Icon", "phosphor": "TrashIcon", "remixicon": "RiDeleteBinLine" },
+    "LucideTriangleExclamationPoint": "same"
+  }
+}
