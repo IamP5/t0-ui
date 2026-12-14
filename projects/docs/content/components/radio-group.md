@@ -115,7 +115,7 @@ Set `[invalid]="true"` on the `t0Field` around each radio. The field sets `data-
 
 Add a `t0RadioGroupIndicator` as the first child of a group of choice cards. It draws a ring around the chosen card, and glides when another one is chosen. With reduced motion, or with the motion level at `none`, it does not glide. The `motion-effects` class fades the background of a card while the ring is on its way.
 
-::preview name="radio-group-indicator"
+::preview name="radio-group-indicator" previewClass="h-96"
 
 ## RTL
 

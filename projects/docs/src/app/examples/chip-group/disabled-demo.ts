@@ -6,7 +6,7 @@ import { Chip, ChipGroup } from '@/components/ui/chip-group/chip-group';
   selector: 'docs-chip-group-disabled-demo',
   imports: [Chip, ChipGroup, LucideCheck],
   template: `
-    <div class="flex flex-col items-center gap-4">
+    <div class="flex flex-col items-start gap-4">
       <div t0ChipGroup multiple [defaultValue]="['small']" aria-label="Size">
         <button t0Chip value="small"><svg lucideCheck data-show="selected" /> Small</button>
         <button t0Chip value="medium"><svg lucideCheck data-show="selected" /> Medium</button>

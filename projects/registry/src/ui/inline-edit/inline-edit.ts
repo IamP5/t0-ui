@@ -41,6 +41,15 @@ export type InlineEditValueChange = ChangeDetails<InlineEditValueChangeReason> &
 /** What `(beforeEditingChange)` emits: whether editing is about to start, why, and `cancel()`. */
 export type InlineEditEditingChange = ChangeDetails<InlineEditEditingChangeReason> & { value: boolean };
 
+interface InlineEditState {
+  value: string;
+  /** What has been typed since editing started. Until then the field shows the value, also one that changes. */
+  draft: string | undefined;
+  editing: boolean;
+  disabled: boolean;
+  readOnly: boolean;
+}
+
 interface InlineEditOptions {
   value?: string;
   defaultValue?: string;
@@ -48,6 +57,7 @@ interface InlineEditOptions {
   defaultEditing?: boolean;
   submitOnBlur?: boolean;
   disabled?: boolean;
+  readOnly?: boolean;
   onValueChange?: (value: string, details: ChangeDetails<InlineEditValueChangeReason>) => void;
   onEditingChange?: (editing: boolean, details: ChangeDetails<InlineEditEditingChangeReason>) => void;
 }
@@ -65,39 +75,48 @@ export const inlineEdit = definePrimitive({
     defaultEditing: 'boolean',
     submitOnBlur: 'boolean',
     disabled: 'boolean',
+    readOnly: 'boolean',
     onValueChange: 'callback',
     onEditingChange: 'callback',
   },
   controlled: ['value', 'editing'],
   formField: true,
-  state: (options: InlineEditOptions) => {
-    const value = options.value ?? options.defaultValue ?? '';
-    return { value, draft: value, editing: options.editing ?? options.defaultEditing ?? false, disabled: options.disabled ?? false };
-  },
+  state: (options: InlineEditOptions): InlineEditState => ({
+    value: options.value ?? options.defaultValue ?? '',
+    draft: undefined,
+    editing: options.editing ?? options.defaultEditing ?? false,
+    disabled: options.disabled ?? false,
+    readOnly: options.readOnly ?? false,
+  }),
   sync: (options) => ({
     ...(options.value === undefined ? {} : { value: options.value }),
     ...(options.editing === undefined ? {} : { editing: options.editing }),
+    // An app can end an edit too, and the next one starts from the value.
+    ...(options.editing === false ? { draft: undefined } : {}),
     disabled: options.disabled ?? false,
+    readOnly: options.readOnly ?? false,
   }),
   api: (context) => {
     const change = createChange(context);
     const { store } = context;
 
-    const edit = (event?: Event) => {
-      const { disabled, editing, value } = store.get();
-      if (disabled || editing) return false;
-      store.set({ draft: value });
-      return change('editing', true, { reason: event ? 'preview-press' : 'imperative', event });
+    const locked = () => store.get().disabled || store.get().readOnly;
+
+    const edit = (event?: Event) =>
+      !locked() && !store.get().editing && change('editing', true, { reason: event ? 'preview-press' : 'imperative', event });
+    const end = (event: Event | undefined, reason: InlineEditEditingChangeReason) => {
+      if (!change('editing', false, { reason, event })) return false;
+      store.set({ draft: undefined });
+      return true;
     };
     const submit = (event?: Event, reason: 'enter-key' | 'submit-press' | 'focus-out' | 'imperative' = 'imperative') => {
       const { draft, editing, value } = store.get();
-      if (!editing) return false;
+      if (!editing || locked()) return false;
       // A refused value keeps the field open, so the person can correct it.
-      if (draft !== value && !change('value', draft, { reason, event })) return false;
-      return change('editing', false, { reason, event });
+      if (draft !== undefined && draft !== value && !change('value', draft, { reason, event })) return false;
+      return end(event, reason);
     };
-    const cancel = (event?: Event, reason: 'escape-key' | 'cancel-press' | 'imperative' = 'imperative') =>
-      store.get().editing && change('editing', false, { reason, event });
+    const cancel = (event?: Event, reason: 'escape-key' | 'cancel-press' | 'imperative' = 'imperative') => store.get().editing && end(event, reason);
 
     return {
       edit,
@@ -106,7 +125,7 @@ export const inlineEdit = definePrimitive({
       write: (draft: string) => store.set({ draft }),
       /** The form around it was reset. */
       reset(value: string) {
-        store.set({ draft: value });
+        store.set({ draft: undefined });
         change('value', value, { reason: 'reset' });
       },
       keydown(event: KeyboardEvent) {
@@ -139,6 +158,7 @@ export const inlineEdit = definePrimitive({
         id: part.id,
         'data-editing': state.editing ? '' : undefined,
         'data-disabled': state.disabled ? '' : undefined,
+        'data-readonly': state.readOnly ? '' : undefined,
       }),
       on: {
         keydown: (event, { api }) => api.keydown(event),
@@ -179,6 +199,8 @@ export class InlineEdit {
   /** Saves the text when focus leaves. Without it, editing goes on until a key or a button ends it. */
   readonly submitOnBlur = input(true, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Shows the text as usual and lets nobody edit it. */
+  readonly readOnly = input(false, { transform: booleanAttribute });
   /** Stands in for an empty value, in the text and in the field. */
   readonly placeholder = input('');
   readonly userClass = input<ClassValue>('', { alias: 'class' });
@@ -197,6 +219,7 @@ export class InlineEdit {
     defaultEditing: this.defaultEditing() || undefined,
     submitOnBlur: this.submitOnBlur(),
     disabled: this.disabled() || (this.#field?.disabled() ?? false),
+    readOnly: this.readOnly(),
     onValueChange: (value, details) => {
       this.beforeValueChange.emit({ ...details, value });
       if (!details.canceled) this.valueChange.emit(value);
@@ -206,22 +229,30 @@ export class InlineEdit {
       if (!details.canceled) this.editingChange.emit(editing);
     },
   }));
-  /** `value`, `draft`, `editing` and `disabled`. */
+  /** `value`, `draft`, `editing`, `disabled` and `readOnly`. `draft` is undefined until somebody types. */
   readonly state = usePart(this.handle, 'root').state;
 
   /** The value at first, which a reset of the form returns to. */
   readonly initial = computed(() => this.defaultValue() ?? untracked(this.value) ?? '');
 
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  #reports = false;
   private readonly text = viewChild.required<ElementRef<HTMLElement>>('text');
   private readonly field = viewChild.required<ElementRef<HTMLElement>>('field');
   private readonly previewPart = contentChild<unknown, ElementRef<HTMLElement>>(forwardRef(() => InlineEditPreview), { read: ElementRef, descendants: true });
   private readonly inputPart = contentChild<unknown, ElementRef<HTMLInputElement>>(forwardRef(() => InlineEditInput), { read: ElementRef, descendants: true });
 
-  protected readonly classes = computed(() => override('flex w-full min-w-0 items-center gap-1 [&_button[inert]]:opacity-0', this.userClass()));
+  // An invalid field turns all text in it red, and its buttons are not wrong. `:where` lets the
+  // color of a button variant win.
+  protected readonly classes = computed(() => override('flex w-full min-w-0 items-center gap-1 [&_button[inert]]:opacity-0 [:where(&>button)]:text-foreground', this.userClass()));
 
   constructor() {
     afterRenderEffect(() => this.#name(this.previewPart()?.nativeElement, this.inputPart()?.nativeElement));
+    // Disabling ends an edit without saving it.
+    effect(() => {
+      const { disabled, editing, readOnly } = this.state();
+      if (editing && (disabled || readOnly)) untracked(() => this.cancel());
+    });
     // The first run is the page as it loads, which takes no focus.
     let last: boolean | undefined;
     afterRenderEffect(() => {
@@ -252,6 +283,11 @@ export class InlineEdit {
     event.preventDefault();
     const { activeElement } = this.#host.getRootNode() as Document | ShadowRoot;
     if (!this.#host.contains(activeElement)) this.inputPart()?.nativeElement.focus();
+  }
+
+  /** Starts editing to show the message of the browser, which cannot show one on a field that is out of reach. */
+  reportInvalid(): void {
+    this.#reports = this.handle.api.edit();
   }
 
   // The parts are never focused as a group, so the field is touched when focus leaves all of them.
@@ -289,7 +325,10 @@ export class InlineEdit {
       if ((animation as Partial<CSSTransition>).transitionProperty === 'visibility') animation.finish();
     }
     target?.focus({ preventScroll: true });
-    if (editing) this.inputPart()?.nativeElement.select();
+    if (!editing) return;
+    this.inputPart()?.nativeElement.select();
+    if (this.#reports) this.inputPart()?.nativeElement.reportValidity();
+    this.#reports = false;
   }
 }
 
@@ -298,6 +337,7 @@ export class InlineEdit {
   selector: 'button[t0InlineEditPreview]',
   host: {
     '[attr.data-placeholder]': 'root.state().value ? null : ""',
+    '[attr.data-readonly]': 'root.state().readOnly && !root.state().disabled ? "" : null',
     '[class]': 'classes()',
   },
   template: `<span class="min-w-0 truncate">{{ root.state().value || root.placeholder() }}</span><ng-content />`,
@@ -307,13 +347,17 @@ export class InlineEditPreview {
 
   protected readonly root = inject(InlineEdit);
   readonly state = usePart(
-    usePrimitive(button, () => ({ disabled: this.root.state().disabled, action: (event?: Event) => void this.root.handle.api.edit(event) })),
+    usePrimitive(button, () => {
+      const { disabled, readOnly } = this.root.state();
+      // Text that is only read stays in the tab order, so a keyboard reaches what is cut off.
+      return { disabled: disabled || readOnly, focusableWhenDisabled: !disabled, action: (event?: Event) => void this.root.handle.api.edit(event) };
+    }),
     'root',
   ).state;
 
   protected readonly classes = computed(() =>
     override(
-      "cn-inline-edit-preview motion-effects flex w-full min-w-0 cursor-text items-center gap-1.5 text-start outline-none data-disabled:pointer-events-none data-disabled:opacity-50 data-placeholder:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+      "cn-inline-edit-preview motion-effects flex w-full min-w-0 cursor-text items-center gap-1.5 text-start outline-none data-disabled:pointer-events-none data-disabled:not-data-readonly:opacity-50 data-placeholder:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
       this.userClass(),
     ),
   );
@@ -327,7 +371,9 @@ export class InlineEditPreview {
     '[attr.name]': 'name() ?? field?.name()',
     '[attr.value]': 'root.initial()',
     '[disabled]': 'root.state().disabled',
+    '[readOnly]': 'root.state().readOnly',
     '[class]': 'classes()',
+    '(invalid)': 'showInvalid($event)',
   },
 })
 export class InlineEditInput {
@@ -341,7 +387,7 @@ export class InlineEditInput {
   /** The draft while editing, and else the value, which a native form submits. */
   readonly #text = computed(() => {
     const { draft, editing, value } = this.root.state();
-    return editing ? draft : value;
+    return (editing ? draft : undefined) ?? value;
   });
   readonly state = usePart(
     usePrimitive(textInput, () => ({ value: this.#text(), onValueChange: (text: string) => this.root.handle.api.write(text) })),
@@ -380,6 +426,17 @@ export class InlineEditInput {
         page.removeEventListener('reset', reset);
       });
     });
+  }
+
+  /**
+   * A form the browser does not send, because this field is empty or wrong, points at the first such
+   * field. This one is inert until editing starts, so it opens.
+   */
+  protected showInvalid(event: Event): void {
+    if (this.root.state().editing) return;
+    event.preventDefault();
+    const fields = [...(this.#input.form?.elements ?? [this.#input])] as Partial<HTMLInputElement>[];
+    if (fields.find(({ validity }) => validity?.valid === false) === this.#input) this.root.reportInvalid();
   }
 
   /** An equal text is not written, because that can disturb an input method. */

@@ -18,8 +18,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'a chip that is not selected draws its text in the color of the border',
     file: FILE,
-    find: 'text-foreground hover:bg-muted',
-    replace: 'text-border hover:bg-muted',
+    find: 'text-foreground hover:bg-muted/50',
+    replace: 'text-border hover:bg-muted/50',
     expect: 'NEW',
   },
   {
@@ -31,4 +31,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '6f0eb0910d65', commit: '78aae6a' };
+export const confirmed: Confirmed = { fingerprint: 'a525928440d6', commit: '104b929e' };

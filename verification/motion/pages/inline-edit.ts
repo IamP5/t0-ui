@@ -41,13 +41,23 @@ import { InlineEdit, InlineEditCancel, InlineEditInput, InlineEditPreview, Inlin
         <input t0InlineEditInput id="long-field" />
       </div>
 
-      <div t0Field>
+      <div t0Field [invalid]="invalid()">
         <label t0FieldLabel id="city-label">City</label>
         <div t0InlineEdit defaultValue="Lisbon">
           <button t0InlineEditPreview id="city-text"></button>
           <input t0InlineEditInput />
+          <button t0InlineEditSubmit id="city-save">Save</button>
+          <button t0InlineEditCancel variant="destructive" id="city-cancel">Cancel</button>
         </div>
       </div>
+
+      <form (submit)="$event.preventDefault(); sent = sent + 1">
+        <div t0InlineEdit aria-label="Email" placeholder="Add an email">
+          <button t0InlineEditPreview id="email-text"></button>
+          <input t0InlineEditInput id="email-field" name="email" type="email" required />
+        </div>
+        <button id="send">Send</button>
+      </form>
 
       <div t0InlineEdit defaultValue="Open at first" defaultEditing aria-label="Open">
         <button t0InlineEditPreview></button>
@@ -70,6 +80,8 @@ import { InlineEdit, InlineEditCancel, InlineEditInput, InlineEditPreview, Inlin
 export class App {
   readonly name = signal('Ada');
   readonly editing = signal(false);
+  readonly invalid = signal(false);
+  sent = 0;
 
   constructor() {
     Object.assign(globalThis, { app: this });

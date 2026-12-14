@@ -98,7 +98,7 @@ Set `placeholder` on `t0InlineEdit`. It stands in for an empty value, in the tex
 
 ## Disabled
 
-Set `disabled` to show the text and not let anybody edit it. A disabled [Field](/docs/components/field) around it does the same.
+Set `disabled` to show the text and not let anybody edit it. A disabled [Field](/docs/components/field) around it does the same. `readOnly` keeps the text in the tab order and at full strength, and also lets nobody edit it. An edit that is open when either is set ends, and is not saved.
 
 ::preview name="inline-edit-disabled"
 
@@ -117,9 +117,10 @@ The `t0InlineEdit` component goes on any element. In a heading, put it on a `spa
 | `submitOnBlur`   | `boolean` | `true`  |
 | `placeholder`    | `string`  | -       |
 | `disabled`       | `boolean` | `false` |
+| `readOnly`       | `boolean` | `false` |
 | `class`          | `string`  | -       |
 
-With `defaultEditing` the field is open at first, and does not take focus.
+With `defaultEditing` the field is open at first, and does not take focus. While nobody has typed in an open field, it follows a `value` that changes.
 
 | Output                  | Type                          |
 | ----------------------- | ----------------------------- |
@@ -129,13 +130,13 @@ With `defaultEditing` the field is open at first, and does not take focus.
 | `(beforeEditingChange)` | `{ value, reason, cancel() }` |
 | `(touch)`               | `void`                        |
 
-`(touch)` emits when focus leaves the component. `[formField]` binds it to a field that holds a string.
+`(touch)` emits when focus leaves the component. `[formField]` binds it to a field that holds a string. The state of `readonly()` does not reach it by itself, so write `[readOnly]="profile.name().readonly()"` beside `[formField]`.
 
 Export it with `#name="t0InlineEdit"` to call `edit()`, `submit()` and `cancel()` from the template.
 
 ### InlineEditPreview
 
-The `t0InlineEditPreview` component goes on an empty `button` element, and shows the value in it.
+The `t0InlineEditPreview` component goes on a `button` element, and shows the value in it. An icon you put in it comes after the value.
 
 | Input   | Type     | Default |
 | ------- | -------- | ------- |
@@ -150,7 +151,7 @@ The `t0InlineEditInput` directive goes on an `input` element.
 | `name`  | `string` | -       |
 | `class` | `string` | -       |
 
-`name` submits the saved text with a native form. All other attributes of an `input`, such as `maxlength` and `autocomplete`, work as usual.
+`name` submits the saved text with a native form. All other attributes of an `input`, such as `maxlength` and `autocomplete`, work as usual. With `required`, a form that is sent while the field is empty opens the field and shows the message of the browser.
 
 ### InlineEditSubmit
 

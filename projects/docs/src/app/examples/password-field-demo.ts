@@ -12,7 +12,7 @@ import {
   template: `
     <div t0Field name="password" class="w-full max-w-xs">
       <label t0FieldLabel>Password</label>
-      <div t0PasswordInput>
+      <div t0PasswordInput defaultValue="correct horse battery">
         <input t0PasswordInputControl />
         <button t0PasswordInputToggle></button>
       </div>

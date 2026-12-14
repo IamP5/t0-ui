@@ -181,7 +181,9 @@ The `t0ToolbarInput` directive goes on an `input` element inside a `t0Toolbar`.
 | `focusableWhenDisabled` | `boolean` | `true`  |
 | `class`                 | `string`  | -       |
 
-It is a native input. Read its text with `(input)`, or bind it with `[formField]`, `[formControl]` or `[(ngModel)]`.
+It is a native input. Read its text with `(input)`, or bind it with `[formField]` or with `[(ngModel)]`.
+
+Do not use `[formControl]` on an input that can be disabled. It disables the element and the toolbar does not hear of it, so the arrow keys and Tab stop at an input that takes no focus. The `disabled` state of `[formField]`, and `[disabled]` beside `[(ngModel)]`, reach both.
 
 ### ToolbarGroup
 

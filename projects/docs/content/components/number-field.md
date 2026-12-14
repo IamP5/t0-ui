@@ -167,7 +167,7 @@ In a percent format `step` defaults to the smallest percent the format shows. `w
 
 `(valueChange)` runs on every step and on every key that leaves a valid number. `(valueCommit)` runs once when the typing, the press or the drag ends, so save there. `cancel()` in `(beforeValueChange)` keeps the value as it is. `(touch)` emits when focus leaves the field.
 
-`[formField]` binds the field to a Signal Forms field that holds a number or `null`. Put the bounds in the form then, with `min()` and `max()` of `@angular/forms/signals`. Angular does not compile `[min]`, `[max]`, `[required]` or `[disabled]` next to `[formField]`.
+`[formField]` binds the field to a Signal Forms field that holds a number or `null`. Put the bounds in the form then, with `min()` and `max()` of `@angular/forms/signals`. Angular does not compile `[min]`, `[max]`, `[required]` or `[disabled]` next to `[formField]`. The state of `readonly()` does not reach the field by itself, so write `[readOnly]="order.guests().readonly()"` beside `[formField]`.
 
 ### NumberInputGroup
 

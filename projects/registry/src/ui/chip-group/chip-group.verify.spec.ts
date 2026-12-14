@@ -34,7 +34,7 @@ const aria = (on: boolean | undefined) => (on ? 'true' : null);
 
 const GROUP = 'flex flex-wrap gap-2 data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-start';
 const CHIP =
-  "rounded-4xl border border-border text-xs font-medium text-foreground hover:bg-muted data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:hover:bg-secondary/80 h-7 px-2.5 [&_svg:not([class*='size-'])]:size-3.5 " +
+  "rounded-4xl border border-border text-xs font-medium text-foreground hover:bg-muted/50 data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:hover:bg-secondary/80 h-7 px-2.5 [&_svg:not([class*='size-'])]:size-3.5 " +
   'group/chip inline-flex w-fit shrink-0 items-center justify-center whitespace-nowrap outline-none motion-press select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0';
 const TRACK =
   'motion-morph grid grid-cols-[0fr] [--motion-duration:var(--motion-duration-effects)] [--motion-ease:var(--motion-ease-effects)] group-data-pressed/chip:grid-cols-[1fr] has-data-[show=idle]:grid-cols-[1fr]';

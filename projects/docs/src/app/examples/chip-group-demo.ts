@@ -6,7 +6,7 @@ import { Chip, ChipGroup } from '@/components/ui/chip-group/chip-group';
   selector: 'docs-chip-group-demo',
   imports: [Chip, ChipGroup, LucideCheck],
   template: `
-    <div t0ChipGroup multiple [defaultValue]="['design', 'motion']" aria-label="Topics" class="max-w-sm justify-center">
+    <div t0ChipGroup multiple [defaultValue]="['design', 'motion']" aria-label="Topics" class="max-w-sm">
       @for (topic of topics; track topic.value) {
         <button t0Chip [value]="topic.value"><svg lucideCheck data-show="selected" /> {{ topic.label }}</button>
       }

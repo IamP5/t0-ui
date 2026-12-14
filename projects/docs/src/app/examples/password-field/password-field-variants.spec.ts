@@ -11,12 +11,14 @@ import { PasswordFieldDemo } from '../password-field-demo';
 import { PasswordFieldCapsLockDemo } from './caps-lock-demo';
 import { PasswordFieldDisabledDemo } from './disabled-demo';
 import { PasswordFieldNewPasswordDemo } from './new-password-demo';
+import { PasswordFieldStrengthDemo } from './strength-demo';
 import { PasswordFieldVisibleDemo } from './visible-demo';
 
 // Every demo with the name of its control, the type it has at first and what it tells a password manager.
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, name: string, type: string, autocomplete: string])[] = [
   ['password-field', PasswordFieldDemo, 'Password', 'password', 'current-password'],
   ['password-field-new-password', PasswordFieldNewPasswordDemo, 'New password', 'password', 'new-password'],
+  ['password-field-strength', PasswordFieldStrengthDemo, 'New password', 'password', 'new-password'],
   ['password-field-caps-lock', PasswordFieldCapsLockDemo, 'Passphrase', 'password', 'current-password'],
   ['password-field-visible', PasswordFieldVisibleDemo, 'Wi-Fi password', 'text', 'off'],
   ['password-field-disabled', PasswordFieldDisabledDemo, 'Password', 'password', 'current-password'],
@@ -71,6 +73,21 @@ describe('password field demos', () => {
       ['A number (met)', true],
       ['A capital letter (met)', true],
     ]);
+  });
+
+  it('says how strong a new password is, in a word and to a screen reader', async () => {
+    const user = userEvent.setup();
+    await render(PasswordFieldStrengthDemo);
+    const meter = screen.getByRole('meter', { name: 'Strength' });
+    const level = () => [meter.getAttribute('aria-valuetext'), meter.getAttribute('data-level')];
+    expect(level()).toEqual(['Weak', 'critical']);
+    const control = screen.getByLabelText('New password');
+    await user.type(control, '42');
+    expect(level()).toEqual(['Good', 'good']);
+    await user.type(control, '-again');
+    expect(level()).toEqual(['Strong', 'good']);
+    await user.clear(control);
+    expect(level()).toEqual(['None', 'critical']);
   });
 
   it('describes the control of a new password by its rules', async () => {

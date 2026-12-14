@@ -2,10 +2,10 @@ import { ANYWHERE, part, type Confirmed, type Mutation, type Root } from '../mod
 
 const FILE = 'inline-edit/inline-edit.ts';
 
-// The buttons hold ButtonStyle, whose classes button.ts covers.
+// The buttons hold ButtonStyle, whose classes button.ts covers. The root gives them the color of
+// text outside an invalid field, which is the one button.ts measures them in.
 export const roots: readonly Root[] = [
-  { ...part(FILE, 'InlineEditPreview'), on: ANYWHERE },
-  { ...part(FILE, 'InlineEditInput'), on: ANYWHERE },
+  { ...part(FILE, 'InlineEdit', { children: [part(FILE, 'InlineEditPreview'), part(FILE, 'InlineEditInput')] }), on: ANYWHERE },
 ];
 
 export const mutations: readonly Mutation[] = [
@@ -25,4 +25,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: 'c331dfd1cd1d', commit: '78aae6a' };
+export const confirmed: Confirmed = { fingerprint: 'c522388e0efb', commit: '104b929e' };

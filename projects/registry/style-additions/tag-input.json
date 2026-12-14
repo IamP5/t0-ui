@@ -32,7 +32,7 @@
       "nova": { "add": ["leading-6.25"] },
       "maia": { "add": ["leading-7"] },
       "lyra": { "add": ["leading-6.25"] },
-      "mira": { "add": ["leading-5.75"] },
+      "mira": { "add": ["leading-5.5"] },
       "luma": { "add": ["leading-7"] },
       "sera": { "add": ["leading-7"] },
       "rhea": { "add": ["leading-6.25"] }

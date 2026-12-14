@@ -76,6 +76,8 @@ t0ChipGroup
 
 An element in a chip with `data-show="selected"` is the mark of the selected chip. The chip opens to make room for it, and closes again when a press takes the selection back. With reduced motion, or with the motion level at `none`, the width changes at once. The mark must be a direct child of the chip. Without one, a selected chip shows in its color alone.
 
+A chip that opens moves the chips after it, and can push one to the next row. Where the row must hold still, give each chip an icon for both states, as [Icons](#icons) shows. Do not center chips that open, because then every chip in the row moves.
+
 ## Single
 
 Without `multiple`, a press selects one chip and takes the selection from the others. `[deselectable]="false"` keeps one selected once any is.
@@ -158,7 +160,7 @@ The `t0Chip` component goes on a `button` element and wraps the ui-sdk toggle.
 | `debug`                 | `boolean`             | `false`        |
 | `class`                 | `string`              | -              |
 
-`pressed`, `defaultPressed`, `(pressedChange)` and `(beforePressedChange)` are for a chip on its own, without a group. Inside a group its value decides.
+`pressed`, `defaultPressed`, `focusableWhenDisabled`, `(pressedChange)` and `(beforePressedChange)` are for a chip on its own, without a group. Inside a group its value decides whether it is pressed, and a disabled chip always takes focus.
 
 | Attribute              | On                                               |
 | ---------------------- | ------------------------------------------------ |

@@ -45,6 +45,8 @@ describeMotion('field', source, ({ open }) => {
   it('holds the label, a row with the label and the error still, and moves a control in a wrapper', async () => {
     const page = await open({ speed: 3 });
     await page.evaluate(() => app.invalid.set(true));
+    // An error that is not drawn yet has no place to hold.
+    await page.waitForFunction(() => probe.box('error').width > 0);
     const seen = await shake(page, ['label', 'error', 'row', 'password', 'select']);
     const reach = seen[0]!.map((_, index) => Math.max(...seen.map((xs) => Math.abs(xs[index]!))));
     expect(reach.slice(0, 3)).toEqual([0, 0, 0]);

@@ -101,6 +101,6 @@ export class FileDropzoneLimitsDemo {
   protected readonly refused = signal<string[]>([]);
 
   protected refuse({ value }: FileInputReject): void {
-    this.refused.set(value.map(({ file, reasons }) => `${file.name} ${reasons.map((reason) => WHY[reason] ?? 'was refused').join(' and ')}.`));
+    this.refused.set(value.map(({ file, reasons }) => file.name + ' ' + reasons.map((reason) => WHY[reason] ?? 'was refused').join(' and ') + '.'));
   }
 }

@@ -86,6 +86,12 @@ Set `autoComplete="new-password"` where a person makes or changes a password, so
 
 ::preview name="password-field-new-password"
 
+## Strength
+
+Put a [Usage Meter](/docs/components/usage-meter) under the field, and set `optimum` to the top of its range. `format` gives each step a word, so the color is never alone. How to score a password is up to you. This example counts four simple rules.
+
+::preview name="password-field-strength"
+
 ## Caps Lock
 
 The `state()` of every part says in `capsLock` whether Caps Lock is on while the field has focus. The parts also have the attribute `data-capslock` then. Focus the field and turn Caps Lock on to see it.
@@ -138,7 +144,7 @@ The `t0PasswordInput` directive goes on the element that is the box of the field
 
 `cancel()` keeps the value, or whether the password is shown, as it is. `(touch)` emits when focus leaves the field.
 
-`[formField]` binds the field to a Signal Forms field that holds a string. Put `required()` and `disabled()` in the form then, not on `t0PasswordInput`.
+`[formField]` binds the field to a Signal Forms field that holds a string. Put `required()` and `disabled()` in the form then, not on `t0PasswordInput`. The state of `readonly()` does not reach the field by itself, so write `[readOnly]="login.password().readonly()"` beside `[formField]`.
 
 ### PasswordInputControl
 

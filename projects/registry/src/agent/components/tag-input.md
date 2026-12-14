@@ -8,4 +8,6 @@ Write the template of a token as `<span *t0TokenInputTokenDef="let token" t0Toke
 
 The value is an array of strings and tokens. Read the tags with `value.filter((part) => typeof part !== 'string')`. Do not change it in `(valueChange)` to make tags: `createToken` does that and keeps the caret and undo.
 
+Use `[formField]` on `t0TokenInput` with Signal Forms. `readonly()` of the form is not passed on: write `[readOnly]="post.topics().readonly()"` beside it.
+
 The motion needs nothing from you. Do not put `t0Presence` or `animate.leave` on a token, because the editor takes it out of the text at once.

@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { FormField, disabled, form } from '@angular/forms/signals';
+import { FormField, disabled, form, readonly } from '@angular/forms/signals';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
@@ -37,14 +37,21 @@ const open = async (attributes?: string, properties: Record<string, unknown> = {
 @Component({
   imports: [...imports, FormField],
   template: `
-    <div t0TokenInput [createToken]="tag" [formField]="post.topics" (touch)="touches = touches + 1">${inside}</div>
+    <div t0TokenInput [createToken]="tag" [formField]="post.topics" [readOnly]="post.topics().readonly()" (touch)="touches = touches + 1">${inside}</div>
     <button>Next</button>
   `,
 })
 class SignalFormHost {
   protected readonly tag = tag;
-  readonly model = signal<{ topics: TokenInputValue; locked: boolean }>({ topics: [tag('Angular')], locked: false });
-  readonly post = form(this.model, (path) => disabled(path.topics, ({ valueOf }) => valueOf(path.locked)));
+  readonly model = signal<{ topics: TokenInputValue; locked: boolean; kept: boolean }>({
+    topics: [tag('Angular')],
+    locked: false,
+    kept: false,
+  });
+  readonly post = form(this.model, (path) => {
+    disabled(path.topics, ({ valueOf }) => valueOf(path.locked));
+    readonly(path.topics, ({ valueOf }) => valueOf(path.kept));
+  });
   touches = 0;
 }
 
@@ -96,6 +103,26 @@ describe('TokenInput', () => {
     expect(value()).toEqual(['abc', '"toolong"']);
   });
 
+  it('keeps refused text apart from the text after it, and lets it be corrected', async () => {
+    const email = (text: string) => (text.includes('@') ? tag(text) : null);
+    const { user, value } = await open('[createToken]="email" [separator]="separator"', { email, separator: /[\s,]+/ });
+    await user.keyboard('bob cleo@example.com ');
+    expect(value()).toEqual(['"bob "', 'cleo@example.com']);
+    await user.keyboard('x,y,');
+    expect(value()).toEqual(['"bob "', 'cleo@example.com', '"x,y,"']);
+    await user.keyboard('{Backspace}@z');
+    expect(value()).toEqual(['"bob "', 'cleo@example.com', '"x,y@z"']);
+    await user.keyboard('{Enter}');
+    expect(value()).toEqual(['"bob "', 'cleo@example.com', '"x,"', 'y@z']);
+  });
+
+  it.each([['a pattern with flags', /;/gy], ['text that is a rule in a pattern', '.']])('cuts at %s', async (_, separator) => {
+    const { user, value } = await open('[createToken]="tag" [separator]="separator"', { separator });
+    const key = separator === '.' ? '.' : ';';
+    await user.keyboard(`a${key}b${key}`);
+    expect(value()).toEqual(['a', 'b']);
+  });
+
   it('makes a tag of the text when focus leaves, and not while it stays', async () => {
     const { user, value } = await open();
     await user.keyboard('late');
@@ -132,6 +159,12 @@ describe('TokenInput', () => {
     await user.keyboard('two{Enter}{Backspace}');
     await user.click(document.querySelector('[data-slot="token-input-token-remove"]')!);
     expect(value()).toEqual(['One']);
+  });
+
+  it.each(['disabled', 'readOnly'])('leaves text as it is with %s when focus leaves', async (state) => {
+    const { user, value } = await open(`[createToken]="tag" [defaultValue]="value" ${state}`, { value: ['loose'] });
+    await user.tab();
+    expect(value()).toEqual(['"loose"']);
   });
 
   it('follows a bound value, and an app that refuses a change keeps its own', async () => {
@@ -183,6 +216,18 @@ describe('TokenInput', () => {
       host.model.update((value) => ({ ...value, locked: true }));
       await fixture.whenStable();
       expect(editor()).toHaveAttribute('data-disabled');
+    });
+
+    it('is read-only with the form, and still touched', async () => {
+      const user = userEvent.setup();
+      const { fixture } = await render(SignalFormHost);
+      const host = fixture.componentInstance;
+      host.model.update((value) => ({ ...value, topics: ['loose'], kept: true }));
+      await fixture.whenStable();
+      expect(editor()).toHaveAttribute('data-readonly');
+      await user.click(editor());
+      await user.tab();
+      expect([host.model().topics, host.touches]).toEqual([['loose'], 1]);
     });
 
     it('touches the field when focus leaves it, after the text became a tag', async () => {

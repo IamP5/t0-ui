@@ -1,6 +1,7 @@
 {
   "cn-file-input-dropzone": {
-    "why": "shadcn has no dropzone. Its empty state is the dashed box that asks for content, so the zone has its gap, corners and padding, and the parts of an empty state fit inside it.",
-    "like": "cn-empty"
+    "why": "shadcn has no dropzone. Its empty state is the dashed box that asks for content, so the zone has its gap, corners and padding, and the parts of an empty state fit inside it. It is a target, so its border is stronger than that of an empty state.",
+    "like": "cn-empty",
+    "add": ["border-muted-foreground/40"]
   }
 }

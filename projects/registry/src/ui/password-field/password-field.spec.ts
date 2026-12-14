@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { FormField, disabled, form } from '@angular/forms/signals';
+import { FormField, disabled, form, readonly } from '@angular/forms/signals';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
@@ -29,7 +29,7 @@ const eye = () => [...toggle().querySelectorAll('svg:not([data-swap])')].map((sv
 @Component({
   imports: [...imports, FormField],
   template: `
-    <div t0PasswordInput [formField]="login.password" (beforeValueChange)="before($event)" (touch)="touches = touches + 1">
+    <div t0PasswordInput [formField]="login.password" [readOnly]="login.password().readonly()" (beforeValueChange)="before($event)" (touch)="touches = touches + 1">
       <input t0PasswordInputControl aria-label="Password" />
       <button t0PasswordInputToggle></button>
     </div>
@@ -37,8 +37,11 @@ const eye = () => [...toggle().querySelectorAll('svg:not([data-swap])')].map((sv
   `,
 })
 class SignalFormHost {
-  readonly model = signal({ password: 'made-up', locked: false });
-  readonly login = form(this.model, (path) => disabled(path.password, ({ valueOf }) => valueOf(path.locked)));
+  readonly model = signal({ password: 'made-up', locked: false, kept: false });
+  readonly login = form(this.model, (path) => {
+    disabled(path.password, ({ valueOf }) => valueOf(path.locked));
+    readonly(path.password, ({ valueOf }) => valueOf(path.kept));
+  });
   readonly sources: string[] = [];
   touches = 0;
   refuse = false;
@@ -200,6 +203,13 @@ describe('PasswordInput', () => {
       await user.tab();
       expect(host.touches).toBe(1);
       expect(host.login.password().touched()).toBe(true);
+    });
+
+    it('is read-only with the form', async () => {
+      const { fixture } = await render(SignalFormHost);
+      fixture.componentInstance.model.update((value) => ({ ...value, kept: true }));
+      await fixture.whenStable();
+      expect(control()).toHaveAttribute('readonly');
     });
 
     it('reports an agent change with source agent', async () => {

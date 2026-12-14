@@ -6,6 +6,6 @@ Put `name`, `required`, `disabled`, `readOnly` and `autoComplete` on `t0Password
 
 Name the field: put it in a `t0Field` with a `t0FieldLabel`, or set `aria-label` on the control. The button is named `Show password` in both states, and `aria-pressed` says which one it is. Set `aria-label` to translate it, and do not swap the name. An agent can fill the password and never reads it.
 
-Bind `[(value)]` to check rules as the person types. Draw them as a list under the field, and say in text which ones are met. Do not log the value.
+Bind `[(value)]` to check rules as the person types. Draw them as a list under the field, and say in text which ones are met. To show a strength, put a `t0Meter` of the item `usage-meter` under the field, with `[format]` giving a word. Do not log the value.
 
-Password field does not support `[formControl]` or `ngModel`. Use Signal Forms with `[formField]` on `t0PasswordInput`, or bind `[value]` and `(valueChange)`.
+Password field does not support `[formControl]` or `ngModel`. Use Signal Forms with `[formField]` on `t0PasswordInput`, or bind `[value]` and `(valueChange)`. `readonly()` of the form is not passed on: write `[readOnly]="login.password().readonly()"` beside `[formField]`.

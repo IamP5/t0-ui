@@ -24,7 +24,7 @@ import {
     NumberInputScrubAreaCursor,
   ],
   template: `
-    <div t0Field class="w-40">
+    <div t0Field class="w-full max-w-40">
       <div t0NumberInput [defaultValue]="2" [min]="1" [max]="20">
         <span t0NumberInputScrubArea [pixelsPerStep]="4">
           <label t0FieldLabel>Guests</label>

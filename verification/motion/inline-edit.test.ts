@@ -100,6 +100,28 @@ describeMotion('inline edit', source, ({ open }) => {
     expect(await page.evaluate(() => (document.activeElement as HTMLInputElement).value)).toBe('Lisbon');
   });
 
+  it('opens for a form that is sent while it is empty, so the browser has where to show its message', async () => {
+    const page = await open();
+    await page.click('#send');
+    await focuses(page, 'email-field');
+    expect(await page.evaluate(() => [app.sent, probe.at('email-field').matches(':invalid')])).toEqual([0, true]);
+    await page.keyboard.type('ada@example.com');
+    await page.keyboard.press('Enter');
+    await focuses(page, 'email-text');
+    await page.click('#send');
+    await page.waitForFunction(() => app.sent === 1);
+  });
+
+  it('keeps the color of its buttons in an invalid field, and of a variant that has one', async () => {
+    const page = await open();
+    const colors = () => page.evaluate(() => ['city-label', 'city-save', 'city-cancel'].map((id) => getComputedStyle(probe.at(id)).color));
+    const before = await colors();
+    await page.evaluate(() => app.invalid.set(true));
+    await page.waitForFunction((color) => getComputedStyle(probe.at('city-label')).color !== color, before[0]);
+    expect((await colors()).slice(1)).toEqual(before.slice(1));
+    expect(before[1]).not.toBe(before[2]);
+  });
+
   it('takes no focus when the page loads in the field', async () => {
     const page = await open();
     await page.evaluate(() => probe.wait(200));

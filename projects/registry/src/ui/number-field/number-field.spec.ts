@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { FormField, disabled, form, max, min } from '@angular/forms/signals';
+import { FormField, disabled, form, max, min, readonly } from '@angular/forms/signals';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
@@ -43,14 +43,15 @@ const slot = (name: string) => document.querySelector<HTMLElement>(`[data-slot="
 @Component({
   imports: [FormField, NumberInput, NumberInputControl, NumberInputDecrement, NumberInputGroup, NumberInputIncrement],
   template: `
-    <div t0NumberInput [formField]="order.guests" (beforeValueChange)="before($event)" (touch)="touches = touches + 1">${box}</div>
+    <div t0NumberInput [formField]="order.guests" [readOnly]="order.guests().readonly()" (beforeValueChange)="before($event)" (touch)="touches = touches + 1">${box}</div>
     <button>Next</button>
   `,
 })
 class SignalFormHost {
-  readonly model = signal<{ guests: number | null; locked: boolean }>({ guests: 2, locked: false });
+  readonly model = signal<{ guests: number | null; locked: boolean; kept: boolean }>({ guests: 2, locked: false, kept: false });
   readonly order = form(this.model, (path) => {
     disabled(path.guests, ({ valueOf }) => valueOf(path.locked));
+    readonly(path.guests, ({ valueOf }) => valueOf(path.kept));
     min(path.guests, 1);
     max(path.guests, 8);
   });
@@ -251,6 +252,13 @@ describe('NumberInput', () => {
       await fixture.whenStable();
       expect(control()).toBeDisabled();
       expect(button('Increase')).toBeDisabled();
+    });
+
+    it('is read-only with the form', async () => {
+      const { fixture } = await render(SignalFormHost);
+      fixture.componentInstance.model.update((value) => ({ ...value, kept: true }));
+      await fixture.whenStable();
+      expect(control()).toHaveAttribute('readonly');
     });
 
     it('touches the field when focus leaves it, not when a button steps it', async () => {

@@ -1,6 +1,6 @@
 // K3 and K4 for inline-edit.
 //
-// K3 property: for every combination of value, editing, disabled, placeholder, variant, size and user
+// K3 property: for every combination of value, editing, disabled, read-only, placeholder, variant, size and user
 // class, each part renders with its role, name, data-slot, the state attributes of that combination
 // and every class of the nova style. The text is inert exactly while somebody is editing, and the
 // field and the two buttons exactly while nobody is. Harm: a field a keyboard reaches behind the
@@ -28,9 +28,9 @@ const imports = [InlineEdit, InlineEditCancel, InlineEditInput, InlineEditPrevie
 
 // ---- K3 ----------------------------------------------------------------------------------
 
-const ROOT = 'flex w-full min-w-0 items-center gap-1 [&_button[inert]]:opacity-0';
+const ROOT = 'flex w-full min-w-0 items-center gap-1 [&_button[inert]]:opacity-0 [:where(&>button)]:text-foreground';
 const PREVIEW =
-  "focus-visible:border-ring focus-visible:ring-ring/50 h-8 rounded-lg border px-2.5 py-1 text-base focus-visible:ring-3 md:text-sm border-transparent hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 motion-effects flex w-full min-w-0 cursor-text items-center gap-1.5 text-start outline-none data-disabled:pointer-events-none data-disabled:opacity-50 data-placeholder:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "focus-visible:border-ring focus-visible:ring-ring/50 h-8 rounded-lg border px-2.5 py-1 text-base focus-visible:ring-3 md:text-sm border-transparent hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 motion-effects flex w-full min-w-0 cursor-text items-center gap-1.5 text-start outline-none data-disabled:pointer-events-none data-disabled:not-data-readonly:opacity-50 data-placeholder:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 const INPUT =
   'dark:bg-input/30 border-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 aria-invalid:border-destructive h-8 rounded-lg border bg-transparent px-2.5 py-1 text-base transition-colors focus-visible:ring-3 aria-invalid:ring-3 md:text-sm w-full min-w-0 duration-motion-effects ease-motion-effects outline-none placeholder:text-muted-foreground';
 const flag = (on: boolean) => (on ? '' : null);
@@ -39,6 +39,7 @@ const stateAxes = {
   defaultValue: [undefined, 'Ada'],
   defaultEditing: [false, true],
   disabled: [false, true],
+  readOnly: [false, true],
   placeholder: [undefined, 'Add a name'],
 } as const;
 type StateInputs = Combination<typeof stateAxes>;
@@ -58,14 +59,17 @@ const buttons = (attributes: PartContract['attributes'], classes: readonly strin
     classes: [...classes],
     absent: [...absent],
   }));
-const stateParts = ({ defaultValue, defaultEditing: editing, disabled, placeholder }: StateInputs): PartContract[] => [
+// Nobody edits a text that is disabled or read-only, so an edit that starts open closes.
+const stateParts = ({ defaultValue, defaultEditing, disabled, readOnly, placeholder }: StateInputs): PartContract[] => {
+  const editing = defaultEditing && !disabled && !readOnly;
+  return [
   {
     part: 'InlineEdit',
     selector: '[t0InlineEdit]',
     role: 'group',
     name: 'Name',
     slot: 'inline-edit',
-    attributes: { 'data-editing': flag(editing), 'data-disabled': flag(disabled) },
+    attributes: { 'data-editing': flag(editing), 'data-disabled': flag(disabled), 'data-readonly': flag(readOnly) },
     classes: ROOT.split(' '),
   },
   {
@@ -86,7 +90,8 @@ const stateParts = ({ defaultValue, defaultEditing: editing, disabled, placehold
     attributes: {
       type: 'button',
       disabled: flag(disabled),
-      'data-disabled': flag(disabled),
+      'data-disabled': flag(disabled || readOnly),
+      'data-readonly': flag(readOnly && !disabled),
       'data-placeholder': flag(!defaultValue),
     },
     classes: PREVIEW.split(' '),
@@ -101,6 +106,7 @@ const stateParts = ({ defaultValue, defaultEditing: editing, disabled, placehold
       placeholder: placeholder ?? null,
       name: null,
       disabled: flag(disabled),
+      readonly: flag(readOnly),
       'data-disabled': flag(disabled),
       'aria-invalid': null,
     },
@@ -110,7 +116,8 @@ const stateParts = ({ defaultValue, defaultEditing: editing, disabled, placehold
     { inert: flag(!editing), 'aria-hidden': editing ? null : 'true', 'data-variant': 'ghost', 'data-size': 'default' },
     buttonVariants({ variant: 'ghost', size: 'default' }).split(' '),
   ),
-];
+  ];
+};
 
 const lookAxes = {
   rootClass: [undefined, 'w-60 gap-4'],
@@ -166,8 +173,7 @@ const fieldParts = ({ invalid, disabled }: InField): PartContract[] => [
   {
     part: 'InlineEditInput',
     selector: '[t0InlineEditInput]',
-    role: 'textbox',
-    name: 'City',
+    ...(disabled ? {} : { role: 'textbox', name: 'City' }),
     attributes: { 'aria-invalid': invalid ? 'true' : null, disabled: flag(disabled) },
   },
   { part: 'InlineEditPreview', selector: '[t0InlineEditPreview]', attributes: { disabled: flag(disabled) } },
@@ -177,7 +183,7 @@ const stateRule = { component: 'inline-edit', axes: stateAxes, template: (inputs
 const lookRule = { component: 'inline-edit', axes: lookAxes, template: lookTemplate, parts: lookParts };
 
 describe('InlineEdit rules: K3', () => {
-  it('K3: every part holds its contract for every combination of value, editing, disabled and placeholder', async ({ task }) => {
+  it('K3: every part holds its contract for every combination of value, editing, disabled, read-only and placeholder', async ({ task }) => {
     holds(task, await checkVariants({ ...stateRule, imports }));
   });
 

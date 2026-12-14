@@ -100,7 +100,7 @@ Put the template of a token beside the editor, not inside it. A new tag fades an
 
 ## Validation
 
-Return `null` from `createToken` for text that is not valid, and mark the field `invalid`. The text stays, so people can correct it. `separator` takes a string or a regular expression, so a space can end an address too.
+Return `null` from `createToken` for text that is not valid, and mark the field `invalid`. The text stays with the separator after it, so people can correct it. `separator` takes a string or a regular expression, so a space can end an address too.
 
 ::preview name="tag-input-emails"
 
@@ -153,6 +153,8 @@ The `t0TokenInput` directive goes on any element and wraps the ui-sdk token inpu
 | `(touch)`             | `void`                                           |
 
 `(submit)` runs on Enter. While you listen to it, Enter does not submit the form unless `createToken` is set. `(touch)` emits when focus leaves the field.
+
+`[formField]` binds the field to a Signal Forms field that holds the list. The state of `readonly()` does not reach the field by itself, so write `[readOnly]="post.topics().readonly()"` beside `[formField]`.
 
 ### TokenInputEditor
 

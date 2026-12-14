@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { FormField, disabled, form } from '@angular/forms/signals';
+import { FormField, disabled, form, readonly } from '@angular/forms/signals';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
@@ -38,13 +38,16 @@ const editing = () => root().hasAttribute('data-editing');
 @Component({
   imports: [...imports, FormField],
   template: `
-    <div t0InlineEdit aria-label="Name" [formField]="profile.name" (touch)="touches = touches + 1">${parts}</div>
+    <div t0InlineEdit aria-label="Name" [formField]="profile.name" [readOnly]="profile.name().readonly()" (touch)="touches = touches + 1">${parts}</div>
     <button>After</button>
   `,
 })
 class SignalFormHost {
-  readonly model = signal({ name: 'Ada', locked: false });
-  readonly profile = form(this.model, (path) => disabled(path.name, ({ valueOf }) => valueOf(path.locked)));
+  readonly model = signal({ name: 'Ada', locked: false, kept: false });
+  readonly profile = form(this.model, (path) => {
+    disabled(path.name, ({ valueOf }) => valueOf(path.locked));
+    readonly(path.name, ({ valueOf }) => valueOf(path.kept));
+  });
   touches = 0;
 }
 
@@ -260,6 +263,90 @@ describe('InlineEdit', () => {
     expect([editing(), preview().disabled, field().disabled]).toEqual([false, true, true]);
   });
 
+  describe('starts from the value as it is', () => {
+    const bound = async (attributes: string) => {
+      const [value, open, values] = [signal('Ada'), signal(false), [] as string[]];
+      const { fixture } = await render(edit(attributes), { imports, componentProperties: { value, open, values } });
+      return { value, open, values, user: userEvent.setup(), stable: () => fixture.whenStable() };
+    };
+
+    it('when the app opens it after a change of the value', async () => {
+      const { value, open, stable } = await bound('[value]="value()" [editing]="open()"');
+      value.set('Grace');
+      await stable();
+      open.set(true);
+      await stable();
+      expect(field()).toHaveValue('Grace');
+    });
+
+    it('when the value comes while the field is open and nobody has typed', async () => {
+      const { value, values, user, stable } = await bound('[value]="value()" (valueChange)="values.push($event)" defaultEditing');
+      value.set('Grace');
+      await stable();
+      expect(field()).toHaveValue('Grace');
+      field().focus();
+      await user.tab();
+      await user.tab();
+      await user.tab();
+      expect([editing(), values]).toEqual([false, []]);
+    });
+
+    it('when the app closes it and opens it again after somebody typed', async () => {
+      const { open, user, stable } = await bound('defaultValue="Ada" [editing]="open()"');
+      const set = (next: boolean) => (open.set(next), stable());
+      await set(true);
+      await user.type(field(), 'x');
+      await set(false);
+      await set(true);
+      expect(field()).toHaveValue('Ada');
+    });
+
+    it('and keeps what somebody typed when the value changes', async () => {
+      const { value, user, stable } = await bound('[value]="value()" defaultEditing');
+      await user.clear(field());
+      await user.keyboard('Alan');
+      value.set('Grace');
+      await stable();
+      expect(field()).toHaveValue('Alan');
+    });
+  });
+
+  it.each(['disabled', 'readOnly'])('ends an edit without saving when it becomes %s', async (state) => {
+    const user = userEvent.setup();
+    const [off, values, edits] = [signal(false), [] as string[], [] as boolean[]];
+    const { fixture } = await render(edit(`defaultValue="Ada" [submitOnBlur]="false" [${state}]="off()" (valueChange)="values.push($event)" (editingChange)="edits.push($event)"`), {
+      imports,
+      componentProperties: { off, values, edits },
+    });
+    await user.click(preview());
+    await user.keyboard('Grace');
+    off.set(true);
+    await fixture.whenStable();
+    expect([editing(), preview().textContent, values, edits]).toEqual([false, 'Ada', [], [true, false]]);
+  });
+
+  it('stays readable and in the tab order while it is read-only, and cannot be edited', async () => {
+    const user = userEvent.setup();
+    await render(edit('defaultValue="Ada" readOnly'), { imports });
+    await user.tab();
+    expect(preview()).toHaveFocus();
+    await user.keyboard('{Enter}');
+    await user.click(preview());
+    expect(editing()).toBe(false);
+  });
+
+  it('opens and shows the message of the browser when its form finds it empty, after the first wrong field', async () => {
+    const report = vi.spyOn(HTMLInputElement.prototype, 'reportValidity');
+    const required = (name: string) => edit().replace('defaultValue="Ada"', '').replace('name="name"', `name="${name}" required`);
+    await render(`<form>${required('first')}${required('second')}</form>`, { imports });
+    const roots = [...document.querySelectorAll('[t0InlineEdit]')];
+    expect(document.querySelector('form')!.checkValidity()).toBe(false);
+    await vi.waitFor(() => expect(document.activeElement).toBe(field()));
+    expect(roots.map((one) => one.hasAttribute('data-editing'))).toEqual([true, false]);
+    expect(report.mock.contexts).toEqual([field()]);
+    report.mockRestore();
+  });
+
   it('takes its name, its description and its state from a field around it, and edits for a press on the label', async () => {
     const user = userEvent.setup();
     const { fixture } = await render(FieldHost);
@@ -287,9 +374,12 @@ describe('InlineEdit', () => {
     expect([host.model().name, host.touches]).toEqual(['Ada', 0]);
     await user.click(screen.getByText('After'));
     expect([host.model().name, host.touches, host.profile.name().touched()]).toEqual(['Grace', 1, true]);
-    host.model.set({ name: 'Ada', locked: true });
+    host.model.set({ name: 'Ada', locked: true, kept: false });
     await fixture.whenStable();
     expect([preview().textContent, preview().disabled]).toEqual(['Ada', true]);
+    host.model.set({ name: 'Ada', locked: false, kept: true });
+    await fixture.whenStable();
+    expect([root().hasAttribute('data-readonly'), field().readOnly, preview().disabled]).toEqual([true, true, false]);
   });
 
   it('is found by its name and driven by an agent', async () => {

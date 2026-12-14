@@ -15,7 +15,7 @@ import { ExpandableTextRichDemo } from './rich-demo';
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, more: string, less: string, lines: string])[] = [
   ['expandable-text', ExpandableTextDemo, 'Show more', 'Show less', '3'],
   ['expandable-text-lines', ExpandableTextLinesDemo, 'Show more', 'Show less', '2'],
-  ['expandable-text-icon', ExpandableTextIconDemo, 'Read all notes', 'Read fewer notes', '3'],
+  ['expandable-text-icon', ExpandableTextIconDemo, 'Show more notes', 'Show fewer notes', '3'],
   ['expandable-text-rich', ExpandableTextRichDemo, 'Show the whole description', 'Show less of the description', '3'],
 ];
 

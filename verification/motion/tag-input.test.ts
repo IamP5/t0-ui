@@ -72,8 +72,9 @@ describeMotion('tag-input', page, ({ open }) => {
     await tab.click('#remove-signals');
     expect(await read(tab)).toEqual(['Angular', 'Forms']);
     const seen = await tab.evaluate(() => {
-      const copy = document.querySelector<HTMLElement>('#field > [inert]')!;
-      return { hidden: copy.getAttribute('aria-hidden'), x: copy.offsetLeft + probe.box('field').x, forms: probe.box('tag-forms').x, focus: document.activeElement!.id, ids: document.querySelectorAll('#tag-signals').length };
+      const layer = document.querySelector<HTMLElement>('#field > [inert]')!;
+      const copy = layer.firstElementChild as HTMLElement;
+      return { hidden: layer.getAttribute('aria-hidden'), x: copy.getBoundingClientRect().x - probe.box('field').x + probe.box('field').x, forms: probe.box('tag-forms').x, focus: document.activeElement!.id, ids: document.querySelectorAll('#tag-signals').length };
     });
     expect(seen).toMatchObject({ hidden: 'true', focus: 'editor', ids: 0 });
     expect(Math.abs(seen.x - before.signals)).toBeLessThan(2);
@@ -81,12 +82,66 @@ describeMotion('tag-input', page, ({ open }) => {
     await tab.waitForFunction(() => !document.querySelector('#field > [inert]'));
   });
 
+  it('draws the copy of a tag as the tag was, with all of its label', async () => {
+    const tab = await start({ speed: 8 });
+    await tab.keyboard.type('Accessibility,');
+    await tab.waitForSelector('#tag-accessibility');
+    const before = await tab.evaluate(() => probe.at('tag-accessibility').offsetWidth);
+    await tab.click('#remove-accessibility');
+    const seen = await tab.evaluate(() => {
+      const copy = document.querySelector<HTMLElement>('#field > [inert]')!.firstElementChild as HTMLElement;
+      const label = copy.querySelector<HTMLElement>('.truncate')!;
+      return { width: copy.offsetWidth, cut: label.scrollWidth - label.clientWidth };
+    });
+    expect(seen).toEqual({ width: before, cut: 0 });
+  });
+
+  it('keeps the copies inside the field, and waits for them with the placeholder', async () => {
+    const tab = await start({ speed: 6 });
+    const placeholder = () => tab.evaluate(() => getComputedStyle(probe.at('editor'), '::before').opacity);
+    await tab.keyboard.press('ControlOrMeta+a');
+    await tab.keyboard.press('Backspace');
+    expect(await read(tab)).toEqual([]);
+    expect(await placeholder()).toBe('0');
+    const boxes = await tab.evaluate(() => {
+      const layer = document.querySelector<HTMLElement>('#field > [inert]')!;
+      return { overflow: getComputedStyle(layer).overflow, inside: layer.offsetWidth <= probe.at('field').offsetWidth && layer.offsetHeight <= probe.at('field').offsetHeight };
+    });
+    expect(boxes).toEqual({ overflow: 'clip', inside: true });
+    await tab.waitForFunction(() => !document.querySelector('#field > [inert]'));
+    await tab.waitForFunction(() => getComputedStyle(probe.at('editor'), '::before').opacity === '1');
+  });
+
+  it('keeps refused text apart from what comes after it, typed and pasted', async () => {
+    const tab = await start({ motion: 'none' });
+    await tab.focus('#strict');
+    await tab.keyboard.type('bob cleo@example.com ');
+    expect(await tab.evaluate(() => app.read(app.strict()))).toEqual(['"bob "', 'cleo@example.com']);
+    await tab.evaluate(() => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData('text/plain', 'bad1,bad2,ok@example.com');
+      probe.at('strict').dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+    });
+    await tab.waitForFunction(() => app.strict().length === 4);
+    expect(await tab.evaluate(() => app.read(app.strict()))).toEqual(['"bob "', 'cleo@example.com', '"bad1,bad2,"', 'ok@example.com']);
+  });
+
+  it('keeps the caret where the separator was typed', async () => {
+    const tab = await start({ motion: 'none' });
+    await tab.keyboard.type('hello world');
+    for (let index = 0; index < 6; index++) await tab.keyboard.press('ArrowLeft');
+    await tab.keyboard.type(',');
+    await tab.waitForSelector('#tag-hello');
+    await tab.keyboard.type('Z');
+    expect(await read(tab)).toEqual(['Angular', 'Signals', 'Forms', 'hello', '"Zworld"']);
+  });
+
   it('removes as many tags as Backspace is pressed, with no wait for an exit', async () => {
     const tab = await start({ speed: 8 });
     await tab.keyboard.press('Backspace');
     await tab.keyboard.press('Backspace');
     expect(await read(tab)).toEqual(['Angular']);
-    expect(await tab.evaluate(() => document.querySelectorAll('#field > [inert]').length)).toBe(2);
+    expect(await tab.evaluate(() => document.querySelectorAll('#field > [inert] > *').length)).toBe(2);
   });
 
   it('brings a removed tag back with undo', async () => {

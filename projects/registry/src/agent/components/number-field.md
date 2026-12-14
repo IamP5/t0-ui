@@ -10,4 +10,4 @@ Bind `[(value)]` to follow every step. Use `(valueCommit)` to save, because it r
 
 For a label that people drag to change the number, put `t0NumberInputScrubArea` around the `t0FieldLabel`, inside `t0NumberInput`, with an empty `<span t0NumberInputScrubAreaCursor></span>` after the label.
 
-Number field does not support `[formControl]` or `ngModel`. Use Signal Forms with `[formField]` on `t0NumberInput`, and set the bounds with `min()` and `max()` in the form, because Angular refuses `[min]` next to `[formField]`. Or bind `[value]` and `(valueChange)`. Set `name` to submit the plain number with a native form.
+Number field does not support `[formControl]` or `ngModel`. Use Signal Forms with `[formField]` on `t0NumberInput`, and set the bounds with `min()` and `max()` in the form, because Angular refuses `[min]` next to `[formField]`. Or bind `[value]` and `(valueChange)`. `readonly()` of the form is not passed on: write `[readOnly]="order.guests().readonly()"` beside `[formField]`. Set `name` to submit the plain number with a native form.

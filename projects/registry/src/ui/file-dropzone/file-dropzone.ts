@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Directive, ElementRef, computed, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, Directive, ElementRef, computed, inject, input } from '@angular/core';
 import {
   FileInput as FileInputPrimitive,
   FileInputDropzone as FileInputDropzonePrimitive,
@@ -67,9 +67,8 @@ export class FileInput {
   exportAs: 't0FileInputDropzone',
   hostDirectives: [{ directive: FileInputDropzonePrimitive, inputs: ['target', 'pasteTarget'] }],
   host: {
-    '[attr.data-shake]': "refused() ? '' : null",
     '[class]': 'classes()',
-    '(animationend)': '$event.target === $event.currentTarget && refused.set(false)',
+    '(animationend)': 'endShake($event)',
   },
 })
 export class FileInputDropzone {
@@ -77,7 +76,7 @@ export class FileInputDropzone {
 
   readonly state = inject(FileInputDropzonePrimitive).state;
 
-  protected readonly refused = signal(false);
+  readonly #host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   protected readonly classes = computed(() =>
     override(
@@ -87,8 +86,17 @@ export class FileInputDropzone {
   );
 
   constructor() {
-    const rejects = inject(FileInputPrimitive).reject.subscribe(() => this.refused.set(true));
+    const rejects = inject(FileInputPrimitive).reject.subscribe(() => {
+      // Reading the layout in between starts a shake again that is still running.
+      this.#host.removeAttribute('data-shake');
+      void this.#host.offsetWidth;
+      this.#host.setAttribute('data-shake', '');
+    });
     inject(DestroyRef).onDestroy(() => rejects.unsubscribe());
+  }
+
+  protected endShake({ target }: AnimationEvent): void {
+    if (target === this.#host) this.#host.removeAttribute('data-shake');
   }
 }
 

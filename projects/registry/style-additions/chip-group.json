@@ -1,6 +1,6 @@
 {
   "cn-chip": {
-    "why": "A chip has the corners and the type of a badge and the colors of its outline variant. It is a control, so it has the height and the padding of the small toggle of the style, which a badge is too low for. A selected chip has the fill of the secondary badge. The outline badge of maia and mira has a fill of its own, which is left out, because a selected chip would look the same.",
+    "why": "A chip has the corners and the type of a badge and the colors of its outline variant. It is a control, so it has the height and the padding of the small toggle of the style, which a badge is too low for. A selected chip has the fill of the secondary badge, and a chip under the mouse half of it, so that one a press has just turned off does not look selected. The outline badge of maia and mira has a fill of its own, which is left out, because a selected chip would look the same.",
     "like": "cn-badge",
     "remove": [
       "h-5",
@@ -25,7 +25,7 @@
     ],
     "add": [
       "text-foreground",
-      "hover:bg-muted",
+      "hover:bg-muted/50",
       "data-pressed:bg-secondary",
       "data-pressed:text-secondary-foreground",
       "data-pressed:hover:bg-secondary/80"

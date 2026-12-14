@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { FormField, form } from '@angular/forms/signals';
+import { FormField, disabled, form } from '@angular/forms/signals';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
@@ -31,11 +31,11 @@ const button = (name: string) => screen.getByRole('button', { name });
 
 @Component({
   imports: [...parts, FormField],
-  template: `<div t0Toolbar aria-label="Find"><input t0ToolbarInput aria-label="Text" [formField]="search.text" /></div>`,
+  template: `<button>Before</button><div t0Toolbar aria-label="Find"><input t0ToolbarInput aria-label="Text" [formField]="search.text" /><button t0ToolbarButton>Go</button></div>`,
 })
 class SignalFormHost {
-  readonly model = signal({ text: 'start' });
-  readonly search = form(this.model);
+  readonly model = signal({ text: 'start', locked: false });
+  readonly search = form(this.model, (path) => disabled(path.text, ({ valueOf }) => valueOf(path.locked)));
 }
 
 describe('Toolbar', () => {
@@ -197,6 +197,28 @@ describe('Toolbar', () => {
     await user.clear(field);
     await user.type(field, 'end');
     expect(fixture.componentInstance.model().text).toBe('end');
+  });
+
+  it('stays in the tab order when a form disables its first item', async () => {
+    const user = userEvent.setup();
+    const { fixture } = await render(SignalFormHost);
+    fixture.componentInstance.model.update((value) => ({ ...value, locked: true }));
+    await fixture.whenStable();
+    await user.click(button('Before'));
+    await user.tab();
+    expect(screen.getByRole('toolbar')).toContainElement(document.activeElement as HTMLElement);
+  });
+
+  it.each(['t0ToolbarInput', 't0ToolbarField'])('stays in the tab order when a model with `disabled` is its first item, on %s', async (part) => {
+    const user = userEvent.setup();
+    await render(
+      `<button>Before</button>
+       <div t0Toolbar aria-label="Find"><input ${part} aria-label="Model" [(ngModel)]="model" [disabled]="true" /><button t0ToolbarButton>Go</button></div>`,
+      { imports: [...parts, FormsModule], componentProperties: { model: 'two' } },
+    );
+    await user.click(button('Before'));
+    await user.tab();
+    expect(screen.getByRole('toolbar')).toContainElement(document.activeElement as HTMLElement);
   });
 
   it('binds a form control and a model to the input', async () => {

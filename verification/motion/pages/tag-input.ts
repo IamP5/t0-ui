@@ -27,6 +27,10 @@ const tag = (text: string): Token => ({ type: 'tag', value: text.toLowerCase(), 
           </span>
         </div>
       </form>
+      <div t0TokenInput id="strict-field" class="w-80" [createToken]="email" [separator]="space" [(value)]="strict">
+        <div t0TokenInputEditor id="strict" aria-label="Emails"></div>
+        <span *t0TokenInputTokenDef="let token" t0TokenInputToken>{{ token.label }}<span t0TokenInputTokenRemove></span></span>
+      </div>
       <div t0TokenInput class="w-80">
         <div t0TokenInputEditor id="empty" aria-label="Empty" placeholder="Add a topic"></div>
       </div>
@@ -36,12 +40,15 @@ const tag = (text: string): Token => ({ type: 'tag', value: text.toLowerCase(), 
 })
 export class App {
   protected readonly tag = tag;
+  protected readonly email = (text: string) => (text.includes('@') ? tag(text) : null);
+  protected readonly space = /[\s,]+/;
   readonly value = signal<TokenInputValue>([tag('Angular'), tag('Signals'), tag('Forms')]);
+  readonly strict = signal<TokenInputValue>([]);
   sent = 0;
 
   /** The labels of the tokens, and the text between them in quotes. */
-  read(): string[] {
-    return this.value().map((part) => (typeof part === 'string' ? `"${part}"` : part.label));
+  read(value = this.value()): string[] {
+    return value.map((part) => (typeof part === 'string' ? `"${part}"` : part.label));
   }
 
   constructor() {

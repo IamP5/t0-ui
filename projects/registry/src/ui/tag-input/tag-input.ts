@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, ElementRef, afterNextRender, computed, effect, inject, input, untracked } from '@angular/core';
+import { DestroyRef, Directive, ElementRef, Injector, afterNextRender, computed, effect, inject, input, untracked } from '@angular/core';
 import {
   TokenInput as TokenInputPrimitive,
   TokenInputEditor as TokenInputEditorPrimitive,
@@ -20,6 +20,22 @@ import { cn, override } from '@/lib/utils';
 export type CreateToken = (text: string) => Token | null;
 
 const TOKEN = '[data-slot="token-input-token"]';
+
+/** The pieces of a text, each with the separator after it. The last piece has none. */
+function cut(text: string, separator: string | RegExp): readonly (readonly [text: string, separator: string])[] {
+  const pattern =
+    typeof separator === 'string'
+      ? new RegExp(separator.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&'), 'g')
+      : new RegExp(separator.source, `${separator.flags.replace(/[gy]/g, '')}g`);
+  const pieces: (readonly [string, string])[] = [];
+  let from = 0;
+  for (const { 0: found, index } of text.matchAll(pattern)) {
+    if (!found) continue;
+    pieces.push([text.slice(from, index), found]);
+    from = index + found.length;
+  }
+  return [...pieces, [text.slice(from), '']];
+}
 
 const moves = (element: HTMLElement) => typeof requestAnimationFrame === 'function' && motionOf(element).mode !== 'instant';
 
@@ -65,7 +81,10 @@ export class TokenInput {
   readonly #primitive = inject(TokenInputPrimitive);
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   readonly #touch = inject(FormTouch).touch;
+  readonly #injector = inject(Injector);
   readonly #ghosts = new Set<() => void>();
+  /** Holds the ghosts and cuts them at the edge of the field. */
+  #layer: HTMLElement | undefined;
   #drawn = false;
 
   protected readonly classes = computed(() =>
@@ -93,9 +112,12 @@ export class TokenInput {
     this.#primitive.valueChange.subscribe((value) => {
       for (const leave of leaving) leave();
       leaving = [];
-      const { reason, event } = change ?? {};
-      const typed = reason === 'input-change' && !(event instanceof InputEvent && event.isComposing);
-      if (typed || reason === 'paste' || reason === 'drop') this.#split(value, !typed);
+      if (change && this.#separates(value, change)) {
+        const all = change.reason !== 'input-change';
+        // The page has yet to hear of this change, and one made now would overtake it. A bound value
+        // comes back with the next render, so the field may still hold the one before.
+        queueMicrotask(() => this.#commit(value, all));
+      }
     });
 
     // ui-sdk draws the first tokens in the render after this one.
@@ -118,48 +140,81 @@ export class TokenInput {
     this.#touch.emit();
   }
 
-  #split(value: TokenInputValue, all: boolean): void {
-    if (!this.createToken()) return;
+  /**
+   * Whether a change put a separator into the text. One that is there already, after text that
+   * `createToken` refused, does not count, or correcting that text would cut it at every key.
+   */
+  #separates(value: TokenInputValue, { reason, event, inputType }: TokenInputValueChange): boolean {
+    if (!this.createToken()) return false;
     const separator = this.separator();
-    if (!value.some((part) => typeof part === 'string' && part.split(separator).length > 1)) return;
-    // The page has yet to hear of this change, and one made now would overtake it. A bound value
-    // comes back with the next render, so the field may still hold the one before.
-    queueMicrotask(() => this.#commit(value, all));
+    if (reason === 'paste' || reason === 'drop') return value.some((part) => typeof part === 'string' && cut(part, separator).length > 1);
+    if (reason !== 'input-change' || inputType?.startsWith('delete')) return false;
+    const { data, isComposing } = event instanceof InputEvent ? event : { data: null, isComposing: false };
+    if (isComposing) return false;
+    const before = cut(this.#primitive.handle.api.editor.textBefore(Infinity)?.text ?? '', separator);
+    return cut(data ?? '', separator).length > 1 || (before.length > 1 && before.at(-1)![0] === '');
   }
 
   /** Makes tokens of the text in `value`. Without `all`, the text after the last separator stays. */
   #commit(value: TokenInputValue, all: boolean): boolean {
     const create = untracked(this.createToken);
-    if (!create) return false;
+    const { api, instance } = this.#primitive.handle;
+    const { disabled, formDisabled, readOnly } = instance.get();
+    if (!create || disabled || formDisabled || readOnly) return false;
     const has = (list: TokenInputValue, token: Token) =>
       list.find((part): part is Token => typeof part !== 'string' && part.type === token.type && part.value === token.value);
     const next: (string | Token)[] = [];
     let repeated: Token | undefined;
     let found = false;
+    // Offsets as ui-sdk counts them: a character is 1 and a token is 1.
+    const caret = api.editor.selection()?.end;
+    let from = 0;
+    let length = 0;
+    let at = 0;
+    const add = (part: string | Token) => {
+      next.push(part);
+      length += typeof part === 'string' ? part.length : 1;
+    };
     for (const part of value) {
+      const pieces = typeof part === 'string' ? cut(part, untracked(this.separator)) : [];
       if (typeof part !== 'string') {
-        next.push(part);
-        continue;
+        add(part);
+        from += 1;
+        if (caret !== undefined && caret >= from) at = length;
       }
-      const texts = part.split(untracked(this.separator));
-      const rest = all ? '' : (texts.pop() ?? '').trimStart();
-      const kept: string[] = [];
-      for (const text of texts.map((one) => one.trim()).filter(Boolean)) {
-        found = true;
-        const token = create(text);
-        const same = token && (has(value, token) ?? has(next, token));
-        if (same) repeated = same;
-        else if (token) next.push(token);
-        else kept.push(text);
+      for (const [index, [piece, separator]] of pieces.entries()) {
+        const raw = piece + separator;
+        const text = piece.trim();
+        let stays = !all && index === pieces.length - 1;
+        if (!stays && text) {
+          found = true;
+          const token = create(text);
+          const same = token && (has(value, token) ?? has(next, token));
+          if (same) repeated = same;
+          else if (token) add(token);
+          // Refused text keeps its separator, so it does not run into the text after it.
+          else stays = true;
+        }
+        const kept = !stays ? '' : typeof next.at(-1) === 'string' ? raw : raw.trimStart();
+        if (caret !== undefined && caret >= from) at = length + (kept ? Math.max(0, Math.min(caret - from, raw.length) - (raw.length - kept.length)) : 0);
+        if (kept) add(kept);
+        from += raw.length;
       }
-      if (rest) kept.push(rest);
-      if (kept.length) next.push(kept.join(' '));
     }
-    const focused = this.#host.contains(this.#host.ownerDocument.activeElement);
-    const { api } = this.#primitive.handle;
-    if (api.setValue(next) && focused) api.focus({ at: 'end' });
+    if (api.setValue(next) && caret !== undefined) {
+      api.focus({ at: 'end' });
+      if (at < length) this.#placeCaret(at);
+    }
     if (repeated) this.#point(repeated);
     return found;
+  }
+
+  /** `setValue` puts the caret at the end. This puts it back where the person types. */
+  #placeCaret(offset: number): void {
+    const put = () => this.#primitive.handle.api.insert([], { at: { start: offset, end: offset } });
+    // A bound value is drawn with the next render, which places the caret once more.
+    if (this.#primitive.value() === undefined) put();
+    else afterNextRender(put, { injector: this.#injector });
   }
 
   /** Shows the token that typed text repeats. */
@@ -189,21 +244,27 @@ export class TokenInput {
     if (!token || !moves(token)) return;
     const box = token.getBoundingClientRect();
     const from = this.#host.getBoundingClientRect();
+    // The classes of the token read slots that the copy loses, so its padding is written. Its width is
+    // not that of `box` while it still grows in.
+    const { padding, width } = getComputedStyle(token);
+    const growth = (parseFloat(width) - box.width) / 2;
     const copy = token.cloneNode(true) as HTMLElement;
     for (const element of [copy, ...copy.querySelectorAll('*')]) element.removeAttribute('data-slot');
     copy.removeAttribute('id');
-    copy.setAttribute('aria-hidden', 'true');
-    copy.inert = true;
     Object.assign(copy.style, {
       position: 'absolute',
-      left: `${box.left - from.left - this.#host.clientLeft}px`,
+      left: `${box.left - growth - from.left - this.#host.clientLeft}px`,
       top: `${box.top - from.top - this.#host.clientTop}px`,
-      width: `${box.width}px`,
+      width,
       margin: '0',
-      zIndex: '-1',
+      padding,
     });
     return () => {
-      this.#host.append(copy);
+      this.#layer ??= this.#makeLayer();
+      this.#layer.append(copy);
+      // Appending it again would end the exits in it.
+      if (!this.#layer.isConnected) this.#host.append(this.#layer);
+      this.#host.setAttribute('data-leaving', '');
       // The copy needs a drawn style to leave from.
       copy.getBoundingClientRect();
       let stop = () => {};
@@ -211,10 +272,21 @@ export class TokenInput {
         stop();
         copy.remove();
         this.#ghosts.delete(remove);
+        if (this.#ghosts.size) return;
+        this.#layer?.remove();
+        this.#host.removeAttribute('data-leaving');
       };
       this.#ghosts.add(remove);
       stop = animateOut(copy, remove);
     };
+  }
+
+  #makeLayer(): HTMLElement {
+    const layer = this.#host.ownerDocument.createElement('span');
+    layer.setAttribute('aria-hidden', 'true');
+    layer.inert = true;
+    Object.assign(layer.style, { position: 'absolute', inset: '0', overflow: 'clip', zIndex: '-1' });
+    return layer;
   }
 }
 
@@ -229,10 +301,11 @@ export class TokenInputEditor {
 
   readonly state = inject(TokenInputEditorPrimitive).state;
 
-  // The placeholder floats with no height, so the caret stays in front of it.
+  // The placeholder floats with no height, so the caret stays in front of it. It waits for the last
+  // tag to leave, which would be behind it.
   protected readonly classes = computed(() =>
     override(
-      'cn-token-input-editor min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap outline-none data-empty:before:pointer-events-none data-empty:before:float-start data-empty:before:h-0 data-empty:before:text-muted-foreground data-empty:before:content-[attr(aria-placeholder)]',
+      'cn-token-input-editor min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap outline-none data-empty:before:pointer-events-none data-empty:before:float-start data-empty:before:h-0 data-empty:before:text-muted-foreground data-empty:before:content-[attr(aria-placeholder)] data-empty:before:transition-opacity data-empty:before:duration-motion-effects data-empty:before:ease-motion-effects in-data-leaving:data-empty:before:opacity-0',
       this.userClass(),
     ),
   );

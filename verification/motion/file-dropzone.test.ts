@@ -65,6 +65,23 @@ describeMotion('file-dropzone', () => buildPage('file-dropzone', SOURCES), ({ op
     expect(await files(tab)).toEqual(['a', 'b', 'c']);
   });
 
+  it('starts the shake over for the next refusal', async () => {
+    const tab = await start({ speed: 6 });
+    await drag(tab, 'drop', 'd', 'image/png');
+    const times = await tab.evaluate(async () => {
+      const time = () => Number(probe.at('zone').getAnimations().find((one) => one instanceof CSSAnimation)?.currentTime ?? -1);
+      while (time() < 300) await probe.drawn();
+      const before = time();
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(new File(['x'], 'e', { type: 'image/png' }));
+      probe.at('zone').dispatchEvent(new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }));
+      await probe.drawn();
+      return [before, time()];
+    });
+    expect(times[1]).toBeGreaterThanOrEqual(0);
+    expect(times[1]).toBeLessThan(times[0]!);
+  });
+
   it('opens the row of a new file, and pushes down what is below it', async () => {
     const tab = await start({ speed: 3 });
     const seen = await tab.evaluate(async () => {
