@@ -1,0 +1,43 @@
+{
+  "cn-signature-pad-canvas": {
+    "why": "The frame, the fill and the red state of a textarea, which is the other tall field of a form. It holds no text and takes no focus. The line to sign on is a light tint of the ink, which shows on the fill of every style. Sera draws a field as a line under it, so it needs no second line.",
+    "like": "cn-textarea",
+    "remove": [
+      "dark:disabled:bg-input/80",
+      "disabled:bg-input/50",
+      "duration-motion-moderate",
+      "focus-visible:border-b-ring",
+      "focus-visible:border-ring",
+      "focus-visible:ring-1",
+      "focus-visible:ring-2",
+      "focus-visible:ring-3",
+      "focus-visible:ring-[3px]",
+      "focus-visible:ring-ring/30",
+      "focus-visible:ring-ring/50",
+      "md:text-sm",
+      "md:text-xs",
+      "md:text-xs/relaxed",
+      "px-0",
+      "px-2",
+      "px-2.5",
+      "px-3",
+      "py-2",
+      "py-3",
+      "resize-none",
+      "text-base",
+      "text-sm",
+      "text-xs",
+      "transition-[color,border-color]",
+      "transition-[color,box-shadow,background-color]",
+      "transition-[color,box-shadow]",
+      "transition-colors"
+    ],
+    "add": ["[--signature-pad-line:color-mix(in_oklab,var(--foreground)_20%,transparent)]"],
+    "styles": {
+      "sera": {
+        "remove": ["[--signature-pad-line:color-mix(in_oklab,var(--foreground)_20%,transparent)]"],
+        "add": ["[--signature-pad-line:transparent]"]
+      }
+    }
+  }
+}
