@@ -16,7 +16,11 @@ const swap = (page: Page, to: 'first' | 'second') =>
       const { display, transform, opacity } = getComputedStyle(probe.at(id));
       return display === 'none' ? null : { x: new DOMMatrix(transform).e, opacity: Number(opacity) };
     };
-    const seen = probe.rest(() => ({ first: panel('first'), second: panel('second') }));
+    const popup = document.querySelector('[data-slot="navigation-menu-viewport"]')!;
+    const seen = probe.rest(() => {
+      const { left, width, height } = popup.getBoundingClientRect();
+      return { first: panel('first'), second: panel('second'), popup: { left, width, height } };
+    });
     probe.at(`open-${to}`).click();
     return seen;
   }, to);
@@ -44,6 +48,26 @@ describeMotion('navigation menu', source, ({ engine, open }) => {
     }
   });
 
+  it('moves the popup to the next trigger while it takes the size of its panel', async () => {
+    const page = await open({ speed: 3 });
+    await swap(page, 'first');
+    const seen = (await swap(page, 'second')).map(({ popup }) => popup);
+    const [from, to] = [seen[0]!, seen.at(-1)!];
+    expect(to.left - from.left).toBeGreaterThan(40);
+    const between = (edge: 'left' | 'width') =>
+      seen.filter((box) => box[edge] > from[edge] + (to[edge] - from[edge]) * 0.05 && box[edge] < to[edge] - (to[edge] - from[edge]) * 0.05);
+    expect(between('width').length).toBeGreaterThan(3);
+    expect(between('left').length).toBeGreaterThan(3);
+  });
+
+  it('slides the panels the other way on a right-to-left page, where the next trigger is to the left', async () => {
+    const page = await open({ dir: 'rtl', speed: 3 });
+    await swap(page, 'first');
+    const seen = await swap(page, 'second');
+    expect(seen.flatMap(({ second }) => second ?? [])[0]!.x).toBeCloseTo(-DISTANCE, 0);
+    expect(Math.max(...seen.map(({ first }) => first?.x ?? 0))).toBeGreaterThan(DISTANCE * 0.6);
+  });
+
   // WebKit reports a "ResizeObserver loop" here, from the size ui-sdk writes to the viewport in one step.
   it.skipIf(engine === 'webkit')('swaps the panels at once at level none', async () => {
     const none = await open({ motion: 'none' });
@@ -52,10 +76,14 @@ describeMotion('navigation menu', source, ({ engine, open }) => {
   });
 
   it('only fades the panels under reduced motion', async () => {
-    const reduced = await open({ motion: 'reduced', speed: 3 });
+    // The popup takes its next size in one step, as at level none, so WebKit has the same report here.
+    const before = () => addEventListener('error', (event) => event.message.includes('ResizeObserver loop') && event.preventDefault());
+    const reduced = await open({ motion: 'reduced', speed: 3, before });
     await swap(reduced, 'first');
     const seen = await swap(reduced, 'second');
     expect(seen.every(({ first, second }) => !first?.x && !second?.x)).toBe(true);
     expect(seen.some(({ first }) => first && first.opacity > 0.05 && first.opacity < 0.95)).toBe(true);
+    // The popup is at the first place or at the next one, and nowhere between.
+    expect(new Set(seen.map(({ popup }) => `${popup.left} ${popup.width} ${popup.height}`)).size).toBe(2);
   });
 });

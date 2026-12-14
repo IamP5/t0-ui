@@ -71,6 +71,8 @@ Set `state` from the open state of the part that the button opens.
 
 ## Disclosure
 
+Write `class="motion-collapse"` on the panel to move its height with the icon.
+
 ::preview name="icon-morph-disclosure"
 
 ## Size
@@ -87,7 +89,7 @@ Change the size with a `size-*` class and the weight of the line with a `stroke-
 
 ## Your own pair
 
-Add an entry to `PAIRS` in the component. It is a list of lines, each with the path of the first state and how its middle moves and turns on the way to the second:
+Add an entry to `PAIRS` in the component. It is a list of lines, each with the path of the first state and how it moves and turns on the way to the second:
 
 ```ts
 'arrow-right-up': [
@@ -97,7 +99,7 @@ Add an entry to `PAIRS` in the component. It is a list of lines, each with the p
 ],
 ```
 
-A line keeps its length. `trim` takes a part off the end of one, and `hidden` fades one out.
+A line turns around its middle. Two lines that meet stay together when both have the same `translate` and `rotate` and turn around the point where they meet, which `origin` names in the box of each line, as in `'100% 0%'` for its top right corner. `trim` is the length of a line and how much of its end is not drawn in the first and in the second state. `hidden` fades a line out.
 
 ## API Reference
 

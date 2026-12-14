@@ -43,7 +43,7 @@ import { Spinner } from '@/components/ui/spinner/spinner';
           <button t0Button variant="outline" [size]="size" pendingAnnouncement="Publishing" (action)="$event.waitUntil(wait(1500))">
             <span class="motion-swap gap-[inherit]">
               <span data-show="idle">Publish {{ size }}</span>
-              <span data-show="pending" class="inline-flex items-center gap-[inherit]"><svg t0Spinner aria-hidden="true" /> Publishing {{ size }}</span>
+              <span data-show="pending" class="inline-flex items-center gap-[inherit]"><svg t0Spinner aria-hidden="true" [class]="size === 'xs' ? 'size-3' : size === 'sm' ? 'size-3.5' : ''" /> Publishing {{ size }}</span>
             </span>
           </button>
         }
@@ -66,6 +66,7 @@ import { Spinner } from '@/components/ui/spinner/spinner';
 })
 export class ButtonLab {
   protected readonly variants = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const;
+  // The spinner is `size-4`. A small button draws its icons smaller, and a spinner takes that size from a class.
   protected readonly sizes = ['xs', 'sm', 'default', 'lg'] as const;
   protected readonly iconSizes = ['icon-xs', 'icon-sm', 'icon', 'icon-lg'] as const;
 

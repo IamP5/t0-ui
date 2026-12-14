@@ -88,7 +88,7 @@ A press chooses light or dark and leaves `system`. To offer `system` too, use a 
 
 ## Motion
 
-The new theme opens as a circle from the place of the click. A press with the keyboard opens it from the middle of the button. The page takes no input until the circle has opened.
+The new theme opens as a circle from the place of the click. A press with the keyboard opens it from the middle of the button. Until the circle has opened the page takes no clicks. A key still works, and a second press opens a new circle at once.
 
 The change is drawn by the browser's view transitions. `(modeChange)` runs inside one, and the app is rendered after it, so change the theme in the listener and not after a request.
 

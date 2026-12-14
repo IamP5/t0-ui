@@ -276,6 +276,58 @@ describeMotion('dropdown menu', source, ({ open }) => {
     expect(seen.at(-1)).toEqual({ ink: 255, covered: true });
   });
 
+  it('fades the icon and the shortcut of a row with its text', async () => {
+    const page = await open({ speed: 4 });
+    await openMenu(page, 'brand-');
+    const watch = (to: string) =>
+      page.evaluate(async (to) => {
+        const color = (element: Element) => getComputedStyle(element).color;
+        const [row, shortcut] = [probe.at('brand-one'), document.querySelector('#brand-one [data-slot="menu-shortcut"]')!];
+        const [two, check] = [probe.at('brand-two'), document.querySelector('#brand-two svg')!];
+        const frames = probe.rest(() => ({ row: color(row), shortcut: color(shortcut), two: color(two), check: color(check) }));
+        probe.at(to).focus();
+        return frames;
+      }, to);
+    for (const frames of [await watch('brand-one'), await watch('brand-two'), await watch('brand-one')]) {
+      for (const { two, check } of frames) expect(check).toBe(two);
+      const ends = [frames[0]!.shortcut, frames.at(-1)!.shortcut];
+      if (ends[0] === ends[1]) continue;
+      expect(frames.filter(({ shortcut }) => !ends.includes(shortcut)).length).toBeGreaterThan(3);
+    }
+  });
+
+  it('gives a destructive row its tint when it gets there', async () => {
+    const page = await open({ speed: 4 });
+    await openMenu(page);
+    await page.hover('#undo');
+    await settled(page, 'fill');
+    const frames = await page.evaluate(async () => {
+      const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+      const [from, to] = [probe.box('undo').y, probe.box('delete').y];
+      const seen = probe.rest(() => {
+        canvas.clearRect(0, 0, 1, 1);
+        canvas.fillStyle = getComputedStyle(probe.at('fill')).backgroundColor;
+        canvas.fillRect(0, 0, 1, 1);
+        return { way: (probe.box('fill').y - from) / (to - from), alpha: canvas.getImageData(0, 0, 1, 1).data[3]! / 255 };
+      });
+      probe.at('delete').focus();
+      return seen;
+    });
+    // The accent is opaque and the tint is at 10%.
+    const start = frames.filter(({ way }) => way < 0.4);
+    expect(start.length).toBeGreaterThan(2);
+    for (const { alpha } of start) expect(alpha).toBeGreaterThan(0.5);
+    expect(frames.at(-1)!.alpha).toBeLessThan(0.2);
+  });
+
+  // The color of a row without a highlight changes at once, as its background does.
+  it('changes nothing in a menu without a highlight that is inside another highlight', async () => {
+    const page = await open();
+    await page.evaluate(() => document.body.setAttribute('data-highlight', ''));
+    const timing = (id: string) => page.evaluate((id) => getComputedStyle(probe.at(id)).transitionDuration, id);
+    expect([await timing('plain-undo'), await timing('brand-four'), await timing('undo')]).toEqual(['0s', '0s', '0.2s']);
+  });
+
   it('takes the color of a translucent menu, where each row drops the one the theme gives it', async () => {
     const page = await open();
     await page.addStyleTag({ content: translucentRules() });
@@ -346,15 +398,21 @@ describeMotion('dropdown menu', source, ({ open }) => {
     expect(await moved(page, 'spaces')).toEqual([]);
   });
 
-  // `*t0PopupLazy` makes the rows on the first open, so their checks are new then, and only then.
-  it('draws in the check of a lazy menu on the first open alone', async () => {
-    const page = await open();
-    await openMenu(page, 'lazy-');
-    await moved(page, 'ruler');
-    await page.keyboard.press('Escape');
-    await page.waitForFunction((id) => !document.getElementById(id)?.checkVisibility(), 'lazy-menu');
-    await openMenu(page, 'lazy-');
-    expect(await moved(page, 'ruler')).toEqual([]);
+  // `*t0PopupLazy` makes the rows on the first open, so their checks are new to ui-sdk then. They were set before.
+  it.each(['default', 'reduced'] as const)('does not draw in the check of a lazy menu either, and draws the one that is set next: %s', async (motion) => {
+    const page = await open({ motion });
+    const first = await page.evaluate(async () => {
+      const frames = probe.rest(() => {
+        const check = document.querySelector('#ruler svg');
+        return check && `${getComputedStyle(check).clipPath} ${getComputedStyle(check).opacity}`;
+      });
+      probe.at('lazy-trigger').click();
+      return (await frames).filter(Boolean);
+    });
+    expect(first.length).toBeGreaterThan(0);
+    for (const frame of first) expect(frame).toMatch(/^(none|inset\(0(px|%)?( 0(px|%)?)*\)) 1$/);
+    await page.click('#grid');
+    expect(await moved(page, 'grid')).toEqual([motion === 'default' ? 'clip-path' : 'opacity']);
   });
 
   // The popup grows out of the corner at its trigger, and on its way out it moves half as far as on its way in.

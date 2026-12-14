@@ -125,13 +125,13 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ## Nested Dialogs
 
-Write a second `t0Dialog` inside the content of the first. The first dialog steps back while the second one is open, and Escape closes the top one and returns focus to its trigger. The first dialog has `data-nested-open` then, and `--dialog-stack` holds the number of dialogs open above it. To keep it at its full size, add `data-nested-open:scale-100` to its content.
+Write a second `t0Dialog` inside the content of the first. The first dialog steps back while the second one is open, and its backdrop stays the only one that is drawn. Escape closes the top one and returns focus to its trigger. The first dialog has `data-nested-open` then, and `--dialog-stack` holds the number of dialogs open above it. To keep it at its full size, add `data-nested-open:scale-100` to its content.
 
 ::preview name="dialog-nested"
 
 ## Steps in One Dialog
 
-Put the part that changes in an element with `t0AutoSize`, which moves the dialog to the height of the new content. The header and the footer stay where they are in the dialog. Add it with `npx shadcn@4.24.1 add @t0/auto-size`.
+Put the part that changes in an element with `t0AutoSize`, which moves the dialog to the height of the new content. The header stays at the top edge of the dialog and the footer at its bottom edge, and the dialog grows from its middle. Add it with `npx shadcn@4.24.1 add @t0/auto-size`.
 
 ```ts
 import { AutoSize } from '@/lib/auto-size';
@@ -139,18 +139,20 @@ import { AutoSize } from '@/lib/auto-size';
 
 ```angular-html
 <div t0AutoSize class="motion-morph -m-1 flow-root overflow-clip">
-  @switch (step()) {
-    @case (0) {
-      <div animate.enter="motion-enter" class="motion-fade p-1">…</div>
+  <div class="relative">
+    @switch (step()) {
+      @case (0) {
+        <div animate.enter="motion-enter" animate.leave="motion-leave absolute inset-x-0 top-0" class="motion-fade p-1">…</div>
+      }
+      @case (1) {
+        <div animate.enter="motion-enter" animate.leave="motion-leave absolute inset-x-0 top-0" class="motion-fade p-1">…</div>
+      }
     }
-    @case (1) {
-      <div animate.enter="motion-enter" class="motion-fade p-1">…</div>
-    }
-  }
+  </div>
 </div>
 ```
 
-`t0AutoSize` follows one child, so give each step one element around it. The wrapper cuts what is outside of it, and `-m-1` with `p-1` leaves room for a focus ring. A step that is replaced takes the focus with it: move focus into the new step, as `go()` does in the demo.
+`t0AutoSize` follows one child, so write one element around the steps. The old step fades out while the new one fades in, and `absolute` takes it out of the height. The wrapper cuts what is outside of it, and `-m-1` with `p-1` leaves room for a focus ring. A step that is replaced takes the focus with it: move focus into the new step, as `go()` does in the demo.
 
 ::preview name="dialog-morph"
 

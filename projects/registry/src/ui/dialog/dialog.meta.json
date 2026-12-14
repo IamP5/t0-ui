@@ -33,6 +33,14 @@
         "data-nested-open:scale-[calc(1-(1-var(--motion-scale-from))*var(--dialog-stack)*var(--motion-intensity)*var(--motion-movement))]"
       ],
       "reason": "House motion convention: a dialog steps back while a dialog opened from inside it is open, so the two do not look like one layer. ui-sdk sets `data-nested-open` and counts the open layers in `--dialog-stack`. shadcn draws the lower dialog at its full size. A dialog with no other dialog on top draws what shadcn's draws."
+    },
+    {
+      "part": "DialogOverlay",
+      "shadcn": [],
+      "t0": [
+        "data-nested:opacity-0"
+      ],
+      "reason": "shadcn's overlay is a Base UI `Dialog.Backdrop`, which Base UI does not render for a dialog inside another one. ui-sdk renders it and sets `data-nested` on it, so this token draws what shadcn's page draws: one layer behind all the dialogs."
     }
   ]
 }

@@ -61,6 +61,21 @@ describeMotion('dialog', source, ({ open }) => {
     expect(two.y + two.height / 2).toBeCloseTo(350, 0);
   });
 
+  it('dims the page once, however many dialogs are open, and a press outside closes the top one', async () => {
+    const page = await open({ speed: 3 });
+    await opened(page, 'one');
+    const shades = await page.evaluate(async () => {
+      const seen = probe.rest(() => [...document.querySelectorAll('[data-slot="dialog-backdrop"]')].map((shade) => (shade.checkVisibility() ? Number(getComputedStyle(shade).opacity) : 0)));
+      probe.at('open-2').click();
+      return seen;
+    });
+    for (const [first, second] of shades) expect([first, second]).toEqual([1, 0]);
+    await page.evaluate(() => probe.rest(() => getComputedStyle(probe.at('two')).opacity));
+    await page.mouse.click(20, 20);
+    await page.waitForFunction(() => !probe.at('two').checkVisibility());
+    expect(await page.evaluate(() => probe.at('one').checkVisibility())).toBe(true);
+  });
+
   it.each([{ motion: 'none' }, { motion: 'reduced' }, { system: 'reduce' }] as const)('keeps its size with %o', async (options) => {
     const page = await open(options);
     await opened(page, 'one');

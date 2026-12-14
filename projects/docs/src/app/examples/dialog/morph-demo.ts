@@ -17,8 +17,9 @@ import { Radio, RadioGroup } from '@/components/ui/radio-group/radio-group';
 import { AutoSize } from '@/lib/auto-size';
 import { PopupLazy } from '@/lib/popup';
 
-// The header and the footer stay. The step between them is replaced, and `t0AutoSize` moves the dialog
-// to its height. The `-m-1` of the wrapper and the `p-1` of the step leave room for a focus ring, which
+// The header and the footer stay in the page. The step between them is replaced, and `t0AutoSize` moves
+// the dialog to its height. The old step fades out on top of the new one, so `absolute` takes it out of
+// the height, and the two are in one element, which `t0AutoSize` watches. The `-m-1` of the wrapper and the `p-1` of the step leave room for a focus ring, which
 // the wrapper would cut.
 @Component({
   selector: 'docs-dialog-morph-demo',
@@ -54,36 +55,38 @@ import { PopupLazy } from '@/lib/popup';
             <p t0DialogDescription aria-live="polite">Step {{ step() + 1 }} of 3: {{ names[step()] }}</p>
           </div>
           <div t0AutoSize class="motion-morph -m-1 flow-root overflow-clip">
-            @switch (step()) {
-              @case (0) {
-                <div #panel animate.enter="motion-enter" class="motion-fade p-1">
-                  <div t0Field>
-                    <label t0FieldLabel>Email</label>
-                    <input t0Input type="email" required [value]="email()" (valueChange)="email.set($event)" />
+            <div class="relative">
+              @switch (step()) {
+                @case (0) {
+                  <div #panel animate.enter="motion-enter" animate.leave="motion-leave absolute inset-x-0 top-0" class="motion-fade p-1">
+                    <div t0Field>
+                      <label t0FieldLabel>Email</label>
+                      <input t0Input type="email" required [value]="email()" (valueChange)="email.set($event)" />
+                    </div>
                   </div>
-                </div>
-              }
-              @case (1) {
-                <div #panel animate.enter="motion-enter" class="motion-fade p-1">
-                  <div t0RadioGroup aria-label="Role" [value]="role()" (valueChange)="role.set($event ?? role())">
-                    @for (option of roles; track option.name) {
-                      <div t0Field orientation="horizontal">
-                        <button t0Radio [value]="option.name"></button>
-                        <div t0FieldContent>
-                          <label t0FieldLabel>{{ option.name }}</label>
-                          <p t0FieldDescription>{{ option.can }}</p>
+                }
+                @case (1) {
+                  <div #panel animate.enter="motion-enter" animate.leave="motion-leave absolute inset-x-0 top-0" class="motion-fade p-1">
+                    <div t0RadioGroup aria-label="Role" [value]="role()" (valueChange)="role.set($event ?? role())">
+                      @for (option of roles; track option.name) {
+                        <div t0Field orientation="horizontal">
+                          <button t0Radio [value]="option.name"></button>
+                          <div t0FieldContent>
+                            <label t0FieldLabel>{{ option.name }}</label>
+                            <p t0FieldDescription>{{ option.can }}</p>
+                          </div>
                         </div>
-                      </div>
-                    }
+                      }
+                    </div>
                   </div>
-                </div>
+                }
+                @default {
+                  <div #panel tabindex="-1" animate.enter="motion-enter" animate.leave="motion-leave absolute inset-x-0 top-0" class="motion-fade p-1 outline-none">
+                    <p class="break-words">We send an invite to {{ email() }}. They join as {{ role() }}.</p>
+                  </div>
+                }
               }
-              @default {
-                <div #panel tabindex="-1" animate.enter="motion-enter" class="motion-fade p-1 outline-none">
-                  <p class="break-words">We send an invite to {{ email() }}. They join as {{ role() }}.</p>
-                </div>
-              }
-            }
+            </div>
           </div>
           <div t0DialogFooter>
             @if (step() === 0) {

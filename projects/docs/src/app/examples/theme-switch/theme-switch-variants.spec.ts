@@ -9,9 +9,10 @@ import { checkAgentReady, probeBridge } from '../../../../../registry/testing/ag
 import { ThemeSwitchDemo } from '../theme-switch-demo';
 import { ThemeSwitchSizesDemo } from './sizes-demo';
 
-const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, switches: number])[] = [
-  ['theme-switch', ThemeSwitchDemo, 1],
-  ['theme-switch-sizes', ThemeSwitchSizesDemo, 4],
+/** `entries` counts every part the bridge sees, such as the field and the switch of the card. */
+const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, switches: number, entries: number])[] = [
+  ['theme-switch', ThemeSwitchDemo, 1, 3],
+  ['theme-switch-sizes', ThemeSwitchSizesDemo, 4, 4],
 ];
 const pressed = () => screen.getAllByRole('button').map((button) => button.getAttribute('aria-pressed'));
 
@@ -19,7 +20,7 @@ describe('theme switch demos', () => {
   // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
   const bridge = probeBridge();
 
-  it.each(DEMOS)('%s starts in light mode and is agent-ready', async (key, demo, switches) => {
+  it.each(DEMOS)('%s starts in light mode and is agent-ready', async (key, demo, switches, entries) => {
     const fixture = TestBed.createComponent(demo);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -27,7 +28,7 @@ describe('theme switch demos', () => {
       expect(pressed()).toEqual(Array(switches).fill('false'));
       const result = await checkAgentReady(bridge, fixture, key);
       expect(result.failures.join('\n')).toBe('');
-      expect(result.entries).toBe(switches);
+      expect(result.entries).toBe(entries);
     } finally {
       fixture.destroy();
     }

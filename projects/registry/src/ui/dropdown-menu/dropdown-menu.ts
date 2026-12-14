@@ -1,11 +1,18 @@
 import {
   Component,
+  DestroyRef,
   Directive,
+  InjectionToken,
   booleanAttribute,
   computed,
   forwardRef,
   inject,
   input,
+  linkedSignal,
+  signal,
+  untracked,
+  type Provider,
+  type WritableSignal,
 } from '@angular/core';
 import { LucideCheck, LucideChevronRight } from '@lucide/angular';
 import {
@@ -55,11 +62,21 @@ const disabledClasses = 'data-disabled:pointer-events-none data-disabled:opacity
 
 const checkableClasses = 'relative';
 
+/** Whether the menu or the submenu a row is in has a `MenuHighlight`. Each content has one of its own. */
+const MENU_HAS_HIGHLIGHT = new InjectionToken<WritableSignal<boolean>>('t0 menu has a highlight');
+const provideHasHighlight = (): Provider => ({ provide: MENU_HAS_HIGHLIGHT, useFactory: () => signal(false) });
+
 // A MenuHighlight behind the row draws the background. The `!` is for a translucent menu, whose rule is
-// in no cascade layer and gives the focused row a background of its own. The text changes color while
-// the highlight is on its way: with a bold menu accent it turns white, as the popup under it is.
-const highlightClasses =
-  'data-highlight-target:bg-transparent! in-data-highlight:transition-[color] in-data-highlight:duration-motion-moderate in-data-highlight:ease-motion-in-out';
+// in no cascade layer and gives the focused row a background of its own.
+const highlightClasses = 'data-highlight-target:bg-transparent!';
+
+// In a menu with a highlight the text changes color while the highlight is on its way: with a bold menu
+// accent it turns white, as the popup under it is.
+const fadeClasses = 'transition-[color] duration-motion-moderate ease-motion-in-out';
+// The style file colors each part in a focused row, so the parts would not wait for the text. The
+// shortcut has a color of its own at rest and fades by itself.
+const fadeInsideClasses =
+  'data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit';
 
 export type MenuItemVariant = 'default' | 'destructive';
 
@@ -117,6 +134,7 @@ export class MenuTrigger {}
   providers: [
     { provide: POPUP_CONTENT, useExisting: forwardRef(() => MenuContent) },
     provideHighlight({ mode: 'focus' }),
+    provideHasHighlight(),
   ],
   hostDirectives: [{ directive: MenuContentPrimitive, inputs: contentInputs }, Highlight],
   host: { '[attr.align]': 'null', '[class]': 'classes()' },
@@ -149,6 +167,7 @@ export class MenuItem {
   readonly variant = input<MenuItemVariant>('default');
   readonly inset = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
+  readonly #hasHighlight = inject(MENU_HAS_HIGHLIGHT, { optional: true });
 
   readonly #item = inject(MenuItemPrimitive);
   readonly state = this.#item.state;
@@ -167,15 +186,35 @@ export class MenuItem {
         disabledClasses,
         'cn-dropdown-menu-item group/dropdown-menu-item relative',
         highlightClasses,
+        this.#hasHighlight?.() && fadeClasses,
+        this.#hasHighlight?.() && fadeInsideClasses,
       ),
       this.userClass(),
     ),
   );
 }
 
+/**
+ * Whether a row has been checked since it was made. ui-sdk gives a check that appears `data-starting-style`,
+ * also the checks of a lazy menu that opens for the first time. Those were set before, so they are drawn
+ * at once, as in any menu that opens.
+ */
+const checkedFromTheStart = (checked: () => boolean) =>
+  linkedSignal<boolean, boolean>({
+    source: checked,
+    computation: (checked, previous) => checked && (previous?.value ?? true),
+  });
+
+// `@let` reads the signal as the row is made. Inside the check it would be read when the check appears.
 const indicator = `
+  @let atOnce = checkedBefore();
   <span class="cn-dropdown-menu-item-indicator pointer-events-none">
-    <svg *uiMenuItemIndicator lucideCheck class="motion-wipe" />
+    <svg
+      *uiMenuItemIndicator
+      lucideCheck
+      class="motion-wipe"
+      [class]="atOnce ? 'data-starting-style:opacity-100! data-starting-style:[clip-path:none]!' : ''"
+    />
   </span>
   <ng-content />
 `;
@@ -197,10 +236,22 @@ const indicator = `
 export class MenuCheckboxItem {
   readonly inset = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
+  readonly #hasHighlight = inject(MENU_HAS_HIGHLIGHT, { optional: true });
+  readonly #item = inject(MenuCheckboxItemPrimitive).state;
+
+  protected readonly checkedBefore = checkedFromTheStart(() => this.#item().checked);
 
   protected readonly classes = computed(() =>
     override(
-      cn(rowClasses, disabledClasses, checkableClasses, 'cn-dropdown-menu-checkbox-item', highlightClasses),
+      cn(
+        rowClasses,
+        disabledClasses,
+        checkableClasses,
+        'cn-dropdown-menu-checkbox-item',
+        highlightClasses,
+        this.#hasHighlight?.() && fadeClasses,
+        this.#hasHighlight?.() && fadeInsideClasses,
+      ),
       this.userClass(),
     ),
   );
@@ -234,10 +285,22 @@ export class MenuRadioGroup {}
 export class MenuRadioItem {
   readonly inset = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
+  readonly #hasHighlight = inject(MENU_HAS_HIGHLIGHT, { optional: true });
+  readonly #item = inject(MenuRadioItemPrimitive).state;
+
+  protected readonly checkedBefore = checkedFromTheStart(() => this.#item().checked);
 
   protected readonly classes = computed(() =>
     override(
-      cn(rowClasses, disabledClasses, checkableClasses, 'cn-dropdown-menu-radio-item', highlightClasses),
+      cn(
+        rowClasses,
+        disabledClasses,
+        checkableClasses,
+        'cn-dropdown-menu-radio-item',
+        highlightClasses,
+        this.#hasHighlight?.() && fadeClasses,
+        this.#hasHighlight?.() && fadeInsideClasses,
+      ),
       this.userClass(),
     ),
   );
@@ -285,11 +348,10 @@ export class MenuSeparator {
 export class MenuShortcut {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
+  readonly #hasHighlight = inject(MENU_HAS_HIGHLIGHT, { optional: true });
+
   protected readonly classes = computed(() =>
-    override(
-      'cn-dropdown-menu-shortcut',
-      this.userClass(),
-    ),
+    override(cn('cn-dropdown-menu-shortcut', this.#hasHighlight?.() && fadeClasses), this.userClass()),
   );
 }
 
@@ -318,6 +380,7 @@ export class MenuSub {}
 export class MenuSubTrigger {
   readonly inset = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
+  readonly #hasHighlight = inject(MENU_HAS_HIGHLIGHT, { optional: true });
 
   protected readonly classes = computed(() =>
     override(
@@ -325,6 +388,8 @@ export class MenuSubTrigger {
         rowClasses,
         'cn-dropdown-menu-sub-trigger data-open:bg-accent data-open:text-accent-foreground',
         highlightClasses,
+        this.#hasHighlight?.() && fadeClasses,
+        this.#hasHighlight?.() && fadeInsideClasses,
       ),
       this.userClass(),
     ),
@@ -337,6 +402,7 @@ export class MenuSubTrigger {
   providers: [
     { provide: POPUP_CONTENT, useExisting: forwardRef(() => MenuSubContent) },
     provideHighlight({ mode: 'focus' }),
+    provideHasHighlight(),
   ],
   hostDirectives: [{ directive: MenuContentPrimitive, inputs: contentInputs }, Highlight],
   host: { '[attr.align]': 'null', '[class]': 'classes()' },
@@ -358,6 +424,8 @@ export class MenuSubContent {
 // The rule of a translucent menu colors the focused row through `data-slot$=-item` with
 // `data-highlighted`. This element carries both, so it gets that color too. Such a menu also has a
 // blur at `z-index: -1`, so this is `-z-1` and not `-z-10`: later in the page, it is drawn over the blur.
+// The tint of a destructive row comes at the pace of the text of the rows. At the pace of the effects role
+// it would be there while the highlight is still behind the rows before.
 @Directive({
   selector: '[t0MenuHighlight]',
   exportAs: 't0MenuHighlight',
@@ -369,8 +437,14 @@ export class MenuHighlight {
 
   protected readonly classes = computed(() =>
     override(
-      'cn-dropdown-menu-highlight -z-1 has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50',
+      'cn-dropdown-menu-highlight -z-1 has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50 [--motion-duration-effects:var(--motion-duration-moderate)] [--motion-ease-effects:var(--motion-ease-in-out)]',
       this.userClass(),
     ),
   );
+
+  constructor() {
+    const hasHighlight = inject(MENU_HAS_HIGHLIGHT);
+    untracked(() => hasHighlight.set(true));
+    inject(DestroyRef).onDestroy(() => untracked(() => hasHighlight.set(false)));
+  }
 }

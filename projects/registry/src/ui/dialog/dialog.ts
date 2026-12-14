@@ -74,6 +74,8 @@ export class DialogTrigger {}
 })
 export class DialogClose {}
 
+// A dialog opened from inside another one has the shade and the blur of that one already. A second layer
+// would make the page darker with each dialog and blur the one under it.
 @Directive({
   selector: '[t0DialogBackdrop]',
   hostDirectives: [DialogBackdropPrimitive],
@@ -83,7 +85,7 @@ export class DialogBackdrop {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('cn-dialog-overlay fixed inset-0', this.userClass()),
+    override('cn-dialog-overlay fixed inset-0 data-nested:opacity-0', this.userClass()),
   );
 }
 

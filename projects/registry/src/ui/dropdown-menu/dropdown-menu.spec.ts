@@ -344,6 +344,31 @@ describe('Menu', () => {
     expect(content.querySelectorAll('[data-slot="menu-item"]')).toHaveLength(2);
   });
 
+  it('draws a check at once when it was set before its row was made, and draws in one that is set later', async () => {
+    const user = userEvent.setup();
+    await render(
+      `<ng-container t0Menu>
+        <button t0MenuTrigger>View</button>
+        <div t0MenuContent>
+          <ng-container *t0PopupLazy>
+            <div t0MenuCheckboxItem value="ruler" defaultChecked>Ruler</div>
+            <div t0MenuCheckboxItem value="grid">Grid</div>
+            <div t0MenuRadioGroup defaultValue="small">
+              <div t0MenuRadioItem value="small">Small</div>
+              <div t0MenuRadioItem value="large">Large</div>
+            </div>
+          </ng-container>
+        </div>
+      </ng-container>`,
+      { imports: [...imports, PopupLazy] },
+    );
+    await user.click(screen.getByRole('button', { name: 'View' }));
+    const atOnce = (name: string) => screen.getByText(name).querySelector('svg')!.classList.contains('data-starting-style:[clip-path:none]!');
+    expect([atOnce('Ruler'), atOnce('Small')]).toEqual([true, true]);
+    for (const name of ['Grid', 'Large', 'Ruler', 'Ruler', 'Small']) await user.click(screen.getByText(name));
+    expect([atOnce('Grid'), atOnce('Ruler'), atOnce('Small')]).toEqual([false, false, false]);
+  });
+
   it('lets an agent find the menu and its submenu by name and run every kind of item', async () => {
     const { action, trigger } = await setup();
     const entries = agent

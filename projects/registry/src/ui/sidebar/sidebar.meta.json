@@ -149,15 +149,11 @@
       "part": "SidebarMenuSub",
       "shadcn": [],
       "t0": [
-        "[.motion-collapse:is([data-starting-style],[data-ending-style])>&]:opacity-0",
-        "[.motion-collapse>&]:duration-motion-effects",
-        "[.motion-collapse>&]:ease-motion-effects",
-        "[.motion-collapse>&]:transition-opacity",
         "data-highlight:isolate",
         "data-highlight:relative",
         "group/menu-sub"
       ],
-      "reason": "House motion convention: a sub menu can have a highlight of its own, as the menu around it, and in a collapsible panel with the class `motion-collapse` it fades while the panel moves its height, so its text is not cut at the edge. Without either it draws what shadcn's draws. `group/menu-sub` draws nothing. The buttons read from it whether the highlight works."
+      "reason": "House motion convention: a sub menu can have a highlight of its own, as the menu around it. Without one it draws what shadcn's draws. `group/menu-sub` draws nothing. The buttons read from it whether the highlight works."
     },
     {
       "part": "SidebarMenuSubButton",
@@ -166,7 +162,8 @@
         "data-highlight-target:data-active:not-hover:bg-transparent",
         "data-highlight-target:not-data-active:bg-transparent",
         "data-highlight-target:not-data-active:text-sidebar-accent-foreground",
-        "group-data-highlight/menu-sub:translate-x-0"
+        "group-data-highlight/menu-sub:translate-x-0",
+        "rtl:group-data-highlight/menu-sub:-translate-x-0"
       ],
       "reason": "House motion convention: an element that glides from button to button draws the background of the one it is behind. shadcn has no such part, and a menu without it draws what shadcn's draws. The button it is behind drops its own background and takes the text color of an active or hovered one. The active button keeps its background under the mouse, so a press does not empty it before the highlight arrives. The highlight reads the place of a button without its transform, so the buttons of a sub menu with a highlight give up the 1px of `-translate-x-px`."
     }

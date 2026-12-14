@@ -570,14 +570,16 @@ Add a `t0SidebarMenuHighlight` as the first child of a `t0SidebarMenu`. It draws
 
 Set `highlight` on the menu to choose what it follows.
 
-| `highlight`         | The highlight is behind                                                                       |
-| ------------------- | --------------------------------------------------------------------------------------------- |
-| `state`, by default | The active button                                                                             |
-| `hover`             | The button under the mouse or with the focus. The active button keeps a background of its own |
+| `highlight`         | The highlight is behind                                                                                          |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `state`, by default | The active button                                                                                                |
+| `hover`             | The button that the mouse or the focus reached last. The active button keeps a background of its own            |
+
+With `hover` the highlight fades out when the mouse leaves the menu, also while one of the buttons has the focus, and when the focus leaves it. The button with the focus keeps its focus ring.
 
 A highlight belongs to one menu. It does not glide to a button of another `t0SidebarMenu` or of a `t0SidebarMenuSub`: it fades out there, and the highlight of the other menu fades in. With reduced motion, or with the motion level at `none`, it moves at once.
 
-Its color is `--sidebar-accent`, as that of an active button. To change it, write the background on the highlight. The text color stays on each button, which also has to drop the background it has under the mouse:
+Its color is `--sidebar-accent`, as that of an active button. To change it, write the background on the highlight. The text color stays on each button. Give the button the same background under the mouse, so that a press fills it at once, and fade its text otherwise, so that the text is readable until the highlight is there:
 
 ```angular-html
 <li t0SidebarMenuHighlight class="bg-sidebar-primary"></li>
@@ -586,14 +588,14 @@ Its color is `--sidebar-accent`, as that of an active button. To change it, writ
     t0SidebarMenuButton
     href="#"
     isActive
-    class="data-active:text-sidebar-primary-foreground data-active:hover:bg-transparent data-active:hover:text-sidebar-primary-foreground"
+    class="data-active:text-sidebar-primary-foreground data-active:hover:bg-sidebar-primary data-active:hover:text-sidebar-primary-foreground not-hover:transition-[width,height,padding,color] duration-motion-moderate ease-motion-in-out"
   >Home</a>
 </li>
 ```
 
 ### Sub Menus
 
-A `t0SidebarMenuSub` takes a highlight and the `highlight` input in the same way. To move the height of a sub menu when it opens and closes, write `class="motion-collapse"` on the collapsible panel around it. The sub menu then fades too, so its text is not cut at the edge of the panel.
+A `t0SidebarMenuSub` takes a highlight and the `highlight` input in the same way. To move the height of a sub menu when it opens and closes, write `class="motion-collapse"` on the collapsible panel around it. The panel then fades too, so the text in it is not cut at its edge.
 
 ```angular-html showLineNumbers
 <div t0CollapsiblePanel class="motion-collapse">

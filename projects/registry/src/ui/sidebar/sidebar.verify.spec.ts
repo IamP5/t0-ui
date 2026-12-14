@@ -263,13 +263,12 @@ const buttonParts = ({ element, variant = 'default', size = 'default', isActive 
   { part: 'SidebarMenu', selector: '[data-slot="sidebar-menu"]', role: 'list', slot: 'sidebar-menu', classes: ['flex', 'w-full', 'min-w-0', 'flex-col'], attributes: { 'data-highlight': null } },
 ];
 
-// What a button writes for the highlight behind it, and a sub menu for its own and for the panel around it.
-const SUB_BUTTON = '-translate-x-px group-data-highlight/menu-sub:translate-x-0';
+// What a button writes for the highlight behind it, and a sub menu for its own.
+const SUB_BUTTON = '-translate-x-px group-data-highlight/menu-sub:translate-x-0 rtl:group-data-highlight/menu-sub:-translate-x-0';
 const ON_HIGHLIGHT =
   'data-highlight-target:not-data-active:bg-transparent data-highlight-target:not-data-active:text-sidebar-accent-foreground data-highlight-target:data-active:not-hover:bg-transparent';
 const SUB =
-  'group/menu-sub data-highlight:relative data-highlight:isolate [.motion-collapse>&]:transition-opacity [.motion-collapse>&]:duration-motion-effects [.motion-collapse>&]:ease-motion-effects ' +
-  '[.motion-collapse:is([data-starting-style],[data-ending-style])>&]:opacity-0';
+  'group/menu-sub data-highlight:relative data-highlight:isolate';
 
 const smallAxes = {
   showOnHover: [undefined, true, false],

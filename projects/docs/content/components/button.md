@@ -163,6 +163,8 @@ Add `gap-[inherit]` to the swap when one of its children holds an icon and a tex
 </button>
 ```
 
+The spinner is `size-4`. A small button draws its icons smaller, so give the spinner their size there, such as `<svg t0Spinner class="size-3" />` with `size="xs"`.
+
 With reduced motion the two fade and do not zoom. With the motion level at `none` they change at once. For more than two states, or a button whose width follows its label, use [Action Swap](/docs/components/action-swap).
 
 ## API Reference

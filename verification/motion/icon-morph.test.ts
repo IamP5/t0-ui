@@ -23,8 +23,9 @@ async function measure(page: Page): Promise<void> {
       const grid = ({ x, y }: DOMPoint) => [((x - box.x) / box.width) * 24, ((y - box.y) / box.height) * 24];
       return [...icon.querySelectorAll('path')].map((line) => {
         const matrix = line.getScreenCTM()!;
-        const trim = parseFloat(getComputedStyle(line).strokeDashoffset) || 0;
-        const points = [0, line.getTotalLength() - trim].map((at) => line.getPointAtLength(at));
+        const { strokeDasharray, strokeDashoffset } = getComputedStyle(line);
+        const drawn = (parseFloat(strokeDasharray) || Infinity) - (parseFloat(strokeDashoffset) || 0);
+        const points = [0, Math.min(line.getTotalLength(), drawn)].map((at) => line.getPointAtLength(at));
         return points.flatMap((point) => grid(point.matrixTransform(matrix))).map((value) => Math.round(value * 100) / 100);
       });
     };
@@ -55,16 +56,16 @@ const SECOND = {
   ],
   'play-pause': [
     [8.5, 4.5, 8.5, 19.5],
-    [15.5, 4.5, 15.5, 19.5],
-    [15.5, 19.5, 15.5, 4.5],
+    [15.5, 12, 15.5, 4.5],
+    [15.5, 12, 15.5, 19.5],
   ],
   'chevron-down-up': [
     [6, 15, 12, 9],
     [18, 15, 12, 9],
   ],
   'arrow-right-check': [
+    [5, 12, 5, 12],
     [9.5, 17, 19.4, 7.1],
-    [9.5, 17, 16.5, 10],
     [9.5, 17, 4.5, 12],
   ],
 } as const;
@@ -108,16 +109,35 @@ describeMotion('icon morph', source, ({ open }) => {
     expect(Math.max(...slopes)).toBeLessThan(2 * c + 0.05);
   });
 
-  it('brings the three lines of the arrow together in the corner of the check', async () => {
+  // Two lines that cross on the way draw a third sign between the two.
+  it('keeps the lines of the arrow and of the triangle joined at the tip, and crosses none of them', async () => {
     const page = await open({ speed: 3 });
     await measure(page);
     const seen = await page.evaluate(async () => {
-      const read = probe.rest(() => endsOf('arrow-right-check'));
+      const opacity = () => Number(getComputedStyle(probe.at('arrow-right-check').querySelector('path')!).opacity);
+      const read = probe.rest(() => ({ arrow: endsOf('arrow-right-check'), play: endsOf('play-pause'), shaft: opacity() }));
       app.second.set(true);
       return read;
     });
     expect(seen.length).toBeGreaterThan(5);
-    near(seen.at(-1)!, SECOND['arrow-right-check'].map((line) => [...line]));
+    near(seen[0]!.arrow, [
+      [5, 12, 19, 12],
+      [19, 12, 12, 5],
+      [19, 12, 12, 19],
+    ]);
+    near(seen.at(-1)!.arrow, SECOND['arrow-right-check'].map((line) => [...line]));
+    near(seen.at(-1)!.play, SECOND['play-pause'].map((line) => [...line]));
+    for (const { arrow, play, shaft } of seen) {
+      for (const [, upper, lower] of [arrow, play]) {
+        expect(Math.hypot(upper![0]! - lower![0]!, upper![1]! - lower![1]!)).toBeLessThan(0.1);
+        // Both legs leave the tip to their own side, so they meet nowhere else.
+        const side = (upper![2]! - upper![0]!) * (lower![3]! - lower![1]!) - (upper![3]! - upper![1]!) * (lower![2]! - lower![0]!);
+        expect(side).toBeLessThan(0.1);
+      }
+      // The shaft ends to the left of the tip, or is gone.
+      if (shaft > 0.05) expect(arrow[0]![2]!).toBeLessThan(arrow[1]![0]! + 0.1);
+    }
+    expect(seen.at(-1)!.shaft).toBe(0);
   });
 
   it('turns back in the middle from where the line is', async () => {

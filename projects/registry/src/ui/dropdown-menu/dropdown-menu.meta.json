@@ -41,11 +41,22 @@
       "shadcn": [],
       "t0": [
         "data-highlight-target:bg-transparent!",
-        "in-data-highlight:duration-motion-moderate",
-        "in-data-highlight:ease-motion-in-out",
-        "in-data-highlight:transition-[color]"
+        "data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit",
+        "duration-motion-moderate",
+        "ease-motion-in-out",
+        "transition-[color]"
       ],
-      "reason": "House motion convention: an element that glides from row to row draws the background of the focused one. shadcn has no such part, and a menu without it draws what shadcn's draws. The row it is behind drops its own background. `!` does that in a translucent menu too, whose rule is in no cascade layer. The text takes its new color while the highlight is on its way, because with a bold menu accent it is white and cannot be read on the popup before the highlight is there."
+      "reason": "House motion convention: an element that glides from row to row draws the background of the focused one. shadcn has no such part, and a menu without it draws what shadcn's draws. The row it is behind drops its own background. `!` does that in a translucent menu too, whose rule is in no cascade layer. Only in a menu with that element, the text takes its new color while the highlight is on its way, because with a bold menu accent it is white and cannot be read on the popup before the highlight is there. The icons of the row take the color of its text, so they change with it."
+    },
+    {
+      "part": "DropdownMenuShortcut",
+      "shadcn": [],
+      "t0": [
+        "duration-motion-moderate",
+        "ease-motion-in-out",
+        "transition-[color]"
+      ],
+      "reason": "House motion convention: in a menu with the gliding highlight the shortcut changes color with the text of its row. A menu without the highlight draws what shadcn's draws."
     },
     {
       "part": [
@@ -54,9 +65,11 @@
       ],
       "shadcn": [],
       "t0": [
-        "motion-wipe"
+        "motion-wipe",
+        "data-starting-style:[clip-path:none]!",
+        "data-starting-style:opacity-100!"
       ],
-      "reason": "House motion convention: a check that is set draws in from its start edge. ui-sdk gives the icon `data-starting-style` for that moment only, so a check does not play again when the menu opens again. At rest it is shadcn's."
+      "reason": "House motion convention: a check that is set draws in from its start edge. ui-sdk gives the icon `data-starting-style` for that moment, and also when it makes the rows of a lazy menu as the menu opens. Those checks were set before, so the other two tokens draw them at once. The part writes those two only for a check that was set when its row was made. At rest it is shadcn's."
     },
     {
       "part": "MenuHighlight",
@@ -64,9 +77,11 @@
       "t0": [
         "-z-1",
         "cn-dropdown-menu-highlight",
-        "has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50"
+        "has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50",
+        "[--motion-duration-effects:var(--motion-duration-moderate)]",
+        "[--motion-ease-effects:var(--motion-ease-in-out)]"
       ],
-      "reason": "House motion convention: an element that glides from row to row draws the background of the focused one. shadcn has no such part, and a menu without it draws what shadcn's draws. It is `-z-1` because a translucent menu has its blur at that level, and it fades with a disabled row."
+      "reason": "House motion convention: an element that glides from row to row draws the background of the focused one. shadcn has no such part, and a menu without it draws what shadcn's draws. It is `-z-1` because a translucent menu has its blur at that level, and it fades with a disabled row. Its color changes at the pace of the text of the rows, so the tint of a destructive row does not come while the highlight is still behind the rows before."
     }
   ],
   "defaultDifferences": [

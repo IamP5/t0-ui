@@ -73,9 +73,12 @@ const SUB_TRIGGER = '[role="menuitem"][data-slot="menu-trigger"]';
 const ROOT_CONTENT = 'button[data-slot="menu-trigger"] + [data-slot="menu-content"]';
 const SUB_CONTENT = `${SUB_TRIGGER} + [data-slot="menu-content"]`;
 const present = (on: boolean | undefined) => (on ? '' : null);
-/** What each row writes for a MenuHighlight behind it. */
-const HIGHLIGHTED =
-  'data-highlight-target:bg-transparent! in-data-highlight:transition-[color] in-data-highlight:duration-motion-moderate in-data-highlight:ease-motion-in-out'.split(' ');
+/** What each row writes for a MenuHighlight behind it, and what it writes only in a menu that has one. */
+const HIGHLIGHTED = ['data-highlight-target:bg-transparent!'];
+const FADE = ['transition-[color]', 'duration-motion-moderate', 'ease-motion-in-out'];
+const FADE_ROW = [...FADE, 'data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit'];
+/** A check that was set when the row was made is drawn at once. */
+const WIPE = ['motion-wipe', 'data-starting-style:opacity-100!', 'data-starting-style:[clip-path:none]!'];
 
 // MenuItem. `destructive` is ui-sdk's input, and it asks for the same look as the variant.
 const itemAxes = {
@@ -205,7 +208,7 @@ const menuParts = ({ inset, checked, indent, userClass }: MenuInputs): PartContr
       count: checked ? 1 : 0,
       slot: 'menu-item-indicator',
       attributes: { 'aria-hidden': 'true' },
-      classes: ['motion-wipe'],
+      classes: WIPE,
     },
     { part: 'MenuRadioGroup', selector: '[data-slot="menu-radio-group"]', role: 'group', slot: 'menu-radio-group' },
     radio('Spaces', 'spaces'),
@@ -215,7 +218,7 @@ const menuParts = ({ inset, checked, indent, userClass }: MenuInputs): PartContr
       selector: `[data-slot="menu-radio-item"][value="${indent}"] svg.lucide-check`,
       slot: 'menu-item-indicator',
       attributes: { 'aria-hidden': 'true' },
-      classes: ['motion-wipe'],
+      classes: WIPE,
     },
     {
       part: 'MenuSubTrigger',
@@ -265,7 +268,7 @@ const subParts = ({ userClass }: SubInputs): PartContract[] => [
 
 // A menu with a MenuHighlight, and the same menu without one, with the focus on one of its rows.
 const ROWS = {
-  item: '[data-slot="menu-item"]',
+  item: `${ROOT_CONTENT} > [data-slot="menu-item"]`,
   checkbox: '[data-slot="menu-checkbox-item"]',
   radio: '[data-slot="menu-radio-item"]',
   sub: SUB_TRIGGER,
@@ -284,12 +287,12 @@ const highlightTemplate = ({ highlight, variant, userClass }: HighlightInputs) =
     <button t0MenuTrigger>Edit</button>
     <div t0MenuContent>
       ${highlight ? `<span t0MenuHighlight ${attrs({ class: userClass })}></span>` : ''}
-      <div t0MenuItem value="undo" ${attrs({ variant })}>Undo</div>
+      <div t0MenuItem value="undo" ${attrs({ variant })}>Undo <span t0MenuShortcut>Z</span></div>
       <div t0MenuCheckboxItem value="wrap">Word wrap</div>
       <div t0MenuRadioGroup defaultValue="spaces"><div t0MenuRadioItem value="spaces">Spaces</div></div>
       <ng-container t0MenuSub>
         <div t0MenuSubTrigger>Find</div>
-        <div t0MenuSubContent></div>
+        <div t0MenuSubContent><div t0MenuItem value="file">In this file</div></div>
       </ng-container>
     </div>
   </ng-container>`;
@@ -313,6 +316,8 @@ const highlightParts = ({ highlight, row, variant, userClass }: HighlightInputs)
     classes: [
       '-z-1',
       'has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50',
+      '[--motion-duration-effects:var(--motion-duration-moderate)]',
+      '[--motion-ease-effects:var(--motion-ease-in-out)]',
       ...(userClass ? [userClass] : FILL),
     ],
     absent: userClass ? FILL : [],
@@ -322,7 +327,12 @@ const highlightParts = ({ highlight, row, variant, userClass }: HighlightInputs)
     part: `the ${name} row`,
     selector,
     attributes: { 'data-highlight-target': present(highlight && name === row) },
+    classes: highlight ? FADE_ROW : [],
+    absent: highlight ? [] : FADE_ROW,
   })),
+  { part: 'MenuShortcut', selector: '[data-slot="menu-shortcut"]', classes: highlight ? FADE : [], absent: highlight ? [] : FADE },
+  // The submenu has no highlight, whatever the menu around it has.
+  { part: 'MenuItem in the submenu', selector: `${SUB_CONTENT} [data-slot="menu-item"]`, classes: HIGHLIGHTED, absent: FADE_ROW },
 ];
 
 // MenuTrigger takes the Button look only when it names a variant.

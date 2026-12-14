@@ -6,12 +6,14 @@ import { override } from '@/lib/utils';
 interface Stroke {
   /** The line in the first state. */
   readonly d: string;
-  /** How far its middle moves. A px is one unit of the grid, at every size of the icon. */
+  /** How far it moves. A px is one unit of the grid, at every size of the icon. */
   readonly translate?: string;
-  /** How far it turns around its middle. */
+  /** How far it turns. */
   readonly rotate?: string;
-  /** How much of its end it loses. Only for a line of at most 10 units. */
-  readonly trim?: number;
+  /** The point it turns around, in the box of the line. Its middle, if there is none. */
+  readonly origin?: string;
+  /** The length of the line, and how much of its end is not drawn in the first state and in the second. */
+  readonly trim?: readonly [length: number, first: number, second: number];
   /** Whether it fades out. */
   readonly hidden?: boolean;
 }
@@ -28,21 +30,22 @@ const PAIRS = {
     { d: 'M5 12h14', rotate: '45deg' },
     { d: 'M12 5v14', rotate: '45deg' },
   ],
-  // A triangle with three equal sides. Two of them become the second bar.
+  // A triangle with three equal sides. The two at the tip open around it and each become half of the second bar.
   'play-pause': [
     { d: 'M6.5 4.5v15', translate: '2px' },
-    { d: 'M6.5 4.5l13 7.5', translate: '2.5px 3.75px', rotate: '60deg' },
-    { d: 'M6.5 19.5l13-7.5', translate: '2.5px -3.75px', rotate: '-60deg' },
+    { d: 'M19.5 12l-13-7.5', translate: '-4px', rotate: '60deg', origin: '100% 100%', trim: [15, 0, 7.5] },
+    { d: 'M19.5 12l-13 7.5', translate: '-4px', rotate: '-60deg', origin: '100% 0%', trim: [15, 0, 7.5] },
   ],
   'chevron-down-up': [
     { d: 'M6 9l6 6', rotate: '-90deg' },
     { d: 'M18 9l-6 6', rotate: '90deg' },
   ],
-  // The shaft and the lower half of the head become the long leg of the check, the upper half the short one.
+  // The head turns around its tip into the check, whose long leg is longer than the head. The shaft goes back
+  // in front of it.
   'arrow-right-check': [
-    { d: 'M5 12h14', translate: '2.45px 0.05px', rotate: '-45deg' },
-    { d: 'M12 19l7-7', translate: '-2.5px -2px' },
-    { d: 'M19 12l-7-7', translate: '-9.5px 5px', trim: 2.9 },
+    { d: 'M5 12h14', trim: [14, 0, 14], hidden: true },
+    { d: 'M19 12l-9.9-9.9', translate: '-9.5px 5px', rotate: '90deg', origin: '100% 100%', trim: [14, 4.1, 0] },
+    { d: 'M19 12l-7 7', translate: '-9.5px 5px', rotate: '90deg', origin: '100% 0%', trim: [10, 0, 2.9] },
   ],
 } as const satisfies Readonly<Record<string, readonly Stroke[]>>;
 
@@ -73,10 +76,11 @@ export type IconMorphPair = keyof typeof PAIRS;
       <svg:path
         class="motion-morph origin-center [transform-box:fill-box]"
         [attr.d]="stroke.d"
-        [attr.stroke-dasharray]="stroke.trim ? 10 : null"
+        [attr.stroke-dasharray]="stroke.trim?.[0]"
+        [style.transform-origin]="stroke.origin"
         [style.translate]="state() ? stroke.translate : null"
         [style.rotate]="state() ? stroke.rotate : null"
-        [style.stroke-dashoffset]="state() ? stroke.trim : null"
+        [style.stroke-dashoffset]="stroke.trim?.[state() ? 2 : 1]"
         [style.opacity]="state() && stroke.hidden ? 0 : null"
       />
     }

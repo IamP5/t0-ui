@@ -95,14 +95,17 @@ import {
           <div t0SidebarGroup>
             <ul t0SidebarMenu>
               <li id="ink" t0SidebarMenuHighlight class="bg-sidebar-primary"></li>
-              <li t0SidebarMenuItem>
-                <button
-                  t0SidebarMenuButton
-                  id="home"
-                  isActive
-                  class="data-active:text-sidebar-primary-foreground data-active:hover:bg-transparent data-active:hover:text-sidebar-primary-foreground"
-                ><span>home</span></button>
-              </li>
+              @for (name of ['home', 'away']; track name) {
+                <li t0SidebarMenuItem>
+                  <button
+                    t0SidebarMenuButton
+                    [id]="name"
+                    [isActive]="place() === name"
+                    (click)="place.set(name)"
+                    class="data-active:text-sidebar-primary-foreground data-active:hover:bg-sidebar-primary data-active:hover:text-sidebar-primary-foreground not-hover:transition-[width,height,padding,color] duration-motion-moderate ease-motion-in-out"
+                  ><span>{{ name }}</span></button>
+                </li>
+              }
             </ul>
             <span id="primary" class="bg-sidebar-primary text-sidebar-primary-foreground">Primary</span>
           </div>
@@ -122,6 +125,7 @@ export class App {
   readonly pages = ['inbox', 'drafts', 'sent', 'trash'];
   readonly look = sidebarMenuButtonVariants();
   readonly active = signal('inbox');
+  readonly place = signal('home');
   readonly expanded = signal(true);
   readonly folders = signal(true);
   readonly moves = signal(true);

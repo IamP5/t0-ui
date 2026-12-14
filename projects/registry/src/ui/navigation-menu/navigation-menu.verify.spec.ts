@@ -56,13 +56,16 @@ const SHADCN_CURRENT_LINK_CLASSES = ['data-active:bg-muted/50', 'data-active:hov
 const VIEWPORT_CLASSES = [
   'relative', 'h-(--viewport-height)', 'w-(--viewport-width)', 'max-w-(--available-width)', 'origin-(--transform-origin)',
   'overflow-hidden', 'rounded-lg', 'bg-popover', 'text-popover-foreground', 'shadow', 'ring-1', 'ring-foreground/10',
-  'transition-[opacity,transform,width,height,scale,translate]', 'duration-motion-spatial', 'ease-motion-spatial', 'outline-none',
+  'transition-[opacity,width,opacity,height,opacity,scale]', 'ltr:data-[align=start]:[transition-property:opacity,left,opacity,width,opacity,height,opacity,scale]',
+  '[--viewport-duration:calc(var(--motion-duration-spatial)*var(--motion-speed))]', 'ease-motion-spatial', 'outline-none',
+  '[transition-duration:var(--viewport-duration),calc(var(--viewport-duration)*var(--motion-movement))]',
   'data-starting-style:scale-90', 'data-starting-style:opacity-0', 'data-ending-style:scale-90', 'data-ending-style:opacity-0',
-  'data-ending-style:duration-motion-exit',
+  'data-ending-style:[--viewport-duration:calc(var(--motion-duration-exit)*var(--motion-speed))]',
 ];
 const CONTENT_CLASSES = [
   'motion-presence', 'absolute', 'start-0', 'top-0', 'w-max', 'p-1', 'data-[motion]:motion-fade', 'data-[motion]:motion-slide',
   'data-[motion]:[--motion-slide-distance:13rem]', 'data-[motion$=end]:motion-slide-from-right!', 'data-[motion$=start]:motion-slide-from-left!',
+  'rtl:data-[motion$=end]:motion-slide-from-left!', 'rtl:data-[motion$=start]:motion-slide-from-right!',
   'group-data-[viewport=false]/navigation-menu:bg-popover', 'group-data-[viewport=false]/navigation-menu:text-popover-foreground',
   'group-data-[viewport=false]/navigation-menu:motion-zoom', '**:data-[slot=navigation-menu-link]:focus:ring-0',
   '**:data-[slot=navigation-menu-link]:focus:outline-none', 'data-ending-style:opacity-0',

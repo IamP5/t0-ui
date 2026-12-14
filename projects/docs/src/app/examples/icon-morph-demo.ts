@@ -17,7 +17,10 @@ import { IconMorph } from '@/components/ui/icon-morph/icon-morph';
         <svg t0IconMorph pair="play-pause" [state]="playing()" />
       </button>
       <button t0Button variant="outline" (action)="done.set(!done())">
-        {{ done() ? 'All set' : 'Continue' }}
+        <span class="motion-swap">
+          <span [attr.data-swap]="done() ? 'out' : null" [attr.aria-hidden]="done() || null">Continue</span>
+          <span [attr.data-swap]="done() ? null : 'out'" [attr.aria-hidden]="!done() || null">All set</span>
+        </span>
         <svg t0IconMorph pair="arrow-right-check" [state]="done()" />
       </button>
     </div>

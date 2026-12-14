@@ -1,5 +1,5 @@
-// The highlight of a sidebar menu against the button it is behind, in pixels, and the fade of a sub menu
-// in a panel that moves its height. jsdom has no layout, so the specs of the component see neither.
+// The highlight of a sidebar menu against the button it is behind, in pixels, and the fade of a panel
+// with a sub menu that moves its height. jsdom has no layout, so the specs of the component see neither.
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
@@ -129,11 +129,14 @@ describeMotion('sidebar', source, ({ open }) => {
         app.folders.set(shown);
         return probe.rest(() => ({
           height: probe.box('panel').height,
-          opacity: Number(getComputedStyle(probe.at('sub')).opacity),
+          opacity: Number(getComputedStyle(probe.at('panel')).opacity),
+          // The panel fades the sub menu. A fade of its own would make it faint twice.
+          own: Number(getComputedStyle(probe.at('sub')).opacity),
           gap: probe.at('travel').checkVisibility() ? Math.abs(probe.box('sub-fill').y - probe.box('travel').y) : 0,
         }));
       }, shown);
       expect(seen.filter(({ opacity, height }) => opacity > 0 && opacity < 1 && height > 0).length).toBeGreaterThan(1);
+      expect(new Set(seen.map(({ own }) => own))).toEqual(new Set([1]));
       expect(seen.at(-1)!.height > 0).toBe(shown);
       if (shown) expect(seen.at(-1)).toMatchObject({ opacity: 1, gap: 0 });
     }
@@ -147,7 +150,7 @@ describeMotion('sidebar', source, ({ open }) => {
       const opacities = [];
       for (const shown of [false, true]) {
         app.folders.set(shown);
-        opacities.push(...(await probe.rest(() => getComputedStyle(probe.at('sub')).opacity)));
+        opacities.push(...(await probe.rest(() => getComputedStyle(probe.at('panel')).opacity)));
       }
       return opacities;
     });
@@ -212,14 +215,50 @@ describeMotion('sidebar', source, ({ open }) => {
 
   it('takes another color as the docs page says: the fill on the highlight, the text on the button', async () => {
     const page = await open();
-    const look = async () => [await style(page, 'ink', 'backgroundColor'), await style(page, 'home', 'color'), await style(page, 'home', 'backgroundColor')];
-    const wanted = [await style(page, 'primary', 'backgroundColor'), await style(page, 'primary', 'color'), CLEAR];
-    expect(await look()).toEqual(wanted);
+    const [fill, ink] = [await style(page, 'primary', 'backgroundColor'), await style(page, 'primary', 'color')];
+    const look = async (button: string) => [await style(page, 'ink', 'backgroundColor'), await style(page, button, 'color'), await style(page, button, 'backgroundColor')];
+    expect(await look('home')).toEqual([fill, ink, CLEAR]);
+    // Under the mouse it has the same fill itself, so the one that is pressed has it at once.
     await page.hover('#home');
-    expect(await look()).toEqual(wanted);
+    expect(await look('home')).toEqual([fill, ink, fill]);
+    await page.hover('#away');
     await page.mouse.down();
-    expect(await look()).toEqual(wanted);
     await page.mouse.up();
+    // The first frame in which it is the active one.
+    const pressed = await page.evaluate(async () => {
+      const button = probe.at('away');
+      while (!button.hasAttribute('data-active')) await new Promise(requestAnimationFrame);
+      const { color, backgroundColor } = getComputedStyle(button);
+      return [color, backgroundColor];
+    });
+    expect(pressed).toEqual([ink, fill]);
+    await page.mouse.move(800, 600);
+    expect(await look('away')).toEqual([fill, ink, CLEAR]);
+  });
+
+  // The text of an active button is the color of the sidebar here, or close to it.
+  it('keeps the text in another color readable until the highlight is there, also for a key', async () => {
+    const page = await open({ speed: 3 });
+    await page.evaluate(() => {
+      const root = document.documentElement.style;
+      for (const [name, level] of [['', 255], ['-foreground', 0], ['-accent', 240], ['-accent-foreground', 0], ['-primary', 0], ['-primary-foreground', 255]])
+        root.setProperty(`--sidebar${name}`, `rgb(${level} ${level} ${level})`);
+    });
+    await style(page, 'home', 'color');
+    await page.focus('#away');
+    const seen = await page.evaluate(async () => {
+      const row = probe.box('away');
+      const frames = probe.rest(() => ({
+        ink: Number(/\d+(\.\d+)?/.exec(getComputedStyle(probe.at('away')).color)![0]),
+        covered: probe.box('ink').y + row.height / 2 > row.y,
+      }));
+      probe.at('away').click();
+      return frames;
+    });
+    const before = seen.filter(({ covered }) => !covered).map(({ ink }) => ink);
+    expect(before.length).toBeGreaterThan(1);
+    expect(Math.max(...before)).toBeLessThan(140);
+    expect(seen.at(-1)).toEqual({ ink: 255, covered: true });
   });
 
   it('gives a button it is behind the text color of an active one', async () => {

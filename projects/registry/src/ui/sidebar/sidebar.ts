@@ -738,8 +738,6 @@ export class SidebarMenuSkeleton {
   );
 }
 
-// In a collapsible panel that moves its height, with `motion-collapse`, the sub menu also fades. Else its
-// text is cut at the edge of the panel.
 @Directive({
   selector: '[t0SidebarMenuSub]',
   hostDirectives: [{ directive: Highlight, inputs: ['mode: highlight'] }],
@@ -751,7 +749,7 @@ export class SidebarMenuSub {
 
   protected readonly classes = computed(() =>
     override(
-      'cn-sidebar-menu-sub group/menu-sub flex min-w-0 flex-col data-highlight:relative data-highlight:isolate [.motion-collapse>&]:transition-opacity [.motion-collapse>&]:duration-motion-effects [.motion-collapse>&]:ease-motion-effects [.motion-collapse:is([data-starting-style],[data-ending-style])>&]:opacity-0',
+      'cn-sidebar-menu-sub group/menu-sub flex min-w-0 flex-col data-highlight:relative data-highlight:isolate',
       this.userClass(),
     ),
   );
@@ -795,7 +793,7 @@ export class SidebarMenuSubButton {
 
   protected readonly classes = computed(() =>
     override(
-      'cn-sidebar-menu-sub-button flex min-w-0 -translate-x-px rtl:translate-x-px items-center overflow-hidden outline-hidden group-data-[collapsible=icon]:hidden data-disabled:pointer-events-none data-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:shrink-0 group-data-highlight/menu-sub:translate-x-0 data-highlight-target:not-data-active:bg-transparent data-highlight-target:not-data-active:text-sidebar-accent-foreground data-highlight-target:data-active:not-hover:bg-transparent',
+      'cn-sidebar-menu-sub-button flex min-w-0 -translate-x-px rtl:translate-x-px items-center overflow-hidden outline-hidden group-data-[collapsible=icon]:hidden data-disabled:pointer-events-none data-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:shrink-0 group-data-highlight/menu-sub:translate-x-0 rtl:group-data-highlight/menu-sub:-translate-x-0 data-highlight-target:not-data-active:bg-transparent data-highlight-target:not-data-active:text-sidebar-accent-foreground data-highlight-target:data-active:not-hover:bg-transparent',
       this.userClass(),
     ),
   );

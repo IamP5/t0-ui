@@ -70,6 +70,26 @@ describeMotion('theme switch', source, ({ open }) => {
     expect(await page.evaluate(() => document.activeElement?.id)).toBe('switch');
   });
 
+  // The pictures of a transition take the pointer, and not the keyboard. Chromium crashed the page here.
+  it('takes the next key while the circle still opens, and a key that is held down', async () => {
+    const page = await open({ speed: 3, before: watch });
+    await page.focus('#switch');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => seen.circles.length === 1);
+    await page.keyboard.press('Enter');
+    await becomes(page, false);
+    await page.keyboard.down('Enter');
+    for (let repeat = 0; repeat < 8; repeat++) {
+      await page.waitForTimeout(35);
+      await page.keyboard.down('Enter');
+    }
+    await page.keyboard.up('Enter');
+    await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))));
+    const [dark, pressed] = await isDark(page);
+    expect(pressed).toBe(String(dark));
+    expect(await page.evaluate(() => seen.circles.length)).toBeGreaterThan(1);
+  });
+
   it('is in the new colors as soon as the circle opens', async () => {
     const page = await open({ speed: 3, before: watch });
     await page.click('#switch');

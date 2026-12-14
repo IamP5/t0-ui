@@ -57,7 +57,7 @@ import {
   template: `
     <div class="h-[34rem] w-full overflow-hidden rounded-lg border">
       <div t0SidebarProvider class="h-full min-h-0">
-        <aside t0Sidebar collapsible="none" aria-label="Mail" class="border-r">
+        <aside t0Sidebar collapsible="none" aria-label="Mail" class="border-e">
           <div t0SidebarContent>
             <div t0SidebarGroup>
               <div t0SidebarGroupLabel>Mailboxes</div>
@@ -81,7 +81,7 @@ import {
                       <span>Folders</span>
                       <svg
                         lucideChevronRight
-                        class="ml-auto transition-transform duration-motion-collapse ease-motion-collapse group-data-open/collapsible:rotate-90"
+                        class="ms-auto transition-transform duration-motion-collapse ease-motion-collapse group-data-open/collapsible:rotate-90"
                       />
                     </button>
                     <div t0CollapsiblePanel class="motion-collapse">

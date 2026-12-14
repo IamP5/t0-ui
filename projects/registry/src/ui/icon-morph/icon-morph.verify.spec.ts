@@ -16,35 +16,35 @@ import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import { IconMorph, type IconMorphPair } from './icon-morph';
 
-/** Path, translate, rotate, dash offset and opacity of each line in the second state. */
-type Line = readonly [d: string, translate: string, rotate: string, trim: string, opacity: string];
+/** The path of each line, its move, turn and opacity in the second state, and the point it turns around and its dash with the offset in each state. */
+type Line = readonly [d: string, translate: string, rotate: string, opacity: string, origin?: string, dash?: readonly [string, string, string]];
 const LINES: Readonly<Record<IconMorphPair, readonly Line[]>> = {
   'menu-close': [
-    ['M4 5h16', '0px 7px', '45deg', '', ''],
-    ['M4 12h16', '', '', '', '0'],
-    ['M4 19h16', '0px -7px', '-45deg', '', ''],
+    ['M4 5h16', '0px 7px', '45deg', ''],
+    ['M4 12h16', '', '', '0'],
+    ['M4 19h16', '0px -7px', '-45deg', ''],
   ],
   'plus-minus': [
-    ['M5 12h14', '', '', '', ''],
-    ['M12 5v14', '', '90deg', '', ''],
+    ['M5 12h14', '', '', ''],
+    ['M12 5v14', '', '90deg', ''],
   ],
   'plus-close': [
-    ['M5 12h14', '', '45deg', '', ''],
-    ['M12 5v14', '', '45deg', '', ''],
+    ['M5 12h14', '', '45deg', ''],
+    ['M12 5v14', '', '45deg', ''],
   ],
   'play-pause': [
-    ['M6.5 4.5v15', '2px', '', '', ''],
-    ['M6.5 4.5l13 7.5', '2.5px 3.75px', '60deg', '', ''],
-    ['M6.5 19.5l13-7.5', '2.5px -3.75px', '-60deg', '', ''],
+    ['M6.5 4.5v15', '2px', '', ''],
+    ['M19.5 12l-13-7.5', '-4px', '60deg', '', '100% 100%', ['15', '0', '7.5']],
+    ['M19.5 12l-13 7.5', '-4px', '-60deg', '', '100% 0%', ['15', '0', '7.5']],
   ],
   'chevron-down-up': [
-    ['M6 9l6 6', '', '-90deg', '', ''],
-    ['M18 9l-6 6', '', '90deg', '', ''],
+    ['M6 9l6 6', '', '-90deg', ''],
+    ['M18 9l-6 6', '', '90deg', ''],
   ],
   'arrow-right-check': [
-    ['M5 12h14', '2.45px 0.05px', '-45deg', '', ''],
-    ['M12 19l7-7', '-2.5px -2px', '', '', ''],
-    ['M19 12l-7-7', '-9.5px 5px', '', '2.9', ''],
+    ['M5 12h14', '', '', '0', '', ['14', '0', '14']],
+    ['M19 12l-9.9-9.9', '-9.5px 5px', '90deg', '', '100% 100%', ['14', '4.1', '0']],
+    ['M19 12l-7 7', '-9.5px 5px', '90deg', '', '100% 0%', ['10', '0', '2.9']],
   ],
 };
 
@@ -55,11 +55,19 @@ const axes = {
 } as const;
 type Inputs = Combination<typeof axes>;
 
-const template = ({ pair, state, userClass }: Inputs) => `<svg t0IconMorph ${attrs({ pair, state, class: userClass })} />`;
+// Another spec of the suite can leave an <svg> on the page, so the contract looks inside this element alone.
+const template = ({ pair, state, userClass }: Inputs) => `<span data-morph><svg t0IconMorph ${attrs({ pair, state, class: userClass })} /></span>`;
+const ICON = '[data-morph] > svg';
 
 /** The declarations a line must have, in the order of the template. */
-const styleOf = ([, translate, rotate, trim, opacity]: Line) =>
-  Object.entries({ translate, rotate, 'stroke-dashoffset': trim, opacity })
+const styleOf = ([, translate, rotate, opacity, origin, dash]: Line, second = false) =>
+  Object.entries({
+    'transform-origin': origin,
+    translate: second && translate,
+    rotate: second && rotate,
+    'stroke-dashoffset': dash?.[second ? 2 : 1],
+    opacity: second && opacity,
+  })
     .filter(([, value]) => value)
     .map(([name, value]) => `${name}: ${value};`)
     .join(' ') || null;
@@ -67,7 +75,7 @@ const styleOf = ([, translate, rotate, trim, opacity]: Line) =>
 const parts = ({ pair, state, userClass }: Inputs): PartContract[] => [
   {
     part: 'IconMorph',
-    selector: 'svg',
+    selector: ICON,
     slot: 'icon-morph',
     attributes: {
       'aria-hidden': 'true',
@@ -85,11 +93,11 @@ const parts = ({ pair, state, userClass }: Inputs): PartContract[] => [
     classes: override('shrink-0', userClass).split(' '),
     absent: userClass ? ['shrink-0'] : [],
   },
-  { part: 'IconMorph', selector: 'svg > path', count: LINES[pair].length, classes: [] },
+  { part: 'IconMorph', selector: `${ICON} > path`, count: LINES[pair].length, classes: [] },
   ...LINES[pair].map((line, index): PartContract => ({
     part: 'IconMorph',
-    selector: `svg > path:nth-child(${index + 1})`,
-    attributes: { d: line[0], 'stroke-dasharray': line[3] ? '10' : null, style: state ? styleOf(line) : null },
+    selector: `${ICON} > path:nth-child(${index + 1})`,
+    attributes: { d: line[0], 'stroke-dasharray': line[5]?.[0] ?? null, style: styleOf(line, state) },
     classes: ['motion-morph', 'origin-center', '[transform-box:fill-box]'],
   })),
 ];

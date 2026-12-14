@@ -31,6 +31,15 @@
       "reason": "On the content. ui-sdk hides a content that leaves when it finds no transition on it, and it looks before Angular has written `data-motion`, which the fade of the rule waits for. Without this token the first content that leaves is gone at once, and only the new one slides. The content ends at the same opacity 0 as with the rule alone."
     },
     {
+      "part": "NavigationMenuContent",
+      "shadcn": [],
+      "t0": [
+        "rtl:data-[motion$=end]:motion-slide-from-left!",
+        "rtl:data-[motion$=start]:motion-slide-from-right!"
+      ],
+      "reason": "On the content. `start` and `end` in `data-motion` follow the order of the triggers. On a right-to-left page the next trigger is to the left, so its panel comes from the left."
+    },
+    {
       "part": "NavigationMenuIndicator",
       "shadcn": [],
       "t0": [
@@ -44,22 +53,18 @@
       "part": "NavigationMenuPositioner",
       "shadcn": [
         "duration-[0.35s]",
-        "ease-[cubic-bezier(0.22,1,0.36,1)]"
+        "ease-[cubic-bezier(0.22,1,0.36,1)]",
+        "transition-[opacity,transform,width,height,scale,translate]"
       ],
       "t0": [
-        "duration-motion-spatial",
+        "transition-[opacity,width,opacity,height,opacity,scale]",
+        "ltr:data-[align=start]:[transition-property:opacity,left,opacity,width,opacity,height,opacity,scale]",
+        "[--viewport-duration:calc(var(--motion-duration-spatial)*var(--motion-speed))]",
+        "[transition-duration:var(--viewport-duration),calc(var(--viewport-duration)*var(--motion-movement))]",
         "ease-motion-spatial",
-        "data-ending-style:duration-motion-exit"
+        "data-ending-style:[--viewport-duration:calc(var(--motion-duration-exit)*var(--motion-speed))]"
       ],
-      "reason": "On the popup, which is `t0NavigationMenuViewport` here. The guide says to write no duration or easing value in a component, so the three come from motion tokens, and `--motion-speed` and the motion level scale them. The viewport keeps shadcn's `transition-[opacity,transform,width,height,scale,translate]`, because `motion-presence` does not animate width and height."
-    },
-    {
-      "part": "NavigationMenuPositioner",
-      "shadcn": [],
-      "t0": [
-        "transition-all"
-      ],
-      "reason": "On the popup, which is `t0NavigationMenuViewport` here. The rule of `cn-navigation-menu-popup` has `transition-all` in every style, and shadcn's CLI drops it when it writes the rule into the file, because the part's own `transition-[opacity,transform,width,height,scale,translate]` wins. Before the style files, t0 wrote both, and the stylesheet puts `transition-all` last, so it is what the viewport draws with today. The part writes it so that nothing drawn changes with the style files. Deleting it gives shadcn's transition list."
+      "reason": "On the popup, which is `t0NavigationMenuViewport` here. The guide says to write no duration or easing value in a component, so they come from motion tokens, and `--motion-speed` and the motion level scale them. Under reduced motion the place, the size and the scale change at once and only the fade is left, which is what the second duration is for. shadcn moves the place on a positioner around the popup. ui-sdk has one element for both, so the list has `left` too, where the popup grows away from its left edge."
     }
   ],
   "defaultDifferences": [
