@@ -79,9 +79,9 @@ import type { NotificationItem, NotificationPlace } from './data';
             </span>
           </div>
           <div t0ItemContent class="min-w-0">
-            <div t0ItemTitle>
-              {{ row.from }}
-              <span class="text-xs font-normal text-muted-foreground">{{ row.time }}</span>
+            <div t0ItemTitle class="max-w-full">
+              <span class="min-w-0 truncate">{{ row.from }}</span>
+              <span class="shrink-0 text-xs font-normal whitespace-nowrap text-muted-foreground">{{ row.time }}</span>
               <span [attr.data-read]="row.unread ? null : ''" class="size-2 shrink-0 rounded-full bg-primary motion-effects data-read:opacity-0">
                 @if (row.unread) {
                   <span class="sr-only">Unread</span>

@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, ElementRef, afterRenderEffect, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Button } from '@ui-sdk/angular/button';
 import { ScrollArea, ScrollAreaScrollbar } from '@/components/ui/scroll-area/scroll-area';
@@ -35,4 +35,21 @@ export class BlocksNav {
   readonly active = input.required<string>();
 
   protected readonly links = [{ name: 'Featured', slug: '' }, ...BLOCK_CATEGORIES];
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    // On a phone the links scroll sideways, so the current one can start out of view. `scrollIntoView` would scroll the page too.
+    afterRenderEffect(() => {
+      this.active();
+      const link = host.querySelector('[data-active=true]');
+      const viewport = link?.closest('section');
+      if (!link || !viewport) return;
+      const [box, view] = [link.getBoundingClientRect(), viewport.getBoundingClientRect()];
+      // The room beside the name may be cut off.
+      const room = parseFloat(getComputedStyle(link).paddingLeft) || 0;
+      if (box.left + room < view.left || box.right - room > view.right) {
+        viewport.scrollBy({ left: (box.left + box.right - view.left - view.right) / 2 });
+      }
+    });
+  }
 }

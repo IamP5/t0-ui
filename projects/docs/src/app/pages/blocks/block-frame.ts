@@ -11,12 +11,17 @@ export const viewPath = (name: string) => `/view/${encodeURIComponent(name)}`;
 export class BlockFrame {
   /** The registry name of the block. */
   readonly name = input.required<string>({ alias: 'docsBlockFrame' });
+  /** Whether the page shows this frame. One that it hides holds no block, because `loading="lazy"` may still load it. */
+  readonly shown = input.required<boolean>();
 
   readonly #frame = inject<ElementRef<HTMLIFrameElement>>(ElementRef).nativeElement;
   readonly #location = inject(Location);
 
   constructor() {
-    effect(() => this.reload());
+    effect(() => {
+      if (this.shown()) this.reload();
+      else this.#frame.removeAttribute('src');
+    });
   }
 
   /** Loads the block again, as it is when the page first shows it. */

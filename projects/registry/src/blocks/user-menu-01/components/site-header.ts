@@ -20,7 +20,7 @@ import { UserMenu, type User, type UserStatus } from './user-menu';
 })
 export class SiteHeader {
   readonly user = input.required<User>();
-  readonly status = input<UserStatus>('available');
+  readonly status = input.required<UserStatus>();
   readonly statusChange = output<UserStatus>();
 
   protected readonly theme = injectPageTheme();

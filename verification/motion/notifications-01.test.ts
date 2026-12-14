@@ -5,6 +5,7 @@ import { expect, it } from 'vitest';
 
 import { grab, watch } from './hand';
 import { buildPage, describeMotion } from './harness';
+import type { App } from './pages/notifications-01';
 
 const BLOCK = 'projects/registry/src/blocks/notifications-01';
 const UI = 'projects/registry/styles/ui-sdk-nova/ui';
@@ -57,6 +58,28 @@ describeMotion('notifications-01', source, ({ open }) => {
     await page.getByRole('button', { name: 'Undo' }).click();
     await left(page, 5);
     expect(await page.evaluate(() => [...document.querySelectorAll('li > div [role=group]')].findIndex((row) => row.getAttribute('aria-label')!.includes('Jackson')))).toBe(2);
+  });
+
+  it('keeps a long name and its time on one line of a phone, and the page as wide as the window', async () => {
+    const page = await open({ viewport: { width: 375, height: 700 } });
+    const seen = () =>
+      page.evaluate(() => {
+        const [title, next] = document.querySelectorAll('[data-slot=item-title]');
+        const [name, time] = title!.children;
+        return {
+          page: document.documentElement.scrollWidth - innerWidth,
+          wider: title!.closest('li')!.firstElementChild!.getBoundingClientRect().width - next!.closest('li')!.firstElementChild!.getBoundingClientRect().width,
+          taller: title!.getBoundingClientRect().height - next!.getBoundingClientRect().height,
+          cut: name!.scrollWidth > name!.clientWidth,
+          time: time!.scrollWidth > time!.clientWidth,
+        };
+      });
+    await page.evaluate(() => (globalThis.app as App).rename('Maximiliana Konstantinopoulou-Fitzgerald'));
+    await page.getByText('Maximiliana').waitFor();
+    expect(await seen()).toEqual({ page: 0, wider: 0, taller: 0, cut: true, time: false });
+    // The button beside the title lines up with the cards: its icon, and not its box, ends where they end.
+    const [title, all] = [await page.getByRole('heading', { level: 1 }).boundingBox(), await page.getByRole('button', { name: 'Mark all as read' }).boundingBox()];
+    expect(Math.abs(title!.y + title!.height / 2 - all!.y - all!.height / 2)).toBeLessThan(3);
   });
 
   it('opens the empty state while the last row closes, with no step back', async () => {

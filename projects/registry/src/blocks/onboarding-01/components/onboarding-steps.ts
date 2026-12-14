@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, linkedSignal, signal, viewChild } from '@angular/core';
 import {
   LucideBug,
   LucideCalendar,
@@ -10,7 +10,7 @@ import {
   LucideTarget,
   LucideX,
 } from '@lucide/angular';
-import type { Token, TokenInputValue, TokenInputValueChange } from '@ui-sdk/angular/token-input';
+import type { Token, TokenInputValue } from '@ui-sdk/angular/token-input';
 import { Button } from '@/components/ui/button/button';
 import { Card, CardContent, CardDescription, CardTitle } from '@/components/ui/card/card';
 import { Chip, ChipGroup } from '@/components/ui/chip-group/chip-group';
@@ -102,6 +102,8 @@ import { isSecondClick } from '@/lib/press';
                 <div t0Field>
                   <label t0FieldLabel>Full name</label>
                   <input t0Input required pattern=".*\\S.*" autocomplete="name" placeholder="Ada Lovelace" [(value)]="name" />
+                  <!-- The error takes the place of this line, so the button below stays under the pointer. -->
+                  <p t0FieldDescription class="mt-0! has-[+[data-slot=field-error]:not([hidden])]:hidden">This is the only required answer.</p>
                   <p t0FieldError>Enter your name.</p>
                 </div>
                 <div t0Field>
@@ -142,7 +144,7 @@ import { isSecondClick } from '@/lib/press';
               </div>
               <div t0Field [invalid]="wrong()" [shake]="refusals()">
                 <label t0FieldLabel>Email addresses</label>
-                <div t0TokenInput [createToken]="invite" [separator]="separator" [(value)]="people" (beforeValueChange)="edit($event)">
+                <div t0TokenInput [createToken]="invite" [separator]="separator" [(value)]="people">
                   <div t0TokenInputEditor placeholder="name@example.com"></div>
                   <span *t0TokenInputTokenDef="let token" t0TokenInputToken>
                     <span class="truncate">{{ token.label }}</span>
@@ -204,7 +206,12 @@ export class OnboardingSteps {
   protected readonly job = signal('');
   protected readonly goals = signal<string[]>([]);
   protected readonly people = signal<TokenInputValue>([]);
-  protected readonly wrong = signal(false);
+  /** The text that `invite` refused last, for as long as the field holds it. */
+  private readonly refused = linkedSignal<TokenInputValue, string | null>({
+    source: this.people,
+    computation: (people, previous) => (previous?.value && this.texts(people).includes(previous.value) ? previous.value : null),
+  });
+  protected readonly wrong = computed(() => this.refused() !== null);
   protected readonly refusals = signal(0);
 
   protected readonly summary = computed(() => [
@@ -234,12 +241,13 @@ export class OnboardingSteps {
   /** Makes a tag of an address. Other text stays in the field, so it can be corrected. */
   protected readonly invite = (text: string): Token | null => {
     const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
-    if (!valid) this.wrong.set(true);
+    if (!valid) this.refused.set(text);
     return valid ? { type: 'email', value: text.toLowerCase(), label: text } : null;
   };
 
-  protected edit({ reason }: TokenInputValueChange): void {
-    if (reason === 'input-change') this.wrong.set(false);
+  /** The pieces of text that are no tag yet. */
+  private texts(people: TokenInputValue): string[] {
+    return people.flatMap((part) => (typeof part === 'string' ? part.split(this.separator).filter(Boolean) : []));
   }
 
   protected finish(event: Event): void {

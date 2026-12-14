@@ -1,5 +1,5 @@
 import { Location, NgTemplateOutlet } from '@angular/common';
-import { Component, computed, effect, inject, input, linkedSignal, resource, signal } from '@angular/core';
+import { Component, DOCUMENT, DestroyRef, computed, effect, inject, input, linkedSignal, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   LucideCheck,
@@ -223,6 +223,7 @@ const TREE_ROW = cn(
             <iframe
               #frame="docsBlockFrame"
               [docsBlockFrame]="block().name"
+              [shown]="wide()"
               [title]="'Preview of ' + label()"
               [height]="block().height ?? 930"
               loading="lazy"
@@ -319,6 +320,7 @@ const TREE_ROW = cn(
           <div class="@container relative aspect-[1440/900]">
             <iframe
               [docsBlockFrame]="block().name"
+              [shown]="!wide()"
               [title]="'Picture of ' + label()"
               loading="lazy"
               inert
@@ -375,7 +377,10 @@ export class BlockViewer {
 
   readonly #highlighter = inject(Highlighter);
   readonly #location = inject(Location);
+  // Tailwind's lg, where the viewer turns from a picture of the block into the block with its toolbar.
+  readonly #lg = inject(DOCUMENT).defaultView!.matchMedia('(min-width: 64rem)');
 
+  protected readonly wide = signal(this.#lg.matches);
   protected readonly viewports = VIEWPORTS;
   protected readonly treeRow = TREE_ROW;
   // A folder is a collapsible trigger, which cannot also be a menu button, so it takes the look as classes.
@@ -430,6 +435,9 @@ export class BlockViewer {
   protected readonly code = computed(() => this.#highlighted.value() ?? highlightedCode(this.file()?.text ?? '', null));
 
   constructor() {
+    const update = () => this.wide.set(this.#lg.matches);
+    this.#lg.addEventListener('change', update);
+    inject(DestroyRef).onDestroy(() => this.#lg.removeEventListener('change', update));
     effect((onCleanup) => {
       if (!this.copied()) return;
       const timeout = setTimeout(() => this.copied.set(false), COPIED_MS);

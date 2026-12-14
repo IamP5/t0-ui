@@ -1,8 +1,10 @@
 // The data-table-01 block: sorting, search, selection, the bar of actions, the pages and the columns.
 // Not covered: what needs a layout, which verification/motion/data-table-01.test.ts runs in browsers.
-import { render, screen, within } from '@testing-library/angular';
+import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../testing/agent';
+import { orders } from './components/data';
+import { OrdersTable } from './components/orders-table';
 import { DataTable01 } from './index';
 
 const bridge = probeBridge();
@@ -32,7 +34,21 @@ describe('DataTable01', () => {
     expect(head('Placed').getAttribute('aria-sort')).toBe('none');
     await press('Sort by Customer');
     expect(cells('Customer')[0]).toBe('Zoe Adams');
-    expect(screen.getByText('Sorted by Customer, descending')).toBeTruthy();
+    expect(await screen.findByText('Sorted by Customer, descending')).toBeTruthy();
+  });
+
+  it('tells a screen reader about a change again when the words are the same', async () => {
+    await render(DataTable01);
+    await userEvent.click(box(3210));
+    const paid = async () => {
+      await press('Set status');
+      await userEvent.click(await screen.findByRole('menuitem', { name: 'Paid' }));
+    };
+    await paid();
+    const said = await screen.findByText('1 order set to Paid');
+    await paid();
+    expect(said.textContent).toBe('');
+    await waitFor(() => expect(said.textContent).toBe('1 order set to Paid'));
   });
 
   it('sorts the status in the order an order goes through', async () => {
@@ -93,6 +109,28 @@ describe('DataTable01', () => {
     expect(within(bar()!).getByText('2 selected')).toBeTruthy();
   });
 
+  it.each(['Clear the selection', 'Archive'])('keeps the orders selected that the search hides: %s', async (name) => {
+    await render(DataTable01);
+    await userEvent.click(box(3210));
+    await userEvent.click(box(3209));
+    const search = screen.getByRole('searchbox');
+    await userEvent.type(search, 'jackson');
+    await press(name);
+    expect(bar()).toBe(null);
+    await userEvent.clear(search);
+    expect(within(bar()!).getByText('1 selected')).toBeTruthy();
+    expect(box(3210).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('shows every order of new data, also one that was archived', async () => {
+    const { rerender } = await render(OrdersTable, { inputs: { data: orders } });
+    await userEvent.click(box(3210));
+    await press('Archive');
+    expect(cells('Order')[0]).toBe('3209');
+    await rerender({ inputs: { data: [...orders] } });
+    await waitFor(() => expect(cells('Order')[0]).toBe('3210'));
+  });
+
   it('archives the selected orders, and brings them back with Undo', async () => {
     await render(DataTable01);
     await userEvent.click(screen.getByRole('checkbox', { name: 'Select all orders on this page' }));
@@ -125,6 +163,19 @@ describe('DataTable01', () => {
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Move up' }));
     expect(heads()).toEqual(['', 'Order', 'Customer', 'Status', 'Total', 'Placed']);
     expect(cells('Total')[0]).toBe('$184.00');
+  });
+
+  it('ties the name of a column to the checkbox of its own table when a page has two', async () => {
+    await render(`<t0-data-table-01 /><t0-data-table-01 />`, { imports: [DataTable01] });
+    const views = screen.getAllByRole('button', { name: 'View' });
+    const label = async (view: HTMLElement) => {
+      await userEvent.click(view);
+      const open = document.getElementById(view.getAttribute('aria-controls')!)!;
+      const name = await within(open).findByText<HTMLLabelElement>('Items');
+      expect(name.control).toBe(within(open).getByRole('checkbox', { name: 'Show Items' }));
+      return name.htmlFor;
+    };
+    expect(await label(views[0]!)).not.toBe(await label(views[1]!));
   });
 
   it('is agent-ready, also with the bar and the columns open', async () => {

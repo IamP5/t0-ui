@@ -17,6 +17,8 @@ import { PopupLazy } from '@/lib/popup';
 import type { Order } from './data';
 import type { features } from './columns';
 
+let tables = 0;
+
 // A popover and not a menu: a menu holds only items to press, and these rows are dragged too.
 @Component({
   selector: 't0-table-view',
@@ -59,22 +61,22 @@ import type { features } from './columns';
             t0ReorderableList
             #list="t0ReorderableList"
             aria-label="Column order"
-            class="-mx-1.5 gap-0.5"
+            class="-ms-2 -me-1.5 gap-0.5"
             [order]="movable()"
             (orderChange)="reorder($event)"
           >
             @for (column of list.items(); track column.id) {
               @let name = $any(column.columnDef.header);
-              <li t0ReorderableItem variant="default" size="xs" class="bg-popover p-0" [value]="column.id" [label]="name">
-                <button t0ReorderableHandle [attr.aria-label]="'Reorder ' + name"><svg lucideGripVertical /></button>
+              <li t0ReorderableItem variant="default" size="xs" class="gap-0 bg-popover p-0" [value]="column.id" [label]="name">
+                <button t0ReorderableHandle class="w-6" [attr.aria-label]="'Reorder ' + name"><svg lucideGripVertical /></button>
                 <button
                   t0Checkbox
-                  [id]="'show-' + column.id"
+                  [id]="id + column.id"
                   [attr.aria-label]="'Show ' + name"
                   [checked]="column.getIsVisible()"
                   (checkedChange)="column.toggleVisibility($event === true)"
                 ></button>
-                <label t0Label class="flex-1 font-normal" [for]="'show-' + column.id">{{ name }}</label>
+                <label t0Label class="flex-1 ps-2 font-normal" [for]="id + column.id">{{ name }}</label>
                 <ng-container t0Menu>
                   <button t0MenuTrigger variant="ghost" size="icon-sm" [attr.aria-label]="'Move ' + name">
                     <svg lucideEllipsis />
@@ -101,6 +103,8 @@ import type { features } from './columns';
 export class TableView {
   readonly table = input.required<Table<typeof features, Order>>();
 
+  /** A page can hold two tables, and the label of a column finds its checkbox by the id. */
+  protected readonly id = `table-${tables++}-`;
   protected readonly movable = computed(() => this.table().getAllLeafColumns().filter((column) => column.getCanHide()));
 
   protected reorder(order: readonly { readonly id: string }[]): void {

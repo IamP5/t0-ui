@@ -203,6 +203,28 @@ describe('/blocks', () => {
     expect(document.title).toBe('Signup Blocks · t0-ui');
   }, LOAD_TIMEOUT_MS);
 
+  // The window is under lg unless a test opens the page in a wide one: the matchMedia of testing/jsdom.ts matches nothing.
+  const media = window.matchMedia;
+  let resizeTo = (_: 'wide' | 'narrow'): void => {};
+  afterEach(() => (window.matchMedia = media));
+  const inWideWindow = () => {
+    let wide = true;
+    const changed = new Set<() => void>();
+    window.matchMedia = (query) =>
+      ({
+        ...media(query),
+        get matches() {
+          return wide && query === '(min-width: 64rem)';
+        },
+        addEventListener: (_: string, listener: () => void) => changed.add(listener),
+        removeEventListener: (_: string, listener: () => void) => changed.delete(listener),
+      }) as unknown as MediaQueryList;
+    resizeTo = (size) => {
+      wide = size === 'wide';
+      changed.forEach((listener) => listener());
+    };
+  };
+
   async function open() {
     // user-event puts its own clipboard on navigator, so this one goes on after it.
     const user = userEvent.setup();
@@ -253,7 +275,52 @@ describe('/blocks', () => {
     expect(within(page).getByRole('link', { name: 'Browse more blocks' }).getAttribute('href')).toBe('/blocks/sidebar');
   }, LOAD_TIMEOUT_MS);
 
+  it('loads each block in the one frame that the window shows', async () => {
+    inWideWindow();
+    const { harness, page } = await open();
+    await harness.navigateByUrl('/blocks/application');
+    await harness.fixture.whenStable();
+    const frames = (place: string) => [...page.querySelectorAll(`[data-slot=block-viewer-${place}] iframe`)].map((frame) => frame.getAttribute('src'));
+    const names = blocksIn('application').map(({ name }) => name);
+    const loaded = names.map((name) => `/view/${name}`);
+    const empty = names.map(() => null);
+    expect([frames('view'), frames('mobile')]).toEqual([loaded, empty]);
+    resizeTo('narrow');
+    await harness.fixture.whenStable();
+    expect([frames('view'), frames('mobile')]).toEqual([empty, loaded]);
+    resizeTo('wide');
+    await harness.fixture.whenStable();
+    expect([frames('view'), frames('mobile')]).toEqual([loaded, empty]);
+  }, LOAD_TIMEOUT_MS);
+
+  it('scrolls the nav, and not the page, to the category it lists when the link is out of view', async () => {
+    const boxes = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      if (this.matches('a[href="/blocks/navigation"]')) return new DOMRect(700, 0, 120, 28);
+      if (this.matches('docs-blocks-nav a')) return new DOMRect(200, 0, 80, 28);
+      return this.matches('nav section') ? new DOMRect(20, 0, 350, 28) : new DOMRect();
+    });
+    const scrolled: [Element, unknown][] = [];
+    const scrollBy = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollBy');
+    Element.prototype.scrollBy = function (this: Element, options: unknown) {
+      scrolled.push([this, options]);
+    } as Element['scrollBy'];
+    try {
+      const { harness, page } = await open();
+      await harness.navigateByUrl('/blocks/login');
+      await harness.fixture.whenStable();
+      expect(scrolled).toEqual([]);
+      await harness.navigateByUrl('/blocks/navigation');
+      await harness.fixture.whenStable();
+      expect(scrolled).toEqual([[page.querySelector('docs-blocks-nav section'), { left: 565 }]]);
+    } finally {
+      boxes.mockRestore();
+      if (scrollBy) Object.defineProperty(Element.prototype, 'scrollBy', scrollBy);
+      else delete (Element.prototype as Partial<Element>).scrollBy;
+    }
+  }, LOAD_TIMEOUT_MS);
+
   it('shows each block in a frame on its bare route, with a link to the same route in a new tab', async () => {
+    inWideWindow();
     const { page, viewer } = await open();
     for (const { name, description } of featuredBlocks()) {
       // One frame: under lg a featured block is a stored picture.

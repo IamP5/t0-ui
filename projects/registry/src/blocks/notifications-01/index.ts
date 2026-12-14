@@ -25,8 +25,9 @@ const MOVED: Readonly<Record<NotificationPlace, string>> = { inbox: 'Moved to th
       <div class="flex flex-wrap items-center gap-2">
         <h1 class="font-heading text-xl font-semibold">Notifications</h1>
         <span t0Badge variant="secondary"><span t0AnimatedCounter [value]="unread().length"></span> unread</span>
-        <button t0Button variant="ghost" size="sm" class="ms-auto" [disabled]="!unread().length" focusableWhenDisabled (action)="readAll()">
-          <svg lucideCheckCheck data-icon="inline-start" class="max-sm:hidden" /> Mark all as read
+        <!-- On a phone the icon alone, because the text does not fit beside the title in every style. -->
+        <button t0Button variant="ghost" size="sm" class="-me-2 ms-auto" [disabled]="!unread().length" focusableWhenDisabled (action)="readAll()">
+          <svg lucideCheckCheck data-icon="inline-start" /> <span class="max-sm:sr-only">Mark all as read</span>
         </button>
       </div>
       <div t0Tabs [(value)]="view">

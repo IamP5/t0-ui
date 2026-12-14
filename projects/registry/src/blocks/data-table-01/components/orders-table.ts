@@ -4,6 +4,7 @@ import {
   LucideArchive,
   LucideArrowUp,
   LucideChevronDown,
+  LucideChevronsUpDown,
   LucideCircleCheck,
   LucideClock,
   LucideSearch,
@@ -11,6 +12,7 @@ import {
   LucideX,
 } from '@lucide/angular';
 import { injectTable, type Column, type Row } from '@tanstack/angular-table';
+import { announce } from '@ui-sdk/core';
 import { Badge } from '@/components/ui/badge/badge';
 import { Button } from '@/components/ui/button/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card/card';
@@ -66,6 +68,7 @@ const count = (orders: number) => `${orders} ${orders === 1 ? 'order' : 'orders'
     LucideArchive,
     LucideArrowUp,
     LucideChevronDown,
+    LucideChevronsUpDown,
     LucideCircleCheck,
     LucideClock,
     LucideSearch,
@@ -92,7 +95,7 @@ const count = (orders: number) => `${orders} ${orders === 1 ? 'order' : 'orders'
     Toaster,
     ToolbarItem,
   ],
-  host: { class: 'block' },
+  host: { class: 'group/orders block' },
   template: `
     <section #section tabindex="-1" aria-label="Orders" class="outline-none">
       <div t0Card>
@@ -100,22 +103,24 @@ const count = (orders: number) => `${orders} ${orders === 1 ? 'order' : 'orders'
           <h1 t0CardTitle>Orders</h1>
           <p t0CardDescription>Search, sort and update the orders of your store.</p>
         </div>
-        <div t0CardContent class="flex flex-row items-center justify-between gap-2">
-          <div t0InputGroup class="max-w-xs">
-            <input
-              t0InputGroupInput
-              type="search"
-              placeholder="Search orders"
-              aria-label="Search orders"
-              class="[&::-webkit-search-cancel-button]:hidden"
-              (valueChange)="search($event)"
-            />
-            <div t0InputGroupAddon><svg lucideSearch /></div>
+        <div t0CardContent>
+          <div class="flex items-center justify-between gap-2">
+            <div t0InputGroup class="max-w-xs">
+              <input
+                t0InputGroupInput
+                type="search"
+                placeholder="Search orders"
+                aria-label="Search orders"
+                class="[&::-webkit-search-cancel-button]:hidden"
+                (valueChange)="search($event)"
+              />
+              <div t0InputGroupAddon><svg lucideSearch /></div>
+            </div>
+            <t0-table-view [table]="table" />
           </div>
-          <t0-table-view [table]="table" />
         </div>
         <div t0CardContent>
-          <div t0TableContainer (keydown.escape)="escape($event)">
+          <div t0TableContainer class="max-lg:scroll-fade-x" (keydown.escape)="escape($event)">
             <!-- The height runs on the spring of the rows, so no row is cut off on its way. -->
             <div
               t0AutoSize
@@ -149,25 +154,30 @@ const count = (orders: number) => `${orders} ${orders === 1 ? 'order' : 'orders'
                             variant="link"
                             size="sm"
                             [attr.aria-label]="'Sort by ' + column.columnDef.header"
-                            class="border-0 px-0 text-inherit no-underline in-[.text-end]:flex-row-reverse hover:underline"
+                            class="-mx-1.5 border-0 px-1.5 text-inherit no-underline in-[.text-end]:flex-row-reverse hover:underline"
                             (action)="sort(column)"
                           >
                             {{ column.columnDef.header }}
-                            <svg
-                              lucideArrowUp
-                              class="motion-follow [--motion-duration:var(--motion-duration-effects)] [--motion-ease:var(--motion-ease-effects)] group-aria-[sort=descending]/head:[--motion-rotate:180deg] group-aria-[sort=none]/head:opacity-40"
-                            />
+                            @if (column.getIsSorted()) {
+                              <svg
+                                lucideArrowUp
+                                class="motion-follow [--motion-duration:var(--motion-duration-effects)] [--motion-ease:var(--motion-ease-effects)] group-aria-[sort=descending]/head:[--motion-rotate:180deg]"
+                              />
+                            } @else {
+                              <svg lucideChevronsUpDown class="opacity-50" />
+                            }
                           </button>
                         }
                       </th>
                     }
                   </tr>
                 </thead>
-                <tbody t0TableBody t0Flip>
+                <!-- A row that comes in is there at once, and stays behind the rows that glide until they have arrived. -->
+                <tbody t0TableBody t0Flip class="isolate">
                   @for (row of rows(); track row.id) {
                     <tr
                       t0TableRow
-                      class="not-has-aria-expanded:bg-card transition-[background-color,opacity] *:border-b last:*:border-b-0 data-starting-style:opacity-0"
+                      [class]="rowClasses"
                       [t0FlipItem]="row.id"
                       [attr.data-state]="row.getIsSelected() ? 'selected' : null"
                     >
@@ -252,7 +262,8 @@ const count = (orders: number) => `${orders} ${orders === 1 ? 'order' : 'orders'
         </div>
       </div>
       <!-- It keeps its room below the card while the bar is hidden, so nothing moves when the bar opens. -->
-      <div class="pointer-events-none sticky bottom-4 flex min-h-16 items-end justify-center">
+      <!-- While a toast is open it floats above it. From xl up the two are side by side. -->
+      <div [class]="barClasses">
         <div
           t0FloatingButtonGroup
           aria-label="Selected orders"
@@ -283,7 +294,6 @@ const count = (orders: number) => `${orders} ${orders === 1 ? 'order' : 'orders'
           <button t0FloatingButtonGroupItem size="icon-sm" aria-label="Clear the selection" (click)="clear()"><svg lucideX /></button>
         </div>
       </div>
-      <p aria-live="polite" class="sr-only">{{ news() }}</p>
     </section>
     <div t0Toaster [toaster]="toaster" aria-label="Order notifications"></div>
   `,
@@ -295,12 +305,15 @@ export class OrdersTable {
   protected readonly statuses = STATUSES;
   protected readonly menuOpen = signal(false);
   protected readonly toaster = createToaster();
-  /** What a screen reader says after a change that it would not notice. */
-  protected readonly news = signal('');
+  protected readonly rowClasses =
+    'relative z-1 not-has-aria-expanded:bg-card *:border-b last:*:border-b-0 data-starting-style:z-0 data-starting-style:[transition:none] [transition:background-color_calc(var(--motion-duration-effects)*var(--motion-speed))_var(--motion-ease-effects),z-index_calc(var(--motion-duration-spatial)*var(--motion-speed)*var(--motion-movement))_step-end]';
+  protected readonly barClasses =
+    'pointer-events-none sticky bottom-4 z-10 flex min-h-16 items-end justify-center [transition:bottom_calc(var(--motion-duration-morph)*var(--motion-speed)*var(--motion-movement))_var(--motion-ease-morph)] max-xl:group-has-[[data-slot=toast]:not([data-ending-style])]/orders:bottom-28';
 
   private readonly section = viewChild.required<ElementRef<HTMLElement>>('section');
   private readonly orders = linkedSignal(() => this.data());
-  private readonly archived = signal<ReadonlySet<string>>(new Set());
+  // New data starts over, for the statuses and for the archive.
+  private readonly archived = linkedSignal<readonly Order[], ReadonlySet<string>>({ source: this.data, computation: () => new Set() });
   private readonly open = computed(() => this.orders().filter(({ id }) => !this.archived().has(id)));
 
   protected readonly table = injectTable(() => ({
@@ -360,19 +373,19 @@ export class OrdersTable {
   protected sort(column: Column<typeof features, Order>): void {
     column.toggleSorting();
     this.table.firstPage();
-    this.news.set(`Sorted by ${column.columnDef.header}, ${this.ariaSort(column)}`);
+    announce(`Sorted by ${column.columnDef.header}, ${this.ariaSort(column)}`);
   }
 
   protected search(text: string): void {
     this.table.setGlobalFilter(text);
     this.table.firstPage();
-    this.news.set(`${count(this.table.getRowCount())} found`);
+    announce(`${count(this.table.getRowCount())} found`);
   }
 
   protected turn(by: 1 | -1): void {
     if (by === 1) this.table.nextPage();
     else this.table.previousPage();
-    this.news.set(`Page ${this.table.atoms.pagination.get().pageIndex + 1} of ${this.table.getPageCount()}`);
+    announce(`Page ${this.table.atoms.pagination.get().pageIndex + 1} of ${this.table.getPageCount()}`);
   }
 
   /** With Shift, all orders from the last one that was pressed to this one. */
@@ -392,21 +405,22 @@ export class OrdersTable {
   }
 
   protected clear(): void {
-    if (!this.selected().length) return;
-    this.table.resetRowSelection(true);
+    const ids = this.selected();
+    if (!ids.length) return;
+    this.deselect(ids);
     this.sayCount();
   }
 
   protected setStatus(status: Status): void {
     const ids = new Set(this.selected());
     this.orders.update((orders) => orders.map((order) => (ids.has(order.id) ? { ...order, status } : order)));
-    this.news.set(`${count(ids.size)} set to ${status}`);
+    announce(`${count(ids.size)} set to ${status}`);
   }
 
   protected archive(): void {
     const ids = this.selected();
     this.archived.update((archived) => new Set([...archived, ...ids]));
-    this.table.resetRowSelection(true);
+    this.deselect(ids);
     // The bar gives the focus back to the checkbox it came from, which is gone with its order.
     this.section().nativeElement.focus({ preventScroll: true });
     this.toaster(`${count(ids.length)} archived`, {
@@ -417,8 +431,13 @@ export class OrdersTable {
     });
   }
 
+  /** An order that the search hides stays selected. */
+  private deselect(ids: readonly string[]): void {
+    this.table.setRowSelection((all) => Object.fromEntries(Object.entries(all).filter(([id]) => !ids.includes(id))));
+  }
+
   private sayCount(): void {
     const { length } = this.selected();
-    this.news.set(length ? `${count(length)} selected` : 'Selection cleared');
+    announce(length ? `${count(length)} selected` : 'Selection cleared');
   }
 }

@@ -57,6 +57,26 @@ describeMotion('data-table-01', source, ({ open }) => {
     expect(await lefts()).toEqual(before);
   });
 
+  it('draws a row that comes in at once, and behind the rows that glide', async () => {
+    const page = await open({ speed: 6, viewport: DESKTOP });
+    // The order 3204 glides from the seventh row to the first, over orders of other pages.
+    const frames = await watch(
+      page,
+      () => {
+        const rows = [...document.querySelector('tbody')!.rows];
+        const row = rows.find((row) => row.textContent.includes('3204'))!;
+        const { x, y, width, height } = row.getBoundingClientRect();
+        // Of two rows that glide, either one may be in front.
+        const glides = (top?: HTMLElement | null) => top === row || (!!top && getComputedStyle(top).translate !== 'none');
+        const on = [0.1, 0.5, 0.9].map((part) => document.elementFromPoint(x + width / 2, y + height * part)?.closest('tr'));
+        return { top: Math.round(y), over: on.every(glides), solid: rows.every((row) => getComputedStyle(row).opacity === '1') };
+      },
+      () => button(page, 'Sort by Total').click(),
+    );
+    expect(frames.length).toBeGreaterThan(4);
+    expect(frames.filter(({ over, solid }) => !over || !solid)).toEqual([]);
+  });
+
   it('selects a range with Shift and no text of the page, and marks the rows', async () => {
     const page = await open({ viewport: DESKTOP });
     await box(page, 3209).click();
@@ -132,6 +152,31 @@ describeMotion('data-table-01', source, ({ open }) => {
     expect(await page.getByRole('dialog', { name: 'Columns' }).isVisible()).toBe(true);
   });
 
+  it('keeps the bar clear of a toast on a phone, and puts it back after', async () => {
+    const page = await open({ viewport: { width: 390, height: 667 } });
+    const places = () =>
+      page.evaluate(async () => {
+        const read = () => {
+          const toast = document.querySelector('[data-slot=toast]')?.getBoundingClientRect();
+          const bar = document.querySelector('[role=toolbar]')!.getBoundingClientRect();
+          return [toast && Math.round(toast.top), Math.round(bar.bottom)] as const;
+        };
+        return (await probe.rest(read)).at(-1)!;
+      });
+    await box(page, 3209).click();
+    const [, low] = await places();
+    await button(page, 'Archive').click();
+    await button(page, 'Undo').waitFor();
+    await box(page, 3210).click();
+    const [toast, high] = await places();
+    expect(high).toBeLessThan(toast!);
+    // A pointer gets to every button of the bar.
+    for (const name of ['Set status', 'Archive', 'Clear the selection']) await button(page, name).click({ trial: true });
+    await button(page, 'Undo').click();
+    await page.locator('[data-slot=toast]').waitFor({ state: 'detached' });
+    expect((await places())[1]).toBe(low);
+  });
+
   it('fits a phone: only the table scrolls sideways, and the bar shows every action', async () => {
     const page = await open({ viewport: PHONE });
     await box(page, 3210).click();
@@ -148,5 +193,7 @@ describeMotion('data-table-01', source, ({ open }) => {
     expect(seen).toEqual({ page: 0, table: true, bar: 0 });
     // Wide enough for a name, which the other columns do not squeeze.
     expect((await page.getByRole('columnheader', { name: 'Customer' }).boundingBox())!.width).toBeGreaterThan(140);
+    // The columns that are cut off fade, which says that there are more.
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('[data-slot=table-container]')!).maskImage)).toContain('linear-gradient');
   });
 });

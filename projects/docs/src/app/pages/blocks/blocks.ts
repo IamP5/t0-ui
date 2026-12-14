@@ -95,7 +95,13 @@ export const BLOCKS: readonly Block[] = [
     categories: ['application'],
     upstream: false,
   },
-  { name: 'user-menu-01', description: 'A site header with a theme switch and an account menu.', categories: ['application'], height: 560, upstream: false },
+  {
+    name: 'user-menu-01',
+    description: 'A site header with a theme switch and an account menu that holds the profile, the plan and a status.',
+    categories: ['application'],
+    height: 560,
+    upstream: false,
+  },
   {
     name: 'page-header-01',
     description: 'A page header with a breadcrumb, a title, actions and tabs.',

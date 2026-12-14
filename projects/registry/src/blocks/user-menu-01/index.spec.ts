@@ -3,6 +3,7 @@
 // jsdom has no layout and no stylesheet, so this file stubs:
 //   [popover] -> display: block, because jsdom's popover never opens and the UA sheet hides it
 // Not covered: where the menus open, the highlight of the menu, and the view transition of the theme.
+import { Component, DOCUMENT, effect, inject } from '@angular/core';
 import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../testing/agent';
@@ -19,6 +20,15 @@ async function renderBlock() {
   const { fixture } = await render(UserMenu01);
   await fixture.whenStable();
   return { user: userEvent.setup(), fixture };
+}
+
+/** An app that sets its theme in an effect, which runs after the block is made. */
+@Component({ selector: 't0-dark-app', imports: [UserMenu01], template: '<t0-user-menu-01 />' })
+class DarkApp {
+  constructor() {
+    const { documentElement } = inject(DOCUMENT);
+    effect(() => documentElement.classList.add('dark'));
+  }
 }
 
 describe('user-menu-01', () => {
@@ -39,6 +49,11 @@ describe('user-menu-01', () => {
     await waitFor(() => expect(busy.getAttribute('aria-checked')).toBe('true'));
     expect(document.querySelector('[data-slot="avatar-badge"]')!.className).toContain('bg-red-600');
     expect(document.querySelector('[aria-haspopup="menu"]')!.getAttribute('aria-label')).toBe('Account of Olivia Martin, Busy');
+  });
+
+  it('starts on the theme that the app sets in an effect', async () => {
+    await render(DarkApp);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Dark mode' }).getAttribute('aria-pressed')).toBe('true'));
   });
 
   it('turns the page dark and back, and follows a change made elsewhere', async () => {

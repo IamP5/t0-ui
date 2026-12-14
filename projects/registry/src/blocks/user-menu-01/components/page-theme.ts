@@ -16,6 +16,8 @@ export function injectPageTheme(): { readonly mode: Signal<ThemeMode>; set(mode:
   afterNextRender(() => {
     const observer = new MutationObserver(() => mode.set(read()));
     observer.observe(root, { attributeFilter: ['class'] });
+    // The app may have set the class after this was made, in an effect of its root component.
+    mode.set(read());
     destroyRef.onDestroy(() => observer.disconnect());
   });
 

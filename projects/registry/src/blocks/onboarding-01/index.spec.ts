@@ -111,11 +111,38 @@ describe('Onboarding01', () => {
     expect(field('Email addresses').getAttribute('aria-invalid')).toBe('true');
     expect(document.activeElement).toBe(field('Email addresses'));
 
+    // The error is for the text, so it goes with the first change of it.
+    await type('Email addresses', '@');
+    expect(page.queryByText('Enter a full email address.')).toBeNull();
     await user.clear(field('Email addresses'));
     await type('Email addresses', 'grace@example.com, Grace@example.com');
     expect(page.queryByText('Enter a full email address.')).toBeNull();
     await next('Finish setup');
     expect(summary()['Invited']).toBe('grace@example.com');
+  });
+
+  it('drops the error when the text is replaced by an address in one go', async () => {
+    const { fixture, page, field, type, next } = await open();
+    await type('Full name', 'Ada');
+    await next('Continue to step 2');
+    await next('Continue to step 3');
+    await type('Email addresses', 'grace');
+    await next('Finish setup');
+    expect(field('Email addresses').getAttribute('aria-invalid')).toBe('true');
+    // As a paste does, and as `finish` makes a tag of text: no key is pressed in the field.
+    expect((await bridge.agent.act({ steps: [{ ref: 'Email addresses', action: 'setValue', args: [['grace@example.com']] }] })).ok).toBe(true);
+    await fixture.whenStable();
+    expect(field('Email addresses').getAttribute('aria-invalid')).not.toBe('true');
+    expect(page.queryByText('Enter a full email address.')).toBeNull();
+  });
+
+  it('says what the name is for until the error takes its place', async () => {
+    const { page, press } = await open();
+    const hint = () => page.getByText('This is the only required answer.').nextElementSibling!;
+    expect(hint().hasAttribute('hidden')).toBe(true);
+    await press('Continue to step 2');
+    // The class of the hint hides it beside an error that shows, so both are siblings in this order.
+    expect([hint().textContent!.trim(), hint().getAttribute('data-slot'), hint().hasAttribute('hidden')]).toEqual(['Enter your name.', 'field-error', false]);
   });
 
   // A tag that is made as the mouse goes down can wrap to a new line and move the button away from the click.

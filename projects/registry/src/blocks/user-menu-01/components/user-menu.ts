@@ -77,7 +77,7 @@ const STATUSES: readonly { value: UserStatus; label: string }[] = [
   host: { class: 'inline-flex' },
   template: `
     <ng-container t0Menu>
-      <button t0MenuTrigger variant="ghost" size="icon" class="rounded-full" [attr.aria-label]="'Account of ' + user().name + ', ' + current().label">
+      <button t0MenuTrigger variant="ghost" size="icon" [class]="trigger" [attr.aria-label]="'Account of ' + user().name + ', ' + current().label">
         <span t0Avatar>
           @if (user().avatar; as src) {
             <img t0AvatarImage [src]="src" alt="" />
@@ -131,9 +131,12 @@ const STATUSES: readonly { value: UserStatus; label: string }[] = [
 })
 export class UserMenu {
   readonly user = input.required<User>();
-  readonly status = input<UserStatus>('available');
+  readonly status = input.required<UserStatus>();
   readonly statusChange = output<UserStatus>();
 
+  // As large as the avatar, which covers it, so hover, the open menu and focus draw a ring around both.
+  protected readonly trigger =
+    'size-8 rounded-full border-0 p-0 hover:ring-4 hover:ring-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-expanded:ring-4 aria-expanded:ring-muted aria-expanded:ring-offset-0';
   protected readonly mark = statusMark;
   protected readonly statuses = STATUSES;
   protected readonly current = computed(() => STATUSES.find(({ value }) => value === this.status())!);

@@ -3,6 +3,12 @@
     "LucideArchive": "same",
     "LucideArrowUp": "same",
     "LucideChevronDown": "same",
+    "LucideChevronsUpDown": {
+      "tabler": "IconSelector",
+      "hugeicons": "UnfoldMoreIcon",
+      "phosphor": "CaretUpDownIcon",
+      "remixicon": "RiExpandUpDownLine"
+    },
     "LucideCircleCheck": {
       "tabler": "IconCircleCheck",
       "hugeicons": "CheckmarkCircle02Icon",
