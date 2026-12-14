@@ -95,12 +95,6 @@ export const BLOCKS: readonly Block[] = [
     categories: ['application'],
     upstream: false,
   },
-  {
-    name: 'stats-01',
-    description: 'Four metric cards with a number that counts up, its trend and a sparkline.',
-    categories: ['application'],
-    upstream: false,
-  },
   { name: 'user-menu-01', description: 'A site header with a theme switch and an account menu.', categories: ['application'], height: 560, upstream: false },
   {
     name: 'page-header-01',
@@ -145,6 +139,12 @@ export const BLOCKS: readonly Block[] = [
     description: 'A strip of customer logos that moves, with a button that pauses it.',
     categories: ['marketing'],
     height: 240,
+    upstream: false,
+  },
+  {
+    name: 'stats-01',
+    description: 'Four metric cards with a number that counts up, its trend and a sparkline.',
+    categories: ['marketing'],
     upstream: false,
   },
   { name: 'faq-01', description: 'Frequently asked questions in an accordion, with a way to ask your own.', categories: ['marketing'], upstream: false },

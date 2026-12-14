@@ -11,6 +11,7 @@ import { DEFAULT_PRESET, STYLE_PRESETS, encodePreset } from '@t0/theme';
 import { viewNames } from '../pages/preview/views';
 import { removeAnnouncers } from '../../../../registry/testing/announcers';
 import { HeaderActions } from '../site/header-actions';
+import { BLOCKS } from '../pages/blocks/blocks';
 import { DEFAULT_STATE, parseUrl, shuffle, type LockKey } from './builder';
 import { CreatePage } from './create-page';
 import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, PREVIEW_SWITCH, SAMPLE, parseItem } from './items';
@@ -835,6 +836,8 @@ describe('the item explorer', () => {
       'Signup 03',
       'Signup 04',
       'Signup 05',
+      // The registry's own blocks follow upstream's, in the order of the blocks page.
+      ...BLOCKS.filter((block) => block.upstream === false).map((block) => block.name.replace(/(^|-)(\w)/g, (_, dash, letter) => (dash ? ' ' : '') + letter.toUpperCase())),
       'Button',
       'Dialog',
       'Dropdown Menu',
