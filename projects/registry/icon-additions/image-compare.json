@@ -1,0 +1,10 @@
+{
+  "ui/image-compare/image-compare.ts": {
+    "LucideChevronsUpDown": {
+      "tabler": "IconSelector",
+      "hugeicons": "UnfoldMoreIcon",
+      "phosphor": "CaretUpDownIcon",
+      "remixicon": "RiExpandUpDownLine"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "cn-image-compare": {
+    "why": "The frame has the corners of a card in the style. No rule of shadcn's holds the corners of a card alone, so each style names its own.",
+    "like": null,
+    "styles": {
+      "vega": { "add": ["rounded-xl"] },
+      "nova": { "add": ["rounded-xl"] },
+      "maia": { "add": ["rounded-2xl"] },
+      "lyra": { "add": ["rounded-none"] },
+      "mira": { "add": ["rounded-lg"] },
+      "luma": { "add": ["rounded-4xl"] },
+      "sera": { "add": ["rounded-none"] },
+      "rhea": { "add": ["rounded-[min(var(--radius-4xl),24px)]"] }
+    }
+  },
+  "cn-image-compare-thumb": {
+    "why": "The thumb of a slider, large enough for an icon. Focus is on the range input inside it, so the ring of each style asks for that.",
+    "like": "cn-slider-thumb",
+    "remove": [
+      "size-3",
+      "size-4",
+      "h-4",
+      "w-6",
+      "data-[orientation=vertical]:h-6",
+      "data-[orientation=vertical]:w-4",
+      "relative",
+      "after:absolute",
+      "after:-inset-2",
+      "focus-visible:ring-1",
+      "focus-visible:ring-2",
+      "focus-visible:ring-3",
+      "focus-visible:ring-4",
+      "focus-visible:ring-ring/30",
+      "focus-visible:outline-hidden"
+    ],
+    "styles": {
+      "vega": { "add": ["size-9", "text-black", "has-[:focus-visible]:ring-4", "[&_svg:not([class*='size-'])]:size-4"] },
+      "nova": { "add": ["size-8", "text-black", "has-[:focus-visible]:ring-3", "[&_svg:not([class*='size-'])]:size-4"] },
+      "maia": { "add": ["size-9", "text-black", "has-[:focus-visible]:ring-4", "[&_svg:not([class*='size-'])]:size-4"] },
+      "lyra": { "add": ["size-8", "text-black", "has-[:focus-visible]:ring-1", "[&_svg:not([class*='size-'])]:size-4"] },
+      "mira": { "add": ["size-7", "text-black", "has-[:focus-visible]:ring-2", "[&_svg:not([class*='size-'])]:size-3.5"] },
+      "luma": {
+        "add": [
+          "h-8",
+          "w-11",
+          "data-[orientation=vertical]:h-11",
+          "data-[orientation=vertical]:w-8",
+          "text-black",
+          "has-[:focus-visible]:ring-4",
+          "has-[:focus-visible]:ring-ring/30",
+          "[&_svg:not([class*='size-'])]:size-4"
+        ]
+      },
+      "sera": {
+        "add": ["size-9", "text-primary-foreground", "has-[:focus-visible]:ring-2", "has-[:focus-visible]:ring-ring/30", "[&_svg:not([class*='size-'])]:size-3.5"]
+      },
+      "rhea": {
+        "add": ["size-8", "text-black", "has-[:focus-visible]:ring-4", "has-[:focus-visible]:ring-ring/30", "[&_svg:not([class*='size-'])]:size-4"]
+      }
+    }
+  }
+}
