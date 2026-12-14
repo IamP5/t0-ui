@@ -1,4 +1,4 @@
-import { Component, Directive, computed, input } from '@angular/core';
+import { Component, Directive, booleanAttribute, computed, input } from '@angular/core';
 import { LucideChevronRight } from '@lucide/angular';
 import {
   Collapsible as CollapsiblePrimitive,
@@ -12,14 +12,16 @@ export type TraceLineStatus = 'running' | 'error' | 'pending';
 
 @Directive({
   selector: '[t0Trace]',
-  host: { 'data-slot': 'trace', '[class]': 'classes()' },
+  host: { 'data-slot': 'trace', '[attr.data-stagger]': "stagger() ? '' : null", '[class]': 'classes()' },
 })
 export class Trace {
+  /** Brings the rows in one after the other when the list appears, as in a panel that opens, and a new row when it is added. */
+  readonly stagger = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
     override(
-      'cn-trace flex w-full min-w-0 flex-col *:has-[>[data-slot=trace-line]]:flex *:has-[>[data-slot=trace-line]]:w-fit *:has-[>[data-slot=trace-line]]:max-w-full *:has-[>[data-slot=trace-line]]:min-w-0 *:has-[>[data-slot=trace-line]]:text-start *:has-[>[data-slot=trace-line]]:outline-none',
+      'cn-trace flex w-full min-w-0 flex-col *:has-[>[data-slot=trace-line]]:flex *:has-[>[data-slot=trace-line]]:w-fit *:has-[>[data-slot=trace-line]]:max-w-full *:has-[>[data-slot=trace-line]]:min-w-0 *:has-[>[data-slot=trace-line]]:text-start *:has-[>[data-slot=trace-line]]:outline-none data-stagger:motion-stagger data-stagger:*:motion-enter data-stagger:*:motion-fade data-stagger:*:motion-slide data-stagger:*:[--motion-slide-distance:var(--motion-distance-sm)]',
       this.userClass(),
     ),
   );
@@ -43,14 +45,21 @@ export class TraceLine {
 
 @Directive({
   selector: '[t0TraceIcon]',
-  host: { 'data-slot': 'trace-icon', 'aria-hidden': 'true', '[class]': 'classes()' },
+  host: {
+    'data-slot': 'trace-icon',
+    'aria-hidden': 'true',
+    '[attr.data-pulse]': "pulse() ? '' : null",
+    '[class]': 'classes()',
+  },
 })
 export class TraceIcon {
+  /** Fades the icon out and in while the status of its line is `running`. */
+  readonly pulse = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
     override(
-      'cn-trace-icon flex shrink-0 items-center justify-center [&_svg]:pointer-events-none',
+      'cn-trace-icon flex shrink-0 items-center justify-center [&_svg]:pointer-events-none data-pulse:in-data-[status=running]:motion-pulse',
       this.userClass(),
     ),
   );

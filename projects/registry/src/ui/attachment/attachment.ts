@@ -1,8 +1,14 @@
-import { Directive, computed, inject, input } from '@angular/core';
+import { Component, Directive, computed, inject, input } from '@angular/core';
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
+import {
+  Progress as ProgressPrimitive,
+  ProgressIndicator as ProgressIndicatorPrimitive,
+  ProgressValue as ProgressValuePrimitive,
+} from '@ui-sdk/angular/progress';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
 import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
+import { ProgressTrack } from '@/components/ui/progress/progress';
 import { override } from '@/lib/utils';
 
 export const attachmentVariants = cva(
@@ -135,6 +141,38 @@ export class AttachmentDescription {
   protected readonly classes = computed(() =>
     override(
       'cn-attachment-description block max-w-full min-w-0 truncate text-muted-foreground group-data-[state=error]/attachment:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]',
+      this.userClass(),
+    ),
+  );
+}
+
+// shadcn has no such part. It stands where the description does and is as tall as one line of it, so the
+// attachment keeps its size when the upload starts and ends. `t0ProgressIndicator` holds a transition of
+// its own, so the bar is ui-sdk's indicator with `motion-morph`. `data-slot="progress"` is ui-sdk's.
+@Component({
+  selector: '[t0AttachmentProgress]',
+  exportAs: 't0AttachmentProgress',
+  imports: [ProgressIndicatorPrimitive, ProgressTrack, ProgressValuePrimitive],
+  hostDirectives: [
+    {
+      directive: ProgressPrimitive,
+      inputs: ['value', 'min', 'max', 'format', 'locale', 'getValueLabel', 'debug'],
+    },
+  ],
+  host: { '[class]': 'classes()' },
+  template: `
+    <div t0ProgressTrack class="h-1 flex-1"><div uiProgressIndicator class="motion-morph h-full bg-primary"></div></div>
+    <span uiProgressValue class="min-w-[4ch] shrink-0 text-end tabular-nums"></span>
+  `,
+})
+export class AttachmentProgress {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  readonly state = inject(ProgressPrimitive).state;
+
+  protected readonly classes = computed(() =>
+    override(
+      'cn-attachment-description flex min-h-[1lh] max-w-full min-w-0 items-center gap-2 text-muted-foreground',
       this.userClass(),
     ),
   );

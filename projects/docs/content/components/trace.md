@@ -280,6 +280,29 @@ Render tool calls as they run: a running `t0TraceLine` while the call has no out
 
 ::preview name="trace-tool-calls" style="rhea" previewClass="h-auto"
 
+## Stagger
+
+Set `stagger` on `t0Trace` and its rows come in one after the other when the list appears, such as when the row around it opens. A row you add later fades in on its own. Set `pulse` on a `t0TraceIcon` and the icon fades out and in while the `status` of its line is `running`.
+
+::preview name="trace-stagger" style="rhea" previewClass="h-auto"
+
+- A list that is open when the page loads plays as well. Leave `stagger` off there.
+- A new row waits as long as its place in the list says, 300 ms at most.
+- Track the rows by a stable key, so a row that changes its status keeps its element and does not come in again.
+- The order comes from the CSS function `sibling-index()`. Where a browser lacks it, every row comes in at once. To stagger them there too, bind `[style.--motion-index]="$index"` on each row.
+- With reduced motion the rows fade in together and nothing moves or pulses.
+
+```angular-html showLineNumbers
+<div t0Trace stagger>
+  @for (step of steps(); track step.id) {
+    <span t0TraceLine [status]="step.status" [style.--motion-index]="$index">
+      <span t0TraceIcon pulse><svg lucideSearch /></span>
+      <span t0TraceTitle>{{ step.title }}</span>
+    </span>
+  }
+</div>
+```
+
 ## Accessibility
 
 `t0Trace` adds no roles of its own. Each line gets its semantics from the element that wraps it.
@@ -299,9 +322,10 @@ Render tool calls as they run: a running `t0TraceLine` while the call has no out
 
 The `t0Trace` directive is a list of rows. It also styles any trigger or link that wraps a `t0TraceLine`.
 
-| Input   | Type     | Default | Description                              |
-| ------- | -------- | ------- | ---------------------------------------- |
-| `class` | `string` | -       | Additional classes to apply to the list. |
+| Input     | Type      | Default | Description                                                       |
+| --------- | --------- | ------- | ----------------------------------------------------------------- |
+| `stagger` | `boolean` | `false` | Brings the rows in one after the other. shadcn/ui has no such prop. |
+| `class`   | `string`  | -       | Additional classes to apply to the list.                          |
 
 ### TraceLine
 
@@ -316,9 +340,10 @@ The `t0TraceLine` directive is one line: an icon and a title. Put it on a `span`
 
 The `t0TraceIcon` directive is a decorative icon slot, hidden from assistive tech with `aria-hidden`. Before the title it names the action; after it, it is the indicator.
 
-| Input   | Type     | Default | Description                                   |
-| ------- | -------- | ------- | --------------------------------------------- |
-| `class` | `string` | -       | Additional classes to apply to the icon slot. |
+| Input   | Type      | Default | Description                                                                       |
+| ------- | --------- | ------- | --------------------------------------------------------------------------------- |
+| `pulse` | `boolean` | `false` | Fades the icon out and in while its line is running. shadcn/ui has no such prop. |
+| `class` | `string`  | -       | Additional classes to apply to the icon slot.                                     |
 
 ### TraceTitle
 

@@ -13,6 +13,7 @@ import { QuestionnaireConditionalDemo } from './conditional-demo';
 import { QuestionnaireControlledDemo } from './controlled-demo';
 import { QuestionnaireDialogDemo } from './dialog-demo';
 import { QuestionnaireFreeformDemo } from './freeform-demo';
+import { QuestionnaireItemsDemo } from './items-demo';
 import { QuestionnaireLeadDemo } from './lead-demo';
 import { QuestionnaireMultipleDemo } from './multiple-demo';
 import { QuestionnaireNavigationStateDemo } from './navigation-state-demo';
@@ -44,6 +45,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, form: string 
   ['questionnaire-animated', QuestionnaireAnimatedDemo, 'Agent run'],
   ['questionnaire-card', QuestionnaireCardDemo, 'Agent task'],
   ['questionnaire-dialog', QuestionnaireDialogDemo, null],
+  ['questionnaire-items', QuestionnaireItemsDemo, 'Release plan'],
 ];
 
 const text = (element: Element) => element.textContent!.replace(/\s+/g, ' ').trim();
@@ -287,6 +289,22 @@ describe('questionnaire variant demos', () => {
     await step(() => user.click(action(name, 'next')));
     expect(title(name)).toBe('How should the work be reviewed?');
     expect(active(name).classList).toContain('motion-enter');
+  });
+
+  it('moves the items demo forward and back, and tells the items which way', async () => {
+    const { user, step } = await start(QuestionnaireItemsDemo);
+    const name = 'Release plan';
+    const box = form(name).querySelector('[data-slot=questionnaire-items]')!;
+    expect(box.getAttribute('data-direction')).toBe(null);
+    await step(() => user.click(screen.getByRole('radio', { name: 'Fixes only' })));
+    await step(() => user.click(action(name, 'next')));
+    expect(title(name)).toBe('Who gets it first?');
+    expect(box.getAttribute('data-direction')).toBe('next');
+    await step(() => user.click(action(name, 'previous')));
+    expect(title(name)).toBe('What should the release hold?');
+    expect(box.getAttribute('data-direction')).toBe('previous');
+    // The items that are not shown stay out of reach.
+    expect(screen.queryByRole('radio', { name: 'Beta customers' })).toBe(null);
   });
 
   it('draws the card demo in a card, with numbered shortcuts and its progress in the header', async () => {

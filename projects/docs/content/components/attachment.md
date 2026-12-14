@@ -32,7 +32,7 @@ npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 class-varia
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/button
+npx shadcn@4.24.1 add @t0/button @t0/progress
 ```
 
 ::step Copy and paste the following code into your project.
@@ -196,6 +196,31 @@ A `t0AttachmentGroup` scrolls horizontally. When its attachments are interactive
 
 The `error` state uses a destructive color. Keep the failure reason in `t0AttachmentDescription` so the state is not conveyed by color alone.
 
+## Upload
+
+Put `t0AttachmentProgress` in the place of the description while a file uploads. It draws a bar and the percent in one line, so the attachment keeps its height when the upload is done. shadcn/ui has no such part.
+
+::preview name="attachment-upload" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+
+```angular-html showLineNumbers
+<div t0AttachmentContent>
+  <span t0AttachmentTitle>{{ file.name }}</span>
+  @if (file.progress < 100) {
+    <div
+      t0AttachmentProgress
+      [value]="file.progress"
+      [attr.aria-label]="'Upload of ' + file.name"
+    ></div>
+  } @else {
+    <span t0AttachmentDescription>{{ file.size }}</span>
+  }
+</div>
+```
+
+`t0AttachmentProgress` is a `progressbar`, so give it an `aria-label` that names the file. A screen reader reads the percent when a reader moves to it. Say in a `role="status"` element when the upload is done.
+
+Files enter and leave the list above through `presenceList` and `t0Presence` of `@t0/presence`, and `t0Flip` of `@t0/flip` moves the files below. Put all three on the row around the attachment, such as an `<li>`, because `t0Attachment` holds a color transition of its own. A row that leaves hands focus to the same button of the next row. See [Motion](/motion).
+
 ## API Reference
 
 ### Attachment
@@ -229,6 +254,20 @@ The `t0AttachmentTitle` directive holds the attachment name. It shimmers while t
 ### AttachmentDescription
 
 The `t0AttachmentDescription` directive holds secondary metadata such as the file type, size, or upload status. It takes a `class`.
+
+### AttachmentProgress
+
+The `t0AttachmentProgress` component draws how far an upload is. It is a ui-sdk progress bar, so its element has `role="progressbar"` and `data-slot="progress"`. Leave it empty, and give it an `aria-label`. shadcn/ui has no such part.
+
+| Input           | Type                                 | Default   |
+| --------------- | ------------------------------------ | --------- |
+| `value`         | `number \| null`                     | `null`    |
+| `min`           | `number`                             | `0`       |
+| `max`           | `number`                             | `100`     |
+| `format`        | `Intl.NumberFormat` options, or a function of the value | a percent |
+| `locale`        | `string`                             | the page's |
+| `getValueLabel` | `(value, details) => string`         | -         |
+| `class`         | `ClassValue`                         | -         |
 
 ### AttachmentActions
 

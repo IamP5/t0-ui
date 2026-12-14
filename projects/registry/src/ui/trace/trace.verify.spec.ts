@@ -43,10 +43,10 @@ const imports = [Trace, TraceCollapsible, TraceCollapsiblePanel, TraceCollapsibl
 // Written from shadcn's trace.tsx and the .cn-trace* rules of its style-nova.css, not read from
 // the component. The differences are the rows of `classDifferences` in trace.meta.json.
 const TRACE =
-  'flex w-full min-w-0 flex-col *:has-[>[data-slot=trace-line]]:flex *:has-[>[data-slot=trace-line]]:w-fit *:has-[>[data-slot=trace-line]]:max-w-full *:has-[>[data-slot=trace-line]]:min-w-0 *:has-[>[data-slot=trace-line]]:text-start *:has-[>[data-slot=trace-line]]:outline-none *:has-[>[data-slot=trace-line]]:rounded-md *:has-[>[data-slot=trace-line]]:focus-visible:ring-3 *:has-[>[data-slot=trace-line]]:focus-visible:ring-ring/50';
+  'flex w-full min-w-0 flex-col *:has-[>[data-slot=trace-line]]:flex *:has-[>[data-slot=trace-line]]:w-fit *:has-[>[data-slot=trace-line]]:max-w-full *:has-[>[data-slot=trace-line]]:min-w-0 *:has-[>[data-slot=trace-line]]:text-start *:has-[>[data-slot=trace-line]]:outline-none *:has-[>[data-slot=trace-line]]:rounded-md *:has-[>[data-slot=trace-line]]:focus-visible:ring-3 *:has-[>[data-slot=trace-line]]:focus-visible:ring-ring/50 data-stagger:motion-stagger data-stagger:*:motion-enter data-stagger:*:motion-fade data-stagger:*:motion-slide data-stagger:*:[--motion-slide-distance:var(--motion-distance-sm)]';
 const LINE =
   'flex w-fit max-w-full min-w-0 items-center text-muted-foreground transition-colors in-[a,button]:cursor-pointer in-[a:hover,button:hover]:text-foreground data-[status=error]:text-destructive data-[status=error]:in-[a:hover,button:hover]:text-destructive data-[status=pending]:opacity-60 data-[status=running]:*:data-[slot=trace-title]:shimmer text-sm';
-const ICON = "flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [[data-slot=trace-title]~&]:-ms-1";
+const ICON = "flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [[data-slot=trace-title]~&]:-ms-1 data-pulse:in-data-[status=running]:motion-pulse";
 const TITLE = 'truncate';
 const DESCRIPTION = 'text-muted-foreground tabular-nums';
 const COLLAPSIBLE = 'flex min-w-0 flex-col';
@@ -87,7 +87,7 @@ const lineTemplate = ({ status, icon, description, traceClass, lineClass, iconCl
 
 const lineParts = ({ status, icon, description, traceClass, lineClass, iconClass, titleClass, descriptionClass }: Line): PartContract[] => [
   // A div and a span have no role of their own, and no part of a line sets one.
-  { part: 'Trace', selector: '[t0Trace]', slot: 'trace', attributes: { role: null }, ...withUser(TRACE, 'gap-2', traceClass) },
+  { part: 'Trace', selector: '[t0Trace]', slot: 'trace', attributes: { role: null, 'data-stagger': null }, ...withUser(TRACE, 'gap-2', traceClass) },
   {
     part: 'TraceLine',
     selector: '[t0TraceLine]',
@@ -100,7 +100,7 @@ const lineParts = ({ status, icon, description, traceClass, lineClass, iconClass
     selector: '[t0TraceIcon]',
     count: icon ? 1 : 0,
     slot: 'trace-icon',
-    attributes: { 'aria-hidden': 'true' },
+    attributes: { 'aria-hidden': 'true', 'data-pulse': null },
     ...withUser(ICON, 'size-4', iconClass),
   },
   { part: 'TraceTitle', selector: '[t0TraceTitle]', slot: 'trace-title', ...withUser(TITLE, 'min-w-0', titleClass) },
@@ -111,6 +111,24 @@ const lineParts = ({ status, icon, description, traceClass, lineClass, iconClass
     slot: 'trace-description',
     ...withUser(DESCRIPTION, 'shrink-0', descriptionClass),
   },
+];
+
+// The two inputs that move. The browser test of verification/motion draws what they do.
+const motionAxes = {
+  status: [undefined, ...allOf<TraceLineStatus>()(['running', 'error', 'pending'])],
+  stagger: BOOLEAN,
+  pulse: BOOLEAN,
+  userClass: [undefined, 'gap-4'],
+} as const;
+type Motion = Combination<typeof motionAxes>;
+const motionTemplate = ({ status, stagger, pulse, userClass }: Motion) => `
+  <div t0Trace ${attrs({ stagger, class: userClass })}>
+    <span t0TraceLine ${attrs({ status })}><span t0TraceIcon ${attrs({ pulse })}>*</span><span t0TraceTitle>Read package.json</span></span>
+  </div>`;
+const motionParts = ({ status, stagger, pulse, userClass }: Motion): PartContract[] => [
+  { part: 'Trace', selector: '[t0Trace]', slot: 'trace', attributes: { 'data-stagger': flag(stagger) }, ...withUser(TRACE, 'gap-2', userClass) },
+  { part: 'TraceLine', selector: '[t0TraceLine]', slot: 'trace-line', attributes: { 'data-status': status ?? null } },
+  { part: 'TraceIcon', selector: '[t0TraceIcon]', slot: 'trace-icon', attributes: { 'aria-hidden': 'true', 'data-pulse': flag(pulse) }, classes: ICON.split(' ') },
 ];
 
 interface Shown {
@@ -244,6 +262,16 @@ describe('Trace rules: K3', () => {
 
   it('K3: TraceCollapsiblePanel holds its contract for every combination of keepMounted, hiddenUntilFound and a user class', async ({ task }) => {
     holds(task, await panelCheck(imports));
+  });
+
+  it('K3: Trace and TraceIcon hold their contract for every stagger, pulse, status and user class', async ({ task }) => {
+    holds(task, await checkVariants({ component: 'trace', axes: motionAxes, imports, template: motionTemplate, parts: motionParts }));
+  });
+
+  it('catches a broken input: a Trace that does not take `stagger`', async ({ task }) => {
+    const Broken = forkPart(Trace, withHost('[attr.data-stagger]', undefined));
+    const result = await checkVariants({ component: 'trace', axes: motionAxes, imports: swap(imports, Trace, Broken), template: motionTemplate, parts: motionParts });
+    catches(task, result, /Trace \[.*stagger=true.*data-stagger is null, expected ""/);
   });
 
   it('catches a broken status: a TraceLine that does not say its status, so a failed step is not drawn as one', async ({ task }) => {

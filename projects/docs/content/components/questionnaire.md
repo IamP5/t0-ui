@@ -30,7 +30,7 @@ npm install @lucide/angular @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-bet
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/button @t0/form-touch
+npx shadcn@4.24.1 add @t0/auto-size @t0/button @t0/form-touch
 ```
 
 ::step Copy and paste the following code into your project.
@@ -241,11 +241,32 @@ Compose the questionnaire inside a Dialog while keeping cancellation and dismiss
 
 ::preview name="questionnaire-dialog" align="end" previewClass="min-h-[320px] p-4 sm:p-8"
 
+## Swapped Items
+
+Put the items in `t0QuestionnaireItems` to fade one out as the next comes in. The new item slides in from the end after Next and from the start after Previous, and the height of the form follows the item on show. shadcn/ui has no such part.
+
+::preview name="questionnaire-items" align="end" previewClass="min-h-[520px] p-4 sm:p-8"
+
+- Put every `t0QuestionnaireItem` straight inside it, and leave the progress and the actions outside.
+- Do not also put `motion-enter` on an item inside it.
+- Nothing plays when the page loads. The direction comes from the places of the two items, so a move with `goTo()` or `[item]` has one too.
+- With reduced motion the items still fade, and the height changes at once.
+
+```angular-html showLineNumbers
+<form t0Questionnaire aria-label="Release plan">
+  <div t0QuestionnaireItems>
+    <fieldset t0QuestionnaireItem name="scope" required><!-- ... --></fieldset>
+    <fieldset t0QuestionnaireItem name="rollout" required><!-- ... --></fieldset>
+  </div>
+  <div t0QuestionnaireActions><!-- ... --></div>
+</form>
+```
+
 ## Accessibility
 
 `t0QuestionnaireItem` goes on a `fieldset`, and `t0QuestionnaireTitle` on its `legend`. The description and, when the item is invalid, the error are associated with the item through `aria-describedby`. An invalid item and its freeform field expose `aria-invalid`.
 
-The fixed choices of one answer are a ui-sdk radio group named by the title, and the choices of several answers are ui-sdk checkboxes. Progress is a named progressbar, navigation uses real buttons, and inactive items and actions are hidden and inert. Successful navigation focuses the newly active item, and failed validation focuses an available answer control.
+The fixed choices of one answer are a ui-sdk radio group named by the title, and the choices of several answers are ui-sdk checkboxes. Progress is a named progressbar, navigation uses real buttons, and inactive items and actions are hidden and inert. An inactive item in `t0QuestionnaireItems` is `inert` and `aria-hidden` in place of `hidden`, so it can fade out. Successful navigation focuses the newly active item, and failed validation focuses an available answer control.
 
 Space chooses an answer. Enter on an answer, or in a filled field, moves to the next item, or submits on the last one. The Up and Down arrow keys move between the answers, the Left and Right arrow keys go back and forward between answered items, and with `shortcuts` set, each answer's key chooses it.
 
@@ -264,6 +285,7 @@ Every part is an attribute on the element you write and takes `class`. The navig
 | `form[t0Questionnaire]`            | `items`, `item`, `defaultItem`, `shortcuts: "letters" \| "numbers"`                            | `submitted`, `itemChange`, `beforeItemChange`          |
 | `[t0QuestionnaireProgress]`        | `aria-label`, default `"Questionnaire progress"`                                               | -                                                      |
 | `fieldset[t0QuestionnaireItem]`    | `name` (required), `required`, `disabled`, `invalid`                                           | `statusChange`                                         |
+| `[t0QuestionnaireItems]`           | -                                                                                              | -                                                      |
 | `[t0QuestionnaireChoices]`         | the ui-sdk RadioGroup inputs: `value`, `defaultValue`, `name`, `disabled`, `required`, `loop`  | `valueChange`, `beforeValueChange`, `touch`            |
 | `[t0QuestionnaireChoicesMultiple]` | -                                                                                              | -                                                      |
 | `label[t0QuestionnaireChoice]`     | `value` (required), `disabled`, `defaultChecked` under `t0QuestionnaireChoicesMultiple`        | -                                                      |
@@ -273,4 +295,4 @@ Every part is an attribute on the element you write and takes `class`. The navig
 
 `(submitted)` emits a `QuestionnaireSubmission`: `answers` maps each enabled item to a string, a `string[]` under `t0QuestionnaireChoicesMultiple`, or `null`, and `statuses` maps it to `"unanswered"`, `"answered"` or `"skipped"`. The root's `state()` holds `item`, `current`, `total`, `first`, `last`, `status`, `required` and `shortcuts`, and its methods `next()`, `previous()`, `skip()`, `submit()` and `goTo(item)` move the steps from code.
 
-The parts write `data-active`, `data-status`, `data-required`, `data-multiple`, `data-disabled` and `data-invalid` on an item, `data-checked`, `data-type` and `data-shortcut` on a choice, and `data-current`, `data-total`, `data-first` and `data-last` on the root and the progress. `data-questionnaire` keeps shadcn's name on the parts whose `data-slot` belongs to a ui-sdk part, such as `data-questionnaire="next"` on a button with `data-slot="button"`.
+The parts write `data-active`, `data-status`, `data-required`, `data-multiple`, `data-disabled` and `data-invalid` on an item, `data-checked`, `data-type` and `data-shortcut` on a choice, and `data-current`, `data-total`, `data-first` and `data-last` on the root and the progress. `t0QuestionnaireItems` writes `data-direction`, `next` or `previous`, from the first move on. `data-questionnaire` keeps shadcn's name on the parts whose `data-slot` belongs to a ui-sdk part, such as `data-questionnaire="next"` on a button with `data-slot="button"`.

@@ -38,6 +38,26 @@
       ],
       "t0": [],
       "reason": "guide.md, Motion: do not handle reduced motion in a component, because motion.css does it once. The `motion-timing` convention refuses a `motion-reduce:` variant. The `shimmer` utility of motion.css stops its sweep under reduced motion by itself."
+    },
+    {
+      "part": "Trace",
+      "shadcn": [],
+      "t0": [
+        "data-stagger:*:[--motion-slide-distance:var(--motion-distance-sm)]",
+        "data-stagger:*:motion-enter",
+        "data-stagger:*:motion-fade",
+        "data-stagger:*:motion-slide",
+        "data-stagger:motion-stagger"
+      ],
+      "reason": "The `stagger` input, which shadcn has not. It brings the rows in one after the other when the list appears. Every token waits for `data-stagger`, so a list without the input draws as shadcn's."
+    },
+    {
+      "part": "TraceIcon",
+      "shadcn": [],
+      "t0": [
+        "data-pulse:in-data-[status=running]:motion-pulse"
+      ],
+      "reason": "The `pulse` input, which shadcn has not. It fades the icon out and in while its line is running. The token waits for `data-pulse`, so an icon without the input draws as shadcn's."
     }
   ]
 }

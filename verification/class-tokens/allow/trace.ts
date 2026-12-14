@@ -9,8 +9,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the class that lays a Trace out as a column is a token that compiles to nothing',
     file: FILE,
-    find: 'flex w-full min-w-0 flex-col gap-2 *:has-',
-    replace: 'flex w-full min-w-0 flex-column gap-2 *:has-',
+    find: 'flex w-full min-w-0 flex-col *:has-',
+    replace: 'flex w-full min-w-0 flex-column *:has-',
   },
   {
     name: 'the text of a failed TraceLine names a color the theme does not have',

@@ -1,4 +1,4 @@
-import { ANYWHERE, part, type Confirmed, type Mutation, type Root } from '../model';
+import { ANYWHERE, part, type Confirmed, type Mutation, type Root, type TemplateNoText } from '../model';
 
 const FILE = 'attachment/attachment.ts';
 
@@ -11,7 +11,7 @@ export const roots: readonly Root[] = [
       children: [
         part(FILE, 'AttachmentMedia'),
         part(FILE, 'AttachmentContent', {
-          children: [part(FILE, 'AttachmentTitle'), part(FILE, 'AttachmentDescription')],
+          children: [part(FILE, 'AttachmentTitle'), part(FILE, 'AttachmentDescription'), part(FILE, 'AttachmentProgress')],
         }),
         part(FILE, 'AttachmentActions', { children: [part(FILE, 'AttachmentAction')] }),
       ],
@@ -20,12 +20,21 @@ export const roots: readonly Root[] = [
   },
 ];
 
+export const templateNoText: readonly TemplateNoText[] = [
+  {
+    file: FILE,
+    cls: 'AttachmentProgress',
+    raw: 'bg-primary',
+    why: 'the bar, which holds no text',
+  },
+];
+
 export const mutations: readonly Mutation[] = [
   {
     name: 'AttachmentDescription text at 60% opacity',
     file: FILE,
-    find: 'text-muted-foreground',
-    replace: 'text-muted-foreground/60',
+    find: 'truncate text-muted-foreground',
+    replace: 'truncate text-muted-foreground/60',
     expect: 'NEW',
   },
   {
@@ -44,4 +53,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '3b0ba8d15775', commit: '0eacbd4' };
+export const confirmed: Confirmed = { fingerprint: '3a68affe4e88', commit: '78aae6a' };

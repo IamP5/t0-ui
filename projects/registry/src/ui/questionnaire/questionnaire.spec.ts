@@ -14,6 +14,7 @@ import {
   QuestionnaireError,
   QuestionnaireInput,
   QuestionnaireItem,
+  QuestionnaireItems,
   QuestionnaireNext,
   QuestionnairePrevious,
   QuestionnaireProgress,
@@ -38,6 +39,7 @@ const PARTS = [
   QuestionnaireError,
   QuestionnaireInput,
   QuestionnaireItem,
+  QuestionnaireItems,
   QuestionnaireNext,
   QuestionnairePrevious,
   QuestionnaireProgress,
@@ -612,6 +614,44 @@ describe('Questionnaire', () => {
       answers: { direction: 'timeline', signals: [], timing: 'later' },
       statuses: { direction: 'answered', signals: 'skipped', timing: 'answered' },
     });
+  });
+
+  it('says which way the items in `t0QuestionnaireItems` move, from the place of each and not from the button', async () => {
+    const user = userEvent.setup();
+    const template = plan('defaultItem="signals" #root="t0Questionnaire"')
+      .replace('<fieldset', '<div t0QuestionnaireItems><fieldset')
+      .replace('<div t0QuestionnaireActions>', '</div><button type="button" (click)="root.goTo(\'direction\')">First</button><div t0QuestionnaireActions>');
+    const { fixture } = await render(template, { imports: PARTS });
+    const direction = () => form().querySelector('[data-slot="questionnaire-items"]')!.getAttribute('data-direction');
+    expect(direction()).toBeNull();
+
+    await user.click(checkbox('Risks'));
+    expect(direction()).toBeNull();
+    await user.click(action('next'));
+    await settled(fixture);
+    expect(active()).toEqual(['When does it start?']);
+    expect(direction()).toBe('next');
+    const [first, second] = items();
+    for (const other of [first!, second!]) {
+      expect(other).not.toHaveAttribute('hidden');
+      expect(other).toHaveAttribute('inert');
+      expect(other).toHaveAttribute('aria-hidden', 'true');
+    }
+
+    await user.click(action('previous'));
+    await settled(fixture);
+    expect(active()).toEqual(['What goes in an update?']);
+    expect(direction()).toBe('previous');
+    await waitFor(() => expect(second).toHaveFocus());
+    expect(second).not.toHaveAttribute('aria-hidden');
+
+    await user.click(action('next'));
+    await settled(fixture);
+    expect(direction()).toBe('next');
+    await user.click(screen.getByRole('button', { name: 'First' }));
+    await settled(fixture);
+    expect(active()).toEqual(['What comes first?']);
+    expect(direction()).toBe('previous');
   });
 
   it('renders the same attributes on a server', () => {

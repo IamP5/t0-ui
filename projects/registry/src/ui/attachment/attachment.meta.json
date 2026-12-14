@@ -32,6 +32,30 @@
         "group-data-[state=error]/attachment:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
       ],
       "reason": "K1: `--destructive` at 80% is 4.12:1 at worst on the card and 3.93:1 on a hovered attachment, below 4.5:1 in all 126 built-in palettes. The full color is still 4.50:1 on the hovered surface, below 4.5:1 in 36 palettes. The mix with 20% of `--foreground`, which the destructive `t0Button` and `t0FieldError` use, is 6.52:1 at worst."
+    },
+    {
+      "part": "AttachmentProgress",
+      "shadcn": [],
+      "t0": [
+        "bg-primary",
+        "cn-attachment-description",
+        "flex",
+        "flex-1",
+        "gap-2",
+        "h-1",
+        "h-full",
+        "items-center",
+        "max-w-full",
+        "min-h-[1lh]",
+        "min-w-0",
+        "min-w-[4ch]",
+        "motion-morph",
+        "shrink-0",
+        "tabular-nums",
+        "text-end",
+        "text-muted-foreground"
+      ],
+      "reason": "The part that draws how far an upload is, which shadcn has not. It writes the name and the color of `AttachmentDescription`, in whose place it stands, and `min-h-[1lh]` keeps it one line tall. The bar moves with `motion-morph`."
     }
   ]
 }

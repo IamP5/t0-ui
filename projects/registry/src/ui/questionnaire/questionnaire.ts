@@ -7,6 +7,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   untracked,
@@ -31,6 +32,7 @@ import {
 } from '@ui-sdk/core';
 import type { ClassValue } from 'clsx';
 import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
+import { AutoSize } from '@/lib/auto-size';
 import { FormTouch } from '@/lib/form-touch';
 import { cn, override } from '@/lib/utils';
 
@@ -106,6 +108,8 @@ interface ItemProps {
   required?: boolean;
   disabled?: boolean;
   invalid?: boolean;
+  /** Whether the item is in a `t0QuestionnaireItems`, which fades an item out. `hidden` would take it away at once. */
+  swap?: boolean;
 }
 
 interface ChoiceProps {
@@ -264,6 +268,10 @@ export const questionnaire = definePrimitive({
       const { active } = flow(store.get());
       focusNext = null;
       if (!wanted || !active) return;
+      // An item that fades in is still hidden on the first frame of its transition.
+      for (const animation of itemElement(active.name)?.getAnimations?.() ?? []) {
+        if ((animation as Partial<CSSTransition>).transitionProperty === 'visibility') animation.finish();
+      }
       (wanted === 'answer' ? (stopsOf(active.name)[0] ?? itemElement(active.name)) : itemElement(active.name))?.focus();
     };
     // The item is hidden until the adapter has written its attributes, and a hidden element takes no focus.
@@ -541,7 +549,7 @@ export const questionnaire = definePrimitive({
       attrs: (state) => progressAttrs(state),
     }),
     item: slot<ItemProps, QuestionnaireItemState>({
-      props: { value: 'string', required: 'boolean', disabled: 'boolean', invalid: 'boolean' },
+      props: { value: 'string', required: 'boolean', disabled: 'boolean', invalid: 'boolean', swap: 'boolean' },
       state: (state, part) => {
         const entry = state.entries.find((other) => other.name === part.props.value);
         return {
@@ -561,8 +569,9 @@ export const questionnaire = definePrimitive({
         const base = `${part.id}-${idPart(name)}`;
         return {
           tabindex: '-1',
-          hidden: active ? undefined : '',
+          hidden: active || part.props.swap ? undefined : '',
           inert: active ? undefined : '',
+          'aria-hidden': !active && part.props.swap ? 'true' : undefined,
           disabled: part.props.disabled ? '' : undefined,
           'aria-invalid': invalid ? 'true' : undefined,
           'aria-describedby':
@@ -733,6 +742,43 @@ export class QuestionnaireProgress {
   );
 }
 
+// shadcn has no such part. An item in it leaves with a fade in place of `hidden`, so it is `inert` and
+// out of the flow, and the item on show alone gives the height. `motion-swap` and `t0AutoSize` each
+// need an element of their own. The height takes the timing of the fade, so an item is never clearer
+// than the part of its room that is open. What slides is inside the item: Chromium starts no transition
+// of the opacity on an element that has an animation of it. An error comes later and does not slide.
+// The padding, which the margin takes back, leaves room for
+// the focus ring of an answer at the edge.
+@Component({
+  selector: '[t0QuestionnaireItems]',
+  hostDirectives: [AutoSize],
+  host: { 'data-slot': 'questionnaire-items', '[attr.data-direction]': 'direction()', '[class]': 'classes()' },
+  template: `<div [class]="stackClasses"><ng-content /></div>`,
+})
+export class QuestionnaireItems {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  private readonly root = inject(Questionnaire);
+
+  /** Which way the last move went, from the places of the two items. It is null until the first move. */
+  protected readonly direction = linkedSignal<{ item: string | null; current: number }, 'next' | 'previous' | null>({
+    source: () => ({ item: this.root.state().item, current: this.root.state().current }),
+    computation: (to, from) => {
+      if (!from || from.source.item === null || to.item === from.source.item) return from?.value ?? null;
+      return to.current < from.source.current ? 'previous' : 'next';
+    },
+  });
+
+  protected readonly classes = computed(() =>
+    override(
+      'group/questionnaire-items motion-morph -m-1 grid min-w-0 grid-cols-1 items-start overflow-clip [--motion-duration:var(--motion-duration-moderate)] [--motion-ease:var(--motion-ease-effects)]',
+      this.userClass(),
+    ),
+  );
+  protected readonly stackClasses =
+    'motion-swap relative min-w-0 grid-cols-1 items-start justify-items-stretch p-1 [--motion-duration:var(--motion-duration-moderate)] [--motion-ease:var(--motion-ease-effects)] *:[--motion-swap-scale:1] [&>[inert]]:absolute [&>[inert]]:inset-x-0 [&>[inert]]:top-0 group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-enter group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-slide group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:[--motion-slide-distance:var(--motion-distance-lg)] group-data-[direction=next]/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-slide-from-end group-data-[direction=previous]/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-slide-from-start';
+}
+
 @Directive({
   selector: 'fieldset[t0QuestionnaireItem]',
   exportAs: 't0QuestionnaireItem',
@@ -747,12 +793,14 @@ export class QuestionnaireItem {
   readonly statusChange = output<QuestionnaireItemStatus>();
 
   readonly root = inject(Questionnaire);
+  private readonly swap = !!inject(QuestionnaireItems, { optional: true });
   /** `active`, `status`, `invalid`, `required`, `multiple` and `disabled`. */
   readonly state = usePart(this.root.handle, 'item', () => ({
     value: this.name(),
     required: this.required(),
     disabled: this.disabled(),
     invalid: this.invalid(),
+    swap: this.swap,
   })).state;
 
   /** The single-answer radio group and the freeform input of this item, so that one clears the other. */

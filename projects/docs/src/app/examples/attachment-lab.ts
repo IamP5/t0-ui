@@ -16,6 +16,7 @@ import {
   AttachmentDescription,
   AttachmentGroup,
   AttachmentMedia,
+  AttachmentProgress,
   AttachmentTitle,
   AttachmentTrigger,
   type AttachmentOrientation,
@@ -36,6 +37,7 @@ const SWATCH =
     AttachmentDescription,
     AttachmentGroup,
     AttachmentMedia,
+    AttachmentProgress,
     AttachmentTitle,
     AttachmentTrigger,
     LucideArrowUpRight,
@@ -106,6 +108,18 @@ const SWATCH =
             <span t0AttachmentDescription>PDF · 2 MB</span>
           </div>
         </div>
+      </div>
+
+      <div class="flex flex-wrap items-start gap-3">
+        @for (upload of progress; track upload.label) {
+          <div t0Attachment state="uploading" [size]="upload.size" [orientation]="upload.orientation">
+            <div t0AttachmentMedia><svg lucideFileText /></div>
+            <div t0AttachmentContent>
+              <span t0AttachmentTitle>{{ upload.label }}</span>
+              <div t0AttachmentProgress [value]="upload.value" [attr.aria-label]="'Progress of ' + upload.label"></div>
+            </div>
+          </div>
+        }
       </div>
 
       <div class="flex flex-wrap items-start gap-3">
@@ -228,6 +242,13 @@ const SWATCH =
   `,
 })
 export class AttachmentLab {
+  protected readonly progress = [
+    { label: 'progress, 0%', value: 0, size: 'default', orientation: 'horizontal' },
+    { label: 'progress, 64%', value: 64, size: 'default', orientation: 'horizontal' },
+    { label: 'progress, sm', value: 100, size: 'sm', orientation: 'horizontal' },
+    { label: 'progress, xs', value: 32, size: 'xs', orientation: 'horizontal' },
+    { label: 'progress, vertical', value: 48, size: 'default', orientation: 'vertical' },
+  ] as const;
   protected readonly sizes: readonly AttachmentSize[] = ['default', 'sm', 'xs'];
   protected readonly orientations: readonly AttachmentOrientation[] = ['horizontal', 'vertical'];
   protected readonly scrolled = ['notes.md', 'budget.xlsx', 'roadmap.pdf', 'logo.svg', 'changelog.md', 'draft.docx'];

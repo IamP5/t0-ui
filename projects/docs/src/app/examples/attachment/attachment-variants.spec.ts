@@ -13,6 +13,7 @@ import { AttachmentImageDemo } from './image-demo';
 import { AttachmentSizesDemo } from './sizes-demo';
 import { AttachmentStatesDemo } from './states-demo';
 import { AttachmentTriggerDemo } from './trigger-demo';
+import { AttachmentUploadDemo } from './upload-demo';
 
 // jsdom hides every `[popover]` element, as its UA sheet has no `:popover-open`. The registry's test setup
 // adds this rule; the docs target does not load it, so this file adds it while it runs.
@@ -80,6 +81,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, cards: readon
       ]),
     ],
   ],
+  ['attachment-upload', AttachmentUploadDemo, [card('brand-guidelines.pdf', ['Remove brand-guidelines.pdf'])]],
 ];
 
 const drawn = (attachment: HTMLElement): Drawn => ({
@@ -165,5 +167,45 @@ describe('attachment variant demos', () => {
     await user.click(screen.getByRole('button', { name: 'Copy link to research-summary.pdf' }));
     await settle();
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  describe('upload demo', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    const bar = () => screen.queryByRole('progressbar', { name: 'Upload of launch-plan.docx' });
+
+    it('adds a file, moves its progress, and says when it is uploaded', async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const view = await render(AttachmentUploadDemo);
+      await user.click(screen.getByRole('button', { name: 'Attach a file' }));
+      expect(bar()!.getAttribute('aria-valuenow')).toBe('0');
+
+      await vi.advanceTimersByTimeAsync(1000);
+      view.fixture.detectChanges();
+      expect(bar()!.getAttribute('aria-valuenow')).toBe('40');
+      expect(bar()!.textContent!.trim()).toBe('40%');
+      expect(screen.getByRole('status').textContent).toBe('');
+
+      await vi.advanceTimersByTimeAsync(2000);
+      view.fixture.detectChanges();
+      expect(bar()).toBe(null);
+      expect(screen.getByText('Uploaded · 860 KB')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Remove launch-plan.docx' })).toBeTruthy();
+      expect(screen.getByRole('status').textContent).toBe('launch-plan.docx uploaded');
+    });
+
+    it('cancels an upload, which then says nothing, and offers the file again', async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const view = await render(AttachmentUploadDemo);
+      await user.click(screen.getByRole('button', { name: 'Attach a file' }));
+      await user.click(screen.getByRole('button', { name: 'Cancel upload of launch-plan.docx' }));
+      await vi.advanceTimersByTimeAsync(5000);
+      view.fixture.detectChanges();
+      expect(screen.getAllByRole('listitem')).toHaveLength(1);
+      expect(screen.getByRole('status').textContent).toBe('');
+      await user.click(screen.getByRole('button', { name: 'Attach a file' }));
+      expect(bar()!.getAttribute('aria-valuenow')).toBe('0');
+    });
   });
 });

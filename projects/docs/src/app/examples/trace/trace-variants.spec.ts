@@ -17,6 +17,7 @@ import { TraceLinkDemo } from './link-demo';
 import { TraceOpenDemo } from './open-demo';
 import { TraceSheetDemo } from './sheet-demo';
 import { TraceSourcesDemo } from './sources-demo';
+import { TraceStaggerDemo } from './stagger-demo';
 import { TraceStaticDemo } from './static-demo';
 import { TraceStatusDemo } from './status-demo';
 import { TraceStepsDemo } from './steps-demo';
@@ -96,6 +97,17 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, lines: readon
   ],
   ['trace-thinking', TraceThinkingDemo, [], true],
   ['trace-tool-calls', TraceToolCallsDemo, [], true],
+  [
+    'trace-stagger',
+    TraceStaggerDemo,
+    [
+      ['Fixing the login redirect', 'running'],
+      ['Searched for the redirect'],
+      ['Read lib/auth/redirect.ts'],
+      ['Editing app/login/page.tsx', 'running'],
+    ],
+    true,
+  ],
 ];
 
 const linesOf = (container: Element): Line[] =>
@@ -247,6 +259,32 @@ describe('trace variant demos', () => {
     const block = container.querySelector('[data-slot=code-block][data-variant=destructive]');
     expect(block?.textContent).toContain('command not found: pnpm');
     expect(screen.getByText('Node is installed and pnpm is not. Reading the docs config.')).toBeTruthy();
+  });
+
+  it('adds a step to the staggered list with each press, with a pulse on the one that runs', async () => {
+    const user = userEvent.setup();
+    const { container } = await render(TraceStaggerDemo);
+    await user.click(trigger('Fixing the login redirect'));
+    expect(linesOf(container).slice(1)).toEqual([
+      ['Searched for the redirect'],
+      ['Read lib/auth/redirect.ts'],
+      ['Editing app/login/page.tsx', 'running'],
+    ]);
+    expect(container.querySelector('[data-slot=trace]')!.hasAttribute('data-stagger')).toBe(true);
+    expect(container.querySelectorAll('[data-status=running] > [data-slot=trace-icon][data-pulse]')).toHaveLength(1);
+
+    const first = container.querySelector('[data-slot=trace] > span');
+    for (const line of ['Running pnpm test', 'Committing the change']) {
+      await user.click(trigger('Next step'));
+      expect(linesOf(container).at(-1)).toEqual([line, 'running']);
+    }
+    // The rows stay the same elements, so only the new one comes in.
+    expect(container.querySelector('[data-slot=trace] > span')).toBe(first);
+    await user.click(trigger('Next step'));
+    expect(linesOf(container)[0]).toEqual(['Fixed the login redirect']);
+    expect(linesOf(container).some(([, status]) => status === 'running')).toBe(false);
+    await user.click(trigger('Start again'));
+    expect(linesOf(container)).toHaveLength(4);
   });
 
   describe('recorded streams', () => {

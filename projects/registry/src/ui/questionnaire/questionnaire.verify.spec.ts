@@ -9,7 +9,8 @@
 // reference model, and the invariants hold in each. Harm: a required item a person can pass
 // without an answer, a skip that is lost, a submit that reports the wrong answers, or a keyboard
 // user whose focus stays in an item that is no longer shown.
-// K4 scope: two fixtures in jsdom, each with a required item of one answer and an optional item of
+// K4 scope: two fixtures in jsdom, each alone and again with its items in `t0QuestionnaireItems`,
+// where an item that is not shown is inert and not `hidden`. Each has a required item of one answer and an optional item of
 // several. The first is driven by the pointer and by the field: a radio, a typed answer, a
 // checkbox, a skip, and Previous, Next and Submit. The second is driven by keys: Tab, the arrows,
 // Enter, Space and a letter shortcut, with where focus is in every state. A submit ends a run.
@@ -36,6 +37,7 @@ import {
   QuestionnaireError,
   QuestionnaireInput,
   QuestionnaireItem,
+  QuestionnaireItems,
   QuestionnaireNext,
   QuestionnairePrevious,
   QuestionnaireProgress,
@@ -57,6 +59,7 @@ const imports = [
   QuestionnaireError,
   QuestionnaireInput,
   QuestionnaireItem,
+  QuestionnaireItems,
   QuestionnaireNext,
   QuestionnairePrevious,
   QuestionnaireProgress,
@@ -429,6 +432,50 @@ const actionParts = ({ at, variant, size = 'default', userClass }: ActionInputs)
     };
   });
 
+// The items in `t0QuestionnaireItems`, and the same items outside it.
+const ITEMS =
+  'group/questionnaire-items motion-morph -m-1 grid min-w-0 grid-cols-1 items-start overflow-clip [--motion-duration:var(--motion-duration-moderate)] [--motion-ease:var(--motion-ease-effects)]';
+const itemsAxes = {
+  inside: [true, false],
+  defaultItem: [undefined, 'color', 'extras'],
+  userClass: [undefined, 'items-center'],
+} as const;
+type ItemsInputs = Combination<typeof itemsAxes>;
+const itemsTemplate = ({ inside, defaultItem, userClass }: ItemsInputs) => `
+  <form t0Questionnaire aria-label="Order" ${attrs({ defaultItem })}>
+    <div ${inside ? `t0QuestionnaireItems ${attrs({ class: userClass })}` : ''}>
+      <fieldset t0QuestionnaireItem name="color"><legend t0QuestionnaireTitle>Which color?</legend></fieldset>
+      <fieldset t0QuestionnaireItem name="extras"><legend t0QuestionnaireTitle>Which extras?</legend></fieldset>
+    </div>
+  </form>`;
+const itemsParts = ({ inside, defaultItem = 'color', userClass }: ItemsInputs): PartContract[] => [
+  {
+    part: 'QuestionnaireItems',
+    selector: '[t0QuestionnaireItems]',
+    count: inside ? 1 : 0,
+    slot: 'questionnaire-items',
+    // No direction before the first move, so nothing plays when the page loads.
+    attributes: { role: null, 'data-direction': null },
+    classes: [...tokens(ITEMS).filter((token) => !userClass || token !== 'items-start'), ...tokens(userClass ?? '')],
+    absent: userClass ? ['items-start'] : [],
+  },
+  ...['color', 'extras'].map((name): PartContract => {
+    const active = name === defaultItem;
+    return {
+      part: `QuestionnaireItem ${name}`,
+      selector: `fieldset[name="${name}"]`,
+      slot: 'questionnaire-item',
+      attributes: {
+        'data-active': active ? '' : null,
+        inert: active ? null : '',
+        // An item that fades out is not `hidden`, so it says to a screen reader that it is not shown.
+        hidden: active || inside ? null : '',
+        'aria-hidden': !active && inside ? 'true' : null,
+      },
+    };
+  }),
+];
+
 describe('Questionnaire rules: K3', { timeout: scaled(120_000) }, () => {
   it('K3: the parts of an item with one answer hold their contract for every shortcut, required, invalid, first answer, disabled choice and user class', async ({ task }) => {
     holds(task, await checkVariants({ component: 'questionnaire', axes: singleAxes, imports, template: singleTemplate, parts: singleParts }));
@@ -467,6 +514,22 @@ describe('Questionnaire rules: K3', { timeout: scaled(120_000) }, () => {
       parts: actionParts,
     });
     catches(task, result, /QuestionnaireNext \[at=last, .*hidden is null, expected ""/);
+  });
+
+  it('K3: QuestionnaireItems and the items in it and outside it hold their contract for every first item and user class', async ({ task }) => {
+    holds(task, await checkVariants({ component: 'questionnaire', axes: itemsAxes, imports, template: itemsTemplate, parts: itemsParts }));
+  });
+
+  it('catches a broken class binding: a QuestionnaireItems that does not bind its classes to the host, so its height jumps', async ({ task }) => {
+    const Broken = forkPart(QuestionnaireItems, withHost('[class]', undefined));
+    const result = await checkVariants({
+      component: 'questionnaire',
+      axes: itemsAxes,
+      imports: swap(imports, QuestionnaireItems, Broken),
+      template: itemsTemplate,
+      parts: itemsParts,
+    });
+    catches(task, result, /QuestionnaireItems \[inside=true.*motion-morph/);
   });
 });
 
@@ -588,9 +651,13 @@ const enterInTheField: Step = {
   },
 };
 
-const byPointer = (parts: readonly unknown[]) => ({
+// The same fixture with its items in `t0QuestionnaireItems`.
+const inItems = (fixture: string) =>
+  fixture.replace('<fieldset', '<div t0QuestionnaireItems><fieldset').replace('<div t0QuestionnaireActions>', '</div><div t0QuestionnaireActions>');
+
+const byPointer = (parts: readonly unknown[], fixture = pointerFixture) => ({
   component: 'questionnaire',
-  mount: () => mount(pointerFixture, [...parts, JsonPipe], { sent: null }),
+  mount: () => mount(fixture, [...parts, JsonPipe], { sent: null }),
   steps: [
     click('Red', find(CONTROL('red'))),
     typeInTheField,
@@ -733,9 +800,9 @@ const keyModel: Model<Keys> = {
 
 // ui-sdk's RadioGroup owns the arrow keys on a radio, and its own tests cover them.
 const offTheRadio = (step: Step): Step => ({ ...step, enabled: (body) => focusOf(body) !== 'red' });
-const byKeys = (parts: readonly unknown[]) => ({
+const byKeys = (parts: readonly unknown[], fixture = keyFixture) => ({
   component: 'questionnaire',
-  mount: () => mount(keyFixture, [...parts, JsonPipe], { sent: null }),
+  mount: () => mount(fixture, [...parts, JsonPipe], { sent: null }),
   start: [press('Tab')],
   steps: [
     press('Tab'),
@@ -754,9 +821,26 @@ const byKeys = (parts: readonly unknown[]) => ({
   bound: { depth: 12, states: 400 },
 });
 
+// `motion-swap` hides an inert item with `visibility`, and user-event asks for that before it tabs.
+// jsdom loads no stylesheet and gives `inert` no effect of its own.
+const swapped = Object.assign(document.createElement('style'), {
+  textContent: '[data-slot="questionnaire-items"] [inert] { visibility: hidden }',
+});
+
 describe('Questionnaire rules: K4', { timeout: scaled(120_000) }, () => {
+  beforeAll(() => document.head.append(swapped));
+  afterAll(() => swapped.remove());
+
   it('K4: by pointer and by the field, every reachable state agrees with the model of the steps, the answers, the errors and what is sent', async ({ task }) => {
     holds(task, await explore(byPointer(imports)));
+  });
+
+  it('K4: in `t0QuestionnaireItems`, by pointer and by the field, every reachable state agrees with the same model', async ({ task }) => {
+    holds(task, await explore(byPointer(imports, inItems(pointerFixture))));
+  });
+
+  it('K4: in `t0QuestionnaireItems`, by keyboard, every reachable state agrees with the same model', async ({ task }) => {
+    holds(task, await explore(byKeys(imports, inItems(keyFixture))));
   });
 
   it('catches a broken action: a QuestionnaireNext that stays on the last item', async ({ task }) => {

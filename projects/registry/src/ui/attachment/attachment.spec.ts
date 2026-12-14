@@ -9,6 +9,7 @@ import {
   AttachmentDescription,
   AttachmentGroup,
   AttachmentMedia,
+  AttachmentProgress,
   AttachmentTitle,
   AttachmentTrigger,
 } from './attachment';
@@ -21,6 +22,7 @@ const imports = [
   AttachmentDescription,
   AttachmentGroup,
   AttachmentMedia,
+  AttachmentProgress,
   AttachmentTitle,
   AttachmentTrigger,
 ];
@@ -136,6 +138,32 @@ describe('Attachment', () => {
 });
 
 describe('AttachmentAction', () => {
+  it('says how far an upload is in text and in the width of its bar, and follows the value', async () => {
+    const { rerender, fixture } = await render(
+      `<div t0Attachment state="uploading"><div t0AttachmentContent>
+         <span t0AttachmentTitle>report.pdf</span>
+         <div t0AttachmentProgress aria-label="Upload of report.pdf" [value]="value"></div>
+       </div></div>`,
+      { imports, componentProperties: { value: 40 as number | null } },
+    );
+    const bar = screen.getByRole('progressbar', { name: 'Upload of report.pdf' });
+    const fill = () => bar.querySelector<HTMLElement>('[data-slot="progress-indicator"]')!;
+    expect(bar).toHaveAttribute('aria-valuenow', '40');
+    expect(bar).toHaveTextContent('40%');
+    expect(fill().style.width).toBe('40%');
+
+    await rerender({ componentProperties: { value: 75 } });
+    await fixture.whenStable();
+    expect(bar).toHaveAttribute('aria-valuenow', '75');
+    expect(bar).toHaveTextContent('75%');
+    expect(fill().style.width).toBe('75%');
+
+    await rerender({ componentProperties: { value: null } });
+    await fixture.whenStable();
+    expect(bar).not.toHaveAttribute('aria-valuenow');
+    expect(bar).toHaveAttribute('data-indeterminate');
+  });
+
   it('is a small ghost icon button that does not submit a form, unless told otherwise', async () => {
     const submitted = vi.fn((event: Event) => event.preventDefault());
     await render(

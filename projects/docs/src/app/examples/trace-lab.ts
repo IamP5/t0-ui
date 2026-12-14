@@ -176,6 +176,25 @@ import {
         </div>
       </div>
 
+      <div t0Trace stagger>
+        <span t0TraceLine>
+          <span t0TraceIcon><svg lucideCircleCheck /></span>
+          <span t0TraceTitle>Stagger: the first row</span>
+        </span>
+        <span t0TraceLine status="running">
+          <span t0TraceIcon pulse><svg lucideCircleDashed /></span>
+          <span t0TraceTitle>Pulse on a running row</span>
+        </span>
+        <span t0TraceLine>
+          <span t0TraceIcon pulse><svg lucideCircleCheck /></span>
+          <span t0TraceTitle>No pulse on a row that is done</span>
+        </span>
+        <span t0TraceLine status="pending">
+          <span t0TraceIcon pulse><svg lucideCircleDashed /></span>
+          <span t0TraceTitle>No pulse on a pending row</span>
+        </span>
+      </div>
+
       <div t0Trace class="gap-4">
         <span t0TraceLine class="text-foreground">
           <span t0TraceIcon class="size-5"><svg lucideCircleCheck /></span>

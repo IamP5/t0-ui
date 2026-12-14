@@ -5,3 +5,5 @@ Put `t0Attachment` on a `<div>`. `state` is `idle`, `uploading`, `processing`, `
 `t0AttachmentTrigger` makes the whole attachment one control. Write it last inside `t0Attachment`, on an empty `<button>` or `<a href>`, and name it with `aria-label`. It covers the attachment, and the actions stay above it. Both parts take `disabled`, emit `(action)` as `t0Button` does, and carry `data-slot="button"`. Only an attachment with a trigger turns muted under the pointer.
 
 The title shimmers while `state` is `uploading` or `processing`, and a group that scrolls fades at its two ends. Both effects come from the `shimmer` and `scroll-fade-x` utilities of `src/styles/motion.css`.
+
+While a file uploads, write `<div t0AttachmentProgress [value]="percent">` in the place of `t0AttachmentDescription`, and leave it empty. It draws a bar and the percent. Give it an `aria-label` that names the file, such as "Upload of report.pdf". `value` goes from 0 to 100 unless you set `min` and `max`. Put `t0Presence`, `t0FlipItem` and `motion-presence` on the `<li>` around an attachment, not on `t0Attachment`.

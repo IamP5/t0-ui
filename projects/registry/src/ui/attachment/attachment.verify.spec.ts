@@ -1,4 +1,5 @@
 // K3 for attachment. Property: for every combination of state, size, orientation, media variant,
+// progress value,
 // button variant and size, host element, disabled and a user class, each part renders with its
 // data-slot, the attributes the parts inside are styled from, its role and name or none, the
 // classes of that combination, and the user class on top.
@@ -18,6 +19,7 @@ import {
   AttachmentDescription,
   AttachmentGroup,
   AttachmentMedia,
+  AttachmentProgress,
   AttachmentTitle,
   AttachmentTrigger,
   type AttachmentMediaVariant,
@@ -314,6 +316,66 @@ const checkTrigger = (imports: readonly unknown[]) =>
     parts: triggerParts,
   });
 
+// Where the bar ends, in percent of the track. A null value has no end, and the bar says so.
+const progressAxes = {
+  orientation: [undefined, ...allOf<AttachmentOrientation>()(['horizontal', 'vertical'])],
+  value: [null, 0, 40, 100],
+  userClass: [undefined, 'gap-4'],
+} as const;
+type ProgressInputs = Combination<typeof progressAxes>;
+
+const progressTemplate = ({ orientation, value, userClass }: ProgressInputs) => `
+  <div t0Attachment state="uploading" ${attrs({ orientation })}>
+    <div t0AttachmentContent>
+      <span t0AttachmentTitle>report.pdf</span>
+      <div t0AttachmentProgress aria-label="Upload of report.pdf" ${attrs({ value, class: userClass })}></div>
+    </div>
+  </div>`;
+
+const progressParts = ({ value, userClass }: ProgressInputs): PartContract[] => [
+  {
+    part: 'AttachmentProgress',
+    selector: '[t0AttachmentProgress]',
+    role: 'progressbar',
+    name: 'Upload of report.pdf',
+    slot: 'progress',
+    attributes: { 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': value === null ? null : String(value) },
+    classes: [...tokens('mt-0.5 flex min-h-[1lh] max-w-full min-w-0 items-center text-xs text-muted-foreground'), userClass ?? 'gap-2'],
+    absent: userClass ? ['gap-2'] : [],
+  },
+  {
+    part: 'the track of AttachmentProgress',
+    selector: '[t0AttachmentProgress] > [t0ProgressTrack]',
+    slot: 'progress-track',
+    classes: ['h-1', 'flex-1', 'overflow-x-hidden'],
+  },
+  {
+    part: 'the bar of AttachmentProgress',
+    selector: '[t0AttachmentProgress] > [t0ProgressTrack] > *',
+    slot: 'progress-indicator',
+    classes: ['motion-morph', 'h-full', 'bg-primary'],
+    // Two drivers on one property fight, and this one is not a motion token.
+    absent: ['transition-all'],
+  },
+  {
+    part: 'the value of AttachmentProgress',
+    selector: '[t0AttachmentProgress] > span',
+    slot: 'progress-value',
+    classes: ['min-w-[4ch]', 'shrink-0', 'text-end', 'tabular-nums'],
+  },
+];
+
+const progressImports = [Attachment, AttachmentContent, AttachmentProgress, AttachmentTitle];
+
+const checkProgress = (imports: readonly unknown[]) =>
+  checkVariants({
+    component: 'attachment',
+    axes: progressAxes,
+    imports,
+    template: progressTemplate,
+    parts: progressParts,
+  });
+
 describe('Attachment rules', { timeout: scaled(120_000) }, () => {
   it('K3: the attachment holds its contract for every combination of inputs', async ({ task }) => {
     holds(task, await checkRoot([Attachment]));
@@ -325,6 +387,20 @@ describe('Attachment rules', { timeout: scaled(120_000) }, () => {
 
   it('K3: the action holds its contract for every combination of inputs', async ({ task }) => {
     holds(task, await checkAction([AttachmentAction]));
+  });
+
+  it('K3: the progress holds its contract for every value, orientation and user class', async ({ task }) => {
+    holds(task, await checkProgress(progressImports));
+  });
+
+  it('catches a broken progress: an AttachmentProgress that does not take `value`', async ({ task }) => {
+    const Broken = forkPart(AttachmentProgress, (config) => ({
+      ...config,
+      hostDirectives: config.hostDirectives?.map((entry) =>
+        typeof entry === 'function' ? entry : { ...entry, inputs: entry.inputs?.filter((name) => name !== 'value') },
+      ),
+    }));
+    catches(task, await checkProgress(swap(progressImports, AttachmentProgress, Broken)), /AttachmentProgress \[.*value=40.*aria-valuenow is null, expected "40"/);
   });
 
   it('K3: the trigger holds its contract for every combination of inputs', async ({ task }) => {
