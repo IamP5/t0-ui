@@ -1,0 +1,20 @@
+{
+  "cn-floating-button-group": {
+    "why": "The bar floats over the page as a popover does, so it has the fill, the ring and the shadow of one. It holds one row of buttons, so the padding is that of a toolbar, and the corners go around those of the buttons.",
+    "like": "cn-popover-content",
+    "remove": [
+      "flex", "flex-col", "gap-2.5", "gap-4", "p-2.5", "p-4",
+      "motion-presence", "motion-fade", "motion-zoom", "motion-slide",
+      "rounded-md", "rounded-lg", "rounded-2xl", "rounded-3xl"
+    ],
+    "add": ["p-1"],
+    "styles": {
+      "vega": { "add": ["rounded-xl"] },
+      "nova": { "add": ["rounded-xl"] },
+      "maia": { "add": ["rounded-4xl"] },
+      "mira": { "add": ["rounded-[10px]"] },
+      "luma": { "add": ["rounded-4xl"] },
+      "rhea": { "add": ["rounded-3xl"] }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "cn-reaction": {
+    "why": "A reaction has the corners and the type of a badge and the colors of its outline variant. It is a control, so it has the height of the small toggle of the style, which a badge is too low for. One that a person has pressed has the fill of the secondary badge and a darker border, so it stands out from one under the mouse.",
+    "like": "cn-badge",
+    "remove": [
+      "h-5", "gap-1", "gap-1.5", "px-0", "px-2", "py-0", "py-0.5",
+      "border-0", "border-transparent", "bg-transparent",
+      "uppercase", "tracking-widest",
+      "transition-colors", "duration-motion-effects", "ease-motion-effects",
+      "has-data-[icon=inline-end]:pe-0", "has-data-[icon=inline-end]:pe-1.5",
+      "has-data-[icon=inline-start]:ps-0", "has-data-[icon=inline-start]:ps-1.5",
+      "[&>svg]:size-3!", "[&>svg]:size-2.5!"
+    ],
+    "add": [
+      "gap-1.5", "border-border", "text-foreground", "hover:bg-muted/50",
+      "data-pressed:border-foreground/30", "data-pressed:bg-secondary", "data-pressed:text-secondary-foreground", "data-pressed:hover:bg-secondary/80"
+    ],
+    "styles": {
+      "vega": { "add": ["h-8", "px-2.5"] },
+      "nova": { "add": ["h-7", "px-2"] },
+      "maia": { "add": ["h-8", "px-2.5"] },
+      "lyra": { "add": ["h-7", "px-2"] },
+      "mira": { "add": ["h-6", "px-1.5"] },
+      "luma": { "add": ["h-8", "px-2.5"] },
+      "sera": { "add": ["border", "h-9", "px-3"] },
+      "rhea": { "add": ["h-7", "px-2.5"] }
+    }
+  },
+  "cn-reaction-emoji": {
+    "why": "An emoji reads small beside a number of the same size, so it is a step larger than the type of the style. An icon in its place has the same size.",
+    "like": null,
+    "add": ["text-sm", "[&_svg:not([class*='size-'])]:size-3.5"],
+    "styles": {
+      "mira": { "remove": ["text-sm", "[&_svg:not([class*='size-'])]:size-3.5"], "add": ["text-xs", "[&_svg:not([class*='size-'])]:size-3"] }
+    }
+  }
+}
