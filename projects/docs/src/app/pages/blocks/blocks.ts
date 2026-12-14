@@ -212,6 +212,13 @@ export const BLOCKS: readonly Block[] = [
     height: 720,
     upstream: false,
   },
+  {
+    name: 'chat-01',
+    description: 'A chat with an assistant: messages that enter, dots while it writes, an answer that streams and a field with mentions.',
+    categories: ['ai'],
+    height: 720,
+    upstream: false,
+  },
 ];
 
 export interface BlockCategory {
@@ -232,6 +239,7 @@ export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
   { name: 'Marketing', slug: 'marketing' },
   { name: 'Chart', slug: 'charts' },
   { name: 'Navigation', slug: 'navigation' },
+  { name: 'AI', slug: 'ai' },
 ];
 
 export const findCategory = (slug: string): BlockCategory | undefined => BLOCK_CATEGORIES.find((category) => category.slug === slug);

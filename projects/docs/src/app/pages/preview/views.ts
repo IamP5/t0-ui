@@ -71,6 +71,7 @@ export const VIEWS = {
   'chart-slope-01': { kind: 'block', load: () => import('@/blocks/chart-slope-01/index').then((m) => m.ChartSlope01) },
   'header-01': { kind: 'block', load: () => import('@/blocks/header-01/index').then((m) => m.Header01) },
   'footer-01': { kind: 'block', load: () => import('@/blocks/footer-01/index').then((m) => m.Footer01) },
+  'chat-01': { kind: 'block', load: () => import('@/blocks/chat-01/index').then((m) => m.Chat01) },
 } satisfies Record<string, View>;
 
 export type ViewName = keyof typeof VIEWS;

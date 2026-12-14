@@ -7,9 +7,9 @@
     "uiAndBlocks": 72,
     "ui": 17,
     "uses": {
-      "files": 98,
-      "icons": 278,
-      "sites": 254
+      "files": 100,
+      "icons": 283,
+      "sites": 259
     },
     "lucideOnly": {
       "files": 49,
@@ -5934,6 +5934,51 @@
           "hugeicons": "RssIcon",
           "phosphor": "RssIcon",
           "remixicon": "RiRssLine"
+        }
+      }
+    },
+    "blocks/chat-01/components/chat-composer.ts": {
+      "from": "projects/registry/icon-additions/chat-01.json",
+      "icons": {
+        "LucideArrowUp": {
+          "lucide": "ArrowUpIcon",
+          "tabler": "IconArrowUp",
+          "hugeicons": "ArrowUp01Icon",
+          "phosphor": "ArrowUpIcon",
+          "remixicon": "RiArrowUpLine"
+        },
+        "LucideAtSign": {
+          "lucide": "AtSignIcon",
+          "tabler": "IconAt",
+          "hugeicons": "AtIcon",
+          "phosphor": "AtIcon",
+          "remixicon": "RiAtLine"
+        },
+        "LucideSquare": {
+          "lucide": "SquareIcon",
+          "tabler": "IconPlayerStop",
+          "hugeicons": "StopIcon",
+          "phosphor": "StopFillIcon",
+          "remixicon": "RiStopFill"
+        }
+      }
+    },
+    "blocks/chat-01/components/chat.ts": {
+      "from": "projects/registry/icon-additions/chat-01.json",
+      "icons": {
+        "LucidePlus": {
+          "lucide": "PlusIcon",
+          "tabler": "IconPlus",
+          "hugeicons": "PlusSignIcon",
+          "phosphor": "PlusIcon",
+          "remixicon": "RiAddLine"
+        },
+        "LucideSparkles": {
+          "lucide": "SparklesIcon",
+          "tabler": "IconSparkles",
+          "hugeicons": "SparklesIcon",
+          "phosphor": "SparkleIcon",
+          "remixicon": "RiSparklingLine"
         }
       }
     },
