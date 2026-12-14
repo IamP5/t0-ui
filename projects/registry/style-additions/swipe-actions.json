@@ -1,0 +1,71 @@
+{
+  "cn-swipe-actions": {
+    "why": "The row has the corners of an item of the style, so an item fits in it, and the focus ring of its button. The rule of cn-item also writes a border, which an item inside the row has itself.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "rounded-md",
+          "focus-visible:ring-3",
+          "focus-visible:ring-ring/50"
+        ]
+      },
+      "nova": {
+        "add": [
+          "rounded-lg",
+          "focus-visible:ring-3",
+          "focus-visible:ring-ring/50"
+        ]
+      },
+      "maia": {
+        "add": [
+          "rounded-2xl",
+          "focus-visible:ring-[3px]",
+          "focus-visible:ring-ring/50"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "rounded-none",
+          "focus-visible:ring-1",
+          "focus-visible:ring-ring/50"
+        ]
+      },
+      "mira": {
+        "add": [
+          "rounded-md",
+          "focus-visible:ring-2",
+          "focus-visible:ring-ring/30"
+        ]
+      },
+      "luma": {
+        "add": [
+          "rounded-2xl",
+          "focus-visible:ring-3",
+          "focus-visible:ring-ring/30"
+        ]
+      },
+      "sera": {
+        "add": [
+          "rounded-none",
+          "focus-visible:ring-2",
+          "focus-visible:ring-ring/30"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "rounded-2xl",
+          "focus-visible:ring-3",
+          "focus-visible:ring-ring/30"
+        ]
+      }
+    }
+  },
+  "cn-swipe-action-variant-default": {
+    "why": "The primary button of the style without its fade under the pointer, which takes the text below 4.5:1 in most palettes.",
+    "like": "cn-button-variant-default",
+    "remove": [
+      "hover:bg-primary/80"
+    ]
+  }
+}
