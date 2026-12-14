@@ -524,7 +524,7 @@ describe('injectViewTransition', () => {
     pseudo = [];
     root.animate = ((frames: Record<string, unknown[]>, options: KeyframeAnimationOptions) => {
       pseudo.push({ frames, options });
-      return {} as Animation;
+      return { cancel: () => void log.push(`off ${options.pseudoElement}`) } as Animation;
     }) as unknown as typeof root.animate;
   });
   afterEach(() => {
@@ -570,6 +570,17 @@ describe('injectViewTransition', () => {
     const page = await open();
     await page.run(() => {}, { origin: { x: 0, y: 8 } });
     await vi.waitFor(() => expect((pseudo[1]!.frames['clipPath'] as string[])[0]).toBe('circle(0.00px at 0px 8px)'));
+  });
+
+  // Chromium crashes the page when a script's animation is on a picture that the next transition throws away.
+  it('takes the circle off the pictures before another transition starts', async () => {
+    stubTransitions();
+    const page = await open();
+    await page.run(() => {}, { origin: { x: 0, y: 0 } });
+    await vi.waitFor(() => expect(pseudo).toHaveLength(2));
+    log = [];
+    await page.run(() => page.text.set('new'));
+    expect(log).toEqual(['off ::view-transition-old(root)', 'off ::view-transition-new(root)', 'old picture: old', 'new picture: new']);
   });
 
   it('is over as usual when the browser skips the transition', async () => {

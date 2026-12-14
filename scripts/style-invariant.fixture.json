@@ -62,10 +62,6 @@
    "why": "shadcn-ui/ui writes `cn-menu-target cn-menu-translucent` on the popup of every menu, the hooks of the menu color of its theme builder. The part writes both now and the tree keeps them as classes, where the house table dropped them before. With the default menu color no rule names them, so the part draws as it did."
   },
   {
-   "part": "dropdown-menu MenuShortcut",
-   "why": "A look patch of style-patches.json: the shortcut of a highlighted destructive item takes text-popover-foreground, because with the bold menu accent shadcn's text-accent-foreground is 1.07:1 on the destructive tint."
-  },
-  {
    "part": "context-menu ContextMenuShortcut",
    "why": "A look patch of style-patches.json: the shortcut of a highlighted destructive item takes text-popover-foreground, because with the bold menu accent shadcn's text-accent-foreground is 1.07:1 on the destructive tint."
   },
@@ -86,26 +82,6 @@
    "why": "The idle and the pending child of a button fade into each other when they are the children of a motion-swap, so the button keeps its width. Outside a motion-swap they are still shown and hidden at once."
   },
   {
-   "part": "dropdown-menu MenuItem",
-   "why": "A MenuHighlight can draw the background of the row, one element that glides from row to row. The row it is behind drops its own background, and its text takes the new color while the highlight is on its way. A menu without a highlight draws as before."
-  },
-  {
-   "part": "dropdown-menu MenuCheckboxItem",
-   "why": "A MenuHighlight can draw the background of the row, one element that glides from row to row. The row it is behind drops its own background, and its text takes the new color while the highlight is on its way. A menu without a highlight draws as before. The check of a row that is set draws in from its start edge."
-  },
-  {
-   "part": "dropdown-menu MenuRadioItem",
-   "why": "A MenuHighlight can draw the background of the row, one element that glides from row to row. The row it is behind drops its own background, and its text takes the new color while the highlight is on its way. A menu without a highlight draws as before. The check of a row that is set draws in from its start edge."
-  },
-  {
-   "part": "dropdown-menu MenuSubTrigger",
-   "why": "A MenuHighlight can draw the background of the row, one element that glides from row to row. The row it is behind drops its own background, and its text takes the new color while the highlight is on its way. A menu without a highlight draws as before."
-  },
-  {
-   "part": "dropdown-menu MenuHighlight",
-   "why": "A new part of t0, the background of the row with the focus. shadcn has no such part. It draws the accent and the destructive tint that the rows draw."
-  },
-  {
    "part": "sidebar SidebarMenu",
    "why": "for the arc upgrade: a menu with a highlight in it is the box the highlight is placed in. Nothing is drawn without one"
   },
@@ -120,14 +96,6 @@
   {
    "part": "sidebar SidebarMenuBadge",
    "why": "for the arc upgrade: the badge takes the text color of a button that has the highlight behind it"
-  },
-  {
-   "part": "sidebar SidebarMenuSub",
-   "why": "for the arc upgrade: a sub menu can have a highlight of its own, and fades in a collapsible panel with motion-collapse"
-  },
-  {
-   "part": "sidebar SidebarMenuSubButton",
-   "why": "for the arc upgrade: a button with the highlight behind it drops its own fill and takes the text color of an active one"
   },
   {
    "part": "checkbox Checkbox",
@@ -148,10 +116,6 @@
   {
    "part": "switch Switch",
    "why": "The thumb takes the timing of the spatial role and stretches while the switch is pressed."
-  },
-  {
-   "part": "slider Slider",
-   "why": "The thumb and the range glide to a value that a key or the app sets, the thumb grows while it is dragged, and a t0SliderTooltip template draws a bubble over it. The transition of the thumb replaces the color and shadow transition of shadcn."
   },
   {
    "part": "slider SliderHistogram",
@@ -182,18 +146,6 @@
    "why": "A dialog steps back while a dialog opened from inside it is open. The token does nothing without data-nested-open."
   },
   {
-   "part": "navigation-menu NavigationMenuContent",
-   "why": "The content that leaves starts its fade with data-ending-style, because ui-sdk looks for an exit transition before Angular writes data-motion, and hid the content at once."
-  },
-  {
-   "part": "accordion AccordionPanel",
-   "why": "The content fades while motion-collapse moves the height, so the moving edge does not cut through solid text."
-  },
-  {
-   "part": "collapsible CollapsiblePanel",
-   "why": "A panel with motion-collapse fades its content while it opens and closes. Without that class the two tokens match nothing."
-  },
-  {
    "part": "tabs TabsPanel",
    "why": "The new panel fades in and slides from the side of its tab, and the old one is hidden at once, so two panels never push down what is below."
   },
@@ -210,10 +162,6 @@
    "why": "The spinner turns with motion-spin, so it follows the motion level."
   },
   {
-   "part": "toast Toast",
-   "why": "A toast moves, resizes and fades with the timing of the motion level, only fades under reduced motion, keeps its full height as it enters and leaves, and a swiped toast is seen leaving."
-  },
-  {
    "part": "toast ToastIcon",
    "why": "The loader of a toast fades out as the icon of the result fades in, the success icon pops, and the loader turns with motion-spin."
   },
@@ -224,10 +172,6 @@
   {
    "part": "scroll-area ScrollArea",
    "why": "`fade` fades the ends of the viewport that have content beyond them. A scroll area without `fade` draws as before."
-  },
-  {
-   "part": "calendar CalendarGrid",
-   "why": "House motion convention: when the month changes, its weeks fade in and slide a short way from the side the month comes from. At rest they draw as before."
   },
   {
    "part": "code-block CodeBlockCopyButton",
@@ -242,20 +186,88 @@
    "why": "The new pulse input adds a token that waits for data-pulse. shadcn has no such input."
   },
   {
-   "part": "questionnaire QuestionnaireItems",
-   "why": "A new part that fades one item into the next and moves the height with it. shadcn has no such part."
-  },
-  {
    "part": "attachment AttachmentProgress",
    "why": "A new part that draws how far an upload is in the place of the description. shadcn has no such part."
   },
   {
-   "part": "avatar AvatarImage",
-   "why": "An avatar image fades in when it has loaded, where shadcn's appears at once."
-  },
-  {
    "part": "chart ChartContainer",
    "why": "The drawing of a chart below the screen is hidden until it comes into view, and then fades in while Unovis plays its enter animation."
+  },
+  {
+   "part": "dialog DialogBackdrop",
+   "why": "A dialog inside another draws no second scrim: the first one already dims the page, and two make it darker at each level."
+  },
+  {
+   "part": "dropdown-menu MenuItem",
+   "why": "The text fades with a MenuHighlight only in a menu that has one, at the speed of the highlight, and what the item holds takes its color."
+  },
+  {
+   "part": "dropdown-menu MenuCheckboxItem",
+   "why": "The text fades with a MenuHighlight only in a menu that has one, and a check that was set when the row was made is drawn at once."
+  },
+  {
+   "part": "dropdown-menu MenuRadioItem",
+   "why": "The text fades with a MenuHighlight only in a menu that has one, and a check that was set when the row was made is drawn at once."
+  },
+  {
+   "part": "dropdown-menu MenuShortcut",
+   "why": "A shortcut fades its color with its item, behind a MenuHighlight."
+  },
+  {
+   "part": "dropdown-menu MenuSubTrigger",
+   "why": "The text fades with a MenuHighlight only in a menu that has one, at the speed of the highlight, and what the item holds takes its color."
+  },
+  {
+   "part": "dropdown-menu MenuHighlight",
+   "why": "The tint of a destructive item changes at the speed of the move, so it does not arrive before the highlight."
+  },
+  {
+   "part": "navigation-menu NavigationMenuViewport",
+   "why": "The popup moves from one trigger to the next with its size, and under reduced motion it fades and takes its size at once. The transition-all that won over the part's own list is gone."
+  },
+  {
+   "part": "navigation-menu NavigationMenuContent",
+   "why": "In right-to-left text the content slides in from the side of its trigger."
+  },
+  {
+   "part": "sidebar SidebarMenuSub",
+   "why": "The collapsible panel fades itself, so the sub menu in it does not fade a second time."
+  },
+  {
+   "part": "sidebar SidebarMenuSubButton",
+   "why": "The nudge that a highlight takes away is mirrored in right-to-left text, and so is its absence."
+  },
+  {
+   "part": "accordion AccordionPanel",
+   "why": "The panel fades its content with motion-fade, which motion-collapse reads, in place of two opacity classes"
+  },
+  {
+   "part": "collapsible CollapsiblePanel",
+   "why": "The panel fades its content with motion-fade, which motion-collapse reads, in place of two opacity classes"
+  },
+  {
+   "part": "slider Slider",
+   "why": "The thumb and the range glide to a value that a key or the app sets, the thumb grows while it is dragged, and a t0SliderTooltip template draws a bubble over it, which stays over the track at both ends and keeps its size during a drag. The transition of the thumb replaces the color and shadow transition of shadcn."
+  },
+  {
+   "part": "calendar CalendarGrid",
+   "why": "House motion convention: when the month changes, its weeks fade in from half and slide a short way from the side the month comes from, so the calendar is never empty. At rest they draw as before."
+  },
+  {
+   "part": "toast Toast",
+   "why": "A toast moves, resizes and fades with the timing of the motion level, only fades under reduced motion, keeps its full height as it enters and leaves, stays above the stack as it leaves, and a swiped toast is seen leaving."
+  },
+  {
+   "part": "avatar AvatarImage",
+   "why": "An avatar image is there at once when it has loaded, as shadcn's is, and the initials fade out over it."
+  },
+  {
+   "part": "avatar AvatarFallback",
+   "why": "The initials fade out over an image that has loaded, so the circle is never empty. shadcn's are gone at once."
+  },
+  {
+   "part": "questionnaire QuestionnaireItems",
+   "why": "A new part that fades one item out before the next comes in and moves the height with it. shadcn has no such part."
   }
  ],
  "components": {
@@ -317,9 +329,8 @@
     "": [
      "text-sm",
      "motion-collapse",
+     "motion-fade",
      "overflow-hidden",
-     "data-starting-style:opacity-0",
-     "data-ending-style:opacity-0",
      "pt-0",
      "pb-2.5",
      "[&_a]:underline",
@@ -736,23 +747,27 @@
      "rounded-full",
      "aspect-square",
      "size-full",
-     "object-cover",
-     "transition-opacity",
-     "duration-motion-effects",
-     "ease-motion-effects"
+     "object-cover"
     ]
    },
    "AvatarFallback": {
     "": [
+     "bg-muted",
+     "text-muted-foreground",
+     "rounded-full",
      "flex",
      "size-full",
      "items-center",
      "justify-center",
-     "rounded-full",
-     "bg-muted",
      "text-sm",
-     "text-muted-foreground",
-     "group-data-[size=sm]/avatar:text-xs"
+     "group-data-[size=sm]/avatar:text-xs",
+     "data-[loading-status=loaded]:absolute",
+     "data-[loading-status=loaded]:inset-0",
+     "data-[loading-status=loaded]:opacity-0",
+     "data-[loading-status=loaded]:transition-[opacity,display]",
+     "data-[loading-status=loaded]:transition-discrete",
+     "data-[loading-status=loaded]:duration-motion-effects",
+     "data-[loading-status=loaded]:ease-motion-effects"
     ]
    },
    "AvatarBadge": {
@@ -1453,6 +1468,7 @@
      "motion-presence",
      "motion-fade",
      "motion-slide",
+     "[--motion-fade-from:0.5]",
      "[&>tr]:mt-2",
      "[&>tr]:flex",
      "[&>tr]:w-full",
@@ -2040,8 +2056,7 @@
    },
    "CollapsiblePanel": {
     "": [
-     "[&.motion-collapse]:data-starting-style:opacity-0",
-     "[&.motion-collapse]:data-ending-style:opacity-0"
+     "motion-fade"
     ]
    }
   },
@@ -2669,12 +2684,13 @@
    "DialogBackdrop": {
     "": [
      "motion-effects",
-     "fixed",
-     "inset-0",
+     "data-starting-style:opacity-0",
+     "data-ending-style:opacity-0",
      "bg-black/10",
      "supports-backdrop-filter:backdrop-blur-xs",
-     "data-starting-style:opacity-0",
-     "data-ending-style:opacity-0"
+     "fixed",
+     "inset-0",
+     "data-nested:opacity-0"
     ]
    },
    "DialogContent": {
@@ -2941,9 +2957,10 @@
      "group/dropdown-menu-item",
      "relative",
      "data-highlight-target:bg-transparent!",
-     "in-data-highlight:transition-[color]",
-     "in-data-highlight:duration-motion-moderate",
-     "in-data-highlight:ease-motion-in-out"
+     "transition-[color]",
+     "duration-motion-moderate",
+     "ease-motion-in-out",
+     "data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit"
     ]
    },
    "MenuCheckboxItem": {
@@ -2970,16 +2987,19 @@
      "data-inset:ps-7",
      "[&_svg:not([class*='size-'])]:size-4",
      "data-highlight-target:bg-transparent!",
-     "in-data-highlight:transition-[color]",
-     "in-data-highlight:duration-motion-moderate",
-     "in-data-highlight:ease-motion-in-out",
+     "transition-[color]",
+     "duration-motion-moderate",
+     "ease-motion-in-out",
+     "data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit",
      "absolute",
      "end-2",
      "flex",
      "items-center",
      "justify-center",
      "pointer-events-none",
-     "motion-wipe"
+     "motion-wipe",
+     "data-starting-style:opacity-100!",
+     "data-starting-style:[clip-path:none]!"
     ]
    },
    "MenuRadioGroup": {
@@ -3009,16 +3029,19 @@
      "data-inset:ps-7",
      "[&_svg:not([class*='size-'])]:size-4",
      "data-highlight-target:bg-transparent!",
-     "in-data-highlight:transition-[color]",
-     "in-data-highlight:duration-motion-moderate",
-     "in-data-highlight:ease-motion-in-out",
+     "transition-[color]",
+     "duration-motion-moderate",
+     "ease-motion-in-out",
+     "data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit",
      "absolute",
      "end-2",
      "flex",
      "items-center",
      "justify-center",
      "pointer-events-none",
-     "motion-wipe"
+     "motion-wipe",
+     "data-starting-style:opacity-100!",
+     "data-starting-style:[clip-path:none]!"
     ]
    },
    "MenuGroup": {
@@ -3049,7 +3072,10 @@
      "ms-auto",
      "text-xs",
      "tracking-widest",
-     "group-data-[variant=destructive]/dropdown-menu-item:group-focus/dropdown-menu-item:text-popover-foreground"
+     "group-data-[variant=destructive]/dropdown-menu-item:group-focus/dropdown-menu-item:text-popover-foreground",
+     "transition-[color]",
+     "duration-motion-moderate",
+     "ease-motion-in-out"
     ]
    },
    "MenuSub": {
@@ -3077,9 +3103,10 @@
      "data-open:bg-accent",
      "data-open:text-accent-foreground",
      "data-highlight-target:bg-transparent!",
-     "in-data-highlight:transition-[color]",
-     "in-data-highlight:duration-motion-moderate",
-     "in-data-highlight:ease-motion-in-out",
+     "transition-[color]",
+     "duration-motion-moderate",
+     "ease-motion-in-out",
+     "data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit",
      "ms-auto",
      "rtl:rotate-180"
     ]
@@ -3116,7 +3143,9 @@
      "data-[variant=destructive]:bg-destructive/10",
      "dark:data-[variant=destructive]:bg-destructive/20",
      "-z-1",
-     "has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50"
+     "has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50",
+     "[--motion-duration-effects:var(--motion-duration-moderate)]",
+     "[--motion-ease-effects:var(--motion-ease-in-out)]"
     ]
    }
   },
@@ -4535,28 +4564,29 @@
    },
    "NavigationMenuViewport": {
     "": [
+     "bg-popover",
+     "text-popover-foreground",
+     "ring-foreground/10",
+     "rounded-lg",
+     "shadow",
+     "ring-1",
+     "outline-none",
+     "data-ending-style:scale-90",
+     "data-ending-style:opacity-0",
+     "data-starting-style:scale-90",
+     "data-starting-style:opacity-0",
      "relative",
      "h-(--viewport-height)",
      "w-(--viewport-width)",
      "max-w-(--available-width)",
      "origin-(--transform-origin)",
      "overflow-hidden",
-     "rounded-lg",
-     "bg-popover",
-     "text-popover-foreground",
-     "shadow",
-     "ring-1",
-     "ring-foreground/10",
-     "transition-all",
-     "transition-[opacity,transform,width,height,scale,translate]",
-     "duration-motion-spatial",
+     "transition-[opacity,width,opacity,height,opacity,scale]",
+     "ltr:data-[align=start]:[transition-property:opacity,left,opacity,width,opacity,height,opacity,scale]",
+     "[--viewport-duration:calc(var(--motion-duration-spatial)*var(--motion-speed))]",
+     "[transition-duration:var(--viewport-duration),calc(var(--viewport-duration)*var(--motion-movement))]",
      "ease-motion-spatial",
-     "outline-none",
-     "data-ending-style:scale-90",
-     "data-ending-style:opacity-0",
-     "data-ending-style:duration-motion-exit",
-     "data-starting-style:scale-90",
-     "data-starting-style:opacity-0"
+     "data-ending-style:[--viewport-duration:calc(var(--motion-duration-exit)*var(--motion-speed))]"
     ]
    },
    "NavigationMenu": {
@@ -4620,6 +4650,8 @@
      "top-0",
      "w-max",
      "data-ending-style:opacity-0",
+     "rtl:data-[motion$=end]:motion-slide-from-left!",
+     "rtl:data-[motion$=start]:motion-slide-from-right!",
      "**:data-[slot=navigation-menu-link]:focus:ring-0",
      "**:data-[slot=navigation-menu-link]:focus:outline-none"
     ]
@@ -5115,15 +5147,17 @@
      "items-start",
      "justify-items-stretch",
      "p-1",
-     "[--motion-duration:var(--motion-duration-moderate)]",
-     "[--motion-ease:var(--motion-ease-effects)]",
      "*:[--motion-swap-scale:1]",
      "[&>[inert]]:absolute",
      "[&>[inert]]:inset-x-0",
      "[&>[inert]]:top-0",
+     "group-data-direction/questionnaire-items:[&>[inert]]:duration-motion-instant",
+     "group-data-direction/questionnaire-items:[&>[inert]]:ease-motion-exit",
+     "group-data-direction/questionnaire-items:[&>[data-active]]:[transition-delay:calc(var(--motion-duration-instant)*var(--motion-speed)),0s]",
      "group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-enter",
+     "group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:[--motion-delay:var(--motion-duration-instant)]",
      "group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-slide",
-     "group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:[--motion-slide-distance:var(--motion-distance-lg)]",
+     "group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:[--motion-slide-distance:var(--motion-distance-sm)]",
      "group-data-[direction=next]/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-slide-from-end",
      "group-data-[direction=previous]/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-slide-from-start"
     ]
@@ -6017,11 +6051,7 @@
      "min-w-0",
      "flex-col",
      "data-highlight:relative",
-     "data-highlight:isolate",
-     "[.motion-collapse>&]:transition-opacity",
-     "[.motion-collapse>&]:duration-motion-effects",
-     "[.motion-collapse>&]:ease-motion-effects",
-     "[.motion-collapse:is([data-starting-style],[data-ending-style])>&]:opacity-0"
+     "data-highlight:isolate"
     ]
    },
    "SidebarMenuSubItem": {
@@ -6062,6 +6092,7 @@
      "[&>span:last-child]:truncate",
      "[&>svg]:shrink-0",
      "group-data-highlight/menu-sub:translate-x-0",
+     "rtl:group-data-highlight/menu-sub:-translate-x-0",
      "data-highlight-target:not-data-active:bg-transparent",
      "data-highlight-target:not-data-active:text-sidebar-accent-foreground",
      "data-highlight-target:data-active:not-hover:bg-transparent"
@@ -6148,6 +6179,29 @@
      "data-dragging:scale-[calc(1+0.1*var(--motion-intensity)*var(--motion-movement))]",
      "has-[:focus-visible]:ring-3",
      "data-disabled:pointer-events-none",
+     "pointer-events-none",
+     "absolute",
+     "bottom-full",
+     "start-1/2",
+     "mb-2",
+     "flex",
+     "w-max",
+     "[--slider-tooltip-x:clamp(calc(var(--slider-tooltip-at)*-100cqw-(--spacing(1))),-50%,calc((1-var(--slider-tooltip-at))*100cqw-100%+(--spacing(1))))]",
+     "[translate:var(--slider-tooltip-x)]",
+     "rtl:[translate:calc(-1*var(--slider-tooltip-x))]",
+     "origin-[calc(-1*var(--slider-tooltip-x))_100%]",
+     "rtl:origin-[calc(100%+var(--slider-tooltip-x))_100%]",
+     "transition-[translate,scale]",
+     "[transition-duration:var(--slider-glide),calc(var(--motion-duration-effects)*var(--motion-speed))]",
+     "[transition-timing-function:var(--motion-ease-morph),var(--motion-ease-effects)]",
+     "group-data-dragging/slider-thumb:scale-[calc(1/(1+0.1*var(--motion-intensity)*var(--motion-movement)))]",
+     "group-data-[orientation=vertical]/slider-thumb:start-full",
+     "group-data-[orientation=vertical]/slider-thumb:bottom-1/2",
+     "group-data-[orientation=vertical]/slider-thumb:ms-2",
+     "group-data-[orientation=vertical]/slider-thumb:mb-0",
+     "group-data-[orientation=vertical]/slider-thumb:[translate:0_50%]",
+     "group-data-[orientation=vertical]/slider-thumb:origin-[0_50%]",
+     "rtl:group-data-[orientation=vertical]/slider-thumb:origin-[100%_50%]",
      "motion-effects",
      "motion-zoom",
      "motion-slide",
@@ -6163,28 +6217,13 @@
      "**:data-[slot=kbd]:isolate",
      "**:data-[slot=kbd]:z-50",
      "**:data-[slot=kbd]:rounded-sm",
-     "pointer-events-none",
-     "absolute",
-     "bottom-full",
-     "start-1/2",
-     "mb-2",
-     "w-max",
-     "-translate-x-1/2",
-     "rtl:translate-x-1/2",
      "bg-foreground",
      "text-background",
      "tabular-nums",
      "opacity-0",
      "group-hover/slider-thumb:opacity-100",
      "group-has-[:focus-visible]/slider-thumb:opacity-100",
-     "group-data-dragging/slider-thumb:opacity-100",
-     "group-data-[orientation=vertical]/slider-thumb:start-full",
-     "group-data-[orientation=vertical]/slider-thumb:bottom-1/2",
-     "group-data-[orientation=vertical]/slider-thumb:ms-2",
-     "group-data-[orientation=vertical]/slider-thumb:mb-0",
-     "group-data-[orientation=vertical]/slider-thumb:translate-x-0",
-     "rtl:group-data-[orientation=vertical]/slider-thumb:-translate-x-0",
-     "group-data-[orientation=vertical]/slider-thumb:translate-y-1/2"
+     "group-data-dragging/slider-thumb:opacity-100"
     ]
    },
    "SliderHistogram": {
@@ -6586,6 +6625,7 @@
      "data-expanded:[transform:translateX(var(--toast-swipe-x,0px))_translateY(var(--offset-y))]",
      "data-starting-style:opacity-0",
      "data-ending-style:opacity-0",
+     "data-ending-style:z-[1001]",
      "data-starting-style:[--height:var(--toast-height)]",
      "data-front:data-ending-style:[--height:var(--toast-height)]",
      "[&[data-ending-style]:not([data-swipe-direction])]:[transition:transform_calc(var(--motion-duration-exit)*var(--pace))_var(--motion-ease-exit),opacity_calc(var(--motion-duration-exit)*var(--motion-speed))_var(--motion-ease-exit)]",

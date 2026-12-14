@@ -1731,7 +1731,7 @@
   }
 
   .cn-chip {
-    @apply rounded-full border text-[0.625rem] font-medium text-foreground hover:bg-muted data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:hover:bg-secondary/80 h-6 border-border px-2 [&_svg:not([class*='size-'])]:size-3;
+    @apply rounded-full border text-[0.625rem] font-medium text-foreground hover:bg-muted/50 data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:hover:bg-secondary/80 h-6 border-border px-2 [&_svg:not([class*='size-'])]:size-3;
   }
 
   .cn-dropdown-menu-highlight {
@@ -1739,7 +1739,7 @@
   }
 
   .cn-file-input-dropzone {
-    @apply gap-4 rounded-xl border-dashed p-6;
+    @apply gap-4 rounded-xl border-dashed p-6 border-muted-foreground/40;
   }
 
   .cn-gauge-line {
@@ -1751,11 +1751,15 @@
   }
 
   .cn-image-compare-thumb {
-    @apply border-ring ring-ring/30 rounded-md border bg-white transition-[color,box-shadow] hover:ring-2 active:ring-2 size-7 text-black has-[:focus-visible]:ring-2 [&_svg:not([class*='size-'])]:size-3.5;
+    @apply border-ring ring-ring/30 rounded-md border bg-white transition-[color,box-shadow] hover:ring-2 active:ring-2 has-[:focus-visible]:ring-ring! has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-white size-7 text-black has-[:focus-visible]:ring-2 has-[:focus-visible]:outline-offset-2 [&_svg:not([class*='size-'])]:size-3.5;
   }
 
   .cn-inline-edit-preview {
     @apply focus-visible:border-ring focus-visible:ring-ring/30 h-7 rounded-md border px-2 py-0.5 text-sm focus-visible:ring-2 md:text-xs/relaxed border-transparent hover:bg-muted hover:text-foreground dark:hover:bg-muted/50;
+  }
+
+  .cn-marquee {
+    @apply rounded-md has-[[data-slot=marquee-viewport]:focus-visible]:outline-2 has-[[data-slot=marquee-viewport]:focus-visible]:outline-ring/30 has-[[data-slot=marquee-viewport]:focus-visible]:outline-offset-2;
   }
 
   .cn-number-input-group {
@@ -1771,11 +1775,11 @@
   }
 
   .cn-rating-empty {
-    @apply text-muted-foreground/60 group-aria-invalid/rating:text-destructive;
+    @apply text-muted-foreground/60 [&_svg]:fill-none group-aria-invalid/rating:text-destructive;
   }
 
   .cn-rating-item {
-    @apply rounded-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/30;
+    @apply rounded-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/30 [&_svg]:stroke-current [&_svg]:stroke-[8.3%];
   }
 
   .cn-rating-size-default {
@@ -1863,7 +1867,7 @@
   }
 
   .cn-token-input-editor {
-    @apply leading-5.75;
+    @apply leading-5.5;
   }
 
   .cn-token-input-token {

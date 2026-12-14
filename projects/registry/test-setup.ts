@@ -46,8 +46,15 @@ afterEach(() => removeAnnouncers());
 // and not as a timeout in the next file. `keepFramesRunning` of the docs app is left out on purpose:
 // it keeps jsdom's focus check running too, and the K4 rules of the menus then see other states.
 rememberGlobals();
-afterAll(() => {
+afterAll(async () => {
   vi.useRealTimers();
   const left = restoreGlobals();
   if (left.length) throw new Error(`This spec file left ${left.join(', ')} replaced. Call vi.unstubAllGlobals() before vi.useRealTimers().`);
+  // jsdom runs its frames from an interval, and never makes a second one while it holds the id of one
+  // that a faked `setInterval` made.
+  const frame = await new Promise<boolean>((done) => {
+    requestAnimationFrame(() => done(true));
+    setTimeout(() => done(false), scaled(2000));
+  });
+  if (!frame) throw new Error('No animation frame runs after this spec file. Leave setInterval out of the timers it fakes, with toFake.');
 });

@@ -1716,7 +1716,7 @@
   }
 
   .cn-chip {
-    @apply rounded-none text-[0.625rem] font-semibold uppercase tracking-widest text-foreground hover:bg-muted data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:hover:bg-secondary/80 h-9 border border-border px-4 [&_svg:not([class*='size-'])]:size-3;
+    @apply rounded-none text-[0.625rem] font-semibold uppercase tracking-widest text-foreground hover:bg-muted/50 data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:hover:bg-secondary/80 h-9 border border-border px-4 [&_svg:not([class*='size-'])]:size-3;
   }
 
   .cn-dropdown-menu-highlight {
@@ -1724,7 +1724,7 @@
   }
 
   .cn-file-input-dropzone {
-    @apply gap-4 border-dashed p-12;
+    @apply gap-4 border-dashed p-12 border-muted-foreground/40;
   }
 
   .cn-gauge-line {
@@ -1736,11 +1736,15 @@
   }
 
   .cn-image-compare-thumb {
-    @apply border-none bg-primary transition-colors hover:ring-2 hover:ring-ring/30 size-9 text-primary-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/30 [&_svg:not([class*='size-'])]:size-3.5;
+    @apply border-none bg-primary transition-colors hover:ring-2 hover:ring-ring/30 has-[:focus-visible]:ring-ring! has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-white size-9 text-primary-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:outline-offset-2 [&_svg:not([class*='size-'])]:size-3.5;
   }
 
   .cn-inline-edit-preview {
     @apply focus-visible:border-b-ring h-10 border px-0 py-1 text-base md:text-sm border-transparent hover:border-b-input;
+  }
+
+  .cn-marquee {
+    @apply rounded-none has-[[data-slot=marquee-viewport]:focus-visible]:outline-2 has-[[data-slot=marquee-viewport]:focus-visible]:outline-ring/30 has-[[data-slot=marquee-viewport]:focus-visible]:outline-offset-2;
   }
 
   .cn-number-input-group {
@@ -1756,11 +1760,11 @@
   }
 
   .cn-rating-empty {
-    @apply text-muted-foreground/60 group-aria-invalid/rating:text-destructive;
+    @apply text-muted-foreground/60 [&_svg]:fill-none group-aria-invalid/rating:text-destructive;
   }
 
   .cn-rating-item {
-    @apply rounded-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/30;
+    @apply rounded-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/30 [&_svg]:stroke-current [&_svg]:stroke-[8.3%];
   }
 
   .cn-rating-size-default {

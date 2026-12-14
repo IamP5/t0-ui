@@ -754,15 +754,21 @@
   overflow: clip;
   height: var(--motion-collapse-height, var(--_motion-panel-height));
   transition-property: height, opacity;
-  transition-duration: calc(var(--_motion-c-t) * var(--motion-speed) * var(--motion-movement)), calc(var(--motion-duration-effects) * var(--motion-speed));
-  transition-timing-function: var(--_motion-c-e), var(--motion-ease-effects);
+  transition-duration: calc(var(--_motion-c-t) * var(--motion-speed) * var(--motion-movement)), calc(var(--_motion-c-t) * var(--motion-speed));
+  transition-timing-function: var(--_motion-c-e), var(--motion-ease-linear);
   &:is([data-starting-style], [data-ending-style]) {
     height: 0;
-    opacity: var(--motion-movement);
+    opacity: var(--_motion-opacity, var(--motion-movement));
   }
   &[data-ending-style] {
     --_motion-c-t: var(--motion-exit-duration, min(var(--motion-duration-exit), calc(var(--motion-duration, var(--motion-duration-collapse)) * var(--motion-exit-ratio))));
     --_motion-c-e: var(--motion-exit-ease, var(--motion-ease-exit));
+    transition-timing-function: var(--_motion-c-e), var(--motion-ease-effects);
+  }
+  &[data-slot="accordion-panel"][data-ending-style] {
+    --_motion-c-t: var(--motion-exit-duration, var(--motion-duration, var(--motion-duration-collapse)));
+    --_motion-c-e: var(--motion-exit-ease, var(--motion-ease, var(--motion-ease-collapse)));
+    transition-delay: calc(16ms * min(1, var(--motion-speed) * 100000));
   }
 }
 
@@ -926,8 +932,8 @@
   --_motion-shape-e: var(--motion-ease, var(--motion-ease-morph));
   --_motion-fx-t: var(--motion-duration, var(--motion-duration-effects));
   --_motion-in-delay: calc(var(--motion-delay, var(--_motion-stagger-delay, min(var(--motion-index, 0) * var(--motion-stagger) * var(--motion-movement), var(--motion-stagger-max)))) * var(--motion-speed));
-  --_motion-wipe: calc((1 - var(--motion-wipe-amount, 1)) * 100%);
   clip-path: inset(0 var(--_motion-wipe) 0 0);
+  --_motion-wipe: calc((1 - var(--motion-wipe-amount, 1)) * 100%);
   transition-property: clip-path, opacity;
   transition-duration: calc(var(--_motion-shape-t) * var(--motion-speed) * var(--motion-movement)), calc(var(--_motion-fx-t) * var(--motion-speed));
   transition-timing-function: var(--_motion-shape-e), var(--motion-ease-effects);
@@ -941,6 +947,14 @@
   &:is([data-starting-style], [data-ending-style], [data-closed], [data-unchecked], [data-reveal="pending"]) {
     --_motion-wipe: 100%;
     opacity: var(--motion-movement);
+  }
+  &[data-reveal="pending"] {
+    transition-duration: 0s;
+    transition-delay: 0s;
+    @media print {
+      --_motion-wipe: calc((1 - var(--motion-wipe-amount, 1)) * 100%);
+      opacity: 1;
+    }
   }
   &:dir(rtl) {
     clip-path: inset(0 0 0 var(--_motion-wipe));
@@ -971,6 +985,14 @@
   &:is([data-starting-style], [data-ending-style], [data-closed], [data-unchecked], [data-reveal="pending"]) {
     stroke-dashoffset: 1px;
     opacity: 0;
+  }
+  &[data-reveal="pending"] {
+    transition-duration: 0s;
+    transition-delay: 0s;
+    @media print {
+      stroke-dashoffset: calc((1 - var(--motion-draw-amount, 1)) * 1px);
+      opacity: 1;
+    }
   }
   &[data-instant] {
     transition-duration: 0s;

@@ -6034,7 +6034,7 @@
           "lucide": "StarIcon",
           "tabler": "IconStar",
           "hugeicons": "StarIcon",
-          "phosphor": "StarIcon",
+          "phosphor": "StarFillIcon",
           "remixicon": "RiStarFill"
         }
       }

@@ -28,8 +28,7 @@
    ],
    "AccordionPanel": [
     {"token":"motion-collapse","kind":"list owner","from":"source","styles":"all"},
-    {"token":"data-starting-style:opacity-0","kind":"state","from":"source","styles":"all"},
-    {"token":"data-ending-style:opacity-0","kind":"state","from":"source","styles":"all"}
+    {"token":"motion-fade","kind":"motion","from":"source","styles":"all"}
    ]
   },
   "alert": {
@@ -95,12 +94,13 @@
   },
   "avatar": {
    "Avatar": [],
-   "AvatarImage": [
-    {"token":"transition-opacity","kind":"transition","from":"source","styles":"all"},
-    {"token":"duration-motion-effects","kind":"timing","from":"source","styles":"all"},
-    {"token":"ease-motion-effects","kind":"timing","from":"source","styles":"all"}
+   "AvatarImage": [],
+   "AvatarFallback": [
+    {"token":"data-[loading-status=loaded]:transition-[opacity,display]","kind":"transition","from":"source","styles":"all"},
+    {"token":"data-[loading-status=loaded]:transition-discrete","kind":"transition","from":"source","styles":"all"},
+    {"token":"data-[loading-status=loaded]:duration-motion-effects","kind":"timing","from":"source","styles":"all"},
+    {"token":"data-[loading-status=loaded]:ease-motion-effects","kind":"timing","from":"source","styles":"all"}
    ],
-   "AvatarFallback": [],
    "AvatarBadge": [],
    "AvatarGroup": [],
    "AvatarGroupCount": []
@@ -193,7 +193,8 @@
    "CalendarGrid": [
     {"token":"motion-presence","kind":"driver","from":"source","inside":true,"styles":"all"},
     {"token":"motion-fade","kind":"motion","from":"source","inside":true,"styles":"all"},
-    {"token":"motion-slide","kind":"motion","from":"source","inside":true,"styles":"all"}
+    {"token":"motion-slide","kind":"motion","from":"source","inside":true,"styles":"all"},
+    {"token":"[--motion-fade-from:0.5]","kind":"variable","from":"source","inside":true,"styles":"all"}
    ],
    "Calendar": []
   },
@@ -265,8 +266,7 @@
    "Collapsible": [],
    "CollapsibleTrigger": [],
    "CollapsiblePanel": [
-    {"token":"[&.motion-collapse]:data-starting-style:opacity-0","kind":"state","from":"source","styles":"all"},
-    {"token":"[&.motion-collapse]:data-ending-style:opacity-0","kind":"state","from":"source","styles":"all"}
+    {"token":"motion-fade","kind":"motion","from":"source","styles":"all"}
    ]
   },
   "combobox": {
@@ -397,32 +397,40 @@
     {"token":"motion-slide","kind":"motion","from":"rule","names":["cn-dropdown-menu-content"],"styles":"all"}
    ],
    "MenuItem": [
-    {"token":"in-data-highlight:transition-[color]","kind":"transition","from":"source","styles":"all"},
-    {"token":"in-data-highlight:duration-motion-moderate","kind":"timing","from":"source","styles":"all"},
-    {"token":"in-data-highlight:ease-motion-in-out","kind":"timing","from":"source","styles":"all"}
+    {"token":"transition-[color]","kind":"transition","from":"source","styles":"all"},
+    {"token":"duration-motion-moderate","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-in-out","kind":"timing","from":"source","styles":"all"}
    ],
    "MenuCheckboxItem": [
-    {"token":"in-data-highlight:transition-[color]","kind":"transition","from":"source","styles":"all"},
-    {"token":"in-data-highlight:duration-motion-moderate","kind":"timing","from":"source","styles":"all"},
-    {"token":"in-data-highlight:ease-motion-in-out","kind":"timing","from":"source","styles":"all"},
-    {"token":"motion-wipe","kind":"list owner","from":"source","inside":true,"styles":"all"}
+    {"token":"transition-[color]","kind":"transition","from":"source","styles":"all"},
+    {"token":"duration-motion-moderate","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-in-out","kind":"timing","from":"source","styles":"all"},
+    {"token":"motion-wipe","kind":"list owner","from":"source","inside":true,"styles":"all"},
+    {"token":"data-starting-style:opacity-100!","kind":"state","from":"source","inside":true,"styles":"all"},
+    {"token":"data-starting-style:[clip-path:none]!","kind":"state","from":"source","inside":true,"styles":"all"}
    ],
    "MenuRadioGroup": [],
    "MenuRadioItem": [
-    {"token":"in-data-highlight:transition-[color]","kind":"transition","from":"source","styles":"all"},
-    {"token":"in-data-highlight:duration-motion-moderate","kind":"timing","from":"source","styles":"all"},
-    {"token":"in-data-highlight:ease-motion-in-out","kind":"timing","from":"source","styles":"all"},
-    {"token":"motion-wipe","kind":"list owner","from":"source","inside":true,"styles":"all"}
+    {"token":"transition-[color]","kind":"transition","from":"source","styles":"all"},
+    {"token":"duration-motion-moderate","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-in-out","kind":"timing","from":"source","styles":"all"},
+    {"token":"motion-wipe","kind":"list owner","from":"source","inside":true,"styles":"all"},
+    {"token":"data-starting-style:opacity-100!","kind":"state","from":"source","inside":true,"styles":"all"},
+    {"token":"data-starting-style:[clip-path:none]!","kind":"state","from":"source","inside":true,"styles":"all"}
    ],
    "MenuGroup": [],
    "MenuGroupLabel": [],
    "MenuSeparator": [],
-   "MenuShortcut": [],
+   "MenuShortcut": [
+    {"token":"transition-[color]","kind":"transition","from":"source","styles":"all"},
+    {"token":"duration-motion-moderate","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-in-out","kind":"timing","from":"source","styles":"all"}
+   ],
    "MenuSub": [],
    "MenuSubTrigger": [
-    {"token":"in-data-highlight:transition-[color]","kind":"transition","from":"source","styles":"all"},
-    {"token":"in-data-highlight:duration-motion-moderate","kind":"timing","from":"source","styles":"all"},
-    {"token":"in-data-highlight:ease-motion-in-out","kind":"timing","from":"source","styles":"all"}
+    {"token":"transition-[color]","kind":"transition","from":"source","styles":"all"},
+    {"token":"duration-motion-moderate","kind":"timing","from":"source","styles":"all"},
+    {"token":"ease-motion-in-out","kind":"timing","from":"source","styles":"all"}
    ],
    "MenuSubContent": [
     {"token":"motion-presence","kind":"driver","from":"rule","names":["cn-dropdown-menu-content","cn-dropdown-menu-sub-content"],"styles":"all"},
@@ -430,7 +438,10 @@
     {"token":"motion-zoom","kind":"motion","from":"rule","names":["cn-dropdown-menu-content","cn-dropdown-menu-sub-content"],"styles":"all"},
     {"token":"motion-slide","kind":"motion","from":"rule","names":["cn-dropdown-menu-content","cn-dropdown-menu-sub-content"],"styles":"all"}
    ],
-   "MenuHighlight": []
+   "MenuHighlight": [
+    {"token":"[--motion-duration-effects:var(--motion-duration-moderate)]","kind":"variable","from":"source","styles":"all"},
+    {"token":"[--motion-ease-effects:var(--motion-ease-in-out)]","kind":"variable","from":"source","styles":"all"}
+   ]
   },
   "empty": {
    "emptyMediaVariants base": [],
@@ -668,11 +679,12 @@
     {"token":"data-ending-style:opacity-0","kind":"state","from":"rule","names":["cn-navigation-menu-popup"],"styles":"all"},
     {"token":"data-starting-style:scale-90","kind":"state","from":"rule","names":["cn-navigation-menu-popup"],"styles":"all"},
     {"token":"data-starting-style:opacity-0","kind":"state","from":"rule","names":["cn-navigation-menu-popup"],"styles":"all"},
-    {"token":"transition-all","kind":"transition","from":"source and rule","names":["cn-navigation-menu-popup"],"styles":"all"},
-    {"token":"transition-[opacity,transform,width,height,scale,translate]","kind":"transition","from":"source","styles":"all"},
-    {"token":"duration-motion-spatial","kind":"timing","from":"source","styles":"all"},
+    {"token":"transition-[opacity,width,opacity,height,opacity,scale]","kind":"transition","from":"source","styles":"all"},
+    {"token":"ltr:data-[align=start]:[transition-property:opacity,left,opacity,width,opacity,height,opacity,scale]","kind":"transition","from":"source","styles":"all"},
+    {"token":"[transition-duration:var(--viewport-duration),calc(var(--viewport-duration)*var(--motion-movement))]","kind":"timing","from":"source","styles":"all"},
     {"token":"ease-motion-spatial","kind":"timing","from":"source","styles":"all"},
-    {"token":"data-ending-style:duration-motion-exit","kind":"timing","from":"source","styles":"all"}
+    {"token":"data-ending-style:[--viewport-duration:calc(var(--motion-duration-exit)*var(--motion-speed))]","kind":"state","from":"source","styles":"all"},
+    {"token":"transition-all","kind":"transition","from":"rule","names":["cn-navigation-menu-popup"],"dropped":true,"styles":"all"}
    ],
    "NavigationMenu": [],
    "NavigationMenuList": [],
@@ -690,7 +702,9 @@
     {"token":"data-[motion$=start]:motion-slide-from-left!","kind":"motion","from":"rule","names":["cn-navigation-menu-content"],"styles":"all"},
     {"token":"group-data-[viewport=false]/navigation-menu:motion-fade","kind":"motion","from":"rule","names":["cn-navigation-menu-content"],"styles":"all"},
     {"token":"group-data-[viewport=false]/navigation-menu:motion-zoom","kind":"motion","from":"rule","names":["cn-navigation-menu-content"],"styles":"all"},
-    {"token":"data-ending-style:opacity-0","kind":"state","from":"source","styles":"all"}
+    {"token":"data-ending-style:opacity-0","kind":"state","from":"source","styles":"all"},
+    {"token":"rtl:data-[motion$=end]:motion-slide-from-left!","kind":"motion","from":"source","styles":"all"},
+    {"token":"rtl:data-[motion$=start]:motion-slide-from-right!","kind":"motion","from":"source","styles":"all"}
    ],
    "NavigationMenuLink": [
     {"token":"transition-all","kind":"transition","from":"rule","names":["cn-navigation-menu-link"],"styles":"all"}
@@ -741,9 +755,13 @@
     {"token":"[--motion-ease:var(--motion-ease-effects)]","kind":"variable","from":"source","styles":"all"},
     {"token":"motion-swap","kind":"motion","from":"source","inside":true,"styles":"all"},
     {"token":"*:[--motion-swap-scale:1]","kind":"variable","from":"source","inside":true,"styles":"all"},
+    {"token":"group-data-direction/questionnaire-items:[&>[inert]]:duration-motion-instant","kind":"timing","from":"source","inside":true,"styles":"all"},
+    {"token":"group-data-direction/questionnaire-items:[&>[inert]]:ease-motion-exit","kind":"timing","from":"source","inside":true,"styles":"all"},
+    {"token":"group-data-direction/questionnaire-items:[&>[data-active]]:[transition-delay:calc(var(--motion-duration-instant)*var(--motion-speed)),0s]","kind":"timing","from":"source","inside":true,"styles":"all"},
     {"token":"group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-enter","kind":"motion","from":"source","inside":true,"styles":"all"},
+    {"token":"group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:[--motion-delay:var(--motion-duration-instant)]","kind":"variable","from":"source","inside":true,"styles":"all"},
     {"token":"group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-slide","kind":"motion","from":"source","inside":true,"styles":"all"},
-    {"token":"group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:[--motion-slide-distance:var(--motion-distance-lg)]","kind":"variable","from":"source","inside":true,"styles":"all"},
+    {"token":"group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:[--motion-slide-distance:var(--motion-distance-sm)]","kind":"variable","from":"source","inside":true,"styles":"all"},
     {"token":"group-data-[direction=next]/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-slide-from-end","kind":"motion","from":"source","inside":true,"styles":"all"},
     {"token":"group-data-[direction=previous]/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-slide-from-start","kind":"motion","from":"source","inside":true,"styles":"all"}
    ],
@@ -905,11 +923,7 @@
    ],
    "SidebarMenuBadge": [],
    "SidebarMenuSkeleton": [],
-   "SidebarMenuSub": [
-    {"token":"[.motion-collapse>&]:transition-opacity","kind":"transition","from":"source","styles":"all"},
-    {"token":"[.motion-collapse>&]:duration-motion-effects","kind":"timing","from":"source","styles":"all"},
-    {"token":"[.motion-collapse>&]:ease-motion-effects","kind":"timing","from":"source","styles":"all"}
-   ],
+   "SidebarMenuSub": [],
    "SidebarMenuSubItem": [],
    "SidebarMenuSubButton": []
   },
@@ -928,6 +942,7 @@
     {"token":"transition-[inset,box-shadow,translate,scale]","kind":"transition","from":"source","inside":true,"styles":"all"},
     {"token":"[transition-duration:var(--slider-glide),calc(var(--motion-duration-effects)*var(--motion-speed))]","kind":"timing","from":"source","inside":true,"styles":"all"},
     {"token":"[transition-timing-function:var(--motion-ease-morph),var(--motion-ease-effects)]","kind":"timing","from":"source","inside":true,"styles":"all"},
+    {"token":"transition-[translate,scale]","kind":"transition","from":"source","inside":true,"styles":"all"},
     {"token":"motion-effects","kind":"driver","from":"rule","names":["cn-tooltip-content"],"inside":true,"styles":"all"},
     {"token":"motion-zoom","kind":"motion","from":"rule","names":["cn-tooltip-content"],"inside":true,"styles":"all"},
     {"token":"motion-slide","kind":"motion","from":"rule","names":["cn-tooltip-content"],"inside":true,"styles":"all"},
@@ -1020,6 +1035,7 @@
     {"token":"data-swiping:transition-none","kind":"transition","from":"source","styles":"all"},
     {"token":"data-starting-style:opacity-0","kind":"state","from":"source","styles":"all"},
     {"token":"data-ending-style:opacity-0","kind":"state","from":"source","styles":"all"},
+    {"token":"data-ending-style:z-[1001]","kind":"state","from":"source","styles":"all"},
     {"token":"data-starting-style:[--height:var(--toast-height)]","kind":"state","from":"source","styles":"all"},
     {"token":"data-front:data-ending-style:[--height:var(--toast-height)]","kind":"state","from":"source","styles":"all"},
     {"token":"[&[data-ending-style]:not([data-swipe-direction])]:[transition:transform_calc(var(--motion-duration-exit)*var(--pace))_var(--motion-ease-exit),opacity_calc(var(--motion-duration-exit)*var(--motion-speed))_var(--motion-ease-exit)]","kind":"transition","from":"source","styles":"all"},

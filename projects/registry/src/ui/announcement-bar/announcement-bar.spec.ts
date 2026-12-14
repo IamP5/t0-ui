@@ -70,7 +70,9 @@ const simple = (count: number, inputs = '', rest = '') =>
   `<div t0AnnouncementBar ${inputs}><div t0AnnouncementBarContent>${Array.from({ length: count }, (_, at) => `<div t0AnnouncementBarItem>${at + 1}</div>`).join('')}</div>${rest}</div>`;
 
 describe('AnnouncementBar', () => {
-  beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
+  // Not `setInterval`: jsdom draws its frames from one, and an interval made on the fake clock is never
+  // made again, so no frame would run in the spec files that share the page with this one.
+  beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame', 'Date', 'performance'] }));
   afterEach(() => {
     document.documentElement.style.removeProperty('--motion-speed');
     vi.restoreAllMocks();

@@ -373,6 +373,7 @@ export function injectViewTransition(): ViewTransitionRunner {
     if (server || !supports('view-transition') || motionOf(root).mode !== 'full') return update();
     // Now, because the update may move or remove the element.
     const center = origin && centerOf(origin);
+    stopReveal(document);
     const transition = document.startViewTransition(async () => {
       await update();
       if (!app.destroyed) app.tick();
@@ -394,6 +395,19 @@ function centerOf(origin: NonNullable<ViewTransitionOptions['origin']>): Point {
   return { x: left + width / 2, y: top + height / 2 };
 }
 
+/** The animations of the last circle of each document. */
+const reveals = new WeakMap<Document, readonly Animation[]>();
+
+/**
+ * Takes the circle off the pictures. A new transition throws the pictures of the running one away, and
+ * Chromium crashes the page when a script's animation is still on them. A key can start one at any
+ * time: the pictures take the pointer, and not the keyboard.
+ */
+function stopReveal(document: Document): void {
+  for (const animation of reveals.get(document) ?? []) animation.cancel();
+  reveals.delete(document);
+}
+
 /** Opens the new picture as a circle over the old one, with the spring of the morph role, which never passes its target. */
 function reveal(root: HTMLElement, { x, y }: Point): void {
   const spring = springOf(root, 'morph');
@@ -404,6 +418,8 @@ function reveal(root: HTMLElement, { x, y }: Point): void {
   // Both pictures stay opaque, in place of the browser's own cross-fade.
   const opaque = { opacity: [1, 1], mixBlendMode: ['normal', 'normal'] };
   const clipPath = points.map((left) => `circle(${(radius - left.x).toFixed(2)}px at ${x}px ${y}px)`);
-  root.animate(opaque, { duration, pseudoElement: '::view-transition-old(root)' });
-  root.animate({ ...opaque, clipPath }, { duration, pseudoElement: '::view-transition-new(root)' });
+  reveals.set(root.ownerDocument, [
+    root.animate(opaque, { duration, pseudoElement: '::view-transition-old(root)' }),
+    root.animate({ ...opaque, clipPath }, { duration, pseudoElement: '::view-transition-new(root)' }),
+  ]);
 }

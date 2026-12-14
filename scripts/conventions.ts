@@ -103,8 +103,6 @@ const UI_SDK = '@ui-sdk/angular/';
  */
 export const PATTERN_CHECK_RECORDED: readonly string[] = [];
 
-/** Components with a motion utility on a pseudo-element when `motion-pseudo` landed. Remove a name once it draws a real element. */
-export const MOTION_PSEUDO_RECORDED: readonly string[] = ['swipe-actions'];
 
 interface ImportRef {
   readonly module: string;
@@ -602,9 +600,8 @@ export function checkRegistrySource(
   namedElsewhere: ReadonlySet<string> = new Set(),
 ): Violation[] {
   const violations: Violation[] = [];
-  const recorded = (rule: RuleId) => rule === 'motion-pseudo' && MOTION_PSEUDO_RECORDED.some((name) => file.path.startsWith(`${UI_DIR}/${name}/`));
   const report = (rule: RuleId, detail: string) =>
-    violations.push({ file: file.path, rule, message: `${detail}. ${RULES[rule]}`, ...(recorded(rule) ? { recorded: true } : {}) });
+    violations.push({ file: file.path, rule, message: `${detail}. ${RULES[rule]}` });
   const { source, imports, constants, exported, exportedTypes, parts } = parse(file);
   const isComponentFile = file.path.startsWith(`${UI_DIR}/`);
   const namedHere = namedPrimitives([file]);
