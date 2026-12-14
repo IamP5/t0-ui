@@ -1,0 +1,211 @@
+{
+  "cn-timeline-item": {
+    "why": "The size and the line height of the title of an item in the style, without its weight. The marker and the connector read them to sit on the first line. The radius is for the focus outline.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "rounded-md",
+          "text-sm",
+          "leading-snug"
+        ]
+      },
+      "nova": {
+        "add": [
+          "rounded-lg",
+          "text-sm",
+          "leading-snug"
+        ]
+      },
+      "maia": {
+        "add": [
+          "rounded-xl",
+          "text-sm",
+          "leading-snug"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "rounded-none",
+          "text-xs"
+        ]
+      },
+      "mira": {
+        "add": [
+          "rounded-md",
+          "text-xs",
+          "leading-snug"
+        ]
+      },
+      "luma": {
+        "add": [
+          "rounded-xl",
+          "text-sm",
+          "leading-snug"
+        ]
+      },
+      "sera": {
+        "add": [
+          "rounded-none",
+          "text-xs",
+          "leading-snug"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "rounded-xl",
+          "text-sm",
+          "leading-snug"
+        ]
+      }
+    }
+  },
+  "cn-timeline-marker": {
+    "why": "A marker is round, and square in the two styles whose checkbox and badge have square corners.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "rounded-full"
+        ]
+      },
+      "nova": {
+        "add": [
+          "rounded-full"
+        ]
+      },
+      "maia": {
+        "add": [
+          "rounded-full"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "rounded-none"
+        ]
+      },
+      "mira": {
+        "add": [
+          "rounded-full"
+        ]
+      },
+      "luma": {
+        "add": [
+          "rounded-full"
+        ]
+      },
+      "sera": {
+        "add": [
+          "rounded-none"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "rounded-full"
+        ]
+      }
+    }
+  },
+  "cn-timeline-marker-variant-icon": {
+    "why": "The border and the background an empty checkbox has in the style. Its size, its focus ring and its checked state do not fit a marker.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "border-input",
+          "dark:bg-input/30"
+        ]
+      },
+      "nova": {
+        "add": [
+          "border-input",
+          "dark:bg-input/30"
+        ]
+      },
+      "maia": {
+        "add": [
+          "border-input",
+          "dark:bg-input/30"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "border-input",
+          "dark:bg-input/30"
+        ]
+      },
+      "mira": {
+        "add": [
+          "border-input",
+          "dark:bg-input/30"
+        ]
+      },
+      "luma": {
+        "add": [
+          "border-transparent",
+          "bg-input/90"
+        ]
+      },
+      "sera": {
+        "add": [
+          "border-input",
+          "bg-transparent"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "border-transparent",
+          "bg-input/90"
+        ]
+      }
+    }
+  },
+  "cn-timeline-time": {
+    "why": "The small text of the style, with the capitals and the spacing that sera gives its labels.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "text-xs"
+        ]
+      },
+      "nova": {
+        "add": [
+          "text-xs"
+        ]
+      },
+      "maia": {
+        "add": [
+          "text-xs"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "text-xs"
+        ]
+      },
+      "mira": {
+        "add": [
+          "text-[0.625rem]"
+        ]
+      },
+      "luma": {
+        "add": [
+          "text-xs"
+        ]
+      },
+      "sera": {
+        "add": [
+          "text-[0.625rem]",
+          "uppercase",
+          "tracking-wider"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "text-xs"
+        ]
+      }
+    }
+  }
+}
