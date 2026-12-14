@@ -265,10 +265,11 @@ describeMotion('the policy of motion.css', () => ({ js: '', css: compileCss([], 
  */
 const KNOWN_GAPS: Readonly<Record<string, string>> = {
   carousel: 'The spring of carousel-motion.ts. CarouselViewport has no input for it.',
-  drawer: 'The spring of a sheet. The drawer upgrade passes `physics`.',
   picker: 'bindScrollPicker scrolls to a chosen option.',
   area: 'scrollToEdge of a scroll area.',
 };
+/** What ui-sdk moves in a script too, and t0's part passes the level on to. */
+const FOLLOW = ['drawer'];
 const UI = 'projects/registry/styles/ui-sdk-nova/ui';
 
 describeMotion('the policy for scripts', () => buildPage('policy', ['carousel/carousel.ts', 'drawer/drawer.ts', 'scroll-area/scroll-area.ts', 'button/button.ts'].map((file) => `${UI}/${file}`)), ({ open }) => {
@@ -307,7 +308,9 @@ describeMotion('the policy for scripts', () => buildPage('policy', ['carousel/ca
   const placesBetween = (page: Page, name: string) =>
     page.evaluate(async (name) => {
       const scroller = name === 'area' ? probe.at('area').closest('section')! : probe.at(name);
-      const place = () => (name === 'drawer' ? Math.round(probe.box('drawer').y) : Math.round(scroller.scrollTop + scroller.scrollLeft));
+      // A closed sheet is at the edge of the screen: hidden, or waiting somewhere past it.
+      const sheet = () => (probe.at('drawer').checkVisibility() ? Math.min(probe.box('drawer').y, innerHeight) : innerHeight);
+      const place = () => Math.round(name === 'drawer' ? sheet() : scroller.scrollTop + scroller.scrollLeft);
       await probe.wait(100);
       const moved = probe.rest(place);
       probe.at(`${name}-play`).click();
@@ -320,7 +323,13 @@ describeMotion('the policy for scripts', () => buildPage('policy', ['carousel/ca
     expect(await placesBetween(await open({ motion: 'none' }), name), `${name} no longer moves at level none. Take it out of KNOWN_GAPS.`).toBeGreaterThan(1);
   });
 
-  it.each(Object.keys(KNOWN_GAPS))('does not move under the reduced motion setting of the system: %s', async (name) => {
+  it.each(FOLLOW)('moves by the level, and not at all at level none and under reduced motion: %s', async (name) => {
+    const places = async (options: OpenOptions) => placesBetween(await open(options), name);
+    expect(await places({ motion: 'subtle', speed: 3 })).toBeGreaterThan(1);
+    expect([await places({ motion: 'none' }), await places({ motion: 'reduced' })]).toEqual([0, 0]);
+  });
+
+  it.each([...Object.keys(KNOWN_GAPS), ...FOLLOW])('does not move under the reduced motion setting of the system: %s', async (name) => {
     expect(await placesBetween(await open({ system: 'reduce' }), name)).toBe(0);
   });
 });

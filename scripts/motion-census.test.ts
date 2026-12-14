@@ -58,7 +58,11 @@ describe('the census of motion', () => {
   });
 
   it('says whether a token comes from the source or from a rule, and in which styles', () => {
-    expect(rowsOf('button', readings)['buttonVariants base']).toEqual([{ token: 'motion-press', kind: 'driver', from: 'source', styles: 'all' }]);
+    expect(rowsOf('button', readings)['buttonVariants base']).toEqual([
+      { token: 'motion-press', kind: 'driver', from: 'source', styles: 'all' },
+      { token: 'data-pending:**:data-[show=idle]:motion-swap-out', kind: 'motion', from: 'source', styles: 'all' },
+      { token: 'not-data-pending:**:data-[show=pending]:motion-swap-out', kind: 'motion', from: 'source', styles: 'all' },
+    ]);
     expect(rowsOf('input', readings)['Input']).toContainEqual({ token: 'transition-colors', kind: 'transition', from: 'rule', names: ['cn-input'], styles: ['nova', 'maia', 'lyra', 'mira'] });
     expect(rowsOf('dialog', readings)['DialogContent']).toContainEqual({ token: 'motion-presence', kind: 'driver', from: 'rule', names: ['cn-dialog-content'], styles: 'all' });
   });
@@ -66,7 +70,7 @@ describe('the census of motion', () => {
   it('tells the element of a part from the elements of its template', () => {
     // The thumb of a switch is in its template, and the track is the part.
     const rows = rowsOf('switch', readings)['Switch']!;
-    expect(rows.find((row) => row.token === 'transition-transform')).toMatchObject({ inside: true });
+    expect(rows.find((row) => row.token === 'transition-[translate,padding,margin]')).toMatchObject({ inside: true });
     expect(rows.find((row) => row.token === 'transition-colors')?.inside).toBeUndefined();
     const { carries, inside } = buildCensus(readings);
     expect(carries['dialog DialogTrigger']).toEqual(['button ButtonStyle', 'button buttonVariants']);
@@ -103,7 +107,7 @@ describe('a transition beside a utility that writes its own', () => {
 
   it('is found between two cva functions on one element', () => {
     expect(gained(written('input-group', 'inputGroupButtonVariants', 'transition-colors', 'inputGroupButtonVariants', 'base'))).toEqual(
-      ['combobox ComboboxInputGroup [triggerClasses]', 'combobox ComboboxInputGroup [clearClasses]', 'input-group InputGroupButton'].map(
+      ['combobox ComboboxInputGroup [triggerClasses]', 'combobox ComboboxInputGroup [clearClasses]', 'input-group InputGroupButton', 'number-field NumberInputDecrement', 'number-field NumberInputIncrement', 'password-field PasswordInputToggle'].map(
         (at) => `${at}: transition-colors (input-group inputGroupButtonVariants base, the source) beside motion-press (button buttonVariants base, the source)`,
       ),
     );

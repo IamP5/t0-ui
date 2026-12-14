@@ -1717,6 +1717,78 @@
 
 /* t0 additions: written by scripts/gen-style-additions.ts from projects/registry/style-additions. Do not edit. */
 .style-nova {
+  .cn-announcement-bar {
+    @apply rounded-lg border text-sm py-1.5 ps-2.5 pe-1.5 [&_[data-slot=announcement-bar-item]>svg:not([class*='size-'])]:size-4;
+  }
+
+  .cn-announcement-bar-variant-default {
+    @apply bg-card text-card-foreground;
+  }
+
+  .cn-announcement-bar-variant-primary {
+    @apply bg-primary text-primary-foreground border-transparent;
+  }
+
+  .cn-chip {
+    @apply rounded-4xl border text-xs font-medium text-foreground hover:bg-muted data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:hover:bg-secondary/80 h-7 border-border px-2.5 [&_svg:not([class*='size-'])]:size-3.5;
+  }
+
+  .cn-dropdown-menu-highlight {
+    @apply bg-accent data-[variant=destructive]:bg-destructive/10 dark:data-[variant=destructive]:bg-destructive/20;
+  }
+
+  .cn-file-input-dropzone {
+    @apply gap-4 rounded-xl border-dashed p-6;
+  }
+
+  .cn-gauge-line {
+    @apply stroke-6 [stroke-linecap:round];
+  }
+
+  .cn-image-compare {
+    @apply rounded-xl;
+  }
+
+  .cn-image-compare-thumb {
+    @apply border-ring ring-ring/50 rounded-full border bg-white transition-[color,box-shadow] hover:ring-3 active:ring-3 size-8 text-black has-[:focus-visible]:ring-3 [&_svg:not([class*='size-'])]:size-4;
+  }
+
+  .cn-inline-edit-preview {
+    @apply focus-visible:border-ring focus-visible:ring-ring/50 h-8 rounded-lg border px-2.5 py-1 text-base focus-visible:ring-3 md:text-sm border-transparent hover:bg-muted hover:text-foreground dark:hover:bg-muted/50;
+  }
+
+  .cn-number-input-group {
+    @apply border-input dark:bg-input/30 has-[:is(input,textarea):focus-visible]:[&:not(:has([popover]_:is(input,textarea):focus-visible))]:border-ring has-[:is(input,textarea):focus-visible]:[&:not(:has([popover]_:is(input,textarea):focus-visible))]:ring-ring/50 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/40 h-8 rounded-lg border transition-colors in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-[:is(input,textarea):focus-visible]:[&:not(:has([popover]_:is(input,textarea):focus-visible))]:ring-3 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-3 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5 data-disabled:bg-input/50 dark:data-disabled:bg-input/80 data-disabled:opacity-50;
+  }
+
+  .cn-number-input-step {
+    @apply first:ms-1 last:me-1;
+  }
+
+  .cn-password-input-toggle {
+    @apply first:ms-1 last:me-1;
+  }
+
+  .cn-rating-empty {
+    @apply text-muted-foreground/60 group-aria-invalid/rating:text-destructive;
+  }
+
+  .cn-rating-item {
+    @apply rounded-lg has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50;
+  }
+
+  .cn-rating-size-default {
+    @apply [&_svg:not([class*='size-'])]:size-5;
+  }
+
+  .cn-rating-size-lg {
+    @apply [&_svg:not([class*='size-'])]:size-6;
+  }
+
+  .cn-rating-size-sm {
+    @apply [&_svg:not([class*='size-'])]:size-4;
+  }
+
   .cn-segmented-control {
     @apply rounded-lg p-[3px];
   }
@@ -1753,7 +1825,55 @@
     @apply data-[orientation=horizontal]:h-7;
   }
 
+  .cn-slider-histogram-bar {
+    @apply rounded-t-[2px];
+  }
+
+  .cn-swipe-action-variant-default {
+    @apply bg-primary text-primary-foreground;
+  }
+
+  .cn-swipe-actions {
+    @apply rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50;
+  }
+
+  .cn-timeline-item {
+    @apply rounded-lg text-sm leading-snug;
+  }
+
+  .cn-timeline-marker {
+    @apply rounded-full;
+  }
+
+  .cn-timeline-marker-variant-icon {
+    @apply border-input dark:bg-input/30;
+  }
+
+  .cn-timeline-time {
+    @apply text-xs;
+  }
+
   .cn-toggle-group-indicator {
     @apply bg-muted group-data-[orientation=horizontal]/toggle-group:[&:first-child+[data-spacing='0']]:rounded-s-lg group-data-[orientation=vertical]/toggle-group:[&:first-child+[data-spacing='0']]:rounded-t-lg;
+  }
+
+  .cn-token-input {
+    @apply dark:bg-input/30 border-input focus-within:border-ring focus-within:ring-ring/50 has-aria-invalid:ring-destructive/20 dark:has-aria-invalid:ring-destructive/40 has-aria-invalid:border-destructive dark:has-aria-invalid:border-destructive/50 flex min-h-8 items-center rounded-lg border bg-transparent bg-clip-padding px-2.5 text-sm transition-colors focus-within:ring-3 has-aria-invalid:ring-3 py-0.5 has-data-[slot=token-input-token]:ps-1;
+  }
+
+  .cn-token-input-editor {
+    @apply leading-6.25;
+  }
+
+  .cn-token-input-token {
+    @apply bg-muted text-foreground h-[calc(--spacing(5.25))] w-fit items-center justify-center gap-1 rounded-sm px-1.5 text-xs font-medium whitespace-nowrap me-1 not-data-readonly:has-data-[slot=token-input-token-remove]:pe-0;
+  }
+
+  .cn-toolbar {
+    @apply rounded-lg border p-[3px];
+  }
+
+  .cn-toolbar-input {
+    @apply h-7 rounded-[min(var(--radius-md),12px)];
   }
 }

@@ -134,12 +134,14 @@ describe('a block of code', () => {
   it('copies the text as written and shows that it did', async () => {
     const { user } = await open();
     const button = screen.getByRole('button', { name: 'Copy code 1, answer.ts' });
+    // The button holds both of its icons, and the one that is out has `data-swap="out"`.
+    const shown = () => [...button.querySelectorAll('svg:not([data-swap="out"])')].map((icon) => ['lucide-copy', 'lucide-check'].filter((name) => icon.classList.contains(name)));
     expect(button.hasAttribute('data-copied')).toBe(false);
-    expect(button.querySelector('svg')?.classList.contains('lucide-copy')).toBe(true);
+    expect(shown()).toEqual([['lucide-copy']]);
     await user.click(button);
     await vi.waitFor(() => expect(button.hasAttribute('data-copied')).toBe(true));
     expect(await navigator.clipboard.readText()).toBe('const answer = 42;\n\nif (answer < 50) {\n  log("&");\n}');
-    expect(button.querySelector('svg')?.classList.contains('lucide-check')).toBe(true);
+    expect(shown()).toEqual([['lucide-check']]);
     expect(screen.getByRole('button', { name: 'Copy code 2' }).hasAttribute('data-copied')).toBe(false);
   });
 

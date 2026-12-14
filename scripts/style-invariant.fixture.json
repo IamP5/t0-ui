@@ -14,20 +14,12 @@
    "why": "shadcn-ui/ui at c666d3c caps the height with `max-h-(--drawer-content-max-height,none)` and sets the variable on `data-[swipe-axis=y]`, in place of `data-[swipe-axis=y]:max-h-[calc(100dvh-6rem)]`."
   },
   {
-   "part": "field fieldVariants",
-   "why": "shadcn-ui/ui at c666d3c writes `*:not-[:where([popover])]:` for `*:not-[[popover]]:` on three tokens, which takes the attribute out of the selector's specificity."
-  },
-  {
    "part": "input-group InputGroup",
    "why": "shadcn-ui/ui at c666d3c adds `[&:not(:has([popover]_…))]` to ten tokens of `cn-input-group`, so a field inside a popover of the group does not light, mark or dim the group."
   },
   {
    "part": "combobox ComboboxInputGroup",
    "why": "The part now writes `cn-input-group`, as shadcn's ComboboxInput renders its InputGroup, where it wrote the nova rule of that name out. So it takes the ten `[&:not(:has([popover]_…))]` tokens of shadcn-ui/ui at c666d3c with `input-group InputGroup`: the list of a combobox is a popover inside this group."
-  },
-  {
-   "part": "switch Switch",
-   "why": "The four lengths of the two sizes moved from the part into the style file, where shadcn has them, so a style with other lengths draws its own: `data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px]` where the part wrote `h-[18.4px] w-8` or `h-3.5 w-6` by size. The same lengths. `override` drops them for a height or width passed with `class`, which switch.spec.ts pins."
   },
   {
    "part": "tabs tabsIndicatorVariants",
@@ -88,6 +80,182 @@
   {
    "part": "toggle-group ToggleGroupIndicator",
    "why": "The optional part ToggleGroupIndicator, which shadcn does not have, glides behind the pressed toggle. It is a new part, and the fixture had no reading of it."
+  },
+  {
+   "part": "button buttonVariants",
+   "why": "The idle and the pending child of a button fade into each other when they are the children of a motion-swap, so the button keeps its width. Outside a motion-swap they are still shown and hidden at once."
+  },
+  {
+   "part": "dropdown-menu MenuItem",
+   "why": "A MenuHighlight can draw the background of the row, one element that glides from row to row. The row it is behind drops its own background, and its text takes the new color while the highlight is on its way. A menu without a highlight draws as before."
+  },
+  {
+   "part": "dropdown-menu MenuCheckboxItem",
+   "why": "A MenuHighlight can draw the background of the row, one element that glides from row to row. The row it is behind drops its own background, and its text takes the new color while the highlight is on its way. A menu without a highlight draws as before. The check of a row that is set draws in from its start edge."
+  },
+  {
+   "part": "dropdown-menu MenuRadioItem",
+   "why": "A MenuHighlight can draw the background of the row, one element that glides from row to row. The row it is behind drops its own background, and its text takes the new color while the highlight is on its way. A menu without a highlight draws as before. The check of a row that is set draws in from its start edge."
+  },
+  {
+   "part": "dropdown-menu MenuSubTrigger",
+   "why": "A MenuHighlight can draw the background of the row, one element that glides from row to row. The row it is behind drops its own background, and its text takes the new color while the highlight is on its way. A menu without a highlight draws as before."
+  },
+  {
+   "part": "dropdown-menu MenuHighlight",
+   "why": "A new part of t0, the background of the row with the focus. shadcn has no such part. It draws the accent and the destructive tint that the rows draw."
+  },
+  {
+   "part": "sidebar SidebarMenu",
+   "why": "for the arc upgrade: a menu with a highlight in it is the box the highlight is placed in. Nothing is drawn without one"
+  },
+  {
+   "part": "sidebar SidebarMenuHighlight",
+   "why": "for the arc upgrade: new part, the fill that glides behind the active button, or with highlight=\"hover\" behind the one under the mouse or the focus"
+  },
+  {
+   "part": "sidebar sidebarMenuButtonVariants",
+   "why": "for the arc upgrade: a button with the highlight behind it drops its own fill and takes the text color of an active one"
+  },
+  {
+   "part": "sidebar SidebarMenuBadge",
+   "why": "for the arc upgrade: the badge takes the text color of a button that has the highlight behind it"
+  },
+  {
+   "part": "sidebar SidebarMenuSub",
+   "why": "for the arc upgrade: a sub menu can have a highlight of its own, and fades in a collapsible panel with motion-collapse"
+  },
+  {
+   "part": "sidebar SidebarMenuSubButton",
+   "why": "for the arc upgrade: a button with the highlight behind it drops its own fill and takes the text color of an active one"
+  },
+  {
+   "part": "checkbox Checkbox",
+   "why": "The mark is drawn from its start side and grows a little when the box is checked, and fades when it is cleared. shadcn's transition-none on the indicator would stop the fade."
+  },
+  {
+   "part": "radio-group RadioGroup",
+   "why": "A group with a RadioGroupIndicator holds the ring: data-highlight gives it a position and a stacking context. A group without one draws what it drew."
+  },
+  {
+   "part": "radio-group Radio",
+   "why": "The dot grows from its middle and fades when it leaves. The indicator fills the radio, so that the dot has one middle with and without a transform."
+  },
+  {
+   "part": "radio-group RadioGroupIndicator",
+   "why": "A new optional part, the ring that glides to the chosen choice card."
+  },
+  {
+   "part": "switch Switch",
+   "why": "The thumb takes the timing of the spatial role and stretches while the switch is pressed."
+  },
+  {
+   "part": "slider Slider",
+   "why": "The thumb and the range glide to a value that a key or the app sets, the thumb grows while it is dragged, and a t0SliderTooltip template draws a bubble over it. The transition of the thumb replaces the color and shadow transition of shadcn."
+  },
+  {
+   "part": "slider SliderHistogram",
+   "why": "A new part of t0: bars over the slider that count its values."
+  },
+  {
+   "part": "resizable ResizableHandle",
+   "why": "The grip grows and takes the ring color while the handle can be grabbed and during a drag."
+  },
+  {
+   "part": "field fieldVariants",
+   "why": "The control of a field shakes once when its shake input changes, behind data-shake, which nothing else sets."
+  },
+  {
+   "part": "field FieldError",
+   "why": "An error that shows after the page has loaded fades in and slides down, behind data-enter. The tokens beside it only set variables."
+  },
+  {
+   "part": "input-otp OTPInput",
+   "why": "The slots shake once when the shake input changes, behind data-shake, which nothing else sets."
+  },
+  {
+   "part": "input-otp OTPInputSlot",
+   "why": "The character is in a span that has motion-pop when it was typed, and the slot itself draws what it drew."
+  },
+  {
+   "part": "dialog DialogContent",
+   "why": "A dialog steps back while a dialog opened from inside it is open. The token does nothing without data-nested-open."
+  },
+  {
+   "part": "navigation-menu NavigationMenuContent",
+   "why": "The content that leaves starts its fade with data-ending-style, because ui-sdk looks for an exit transition before Angular writes data-motion, and hid the content at once."
+  },
+  {
+   "part": "accordion AccordionPanel",
+   "why": "The content fades while motion-collapse moves the height, so the moving edge does not cut through solid text."
+  },
+  {
+   "part": "collapsible CollapsiblePanel",
+   "why": "A panel with motion-collapse fades its content while it opens and closes. Without that class the two tokens match nothing."
+  },
+  {
+   "part": "tabs TabsPanel",
+   "why": "The new panel fades in and slides from the side of its tab, and the old one is hidden at once, so two panels never push down what is below."
+  },
+  {
+   "part": "progress ProgressIndicator",
+   "why": "The bar moves to a new value with motion-morph, so it follows the motion level and does not move under reduced motion."
+  },
+  {
+   "part": "skeleton Skeleton",
+   "why": "The pulse is motion-pulse, so it follows the motion level and stops under reduced motion, and the shimmer variant draws a band over the block."
+  },
+  {
+   "part": "spinner Spinner",
+   "why": "The spinner turns with motion-spin, so it follows the motion level."
+  },
+  {
+   "part": "toast Toast",
+   "why": "A toast moves, resizes and fades with the timing of the motion level, only fades under reduced motion, keeps its full height as it enters and leaves, and a swiped toast is seen leaving."
+  },
+  {
+   "part": "toast ToastIcon",
+   "why": "The loader of a toast fades out as the icon of the result fades in, the success icon pops, and the loader turns with motion-spin."
+  },
+  {
+   "part": "kbd Kbd",
+   "why": "House motion convention: `pressed` draws a key that is held down, sunk by a pixel and with a ring in its text color. A key that is not pressed draws as before."
+  },
+  {
+   "part": "scroll-area ScrollArea",
+   "why": "`fade` fades the ends of the viewport that have content beyond them. A scroll area without `fade` draws as before."
+  },
+  {
+   "part": "calendar CalendarGrid",
+   "why": "House motion convention: when the month changes, its weeks fade in and slide a short way from the side the month comes from. At rest they draw as before."
+  },
+  {
+   "part": "code-block CodeBlockCopyButton",
+   "why": "The copy button draws both of its icons in a motion-swap container, so the check fades in where the copy icon fades out. shadcn draws one icon at a time with no motion."
+  },
+  {
+   "part": "trace Trace",
+   "why": "The new stagger input adds tokens that wait for data-stagger. shadcn has no such input."
+  },
+  {
+   "part": "trace TraceIcon",
+   "why": "The new pulse input adds a token that waits for data-pulse. shadcn has no such input."
+  },
+  {
+   "part": "questionnaire QuestionnaireItems",
+   "why": "A new part that fades one item into the next and moves the height with it. shadcn has no such part."
+  },
+  {
+   "part": "attachment AttachmentProgress",
+   "why": "A new part that draws how far an upload is in the place of the description. shadcn has no such part."
+  },
+  {
+   "part": "avatar AvatarImage",
+   "why": "An avatar image fades in when it has loaded, where shadcn's appears at once."
+  },
+  {
+   "part": "chart ChartContainer",
+   "why": "The drawing of a chart below the screen is hidden until it comes into view, and then fades in while Unovis plays its enter animation."
   }
  ],
  "components": {
@@ -147,9 +315,11 @@
    },
    "AccordionPanel": {
     "": [
+     "text-sm",
      "motion-collapse",
      "overflow-hidden",
-     "text-sm",
+     "data-starting-style:opacity-0",
+     "data-ending-style:opacity-0",
      "pt-0",
      "pb-2.5",
      "[&_a]:underline",
@@ -516,6 +686,28 @@
      "z-10",
      "outline-none"
     ]
+   },
+   "AttachmentProgress": {
+    "": [
+     "mt-0.5",
+     "text-xs",
+     "flex",
+     "min-h-[1lh]",
+     "max-w-full",
+     "min-w-0",
+     "items-center",
+     "gap-2",
+     "text-muted-foreground",
+     "h-1",
+     "flex-1",
+     "motion-morph",
+     "h-full",
+     "bg-primary",
+     "min-w-[4ch]",
+     "shrink-0",
+     "text-end",
+     "tabular-nums"
+    ]
    }
   },
   "avatar": {
@@ -541,10 +733,13 @@
    },
    "AvatarImage": {
     "": [
+     "rounded-full",
      "aspect-square",
      "size-full",
-     "rounded-full",
-     "object-cover"
+     "object-cover",
+     "transition-opacity",
+     "duration-motion-effects",
+     "ease-motion-effects"
     ]
    },
    "AvatarFallback": {
@@ -910,37 +1105,39 @@
   "button": {
    "buttonVariants": {
     "base": [
-     "group/button",
-     "motion-press",
-     "inline-flex",
-     "shrink-0",
-     "items-center",
-     "justify-center",
+     "focus-visible:border-ring",
+     "focus-visible:ring-ring/50",
+     "aria-invalid:ring-destructive/20",
+     "dark:aria-invalid:ring-destructive/40",
+     "aria-invalid:border-destructive",
+     "dark:aria-invalid:border-destructive/50",
      "rounded-lg",
      "border",
      "border-transparent",
      "bg-clip-padding",
      "text-sm",
      "font-medium",
+     "focus-visible:ring-3",
+     "aria-invalid:ring-3",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "group/button",
+     "motion-press",
+     "inline-flex",
+     "shrink-0",
+     "items-center",
+     "justify-center",
      "whitespace-nowrap",
      "outline-none",
      "select-none",
-     "focus-visible:border-ring",
-     "focus-visible:ring-3",
-     "focus-visible:ring-ring/50",
      "data-disabled:pointer-events-none",
      "data-disabled:opacity-50",
-     "aria-invalid:border-destructive",
-     "aria-invalid:ring-3",
-     "aria-invalid:ring-destructive/20",
-     "dark:aria-invalid:border-destructive/50",
-     "dark:aria-invalid:ring-destructive/40",
      "data-pending:cursor-progress",
-     "data-pending:**:data-[show=idle]:hidden",
-     "not-data-pending:**:data-[show=pending]:hidden",
+     "data-pending:**:data-[show=idle]:not-[.motion-swap>*]:hidden",
+     "data-pending:**:data-[show=idle]:motion-swap-out",
+     "not-data-pending:**:data-[show=pending]:not-[.motion-swap>*]:hidden",
+     "not-data-pending:**:data-[show=pending]:motion-swap-out",
      "[&_svg]:pointer-events-none",
-     "[&_svg]:shrink-0",
-     "[&_svg:not([class*='size-'])]:size-4"
+     "[&_svg]:shrink-0"
     ],
     "variant=default": [
      "bg-primary",
@@ -959,28 +1156,28 @@
      "bg-background",
      "hover:bg-muted",
      "hover:text-foreground",
-     "aria-expanded:bg-muted",
-     "aria-expanded:text-foreground",
-     "dark:border-input",
      "dark:bg-input/30",
-     "dark:hover:bg-input/50"
+     "dark:border-input",
+     "dark:hover:bg-input/50",
+     "aria-expanded:bg-muted",
+     "aria-expanded:text-foreground"
     ],
     "variant=ghost": [
      "hover:bg-muted",
      "hover:text-foreground",
+     "dark:hover:bg-muted/50",
      "aria-expanded:bg-muted",
-     "aria-expanded:text-foreground",
-     "dark:hover:bg-muted/50"
+     "aria-expanded:text-foreground"
     ],
     "variant=destructive": [
      "bg-destructive/10",
-     "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
      "hover:bg-destructive/20",
-     "focus-visible:border-destructive/40",
      "focus-visible:ring-destructive/20",
+     "dark:focus-visible:ring-destructive/40",
      "dark:bg-destructive/20",
-     "dark:hover:bg-destructive/25",
-     "dark:focus-visible:ring-destructive/40"
+     "text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
+     "focus-visible:border-destructive/40",
+     "dark:hover:bg-destructive/25"
     ],
     "variant=link": [
      "text-[color:color-mix(in_oklab,var(--primary),var(--foreground)_50%)]",
@@ -1253,6 +1450,9 @@
      "font-normal",
      "text-muted-foreground",
      "select-none",
+     "motion-presence",
+     "motion-fade",
+     "motion-slide",
      "[&>tr]:mt-2",
      "[&>tr]:flex",
      "[&>tr]:w-full",
@@ -1500,8 +1700,10 @@
      "[--vis-tooltip-box-shadow:none]",
      "[--vis-tooltip-padding:0]",
      "[--vis-tooltip-text-color:var(--foreground)]",
+     "motion-reveal",
      "absolute",
-     "inset-0"
+     "inset-0",
+     "[--motion-reveal-distance:0px]"
     ]
    },
    "ChartTooltip": {
@@ -1588,52 +1790,58 @@
   "checkbox": {
    "Checkbox": {
     "": [
-     "peer",
-     "relative",
+     "border-input",
+     "dark:bg-input/30",
+     "data-checked:bg-primary",
+     "data-checked:text-primary-foreground",
+     "dark:data-checked:bg-primary",
+     "data-checked:border-primary",
+     "aria-invalid:aria-checked:border-primary",
+     "aria-invalid:border-destructive",
+     "dark:aria-invalid:border-destructive/50",
+     "focus-visible:border-ring",
+     "focus-visible:ring-ring/50",
+     "aria-invalid:ring-destructive/20",
+     "dark:aria-invalid:ring-destructive/40",
      "flex",
      "size-4",
-     "shrink-0",
      "items-center",
      "justify-center",
      "rounded-[4px]",
      "border",
-     "border-input",
      "transition-colors",
+     "group-has-disabled/field:opacity-50",
+     "focus-visible:ring-3",
+     "aria-invalid:ring-3",
+     "group-has-[:focus-visible]/field-label:ring-0",
+     "group-has-[:focus-visible]/field-label:not-data-checked:border-input",
+     "group-has-[:focus-visible]/field-label:data-checked:border-primary",
+     "peer",
+     "relative",
+     "shrink-0",
      "duration-motion-effects",
      "ease-motion-effects",
      "outline-none",
-     "group-has-disabled/field:opacity-50",
      "after:absolute",
      "after:-inset-x-3",
      "after:-inset-y-2",
-     "focus-visible:border-ring",
-     "focus-visible:ring-3",
-     "focus-visible:ring-ring/50",
-     "group-has-[:focus-visible]/field-label:ring-0",
      "data-disabled:cursor-not-allowed",
      "data-disabled:opacity-50",
-     "aria-invalid:border-destructive",
-     "aria-invalid:ring-3",
-     "aria-invalid:ring-destructive/20",
-     "aria-invalid:aria-checked:border-primary",
-     "dark:bg-input/30",
-     "dark:aria-invalid:border-destructive/50",
-     "dark:aria-invalid:ring-destructive/40",
-     "data-checked:border-primary",
-     "data-checked:bg-primary",
-     "data-checked:text-primary-foreground",
-     "group-has-[:focus-visible]/field-label:not-data-checked:border-input",
-     "group-has-[:focus-visible]/field-label:data-checked:border-primary",
      "data-indeterminate:border-primary",
      "data-indeterminate:bg-primary",
      "data-indeterminate:text-primary-foreground",
-     "dark:data-checked:bg-primary",
      "dark:data-indeterminate:bg-primary",
+     "[&>svg]:size-3.5",
      "grid",
      "place-content-center",
      "text-current",
-     "transition-none",
-     "[&>svg]:size-3.5"
+     "motion-presence",
+     "motion-fade",
+     "motion-zoom",
+     "[--motion-zoom-from:var(--motion-scale-pop)]",
+     "data-starting-style:*:[--motion-wipe-amount:0]",
+     "motion-wipe",
+     "motion-wipe"
     ]
    }
   },
@@ -1730,7 +1938,9 @@
     ]
    },
    "CodeBlockCopyButton": {
-    "": []
+    "": [
+     "motion-swap"
+    ]
    },
    "codeBlockLineVariants": {
     "base": [
@@ -1829,7 +2039,10 @@
     "": []
    },
    "CollapsiblePanel": {
-    "": []
+    "": [
+     "[&.motion-collapse]:data-starting-style:opacity-0",
+     "[&.motion-collapse]:data-ending-style:opacity-0"
+    ]
    }
   },
   "combobox": {
@@ -2466,28 +2679,29 @@
    },
    "DialogContent": {
     "": [
+     "bg-popover",
+     "text-popover-foreground",
      "motion-presence",
      "motion-fade",
      "motion-zoom",
+     "ring-foreground/10",
+     "grid",
+     "max-w-[calc(100%-2rem)]",
+     "gap-4",
+     "rounded-xl",
+     "p-4",
+     "text-sm",
+     "ring-1",
+     "sm:max-w-sm",
      "fixed",
      "top-1/2",
      "start-1/2",
-     "grid",
      "w-full",
-     "max-w-[calc(100%-2rem)]",
      "-translate-x-1/2",
      "rtl:translate-x-1/2",
      "-translate-y-1/2",
-     "gap-4",
-     "rounded-xl",
-     "bg-popover",
-     "p-4",
-     "text-sm",
-     "text-popover-foreground",
-     "ring-1",
-     "ring-foreground/10",
      "outline-none",
-     "sm:max-w-sm",
+     "data-nested-open:scale-[calc(1-(1-var(--motion-scale-from))*var(--dialog-stack)*var(--motion-intensity)*var(--motion-movement))]",
      "absolute",
      "top-2",
      "end-2",
@@ -2703,29 +2917,33 @@
      "flex",
      "cursor-default",
      "items-center",
-     "gap-1.5",
-     "rounded-md",
-     "py-1",
-     "text-sm",
      "outline-hidden",
      "select-none",
-     "focus:bg-accent",
-     "focus:text-accent-foreground",
-     "data-inset:ps-7",
      "[&_svg]:pointer-events-none",
      "[&_svg]:shrink-0",
-     "[&_svg:not([class*='size-'])]:size-4",
      "data-disabled:pointer-events-none",
      "data-disabled:opacity-50",
-     "group/dropdown-menu-item",
-     "relative",
-     "px-1.5",
-     "not-data-[variant=destructive]:focus:**:text-accent-foreground",
+     "focus:bg-accent",
+     "focus:text-accent-foreground",
      "data-[variant=destructive]:text-destructive",
      "data-[variant=destructive]:focus:bg-destructive/10",
-     "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
      "dark:data-[variant=destructive]:focus:bg-destructive/20",
-     "data-[variant=destructive]:*:[svg]:text-destructive"
+     "data-[variant=destructive]:focus:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]",
+     "data-[variant=destructive]:*:[svg]:text-destructive",
+     "not-data-[variant=destructive]:focus:**:text-accent-foreground",
+     "gap-1.5",
+     "rounded-md",
+     "px-1.5",
+     "py-1",
+     "text-sm",
+     "data-inset:ps-7",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "group/dropdown-menu-item",
+     "relative",
+     "data-highlight-target:bg-transparent!",
+     "in-data-highlight:transition-[color]",
+     "in-data-highlight:duration-motion-moderate",
+     "in-data-highlight:ease-motion-in-out"
     ]
    },
    "MenuCheckboxItem": {
@@ -2733,30 +2951,35 @@
      "flex",
      "cursor-default",
      "items-center",
-     "gap-1.5",
-     "rounded-md",
-     "py-1",
-     "text-sm",
      "outline-hidden",
      "select-none",
-     "focus:bg-accent",
-     "focus:text-accent-foreground",
-     "data-inset:ps-7",
      "[&_svg]:pointer-events-none",
      "[&_svg]:shrink-0",
-     "[&_svg:not([class*='size-'])]:size-4",
      "data-disabled:pointer-events-none",
      "data-disabled:opacity-50",
      "relative",
+     "focus:bg-accent",
+     "focus:text-accent-foreground",
+     "focus:**:text-accent-foreground",
+     "gap-1.5",
+     "rounded-md",
+     "py-1",
      "pe-8",
      "ps-1.5",
-     "focus:**:text-accent-foreground",
-     "pointer-events-none",
+     "text-sm",
+     "data-inset:ps-7",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "data-highlight-target:bg-transparent!",
+     "in-data-highlight:transition-[color]",
+     "in-data-highlight:duration-motion-moderate",
+     "in-data-highlight:ease-motion-in-out",
      "absolute",
      "end-2",
      "flex",
      "items-center",
-     "justify-center"
+     "justify-center",
+     "pointer-events-none",
+     "motion-wipe"
     ]
    },
    "MenuRadioGroup": {
@@ -2767,30 +2990,35 @@
      "flex",
      "cursor-default",
      "items-center",
-     "gap-1.5",
-     "rounded-md",
-     "py-1",
-     "text-sm",
      "outline-hidden",
      "select-none",
-     "focus:bg-accent",
-     "focus:text-accent-foreground",
-     "data-inset:ps-7",
      "[&_svg]:pointer-events-none",
      "[&_svg]:shrink-0",
-     "[&_svg:not([class*='size-'])]:size-4",
      "data-disabled:pointer-events-none",
      "data-disabled:opacity-50",
      "relative",
+     "focus:bg-accent",
+     "focus:text-accent-foreground",
+     "focus:**:text-accent-foreground",
+     "gap-1.5",
+     "rounded-md",
+     "py-1",
      "pe-8",
      "ps-1.5",
-     "focus:**:text-accent-foreground",
-     "pointer-events-none",
+     "text-sm",
+     "data-inset:ps-7",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "data-highlight-target:bg-transparent!",
+     "in-data-highlight:transition-[color]",
+     "in-data-highlight:duration-motion-moderate",
+     "in-data-highlight:ease-motion-in-out",
      "absolute",
      "end-2",
      "flex",
      "items-center",
-     "justify-center"
+     "justify-center",
+     "pointer-events-none",
+     "motion-wipe"
     ]
    },
    "MenuGroup": {
@@ -2832,22 +3060,26 @@
      "flex",
      "cursor-default",
      "items-center",
-     "gap-1.5",
-     "rounded-md",
-     "py-1",
-     "text-sm",
      "outline-hidden",
      "select-none",
-     "focus:bg-accent",
-     "focus:text-accent-foreground",
-     "data-inset:ps-7",
      "[&_svg]:pointer-events-none",
      "[&_svg]:shrink-0",
-     "[&_svg:not([class*='size-'])]:size-4",
-     "px-1.5",
+     "focus:bg-accent",
+     "focus:text-accent-foreground",
      "not-data-[variant=destructive]:focus:**:text-accent-foreground",
+     "gap-1.5",
+     "rounded-md",
+     "px-1.5",
+     "py-1",
+     "text-sm",
+     "data-inset:ps-7",
+     "[&_svg:not([class*='size-'])]:size-4",
      "data-open:bg-accent",
      "data-open:text-accent-foreground",
+     "data-highlight-target:bg-transparent!",
+     "in-data-highlight:transition-[color]",
+     "in-data-highlight:duration-motion-moderate",
+     "in-data-highlight:ease-motion-in-out",
      "ms-auto",
      "rtl:rotate-180"
     ]
@@ -2876,6 +3108,15 @@
      "w-auto",
      "min-w-[96px]",
      "shadow-lg"
+    ]
+   },
+   "MenuHighlight": {
+    "": [
+     "bg-accent",
+     "data-[variant=destructive]:bg-destructive/10",
+     "dark:data-[variant=destructive]:bg-destructive/20",
+     "-z-1",
+     "has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50"
     ]
    }
   },
@@ -2973,6 +3214,7 @@
      "group/field",
      "flex",
      "w-full",
+     "data-shake:[&>:not([data-slot^=field-],:has([data-slot=field-label])),&>[data-slot=field-control]]:motion-shake",
      "group-has-data-checked/field-label:data-invalid:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
     ],
     "orientation=vertical": [
@@ -3064,9 +3306,14 @@
    },
    "FieldError": {
     "": [
+     "text-destructive",
      "text-sm",
      "font-normal",
-     "text-destructive",
+     "motion-fade",
+     "motion-slide",
+     "motion-slide-from-top",
+     "[--motion-slide-distance:var(--motion-distance-sm)]",
+     "data-enter:motion-enter",
      "group-has-data-checked/field-label:text-[color:color-mix(in_oklab,var(--destructive),var(--foreground)_20%)]"
     ]
    },
@@ -3438,10 +3685,11 @@
   "input-otp": {
    "OTPInput": {
     "": [
+     "gap-2",
      "relative",
      "flex",
      "items-center",
-     "gap-2",
+     "data-shake:motion-shake",
      "has-disabled:opacity-50",
      "has-data-disabled:cursor-not-allowed",
      "has-data-disabled:opacity-50",
@@ -3461,41 +3709,42 @@
    },
    "OTPInputSlot": {
     "": [
-     "relative",
-     "flex",
+     "dark:bg-input/30",
+     "border-input",
+     "data-active:border-ring",
+     "data-active:ring-ring/50",
+     "data-active:aria-invalid:ring-destructive/20",
+     "dark:data-active:aria-invalid:ring-destructive/40",
+     "aria-invalid:border-destructive",
+     "data-active:aria-invalid:border-destructive",
      "size-8",
-     "items-center",
-     "justify-center",
      "border-y",
      "border-e",
-     "border-input",
      "text-sm",
      "transition-all",
-     "duration-motion-effects",
-     "ease-motion-effects",
      "outline-none",
      "first:rounded-s-lg",
      "first:border-s",
      "last:rounded-e-lg",
-     "aria-invalid:border-destructive",
-     "data-active:z-10",
-     "data-active:border-ring",
      "data-active:ring-3",
-     "data-active:ring-ring/50",
-     "data-active:aria-invalid:border-destructive",
-     "data-active:aria-invalid:ring-destructive/20",
-     "dark:bg-input/30",
-     "dark:data-active:aria-invalid:ring-destructive/40",
+     "relative",
+     "flex",
+     "items-center",
+     "justify-center",
+     "duration-motion-effects",
+     "ease-motion-effects",
+     "data-active:z-10",
+     "motion-pop",
      "pointer-events-none",
      "absolute",
      "inset-0",
      "flex",
      "items-center",
      "justify-center",
-     "h-4",
-     "w-px",
      "animate-caret-blink",
-     "bg-foreground"
+     "bg-foreground",
+     "h-4",
+     "w-px"
     ]
    },
    "OTPInputSeparator": {
@@ -3679,26 +3928,29 @@
   "kbd": {
    "Kbd": {
     "": [
-     "pointer-events-none",
-     "inline-flex",
+     "bg-muted",
+     "text-muted-foreground",
+     "in-data-[slot=tooltip-content]:bg-background/20",
+     "in-data-[slot=tooltip-content]:text-background",
+     "dark:in-data-[slot=tooltip-content]:bg-background/10",
      "h-5",
      "w-fit",
      "min-w-5",
-     "items-center",
-     "justify-center",
      "gap-1",
      "rounded-sm",
-     "bg-muted",
      "px-1",
      "font-sans",
      "text-xs",
      "font-medium",
-     "text-muted-foreground",
+     "[&_svg:not([class*='size-'])]:size-3",
+     "pointer-events-none",
+     "inline-flex",
+     "items-center",
+     "justify-center",
      "select-none",
-     "in-data-[slot=tooltip-content]:bg-background/20",
-     "in-data-[slot=tooltip-content]:text-background",
-     "dark:in-data-[slot=tooltip-content]:bg-background/10",
-     "[&_svg:not([class*='size-'])]:size-3"
+     "motion-effects",
+     "data-pressed:translate-y-[calc(1px*var(--motion-movement))]",
+     "data-pressed:inset-ring"
     ]
    },
    "KbdGroup": {
@@ -4349,24 +4601,25 @@
    "NavigationMenuContent": {
     "": [
      "motion-presence",
-     "absolute",
-     "start-0",
-     "top-0",
-     "w-max",
-     "p-1",
-     "group-data-[viewport=false]/navigation-menu:rounded-lg",
-     "group-data-[viewport=false]/navigation-menu:bg-popover",
-     "group-data-[viewport=false]/navigation-menu:text-popover-foreground",
-     "group-data-[viewport=false]/navigation-menu:shadow",
-     "group-data-[viewport=false]/navigation-menu:ring-1",
-     "group-data-[viewport=false]/navigation-menu:ring-foreground/10",
-     "group-data-[viewport=false]/navigation-menu:motion-fade",
-     "group-data-[viewport=false]/navigation-menu:motion-zoom",
      "data-[motion]:motion-fade",
      "data-[motion]:motion-slide",
      "data-[motion]:[--motion-slide-distance:13rem]",
      "data-[motion$=end]:motion-slide-from-right!",
      "data-[motion$=start]:motion-slide-from-left!",
+     "group-data-[viewport=false]/navigation-menu:bg-popover",
+     "group-data-[viewport=false]/navigation-menu:text-popover-foreground",
+     "group-data-[viewport=false]/navigation-menu:motion-fade",
+     "group-data-[viewport=false]/navigation-menu:motion-zoom",
+     "group-data-[viewport=false]/navigation-menu:ring-foreground/10",
+     "p-1",
+     "group-data-[viewport=false]/navigation-menu:rounded-lg",
+     "group-data-[viewport=false]/navigation-menu:shadow",
+     "group-data-[viewport=false]/navigation-menu:ring-1",
+     "absolute",
+     "start-0",
+     "top-0",
+     "w-max",
+     "data-ending-style:opacity-0",
      "**:data-[slot=navigation-menu-link]:focus:ring-0",
      "**:data-[slot=navigation-menu-link]:focus:outline-none"
     ]
@@ -4543,9 +4796,9 @@
   "progress": {
    "ProgressIndicator": {
     "": [
-     "h-full",
      "bg-primary",
-     "transition-all"
+     "h-full",
+     "motion-morph"
     ]
    },
    "ProgressTrack": {
@@ -4842,55 +5095,94 @@
      "justify-self-end",
      "sm:min-h-0"
     ]
+   },
+   "QuestionnaireItems": {
+    "": [
+     "group/questionnaire-items",
+     "motion-morph",
+     "-m-1",
+     "grid",
+     "min-w-0",
+     "grid-cols-1",
+     "items-start",
+     "overflow-clip",
+     "[--motion-duration:var(--motion-duration-moderate)]",
+     "[--motion-ease:var(--motion-ease-effects)]",
+     "motion-swap",
+     "relative",
+     "min-w-0",
+     "grid-cols-1",
+     "items-start",
+     "justify-items-stretch",
+     "p-1",
+     "[--motion-duration:var(--motion-duration-moderate)]",
+     "[--motion-ease:var(--motion-ease-effects)]",
+     "*:[--motion-swap-scale:1]",
+     "[&>[inert]]:absolute",
+     "[&>[inert]]:inset-x-0",
+     "[&>[inert]]:top-0",
+     "group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-enter",
+     "group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-slide",
+     "group-data-direction/questionnaire-items:[&>[data-active]>:not([role=alert])]:[--motion-slide-distance:var(--motion-distance-lg)]",
+     "group-data-[direction=next]/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-slide-from-end",
+     "group-data-[direction=previous]/questionnaire-items:[&>[data-active]>:not([role=alert])]:motion-slide-from-start"
+    ]
    }
   },
   "radio-group": {
    "RadioGroup": {
     "": [
      "grid",
+     "gap-2",
      "w-full",
-     "gap-2"
+     "data-highlight:relative",
+     "data-highlight:isolate"
     ]
    },
    "Radio": {
     "": [
+     "border-input",
+     "dark:bg-input/30",
+     "data-checked:bg-primary",
+     "data-checked:text-primary-foreground",
+     "dark:data-checked:bg-primary",
+     "data-checked:border-primary",
+     "aria-invalid:aria-checked:border-primary",
+     "aria-invalid:border-destructive",
+     "focus-visible:border-ring",
+     "focus-visible:ring-ring/50",
+     "aria-invalid:ring-destructive/20",
+     "dark:aria-invalid:ring-destructive/40",
+     "dark:aria-invalid:border-destructive/50",
+     "flex",
+     "size-4",
+     "rounded-full",
+     "focus-visible:ring-3",
+     "aria-invalid:ring-3",
+     "group-has-[:focus-visible]/field-label:ring-0",
+     "group-has-[:focus-visible]/field-label:not-data-checked:border-input",
+     "group-has-[:focus-visible]/field-label:data-checked:border-primary",
      "group/radio-group-item",
      "peer",
      "relative",
-     "flex",
      "aspect-square",
-     "size-4",
      "shrink-0",
-     "rounded-full",
      "border",
-     "border-input",
      "outline-none",
      "after:absolute",
      "after:-inset-x-3",
      "after:-inset-y-2",
-     "focus-visible:border-ring",
-     "focus-visible:ring-3",
-     "focus-visible:ring-ring/50",
-     "group-has-[:focus-visible]/field-label:ring-0",
      "data-disabled:cursor-not-allowed",
      "data-disabled:opacity-50",
-     "aria-invalid:border-destructive",
-     "aria-invalid:ring-3",
-     "aria-invalid:ring-destructive/20",
-     "aria-invalid:aria-checked:border-primary",
-     "dark:bg-input/30",
-     "dark:aria-invalid:border-destructive/50",
-     "dark:aria-invalid:ring-destructive/40",
-     "data-checked:border-primary",
-     "data-checked:bg-primary",
-     "data-checked:text-primary-foreground",
-     "group-has-[:focus-visible]/field-label:not-data-checked:border-input",
-     "group-has-[:focus-visible]/field-label:data-checked:border-primary",
-     "dark:data-checked:bg-primary",
      "flex",
-     "size-4",
      "items-center",
      "justify-center",
+     "size-full",
+     "motion-presence",
+     "motion-fade",
+     "motion-zoom",
+     "[--motion-zoom-from:0]",
+     "bg-primary-foreground",
      "absolute",
      "top-1/2",
      "start-1/2",
@@ -4898,8 +5190,15 @@
      "-translate-x-1/2",
      "rtl:translate-x-1/2",
      "-translate-y-1/2",
-     "rounded-full",
-     "bg-primary-foreground"
+     "rounded-full"
+    ]
+   },
+   "RadioGroupIndicator": {
+    "": [
+     "z-10",
+     "border",
+     "border-primary",
+     "has-[~[data-highlight-target]_[data-slot=radio][data-disabled]]:opacity-50"
     ]
    }
   },
@@ -4917,6 +5216,7 @@
    },
    "ResizableHandle": {
     "": [
+     "group/resizable-handle",
      "relative",
      "flex",
      "w-px",
@@ -4942,13 +5242,19 @@
      "rtl:aria-[orientation=horizontal]:after:-translate-x-0",
      "aria-[orientation=horizontal]:after:-translate-y-1/2",
      "[&[aria-orientation=horizontal]>div]:rotate-90",
-     "z-10",
-     "flex",
+     "bg-border",
      "h-6",
      "w-1",
-     "shrink-0",
      "rounded-lg",
-     "bg-border"
+     "z-10",
+     "flex",
+     "shrink-0",
+     "motion-effects",
+     "group-data-hovering/resizable-handle:bg-ring",
+     "group-data-dragging/resizable-handle:bg-ring",
+     "group-focus-visible/resizable-handle:bg-ring",
+     "group-data-hovering/resizable-handle:scale-[calc(1+0.25*var(--motion-intensity)*var(--motion-movement))]",
+     "group-data-dragging/resizable-handle:scale-[calc(1+0.25*var(--motion-intensity)*var(--motion-movement))]"
     ]
    }
   },
@@ -4987,7 +5293,10 @@
      "outline-none",
      "focus-visible:ring-[3px]",
      "focus-visible:ring-ring/50",
-     "focus-visible:outline-1"
+     "focus-visible:outline-1",
+     "data-fade:data-overflow-y:scroll-fade",
+     "data-fade:not-data-overflow-y:data-overflow-x:scroll-fade-x",
+     "data-fade:focus-visible:scroll-fade-none"
     ]
    }
   },
@@ -5534,11 +5843,13 @@
    },
    "SidebarMenu": {
     "": [
+     "gap-0",
      "flex",
      "w-full",
      "min-w-0",
      "flex-col",
-     "gap-0"
+     "data-highlight:relative",
+     "data-highlight:isolate"
     ]
    },
    "SidebarMenuItem": {
@@ -5549,38 +5860,41 @@
    },
    "sidebarMenuButtonVariants": {
     "base": [
+     "ring-sidebar-ring",
+     "hover:bg-sidebar-accent",
+     "hover:text-sidebar-accent-foreground",
+     "active:bg-sidebar-accent",
+     "active:text-sidebar-accent-foreground",
+     "data-active:bg-sidebar-accent",
+     "data-active:text-sidebar-accent-foreground",
+     "data-open:hover:bg-sidebar-accent",
+     "data-open:hover:text-sidebar-accent-foreground",
+     "gap-2",
+     "rounded-md",
+     "p-2",
+     "text-start",
+     "text-sm",
+     "transition-[width,height,padding]",
+     "group-has-data-[sidebar=menu-action]/menu-item:pe-8",
+     "group-data-[collapsible=icon]:size-8!",
+     "group-data-[collapsible=icon]:p-2!",
+     "focus-visible:ring-2",
+     "data-active:font-medium",
      "peer/menu-button",
      "group/menu-button",
      "flex",
      "w-full",
      "items-center",
-     "gap-2",
      "overflow-hidden",
-     "rounded-md",
-     "p-2",
-     "text-start",
-     "text-sm",
-     "ring-sidebar-ring",
      "outline-hidden",
-     "transition-[width,height,padding]",
-     "group-has-data-[sidebar=menu-action]/menu-item:pe-8",
-     "group-data-[collapsible=icon]:size-8!",
-     "group-data-[collapsible=icon]:p-2!",
-     "hover:bg-sidebar-accent",
-     "hover:text-sidebar-accent-foreground",
-     "focus-visible:ring-2",
-     "active:bg-sidebar-accent",
-     "active:text-sidebar-accent-foreground",
-     "data-active:bg-sidebar-accent",
-     "data-active:font-medium",
-     "data-active:text-sidebar-accent-foreground",
      "data-disabled:pointer-events-none",
      "data-disabled:opacity-50",
-     "data-open:hover:bg-sidebar-accent",
-     "data-open:hover:text-sidebar-accent-foreground",
      "[&_svg]:size-4",
      "[&_svg]:shrink-0",
-     "[&>span:last-child]:truncate"
+     "[&>span:last-child]:truncate",
+     "data-highlight-target:not-data-active:bg-transparent",
+     "data-highlight-target:not-data-active:text-sidebar-accent-foreground",
+     "data-highlight-target:data-active:not-hover:bg-transparent"
     ],
     "variant=default": [
      "hover:bg-sidebar-accent",
@@ -5588,9 +5902,9 @@
     ],
     "variant=outline": [
      "bg-background",
-     "shadow-[0_0_0_1px_var(--sidebar-border)]",
      "hover:bg-sidebar-accent",
      "hover:text-sidebar-accent-foreground",
+     "shadow-[0_0_0_1px_var(--sidebar-border)]",
      "hover:shadow-[0_0_0_1px_var(--sidebar-accent)]"
     ],
     "size=default": [
@@ -5648,27 +5962,28 @@
    },
    "SidebarMenuBadge": {
     "": [
+     "text-sidebar-foreground",
+     "peer-hover/menu-button:text-sidebar-accent-foreground",
+     "peer-data-active/menu-button:text-sidebar-accent-foreground",
      "pointer-events-none",
      "absolute",
      "end-1",
-     "flex",
      "h-5",
      "min-w-5",
-     "items-center",
-     "justify-center",
      "rounded-md",
      "px-1",
      "text-xs",
      "font-medium",
-     "text-sidebar-foreground",
+     "peer-data-[size=default]/menu-button:top-1.5",
+     "peer-data-[size=lg]/menu-button:top-2.5",
+     "peer-data-[size=sm]/menu-button:top-1",
+     "flex",
+     "items-center",
+     "justify-center",
      "tabular-nums",
      "select-none",
      "group-data-[collapsible=icon]:hidden",
-     "peer-hover/menu-button:text-sidebar-accent-foreground",
-     "peer-data-active/menu-button:text-sidebar-accent-foreground",
-     "peer-data-[size=default]/menu-button:top-1.5",
-     "peer-data-[size=lg]/menu-button:top-2.5",
-     "peer-data-[size=sm]/menu-button:top-1"
+     "peer-[[data-highlight-target]:not([data-active])]/menu-button:text-sidebar-accent-foreground"
     ]
    },
    "SidebarMenuSkeleton": {
@@ -5688,18 +6003,25 @@
    },
    "SidebarMenuSub": {
     "": [
+     "border-sidebar-border",
      "mx-3.5",
-     "flex",
-     "min-w-0",
      "translate-x-px",
      "rtl:-translate-x-px",
-     "flex-col",
      "gap-1",
      "border-s",
-     "border-sidebar-border",
      "px-2.5",
      "py-0.5",
-     "group-data-[collapsible=icon]:hidden"
+     "group-data-[collapsible=icon]:hidden",
+     "group/menu-sub",
+     "flex",
+     "min-w-0",
+     "flex-col",
+     "data-highlight:relative",
+     "data-highlight:isolate",
+     "[.motion-collapse>&]:transition-opacity",
+     "[.motion-collapse>&]:duration-motion-effects",
+     "[.motion-collapse>&]:ease-motion-effects",
+     "[.motion-collapse:is([data-starting-style],[data-ending-style])>&]:opacity-0"
     ]
    },
    "SidebarMenuSubItem": {
@@ -5710,44 +6032,61 @@
    },
    "SidebarMenuSubButton": {
     "": [
-     "flex",
+     "text-sidebar-foreground",
+     "ring-sidebar-ring",
+     "hover:bg-sidebar-accent",
+     "hover:text-sidebar-accent-foreground",
+     "active:bg-sidebar-accent",
+     "active:text-sidebar-accent-foreground",
+     "[&>svg]:text-sidebar-accent-foreground",
+     "data-active:bg-sidebar-accent",
+     "data-active:text-sidebar-accent-foreground",
      "h-7",
+     "gap-2",
+     "rounded-md",
+     "px-2",
+     "focus-visible:ring-2",
+     "data-[size=md]:text-sm",
+     "data-[size=sm]:text-xs",
+     "[&>svg]:size-4",
+     "flex",
      "min-w-0",
      "-translate-x-px",
      "rtl:translate-x-px",
      "items-center",
-     "gap-2",
      "overflow-hidden",
-     "rounded-md",
-     "px-2",
-     "text-sidebar-foreground",
-     "ring-sidebar-ring",
      "outline-hidden",
      "group-data-[collapsible=icon]:hidden",
-     "hover:bg-sidebar-accent",
-     "hover:text-sidebar-accent-foreground",
-     "focus-visible:ring-2",
-     "active:bg-sidebar-accent",
-     "active:text-sidebar-accent-foreground",
-     "data-active:bg-sidebar-accent",
-     "data-active:text-sidebar-accent-foreground",
      "data-disabled:pointer-events-none",
      "data-disabled:opacity-50",
-     "data-[size=md]:text-sm",
-     "data-[size=sm]:text-xs",
      "[&>span:last-child]:truncate",
-     "[&>svg]:size-4",
      "[&>svg]:shrink-0",
-     "[&>svg]:text-sidebar-accent-foreground"
+     "group-data-highlight/menu-sub:translate-x-0",
+     "data-highlight-target:not-data-active:bg-transparent",
+     "data-highlight-target:not-data-active:text-sidebar-accent-foreground",
+     "data-highlight-target:data-active:not-hover:bg-transparent"
+    ]
+   },
+   "SidebarMenuHighlight": {
+    "": [
+     "-z-10",
+     "bg-sidebar-accent",
+     "has-[~*_[data-highlight-target][data-disabled]]:opacity-50",
+     "has-[~*_[data-sidebar=menu-sub]:is(:hover,:focus-within)]:not-has-[~*_[data-highlight-target]:hover:not([data-sidebar=menu-sub]_*)]:opacity-0"
     ]
    }
   },
   "skeleton": {
    "Skeleton": {
     "": [
-     "animate-pulse",
+     "bg-muted",
      "rounded-md",
-     "bg-muted"
+     "shimmer",
+     "bg-clip-border",
+     "text-transparent",
+     "[--shimmer-color:--alpha(var(--background)/80%)]",
+     "dark:[--shimmer-color:--alpha(var(--foreground)/12%)]",
+     "motion-pulse"
     ]
    }
   },
@@ -5756,6 +6095,9 @@
     "": [
      "data-[orientation=horizontal]:w-full",
      "data-[orientation=vertical]:h-full",
+     "[--slider-glide:calc(var(--motion-duration-morph)*var(--motion-speed)*var(--motion-movement))]",
+     "data-dragging:[--slider-glide:0s]",
+     "data-[orientation=vertical]:min-h-40",
      "relative",
      "flex",
      "w-full",
@@ -5764,44 +6106,117 @@
      "select-none",
      "data-disabled:opacity-50",
      "data-[orientation=vertical]:h-full",
-     "data-[orientation=vertical]:min-h-40",
      "data-[orientation=vertical]:w-auto",
      "data-[orientation=vertical]:flex-col",
-     "relative",
-     "grow",
-     "overflow-hidden",
-     "rounded-full",
      "bg-muted",
-     "select-none",
+     "rounded-full",
      "data-[orientation=horizontal]:h-1",
      "data-[orientation=horizontal]:w-full",
      "data-[orientation=vertical]:h-full",
      "data-[orientation=vertical]:w-1",
+     "relative",
+     "grow",
+     "overflow-hidden",
+     "select-none",
      "bg-primary",
      "select-none",
      "data-[orientation=horizontal]:h-full",
      "data-[orientation=vertical]:w-full",
+     "transition-[inset,width,height]",
+     "[transition-duration:var(--slider-glide)]",
+     "ease-motion-morph",
+     "border-ring",
+     "ring-ring/50",
      "relative",
-     "block",
      "size-3",
-     "shrink-0",
      "rounded-full",
      "border",
-     "border-ring",
      "bg-white",
-     "ring-ring/50",
-     "transition-[color,box-shadow]",
-     "duration-motion-effects",
-     "ease-motion-effects",
-     "select-none",
      "after:absolute",
      "after:-inset-2",
      "hover:ring-3",
      "focus-visible:ring-3",
      "focus-visible:outline-hidden",
-     "has-[:focus-visible]:ring-3",
      "active:ring-3",
-     "data-disabled:pointer-events-none"
+     "group/slider-thumb",
+     "block",
+     "shrink-0",
+     "transition-[inset,box-shadow,translate,scale]",
+     "[transition-duration:var(--slider-glide),calc(var(--motion-duration-effects)*var(--motion-speed))]",
+     "[transition-timing-function:var(--motion-ease-morph),var(--motion-ease-effects)]",
+     "select-none",
+     "data-dragging:scale-[calc(1+0.1*var(--motion-intensity)*var(--motion-movement))]",
+     "has-[:focus-visible]:ring-3",
+     "data-disabled:pointer-events-none",
+     "motion-effects",
+     "motion-zoom",
+     "motion-slide",
+     "inline-flex",
+     "items-center",
+     "gap-1.5",
+     "rounded-md",
+     "px-3",
+     "py-1.5",
+     "text-xs",
+     "has-data-[slot=kbd]:pe-1.5",
+     "**:data-[slot=kbd]:relative",
+     "**:data-[slot=kbd]:isolate",
+     "**:data-[slot=kbd]:z-50",
+     "**:data-[slot=kbd]:rounded-sm",
+     "pointer-events-none",
+     "absolute",
+     "bottom-full",
+     "start-1/2",
+     "mb-2",
+     "w-max",
+     "-translate-x-1/2",
+     "rtl:translate-x-1/2",
+     "bg-foreground",
+     "text-background",
+     "tabular-nums",
+     "opacity-0",
+     "group-hover/slider-thumb:opacity-100",
+     "group-has-[:focus-visible]/slider-thumb:opacity-100",
+     "group-data-dragging/slider-thumb:opacity-100",
+     "group-data-[orientation=vertical]/slider-thumb:start-full",
+     "group-data-[orientation=vertical]/slider-thumb:bottom-1/2",
+     "group-data-[orientation=vertical]/slider-thumb:ms-2",
+     "group-data-[orientation=vertical]/slider-thumb:mb-0",
+     "group-data-[orientation=vertical]/slider-thumb:translate-x-0",
+     "rtl:group-data-[orientation=vertical]/slider-thumb:-translate-x-0",
+     "group-data-[orientation=vertical]/slider-thumb:translate-y-1/2"
+    ]
+   },
+   "SliderHistogram": {
+    "": [
+     "h-16",
+     "w-full",
+     "relative",
+     "size-full",
+     "select-none",
+     "data-disabled:opacity-50",
+     "flex",
+     "size-full",
+     "items-end",
+     "gap-px",
+     "rounded-t-[2px]",
+     "min-w-0",
+     "flex-1",
+     "bg-muted-foreground/20",
+     "inset-0!",
+     "flex",
+     "w-auto!",
+     "items-end",
+     "gap-px",
+     "transition-[clip-path]",
+     "[transition-duration:var(--slider-glide)]",
+     "ease-motion-morph",
+     "[clip-path:inset(0_calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size))_0_var(--slider-indicator-start))]",
+     "rtl:[clip-path:inset(0_var(--slider-indicator-start)_0_calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size)))]",
+     "rounded-t-[2px]",
+     "bg-primary",
+     "min-w-0",
+     "flex-1"
     ]
    }
   },
@@ -5809,7 +6224,7 @@
    "Spinner": {
     "": [
      "size-4",
-     "animate-spin"
+     "motion-spin"
     ]
    }
   },
@@ -5867,10 +6282,13 @@
      "rtl:group-data-[size=sm]/switch:data-unchecked:-translate-x-0",
      "pointer-events-none",
      "block",
+     "box-content",
      "ring-0",
-     "transition-transform",
-     "duration-motion-spatial",
-     "ease-motion-spatial"
+     "transition-[translate,padding,margin]",
+     "[transition-duration:calc(var(--motion-duration-spatial)*var(--motion-speed)*var(--motion-movement))]",
+     "ease-motion-spatial",
+     "not-data-disabled:not-data-readonly:group-active/switch:pe-[calc(12.5%*var(--motion-intensity)*var(--motion-movement))]",
+     "not-data-disabled:not-data-readonly:group-active/switch:data-checked:-ms-[calc(25%*var(--motion-intensity)*var(--motion-movement))]"
     ]
    }
   },
@@ -6055,9 +6473,13 @@
    },
    "TabsPanel": {
     "": [
-     "flex-1",
      "text-sm",
-     "outline-none"
+     "flex-1",
+     "outline-none",
+     "motion-presence",
+     "motion-fade",
+     "motion-slide",
+     "data-ending-style:hidden!"
     ]
    }
   },
@@ -6124,6 +6546,7 @@
    },
    "Toast": {
     "": [
+     "rounded-2xl",
      "group/toast",
      "pointer-events-auto",
      "absolute",
@@ -6132,7 +6555,6 @@
      "z-[calc(1000-var(--toast-index))]",
      "w-full",
      "origin-bottom",
-     "rounded-2xl",
      "border",
      "bg-popover",
      "text-popover-foreground",
@@ -6149,9 +6571,10 @@
      "[--peek:0.75rem]",
      "[--scale:calc(max(0,1-(var(--toast-index)*0.1)))]",
      "[--shrink:calc(1-var(--scale))]",
+     "[--pace:calc(var(--motion-speed)*var(--motion-movement))]",
      "h-(--height)",
      "[transform:translateX(var(--toast-swipe-x,0px))_translateY(calc(var(--toast-swipe-y,0px)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))]",
-     "[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]",
+     "[transition:transform_calc(var(--motion-duration-spatial)*var(--pace))_var(--motion-ease-spatial),opacity_calc(var(--motion-duration-effects)*var(--motion-speed))_var(--motion-ease-effects),height_calc(var(--motion-duration-morph)*var(--pace))_var(--motion-ease-morph)]",
      "data-swiping:transition-none",
      "after:absolute",
      "after:top-full",
@@ -6161,16 +6584,21 @@
      "after:content-['']",
      "data-expanded:h-(--toast-height)",
      "data-expanded:[transform:translateX(var(--toast-swipe-x,0px))_translateY(var(--offset-y))]",
-     "data-starting-style:[transform:translateY(150%)]",
-     "[&[data-ending-style]:not([data-swipe-direction])]:[transform:translateY(150%)]",
-     "data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-y,0px)+150%))]",
-     "data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-x,0px)-150%))_translateY(var(--offset-y))]",
-     "data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-x,0px)+150%))_translateY(var(--offset-y))]",
-     "data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-y,0px)-150%))]",
-     "data-expanded:data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-y,0px)+150%))]",
-     "data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-x,0px)-150%))_translateY(var(--offset-y))]",
-     "data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-x,0px)+150%))_translateY(var(--offset-y))]",
-     "data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-y,0px)-150%))]"
+     "data-starting-style:opacity-0",
+     "data-ending-style:opacity-0",
+     "data-starting-style:[--height:var(--toast-height)]",
+     "data-front:data-ending-style:[--height:var(--toast-height)]",
+     "[&[data-ending-style]:not([data-swipe-direction])]:[transition:transform_calc(var(--motion-duration-exit)*var(--pace))_var(--motion-ease-exit),opacity_calc(var(--motion-duration-exit)*var(--motion-speed))_var(--motion-ease-exit)]",
+     "data-starting-style:[transform:translateY(calc(150%*var(--motion-movement)))]",
+     "[&[data-ending-style]:not([data-swipe-direction])]:[transform:translateY(calc(150%*var(--motion-movement)))]",
+     "data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-y,0px)+150%*var(--motion-movement)))]",
+     "data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-x,0px)-150%*var(--motion-movement)))_translateY(var(--offset-y))]",
+     "data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-x,0px)+150%*var(--motion-movement)))_translateY(var(--offset-y))]",
+     "data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-y,0px)-150%*var(--motion-movement)))]",
+     "data-expanded:data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-y,0px)+150%*var(--motion-movement)))]",
+     "data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-x,0px)-150%*var(--motion-movement)))_translateY(var(--offset-y))]",
+     "data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-x,0px)+150%*var(--motion-movement)))_translateY(var(--offset-y))]",
+     "data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-y,0px)-150%*var(--motion-movement)))]"
     ]
    },
    "ToastContent": {
@@ -6218,11 +6646,14 @@
    },
    "ToastIcon": {
     "": [
+     "motion-swap",
      "shrink-0",
+     "*:starting:opacity-0",
      "[&_svg]:pointer-events-none",
      "[&_svg:not([class*='size-'])]:size-4",
-     "text-destructive",
-     "animate-spin"
+     "motion-spin",
+     "motion-pop",
+     "text-destructive"
     ]
    },
    "Toaster": {
@@ -6403,20 +6834,25 @@
   "trace": {
    "Trace": {
     "": [
+     "gap-2",
+     "*:has-[>[data-slot=trace-line]]:rounded-md",
+     "*:has-[>[data-slot=trace-line]]:focus-visible:ring-3",
+     "*:has-[>[data-slot=trace-line]]:focus-visible:ring-ring/50",
      "flex",
      "w-full",
      "min-w-0",
      "flex-col",
-     "gap-2",
      "*:has-[>[data-slot=trace-line]]:flex",
      "*:has-[>[data-slot=trace-line]]:w-fit",
      "*:has-[>[data-slot=trace-line]]:max-w-full",
      "*:has-[>[data-slot=trace-line]]:min-w-0",
-     "*:has-[>[data-slot=trace-line]]:rounded-md",
      "*:has-[>[data-slot=trace-line]]:text-start",
      "*:has-[>[data-slot=trace-line]]:outline-none",
-     "*:has-[>[data-slot=trace-line]]:focus-visible:ring-3",
-     "*:has-[>[data-slot=trace-line]]:focus-visible:ring-ring/50"
+     "data-stagger:motion-stagger",
+     "data-stagger:*:motion-enter",
+     "data-stagger:*:motion-fade",
+     "data-stagger:*:motion-slide",
+     "data-stagger:*:[--motion-slide-distance:var(--motion-distance-sm)]"
     ]
    },
    "TraceLine": {
@@ -6440,14 +6876,15 @@
    },
    "TraceIcon": {
     "": [
-     "flex",
      "size-4",
+     "[&_svg:not([class*='size-'])]:size-4",
+     "[[data-slot=trace-title]~&]:-ms-1",
+     "flex",
      "shrink-0",
      "items-center",
      "justify-center",
      "[&_svg]:pointer-events-none",
-     "[&_svg:not([class*='size-'])]:size-4",
-     "[[data-slot=trace-title]~&]:-ms-1"
+     "data-pulse:in-data-[status=running]:motion-pulse"
     ]
    },
    "TraceTitle": {

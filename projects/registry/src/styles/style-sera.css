@@ -1703,6 +1703,78 @@
 
 /* t0 additions: written by scripts/gen-style-additions.ts from projects/registry/style-additions. Do not edit. */
 .style-sera {
+  .cn-announcement-bar {
+    @apply border text-sm relative after:-inset-y-px after:-start-px after:w-0.5 after:absolute py-2 ps-4 pe-2 [&_[data-slot=announcement-bar-item]>svg:not([class*='size-'])]:size-4;
+  }
+
+  .cn-announcement-bar-variant-default {
+    @apply bg-card text-card-foreground after:bg-foreground;
+  }
+
+  .cn-announcement-bar-variant-primary {
+    @apply bg-primary text-primary-foreground border-transparent;
+  }
+
+  .cn-chip {
+    @apply rounded-none text-[0.625rem] font-semibold uppercase tracking-widest text-foreground hover:bg-muted data-pressed:bg-secondary data-pressed:text-secondary-foreground data-pressed:hover:bg-secondary/80 h-9 border border-border px-4 [&_svg:not([class*='size-'])]:size-3;
+  }
+
+  .cn-dropdown-menu-highlight {
+    @apply bg-accent data-[variant=destructive]:bg-destructive/10 dark:data-[variant=destructive]:bg-destructive/20;
+  }
+
+  .cn-file-input-dropzone {
+    @apply gap-4 border-dashed p-12;
+  }
+
+  .cn-gauge-line {
+    @apply stroke-3;
+  }
+
+  .cn-image-compare {
+    @apply rounded-none;
+  }
+
+  .cn-image-compare-thumb {
+    @apply border-none bg-primary transition-colors hover:ring-2 hover:ring-ring/30 size-9 text-primary-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/30 [&_svg:not([class*='size-'])]:size-3.5;
+  }
+
+  .cn-inline-edit-preview {
+    @apply focus-visible:border-b-ring h-10 border px-0 py-1 text-base md:text-sm border-transparent hover:border-b-input;
+  }
+
+  .cn-number-input-group {
+    @apply border-transparent border-b-input bg-transparent has-[:is(input,textarea):focus-visible]:[&:not(:has([popover]_:is(input,textarea):focus-visible))]:border-b-ring has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-b-destructive dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-b-destructive/50 h-10 rounded-none border transition-[color,border-color] in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-none has-data-[align=block-start]:rounded-none has-[textarea]:rounded-none has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3;
+  }
+
+  .cn-number-input-step {
+    @apply first:-ms-1 last:-me-1;
+  }
+
+  .cn-password-input-toggle {
+    @apply first:-ms-1 last:-me-1;
+  }
+
+  .cn-rating-empty {
+    @apply text-muted-foreground/60 group-aria-invalid/rating:text-destructive;
+  }
+
+  .cn-rating-item {
+    @apply rounded-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/30;
+  }
+
+  .cn-rating-size-default {
+    @apply [&_svg:not([class*='size-'])]:size-5;
+  }
+
+  .cn-rating-size-lg {
+    @apply [&_svg:not([class*='size-'])]:size-6;
+  }
+
+  .cn-rating-size-sm {
+    @apply [&_svg:not([class*='size-'])]:size-4;
+  }
+
   .cn-segmented-control {
     @apply p-1;
   }
@@ -1739,7 +1811,55 @@
     @apply data-[orientation=horizontal]:h-9;
   }
 
+  .cn-slider-histogram-bar {
+    @apply rounded-none;
+  }
+
+  .cn-swipe-action-variant-default {
+    @apply bg-primary text-primary-foreground;
+  }
+
+  .cn-swipe-actions {
+    @apply rounded-none focus-visible:ring-2 focus-visible:ring-ring/30;
+  }
+
+  .cn-timeline-item {
+    @apply rounded-none text-xs leading-snug;
+  }
+
+  .cn-timeline-marker {
+    @apply rounded-none;
+  }
+
+  .cn-timeline-marker-variant-icon {
+    @apply border-input bg-transparent;
+  }
+
+  .cn-timeline-time {
+    @apply text-[0.625rem] uppercase tracking-wider;
+  }
+
   .cn-toggle-group-indicator {
     @apply bg-muted;
+  }
+
+  .cn-token-input {
+    @apply border-transparent border-b-input bg-transparent focus-within:border-b-ring has-aria-invalid:border-b-destructive dark:has-aria-invalid:border-b-destructive/50 flex min-h-10 items-center rounded-none border bg-clip-padding px-0 text-sm transition-[color,border-color] py-0.5;
+  }
+
+  .cn-token-input-editor {
+    @apply leading-7;
+  }
+
+  .cn-token-input-token {
+    @apply bg-muted text-foreground h-[calc(--spacing(5.5))] w-fit items-center justify-center gap-1 rounded-none px-2 text-xs font-medium whitespace-nowrap me-1.5 not-data-readonly:has-data-[slot=token-input-token-remove]:pe-0;
+  }
+
+  .cn-toolbar {
+    @apply rounded-none border p-1;
+  }
+
+  .cn-toolbar-input {
+    @apply h-9;
   }
 }

@@ -7,9 +7,9 @@
     "uiAndBlocks": 72,
     "ui": 17,
     "uses": {
-      "files": 57,
-      "icons": 172,
-      "sites": 151
+      "files": 63,
+      "icons": 184,
+      "sites": 163
     },
     "lucideOnly": {
       "files": 49,
@@ -5922,6 +5922,120 @@
           "hugeicons": "AlertCircleIcon",
           "phosphor": "InfoIcon",
           "remixicon": "RiInformationLine"
+        }
+      }
+    },
+    "ui/announcement-bar/announcement-bar.ts": {
+      "from": "projects/registry/icon-additions/announcement-bar.json",
+      "icons": {
+        "LucidePause": {
+          "lucide": "PauseIcon",
+          "tabler": "IconPlayerPause",
+          "hugeicons": "PauseIcon",
+          "phosphor": "PauseIcon",
+          "remixicon": "RiPauseLine"
+        },
+        "LucidePlay": {
+          "lucide": "PlayIcon",
+          "tabler": "IconPlayerPlay",
+          "hugeicons": "PlayIcon",
+          "phosphor": "PlayIcon",
+          "remixicon": "RiPlayLine"
+        },
+        "LucideX": {
+          "lucide": "XIcon",
+          "tabler": "IconX",
+          "hugeicons": "Cancel01Icon",
+          "phosphor": "XIcon",
+          "remixicon": "RiCloseLine"
+        }
+      }
+    },
+    "ui/image-compare/image-compare.ts": {
+      "from": "projects/registry/icon-additions/image-compare.json",
+      "icons": {
+        "LucideChevronsUpDown": {
+          "lucide": "ChevronsUpDownIcon",
+          "tabler": "IconSelector",
+          "hugeicons": "UnfoldMoreIcon",
+          "phosphor": "CaretUpDownIcon",
+          "remixicon": "RiExpandUpDownLine"
+        }
+      }
+    },
+    "ui/marquee/marquee.ts": {
+      "from": "projects/registry/icon-additions/marquee.json",
+      "icons": {
+        "LucidePause": {
+          "lucide": "PauseIcon",
+          "tabler": "IconPlayerPause",
+          "hugeicons": "PauseIcon",
+          "phosphor": "PauseIcon",
+          "remixicon": "RiPauseLine"
+        },
+        "LucidePlay": {
+          "lucide": "PlayIcon",
+          "tabler": "IconPlayerPlay",
+          "hugeicons": "PlayIcon",
+          "phosphor": "PlayIcon",
+          "remixicon": "RiPlayLine"
+        }
+      }
+    },
+    "ui/number-field/number-field.ts": {
+      "from": "projects/registry/icon-additions/number-field.json",
+      "icons": {
+        "LucideMinus": {
+          "lucide": "MinusIcon",
+          "tabler": "IconMinus",
+          "hugeicons": "MinusSignIcon",
+          "phosphor": "MinusIcon",
+          "remixicon": "RiSubtractLine"
+        },
+        "LucideMoveHorizontal": {
+          "lucide": "MoveHorizontalIcon",
+          "tabler": "IconArrowsHorizontal",
+          "hugeicons": "ArrowHorizontalIcon",
+          "phosphor": "ArrowsHorizontalIcon",
+          "remixicon": "RiExpandHorizontalLine"
+        },
+        "LucidePlus": {
+          "lucide": "PlusIcon",
+          "tabler": "IconPlus",
+          "hugeicons": "PlusSignIcon",
+          "phosphor": "PlusIcon",
+          "remixicon": "RiAddLine"
+        }
+      }
+    },
+    "ui/password-field/password-field.ts": {
+      "from": "projects/registry/icon-additions/password-field.json",
+      "icons": {
+        "LucideEye": {
+          "lucide": "EyeIcon",
+          "tabler": "IconEye",
+          "hugeicons": "ViewIcon",
+          "phosphor": "EyeIcon",
+          "remixicon": "RiEyeLine"
+        },
+        "LucideEyeOff": {
+          "lucide": "EyeOffIcon",
+          "tabler": "IconEyeOff",
+          "hugeicons": "ViewOffSlashIcon",
+          "phosphor": "EyeSlashIcon",
+          "remixicon": "RiEyeOffLine"
+        }
+      }
+    },
+    "ui/rating/rating.ts": {
+      "from": "projects/registry/icon-additions/rating.json",
+      "icons": {
+        "LucideStar": {
+          "lucide": "StarIcon",
+          "tabler": "IconStar",
+          "hugeicons": "StarIcon",
+          "phosphor": "StarIcon",
+          "remixicon": "RiStarFill"
         }
       }
     }

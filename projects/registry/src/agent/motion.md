@@ -98,7 +98,9 @@ Write a script only for a value that follows a pointer or has to keep its speed.
 
 ## Known limits
 
-ui-sdk moves four parts in a script that reads only the reduced motion setting of the system, so they still move under `data-motion="none"` and `data-motion="reduced"`: the slides of a carousel, the snap of a drawer, a scroll picker, and a scroll area that scrolls to its end. `KNOWN_GAPS` of `verification/motion/policy.test.ts` lists them, and each is tested to still move. When you fix one, take its entry out. Never add one.
+ui-sdk moves three parts in a script that reads only the reduced motion setting of the system, so they still move under `data-motion="none"` and `data-motion="reduced"`: the slides of a carousel, a scroll picker, and a scroll area that scrolls to its end. `KNOWN_GAPS` of `verification/motion/policy.test.ts` lists them, and each is tested to still move. When you fix one, take its entry out. Never add one.
+
+A drawer follows the level: `ui/drawer/drawer.ts` passes the spring of the level to ui-sdk as `physics`. Another popup shown as a sheet, such as a popover with `presentation="sheet"`, has no such input and still slides at every level.
 
 ## Check it
 
