@@ -6,10 +6,6 @@
    "why": "shadcn-ui/ui at c666d3c writes `has-data-[slot=button]:pr-0` on the chip. The part writes it for ui-sdk's slot, `has-data-[slot=combobox-chip-remove]:pe-0`, which the nova rule has too, so the token is there twice and cn() keeps one."
   },
   {
-   "part": "drawer DrawerContent",
-   "why": "shadcn-ui/ui at c666d3c caps the height with `max-h-(--drawer-content-max-height,none)` and sets the variable on `data-[swipe-axis=y]`, in place of `data-[swipe-axis=y]:max-h-[calc(100dvh-6rem)]`."
-  },
-  {
    "part": "input-group InputGroup",
    "why": "shadcn-ui/ui at c666d3c adds `[&:not(:has([popover]_…))]` to ten tokens of `cn-input-group`, so a field inside a popover of the group does not light, mark or dim the group."
   },
@@ -388,6 +384,14 @@
   {
    "part": "dropdown-menu MenuHighlight",
    "why": "The tint of a destructive item changes at the speed of the move, so it does not arrive before the highlight. The highlight and the text now change on the effects role, so a person who looks for the next row does not wait for them."
+  },
+  {
+   "part": "trace TraceCollapsibleTrigger",
+   "why": "The chevron turns with motion-morph in place of transition-transform, whose fixed 150 ms no motion level changed, so it still turned under reduced motion."
+  },
+  {
+   "part": "drawer DrawerContent",
+   "why": "shadcn-ui/ui at c666d3c caps the height with `max-h-(--drawer-content-max-height,none)` and sets the variable on `data-[swipe-axis=y]`, in place of `data-[swipe-axis=y]:max-h-[calc(100dvh-6rem)]`. The element inside the popup no longer writes `overscroll-contain`, which kept a touch scroll from reaching the viewport that ui-sdk moves the sheet with, so a finger could not move or close the drawer."
   }
  ],
  "components": {
@@ -3044,7 +3048,6 @@
      "flex-1",
      "flex-col",
      "overflow-hidden",
-     "overscroll-contain",
      "rounded-[inherit]",
      "transition-opacity",
      "duration-motion-slow",
@@ -7230,6 +7233,10 @@
    },
    "TraceCollapsibleTrigger": {
     "": [
+     "gap-1",
+     "rounded-md",
+     "focus-visible:ring-3",
+     "focus-visible:ring-ring/50",
      "group/trace-collapsible-trigger",
      "flex",
      "w-fit",
@@ -7237,17 +7244,13 @@
      "min-w-0",
      "cursor-pointer",
      "items-center",
-     "gap-1",
-     "rounded-md",
      "text-start",
      "text-muted-foreground",
      "transition-colors",
      "outline-none",
      "hover:text-foreground",
-     "focus-visible:ring-3",
-     "focus-visible:ring-ring/50",
      "has-[[data-status=error]]:text-destructive",
-     "transition-transform",
+     "motion-morph",
      "group-aria-expanded/trace-collapsible-trigger:rotate-90"
     ]
    },

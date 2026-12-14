@@ -1792,7 +1792,7 @@
   }
 
   .cn-marquee {
-    @apply rounded-none has-[[data-slot=marquee-viewport]:focus-visible]:outline-1 has-[[data-slot=marquee-viewport]:focus-visible]:outline-ring/50 has-[[data-slot=marquee-viewport]:focus-visible]:outline-offset-2;
+    @apply rounded-none has-[[data-slot=marquee-viewport]:focus-visible]:outline-1 has-[[data-slot=marquee-viewport]:focus-visible]:outline-ring has-[[data-slot=marquee-viewport]:focus-visible]:ring-1 has-[[data-slot=marquee-viewport]:focus-visible]:ring-ring/50;
   }
 
   .cn-menubar-highlight {

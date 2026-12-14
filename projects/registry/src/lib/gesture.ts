@@ -109,10 +109,19 @@ const EDITS = 'input, textarea, select, [contenteditable]:not([contenteditable="
 
 /** The presses a gesture of this file follows. Each goes on to the elements around it, which leave it alone. */
 const followed = new WeakSet<Event>();
+/**
+ * The element a finger or a pen went down on. The browser gives it the pointer until the finger lifts,
+ * so it holds the pointer without having taken it.
+ */
+function heldByTouch(down: PointerEvent): Element | null {
+  const target = down.target as Element;
+  return down.pointerType !== 'mouse' && target.hasPointerCapture?.(down.pointerId) ? target : null;
+}
+
 /** Whether something inside `el` took the pointer as it moved, such as a list of ui-sdk that reorders. */
-function isTaken(down: PointerEvent, el: HTMLElement): boolean {
+function isTaken(down: PointerEvent, el: HTMLElement, touched: Element | null): boolean {
   for (let inner = down.target as Element | null; inner && inner !== el; inner = inner.parentElement) {
-    if (inner.hasPointerCapture?.(down.pointerId)) return true;
+    if (inner !== touched && inner.hasPointerCapture?.(down.pointerId)) return true;
   }
   return false;
 }
@@ -372,6 +381,7 @@ export const drag = definePrimitive({
         const edits = (event.target as Element).closest(EDITS);
         if (edits && edits !== el && el.contains(edits)) return;
         followed.add(event);
+        const touched = heldByTouch(event);
 
         let from = ZERO;
         let origin = ZERO;
@@ -383,7 +393,7 @@ export const drag = definePrimitive({
           threshold: SLOP,
           cancelOnEscape: true,
           onStart: (move) => {
-            if (isTaken(event, el) || scrolls(event, move, axisOf())) return (pressed = false);
+            if (isTaken(event, el, touched) || scrolls(event, move, axisOf())) return (pressed = false);
             halt();
             velocity = ZERO;
             from = here();
@@ -840,6 +850,7 @@ export const scrub = definePrimitive({
       pointerdown(event: PointerEvent, el: HTMLElement) {
         if (event.button !== 0 || store.get().disabled || store.get().scrubbing || followed.has(event)) return;
         followed.add(event);
+        const touched = heldByTouch(event);
         const start = store.get().value;
         const forward = isRTL(el) ? -1 : 1;
         /** A value a parent controls comes back with its next render, so the last one asked for is kept here. */
@@ -867,7 +878,7 @@ export const scrub = definePrimitive({
           lock: true,
           cancelOnEscape: true,
           onStart: (move) => {
-            if (isTaken(event, el) || scrolls(event, move, 'x')) return false;
+            if (isTaken(event, el, touched) || scrolls(event, move, 'x')) return false;
             store.set({ scrubbing: true });
             return true;
           },

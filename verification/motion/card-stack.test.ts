@@ -55,7 +55,7 @@ const near = (value: number, other: number, by = 1) => expect(Math.abs(value - o
 
 const PEEK = 12;
 
-describeMotion('card stack', source, ({ open }) => {
+describeMotion('card stack', source, ({ engine, open }) => {
   it('lies in one place, each card a step lower and smaller, and the fourth is hidden', async () => {
     const page = await open();
     const cards = await Promise.all(['a', 'b', 'c', 'd', 'e'].map((id) => look(page, id)));
@@ -96,6 +96,24 @@ describeMotion('card stack', source, ({ open }) => {
     await hand.wait(200);
     await hand.release();
     expect([(await rest(page, 'a')).x, (await rest(page, 'b')).y, await events(page)]).toEqual([0, PEEK, []]);
+  });
+
+  // Playwright sends the touches of a finger to Chromium alone. The browser gives a finger to the element
+  // it went down on, which is the content of the card and not the card.
+  it.skipIf(engine !== 'chromium')('follows a finger that went down on its content, and leaves with it', async () => {
+    const page = await open({ viewport: { width: 375, height: 700 } });
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    const { x, y } = await page.evaluate(() => probe.box('a-card'));
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', dx = 0) =>
+      session.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x + 40 + dx, y: y + 60 + dx / 20 }] });
+    await touch('touchStart');
+    for (let step = 1; step <= 10; step++) await touch('touchMove', step * 24);
+    await page.waitForFunction(() => parseFloat(getComputedStyle(probe.at('a')).translate) > 200);
+    await touch('touchEnd');
+    await rest(page, 'b');
+    expect([await left(page), await events(page), await top(page)]).toEqual([['a right'], ['a right swipe touch'], 'b']);
+    expect(await page.evaluate(() => [scrollX, scrollY])).toEqual([0, 0]);
   });
 
   it('goes home from a slow release before the threshold, and leaves past it', async () => {

@@ -1187,7 +1187,7 @@
    "TraceCollapsible": [],
    "TraceCollapsibleTrigger": [
     {"token":"transition-colors","kind":"transition","from":"source","styles":"all"},
-    {"token":"transition-transform","kind":"transition","from":"source","inside":true,"styles":"all"}
+    {"token":"motion-morph","kind":"driver","from":"source","inside":true,"styles":"all"}
    ],
    "TraceCollapsiblePanel": [
     {"token":"motion-collapse","kind":"list owner","from":"source","styles":"all"}
