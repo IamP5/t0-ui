@@ -1,0 +1,48 @@
+{
+  "cn-reorderable-item": {
+    "why": "An item that is picked up floats, so it takes the shadow of a popover of its style. The rest of its look is that of cn-item.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "data-lifted:shadow-md"
+        ]
+      },
+      "nova": {
+        "add": [
+          "data-lifted:shadow-md"
+        ]
+      },
+      "maia": {
+        "add": [
+          "data-lifted:shadow-2xl"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "data-lifted:shadow-md"
+        ]
+      },
+      "mira": {
+        "add": [
+          "data-lifted:shadow-md"
+        ]
+      },
+      "luma": {
+        "add": [
+          "data-lifted:shadow-lg"
+        ]
+      },
+      "sera": {
+        "add": [
+          "data-lifted:shadow-md"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "data-lifted:shadow-lg"
+        ]
+      }
+    }
+  }
+}
