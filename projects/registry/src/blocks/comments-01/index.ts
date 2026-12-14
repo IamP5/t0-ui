@@ -11,7 +11,7 @@ import { COMMENTS, type ThreadComment } from './components/comments';
   template: `
     <section aria-labelledby="comments-title" class="flex w-full max-w-2xl flex-col gap-4">
       <header class="flex items-baseline gap-2">
-        <h2 id="comments-title" class="text-lg font-semibold">Comments</h2>
+        <h2 id="comments-title" class="font-heading text-lg font-semibold">Comments</h2>
         <p role="status" class="text-sm text-muted-foreground tabular-nums">{{ comments().length }}<span class="sr-only"> comments</span></p>
       </header>
       <!-- A new comment opens its own height. The space between two comments is inside it, so it grows along. -->

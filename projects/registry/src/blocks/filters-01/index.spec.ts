@@ -23,6 +23,13 @@ describe('Filters01', () => {
     expect(bar()).toBeNull();
   });
 
+  it('draws its title in the heading font of the theme, as the title of each card under it', async () => {
+    await open();
+    // A preset such as sera's sets another font for headings. A card title takes it, so the page title does too.
+    expect(screen.getByRole('heading', { level: 1, name: 'Places to stay' }).classList).toContain('font-heading');
+    expect(screen.getByRole('heading', { level: 2, name: 'Pine Cabin' }).classList).toContain('font-heading');
+  });
+
   it('narrows the list by kind, by search and by price, and counts the filters', async () => {
     const { places, bar, fixture } = await open();
     await userEvent.click(screen.getByRole('button', { name: 'Cabin' }));

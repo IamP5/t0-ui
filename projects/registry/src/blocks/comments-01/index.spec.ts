@@ -17,6 +17,11 @@ const open = async () => {
 };
 
 describe('Comments01', () => {
+  it('draws its title in the heading font of the theme', async () => {
+    await open();
+    expect(screen.getByRole('heading', { level: 2, name: 'Comments' }).classList).toContain('font-heading');
+  });
+
   it('adds a comment at the end, empties the field and keeps focus in it', async () => {
     const { fixture, thread } = await open();
     const before = thread();

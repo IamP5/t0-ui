@@ -47,7 +47,7 @@ import { KINDS, STAYS } from './components/stays';
   template: `
     <section aria-labelledby="stays-title" class="flex w-full max-w-5xl flex-col gap-4 outline-none">
       <header class="flex items-center gap-2">
-        <h1 id="stays-title" class="truncate text-xl font-semibold">Places to stay</h1>
+        <h1 id="stays-title" class="truncate font-heading text-xl font-semibold">Places to stay</h1>
         <div t0ExpandingSearch aria-label="Search places" class="ms-auto">
           <button t0ExpandingSearchTrigger><svg lucideSearch /></button>
           <input t0ExpandingSearchInput type="search" placeholder="Search places" autocomplete="off" [(value)]="query" />
