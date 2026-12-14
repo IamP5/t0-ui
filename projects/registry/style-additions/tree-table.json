@@ -1,0 +1,23 @@
+{
+  "cn-tree-table-row": {
+    "why": "A row has the colors of a table row. It has no border, because a row that closes would stay a pixel high. The component draws the line over the row instead. Its motion is in the component.",
+    "like": "cn-table-row",
+    "remove": ["border-b", "transition-colors", "data-[state=selected]:bg-muted"],
+    "add": ["data-selected:bg-muted"]
+  },
+  "cn-tree-table-cell": {
+    "why": "A cell has the space of a table cell. The space above and below is a variable, because it is inside the part of the cell that folds.",
+    "like": "cn-table-cell",
+    "remove": ["p-2", "p-3"],
+    "styles": {
+      "vega": { "add": ["px-2", "[--tree-table-cell-y:--spacing(2)]"] },
+      "nova": { "add": ["px-2", "[--tree-table-cell-y:--spacing(2)]"] },
+      "maia": { "add": ["px-3", "[--tree-table-cell-y:--spacing(3)]"] },
+      "lyra": { "add": ["px-2", "[--tree-table-cell-y:--spacing(2)]"] },
+      "mira": { "add": ["px-2", "[--tree-table-cell-y:--spacing(2)]"] },
+      "luma": { "add": ["px-3", "[--tree-table-cell-y:--spacing(3)]"] },
+      "sera": { "add": ["px-3", "[--tree-table-cell-y:--spacing(3)]"] },
+      "rhea": { "add": ["px-2", "[--tree-table-cell-y:--spacing(2)]"] }
+    }
+  }
+}
