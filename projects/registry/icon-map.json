@@ -7,9 +7,9 @@
     "uiAndBlocks": 72,
     "ui": 17,
     "uses": {
-      "files": 68,
-      "icons": 197,
-      "sites": 176
+      "files": 98,
+      "icons": 277,
+      "sites": 253
     },
     "lucideOnly": {
       "files": 49,
@@ -5925,6 +5925,697 @@
         }
       }
     },
+    "blocks/changelog-01/index.ts": {
+      "from": "projects/registry/icon-additions/changelog-01.json",
+      "icons": {
+        "LucideRss": {
+          "lucide": "RssIcon",
+          "tabler": "IconRss",
+          "hugeicons": "RssIcon",
+          "phosphor": "RssIcon",
+          "remixicon": "RiRssLine"
+        }
+      }
+    },
+    "blocks/comments-01/components/comment-form.ts": {
+      "from": "projects/registry/icon-additions/comments-01.json",
+      "icons": {
+        "LucideX": {
+          "lucide": "XIcon",
+          "tabler": "IconX",
+          "hugeicons": "Cancel01Icon",
+          "phosphor": "XIcon",
+          "remixicon": "RiCloseLine"
+        }
+      }
+    },
+    "blocks/comments-01/components/comment.ts": {
+      "from": "projects/registry/icon-additions/comments-01.json",
+      "icons": {
+        "LucideFaceSlightlySmilingPlus": {
+          "lucide": "FaceSlightlySmilingPlusIcon",
+          "tabler": "IconMoodPlus",
+          "hugeicons": "SmileIcon",
+          "phosphor": "SmileyIcon",
+          "remixicon": "RiEmotionLine"
+        }
+      }
+    },
+    "blocks/comparison-01/index.ts": {
+      "from": "projects/registry/icon-additions/comparison-01.json",
+      "icons": {
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        },
+        "LucideMinus": {
+          "lucide": "MinusIcon",
+          "tabler": "IconMinus",
+          "hugeicons": "MinusSignIcon",
+          "phosphor": "MinusIcon",
+          "remixicon": "RiSubtractLine"
+        }
+      }
+    },
+    "blocks/contact-01/components/contact-form.ts": {
+      "from": "projects/registry/icon-additions/contact-01.json",
+      "icons": {
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        }
+      }
+    },
+    "blocks/contact-01/index.ts": {
+      "from": "projects/registry/icon-additions/contact-01.json",
+      "icons": {
+        "LucideMail": {
+          "lucide": "MailIcon",
+          "tabler": "IconMail",
+          "hugeicons": "MailIcon",
+          "phosphor": "EnvelopeIcon",
+          "remixicon": "RiMailLine"
+        },
+        "LucideMapPin": {
+          "lucide": "MapPinIcon",
+          "tabler": "IconMapPin",
+          "hugeicons": "Location01Icon",
+          "phosphor": "MapPinIcon",
+          "remixicon": "RiMapPinLine"
+        },
+        "LucidePhone": {
+          "lucide": "PhoneIcon",
+          "tabler": "IconPhone",
+          "hugeicons": "CallIcon",
+          "phosphor": "PhoneIcon",
+          "remixicon": "RiPhoneLine"
+        }
+      }
+    },
+    "blocks/cookie-consent-01/components/cookie-consent.ts": {
+      "from": "projects/registry/icon-additions/cookie-consent-01.json",
+      "icons": {
+        "LucideChevronDown": {
+          "lucide": "ChevronDownIcon",
+          "tabler": "IconChevronDown",
+          "hugeicons": "ArrowDown01Icon",
+          "phosphor": "CaretDownIcon",
+          "remixicon": "RiArrowDownSLine"
+        }
+      }
+    },
+    "blocks/data-table-01/components/orders-table.ts": {
+      "from": "projects/registry/icon-additions/data-table-01.json",
+      "icons": {
+        "LucideArchive": {
+          "lucide": "ArchiveIcon",
+          "tabler": "IconArchive",
+          "hugeicons": "Archive02Icon",
+          "phosphor": "ArchiveIcon",
+          "remixicon": "RiArchiveLine"
+        },
+        "LucideArrowUp": {
+          "lucide": "ArrowUpIcon",
+          "tabler": "IconArrowUp",
+          "hugeicons": "ArrowUp01Icon",
+          "phosphor": "ArrowUpIcon",
+          "remixicon": "RiArrowUpLine"
+        },
+        "LucideChevronDown": {
+          "lucide": "ChevronDownIcon",
+          "tabler": "IconChevronDown",
+          "hugeicons": "ArrowDown01Icon",
+          "phosphor": "CaretDownIcon",
+          "remixicon": "RiArrowDownSLine"
+        },
+        "LucideCircleCheck": {
+          "lucide": "CircleCheckIcon",
+          "tabler": "IconCircleCheck",
+          "hugeicons": "CheckmarkCircle02Icon",
+          "phosphor": "CheckCircleIcon",
+          "remixicon": "RiCheckboxCircleLine"
+        },
+        "LucideClock": {
+          "lucide": "ClockIcon",
+          "tabler": "IconClock",
+          "hugeicons": "Clock01Icon",
+          "phosphor": "ClockIcon",
+          "remixicon": "RiTimeLine"
+        },
+        "LucideSearch": {
+          "lucide": "SearchIcon",
+          "tabler": "IconSearch",
+          "hugeicons": "Search01Icon",
+          "phosphor": "MagnifyingGlassIcon",
+          "remixicon": "RiSearchLine"
+        },
+        "LucideTruck": {
+          "lucide": "TruckIcon",
+          "tabler": "IconTruck",
+          "hugeicons": "DeliveryTruck01Icon",
+          "phosphor": "TruckIcon",
+          "remixicon": "RiTruckLine"
+        },
+        "LucideX": {
+          "lucide": "XIcon",
+          "tabler": "IconX",
+          "hugeicons": "Cancel01Icon",
+          "phosphor": "XIcon",
+          "remixicon": "RiCloseLine"
+        }
+      }
+    },
+    "blocks/data-table-01/components/table-view.ts": {
+      "from": "projects/registry/icon-additions/data-table-01.json",
+      "icons": {
+        "LucideArrowDown": {
+          "lucide": "ArrowDownIcon",
+          "tabler": "IconArrowDown",
+          "hugeicons": "ArrowDown01Icon",
+          "phosphor": "ArrowDownIcon",
+          "remixicon": "RiArrowDownLine"
+        },
+        "LucideArrowUp": {
+          "lucide": "ArrowUpIcon",
+          "tabler": "IconArrowUp",
+          "hugeicons": "ArrowUp01Icon",
+          "phosphor": "ArrowUpIcon",
+          "remixicon": "RiArrowUpLine"
+        },
+        "LucideEllipsis": {
+          "lucide": "EllipsisIcon",
+          "tabler": "IconDots",
+          "hugeicons": "MoreHorizontalCircle01Icon",
+          "phosphor": "DotsThreeIcon",
+          "remixicon": "RiMoreLine"
+        },
+        "LucideGripVertical": {
+          "lucide": "GripVerticalIcon",
+          "tabler": "IconGripVertical",
+          "hugeicons": "DragDropVerticalIcon",
+          "phosphor": "DotsSixVerticalIcon",
+          "remixicon": "RiDraggable"
+        },
+        "LucideSettings2": {
+          "lucide": "Settings2Icon",
+          "tabler": "IconAdjustmentsHorizontal",
+          "hugeicons": "FilterHorizontalIcon",
+          "phosphor": "SlidersHorizontalIcon",
+          "remixicon": "RiEqualizerLine"
+        }
+      }
+    },
+    "blocks/file-upload-01/components/file-upload.ts": {
+      "from": "projects/registry/icon-additions/file-upload-01.json",
+      "icons": {
+        "LucideFileText": {
+          "lucide": "FileTextIcon",
+          "tabler": "IconFileText",
+          "hugeicons": "File02Icon",
+          "phosphor": "FileTextIcon",
+          "remixicon": "RiFileTextLine"
+        },
+        "LucideRotateCw": {
+          "lucide": "RotateCwIcon",
+          "tabler": "IconRotateClockwise",
+          "hugeicons": "RotateClockwiseIcon",
+          "phosphor": "ArrowClockwiseIcon",
+          "remixicon": "RiResetRightLine"
+        },
+        "LucideUpload": {
+          "lucide": "UploadIcon",
+          "tabler": "IconUpload",
+          "hugeicons": "Upload01Icon",
+          "phosphor": "UploadSimpleIcon",
+          "remixicon": "RiUpload2Line"
+        },
+        "LucideX": {
+          "lucide": "XIcon",
+          "tabler": "IconX",
+          "hugeicons": "Cancel01Icon",
+          "phosphor": "XIcon",
+          "remixicon": "RiCloseLine"
+        }
+      }
+    },
+    "blocks/filters-01/components/price-filter.ts": {
+      "from": "projects/registry/icon-additions/filters-01.json",
+      "icons": {
+        "LucideChevronDown": {
+          "lucide": "ChevronDownIcon",
+          "tabler": "IconChevronDown",
+          "hugeicons": "ArrowDown01Icon",
+          "phosphor": "CaretDownIcon",
+          "remixicon": "RiArrowDownSLine"
+        }
+      }
+    },
+    "blocks/filters-01/index.ts": {
+      "from": "projects/registry/icon-additions/filters-01.json",
+      "icons": {
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        },
+        "LucideSearch": {
+          "lucide": "SearchIcon",
+          "tabler": "IconSearch",
+          "hugeicons": "Search01Icon",
+          "phosphor": "MagnifyingGlassIcon",
+          "remixicon": "RiSearchLine"
+        }
+      }
+    },
+    "blocks/footer-01/components/newsletter-form.ts": {
+      "from": "projects/registry/icon-additions/footer-01.json",
+      "icons": {
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        }
+      }
+    },
+    "blocks/header-01/components/mobile-nav.ts": {
+      "from": "projects/registry/icon-additions/header-01.json",
+      "icons": {
+        "LucideMenu": {
+          "lucide": "MenuIcon",
+          "tabler": "IconMenu2",
+          "hugeicons": "Menu01Icon",
+          "phosphor": "ListIcon",
+          "remixicon": "RiMenuLine"
+        }
+      }
+    },
+    "blocks/header-01/components/site-header.ts": {
+      "from": "projects/registry/icon-additions/header-01.json",
+      "icons": {
+        "LucideChartLine": {
+          "lucide": "ChartLineIcon",
+          "tabler": "IconChartLine",
+          "hugeicons": "Chart03Icon",
+          "phosphor": "ChartLineIcon",
+          "remixicon": "RiLineChartLine"
+        },
+        "LucideInbox": {
+          "lucide": "InboxIcon",
+          "tabler": "IconInbox",
+          "hugeicons": "InboxIcon",
+          "phosphor": "TrayIcon",
+          "remixicon": "RiInboxLine"
+        },
+        "LucidePlug": {
+          "lucide": "PlugIcon",
+          "tabler": "IconPlug",
+          "hugeicons": "Plug01Icon",
+          "phosphor": "PlugIcon",
+          "remixicon": "RiPlugLine"
+        },
+        "LucideZap": {
+          "lucide": "ZapIcon",
+          "tabler": "IconBolt",
+          "hugeicons": "ZapIcon",
+          "phosphor": "LightningIcon",
+          "remixicon": "RiFlashlightLine"
+        }
+      }
+    },
+    "blocks/hero-01/components/inbox-preview.ts": {
+      "from": "projects/registry/icon-additions/hero-01.json",
+      "icons": {
+        "LucideMail": {
+          "lucide": "MailIcon",
+          "tabler": "IconMail",
+          "hugeicons": "MailIcon",
+          "phosphor": "EnvelopeIcon",
+          "remixicon": "RiMailLine"
+        },
+        "LucideMessageCircle": {
+          "lucide": "MessageCircleIcon",
+          "tabler": "IconMessageCircle",
+          "hugeicons": "BubbleChatIcon",
+          "phosphor": "ChatCircleIcon",
+          "remixicon": "RiChat3Line"
+        },
+        "LucidePhone": {
+          "lucide": "PhoneIcon",
+          "tabler": "IconPhone",
+          "hugeicons": "CallIcon",
+          "phosphor": "PhoneIcon",
+          "remixicon": "RiPhoneLine"
+        }
+      }
+    },
+    "blocks/hero-01/index.ts": {
+      "from": "projects/registry/icon-additions/hero-01.json",
+      "icons": {
+        "LucideArrowRight": {
+          "lucide": "ArrowRightIcon",
+          "tabler": "IconArrowRight",
+          "hugeicons": "ArrowRight02Icon",
+          "phosphor": "ArrowRightIcon",
+          "remixicon": "RiArrowRightLine"
+        }
+      }
+    },
+    "blocks/newsletter-01/components/newsletter-form.ts": {
+      "from": "projects/registry/icon-additions/newsletter-01.json",
+      "icons": {
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        }
+      }
+    },
+    "blocks/notifications-01/components/notification-list.ts": {
+      "from": "projects/registry/icon-additions/notifications-01.json",
+      "icons": {
+        "LucideArchive": {
+          "lucide": "ArchiveIcon",
+          "tabler": "IconArchive",
+          "hugeicons": "Archive02Icon",
+          "phosphor": "ArchiveIcon",
+          "remixicon": "RiArchiveLine"
+        },
+        "LucideBell": {
+          "lucide": "BellIcon",
+          "tabler": "IconBell",
+          "hugeicons": "Notification03Icon",
+          "phosphor": "BellIcon",
+          "remixicon": "RiNotificationLine"
+        },
+        "LucideCheckCheck": {
+          "lucide": "CheckCheckIcon",
+          "tabler": "IconChecks",
+          "hugeicons": "TickDouble02Icon",
+          "phosphor": "ChecksIcon",
+          "remixicon": "RiCheckDoubleLine"
+        }
+      }
+    },
+    "blocks/notifications-01/components/notification-row.ts": {
+      "from": "projects/registry/icon-additions/notifications-01.json",
+      "icons": {
+        "LucideArchive": {
+          "lucide": "ArchiveIcon",
+          "tabler": "IconArchive",
+          "hugeicons": "Archive02Icon",
+          "phosphor": "ArchiveIcon",
+          "remixicon": "RiArchiveLine"
+        },
+        "LucideCircleCheck": {
+          "lucide": "CircleCheckIcon",
+          "tabler": "IconCircleCheck",
+          "hugeicons": "CheckmarkCircle02Icon",
+          "phosphor": "CheckCircleIcon",
+          "remixicon": "RiCheckboxCircleLine"
+        },
+        "LucideEllipsis": {
+          "lucide": "EllipsisIcon",
+          "tabler": "IconDots",
+          "hugeicons": "MoreHorizontalCircle01Icon",
+          "phosphor": "DotsThreeIcon",
+          "remixicon": "RiMoreLine"
+        },
+        "LucideInbox": {
+          "lucide": "InboxIcon",
+          "tabler": "IconInbox",
+          "hugeicons": "InboxIcon",
+          "phosphor": "TrayIcon",
+          "remixicon": "RiInboxLine"
+        },
+        "LucideMail": {
+          "lucide": "MailIcon",
+          "tabler": "IconMail",
+          "hugeicons": "MailIcon",
+          "phosphor": "EnvelopeIcon",
+          "remixicon": "RiMailLine"
+        },
+        "LucideMailOpen": {
+          "lucide": "MailOpenIcon",
+          "tabler": "IconMailOpened",
+          "hugeicons": "MailOpen01Icon",
+          "phosphor": "EnvelopeOpenIcon",
+          "remixicon": "RiMailOpenLine"
+        },
+        "LucideTrash": {
+          "lucide": "TrashIcon",
+          "tabler": "IconTrash",
+          "hugeicons": "Delete02Icon",
+          "phosphor": "TrashIcon",
+          "remixicon": "RiDeleteBinLine"
+        },
+        "LucideTriangleExclamationPoint": {
+          "lucide": "TriangleExclamationPointIcon",
+          "tabler": "IconAlertTriangle",
+          "hugeicons": "Alert02Icon",
+          "phosphor": "WarningIcon",
+          "remixicon": "RiErrorWarningLine"
+        }
+      }
+    },
+    "blocks/notifications-01/index.ts": {
+      "from": "projects/registry/icon-additions/notifications-01.json",
+      "icons": {
+        "LucideCheckCheck": {
+          "lucide": "CheckCheckIcon",
+          "tabler": "IconChecks",
+          "hugeicons": "TickDouble02Icon",
+          "phosphor": "ChecksIcon",
+          "remixicon": "RiCheckDoubleLine"
+        }
+      }
+    },
+    "blocks/onboarding-01/components/onboarding-steps.ts": {
+      "from": "projects/registry/icon-additions/onboarding-01.json",
+      "icons": {
+        "LucideBug": {
+          "lucide": "BugIcon",
+          "tabler": "IconBug",
+          "hugeicons": "Bug01Icon",
+          "phosphor": "BugIcon",
+          "remixicon": "RiBugLine"
+        },
+        "LucideCalendar": {
+          "lucide": "CalendarIcon",
+          "tabler": "IconCalendar",
+          "hugeicons": "Calendar03Icon",
+          "phosphor": "CalendarIcon",
+          "remixicon": "RiCalendarLine"
+        },
+        "LucideChartBar": {
+          "lucide": "ChartBarIcon",
+          "tabler": "IconChartBar",
+          "hugeicons": "Chart03Icon",
+          "phosphor": "ChartBarIcon",
+          "remixicon": "RiBarChartLine"
+        },
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        },
+        "LucideFileText": {
+          "lucide": "FileTextIcon",
+          "tabler": "IconFileText",
+          "hugeicons": "File02Icon",
+          "phosphor": "FileTextIcon",
+          "remixicon": "RiFileTextLine"
+        },
+        "LucideMap": {
+          "lucide": "MapIcon",
+          "tabler": "IconMap",
+          "hugeicons": "MapsIcon",
+          "phosphor": "MapTrifoldIcon",
+          "remixicon": "RiMapLine"
+        },
+        "LucideTarget": {
+          "lucide": "TargetIcon",
+          "tabler": "IconTarget",
+          "hugeicons": "Target02Icon",
+          "phosphor": "TargetIcon",
+          "remixicon": "RiFocus3Line"
+        },
+        "LucideX": {
+          "lucide": "XIcon",
+          "tabler": "IconX",
+          "hugeicons": "Cancel01Icon",
+          "phosphor": "XIcon",
+          "remixicon": "RiCloseLine"
+        }
+      }
+    },
+    "blocks/onboarding-01/index.ts": {
+      "from": "projects/registry/icon-additions/onboarding-01.json",
+      "icons": {
+        "LucideGalleryVerticalEnd": {
+          "lucide": "GalleryVerticalEndIcon",
+          "tabler": "IconLayoutRows",
+          "hugeicons": "LayoutBottomIcon",
+          "phosphor": "RowsIcon",
+          "remixicon": "RiGalleryLine"
+        }
+      }
+    },
+    "blocks/page-header-01/components/file-list.ts": {
+      "from": "projects/registry/icon-additions/page-header-01.json",
+      "icons": {
+        "LucideFileText": {
+          "lucide": "FileTextIcon",
+          "tabler": "IconFileText",
+          "hugeicons": "File02Icon",
+          "phosphor": "FileTextIcon",
+          "remixicon": "RiFileTextLine"
+        }
+      }
+    },
+    "blocks/page-header-01/components/overview.ts": {
+      "from": "projects/registry/icon-additions/page-header-01.json",
+      "icons": {
+        "LucideCircle": {
+          "lucide": "CircleIcon",
+          "tabler": "IconCircle",
+          "hugeicons": "CircleIcon",
+          "phosphor": "CircleIcon",
+          "remixicon": "RiCheckboxBlankCircleLine"
+        },
+        "LucideCircleCheck": {
+          "lucide": "CircleCheckIcon",
+          "tabler": "IconCircleCheck",
+          "hugeicons": "CheckmarkCircle02Icon",
+          "phosphor": "CheckCircleIcon",
+          "remixicon": "RiCheckboxCircleLine"
+        },
+        "LucideCircleDashed": {
+          "lucide": "CircleDashedIcon",
+          "tabler": "IconCircleDashed",
+          "hugeicons": "DashedLineCircleIcon",
+          "phosphor": "CircleDashedIcon",
+          "remixicon": "RiProgress4Line"
+        }
+      }
+    },
+    "blocks/page-header-01/components/page-header.ts": {
+      "from": "projects/registry/icon-additions/page-header-01.json",
+      "icons": {
+        "LucideArchive": {
+          "lucide": "ArchiveIcon",
+          "tabler": "IconArchive",
+          "hugeicons": "Archive02Icon",
+          "phosphor": "ArchiveIcon",
+          "remixicon": "RiArchiveLine"
+        },
+        "LucideEllipsis": {
+          "lucide": "EllipsisIcon",
+          "tabler": "IconDots",
+          "hugeicons": "MoreHorizontalCircle01Icon",
+          "phosphor": "DotsThreeIcon",
+          "remixicon": "RiMoreLine"
+        },
+        "LucideLink": {
+          "lucide": "LinkIcon",
+          "tabler": "IconLink",
+          "hugeicons": "Link01Icon",
+          "phosphor": "LinkIcon",
+          "remixicon": "RiLinksLine"
+        },
+        "LucidePencil": {
+          "lucide": "PencilIcon",
+          "tabler": "IconPencil",
+          "hugeicons": "EditIcon",
+          "phosphor": "PencilIcon",
+          "remixicon": "RiPencilLine"
+        },
+        "LucidePlus": {
+          "lucide": "PlusIcon",
+          "tabler": "IconPlus",
+          "hugeicons": "PlusSignIcon",
+          "phosphor": "PlusIcon",
+          "remixicon": "RiAddLine"
+        }
+      }
+    },
+    "blocks/pricing-01/index.ts": {
+      "from": "projects/registry/icon-additions/pricing-01.json",
+      "icons": {
+        "LucideCheck": {
+          "lucide": "CheckIcon",
+          "tabler": "IconCheck",
+          "hugeicons": "Tick02Icon",
+          "phosphor": "CheckIcon",
+          "remixicon": "RiCheckLine"
+        }
+      }
+    },
+    "blocks/stats-01/components/stats-cards.ts": {
+      "from": "projects/registry/icon-additions/stats-01.json",
+      "icons": {
+        "LucideTrendingDown": {
+          "lucide": "TrendingDownIcon",
+          "tabler": "IconTrendingDown",
+          "hugeicons": "AnalyticsDownIcon",
+          "phosphor": "TrendDownIcon",
+          "remixicon": "RiArrowRightDownLine"
+        },
+        "LucideTrendingUp": {
+          "lucide": "TrendingUpIcon",
+          "tabler": "IconTrendingUp",
+          "hugeicons": "AnalyticsUpIcon",
+          "phosphor": "TrendUpIcon",
+          "remixicon": "RiArrowRightUpLine"
+        }
+      }
+    },
+    "blocks/user-menu-01/components/user-menu.ts": {
+      "from": "projects/registry/icon-additions/user-menu-01.json",
+      "icons": {
+        "LucideCreditCard": {
+          "lucide": "CreditCardIcon",
+          "tabler": "IconCreditCard",
+          "hugeicons": "CreditCardIcon",
+          "phosphor": "CreditCardIcon",
+          "remixicon": "RiBankCardLine"
+        },
+        "LucideLogOut": {
+          "lucide": "LogOutIcon",
+          "tabler": "IconLogout",
+          "hugeicons": "LogoutIcon",
+          "phosphor": "SignOutIcon",
+          "remixicon": "RiLogoutBoxLine"
+        },
+        "LucideSettings": {
+          "lucide": "SettingsIcon",
+          "tabler": "IconSettings",
+          "hugeicons": "SettingsIcon",
+          "phosphor": "GearIcon",
+          "remixicon": "RiSettingsLine"
+        },
+        "LucideUser": {
+          "lucide": "UserIcon",
+          "tabler": "IconUser",
+          "hugeicons": "UserIcon",
+          "phosphor": "UserIcon",
+          "remixicon": "RiUserLine"
+        }
+      }
+    },
     "ui/announcement-bar/announcement-bar.ts": {
       "from": "projects/registry/icon-additions/announcement-bar.json",
       "icons": {
@@ -6112,6 +6803,25 @@
           "hugeicons": "Tick02Icon",
           "phosphor": "CheckIcon",
           "remixicon": "RiCheckLine"
+        }
+      }
+    },
+    "ui/tree-table/tree-table.ts": {
+      "from": "projects/registry/icon-additions/tree-table.json",
+      "icons": {
+        "LucideChevronRight": {
+          "lucide": "ChevronRightIcon",
+          "tabler": "IconChevronRight",
+          "hugeicons": "ArrowRight01Icon",
+          "phosphor": "CaretRightIcon",
+          "remixicon": "RiArrowRightSLine"
+        },
+        "LucideLoaderCircle": {
+          "lucide": "LoaderCircleIcon",
+          "tabler": "IconLoader",
+          "hugeicons": "Loading03Icon",
+          "phosphor": "SpinnerIcon",
+          "remixicon": "RiLoaderLine"
         }
       }
     },

@@ -64,6 +64,148 @@ export const BLOCKS: readonly Block[] = [
   { name: 'signup-03', description: 'A signup page with a muted background color.', categories: ['authentication', 'signup'] },
   { name: 'signup-04', description: 'A signup page with form and image.', categories: ['authentication', 'signup'] },
   { name: 'signup-05', description: 'A simple signup form with social providers.', categories: ['authentication', 'signup'] },
+  {
+    name: 'data-table-01',
+    description: 'A table of orders that people sort, search, select and rearrange, with a floating bar of actions.',
+    categories: ['application'],
+    upstream: false,
+  },
+  {
+    name: 'filters-01',
+    description: 'A list with a search, chips, a price range and a bar that floats up while a filter is on.',
+    categories: ['application'],
+    upstream: false,
+  },
+  { name: 'notifications-01', description: 'A notification list with rows to swipe, tabs and an undo.', categories: ['application'], height: 720, upstream: false },
+  {
+    name: 'comments-01',
+    description: 'A comment thread with replies, reactions and long comments cut to a few lines.',
+    categories: ['application'],
+    upstream: false,
+  },
+  {
+    name: 'onboarding-01',
+    description: 'A three-step setup for a new workspace: a profile, first goals and invites.',
+    categories: ['application'],
+    upstream: false,
+  },
+  {
+    name: 'file-upload-01',
+    description: 'A card with a drop zone and a list of uploads that show their progress.',
+    categories: ['application'],
+    upstream: false,
+  },
+  {
+    name: 'stats-01',
+    description: 'Four metric cards with a number that counts up, its trend and a sparkline.',
+    categories: ['application'],
+    upstream: false,
+  },
+  { name: 'user-menu-01', description: 'A site header with a theme switch and an account menu.', categories: ['application'], height: 560, upstream: false },
+  {
+    name: 'page-header-01',
+    description: 'A page header with a breadcrumb, a title, actions and tabs.',
+    categories: ['application'],
+    upstream: false,
+  },
+  {
+    name: 'cookie-consent-01',
+    description: 'A cookie card that comes in from the bottom, with a switch for each kind of cookie.',
+    categories: ['application'],
+    upstream: false,
+  },
+  {
+    name: 'hero-01',
+    description: 'A hero with an announcement bar, a headline, two buttons and a product preview.',
+    categories: ['marketing'],
+    upstream: false,
+  },
+  {
+    name: 'cta-01',
+    description: 'A call-to-action band whose headline and buttons enter as it scrolls into view.',
+    categories: ['marketing'],
+    height: 360,
+    upstream: false,
+  },
+  {
+    name: 'pricing-01',
+    description: 'Three plans with a switch between monthly and yearly prices.',
+    categories: ['marketing'],
+    height: 800,
+    upstream: false,
+  },
+  {
+    name: 'comparison-01',
+    description: 'A feature comparison table with a sticky header and a switch that keeps only the differences.',
+    categories: ['marketing'],
+    upstream: false,
+  },
+  {
+    name: 'logo-cloud-01',
+    description: 'A strip of customer logos that moves, with a button that pauses it.',
+    categories: ['marketing'],
+    height: 240,
+    upstream: false,
+  },
+  { name: 'faq-01', description: 'Frequently asked questions in an accordion, with a way to ask your own.', categories: ['marketing'], upstream: false },
+  {
+    name: 'blog-01',
+    description: 'A grid of posts with a large one on top. Cards lift on hover and come in as you scroll.',
+    categories: ['marketing'],
+    upstream: false,
+  },
+  {
+    name: 'changelog-01',
+    description: 'Releases on a timeline that draws as you scroll, with a badge for each kind of change.',
+    categories: ['marketing'],
+    upstream: false,
+  },
+  {
+    name: 'contact-01',
+    description: 'A contact form beside the other ways to reach you, with a button that says when the message is sent.',
+    categories: ['marketing'],
+    height: 860,
+    upstream: false,
+  },
+  {
+    name: 'newsletter-01',
+    description: 'An email field with its button inside, and a line below that says where the confirmation went.',
+    categories: ['marketing'],
+    height: 520,
+    upstream: false,
+  },
+  {
+    name: 'chart-brush-01',
+    description: 'An area chart with a brush that selects the days it shows.',
+    categories: ['charts'],
+    height: 660,
+    upstream: false,
+  },
+  {
+    name: 'chart-waffle-01',
+    description: 'A waffle chart of 100 squares that shows the shares of a total, with the numbers in a table.',
+    categories: ['charts'],
+    upstream: false,
+  },
+  {
+    name: 'chart-slope-01',
+    description: 'A slope chart that compares several values between two periods, with one line in focus.',
+    categories: ['charts'],
+    upstream: false,
+  },
+  {
+    name: 'header-01',
+    description: 'A sticky site header with a navigation menu, a theme switch and a sheet for phones.',
+    categories: ['navigation'],
+    upstream: false,
+  },
+  {
+    name: 'footer-01',
+    description: 'A site footer with link columns, a newsletter field and the legal links.',
+    categories: ['navigation'],
+    height: 720,
+    upstream: false,
+  },
 ];
 
 export interface BlockCategory {
@@ -72,11 +214,18 @@ export interface BlockCategory {
   readonly slug: string;
 }
 
-/** Upstream's categories with a link in the nav, in its order. Its hidden ones, dashboard and authentication, have none. */
+/**
+ * Upstream's categories with a link in the nav, in its order, and then those of the registry's own blocks. Upstream's
+ * hidden ones, dashboard and authentication, have none.
+ */
 export const BLOCK_CATEGORIES: readonly BlockCategory[] = [
   { name: 'Sidebar', slug: 'sidebar' },
   { name: 'Login', slug: 'login' },
   { name: 'Signup', slug: 'signup' },
+  { name: 'Application', slug: 'application' },
+  { name: 'Marketing', slug: 'marketing' },
+  { name: 'Chart', slug: 'charts' },
+  { name: 'Navigation', slug: 'navigation' },
 ];
 
 export const findCategory = (slug: string): BlockCategory | undefined => BLOCK_CATEGORIES.find((category) => category.slug === slug);

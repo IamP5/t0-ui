@@ -1938,6 +1938,10 @@
     @apply text-muted-foreground;
   }
 
+  .cn-signature-pad-canvas {
+    @apply border-input bg-input/20 dark:bg-input/30 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-md border aria-invalid:ring-2 [--signature-pad-line:color-mix(in_oklab,var(--foreground)_20%,transparent)];
+  }
+
   .cn-slider-histogram-bar {
     @apply rounded-t-[2px];
   }
@@ -2004,5 +2008,33 @@
 
   .cn-tree-item-label {
     @apply gap-2 rounded-[calc(var(--radius-sm)+2px)] text-start text-xs min-h-8;
+  }
+
+  .cn-tree-table-cell {
+    @apply align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0 px-2 [--tree-table-cell-y:--spacing(2)];
+  }
+
+  .cn-tree-table-row {
+    @apply hover:bg-muted/50 data-selected:bg-muted;
+  }
+
+  .cn-treemap-item {
+    @apply rounded-sm;
+  }
+
+  .cn-treemap-label {
+    @apply mx-1.5 mt-1 text-[0.6875rem]/relaxed;
+  }
+
+  .cn-treemap-value {
+    @apply mx-1.5 text-[0.6875rem]/relaxed;
+  }
+
+  .cn-trigger-menu-hint {
+    @apply text-muted-foreground text-sm md:text-xs/relaxed;
+  }
+
+  .cn-trigger-menu-item {
+    @apply data-highlighted:bg-accent data-highlighted:text-accent-foreground min-h-7 gap-2 rounded-md py-1 text-xs/relaxed [&_svg:not([class*='size-'])]:size-3.5 data-highlighted:[&_*:not([aria-hidden]_*)]:text-accent-foreground data-highlighted:[&_svg]:text-accent-foreground px-2;
   }
 }

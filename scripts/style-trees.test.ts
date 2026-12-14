@@ -104,8 +104,8 @@ describe('the trees of the eight styles', () => {
       }
     }
     expect(left).toEqual([]);
-    // The hooks are in the five components shadcn writes them in, in every style, and both in each.
-    const marked = STYLES.flatMap((style) => ['combobox', 'context-menu', 'dropdown-menu', 'menubar', 'select'].map((name) => `${style}/${name}`)).sort();
+    // The hooks are in the five components shadcn writes them in and in mention-input, which draws the same popup, in every style, and both in each.
+    const marked = STYLES.flatMap((style) => ['combobox', 'context-menu', 'dropdown-menu', 'mention-input', 'menubar', 'select'].map((name) => `${style}/${name}`)).sort();
     expect([...KEPT].sort()).toEqual(['cn-menu-target', 'cn-menu-translucent']);
     for (const hook of KEPT) expect([...(hooks.get(hook) ?? [])].sort(), hook).toEqual(marked);
   });

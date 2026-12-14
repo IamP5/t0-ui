@@ -349,6 +349,18 @@ export function shownParts(demo: Pick<AgentReady, 'parts'>, lab?: Pick<AgentRead
 const sameWords = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'base' }) === 0;
 
 /**
+ * Whether one name names a text field, its Trigger Menu and the Field around it, and nothing else.
+ * ui-sdk names a Trigger Menu after its field and takes no other name, and its docs/agents.md gives the
+ * pair as one that a name may fit. Only `press` is ambiguous, which neither needs: the other actions of
+ * the two have names of their own, and K5 still asks what each of those names.
+ */
+function areOneField(matches: readonly { readonly component: string; readonly offPage?: boolean }[]): boolean {
+  const kinds = matches.filter((match) => !match.offPage).map((match) => match.component);
+  const only = (...names: string[]) => kinds.filter((kind) => names.includes(kind)).length;
+  return only('trigger-menu') === 1 && only('textarea', 'input') === 1 && only('field') <= 1 && kinds.length === only('trigger-menu', 'textarea', 'input', 'field');
+}
+
+/**
  * Runs K5 on one rendered fixture. `where` starts each failure, as in `demo: ...`. A failure states
  * the fact and no advice, so a recorded one stays short. The verify-component skill says what to do.
  *
@@ -409,8 +421,9 @@ export async function checkAgentReady(bridge: ProbeBridge, fixture: ComponentFix
       }
       const key = entry.label.toLowerCase();
       if (collided.has(key)) break;
-      collided.add(key);
       const matches = await bridge.agent.query({ text: entry.label });
+      if (action === 'press' && !('error' in matches) && areOneField(matches)) continue;
+      collided.add(key);
       const rivals =
         'error' in matches
           ? []

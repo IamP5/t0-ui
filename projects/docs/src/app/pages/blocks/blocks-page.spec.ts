@@ -236,6 +236,10 @@ describe('/blocks', () => {
       ['Sidebar blocks', '/blocks/sidebar'],
       ['Login blocks', '/blocks/login'],
       ['Signup blocks', '/blocks/signup'],
+      ['Application blocks', '/blocks/application'],
+      ['Marketing blocks', '/blocks/marketing'],
+      ['Chart blocks', '/blocks/charts'],
+      ['Navigation blocks', '/blocks/navigation'],
       ['Browse all blocks', '/blocks/sidebar'],
     ]);
     expect(nav.getByRole('link', { name: 'Featured blocks' }).getAttribute('aria-current')).toBe('page');

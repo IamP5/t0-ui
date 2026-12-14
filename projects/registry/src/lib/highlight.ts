@@ -323,7 +323,8 @@ export class Highlight {
     if (typeof place === 'string') {
       shown?.target.removeAttribute('data-highlight-target');
       this.#shown = undefined;
-      if (place === 'none') indicator.setAttribute('data-hidden', '');
+      // Not `setAttribute`: that tells every observer of the page also when nothing changes.
+      if (place === 'none') indicator.toggleAttribute('data-hidden', true);
       else {
         // The next place is a first one, and the part that then appears has an entrance of its own.
         indicator.removeAttribute('data-hidden');

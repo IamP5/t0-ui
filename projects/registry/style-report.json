@@ -432,6 +432,7 @@
     "cn-sidebar-menu-sub-button",
     "cn-sidebar-rail",
     "cn-sidebar-separator",
+    "cn-signature-pad-canvas",
     "cn-skeleton",
     "cn-slider",
     "cn-slider-histogram-bar",
@@ -489,7 +490,14 @@
     "cn-trace-icon",
     "cn-trace-line",
     "cn-tree",
-    "cn-tree-item-label"
+    "cn-tree-item-label",
+    "cn-tree-table-cell",
+    "cn-tree-table-row",
+    "cn-treemap-item",
+    "cn-treemap-label",
+    "cn-treemap-value",
+    "cn-trigger-menu-hint",
+    "cn-trigger-menu-item"
   ],
   "additions": {
     "cn-activity-heatmap-day": "projects/registry/style-additions/activity-heatmap.json",
@@ -547,6 +555,7 @@
     "cn-sheet-content-behind": "projects/registry/style-additions/sheet.json",
     "cn-shortcut-recorder": "projects/registry/style-additions/shortcut-recorder.json",
     "cn-shortcut-recorder-keys": "projects/registry/style-additions/shortcut-recorder.json",
+    "cn-signature-pad-canvas": "projects/registry/style-additions/signature-pad.json",
     "cn-slider-histogram-bar": "projects/registry/style-additions/slider.json",
     "cn-stepper": "projects/registry/style-additions/stepper.json",
     "cn-stepper-indicator": "projects/registry/style-additions/stepper.json",
@@ -563,7 +572,14 @@
     "cn-toolbar": "projects/registry/style-additions/toolbar.json",
     "cn-toolbar-input": "projects/registry/style-additions/toolbar.json",
     "cn-tree": "projects/registry/style-additions/tree-view.json",
-    "cn-tree-item-label": "projects/registry/style-additions/tree-view.json"
+    "cn-tree-item-label": "projects/registry/style-additions/tree-view.json",
+    "cn-tree-table-cell": "projects/registry/style-additions/tree-table.json",
+    "cn-tree-table-row": "projects/registry/style-additions/tree-table.json",
+    "cn-treemap-item": "projects/registry/style-additions/treemap.json",
+    "cn-treemap-label": "projects/registry/style-additions/treemap.json",
+    "cn-treemap-value": "projects/registry/style-additions/treemap.json",
+    "cn-trigger-menu-hint": "projects/registry/style-additions/mention-input.json",
+    "cn-trigger-menu-item": "projects/registry/style-additions/mention-input.json"
   },
   "patches": {
     "structural": 43,

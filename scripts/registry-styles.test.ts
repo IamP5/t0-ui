@@ -151,7 +151,7 @@ describe('what a style ships', () => {
   const uiFiles = (build: RegistryBuild) => [...shipped.get(build)!].filter(([path]) => path.startsWith(`${UI_DIR}/`) && path.endsWith('.ts'));
 
   // shadcn's registry ships the two hooks of the menu color too, for its CLI to rewrite. Here they stay classes: scripts/style-transform.ts.
-  const MENUS = ['combobox', 'context-menu', 'dropdown-menu', 'menubar', 'select'].map((name) => `${UI_DIR}/${name}/${name}.ts`);
+  const MENUS = ['combobox', 'context-menu', 'dropdown-menu', 'mention-input', 'menubar', 'select'].map((name) => `${UI_DIR}/${name}/${name}.ts`);
 
   it('has no cn-* name left in any component but the hooks of the menu color, and keeps the imports the CLI rewrites', () => {
     for (const build of styled) {
