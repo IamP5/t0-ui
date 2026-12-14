@@ -49,6 +49,22 @@ import type { ScrollAreaType } from '@ui-sdk/angular/scroll-area';
         </div>
       </div>
 
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        @for (fade of fades; track fade.label) {
+          <div class="flex flex-col gap-2">
+            <span class="text-muted-foreground">fade, {{ fade.axis }}</span>
+            <div t0ScrollArea fade [label]="fade.label" [stickToEnd]="fade.end" class="h-32 rounded-md border">
+              <div [class.w-max]="fade.wide" class="p-3">
+                @for (tag of tags.slice(0, fade.count); track tag) {
+                  <div class="py-1">{{ tag }}{{ fade.wide ? ', released to every region' : '' }}</div>
+                }
+              </div>
+              <div t0ScrollAreaScrollbar orientation="horizontal"></div>
+            </div>
+          </div>
+        }
+      </div>
+
       <div class="grid grid-cols-2 gap-4">
         <div class="flex flex-col gap-2">
           <span class="text-muted-foreground">stickToEnd starts at the bottom</span>
@@ -85,5 +101,11 @@ import type { ScrollAreaType } from '@ui-sdk/angular/scroll-area';
 export class ScrollAreaLab {
   protected readonly types: ScrollAreaType[] = ['hover', 'scroll', 'auto', 'always'];
   protected readonly tags = Array.from({ length: 20 }, (_, index) => 'v1.2.0-beta.' + (20 - index));
+  protected readonly fades = [
+    { axis: 'at the start', label: 'Faded list', count: 20, wide: false, end: false },
+    { axis: 'at the end', label: 'Faded log', count: 20, wide: false, end: true },
+    { axis: 'horizontal', label: 'Faded rows', count: 2, wide: true, end: false },
+    { axis: 'content that fits', label: 'Faded pair', count: 2, wide: false, end: false },
+  ];
   protected readonly swatches = ['Sand', 'Clay', 'Rust', 'Moss', 'Sage', 'Fog', 'Slate', 'Ink'];
 }

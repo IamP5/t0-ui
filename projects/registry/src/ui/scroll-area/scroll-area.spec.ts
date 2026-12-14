@@ -108,6 +108,22 @@ describe('ScrollArea', () => {
     expect(controller.isSticking()).toBe(true);
   });
 
+  it('marks its viewport with data-fade while `fade` is true, and takes the axis from the overflow', async () => {
+    overflowDown();
+    const { fixture, rerender } = await render(`<div t0ScrollArea [fade]="fade"><p>Tags</p></div>`, {
+      imports,
+      componentProperties: { fade: false },
+    });
+    const viewport = slot('scroll-area-viewport')[0]!;
+    expect(viewport).not.toHaveAttribute('data-fade');
+    await rerender({ componentProperties: { fade: true } });
+    await fixture.whenStable();
+    expect(viewport).toHaveAttribute('data-fade', '');
+    await vi.waitFor(() => expect(viewport).toHaveAttribute('data-overflow-y'));
+    expect(viewport).not.toHaveAttribute('data-overflow-x');
+    expect(viewport).toHaveClass('data-fade:data-overflow-y:scroll-fade', 'data-fade:focus-visible:scroll-fade-none');
+  });
+
   it('lets a user class win on the root and on a scrollbar', async () => {
     await render(
       `<div t0ScrollArea class="absolute h-72">

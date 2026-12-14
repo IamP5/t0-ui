@@ -84,6 +84,14 @@ You can put a `t0Kbd` key inside a `t0InputGroupAddon` to display a keyboard key
 
 ::preview name="kbd-input-group"
 
+## Pressed
+
+`pressed` draws a key held down: the key sinks by one pixel and gets a ring in its text color. It is a look only. Your app listens for the key and sets it. With reduced motion the key gets its ring and does not move.
+
+::preview name="kbd-pressed"
+
+macOS sends no `keyup` for another key while Command is down, so a key held with Command stays pressed until you clear it. Clear every key when the window loses focus, as the example does, and when Command goes up.
+
 ## RTL
 
 To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
@@ -96,9 +104,12 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 The `t0Kbd` directive goes on a `kbd` element and displays a keyboard key. On any other element it does nothing.
 
-| Input   | Type     | Default |
-| ------- | -------- | ------- |
-| `class` | `string` | -       |
+| Input     | Type      | Default |
+| --------- | --------- | ------- |
+| `pressed` | `boolean` | `false` |
+| `class`   | `string`  | -       |
+
+A pressed key has the attribute `data-pressed`.
 
 ```angular-html
 <kbd t0Kbd>Ctrl</kbd>

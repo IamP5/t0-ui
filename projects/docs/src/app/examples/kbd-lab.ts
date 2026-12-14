@@ -39,6 +39,19 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
           <kbd t0Kbd>P</kbd>
         </kbd>
       </div>
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        <span class="text-muted-foreground">pressed</span>
+        <kbd t0Kbd pressed>K</kbd>
+        <kbd t0KbdGroup>
+          <kbd t0Kbd pressed>Ctrl</kbd>
+          <kbd t0Kbd>B</kbd>
+        </kbd>
+        <kbd t0Kbd pressed><svg lucideArrowLeft aria-label="Left arrow, held" /></kbd>
+        <span class="inline-flex gap-1 rounded-md bg-foreground p-2" data-slot="tooltip-content">
+          <kbd t0Kbd pressed>S</kbd>
+          <kbd t0Kbd>P</kbd>
+        </span>
+      </div>
       <p class="text-sm text-muted-foreground">
         Press
         <kbd t0KbdGroup><kbd t0Kbd>⌘</kbd><kbd t0Kbd>J</kbd></kbd>

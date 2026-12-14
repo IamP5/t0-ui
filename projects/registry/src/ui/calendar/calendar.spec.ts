@@ -119,6 +119,23 @@ describe('Calendar', () => {
     expect(cell('2026-10-04')).toHaveAttribute('data-disabled');
   });
 
+  it.each([
+    ['ltr', 'right', 'left'],
+    ['rtl', 'left', 'right'],
+  ])('brings the weeks of a new month in from the side it is on: %s', async (direction, later, earlier) => {
+    const user = userEvent.setup();
+    const { container } = await render(`<div style="direction: ${direction}"><div t0Calendar aria-label="Trip" [months]="2" ${FIXED}></div></div>`, {
+      imports: [Calendar],
+    });
+    const sides = () => [...container.querySelectorAll('tbody')].map((weeks) => weeks.getAttribute('data-activation-direction'));
+    expect(sides()).toEqual([null, null]);
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+    expect(sides()).toEqual([later, later]);
+    await user.click(screen.getByRole('button', { name: 'Previous month' }));
+    expect(sides()).toEqual([earlier, earlier]);
+    await vi.waitFor(() => expect(container.querySelector('tbody[data-starting-style]')).toBeNull());
+  });
+
   it('draws Previous and Next in the button variant it is given', async () => {
     await render(`<div t0Calendar aria-label="Appointment" buttonVariant="outline" ${FIXED}></div>`, { imports: [Calendar] });
     for (const name of ['Previous month', 'Next month']) {

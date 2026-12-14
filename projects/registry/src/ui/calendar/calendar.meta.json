@@ -39,6 +39,16 @@
         "contents!"
       ],
       "reason": "ui-sdk's Angular `CalendarGrid` is a component (`ɵcmp` in `node_modules/@ui-sdk/angular/dist/calendar.d.ts`), which Angular cannot compose as a host directive. `t0CalendarGrid` renders the table one element below itself, and `contents!` keeps that extra element out of the layout, whatever display class the app writes on it. calendar.verify.spec.ts checks that the grid's classes are on the element with `data-slot=\"calendar-grid\"`."
+    },
+    {
+      "part": "CalendarMonth",
+      "shadcn": [],
+      "t0": [
+        "motion-presence",
+        "motion-fade",
+        "motion-slide"
+      ],
+      "reason": "House motion convention: when the month changes, its weeks fade in and slide a short way from the side the month comes from. At rest they draw what shadcn's draw. shadcn's calendar changes the month at once. The utilities do nothing until `CalendarGrid` puts `data-starting-style` on the weeks, which it does with ui-sdk's `animateIn`."
     }
   ]
 }

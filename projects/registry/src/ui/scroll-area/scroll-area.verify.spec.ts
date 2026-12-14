@@ -1,5 +1,5 @@
-// K3 for scroll-area. Property: for every combination of type, stickToEnd, label, user class and
-// an added horizontal scrollbar, the ScrollArea renders its root, a viewport that holds the
+// K3 for scroll-area. Property: for every combination of type, stickToEnd, label, fade, user class
+// and an added horizontal scrollbar, the ScrollArea renders its root, a viewport that holds the
 // content, one scrollbar per axis with a thumb, and a corner, each with its data-slot, attributes
 // and classes. For every orientation and user class a ScrollAreaScrollbar does the same.
 // Harm when it breaks: a scrollbar that never shows or draws along the wrong edge, a scrolling
@@ -62,6 +62,9 @@ const VIEWPORT = [
   'focus-visible:ring-[3px]',
   'focus-visible:ring-ring/50',
   'focus-visible:outline-1',
+  'data-fade:data-overflow-y:scroll-fade',
+  'data-fade:not-data-overflow-y:data-overflow-x:scroll-fade-x',
+  'data-fade:focus-visible:scroll-fade-none',
 ];
 
 // ---- ScrollArea ----------------------------------------------------------------------------
@@ -71,13 +74,14 @@ const areaAxes = {
   type: [undefined, ...allOf<ScrollAreaType>()(['hover', 'scroll', 'auto', 'always'])],
   stickToEnd: [undefined, false, true],
   label: [undefined, 'Tags'],
+  fade: [undefined, true],
   userClass: [undefined, 'absolute'],
   horizontal: [false, true],
 } as const;
 type AreaInputs = Combination<typeof areaAxes>;
 
-const areaTemplate = ({ type, stickToEnd, label, userClass, horizontal }: AreaInputs) => `
-  <div t0ScrollArea ${attrs({ type, stickToEnd, label, class: userClass })}>
+const areaTemplate = ({ type, stickToEnd, label, fade, userClass, horizontal }: AreaInputs) => `
+  <div t0ScrollArea ${attrs({ type, stickToEnd, label, fade, class: userClass })}>
     <p data-testid="content">v1.2.0-beta.50</p>
     ${horizontal ? '<div t0ScrollAreaScrollbar orientation="horizontal"></div>' : ''}
   </div>`;
@@ -85,7 +89,7 @@ const areaTemplate = ({ type, stickToEnd, label, userClass, horizontal }: AreaIn
 const ROOT = '[data-slot="scroll-area"]';
 const bar = (orientation: string) => `${ROOT} > [data-slot="scroll-area-scrollbar"][data-orientation="${orientation}"]`;
 
-const areaParts = ({ type = 'hover', stickToEnd, label, userClass, horizontal }: AreaInputs): PartContract[] => {
+const areaParts = ({ type = 'hover', stickToEnd, label, fade, userClass, horizontal }: AreaInputs): PartContract[] => {
   // "auto" and "always" show a scrollbar whose axis overflows. "hover" and "scroll" wait for the user.
   const visible = type === 'auto' || type === 'always' ? '' : null;
   const sticking = stickToEnd ? '' : null;
@@ -120,7 +124,7 @@ const areaParts = ({ type = 'hover', stickToEnd, label, userClass, horizontal }:
       ...(label ? { role: 'region', name: label } : {}),
       slot: 'scroll-area-viewport',
       // A viewport that scrolls and holds nothing focusable is a tab stop.
-      attributes: { 'aria-label': label ?? null, tabindex: '0', 'data-sticking': sticking },
+      attributes: { 'aria-label': label ?? null, tabindex: '0', 'data-sticking': sticking, 'data-fade': fade ? '' : null },
       classes: VIEWPORT,
     },
     {
@@ -218,6 +222,14 @@ describe('ScrollArea rules', () => {
       withTemplate((template) => template.replace(`[attr.aria-label]="label() || null"`, '')),
     );
     catches(task, await checkArea(swap(imports, ScrollArea, Broken)), /label=Tags, .*does not have the role region/);
+  }, scaled(30_000));
+
+  it('catches a broken fade: a ScrollArea that does not mark its viewport', async ({ task }) => {
+    const Broken = forkPart(
+      ScrollArea,
+      withTemplate((template) => template.replace(`[attr.data-fade]="fade() ? '' : null"`, '')),
+    );
+    catches(task, await checkArea(swap(imports, ScrollArea, Broken)), /fade=true, .*data-fade is null, expected ""/);
   }, scaled(30_000));
 
   it('catches a broken viewport: a ScrollArea that projects its content beside the viewport', async ({ task }) => {

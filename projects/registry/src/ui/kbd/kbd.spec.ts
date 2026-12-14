@@ -22,6 +22,22 @@ describe('Kbd', () => {
     expect(screen.getByText('Esc')).toHaveClass('pointer-events-none', 'select-none');
   });
 
+  it('draws a key held down while `pressed` is true', async () => {
+    const { fixture, rerender } = await render(`<kbd t0Kbd [pressed]="held">K</kbd><kbd t0Kbd pressed>Esc</kbd>`, {
+      imports,
+      componentProperties: { held: false },
+    });
+    const key = screen.getByText('K');
+    expect(key).not.toHaveAttribute('data-pressed');
+    expect(screen.getByText('Esc')).toHaveAttribute('data-pressed', '');
+    await rerender({ componentProperties: { held: true } });
+    await fixture.whenStable();
+    expect(key).toHaveAttribute('data-pressed', '');
+    await rerender({ componentProperties: { held: false } });
+    await fixture.whenStable();
+    expect(key).not.toHaveAttribute('data-pressed');
+  });
+
   it('lets a user class win on both parts', async () => {
     await render(
       `<kbd t0KbdGroup class="gap-3" data-testid="group"><kbd t0Kbd class="bg-emerald-600 px-2">K</kbd></kbd>`,

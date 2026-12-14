@@ -11,6 +11,7 @@ import { PreviewLanguage } from '../../docs/preview/language';
 import { KbdButtonDemo } from './button-demo';
 import { KbdGroupDemo } from './group-demo';
 import { KbdInputGroupDemo } from './input-group-demo';
+import { KbdPressedDemo } from './pressed-demo';
 import { KbdRtlDemo } from './rtl-demo';
 import { KbdTooltipDemo } from './tooltip-demo';
 
@@ -21,6 +22,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, keys: readonl
   ['kbd-button', KbdButtonDemo, ['⏎'], true],
   ['kbd-tooltip', KbdTooltipDemo, ['S', 'Ctrl', 'P'], true],
   ['kbd-input-group', KbdInputGroupDemo, ['⌘', 'K'], true],
+  ['kbd-pressed', KbdPressedDemo, ['Shift', 'K'], false],
   ['kbd-rtl', KbdRtlDemo, ['⌘', '⇧', '⌥', '⌃', 'Ctrl', 'B'], false],
 ];
 
@@ -111,6 +113,24 @@ describe('kbd variant demos', () => {
     const addon = container.querySelector('[data-align="inline-end"]')!;
     expect(keysOf(addon)).toEqual(['⌘', 'K']);
     expect(screen.getByRole('textbox', { name: 'Search' }).getAttribute('placeholder')).toBe('Search...');
+  });
+
+  it('draws each key of the pressed demo as held while it is down, and lets go when the window loses focus', async () => {
+    const user = userEvent.setup();
+    const { container, fixture } = await render(KbdPressedDemo);
+    const held = async () => {
+      await fixture.whenStable();
+      return [...container.querySelectorAll('kbd[data-pressed]')].map((key) => key.textContent!.trim());
+    };
+    expect(await held()).toEqual([]);
+    await user.keyboard('{Shift>}');
+    expect(await held()).toEqual(['Shift']);
+    await user.keyboard('{K>}');
+    expect(await held()).toEqual(['Shift', 'K']);
+    await user.keyboard('{/K}');
+    expect(await held()).toEqual(['Shift']);
+    window.dispatchEvent(new Event('blur'));
+    expect(await held()).toEqual([]);
   });
 
   it('draws the RTL demo right to left by default, and follows the language of the frame', async () => {

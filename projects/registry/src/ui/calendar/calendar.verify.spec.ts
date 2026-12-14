@@ -57,6 +57,7 @@ const ROOT =
   'group/calendar w-fit bg-background p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent';
 const STEP = 'z-10 size-(--cell-size) p-0 select-none data-disabled:opacity-50';
 const GRID = 'w-full border-collapse';
+const WEEKS = 'motion-presence motion-fade motion-slide [&>tr]:mt-2 [&>tr]:flex [&>tr]:w-full [&>tr>td]:flex-1 [&>tr>td]:aspect-square';
 const HEADING = 'text-sm font-medium select-none';
 const WEEKDAY = 'flex-1 rounded-(--cell-radius) text-[0.8rem] font-normal text-muted-foreground select-none';
 const SELECT = 'absolute inset-0 bg-popover opacity-0';
@@ -118,6 +119,13 @@ const parts = ({ mode = 'single', captionLayout = 'label', months: shown, disabl
       slot: 'calendar-grid',
       attributes: { 'aria-multiselectable': mode === 'single' ? null : 'true', ...off },
       classes: classes(GRID),
+    },
+    // The month it opens on is drawn at once: nothing says it came from a side.
+    {
+      part: 'the weeks of the CalendarMonth',
+      selector: `${gridOf('October 2026')} > tbody`,
+      attributes: { 'data-activation-direction': null, 'data-starting-style': null },
+      classes: classes(WEEKS),
     },
     { part: 'the second CalendarMonth', selector: gridOf('November 2026'), count: months - 1 },
     // One heading names every month shown. With two months it is for screen readers only, and

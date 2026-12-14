@@ -73,6 +73,16 @@ Use `t0ScrollAreaScrollbar` with `orientation="horizontal"` for horizontal scrol
 
 ::preview name="scroll-area-horizontal" previewClass="h-[34rem]"
 
+## Fade
+
+`fade` fades the ends of the area that have content beyond them. An end gets sharp as you reach it, and content that fits has no fade. The fade is at the top and the bottom. When only the width overflows, it is at the start and the end of the line.
+
+::preview name="scroll-area-fade"
+
+The fade works on the content and not on the element you write, so the border and the background of the `t0ScrollArea` stay whole. To change its depth, set `--scroll-fade-size`, such as `class="[--scroll-fade-size:--spacing(6)]"`. While the scrolling region has keyboard focus the fade is off, because it would hide the focus ring.
+
+In a browser without scroll-driven animations, both ends of an area that overflows stay faded. The [scroll-fade](/docs/utils/scroll-fade) page lists the utilities behind this.
+
 ## RTL
 
 To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
@@ -93,6 +103,7 @@ The `t0ScrollArea` component goes on the element that sets the size of the scrol
 | `type`            | `"auto" \| "always" \| "scroll" \| "hover"` | `"hover"` |
 | `scrollHideDelay` | `number`                                     | `600`     |
 | `stickToEnd`      | `boolean`                                    | `false`   |
+| `fade`            | `boolean`                                    | `false`   |
 | `controller`      | `ScrollAreaController`                       | -         |
 | `class`           | `ClassValue`                                 | -         |
 | `debug`           | `boolean`                                    | -         |

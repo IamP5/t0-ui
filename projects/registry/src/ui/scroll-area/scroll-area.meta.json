@@ -19,6 +19,16 @@
         "ease-motion-effects"
       ],
       "reason": "House motion convention: durations and easings come from the motion tokens"
+    },
+    {
+      "part": "ScrollArea",
+      "shadcn": [],
+      "t0": [
+        "data-fade:data-overflow-y:scroll-fade",
+        "data-fade:not-data-overflow-y:data-overflow-x:scroll-fade-x",
+        "data-fade:focus-visible:scroll-fade-none"
+      ],
+      "reason": "`fade` fades the ends of the viewport that have content beyond them. shadcn's scroll area has no such option, and one without `fade` draws what shadcn's draws. The axis follows the overflow ui-sdk measures. The fade is a mask, which would hide the focus ring, so it is off while the viewport shows the ring."
     }
   ]
 }

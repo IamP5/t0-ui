@@ -8,12 +8,14 @@ import { render, screen } from '@testing-library/angular';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { PreviewLanguage } from '../../docs/preview/language';
 import { ScrollAreaDemo } from '../scroll-area-demo';
+import { ScrollAreaFadeDemo } from './fade-demo';
 import { ScrollAreaHorizontalDemo } from './horizontal-demo';
 import { ScrollAreaRtlDemo } from './rtl-demo';
 
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>])[] = [
   ['scroll-area', ScrollAreaDemo],
   ['scroll-area-horizontal', ScrollAreaHorizontalDemo],
+  ['scroll-area-fade', ScrollAreaFadeDemo],
   ['scroll-area-rtl', ScrollAreaRtlDemo],
 ];
 
@@ -53,6 +55,14 @@ describe('scroll area page demos', () => {
     const photos = [...region.querySelectorAll('img')].map((image) => image.getAttribute('alt'));
     expect(photos).toEqual(['Photo by Ornella Binni', 'Photo by Tom Byrom', 'Photo by Vladimir Malyavko']);
     expect(orientations(container)).toContain('horizontal');
+  });
+
+  it('fades both regions of the fade demo, with a horizontal scrollbar on the row of topics alone', async () => {
+    await render(ScrollAreaFadeDemo);
+    const topics = screen.getByRole('region', { name: 'Topics' });
+    const releases = screen.getByRole('region', { name: 'Releases' });
+    expect([topics, releases].map((region) => region.getAttribute('data-fade'))).toEqual(['', '']);
+    expect([topics, releases].map((region) => orientations(region.parentElement!))).toEqual([['vertical', 'horizontal'], ['vertical']]);
   });
 
   it('draws the RTL demo in Arabic by default, and follows a new language with its direction and region name', async () => {

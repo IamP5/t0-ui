@@ -1,8 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
+  DestroyRef,
+  ElementRef,
   Injector,
   TemplateRef,
+  afterRenderEffect,
   booleanAttribute,
   computed,
   contentChild,
@@ -10,6 +13,7 @@ import {
   input,
   numberAttribute,
   output,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { LucideChevronDown, LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
@@ -34,8 +38,10 @@ import {
   type CalendarValue,
   type CalendarValueChange,
 } from '@ui-sdk/angular/calendar';
+import { animateIn } from '@ui-sdk/core';
 import type { ClassValue } from 'clsx';
 import { buttonVariants, type ButtonVariant } from '@/components/ui/button/button';
+import { motionOf } from '@/lib/motion-policy';
 import { cn, override } from '@/lib/utils';
 
 export type CalendarCaptionLayout = 'label' | 'dropdown';
@@ -202,6 +208,31 @@ export class CalendarGrid {
   readonly state = computed(() => this.primitive().state());
   // A day template of the app is rendered with the injector of the weeks, so its day finds the grid.
   protected readonly weeksInjector = viewChild.required(CalendarWeeksPrimitive, { read: Injector });
+  private readonly weeks = viewChild.required<CalendarWeeksPrimitive, ElementRef<HTMLElement>>(CalendarWeeksPrimitive, { read: ElementRef });
+
+  constructor() {
+    let shown: string | undefined;
+    let stop = () => {};
+    // ui-sdk keeps the table when the month changes and does not say which way it went.
+    afterRenderEffect({
+      mixedReadWrite: () => {
+        const { month } = this.state();
+        const before = shown;
+        shown = month;
+        if (before !== undefined && before !== month) stop = untracked(() => this.#enter(month > before, stop));
+      },
+    });
+    inject(DestroyRef).onDestroy(() => stop());
+  }
+
+  #enter(forward: boolean, stop: () => void): () => void {
+    stop();
+    const weeks = this.weeks().nativeElement;
+    const { direction } = getComputedStyle(weeks);
+    weeks.setAttribute('data-activation-direction', forward === (direction !== 'rtl') ? 'right' : 'left');
+    // At speed 0 the first frame of an enter would draw an empty month.
+    return motionOf(weeks).mode === 'instant' ? () => {} : animateIn(weeks);
+  }
 
   protected readonly hostClasses = 'contents!';
   protected readonly classes = computed(() => override('w-full border-collapse', this.userClass()));
@@ -216,7 +247,7 @@ export class CalendarGrid {
   protected readonly weekdaysClasses = '[&>tr]:flex';
   protected readonly weekdayClasses =
     'flex-1 rounded-(--cell-radius) text-[0.8rem] font-normal text-muted-foreground select-none';
-  protected readonly weeksClasses = '[&>tr]:mt-2 [&>tr]:flex [&>tr]:w-full [&>tr>td]:flex-1 [&>tr>td]:aspect-square';
+  protected readonly weeksClasses = 'motion-presence motion-fade motion-slide [&>tr]:mt-2 [&>tr]:flex [&>tr]:w-full [&>tr>td]:flex-1 [&>tr>td]:aspect-square';
 }
 
 // Trade-off: the ui-sdk calendar is a component, which Angular cannot compose as a host

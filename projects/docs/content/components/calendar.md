@@ -32,10 +32,10 @@ npm install @lucide/angular @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-bet
 
 ::step Add the `Button` component to your project.
 
-The `Calendar` component uses the `Button` component. Make sure you have it installed in your project.
+The `Calendar` component uses the `Button` component and the `motion-policy` file. Make sure you have both installed in your project.
 
 ```bash
-npx shadcn@4.24.1 add @t0/button
+npx shadcn@4.24.1 add @t0/button @t0/motion-policy
 ```
 
 ::step Copy and paste the following code into your project.
@@ -202,6 +202,16 @@ When using RTL, pass the language to `locale` and set `dir` on the calendar. Mon
 ```
 
 Dates stay Gregorian whatever the locale. The `-u-ca-gregory-nu-latn` extension keeps the month names Gregorian and the digits Latin, as in the example, and `weekdayFormat="narrow"` writes each weekday header in one letter, since the short Arabic and Hebrew names do not fit a cell.
+
+## Month Change
+
+When the month changes, the new weeks fade in and slide a short way from the side the month is on. A later month comes from the end of the line and an earlier one from the start, whether you use the buttons, the keys, the dropdowns or `[(month)]`. Focus is on the new day at once, so you can go on with the keys.
+
+With reduced motion the weeks only fade. To change the month at once, set the motion level of the calendar, or of any element around it, to `none`:
+
+```angular-html
+<div t0Calendar aria-label="Appointment" data-motion="none"></div>
+```
 
 ## API Reference
 

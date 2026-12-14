@@ -1,4 +1,16 @@
 {
   "title": "Kbd",
-  "description": "A key or a key combination that a person presses."
+  "description": "A key or a key combination that a person presses.",
+  "classDifferences": [
+    {
+      "part": "Kbd",
+      "shadcn": [],
+      "t0": [
+        "motion-effects",
+        "data-pressed:translate-y-[calc(1px*var(--motion-movement))]",
+        "data-pressed:inset-ring"
+      ],
+      "reason": "House motion convention: `pressed` draws a key that is held down. shadcn has no such state, and a key that is not pressed draws what shadcn's draws. The ring takes the text color of the key, so it can be seen in a tooltip and in every style. A shadow is no choice here, because no style gives a key one. `--motion-movement` is 0 under reduced motion, and the key then has its ring and does not sink."
+    }
+  ]
 }
