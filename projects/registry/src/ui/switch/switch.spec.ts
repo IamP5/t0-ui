@@ -65,10 +65,11 @@ describe('Switch', () => {
     expect(control).toHaveAttribute('aria-checked', 'false');
   });
 
-  it('moves its thumb with a motion token, not a fixed duration', async () => {
+  it('moves its thumb with the spatial role, not a fixed duration', async () => {
     await render(`<label>Sync <button t0Switch></button></label>`, { imports: [Switch] });
     const thumb = screen.getByRole('switch').querySelector('[data-slot="switch-thumb"]');
-    expect(thumb).toHaveClass('transition-transform', 'duration-motion-spatial', 'ease-motion-spatial');
+    expect(thumb).toHaveClass('transition-[translate,padding,margin]', 'ease-motion-spatial');
+    expect(thumb?.className).toContain('[transition-duration:calc(var(--motion-duration-spatial)*var(--motion-speed)*var(--motion-movement))]');
     expect(thumb?.className).not.toMatch(/duration-\d/);
   });
 

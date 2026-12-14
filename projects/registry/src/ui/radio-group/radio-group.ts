@@ -6,6 +6,7 @@ import {
 } from '@ui-sdk/angular/radio';
 import type { ClassValue } from 'clsx';
 import { FormTouch } from '@/lib/form-touch';
+import { Highlight, HighlightIndicator, provideHighlight } from '@/lib/highlight';
 import { override } from '@/lib/utils';
 
 @Directive({
@@ -29,6 +30,14 @@ import { override } from '@/lib/utils';
       outputs: ['valueChange', 'beforeValueChange'],
     },
     { directive: FormTouch, outputs: ['touch'] },
+    Highlight,
+  ],
+  // A choice card is the label around a radio. A radio with its label beside it has no card.
+  providers: [
+    provideHighlight({
+      itemSelector: 'label:has([data-slot="radio"])',
+      stateSelector: ':has([data-slot="radio"][data-checked])',
+    }),
   ],
   host: { '[class]': 'classes()', '(focusout)': 'touchWhenFocusLeaves($event)' },
 })
@@ -40,7 +49,7 @@ export class RadioGroup {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly touch = inject(FormTouch).touch;
 
-  protected readonly classes = computed(() => override('cn-radio-group w-full', this.userClass()));
+  protected readonly classes = computed(() => override('cn-radio-group w-full data-highlight:relative data-highlight:isolate', this.userClass()));
 
   // The group itself never has focus, so FormTouch's blur never fires on it. The field is
   // touched when focus leaves the group, not when it moves from one radio to the next.
@@ -69,8 +78,27 @@ export class Radio {
     ),
   );
 
-  protected readonly indicatorClasses = 'cn-radio-group-indicator';
+  // The dot is placed against the indicator while a transform is on it, so the two have the same middle.
+  protected readonly indicatorClasses =
+    'cn-radio-group-indicator size-full motion-presence motion-fade motion-zoom [--motion-zoom-from:0]';
 
   protected readonly dotClasses =
     'cn-radio-group-indicator-icon';
+}
+
+@Directive({
+  selector: '[t0RadioGroupIndicator]',
+  exportAs: 't0RadioGroupIndicator',
+  hostDirectives: [{ directive: HighlightIndicator, inputs: ['class'] }],
+  host: { 'data-slot': 'radio-group-indicator', '[class]': 'classes()' },
+})
+export class RadioGroupIndicator {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() =>
+    override(
+      'z-10 border border-primary has-[~[data-highlight-target]_[data-slot=radio][data-disabled]]:opacity-50',
+      this.userClass(),
+    ),
+  );
 }

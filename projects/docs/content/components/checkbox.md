@@ -118,7 +118,7 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ### Checkbox
 
-The `t0Checkbox` component goes on a `button` element. It renders a hidden native input that takes part in the form, and draws a check, or a dash while indeterminate.
+The `t0Checkbox` component goes on a `button` element. It renders a hidden native input that takes part in the form, and draws a check, or a dash while indeterminate. The mark is drawn from its start side. With reduced motion it fades in, and at the motion level `none` it is there at once.
 
 | Input            | Type                         | Default |
 | ---------------- | ---------------------------- | ------- |

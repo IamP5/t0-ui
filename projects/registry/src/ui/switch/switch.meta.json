@@ -16,12 +16,25 @@
     },
     {
       "part": "Switch",
-      "shadcn": [],
+      "shadcn": [
+        "transition-transform"
+      ],
       "t0": [
-        "duration-motion-spatial",
+        "transition-[translate,padding,margin]",
+        "[transition-duration:calc(var(--motion-duration-spatial)*var(--motion-speed)*var(--motion-movement))]",
         "ease-motion-spatial"
       ],
-      "reason": "House motion convention: the thumb moves, so it takes the spatial tokens."
+      "reason": "House motion convention: the thumb moves, so it takes the timing of the spatial role, and under reduced motion it is at the other end at once."
+    },
+    {
+      "part": "Switch",
+      "shadcn": [],
+      "t0": [
+        "box-content",
+        "not-data-disabled:not-data-readonly:group-active/switch:pe-[calc(12.5%*var(--motion-intensity)*var(--motion-movement))]",
+        "not-data-disabled:not-data-readonly:group-active/switch:data-checked:-ms-[calc(25%*var(--motion-intensity)*var(--motion-movement))]"
+      ],
+      "reason": "House motion convention: a press stretches the thumb toward the other end. The stretch is padding outside a `box-content` thumb, as a share of the track, so it fits the thumb of each style. The margin keeps the edge of a thumb that is on in place, because its `translate` is a share of its own width."
     }
   ],
   "defaultDifferences": [

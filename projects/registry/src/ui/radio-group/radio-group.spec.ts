@@ -6,20 +6,24 @@ import { createAgent } from '@ui-sdk/angular/agent';
 import type { RadioGroupValueChange } from '@ui-sdk/angular/radio';
 import { Field, FieldLabel } from '@/components/ui/field/field';
 import { Label } from '@/components/ui/label/label';
-import { Radio, RadioGroup } from './radio-group';
+import { Radio, RadioGroup, RadioGroupIndicator } from './radio-group';
 
 // `more` and `closed` summarize components the snapshot left out; they are not controls.
 const summaries = ['more', 'closed'];
 const agent = createAgent();
 const entries = () => agent.snapshot().filter((entry) => !entry.offPage && !summaries.includes(entry.component));
 
-const imports = [Radio, RadioGroup];
+const imports = [Radio, RadioGroup, RadioGroupIndicator];
 const density = (attributes = '') => `
   <div t0RadioGroup aria-label="Density" ${attributes}>
     <label><button t0Radio value="default"></button> Default</label>
     <label><button t0Radio value="comfortable"></button> Comfortable</label>
     <label><button t0Radio value="compact"></button> Compact</label>
   </div>`;
+const ringed = (attributes = '') => density(attributes).replace('>', '><span t0RadioGroupIndicator></span>');
+const ring = () => document.querySelector<HTMLElement>('[data-slot="radio-group-indicator"]')!;
+/** The cards the ring is around. */
+const around = () => [...document.querySelectorAll('label[data-highlight-target]')].map((card) => card.textContent!.trim());
 const radio = (name: string) => screen.getByRole('radio', { name });
 const checked = () =>
   screen
@@ -194,6 +198,48 @@ describe('RadioGroup', () => {
     expect(group).not.toHaveClass('grid', 'gap-2');
     expect(radio('Left')).toHaveClass('size-5');
     expect(radio('Left')).not.toHaveClass('size-4');
+  });
+
+  it('writes nothing for an indicator it does not have', async () => {
+    await render(density('defaultValue="compact"'), { imports });
+    expect(screen.getByRole('radiogroup')).not.toHaveAttribute('data-highlight');
+    expect(around()).toEqual([]);
+  });
+
+  it('puts the ring around the chosen card, with a click and with the arrow keys', async () => {
+    const user = userEvent.setup();
+    await render(ringed(), { imports });
+    expect(ring()).toHaveAttribute('aria-hidden', 'true');
+    expect(ring()).toHaveAttribute('data-hidden');
+    expect(around()).toEqual([]);
+    await user.click(screen.getByText('Comfortable'));
+    expect(ring()).not.toHaveAttribute('data-hidden');
+    expect(around()).toEqual(['Comfortable']);
+    await user.keyboard('{ArrowDown}');
+    expect(checked()).toEqual(['compact']);
+    expect(around()).toEqual(['Compact']);
+  });
+
+  it('follows a value set from outside, and hides the ring when it is cleared', async () => {
+    const { rerender } = await render(ringed('[value]="value"'), { imports, componentProperties: { value: 'default' as string | null } });
+    expect(around()).toEqual(['Default']);
+    await rerender({ componentProperties: { value: 'compact' } });
+    expect(around()).toEqual(['Compact']);
+    await rerender({ componentProperties: { value: null } });
+    expect(around()).toEqual([]);
+    expect(ring()).toHaveAttribute('data-hidden');
+  });
+
+  it('keeps the ring hidden when the labels are beside the radios', async () => {
+    await render(
+      `<div t0RadioGroup aria-label="Density" defaultValue="compact">
+         <span t0RadioGroupIndicator></span>
+         <button t0Radio value="compact" id="compact"></button><label for="compact">Compact</label>
+       </div>`,
+      { imports },
+    );
+    expect(checked()).toEqual(['compact']);
+    expect(ring()).toHaveAttribute('data-hidden');
   });
 
   describe('with Signal Forms', () => {

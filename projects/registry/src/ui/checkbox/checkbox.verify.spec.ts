@@ -36,8 +36,9 @@ const SHADCN_ROOT =
 // state, which shadcn's file leaves as a check on an empty box.
 const T0_ROOT =
   'data-disabled:cursor-not-allowed data-disabled:opacity-50 duration-motion-effects ease-motion-effects data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground dark:data-indeterminate:bg-primary';
-// The className of CheckboxIndicator, then the .cn-checkbox-indicator rule.
-const SHADCN_INDICATOR = 'grid place-content-center text-current transition-none [&>svg]:size-3.5';
+// The className of CheckboxIndicator without its `transition-none`, then the .cn-checkbox-indicator rule.
+const SHADCN_INDICATOR = 'grid place-content-center text-current [&>svg]:size-3.5';
+const T0_INDICATOR = 'motion-presence motion-fade motion-zoom [--motion-zoom-from:var(--motion-scale-pop)] data-starting-style:*:[--motion-wipe-amount:0]';
 
 const CHECKED = [undefined, false, true, 'indeterminate'] as const;
 type Checked = (typeof CHECKED)[number];
@@ -52,19 +53,22 @@ const checkedContract = (defaultChecked: Checked): PartContract[] => {
       count: checked || mixed ? 1 : 0,
       slot: 'checkbox-indicator',
       attributes: { 'data-checked': checked ? '' : null, 'data-indeterminate': mixed ? '' : null },
-      classes: SHADCN_INDICATOR.split(' '),
+      classes: `${SHADCN_INDICATOR} ${T0_INDICATOR}`.split(' '),
+      absent: ['transition-none'],
     },
     {
       part: 'Checkbox check icon',
       selector: '[data-slot="checkbox-indicator"]:not([hidden]) > svg.lucide-check',
       count: checked ? 1 : 0,
       attributes: { 'aria-hidden': 'true' },
+      classes: ['motion-wipe'],
     },
     {
       part: 'Checkbox mixed icon',
       selector: '[data-slot="checkbox-indicator"]:not([hidden]) > svg.lucide-minus',
       count: mixed ? 1 : 0,
       attributes: { 'aria-hidden': 'true' },
+      classes: ['motion-wipe'],
     },
   ];
 };
@@ -159,7 +163,7 @@ describe('Checkbox rules: K3', () => {
   it('catches a broken mixed icon: a Checkbox that draws the check mark while indeterminate', async ({ task }) => {
     const Broken = forkPart(
       Checkbox,
-      withTemplate((source) => source.replace('@if (state().indeterminate)', '@if (false)')),
+      withTemplate((source) => source.replace('@if (dash())', '@if (false)')),
     );
     const result = await checkVariants({ component: 'checkbox', axes, imports: [Broken], template, parts });
     catches(task, result, /defaultChecked=indeterminate, .*0 elements match .*svg\.lucide-minus, expected 1/);
@@ -299,7 +303,7 @@ describe('Checkbox rules: K4', { timeout: scaled(30_000) }, () => {
   it('catches a broken mixed icon: a Checkbox that draws the check mark while indeterminate', async ({ task }) => {
     const Broken = forkPart(
       Checkbox,
-      withTemplate((source) => source.replace('@if (state().indeterminate)', '@if (false)')),
+      withTemplate((source) => source.replace('@if (dash())', '@if (false)')),
     );
     const result = await explore(exploration([Broken]));
     catches(task, result, /the mark a checkbox draws is the one aria-checked says/);

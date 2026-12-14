@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { LucideCheck, LucideMinus } from '@lucide/angular';
 import {
   Checkbox as CheckboxPrimitive,
@@ -34,11 +34,11 @@ import { override } from '@/lib/utils';
   ],
   host: { '[class]': 'classes()' },
   template: `
-    <span uiCheckboxIndicator class="cn-checkbox-indicator grid place-content-center text-current transition-none">
-      @if (state().indeterminate) {
-        <svg lucideMinus />
+    <span uiCheckboxIndicator class="cn-checkbox-indicator grid place-content-center text-current motion-presence motion-fade motion-zoom [--motion-zoom-from:var(--motion-scale-pop)] data-starting-style:*:[--motion-wipe-amount:0]">
+      @if (dash()) {
+        <svg lucideMinus class="motion-wipe" />
       } @else {
-        <svg lucideCheck />
+        <svg lucideCheck class="motion-wipe" />
       }
     </span>
   `,
@@ -47,6 +47,12 @@ export class Checkbox {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   readonly state = inject(CheckboxPrimitive).state;
+
+  // The mark that leaves is the one that was there, so an unchecked box keeps its last one.
+  protected readonly dash = linkedSignal<ReturnType<typeof this.state>, boolean>({
+    source: this.state,
+    computation: ({ checked, indeterminate }, last) => indeterminate || (!checked && (last?.value ?? false)),
+  });
 
   protected readonly classes = computed(() =>
     override(

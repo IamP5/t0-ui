@@ -21,6 +21,22 @@
         "dark:data-indeterminate:bg-primary"
       ],
       "reason": "ui-sdk has a mixed state. shadcn's file draws it as a check mark on an empty box, which reads as checked. t0-ui fills the box as it does when checked and draws a dash."
+    },
+    {
+      "part": "Checkbox",
+      "shadcn": [
+        "transition-none"
+      ],
+      "t0": [
+        "motion-presence",
+        "motion-fade",
+        "motion-zoom",
+        "[--motion-zoom-from:var(--motion-scale-pop)]",
+        "data-starting-style:*:[--motion-wipe-amount:0]",
+        "motion-wipe",
+        "motion-wipe"
+      ],
+      "reason": "House motion convention: the mark grows a little and is drawn from its start side, and fades when it leaves. The wipe is on the icon and the rest on the indicator around it, because each writes a transition of its own. shadcn's `transition-none` keeps the mark from fading with the box."
     }
   ]
 }

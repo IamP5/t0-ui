@@ -33,7 +33,7 @@ npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 clsx tailwi
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/form-touch
+npx shadcn@4.24.1 add @t0/form-touch @t0/highlight
 ```
 
 ::step Copy and paste the following code into your project.
@@ -74,9 +74,12 @@ Use the following composition to build a `t0RadioGroup`:
 
 ```text
 t0RadioGroup
+├── t0RadioGroupIndicator
 ├── t0Radio
 └── t0Radio
 ```
+
+The indicator is optional. See [Indicator](#indicator).
 
 ## Description
 
@@ -107,6 +110,12 @@ Use the `disabled` input on a `t0Field` to disable the radio inside it, or on `t
 Set `[invalid]="true"` on the `t0Field` around each radio. The field sets `data-invalid` on itself and `aria-invalid` on its radio, which show the validation styles. An invalid field around the whole group marks the group, and the radios keep their normal border.
 
 ::preview name="radio-group-invalid"
+
+## Indicator
+
+Add a `t0RadioGroupIndicator` as the first child of a group of choice cards. It draws a ring around the chosen card, and glides when another one is chosen. With reduced motion, or with the motion level at `none`, it does not glide. The `motion-effects` class fades the background of a card while the ring is on its way.
+
+::preview name="radio-group-indicator"
 
 ## RTL
 
@@ -152,5 +161,15 @@ The `t0Radio` component goes on a `button` element inside a `t0RadioGroup`. It i
 | `class`    | `ClassValue` | -       |
 
 `value` is required.
+
+### RadioGroupIndicator
+
+The `t0RadioGroupIndicator` directive goes on an empty `span`, the first child of a `t0RadioGroup`. shadcn/ui has no such part.
+
+| Input   | Type         | Default |
+| ------- | ------------ | ------- |
+| `class` | `ClassValue` | -       |
+
+A card is a `label` around a radio, such as `t0FieldLabel`. The ring takes its place, its size and its corners from the card. It needs a label around each radio: next to radios with their label beside them it stays hidden. Use `class` for another ring, such as `class="border-2 border-ring"`.
 
 See the [ui-sdk Radio](https://ui-sdk.dev/docs/components/radio#api-reference) documentation for the rest.

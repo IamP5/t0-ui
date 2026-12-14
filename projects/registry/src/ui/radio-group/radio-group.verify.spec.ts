@@ -4,34 +4,41 @@
 // class on the group, of disabled and user class on a radio, and of checked state inside a valid
 // and an invalid field, the RadioGroup and each Radio render with their role, name, data-slot, the
 // state attributes of that combination, every class of shadcn's radio group, and a dot only in the
-// checked radio. Harm: a radio that reads as checked and draws as unchecked, a disabled or
-// read-only group that still takes a press, or a radio with no name.
+// checked radio. With a RadioGroupIndicator, for every value, a disabled group, labels around the
+// radios or beside them, and a user class, the ring is hidden from assistive tech and shown exactly
+// while a radio with a label around it is checked, and that label alone is marked
+// `data-highlight-target`. Harm: a radio that reads as checked and draws as unchecked, a disabled or
+// read-only group that still takes a press, a radio with no name, or a ring around a card that is
+// not the chosen one.
 //
 // K4 property: from the first render, every state the steps below can reach agrees with the
 // reference model `model`, and the invariants hold in each. Harm: an arrow key that does not move
 // the choice, a group with two tab stops, a read-only or disabled radio that changes, or a dot
-// that disagrees with `aria-checked`.
-// K4 scope: one uncontrolled group with nothing checked and one disabled radio, and one read-only
+// or a ring that disagrees with `aria-checked`.
+// K4 scope: one uncontrolled group with a ring, nothing checked and one disabled radio, and one read-only
 // group, each radio in a `<label>`, between two buttons, in jsdom, left to right. Not covered: a
 // controlled `value`, `loop` set to false, a disabled group (K3 covers its first render), form
 // submission and reset (Enter is pressed outside a form), Signal Forms (see radio-group.spec.ts),
-// right to left, the painted focus ring, and Tab pressed right after a click on the unchecked radio
+// right to left, the painted focus ring, where the
+// ring is on the page (see verification/motion/radio-group.test.ts), and Tab pressed right after a click on the unchecked radio
 // of the read-only group, which is the ui-sdk finding pinned at the end of this file.
 import { Radio as RadioPrimitive, RadioGroup as RadioGroupPrimitive } from '@ui-sdk/angular/radio';
 import { Field, FieldLabel } from '@/components/ui/field/field';
+import { HighlightIndicator } from '@/lib/highlight';
 import { cn, override } from '@/lib/utils';
 import { click, explore, press, type Model, type Step } from '../../../testing/explore';
 import { COMMON, isHidden, oneTabStop, type Invariant } from '../../../testing/invariants';
-import { attrs, forkPart, mount, swap, withHost, withoutInput, withTemplate } from '../../../testing/mount';
+import { attrs, forkPart, mount, swap, withHost, withoutHostDirective, withoutInput, withTemplate } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
 import { checkVariants, type Combination, type PartContract } from '../../../testing/variants';
-import { Radio, RadioGroup } from './radio-group';
+import { Radio, RadioGroup, RadioGroupIndicator } from './radio-group';
 import { scaled } from '../../../testing/timeouts';
 
 // ---- K3 ----------------------------------------------------------------------------------
 
 // shadcn's classes: the className of ui/radio-group.tsx, then the .cn-radio-group rule of style-nova.css.
-const SHADCN_GROUP = 'w-full grid gap-2';
+// The `data-highlight` pair is t0-ui's, for a group with a RadioGroupIndicator.
+const GROUP = 'w-full grid gap-2 data-highlight:relative data-highlight:isolate';
 // The className of RadioGroupItem, then the .cn-radio-group-item rule. Its `disabled:` pair is
 // left out: t0-ui writes it as `data-disabled:`, in T0_RADIO below.
 const SHADCN_RADIO =
@@ -39,8 +46,9 @@ const SHADCN_RADIO =
   'border-input dark:bg-input/30 data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary data-checked:border-primary aria-invalid:aria-checked:border-primary aria-invalid:border-destructive focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 dark:aria-invalid:border-destructive/50 flex size-4 rounded-full focus-visible:ring-3 aria-invalid:ring-3 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input group-has-[:focus-visible]/field-label:data-checked:border-primary';
 // Where t0-ui differs, as `classDifferences` in radio-group.meta.json records.
 const T0_RADIO = 'data-disabled:cursor-not-allowed data-disabled:opacity-50';
-// The .cn-radio-group-indicator and .cn-radio-group-indicator-icon rules.
-const SHADCN_INDICATOR = 'flex size-4 items-center justify-center';
+// The .cn-radio-group-indicator rule, with the size and the motion t0-ui gives it, and the
+// .cn-radio-group-indicator-icon rule.
+const INDICATOR = 'flex items-center justify-center size-full motion-presence motion-fade motion-zoom [--motion-zoom-from:0]';
 const SHADCN_DOT = 'bg-primary-foreground absolute top-1/2 start-1/2 size-2 -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 rounded-full';
 
 const imports = [RadioGroup, Radio];
@@ -57,7 +65,8 @@ const dotContract = (value: string, checked: boolean): PartContract[] => [
     count: checked ? 1 : 0,
     slot: 'radio-indicator',
     attributes: { 'data-checked': '' },
-    classes: SHADCN_INDICATOR.split(' '),
+    classes: INDICATOR.split(' '),
+    absent: ['size-4'],
   },
   {
     part: `Radio dot of ${value}`,
@@ -103,7 +112,7 @@ const groupParts = ({ defaultValue, disabled, readOnly, required, userClass }: G
       'data-required': required ? '' : null,
       'aria-invalid': null,
     },
-    classes: override(SHADCN_GROUP, userClass).split(' '),
+    classes: override(GROUP, userClass).split(' '),
     absent: userClass ? ['gap-2'] : [],
   },
   ...VALUES.flatMap((value): PartContract[] => [
@@ -197,6 +206,49 @@ const fieldParts = ({ checked, invalid }: InField): PartContract[] => [
   ...dotContract('compact', checked),
 ];
 
+// The ring around the chosen card.
+const RING =
+  'z-10 border border-primary has-[~[data-highlight-target]_[data-slot=radio][data-disabled]]:opacity-50 motion-indicator pointer-events-none data-hidden:opacity-0 rounded-(--motion-indicator-radius)';
+const ringAxes = {
+  defaultValue: [undefined, ...VALUES],
+  disabled: [false, true],
+  cards: [true, false],
+  userClass: [undefined, 'border-2 border-ring'],
+} as const;
+type RingInputs = Combination<typeof ringAxes>;
+const ringImports = [...imports, RadioGroupIndicator];
+const ringTemplate = ({ defaultValue, disabled, cards, userClass }: RingInputs) =>
+  `<div t0RadioGroup aria-label="Density" ${attrs({ defaultValue, disabled })}>
+    <span t0RadioGroupIndicator ${attrs({ class: userClass })}></span>
+    ${VALUES.map((value) =>
+      cards
+        ? `<label data-card="${value}"><button t0Radio value="${value}"></button> ${NAMES[value]}</label>`
+        : `<button t0Radio value="${value}" id="${value}"></button><label data-card="${value}" for="${value}">${NAMES[value]}</label>`,
+    ).join('')}
+  </div>`;
+const ringParts = ({ defaultValue, cards, userClass }: RingInputs): PartContract[] => {
+  const on = cards && defaultValue !== undefined;
+  return [
+    { part: 'RadioGroup', selector: '[data-slot="radio-group"]', role: 'radiogroup', name: 'Density', attributes: { 'data-highlight': '' } },
+    {
+      part: 'RadioGroupIndicator',
+      selector: '[data-slot="radio-group"] > [data-slot="radio-group-indicator"]',
+      slot: 'radio-group-indicator',
+      attributes: { 'aria-hidden': 'true', role: null, tabindex: null, 'data-visible': on ? '' : null, 'data-hidden': on ? null : '' },
+      classes: override(RING, userClass).split(' '),
+      absent: userClass ? ['border', 'border-primary'] : [],
+    },
+    ...VALUES.flatMap((value): PartContract[] => [
+      {
+        part: `card of ${value}`,
+        selector: `[data-card="${value}"]`,
+        attributes: { 'data-highlight-target': on && value === defaultValue ? '' : null },
+      },
+      { part: `Radio ${value}`, selector: radioSelector(value), role: 'radio', name: NAMES[value], attributes: checkedAttributes(value === defaultValue) },
+    ]),
+  ];
+};
+
 const withoutIndicator = withTemplate((source) => source.replace(' uiRadioIndicator', ''));
 
 describe('RadioGroup rules: K3', () => {
@@ -219,6 +271,25 @@ describe('RadioGroup rules: K3', () => {
       task,
       await checkVariants({ component: 'radio-group', axes: fieldAxes, imports: fieldImports, template: fieldTemplate, parts: fieldParts }),
     );
+  });
+
+  it('K3: the ring holds its contract for every value, a disabled group, cards or none, and a user class', async ({ task }) => {
+    holds(
+      task,
+      await checkVariants({ component: 'radio-group', axes: ringAxes, imports: ringImports, template: ringTemplate, parts: ringParts }),
+    );
+  });
+
+  it('catches a broken ring: a RadioGroupIndicator that does not bind its classes to the host', async ({ task }) => {
+    const Broken = forkPart(RadioGroupIndicator, withHost('[class]', undefined));
+    const result = await checkVariants({
+      component: 'radio-group',
+      axes: ringAxes,
+      imports: swap(ringImports, RadioGroupIndicator, Broken),
+      template: ringTemplate,
+      parts: ringParts,
+    });
+    catches(task, result, /RadioGroupIndicator \[.*lacks the class border-primary/);
   });
 
   it('catches a broken read-only input: a RadioGroup that does not forward `readOnly` to the ui-sdk RadioGroup', async ({ task }) => {
@@ -275,6 +346,7 @@ describe('RadioGroup rules: K3', () => {
 const fixture = `
   <button>Before</button>
   <div t0RadioGroup aria-label="Density">
+    <span t0RadioGroupIndicator></span>
     <label><button t0Radio value="default"></button> Default</label>
     <label><button t0Radio value="comfortable"></button> Comfortable</label>
     <label><button t0Radio value="compact" disabled></button> Compact</label>
@@ -405,6 +477,22 @@ const dotMatchesChecked: Invariant = {
   },
 };
 
+const ringFollowsChecked: Invariant = {
+  name: 'the ring is shown exactly while a radio of its group is checked, around the card of that radio, and a group without a ring marks no card',
+  check: ({ body }) => {
+    for (const group of body.querySelectorAll('[role="radiogroup"]')) {
+      const ring = group.querySelector('[data-slot="radio-group-indicator"]');
+      const chosen = ring ? group.querySelector('[role="radio"][aria-checked="true"]')?.closest('label') : undefined;
+      if (ring && ring.hasAttribute('data-visible') !== Boolean(chosen))
+        return `the ring of ${group.getAttribute('aria-label')} is ${chosen ? 'hidden' : 'shown'} while ${chosen ? nameOf(chosen) : 'nothing'} is checked`;
+      const marked = [...group.querySelectorAll('[data-highlight-target]')];
+      if (marked.length !== (chosen ? 1 : 0) || (chosen && marked[0] !== chosen))
+        return `${group.getAttribute('aria-label')} marks [${marked.map(nameOf).join(', ')}], expected [${chosen ? nameOf(chosen) : ''}]`;
+    }
+    return undefined;
+  },
+};
+
 const exploration = (parts: readonly unknown[], withSteps: readonly Step[] = steps) => ({
   component: 'radio-group',
   mount: () => mount(fixture, parts),
@@ -412,33 +500,39 @@ const exploration = (parts: readonly unknown[], withSteps: readonly Step[] = ste
   start: [press('Tab')],
   steps: withSteps,
   model,
-  invariants: [...COMMON, dotMatchesChecked],
+  invariants: [...COMMON, dotMatchesChecked, ringFollowsChecked],
 });
 
 // Each exploration mounts the fixture a few hundred times. That passed the default 5 seconds while
 // other workers loaded the machine, so these tests get more time.
 describe('RadioGroup rules: K4', { timeout: scaled(60_000) }, () => {
   it('K4: every reachable state agrees with the model and keeps the focus and ARIA invariants', async ({ task }) => {
-    holds(task, await explore(exploration(imports)));
+    holds(task, await explore(exploration(ringImports)));
   });
 
   it('catches a broken read-only input: a RadioGroup that does not forward `readOnly` to the ui-sdk RadioGroup', async ({ task }) => {
     const Broken = forkPart(RadioGroup, withoutInput(RadioGroupPrimitive, 'readOnly'));
-    const result = await explore(exploration(swap(imports, RadioGroup, Broken)));
+    const result = await explore(exploration(swap(ringImports, RadioGroup, Broken)));
     catches(task, result, /reference model: the model expects \{[^}]*"plan":"Pro"/);
   });
 
   it('catches a broken disabled input: a Radio that does not forward `disabled` to the ui-sdk Radio', async ({ task }) => {
     const Broken = forkPart(Radio, withoutInput(RadioPrimitive, 'disabled'));
-    const result = await explore(exploration(swap(imports, Radio, Broken)));
+    const result = await explore(exploration(swap(ringImports, Radio, Broken)));
     // The fork takes ArrowUp from Spacious to Compact and checks it, where the model skips to Comfortable.
     catches(task, result, /reference model: the model expects \{"density":"Comfortable",[^}]*\}, the page shows \{"density":null,/);
   });
 
   it('catches a broken indicator: a Radio that draws its dot whether or not it is checked', async ({ task }) => {
     const Broken = forkPart(Radio, withoutIndicator);
-    const result = await explore(exploration(swap(imports, Radio, Broken)));
+    const result = await explore(exploration(swap(ringImports, Radio, Broken)));
     catches(task, result, /a radio draws its dot exactly while aria-checked is true/);
+  });
+
+  it('catches a broken ring: a RadioGroupIndicator that does not host HighlightIndicator', async ({ task }) => {
+    const Broken = forkPart(RadioGroupIndicator, withoutHostDirective(HighlightIndicator));
+    const result = await explore(exploration(swap(ringImports, RadioGroupIndicator, Broken)));
+    catches(task, result, /the ring of Density is hidden while \w+ is checked/);
   });
 
   // A finding about @ui-sdk/angular 0.1.0-beta.25 and not about these parts. A click on the
@@ -449,7 +543,7 @@ describe('RadioGroup rules: K4', { timeout: scaled(60_000) }, () => {
   // This test pins the finding. When it fails, ui-sdk has changed: put `press('Tab')` in `steps`
   // in place of `tabWhileOnTheTabStop`, and delete this test.
   it('still takes two Tab presses to leave a read-only group after a click on its unchecked radio', async () => {
-    const result = await explore(exploration(imports, [press('Tab'), ...keys, ...pointer]));
+    const result = await explore(exploration(ringImports, [press('Tab'), ...keys, ...pointer]));
     const stray = result.violations.filter((violation) => violation.trace.join(' -> ').includes('click Free -> press Tab'));
     expect(stray.length).toBeGreaterThan(0);
     expect(stray[0]?.message).toMatch(/the model expects \{[^}]*"focus":"After"\}, the page shows \{[^}]*"focus":"Pro"\}/);

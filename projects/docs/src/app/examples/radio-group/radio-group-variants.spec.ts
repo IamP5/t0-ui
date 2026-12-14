@@ -12,6 +12,7 @@ import { RadioGroupDescriptionDemo } from './description-demo';
 import { RadioGroupDisabledDemo } from './disabled-demo';
 import { RadioGroupFieldsetDemo } from './fieldset-demo';
 import { RadioGroupInvalidDemo } from './invalid-demo';
+import { RadioGroupIndicatorDemo } from './indicator-demo';
 import { RadioGroupRtlDemo } from './rtl-demo';
 
 // The group's name, then every radio of the demo in document order with its accessible name; `checked` is the chosen one.
@@ -27,6 +28,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, group: string
   ],
   ['radio-group-disabled', RadioGroupDisabledDemo, 'Options', ['Disabled', 'Option 2', 'Option 3'], 1],
   ['radio-group-invalid', RadioGroupInvalidDemo, 'Notification Preferences', ['Email only', 'SMS only', 'Both Email & SMS'], 0],
+  ['radio-group-indicator', RadioGroupIndicatorDemo, 'Delivery', [/^Standard/, /^Express/, /^Evening/, /^Pickup/], 0],
   ['radio-group-rtl', RadioGroupRtlDemo, 'الكثافة', ['افتراضي', 'مريح', 'مضغوط'], 1],
 ];
 

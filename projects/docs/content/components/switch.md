@@ -98,7 +98,7 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ### Switch
 
-The `t0Switch` component goes on a `button` element and draws its thumb inside it. It renders a hidden native input that takes part in the form. A click or Space turns it on and off. Enter does not: it submits the switch's form, as ui-sdk's Switch does.
+The `t0Switch` component goes on a `button` element and draws its thumb inside it. It renders a hidden native input that takes part in the form. A click or Space turns it on and off. Enter does not: it submits the switch's form, as ui-sdk's Switch does. The thumb stretches while the switch is pressed, and not with reduced motion or at the motion level `none`.
 
 | Input            | Type                   | Default     |
 | ---------------- | ---------------------- | ----------- |

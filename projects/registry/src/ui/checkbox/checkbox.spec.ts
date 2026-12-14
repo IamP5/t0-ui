@@ -29,6 +29,8 @@ class SignalFormHost {
   }
 }
 
+type CheckedState = boolean | 'indeterminate';
+
 describe('Checkbox', () => {
   it('renders a named checkbox, unchecked, with its indicator hidden', async () => {
     await render(`<label><button t0Checkbox></button> Accept terms</label>`, { imports: [Checkbox] });
@@ -59,6 +61,22 @@ describe('Checkbox', () => {
     const box = screen.getByRole('checkbox', { name: 'All' });
     expect(box).toHaveAttribute('aria-checked', 'mixed');
     expect(box).toHaveAttribute('data-indeterminate');
+  });
+
+  it('keeps the mark it had while it leaves', async () => {
+    const template = `<label><button t0Checkbox [checked]="checked"></button> All</label>`;
+    const { rerender } = await render(template, { imports: [Checkbox], componentProperties: { checked: 'indeterminate' as CheckedState } });
+    const box = screen.getByRole('checkbox', { name: 'All' });
+    const marks = () => [...box.querySelectorAll('svg')].map((svg) => (svg.matches('.lucide-minus') ? 'dash' : 'check'));
+    const show = async (checked: CheckedState) => {
+      await rerender({ componentProperties: { checked } });
+      return marks();
+    };
+    expect(marks()).toEqual(['dash']);
+    expect(await show(false)).toEqual(['dash']);
+    expect(await show(true)).toEqual(['check']);
+    expect(await show(false)).toEqual(['check']);
+    expect(await show('indeterminate')).toEqual(['dash']);
   });
 
   it('ignores presses while disabled', async () => {

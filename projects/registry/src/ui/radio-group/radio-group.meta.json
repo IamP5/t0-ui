@@ -6,5 +6,39 @@
       "shadcn": "`RadioGroupItem`",
       "t0": "`t0Radio`"
     }
+  ],
+  "classDifferences": [
+    {
+      "part": "RadioGroup",
+      "shadcn": [],
+      "t0": [
+        "data-highlight:relative",
+        "data-highlight:isolate"
+      ],
+      "reason": "House motion convention: one ring glides to the chosen card. shadcn has no such part, and a group without it draws what shadcn's draws. The group has `data-highlight` only while its ring works. The ring is placed in the group, and `isolate` keeps its `z-10` inside it."
+    },
+    {
+      "part": "RadioGroupItem",
+      "shadcn": [],
+      "t0": [
+        "size-full",
+        "motion-presence",
+        "motion-fade",
+        "motion-zoom",
+        "[--motion-zoom-from:0]"
+      ],
+      "reason": "House motion convention: the dot grows from its middle and fades when it leaves. The indicator fills the radio, because the dot is placed against the indicator while that has a transform, and against the radio at rest. The two have to share one middle, or the dot jumps."
+    },
+    {
+      "part": "RadioGroupIndicator",
+      "shadcn": [],
+      "t0": [
+        "z-10",
+        "border",
+        "border-primary",
+        "has-[~[data-highlight-target]_[data-slot=radio][data-disabled]]:opacity-50"
+      ],
+      "reason": "House motion convention: one ring glides to the chosen card. shadcn has no such part, and a group without it draws what shadcn's draws. It lies on the border of the card, and is as faint as a disabled radio."
+    }
   ]
 }

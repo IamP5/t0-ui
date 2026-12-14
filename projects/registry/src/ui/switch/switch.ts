@@ -48,6 +48,8 @@ export class Switch {
     ),
   );
 
+  // A pressed thumb is an eighth of the track longer. A thumb that is on also moves back by that much, twice: once for
+  // its own `translate`, which counts in its width, and once to keep the edge it rests against in place.
   protected readonly thumbClasses =
-    'cn-switch-thumb pointer-events-none block ring-0 transition-transform duration-motion-spatial ease-motion-spatial';
+    'cn-switch-thumb pointer-events-none block box-content ring-0 transition-[translate,padding,margin] [transition-duration:calc(var(--motion-duration-spatial)*var(--motion-speed)*var(--motion-movement))] ease-motion-spatial not-data-disabled:not-data-readonly:group-active/switch:pe-[calc(12.5%*var(--motion-intensity)*var(--motion-movement))] not-data-disabled:not-data-readonly:group-active/switch:data-checked:-ms-[calc(25%*var(--motion-intensity)*var(--motion-movement))]';
 }
