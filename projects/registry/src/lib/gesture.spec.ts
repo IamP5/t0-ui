@@ -504,6 +504,54 @@ describe('Drag with a pointer', () => {
     expect(swipe(9, 3, 'touch')).toBe(true);
   });
 
+  // jsdom has no pointer capture. The button answers as an element does that the browser gave a finger to.
+  it('gives the pointer of a finger on a child back, and leaves the press to a child that takes it', async () => {
+    const { el, get } = await photo();
+    const button = get('button');
+    let holder: HTMLElement | null = null;
+    Object.assign(button, {
+      hasPointerCapture: () => holder === button,
+      setPointerCapture: () => (holder = button),
+      releasePointerCapture: () => (holder = null),
+    });
+    const swipe = (pointerType: string) => {
+      holder = button;
+      pointer(button, 'pointerdown', { pointerType });
+      const held = holder === button;
+      pointer(button, 'pointermove', { clientX: 9, clientY: 3, pointerType });
+      const started = el.hasAttribute('data-dragging');
+      pointer(button, 'pointercancel', { pointerType });
+      return [held, started];
+    };
+    expect(swipe('touch')).toEqual([false, true]);
+    expect(swipe('pen')).toEqual([false, true]);
+    // A mouse belongs to an element only when that element took it.
+    expect(swipe('mouse')).toEqual([true, false]);
+    button.addEventListener('pointerdown', (event) => button.setPointerCapture(event.pointerId));
+    expect(swipe('touch')).toEqual([true, false]);
+  });
+
+  it('leaves a finger that moves along its axis to a scroller inside it', async () => {
+    const { el, get } = await photo();
+    const button = get('button');
+    const swipe = (clientX: number, clientY: number, pointerType: string) => {
+      pointer(button, 'pointerdown', { pointerType });
+      pointer(button, 'pointermove', { clientX, clientY, pointerType });
+      const started = el.hasAttribute('data-dragging');
+      pointer(button, 'pointercancel', { pointerType });
+      return started;
+    };
+    const sheet = document.head.appendChild(document.createElement('style'));
+    try {
+      sheet.textContent = 'button { overflow-x: hidden }';
+      expect(swipe(9, 3, 'touch')).toBe(true);
+      sheet.textContent = 'button { overflow-x: auto }';
+      expect([swipe(9, 3, 'touch'), swipe(9, 3, 'pen'), swipe(9, 3, 'mouse')]).toEqual([false, false, true]);
+    } finally {
+      sheet.remove();
+    }
+  });
+
   it("stops the browser's own drag of an image only while it is pressed", async () => {
     const { el, get } = await photo();
     const dragstart = () => !get('img').dispatchEvent(new Event('dragstart', { bubbles: true, cancelable: true }));

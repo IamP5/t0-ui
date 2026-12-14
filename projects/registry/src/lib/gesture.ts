@@ -110,18 +110,29 @@ const EDITS = 'input, textarea, select, [contenteditable]:not([contenteditable="
 /** The presses a gesture of this file follows. Each goes on to the elements around it, which leave it alone. */
 const followed = new WeakSet<Event>();
 /**
- * The element a finger or a pen went down on. The browser gives it the pointer until the finger lifts,
- * so it holds the pointer without having taken it.
+ * A browser gives a finger, and the pen of a tablet, to the element it went down on until it lifts.
+ * Nothing tells that from an element which took the pointer for itself. So a gesture gives the pointer
+ * of each press that `follows` says it follows back, before the elements inside it hear the press.
+ * What holds the pointer after that has taken it. The gesture takes it itself when it starts.
+ * Returns what ends this.
  */
-function heldByTouch(down: PointerEvent): Element | null {
-  const target = down.target as Element;
-  return down.pointerType !== 'mouse' && target.hasPointerCapture?.(down.pointerId) ? target : null;
+function freeTouch(el: HTMLElement, follows: (down: PointerEvent) => boolean): () => void {
+  const free = (down: PointerEvent) => {
+    const target = down.target as Element;
+    if (down.pointerType === 'mouse' || target === el || !follows(down)) return;
+    if (target.hasPointerCapture?.(down.pointerId)) target.releasePointerCapture(down.pointerId);
+  };
+  el.addEventListener('pointerdown', free, true);
+  return () => el.removeEventListener('pointerdown', free, true);
 }
 
-/** Whether something inside `el` took the pointer as it moved, such as a list of ui-sdk that reorders. */
-function isTaken(down: PointerEvent, el: HTMLElement, touched: Element | null): boolean {
+/**
+ * Whether something inside `el` took the pointer, such as a slider with the press or a list of
+ * ui-sdk that reorders as it moved.
+ */
+function isTaken(down: PointerEvent, el: HTMLElement): boolean {
   for (let inner = down.target as Element | null; inner && inner !== el; inner = inner.parentElement) {
-    if (inner !== touched && inner.hasPointerCapture?.(down.pointerId)) return true;
+    if (inner.hasPointerCapture?.(down.pointerId)) return true;
   }
   return false;
 }
@@ -130,11 +141,23 @@ const px = (value: number) => `${Math.round(value * 100) / 100}px`;
 const same = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
 const uses = (axis: DragAxis, one: Axis) => axis === 'both' || axis === one;
 
-/** Whether a finger or a pen moves across the axis. That scrolls the page, and the browser takes the pointer for it. */
-function scrolls(down: PointerEvent, move: PointerEvent, axis: DragAxis): boolean {
-  if (down.pointerType === 'mouse' || axis === 'both') return false;
+/**
+ * Whether a finger or a pen that moves this way scrolls, and the browser takes the pointer for it:
+ * across the axis the page, and along it a scroller inside `el`. A browser lets a finger pan an
+ * element whose `overflow` on that axis is `auto` or `scroll`, also when all of it shows, unless
+ * `touch-action` of the element or of one inside it says otherwise.
+ */
+function scrolls(down: PointerEvent, move: PointerEvent, axis: DragAxis, el: HTMLElement): boolean {
+  if (down.pointerType === 'mouse') return false;
   const [x, y] = [Math.abs(move.clientX - down.clientX), Math.abs(move.clientY - down.clientY)];
-  return axis === 'x' ? y > x : x > y;
+  if (axis !== 'both' && (axis === 'x' ? y > x : x > y)) return true;
+  const [overflow, pans] = x >= y ? (['overflowX', /auto|manipulation|pan-(x|left|right)/] as const) : (['overflowY', /auto|manipulation|pan-(y|up|down)/] as const);
+  for (let inner = down.target as Element | null; inner && inner !== el; inner = inner.parentElement) {
+    const style = getComputedStyle(inner);
+    if (!pans.test(style.touchAction || 'auto')) return false;
+    if (/auto|scroll/.test(style[overflow])) return true;
+  }
+  return false;
 }
 
 function pointOf(point: DragPoint, axis: DragAxis): Point {
@@ -356,6 +379,14 @@ export const drag = definePrimitive({
       return { x: Number.isFinite(ends[0]) ? ends[0]! : position.x, y: Number.isFinite(ends[1]) ? ends[1]! : position.y };
     };
 
+    /** Whether this press can become a drag. */
+    const follows = (down: PointerEvent, el: HTMLElement): boolean => {
+      const { disabled, dragging } = store.get();
+      if (down.button !== 0 || disabled || dragging || followed.has(down)) return false;
+      const edits = (down.target as Element).closest(EDITS);
+      return !(edits && edits !== el && el.contains(edits));
+    };
+
     return {
       /** Moves the element, within its bounds. An agent moves it with this too. */
       moveTo(point: DragPoint, options: { instant?: boolean } = {}) {
@@ -369,6 +400,7 @@ export const drag = definePrimitive({
 
       bind(el: HTMLElement) {
         watchSizes(el, context.options());
+        return freeTouch(el, (down) => follows(down, el));
       },
       pressed: () => pressed,
       focus() {
@@ -376,12 +408,8 @@ export const drag = definePrimitive({
       },
 
       pointerdown(event: PointerEvent, el: HTMLElement) {
-        const { disabled, dragging } = store.get();
-        if (event.button !== 0 || disabled || dragging || followed.has(event)) return;
-        const edits = (event.target as Element).closest(EDITS);
-        if (edits && edits !== el && el.contains(edits)) return;
+        if (!follows(event, el)) return;
         followed.add(event);
-        const touched = heldByTouch(event);
 
         let from = ZERO;
         let origin = ZERO;
@@ -393,7 +421,7 @@ export const drag = definePrimitive({
           threshold: SLOP,
           cancelOnEscape: true,
           onStart: (move) => {
-            if (isTaken(event, el, touched) || scrolls(event, move, axisOf())) return (pressed = false);
+            if (isTaken(event, el) || scrolls(event, move, axisOf(), el)) return (pressed = false);
             halt();
             velocity = ZERO;
             from = here();
@@ -543,6 +571,11 @@ export function provideDrag(options: DragOptions): Provider {
  * A release goes to the snap point nearest to where its speed would carry the element. With no snap
  * points it stays where it was let go, within the bounds. A click without a drag still clicks what
  * it hit, and a drag never does.
+ *
+ * What is inside keeps what it has: a field its text, a slider or a signature pad the pointer it took,
+ * and a scroller the finger that moves along its `overflow`. A list that scrolls down has
+ * `overflow-x: auto` too, and the browser takes a finger that moves sideways on it. Give such a
+ * list `touch-action: pan-y`, and a finger moves the element from there.
  *
  * - `--motion-x` and `--motion-y`: where the element is.
  * - `data-dragging` while the pointer holds it, and `data-settling` while a spring moves it.
@@ -839,8 +872,12 @@ export const scrub = definePrimitive({
     context.onDestroy(() => stop());
 
     const range = (): NumberRange => ({ ...boundsOf(context.options()), step: context.options().step ?? 1 });
+    /** Whether this press can become a scrub. */
+    const follows = (down: PointerEvent) => down.button === 0 && !store.get().disabled && !store.get().scrubbing && !followed.has(down);
 
     return {
+      bind: (el: HTMLElement) => freeTouch(el, follows),
+
       setValue(value: number) {
         if (!Number.isFinite(value)) throw new Error(`setValue takes a number, not ${JSON.stringify(value)}.`);
         const to = scrubTo(value, range()).value;
@@ -848,9 +885,8 @@ export const scrub = definePrimitive({
       },
 
       pointerdown(event: PointerEvent, el: HTMLElement) {
-        if (event.button !== 0 || store.get().disabled || store.get().scrubbing || followed.has(event)) return;
+        if (!follows(event)) return;
         followed.add(event);
-        const touched = heldByTouch(event);
         const start = store.get().value;
         const forward = isRTL(el) ? -1 : 1;
         /** A value a parent controls comes back with its next render, so the last one asked for is kept here. */
@@ -878,7 +914,7 @@ export const scrub = definePrimitive({
           lock: true,
           cancelOnEscape: true,
           onStart: (move) => {
-            if (isTaken(event, el, touched) || scrolls(event, move, 'x')) return false;
+            if (isTaken(event, el) || scrolls(event, move, 'x', el)) return false;
             store.set({ scrubbing: true });
             return true;
           },
@@ -926,6 +962,7 @@ export const scrub = definePrimitive({
         pointerdown: (event, { el, api }) => api.pointerdown(event, el!),
         keydown: (event, { el, api }) => api.keydown(event, el!),
       },
+      bind: (el, { api }) => api.bind(el),
     }),
   }),
   agent: { actions: ['setValue'], shown: (state) => !state.disabled },
