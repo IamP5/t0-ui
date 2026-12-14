@@ -1,0 +1,49 @@
+{
+  "blocks/data-table-01/components/orders-table.ts": {
+    "LucideArchive": "same",
+    "LucideArrowUp": "same",
+    "LucideChevronDown": "same",
+    "LucideCircleCheck": {
+      "tabler": "IconCircleCheck",
+      "hugeicons": "CheckmarkCircle02Icon",
+      "phosphor": "CheckCircleIcon",
+      "remixicon": "RiCheckboxCircleLine"
+    },
+    "LucideClock": {
+      "tabler": "IconClock",
+      "hugeicons": "Clock01Icon",
+      "phosphor": "ClockIcon",
+      "remixicon": "RiTimeLine"
+    },
+    "LucideSearch": "same",
+    "LucideTruck": {
+      "tabler": "IconTruck",
+      "hugeicons": "DeliveryTruck01Icon",
+      "phosphor": "TruckIcon",
+      "remixicon": "RiTruckLine"
+    },
+    "LucideX": "same"
+  },
+  "blocks/data-table-01/components/table-view.ts": {
+    "LucideArrowDown": {
+      "tabler": "IconArrowDown",
+      "hugeicons": "ArrowDown01Icon",
+      "phosphor": "ArrowDownIcon",
+      "remixicon": "RiArrowDownLine"
+    },
+    "LucideArrowUp": "same",
+    "LucideEllipsis": "same",
+    "LucideGripVertical": {
+      "tabler": "IconGripVertical",
+      "hugeicons": "DragDropVerticalIcon",
+      "phosphor": "DotsSixVerticalIcon",
+      "remixicon": "RiDraggable"
+    },
+    "LucideSettings2": {
+      "tabler": "IconAdjustmentsHorizontal",
+      "hugeicons": "FilterHorizontalIcon",
+      "phosphor": "SlidersHorizontalIcon",
+      "remixicon": "RiEqualizerLine"
+    }
+  }
+}
