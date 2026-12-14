@@ -30,7 +30,7 @@ npm install @ui-sdk/core@0.1.0-beta.25 class-variance-authority clsx tailwind-me
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/auto-size @t0/button @t0/gesture
+npx shadcn@4.24.1 add @t0/auto-size @t0/button @t0/gesture @t0/press
 ```
 
 ::step Copy and paste the following code into your project.

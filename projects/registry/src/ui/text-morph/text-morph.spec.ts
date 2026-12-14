@@ -19,7 +19,7 @@ function stubMotion() {
     running.push(animation);
     return animation;
   };
-  Object.assign(Element.prototype, { animate });
+  Object.assign(Element.prototype, { animate, getAnimations: () => [] });
   Object.assign(Range.prototype, { getBoundingClientRect: () => new DOMRect(0, 0, 10, 10) });
   Object.assign(document, { timeline: { currentTime: 5 } });
   return {
@@ -31,6 +31,7 @@ function stubMotion() {
 
 afterEach(() => {
   Reflect.deleteProperty(Element.prototype, 'animate');
+  Reflect.deleteProperty(Element.prototype, 'getAnimations');
   Reflect.deleteProperty(Range.prototype, 'getBoundingClientRect');
   Reflect.deleteProperty(document, 'timeline');
   document.documentElement.removeAttribute('style');

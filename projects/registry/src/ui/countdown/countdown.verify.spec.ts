@@ -20,10 +20,10 @@ const ROOT: Readonly<Record<CountdownVariant, string>> = {
   inline: 'group/countdown inline-flex items-baseline gap-1.5',
 };
 const SEGMENT: Readonly<Record<CountdownVariant, string>> = {
-  default: 'flex flex-col items-center gap-1.5',
+  default: 'flex flex-col items-center gap-[0.3em]',
   inline: 'inline-flex items-baseline',
 };
-const VALUE = 'font-heading leading-[calc(round(1lh+0.5em,1px)-0.5em)] font-semibold';
+const VALUE = 'font-heading font-semibold';
 const LABEL: Readonly<Record<CountdownVariant, string>> = {
   default: 'text-xs font-normal text-muted-foreground',
   inline: 'font-normal text-muted-foreground',
@@ -55,11 +55,17 @@ const parts = ({ variant = 'default', time, units, rootClass, segmentClass }: In
   ...units.split(' ').flatMap((unit): PartContract[] => {
     const own = `[data-slot="countdown-segment"][data-unit="${unit}"]`;
     return [
-      { part: 'CountdownSegment', selector: own, classes: override(SEGMENT[variant], segmentClass).split(' '), absent: segmentClass ? ['gap-1.5'] : [] },
+      { part: 'CountdownSegment', selector: own, classes: override(SEGMENT[variant], segmentClass).split(' '), absent: segmentClass ? ['gap-[0.3em]'] : [] },
       { part: 'CountdownSegment value', selector: `${own} > [data-slot="countdown-value"]`, classes: VALUE.split(' ') },
       { part: 'CountdownSegment number', selector: `${own} [data-slot="animated-counter"]`, count: time === 'none' ? 0 : 1 },
       { part: 'CountdownSegment dashes', selector: `${own} [data-slot="countdown-value"] > [aria-hidden="true"]`, count: time === 'none' ? 1 : 0 },
       { part: 'CountdownSegment label', selector: `${own} > [data-slot="countdown-label"]`, classes: LABEL[variant].split(' ') },
+      ...(variant === 'default'
+        ? [
+            { part: 'CountdownSegment name', selector: `${own} > [data-slot="countdown-label"] > span`, classes: 'inline-grid justify-items-center *:[grid-area:1/1]'.split(' ') },
+            { part: 'CountdownSegment room', selector: `${own} [data-name="${unit}"]`, classes: ['invisible', 'before:content-[attr(data-name)]'], attributes: { 'aria-hidden': 'true' } },
+          ]
+        : []),
     ];
   }),
 ];

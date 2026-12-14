@@ -31,7 +31,7 @@ const template = ({ pressed, grouped, keyClass, groupClass }: Inputs) => {
 // The classes of shadcn's kbd.tsx with the .cn-kbd and .cn-kbd-group rules of style-nova.css
 // written inline.
 const KEY =
-  "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 [&_svg:not([class*='size-'])]:size-3 motion-effects data-pressed:translate-y-[calc(1px*var(--motion-movement))] data-pressed:inset-ring";
+  "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none in-data-[slot=tooltip-content]:bg-background/20 in-data-[slot=tooltip-content]:text-background dark:in-data-[slot=tooltip-content]:bg-background/10 [&_svg:not([class*='size-'])]:size-3 motion-morph [--motion-duration:var(--motion-duration-effects)] [--motion-ease:var(--motion-ease-effects)] data-pressed:translate-y-[calc(1px*var(--motion-movement))] data-pressed:inset-ring";
 const GROUP = 'inline-flex items-center gap-1';
 
 const parts = ({ pressed, grouped, keyClass, groupClass }: Inputs): PartContract[] => [

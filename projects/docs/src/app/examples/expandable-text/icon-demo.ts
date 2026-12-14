@@ -18,7 +18,7 @@ import {
         go up in parts, so a lost connection no longer starts them over.
       </p>
       <button t0ExpandableTextTrigger variant="outline" size="sm" more="Show more notes" less="Show fewer notes" class="mt-2">
-        <svg lucideChevronDown data-icon="inline-end" class="motion-effects in-data-open:rotate-180" />
+        <svg lucideChevronDown data-icon="inline-end" class="motion-morph group-aria-expanded/button:rotate-180" />
       </button>
     </div>
   `,

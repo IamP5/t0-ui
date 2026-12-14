@@ -66,16 +66,23 @@ describeMotion('countdown', source, ({ open }) => {
     expect(heights[1]).toBe(heights[0]);
   });
 
-  it('puts the digits on one line at any size of text', async () => {
-    const page = await open({ before: readers });
-    const apart = await page.evaluate(() =>
-      [...document.querySelectorAll('.size')].map((line) => {
-        // The height of a window must be whole pixels, so that every row of a wheel starts on one.
-        const window = line.querySelector('.motion-roll')!.parentElement!;
-        const height = window.getBoundingClientRect().height;
-        return Math.abs(height - Math.round(height)) < 0.02;
-      }),
-    );
-    expect(apart).toEqual(apart.map(() => true));
+  it('keeps every number in its place when "seconds" turns into "second", and the name clear of a digit that rolls', async () => {
+    const page = await open({ motion: 'none' });
+    const [many, one] = await page.evaluate(async () => {
+      const names = () => [...probe.at('one').querySelectorAll('[data-slot="countdown-label"]')].map((label) => label.textContent!.trim());
+      const read = async (seconds: number) => {
+        app.one.set(Date.now() + seconds * 1000 - 100);
+        await probe.drawn();
+        return { names: names(), places: [...probe.at('one').children].map((segment) => Math.round(segment.getBoundingClientRect().x * 100) / 100), width: probe.box('one').width };
+      };
+      return [await read(125), await read(61)] as const;
+    });
+    expect([many.names, one.names]).toEqual([['minutes', 'seconds'], ['minute', 'second']]);
+    expect([one.places, one.width]).toEqual([many.places, many.width]);
+    const gap = await page.evaluate(() => {
+      const [window, label] = ['.motion-roll', '[data-slot="countdown-label"]'].map((part) => document.querySelector(`#seconds ${part}`)!);
+      return label!.getBoundingClientRect().top - window!.parentElement!.getBoundingClientRect().bottom;
+    });
+    expect(gap).toBeGreaterThanOrEqual(0);
   });
 });

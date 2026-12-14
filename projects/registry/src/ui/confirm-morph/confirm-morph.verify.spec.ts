@@ -91,7 +91,7 @@ const parts = ({ asks, variant, size, disabled, userClass }: Inputs): PartContra
       slot: 'confirm-morph-actions',
       ...(asks ? { role: 'group', name: 'Sure?' } : {}),
       attributes: { role: 'group' },
-      classes: [...override(buttonGroupVariants(), userClass).split(' '), 'group/button-group', 'max-w-full', 'min-w-full'],
+      classes: [...override(buttonGroupVariants(), userClass).split(' '), 'max-w-full', 'min-w-full'],
     },
     {
       part: 'ConfirmMorphQuestion',

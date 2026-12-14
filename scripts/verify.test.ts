@@ -14,6 +14,7 @@ import {
   judge,
   judgeK5,
   missingEntry,
+  notRun,
   portedBy,
   readLocals,
   readMap,
@@ -277,5 +278,14 @@ describe('K5', () => {
     expect(proved.outcome).toBe('PASS');
     expect(proved.lines.at(-1)).toBe('PROVED 2/2: K5 failed on each broken page.');
     expect(judgeK5('switch', [rule([], [part])], false, [], true).outcome).toBe('FAIL');
+  });
+});
+
+describe('verify --paths', () => {
+  it('names each file that was asked for and did not run', () => {
+    const ran: Reported = { file: '/repo/projects/registry/src/lib/utils.spec.ts', title: 'joins', status: 'passed', failure: '' };
+    const files = ['projects/registry/src/lib/utils.spec.ts', 'projects/registry/styles/ui-sdk-nova/ui/kbd/kbd.spec.ts'];
+    expect(notRun(files, [ran], '/repo')).toEqual(['projects/registry/styles/ui-sdk-nova/ui/kbd/kbd.spec.ts']);
+    expect(notRun(files.slice(0, 1), [ran], '/repo')).toEqual([]);
   });
 });

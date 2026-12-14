@@ -4,7 +4,7 @@ Put `t0Countdown` on a `div` with `[to]` and an `aria-label` that says what the 
 
 `to` takes a `Date`, milliseconds or a string. Give a string a time zone: `2027-01-01T00:00:00Z`. In an app that renders on a server, bind `[now]` to the time of that render, or the page shows dashes until it runs in the browser. Do not write a timer of your own.
 
-`variant="inline"` writes the time inside a sentence or a badge, as `2d 04h`. Put it and its segments on a `span` there. For `12:05:09`, put `<span aria-hidden="true">:</span>` between the segments. Set the size with a text class on `t0Countdown`, such as `class="text-5xl"`.
+`variant="inline"` writes the time inside a sentence or a badge, as `2d 04h`. Put it and its segments on a `span` there. For `12:05:09`, put `<span aria-hidden="true">:</span>` between the segments, and `dir="ltr"` on `t0Countdown`: a time with colons runs from left to right on every page. Set the size with a text class on `t0Countdown`, such as `class="text-5xl"`.
 
 `(complete)` runs once when the time comes, and not for a date that had passed at the start. Change the page there, for example show a link. `countdown.remaining()` of `#countdown="t0Countdown"` is 0 from then on, and also for a date that had passed.
 

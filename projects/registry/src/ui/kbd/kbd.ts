@@ -13,7 +13,7 @@ export class Kbd {
 
   protected readonly classes = computed(() =>
     override(
-      'cn-kbd pointer-events-none inline-flex items-center justify-center select-none motion-effects data-pressed:translate-y-[calc(1px*var(--motion-movement))] data-pressed:inset-ring',
+      'cn-kbd pointer-events-none inline-flex items-center justify-center select-none motion-morph [--motion-duration:var(--motion-duration-effects)] [--motion-ease:var(--motion-ease-effects)] data-pressed:translate-y-[calc(1px*var(--motion-movement))] data-pressed:inset-ring',
       this.userClass(),
     ),
   );

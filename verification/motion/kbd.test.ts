@@ -26,9 +26,11 @@ describeMotion('kbd', source, ({ open }) => {
     expect(down[0]).toEqual({ down: 0, ring: 0 });
     expect(down.at(-1)).toEqual({ down: 1, ring: 1 });
     expect(down.filter(({ ring }) => ring > 0.05 && ring < 0.95).length).toBeGreaterThan(1);
+    expect(down.filter(({ down }) => down > 0.05 && down < 0.95).length).toBeGreaterThan(1);
     const up = await press(page, false);
     expect(up.at(-1)).toEqual({ down: 0, ring: 0 });
     expect(up.filter(({ ring }) => ring > 0.05 && ring < 0.95).length).toBeGreaterThan(1);
+    expect(up.filter(({ down }) => down > 0.05 && down < 0.95).length).toBeGreaterThan(1);
   });
 
   it.each(['reduced', 'system'] as const)('has its ring and does not move: %s', async (motion) => {

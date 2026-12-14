@@ -161,7 +161,7 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ## Phone Number
 
-A select in an addon chooses the country, and the field writes the number in the format of that country while you type. A number pasted with its country code, such as `+44 7400 123456`, also chooses the country.
+A select in an addon chooses the country, and the field writes the number in the format of that country while you type. A number pasted with its country code, such as `+44 7400 123456`, also chooses the country. One from a country that is not in the list is refused with an error, and the field keeps the number it had.
 
 ::preview name="input-group-phone" previewClass="h-80"
 

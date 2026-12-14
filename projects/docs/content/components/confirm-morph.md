@@ -30,7 +30,7 @@ npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 clsx tailwi
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/auto-size @t0/button @t0/button-group
+npx shadcn@4.24.1 add @t0/auto-size @t0/button @t0/button-group @t0/press
 ```
 
 ::step Copy and paste the following code into your project.

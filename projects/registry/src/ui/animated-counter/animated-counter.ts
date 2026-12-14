@@ -119,6 +119,9 @@ const turn = (row: number) => ((row % 10) + 10) % 10;
 //
 // The window of a wheel is a quarter of an em taller than the line on both sides, and fades there. The
 // rows are as far apart as the window is high, so at rest it shows one digit and nothing of the next.
+// That room and the line are whole pixels. Else the browser puts the digits of a small text a pixel
+// apart, or a pixel away from the text beside them. The line is rounded down, so it never makes the
+// line around it taller.
 // A window, and the piece around it, is also wider than its text by a part of an em on both sides, which
 // a negative margin takes back. An italic digit leans that far out of its own width.
 @Component({
@@ -127,7 +130,7 @@ const turn = (row: number) => ((row % 10) + 10) % 10;
   host: { 'data-slot': 'animated-counter', '[class]': 'classes()' },
   template: `
     <span class="sr-only">{{ text() }}</span>
-    <span aria-hidden="true" dir="ltr" class="inline-flex items-baseline whitespace-pre select-none">
+    <span aria-hidden="true" dir="ltr" class="inline-flex items-baseline leading-[round(down,1lh,1px)] whitespace-pre select-none [--digit-room:0.25em] supports-[width:round(1em,1px)]:[--digit-room:round(0.25em,1px)]">
       @for (row of rows(); track row.item.key) {
         <span
           [t0Presence]="row.present"
@@ -139,7 +142,7 @@ const turn = (row: number) => ((row % 10) + 10) % 10;
             <span class="w-max" [attr.dir]="row.item.dir">{{ row.item.text }}</span>
           } @else {
             <span
-              class="relative -mx-[0.15em] -my-[0.25em] w-max overflow-clip px-[0.15em] py-[0.25em] [mask-image:linear-gradient(transparent,#000_0.1em,#000_calc(100%-0.1em),transparent)]"
+              class="relative -mx-[0.15em] -my-(--digit-room) w-max overflow-clip px-[0.15em] py-(--digit-room) [mask-image:linear-gradient(transparent,#000_0.1em,#000_calc(100%-0.1em),transparent)]"
             >
               <span class="invisible">{{ zero() }}</span>
               @for (wheel of [row.item.wheel]; track wheel) {
@@ -148,7 +151,7 @@ const turn = (row: number) => ((row % 10) + 10) % 10;
                   [style.--motion-roll-index]="row.item.row"
                   [style.--motion-index]="row.item.order"
                 >
-                  <span class="absolute inset-x-0 text-center leading-[calc(1lh+0.5em)]" [style.top.%]="row.item.from * 10">{{
+                  <span class="absolute inset-x-0 text-center leading-[calc(1lh+2*var(--digit-room))]" [style.top.%]="row.item.from * 10">{{
                     row.item.rows
                   }}</span>
                 </span>
@@ -221,6 +224,6 @@ export class AnimatedCounter {
   protected readonly classes = computed(() => override('relative inline-block tabular-nums', this.userClass()));
 
   protected wheelClasses(rolls: boolean): string {
-    return `motion-roll absolute inset-x-0 top-0 h-[calc(10lh+5em)] ${rolls ? 'starting:translate-y-0' : ''}`;
+    return `motion-roll absolute inset-x-0 top-0 h-[calc(10*(1lh+2*var(--digit-room)))] ${rolls ? 'starting:translate-y-0' : ''}`;
   }
 }

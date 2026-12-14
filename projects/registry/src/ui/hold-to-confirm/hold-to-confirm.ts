@@ -17,32 +17,11 @@ import type { ClassValue } from 'clsx';
 import { Button, buttonVariants } from '@/components/ui/button/button';
 import { AutoSize } from '@/lib/auto-size';
 import { Hold } from '@/lib/gesture';
+import { isSecondClick, pressOnce } from '@/lib/press';
 import { cn, override } from '@/lib/utils';
 
 export type HoldToConfirmVariant = 'destructive' | 'secondary' | 'outline';
 export type HoldToConfirmSize = 'xs' | 'sm' | 'default' | 'lg';
-
-/** The second click of a double click comes within this time, in ms. It must not confirm what the first one asked. */
-const DOUBLE_CLICK = 400;
-
-/**
- * A key that stays down goes on to press whatever has focus, and an answer moves the focus: to the
- * other button, or to a dialog that `(confirm)` opened. So one press of a key is one press, until the
- * key goes up. It outlives the button, which an answer may take off the page.
- */
-function pressOnce(doc: Document, key: string): void {
-  const down = new AbortController();
-  const options = { capture: true, signal: down.signal };
-  const repeat = (event: KeyboardEvent): void => {
-    if (event.key !== key) return;
-    if (!event.repeat) return down.abort();
-    event.preventDefault();
-    event.stopPropagation();
-  };
-  doc.addEventListener('keydown', repeat, options);
-  doc.addEventListener('keyup', (event) => event.key === key && down.abort(), options);
-  doc.defaultView?.addEventListener('blur', (event) => event.target === doc.defaultView && down.abort(), options);
-}
 
 // Both states lie in one grid cell. The one that is out leaves the flow, so the width is that of the
 // state on show, and `t0AutoSize` moves it from one to the other on the timing of the fade. Any other
@@ -129,7 +108,7 @@ export class HoldToConfirm {
   private readonly trigger = viewChild.required<ElementRef<HTMLElement>>('trigger');
   private readonly choice = viewChild.required<ElementRef<HTMLElement>>('choice');
   private readonly safe = viewChild.required<string, ElementRef<HTMLElement>>('safe', { read: ElementRef });
-  #askedAt = 0;
+  #askedAt = -Infinity;
 
   protected readonly classes = computed(() => override('inline-grid max-w-full shrink-0 grid-cols-1', this.userClass()));
   protected readonly triggerClasses = computed(() =>
@@ -145,12 +124,7 @@ export class HoldToConfirm {
   );
 
   constructor() {
-    this.#host.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      // One that was down before the focus came here presses nothing here either.
-      if (event.repeat) event.preventDefault();
-      else pressOnce(this.#host.ownerDocument, event.key);
-    });
+    this.#host.addEventListener('keydown', pressOnce);
     afterRenderEffect((onCleanup) => {
       // As a layer, the question takes Escape before a dialog around the button does.
       if (this.armed()) onCleanup(bindLayer(this.choice().nativeElement, { onDismiss: () => this.back() }));
@@ -182,9 +156,8 @@ export class HoldToConfirm {
     this.cancel.emit();
   }
 
-  /** A click from a key has no `detail`, and a key is never pressed twice by a double click. */
   protected isSecondClick(event: MouseEvent): boolean {
-    return event.detail > 0 && performance.now() - this.#askedAt < DOUBLE_CLICK;
+    return isSecondClick(event, this.#askedAt);
   }
 
   /** Safari names no element when a press on a button takes focus away, so only a known one counts. */

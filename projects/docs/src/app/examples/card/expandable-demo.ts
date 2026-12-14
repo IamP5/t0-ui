@@ -27,7 +27,7 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@/components/
           <div t0CardDescription>Arrives on Thursday</div>
           <div t0CardAction>
             <button t0CollapsibleTrigger variant="ghost" size="icon-sm" aria-label="Order details">
-              <svg lucideChevronDown class="motion-morph in-data-open:rotate-180" />
+              <svg lucideChevronDown class="motion-morph group-aria-expanded/button:rotate-180" />
             </button>
           </div>
         </div>

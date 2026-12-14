@@ -193,7 +193,12 @@ export class Countdown {
           <span aria-hidden="true">{{ narrow() }}</span>
           <span class="sr-only">{{ long() }}</span>
         } @else {
-          {{ long() }}
+          <span class="inline-grid justify-items-center *:[grid-area:1/1]">
+            <span>{{ long() }}</span>
+            @for (name of names(); track name) {
+              <span aria-hidden="true" class="invisible before:content-[attr(data-name)]" [attr.data-name]="name"></span>
+            }
+          </span>
         }
       </ng-content>
     </span>
@@ -219,14 +224,18 @@ export class CountdownSegment implements OnInit, OnDestroy {
       useGrouping: false,
     }),
   );
-  protected readonly long = computed(() => this.#name('long'));
-  protected readonly narrow = computed(() => this.#name('narrow'));
+  protected readonly long = computed(() => this.#name('long', this.#value()));
+  protected readonly narrow = computed(() => this.#name('narrow', this.#value()));
+  /**
+   * Every name of the unit. Each takes its room under the one on show, so the numbers stay where they
+   * are when "seconds" turns into "second". These amounts have all plural forms of every language.
+   */
+  protected readonly names = computed(() => [...new Set([0, 1, 2, 3, 5, 11, 20, 100].map((amount) => this.#name('long', amount)))]);
 
-  // Half an em more than the line is the height of a digit's window. It has to be whole pixels, or the
-  // browser places the digits of a small text, such as that of a badge, a pixel apart.
-  protected readonly valueClasses = 'font-heading leading-[calc(round(1lh+0.5em,1px)-0.5em)] font-semibold';
+  protected readonly valueClasses = 'font-heading font-semibold';
+  // A digit rolls a quarter of an em past its line, and the name stays clear of it.
   protected readonly classes = computed(() =>
-    override(this.inline() ? 'inline-flex items-baseline' : 'flex flex-col items-center gap-1.5', this.userClass()),
+    override(this.inline() ? 'inline-flex items-baseline' : 'flex flex-col items-center gap-[0.3em]', this.userClass()),
   );
   protected readonly labelClasses = computed(() =>
     this.inline() ? 'font-normal text-muted-foreground' : 'cn-countdown-label font-normal text-muted-foreground',
@@ -240,9 +249,13 @@ export class CountdownSegment implements OnInit, OnDestroy {
     this.countdown.leave(this);
   }
 
-  /** The name of the unit for this amount, as the language writes it: "1 day" and "2 days". */
-  #name(display: 'long' | 'narrow'): string {
-    const parts = unitFormat(this.countdown.language(), this.unit(), display).formatToParts(this.amount()?.value ?? 0);
+  #value(): number {
+    return this.amount()?.value ?? 0;
+  }
+
+  /** The name of the unit for an amount, as the language writes it: "1 day" and "2 days". */
+  #name(display: 'long' | 'narrow', amount: number): string {
+    const parts = unitFormat(this.countdown.language(), this.unit(), display).formatToParts(amount);
     return parts.find((part) => part.type === 'unit')?.value.trim() ?? this.unit();
   }
 }

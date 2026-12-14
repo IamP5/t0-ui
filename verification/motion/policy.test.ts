@@ -8,7 +8,7 @@
 //
 // A new utility has to be in CASES. KNOWN_GAPS holds what ui-sdk moves by a script that reads the
 // system's setting only. It may only shrink.
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
@@ -34,6 +34,24 @@ interface Step {
   readonly style?: readonly [name: string, value: string];
   readonly add?: string;
 }
+
+/** A turn or a move that a state sets, such as `data-open:rotate-180`. A direction is no state. */
+const STATE_MOVE = /^(?!rtl:|ltr:)[^\s:]*(?:data|aria|group|peer|in|has|hover|active|focus|disabled|open)[^\s:]*:(?:[^\s:]+:)*-?(?:rotate|translate)-/;
+
+it('gives a time to every turn and every move that a state sets, and reads the state of the part itself', () => {
+  const wrong: string[] = [];
+  for (const file of globSync('projects/{registry/src,docs/src/app}/**/*.ts')) {
+    if (file.includes('/generated/')) continue;
+    // `motion-effects` gives `rotate` and `translate` no time, and `in-data-open:` matches any open panel around the element.
+    for (const [, text] of readFileSync(file, 'utf8').matchAll(/(["'`])((?:(?!\1)[^\n])*)\1/g).map((found) => [found[1], found[2]!])) {
+      const tokens = text!.split(/["'\s]+/);
+      const moves = tokens.filter((token) => STATE_MOVE.test(token));
+      if (moves.length && tokens.includes('motion-effects') && !tokens.includes('motion-morph')) wrong.push(`${file}: motion-effects with ${moves.join(' ')}`);
+      if (moves.some((move) => move.startsWith('in-data-open:'))) wrong.push(`${file}: ${moves.join(' ')}`);
+    }
+  }
+  expect(wrong).toEqual([]);
+});
 
 const START = 'data-starting-style';
 const show: readonly Step[] = [{ attribute: [START, null] }];
@@ -233,6 +251,45 @@ describeMotion('the policy of motion.css', () => ({ js: '', css: compileCss([], 
       }, DURATIONS);
     expect((await read('none')).filter(([, seconds]) => seconds !== 0)).toEqual([]);
     expect((await read('default')).filter(([, seconds]) => !(seconds > 0))).toEqual([]);
+  });
+
+  // Without `visibility: inherit` in the stylesheet, WebKit draws an animation at its start, and starts a
+  // transition again on each frame, in an element that inherits a color on its way.
+  it('plays a pop while the color around it changes', async () => {
+    const page = await stage({ speed: 4 });
+    const seen = await page.evaluate(async () => {
+      document.body.innerHTML = '<main id="stage" style="transition: color 3s linear"><b id="it" class="block size-20" style="--motion-pop-from: 0.5">A</b></main>';
+      const it = probe.at('it');
+      await probe.drawn();
+      probe.at('stage').style.color = 'blue';
+      it.classList.add('motion-pop');
+      it.style.animationTimingFunction = 'linear';
+      const [pop] = it.getAnimations() as [Animation];
+      return probe.rest(() => [0.5 + (pop.effect!.getComputedTiming().progress ?? 1) / 2, it.getBoundingClientRect().width / 80] as const);
+    });
+    expect(seen.filter(([at]) => at > 0.55 && at < 0.95).length).toBeGreaterThan(2);
+    expect(seen.filter(([at, drawn]) => Math.abs(at - drawn) > 0.05)).toEqual([]);
+  });
+
+  it.each([
+    ['motion-follow', 'translate', '<b id="it" class="motion-follow block size-20">A</b>', '--motion-x: 70px'],
+    ['motion-swap', 'opacity', '<span class="motion-swap"><b id="it">A</b></span>', 'opacity: 0'],
+    ['motion-fold', 'opacity', '<span class="motion-fold" data-open><b id="it">A</b></span>', 'opacity: 0'],
+  ])('starts a transition once while the color around it changes: %s', async (_name, property, html, style) => {
+    const page = await stage({ speed: 2 });
+    const started = await page.evaluate(
+      async ({ html, style }) => {
+        document.body.innerHTML = `<main id="stage" style="transition: color 3s linear">${html}</main>`;
+        await probe.drawn();
+        probe.transitions('it');
+        probe.at('stage').style.color = 'blue';
+        probe.at('it').style.cssText = style;
+        await probe.rest(() => `${getComputedStyle(probe.at('it')).opacity} ${probe.box('it').x}`);
+        return probe.transitions('it');
+      },
+      { html, style },
+    );
+    expect(started).toEqual([property]);
   });
 
   it('holds in a container with a level of its own', async () => {

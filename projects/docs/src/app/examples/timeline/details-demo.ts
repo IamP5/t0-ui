@@ -36,9 +36,9 @@ import {
           <time t0TimelineTime [attr.datetime]="release.date">{{ release.time }}</time>
           <div t0TimelineDescription>{{ release.description }}</div>
           <div t0Collapsible class="mt-1">
-            <button t0CollapsibleTrigger variant="outline" size="sm" class="group">
+            <button t0CollapsibleTrigger variant="outline" size="sm">
               Changes in {{ release.title }}
-              <svg lucideChevronDown data-icon="inline-end" class="motion-effects group-data-open:rotate-180" />
+              <svg lucideChevronDown data-icon="inline-end" class="motion-morph group-aria-expanded/button:rotate-180" />
             </button>
             <div t0CollapsiblePanel class="motion-collapse">
               <ul class="list-disc ps-4 pt-2 text-sm text-muted-foreground">

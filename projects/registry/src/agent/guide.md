@@ -112,7 +112,7 @@ Components animate with the `motion-*` utilities from `src/styles/motion.css`. E
 | --- | --- |
 | `motion-presence` | Enter and exit for a part that ui-sdk shows and hides. Add `motion-fade`, `motion-zoom`, `motion-slide`, or `motion-blur` to choose what changes |
 | `motion-slide-from-{top,bottom,left,right,start,end}` | A slide with a fixed direction |
-| `motion-effects` | Opacity and color changes, with no movement |
+| `motion-effects` | Opacity and color changes, with no movement. A `translate-*` or a `rotate-*` beside it changes at once: use `motion-morph` |
 | `motion-collapse` | Height of an accordion panel or a collapsible panel |
 | `motion-press` | Press feedback on a control |
 | `motion-morph` | A change of width, height, grid tracks, `clip-path`, corner radius, `translate`, or `rotate` on an element that stays. It never overshoots |

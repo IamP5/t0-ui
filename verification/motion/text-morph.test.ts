@@ -95,6 +95,87 @@ describeMotion('text-morph', source, ({ engine, open: start }) => {
     expect(seen.rests).toEqual(['Published 1', 0]);
   });
 
+  it.each(['ltr', 'rtl'] as const)('draws no new letter over what stands beside the text: %s', async (dir) => {
+    const page = await open({ speed: 4, dir });
+    for (const [from, to] of [['Star', 'Starred'], ['Draft', 'Published now']] as const) {
+      const over = await page.evaluate(
+        async ({ from, to, rtl }) => {
+          app.text.set(from);
+          await probe.rest(() => read.width());
+          const frames = probe.rest(() =>
+            ['label', 'beside'].map((id) => {
+              const box = probe.at(id).getBoundingClientRect();
+              const late = probe.at(id).getAnimations({ subtree: true }).filter(({ effect }) => {
+                const [first, last] = (effect as KeyframeEffect).getKeyframes();
+                return first!['opacity'] === '0' && last!['opacity'] === '1' && Number(getComputedStyle((effect as KeyframeEffect).target!).opacity) > 0.2;
+              });
+              const past = late.map(({ effect }) => {
+                const range = document.createRange();
+                const text = (effect as KeyframeEffect).target!.firstChild!;
+                range.setStart(text, 1);
+                range.setEnd(text, text.textContent!.length);
+                const letter = range.getBoundingClientRect();
+                return rtl ? box.left - letter.left : letter.right - box.right;
+              });
+              return Math.max(0, ...past);
+            }),
+          );
+          app.text.set(to);
+          return Math.max(...(await frames).flat());
+        },
+        { from, to, rtl: dir === 'rtl' },
+      );
+      expect(over, `${from}, ${to}`).toBeLessThan(1.5);
+    }
+  });
+
+  it('keeps the line, and the letters that leave on it, when the text becomes empty', async () => {
+    const page = await open({ speed: 6 });
+    const seen = await page.evaluate(async () => {
+      const height = () => probe.at('empty').getBoundingClientRect().height;
+      const top = () => document.querySelector('#empty [aria-hidden] > span')?.getBoundingClientRect().top;
+      const [before, text] = [height(), probe.at('empty').querySelector('[aria-hidden]')!.previousElementSibling!.getBoundingClientRect().top];
+      const frames = probe.rest(() => [height(), top(), read.letters('empty')[0]?.opacity]);
+      app.gone.set('');
+      return { before, text, frames: await frames };
+    });
+    const tops = seen.frames.flatMap(([, top]) => (top === undefined ? [] : [top]));
+    expect(tops.length).toBeGreaterThan(2);
+    for (const top of tops) expect(Math.abs(top! - seen.text)).toBeLessThan(0.6);
+    expect(new Set(seen.frames.map(([height]) => height))).toEqual(new Set([seen.before]));
+  });
+
+  it('has the underline of the text around it, or its own, at rest and while it changes', async () => {
+    const page = await open({ speed: 20 });
+    /** The share of the width of each text that has ink under the letters. */
+    const lines = async () => {
+      const all: number[] = [];
+      for (const line of await page.locator('.line').all()) {
+        const { width } = (await line.locator('button').boundingBox())!;
+        const picture = (await line.screenshot()).toString('base64');
+        all.push(
+          await page.evaluate(async ({ picture, width }) => {
+            const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${picture}`)).blob());
+            const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+            context.drawImage(image, 0, 0);
+            const { data } = context.getImageData(0, 0, Math.round(width), image.height);
+            const rows = Array.from({ length: image.height }, (_, y) => Array.from({ length: Math.round(width) }, (_, x) => data[(y * Math.round(width) + x) * 4]! < 100).filter(Boolean).length);
+            return Math.max(...rows) / width;
+          }, { picture, width }),
+        );
+      }
+      return all;
+    };
+    for (const share of await lines()) expect(share).toBeGreaterThan(0.8);
+    await page.evaluate(async () => {
+      app.under.set('Publis');
+      await probe.drawn();
+      await probe.drawn();
+    });
+    expect(await page.evaluate(() => read.letters('under').length)).toBeGreaterThan(5);
+    for (const share of (await lines()).slice(1)) expect(share).toBeGreaterThan(0.7);
+  });
+
   it('fades the old letters out where they are', async () => {
     const page = await open({ speed: 6 });
     const seen = await page.evaluate(async () => {

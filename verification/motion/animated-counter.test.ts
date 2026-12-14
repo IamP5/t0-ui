@@ -304,6 +304,51 @@ describeMotion('animated counter', source, ({ open: start }) => {
     expect(seen.height).toBe(seen.line);
   });
 
+  it('puts the digits on one line with each other and with the text beside them, at any size and at a part of a pixel', async () => {
+    const page = await open({ motion: 'none' });
+    // Each digit then shows another row of its wheel.
+    await page.evaluate(async () => {
+      app.value.set(4687);
+      await probe.drawn();
+      app.value.set(8888);
+      await probe.drawn();
+    });
+    const lines = page.locator('#sizes p');
+    const apart: number[] = [];
+    for (const line of await lines.all()) {
+      const [counter, text] = (await line.evaluate((line) => [...line.children].map((part) => {
+        const [box, edge] = [part.getBoundingClientRect(), line.getBoundingClientRect().left];
+        return { from: box.left - edge, digit: box.width / 4 };
+      }))) as [{ from: number; digit: number }, { from: number; digit: number }];
+      const picture = (await line.screenshot()).toString('base64');
+      apart.push(
+        await page.evaluate(
+          async ({ picture, parts }) => {
+            const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${picture}`)).blob());
+            const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+            context.drawImage(image, 0, 0);
+            // The height of the middle of the ink of each digit.
+            const middles = parts.flatMap(({ from, digit }) =>
+              [0, 1, 2, 3].map((index) => {
+                const { data, width } = context.getImageData(Math.round(from + index * digit), 0, Math.round(digit), image.height);
+                let [ink, sum] = [0, 0];
+                for (let at = 0; at < data.length; at += 4) {
+                  const dark = 1 - data[at]! / 255;
+                  ink += dark;
+                  sum += dark * Math.floor(at / 4 / width);
+                }
+                return sum / ink;
+              }),
+            );
+            return Math.round((Math.max(...middles) - Math.min(...middles)) * 100) / 100;
+          },
+          { picture, parts: [counter, text] },
+        ),
+      );
+    }
+    expect(Math.max(...apart), apart.join(' ')).toBeLessThan(0.3);
+  });
+
   // An italic digit leans out of its own width. The picture says what is drawn of it, and no box does.
   it('draws an italic number whole, as wide as its text', async () => {
     const page = await open();

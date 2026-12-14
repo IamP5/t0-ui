@@ -23,6 +23,7 @@ import type { ClassValue } from 'clsx';
 import { BUTTON_DEFAULT_VARIANT, ButtonStyle } from '@/components/ui/button/button';
 import { buttonGroupVariants } from '@/components/ui/button-group/button-group';
 import { AutoSize } from '@/lib/auto-size';
+import { isSecondClick, pressOnce } from '@/lib/press';
 import { cn, override } from '@/lib/utils';
 
 export type ConfirmMorphChangeReason =
@@ -48,28 +49,6 @@ interface ConfirmMorphOptions {
   onConfirm?: () => void;
 }
 
-/** The second click of a double click comes within this time, in ms. It must not answer what the first one asked. */
-const DOUBLE_CLICK = 400;
-
-/**
- * A key that stays down goes on to press whatever has focus, and an answer moves the focus: to another
- * button, or to a dialog that `(confirm)` opened. So one press of a key is one press, until the key
- * goes up. It outlives the buttons, which an answer may take off the page.
- */
-function pressOnce(doc: Document, key: string): void {
-  const down = new AbortController();
-  const options = { capture: true, signal: down.signal };
-  const repeat = (event: KeyboardEvent): void => {
-    if (event.key !== key) return;
-    if (!event.repeat) return down.abort();
-    event.preventDefault();
-    event.stopPropagation();
-  };
-  doc.addEventListener('keydown', repeat, options);
-  doc.addEventListener('keyup', (event) => event.key === key && down.abort(), options);
-  doc.defaultView?.addEventListener('blur', (event) => event.target === doc.defaultView && down.abort(), options);
-}
-
 // ui-sdk ships no part for a question that takes the place of a button. This primitive holds whether it
 // asks, and every way to answer. The buttons are ui-sdk's, so an agent presses them by name, and it
 // hides itself from the agent, which would find the same actions twice.
@@ -92,23 +71,15 @@ export const confirmMorph = definePrimitive({
       if (context.store.get().confirming === confirming || !change('confirming', confirming, { reason, event })) return;
       changedAt = performance.now();
     };
-    /** A click from a key has no `detail`, and neither has one from a switch or a voice. */
-    const isSecondClick = (event: Event | undefined) => ((event as UIEvent | undefined)?.detail ?? 0) > 0 && performance.now() - changedAt < DOUBLE_CLICK;
 
     return {
-      ask: (event?: Event) => isSecondClick(event) || set(true, event ? 'trigger-press' : 'imperative', event),
+      ask: (event?: Event) => isSecondClick(event, changedAt) || set(true, event ? 'trigger-press' : 'imperative', event),
       cancel: (reason: ConfirmMorphChangeReason = 'imperative', event?: Event) =>
-        (reason === 'cancel-press' && isSecondClick(event)) || set(false, reason, event),
+        (reason === 'cancel-press' && isSecondClick(event, changedAt)) || set(false, reason, event),
       confirm(event?: Event) {
-        if (!context.store.get().confirming || isSecondClick(event)) return;
+        if (!context.store.get().confirming || isSecondClick(event, changedAt)) return;
         set(false, 'confirm-press', event);
         context.options().onConfirm?.();
-      },
-      keydown(event: KeyboardEvent) {
-        if (event.key !== 'Enter' && event.key !== ' ') return;
-        // One that was down before the focus came here presses nothing here either.
-        if (event.repeat) event.preventDefault();
-        else pressOnce((event.currentTarget as Element).ownerDocument, event.key);
       },
       focusout({ relatedTarget, currentTarget }: FocusEvent) {
         // Safari names no element when a press on a button takes focus away, so only a known one counts.
@@ -121,7 +92,7 @@ export const confirmMorph = definePrimitive({
       state: (state) => state,
       attrs: (state) => ({ 'data-confirming': state.confirming ? '' : undefined }),
       on: {
-        keydown: (event, { api }) => api.keydown(event),
+        keydown: (event) => pressOnce(event),
         focusout: (event, { api }) => api.focusout(event),
       },
     }),
@@ -297,7 +268,7 @@ export class ConfirmMorphActions {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly question = contentChild(forwardRef(() => ConfirmMorphQuestion));
-  protected readonly classes = computed(() => override(cn(buttonGroupVariants(), 'group/button-group max-w-full min-w-full'), this.userClass()));
+  protected readonly classes = computed(() => override(cn(buttonGroupVariants(), 'max-w-full min-w-full'), this.userClass()));
 }
 
 let questions = 0;

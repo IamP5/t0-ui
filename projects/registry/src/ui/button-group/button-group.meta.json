@@ -23,6 +23,14 @@
     },
     {
       "part": "buttonGroupVariants",
+      "shadcn": [],
+      "t0": [
+        "group/button-group"
+      ],
+      "reason": "shadcn's rule of `cn-button-group-text` in sera gives the text the border of the outline button beside it with `group-has-[>[data-variant=outline]]/button-group:border-border`. shadcn's group writes no `group/button-group`, so that utility never applies there. Read in shadcn's button-group.tsx and style-sera.css on 2026-12-14. The other seven styles do not read it."
+    },
+    {
+      "part": "buttonGroupVariants",
       "variant": "orientation=horizontal",
       "shadcn": [
         "[&>[data-slot]:not([popover])]:rounded-e-none"

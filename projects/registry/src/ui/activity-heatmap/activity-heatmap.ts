@@ -7,11 +7,13 @@ import {
   computed,
   inject,
   input,
+  signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { usePart, usePrimitive } from '@ui-sdk/angular/primitive';
 import { createTooltipController } from '@ui-sdk/angular/tooltip';
-import { byCell, createGridFocus, definePrimitive, isRTL, selects, type GridCell } from '@ui-sdk/core';
+import { byCell, createGridFocus, definePrimitive, isRTL, selects, sourceOf, type GridCell } from '@ui-sdk/core';
 import { addDays, daysBetween, firstDayOfWeek, formatDate, isISODate, monthNames, startOfWeek, weekdayNames } from '@ui-sdk/core/date';
 import type { ClassValue } from 'clsx';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip/tooltip';
@@ -61,14 +63,19 @@ export const activityHeatmap = definePrimitive({
       },
     });
     let { start, from, to } = context.options();
+    let visited = false;
     context.onOptions((options) => {
       if (options.start === start && options.from === from && options.to === to) return;
+      const active = grid.active();
+      const day = visited && start && active ? addDays(start, active.col * 7 + active.row) : undefined;
       ({ start, from, to } = options);
-      // The last day is the one that people look for first.
-      context.store.set({ active: cellOf(start, to) });
+      // The day that had focus keeps its place. Until then it is the last day, the one that people look for first.
+      const kept = day && from && to && day >= from && day <= to;
+      context.store.set({ active: cellOf(start, kept ? day : to) });
     });
     return {
       grid,
+      visit: () => void (visited = true),
       focusDay(date: string) {
         const { start, from, to } = context.options();
         const cell = isISODate(date) ? cellOf(start, date) : null;
@@ -87,6 +94,7 @@ export const activityHeatmap = definePrimitive({
       attrs: (state, { props, api }) => ({ tabindex: api.grid.tabIndex(state, props) }),
       on: {
         keydown: (event, { api }) => void api.grid.keydown(event),
+        focus: (_event, { api }) => api.visit(),
         pointerdown: (event, { api, props }) => void api.grid.focus(props, { reason: 'item-press', event }),
       },
       bind: (el, { api, props }) => api.grid.bind(el, props),
@@ -139,18 +147,30 @@ export class ActivityHeatmapGrid {
   hostDirectives: [InView],
   host: { 'data-slot': 'activity-heatmap-container', '[class]': 'classes()' },
   template: `
-    <div #scroller class="-m-1 overflow-x-auto p-1">
+    <div aria-hidden="true" data-slot="activity-heatmap-weekdays" class="flex flex-col gap-0.75 pt-0.75">
+      <span class="h-(--cell-size)"></span>
+      @for (row of rows(); track $index) {
+        <span [class]="weekdayClasses">{{ $odd ? row.short : '' }}</span>
+      }
+    </div>
+    <!-- As wide as whole weeks, so the first one in view is never cut, and wide enough for a month over a single week. The padding
+         holds the top of the months. -->
+    <div
+      #scroller
+      (scroll)="onScroll()"
+      class="-my-1 min-w-8 max-w-[calc(round(down,100%-2px,var(--cell-size)+--spacing(0.75))+--spacing(0.75))] overflow-x-auto py-1"
+    >
       <table
         t0ActivityHeatmapGrid
         [attr.aria-label]="label()"
-        class="border-separate border-spacing-0.75 [--motion-stagger-max:var(--motion-duration-slower)] [--motion-stagger:var(--motion-duration-slower)]"
+        class="-ms-0.75 border-separate border-spacing-0.75 [--motion-stagger-max:var(--motion-duration-slower)] [--motion-stagger:var(--motion-duration-slower)]"
       >
         <thead aria-hidden="true">
           <tr>
             <td></td>
             @for (month of months(); track $index) {
               <td [colSpan]="month.weeks" [class]="labelClasses">
-                <span class="relative block h-(--cell-size)"><span class="absolute start-0 bottom-0">{{ month.name }}</span></span>
+                <span class="sticky start-0.75 flex h-(--cell-size) w-0 items-end">{{ month.name }}</span>
               </td>
             }
           </tr>
@@ -158,20 +178,16 @@ export class ActivityHeatmapGrid {
         <tbody>
           @for (row of rows(); track $index) {
             <tr>
-              <th scope="row" [class]="labelClasses">
-                <span class="sr-only">{{ row.weekday }}</span>
-                @if ($odd) {
-                  <span aria-hidden="true" class="block h-(--cell-size) pe-1 leading-(--cell-size)">{{ row.short }}</span>
-                }
-              </th>
+              <th scope="row" class="p-0"><span class="sr-only">{{ row.weekday }}</span></th>
               @for (cell of row.cells; track cell.date) {
                 @if (cell.label) {
                   <td
                     [t0ActivityHeatmapDay]="cell"
                     t0TooltipTrigger
                     [controller]="tooltip"
-                    [payload]="cell.label"
-                    class="cn-activity-heatmap-day size-(--cell-size) min-w-(--cell-size) bg-(--heatmap-color)/8 p-0 outline-offset-1 outline-ring focus-visible:outline-2 data-[level=1]:bg-(--heatmap-color)/25 data-[level=2]:bg-(--heatmap-color)/50 data-[level=3]:bg-(--heatmap-color)/75 data-[level=4]:bg-(--heatmap-color) motion-effects motion-fade motion-zoom print:[--motion-fade-from:1] print:[--motion-zoom-from:1]"
+                    [payload]="cell.date"
+                    (click)="onPress($event, cell)"
+                    class="cn-activity-heatmap-day size-(--cell-size) min-w-(--cell-size) scroll-mx-0.75 bg-(--heatmap-color)/8 p-0 outline-offset-1 outline-ring focus-visible:outline-2 data-[level=1]:bg-(--heatmap-color)/25 data-[level=2]:bg-(--heatmap-color)/50 data-[level=3]:bg-(--heatmap-color)/75 data-[level=4]:bg-(--heatmap-color) motion-effects motion-fade motion-zoom print:[--motion-fade-from:1] print:[--motion-zoom-from:1]"
                   ></td>
                 } @else {
                   <td class="p-0"></td>
@@ -183,7 +199,7 @@ export class ActivityHeatmapGrid {
       </table>
     </div>
     @if (legend(); as ends) {
-      <div aria-hidden="true" data-slot="activity-heatmap-legend" class="flex items-center justify-end gap-1">
+      <div aria-hidden="true" data-slot="activity-heatmap-legend" class="col-start-2 flex items-center justify-end gap-1">
         <span [class]="labelClasses">{{ ends[0] }}</span>
         @for (level of levels; track level) {
           <span [attr.data-level]="level" [class]="swatchClasses"></span>
@@ -192,8 +208,11 @@ export class ActivityHeatmapGrid {
       </div>
     }
     @if (weeks()) {
-      <ng-container t0Tooltip [controller]="tooltip" [delay]="0" type="label">
-        <div t0TooltipContent #tip="t0TooltipContent" class="pointer-events-none">{{ tip.state().payload }}</div>
+      <ng-container t0Tooltip [controller]="tooltip" [delay]="0" [closeOnPress]="false" type="description">
+        <div t0TooltipContent #tip="t0TooltipContent" class="pointer-events-none">
+          <!-- A day has this text as its name already. -->
+          <span aria-hidden="true">{{ labels().get($any(tip.state().payload)) }}</span>
+        </div>
       </ng-container>
     }
   `,
@@ -247,15 +266,17 @@ export class ActivityHeatmap {
 
   protected readonly tooltip = createTooltipController<string>();
   protected readonly levels = LEVELS;
-  protected readonly classes = computed(() => override('grid w-fit max-w-full grid-cols-1 gap-2 [--cell-size:--spacing(3)] [--heatmap-color:var(--primary)]', this.userClass()));
+  protected readonly classes = computed(() => override('grid w-fit max-w-full grid-cols-[auto_minmax(0,1fr)] gap-x-1 gap-y-2 [--cell-size:--spacing(3)] [--heatmap-color:var(--primary)]', this.userClass()));
   protected readonly labelClasses = 'cn-activity-heatmap-label p-0 text-start font-normal whitespace-nowrap text-muted-foreground';
+  protected readonly weekdayClasses = `${this.labelClasses} block h-(--cell-size) leading-(--cell-size)`;
   protected readonly swatchClasses =
     'cn-activity-heatmap-day size-(--cell-size) bg-(--heatmap-color)/8 data-[level=1]:bg-(--heatmap-color)/25 data-[level=2]:bg-(--heatmap-color)/50 data-[level=3]:bg-(--heatmap-color)/75 data-[level=4]:bg-(--heatmap-color)';
 
   readonly #level = computed(() => {
     const thresholds = this.thresholds();
     if (thresholds) return (count: number) => thresholds.filter((from) => count >= from).length as ActivityLevel;
-    const highest = Math.max(0, ...Object.values(this.data()));
+    const { from, to } = this.#range();
+    const highest = Object.entries(this.data()).reduce((most, [date, count]) => (from && date >= from && date <= to ? Math.max(most, count) : most), 0);
     return (count: number) => (count > 0 ? Math.ceil((4 * count) / highest) : 0) as ActivityLevel;
   });
   readonly #describe = computed(() => {
@@ -284,30 +305,81 @@ export class ActivityHeatmap {
     }));
   });
 
-  /** The months over the weeks they begin in. One of a single week has no room for its name beside another. */
+  protected readonly labels = computed(() => new Map(this.rows().flatMap(({ cells }) => cells.map(({ date, label }) => [date, label] as const))));
+
+  /** The first week in view. */
+  readonly #first = signal(0);
+  #atEnd = true;
+  #start: string | undefined;
+
+  /** The months over the weeks they begin in. One with a single week in view has no room for its name beside another. */
   protected readonly months = computed(() => {
     const { from, start } = this.#range();
+    const firstWeek = this.#first();
     if (!start) return [];
     const names = monthNames(this.#language(), 'short');
-    const months: { key: string; name: string; weeks: number }[] = [];
+    const months: { key: string; name: string; weeks: number; inView: number }[] = [];
     for (let col = 0; col < this.weeks(); col++) {
       const first = addDays(start, col * 7);
       const key = (first < from ? from : first).slice(0, 7);
-      if (months.at(-1)?.key === key) months.at(-1)!.weeks++;
-      else months.push({ key, name: names[Number(key.slice(5)) - 1]!, weeks: 1 });
+      if (months.at(-1)?.key !== key) months.push({ key, name: names[Number(key.slice(5)) - 1]!, weeks: 0, inView: 0 });
+      months.at(-1)!.weeks++;
+      if (col >= firstWeek) months.at(-1)!.inView++;
     }
-    return months.map(({ weeks, name }) => ({ weeks, name: weeks > 1 || months.length === 1 ? name : '' }));
+    return months.map(({ weeks, inView, name }) => ({ weeks, name: inView > 1 || months.length === 1 ? name : '' }));
   });
 
   constructor() {
-    // Where the weeks do not fit, the last ones show first.
     afterRenderEffect({
-      mixedReadWrite: () => {
-        this.#range();
+      mixedReadWrite: (onCleanup) => {
         const el = this.scroller().nativeElement;
-        el.scrollLeft = isRTL(el) ? -el.scrollWidth : el.scrollWidth;
+        if (typeof ResizeObserver === 'undefined') return;
+        // A grid in a closed tab has no width to scroll yet.
+        const sizes = new ResizeObserver(() => this.#place());
+        sizes.observe(el);
+        onCleanup(() => sizes.disconnect());
       },
     });
+    afterRenderEffect({
+      mixedReadWrite: () => {
+        const { start } = this.#range();
+        untracked(() => {
+          // The weeks in view stay where they are when others come before or after them.
+          const first = this.#first() + (start && this.#start ? Math.round(daysBetween(start, this.#start) / 7) : 0);
+          this.#start = start;
+          this.#atEnd ||= first < 0 || first >= this.weeks();
+          this.#place(first);
+        });
+      },
+    });
+  }
+
+  /** Shows the weeks from `first` on, or the last ones until the user scrolls away from them. */
+  #place(first = this.#first()): void {
+    const el = this.scroller().nativeElement;
+    const left = this.#atEnd ? el.scrollWidth - el.clientWidth : first * this.#week();
+    el.scrollLeft = isRTL(el) ? -left : left;
+    this.onScroll();
+  }
+
+  protected onScroll(): void {
+    const { scrollLeft, scrollWidth, clientWidth } = this.scroller().nativeElement;
+    if (!clientWidth) return;
+    const left = Math.abs(scrollLeft);
+    this.#first.set(Math.round(left / this.#week()) || 0);
+    this.#atEnd = scrollWidth - clientWidth - left < this.#week() / 2;
+  }
+
+  /** The width of a week with the gap after it. */
+  #week(): number {
+    const el = this.scroller().nativeElement;
+    return (el.scrollWidth - (parseFloat(getComputedStyle(el.firstElementChild!).borderSpacing) || 0)) / this.weeks();
+  }
+
+  /** A finger has no hover, so its tap shows the count of a day. */
+  protected onPress(event: Event, { date }: ActivityDay): void {
+    const source = sourceOf(event);
+    if (source === 'touch' || source === 'pen') void this.tooltip.open({ payload: date, anchor: event.currentTarget as Element, event });
   }
 
   /** Moves focus to a day of the grid, such as `2026-05-04`. */

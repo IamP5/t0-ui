@@ -232,6 +232,43 @@ describe('input group variant demos', () => {
       expect(saved()).toBe('Saved as +447400123456');
     });
 
+    it.each([
+      ['1 (201) 555-0123', 'US +1', '(201) 555-0123', 'Saved as +12015550123'],
+      ['+1 201 555 0123', 'US +1', '(201) 555-0123', 'Saved as +12015550123'],
+      ['0044 7400 123456', 'GB +44', '7400 123456', 'Saved as +447400123456'],
+    ])('takes the number of %s', async (pasted, dial, text, stored) => {
+      const { user, rest } = await setup();
+      await user.click(field());
+      await user.paste(pasted);
+      await rest();
+      expect([country().textContent!.replace(/\s+/g, ' ').trim(), field().value, saved()]).toEqual([dial, text, stored]);
+    });
+
+    it('refuses a number of a country it does not have, says so, and keeps the number it had', async () => {
+      const { user, rest } = await setup();
+      await user.type(field(), '2015550123');
+      field().setSelectionRange(0, field().value.length);
+      await user.paste('+49 151 23456789');
+      await rest();
+      expect([field().value, saved()]).toEqual(['(201) 555-0123', 'Saved as +12015550123']);
+      expect(field().getAttribute('aria-invalid')).toBe('true');
+      expect(screen.getByText('That number is from a country we do not call.').hidden).toBe(false);
+      await user.type(field(), '{Backspace}');
+      await rest();
+      expect(field().getAttribute('aria-invalid')).not.toBe('true');
+      expect(screen.queryByText('That number is from a country we do not call.')).toBeNull();
+    });
+
+    it('keeps the other digits when the first one is deleted', async () => {
+      const { user, rest } = await setup();
+      await user.type(field(), '2015550123');
+      await rest();
+      field().setSelectionRange(2, 2);
+      await user.keyboard('{Backspace}3');
+      await rest();
+      expect(field().value).toBe('(301) 555-0123');
+    });
+
     it('keeps the caret behind the digit it was behind', async () => {
       const { user, rest } = await setup();
       await user.type(field(), '2015550123');

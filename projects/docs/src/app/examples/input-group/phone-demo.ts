@@ -3,7 +3,7 @@ import { LucideChevronDown } from '@lucide/angular';
 import type { InputValueChange } from '@ui-sdk/angular/input';
 import { SelectTrigger } from '@ui-sdk/angular/select';
 import { buttonVariants } from '@/components/ui/button/button';
-import { Field, FieldDescription, FieldLabel } from '@/components/ui/field/field';
+import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field/field';
 import {
   InputGroup,
   InputGroupAddon,
@@ -42,6 +42,7 @@ function write(digits: string, format: string): string {
   imports: [
     Field,
     FieldDescription,
+    FieldError,
     FieldLabel,
     InputGroup,
     InputGroupAddon,
@@ -54,9 +55,9 @@ function write(digits: string, format: string): string {
     SelectTrigger,
   ],
   template: `
-    <div t0Field class="w-full max-w-sm">
+    <div t0Field [invalid]="refused()" class="w-full max-w-sm">
       <label t0FieldLabel>Phone number</label>
-      <div t0InputGroup>
+      <div t0InputGroup #group>
         <input
           t0InputGroupInput
           #field
@@ -71,7 +72,7 @@ function write(digits: string, format: string): string {
             <button uiSelectTrigger [class]="trigger" aria-label="Country">
               {{ country().code }} {{ country().dial }} <svg lucideChevronDown />
             </button>
-            <div t0SelectContent [alignItemWithTrigger]="false" align="start" [sideOffset]="8" class="w-56">
+            <div t0SelectContent [alignItemWithTrigger]="false" align="start" [anchor]="group" class="w-56">
               <div t0SelectGroup>
                 @for (item of countries; track item.code) {
                   <div t0SelectItem [value]="item.code" [label]="item.name">
@@ -84,6 +85,9 @@ function write(digits: string, format: string): string {
         </div>
       </div>
       <p t0FieldDescription>{{ digits() ? 'Saved as ' + country().dial + digits() : 'We only call about your order.' }}</p>
+      @if (refused()) {
+        <p t0FieldError>That number is from a country we do not call.</p>
+      }
     </div>
   `,
 })
@@ -93,20 +97,29 @@ export class InputGroupPhoneDemo {
 
   protected readonly code = signal<string | null>('US');
   protected readonly typed = signal('');
+  protected readonly refused = signal(false);
   protected readonly country = computed(() => COUNTRIES.find(({ code }) => code === this.code()) ?? COUNTRIES[0]);
   protected readonly room = computed(() => this.country().format.split('#').length - 1);
   protected readonly digits = computed(() => this.typed().slice(0, this.room()));
   protected readonly text = computed(() => write(this.digits(), this.country().format));
 
-  protected type({ value, event }: InputValueChange, field: HTMLInputElement) {
-    // A pasted number can bring its country with it.
-    const full = value.trim().startsWith('+') ? '+' + digitsOf(value) : '';
+  protected type(change: InputValueChange, field: HTMLInputElement) {
+    const { value, event } = change;
+    const edit = (event as InputEvent | undefined)?.inputType ?? '';
+    // A pasted number can bring its country with it, after + or 00.
+    const abroad = /^\s*(\+|00)\D*(?=\d)/.exec(value)?.[0];
+    const full = abroad ? '+' + digitsOf(value.slice(abroad.length)) : '';
     const pasted = COUNTRIES.find(({ dial }) => full.startsWith(dial));
+    this.refused.set(!!abroad && !pasted);
+    // The digits of another country would be a wrong number in this one, so the text stays as it was.
+    if (this.refused()) return change.cancel();
     if (pasted) this.code.set(pasted.code);
 
-    // None of these numbers starts with 0. People write one in front of them inside the country.
-    const skip = pasted ? pasted.dial.length - 1 : 0;
-    const national = (text: string) => digitsOf(text).slice(skip).replace(/^0+/, '');
+    // People write a 0 in front of these numbers, and a 1 in the United States, where none starts with
+    // either. A deletion that leaves one there has not ended yet.
+    const skip = pasted ? digitsOf(abroad! + pasted.dial).length : 0;
+    const prefix = edit.startsWith('delete') ? '' : this.country().dial === '+1' ? /^[01]+/ : /^0+/;
+    const national = (text: string) => digitsOf(text).slice(skip).replace(prefix, '');
     const at = field.selectionStart ?? value.length;
     const before = national(value.slice(0, at)).length;
     this.typed.set(national(value).slice(0, this.room()));
@@ -119,7 +132,7 @@ export class InputGroupPhoneDemo {
     let caret = at === value.length ? text.length : 0;
     for (let left = before; left > 0 && caret < text.length; caret++) if (/\d/.test(text[caret]!)) left--;
     // Delete stops at a separator. Behind it, the next press takes the digit.
-    const forward = (event as InputEvent | undefined)?.inputType === 'deleteContentForward';
+    const forward = edit === 'deleteContentForward';
     while (forward && caret < text.length && /\D/.test(text[caret]!)) caret++;
     field.setSelectionRange(caret, caret);
   }

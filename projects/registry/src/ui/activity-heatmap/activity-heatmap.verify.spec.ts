@@ -9,8 +9,8 @@
 // the reference model, and the invariants hold in each. Harm: an arrow key that goes to the wrong
 // day, focus on an empty place, or a grid with more than one tab stop.
 // K4 scope: nine days in two weeks between two buttons, in jsdom, left to right. Not covered: the
-// other direction, the tooltip and focusDay (see activity-heatmap.spec.ts), and the motion
-// (verification/motion/activity-heatmap.test.ts).
+// other direction, the tooltip, a change of the days and focusDay (see activity-heatmap.spec.ts),
+// and the motion and the scrolling (verification/motion/activity-heatmap.test.ts).
 import { override } from '@/lib/utils';
 import { click, explore, press, type Model } from '../../../testing/explore';
 import { COMMON } from '../../../testing/invariants';
@@ -20,10 +20,10 @@ import { scaled } from '../../../testing/timeouts';
 import { checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import { ActivityHeatmap, ActivityHeatmapDay, ActivityHeatmapGrid } from './activity-heatmap';
 
-const ROOT = 'grid w-fit max-w-full grid-cols-1 gap-2 [--cell-size:--spacing(3)] [--heatmap-color:var(--primary)]';
+const ROOT = 'grid w-fit max-w-full grid-cols-[auto_minmax(0,1fr)] gap-x-1 gap-y-2 [--cell-size:--spacing(3)] [--heatmap-color:var(--primary)]';
 const FILL =
   'rounded-[3px] bg-(--heatmap-color)/8 data-[level=1]:bg-(--heatmap-color)/25 data-[level=2]:bg-(--heatmap-color)/50 data-[level=3]:bg-(--heatmap-color)/75 data-[level=4]:bg-(--heatmap-color) size-(--cell-size)';
-const DAY = `${FILL} motion-effects motion-fade motion-zoom min-w-(--cell-size) p-0 outline-offset-1 outline-ring focus-visible:outline-2`;
+const DAY = `${FILL} motion-effects motion-fade motion-zoom min-w-(--cell-size) scroll-mx-0.75 p-0 outline-offset-1 outline-ring focus-visible:outline-2`;
 const LABEL = 'text-xs p-0 text-start font-normal whitespace-nowrap text-muted-foreground';
 const DATA = { '2026-05-05': 1, '2026-05-07': 8, '2026-05-13': 4 };
 
@@ -43,7 +43,7 @@ const parts = ({ legend, locale, userClass }: Inputs): PartContract[] => [
     part: 'ActivityHeatmap',
     selector: '[data-slot="activity-heatmap-container"]',
     classes: override(ROOT, userClass).split(' '),
-    absent: userClass ? ['gap-2', '[--cell-size:--spacing(3)]', '[--heatmap-color:var(--primary)]'] : [],
+    absent: userClass ? ['gap-x-1', 'gap-y-2', '[--cell-size:--spacing(3)]', '[--heatmap-color:var(--primary)]'] : [],
   },
   {
     part: 'ActivityHeatmapGrid',
@@ -64,7 +64,12 @@ const parts = ({ legend, locale, userClass }: Inputs): PartContract[] => [
       classes: DAY.split(' '),
     };
   }),
-  { part: 'weekday', selector: 'tbody tr:first-child > th', role: 'rowheader', name: locale ? 'Montag' : 'Sunday', attributes: { scope: 'row' }, classes: LABEL.split(' ') },
+  { part: 'weekday', selector: 'tbody tr:first-child > th', role: 'rowheader', name: locale ? 'Montag' : 'Sunday', attributes: { scope: 'row' }, classes: ['p-0'] },
+  {
+    part: 'weekday in view',
+    selector: '[data-slot="activity-heatmap-weekdays"][aria-hidden="true"] > :nth-child(3)',
+    classes: [...LABEL.split(' '), 'block', 'h-(--cell-size)', 'leading-(--cell-size)'],
+  },
   { part: 'month', selector: 'thead[aria-hidden="true"] td[colspan]', classes: LABEL.split(' ') },
   { part: 'legend', selector: '[data-slot="activity-heatmap-legend"][aria-hidden="true"]', count: legend === false ? 0 : 1 },
   ...(legend === false ? [] : [{ part: 'legend swatch', selector: '[data-slot="activity-heatmap-legend"] > [data-level="3"]', classes: FILL.split(' ') }]),

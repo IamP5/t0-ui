@@ -224,7 +224,7 @@ The `t0ButtonGroupSeparator` directive visually divides buttons within a group. 
 
 ### ButtonGroupIndicator
 
-The `t0ButtonGroupIndicator` directive goes on an empty `span`, the first child of a `t0ButtonGroup`. It goes to the `ghost` buttons and menu triggers that are direct children of the group, and to none that is disabled. In a nested group, write it in the group that holds the buttons. It gives the ghost buttons after it their corners back, because they have no border to join. It is hidden from assistive technology. shadcn/ui has no such part.
+The `t0ButtonGroupIndicator` directive goes on an empty `span`, the first child of a `t0ButtonGroup`. It goes to the `ghost` buttons and menu triggers that are direct children of the group, and to none that is disabled. If a button becomes disabled under the mouse, the indicator leaves it when the mouse does. In a nested group, write it in the group that holds the buttons. It gives the ghost buttons after it their corners back, because they have no border to join. It is hidden from assistive technology. shadcn/ui has no such part.
 
 | Input   | Type         | Default |
 | ------- | ------------ | ------- |

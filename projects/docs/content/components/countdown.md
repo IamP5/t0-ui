@@ -88,6 +88,8 @@ The label of a segment comes from the language of the page, and is "day" for one
 
 Put a separator between the segments and hide it from screen readers with `aria-hidden="true"`. `digits` sets the fewest digits of a segment. The size of the numbers is the text size of `t0Countdown`.
 
+A time with colons runs from left to right in Arabic and Hebrew too. Set `dir="ltr"` on `t0Countdown` there, or 04:12:00 reads as 00:12:04 on a page from right to left. Without colons the segments follow the page.
+
 ::preview name="countdown-separator" previewClass="h-auto sm:h-72"
 
 ## At the end

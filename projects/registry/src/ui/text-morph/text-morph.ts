@@ -18,10 +18,15 @@ const SEPARATE =
  */
 const WORD_START = ' ';
 
+/** In how many steps the way of the width is read. */
+const STEPS = 60;
+
 /** A glyph of a text, and how far it is from the start edge of the text, in pixels. */
 interface Place {
   readonly text: string;
   readonly at: number;
+  /** How far its other edge is. */
+  readonly end: number;
 }
 
 /** A number on its way. */
@@ -76,7 +81,8 @@ function pair<A extends { readonly text: string }, B extends { readonly text: st
 // a layer over it draws the letters one by one, each at the place the browser gives it in the text.
 //
 // The letters that stay take the timing of the width, so one at the end of the text stays at the end
-// of the room. The new ones come one after another, because the room for them opens in that order.
+// of the room. The new ones come one after another, each once the room for it is open, so none is drawn
+// over what stands beside the text.
 
 /**
  * Draws a short text. When it changes, the letters that both texts have move to their new places, the
@@ -93,11 +99,10 @@ function pair<A extends { readonly text: string }, B extends { readonly text: st
   imports: [AutoSize],
   host: { 'data-slot': 'text-morph', '[class]': 'classes()' },
   template: `
-    <span t0AutoSize axis="inline" class="motion-morph inline-grid w-max">
-      <span class="relative w-max whitespace-nowrap">
-        <span #plain class="data-morphing:opacity-0">{{ text() }}</span>
-        <span #layer aria-hidden="true" class="pointer-events-none absolute inset-0 select-none"></span>
-      </span>
+    <span #room t0AutoSize axis="inline" class="motion-morph relative inline-grid w-max whitespace-nowrap [text-decoration-line:inherit]">
+      <!-- With no text, the box before it keeps the line, and the letters that leave stay on it. -->
+      <span #plain class="w-max empty:before:inline-block data-morphing:opacity-0">{{ text() }}</span>
+      <span #layer aria-hidden="true" class="pointer-events-none absolute inset-0 select-none [text-decoration-line:inherit]"></span>
     </span>
   `,
 })
@@ -106,10 +111,11 @@ export class TextMorph {
   readonly text = input.required<string>();
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('inline-block', this.userClass()));
+  protected readonly classes = computed(() => override('inline-block [text-decoration-line:inherit]', this.userClass()));
 
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   readonly #locale = inject(LOCALE_ID);
+  private readonly room = viewChild.required('room', { read: ElementRef<HTMLElement> });
   private readonly plain = viewChild.required<ElementRef<HTMLElement>>('plain');
   private readonly layer = viewChild.required<ElementRef<HTMLElement>>('layer');
 
@@ -142,14 +148,16 @@ export class TextMorph {
     const blur = mode === 'full' ? (parseFloat(read('--motion-blur-sm')) || 0) * intensity : 0;
     const side = style.direction === 'rtl' ? -1 : 1;
 
-    if (!this.#glyphs.length) this.#glyphs = this.#measure(from).map((place) => this.#draw(place, 1));
+    const start = this.#measure(from);
+    if (!this.#glyphs.length) this.#glyphs = start.places.map((place) => this.#draw(place, 1));
     this.#glyphs = this.#glyphs.filter((glyph) => {
       const gone = glyph.leaving && now(glyph.opacity) === 0;
       if (gone) glyph.element.remove();
       return !gone;
     });
     const before = this.#glyphs.filter(({ leaving }) => !leaving);
-    const places = this.#measure(to);
+    const { places, width } = this.#measure(to);
+    const opens = mode === 'full' ? this.#opens(start.width, width, morph) : () => 0;
     const pairs = pair(before, places);
     const stay = new Set(pairs.values());
 
@@ -171,15 +179,32 @@ export class TextMorph {
       const glyph = back ?? this.#draw(place, 0);
       if (!back) this.#glyphs.push(glyph);
       glyph.leaving = false;
-      this.#fade(glyph, 1, blur, back ? effects : { ...effects, delay: Math.min(turn++ * stagger, longest) });
+      this.#fade(glyph, 1, blur, { ...effects, delay: Math.max(opens(place.end), back ? 0 : Math.min(turn++ * stagger, longest)) });
     }
 
     if (this.#running.size) this.plain().nativeElement.setAttribute('data-morphing', '');
     else this.#rest();
   }
 
-  /** The glyphs of a text at their places. Spaces draw nothing, so they have none. */
-  #measure(text: string): Place[] {
+  /** When the room is wide enough for a letter that ends at `end`, in milliseconds from now. */
+  #opens(width: number, to: number, { duration, easing }: Timing): (end: number) => number {
+    const room = this.room().nativeElement;
+    // A room on its way goes on from the width it has.
+    const from = room.getAnimations().length ? parseFloat(getComputedStyle(room).width) : width;
+    if (to <= from) return () => 0;
+    const clock = new Animation(new KeyframeEffect(null, null, { duration, easing, fill: 'both' }));
+    const widths = Array.from({ length: STEPS }, (_, step) => {
+      clock.currentTime = (duration * step) / STEPS;
+      return from + (to - from) * (clock.effect!.getComputedTiming().progress ?? 1);
+    });
+    return (end) => {
+      const step = widths.findIndex((width) => width >= end - 1);
+      return (duration * (step < 0 ? STEPS : step)) / STEPS;
+    };
+  }
+
+  /** The glyphs of a text at their places, and how wide it is. Spaces draw nothing, so they have none. */
+  #measure(text: string): { places: Place[]; width: number } {
     const probe = document.createElement('span');
     probe.style.cssText = 'position: absolute; inset-inline-start: 0; width: max-content';
     const line = WORD_START + text;
@@ -200,17 +225,19 @@ export class TextMorph {
         range.setStart(node, start);
         range.setEnd(node, (start += glyph.length));
         const { left, right } = range.getBoundingClientRect();
-        places.push({ text: glyph, at: (style.direction === 'rtl' ? box.right - right : left - box.left) / scale });
+        const at = (style.direction === 'rtl' ? box.right - right : left - box.left) / scale;
+        places.push({ text: glyph, at, end: at + (right - left) / scale });
       }
     }
+    const width = parseFloat(style.width) || 0;
     probe.remove();
-    return places;
+    return { places, width };
   }
 
   #draw({ text, at }: Place, opacity: number): Glyph {
     const element = document.createElement('span');
     element.textContent = WORD_START + text;
-    element.style.cssText = `position: absolute; top: 0; inset-inline-start: ${at}px`;
+    element.style.cssText = `position: absolute; top: 0; inset-inline-start: ${at}px; text-decoration-line: inherit`;
     this.layer().nativeElement.append(element);
     return { element, text, at, offset: { from: 0, to: 0 }, opacity: { from: opacity, to: opacity }, leaving: false };
   }

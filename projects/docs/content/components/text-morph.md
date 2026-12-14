@@ -63,7 +63,7 @@ Use it for a label of one to four words that keeps most of its letters. Two labe
 
 ## Composition
 
-The component draws all the content of its element from `text`, so the element has no children. Put it on any element that holds text, such as a `span`, a `p` or a heading. Its size, weight and color are those of the text around it, and you change them with classes.
+The component draws all the content of its element from `text`, so the element has no children. Put it on any element that holds text, such as a `span`, a `p` or a heading. Its size, weight, color and underline are those of the text around it, and you change them with classes.
 
 ```text
 t0TextMorph

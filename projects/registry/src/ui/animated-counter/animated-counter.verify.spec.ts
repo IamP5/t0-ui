@@ -66,21 +66,21 @@ const parts = ({ value, format, userClass }: Inputs): PartContract[] => {
       selector: `${SCREEN} > span > .relative`,
       count: digits.length,
       classes:
-        '-mx-[0.15em] -my-[0.25em] w-max overflow-clip px-[0.15em] py-[0.25em] [mask-image:linear-gradient(transparent,#000_0.1em,#000_calc(100%-0.1em),transparent)]'.split(' '),
+        '-mx-[0.15em] -my-(--digit-room) w-max overflow-clip px-[0.15em] py-(--digit-room) [mask-image:linear-gradient(transparent,#000_0.1em,#000_calc(100%-0.1em),transparent)]'.split(' '),
     },
     { part, selector: `${SCREEN} > span > .relative > .invisible`, count: digits.length },
     {
       part,
       selector: `${SCREEN} > span > .relative > .motion-roll`,
       count: digits.length,
-      classes: 'absolute inset-x-0 top-0 h-[calc(10lh+5em)]'.split(' '),
+      classes: 'absolute inset-x-0 top-0 h-[calc(10*(1lh+2*var(--digit-room)))]'.split(' '),
       absent: ['starting:translate-y-0'],
     },
     {
       part,
       selector: `${SCREEN} .motion-roll > span`,
       count: digits.length,
-      classes: 'absolute inset-x-0 text-center leading-[calc(1lh+0.5em)]'.split(' '),
+      classes: 'absolute inset-x-0 text-center leading-[calc(1lh+2*var(--digit-room))]'.split(' '),
     },
   ];
 };

@@ -495,6 +495,12 @@ const withoutStack = (text: string) =>
     .filter((line) => !/^\s+at .*(node_modules|node:|<anonymous>|:\d+:\d+\)?$)/.test(line))
     .join('\n');
 
+/** The spec files a run was asked for that its report does not name. ng test says nothing about a file it does not find beside one it does. */
+export function notRun(files: readonly string[], tests: readonly Reported[], root: string): string[] {
+  const ran = new Set(tests.map((test) => resolve(root, test.file)));
+  return files.filter((file) => !ran.has(resolve(root, file)));
+}
+
 const count = (tests: readonly Reported[]) => `${tests.filter((test) => test.status === 'passed').length} tests passed`;
 
 function coverageStep(folders: readonly string[], map: ShadcnMap, locals: readonly LocalComponent[]): Omit<StepResult, 'name' | 'seconds'> {
@@ -689,9 +695,12 @@ async function verifyPaths(paths: readonly string[], prove: boolean): Promise<nu
           const gen = exec('tsx', ['scripts/gen-examples.ts']);
           if (gen.code !== 0) return { outcome: 'OUT OF STEP', lines: tail(gen.out) };
         }
-        const run = runTests(runner, runner === 'packages' ? files : files.flatMap((file) => ['--include', file]));
+        // ng test reads a relative path from the source root of the project, and the trees are outside it.
+        const run = runTests(runner, runner === 'packages' ? files : files.flatMap((file) => ['--include', join(ROOT, file)]));
         const verdict = testVerdict(run, `the specs (${label})`);
         if (verdict) return verdict;
+        const left = notRun(files, run.tests!, ROOT);
+        if (left.length) return { outcome: 'OUT OF STEP', lines: [`${left.length} of ${files.length} files did not run: ${left.join(', ')}.`] };
         const judgement = judge(run.tests!, [], prove);
         return {
           outcome: judgement.problems.length ? 'FAIL' : 'PASS',

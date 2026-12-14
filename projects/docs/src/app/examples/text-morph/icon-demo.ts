@@ -11,7 +11,7 @@ import { TextMorph } from '@/components/ui/text-morph/text-morph';
     <button t0Button variant="outline" (action)="starred.set(!starred())">
       <svg lucideStar class="motion-effects" [class.fill-current]="starred()" />
       <span t0TextMorph [text]="starred() ? 'Starred' : 'Star'"></span>
-      <span t0Badge variant="secondary">{{ count() }}</span>
+      <span t0Badge variant="outline">{{ count() }}</span>
     </button>
   `,
 })

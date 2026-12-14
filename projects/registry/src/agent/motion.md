@@ -13,6 +13,7 @@ Take the first row that fits. The utility brings the timing of its role.
 | A part that ui-sdk shows and hides: a popup, an overlay | `motion-presence` with `motion-fade`, `motion-zoom`, `motion-slide` or `motion-blur` | spatial in, exit out |
 | An element that Angular adds and removes | `t0Presence` of `@/lib/presence` with the same utilities. `animate.enter="motion-enter"` and `animate.leave="motion-leave"` where nothing has to hold focus or turn back halfway | spatial in, exit out |
 | The width, the height, the corners or the grid tracks of an element that stays | `motion-morph` | morph |
+| A `rotate-*` or a `translate-*` that a state sets: a chevron, a card that lifts, a key that sinks | `motion-morph`. No other driver moves them | morph |
 | A wrapper whose content grows and shrinks | `t0AutoSize` of `@/lib/auto-size` with `motion-morph flow-root overflow-clip` | morph |
 | A panel that opens to its content | `motion-collapse` on a part of ui-sdk that measures its panel, such as an accordion. Else `motion-fold` | collapse |
 | One of two states in the same place, such as an icon or a label | `motion-swap` on the container | effects, with a small zoom |
@@ -25,6 +26,8 @@ Take the first row that fits. The utility brings the timing of its role.
 | An element under a pointer | `motion-follow` with `t0Drag` of `@/lib/gesture` | spatial |
 | A refused input, a mark that was just set | `motion-shake`, `motion-pop`, each behind a variant | |
 | Work in progress | `motion-spin`, `motion-pulse` | |
+
+The four drivers differ in what they give a time. `motion-effects`, `motion-press` and `motion-presence` fade opacity and colors and move `transform` and `scale`. `translate`, `rotate`, a size and a shape change at once beside them. `motion-morph` gives those a time too, and `motion-follow` gives one to `translate` and `rotate`. So `motion-effects data-open:rotate-180` turns a chevron with no motion and `motion-morph data-open:rotate-180` turns it on its way. Turn the chevron of a button by the state of that button, `group-aria-expanded/button:rotate-180`. `in-data-open:` also matches a dialog or a panel around it.
 
 A spring may pass its target, so it is for a place in the open. A size that passes its target shows what is behind it, and an indicator that does leaves its track, so both take morph timing, which never does. Opacity and color take effects timing.
 

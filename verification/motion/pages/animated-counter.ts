@@ -30,6 +30,11 @@ const TEXTS: readonly (readonly [locale: string, format: Intl.NumberFormatOption
           }
         }
       </div>
+      <div id="sizes">
+        @for (size of [10, 11, 12, 13, 14, 15, 16, 30]; track size) {
+          <p class="w-100 tabular-nums" [style.font-size.px]="size" style="font-family: sans-serif; font-weight: 600; line-height: 1.45; padding-block: 0.3px"><span t0AnimatedCounter [value]="value()" [format]="{ useGrouping: false }"></span>&ngsp;<span>{{ value() }}</span></p>
+        }
+      </div>
       <p id="below" t0InView margin="0px" #view="t0InView" t0AnimatedCounter [value]="3579" [start]="view.entered()"></p>
     </div>
   `,

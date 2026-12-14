@@ -41,6 +41,11 @@ describe('ActivityHeatmap', () => {
     expect(levels()).toEqual({ 'May 5': 1, 'May 6': 0, 'May 7': 4, 'May 8': 0, 'May 9': 0, 'May 10': 0, 'May 11': 0, 'May 12': 0, 'May 13': 2 });
   });
 
+  it('takes the highest count of the days it draws, and not of days outside them', async () => {
+    await open('from="2026-05-05" to="2026-05-13"', { data: { ...DATA, '2026-04-01': 800, '2026-05-14': 900 } });
+    expect(levels()).toMatchObject({ 'May 5': 1, 'May 7': 4, 'May 13': 2 });
+  });
+
   it('takes the count each level starts at', async () => {
     await open('[thresholds]="[2, 4, 8, 16]"');
     expect(levels()).toMatchObject({ 'May 5': 0, 'May 7': 3, 'May 13': 2 });
@@ -118,6 +123,29 @@ describe('ActivityHeatmap', () => {
     expect(day('0 on May 6, 2026')).toHaveFocus();
   });
 
+  it('shows the new count in the tooltip that is open', async () => {
+    const user = userEvent.setup();
+    const view = await open();
+    await user.tab();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('4 on May 13, 2026');
+    await view.rerender({ componentProperties: { data: { ...DATA, '2026-05-13': 5 } }, partialUpdate: true });
+    expect(screen.getByRole('tooltip')).toHaveTextContent('5 on May 13, 2026');
+  });
+
+  it('keeps the own name of every day when the tooltip has been on another one, and says it once', async () => {
+    const user = userEvent.setup();
+    const view = await open();
+    await user.tab();
+    await screen.findByRole('tooltip');
+    await user.keyboard('{ArrowLeft}');
+    await vi.waitFor(() => expect(screen.getByRole('tooltip')).toHaveTextContent('0 on May 6, 2026'));
+    await view.rerender({ componentProperties: { data: { ...DATA, '2026-05-20': 1 } }, partialUpdate: true });
+    for (const cell of days()) {
+      expect(cell).toHaveAccessibleName(cell.getAttribute('aria-label')!);
+      expect(cell).not.toHaveAccessibleDescription();
+    }
+  });
+
   it('moves the other way from right to left', async () => {
     const user = userEvent.setup();
     document.documentElement.dir = 'rtl';
@@ -141,6 +169,23 @@ describe('ActivityHeatmap', () => {
     expect(stops()).toEqual(['3 on May 12, 2026']);
     await view.rerender({ componentProperties: { data: { '2026-06-01': 1, '2026-06-20': 2 } }, partialUpdate: true });
     expect(stops()).toEqual(['2 on Jun 20, 2026']);
+  });
+
+  it('keeps the tab stop and the focus on a day when days come before and after it, and starts at the last day until then', async () => {
+    const user = userEvent.setup();
+    const view = await open();
+    const extend = (data: Record<string, number>) => view.rerender({ componentProperties: { data }, partialUpdate: true });
+    await extend({ ...DATA, '2026-05-14': 2 });
+    expect(stops()).toEqual(['2 on May 14, 2026']);
+    await user.tab();
+    await extend({ ...DATA, '2026-05-14': 2, '2026-05-29': 1 });
+    expect(stops()).toEqual(['2 on May 14, 2026']);
+    expect(day('2 on May 14, 2026')).toHaveFocus();
+    await extend({ '2026-04-01': 3, ...DATA, '2026-05-14': 2, '2026-05-29': 1 });
+    expect(stops()).toEqual(['2 on May 14, 2026']);
+    expect(day('2 on May 14, 2026')).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    expect(day('0 on May 21, 2026')).toHaveFocus();
   });
 
   it('takes focusDay from the app and from an agent, and refuses a day it does not have', async () => {

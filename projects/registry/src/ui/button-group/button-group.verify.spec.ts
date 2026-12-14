@@ -50,7 +50,7 @@ const groupParts = ({ orientation = 'horizontal', userClass }: GroupInputs): Par
     // shadcn's button-group.tsx writes `role="group"`, so a screen reader says where the group starts.
     role: 'group',
     attributes: { 'data-orientation': orientation, role: 'group' },
-    classes: [...override(buttonGroupVariants({ orientation }), userClass).split(' '), ...JOINS[orientation], ...INDICATED, userClass ?? 'w-fit'],
+    classes: [...override(buttonGroupVariants({ orientation }), userClass).split(' '), 'group/button-group', ...JOINS[orientation], ...INDICATED, userClass ?? 'w-fit'],
     absent: [...JOINS[orientation === 'horizontal' ? 'vertical' : 'horizontal'], ...(userClass ? ['w-fit'] : [])],
   },
 ];

@@ -9,7 +9,7 @@ const series = (seed: number) => Object.fromEntries(QUARTER.map((date, day) => [
   imports: [ActivityHeatmap],
   template: `
     <div class="flex flex-wrap justify-center gap-8">
-      <div t0ActivityHeatmap label="Reviews in spring" [data]="reviews" [legend]="false" class="[--heatmap-color:var(--chart-3)]"></div>
+      <div t0ActivityHeatmap label="Reviews in spring" [data]="reviews" [legend]="false" class="[--heatmap-color:var(--color-emerald-600)] dark:[--heatmap-color:var(--color-emerald-400)]"></div>
       <div t0ActivityHeatmap label="Incidents in spring" [data]="incidents" [legend]="false" class="[--heatmap-color:var(--destructive)]"></div>
     </div>
   `,

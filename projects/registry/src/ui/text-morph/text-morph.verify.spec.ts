@@ -34,13 +34,12 @@ const parts = ({ text, userClass }: Inputs): PartContract[] => {
       name: text,
       slot: 'text-morph',
       attributes: { 'aria-label': null },
-      classes: override('inline-block', userClass).split(' '),
+      classes: override('inline-block [text-decoration-line:inherit]', userClass).split(' '),
       absent: userClass ? ['inline-block'] : [],
     },
-    { part, selector: ROOM, attributes: { axis: 'inline' }, classes: 'motion-morph inline-grid w-max'.split(' ') },
-    { part, selector: `${ROOM} > span`, classes: 'relative w-max whitespace-nowrap'.split(' ') },
-    { part, selector: `${ROOM} > span > :first-child`, attributes: { 'aria-hidden': null, 'data-morphing': null }, classes: ['data-morphing:opacity-0'] },
-    { part, selector: `${ROOM} > span > [aria-hidden="true"]:empty`, classes: 'pointer-events-none absolute inset-0 select-none'.split(' ') },
+    { part, selector: ROOM, attributes: { axis: 'inline' }, classes: 'motion-morph relative inline-grid w-max whitespace-nowrap [text-decoration-line:inherit]'.split(' ') },
+    { part, selector: `${ROOM} > :first-child`, attributes: { 'aria-hidden': null, 'data-morphing': null }, classes: 'w-max empty:before:inline-block data-morphing:opacity-0'.split(' ') },
+    { part, selector: `${ROOM} > [aria-hidden="true"]:empty`, classes: 'pointer-events-none absolute inset-0 select-none [text-decoration-line:inherit]'.split(' ') },
   ];
 };
 const check = (part: unknown) => checkVariants({ component: 'text-morph', axes, imports: [part], template, parts });
@@ -56,7 +55,7 @@ describe('TextMorph rules', () => {
   });
 
   it('catches a broken template: a TextMorph that draws its text under the letters', async ({ task }) => {
-    const Broken = forkPart(TextMorph, withTemplate((html) => html.replace('class="data-morphing:opacity-0"', '')));
+    const Broken = forkPart(TextMorph, withTemplate((html) => html.replace(' data-morphing:opacity-0', '')));
     catches(task, await check(Broken), /lacks the class data-morphing:opacity-0/);
   });
 
@@ -66,7 +65,7 @@ describe('TextMorph rules', () => {
   });
 
   it('catches a broken class binding: a TextMorph that drops the classes of the app', async ({ task }) => {
-    const Broken = forkPart(TextMorph, withHost('[class]', "'inline-block'"));
+    const Broken = forkPart(TextMorph, withHost('[class]', "'inline-block [text-decoration-line:inherit]'"));
     catches(task, await check(Broken), /still has the class inline-block/);
   });
 });

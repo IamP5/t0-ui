@@ -4,10 +4,10 @@ Put `t0ActivityHeatmap` on an empty `div` and bind `data`, an object from the da
 
 Set `from` and `to` to draw a fixed time such as a year. Set them also while the data loads and bind `{}`, and the grid keeps its place.
 
-The levels are quarters of the highest count. When one day can be far above the others, or when two heatmaps stand side by side, set `[thresholds]="[1, 5, 10, 20]"`, the counts where levels 1 to 4 start.
+The levels are quarters of the highest count among the days on show. When one day can be far above the others, or when two heatmaps stand side by side, set `[thresholds]="[1, 5, 10, 20]"`, the counts where levels 1 to 4 start.
 
 The default text of a day is "3 on May 4, 2026", in English. For a unit or another language, set `[getDayLabel]` to a function that takes `{ date, count, level }` and returns a string, and set `[legend]` to two words. `[legend]="false"` takes the legend away.
 
 A year is about 830 pixels wide. In a narrower place the weeks scroll and the last ones show first, so put no scroll container around it.
 
-Change the color with `class="[--heatmap-color:var(--chart-3)]"` and the size of a day with `class="[--cell-size:--spacing(4)]"`. A day takes no press. To show the details of a day, list them beside the heatmap.
+Change the color with `class="[--heatmap-color:var(--color-emerald-600)] dark:[--heatmap-color:var(--color-emerald-400)]"` and the size of a day with `class="[--cell-size:--spacing(4)]"`. Take a color with enough contrast on the background in light and in dark, which the chart colors of many themes lack. A press on a day does nothing but show its text on a touch screen. To show the details of a day, list them beside the heatmap.

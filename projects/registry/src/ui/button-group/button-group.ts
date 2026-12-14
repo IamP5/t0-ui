@@ -11,9 +11,10 @@ const SEPARATOR_CLASSES =
   'shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch';
 
 // ui-sdk renders a popup in place, as a child of the group. It has `hidden` and no `popover`
-// until its first open, so the joins skip both, or a menu trigger at the end stays square.
+// until its first open, so the joins skip both, or a menu trigger at the end stays square. The text of
+// the group reads `group/button-group` in sera, for the border it has beside an outline button.
 export const buttonGroupVariants = cva(
-  "cn-button-group flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
+  "cn-button-group group/button-group flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
   {
     variants: {
       orientation: {

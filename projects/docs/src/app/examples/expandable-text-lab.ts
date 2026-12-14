@@ -20,7 +20,7 @@ import {
       <div t0ExpandableText defaultOpen>
         <p t0ExpandableTextContent>{{ long }}</p>
         <button t0ExpandableTextTrigger more="Show more of the open text" less="Show less of the open text">
-          <svg lucideChevronDown data-icon="inline-end" class="motion-effects in-data-open:rotate-180" />
+          <svg lucideChevronDown data-icon="inline-end" class="motion-morph group-aria-expanded/button:rotate-180" />
         </button>
       </div>
 
