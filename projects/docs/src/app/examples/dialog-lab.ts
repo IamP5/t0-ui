@@ -76,6 +76,34 @@ import { Input } from '@/components/ui/input/input';
           </div>
         </div>
       </ng-container>
+
+      <ng-container t0Dialog>
+        <button t0DialogTrigger variant="outline">Three layers</button>
+        <div t0DialogBackdrop></div>
+        <div t0DialogContent closeLabel="Close the first">
+          <div t0DialogHeader>
+            <h2 t0DialogTitle>First layer</h2>
+            <p t0DialogDescription>It steps back once for each dialog above it.</p>
+          </div>
+          <ng-container t0Dialog>
+            <button t0DialogTrigger variant="outline">Open the second</button>
+            <div t0DialogBackdrop></div>
+            <div t0DialogContent class="data-nested-open:scale-100" closeLabel="Close the second">
+              <div t0DialogHeader>
+                <h2 t0DialogTitle>Second layer</h2>
+                <p t0DialogDescription>Its class keeps it at its full size under the third.</p>
+              </div>
+              <ng-container t0Dialog>
+                <button t0DialogTrigger variant="outline">Open the third</button>
+                <div t0DialogBackdrop></div>
+                <div t0DialogContent closeLabel="Close the third">
+                  <h2 t0DialogTitle>Third layer</h2>
+                </div>
+              </ng-container>
+            </div>
+          </ng-container>
+        </div>
+      </ng-container>
     </div>
   `,
 })

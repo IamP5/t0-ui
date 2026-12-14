@@ -23,6 +23,14 @@
       "reason": "On the content. ui-sdk measures the open content and writes its size to the viewport as `--viewport-width` and `--viewport-height`. With `h-full w-auto` the content takes the viewport's size back, so the measure never changes after the first panel and a larger panel is cut off. ui-sdk's guide places a content at the viewport's corner with a width of its own."
     },
     {
+      "part": "NavigationMenuContent",
+      "shadcn": [],
+      "t0": [
+        "data-ending-style:opacity-0"
+      ],
+      "reason": "On the content. ui-sdk hides a content that leaves when it finds no transition on it, and it looks before Angular has written `data-motion`, which the fade of the rule waits for. Without this token the first content that leaves is gone at once, and only the new one slides. The content ends at the same opacity 0 as with the rule alone."
+    },
+    {
       "part": "NavigationMenuIndicator",
       "shadcn": [],
       "t0": [

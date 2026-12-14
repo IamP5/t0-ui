@@ -67,6 +67,9 @@ const contentTemplate = ({ showCloseButton, closeLabel, userClass }: Combination
       </div>
     </div>
   </ng-container>`;
+// ui-sdk counts the dialogs open above this one in `--dialog-stack`.
+const STEPS_BACK =
+  'data-nested-open:scale-[calc(1-(1-var(--motion-scale-from))*var(--dialog-stack)*var(--motion-intensity)*var(--motion-movement))]';
 const CONTENT_CLOSE = '[data-slot="dialog-content"] > [data-slot="dialog-close"]';
 const contentParts = ({ showCloseButton = true, closeLabel, userClass }: Combination<typeof contentAxes>): PartContract[] => [
   {
@@ -76,7 +79,7 @@ const contentParts = ({ showCloseButton = true, closeLabel, userClass }: Combina
     name: 'Profile',
     slot: 'dialog-content',
     attributes: { 'aria-modal': 'true', hidden: null },
-    classes: userClass ? ['bg-popover', 'p-6'] : ['bg-popover', 'p-4'],
+    classes: ['bg-popover', STEPS_BACK, userClass ?? 'p-4'],
     absent: userClass ? ['p-4'] : [],
   },
   {

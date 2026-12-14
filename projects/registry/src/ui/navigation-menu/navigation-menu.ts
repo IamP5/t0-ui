@@ -157,9 +157,12 @@ export class NavigationMenuContent {
   // ui-sdk sizes the viewport from the open content, so the content sits at the viewport's corner
   // and takes no size from it. A content moves only while another item takes over, which ui-sdk
   // marks with data-motion. The `!` lets its direction win over the side motion-slide reads.
+  // ui-sdk looks for the exit transition as it sets data-ending-style, and Angular writes data-motion
+  // after that. So `opacity-0` starts the fade without data-motion. Else ui-sdk finds no transition the
+  // first time a content leaves and hides it at once.
   protected readonly classes = computed(() =>
     override(
-      'cn-navigation-menu-content absolute start-0 top-0 w-max **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none',
+      'cn-navigation-menu-content absolute start-0 top-0 w-max data-ending-style:opacity-0 **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none',
       this.userClass(),
     ),
   );

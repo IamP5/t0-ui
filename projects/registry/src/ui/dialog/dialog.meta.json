@@ -25,6 +25,14 @@
       ],
       "t0": [],
       "reason": "It holds the last frame of a keyframe animation. The motion utilities use transitions, which have no fill mode."
+    },
+    {
+      "part": "DialogContent",
+      "shadcn": [],
+      "t0": [
+        "data-nested-open:scale-[calc(1-(1-var(--motion-scale-from))*var(--dialog-stack)*var(--motion-intensity)*var(--motion-movement))]"
+      ],
+      "reason": "House motion convention: a dialog steps back while a dialog opened from inside it is open, so the two do not look like one layer. ui-sdk sets `data-nested-open` and counts the open layers in `--dialog-stack`. shadcn draws the lower dialog at its full size. A dialog with no other dialog on top draws what shadcn's draws."
     }
   ]
 }

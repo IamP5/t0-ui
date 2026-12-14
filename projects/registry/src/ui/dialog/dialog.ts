@@ -122,9 +122,11 @@ export class DialogContent {
     buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
     'cn-dialog-close',
   );
+  // While a dialog opened from inside this one is open, this one steps back by the size a popup comes
+  // in from, once per open layer. At level none and under reduced motion it keeps its size.
   protected readonly classes = computed(() =>
     override(
-      'cn-dialog-content fixed top-1/2 start-1/2 w-full -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 outline-none',
+      'cn-dialog-content fixed top-1/2 start-1/2 w-full -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 outline-none data-nested-open:scale-[calc(1-(1-var(--motion-scale-from))*var(--dialog-stack)*var(--motion-intensity)*var(--motion-movement))]',
       this.userClass(),
     ),
   );

@@ -11,6 +11,8 @@ import { checkAgentReady, probeBridge } from '../../../../../registry/testing/ag
 import { PreviewLanguage } from '../../docs/preview/language';
 import { DialogCloseButtonDemo } from './close-button-demo';
 import { DialogLeadDemo } from './lead-demo';
+import { DialogMorphDemo } from './morph-demo';
+import { DialogNestedDemo } from './nested-demo';
 import { DialogNoCloseButtonDemo } from './no-close-button-demo';
 import { DialogRtlDemo } from './rtl-demo';
 import { DialogScrollableContentDemo } from './scrollable-content-demo';
@@ -30,6 +32,8 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, trigger: stri
   ['dialog-sticky-footer', DialogStickyFooterDemo, 'Sticky Footer', 'Sticky Footer', 1],
   ['dialog-scrollable-content', DialogScrollableContentDemo, 'Scrollable Content', 'Scrollable Content', 1],
   ['dialog-rtl', DialogRtlDemo, 'فتح الحوار', 'تعديل الملف الشخصي', 1],
+  ['dialog-nested', DialogNestedDemo, 'Account', 'Account', 1],
+  ['dialog-morph', DialogMorphDemo, 'Invite teammate', 'Invite a teammate', 1],
 ];
 
 async function open(demo: Type<unknown>, trigger: string, title: string) {
@@ -172,5 +176,54 @@ describe('dialog variant demos', () => {
     const dialog = screen.getByRole('dialog', { name: 'Edit profile' });
     expect(dialog.getAttribute('dir')).toBe('ltr');
     expect(dialog.hasAttribute('data-lang')).toBe(false);
+  });
+
+  it('opens a dialog over the nested demo, and Escape closes one at a time', async () => {
+    const { user, button, dialog } = await open(DialogNestedDemo, 'Account', 'Account');
+    const inner = within(dialog).getByRole('button', { name: 'Change password' });
+    await user.click(inner);
+    await settle();
+    const over = screen.getByRole('dialog', { name: 'Change password' });
+    expect(dialog.hasAttribute('data-nested-open')).toBe(true);
+    expect(dialog.style.getPropertyValue('--dialog-stack')).toBe('1');
+    expect(over.contains(document.activeElement)).toBe(true);
+    await user.keyboard('{Escape}');
+    await settle();
+    expect(dialog.hasAttribute('data-nested-open')).toBe(false);
+    expect(document.activeElement).toBe(inner);
+    expect(button.hasAttribute('data-open')).toBe(true);
+    await user.keyboard('{Escape}');
+    await settle();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('goes through the steps of the morph demo with the keyboard, and starts over when it closed', async () => {
+    const { user, view, button, dialog } = await open(DialogMorphDemo, 'Invite teammate', 'Invite a teammate');
+    const next = async () => {
+      await view.fixture.whenStable();
+      await settle();
+    };
+    const email = within(dialog).getByRole('textbox', { name: 'Email' });
+    expect(document.activeElement).toBe(email);
+    await user.clear(email);
+    await user.type(email, 'grace@example.com{Enter}');
+    await next();
+    expect(document.activeElement).toBe(within(dialog).getByRole('radio', { name: 'Editor' }));
+    await user.keyboard('{ArrowDown}');
+    await user.click(within(dialog).getByRole('button', { name: 'Continue' }));
+    await next();
+    expect(dialog.textContent).toContain('We send an invite to grace@example.com. They join as Admin.');
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    await user.click(within(dialog).getByRole('button', { name: 'Back' }));
+    await next();
+    expect(document.activeElement).toBe(within(dialog).getByRole('radio', { name: 'Admin' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Continue' }));
+    await next();
+    await user.click(within(dialog).getByRole('button', { name: 'Send invite' }));
+    await next();
+    expect(button.hasAttribute('data-closed')).toBe(true);
+    await user.click(button);
+    await next();
+    expect(within(dialog).getByRole('textbox', { name: 'Email' })).toBeTruthy();
   });
 });

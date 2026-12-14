@@ -123,6 +123,37 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="dialog-rtl" direction="rtl"
 
+## Nested Dialogs
+
+Write a second `t0Dialog` inside the content of the first. The first dialog steps back while the second one is open, and Escape closes the top one and returns focus to its trigger. The first dialog has `data-nested-open` then, and `--dialog-stack` holds the number of dialogs open above it. To keep it at its full size, add `data-nested-open:scale-100` to its content.
+
+::preview name="dialog-nested"
+
+## Steps in One Dialog
+
+Put the part that changes in an element with `t0AutoSize`, which moves the dialog to the height of the new content. The header and the footer stay where they are in the dialog. Add it with `npx shadcn@4.24.1 add @t0/auto-size`.
+
+```ts
+import { AutoSize } from '@/lib/auto-size';
+```
+
+```angular-html
+<div t0AutoSize class="motion-morph -m-1 flow-root overflow-clip">
+  @switch (step()) {
+    @case (0) {
+      <div animate.enter="motion-enter" class="motion-fade p-1">…</div>
+    }
+    @case (1) {
+      <div animate.enter="motion-enter" class="motion-fade p-1">…</div>
+    }
+  }
+</div>
+```
+
+`t0AutoSize` follows one child, so give each step one element around it. The wrapper cuts what is outside of it, and `-m-1` with `p-1` leaves room for a focus ring. A step that is replaced takes the focus with it: move focus into the new step, as `go()` does in the demo.
+
+::preview name="dialog-morph"
+
 ## API Reference
 
 Each part is a directive that puts a ui-sdk dialog part on an element you write. See the [ui-sdk](https://ui-sdk.dev/docs/components/dialog#api-reference) documentation for more information.

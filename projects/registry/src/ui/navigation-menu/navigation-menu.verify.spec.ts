@@ -65,7 +65,7 @@ const CONTENT_CLASSES = [
   'data-[motion]:[--motion-slide-distance:13rem]', 'data-[motion$=end]:motion-slide-from-right!', 'data-[motion$=start]:motion-slide-from-left!',
   'group-data-[viewport=false]/navigation-menu:bg-popover', 'group-data-[viewport=false]/navigation-menu:text-popover-foreground',
   'group-data-[viewport=false]/navigation-menu:motion-zoom', '**:data-[slot=navigation-menu-link]:focus:ring-0',
-  '**:data-[slot=navigation-menu-link]:focus:outline-none',
+  '**:data-[slot=navigation-menu-link]:focus:outline-none', 'data-ending-style:opacity-0',
 ];
 const LINK_CLASSES = [
   'flex', 'items-center', 'gap-2', 'rounded-lg', 'text-sm', 'transition-all', 'outline-none', 'hover:bg-muted', 'focus:bg-muted',
