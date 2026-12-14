@@ -1,0 +1,92 @@
+{
+  "cn-shortcut-recorder": {
+    "why": "The frame of an input around keys. A mouse press shows no focus ring on a button, so the ring of the input shows while it records too. A key on a filled field is drawn as in an input group, or it would not stand out.",
+    "like": "cn-input",
+    "remove": [
+      "dark:disabled:bg-input/80",
+      "disabled:bg-input/50",
+      "file:font-medium",
+      "file:h-6",
+      "file:h-7",
+      "file:text-sm",
+      "file:text-xs",
+      "file:text-xs/relaxed"
+    ],
+    "styles": {
+      "vega": {
+        "add": [
+          "data-recording:border-ring",
+          "data-recording:ring-3",
+          "data-recording:ring-ring/50"
+        ]
+      },
+      "nova": {
+        "add": [
+          "data-recording:border-ring",
+          "data-recording:ring-3",
+          "data-recording:ring-ring/50"
+        ]
+      },
+      "maia": {
+        "add": [
+          "data-recording:border-ring",
+          "data-recording:ring-[3px]",
+          "data-recording:ring-ring/50",
+          "**:data-[slot=kbd]:bg-muted-foreground/10",
+          "**:data-[slot=kbd]:rounded-4xl",
+          "**:data-[slot=kbd]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "data-recording:border-ring",
+          "data-recording:ring-1",
+          "data-recording:ring-ring/50"
+        ]
+      },
+      "mira": {
+        "add": [
+          "data-recording:border-ring",
+          "data-recording:ring-2",
+          "data-recording:ring-ring/30",
+          "**:data-[slot=kbd]:bg-muted-foreground/10",
+          "**:data-[slot=kbd]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+        ]
+      },
+      "luma": {
+        "add": [
+          "data-recording:border-ring",
+          "data-recording:ring-3",
+          "data-recording:ring-ring/30",
+          "**:data-[slot=kbd]:bg-muted-foreground/10",
+          "**:data-[slot=kbd]:rounded-3xl",
+          "**:data-[slot=kbd]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+        ]
+      },
+      "sera": {
+        "add": [
+          "data-recording:border-b-ring",
+          "**:data-[slot=kbd]:bg-muted-foreground/10",
+          "**:data-[slot=kbd]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "data-recording:border-ring",
+          "data-recording:ring-3",
+          "data-recording:ring-ring/30",
+          "**:data-[slot=kbd]:bg-muted-foreground/10",
+          "**:data-[slot=kbd]:rounded-2xl",
+          "**:data-[slot=kbd]:text-[color:color-mix(in_oklab,var(--muted-foreground),var(--foreground)_20%)]"
+        ]
+      }
+    }
+  },
+  "cn-shortcut-recorder-keys": {
+    "why": "The text in place of keys has the color of the placeholder of an input.",
+    "like": null,
+    "add": [
+      "text-muted-foreground"
+    ]
+  }
+}
