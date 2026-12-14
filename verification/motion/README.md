@@ -19,6 +19,7 @@ pnpm exec vitest run -c vitest.packages.config.ts verification/motion/flip.test.
 | `flip` | Items glide to a new place, also from under the pointer |
 | `text` | Split text, the counter and the swap |
 | `gesture` | Drag, throw, snap, rubber band, a grab in the middle of a settle, and a lost pointer |
+| `touch` | A finger and a pen on what is inside a gesture: text, a button, a link, a field, a scroller, a slider and a signature pad. And a list in a drawer. `finger.ts` says which pointer each engine can be sent |
 
 `census.json` is not part of these tests. `scripts/motion-census.ts` writes it.
 
