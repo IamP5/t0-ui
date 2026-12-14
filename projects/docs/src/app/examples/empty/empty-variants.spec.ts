@@ -11,6 +11,7 @@ import { EmptyAvatarGroupDemo } from './avatar-group-demo';
 import { EmptyBackgroundDemo } from './background-demo';
 import { EmptyInputGroupDemo } from './input-group-demo';
 import { EmptyOutlineDemo } from './outline-demo';
+import { EmptyRevealDemo } from './reveal-demo';
 import { EmptyRtlDemo } from './rtl-demo';
 
 interface Drawn {
@@ -27,6 +28,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, drawn: Drawn]
   ['empty-avatar', EmptyAvatarDemo, { title: 'User Offline', media: 'default', controls: ['Leave Message'] }],
   ['empty-avatar-group', EmptyAvatarGroupDemo, { title: 'No Team Members', media: 'default', controls: ['Invite Members'] }],
   ['empty-input-group', EmptyInputGroupDemo, { title: '404 - Not Found', media: null, controls: ['Search pages', 'Contact support'] }],
+  ['empty-reveal', EmptyRevealDemo, { title: 'No Projects Yet', media: 'icon', controls: ['Create Project'] }],
   [
     'empty-rtl',
     EmptyRtlDemo,
@@ -93,6 +95,13 @@ describe('empty variant demos', () => {
     const { container } = await render(EmptyAvatarGroupDemo);
     expect(container.querySelectorAll('[data-slot=avatar]')).toHaveLength(3);
     expect(container.querySelector('[data-slot=empty-icon] > div')!.className).toContain('*:data-[slot=avatar]:size-12');
+  });
+
+  it('reveals the media, the title, the description and the button one after the other', async () => {
+    const { container } = await render(EmptyRevealDemo);
+    const parts = [...container.querySelectorAll<HTMLElement>('.motion-reveal')];
+    expect(parts.map((part) => part.getAttribute('data-slot'))).toEqual(['empty-icon', 'empty-title', 'empty-description', 'empty-content']);
+    expect(parts.map((part) => part.style.getPropertyValue('--motion-index'))).toEqual(['0', '1', '2', '3']);
   });
 
   it('lets the reader type a search in the input group demo, and links to support', async () => {

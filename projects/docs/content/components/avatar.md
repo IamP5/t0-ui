@@ -127,6 +127,12 @@ You can also put an icon inside `t0AvatarGroupCount`.
 
 ::preview name="avatar-group-count-icon"
 
+## Avatar Group Spread
+
+Let a group spread under the pointer, and when the keyboard is in it. `motion-follow` moves each avatar by `--motion-x`. Give the group enough padding for the avatars to spread into, so the pointer does not fall off it. With reduced motion, or with the motion level at `none`, the avatars are in their new places at once.
+
+::preview name="avatar-group-spread"
+
 ## Sizes
 
 Use the `size` input to change the size of the avatar. The badge and the group count follow it.
@@ -159,7 +165,7 @@ The `t0Avatar` directive is the root that wraps the avatar image and fallback. I
 
 ### AvatarImage
 
-The `t0AvatarImage` directive goes on an `img` element and displays the avatar image. The image stays hidden until it has loaded, and every image attribute passes through to the `img`.
+The `t0AvatarImage` directive goes on an `img` element and displays the avatar image. The image stays hidden until it has loaded, and then fades in. Every image attribute passes through to the `img`.
 
 | Input or attribute | Type     | Default |
 | ------------------ | -------- | ------- |

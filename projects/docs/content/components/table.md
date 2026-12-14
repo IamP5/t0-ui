@@ -126,6 +126,14 @@ See the [Data Table](/docs/components/data-table) documentation for more informa
 
 You can also see an example of a data table in the [Tasks](/examples/tasks) demo.
 
+## Reorder
+
+Sort the table by a column, or remove a row. `t0Flip` from `@/lib/flip` on the `<tbody>` and `t0FlipItem` on each row make the rows glide to their new places. `presenceList` and `t0Presence` from `@/lib/presence` keep a removed row until it has faded out, and move the focus to the next one. Set `aria-sort` on the header cell, so a screen reader says the order.
+
+::preview name="table-reorder" previewClass="h-auto"
+
+With reduced motion the rows are in their new places at once, and a removed row still fades.
+
 ## RTL
 
 To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).

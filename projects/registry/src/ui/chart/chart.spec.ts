@@ -292,6 +292,80 @@ describe('ChartContainer with a size', () => {
     expect(tooltip).not.toHaveTextContent('Mobile');
   });
 
+  // The speed of each level is in motion.css, which a spec does not load.
+  it.each([
+    ['speed 1', '', [400, 600, 100, 600]],
+    ['speed 0.5', '--motion-speed: 0.5', [200, 300, 50, 300]],
+    ['speed 0', '--motion-speed: 0', [0, 0, 0, 0]],
+    ['reduced motion', '--motion-movement: 0', [0, 0, 0, 0]],
+  ])('gives the parts of a Unovis chart the durations of %s', async (_name, style, expected) => {
+    const bar = new GroupedBar<Row>({ x: (_, index) => index, y: (row) => row.desktop, duration: 400 });
+    const xAxis = new Axis<Row>({ type: 'x' });
+    // Without a config it shares the defaults of Unovis, which have to stay as they are.
+    const crosshair = new Crosshair<Row>();
+    const donut = new Donut<Row>({ value: (row) => row.desktop });
+    const chart: ChartFactory = (element) => new XYContainer<Row>(element, { components: [bar], xAxis, crosshair }, rows);
+    const pie: ChartFactory = (element) => new SingleContainer<Row[]>(element, { component: donut }, rows);
+    await render(
+      `<div t0ChartContainer style="${style}" [config]="config" [chart]="chart"></div>
+       <div t0ChartContainer style="${style}" [config]="config" [chart]="pie"></div>`,
+      { imports, componentProperties: { config, chart, pie } },
+    );
+    expect([bar, xAxis, crosshair, donut].map((part) => part.config.duration)).toEqual(expected);
+    expect(new Crosshair<Row>().config.duration).toBe(100);
+  });
+
+  it('draws with the duration of the Unovis container at the speed of the page', async () => {
+    const bar = new GroupedBar<Row>({ x: (_, index) => index, y: (row) => row.desktop });
+    const drawn = vi.spyOn(bar, 'render');
+    const chart: ChartFactory = (element) => new XYContainer<Row>(element, { duration: 300, components: [bar] }, rows);
+    await render(`<div t0ChartContainer style="--motion-speed: 0.5" [config]="config" [chart]="chart"></div>`, {
+      imports,
+      componentProperties: { config, chart },
+    });
+    await waitFor(() => expect(drawn).toHaveBeenCalled());
+    expect(drawn.mock.calls).toEqual([[150]]);
+  });
+
+  it.each([
+    ['draws once when it is on the screen at load', 100, 1],
+    ['draws again when it comes into view from below the screen', 5000, 2],
+  ])('%s', async (_name, top, draws) => {
+    const observers: { callback: IntersectionObserverCallback; target?: Element }[] = [];
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        readonly own: (typeof observers)[number];
+        constructor(callback: IntersectionObserverCallback) {
+          observers.push((this.own = { callback }));
+        }
+        observe = (target: Element) => void (this.own.target = target);
+        unobserve = () => undefined;
+        disconnect = () => undefined;
+      },
+    );
+    try {
+      const chart = vi.fn<ChartFactory>(() => ({ destroy: () => undefined }));
+      const view = await render(`<div t0ChartContainer [config]="config" [chart]="chart"></div>`, {
+        imports,
+        componentProperties: { config, chart },
+      });
+      const at = (y: number) => {
+        for (const { callback, target } of [...observers]) {
+          const entry = { target, isIntersecting: y < 600, boundingClientRect: { top: y, left: 0, right: 100 }, rootBounds: { bottom: 600 } };
+          callback([entry as unknown as IntersectionObserverEntry], undefined as never);
+        }
+        return view.fixture.whenStable();
+      };
+      await at(top);
+      expect(chart).toHaveBeenCalledTimes(1);
+      await at(100);
+      expect(chart).toHaveBeenCalledTimes(draws);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('draws a pie and a radial chart, whose Unovis tooltip is placed inside the plot', async () => {
     const pie: ChartFactory = (element, ctx) =>
       new SingleContainer<Row[]>(

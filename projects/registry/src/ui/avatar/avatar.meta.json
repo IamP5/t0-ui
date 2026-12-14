@@ -1,4 +1,16 @@
 {
   "title": "Avatar",
-  "description": "An image of a person or a team, with a fallback while it loads or when it fails, a status badge and a stacked group."
+  "description": "An image of a person or a team, with a fallback while it loads or when it fails, a status badge and a stacked group.",
+  "classDifferences": [
+    {
+      "part": "AvatarImage",
+      "shadcn": [],
+      "t0": [
+        "duration-motion-effects",
+        "ease-motion-effects",
+        "transition-opacity"
+      ],
+      "reason": "House motion convention: an image that has loaded fades in. shadcn's appears at once. ui-sdk keeps the image at opacity 0 until then, so a transition is all it takes, and an image the browser has in its cache does not fade."
+    }
+  ]
 }

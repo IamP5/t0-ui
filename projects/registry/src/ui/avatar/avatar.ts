@@ -44,7 +44,11 @@ export class AvatarImage {
   readonly state = inject(AvatarImagePrimitive).state;
 
   protected readonly classes = computed(() =>
-    override('cn-avatar-image aspect-square size-full object-cover', this.userClass()),
+    override(
+      // ui-sdk keeps the image at opacity 0 until it has loaded, so this fades it in.
+      'cn-avatar-image aspect-square size-full object-cover transition-opacity duration-motion-effects ease-motion-effects',
+      this.userClass(),
+    ),
   );
 }
 

@@ -16,6 +16,7 @@ import { ItemHeaderDemo } from './header-demo';
 import { ItemIconDemo } from './icon-demo';
 import { ItemImageDemo } from './image-demo';
 import { ItemLinkDemo } from './link-demo';
+import { ItemRevealDemo } from './reveal-demo';
 import { ItemRtlDemo } from './rtl-demo';
 import { ItemSizeDemo } from './size-demo';
 import { ItemVariantDemo } from './variant-demo';
@@ -56,6 +57,14 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, items: readon
   ['item-header', ItemHeaderDemo, ['v0-1.5-sm', 'v0-1.5-lg', 'v0-2.0-mini'].map((name) => item(name, 'outline')), false],
   ['item-link', ItemLinkDemo, [item('Visit our documentation'), item('External resource', 'outline')], true],
   ['item-dropdown', ItemDropdownDemo, [], true],
+  [
+    'item-reveal',
+    ItemRevealDemo,
+    ['Grace joined the team', 'A new API key was created', 'The invoice for May was paid', 'The weekly report was sent'].map((title) =>
+      item(title, 'outline'),
+    ),
+    false,
+  ],
   ['item-rtl', ItemRtlDemo, [item('عنصر أساسي', 'outline'), item('تم التحقق من ملفك الشخصي.', 'outline', 'sm')], true],
 ];
 
@@ -122,6 +131,13 @@ describe('item variant demos', () => {
       'Add maxleiter',
       'Add evilrabbit',
     ]);
+  });
+
+  it('draws the reveal demo as a list whose items follow one another, each with its icon', async () => {
+    await render(ItemRevealDemo);
+    const rows = within(screen.getByRole('list')).getAllByRole('listitem');
+    expect(rows.map((row) => row.style.getPropertyValue('--motion-index'))).toEqual(['0', '1', '2', '3']);
+    expect(rows.every((row) => row.classList.contains('motion-reveal') && row.querySelector('[data-slot="item-media"] svg'))).toBe(true);
   });
 
   it('draws the image demo as a list of linked songs, each with its cover and duration', async () => {

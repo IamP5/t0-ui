@@ -73,6 +73,12 @@ npx shadcn@4.24.1 add @t0/chart
 npm install @unovis/ts@1.8.1 @lucide/angular clsx tailwind-merge
 ```
 
+::step Install the required t0-ui dependencies:
+
+```bash
+npx shadcn@4.24.1 add @t0/in-view @t0/motion-policy
+```
+
 ::step Copy and paste the following code into your project.
 
 ::source name="chart" title="components/ui/chart/chart.ts"
@@ -588,6 +594,20 @@ Without `label`, the drawing is hidden from assistive technology.
   </div>
 </div>
 ```
+
+## Motion
+
+A chart plays the enter animation of Unovis when a reader first sees it. A chart that is on the screen at load plays it at once. One further down waits until it scrolls into view.
+
+::preview name="chart-enter" previewClass="h-80"
+
+The motion level of the page sets the length of every Unovis animation, also the one of the crosshair. With reduced motion, or with the motion level at `none`, the chart draws at once. Set `duration` on a Unovis component to change its length, or `duration: 0` on the Unovis container for a chart that only fades in.
+
+```ts
+new XYContainer<Row>(element, { duration: 0, components: [...] }, chartData);
+```
+
+This works for a function that returns a Unovis container. If yours returns an object of its own, read `motionOf(element)` from `@/lib/motion-policy`. The container calls the function again when a chart below the screen comes into view, so draw in it and do nothing else.
 
 ## RTL
 

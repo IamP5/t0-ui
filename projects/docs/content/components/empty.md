@@ -110,6 +110,12 @@ You can add an input group to the `t0EmptyContent` element. A link in `t0EmptyDe
 
 ::preview name="empty-input-group" previewClass="h-96 p-0"
 
+## Reveal
+
+Put `t0InView` from `@/lib/in-view` with the class `motion-reveal` on the parts of an empty state to let them come in when it scrolls into view. `t0Stagger` on `t0Empty` and `t0StaggerItem` on each part make them follow one another. An empty state that is on the screen at load does not move. Nothing moves with reduced motion or with the motion level at `none`.
+
+::preview name="empty-reveal" previewClass="h-96 p-0"
+
 ## RTL
 
 To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).

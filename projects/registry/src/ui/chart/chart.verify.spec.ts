@@ -150,6 +150,12 @@ const containerParts = ({ config, id, userClass, label, chart }: ContainerInputs
           : { attributes: { role: 'img', 'aria-hidden': 'true', 'aria-label': null } }),
       }
     : { part: 'ChartContainer', selector: '[data-slot="chart-plot"]', count: 0 },
+  {
+    part: 'ChartContainer',
+    selector: '[data-slot="chart-plot"] > div',
+    count: chart ? 1 : 0,
+    classes: ['absolute', 'inset-0', 'motion-reveal', '[--motion-reveal-distance:0px]'],
+  },
 ];
 
 // The contract of a part has no field for text, so the id and the style text are checked here. A
@@ -320,6 +326,15 @@ describe('Chart rules', { timeout: scaled(120_000) }, () => {
     );
     const result = await checkVariants({ ...containerCheck, imports: swap(imports, ChartContainer, Broken) });
     catches(task, result, /chart \[config=theme, .*the style text is "", expected "\[data-chart=chart-visitors\] \{ --color-desktop: red;/);
+  });
+
+  it('catches a broken reveal: a ChartContainer whose drawing shows before it is in view', async ({ task }) => {
+    const Broken = forkPart(
+      ChartContainer,
+      withTemplate((template) => template.replace('class="motion-reveal absolute', 'class="absolute')),
+    );
+    const result = await checkVariants({ ...containerCheck, imports: swap(imports, ChartContainer, Broken) });
+    catches(task, result, /ChartContainer \[.*chart=true.*lacks the class motion-reveal/);
   });
 
   it('catches a broken style host: a ChartStyle that is not hidden', async ({ task }) => {

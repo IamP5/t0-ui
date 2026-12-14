@@ -13,7 +13,7 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the AvatarFallback names a surface the theme does not have',
     file: FILE,
-    find: 'rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs',
-    replace: 'rounded-full bg-mutd text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs',
+    find: 'bg-muted text-muted-foreground rounded-full flex size-full',
+    replace: 'bg-mutd text-muted-foreground rounded-full flex size-full',
   },
 ];

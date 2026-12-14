@@ -4,13 +4,14 @@
 import '../../../testing/jsdom';
 import { type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { render, screen, within } from '@testing-library/angular';
+import { render, screen, waitFor, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { settle } from '@ui-sdk/core/testing';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { PreviewLanguage } from '../../docs/preview/language';
 import { TableActionsDemo } from './actions-demo';
 import { TableFooterDemo } from './footer-demo';
+import { TableReorderDemo } from './reorder-demo';
 import { TableRtlDemo } from './rtl-demo';
 
 // jsdom has no top layer, so an open popover counts as hidden unless a rule shows it, as
@@ -63,6 +64,23 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, table: Drawn,
         ['Wireless Mouse', '$29.99', ''],
         ['Mechanical Keyboard', '$129.99', ''],
         ['USB-C Hub', '$49.99', ''],
+      ],
+      foot: [],
+    },
+    true,
+  ],
+  [
+    'table-reorder',
+    TableReorderDemo,
+    {
+      caption: null,
+      head: ['Customer', 'Amount', 'Remove'],
+      body: [
+        ['Acme', '$850', ''],
+        ['Contoso', '$450', ''],
+        ['Initech', '$300', ''],
+        ['Lumen Labs', '$250', ''],
+        ['Northwind', '$120', ''],
       ],
       foot: [],
     },
@@ -136,6 +154,34 @@ describe('table variant demos', () => {
       expect(trigger.getAttribute('aria-expanded')).toBe('false');
     },
   );
+
+  it('sorts the reorder demo by a column, the other way on a second press, and says so on the header', async () => {
+    const { container } = await render(TableReorderDemo);
+    const user = userEvent.setup();
+    const order = () => drawn(container).body.map(([customer]) => customer);
+    const sorts = () => screen.getAllByRole('columnheader').map((head) => head.getAttribute('aria-sort'));
+    expect(sorts()).toEqual(['ascending', 'none', null]);
+    await user.click(screen.getByRole('button', { name: 'Amount' }));
+    expect(order()).toEqual(['Northwind', 'Lumen Labs', 'Initech', 'Contoso', 'Acme']);
+    expect(sorts()).toEqual(['none', 'ascending', null]);
+    await user.click(screen.getByRole('button', { name: 'Amount' }));
+    expect(order()).toEqual(['Acme', 'Contoso', 'Initech', 'Lumen Labs', 'Northwind']);
+    expect(sorts()).toEqual(['none', 'descending', null]);
+  });
+
+  it('removes a row of the reorder demo, gives the focus to the next one, and restores it', async () => {
+    const { container } = await render(TableReorderDemo);
+    const user = userEvent.setup();
+    const customers = () => drawn(container).body.map(([customer]) => customer);
+    const restore = screen.getByRole('button', { name: 'Restore all' });
+    expect(restore.getAttribute('aria-disabled')).toBe('true');
+    screen.getByRole('button', { name: 'Remove Contoso' }).focus();
+    await user.keyboard('{Enter}');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove Initech');
+    await waitFor(() => expect(customers()).toEqual(['Acme', 'Initech', 'Lumen Labs', 'Northwind']));
+    await user.click(restore);
+    await waitFor(() => expect(customers()).toEqual(['Acme', 'Contoso', 'Initech', 'Lumen Labs', 'Northwind']));
+  });
 
   it('draws the RTL demo right to left in Arabic', async () => {
     const { container } = await render(TableRtlDemo);

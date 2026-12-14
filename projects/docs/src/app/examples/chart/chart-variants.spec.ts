@@ -14,6 +14,7 @@ import { checkAgentReady, probeBridge } from '../../../../../registry/testing/ag
 import { stubChartLayout } from '../../../../../registry/testing/chart-layout';
 import { ChartContainer } from '@/components/ui/chart/chart';
 import { PreviewLanguage } from '../../docs/preview/language';
+import { ChartEnterDemo } from './enter-demo';
 import { ChartExampleAxisDemo } from './example-axis-demo';
 import { ChartExampleDemo } from './example-demo';
 import { ChartExampleGridDemo } from './example-grid-demo';
@@ -33,6 +34,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>])[] = [
   ['chart-example-tooltip', ChartExampleTooltipDemo],
   ['chart-example-legend', ChartExampleLegendDemo],
   ['chart-tooltip', ChartTooltipDemo],
+  ['chart-enter', ChartEnterDemo],
   ['chart-rtl', ChartRtlDemo],
 ];
 
@@ -155,6 +157,14 @@ describe('chart variant demos', () => {
     expect(indicator(tips[1])).toContain('border-dashed');
     expect(indicator(tips[2])).toContain('w-1');
     expect(indicator(tips[3])).toContain('h-2.5');
+  });
+
+  it('draws the line of the enter demo, named and with its data in a table', async () => {
+    const { container, fixture } = await render(ChartEnterDemo);
+    await waitFor(() => expect(ticks(container)).toEqual(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']));
+    expect(screen.getByRole('img', { name: 'Visitors per month, January to June, line chart' })).toBeTruthy();
+    expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(7);
+    expect(text(drawn(fixture).template!({ month: 'March', visitors: 237 }, 2, []) as HTMLElement)).toBe('MarchVisitors237');
   });
 
   it('draws the RTL demo right to left in Arabic, January on the right', async () => {

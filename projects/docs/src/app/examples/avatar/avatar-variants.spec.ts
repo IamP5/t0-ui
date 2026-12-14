@@ -16,6 +16,7 @@ import { AvatarDropdownDemo } from './dropdown-demo';
 import { AvatarGroupCountDemo } from './group-count-demo';
 import { AvatarGroupCountIconDemo } from './group-count-icon-demo';
 import { AvatarGroupDemo } from './group-demo';
+import { AvatarGroupSpreadDemo } from './group-spread-demo';
 import { AvatarRtlDemo } from './rtl-demo';
 import { AvatarSizeDemo } from './size-demo';
 
@@ -41,6 +42,12 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, avatars: read
   ['avatar-group', AvatarGroupDemo, trio, null],
   ['avatar-group-count', AvatarGroupCountDemo, trio, '+3'],
   ['avatar-group-count-icon', AvatarGroupCountIconDemo, trio, ''],
+  [
+    'avatar-group-spread',
+    AvatarGroupSpreadDemo,
+    [avatar('', 'CN', 'lg'), avatar('', 'LR', 'lg'), avatar('', 'ER', 'lg'), avatar('', 'PP', 'lg')],
+    null,
+  ],
   ['avatar-size', AvatarSizeDemo, [avatar('@shadcn', 'CN', 'sm'), avatar('@shadcn', 'CN'), avatar('@shadcn', 'CN', 'lg')], null],
   ['avatar-dropdown', AvatarDropdownDemo, [avatar('shadcn', 'CN')], null],
   ['avatar-rtl', AvatarRtlDemo, [avatar('@shadcn', 'CN'), avatar('@evilrabbit', 'ER', 'default', true), ...trio], '+٣'],
@@ -100,6 +107,17 @@ describe('avatar variant demos', () => {
     const { container } = await render(AvatarGroupCountDemo);
     const group = container.querySelector('[data-slot="avatar-group"]')!;
     expect(group.lastElementChild!.getAttribute('data-slot')).toBe('avatar-group-count');
+  });
+
+  it('says who the pressed avatar of the spread demo is', async () => {
+    const { container } = await render(AvatarGroupSpreadDemo);
+    const group = screen.getByRole('group', { name: 'Reviewers' });
+    const name = container.querySelector('p')!;
+    expect(name.textContent).toBe('shadcn');
+    await userEvent.setup().click(within(group).getByRole('button', { name: 'evilrabbit' }));
+    expect(name.textContent).toBe('evilrabbit');
+    const pressed = within(group).getAllByRole('button').filter((button) => button.getAttribute('aria-pressed') === 'true');
+    expect(pressed.map((button) => button.getAttribute('aria-label'))).toEqual(['evilrabbit']);
   });
 
   it('opens the account menu from the avatar, and Escape closes it', async () => {

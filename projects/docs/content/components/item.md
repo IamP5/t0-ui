@@ -155,6 +155,12 @@ Put `t0ItemLink` on an `<a>` element to render the item as a link. The hover and
 
 ::preview name="item-dropdown"
 
+## Reveal
+
+Let the items of a group come in one after the other when the list scrolls into view, with `t0Stagger`, `t0StaggerItem` and `t0InView` from `@/lib/in-view`. Put `motion-reveal` on an element around `t0Item`, because an item has a transition of its own. Items that are on the screen at load do not move. Nothing moves with reduced motion or with the motion level at `none`.
+
+::preview name="item-reveal" previewClass="h-96"
+
 ## RTL
 
 To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).

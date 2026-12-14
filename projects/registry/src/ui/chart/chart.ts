@@ -25,6 +25,8 @@ import { Crosshair } from '@unovis/ts/components/crosshair';
 import { Tooltip } from '@unovis/ts/components/tooltip';
 import type { TooltipConfigInterface } from '@unovis/ts/components/tooltip/config';
 import type { ClassValue } from 'clsx';
+import { InView } from '@/lib/in-view';
+import { motionOf } from '@/lib/motion-policy';
 import { cn } from '@/lib/utils';
 
 const THEMES = { light: '', dark: '.dark' } as const;
@@ -96,8 +98,42 @@ export interface ChartContext {
   tooltipContent(inputs: ChartTooltipContentInputs): HTMLElement;
 }
 
-/** Draws a Unovis chart in `element`. The container calls `destroy` on what it returns. */
+/**
+ * Draws a Unovis chart in `element`. The container calls `destroy` on what it returns, and shortens its durations to
+ * the motion level when that is a Unovis container.
+ */
 export type ChartFactory = (element: HTMLElement, chart: ChartContext) => { destroy(): void };
+
+interface Timed {
+  config?: { duration?: number };
+}
+
+/** What `paceChart` reads of a Unovis container. Anything else a factory returns has none of it. */
+interface TimedContainer {
+  destroy(): void;
+  config?: Partial<Record<'component' | 'xAxis' | 'yAxis' | 'crosshair' | 'annotations', Timed>> & {
+    duration?: number;
+    components?: readonly Timed[];
+  };
+  render?(): unknown;
+}
+
+/**
+ * Multiplies the durations of a Unovis container and of its parts by `speed`. Unovis reads those of the parts in the
+ * frame after the container was made, and the one of the container when it asks for that frame.
+ */
+function paceChart(chart: TimedContainer, speed: number): void {
+  const { config } = chart;
+  if (!config || speed === 1) return;
+  const { components = [], component, xAxis, yAxis, crosshair, annotations } = config;
+  for (const part of [...components, component, xAxis, yAxis, crosshair, annotations]) {
+    // A new object, because a part made with no config shares the defaults of Unovis.
+    if (part?.config?.duration) part.config = { ...part.config, duration: part.config.duration * speed };
+  }
+  if (!config.duration) return;
+  config.duration *= speed;
+  chart.render?.();
+}
 
 /** The `<style>` text that gives each config key its `--color-<key>`, for light and for dark. */
 export function chartStyle(id: string, config: ChartConfig): string {
@@ -171,7 +207,7 @@ export class ChartPlot {
 
 @Component({
   selector: '[t0ChartContainer]',
-  imports: [ChartPlot, ChartStyle],
+  imports: [ChartPlot, ChartStyle, InView],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { 'data-slot': 'chart', '[attr.data-chart]': 'chartId()', '[class]': 'classes()' },
   template: `
@@ -183,7 +219,7 @@ export class ChartPlot {
         [class]="plotClasses"
         [style.--vis-crosshair-line-stroke-color]="cursor() ? null : 'transparent'"
       >
-        <div #canvas class="absolute inset-0"></div>
+        <div #canvas t0InView class="motion-reveal absolute inset-0 [--motion-reveal-distance:0px]"></div>
       </div>
     }
     <ng-content />
@@ -210,6 +246,11 @@ export class ChartContainer {
     'flex min-h-0 flex-1 text-muted-foreground relative h-full [--vis-font-family:var(--font-sans)] [--vis-axis-tick-label-color:currentColor] [--vis-axis-tick-label-weight:400] [--vis-axis-label-color:currentColor] [--vis-axis-tick-color:var(--border)] [--vis-axis-grid-color:color-mix(in_oklab,var(--border)_50%,transparent)] [--vis-crosshair-line-stroke-color:var(--border)] [--vis-crosshair-circle-stroke-color:transparent] [--vis-plotline-color:var(--border)] [--vis-plotline-label-color:currentColor] [--vis-donut-segment-stroke-color:transparent] [--vis-donut-background-color:var(--muted)] [--vis-donut-central-label-text-color:var(--foreground)] [--vis-donut-central-sub-label-text-color:currentColor] [--vis-radial-bar-background-color:var(--muted)] [--vis-radial-bar-central-label-text-color:var(--foreground)] [--vis-radial-bar-central-sub-label-text-color:currentColor] [--vis-tooltip-background-color:transparent] [--vis-tooltip-border-color:transparent] [--vis-tooltip-box-shadow:none] [--vis-tooltip-padding:0] [--vis-tooltip-text-color:var(--foreground)]';
 
   private readonly canvas = viewChild<ElementRef<HTMLElement>>('canvas');
+  private readonly view = viewChild(InView);
+  /** Whether the drawing was hidden below the screen and has come into view. */
+  private readonly revealed = computed(
+    () => !!this.view()?.entered() && this.canvas()?.nativeElement.dataset['reveal'] === 'shown',
+  );
   private readonly injector = inject(Injector);
   private readonly environment = inject(EnvironmentInjector);
   private tooltip: ComponentRef<ChartTooltipContent> | undefined;
@@ -220,6 +261,8 @@ export class ChartContainer {
     afterRenderEffect(() => {
       const factory = this.chart();
       const element = this.canvas()?.nativeElement;
+      // Unovis plays its enter animation as it draws, so a chart that comes into view is drawn again.
+      this.revealed();
       untracked(() => this.draw(factory, element));
     });
     inject(DestroyRef).onDestroy(() => {
@@ -244,6 +287,8 @@ export class ChartContainer {
         config: this.config(),
         tooltipContent: (inputs) => this.tooltipContent(inputs),
       });
+      const { mode, speed } = motionOf(element);
+      paceChart(this.drawn, mode === 'full' ? speed : 0);
     };
     if (element.clientWidth > 0) return start();
     if (typeof ResizeObserver === 'undefined') return;

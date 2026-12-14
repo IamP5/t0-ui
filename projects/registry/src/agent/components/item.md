@@ -5,3 +5,5 @@ Put `t0Item` on a `<div>` for a row, and `t0ItemLink` on an `<a href>` when the 
 `t0ItemGroup` stacks items. It writes `role="list"`, as shadcn's does, so a screen reader says that a list starts. `t0Item` writes no role, as in shadcn. For a screen reader to count the items, write `role="listitem"` on each direct child of the group.
 
 `t0ItemSeparator` is a ui-sdk `Separator`. It takes `orientation` and `decorative`, and it carries `data-slot="separator"`, where shadcn's carries `data-slot="item-separator"`.
+
+To reveal a list on scroll, put `t0Stagger` on `t0ItemGroup` and wrap each item in `<div role="listitem" t0StaggerItem t0InView class="motion-reveal">`, from `@/lib/in-view`. `motion-reveal` does not go on `t0Item` itself, which has a transition of its own.
