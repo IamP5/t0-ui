@@ -1,0 +1,16 @@
+{
+  "blocks/stats-01/components/stats-cards.ts": {
+    "LucideTrendingDown": {
+      "tabler": "IconTrendingDown",
+      "hugeicons": "AnalyticsDownIcon",
+      "phosphor": "TrendDownIcon",
+      "remixicon": "RiArrowRightDownLine"
+    },
+    "LucideTrendingUp": {
+      "tabler": "IconTrendingUp",
+      "hugeicons": "AnalyticsUpIcon",
+      "phosphor": "TrendUpIcon",
+      "remixicon": "RiArrowRightUpLine"
+    }
+  }
+}
