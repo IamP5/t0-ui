@@ -15,7 +15,10 @@ import { AutoSize } from '@/lib/auto-size';
               <button t0TabsTab [value]="tab.value">{{ tab.title }}</button>
             }
           </div>
-          <div t0AutoSize class="motion-morph flow-root overflow-clip">
+          <div
+            t0AutoSize
+            class="motion-morph flow-root overflow-y-clip [--motion-duration:var(--motion-duration-moderate)] [--motion-ease:var(--motion-ease-standard)]"
+          >
             <div>
               @for (tab of tabs; track tab.value) {
                 <div t0TabsPanel [value]="tab.value">

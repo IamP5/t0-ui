@@ -21,6 +21,11 @@ class Probe {
   readonly motion = injectMotion();
 }
 
+@Component({ imports: [Probe], template: '<div data-motion="subtle"><ng-container probe /></div>' })
+class ContainerHost {
+  readonly probe = viewChild.required(Probe);
+}
+
 @Component({ imports: [Probe], template: '<div [attr.data-motion]="level"><p probe></p></div>' })
 class Host {
   level: string | null = null;
@@ -98,6 +103,15 @@ describe('motionOf', () => {
     expect(motionOf(document.createElement('p')).mode).toBe('instant');
   });
 
+  it('gives the host of an <ng-container>, which is a comment, the settings of its parent', () => {
+    const parent = inside('data-motion="subtle"');
+    const comment = parent.appendChild(document.createComment('ng-container')) as unknown as Element;
+    expect(motionOf(comment).speed).toBe(0.8);
+    comment.remove();
+    root.setAttribute('data-motion', 'none');
+    expect(motionOf(comment).mode).toBe('instant');
+  });
+
   it('is instant in a document with no window, as on a server', () => {
     const element = new DOMParser().parseFromString('<p></p>', 'text/html').querySelector('p')!;
     expect(motionOf(element)).toEqual(SERVER);
@@ -111,6 +125,14 @@ describe('injectMotion', () => {
     const { fixture, motion } = render('subtle');
     await fixture.whenStable();
     expect(motion()).toEqual({ mode: 'full', speed: 0.8, intensity: 0.5, movement: 1 });
+  });
+
+  it('holds the settings of the parent for a directive on an <ng-container>', async () => {
+    const fixture = TestBed.createComponent(ContainerHost);
+    document.body.append(fixture.nativeElement);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.probe().motion().speed).toBe(0.8);
   });
 
   it('follows the level and the inline speed of the root on the event, and not before', async () => {

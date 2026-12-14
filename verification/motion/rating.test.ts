@@ -8,7 +8,7 @@ import type { App } from './pages/rating';
 
 declare const app: App;
 
-const source = () => buildPage('rating', ['projects/registry/styles/ui-sdk-nova/ui/rating/rating.ts']);
+const source = () => buildPage('rating', ['projects/registry/styles/ui-sdk-nova/ui/rating/rating.ts', 'projects/registry/styles/ui-sdk-nova/ui/field/field.ts']);
 
 /** Puts `fills()` and `scales()` on the page: how much of each star is drawn full, from 0 to 1, and how large each star is. */
 const helpers = (page: Page) =>
@@ -86,6 +86,39 @@ describeMotion('rating', source, ({ open }) => {
     expect(moved(await press('1 star'))).toEqual([0]);
     expect(moved(await press('3 stars'))).toEqual([1, 2]);
     expect(await page.evaluate(() => probe.at('rating').querySelectorAll('.motion-pop').length)).toBe(0);
+  });
+
+  it('does not shrink a star that the pointer had filled when a press picks it', async () => {
+    const page = await open({ speed: 3 });
+    await helpers(page);
+    const { x, y, width, height } = await starBox(page, 'rating', 3);
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await page.evaluate(() => probe.rest(() => clips('rating')));
+    const seen = page.evaluate(() => probe.rest(() => scales('rating')));
+    await page.mouse.down();
+    await page.mouse.up();
+    const frames = await seen;
+    expect(Math.max(...frames.map((scales) => scales[3]!))).toBeGreaterThan(1.1);
+    expect(Math.min(...frames.flat())).toBeGreaterThan(0.95);
+    expect(new Set(frames.flatMap((scales) => [scales[0], scales[1], scales[2], scales[4]]))).toEqual(new Set([1]));
+    expect(frames.at(-1)).toEqual([1, 1, 1, 1, 1]);
+  });
+
+  it('is as wide as its stars in a field, so the preview ends beside them', async () => {
+    const page = await open();
+    await helpers(page);
+    const { x, y, width, height } = await starBox(page, 'field', 4);
+    const shown = async () => cuts(await page.evaluate(async () => (await probe.rest(() => clips('field'))).at(-1)!));
+    await page.mouse.move(x + width / 2, y + height / 2);
+    expect(await shown()).toEqual([0, 0, 0, 0, 0]);
+    await page.mouse.move(x + width + 20, y + height / 2);
+    expect(await shown()).toEqual([0, 0, 1, 1, 1]);
+  });
+
+  it('draws an icon in the size of its own class', async () => {
+    const page = await open();
+    const width = (id: string) => page.evaluate((id) => probe.at(id).querySelector('svg')!.getBoundingClientRect().width, id);
+    expect([await width('rating'), await width('large')]).toEqual([20, 32]);
   });
 
   it.each(['ltr', 'rtl'] as const)('picks the half the pointer is over, and an arrow key moves the score: %s', async (dir) => {

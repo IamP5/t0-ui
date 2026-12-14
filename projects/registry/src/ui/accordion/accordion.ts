@@ -98,10 +98,8 @@ export class AccordionTrigger {
 export class AccordionPanel {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  // `motion-collapse` moves the height and has a transition for the opacity. The two states fade the
-  // content with it, so the moving edge does not cut through solid text.
-  protected readonly classes =
-    'cn-accordion-content motion-collapse overflow-hidden data-starting-style:opacity-0 data-ending-style:opacity-0';
+  // The content fades while the height moves, so the moving edge does not cut through solid text.
+  protected readonly classes = 'cn-accordion-content motion-collapse motion-fade overflow-hidden';
 
   protected readonly innerClasses = computed(() =>
     override(

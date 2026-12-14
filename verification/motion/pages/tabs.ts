@@ -34,10 +34,10 @@ import { AutoSize } from '@/lib/auto-size';
           <button t0TabsTab id="tab-small" value="small">Small</button>
           <button t0TabsTab id="tab-large" value="large">Large</button>
         </div>
-        <div t0AutoSize id="box" class="motion-morph flow-root overflow-clip">
+        <div t0AutoSize id="box" class="motion-morph flow-root overflow-y-clip [--motion-duration:var(--motion-duration-moderate)] [--motion-ease:var(--motion-ease-standard)]">
           <div>
-            <div t0TabsPanel value="small"><div class="h-20">Small</div></div>
-            <div t0TabsPanel value="large"><div class="h-60">Large</div></div>
+            <div t0TabsPanel id="small" value="small"><div class="h-20">Small</div></div>
+            <div t0TabsPanel id="large" value="large"><div class="h-60">Large</div></div>
           </div>
         </div>
       </div>

@@ -49,16 +49,36 @@ describe('Sparkline', () => {
   it('draws a bar for each value from zero, and a negative one below it', async () => {
     await draw([4, -4, 2, 0], 'variant="bars"');
     expect(bars(paths()[0]!)).toEqual([
-      [0, 0, 20, 50],
-      [26.67, 50, 20, 100],
-      [53.33, 25, 20, 50],
-      [80, 50, 20, 50],
+      [0, 0, 15.79, 50],
+      [21.05, 50, 15.79, 100],
+      [42.11, 25, 15.79, 50],
+      [63.16, 50, 15.79, 50],
     ]);
+  });
+
+  it('fills the box with five bars or more, and draws one value as a bar and not as a slab', async () => {
+    const { rerender } = await draw([1, 2, 3, 4, 5], 'variant="bars"');
+    const [x, , width] = bars(paths()[0]!).at(-1)!;
+    expect(x! + width!).toBeCloseTo(100, 1);
+    await rerender({ componentProperties: { data: [5] } });
+    expect(bars(paths()[0]!)).toEqual([[0, 0, 15.79, 100]]);
   });
 
   it('draws on the scale of min and max, and a value outside of it at the edge', async () => {
     await draw([5, 10, 40], '[min]="0" [max]="20"');
     expect(points(paths()[0]!).map(([, y]) => y)).toEqual([75, 50, 0]);
+  });
+
+  it.each([
+    ['at min', [5, 5], '[min]="5"', 100],
+    ['at and below min', [3, 5], '[min]="5"', 100],
+    ['at max', [0, 0], '[max]="0"', 0],
+    ['at and above max', [8, 5], '[max]="5"', 0],
+    ['equal, with both bounds around it', [5, 5], '[min]="0" [max]="10"', 50],
+    ['equal, with a bound that is null', [5, 5], '[min]="null" [max]="null"', 50],
+  ])('draws a series %s at that edge', async (_name, data, bounds, edge) => {
+    await draw(data, bounds);
+    expect(points(paths()[0]!).map(([, y]) => y)).toEqual([edge, edge]);
   });
 
   it('leaves out a value that is not a finite number and keeps its place', async () => {

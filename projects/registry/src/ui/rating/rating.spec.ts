@@ -1,10 +1,10 @@
 import { Component, signal } from '@angular/core';
-import { FormField, form, required } from '@angular/forms/signals';
+import { FormField, form, readonly, required } from '@angular/forms/signals';
 import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
 import { createRatingController, type RatingValueChange } from '@ui-sdk/angular/rating';
-import { Field, FieldLabel } from '@/components/ui/field/field';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field/field';
 import { Rating } from './rating';
 
 // `more` and `closed` summarize components the snapshot left out; they are not controls.
@@ -26,6 +26,8 @@ const pops = () =>
     const layer = item.querySelector<HTMLElement>('[aria-hidden]')!;
     return layer.classList.contains('motion-pop') ? layer.style.getPropertyValue('--motion-index') : null;
   });
+/** How many stars pop from a larger scale, because they were full before. */
+const grown = () => items().filter((item) => item.querySelector<HTMLElement>('[aria-hidden]')!.style.getPropertyValue('--motion-pop-from') === '1.2').length;
 
 @Component({
   imports: [Field, FieldLabel, FormField, Rating],
@@ -37,6 +39,15 @@ const pops = () =>
 class SignalFormHost {
   readonly model = signal<{ stay: number | null }>({ stay: null });
   readonly review = form(this.model, (path) => required(path.stay));
+}
+
+@Component({
+  imports: [FormField, Rating],
+  template: `<div t0Rating aria-label="Stay" [formField]="review.stay" [readOnly]="review.stay().readonly()"></div>`,
+})
+class ReadonlyFormHost {
+  readonly locked = signal(true);
+  readonly review = form(signal<{ stay: number | null }>({ stay: 3 }), (path) => readonly(path.stay, () => this.locked()));
 }
 
 describe('Rating', () => {
@@ -138,14 +149,35 @@ describe('Rating', () => {
 
     it('pops the stars a new score fills, or the last one that is left', async () => {
       const user = userEvent.setup();
-      const { fixture } = await render(score('[defaultValue]="2" [step]="0.5"'), { imports });
+      const { fixture } = await render(score('[defaultValue]="2" [step]="0.5" [previewOnHover]="false"'), { imports });
       await user.click(star('4 stars'));
       expect(pops()).toEqual([null, null, '0', '1', null]);
       fireEvent.animationEnd(items()[2]!.querySelector('[aria-hidden]')!);
       await fixture.whenStable();
       expect(pops()).toEqual([null, null, null, '1', null]);
       await user.click(star('1.5 stars'));
-      expect(pops()).toEqual([null, '0', null, null, null]);
+      expect([pops(), grown()]).toEqual([[null, '0', null, null, null], 1]);
+    });
+
+    it('pops the picked star alone where the pointer had filled the stars, and does not shrink it', async () => {
+      const user = userEvent.setup();
+      await render(score('[defaultValue]="1"'), { imports });
+      await user.click(star('4 stars'));
+      expect([pops(), grown()]).toEqual([[null, null, null, '0', null], 1]);
+    });
+
+    it('does not pop for a score the app refuses, and not for one a form brings back', async () => {
+      const user = userEvent.setup();
+      const inForm = score('name="stay" [defaultValue]="4" [previewOnHover]="false"');
+      await render(`${score('[value]="2" [previewOnHover]="false"')}<form>${inForm}<button type="reset">Reset</button></form>`, { imports });
+      const none = Array<null>(5).fill(null);
+      await user.click(screen.getAllByRole('radio', { name: '5 stars' })[0]!);
+      expect([fills().slice(0, 5), pops().slice(0, 5)]).toEqual([[1, 1, 0, 0, 0], none]);
+      await user.click(screen.getAllByRole('radio', { name: '1 star' })[1]!);
+      fireEvent.animationEnd(items()[5]!.querySelector('[aria-hidden]')!);
+      await user.click(screen.getByRole('button', { name: 'Reset' }));
+      await vi.waitFor(() => expect(fills().slice(5)).toEqual([1, 1, 1, 1, 0]));
+      expect(pops().slice(5)).toEqual(none);
     });
 
     it('does not pop when the app sets the score', async () => {
@@ -194,6 +226,35 @@ describe('Rating', () => {
       await user.tab();
       expect([touched(), screen.getByRole('button', { name: 'After' }) === document.activeElement]).toEqual([true, true]);
     });
+  });
+
+  it('is locked by a form that binds its readonly, as the page says', async () => {
+    const { fixture } = await render(ReadonlyFormHost);
+    expect(screen.getByRole('img', { name: 'Stay' })).toBeInTheDocument();
+    fixture.componentInstance.locked.set(false);
+    await fixture.whenStable();
+    expect(checked()).toBe('3 stars');
+  });
+
+  it('reads the label and the score of a read-only rating in a field, and the label alone once it can be picked', async () => {
+    const { rerender, fixture } = await render(
+      `<div t0Field><label t0FieldLabel>{{ label }}</label><div t0Rating [readOnly]="locked" [value]="value" [getValueLabel]="words"></div>
+        <p t0FieldDescription>From 128 reviews.</p></div>`,
+      { imports: [Rating, Field, FieldDescription, FieldLabel], componentProperties: { label: 'Stay', locked: true, value: 4.2, words: undefined as ((score: number, max: number) => string) | undefined } },
+    );
+    const image = () => screen.getByRole('img', { name: 'Stay' });
+    await fixture.whenStable();
+    expect(image()).toHaveAccessibleDescription('4.2 stars From 128 reviews.');
+    // Outside a field the name of the image is the score, in the same words.
+    expect(image()).toHaveAttribute('aria-label', '4.2 stars');
+    await rerender({ componentProperties: { label: 'Stay', locked: true, value: 1, words: undefined } });
+    expect(image()).toHaveAccessibleDescription('1 star From 128 reviews.');
+    expect(image()).toHaveAttribute('aria-label', '1 star');
+    await rerender({ componentProperties: { label: 'Stay', locked: true, value: 3, words: (score, max) => `Rated ${score} out of ${max}` } });
+    expect(image()).toHaveAccessibleDescription('Rated 3 out of 5 From 128 reviews.');
+    await rerender({ componentProperties: { label: 'Stay', locked: false, value: 3, words: undefined } });
+    await fixture.whenStable();
+    expect(screen.getByRole('radiogroup', { name: 'Stay' })).toHaveAccessibleDescription('From 128 reviews.');
   });
 
   it('lets an agent find the rating by name and pick a score', async () => {

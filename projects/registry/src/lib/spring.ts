@@ -1,6 +1,6 @@
 import { solveSpring } from '@ui-sdk/angular/gesture';
 
-import { motionOf } from '@/lib/motion-policy';
+import { motionOf, styledElement } from '@/lib/motion-policy';
 
 // A spring for code that writes a value on each frame: a drag that settles, a layout move, a count.
 // The curve is `solveSpring` of ui-sdk, which is the curve motion.css compiles into `linear()`, so a
@@ -31,7 +31,7 @@ const DEFAULTS: Readonly<Record<SpringRole, Spring>> = {
 export function springOf(el: Element, role: SpringRole = 'spatial'): Spring {
   const { mode, speed } = motionOf(el);
   if (mode !== 'full') return JUMP;
-  const style = getComputedStyle(el.isConnected ? el : el.ownerDocument.documentElement);
+  const style = getComputedStyle(styledElement(el));
   const read = (name: keyof Spring) => {
     const value = parseFloat(style.getPropertyValue(`--motion-spring-${role}-${name}`));
     return value > 0 ? value : DEFAULTS[role][name];

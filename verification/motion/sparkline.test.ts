@@ -118,6 +118,6 @@ describeMotion('sparkline', source, ({ open }) => {
     const clip = () => page.evaluate(() => getComputedStyle(probe.at('line').firstElementChild!).clipPath);
     await expect.poll(async () => sides(await clip()).right).toBeGreaterThanOrEqual(100);
     await page.emulateMedia({ media: 'print' });
-    expect(await clip()).toBe('none');
+    expect(sides(await clip())).toEqual({ right: 0, left: 0, others: [0, 0] });
   });
 });

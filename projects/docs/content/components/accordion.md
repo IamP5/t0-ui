@@ -170,7 +170,7 @@ The `t0AccordionTrigger` component goes on the `button` that opens and closes it
 
 ### AccordionPanel
 
-The `t0AccordionPanel` component goes on the element that its trigger shows and hides, and stands for shadcn's `AccordionContent`. It puts your `class` on an element inside it, so padding does not stop the panel collapsing. The height moves and the content fades. With reduced motion it only fades, and with the motion level at `none` the panel opens at once.
+The `t0AccordionPanel` component goes on the element that its trigger shows and hides, and stands for shadcn's `AccordionContent`. It puts your `class` on an element inside it, so padding does not stop the panel collapsing. The height moves and the content fades. With reduced motion an opening panel only fades in, and a closing one is gone at once. With the motion level at `none` the panel opens at once.
 
 | Input              | Type      | Default |
 | ------------------ | --------- | ------- |

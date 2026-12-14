@@ -40,10 +40,9 @@
       "part": "AccordionContent",
       "shadcn": [],
       "t0": [
-        "data-ending-style:opacity-0",
-        "data-starting-style:opacity-0"
+        "motion-fade"
       ],
-      "reason": "House motion convention: the content fades while the panel opens and closes, so the moving edge does not cut through solid text. `motion-collapse` holds the transition of the opacity"
+      "reason": "House motion convention: the content fades while the panel opens and closes, so the moving edge does not cut through solid text. `motion-collapse` runs the fade with the height"
     }
   ]
 }

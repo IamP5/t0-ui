@@ -109,6 +109,11 @@ describe('springOf', () => {
     expect(springOf(document.createElement('p')).damping).toBe(0.7);
   });
 
+  it('reads the parent of a comment, which is what the host of a directive on an <ng-container> is', () => {
+    const comment = at('expressive').appendChild(document.createComment('ng-container')) as unknown as Element;
+    expect(springOf(comment).damping).toBe(0.7);
+  });
+
   it('jumps in a document with no window, as on a server', () => {
     const element = new DOMParser().parseFromString('<p></p>', 'text/html').querySelector('p')!;
     expect(springOf(element).response).toBe(0);

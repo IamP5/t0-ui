@@ -28,7 +28,6 @@
 //                                      breakpoints. pages/style-rhea.ts loads it.
 // scripts/gen-create-preview.ts writes the folder, and `pnpm gen` runs it.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -124,7 +123,6 @@ interface Tailwind {
 }
 /** The compiler @tailwindcss/postcss runs in the docs build. It is that package's dependency and not this repo's. */
 const tailwind = (root: string) => createRequire(join(root, 'node_modules/@tailwindcss/postcss/package.json'))('@tailwindcss/node') as Tailwind;
-const tailwindVersion = (root: string) => (JSON.parse(readFileSync(join(root, 'node_modules/tailwindcss/package.json'), 'utf8')) as { version: string }).version;
 
 /**
  * A name that a part writes after another name, because shadcn's part renders another of its
@@ -197,42 +195,30 @@ export function framed(css: string, style: string): string {
 export const TRANSLUCENT_GATE = `:where([data-menu-color$=translucent] *)`;
 export const gated = (css: string): string => css.replace(new RegExp(`\\.${MENU_TRANSLUCENT_CLASS}(?![\\w-])`, 'g'), (name) => `${name}${TRANSLUCENT_GATE}`);
 
-/** What a compiled stylesheet depends on. The first line of the file holds it, so an unchanged style is not compiled again. */
-function inputsOf(style: StyleName, root: string, page: boolean): string {
-  const hash = createHash('sha256');
-  hash.update(tailwindVersion(root));
-  hash.update(styleSource(style, root, page));
-  hash.update(JSON.stringify(FRAMED));
-  hash.update(TRANSLUCENT_GATE);
-  for (const path of [styleCssPath(style), `${DOCS_SRC}/shared.css`, `${STYLE_CSS_DIR}/theme.css`, `${STYLE_CSS_DIR}/motion.css`]) hash.update(readFileSync(join(root, path)));
-  return hash.digest('hex').slice(0, 16);
-}
-
-const header = (style: StyleName, inputs: string, page: boolean) =>
-  `/* ${styleCssPath(style)} compiled by scripts/create-preview.ts${page ? ' for a page, with the breakpoints of the window' : ''}. inputs ${inputs} */\n`;
+const header = (style: StyleName, page: boolean) => `/* ${styleCssPath(style)} compiled by scripts/create-preview.ts${page ? ' for a page, with the breakpoints of the window' : ''}. */\n`;
 
 /** A style compiled for the preview of the create page, or with `page` for a page of the docs app, where the window is what a breakpoint measures. */
 export async function compileStyle(style: StyleName, root: string = ROOT, page = false): Promise<string> {
   const { compile, optimize } = tailwind(root);
   const compiler = await compile(styleSource(style, root, page), { base: join(root, DOCS_SRC), onDependency: () => undefined });
   const css = gated(optimize(compiler.build([]), { minify: true }).code);
-  return `${header(style, inputsOf(style, root, page), page)}${page ? css : framed(css, style)}\n`;
+  return `${header(style, page)}${page ? css : framed(css, style)}\n`;
 }
 
 /** The styles a page of the docs app draws in, outside the create page: the rhea demos of eight component pages and the cards of the home page. */
 export const PAGE_STYLES = ['rhea'] as const satisfies readonly StyleName[];
 export const pageSheetPath = (style: StyleName) => `styles/page/style-${style}.css`;
 
-/** The stylesheet of each style by its path under the preview folder. One on disk whose inputs did not change is read back. */
+/**
+ * The stylesheet of each style by its path under the preview folder. Each is compiled on every run,
+ * which takes 50 ms a style. A file on disk is never trusted: it used to hold a hash of its inputs
+ * and was kept while the hash was right, and a style file that another script wrote while a sheet
+ * was compiling left a sheet with the old rules under the new hash, which no later run replaced.
+ */
 export async function previewStyleSheets(root: string = ROOT): Promise<Map<string, string>> {
   const files = new Map<string, string>();
-  const sheets = [...STYLES.map((style) => [style, false] as const), ...PAGE_STYLES.map((style) => [style, true] as const)];
-  for (const [style, page] of sheets) {
-    const to = page ? pageSheetPath(style) : styleSheetPath(style);
-    const path = join(root, PREVIEW_DIR, to);
-    const current = existsSync(path) ? readFileSync(path, 'utf8') : '';
-    files.set(to, current.startsWith(header(style, inputsOf(style, root, page), page)) ? current : await compileStyle(style, root, page));
-  }
+  for (const style of STYLES) files.set(styleSheetPath(style), await compileStyle(style, root));
+  for (const style of PAGE_STYLES) files.set(pageSheetPath(style), await compileStyle(style, root, true));
   return files;
 }
 

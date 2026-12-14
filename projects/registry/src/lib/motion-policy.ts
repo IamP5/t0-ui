@@ -53,15 +53,24 @@ const SERVER: MotionState = Object.freeze({ mode: 'instant', speed: 0, intensity
 const onServer = () => typeof ngServerMode !== 'undefined' && !!ngServerMode;
 
 /**
- * The motion settings that apply to `el`, read from its computed style. Read it when a motion
- * starts, not on each frame: it makes the browser bring the styles up to date. An element outside
- * the document has no computed style, so it gets the settings of the root. A variable that nothing
- * sets counts as 1. On the server it is `instant`.
+ * The element whose computed style holds the motion settings of `el`. An element outside the
+ * document has no computed style, so the root stands in for it. The host of a directive on an
+ * `<ng-container>` is a comment, which has no style either, so its parent does.
+ */
+export function styledElement(el: Element): Element {
+  const element = el.nodeType === 1 ? el : el.parentElement;
+  return element?.isConnected ? element : el.ownerDocument.documentElement;
+}
+
+/**
+ * The motion settings that apply to `el`, read from the computed style of `styledElement(el)`. Read
+ * it when a motion starts, not on each frame: it makes the browser bring the styles up to date. A
+ * variable that nothing sets counts as 1. On the server it is `instant`.
  */
 export function motionOf(el: Element): MotionState {
   const view = el.ownerDocument.defaultView;
   if (onServer() || !view?.getComputedStyle) return SERVER;
-  const style = view.getComputedStyle(el.isConnected ? el : el.ownerDocument.documentElement);
+  const style = view.getComputedStyle(styledElement(el));
   const read = (name: string) => {
     const value = parseFloat(style.getPropertyValue(name));
     return Number.isNaN(value) ? 1 : value;

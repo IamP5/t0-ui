@@ -113,7 +113,7 @@ const itemParts = ({ open, itemDisabled = false, triggerDisabled = itemDisabled,
         'data-closed': flag(!open && closedPanel.mounted),
       },
       // A user class goes to the element inside, as in shadcn, so the panel itself keeps its own.
-      classes: ['motion-collapse', 'overflow-hidden', 'data-starting-style:opacity-0', 'data-ending-style:opacity-0', 'text-sm'],
+      classes: ['motion-collapse', 'motion-fade', 'overflow-hidden', 'text-sm'],
       absent: classes.panel ? [classes.panel] : [],
     },
     {

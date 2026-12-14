@@ -115,7 +115,7 @@ A new panel fades in and slides a short way from the side of its tab. The panel 
 
 To change the distance, set `class="[--motion-slide-distance:16px]"` on the panel. `0px` leaves the fade.
 
-The slide starts a short way outside the place of the panel. Where the panels are as wide as a box that scrolls, put them in an element with `overflow-x-clip`, so the box does not show a scrollbar for a moment. A `t0AutoSize` wrapper clips too.
+The slide starts a short way outside the place of the panel. Where the panels are as wide as a box that scrolls, put them in an element with `overflow-x-clip`, so the box does not show a scrollbar for a moment. The edge of that element cuts the text as it slides in, so give the element some room, as in `-mx-2 overflow-x-clip px-2`.
 
 ## Auto Height
 
@@ -126,7 +126,10 @@ npx shadcn@4.24.1 add @t0/auto-size
 ```
 
 ```angular-html
-<div t0AutoSize class="motion-morph flow-root overflow-clip">
+<div
+  t0AutoSize
+  class="motion-morph flow-root overflow-y-clip [--motion-duration:var(--motion-duration-moderate)] [--motion-ease:var(--motion-ease-standard)]"
+>
   <div>
     <div t0TabsPanel value="summary">…</div>
     <div t0TabsPanel value="items">…</div>
@@ -136,11 +139,11 @@ npx shadcn@4.24.1 add @t0/auto-size
 
 ::preview name="tabs-auto-height" align="start" previewClass="h-80"
 
-The wrapper clips what is outside it, such as the ring of a card. Put the card around the tabs, as here, or give the inner element a padding.
+The two variables let the height arrive with the text. Without them the box is still growing when the text is there. The wrapper clips what is above and below it, such as the ring of a card. Put the card around the tabs, as here, or give the inner element a padding. `overflow-y-clip` leaves the sides open, because the panel slides in from there.
 
 ## Crossfade
 
-To let the panel before it fade out too, draw the panels in one grid cell and keep the leaving one visible.
+To let the panel before it fade out too, draw the panels in one grid cell and keep the leaving one visible. The class names the `display` of the panel, so on a panel with `flex` write `data-ending-style:flex!`, and on one with `grid` write `data-ending-style:grid!`.
 
 ```angular-html
 <div class="grid *:[grid-area:1/1]">

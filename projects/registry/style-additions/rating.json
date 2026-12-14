@@ -1,41 +1,51 @@
 {
   "cn-rating-item": {
-    "why": "The focus ring around a star has the width, the strength and the corners of the ring of a button of the style. A button has a background and a border, which a star has not.",
+    "why": "The focus ring around a star has the width, the strength and the corners of the ring of a button of the style. A button has a background and a border, which a star has not. A style whose empty star is an outline draws both stars with a stroke, 2px on an icon of 24px, because the icon of Phosphor and of Remix Icon is a solid shape of its own.",
     "like": null,
     "styles": {
       "vega": {
         "add": [
           "rounded-md",
           "has-[:focus-visible]:ring-3",
-          "has-[:focus-visible]:ring-ring/50"
+          "has-[:focus-visible]:ring-ring/50",
+          "[&_svg]:stroke-current",
+          "[&_svg]:stroke-[8.3%]"
         ]
       },
       "nova": {
         "add": [
           "rounded-lg",
           "has-[:focus-visible]:ring-3",
-          "has-[:focus-visible]:ring-ring/50"
+          "has-[:focus-visible]:ring-ring/50",
+          "[&_svg]:stroke-current",
+          "[&_svg]:stroke-[8.3%]"
         ]
       },
       "maia": {
         "add": [
           "rounded-full",
           "has-[:focus-visible]:ring-3",
-          "has-[:focus-visible]:ring-ring/50"
+          "has-[:focus-visible]:ring-ring/50",
+          "[&_svg]:stroke-current",
+          "[&_svg]:stroke-[8.3%]"
         ]
       },
       "lyra": {
         "add": [
           "rounded-none",
           "has-[:focus-visible]:ring-1",
-          "has-[:focus-visible]:ring-ring/50"
+          "has-[:focus-visible]:ring-ring/50",
+          "[&_svg]:stroke-current",
+          "[&_svg]:stroke-[8.3%]"
         ]
       },
       "mira": {
         "add": [
           "rounded-md",
           "has-[:focus-visible]:ring-2",
-          "has-[:focus-visible]:ring-ring/30"
+          "has-[:focus-visible]:ring-ring/30",
+          "[&_svg]:stroke-current",
+          "[&_svg]:stroke-[8.3%]"
         ]
       },
       "luma": {
@@ -50,7 +60,9 @@
         "add": [
           "rounded-none",
           "has-[:focus-visible]:ring-2",
-          "has-[:focus-visible]:ring-ring/30"
+          "has-[:focus-visible]:ring-ring/30",
+          "[&_svg]:stroke-current",
+          "[&_svg]:stroke-[8.3%]"
         ]
       },
       "rhea": {
@@ -64,57 +76,73 @@
     }
   },
   "cn-rating-empty": {
-    "why": "A star without a score is an outline where the style draws an unchecked checkbox as an outline, and a solid shape where it draws it as one.",
+    "why": "A star without a score is an outline where the style draws an unchecked checkbox as an outline, and a solid shape where it draws it as one. An invalid rating is an outline in every style, so it does not look like a full score in red. The solid star is faint by `opacity`, because Hugeicons draws a stroke over the fill and two see-through layers would show as a ring.",
     "like": null,
     "styles": {
       "vega": {
         "add": [
           "text-muted-foreground/60",
+          "[&_svg]:fill-none",
           "group-aria-invalid/rating:text-destructive"
         ]
       },
       "nova": {
         "add": [
           "text-muted-foreground/60",
+          "[&_svg]:fill-none",
           "group-aria-invalid/rating:text-destructive"
         ]
       },
       "maia": {
         "add": [
           "text-muted-foreground/60",
+          "[&_svg]:fill-none",
           "group-aria-invalid/rating:text-destructive"
         ]
       },
       "lyra": {
         "add": [
           "text-muted-foreground/60",
+          "[&_svg]:fill-none",
           "group-aria-invalid/rating:text-destructive"
         ]
       },
       "mira": {
         "add": [
           "text-muted-foreground/60",
+          "[&_svg]:fill-none",
           "group-aria-invalid/rating:text-destructive"
         ]
       },
       "luma": {
         "add": [
-          "text-input/90",
+          "text-muted-foreground",
+          "opacity-40",
           "[&_svg]:fill-current",
-          "group-aria-invalid/rating:text-destructive/40"
+          "group-aria-invalid/rating:opacity-100",
+          "group-aria-invalid/rating:text-destructive",
+          "group-aria-invalid/rating:[&_svg]:fill-destructive/20",
+          "group-aria-invalid/rating:[&_svg]:stroke-current",
+          "group-aria-invalid/rating:[&_svg]:stroke-[8.3%]"
         ]
       },
       "sera": {
         "add": [
           "text-muted-foreground/60",
+          "[&_svg]:fill-none",
           "group-aria-invalid/rating:text-destructive"
         ]
       },
       "rhea": {
         "add": [
-          "text-input/90",
+          "text-muted-foreground",
+          "opacity-40",
           "[&_svg]:fill-current",
-          "group-aria-invalid/rating:text-destructive/40"
+          "group-aria-invalid/rating:opacity-100",
+          "group-aria-invalid/rating:text-destructive",
+          "group-aria-invalid/rating:[&_svg]:fill-destructive/20",
+          "group-aria-invalid/rating:[&_svg]:stroke-current",
+          "group-aria-invalid/rating:[&_svg]:stroke-[8.3%]"
         ]
       }
     }

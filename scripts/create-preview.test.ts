@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -20,6 +21,7 @@ import {
   pointedExample,
   previewIconSets,
   previewSources,
+  previewStyleSheets,
   rheaPreviews,
   styleSheetPath,
   styleSource,
@@ -129,6 +131,24 @@ describe('the files the preview of the create page draws with', () => {
       // A page measures a breakpoint against the window, as the style file writes it.
       expect(page).toContain('@media (min-width:40rem)');
       expect(page).not.toContain(FRAMED['(min-width:40rem)']);
+    }
+  });
+
+  it('replaces a stylesheet with old rules, also one that was written while its style file changed', async () => {
+    const root = mkdtempSync(join(tmpdir(), 't0-create-preview-'));
+    try {
+      for (const path of ['projects/registry/src/styles', 'projects/docs/src/shared.css']) cpSync(join(ROOT, path), join(root, path), { recursive: true });
+      symlinkSync(join(ROOT, 'node_modules'), join(root, 'node_modules'));
+      const sheet = styleSheetPath('nova');
+      const compiled = (await previewStyleSheets(root)).get(sheet)!;
+      const [first, ...rest] = compiled.split('\n');
+      expect(rest.join('\n')).toContain('.cn-button');
+      mkdirSync(join(root, PREVIEW_DIR, dirname(sheet)), { recursive: true });
+      // Its first line is right and its rules are not.
+      writeFileSync(join(root, PREVIEW_DIR, sheet), [first, ...rest].join('\n').replaceAll('.cn-button', '.cn-old'));
+      expect((await previewStyleSheets(root)).get(sheet)).toBe(compiled);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
     }
   });
 });

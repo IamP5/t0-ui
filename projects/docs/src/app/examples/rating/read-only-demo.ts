@@ -13,5 +13,5 @@ import { Rating } from '@/components/ui/rating/rating';
   `,
 })
 export class RatingReadOnlyDemo {
-  protected readonly label = (value: number, max: number) => `Rated ${value} out of ${max}`;
+  protected readonly label = (value: number, max: number) => 'Rated ' + value + ' out of ' + max;
 }

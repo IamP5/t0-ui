@@ -422,6 +422,13 @@ describe('motion.css compiled by Tailwind', () => {
       expect(await on(fold('style="--motion-speed: 0"'), close)).toEqual({ height: 0, visibility: 'hidden', opacity: '1' });
     });
 
+    it('collapses solid, and from the opacity that motion-fade gives it', async () => {
+      const start = (classes: string, reduced = false) =>
+        on(`<div class="motion-collapse ${classes}" style="transition: none; --motion-fade-from: 0.2" data-starting-style>Text</div>`, (page) => styleOf(page, '.motion-collapse', 'opacity'), { reduced });
+      expect([await start(''), await start('', true)]).toEqual(['1', '0']);
+      expect([await start('motion-fade'), await start('motion-fade', true)]).toEqual(['0.2', '0.2']);
+    });
+
     it('wipes from the reading start, and fades instead under reduced motion', async () => {
       const wipe = (dir: string, attributes: string, reduced = false) =>
         on(`<div dir="${dir}"><div class="motion-wipe" style="transition: none; ${attributes.startsWith('--') ? attributes : ''}" ${attributes.startsWith('--') ? '' : attributes}></div></div>`, async (page) => [
@@ -435,6 +442,19 @@ describe('motion.css compiled by Tailwind', () => {
       }
       expect(await wipe('ltr', 'data-checked')).toEqual(['inset(0px 0% 0px 0px)', '1']);
       expect(await wipe('ltr', '--motion-wipe-amount: 0.5')).toEqual(['inset(0px 50% 0px 0px)', '1']);
+    });
+
+    it('takes away what waits to come into view at once, and prints it whole', async () => {
+      const waiting = async (body: string, selector: string, property: string) =>
+        on(body, async (page) => {
+          const times = await Promise.all(['transition-duration', 'transition-delay'].map((name) => styleOf(page, selector, name)));
+          await page.emulateMedia({ media: 'print' });
+          return [...times.map((time) => [...new Set(time.split(', '))].join()), parseFloat((await styleOf(page, selector, property)).split(' ').at(-1)!), await styleOf(page, selector, 'opacity')];
+        });
+      const pending = 'data-reveal="pending" style="--motion-delay: 200ms"';
+      expect(await waiting(`<div dir="rtl"><p class="motion-wipe" ${pending}></p></div>`, 'p', 'clip-path')).toEqual(['0s', '0s', 0, '1']);
+      const path = `<svg><path class="motion-draw" pathLength="1" d="M0 5h100" ${pending}/></svg>`;
+      expect(await waiting(path, 'path', 'stroke-dashoffset')).toEqual(['0s', '0s', 0, '1']);
     });
 
     it('draws a path from nothing to all of it', async () => {

@@ -36,7 +36,7 @@ const parts = ({ variant = 'line', label, userClass }: Inputs): PartContract[] =
     part: 'Sparkline',
     selector: '[t0Sparkline] > [t0InView]',
     attributes: { dir: 'ltr', 'data-reveal': null },
-    classes: ['motion-wipe', 'block', 'size-full', 'print:[clip-path:none]!'],
+    classes: ['motion-wipe', 'block', 'size-full'],
   },
   { part: 'Sparkline line', selector: 'path.stroke-current', count: variant === 'bars' ? 0 : 1, classes: ['fill-none', 'stroke-2'] },
   { part: 'Sparkline area', selector: 'path.fill-current.opacity-15', count: variant === 'area' ? 1 : 0 },

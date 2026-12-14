@@ -69,13 +69,13 @@ A sparkline below the screen draws itself from left to right when it scrolls int
 
 ## Variants
 
-Use the `variant` input to draw a line, a line over an area, or bars. Bars start at zero, and a negative value goes below it.
+Use the `variant` input to draw a line, a line over an area, or bars. Bars start at zero, and a negative value goes below it. The box has room for five bars or more, so fewer values leave its end empty.
 
 ::preview name="sparkline-variants"
 
 ## Color
 
-The sparkline takes the color of the text. Set another with a text color class.
+The sparkline takes the color of the text. Set another with a text color class, and write the number beside it, because a color alone does not say whether a change is good.
 
 ::preview name="sparkline-color"
 
@@ -100,4 +100,4 @@ The `t0Sparkline` component goes on an empty `span` or `div`.
 | `label`   | `string`                      | -                 |
 | `class`   | `string`                      | -                 |
 
-For bars the default `min` is at most 0 and the default `max` at least 0. A value outside `min` and `max` is drawn at the edge. A value that is not a finite number, such as `NaN`, is left out and keeps its place.
+For bars the default `min` is at most 0 and the default `max` at least 0. A value outside `min` and `max` is drawn at the edge, and a series of equal values in the middle. A value that is not a finite number, such as `NaN`, is left out and keeps its place.

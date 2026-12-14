@@ -26,6 +26,7 @@ Every file of `ui`, `blocks`, `examples` and `components` that imports an icon f
 
 - `"same"` takes the four names that shadcn's files give the same Lucide class. Where they differ, it takes the names most of those files have. Where no names are most frequent, the script prints the choices, and you write the four names of one.
 - Otherwise write all four names, as the React package of each library exports them: `IconX` of Tabler, `XIcon` of Hugeicons and of Phosphor, `RiXLine` of Remix Icon. Pick the icon that says the same thing, not the one with the nearest name.
+- An icon of Phosphor and of Remix Icon is a filled path, so its outline cannot be filled by a class. Where the component fills the icon, as a star of `ui/rating` is, name the solid one: `StarFillIcon` and `RiStarFill`.
 - Use `"same"` for the usual meaning of an icon. Write the four names when the icon means something else here: a chevron that opens a list of values is `IconSelector` and `UnfoldMoreIcon` in shadcn's select, and `"same"` gives the chevron of an accordion.
 - A file that imports a type or `LucideDynamicIcon` and no icon still needs its row, which is `{}`.
 - Do not write the name in Lucide. It follows from the class.
@@ -37,6 +38,7 @@ Look a name up in the installed packages:
 | Tabler | `node_modules/@tabler/icons/icons/outline` | `flag.svg` is `IconFlag` |
 | Hugeicons | `node_modules/@hugeicons/core-free-icons/dist/esm` | `Flag01Icon.js` is `Flag01Icon` |
 | Phosphor | `node_modules/@phosphor-icons/core/assets/regular` | `flag.svg` is `FlagIcon` |
+| Phosphor, filled | `node_modules/@phosphor-icons/core/assets/fill` | `flag-fill.svg` is `FlagFillIcon` |
 | Remix Icon | `node_modules/remixicon/icons/<category>` | `flag-line.svg` is `RiFlagLine` |
 
 ## What the script does

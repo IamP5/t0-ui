@@ -1,5 +1,7 @@
 // The panel of the tabs as the tab changes: the new one fades in and slides from the side of its tab,
 // the old one is gone at once, and `t0AutoSize` moves the height. jsdom has no layout and no transition.
+import { readFileSync } from 'node:fs';
+
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
@@ -21,6 +23,14 @@ const enter = (page: Page, tab: string, panel: string) =>
     },
     [tab, panel],
   );
+
+it('measures the t0AutoSize wrapper that the demo, the docs and the agent page write', () => {
+  const root = new URL('../../', import.meta.url);
+  const read = (path: string) => readFileSync(new URL(path, root), 'utf8');
+  const wrapper = /t0AutoSize id="box" class="([^"]+)"/.exec(read('verification/motion/pages/tabs.ts'))![1]!;
+  for (const path of ['projects/docs/src/app/examples/tabs/auto-height-demo.ts', 'projects/docs/content/components/tabs.md', 'projects/registry/src/agent/components/tabs.md'])
+    expect(read(path), path).toContain(wrapper);
+});
 
 describeMotion('tabs panels', source, ({ open }) => {
   it('draws the first panel in place at load, and did not fade it in', async () => {
@@ -94,6 +104,35 @@ describeMotion('tabs panels', source, ({ open }) => {
       expect(Math.min(...heights)).toBeGreaterThan(79.9);
       expect(Math.max(...heights)).toBeLessThan(240.1);
     }
+  });
+
+  it.each(['ltr', 'rtl'] as const)('does not cut the panel as it slides into a t0AutoSize wrapper: %s', async (dir) => {
+    const page = await open({ speed: 4, dir });
+    for (const [tab, panel] of [['tab-large', 'large'], ['tab-small', 'small']] as const) {
+      const room = await page.evaluate(
+        async ([tab, panel]) => {
+          const read = probe.rest(() => {
+            const [box, own] = [probe.box('box'), probe.box(panel)];
+            const cut = getComputedStyle(probe.at('box')).overflowX !== 'visible';
+            return own.width && cut ? Math.min(own.x - box.x, box.x + box.width - own.x - own.width) : 0;
+          });
+          probe.at(tab).click();
+          return Math.min(...(await read));
+        },
+        [tab, panel] as const,
+      );
+      expect(room).toBeGreaterThan(-0.5);
+    }
+  });
+
+  it('gives a t0AutoSize wrapper the height of the new panel by the time its text is solid', async () => {
+    const page = await open({ speed: 4 });
+    const heights = await page.evaluate(async () => {
+      const read = probe.rest(() => [Number(getComputedStyle(probe.at('large')).opacity), probe.box('box').height] as const);
+      probe.at('tab-large').click();
+      return (await read).filter(([opacity, height]) => height > 80 && opacity > 0.99).map(([, height]) => height);
+    });
+    expect(heights[0]).toBeGreaterThan(220);
   });
 
   it('fades the old panel out over the new one with the crossfade classes', async () => {

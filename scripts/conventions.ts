@@ -4,6 +4,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import ts from 'typescript';
 
+import { motionUtilities } from '../packages/theme/src/motion/compile';
+
 export interface Violation {
   readonly file: string;
   readonly rule: RuleId;
@@ -69,6 +71,8 @@ export const RULES = {
     'Durations, delays and easings come from motion tokens (`duration-motion-*`, `ease-motion-*`, or a motion-* utility), so --motion-speed and the motion level scale them. Reduced motion is handled once in motion.css.',
   'motion-indicator':
     'motion-indicator positions and sizes itself from the ui-sdk indicator variables. Override with --motion-indicator-{left,top,width,height} instead of left, top, width or height utilities.',
+  'motion-pseudo':
+    'A motion utility that writes a rule for a state of its element, such as `&[data-ending-style]`, cannot stand behind before:, after: or another pseudo-element. No selector may follow one there, so the rule is empty and every app build warns about it. Draw a real element, such as a `<span aria-hidden="true">`, and put the utility on it.',
   'motion-leave':
     'ui-sdk holds an element until its CSS transition ends. Use motion-presence on a ui-sdk part; animate.leave is for elements Angular control flow owns, outside the registry.',
   'needless-component':
@@ -98,6 +102,9 @@ const UI_SDK = '@ui-sdk/angular/';
  * violation is printed as recorded and does not fail. Remove a name once its specs are clean.
  */
 export const PATTERN_CHECK_RECORDED: readonly string[] = [];
+
+/** Components with a motion utility on a pseudo-element when `motion-pseudo` landed. Remove a name once it draws a real element. */
+export const MOTION_PSEUDO_RECORDED: readonly string[] = ['swipe-actions'];
 
 interface ImportRef {
   readonly module: string;
@@ -358,6 +365,12 @@ export const TRANSITION_UTILITY = /^transition(-|$)/;
 const LITERAL_TIMING = /^(duration|delay)-(\d|\[|\()|^ease-(linear|in|out|in-out|\[|\()/;
 const INDICATOR_GEOMETRY = /^(left|top|w|h|size|inset(-[xy])?)-[[(].*--(?!motion-indicator-)/;
 
+/** The utilities of motion.css with a rule for a state or a child of their element, read from the stylesheet's own source. */
+const NESTING: ReadonlySet<string> = new Set(
+  Object.entries(motionUtilities).flatMap(([name, { body }]) => (body.some((item) => typeof item !== 'string' && String(item[0]).includes('&')) ? [name] : [])),
+);
+const PSEUDO_ELEMENT = /^(before|after|placeholder|file|marker|selection|backdrop|first-letter|first-line|details-content)$|::/;
+
 function classViolations(group: readonly string[]): Array<[RuleId, string]> {
   const found: Array<[RuleId, string]> = [];
   const all = tokens(group);
@@ -388,6 +401,8 @@ function classViolations(group: readonly string[]): Array<[RuleId, string]> {
     if (token.variants.some((variant) => variant === 'motion-reduce' || variant === 'motion-safe')) {
       found.push(['motion-timing', [...token.variants, token.utility].join(':')]);
     }
+    const pseudo = NESTING.has(token.utility) && token.variants.find((variant) => PSEUDO_ELEMENT.test(variant));
+    if (pseudo) found.push(['motion-pseudo', `${token.utility} behind ${pseudo}:`]);
     if (utilities.has('motion-indicator') && INDICATOR_GEOMETRY.test(token.utility)) {
       found.push(['motion-indicator', token.utility]);
     }
@@ -587,8 +602,9 @@ export function checkRegistrySource(
   namedElsewhere: ReadonlySet<string> = new Set(),
 ): Violation[] {
   const violations: Violation[] = [];
+  const recorded = (rule: RuleId) => rule === 'motion-pseudo' && MOTION_PSEUDO_RECORDED.some((name) => file.path.startsWith(`${UI_DIR}/${name}/`));
   const report = (rule: RuleId, detail: string) =>
-    violations.push({ file: file.path, rule, message: `${detail}. ${RULES[rule]}` });
+    violations.push({ file: file.path, rule, message: `${detail}. ${RULES[rule]}`, ...(recorded(rule) ? { recorded: true } : {}) });
   const { source, imports, constants, exported, exportedTypes, parts } = parse(file);
   const isComponentFile = file.path.startsWith(`${UI_DIR}/`);
   const namedHere = namedPrimitives([file]);

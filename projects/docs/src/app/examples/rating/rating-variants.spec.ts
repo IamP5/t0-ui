@@ -17,7 +17,7 @@ import { RatingSizesDemo } from './sizes-demo';
 
 // Every demo with the number of stars each of its ratings fills.
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, filled: readonly number[]])[] = [
-  ['rating', RatingDemo, [3]],
+  ['rating', RatingDemo, [4]],
   ['rating-half', RatingHalfDemo, [3.5]],
   ['rating-sizes', RatingSizesDemo, [3, 3, 3]],
   ['rating-read-only', RatingReadOnlyDemo, [4.2]],

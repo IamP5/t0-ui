@@ -127,7 +127,7 @@ The panel opens and closes at once, as in shadcn/ui. Add `class="motion-collapse
 </div>
 ```
 
-With reduced motion the content only fades. With the motion level at `none` the panel opens at once.
+With reduced motion the content of an opening panel only fades in, and a closing one is gone at once. With the motion level at `none` the panel opens at once.
 
 ::preview name="collapsible-animated" align="start" previewClass="h-72"
 

@@ -26,14 +26,14 @@ import { Rating, type RatingSize } from './rating';
 
 // ---- K3 ----------------------------------------------------------------------------------
 
-const ROOT = 'group/rating -mx-1 inline-flex w-fit items-center text-primary data-disabled:opacity-50';
+const ROOT = 'group/rating -mx-1 inline-flex max-w-fit items-center text-primary data-disabled:opacity-50';
 const ICON: Readonly<Record<RatingSize, string>> = {
   sm: "[&_svg:not([class*='size-'])]:size-4",
   default: "[&_svg:not([class*='size-'])]:size-5",
   lg: "[&_svg:not([class*='size-'])]:size-6",
 };
-const ITEM = 'rounded-lg has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50 motion-press p-1 [&>[role=radio]]:outline-none';
-const EMPTY = 'text-muted-foreground/60 group-aria-invalid/rating:text-destructive';
+const ITEM = 'rounded-lg has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50 [&_svg]:stroke-current [&_svg]:stroke-[8.3%] motion-press p-1 [&>[role=radio]]:outline-none';
+const EMPTY = 'text-muted-foreground/60 [&_svg]:fill-none group-aria-invalid/rating:text-destructive';
 const FILL = 'motion-wipe [--motion-wipe-amount:var(--rating-fill)] [&_svg]:fill-current';
 const flag = (on: boolean | undefined) => (on ? '' : null);
 const aria = (on: boolean | undefined) => (on ? 'true' : null);

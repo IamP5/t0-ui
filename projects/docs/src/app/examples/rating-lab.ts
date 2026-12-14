@@ -1,12 +1,12 @@
 import { Component, signal } from '@angular/core';
-import { LucideHeart } from '@lucide/angular';
+import { LucideHeart, LucideStar } from '@lucide/angular';
 import { Button } from '@/components/ui/button/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field/field';
 import { Rating } from '@/components/ui/rating/rating';
 
 @Component({
   selector: 'docs-rating-lab',
-  imports: [Button, Field, FieldError, FieldLabel, LucideHeart, Rating],
+  imports: [Button, Field, FieldError, FieldLabel, LucideHeart, LucideStar, Rating],
   template: `
     <div class="flex flex-col items-start gap-6">
       @for (size of sizes; track size) {
@@ -30,7 +30,9 @@ import { Rating } from '@/components/ui/rating/rating';
         <div t0Rating [step]="0.5" [defaultValue]="3.5" class="text-destructive" aria-label="Hearts">
           <ng-template><svg lucideHeart /></ng-template>
         </div>
-        <div t0Rating [defaultValue]="3" class="[&_svg]:size-8" aria-label="Own icon size"></div>
+        <div t0Rating [defaultValue]="3" aria-label="Own icon size">
+          <ng-template><svg lucideStar class="size-8" /></ng-template>
+        </div>
       </div>
 
       <div dir="rtl" class="flex flex-wrap items-center gap-8">
@@ -41,6 +43,11 @@ import { Rating } from '@/components/ui/rating/rating';
         <label t0FieldLabel>Service in an invalid field</label>
         <div t0Rating required name="service"></div>
         <p t0FieldError>Pick a score.</p>
+      </div>
+
+      <div t0Field class="w-72">
+        <label t0FieldLabel>Average in a field</label>
+        <div t0Rating readOnly [value]="4.2" [getValueLabel]="average"></div>
       </div>
 
       <div class="flex flex-wrap items-center gap-4">

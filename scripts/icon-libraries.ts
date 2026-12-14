@@ -58,8 +58,12 @@ function indexOf(root: string, library: DataLibrary): Map<string, IconSource> {
       for (const file of svgs(join(pkg, 'icons', folder)))
         index.set(`Icon${pascal(file.slice(0, -4))}${suffix}`, { specifier: `@tabler/icons/${folder}/${file}`, file: join(pkg, 'icons', folder, file), kind: 'text' });
   } else if (library === 'phosphor') {
-    // @phosphor-icons/react: CaretUpDownIcon draws the regular weight unless a weight is asked, and shadcn asks none.
-    const regular = (file: string): IconSource => ({ specifier: `@phosphor-icons/core/regular/${file}`, file: join(pkg, 'assets/regular', file), kind: 'text' });
+    // @phosphor-icons/react: CaretUpDownIcon draws the regular weight unless a weight is asked, and
+    // shadcn asks none. Its files are outlines, so an icon that is a solid shape has the name of its
+    // file in the filled weight: StarFillIcon is fill/star-fill.svg. The React package has no such export.
+    const weight = (folder: string) => (file: string): IconSource => ({ specifier: `@phosphor-icons/core/${folder}/${file}`, file: join(pkg, 'assets', folder, file), kind: 'text' });
+    const [regular, fill] = [weight('regular'), weight('fill')];
+    for (const file of svgs(join(pkg, 'assets/fill'))) index.set(`${pascal(file.slice(0, -4))}Icon`, fill(file));
     for (const file of svgs(join(pkg, 'assets/regular'))) index.set(`${pascal(file.slice(0, -4))}Icon`, regular(file));
     // An icon the library renamed keeps its old name as an alias: ActivityIcon is pulse.svg. The package's own list says which.
     const listed = readFileSync(join(pkg, 'dist/index.mjs'), 'utf8');

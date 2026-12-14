@@ -32,6 +32,31 @@ describeMotion('accordion', source, ({ open }) => {
     expect(await page.evaluate(() => [app.open(), probe.at('panel-a').hidden])).toEqual([['b'], true]);
   });
 
+  it('does not grow while one item trades places with another of the same height', async () => {
+    const page = await open();
+    const { heights, panel } = await page.evaluate(async () => {
+      const panel = probe.box('panel-a').height;
+      const read = probe.rest(() => document.querySelector('[data-slot="accordion"]')!.getBoundingClientRect().height);
+      probe.at('trigger-b').click();
+      return { heights: await read, panel };
+    });
+    // The panel that opens starts a frame later, and in WebKit two, so the height may dip for a moment.
+    expect(Math.max(...heights) - heights[0]!).toBeLessThan(panel / 10);
+    expect(heights[0]! - Math.min(...heights)).toBeLessThan(panel / 2);
+    expect(Math.abs(heights.at(-1)! - heights[0]!)).toBeLessThan(0.5);
+  });
+
+  it('does not let the text be solid before the panel has its height', async () => {
+    const page = await open({ speed: 4 });
+    const ahead = await page.evaluate(async () => {
+      const full = probe.box('panel-a').height;
+      const read = probe.rest(() => [Number(getComputedStyle(probe.at('panel-b')).opacity), probe.box('panel-b').height / full] as const);
+      probe.at('trigger-b').click();
+      return Math.max(...(await read).filter(([, height]) => height > 0).map(([opacity, height]) => opacity - height));
+    });
+    expect(ahead).toBeLessThan(0.1);
+  });
+
   it.each(['reduced', 'system'] as const)('gives the panel its height at once and fades it: %s', async (motion) => {
     const page = await open(motion === 'system' ? { system: 'reduce', speed: 4 } : { motion, speed: 4 });
     const seen = await page.evaluate(async () => {

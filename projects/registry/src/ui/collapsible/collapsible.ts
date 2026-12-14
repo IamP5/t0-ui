@@ -29,8 +29,8 @@ export class Collapsible {}
 })
 export class CollapsibleTrigger {}
 
-// With `class="motion-collapse"` the panel moves its height, and these two classes fade the content with
-// it. A panel without that class opens and closes at once.
+// With `class="motion-collapse"` the panel moves its height, and `motion-fade` fades the content with it.
+// `motion-fade` alone draws nothing, so a panel without that class opens and closes at once.
 @Directive({
   selector: '[t0CollapsiblePanel]',
   hostDirectives: [
@@ -41,10 +41,5 @@ export class CollapsibleTrigger {}
 export class CollapsiblePanel {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() =>
-    override(
-      '[&.motion-collapse]:data-starting-style:opacity-0 [&.motion-collapse]:data-ending-style:opacity-0',
-      this.userClass(),
-    ),
-  );
+  protected readonly classes = computed(() => override('motion-fade', this.userClass()));
 }

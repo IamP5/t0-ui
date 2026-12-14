@@ -12,10 +12,9 @@
       "part": "CollapsibleContent",
       "shadcn": [],
       "t0": [
-        "[&.motion-collapse]:data-ending-style:opacity-0",
-        "[&.motion-collapse]:data-starting-style:opacity-0"
+        "motion-fade"
       ],
-      "reason": "House motion convention: a panel to which the app gives `motion-collapse` fades its content while it opens and closes. Without that class these match nothing, and the panel draws what shadcn's draws"
+      "reason": "House motion convention: a panel to which the app gives `motion-collapse` fades its content while it opens and closes. Without that class `motion-fade` only sets a variable that nothing reads, and the panel draws what shadcn's draws"
     }
   ]
 }

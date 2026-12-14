@@ -170,6 +170,9 @@ const BREAKS: readonly Break[] = [
   ['motion-timing', 'a literal easing', 'motion-presence motion-fade', 'motion-presence ease-in-out'],
   ['motion-timing', 'its own reduced-motion variant', 'motion-presence motion-fade', 'motion-presence motion-reduce:hidden'],
   ['motion-indicator', 'geometry read from the ui-sdk variables', 'class="motion-indicator"', 'class="motion-indicator left-[var(--active-tab-left)]"'],
+  ['motion-pseudo', 'a driver on ::before', 'motion-presence motion-fade', 'before:motion-effects'],
+  ['motion-pseudo', 'a driver on ::after behind another variant', 'motion-presence motion-fade', 'group-hover:after:motion-morph'],
+  ['motion-pseudo', 'a wipe on an arbitrary pseudo-element', 'motion-presence motion-fade', '[&>a::after]:motion-wipe'],
   ['motion-leave', 'animate.leave', '<ng-content />', '<ng-content /><i animate.leave="motion-leave"></i>'],
 ];
 
@@ -375,6 +378,10 @@ export class DialogTrigger {}
     const item = `cn('data-destructive:text-destructive data-destructive:data-highlighted:bg-destructive/10 data-destructive:data-highlighted:${SOFT}')`;
     expect(rulesFor(item)).toEqual([]);
     expect(rulesFor(`cn('text-destructive hover:bg-destructive/10')`)).toEqual(['soft-destructive']);
+  });
+
+  it('allows on a pseudo-element a motion utility that writes no nested rule, and a transition on motion tokens', () => {
+    expect(rulesFor(`cn('after:motion-pop before:transition-opacity before:duration-motion-effects before:ease-motion-effects')`)).toEqual([]);
   });
 
   it('allows motion tokens and overrides of the indicator variables', () => {

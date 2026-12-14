@@ -156,6 +156,22 @@ export class Sample {
   });
 });
 
+describe('an icon of Phosphor', () => {
+  it('is the outline, and the solid one under the name of its file in the filled weight', () => {
+    expect(iconSource(root, 'phosphor', 'StarIcon')!.specifier).toBe('@phosphor-icons/core/regular/star.svg');
+    const solid = iconSource(root, 'phosphor', 'StarFillIcon')!;
+    expect(solid.specifier).toBe('@phosphor-icons/core/fill/star-fill.svg');
+    expect(existsSync(solid.file)).toBe(true);
+  });
+
+  // A class can fill the outline of the other libraries. In Phosphor and Remix Icon it is a path, so a full star would stay a ring.
+  it('is the solid star in a rating, as in Remix Icon', () => {
+    const draw = (library: 'phosphor' | 'remixicon') => transformIcons(source('ui/rating/rating.ts'), 'ui/rating/rating.ts', map, { kind: 'library', library, root });
+    expect(draw('phosphor')).toContain(`from '@phosphor-icons/core/fill/star-fill.svg'`);
+    expect(draw('remixicon')).toMatch(/from 'remixicon\/icons\/\w+\/star-fill\.svg'/);
+  });
+});
+
 describe('the SVG files the spec of lib/icon.ts draws', () => {
   it('are the files of the installed packages', () => {
     const spec = readFileSync(join(root, SRC, 'lib/icon.spec.ts'), 'utf8');

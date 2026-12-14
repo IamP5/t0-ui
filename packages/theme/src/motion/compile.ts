@@ -125,15 +125,17 @@ const leaving = '&:is([data-ending-style], [data-closed], [data-unchecked])';
 const absent = '&:is([data-starting-style], [data-ending-style], [data-closed], [data-unchecked], [data-reveal="pending"])';
 /**
  * A utility that draws one shape property in and out, on morph timing. It writes the transition of
- * that property and of opacity, and no other. Under reduced motion the shape jumps and `hidden`
- * says how the element fades instead.
+ * that property and of opacity, and no other. `shown` and `hidden` are the one declaration that
+ * differs between there and not there. Under reduced motion the shape jumps, and `faded` is the
+ * opacity of an element that is not there.
  */
-const drawn = (property: string, shape: string[], hidden: string[], ...more: Block[]): Block => [
+const drawn = (property: string, { shape, shown, hidden, faded }: Record<'shape' | 'shown' | 'hidden' | 'faded', string>, ...more: Block[]): Block => [
   `--_motion-shape-t: ${morphEnter};`,
   `--_motion-shape-e: ${morphEase};`,
   `--_motion-fx-t: ${effectsEnter};`,
   `--_motion-in-delay: ${delay};`,
-  ...shape,
+  shape,
+  shown,
   `transition-property: ${property}, opacity;`,
   `transition-duration: ${moving('var(--_motion-shape-t)')}, ${speed('var(--_motion-fx-t)')};`,
   'transition-timing-function: var(--_motion-shape-e), var(--motion-ease-effects);',
@@ -145,7 +147,10 @@ const drawn = (property: string, shape: string[], hidden: string[], ...more: Blo
     `--_motion-fx-t: ${exitOf(effectsEnter)};`,
     '--_motion-in-delay: 0s;',
   ),
-  nest(absent, ...hidden),
+  nest(absent, hidden, `opacity: ${faded};`),
+  // An element that waits to come into view is gone at once, out of sight, so it draws in from
+  // nothing however soon it is there. On paper it is all there.
+  nest('&[data-reveal="pending"]', 'transition-duration: 0s;', 'transition-delay: 0s;', nest('@media print', shown, 'opacity: 1;')),
   ...more,
   instant(),
 ];
@@ -210,6 +215,7 @@ export type MotionUtility =
 // What composes on one element: the drivers with each other, with motion-follow, and with one of the
 // utilities that run an animation. The other utilities that write a transition (motion-fold, -wipe,
 // -draw, -reveal, -roll, -swap, -collapse and -indicator) need an element with no driver on it.
+// motion-collapse takes motion-fade beside it all the same: motion-fade only sets a variable.
 export interface MotionUtilityDef {
   /** Per-instance variables this utility reads. Set them on the same element. */
   readonly knobs: readonly MotionVar[];
@@ -282,6 +288,8 @@ export const motionUtilities: Readonly<Record<MotionUtility, MotionUtilityDef>> 
   'motion-collapse': {
     knobs: [...timingKnobs, '--motion-collapse-height'],
     body: [
+      // The opacity is for `motion-fade` beside it. It runs as long as the height and at an even
+      // pace, so the edge has passed most of the text before the text is solid.
       `--_motion-c-t: ${collapseEnter};`,
       `--_motion-c-e: ${collapseEase};`,
       '--_motion-panel-height: var(--collapsible-panel-height, auto);',
@@ -289,14 +297,24 @@ export const motionUtilities: Readonly<Record<MotionUtility, MotionUtilityDef>> 
       'overflow: clip;',
       'height: var(--motion-collapse-height, var(--_motion-panel-height));',
       'transition-property: height, opacity;',
-      `transition-duration: ${moving('var(--_motion-c-t)')}, ${speed('var(--motion-duration-effects)')};`,
-      'transition-timing-function: var(--_motion-c-e), var(--motion-ease-effects);',
-      // Under reduced motion the height jumps and the panel fades instead.
-      nest('&:is([data-starting-style], [data-ending-style])', 'height: 0;', 'opacity: var(--motion-movement);'),
+      `transition-duration: ${moving('var(--_motion-c-t)')}, ${speed('var(--_motion-c-t)')};`,
+      'transition-timing-function: var(--_motion-c-e), var(--motion-ease-linear);',
+      // Under reduced motion the height jumps and the panel fades in instead.
+      nest('&:is([data-starting-style], [data-ending-style])', 'height: 0;', 'opacity: var(--_motion-opacity, var(--motion-movement));'),
       nest(
         '&[data-ending-style]',
         `--_motion-c-t: ${exitOf(collapseEnter)};`,
         `--_motion-c-e: ${exitEase};`,
+        'transition-timing-function: var(--_motion-c-e), var(--motion-ease-effects);',
+      ),
+      // One panel of an accordion closes as another opens. On one curve the two heights add up, so
+      // what is below them moves straight to its place. The one that opens is measured
+      // first and starts a frame later, so the one that closes waits for it.
+      nest(
+        '&[data-slot="accordion-panel"][data-ending-style]',
+        `--_motion-c-t: var(--motion-exit-duration, ${collapseEnter});`,
+        `--_motion-c-e: var(--motion-exit-ease, ${collapseEase});`,
+        `transition-delay: calc(16ms * ${on('var(--motion-speed)')});`,
       ),
     ],
   },
@@ -424,8 +442,12 @@ export const motionUtilities: Readonly<Record<MotionUtility, MotionUtilityDef>> 
     knobs: [...timingKnobs, ...delayKnobs, '--motion-wipe-amount'],
     body: drawn(
       'clip-path',
-      ['--_motion-wipe: calc((1 - var(--motion-wipe-amount, 1)) * 100%);', 'clip-path: inset(0 var(--_motion-wipe) 0 0);'],
-      ['--_motion-wipe: 100%;', 'opacity: var(--motion-movement);'],
+      {
+        shape: 'clip-path: inset(0 var(--_motion-wipe) 0 0);',
+        shown: '--_motion-wipe: calc((1 - var(--motion-wipe-amount, 1)) * 100%);',
+        hidden: '--_motion-wipe: 100%;',
+        faded: 'var(--motion-movement)',
+      },
       nest('&:dir(rtl)', 'clip-path: inset(0 0 0 var(--_motion-wipe));'),
     ),
   },
@@ -435,8 +457,12 @@ export const motionUtilities: Readonly<Record<MotionUtility, MotionUtilityDef>> 
       'stroke-dashoffset',
       // The gap is longer than the path, so the next dash never shows at its end. A round cap would
       // leave a dot at the start of a path that is not drawn, so that path is also transparent.
-      ['stroke-dasharray: 1 2;', 'stroke-dashoffset: calc((1 - var(--motion-draw-amount, 1)) * 1px);'],
-      ['stroke-dashoffset: 1px;', 'opacity: 0;'],
+      {
+        shape: 'stroke-dasharray: 1 2;',
+        shown: 'stroke-dashoffset: calc((1 - var(--motion-draw-amount, 1)) * 1px);',
+        hidden: 'stroke-dashoffset: 1px;',
+        faded: '0',
+      },
     ),
   },
   'motion-reveal': {

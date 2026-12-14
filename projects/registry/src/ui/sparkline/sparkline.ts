@@ -5,8 +5,10 @@ import { override } from '@/lib/utils';
 
 export type SparklineVariant = 'line' | 'area' | 'bars';
 
-const optionalNumber = (value: unknown) => (value === undefined ? undefined : numberAttribute(value));
+const optionalNumber = (value: unknown) => (value == null ? undefined : numberAttribute(value));
 const round = (value: number) => Number(value.toFixed(2));
+/** The fewest bars the box has room for, so a bar for one or two values is not a slab. */
+const BAR_SLOTS = 5;
 
 interface Point {
   readonly x: number;
@@ -56,7 +58,7 @@ function curve(points: readonly Point[]): string {
     <span
       t0InView
       dir="ltr"
-      class="motion-wipe block size-full [--motion-duration:var(--motion-duration-slower)] [--motion-ease:var(--motion-ease-in-out)] print:[clip-path:none]!"
+      class="motion-wipe block size-full [--motion-duration:var(--motion-duration-slower)] [--motion-ease:var(--motion-ease-in-out)]"
     >
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" [class]="plotClasses()">
         @if (variant() === 'bars') {
@@ -92,13 +94,19 @@ export class Sparkline {
   protected readonly classes = computed(() => override('inline-block h-8 w-24 shrink-0 align-middle', this.userClass()));
   protected readonly plotClasses = computed(() => `block size-full overflow-visible ${this.variant() === 'bars' ? '' : 'p-px'}`);
 
-  /** Where a value is between the top, 0, and the bottom, 100. A flat series is in the middle. */
+  /**
+   * Where a value is between the top, 0, and the bottom, 100. A flat series is in the middle, unless it
+   * is at or past the one bound that is set: then it is at the edge of that bound.
+   */
   private readonly scale = computed(() => {
     const values = this.data().filter(Number.isFinite);
     const zero = this.variant() === 'bars' ? [0] : [];
-    const low = this.min() ?? Math.min(...values, ...zero);
-    const high = this.max() ?? Math.max(...values, ...zero);
-    return (value: number) => (high > low ? Math.min(100, Math.max(0, (100 * (high - value)) / (high - low))) : 50);
+    const [min, max] = [this.min(), this.max()];
+    const low = min ?? Math.min(...values, ...zero);
+    const high = max ?? Math.max(...values, ...zero);
+    if (high > low) return (value: number) => Math.min(100, Math.max(0, (100 * (high - value)) / (high - low)));
+    const flat = (min === undefined) === (max === undefined) ? 50 : min === undefined ? 0 : 100;
+    return () => flat;
   });
 
   private readonly points = computed((): readonly Point[] => {
@@ -120,7 +128,7 @@ export class Sparkline {
   protected readonly bars = computed(() => {
     const data = this.data();
     const y = this.scale();
-    const step = 100 / (data.length - 0.25);
+    const step = 100 / (Math.max(data.length, BAR_SLOTS) - 0.25);
     const zero = y(0);
     return data
       .map((value, at) => {
