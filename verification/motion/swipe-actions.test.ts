@@ -86,17 +86,45 @@ describeMotion('swipe actions', source, ({ open }) => {
     expect(await page.evaluate(() => probe.at('one-end').inert)).toBe(true);
   });
 
-  it('leaves a row that is on its way out where it was let go, and brings back one that stays', async () => {
-    const page = await open();
+  // A full swipe has an ending. Left where the finger let go, a strip of the content would stay beside
+  // the action until the row is gone.
+  it('carries the content on to the edge after a full swipe, shows nothing else on the way, and brings back a row that stays', async () => {
+    const page = await open({ speed: 6 });
     await page.evaluate(() => app.stays.set(true));
     await drag(page, 'one-content', -230);
     await hand.wait(200);
     await page.evaluate(() => app.leaving.set('one'));
-    await hand.release();
-    await page.waitForFunction(() => app.logged.length > 0);
-    expect([await page.evaluate(() => app.logged), await offset(page, 'one')]).toEqual([['delete one'], -230]);
-    await page.evaluate(() => app.leaving.set(null));
-    expect(await offset(page, 'one')).toBe(0);
+    const seen = await watch(
+      page,
+      () => ({
+        x: probe.box('one-content').x - probe.box('one').x,
+        keep: getComputedStyle(probe.at('one-keep')).visibility,
+        start: getComputedStyle(probe.at('one-start')).visibility,
+        full: probe.at('one-end').hasAttribute('data-full'),
+      }),
+      () => hand.release(),
+    );
+    const edge = -(await width(page, 'one'));
+    expect(await page.evaluate(() => app.logged)).toEqual(['delete one']);
+    expect(seen[0]!.x).toBe(-230);
+    near(seen.at(-1)!.x, edge);
+    expect(seen.filter(({ x }) => x < -235 && x > edge + 5).length).toBeGreaterThan(2);
+    expect(seen.every(({ x }, at) => !at || x <= seen[at - 1]!.x)).toBe(true);
+    expect(seen.filter(({ x, keep, start, full }) => x < -230 && (keep !== 'hidden' || start !== 'hidden' || !full))).toEqual([]);
+    const back = await way(page, 'one', () => page.evaluate(() => app.leaving.set(null)));
+    expect(back.at(-1)).toBe(0);
+    expect(back.filter((x) => x < -5 && x > edge + 5).length).toBeGreaterThan(2);
+  });
+
+  it.each([{ motion: 'none' }, { system: 'reduce' }] as const)('puts the content at the edge at once after a full swipe: %o', async (options) => {
+    const page = await open(options);
+    await page.evaluate(() => app.stays.set(true));
+    await drag(page, 'one-content', -230);
+    await hand.wait(200);
+    await page.evaluate(() => app.leaving.set('one'));
+    const seen = await way(page, 'one', () => hand.release());
+    expect(seen.length).toBe(2);
+    near(seen[1]!, -(await width(page, 'one')));
   });
 
   it('draws the actions as tall as the row', async () => {

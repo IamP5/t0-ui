@@ -118,6 +118,29 @@ describe('ReorderableList', () => {
     expect(before.map(({ title }) => title)).toEqual(['Tide', 'Maps', 'Bus']);
   });
 
+  // The browser takes the focus from an item that moves in the page, and ui-sdk gives it back in a
+  // timer. A key that comes before that timer would go to the page.
+  it('has the focus back on the handle in the render that moved its item, before any timer', async () => {
+    const { fixture } = await list();
+    const press = (key: string) => {
+      handle('Tide').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      fixture.detectChanges();
+    };
+    handle('Tide').focus();
+    for (const [key, order] of [
+      [' ', ['Tide', 'Maps', 'Bus']],
+      ['End', ['Maps', 'Bus', 'Tide']],
+      ['Escape', ['Tide', 'Maps', 'Bus']],
+    ] as const) {
+      press(key);
+      expect([key, shown(), document.activeElement]).toEqual([key, order, handle('Tide')]);
+    }
+    screen.getByRole('button', { name: 'Bus to top' }).focus();
+    screen.getByRole('button', { name: 'Bus to top' }).click();
+    fixture.detectChanges();
+    expect([shown(), document.activeElement]).toEqual([['Bus', 'Tide', 'Maps'], screen.getByRole('button', { name: 'Bus to top' })]);
+  });
+
   it('puts the item back on Escape, and on Tab, which moves on', async () => {
     const { user, host } = await list();
     await user.tab();

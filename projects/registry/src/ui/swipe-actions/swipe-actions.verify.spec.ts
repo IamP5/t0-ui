@@ -46,7 +46,7 @@ const flag = (on: boolean | undefined) => (on ? '' : null);
 const ROOT =
   'rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 relative isolate w-full touch-pan-y touch-pinch-zoom overflow-clip outline-none focus-visible:z-10';
 const CONTENT =
-  'motion-follow relative z-10 rounded-[inherit] bg-background select-none [--motion-duration:var(--motion-duration-morph)] [--motion-ease:var(--motion-ease-morph)] [--motion-x:var(--swipe-x)]';
+  'motion-follow relative z-10 rounded-[inherit] bg-background select-none [--motion-duration:var(--motion-duration-morph)] [--motion-ease:var(--motion-ease-morph)] [--motion-x:var(--swipe-x)] data-through:[--motion-duration:var(--motion-duration-exit)] data-through:[--motion-ease:var(--motion-ease-exit)]';
 const GROUP =
   'group/swipe-actions-group absolute inset-y-0 flex items-stretch gap-1 p-1 data-away:invisible data-[side=end]:end-0 data-[side=start]:start-0';
 const SIDES = ['start', 'end'] as const;

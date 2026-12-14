@@ -139,6 +139,30 @@ describeMotion('stepper', source, ({ open }) => {
     expect(seen.at(-1)! - seen[0]!).toBeGreaterThan(100);
   });
 
+  // The contents cut what the height has yet to reach, so it cannot be pressed until then. Hidden by
+  // a mask on an element inside instead, it could be pressed at once in Chromium and in WebKit, but it
+  // would lie over what is below the contents, and take the press on a button that a person sees.
+  it('gives a press below the contents to what shows there while the height is on its way', async () => {
+    const page = await open({ speed: 6 });
+    const end = await page.evaluate(async () => {
+      app.value.set('b');
+      await probe.rest(() => probe.box('below').y);
+      const { height } = probe.box('contents');
+      app.value.set('a');
+      await probe.rest(() => probe.box('below').y);
+      return height;
+    });
+    const seen = await page.evaluate(async () => {
+      app.value.set('b');
+      await probe.drawn();
+      const { x, y, width, height } = probe.box('below');
+      return { height: probe.box('contents').height, hit: document.elementFromPoint(x + width / 2, y + height / 2)?.id, inside: probe.box('content-b').height };
+    });
+    expect(seen.height).toBeLessThan(end - 20);
+    expect(seen.inside).toBeGreaterThan(seen.height);
+    expect(seen.hit).toBe('below');
+  });
+
   it('keeps the list at its width beside a content of any width', async () => {
     const page = await open();
     const widths = await page.evaluate(async () => {

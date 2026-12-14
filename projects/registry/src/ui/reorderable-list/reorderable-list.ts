@@ -109,6 +109,8 @@ export const reorderableList = definePrimitive({
     let dropped: string | undefined;
     /** The item that moves with the keys, and the place the page last showed it in. */
     let walked = '';
+    /** The control that had focus when a key or a call moved its item. The next render must not drop it. */
+    let keeps: HTMLElement | undefined;
 
     /**
      * The copy is at the end of the page, where a setting of a part of the page does not reach it. So it
@@ -162,6 +164,7 @@ export const reorderableList = definePrimitive({
       item.ownerDocument.addEventListener(
         'pointerdown',
         () => {
+          keeps = undefined;
           reorder.keydown(new KeyboardEvent('keydown', { key: 'Tab' }), key);
           context.options().render?.();
         },
@@ -216,8 +219,11 @@ export const reorderableList = definePrimitive({
 
     /** The item that goes to a place rides in front of the ones that make room. */
     const moveTo = (key: string, index: number): boolean => {
+      const item = itemOf(key);
+      const active = item?.ownerDocument.activeElement;
       if (store.get().disabled || !reorder.move(key, index)) return false;
       dropped = key;
+      if (active instanceof HTMLElement && item!.contains(active)) keeps = active;
       return true;
     };
 
@@ -237,6 +243,7 @@ export const reorderableList = definePrimitive({
         const up = isUp(store.get().moving);
         const handle = event.currentTarget as HTMLElement;
         reorder.keydown(event, key);
+        keeps = event.key !== 'Tab' && (up || isUp(store.get().moving)) ? handle : undefined;
         if (!up || event.key !== 'Tab') return;
         // Tab puts the item back. The page shows that before focus moves on. Later, it could move the
         // control that just got focus, which takes focus away from it.
@@ -259,6 +266,16 @@ export const reorderableList = definePrimitive({
 
       /** Runs after each render, before `t0Flip` looks where the items are now. */
       drawn(): void {
+        // A browser takes the focus from an element that moves in the page, and ui-sdk gives it back in a
+        // timer. A key that comes in between would go to the page: Tab would start from the wrong place,
+        // and Space or Escape would be lost. So the control has its focus back before this render is over.
+        const control = keeps;
+        keeps = undefined;
+        if (control?.isConnected) {
+          const active = control.ownerDocument.activeElement;
+          if (!active || active === control.ownerDocument.body)
+            control.focus({ preventScroll: true });
+        }
         const { moving } = store.get();
         if (isUp(moving) && !moving.pointer) {
           // ui-sdk scrolls for a drag. A move with the keys can leave what is in view too.

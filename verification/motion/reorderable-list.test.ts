@@ -221,6 +221,46 @@ describeMotion('reorderable list', source, ({ open }) => {
     expect([await shown(page), await focused(page)]).toEqual(['abcd', 'c-handle']);
   });
 
+  // A browser takes the focus from an item that moves in the page. ui-sdk gives it back in a timer, and
+  // on a busy machine the next key is there before that timer: it failed 'moves focus on from the place
+  // of the item' in a full run. Here every timer without a delay is late, so each key comes after the
+  // render and before the timer.
+  for (const [keys, order, focus] of [
+    [['Home', 'cabd', 'Tab'], 'abcd', 'd-handle'],
+    [['ArrowUp', 'acbd', 'Shift+Tab'], 'abcd', 'b-handle'],
+    [['ArrowUp', 'acbd', 'Escape', 'abcd', 'Tab'], 'abcd', 'd-handle'],
+    [['ArrowUp', 'acbd', 'Space', 'acbd', 'ArrowUp', 'acbd'], 'acbd', 'c-handle'],
+  ] as const) {
+    it(`gives the next key to the handle when it comes before the timers of the last one: ${keys.filter((_, at) => at % 2 === 0).join(', ')}`, async () => {
+      const page = await open({
+        before: () => {
+          const timer = window.setTimeout;
+          const late = (run: TimerHandler, ms?: number, ...rest: unknown[]) =>
+            timer(run, ms || 400, ...rest);
+          Object.assign(window, { setTimeout: late });
+        },
+      });
+      const webkit = page.context().browser()!.browserType().name() === 'webkit';
+      await page.focus('#c-handle');
+      await page.keyboard.press('Space');
+      for (let at = 0; at < keys.length; at += 2) {
+        await page.keyboard.press(webkit ? keys[at]!.replace('Tab', 'Alt+Tab') : keys[at]!);
+        // Tab is drawn at once. Any other key is drawn in a frame, and its timers are still to come.
+        if (keys[at + 1] === undefined) break;
+        await page.waitForFunction(
+          (order) =>
+            [...document.querySelectorAll('[role="list"] > li')].map(({ id }) => id).join('') ===
+            order,
+          keys[at + 1]!,
+        );
+      }
+      expect([await shown(page), await focused(page)]).toEqual([order, focus]);
+      await page.evaluate(() => probe.wait(500));
+      expect([await shown(page), await focused(page), await own(page)]).toEqual([order, focus, order]);
+      expect(await page.locator('[data-lifted]').count()).toBe(0);
+    });
+  }
+
   it('puts an item that moves with the keys back on a press, so the first drag after it works', async () => {
     const page = await open();
     const walk = async () => {

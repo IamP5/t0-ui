@@ -47,6 +47,8 @@ interface SwipeActionsStore {
   disabled: boolean;
   /** The row goes to its place at once: when it starts open, and when its actions change size. */
   placing: boolean;
+  /** A full swipe ran its action. The content goes on to the edge it was on its way to, and waits there for the row to close or to leave. */
+  through: boolean;
 }
 
 export interface SwipeActionsState {
@@ -81,9 +83,9 @@ export const swipeActions = definePrimitive({
   controlled: ['open'],
   state: (options: SwipeActionsOptions): SwipeActionsStore => {
     const open = options.open ?? (options.disabled ? null : options.defaultOpen) ?? null;
-    return { open, swiping: null, facing: open, disabled: options.disabled ?? false, placing: !!open };
+    return { open, swiping: null, facing: open, disabled: options.disabled ?? false, placing: !!open, through: false };
   },
-  live: ['swiping', 'facing', 'placing'],
+  live: ['swiping', 'facing', 'placing', 'through'],
   sync: (options) => ({
     ...(options.open === undefined ? {} : { open: options.open }),
     disabled: options.disabled ?? false,
@@ -230,6 +232,10 @@ export const swipeActions = definePrimitive({
           const action = fullAction(side);
           if (!action) return false;
           running = side;
+          // The swipe ends as it was going: the content leaves the row, and only the action and its band
+          // are left to see. Where it was let go, a strip of it would stay until the row is gone.
+          const { swiping } = store.get();
+          if (swiping) store.set({ swiping: { ...swiping, x: Math.sign(swiping.x) * widthOf(root()) }, through: true });
           // ui-sdk swallows the click that follows a drag, until the next task. This click is meant.
           wait(0, () => {
             action.click();
@@ -258,7 +264,7 @@ export const swipeActions = definePrimitive({
       }
       running = undefined;
       leave('item-press', event);
-      store.set({ swiping: null });
+      store.set({ swiping: null, through: false });
     };
 
     /** Closes the row after one of its actions, once the page has drawn what the action did. */
@@ -393,7 +399,15 @@ export const swipeActions = definePrimitive({
     content: slot({
       live: live((state, { api }) => {
         const attrs = api.contentAttrs(state);
-        return { ...attrs, 'data-dragging': attrs['data-swiping'], 'data-instant': state.placing ? '' : undefined };
+        // No pointer holds the content on its way to the edge, so it glides there.
+        const held = state.through ? undefined : attrs['data-swiping'];
+        return {
+          ...attrs,
+          'data-swiping': held,
+          'data-dragging': held,
+          'data-through': state.through ? '' : undefined,
+          'data-instant': state.placing ? '' : undefined,
+        };
       }),
       bind: (_el, { api }) => api.place(),
     }),
@@ -403,7 +417,11 @@ export const swipeActions = definePrimitive({
       attrs: (state, { props, api }) => ({ ...api.groupAttrs(state, props.value), ...(state.disabled && { inert: '' }) }),
       live: live((state, { props }) => {
         const here = !state.facing || state.facing === props.value;
-        return { 'data-full': here && state.swiping?.full ? '' : undefined, 'data-away': here ? undefined : '' };
+        return {
+          'data-full': here && state.swiping?.full ? '' : undefined,
+          'data-through': here && state.through ? '' : undefined,
+          'data-away': here ? undefined : '',
+        };
       }),
       bind: (el, { props, api }) => api.bindGroup(el, props.value),
     }),
@@ -455,7 +473,8 @@ export class SwipeActions {
 }
 
 // `motion-follow` draws the offset ui-sdk writes. It takes the morph timing, which never passes its
-// target: a spring that did would show the actions of the other side for a moment.
+// target: a spring that did would show the actions of the other side for a moment. After a full swipe
+// the content leaves the row with the timing of an exit, which a row that closes has too.
 @Directive({
   selector: '[t0SwipeActionsContent]',
   host: { '[class]': 'classes()' },
@@ -467,7 +486,7 @@ export class SwipeActionsContent {
 
   protected readonly classes = computed(() =>
     override(
-      'motion-follow relative z-10 rounded-[inherit] bg-background select-none [--motion-duration:var(--motion-duration-morph)] [--motion-ease:var(--motion-ease-morph)] [--motion-x:var(--swipe-x)]',
+      'motion-follow relative z-10 rounded-[inherit] bg-background select-none [--motion-duration:var(--motion-duration-morph)] [--motion-ease:var(--motion-ease-morph)] [--motion-x:var(--swipe-x)] data-through:[--motion-duration:var(--motion-duration-exit)] data-through:[--motion-ease:var(--motion-ease-exit)]',
       this.userClass(),
     ),
   );
@@ -492,13 +511,14 @@ export class SwipeActionsGroup {
 }
 
 // Once letting go would run the action, the band beside its text carries its color on under the
-// content, its inner corners go square to meet the band, and the other actions fade out.
+// content, its inner corners go square to meet the band, and the other actions fade out. Once it was
+// let go there, the other actions are gone at once: one that still fades would show on the band.
 const FULL_LOOK =
   'group-data-full/swipe-actions-group:group-data-[side=end]/swipe-actions-group:rounded-s-none group-data-full/swipe-actions-group:group-data-[side=start]/swipe-actions-group:rounded-e-none';
 
 // The button of each style. Only the primary one has a name of its own here.
 export const swipeActionVariants = cva(
-  'cn-button group/button motion-press relative inline-flex shrink-0 items-center justify-center whitespace-nowrap outline-none select-none group-data-full/swipe-actions-group:not-data-full-swipe:opacity-0 data-disabled:pointer-events-none data-disabled:opacity-50 data-pending:cursor-progress data-pending:**:data-[show=idle]:hidden not-data-pending:**:data-[show=pending]:hidden [&_svg]:pointer-events-none [&_svg]:shrink-0',
+  'cn-button group/button motion-press relative inline-flex shrink-0 items-center justify-center whitespace-nowrap outline-none select-none group-data-full/swipe-actions-group:not-data-full-swipe:opacity-0 group-data-through/swipe-actions-group:not-data-full-swipe:invisible data-disabled:pointer-events-none data-disabled:opacity-50 data-pending:cursor-progress data-pending:**:data-[show=idle]:hidden not-data-pending:**:data-[show=pending]:hidden [&_svg]:pointer-events-none [&_svg]:shrink-0',
   {
     variants: {
       variant: {

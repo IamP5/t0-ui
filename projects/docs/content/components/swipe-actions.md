@@ -88,7 +88,7 @@ The row takes its corners from the style, so an [Item](/docs/components/item) fi
 
 ## Full Swipe
 
-Set `fullSwipe` on one action of a group. A swipe across most of the row presses it, as a click does. Until you let go, the action fills the space behind the row, and you can still swipe back.
+Set `fullSwipe` on one action of a group. A swipe across most of the row presses it, as a click does. Until you let go, the action fills the space behind the row, and you can still swipe back. When you let go, the content goes on to the edge, and comes back once the action is done, unless the action removed the row.
 
 For an action that deletes something, offer a way back, such as an undo button in a [toast](/docs/components/toast). The first demo of this page has a restore button.
 
@@ -100,7 +100,7 @@ An action is a button. It takes text or an icon, and most of the variants and si
 
 ## Removing a Row
 
-Hold the rows with `presenceList` and put `t0Presence` on the list item. The row stays where it was let go while it fades, and its height closes, so the rows below move up with it.
+Hold the rows with `presenceList` and put `t0Presence` on the list item. After a full swipe the content goes on to the edge, so only the action is left to see while the row fades. Its height closes, so the rows below move up with it.
 
 ::preview name="swipe-actions-exit"
 
@@ -212,7 +212,7 @@ The `t0SwipeActionsGroup` directive goes on the element that holds the actions o
 | `side`  | `"start" \| "end"` | required |
 | `class` | `string`           | -        |
 
-It has `data-full` while letting go would press the action with `fullSwipe`.
+It has `data-full` while letting go would press the action with `fullSwipe`, and `data-through` from then until the row closes.
 
 ### SwipeAction
 
