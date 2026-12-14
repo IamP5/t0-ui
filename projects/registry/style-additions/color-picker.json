@@ -1,0 +1,129 @@
+{
+  "cn-color-picker-area": {
+    "why": "The corners of the area. It is a surface as large as a small card, and in a popover its corners follow those of the popover.",
+    "like": null,
+    "styles": {
+      "vega": { "add": ["rounded-md"] },
+      "nova": { "add": ["rounded-lg"] },
+      "maia": { "add": ["rounded-2xl"] },
+      "lyra": { "add": ["rounded-none"] },
+      "mira": { "add": ["rounded-md"] },
+      "luma": { "add": ["rounded-2xl"] },
+      "sera": { "add": ["rounded-none"] },
+      "rhea": { "add": ["rounded-2xl"] }
+    }
+  },
+  "cn-color-picker-track": {
+    "why": "The corners of a slider track. The track of a slider is too thin to tell its colors apart, so this one is thicker.",
+    "like": "cn-slider-track",
+    "remove": [
+      "bg-muted",
+      "bg-input/90",
+      "bg-input/50",
+      "data-[orientation=horizontal]:h-0.5",
+      "data-[orientation=horizontal]:h-1",
+      "data-[orientation=horizontal]:h-1.5",
+      "data-[orientation=horizontal]:h-2",
+      "data-[orientation=horizontal]:h-3",
+      "data-[orientation=vertical]:w-0.5",
+      "data-[orientation=vertical]:w-1",
+      "data-[orientation=vertical]:w-1.5",
+      "data-[orientation=vertical]:w-2",
+      "data-[orientation=vertical]:w-3"
+    ],
+    "styles": {
+      "vega": { "add": ["data-[orientation=horizontal]:h-3", "data-[orientation=vertical]:w-3"] },
+      "nova": { "add": ["data-[orientation=horizontal]:h-2.5", "data-[orientation=vertical]:w-2.5"] },
+      "maia": { "add": ["data-[orientation=horizontal]:h-4", "data-[orientation=vertical]:w-4"] },
+      "lyra": { "add": ["data-[orientation=horizontal]:h-2.5", "data-[orientation=vertical]:w-2.5"] },
+      "mira": { "add": ["data-[orientation=horizontal]:h-2", "data-[orientation=vertical]:w-2"] },
+      "luma": { "add": ["data-[orientation=horizontal]:h-3", "data-[orientation=vertical]:w-3"] },
+      "sera": { "add": ["data-[orientation=horizontal]:h-2", "data-[orientation=vertical]:w-2"] },
+      "rhea": { "add": ["data-[orientation=horizontal]:h-2.5", "data-[orientation=vertical]:w-2.5"] }
+    }
+  },
+  "cn-color-picker-thumb": {
+    "why": "The shape and the ring of a slider thumb, one size larger. It is filled with the color, so a white border and a dark line around it keep it visible on every color. The line would hide the ring of one or two pixels that lyra, mira and sera draw on focus, so theirs is wider.",
+    "like": "cn-slider-thumb",
+    "remove": [
+      "relative",
+      "border",
+      "border-none",
+      "border-primary",
+      "border-ring",
+      "bg-white",
+      "bg-primary",
+      "not-dark:bg-clip-padding",
+      "ring-black/10",
+      "ring-1",
+      "shadow-sm",
+      "shadow-md",
+      "size-3",
+      "size-4",
+      "h-4",
+      "w-6",
+      "data-[orientation=vertical]:h-6",
+      "data-[orientation=vertical]:w-4",
+      "after:absolute",
+      "after:-inset-2",
+      "transition-[color,box-shadow]",
+      "transition-[color,box-shadow,background-color]",
+      "transition-colors",
+      "duration-motion-moderate"
+    ],
+    "add": ["border-2", "border-white", "shadow-[0_0_0_1px_rgb(0_0_0/0.25),0_1px_4px_rgb(0_0_0/0.25)]"],
+    "styles": {
+      "vega": { "add": ["size-5"] },
+      "nova": { "add": ["size-4"] },
+      "maia": { "add": ["size-6"] },
+      "lyra": { "remove": ["focus-visible:ring-1"], "add": ["size-4", "focus-visible:ring-3", "focus-visible:ring-ring"] },
+      "mira": { "remove": ["focus-visible:ring-2"], "add": ["size-4", "focus-visible:ring-3", "focus-visible:ring-ring"] },
+      "luma": { "add": ["size-5", "data-[orientation=horizontal]:w-7", "data-[orientation=vertical]:h-7"] },
+      "sera": { "remove": ["focus-visible:ring-2", "focus-visible:ring-ring/30"], "add": ["size-4", "focus-visible:ring-3", "focus-visible:ring-ring"] },
+      "rhea": { "add": ["size-5"] }
+    }
+  },
+  "cn-color-picker-swatch-size-default": {
+    "why": "A square as high as the controls beside it, with their corners.",
+    "like": null,
+    "styles": {
+      "vega": { "add": ["size-9", "rounded-md"] },
+      "nova": { "add": ["size-8", "rounded-lg"] },
+      "maia": { "add": ["size-9", "rounded-4xl"] },
+      "lyra": { "add": ["size-8", "rounded-none"] },
+      "mira": { "add": ["size-7", "rounded-md"] },
+      "luma": { "add": ["size-9", "rounded-3xl"] },
+      "sera": { "add": ["size-10", "rounded-none"] },
+      "rhea": { "add": ["size-8", "rounded-2xl"] }
+    }
+  },
+  "cn-color-picker-swatch-size-sm": {
+    "why": "The size of an icon, for a button or an input group, with the corners of a checkbox or round where the controls are.",
+    "like": null,
+    "add": ["size-4"],
+    "styles": {
+      "vega": { "add": ["rounded-[4px]"] },
+      "nova": { "add": ["rounded-[4px]"] },
+      "maia": { "add": ["rounded-full"] },
+      "lyra": { "add": ["rounded-none"] },
+      "mira": { "remove": ["size-4"], "add": ["size-3.5", "rounded-[4px]"] },
+      "luma": { "add": ["rounded-full"] },
+      "sera": { "add": ["rounded-none"] },
+      "rhea": { "add": ["rounded-full"] }
+    }
+  },
+  "cn-color-picker-swatch-item": {
+    "why": "A preset has the corners of the controls and their focus ring.",
+    "like": null,
+    "styles": {
+      "vega": { "add": ["size-6", "rounded-md", "focus-visible:ring-3", "focus-visible:ring-ring/50"] },
+      "nova": { "add": ["size-6", "rounded-md", "focus-visible:ring-3", "focus-visible:ring-ring/50"] },
+      "maia": { "add": ["size-7", "rounded-4xl", "focus-visible:ring-3", "focus-visible:ring-ring/50"] },
+      "lyra": { "add": ["size-6", "rounded-none", "focus-visible:ring-1", "focus-visible:ring-ring/50"] },
+      "mira": { "add": ["size-6", "rounded-md", "focus-visible:ring-2", "focus-visible:ring-ring/30"] },
+      "luma": { "add": ["size-7", "rounded-3xl", "focus-visible:ring-3", "focus-visible:ring-ring/30"] },
+      "sera": { "add": ["size-7", "rounded-none", "focus-visible:ring-2", "focus-visible:ring-ring/30"] },
+      "rhea": { "add": ["size-6", "rounded-2xl", "focus-visible:ring-3", "focus-visible:ring-ring/30"] }
+    }
+  }
+}

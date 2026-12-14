@@ -1,0 +1,10 @@
+{
+  "ui/color-picker/color-picker.ts": {
+    "LucidePipette": {
+      "tabler": "IconColorPicker",
+      "hugeicons": "ColorPickerIcon",
+      "phosphor": "EyedropperIcon",
+      "remixicon": "RiSipLine"
+    }
+  }
+}
