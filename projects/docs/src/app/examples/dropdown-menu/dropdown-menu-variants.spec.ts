@@ -15,6 +15,7 @@ import { DropdownMenuCheckboxesDemo } from './checkboxes-demo';
 import { DropdownMenuCheckboxesIconsDemo } from './checkboxes-icons-demo';
 import { DropdownMenuComplexDemo } from './complex-demo';
 import { DropdownMenuDestructiveDemo } from './destructive-demo';
+import { DropdownMenuHighlightDemo } from './highlight-demo';
 import { DropdownMenuIconsDemo } from './icons-demo';
 import { DropdownMenuRadioGroupDemo } from './radio-group-demo';
 import { DropdownMenuRadioIconsDemo } from './radio-icons-demo';
@@ -69,6 +70,12 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, trigger: stri
     DropdownMenuRtlDemo,
     'افتح القائمة',
     ['الحساب', 'الفريق', 'دعوة المستخدمين', 'فريق جديد', 'شريط الحالة', 'شريط النشاط', 'اللوحة', 'أعلى', 'أسفل', 'يمين', 'يسار', 'تسجيل الخروج'],
+  ],
+  [
+    'dropdown-menu-highlight',
+    DropdownMenuHighlightDemo,
+    'Document',
+    ['Rename', 'Duplicate', 'Move to', 'Archive', 'Outline', 'Comments', 'Delete'],
   ],
 ];
 
@@ -203,6 +210,18 @@ describe('dropdown menu variant demos', () => {
     await user.click(dark);
     expect(dark.getAttribute('aria-checked')).toBe('true');
     expect(screen.getByRole('menuitemradio', { name: 'Light' }).getAttribute('aria-checked')).toBe('false');
+  });
+
+  it('puts the highlight behind the row with the focus, in the menu and in its submenu', async () => {
+    const { container } = await render(DropdownMenuHighlightDemo);
+    const { user } = await open('Document');
+    const targets = () => [...container.querySelectorAll('[data-highlight-target]')].map((row) => row.textContent!.trim());
+    await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+    expect(targets()).toEqual(['Move to']);
+    await user.keyboard('{ArrowRight}');
+    await settle();
+    expect(targets()).toEqual(['Move to', 'Drafts']);
+    expect(container.querySelectorAll('[t0MenuHighlight]')).toHaveLength(2);
   });
 
   it('draws the RTL demo right to left in Arabic', async () => {

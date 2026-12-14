@@ -10,11 +10,13 @@ import {
 
 const FILE = 'dropdown-menu/dropdown-menu.ts';
 
+// With a MenuHighlight the focused row drops its own background and sits on the highlight.
+const under = [{ when: 'data-highlight-target', cls: 'MenuHighlight', member: 'classes' }];
 const items: readonly Part[] = [
-  part(FILE, 'MenuItem', { children: [part(FILE, 'MenuShortcut')] }),
-  part(FILE, 'MenuCheckboxItem'),
-  part(FILE, 'MenuRadioItem'),
-  part(FILE, 'MenuSubTrigger'),
+  part(FILE, 'MenuItem', { children: [part(FILE, 'MenuShortcut')], under }),
+  part(FILE, 'MenuCheckboxItem', { under }),
+  part(FILE, 'MenuRadioItem', { under }),
+  part(FILE, 'MenuSubTrigger', { under }),
   part(FILE, 'MenuGroupLabel'),
 ];
 
@@ -23,16 +25,25 @@ export const roots: readonly Root[] = [
   { ...part(FILE, 'MenuSubContent', { children: items }), on: [PAGE] },
 ];
 
+// A destructive row on the highlight does exist. `!` then clears its own tint, and the highlight draws
+// that same tint under the same text, which is the pair the check measures without a highlight. The
+// check does not read `!`, so it would also measure the two tints on top of each other, and the text
+// the row has without focus, which a row on the highlight always has.
+// `verification/motion/dropdown-menu.test.ts` holds the tint of the highlight equal to that of the row
+// in every style.
+export const impossible: readonly (readonly string[])[] = [['data-highlight-target', 'data-[variant=destructive]']];
+
 export const noText: readonly NoText[] = [
   { file: FILE, cls: 'MenuSeparator', member: 'classes', why: 'a 1px line' },
 ];
 
 export const mutations: readonly Mutation[] = [
   {
-    name: 'MenuShortcut keeps its muted text on a highlighted item',
+    // On any other row the class of MenuItem for everything inside it colors the shortcut as well.
+    name: 'MenuShortcut keeps its muted text on a highlighted destructive item',
     file: FILE,
-    find: ' group-focus/dropdown-menu-item:text-accent-foreground',
-    replace: '',
+    find: ' group-focus/dropdown-menu-item:text-accent-foreground ms-auto text-xs tracking-widest group-data-[variant=destructive]/dropdown-menu-item:group-focus/dropdown-menu-item:text-popover-foreground',
+    replace: ' ms-auto text-xs tracking-widest',
     expect: 'NEW',
   },
   {
@@ -43,6 +54,13 @@ export const mutations: readonly Mutation[] = [
     replace: 'data-[variant=destructive]:focus:text-destructive',
     expect: 'NEW',
   },
+  {
+    name: 'the MenuHighlight is drawn in the color of the text on it',
+    file: FILE,
+    find: "'bg-accent ",
+    replace: "'bg-accent-foreground ",
+    expect: 'NEW',
+  },
 ];
 
-export const confirmed: Confirmed = { fingerprint: 'b0cc4904bd36', commit: 'a4a3000' };
+export const confirmed: Confirmed = { fingerprint: '111afd71d202', commit: '78aae6a' };

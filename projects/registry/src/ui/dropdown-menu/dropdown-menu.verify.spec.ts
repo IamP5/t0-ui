@@ -4,6 +4,10 @@
 // name, data-slot, attributes and classes. Harm: a destructive item that draws as a plain one, an
 // inset row that does not line up, a checkbox item that does not say it is checked.
 //
+// K3 also holds the marks of a MenuHighlight: the row with the focus is `data-highlight-target`, its menu
+// is `data-highlight`, and a menu without a highlight has neither. Harm: a focused row with no background,
+// or with two. Where the highlight is drawn is in `verification/motion/dropdown-menu.test.ts`.
+//
 // K4 property: from the first render, every state the steps below can reach agrees with the
 // reference model `model`, and the invariants hold in each. Harm: a keyboard user cannot open the
 // menu or its submenu, runs a disabled item, or loses focus when a menu closes.
@@ -18,6 +22,7 @@ import {
 } from '@ui-sdk/angular/menu';
 import { settle } from '@ui-sdk/core/testing';
 import { buttonVariants, type ButtonSize, type ButtonVariant } from '@/components/ui/button/button';
+import { HighlightItem } from '@/lib/highlight';
 import { override } from '@/lib/utils';
 import { click, clickOutside, explore, press, type Model, type Step } from '../../../testing/explore';
 import { aKeyThatClosesAMenuReturnsFocus, focusStaysInTheOpenMenu, isHidden, MENU } from '../../../testing/invariants';
@@ -29,6 +34,7 @@ import {
   MenuCheckboxItem,
   MenuContent,
   MenuGroup,
+  MenuHighlight,
   MenuItem,
   MenuGroupLabel,
   MenuRadioGroup,
@@ -47,6 +53,7 @@ const imports = [
   MenuCheckboxItem,
   MenuContent,
   MenuGroup,
+  MenuHighlight,
   MenuItem,
   MenuGroupLabel,
   MenuRadioGroup,
@@ -66,6 +73,9 @@ const SUB_TRIGGER = '[role="menuitem"][data-slot="menu-trigger"]';
 const ROOT_CONTENT = 'button[data-slot="menu-trigger"] + [data-slot="menu-content"]';
 const SUB_CONTENT = `${SUB_TRIGGER} + [data-slot="menu-content"]`;
 const present = (on: boolean | undefined) => (on ? '' : null);
+/** What each row writes for a MenuHighlight behind it. */
+const HIGHLIGHTED =
+  'data-highlight-target:bg-transparent! in-data-highlight:transition-[color] in-data-highlight:duration-motion-moderate in-data-highlight:ease-motion-in-out'.split(' ');
 
 // MenuItem. `destructive` is ui-sdk's input, and it asks for the same look as the variant.
 const itemAxes = {
@@ -96,7 +106,7 @@ const itemParts = ({ variant, destructive, inset, disabled, userClass }: ItemInp
       'aria-disabled': disabled ? 'true' : null,
       'data-disabled': present(disabled),
     },
-    classes: ['group/dropdown-menu-item', 'data-[variant=destructive]:text-destructive', ...(userClass ? [userClass] : ['px-1.5', 'data-inset:ps-7'])],
+    classes: ['group/dropdown-menu-item', ...HIGHLIGHTED, 'data-[variant=destructive]:text-destructive', ...(userClass ? [userClass] : ['px-1.5', 'data-inset:ps-7'])],
     absent: userClass ? ['px-1.5', 'data-inset:ps-7'] : [],
   },
 ];
@@ -143,7 +153,7 @@ const menuParts = ({ inset, checked, indent, userClass }: MenuInputs): PartContr
     name: label,
     slot: 'menu-radio-item',
     attributes: { ...insetOf, 'aria-checked': String(indent === value) },
-    classes: ['pe-8', 'ps-1.5', 'data-inset:ps-7'],
+    classes: ['pe-8', 'ps-1.5', 'data-inset:ps-7', ...HIGHLIGHTED],
   });
   return [
     {
@@ -187,7 +197,7 @@ const menuParts = ({ inset, checked, indent, userClass }: MenuInputs): PartContr
       name: 'Word wrap',
       slot: 'menu-checkbox-item',
       attributes: { ...insetOf, 'aria-checked': String(!!checked) },
-      classes: ['pe-8', 'ps-1.5', 'data-inset:ps-7'],
+      classes: ['pe-8', 'ps-1.5', 'data-inset:ps-7', ...HIGHLIGHTED],
     },
     {
       part: 'MenuCheckboxItem check icon',
@@ -195,6 +205,7 @@ const menuParts = ({ inset, checked, indent, userClass }: MenuInputs): PartContr
       count: checked ? 1 : 0,
       slot: 'menu-item-indicator',
       attributes: { 'aria-hidden': 'true' },
+      classes: ['motion-wipe'],
     },
     { part: 'MenuRadioGroup', selector: '[data-slot="menu-radio-group"]', role: 'group', slot: 'menu-radio-group' },
     radio('Spaces', 'spaces'),
@@ -204,6 +215,7 @@ const menuParts = ({ inset, checked, indent, userClass }: MenuInputs): PartContr
       selector: `[data-slot="menu-radio-item"][value="${indent}"] svg.lucide-check`,
       slot: 'menu-item-indicator',
       attributes: { 'aria-hidden': 'true' },
+      classes: ['motion-wipe'],
     },
     {
       part: 'MenuSubTrigger',
@@ -212,7 +224,7 @@ const menuParts = ({ inset, checked, indent, userClass }: MenuInputs): PartContr
       name: 'Find',
       slot: 'menu-trigger',
       attributes: { ...insetOf, 'aria-haspopup': 'menu', 'aria-expanded': 'false' },
-      classes: ['px-1.5', 'data-inset:ps-7', 'data-open:bg-accent'],
+      classes: ['px-1.5', 'data-inset:ps-7', 'data-open:bg-accent', ...HIGHLIGHTED],
     },
     {
       part: 'MenuSubTrigger chevron icon',
@@ -249,6 +261,68 @@ const subParts = ({ userClass }: SubInputs): PartContract[] => [
     absent: ['w-(--anchor-width)', 'min-w-32', 'shadow-md', ...(userClass ? ['min-w-[96px]'] : [])],
   },
   { part: 'MenuItem in the submenu', selector: `${SUB_CONTENT} [data-slot="menu-item"]`, role: 'menuitem', name: 'Replace' },
+];
+
+// A menu with a MenuHighlight, and the same menu without one, with the focus on one of its rows.
+const ROWS = {
+  item: '[data-slot="menu-item"]',
+  checkbox: '[data-slot="menu-checkbox-item"]',
+  radio: '[data-slot="menu-radio-item"]',
+  sub: SUB_TRIGGER,
+} as const;
+const highlightAxes = {
+  highlight: [true, undefined],
+  row: ['item', 'checkbox', 'radio', 'sub'],
+  variant: [undefined, 'destructive'],
+  userClass: [undefined, 'bg-primary'],
+} as const;
+/** A background of the app replaces all of these, the one for a destructive row too. */
+const FILL = ['bg-accent', 'data-[variant=destructive]:bg-destructive/10', 'dark:data-[variant=destructive]:bg-destructive/20'];
+type HighlightInputs = Combination<typeof highlightAxes>;
+const highlightTemplate = ({ highlight, variant, userClass }: HighlightInputs) => `
+  <ng-container t0Menu>
+    <button t0MenuTrigger>Edit</button>
+    <div t0MenuContent>
+      ${highlight ? `<span t0MenuHighlight ${attrs({ class: userClass })}></span>` : ''}
+      <div t0MenuItem value="undo" ${attrs({ variant })}>Undo</div>
+      <div t0MenuCheckboxItem value="wrap">Word wrap</div>
+      <div t0MenuRadioGroup defaultValue="spaces"><div t0MenuRadioItem value="spaces">Spaces</div></div>
+      <ng-container t0MenuSub>
+        <div t0MenuSubTrigger>Find</div>
+        <div t0MenuSubContent></div>
+      </ng-container>
+    </div>
+  </ng-container>`;
+const focusRow = async (mounted: Mounted, { row }: HighlightInputs) => {
+  await openWithAClick(mounted);
+  mounted.root.querySelector<HTMLElement>(ROWS[row])!.focus();
+  await settle();
+};
+const highlightParts = ({ highlight, row, variant, userClass }: HighlightInputs): PartContract[] => [
+  {
+    part: 'MenuHighlight',
+    selector: '[data-slot="menu-highlight-item"]',
+    count: highlight ? 1 : 0,
+    slot: 'menu-highlight-item',
+    attributes: {
+      'aria-hidden': 'true',
+      'data-highlighted': '',
+      'data-visible': '',
+      'data-variant': row === 'item' ? (variant ?? 'default') : null,
+    },
+    classes: [
+      '-z-1',
+      'has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50',
+      ...(userClass ? [userClass] : FILL),
+    ],
+    absent: userClass ? FILL : [],
+  },
+  { part: 'MenuContent', selector: ROOT_CONTENT, attributes: { 'data-highlight': present(highlight) } },
+  ...Object.entries(ROWS).map(([name, selector]) => ({
+    part: `the ${name} row`,
+    selector,
+    attributes: { 'data-highlight-target': present(highlight && name === row) },
+  })),
 ];
 
 // MenuTrigger takes the Button look only when it names a variant.
@@ -294,6 +368,26 @@ describe('Dropdown menu rules: K3', () => {
 
   it('K3: an open submenu holds its contract', async ({ task }) => {
     holds(task, await checkVariants({ component: 'dropdown-menu', axes: subAxes, imports, template: subTemplate, parts: subParts }));
+  });
+
+  it('K3: a MenuHighlight marks the row with the focus, and a menu without one marks nothing', async ({ task }) => {
+    holds(
+      task,
+      await checkVariants({ component: 'dropdown-menu', axes: highlightAxes, imports, template: highlightTemplate, parts: highlightParts, prepare: focusRow }),
+    );
+  });
+
+  it('catches a broken row: a MenuSubTrigger that does not host HighlightItem', async ({ task }) => {
+    const Broken = forkPart(MenuSubTrigger, withoutHostDirective(HighlightItem));
+    const result = await checkVariants({
+      component: 'dropdown-menu',
+      axes: highlightAxes,
+      imports: swap(imports, MenuSubTrigger, Broken),
+      template: highlightTemplate,
+      parts: highlightParts,
+      prepare: focusRow,
+    });
+    catches(task, result, /the sub row \[highlight=true, row=sub.*data-highlight-target is null, expected ""/);
   });
 
   it('K3: MenuTrigger holds its contract for every variant, size and user class', async ({ task }) => {

@@ -5,6 +5,7 @@ import {
   MenuCheckboxItem,
   MenuContent,
   MenuGroup,
+  MenuHighlight,
   MenuItem,
   MenuGroupLabel,
   MenuRadioGroup,
@@ -25,6 +26,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
     MenuCheckboxItem,
     MenuContent,
     MenuGroup,
+    MenuHighlight,
     MenuItem,
     MenuGroupLabel,
     MenuRadioGroup,
@@ -111,11 +113,41 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
           </div>
         </ng-container>
       </div>
+      <div class="flex items-start gap-2">
+        @for (look of looks; track look) {
+          <ng-container t0Menu (action)="last = $event.value">
+            <button t0MenuTrigger variant="outline">{{ look }}</button>
+            <div t0MenuContent class="w-52" [class]="look === 'Highlight' ? '' : '[--accent:var(--primary)] [--accent-foreground:var(--primary-foreground)]'">
+              <span t0MenuHighlight></span>
+              <div t0MenuItem value="cut" shortcut="mod+x">Cut <span t0MenuShortcut></span></div>
+              <div t0MenuItem value="paste" disabled>Paste</div>
+              <div t0MenuSeparator></div>
+              <div t0MenuCheckboxItem value="ruler" defaultChecked>Ruler</div>
+              <div t0MenuRadioGroup defaultValue="page">
+                <div t0MenuGroupLabel>Zoom</div>
+                <div t0MenuRadioItem value="page">Whole page</div>
+                <div t0MenuRadioItem value="width">Page width</div>
+              </div>
+              <div t0MenuSeparator></div>
+              <ng-container t0MenuSub>
+                <div t0MenuSubTrigger>{{ look === 'Highlight' ? 'Export' : 'Share' }}</div>
+                <div t0MenuSubContent>
+                  <span t0MenuHighlight></span>
+                  <div t0MenuItem value="pdf">PDF</div>
+                  <div t0MenuItem value="text">Plain text</div>
+                </div>
+              </ng-container>
+              <div t0MenuItem value="remove" variant="destructive" data-agent-confirm="Removes the page">Remove page</div>
+            </div>
+          </ng-container>
+        }
+      </div>
       <output class="text-sm text-muted-foreground">Last action: {{ last }}</output>
     </div>
   `,
 })
 export class DropdownMenuLab {
   protected readonly items = ['Edit', 'Duplicate', 'Archive', 'Move', 'Share', 'Delete'];
+  protected readonly looks = ['Highlight', 'Another color'];
   protected last = '';
 }

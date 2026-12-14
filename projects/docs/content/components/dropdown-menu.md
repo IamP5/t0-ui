@@ -33,7 +33,7 @@ npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 @lucide/ang
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/button @t0/popup
+npx shadcn@4.24.1 add @t0/button @t0/highlight @t0/popup
 ```
 
 ::step Copy and paste the following code into your project.
@@ -88,6 +88,7 @@ Use the following composition to build a `Menu`:
 t0Menu
 ├── t0MenuTrigger
 └── t0MenuContent
+    ├── t0MenuHighlight
     ├── t0MenuGroup
     │   ├── t0MenuGroupLabel
     │   ├── t0MenuItem
@@ -105,11 +106,14 @@ t0Menu
     └── t0MenuSub
         ├── t0MenuSubTrigger
         └── t0MenuSubContent
+            ├── t0MenuHighlight
             └── t0MenuGroup
                 ├── t0MenuGroupLabel
                 ├── t0MenuItem
                 └── t0MenuItem
 ```
+
+The highlight is optional. See [Highlight](#highlight).
 
 ## Basic
 
@@ -182,6 +186,14 @@ A richer example combining groups, icons, and submenus.
 To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="dropdown-menu-rtl" direction="rtl"
+
+## Highlight
+
+Add a `t0MenuHighlight` as the first child of the content. It draws the background of the highlighted row, and glides when you move to another one with the mouse or the keyboard. With reduced motion, or with the motion level at `none`, it does not glide.
+
+::preview name="dropdown-menu-highlight"
+
+A submenu needs one of its own. Without it, the rows of the submenu draw their own background. With `*t0PopupLazy`, write the highlight inside the lazy block, before the rows.
 
 ## API Reference
 
@@ -317,6 +329,26 @@ The `t0MenuSubTrigger` directive is the item that opens a submenu. It is shadcn'
 | ---------- | --------- | ------- |
 | `disabled` | `boolean` | `false` |
 | `inset`    | `boolean` | `false` |
+
+### MenuHighlight
+
+The `t0MenuHighlight` directive goes on an empty `span`, the first child of a `t0MenuContent` or a `t0MenuSubContent`. shadcn/ui has no such part.
+
+| Input   | Type         | Default |
+| ------- | ------------ | ------- |
+| `class` | `ClassValue` | -       |
+
+It takes its place, its size and its corners from the highlighted row, and its color from the style. It draws the tint of a destructive row, and is faint behind a disabled one.
+
+To change the color, set the two accent variables on the content. The highlight reads the first, and the text, the icons and the shortcuts of the rows read the second:
+
+```angular-html
+<div t0MenuContent class="[--accent:var(--primary)] [--accent-foreground:var(--primary-foreground)]">
+  <span t0MenuHighlight></span>
+  <div t0MenuItem value="profile">Profile</div>
+  <div t0MenuItem value="billing">Billing</div>
+</div>
+```
 
 ### MenuSubContent
 

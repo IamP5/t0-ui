@@ -30,6 +30,43 @@
         "border-0"
       ],
       "reason": "ui-sdk shows the menu as a browser popover, and the browser gives a popover a border. ui-sdk's `styling-and-animation.md` says its layer takes that border off Popover and Dialog content and leaves it on Menu content. shadcn draws the edge with `ring-1`, so the border is set to 0."
+    },
+    {
+      "part": [
+        "DropdownMenuItem",
+        "DropdownMenuCheckboxItem",
+        "DropdownMenuRadioItem",
+        "DropdownMenuSubTrigger"
+      ],
+      "shadcn": [],
+      "t0": [
+        "data-highlight-target:bg-transparent!",
+        "in-data-highlight:duration-motion-moderate",
+        "in-data-highlight:ease-motion-in-out",
+        "in-data-highlight:transition-[color]"
+      ],
+      "reason": "House motion convention: an element that glides from row to row draws the background of the focused one. shadcn has no such part, and a menu without it draws what shadcn's draws. The row it is behind drops its own background. `!` does that in a translucent menu too, whose rule is in no cascade layer. The text takes its new color while the highlight is on its way, because with a bold menu accent it is white and cannot be read on the popup before the highlight is there."
+    },
+    {
+      "part": [
+        "DropdownMenuCheckboxItem",
+        "DropdownMenuRadioItem"
+      ],
+      "shadcn": [],
+      "t0": [
+        "motion-wipe"
+      ],
+      "reason": "House motion convention: a check that is set draws in from its start edge. ui-sdk gives the icon `data-starting-style` for that moment only, so a check does not play again when the menu opens again. At rest it is shadcn's."
+    },
+    {
+      "part": "MenuHighlight",
+      "shadcn": [],
+      "t0": [
+        "-z-1",
+        "cn-dropdown-menu-highlight",
+        "has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50"
+      ],
+      "reason": "House motion convention: an element that glides from row to row draws the background of the focused one. shadcn has no such part, and a menu without it draws what shadcn's draws. It is `-z-1` because a translucent menu has its blur at that level, and it fades with a disabled row."
     }
   ],
   "defaultDifferences": [
