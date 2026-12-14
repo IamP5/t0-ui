@@ -1,0 +1,113 @@
+// A question over another layer, and a question answered by a button that is held. jsdom has no layout,
+// no transition and no key that repeats, so the specs of the component see none of it.
+import type { Page } from '@playwright/test';
+import { expect, it } from 'vitest';
+
+import { buildPage, describeMotion } from './harness';
+
+const UI = 'projects/registry/styles/ui-sdk-nova/ui';
+const source = () =>
+  buildPage('alert-dialog', [
+    ...['alert-dialog', 'button', 'dialog', 'hold-to-confirm', 'sheet'].map((name) => `${UI}/${name}/${name}.ts`),
+    'projects/docs/src/app/examples/alert-dialog/hold-demo.ts',
+  ]);
+
+const opened = async (page: Page, id: string) => {
+  await page.click(`#open-${id}`);
+  await page.evaluate((id) => probe.rest(() => [getComputedStyle(probe.at(id)).opacity, probe.box(id)]), id);
+};
+/** Asks the question inside the layer `id` and gives its scale and the two shades, frame by frame. */
+const asked = (page: Page, id: string) =>
+  page.evaluate((id) => {
+    const shown = (shade: string) => (probe.at(shade).checkVisibility() ? Number(getComputedStyle(probe.at(shade)).opacity) : 0);
+    const seen = probe.rest(() => {
+      const { scale } = getComputedStyle(probe.at(id));
+      return { scale: scale === 'none' ? 1 : Number(scale), shades: [shown(`shade-${id}`), shown(`shade-ask-${id}`)] };
+    });
+    probe.at(`ask-${id}`).click();
+    return seen;
+  }, id);
+
+describeMotion('alert dialog', source, ({ open }) => {
+  it('steps back under another question, and comes forward when that one closes', async () => {
+    const page = await open({ speed: 6 });
+    await opened(page, 'alert');
+    const whole = await page.evaluate(() => probe.box('alert'));
+    const back = await asked(page, 'alert');
+    expect(back[0]!.scale).toBe(1);
+    expect(back.some(({ scale }) => scale < 1 && scale > 0.965)).toBe(true);
+    expect(back.at(-1)!.scale).toBeCloseTo(0.96, 3);
+    const small = await page.evaluate(() => probe.box('alert'));
+    expect(small.x + small.width / 2).toBeCloseTo(whole.x + whole.width / 2, 0);
+    expect(small.y + small.height / 2).toBeCloseTo(whole.y + whole.height / 2, 0);
+    await page.keyboard.press('Escape');
+    expect((await page.evaluate(() => probe.rest(() => getComputedStyle(probe.at('alert')).scale))).at(-1)).toMatch(/^(none|1)$/);
+    expect(await page.evaluate(() => probe.box('alert'))).toEqual(whole);
+  });
+
+  it.each(['dialog', 'sheet', 'alert'])('dims the page once over a layer that is open: %s', async (id) => {
+    const page = await open({ speed: 3 });
+    await opened(page, id);
+    for (const { shades } of await asked(page, id)) expect(shades).toEqual([1, 0]);
+    expect(await page.evaluate((id) => probe.at(`question-${id}`).checkVisibility(), id)).toBe(true);
+  });
+
+  it.each([{ motion: 'none' }, { motion: 'reduced' }, { system: 'reduce' }] as const)('keeps its size with %o', async (options) => {
+    const page = await open(options);
+    await opened(page, 'alert');
+    expect(new Set((await asked(page, 'alert')).map(({ scale }) => scale))).toEqual(new Set([1]));
+  });
+});
+
+describeMotion('alert dialog with a button that is held', source, ({ open }) => {
+  const trigger = (page: Page) => page.getByRole('button', { name: 'Delete Workspace' });
+  const dialog = (page: Page) => page.getByRole('alertdialog', { name: 'Delete this workspace?' });
+  const said = (page: Page, text: string) => page.getByText(text, { exact: true }).waitFor();
+  const focused = (page: Page, text: string) => page.waitForFunction((text) => document.activeElement?.textContent?.trim() === text, text);
+
+  it('deletes and closes when the button is held to the end', async () => {
+    const page = await open();
+    await trigger(page).click();
+    await focused(page, 'Cancel');
+    const { x, y, width, height } = (await page.getByRole('button', { name: 'Hold to delete' }).boundingBox())!;
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await page.mouse.down();
+    await said(page, 'The workspace is deleted.');
+    await page.mouse.up();
+    await dialog(page).waitFor({ state: 'hidden' });
+    await focused(page, 'Delete Workspace');
+  });
+
+  // The focus goes back to the trigger while the key is still down, and a key that repeats presses it.
+  it('does not open again while the key that held the button is still down', async () => {
+    const page = await open();
+    await trigger(page).click();
+    await page.getByRole('button', { name: 'Hold to delete' }).focus();
+    const start = Date.now();
+    while (Date.now() - start < 2000) await page.keyboard.down('Enter');
+    await said(page, 'The workspace is deleted.');
+    await focused(page, 'Delete Workspace');
+    expect(await dialog(page).count()).toBe(0);
+    await page.keyboard.up('Enter');
+  });
+
+  it('asks in place after a short press, and Escape goes back before it closes the dialog', async () => {
+    const page = await open();
+    await trigger(page).click();
+    await page.getByRole('button', { name: 'Hold to delete' }).focus();
+    await page.keyboard.press('Enter');
+    await focused(page, 'Back');
+    await page.keyboard.press('Escape');
+    await focused(page, 'Hold to delete');
+    expect(await dialog(page).isVisible()).toBe(true);
+    await page.keyboard.press('Enter');
+    await focused(page, 'Back');
+    // Both answers stay inside the dialog, beside Cancel.
+    const [box, last] = [(await dialog(page).boundingBox())!, (await page.getByRole('button', { name: 'Delete now' }).boundingBox())!];
+    expect(last.x + last.width).toBeLessThan(box.x + box.width);
+    await page.getByRole('button', { name: 'Delete now' }).focus();
+    await page.keyboard.press('Enter');
+    await said(page, 'The workspace is deleted.');
+    await dialog(page).waitFor({ state: 'hidden' });
+  });
+});

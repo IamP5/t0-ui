@@ -11,6 +11,7 @@ import { checkAgentReady, probeBridge } from '../../../../../registry/testing/ag
 import { PreviewLanguage } from '../../docs/preview/language';
 import { AlertDialogBasicDemo } from './basic-demo';
 import { AlertDialogDestructiveDemo } from './destructive-demo';
+import { AlertDialogHoldDemo } from './hold-demo';
 import { AlertDialogMediaDemo } from './media-demo';
 import { AlertDialogRtlDemo } from './rtl-demo';
 import { AlertDialogSmallDemo } from './small-demo';
@@ -105,6 +106,47 @@ describe('alert dialog variant demos', () => {
     const answer = screen.getByRole('button', { name: 'Delete forever' });
     expect(answer.textContent!.trim()).toBe('Delete');
     expect(answer.getAttribute('data-variant')).toBe('destructive');
+  });
+
+  it('deletes from the hold demo with short presses alone, and gives focus back to the trigger', async () => {
+    const user = userEvent.setup();
+    const { container } = await render(AlertDialogHoldDemo);
+    const trigger = await open(user, 'Delete Workspace');
+    const dialog = screen.getByRole('alertdialog', { name: 'Delete this workspace?' });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cancel' }));
+    await user.click(screen.getByRole('button', { name: 'Hold to delete' }));
+    await settle();
+    expect(screen.queryByRole('alertdialog')).toBe(dialog);
+    await user.keyboard('{Escape}');
+    await settle();
+    expect(screen.queryByRole('alertdialog')).toBe(dialog);
+    expect(container.textContent).not.toContain('The workspace is deleted.');
+    await user.click(screen.getByRole('button', { name: 'Hold to delete' }));
+    await settle();
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Delete now' }));
+    await user.keyboard('{Enter}');
+    await settle();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(container.textContent).toContain('The workspace is deleted.');
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it.each([false, true])('%s: the hold demo is agent-ready, closed and open', async (shows) => {
+    TestBed.resetTestingModule();
+    const fixture = TestBed.createComponent(AlertDialogHoldDemo);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    try {
+      if (shows) fixture.nativeElement.querySelector('button').click();
+      await settle();
+      await fixture.whenStable();
+      const result = await checkAgentReady(bridge, fixture, 'alert-dialog-hold');
+      expect(result.failures.join('\n')).toBe('');
+      expect(result.entries).toBeGreaterThan(0);
+    } finally {
+      fixture.destroy();
+    }
   });
 
   it('draws the RTL demo right to left in Arabic, both dialogs included', async () => {

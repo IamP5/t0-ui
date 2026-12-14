@@ -33,6 +33,22 @@
       ],
       "t0": [],
       "reason": "ui-sdk opens both in the browser's top layer, which is above every `z-index`."
+    },
+    {
+      "part": "AlertDialogContent",
+      "shadcn": [],
+      "t0": [
+        "data-nested-open:scale-[calc(1-(1-var(--motion-scale-from))*var(--dialog-stack)*var(--motion-intensity)*var(--motion-movement))]"
+      ],
+      "reason": "House motion convention, as in Dialog: an alert dialog steps back while a dialog opened from inside it is open, so the two do not look like one layer. ui-sdk sets `data-nested-open` and counts the open layers in `--dialog-stack`. An alert dialog with nothing on top draws what shadcn's draws."
+    },
+    {
+      "part": "AlertDialogOverlay",
+      "shadcn": [],
+      "t0": [
+        "data-nested:opacity-0"
+      ],
+      "reason": "shadcn's overlay is a Base UI `AlertDialog.Backdrop`, which Base UI does not render inside another dialog. ui-sdk renders it and sets `data-nested` on it, so this token draws what shadcn's page draws: one layer behind everything that is open."
     }
   ]
 }

@@ -76,6 +76,8 @@ export class SheetTrigger {}
 })
 export class SheetClose {}
 
+// A sheet opened from inside another one, or from a dialog, has the shade and the blur of that one
+// already. A second layer would make the page darker and blur the one under it.
 @Directive({
   selector: '[t0SheetBackdrop]',
   hostDirectives: [DialogBackdropPrimitive],
@@ -86,7 +88,7 @@ export class SheetBackdrop {
 
   protected readonly classes = computed(() =>
     override(
-      'cn-sheet-overlay motion-effects fixed inset-0 data-starting-style:opacity-0 data-ending-style:opacity-0',
+      'cn-sheet-overlay motion-effects fixed inset-0 data-starting-style:opacity-0 data-ending-style:opacity-0 data-nested:opacity-0',
       this.userClass(),
     ),
   );
@@ -129,10 +131,11 @@ export class SheetContent {
     'cn-sheet-close',
   );
   // `motion-slide` reads `data-side` as the side of an anchor and slides toward it. A sheet slides
-  // in from its own edge, so each side names its direction.
+  // in from its own edge, so each side names its direction. It takes the timing of a morph: a spring
+  // that passes its place would pull the sheet off its edge and show the page behind it.
   protected readonly classes = computed(() =>
     override(
-      'cn-sheet-content motion-presence motion-fade motion-slide [--motion-slide-distance:2.5rem] data-[side=bottom]:motion-slide-from-bottom data-[side=left]:motion-slide-from-left data-[side=right]:motion-slide-from-right data-[side=top]:motion-slide-from-top',
+      'cn-sheet-content motion-presence motion-fade motion-slide [--motion-slide-distance:2.5rem] [--motion-duration:var(--motion-duration-morph)] [--motion-ease:var(--motion-ease-morph)] data-[side=bottom]:motion-slide-from-bottom data-[side=left]:motion-slide-from-left data-[side=right]:motion-slide-from-right data-[side=top]:motion-slide-from-top',
       this.userClass(),
     ),
   );

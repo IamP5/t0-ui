@@ -73,6 +73,9 @@ const contentTemplate = ({ size, userClass }: Combination<typeof contentAxes>) =
       <div t0AlertDialogFooter><button t0AlertDialogClose>Cancel</button></div>
     </div>
   </ng-container>`;
+// ui-sdk counts the dialogs open above this one in `--dialog-stack`.
+const STEPS_BACK =
+  'data-nested-open:scale-[calc(1-(1-var(--motion-scale-from))*var(--dialog-stack)*var(--motion-intensity)*var(--motion-movement))]';
 const contentParts = ({ size = 'default', userClass }: Combination<typeof contentAxes>): PartContract[] => [
   {
     part: 'AlertDialogContent',
@@ -81,7 +84,7 @@ const contentParts = ({ size = 'default', userClass }: Combination<typeof conten
     name: 'Delete Apollo?',
     slot: 'alert-dialog-content',
     attributes: { 'aria-modal': 'true', 'data-size': size, hidden: null },
-    classes: ['group/alert-dialog-content', 'bg-popover', 'data-[size=default]:sm:max-w-sm', 'data-[size=sm]:max-w-xs', userClass ?? 'p-4'],
+    classes: ['group/alert-dialog-content', 'bg-popover', 'data-[size=default]:sm:max-w-sm', 'data-[size=sm]:max-w-xs', STEPS_BACK, userClass ?? 'p-4'],
     absent: userClass ? ['p-4'] : [],
   },
   {
@@ -89,7 +92,7 @@ const contentParts = ({ size = 'default', userClass }: Combination<typeof conten
     selector: '[data-slot="alert-dialog-backdrop"]',
     slot: 'alert-dialog-backdrop',
     attributes: { hidden: null },
-    classes: ['fixed', 'inset-0', 'isolate', 'bg-black/10'],
+    classes: ['fixed', 'inset-0', 'isolate', 'bg-black/10', 'data-nested:opacity-0'],
   },
   {
     part: 'AlertDialogHeader',

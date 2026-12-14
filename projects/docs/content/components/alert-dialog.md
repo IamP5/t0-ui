@@ -137,6 +137,50 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="alert-dialog-rtl" direction="rtl" previewClass="h-56"
 
+## Hold to Confirm
+
+For an answer that deletes a lot, put a [Hold to Confirm](/docs/components/hold-to-confirm) button where the answer that agrees would be. It does not close the dialog, so close it in `(confirm)`.
+
+::preview name="alert-dialog-hold" previewClass="h-56"
+
+A click or one press of Enter is too short for a hold. It shows two buttons in place of the one that is held, and Escape goes back to it before it closes the dialog. Set `cancelLabel`, so that the dialog does not show two buttons named "Cancel".
+
+Add it with `npx shadcn@4.24.1 add @t0/hold-to-confirm`.
+
+```ts
+protected readonly open = signal(false);
+
+protected remove(): void {
+  // Delete it here.
+  this.open.set(false);
+}
+```
+
+```angular-html
+<ng-container t0AlertDialog [(open)]="open">
+  <button t0AlertDialogTrigger variant="outline">Delete Workspace</button>
+  <div t0AlertDialogBackdrop></div>
+  <div t0AlertDialogContent>
+    <div t0AlertDialogHeader>
+      <h2 t0AlertDialogTitle>Delete this workspace?</h2>
+    </div>
+    <div t0AlertDialogFooter>
+      <button t0AlertDialogClose>Cancel</button>
+      <div
+        t0HoldToConfirm
+        cancelLabel="Back"
+        confirmLabel="Delete now"
+        question="Delete the workspace for good?"
+        (confirm)="remove()"
+      >
+        <span t0HoldToConfirmProgress></span>
+        Hold to delete
+      </div>
+    </div>
+  </div>
+</ng-container>
+```
+
 ## API Reference
 
 Each part is a directive that puts a ui-sdk alert dialog part, or a class list, on an element you write. See the [ui-sdk](https://ui-sdk.dev/docs/components/alert-dialog#api-reference) documentation for more information.
@@ -182,11 +226,13 @@ The `t0AlertDialogTrigger` directive goes on a `button` element that opens the d
 
 ### AlertDialogBackdrop
 
-The `t0AlertDialogBackdrop` directive goes on a `div` next to the content and dims the page behind the dialog. Upstream's `AlertDialogContent` draws its overlay for you; here you write it. It takes a `class`.
+The `t0AlertDialogBackdrop` directive goes on a `div` next to the content and dims the page behind the dialog. Upstream's `AlertDialogContent` draws its overlay for you; here you write it. In an alert dialog that opens from inside a dialog or a sheet it draws nothing, because the page is dimmed already. It takes a `class`.
 
 ### AlertDialogContent
 
 The `t0AlertDialogContent` directive goes on the element that holds the dialog. It opens in the browser's top layer, centred in the viewport, and while closed it stays in the page, hidden. Opening it with the keyboard or a pointer puts focus on its first `t0AlertDialogClose`, so write Cancel first. Closing it gives focus back to the trigger.
+
+While a dialog opened from inside it is open, the alert dialog steps back. It has `data-nested-open` then, and `--dialog-stack` holds the number of dialogs open above it. To keep it at its full size, add `data-nested-open:scale-100`.
 
 | Input          | Type                                                     | Default     |
 | -------------- | -------------------------------------------------------- | ----------- |

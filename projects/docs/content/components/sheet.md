@@ -149,11 +149,11 @@ The `t0SheetTrigger` directive goes on a `button` element that opens the sheet. 
 
 ### SheetBackdrop
 
-shadcn's `SheetContent` draws its overlay itself. Here the backdrop is its own part: write `t0SheetBackdrop` on a `div` next to `t0SheetContent`. It dims and blurs the page while the sheet is open, and takes a `class`.
+shadcn's `SheetContent` draws its overlay itself. Here the backdrop is its own part: write `t0SheetBackdrop` on a `div` next to `t0SheetContent`. It dims and blurs the page while the sheet is open. In a sheet that opens from inside another sheet or a dialog it draws nothing, because the page is dimmed already. It takes a `class`.
 
 ### SheetContent
 
-The `t0SheetContent` component goes on the element that holds the sheet's content. It opens in the browser's top layer, against the edge that `side` names, and slides in from it. A left or right sheet is `w-3/4`, and at most `max-w-sm` from the `sm` breakpoint; a top or bottom sheet is as tall as its content. Pass a `class` to change either. Closed, it stays in the page, hidden.
+The `t0SheetContent` component goes on the element that holds the sheet's content. It opens in the browser's top layer, against the edge that `side` names, and slides in from it, and out over it when it closes. The slide has the morph timing of the theme, which does not bounce, so no gap shows at the edge. A left or right sheet is `w-3/4`, and at most `max-w-sm` from the `sm` breakpoint; a top or bottom sheet is as tall as its content. Pass a `class` to change either. Closed, it stays in the page, hidden.
 
 | Input             | Type                                                     | Default   |
 | ----------------- | -------------------------------------------------------- | --------- |

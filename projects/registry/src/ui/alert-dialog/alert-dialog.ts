@@ -56,6 +56,8 @@ export class AlertDialog {}
 })
 export class AlertDialogTrigger {}
 
+// A question asked from inside a dialog or a sheet has the shade and the blur of that one already. A
+// second layer would make the page darker and blur the one under it.
 @Directive({
   selector: '[t0AlertDialogBackdrop]',
   hostDirectives: [AlertDialogBackdropPrimitive],
@@ -65,7 +67,7 @@ export class AlertDialogBackdrop {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override('cn-alert-dialog-overlay fixed inset-0 isolate', this.userClass()),
+    override('cn-alert-dialog-overlay fixed inset-0 isolate data-nested:opacity-0', this.userClass()),
   );
 }
 
@@ -89,9 +91,11 @@ export class AlertDialogContent {
 
   readonly state = inject(AlertDialogContentPrimitive).state;
 
+  // While a dialog opened from inside this one is open, this one steps back as a Dialog does, once per
+  // open layer. At level none and under reduced motion it keeps its size.
   protected readonly classes = computed(() =>
     override(
-      'cn-alert-dialog-content group/alert-dialog-content fixed top-1/2 start-1/2 grid w-full -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 outline-none',
+      'cn-alert-dialog-content group/alert-dialog-content fixed top-1/2 start-1/2 grid w-full -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 outline-none data-nested-open:scale-[calc(1-(1-var(--motion-scale-from))*var(--dialog-stack)*var(--motion-intensity)*var(--motion-movement))]',
       this.userClass(),
     ),
   );

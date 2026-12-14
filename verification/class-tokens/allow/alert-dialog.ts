@@ -7,7 +7,7 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the tint of the AlertDialogFooter is a token the theme does not have',
     file: FILE,
-    find: 'rounded-b-xl border-t bg-muted/50 p-4',
-    replace: 'rounded-b-xl border-t bg-mutd/50 p-4',
+    find: 'bg-muted/50 -mx-4 -mb-4 rounded-b-xl border-t p-4',
+    replace: 'bg-mutd/50 -mx-4 -mb-4 rounded-b-xl border-t p-4',
   },
 ];

@@ -81,7 +81,7 @@ const contentParts = ({ side = 'right', showCloseButton = true, closeLabel, user
     name: 'Profile',
     slot: 'dialog-content',
     attributes: { 'aria-modal': 'true', hidden: null, 'data-side': side },
-    classes: ['bg-popover', 'text-popover-foreground', 'motion-slide', `data-[side=${side}]:motion-slide-from-${side}`, userClass ?? 'gap-4'],
+    classes: ['bg-popover', 'text-popover-foreground', 'motion-slide', '[--motion-duration:var(--motion-duration-morph)]', '[--motion-ease:var(--motion-ease-morph)]', `data-[side=${side}]:motion-slide-from-${side}`, userClass ?? 'gap-4'],
     absent: userClass ? ['gap-4'] : [],
   },
   {
@@ -99,7 +99,7 @@ const contentParts = ({ side = 'right', showCloseButton = true, closeLabel, user
     count: showCloseButton ? 1 : 0,
     attributes: { 'aria-hidden': 'true' },
   },
-  { part: 'SheetBackdrop', selector: '[data-slot="dialog-backdrop"]', slot: 'dialog-backdrop', attributes: { hidden: null }, classes: ['fixed', 'inset-0', 'bg-black/10'] },
+  { part: 'SheetBackdrop', selector: '[data-slot="dialog-backdrop"]', slot: 'dialog-backdrop', attributes: { hidden: null }, classes: ['fixed', 'inset-0', 'bg-black/10', 'data-nested:opacity-0'] },
   { part: 'SheetHeader', selector: '[data-slot="sheet-header"]', slot: 'sheet-header', classes: ['flex', 'flex-col', 'gap-0.5', 'p-4'] },
   { part: 'SheetTitle', selector: '[data-slot="dialog-title"]', role: 'heading', name: 'Profile', slot: 'dialog-title', classes: ['font-heading', 'text-base', 'font-medium', 'text-foreground'] },
   { part: 'SheetDescription', selector: '[data-slot="dialog-description"]', slot: 'dialog-description', classes: ['text-sm', 'text-muted-foreground'] },

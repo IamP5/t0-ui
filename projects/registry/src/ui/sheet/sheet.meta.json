@@ -65,6 +65,23 @@
       ],
       "t0": [],
       "reason": "ui-sdk opens both in the browser's top layer, which is above every `z-index`."
+    },
+    {
+      "part": "SheetContent",
+      "shadcn": [],
+      "t0": [
+        "[--motion-duration:var(--motion-duration-morph)]",
+        "[--motion-ease:var(--motion-ease-morph)]"
+      ],
+      "reason": "`motion-presence` moves with a spring that passes its place, by 3px at the expressive level. That pulled the sheet off its edge of the window and showed the page in the gap. The morph timing ends without passing."
+    },
+    {
+      "part": "SheetOverlay",
+      "shadcn": [],
+      "t0": [
+        "data-nested:opacity-0"
+      ],
+      "reason": "shadcn's overlay is a Base UI `Dialog.Backdrop`, which Base UI does not render inside another dialog. ui-sdk renders it and sets `data-nested` on it, so this token draws what shadcn's page draws: one layer behind everything that is open."
     }
   ]
 }
