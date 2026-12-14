@@ -1,0 +1,8 @@
+{
+  "ui/date-picker/date-picker.ts": {
+    "LucideCalendar": "same",
+    "LucideChevronLeft": "same",
+    "LucideChevronRight": "same",
+    "LucideX": "same"
+  }
+}
