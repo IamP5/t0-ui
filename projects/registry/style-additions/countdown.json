@@ -1,0 +1,50 @@
+{
+  "cn-countdown-label": {
+    "why": "The small text of the style, with the capitals and the spacing that sera gives its labels.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "text-xs"
+        ]
+      },
+      "nova": {
+        "add": [
+          "text-xs"
+        ]
+      },
+      "maia": {
+        "add": [
+          "text-xs"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "text-xs"
+        ]
+      },
+      "mira": {
+        "add": [
+          "text-[0.625rem]"
+        ]
+      },
+      "luma": {
+        "add": [
+          "text-xs"
+        ]
+      },
+      "sera": {
+        "add": [
+          "text-[0.625rem]",
+          "uppercase",
+          "tracking-wider"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "text-xs"
+        ]
+      }
+    }
+  }
+}

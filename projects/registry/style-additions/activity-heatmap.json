@@ -1,0 +1,96 @@
+{
+  "cn-activity-heatmap-day": {
+    "why": "The corners of a checkbox in the style, a step smaller, because a day is smaller than a checkbox. Its other tokens do not fit a day.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "rounded-[3px]"
+        ]
+      },
+      "nova": {
+        "add": [
+          "rounded-[3px]"
+        ]
+      },
+      "maia": {
+        "add": [
+          "rounded-[4px]"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "rounded-none"
+        ]
+      },
+      "mira": {
+        "add": [
+          "rounded-[3px]"
+        ]
+      },
+      "luma": {
+        "add": [
+          "rounded-[4px]"
+        ]
+      },
+      "sera": {
+        "add": [
+          "rounded-none"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "rounded-[4px]"
+        ]
+      }
+    }
+  },
+  "cn-activity-heatmap-label": {
+    "why": "The small text of the style, with the capitals and the spacing that sera gives its labels.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "text-xs"
+        ]
+      },
+      "nova": {
+        "add": [
+          "text-xs"
+        ]
+      },
+      "maia": {
+        "add": [
+          "text-xs"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "text-xs"
+        ]
+      },
+      "mira": {
+        "add": [
+          "text-[0.625rem]"
+        ]
+      },
+      "luma": {
+        "add": [
+          "text-xs"
+        ]
+      },
+      "sera": {
+        "add": [
+          "text-[0.625rem]",
+          "uppercase",
+          "tracking-wider"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "text-xs"
+        ]
+      }
+    }
+  }
+}
