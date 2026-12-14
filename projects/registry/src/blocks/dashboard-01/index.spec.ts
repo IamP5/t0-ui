@@ -7,7 +7,8 @@
 //   row boxes        -> rowBoxes(), 40px rows stacked from the top, for the drag to find its place
 // Not covered: the painted layout (the inset sidebar, the container queries that pick the toggle
 // group over the select and the tabs over the view select), the chart's marks and ticks, the
-// drawer's chart, and the toast a cell's form raises.
+// drawer's chart, and the toast a cell's form raises. How the rows glide, and from where a dropped
+// row does, is drawn in verification/motion/dashboard-01.test.ts.
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { settle } from '@ui-sdk/core/testing';
@@ -55,23 +56,27 @@ function rowBoxes(): () => void {
 // ui-sdk reads pointer moves once a frame.
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
-// Holds every animation frame until `next()` runs the ones asked for so far. A slide holds a row in place for one
-// frame, and on a busy machine that frame can pass before a test reads the row, so a test of it runs the frames itself.
-function heldFrames(): { next(): void; release(): void } {
-  const original = window.requestAnimationFrame;
-  let queue: FrameRequestCallback[] = [];
-  window.requestAnimationFrame = (callback) => queue.push(callback);
+interface Glide {
+  row: Element;
+  /** How far above its new place the row starts, in px. */
+  from: number;
+}
+
+// jsdom has no Element.animate, which `t0Flip` glides a row with. This gives the glides started since the last call.
+function watchGlides(): { take(): Glide[]; stop(): void } {
+  let glides: Glide[] = [];
+  const proto = HTMLElement.prototype as Partial<Pick<HTMLElement, 'animate'>>;
+  proto.animate = function (this: HTMLElement, frames: { translate: string[] }, options: KeyframeAnimationOptions) {
+    if (options.id === 't0-flip') glides.push({ row: this, from: parseFloat(frames.translate[0]!.split(' ')[1]!) });
+    return { currentTime: 0, playState: 'finished', cancel() {} } as unknown as Animation;
+  } as unknown as HTMLElement['animate'];
   return {
-    next() {
-      const due = queue;
-      queue = [];
-      for (const callback of due) callback(performance.now());
+    take() {
+      const taken = glides;
+      glides = [];
+      return taken;
     },
-    release() {
-      window.requestAnimationFrame = original;
-      for (const callback of queue) original(callback);
-      queue = [];
-    },
+    stop: () => Reflect.deleteProperty(proto, 'animate'),
   };
 }
 
@@ -81,9 +86,6 @@ async function pointer(type: string, target: EventTarget, clientY: number): Prom
   );
   await frame();
 }
-
-// dnd-kit's default transition. jsdom drops `ease`, the default timing, when it writes the style back.
-const slide = /^transform 200ms( ease)?$/;
 
 const announced = () => [...document.querySelectorAll('[data-ui-sdk-announcer]')].map((region) => region.textContent ?? '').join(' ');
 
@@ -284,94 +286,84 @@ describe('Dashboard01', () => {
     await vi.waitFor(() => expect(announced()).toBe('Dragging was cancelled. Draggable item 1 was dropped.'), { timeout: scaled(1000) });
   });
 
-  it('slides the rows that make room for a lifted row, as dnd-kit does, and leaves none moving after the drop', async () => {
+  it('glides a lifted row and the row that makes room for it, and starts no motion at the drop', async () => {
     const restore = rowBoxes();
+    const glides = watchGlides();
     try {
       const { fixture } = await renderBlock();
       const lifted = handle('1').closest('tr')!;
       const second = handle('2').closest('tr')!;
-      const third = handle('3').closest('tr')!;
       handle('1').focus();
-      const frames = heldFrames();
-      try {
-        await userEvent.keyboard(' {ArrowDown}');
-        await fixture.whenStable();
-        // One row a press: the second row takes the first place, and both start where they were.
-        expect(second.style.transform).toBe('translateY(40px)');
-        expect(lifted.style.transform).toBe('translateY(-40px)');
-        expect(third.style.transform).toBe('');
-        frames.next();
-        expect(second.style.transition).toMatch(slide);
-        expect(lifted.style.transition).toMatch(slide);
-        expect(second.style.transform).toBe('');
-      } finally {
-        frames.release();
-      }
+      await userEvent.keyboard(' {ArrowDown}');
+      await fixture.whenStable();
+      // One row a press: the second row takes the first place, and both start where they were.
+      expect(glides.take()).toEqual(expect.arrayContaining([{ row: second, from: 40 }, { row: lifted, from: -40 }]));
+      expect(glides.take()).toEqual([]);
 
       await userEvent.keyboard('{Enter}');
       await fixture.whenStable();
-      await vi.waitFor(
-        () => {
-          for (const row of bodyRows(fixture.nativeElement)) {
-            expect((row as HTMLElement).style.transform).toBe('');
-            expect((row as HTMLElement).style.transition).toBe('');
-          }
-        },
-        { timeout: scaled(1000) },
-      );
+      expect(glides.take()).toEqual([]);
     } finally {
+      glides.stop();
       restore();
     }
   });
 
-  it('slides the rows a pointer drags past, but not the row under the pointer', async () => {
+  it('glides a lifted row back when Escape is pressed', async () => {
     const restore = rowBoxes();
+    const glides = watchGlides();
+    try {
+      const { fixture } = await renderBlock();
+      const lifted = handle('1').closest('tr')!;
+      handle('1').focus();
+      await userEvent.keyboard(' {ArrowDown}{ArrowDown}');
+      await fixture.whenStable();
+      glides.take();
+      await userEvent.keyboard('{Escape}');
+      await fixture.whenStable();
+      const back = glides.take();
+      expect(back).toHaveLength(3);
+      expect(back).toContainEqual({ row: lifted, from: 80 });
+    } finally {
+      glides.stop();
+      restore();
+    }
+  });
+
+  it('glides the rows a pointer drags past, but not the row under the pointer', async () => {
+    const restore = rowBoxes();
+    const glides = watchGlides();
     try {
       const { fixture } = await renderBlock();
       const first = handle('1');
-      const row = first.closest('tr')!;
       const second = handle('2').closest('tr')!;
       await pointer('pointerdown', first, 20);
       await pointer('pointermove', first, 30);
       await pointer('pointermove', first, 70);
       await fixture.whenStable();
-      expect(second.style.transform).toBe('translateY(40px)');
-      expect(row.style.transform).toBe('');
-      await frame();
-      expect(second.style.transition).toMatch(slide);
-      expect(row.style.transition).toBe('');
-
+      expect(glides.take()).toEqual([{ row: second, from: 40 }]);
       await pointer('pointerup', first, 70);
       await fixture.whenStable();
-      await vi.waitFor(
-        () => {
-          for (const each of bodyRows(fixture.nativeElement)) {
-            expect((each as HTMLElement).style.transform).toBe('');
-            expect((each as HTMLElement).style.transition).toBe('');
-          }
-        },
-        { timeout: scaled(1000) },
-      );
     } finally {
+      glides.stop();
       restore();
     }
   });
 
-  it('moves the rows at once when reduced motion is asked for', async () => {
+  it('moves the rows at once when nothing may move', async () => {
     const restore = rowBoxes();
-    const matchMedia = window.matchMedia;
-    window.matchMedia = ((query: string) => ({ matches: query.includes('reduce'), media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+    const glides = watchGlides();
+    document.documentElement.style.setProperty('--motion-speed', '0');
     try {
-      const { fixture } = await renderBlock();
-      const second = handle('2').closest('tr')!;
+      const { block, fixture } = await renderBlock();
       handle('1').focus();
       await userEvent.keyboard(' {ArrowDown}');
       await fixture.whenStable();
-      expect(second.style.transform).toBe('');
-      await frame();
-      expect(second.style.transition).toBe('');
+      expect(headers(block).slice(0, 2)).toEqual([data[1]!.header, data[0]!.header]);
+      expect(glides.take()).toEqual([]);
     } finally {
-      window.matchMedia = matchMedia;
+      document.documentElement.removeAttribute('style');
+      glides.stop();
       restore();
     }
   });

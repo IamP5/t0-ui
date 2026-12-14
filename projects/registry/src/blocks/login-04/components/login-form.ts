@@ -1,36 +1,65 @@
-import { Component } from '@angular/core';
-import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
+import { Component, signal } from '@angular/core';
+import { Button as ButtonPrimitive, type ButtonAction } from '@ui-sdk/angular/button';
+import { ActionSwap, ActionSwapItem } from '@/components/ui/action-swap/action-swap';
 import { Button } from '@/components/ui/button/button';
 import { Card, CardContent } from '@/components/ui/card/card';
-import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field/field';
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field/field';
 import { Input } from '@/components/ui/input/input';
 
 @Component({
   selector: 't0-login-form',
-  imports: [ButtonPrimitive, Button, Card, CardContent, Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator, Input],
+  imports: [ActionSwap, ActionSwapItem, ButtonPrimitive, Button, Card, CardContent, Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator, Input],
   host: { class: 'flex flex-col gap-6' },
   template: `
     <div t0Card class="overflow-hidden p-0">
       <div t0CardContent class="grid p-0 md:grid-cols-2">
-        <form class="p-6 md:p-8">
+        <form #form method="post" class="p-6 md:p-8">
           <div t0FieldGroup>
             <div class="flex flex-col items-center gap-2 text-center">
               <h1 class="text-2xl font-bold">Welcome back</h1>
               <p class="text-balance text-muted-foreground">Login to your Acme Inc account</p>
             </div>
-            <div t0Field>
+            <div t0Field [shake]="shakes().email">
               <label t0FieldLabel for="email">Email</label>
-              <input t0Input id="email" type="email" placeholder="m@example.com" required />
+              <input
+                t0Input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="m@example.com"
+                required
+                (invalid)="shake('email')"
+                (valueChange)="error.set('')"
+              />
+              <p t0FieldError></p>
             </div>
-            <div t0Field>
+            <div t0Field [invalid]="error() ? true : undefined" [shake]="shakes().password">
               <div class="flex items-center">
                 <label t0FieldLabel for="password">Password</label>
                 <a uiButton href="#" class="ml-auto text-sm underline-offset-2 hover:underline">Forgot your password?</a>
               </div>
-              <input t0Input id="password" type="password" required />
+              <input
+                t0Input
+                id="password"
+                name="password"
+                type="password"
+                required
+                (invalid)="shake('password')"
+                (valueChange)="error.set('')"
+              />
+              @if (error(); as message) {
+                <p t0FieldError>{{ message }}</p>
+              } @else {
+                <p t0FieldError></p>
+              }
             </div>
             <div t0Field>
-              <button t0Button type="submit" aria-label="Login with email">Login</button>
+              <button t0Button #submit="t0Button" type="submit" pendingAnnouncement="Logging in" (action)="logIn($event, form)">
+                <span t0ActionSwap stable [value]="submit.state().pending ? 'pending' : 'idle'">
+                  <span t0ActionSwapItem value="idle">Login <span class="sr-only">with email</span></span>
+                  <span t0ActionSwapItem value="pending">Logging in…</span>
+                </span>
+              </button>
             </div>
             <div t0FieldSeparator class="*:data-[slot=field-separator-content]:bg-card">Or continue with</div>
             <div t0Field class="grid grid-cols-3 gap-4">
@@ -71,4 +100,33 @@ import { Input } from '@/components/ui/input/input';
     </p>
   `,
 })
-export class LoginForm {}
+export class LoginForm {
+  /** Why your server refused the last login. It shows until the person changes a value. */
+  protected readonly error = signal('');
+  /** How often each field was refused. Each new number shakes it. */
+  protected readonly shakes = signal({ email: 0, password: 0 });
+
+  /** Your request goes here. Give back a message to refuse the login, such as "Wrong email or password." */
+  protected request(values: FormData): Promise<string | void> {
+    return new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+
+  protected logIn({ event, waitUntil }: ButtonAction, form: HTMLFormElement): void {
+    // The form has `method="post"`, so a submit before this script runs does not put the password in the address.
+    event?.preventDefault();
+    // An empty or a malformed value stops here: its field shows the browser's message and shakes.
+    if (!form.reportValidity()) return;
+    waitUntil(this.send(new FormData(form)));
+  }
+
+  protected shake(field: 'email' | 'password'): void {
+    this.shakes.update((counts) => ({ ...counts, [field]: counts[field] + 1 }));
+  }
+
+  private async send(values: FormData): Promise<void> {
+    const refusal = await this.request(values);
+    if (!refusal) return;
+    this.error.set(refusal);
+    this.shake('password');
+  }
+}

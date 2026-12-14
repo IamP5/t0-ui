@@ -1,11 +1,7 @@
 import {
   Component,
-  DestroyRef,
   Directive,
-  ElementRef,
-  afterEveryRender,
   computed,
-  effect,
   inject,
   input,
   linkedSignal,
@@ -66,6 +62,7 @@ import { Separator } from '@/components/ui/separator/separator';
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow } from '@/components/ui/table/table';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/ui/tabs/tabs';
 import { toast } from '@/components/ui/toast/toast';
+import { Flip, FlipItem } from '@/lib/flip';
 import { PopupLazy } from '@/lib/popup';
 import { injectIsMobile } from '@/lib/use-mobile';
 import { TablerIcon } from './icons';
@@ -375,14 +372,11 @@ const sortableRows = definePrimitive({
         return reorder.move(key, index);
       },
       items: () => context.store.get().value.map((value) => ({ value, label: context.options().label?.(value) ?? value })),
-      /** Runs `listener` on every change, after the state changes and before the page draws it. */
-      watch: (listener: () => void) => context.store.subscribe(() => listener()),
-      draft: () => context.store.get().moving,
     };
   },
   slots: (slot) => ({
-    root: slot<object, { order: string[] }>({
-      state: (state, { api }) => ({ order: api.reorder.order(state) }),
+    root: slot<object, { order: string[]; held: string | null }>({
+      state: (state, { api }) => ({ order: api.reorder.order(state), held: state.moving?.pointer ? state.moving.key : null }),
     }),
     row: slot<{ value: string }>({
       props: { value: 'string' },
@@ -395,11 +389,9 @@ const sortableRows = definePrimitive({
 
 let nextInstructions = 0;
 
-// @dnd-kit/sortable's default transition, `{ duration: 200, easing: 'ease' }`, on `transform`.
-const SLIDE_MS = 200;
-const SLIDE = `transform ${SLIDE_MS}ms ease`;
-
-@Directive({ selector: '[t0SortableRows]', exportAs: 't0SortableRows' })
+// dnd-kit slides the rows that make room, and the dropped row into its place. `t0Flip` does that here: a row
+// that a render moves glides there from where it was.
+@Directive({ selector: '[t0SortableRows]', exportAs: 't0SortableRows', hostDirectives: [Flip] })
 export class SortableRows {
   readonly value = input.required<string[]>();
   readonly label = input<(key: string) => string | undefined>();
@@ -415,93 +407,9 @@ export class SortableRows {
   }));
   readonly state = usePart(this.handle, 'root').state;
 
-  // dnd-kit slides the rows that make room, and the dropped row into its place, with
-  // @dnd-kit/sortable's default transition. The list here reorders its rows instead of moving
-  // them, so each row that changes place starts where it was drawn and slides to where it is.
-  private readonly rows = new Map<string, HTMLElement>();
-  private readonly timers = new Map<HTMLElement, ReturnType<typeof setTimeout>>();
-  private before: Map<string, number> | null = null;
-  // The dropped row's last place under the pointer: the drag clears its offset before the drop.
-  private pointerTop: { key: string; top: number } | null = null;
-
-  constructor() {
-    if (typeof window === 'undefined') return;
-    const destroyRef = inject(DestroyRef);
-    // The instance reads the inputs, so the list listens from its first render on.
-    let unwatch: (() => void) | undefined;
-    const watch = () => this.handle.api.watch(() => {
-      this.before ??= new Map([...this.rows].map(([key, el]) => [key, el.getBoundingClientRect().top]));
-      const draft = this.handle.api.draft();
-      if (this.pointerTop && !draft?.pointer) this.before.set(this.pointerTop.key, this.pointerTop.top);
-      if (!draft?.pointer) this.pointerTop = null;
-    });
-    const track = () => {
-      const draft = this.handle.api.draft();
-      const el = draft?.pointer ? this.rows.get(draft.key) : undefined;
-      if (draft && el) this.pointerTop = { key: draft.key, top: el.getBoundingClientRect().top };
-    };
-    window.addEventListener('pointermove', track, { passive: true });
-    afterEveryRender({
-      write: () => {
-        unwatch ??= watch();
-        this.slide();
-      },
-    });
-    destroyRef.onDestroy(() => {
-      unwatch?.();
-      window.removeEventListener('pointermove', track);
-      for (const timer of this.timers.values()) clearTimeout(timer);
-    });
-  }
-
-  /** Called by each row while it is on the page. */
-  register(key: string, el: HTMLElement): () => void {
-    this.rows.set(key, el);
-    return () => {
-      if (this.rows.get(key) === el) this.rows.delete(key);
-    };
-  }
-
-  private slide(): void {
-    const before = this.before;
-    this.before = null;
-    if (!before) return;
-    const draft = this.handle.api.draft();
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const moved: [HTMLElement, number][] = [];
-    for (const [key, el] of this.rows) {
-      const from = before.get(key);
-      // The row under the pointer follows it, and slides only once it is dropped.
-      if (from === undefined || (draft?.pointer && draft.keys.includes(key))) {
-        if (from !== undefined) this.settle(el);
-        continue;
-      }
-      el.style.transition = '';
-      el.style.transform = '';
-      const by = from - el.getBoundingClientRect().top;
-      if (Math.abs(by) >= 1 && !reduced) moved.push([el, by]);
-    }
-    if (!moved.length) return;
-    // As dnd-kit does, the rows take their old places for a frame with no transition, then slide.
-    for (const [el, by] of moved) {
-      clearTimeout(this.timers.get(el));
-      el.style.transform = `translateY(${by}px)`;
-    }
-    requestAnimationFrame(() => {
-      for (const [el] of moved) {
-        if (!el.style.transform) continue;
-        el.style.transition = SLIDE;
-        el.style.transform = '';
-        this.timers.set(el, setTimeout(() => this.settle(el), SLIDE_MS + 50));
-      }
-    });
-  }
-
-  private settle(el: HTMLElement): void {
-    clearTimeout(this.timers.get(el));
-    this.timers.delete(el);
-    el.style.transition = '';
-    el.style.transform = '';
+  /** Whether the pointer has the row. A row that moves with the keys glides from place to place, as the others do. */
+  held(key: string): boolean {
+    return this.state().held === key;
   }
 
   /** The rows in the order the list shows: the draft's while a row moves. */
@@ -518,16 +426,6 @@ export class SortableRow {
   readonly value = input.required<string>();
   private readonly list = inject(SortableRows);
   readonly state = usePart(this.list.handle, 'row', () => ({ value: this.value() })).state;
-
-  constructor() {
-    const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    let unregister = () => {};
-    effect(() => {
-      unregister();
-      unregister = this.list.register(this.value(), el);
-    });
-    inject(DestroyRef).onDestroy(() => unregister());
-  }
 }
 
 // The handle stays out of the primitive's parts: an agent, which cannot drag, calls the list's
@@ -566,6 +464,7 @@ const CELL_INPUT =
     Badge,
     Button,
     Checkbox,
+    FlipItem,
     Input,
     Label,
     Menu,
@@ -707,6 +606,8 @@ const CELL_INPUT =
                     t0TableRow
                     t0SortableRow
                     [value]="row.id"
+                    [t0FlipItem]="row.id"
+                    [flipHeld]="sortable.held(row.id)"
                     [attr.data-state]="row.getIsSelected() ? 'selected' : null"
                     class="relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:translate-y-(--drag-y) data-[dragging=true]:opacity-80"
                   >

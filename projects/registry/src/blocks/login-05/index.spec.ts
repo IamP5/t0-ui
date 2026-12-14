@@ -1,17 +1,57 @@
 // The login-05 block: upstream's form, every field named by its label, and agent-ready.
-// Not covered: the painted layout, which the parity capture of /view/login-05 judges.
+// Not covered: the painted layout, which the parity capture of /view/login-05 judges, and the shake, the
+// messages of the browser and the swap of the label, which verification/motion/auth-blocks.test.ts draws.
 import { render, screen } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../testing/agent';
+import { LoginForm } from './components/login-form';
 import { Login05 } from './index';
 
 const bridge = probeBridge();
+
+/** What a button shows while it does not wait. */
+const labelOf = (button: HTMLElement) => (button.querySelector('[data-slot="action-swap-item"]:not([inert])') ?? button).textContent!.trim();
+const submit = () => screen.getByRole('button', { name: /Login/ });
+const fieldOf = (label: string) => screen.getByLabelText(label).closest<HTMLElement>('[data-slot="field"]')!;
+/** Stands in for the server. */
+const answer = (refusal?: string) => vi.spyOn(LoginForm.prototype as unknown as { request(values: FormData): Promise<string | void> }, 'request').mockResolvedValue(refusal);
+
+afterEach(() => vi.restoreAllMocks());
 
 describe('Login05', () => {
   it('draws the heading, a field for each label and the buttons, in upstream\'s order', async () => {
     await render(Login05);
     expect(screen.getByText('Welcome to Acme Inc.')).toBeTruthy();
     for (const label of ['Email']) expect(screen.getByLabelText(label).tagName).toBe('INPUT');
-    expect(screen.getAllByRole('button').map((button) => button.textContent!.trim())).toEqual(['Login', 'Continue with Apple', 'Continue with Google']);
+    expect(screen.getAllByRole('button').map(labelOf)).toEqual(['Login', 'Continue with Apple', 'Continue with Google']);
+  });
+
+  it('sends nothing while a field is empty, and shakes the field', async () => {
+    const request = answer();
+    const { fixture } = await render(Login05);
+    await userEvent.click(submit());
+    await fixture.whenStable();
+    for (const label of ['Email']) {
+      expect(fieldOf(label).hasAttribute('data-shake')).toBe(true);
+      expect(fieldOf(label).hasAttribute('data-invalid')).toBe(true);
+    }
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('sends the values, and shows and shakes a refusal until the value changes', async () => {
+    const request = answer('There is no account with that email.');
+    const { fixture } = await render(Login05);
+    await userEvent.type(screen.getByLabelText('Email'), 'hollis@example.com');
+    await userEvent.click(submit());
+    await fixture.whenStable();
+    expect(Object.fromEntries(request.mock.calls[0]![0])).toEqual({ email: 'hollis@example.com' });
+    expect(screen.getByText('There is no account with that email.')).toBeTruthy();
+    expect(fieldOf('Email').hasAttribute('data-shake')).toBe(true);
+    expect(submit().hasAttribute('data-pending')).toBe(false);
+
+    await userEvent.type(screen.getByLabelText('Email'), 'x');
+    await fixture.whenStable();
+    expect(screen.queryByText('There is no account with that email.')).toBeNull();
   });
 
   it('is agent-ready', async () => {

@@ -1,43 +1,86 @@
-import { Component } from '@angular/core';
-import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
+import { Component, signal } from '@angular/core';
+import { Button as ButtonPrimitive, type ButtonAction } from '@ui-sdk/angular/button';
+import { ActionSwap, ActionSwapItem } from '@/components/ui/action-swap/action-swap';
 import { Button } from '@/components/ui/button/button';
 import { Card, CardContent } from '@/components/ui/card/card';
-import { Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field/field';
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field/field';
 import { Input } from '@/components/ui/input/input';
 
 @Component({
   selector: 't0-signup-form',
-  imports: [ButtonPrimitive, Button, Card, CardContent, Field, FieldDescription, FieldGroup, FieldLabel, FieldSeparator, Input],
+  imports: [ActionSwap, ActionSwapItem, ButtonPrimitive, Button, Card, CardContent, Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator, Input],
   host: { class: 'flex flex-col gap-6' },
   template: `
     <div t0Card class="overflow-hidden p-0">
       <div t0CardContent class="grid p-0 md:grid-cols-2">
-        <form class="p-6 md:p-8">
+        <form #form method="post" class="p-6 md:p-8">
           <div t0FieldGroup>
             <div class="flex flex-col items-center gap-2 text-center">
               <h1 class="text-2xl font-bold">Create your account</h1>
               <p class="text-sm text-balance text-muted-foreground">Enter your email below to create your account</p>
             </div>
-            <div t0Field>
+            <div t0Field [invalid]="emailError() ? true : undefined" [shake]="shakes().email">
               <label t0FieldLabel for="email">Email</label>
-              <input t0Input id="email" type="email" placeholder="m@example.com" required />
+              <input
+                t0Input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="m@example.com"
+                required
+                (invalid)="shake('email')"
+                (valueChange)="emailError.set('')"
+              />
+              @if (emailError(); as message) {
+                <p t0FieldError>{{ message }}</p>
+              } @else {
+                <p t0FieldError></p>
+              }
               <p t0FieldDescription>We&apos;ll use this to contact you. We will not share your email with anyone else.</p>
             </div>
             <div t0Field>
               <div t0Field class="grid grid-cols-2 gap-4">
-                <div t0Field>
+                <div t0Field [shake]="shakes().password">
                   <label t0FieldLabel for="password"><span class="sr-only">New </span>Password</label>
-                  <input t0Input id="password" type="password" required />
+                  <input
+                    t0Input
+                    id="password"
+                    name="password"
+                    type="password"
+                    required
+                    minlength="8"
+                    (invalid)="shake('password')"
+                    (valueChange)="confirmError.set('')"
+                  />
+                  <p t0FieldError></p>
                 </div>
-                <div t0Field>
+                <div t0Field [invalid]="confirmError() ? true : undefined" [shake]="shakes().confirm">
                   <label t0FieldLabel for="confirm-password">Confirm Password</label>
-                  <input t0Input id="confirm-password" type="password" required />
+                  <input
+                    t0Input
+                    id="confirm-password"
+                    name="confirm-password"
+                    type="password"
+                    required
+                    (invalid)="shake('confirm')"
+                    (valueChange)="confirmError.set('')"
+                  />
+                  @if (confirmError(); as message) {
+                    <p t0FieldError>{{ message }}</p>
+                  } @else {
+                    <p t0FieldError></p>
+                  }
                 </div>
               </div>
               <p t0FieldDescription>Must be at least 8 characters long.</p>
             </div>
             <div t0Field>
-              <button t0Button type="submit">Create Account</button>
+              <button t0Button #submit="t0Button" type="submit" pendingAnnouncement="Creating account" (action)="signUp($event, form)">
+                <span t0ActionSwap stable [value]="submit.state().pending ? 'pending' : 'idle'">
+                  <span t0ActionSwapItem value="idle">Create Account</span>
+                  <span t0ActionSwapItem value="pending">Creating account…</span>
+                </span>
+              </button>
             </div>
             <div t0FieldSeparator class="*:data-[slot=field-separator-content]:bg-card">Or continue with</div>
             <div t0Field class="grid grid-cols-3 gap-4">
@@ -78,4 +121,38 @@ import { Input } from '@/components/ui/input/input';
     </p>
   `,
 })
-export class SignupForm {}
+export class SignupForm {
+  /** Why the last sign-up was refused, for the email and for the repeated password. Each shows until the person changes the value. */
+  protected readonly emailError = signal('');
+  protected readonly confirmError = signal('');
+  /** How often each field was refused. Each new number shakes it. */
+  protected readonly shakes = signal({ email: 0, password: 0, confirm: 0 });
+
+  /** Your request goes here. Give back a message to refuse the sign-up, such as "That email has an account." */
+  protected request(values: FormData): Promise<string | void> {
+    return new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+
+  protected signUp({ event, waitUntil }: ButtonAction, form: HTMLFormElement): void {
+    // The form has `method="post"`, so a submit before this script runs does not put the password in the address.
+    event?.preventDefault();
+    // An empty or a malformed value stops here: its field shows the browser's message and shakes.
+    if (!form.reportValidity()) return;
+    const values = new FormData(form);
+    if (values.get('password') === values.get('confirm-password')) return waitUntil(this.send(values));
+    this.confirmError.set('The passwords do not match.');
+    this.shake('confirm');
+    (form.elements.namedItem('confirm-password') as HTMLInputElement).focus();
+  }
+
+  protected shake(field: 'email' | 'password' | 'confirm'): void {
+    this.shakes.update((counts) => ({ ...counts, [field]: counts[field] + 1 }));
+  }
+
+  private async send(values: FormData): Promise<void> {
+    const refusal = await this.request(values);
+    if (!refusal) return;
+    this.emailError.set(refusal);
+    this.shake('email');
+  }
+}
