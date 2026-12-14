@@ -81,7 +81,7 @@ import {
                       <span>Folders</span>
                       <svg
                         lucideChevronRight
-                        class="ms-auto transition-transform duration-motion-collapse ease-motion-collapse group-data-open/collapsible:rotate-90"
+                        class="ms-auto motion-morph group-data-open/collapsible:rotate-90"
                       />
                     </button>
                     <div t0CollapsiblePanel class="motion-collapse">

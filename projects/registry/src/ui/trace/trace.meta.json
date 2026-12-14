@@ -9,6 +9,12 @@
   ],
   "classDifferences": [
     {
+      "part": "TraceCollapsibleTrigger",
+      "shadcn": ["transition-transform"],
+      "t0": ["motion-morph"],
+      "reason": "House motion convention: a turn that a state sets is moved by `motion-morph`. `transition-transform` gives `rotate` a fixed 150 ms that no motion level changes, so the chevron still turned under reduced motion. With `motion-morph` it turns with the timing of the theme, and is turned at once under reduced motion and at level none."
+    },
+    {
       "part": "TraceCollapsibleContent",
       "shadcn": [
         "data-ending-style:h-0",

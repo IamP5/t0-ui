@@ -204,8 +204,10 @@ export class DrawerContent {
     this.swipeDirection() === 'down' || this.swipeDirection() === 'up' ? 'y' : 'x',
   );
   // ui-sdk renders a nested drawer inside its parent, so the fade names this wrapper's own popup.
+  // No `overscroll-contain` here: on a touch screen the sheet moves with the scroll of the viewport
+  // around it, and a box that keeps the scroll to itself leaves the sheet where it is.
   protected readonly innerClasses =
-    'flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-motion-slow ease-motion-decelerate select-text group-data-dragging/drawer-popup:select-none [[data-nested-open]>&]:opacity-0';
+    'flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit] transition-opacity duration-motion-slow ease-motion-decelerate select-text group-data-dragging/drawer-popup:select-none [[data-nested-open]>&]:opacity-0';
   protected readonly classes = computed(() =>
     override(
       'cn-drawer-popup group/drawer-popup flex max-h-(--drawer-content-max-height,none) min-h-0 flex-col outline-none data-nested-open:overflow-hidden data-nested-open:brightness-95 data-[swipe-axis=x]:h-full data-[swipe-axis=x]:w-3/4 data-[swipe-axis=x]:flex-row data-[swipe-axis=x]:sm:max-w-sm data-[swipe-axis=y]:w-full data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-6rem)]',

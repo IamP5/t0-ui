@@ -171,7 +171,7 @@ const stepParts = ({ open, disabled = false, status, closedPanel = { kept: false
       selector: '[t0TraceCollapsibleTrigger] > [data-slot="trace-line"] ~ [data-slot="trace-icon"]',
       slot: 'trace-icon',
       attributes: { 'aria-hidden': 'true' },
-      classes: [...ICON.split(' '), 'size-4', 'transition-transform', 'group-aria-expanded/trace-collapsible-trigger:rotate-90'],
+      classes: [...ICON.split(' '), 'size-4', 'motion-morph', 'group-aria-expanded/trace-collapsible-trigger:rotate-90'],
     },
     {
       part: 'the chevron icon',

@@ -146,7 +146,7 @@ export class TraceCollapsible {
   host: { '[class]': 'classes()' },
   template: `
     <ng-content />
-    <span t0TraceIcon class="transition-transform group-aria-expanded/trace-collapsible-trigger:rotate-90">
+    <span t0TraceIcon class="motion-morph group-aria-expanded/trace-collapsible-trigger:rotate-90">
       <svg lucideChevronRight />
     </span>
   `,

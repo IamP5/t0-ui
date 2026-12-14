@@ -110,6 +110,19 @@ describeMotion('drawer', source, ({ open }) => {
     expect(await page.evaluate(() => app.snapPoint())).toBe(0.6);
   });
 
+  // On a touch screen the sheet is in a scroller, and a finger that goes down on its content scrolls it
+  // along. A box in between that stops the scroll from passing on leaves the sheet where it is.
+  it('follows a scroll that starts on its content, with the scroll-snap driver', async () => {
+    const page = await open();
+    await page.evaluate(() => app.driver.set('scroll-snap'));
+    await placesAfter(page, 'open');
+    const title = await page.evaluate(() => probe.box('title'));
+    const rests = Math.round((await page.evaluate(() => probe.box('sheet'))).y);
+    await page.mouse.move(title.x + title.width / 2, title.y + title.height / 2);
+    const places = await watch(page, () => Math.round(probe.box('sheet').y), () => page.mouse.wheel(0, -60));
+    expect(Math.max(...places), places.join(', ')).toBeGreaterThan(rests + 20);
+  });
+
   it('follows the level of the element around it, and a level that changes', async () => {
     const page = await open({ motion: 'expressive', speed: 6 });
     const setAround = (level: string | null) =>

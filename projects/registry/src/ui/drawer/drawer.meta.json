@@ -14,6 +14,12 @@
   "classDifferences": [
     {
       "part": "DrawerContent",
+      "shadcn": ["overscroll-contain"],
+      "t0": [],
+      "reason": "On a touch screen ui-sdk moves the sheet with the scroll of the viewport around it, its scroll-snap driver, where shadcn's drawer follows the pointer. The element inside the popup hides its overflow, so with `overscroll-contain` it kept a scroll that starts on the content to itself, and a finger could not move or close the drawer. The viewport contains the scroll itself, so the page behind still does not scroll."
+    },
+    {
+      "part": "DrawerContent",
       "shadcn": [
         "duration-300",
         "ease-[cubic-bezier(0.45,1.005,0,1.005)]"
