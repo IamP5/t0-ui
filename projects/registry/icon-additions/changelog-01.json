@@ -1,0 +1,10 @@
+{
+  "blocks/changelog-01/index.ts": {
+    "LucideRss": {
+      "tabler": "IconRss",
+      "hugeicons": "RssIcon",
+      "phosphor": "RssIcon",
+      "remixicon": "RiRssLine"
+    }
+  }
+}
