@@ -153,11 +153,12 @@ describe('Onboarding01', () => {
     await next('Continue to step 2');
     await next('Continue to step 3');
     await type('Email addresses', 'grace@example.com');
-    for (const name of ['Back to step 2', 'Finish setup']) {
-      await user.pointer({ target: page.getByRole('button', { name }), keys: '[MouseLeft>]' });
-      expect(field('Email addresses').querySelector('[data-slot="token-input-token"]')).toBeNull();
-      await user.pointer({ target: document.body, keys: '[/MouseLeft]' });
-    }
+    const tags = () => field('Email addresses').closest('[data-slot="field"]')!.querySelectorAll('[data-slot="token-input-token"]').length;
+    await user.pointer({ target: page.getByRole('button', { name: 'Back to step 2' }), keys: '[MouseLeft>]' });
+    expect(tags()).toBe(0);
+    // Released elsewhere, so no button is pressed, and the press is over.
+    await user.pointer({ target: document.body, keys: '[/MouseLeft]' });
+    await vi.waitFor(() => expect(tags()).toBe(1));
   });
 
   it('takes a double click on a button as one press', async () => {
