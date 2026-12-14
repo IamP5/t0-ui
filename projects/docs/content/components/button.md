@@ -138,6 +138,33 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="button-rtl" direction="rtl"
 
+## Pending
+
+Pass a Promise to `$event.waitUntil()` in `(action)`. Until it settles, the button keeps focus, ignores more presses, and has `data-pending` and `aria-busy`. After one second a screen reader hears `pendingAnnouncement`.
+
+To change what the button shows while it waits, mark one child with `data-show="idle"` and one with `data-show="pending"`. Put both in an element with the `motion-swap` class, and they fade into each other in one place. The button always has the width of the wider one, so nothing in it or beside it moves.
+
+::preview name="button-pending"
+
+Without `motion-swap` the children are shown and hidden at once, and the button takes the width of the one it shows.
+
+Where you can, keep the label and swap only the icon, as the second button does. A screen reader does not always read the new name of a button that has focus. If the text changes, do not set `aria-label`, so the name of the button is the text it shows.
+
+Add `gap-[inherit]` to the swap when one of its children holds an icon and a text. Both then get the space that the button puts between its own children:
+
+```angular-html
+<button t0Button (action)="$event.waitUntil(publish())">
+  <span class="motion-swap gap-[inherit]">
+    <span data-show="idle">Publish</span>
+    <span data-show="pending" class="inline-flex items-center gap-[inherit]">
+      <svg t0Spinner aria-hidden="true" /> Publishing…
+    </span>
+  </span>
+</button>
+```
+
+With reduced motion the two fade and do not zoom. With the motion level at `none` they change at once. For more than two states, or a button whose width follows its label, use [Action Swap](/docs/components/action-swap).
+
 ## API Reference
 
 ### Button
@@ -148,3 +175,13 @@ The `t0Button` directive goes on a `button` or an `a` element and adds a variety
 | --------- | ------------------------------------------------------------------------------------ | ----------- |
 | `variant` | `"default" \| "outline" \| "ghost" \| "destructive" \| "secondary" \| "link"`        | `"default"` |
 | `size`    | `"default" \| "xs" \| "sm" \| "lg" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg"` | `"default"` |
+
+The other inputs and the output are those of ui-sdk's Button:
+
+| Input / Output          | Type                                | Default     |
+| ----------------------- | ----------------------------------- | ----------- |
+| `disabled`              | `boolean`                           | `false`     |
+| `focusableWhenDisabled` | `boolean`                           | `false`     |
+| `type`                  | `"button" \| "submit" \| "reset"`   | `"button"`  |
+| `pendingAnnouncement`   | `string`                            | `"Loading"` |
+| `(action)`              | `{ event, source, waitUntil() }`    | -           |

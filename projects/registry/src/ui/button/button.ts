@@ -5,7 +5,7 @@ import type { ClassValue } from 'clsx';
 import { override } from '@/lib/utils';
 
 export const buttonVariants = cva(
-  'cn-button group/button motion-press inline-flex shrink-0 items-center justify-center whitespace-nowrap outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-pending:cursor-progress data-pending:**:data-[show=idle]:hidden not-data-pending:**:data-[show=pending]:hidden [&_svg]:pointer-events-none [&_svg]:shrink-0',
+  'cn-button group/button motion-press inline-flex shrink-0 items-center justify-center whitespace-nowrap outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-pending:cursor-progress data-pending:**:data-[show=idle]:not-[.motion-swap>*]:hidden data-pending:**:data-[show=idle]:motion-swap-out not-data-pending:**:data-[show=pending]:not-[.motion-swap>*]:hidden not-data-pending:**:data-[show=pending]:motion-swap-out [&_svg]:pointer-events-none [&_svg]:shrink-0',
   {
     variants: {
       variant: {

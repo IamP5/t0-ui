@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
 import { LucideArrowRight, LucidePlus } from '@lucide/angular';
 import { Button } from '@/components/ui/button/button';
+import { Spinner } from '@/components/ui/spinner/spinner';
 
 @Component({
   selector: 'docs-button-lab',
-  imports: [Button, LucideArrowRight, LucidePlus],
+  imports: [Button, LucideArrowRight, LucidePlus, Spinner],
   template: `
     <div class="flex flex-col gap-4">
       @for (size of sizes; track size) {
@@ -35,6 +36,29 @@ import { Button } from '@/components/ui/button/button';
         <button t0Button variant="secondary" pendingAnnouncement="Saving" (action)="$event.waitUntil(wait(1500))">
           <span data-show="idle">Save</span>
           <span data-show="pending">Saving…</span>
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        @for (size of sizes; track size) {
+          <button t0Button variant="outline" [size]="size" pendingAnnouncement="Publishing" (action)="$event.waitUntil(wait(1500))">
+            <span class="motion-swap gap-[inherit]">
+              <span data-show="idle">Publish {{ size }}</span>
+              <span data-show="pending" class="inline-flex items-center gap-[inherit]"><svg t0Spinner aria-hidden="true" /> Publishing {{ size }}</span>
+            </span>
+          </button>
+        }
+        <button t0Button variant="outline" (action)="$event.waitUntil(wait(1500))">
+          Next page
+          <span class="motion-swap" data-icon="inline-end">
+            <svg lucideArrowRight data-show="idle" class="rtl:rotate-180" />
+            <svg t0Spinner data-show="pending" aria-hidden="true" />
+          </span>
+        </button>
+        <button t0Button variant="outline" size="icon" aria-label="Add a page" (action)="$event.waitUntil(wait(1500))">
+          <span class="motion-swap">
+            <svg lucidePlus data-show="idle" />
+            <svg t0Spinner data-show="pending" aria-hidden="true" />
+          </span>
         </button>
       </div>
     </div>

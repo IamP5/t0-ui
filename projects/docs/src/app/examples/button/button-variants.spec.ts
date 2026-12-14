@@ -3,14 +3,16 @@
 import '../../../testing/jsdom';
 import { type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, waitFor } from '@testing-library/angular';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
+import { scaled } from '../../../../../registry/testing/timeouts';
 import { ButtonDefaultDemo } from './default-demo';
 import { ButtonDestructiveDemo } from './destructive-demo';
 import { ButtonGhostDemo } from './ghost-demo';
 import { ButtonIconDemo } from './icon-demo';
 import { ButtonLinkDemo } from './link-demo';
 import { ButtonOutlineDemo } from './outline-demo';
+import { ButtonPendingDemo } from './pending-demo';
 import { ButtonRenderDemo } from './render-demo';
 import { ButtonRoundedDemo } from './rounded-demo';
 import { PreviewLanguage } from '../../docs/preview/language';
@@ -107,7 +109,7 @@ describe('button variant demos', () => {
   // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
   const bridge = probeBridge();
 
-  it.each(DEMOS)('%s is agent-ready', async (key, demo) => {
+  it.each([...DEMOS.map(([key, demo]) => [key, demo] as const), ['button-pending', ButtonPendingDemo] as const])('%s is agent-ready', async (key, demo) => {
     TestBed.resetTestingModule();
     const fixture = TestBed.createComponent(demo);
     fixture.detectChanges();
@@ -119,6 +121,22 @@ describe('button variant demos', () => {
     } finally {
       fixture.destroy();
     }
+  });
+
+  // jsdom reads no stylesheet, so what a swap shows is checked in verification/motion/button.test.ts.
+  it('keeps each button of the pending demo busy while its request runs, with both of its states in one swap', async () => {
+    const { container } = await render(ButtonPendingDemo);
+    const [save, download] = container.querySelectorAll('button');
+    for (const pressed of [save, download]) {
+      const swap = pressed.querySelector('.motion-swap')!;
+      expect([...swap.children].map((child) => child.getAttribute('data-show'))).toEqual(['idle', 'pending']);
+      pressed.click();
+      await waitFor(() => expect(pressed.hasAttribute('data-pending')).toBe(true));
+      expect(pressed.getAttribute('aria-busy')).toBe('true');
+      expect(pressed.disabled).toBe(false);
+    }
+    expect(accessibleText(download)).toBe('Download');
+    await waitFor(() => expect([save, download].some((pressed) => pressed.hasAttribute('data-pending'))).toBe(false), { timeout: scaled(3000) });
   });
 
   it('draws the link demo as a real link to its href', async () => {
