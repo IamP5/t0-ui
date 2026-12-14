@@ -1,0 +1,18 @@
+{
+  "blocks/file-upload-01/components/file-upload.ts": {
+    "LucideFileText": "same",
+    "LucideRotateCw": {
+      "tabler": "IconRotateClockwise",
+      "hugeicons": "RotateClockwiseIcon",
+      "phosphor": "ArrowClockwiseIcon",
+      "remixicon": "RiResetRightLine"
+    },
+    "LucideUpload": {
+      "tabler": "IconUpload",
+      "hugeicons": "Upload01Icon",
+      "phosphor": "UploadSimpleIcon",
+      "remixicon": "RiUpload2Line"
+    },
+    "LucideX": "same"
+  }
+}

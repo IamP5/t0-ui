@@ -1,0 +1,13 @@
+{
+  "blocks/comments-01/components/comment.ts": {
+    "LucideFaceSlightlySmilingPlus": {
+      "tabler": "IconMoodPlus",
+      "hugeicons": "SmileIcon",
+      "phosphor": "SmileyIcon",
+      "remixicon": "RiEmotionLine"
+    }
+  },
+  "blocks/comments-01/components/comment-form.ts": {
+    "LucideX": "same"
+  }
+}

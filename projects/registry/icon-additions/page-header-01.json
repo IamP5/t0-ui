@@ -1,0 +1,37 @@
+{
+  "blocks/page-header-01/components/page-header.ts": {
+    "LucideArchive": "same",
+    "LucideEllipsis": "same",
+    "LucideLink": {
+      "tabler": "IconLink",
+      "hugeicons": "Link01Icon",
+      "phosphor": "LinkIcon",
+      "remixicon": "RiLinksLine"
+    },
+    "LucidePencil": "same",
+    "LucidePlus": "same"
+  },
+  "blocks/page-header-01/components/overview.ts": {
+    "LucideCircle": {
+      "tabler": "IconCircle",
+      "hugeicons": "CircleIcon",
+      "phosphor": "CircleIcon",
+      "remixicon": "RiCheckboxBlankCircleLine"
+    },
+    "LucideCircleCheck": {
+      "tabler": "IconCircleCheck",
+      "hugeicons": "CheckmarkCircle02Icon",
+      "phosphor": "CheckCircleIcon",
+      "remixicon": "RiCheckboxCircleLine"
+    },
+    "LucideCircleDashed": {
+      "tabler": "IconCircleDashed",
+      "hugeicons": "DashedLineCircleIcon",
+      "phosphor": "CircleDashedIcon",
+      "remixicon": "RiProgress4Line"
+    }
+  },
+  "blocks/page-header-01/components/file-list.ts": {
+    "LucideFileText": "same"
+  }
+}

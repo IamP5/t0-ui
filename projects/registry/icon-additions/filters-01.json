@@ -1,0 +1,9 @@
+{
+  "blocks/filters-01/index.ts": {
+    "LucideCheck": "same",
+    "LucideSearch": "same"
+  },
+  "blocks/filters-01/components/price-filter.ts": {
+    "LucideChevronDown": "same"
+  }
+}
