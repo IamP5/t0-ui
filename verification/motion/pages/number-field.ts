@@ -1,6 +1,7 @@
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Field, FieldLabel } from '@/components/ui/field/field';
+import { InputGroupAddon } from '@/components/ui/input-group/input-group';
 import {
   NumberInput,
   NumberInputControl,
@@ -16,6 +17,7 @@ import {
   imports: [
     Field,
     FieldLabel,
+    InputGroupAddon,
     NumberInput,
     NumberInputControl,
     NumberInputDecrement,
@@ -43,6 +45,12 @@ import {
         <span id="plain" t0NumberInputScrubArea>Drag</span>
         <div t0NumberInputGroup><input t0NumberInputControl aria-label="Plain" /></div>
       </div>
+      <div t0NumberInput [(value)]="letter" class="w-60">
+        <div t0NumberInputGroup>
+          <div t0InputGroupAddon><span id="letter" t0NumberInputScrubArea aria-hidden="true">X</span></div>
+          <input id="lettered" t0NumberInputControl aria-label="Horizontal place" />
+        </div>
+      </div>
     </div>
   `,
 })
@@ -50,6 +58,7 @@ export class App {
   readonly max = 100;
   readonly value = signal<number | null>(10);
   readonly plain = signal<number | null>(0);
+  readonly letter = signal<number | null>(0);
   readonly commits: (number | null)[] = [];
 
   constructor() {

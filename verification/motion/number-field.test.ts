@@ -22,7 +22,7 @@ async function drag(page: Page, id: string, by: number) {
 }
 const value = (page: Page) => page.evaluate(() => app.value());
 
-describeMotion('number field', source, ({ open }) => {
+describeMotion('number field', source, ({ engine, open }) => {
   it('steps with a drag on the label, one step for each 4px, and commits once', async () => {
     const page = await open();
     await drag(page, 'label', 40);
@@ -39,6 +39,32 @@ describeMotion('number field', source, ({ open }) => {
     await drag(page, 'plain', 40);
     await page.mouse.up();
     expect(await page.evaluate(() => app.plain())).toBe(20);
+  });
+
+  // Chromium gives the press of a finger to the nearest element that takes a click, which is the control
+  // 1px beside the letter. Playwright sends the touches of a finger to Chromium alone.
+  it.skipIf(engine !== 'chromium')('steps with the drag of a finger on a letter beside the control', async () => {
+    const page = await open();
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) =>
+      session.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    const { x, y } = await page.evaluate(() => {
+      const { x, y, width, height } = probe.at('letter').getBoundingClientRect();
+      return { x: x + width / 2, y: y + height / 2 };
+    });
+    await page.evaluate(() => addEventListener('pointerdown', (event) => Object.assign(globalThis, { pressed: (event.target as Element).id }), true));
+
+    await touch('touchStart', x, y);
+    for (let step = 1; step <= 10; step++) await touch('touchMove', x + step * 4, y);
+    await page.evaluate(() => probe.drawn());
+    expect(await page.evaluate(() => [(globalThis as { pressed?: string }).pressed, app.letter()])).toEqual(['letter', 20]);
+    await touch('touchEnd');
+
+    // A tap on the letter still gives the control focus, as it did when the press went to the control.
+    await touch('touchStart', x, y);
+    await touch('touchEnd');
+    await page.waitForFunction(() => document.activeElement?.id === 'lettered');
   });
 
   it('stops a drag at the bound, and comes back from there', async () => {

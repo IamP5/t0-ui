@@ -253,11 +253,17 @@ describeMotion('marquee', source, ({ engine, open }) => {
     expect(await strip.getAttribute('tabindex')).toBe('0');
     expect(await travel(page)).toEqual([0, 0]);
     await strip.focus();
+    // The ring is that of a button with focus: a line in the whole ring color, where the button has its
+    // border, and the soft band outside it. The band alone is 1.3:1 to 1.9:1 against the page.
     const ring = await page.evaluate(() => {
-      const { outlineStyle, outlineWidth, outlineOffset, borderRadius } = getComputedStyle(probe.at('long'));
-      return [outlineStyle, outlineWidth, outlineOffset, borderRadius !== '0px'];
+      const { outlineStyle, outlineWidth, outlineColor, boxShadow, borderRadius } = getComputedStyle(probe.at('long'));
+      const swatch = document.body.appendChild(document.createElement('i'));
+      swatch.style.color = 'var(--ring)';
+      const line = getComputedStyle(swatch).color;
+      swatch.remove();
+      return [outlineStyle, outlineWidth, outlineColor === line, /0px 0px 0px 3px/.test(boxShadow), borderRadius !== '0px'];
     });
-    expect(ring).toEqual(['solid', '3px', '2px', true]);
+    expect(ring).toEqual(['solid', '1px', true, true, true]);
     // A headless WebKit scrolls no element for an arrow key, not even a plain one.
     if (engine !== 'webkit') {
       await page.keyboard.press('ArrowRight');

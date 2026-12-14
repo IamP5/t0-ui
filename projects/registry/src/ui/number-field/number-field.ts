@@ -146,18 +146,23 @@ export class NumberInputIncrement {
   protected readonly classes = computed(() => override(stepClasses, this.userClass()));
 }
 
+// Chromium gives the press of a finger to the nearest element that takes a click, when the element
+// under the finger takes none. For a letter in the group that is the control, so the page scrolls and
+// the drag never starts. The click listener makes the area an element that takes a click.
 @Directive({
   selector: '[t0NumberInputScrubArea]',
   exportAs: 't0NumberInputScrubArea',
   hostDirectives: [
     { directive: NumberInputScrubAreaPrimitive, inputs: ['orientation', 'pixelsPerStep', 'controller'] },
   ],
-  host: { '[class]': 'classes()' },
+  host: { '[class]': 'classes()', '(click)': 'keepTouch()' },
 })
 export class NumberInputScrubArea {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   readonly state = inject(NumberInputScrubAreaPrimitive).state;
+
+  protected keepTouch(): void {}
 
   protected readonly classes = computed(() =>
     override(
