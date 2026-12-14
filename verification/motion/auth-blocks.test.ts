@@ -125,6 +125,49 @@ describeMotion('auth blocks', source, ({ open }) => {
     expect(await page.evaluate(() => app.sent)).toEqual([SIGNUP]);
   });
 
+  /** How tall the form is, and how far each button under its fields is from its top. */
+  const layout = (form: string) => {
+    const around = probe.at(form).firstElementChild!.getBoundingClientRect();
+    const submit = probe.at(form).querySelector('button[type="submit"]')!.getBoundingClientRect();
+    return [around.height, submit.top - around.top].map((value) => Math.round(value * 10) / 10) as [number, number];
+  };
+
+  it.each(['login', 'signup'])('opens the height of a message, and what is under it glides down: %s', async (form) => {
+    const page = await open({ speed: 4 });
+    const frames = await watch(page, layout, () => submit(page, form).click(), form);
+    for (const values of [frames.map(([height]) => height), frames.map(([, top]) => top)]) {
+      const way = values.at(-1)! - values[0]!;
+      expect(way).toBeGreaterThan(20);
+      expect(Math.max(...values.slice(1).map((value, at) => Math.abs(value - values[at]!)))).toBeLessThan(way * 0.6);
+    }
+  });
+
+  it('moves the form once while a refused value is corrected, and says no more until the next submit', async () => {
+    const page = await open({ speed: 3 });
+    const rested = await page.evaluate(layout, 'login');
+    await submit(page, 'login').click();
+    await page.evaluate(() => probe.rest(() => probe.box('login').height));
+    const email = page.locator('#login [name="email"]');
+    const first = await watch(page, layout, () => email.press('h'), 'login');
+    expect(first.length).toBeGreaterThan(4);
+    expect(first.at(-1)).toEqual(rested);
+    // Each of these gives the browser another message.
+    const rest = await watch(page, layout, () => email.pressSequentially('ollis@example'), 'login');
+    expect(rest).toEqual([rested]);
+    expect((await seen(page, 'login')).errors).toEqual([]);
+    await email.press('Enter');
+    await page.waitForFunction(() => document.querySelector('#login [data-slot="field-error"]:not([hidden])'));
+    expect((await seen(page, 'login')).errors).toHaveLength(1);
+  });
+
+  it('keeps the link beside a refused password in the color of the text', async () => {
+    const page = await open();
+    await submit(page, 'login').click();
+    await page.waitForFunction(() => document.querySelector('#login [data-slot="field-error"]:not([hidden])'));
+    const [link, text] = await page.evaluate(() => [...document.querySelectorAll('#login [data-slot="field"] a, #login [data-slot="card"]')].map((element) => getComputedStyle(element).color).reverse().slice(-2));
+    expect(link).toBe(text);
+  });
+
   it('refuses a short password with the message of the browser', async () => {
     const page = await open();
     await page.fill('#signup [name="email"]', LOGIN.email);

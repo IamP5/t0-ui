@@ -59,7 +59,9 @@ describe('FileUpload01', () => {
     const film = new File(['a'], 'Film.mov');
     Object.defineProperty(film, 'size', { value: 26_000_000 });
     await choose(film);
-    expect(screen.getByText('Film.mov is larger than 25 MB.')).toBeTruthy();
+    // Between the zone and the uploads, where the file was dropped.
+    const why = screen.getByText('Film.mov is larger than 25 MB.');
+    expect(why.compareDocumentPosition(screen.getByRole('list', { name: 'Uploads' }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.queryByRole('progressbar', { name: 'Upload of Film.mov' })).toBeNull();
   });
 

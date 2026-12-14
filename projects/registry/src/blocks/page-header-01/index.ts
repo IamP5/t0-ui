@@ -15,8 +15,9 @@ import { PageHeader } from './components/page-header';
       <header class="border-b">
         <div class="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 pt-6 md:px-6">
           <t0-page-header />
-          <div class="-mx-1 overflow-x-auto scrollbar-none px-1 pt-1 pb-px">
-            <div t0TabsList variant="line" aria-label="Project" class="justify-start gap-2">
+          <!-- One pixel over the border, so the line of the chosen tab lies on it. -->
+          <div class="-mx-1 -mb-px overflow-x-auto overflow-y-hidden scrollbar-none px-1 pt-1">
+            <div t0TabsList variant="line" aria-label="Project" class="justify-start gap-2 px-0">
               <button t0TabsTab value="overview" class="flex-none">Overview</button>
               <button t0TabsTab value="issues" class="flex-none">Issues <span t0Badge variant="secondary">4</span></button>
               <button t0TabsTab value="files" class="flex-none">Files</button>

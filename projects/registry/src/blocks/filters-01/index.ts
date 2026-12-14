@@ -62,7 +62,7 @@ import { KINDS, STAYS } from './components/stays';
         <t0-price-filter [range]="price()" (rangeChange)="price.set($event)" />
       </div>
       <p role="status" class="text-sm text-muted-foreground tabular-nums">{{ found().length }} of {{ total }} places</p>
-      <ul t0Flip class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul t0Flip class="grid empty:hidden gap-4 sm:grid-cols-2 lg:grid-cols-3">
         @for (row of rows(); track row.item.name) {
           <li
             class="motion-presence motion-fade motion-zoom"
@@ -88,7 +88,7 @@ import { KINDS, STAYS } from './components/stays';
         <div t0Empty class="border border-dashed">
           <div t0EmptyHeader>
             <div t0EmptyTitle>No place fits</div>
-            <div t0EmptyDescription>Take off a filter, or choose a wider price range.</div>
+            <div t0EmptyDescription>Try another search, or take off a filter.</div>
           </div>
         </div>
       }

@@ -70,6 +70,40 @@ describe('Signup04', () => {
     expect(request).not.toHaveBeenCalled();
   });
 
+  it('says so when the request fails, and can be sent again', async () => {
+    const request = answer();
+    request.mockRejectedValueOnce(new Error('offline'));
+    const { fixture } = await render(Signup04);
+    await userEvent.type(screen.getByLabelText('Email'), 'hollis@example.com');
+    await userEvent.type(screen.getByLabelText('New Password'), 'correct horse');
+    await userEvent.type(screen.getByLabelText('Confirm Password'), 'correct horse');
+    await userEvent.click(submit());
+    await fixture.whenStable();
+    expect(screen.getByText('We could not create your account. Try again.')).toBeTruthy();
+    expect(submit().hasAttribute('data-pending')).toBe(false);
+    await userEvent.click(submit());
+    await fixture.whenStable();
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText('We could not create your account. Try again.')).toBeNull();
+  });
+
+  it('takes a message away with the first change, and checks again with the next submit', async () => {
+    answer();
+    const { fixture } = await render(Signup04);
+    await userEvent.click(submit());
+    await fixture.whenStable();
+    const field = fieldOf('Email');
+    expect(document.activeElement).toBe(screen.getByLabelText('Email'));
+    for (const key of ['h', 'o']) {
+      await userEvent.type(screen.getByLabelText('Email'), key);
+      await fixture.whenStable();
+      expect(field.hasAttribute('data-invalid')).toBe(false);
+    }
+    await userEvent.click(submit());
+    await fixture.whenStable();
+    expect(field.hasAttribute('data-invalid')).toBe(true);
+  });
+
   it('is agent-ready', async () => {
     const { fixture } = await render(Signup04);
     await fixture.whenStable();

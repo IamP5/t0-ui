@@ -5,6 +5,7 @@
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
+import { watch } from './hand';
 import { buildPage, describeMotion } from './harness';
 import type { App } from './pages/hold-to-confirm';
 
@@ -209,6 +210,19 @@ describeMotion('hold to confirm', source, ({ open }) => {
     expect(cut).toEqual([['ellipsis', true], ['ellipsis', true]]);
     expect(sides).toHaveLength(4);
     expect(Math.min(...sides)).toBeGreaterThan(4);
+  });
+
+  it('puts the two buttons under each other at once when their texts do not fit beside each other', async () => {
+    const page = await open({ speed: 3 });
+    const read = () => {
+      const [cancel, confirm] = [...document.querySelectorAll<HTMLElement>('#two fieldset button')].map((button) => button.offsetTop);
+      const cut = [...document.querySelectorAll('#two fieldset span')].some((text) => text.scrollWidth > text.clientWidth);
+      return `${confirm! - cancel!} ${cut}`;
+    };
+    expect(await watch(page, read, () => page.locator(held('two')).click())).toEqual(['0 true', '40 false']);
+    // One that has room for both keeps them in a row.
+    await page.locator(held('wide')).click();
+    expect(await page.locator('#wide fieldset').getAttribute('data-stacked')).toBeNull();
   });
 
   // Safari takes focus off a button that is pressed with the pointer, which would end the hold.

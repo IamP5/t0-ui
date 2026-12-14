@@ -8,8 +8,8 @@ import { CookieConsent, type CookieChoice } from './components/cookie-consent';
   host: { class: 'flex min-h-svh w-full flex-col' },
   template: `
     <!-- The card is first in the page, so the Tab key reaches it first. -->
-    <t0-cookie-consent [open]="open()" [choice]="choice()" (decide)="decide($event)" />
-    <main class="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 p-4 md:p-6" aria-label="Your page">
+    <t0-cookie-consent [open]="open()" [choice]="choice()" (decide)="decide($event)" (focusin)="remember($event)" />
+    <main #page tabindex="-1" class="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 p-4 outline-none md:p-6" aria-label="Your page">
       <div class="aspect-video max-h-72 w-full rounded-xl bg-muted/50"></div>
       <div class="grid flex-1 gap-4 sm:grid-cols-3">
         <div class="min-h-32 rounded-xl bg-muted/50"></div>
@@ -27,7 +27,10 @@ export class CookieConsent01 {
   protected readonly choice = signal<CookieChoice | null>(null);
   protected readonly open = signal(false);
   private readonly card = viewChild.required(CookieConsent);
+  private readonly page = viewChild.required<ElementRef<HTMLElement>>('page');
   private readonly settings = viewChild.required<string, ElementRef<HTMLElement>>('settings', { read: ElementRef });
+  /** What had focus before the card, if anything. */
+  private before: HTMLElement | null = null;
 
   protected readonly summary = computed(() => {
     const choice = this.choice();
@@ -45,11 +48,20 @@ export class CookieConsent01 {
   // The choice lives in this component. Save it here, and load analytics or ads only after a choice that allows them.
   protected decide(choice: CookieChoice): void {
     this.choice.set(choice);
-    this.settings().nativeElement.focus();
+    // The visitor goes on where they were, or with the page under the card. Nothing scrolls.
+    const back = this.before?.isConnected ? this.before : this.page().nativeElement;
+    back.focus({ preventScroll: true });
+    this.before = null;
     this.open.set(false);
   }
 
+  protected remember({ currentTarget, relatedTarget }: FocusEvent): void {
+    if (relatedTarget instanceof HTMLElement && !(currentTarget as Element).contains(relatedTarget)) this.before = relatedTarget;
+  }
+
   protected reopen(): void {
+    // Safari gives a button that is clicked no focus, so the card would not hear where it came from.
+    this.before = this.settings().nativeElement;
     this.open.set(true);
     this.card().focus();
   }

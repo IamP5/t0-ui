@@ -85,7 +85,7 @@ const parts = ({ variant = 'destructive', size = 'default', disabled, userClass 
     part: 'HoldToConfirm, the state that asks',
     selector: '.motion-swap > fieldset',
     attributes: { 'aria-label': 'Are you sure?', inert: '', 'aria-hidden': 'true' },
-    classes: ['flex', 'w-full', 'min-w-0', 'gap-2'],
+    classes: ['flex', 'w-full', 'min-w-0', 'gap-2', 'data-stacked:flex-col'],
   },
   ...[
     ['Cancel', 'outline'] as const,

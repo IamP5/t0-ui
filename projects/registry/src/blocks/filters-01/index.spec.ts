@@ -34,7 +34,8 @@ describe('Filters01', () => {
     // A page is ten steps of five dollars.
     await userEvent.keyboard('{PageDown}{PageDown}');
     await fixture.whenStable();
-    expect(screen.getByRole('button', { name: 'Price: $0 to $200' })).toBeTruthy();
+    // It is filled like a chip that is on.
+    expect(screen.getByRole('button', { name: 'Price: $0 to $200' }).getAttribute('data-variant')).toBe('secondary');
     await vi.waitFor(() => expect(places()).toEqual(['Pine Cabin', 'Ridge Cabin']));
     await userEvent.keyboard('{Escape}');
 
@@ -50,6 +51,7 @@ describe('Filters01', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Search places' }));
     await userEvent.type(screen.getByRole('searchbox', { name: 'Search places' }), 'nowhere');
     expect(await screen.findByText('No place fits')).toBeTruthy();
+    expect(screen.getByText('Try another search, or take off a filter.')).toBeTruthy();
     await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
     await vi.waitFor(() => expect(places()).toHaveLength(9));
     await vi.waitFor(() => expect(bar()).toBeNull());

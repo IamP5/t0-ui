@@ -27,7 +27,10 @@ import { HoldToConfirm, HoldToConfirmProgress } from '@/components/ui/hold-to-co
         </div>
       </ng-container>
       <div class="w-40">
-        <div id="long" t0HoldToConfirm class="w-full" confirmLabel="Delete all of it" cancelLabel="Keep everything here"><span id="long-text">Hold to delete this project for good</span></div>
+        <div id="long" t0HoldToConfirm class="w-full" confirmLabel="Delete all of it for everyone" cancelLabel="Keep everything here as it is"><span id="long-text">Hold to delete this project for good</span></div>
+      </div>
+      <div class="w-40">
+        <div id="two" t0HoldToConfirm class="w-full" confirmLabel="Delete all of it" cancelLabel="Keep it here">Hold to delete</div>
       </div>
       <button id="after">After</button>
       <div class="flex gap-2">

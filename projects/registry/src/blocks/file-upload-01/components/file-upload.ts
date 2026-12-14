@@ -22,6 +22,7 @@ import {
   FileInputList,
   FileInputTrigger,
 } from '@/components/ui/file-dropzone/file-dropzone';
+import { AutoSize } from '@/lib/auto-size';
 import { presenceList } from '@/lib/presence';
 import { simulateUploads } from './uploads';
 
@@ -38,6 +39,7 @@ const WHY: Readonly<Record<string, string>> = { 'file-too-large': 'is larger tha
     AttachmentMedia,
     AttachmentProgress,
     AttachmentTitle,
+    AutoSize,
     Card,
     CardContent,
     CardDescription,
@@ -87,6 +89,14 @@ const WHY: Readonly<Record<string, string>> = { 'file-too-large': 'is larger tha
               </div>
               <button t0FileInputTrigger variant="outline" size="sm">Choose files</button>
             </div>
+            <!-- A message opens its own height, with the space above it, and the uploads go down with it. -->
+            <div t0AutoSize class="motion-morph -mt-2 flow-root overflow-clip">
+              <div class="flex flex-col gap-2">
+                @for (message of refused(); track message) {
+                  <p t0FieldError class="first:pt-2">{{ message }}</p>
+                }
+              </div>
+            </div>
             <ul t0FileInputList aria-label="Uploads">
               @for (row of rows(); track row.item.file) {
                 <li
@@ -124,9 +134,6 @@ const WHY: Readonly<Record<string, string>> = { 'file-too-large': 'is larger tha
               }
             </ul>
           </div>
-          @for (message of refused(); track message) {
-            <p t0FieldError>{{ message }}</p>
-          }
         </div>
       </div>
     </div>

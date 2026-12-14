@@ -67,7 +67,7 @@ export type HoldToConfirmSize = 'xs' | 'sm' | 'default' | 'lg';
         </span>
         <fieldset
           #choice
-          class="flex w-full min-w-0 gap-2"
+          class="flex w-full min-w-0 gap-2 data-stacked:flex-col"
           [attr.aria-label]="question()"
           [attr.inert]="armed() ? null : ''"
           [attr.aria-hidden]="armed() ? null : 'true'"
@@ -129,7 +129,10 @@ export class HoldToConfirm {
     this.#host.addEventListener('keydown', pressOnce);
     afterRenderEffect((onCleanup) => {
       // As a layer, the question takes Escape before a dialog around the button does.
-      if (this.armed()) onCleanup(bindLayer(this.choice().nativeElement, { onDismiss: (_, event) => this.#backAfter(event) }));
+      if (this.armed()) {
+        this.#stack();
+        onCleanup(bindLayer(this.choice().nativeElement, { onDismiss: (_, event) => this.#backAfter(event) }));
+      }
       untracked(() => this.#keepFocus());
     });
   }
@@ -176,6 +179,14 @@ export class HoldToConfirm {
       if (this.#leaving && this.armed() && this.#host.isConnected) this.back();
       this.#leaving = false;
     });
+  }
+
+  /** Two texts that do not fit beside each other go under each other. The layout is the final one here, and nothing of it is drawn. */
+  #stack(): void {
+    const choice = this.choice().nativeElement;
+    choice.removeAttribute('data-stacked');
+    const cut = [...choice.querySelectorAll('span')].some((text) => text.scrollWidth > text.clientWidth);
+    choice.toggleAttribute('data-stacked', cut);
   }
 
   #hasFocus(element: HTMLElement): boolean {

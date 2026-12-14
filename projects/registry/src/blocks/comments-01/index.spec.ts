@@ -1,8 +1,10 @@
 // The comments-01 block: a comment and a reply go to their places in the thread, and a reaction counts you.
 // Not covered: the cut of a long comment and the height a new one opens, which need a layout.
+import type { WritableSignal } from '@angular/core';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../testing/agent';
+import type { ThreadComment } from './components/comments';
 import { Comments01 } from './index';
 
 const bridge = probeBridge();
@@ -26,6 +28,39 @@ describe('Comments01', () => {
     expect(field.value).toBe('');
     expect(document.activeElement).toBe(field);
     expect(screen.getByRole('status').textContent).toBe('4 comments');
+  });
+
+  it('keeps the lines of a comment, and gives each one an id of its own after one was deleted', async () => {
+    const { fixture, thread } = await open();
+    const { comments } = fixture.componentInstance as unknown as { comments: WritableSignal<readonly ThreadComment[]> };
+    const rows = () => document.querySelectorAll('ol > li');
+    comments.update((all) => all.filter(({ replyTo }) => !replyTo));
+    await fixture.whenStable();
+    // It leaves the page, and does not come back once its motion is over.
+    await vi.waitFor(() => expect(rows()).toHaveLength(2));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Comment' }), 'First line{Enter}Second line{Control>}{Enter}{/Control}');
+    await fixture.whenStable();
+    expect(rows()).toHaveLength(3);
+    expect(new Set(comments().map(({ id }) => id)).size).toBe(3);
+    const text = [...document.querySelectorAll('[data-slot=collapsible] p')].at(-1)!;
+    expect(text.textContent).toBe('First line\nSecond line');
+    expect(text.classList).toContain('whitespace-pre-line');
+    expect(thread()).toContain('First line\nSecond line');
+  });
+
+  it('gives the controls of two comments of one author two names', async () => {
+    const { fixture } = await open();
+    for (const text of ['One', 'Two']) {
+      await userEvent.type(screen.getByRole('textbox', { name: 'Comment' }), text + '{Control>}{Enter}{/Control}');
+      await fixture.whenStable();
+    }
+    // No name holds another one, or an agent cannot tell which of the two a step means.
+    for (const name of ['Reply to You (1)', 'Reply to You (2)', 'Add a reaction to You (1)', 'Add a reaction to You (2)']) {
+      expect(screen.getAllByRole('button', { name })).toHaveLength(1);
+    }
+    expect(screen.queryByRole('button', { name: 'Reply to You' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Reply to Maya Chen' })).toBeTruthy();
+    expect((await checkAgentReady(bridge, fixture, 'comments-01')).failures).toEqual([]);
   });
 
   it('posts no empty comment', async () => {

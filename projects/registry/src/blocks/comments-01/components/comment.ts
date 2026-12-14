@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button/button';
 import { ExpandableText, ExpandableTextContent, ExpandableTextTrigger } from '@/components/ui/expandable-text/expandable-text';
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@/components/ui/popover/popover';
 import { Reaction, ReactionCount, Reactions } from '@/components/ui/reactions/reactions';
+import { Flip, FlipItem } from '@/lib/flip';
 import { PopupLazy } from '@/lib/popup';
 import { Presence, presenceList } from '@/lib/presence';
 import { pressOnce } from '@/lib/press';
@@ -19,6 +20,8 @@ import { EMOJI, type ThreadComment } from './comments';
     ExpandableText,
     ExpandableTextContent,
     ExpandableTextTrigger,
+    Flip,
+    FlipItem,
     LucideFaceSlightlySmilingPlus,
     Popover,
     PopoverClose,
@@ -39,23 +42,26 @@ import { EMOJI, type ThreadComment } from './comments';
         <span class="text-xs text-muted-foreground">{{ comment().time }}</span>
       </p>
       <div t0ExpandableText #text="t0ExpandableText" class="text-sm">
-        <p t0ExpandableTextContent class="wrap-anywhere">{{ comment().text }}</p>
+        <p t0ExpandableTextContent class="wrap-anywhere whitespace-pre-line">{{ comment().text }}</p>
         <button
           t0ExpandableTextTrigger
-          [attr.aria-label]="(text.state().open ? 'Show less' : 'Show more') + ' of the comment by ' + comment().author"
+          [attr.aria-label]="(text.state().open ? 'Show less' : 'Show more') + ' of the comment by ' + name()"
         ></button>
       </div>
+      <!-- A reaction that comes or goes moves the ones after it, and they glide to their new places. -->
       <div
         t0Reactions
+        t0Flip
         multiple
         [value]="mine()"
         (valueChange)="react.emit($event)"
-        [attr.aria-label]="'Reactions to ' + comment().author"
+        [attr.aria-label]="'Reactions to ' + name()"
         class="outline-none"
       >
         @for (row of rows(); track row.item.name) {
           <button
             t0Reaction
+            [t0FlipItem]="row.item.name"
             [value]="row.item.name"
             class="motion-presence motion-fade motion-zoom"
             [t0Presence]="row.present"
@@ -67,7 +73,7 @@ import { EMOJI, type ThreadComment } from './comments';
           </button>
         }
         <ng-container t0Popover>
-          <button t0PopoverTrigger variant="ghost" size="icon-sm" [attr.aria-label]="'Add a reaction to ' + comment().author">
+          <button t0PopoverTrigger t0FlipItem="picker" variant="ghost" size="icon-sm" [attr.aria-label]="'Add a reaction to ' + name()">
             <svg lucideFaceSlightlySmilingPlus />
           </button>
           <div t0PopoverContent side="top" aria-label="Pick a reaction" class="w-auto flex-row gap-1 p-1">
@@ -89,9 +95,10 @@ import { EMOJI, type ThreadComment } from './comments';
         </ng-container>
         <button
           t0Button
+          t0FlipItem="reply"
           variant="ghost"
           size="sm"
-          [attr.aria-label]="'Reply to ' + comment().author"
+          [attr.aria-label]="'Reply to ' + name()"
           (keydown)="pressOnce($event)"
           (action)="reply.emit()"
         >
@@ -103,6 +110,8 @@ import { EMOJI, type ThreadComment } from './comments';
 })
 export class Comment {
   readonly comment = input.required<ThreadComment>();
+  /** What the names of its controls call it. Two comments of one author need two names, or a screen reader and an agent cannot tell their buttons apart. */
+  readonly label = input<string>();
   /** The names of all the reactions you give now. */
   readonly react = output<string[]>();
   readonly reply = output<void>();
@@ -110,6 +119,7 @@ export class Comment {
   /** Both buttons move focus, and a key that stays down would go on in the next control. */
   protected readonly pressOnce = pressOnce;
   protected readonly emoji = EMOJI;
+  protected readonly name = computed(() => this.label() ?? this.comment().author);
   protected readonly mine = computed(() => [...this.comment().mine]);
   // A reaction that nobody has any more leaves the row.
   private readonly used = computed(() =>
