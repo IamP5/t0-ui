@@ -1,0 +1,164 @@
+{
+  "cn-treemap-item": {
+    "why": "The corners of a skeleton of the style, a step smaller where those are large, because a tile can be small.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "rounded-md"
+        ]
+      },
+      "nova": {
+        "add": [
+          "rounded-md"
+        ]
+      },
+      "maia": {
+        "add": [
+          "rounded-lg"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "rounded-none"
+        ]
+      },
+      "mira": {
+        "add": [
+          "rounded-sm"
+        ]
+      },
+      "luma": {
+        "add": [
+          "rounded-xl"
+        ]
+      },
+      "sera": {
+        "add": [
+          "rounded-none"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "rounded-xl"
+        ]
+      }
+    }
+  },
+  "cn-treemap-label": {
+    "why": "The small text of the style with the space to the corner of the tile. Sera gets no capitals here, because a label can be the name of a file.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "mx-2",
+          "mt-1.5",
+          "text-xs/relaxed"
+        ]
+      },
+      "nova": {
+        "add": [
+          "mx-2",
+          "mt-1.5",
+          "text-xs/relaxed"
+        ]
+      },
+      "maia": {
+        "add": [
+          "mx-2.5",
+          "mt-2",
+          "text-xs/relaxed"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "mx-2",
+          "mt-1.5",
+          "text-xs/relaxed"
+        ]
+      },
+      "mira": {
+        "add": [
+          "mx-1.5",
+          "mt-1",
+          "text-[0.6875rem]/relaxed"
+        ]
+      },
+      "luma": {
+        "add": [
+          "mx-3",
+          "mt-2",
+          "text-xs/relaxed"
+        ]
+      },
+      "sera": {
+        "add": [
+          "mx-2.5",
+          "mt-2",
+          "text-xs/relaxed"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "mx-3",
+          "mt-2",
+          "text-xs/relaxed"
+        ]
+      }
+    }
+  },
+  "cn-treemap-value": {
+    "why": "The small text of the style, on the edge of the label above it.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "mx-2",
+          "text-xs/relaxed"
+        ]
+      },
+      "nova": {
+        "add": [
+          "mx-2",
+          "text-xs/relaxed"
+        ]
+      },
+      "maia": {
+        "add": [
+          "mx-2.5",
+          "text-xs/relaxed"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "mx-2",
+          "text-xs/relaxed"
+        ]
+      },
+      "mira": {
+        "add": [
+          "mx-1.5",
+          "text-[0.6875rem]/relaxed"
+        ]
+      },
+      "luma": {
+        "add": [
+          "mx-3",
+          "text-xs/relaxed"
+        ]
+      },
+      "sera": {
+        "add": [
+          "mx-2.5",
+          "text-xs/relaxed"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "mx-3",
+          "text-xs/relaxed"
+        ]
+      }
+    }
+  }
+}
