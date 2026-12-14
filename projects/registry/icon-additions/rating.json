@@ -1,0 +1,10 @@
+{
+  "ui/rating/rating.ts": {
+    "LucideStar": {
+      "tabler": "IconStar",
+      "hugeicons": "StarIcon",
+      "phosphor": "StarIcon",
+      "remixicon": "RiStarFill"
+    }
+  }
+}
