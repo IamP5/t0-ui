@@ -1,0 +1,15 @@
+{
+  "cn-pagination-indicator": {
+    "why": "The indicator draws the border, the background and the shadow of the current link in place of the link. That link is an outline button, so each style gives the indicator what its outline button draws at rest. It takes its corners from the link.",
+    "like": "cn-button-variant-outline",
+    "remove": [
+      "hover:bg-muted",
+      "hover:bg-input/50",
+      "hover:text-foreground",
+      "dark:hover:bg-input/50",
+      "dark:hover:bg-input/30",
+      "aria-expanded:bg-muted",
+      "aria-expanded:text-foreground"
+    ]
+  }
+}

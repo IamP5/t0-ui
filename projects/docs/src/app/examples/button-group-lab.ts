@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { LucideArrowRight, LucideMinus, LucidePlus, LucideSearch } from '@lucide/angular';
 import { Button } from '@/components/ui/button/button';
-import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from '@/components/ui/button-group/button-group';
+import { ButtonGroup, ButtonGroupIndicator, ButtonGroupSeparator, ButtonGroupText } from '@/components/ui/button-group/button-group';
 import { Input } from '@/components/ui/input/input';
 
 @Component({
@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input/input';
   imports: [
     Button,
     ButtonGroup,
+    ButtonGroupIndicator,
     ButtonGroupSeparator,
     ButtonGroupText,
     Input,
@@ -66,9 +67,19 @@ import { Input } from '@/components/ui/input/input';
           <button t0Button variant="outline" size="icon-sm" aria-label="Next"><svg lucideArrowRight /></button>
         </div>
       </div>
+
+      @for (orientation of orientations; track orientation) {
+        <div t0ButtonGroup [orientation]="orientation" [attr.aria-label]="orientation + ' tools'">
+          <span t0ButtonGroupIndicator></span>
+          <button t0Button variant="ghost" size="sm">Zoom {{ orientation }}</button>
+          <button t0Button variant="ghost" size="sm">Crop {{ orientation }}</button>
+          <button t0Button variant="ghost" size="sm" disabled>Rotate {{ orientation }}</button>
+        </div>
+      }
     </div>
   `,
 })
 export class ButtonGroupLab {
+  protected readonly orientations = ['horizontal', 'vertical'] as const;
   protected readonly sizes = ['sm', 'default', 'lg'] as const;
 }

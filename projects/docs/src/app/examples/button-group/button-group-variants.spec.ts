@@ -10,6 +10,7 @@ import { settle } from '@ui-sdk/core/testing';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { PreviewLanguage } from '../../docs/preview/language';
 import { ButtonGroupDropdownDemo } from './dropdown-demo';
+import { ButtonGroupIndicatorDemo } from './indicator-demo';
 import { ButtonGroupInputDemo } from './input-demo';
 import { ButtonGroupInputGroupDemo } from './input-group-demo';
 import { ButtonGroupNestedDemo } from './nested-demo';
@@ -20,6 +21,7 @@ import { ButtonGroupSelectDemo } from './select-demo';
 import { ButtonGroupSeparatorDemo } from './separator-demo';
 import { ButtonGroupSizeDemo } from './size-demo';
 import { ButtonGroupSplitDemo } from './split-demo';
+import { ButtonGroupSplitMenuDemo } from './split-menu-demo';
 
 // jsdom has no top layer, so an open popover counts as hidden unless a rule shows it, as
 // projects/registry/test-setup.ts does for the registry's specs.
@@ -37,6 +39,8 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>])[] = [
   ['button-group-select', ButtonGroupSelectDemo],
   ['button-group-popover', ButtonGroupPopoverDemo],
   ['button-group-rtl', ButtonGroupRtlDemo],
+  ['button-group-split-menu', ButtonGroupSplitMenuDemo],
+  ['button-group-indicator', ButtonGroupIndicatorDemo],
 ];
 
 const groups = (container: Element) => [...container.querySelectorAll<HTMLElement>('[data-slot="button-group"]')];
@@ -192,5 +196,36 @@ describe('button group variant demos', () => {
     fixture.detectChanges();
     expect(root.getAttribute('dir')).toBe('ltr');
     expect(screen.getByRole('button', { name: 'Archive' })).toBeTruthy();
+  });
+
+  it('chooses what the main half of the split menu demo does', async () => {
+    const user = userEvent.setup();
+    await render(ButtonGroupSplitMenuDemo);
+    const main = () => within(screen.getByRole('group', { name: 'Merge' })).getAllByRole('button')[0]!.textContent!.trim();
+    expect(main()).toBe('Squash and merge');
+    const trigger = screen.getByRole('button', { name: 'Merge method' });
+    await user.click(trigger);
+    await settle();
+    expect(screen.getAllByRole('menuitemradio').map((item) => [item.textContent!.trim(), item.getAttribute('aria-checked')])).toEqual([
+      ['Create a merge commit', 'false'],
+      ['Squash and merge', 'true'],
+      ['Rebase and merge', 'false'],
+    ]);
+    await user.click(screen.getByRole('menuitemradio', { name: 'Rebase and merge' }));
+    await settle();
+    expect(main()).toBe('Rebase and merge');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('moves the indicator of the toolbar to the button under the mouse, the menu trigger among them', async () => {
+    const user = userEvent.setup();
+    await render(ButtonGroupIndicatorDemo);
+    const group = screen.getByRole('group', { name: 'Mail actions' });
+    const under = () => [...group.querySelectorAll('[data-highlight-target]')];
+    expect(under()).toEqual([]);
+    for (const name of ['Archive', 'More options']) {
+      await user.hover(screen.getByRole('button', { name }));
+      expect(under()).toEqual([screen.getByRole('button', { name })]);
+    }
   });
 });

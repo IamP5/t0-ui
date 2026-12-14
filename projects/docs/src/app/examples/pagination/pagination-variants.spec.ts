@@ -10,6 +10,7 @@ import { settle } from '@ui-sdk/core/testing';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { PreviewLanguage } from '../../docs/preview/language';
 import { PaginationIconsOnlyDemo } from './icons-only-demo';
+import { PaginationIndicatorDemo } from './indicator-demo';
 import { PaginationRtlDemo } from './rtl-demo';
 import { PaginationSimpleDemo } from './simple-demo';
 
@@ -18,6 +19,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, links: readon
   ['pagination-simple', PaginationSimpleDemo, ['1', '2', '3', '4', '5'], '2'],
   ['pagination-icons-only', PaginationIconsOnlyDemo, ['Go to previous page', 'Go to next page'], null],
   ['pagination-rtl', PaginationRtlDemo, ['Go to previous page', '١', '٢', '٣', 'Go to next page'], '٢'],
+  ['pagination-indicator', PaginationIndicatorDemo, ['Go to previous page', '1', '2', '3', '4', '5', 'Go to next page'], '2'],
 ];
 
 const linkNames = (): string[] =>
@@ -94,5 +96,20 @@ describe('pagination variant demos', () => {
     fixture.detectChanges();
     expect(nav.getAttribute('dir')).toBe('ltr');
     expect(screen.getByRole('link', { name: 'Go to previous page' }).textContent!.trim()).toBe('Previous');
+  });
+
+  it('moves the indicator with the page a reader chooses, and stops the steps at both ends', async () => {
+    const user = userEvent.setup();
+    await render(PaginationIndicatorDemo);
+    const current = () => screen.getAllByRole('link').filter((link) => link.hasAttribute('data-highlight-target')).map((link) => link.textContent!.trim());
+    expect(current()).toEqual(['2']);
+    await user.click(screen.getByRole('link', { name: '4' }));
+    expect(current()).toEqual(['4']);
+    await user.click(screen.getByRole('link', { name: 'Go to next page' }));
+    expect(current()).toEqual(['5']);
+    const next = screen.getByRole('link', { name: 'Go to next page' });
+    expect(next.getAttribute('aria-disabled')).toBe('true');
+    await user.click(next);
+    expect(current()).toEqual(['5']);
   });
 });

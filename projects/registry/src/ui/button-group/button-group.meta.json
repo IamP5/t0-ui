@@ -59,6 +59,26 @@
         "[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:rounded-t-none"
       ],
       "reason": "The Angular ui-sdk keeps a closed popup in the page, as a child of the group with `hidden` and with no `popover` attribute until its first open. shadcn's selector then counts the closed menu content as the last control, and the menu trigger before it keeps square outer corners until the menu has opened once. Measured in Chromium on the button-group docs page on 2026-12-07: the menu content has `hidden` and no `popover` before the first open, `popover=\"manual\"` while open, and both after it closes, and before the first open shadcn's selector picks the content as the last control. `button-group.spec.ts` asserts the same in jsdom."
+    },
+    {
+      "part": "ButtonGroup",
+      "shadcn": [],
+      "t0": [
+        "data-highlight:relative",
+        "data-highlight:isolate",
+        "data-highlight:[&>[data-highlight-target]]:bg-transparent!",
+        "data-highlight:*:[--motion-press-scale:1]"
+      ],
+      "reason": "House motion convention: an element that glides from button to button draws the background of the ghost button under the mouse. shadcn has no such part, and a group without it draws what shadcn's draws. The group has `data-highlight` only while its indicator works. The button it is behind drops its own background, and the group writes that because the button is a part of another component. The buttons do not shrink while they are pressed, because the indicator behind them would not shrink with them."
+    },
+    {
+      "part": "ButtonGroupIndicator",
+      "shadcn": [],
+      "t0": [
+        "cn-button-group-indicator",
+        "-z-10"
+      ],
+      "reason": "House motion convention: an element that glides from button to button draws the background of the ghost button under the mouse. shadcn has no such part, and a group without it draws what shadcn's draws. `cn-button-group-indicator` is the hover background of the ghost button of each style. It also gives the ghost buttons after it the corners of the style on all sides, because they have no border to join."
     }
   ],
   "defaultDifferences": [

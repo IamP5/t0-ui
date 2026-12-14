@@ -18,7 +18,9 @@ import { InputGroupIconDemo } from './icon-demo';
 import { InputGroupInlineEndDemo } from './inline-end-demo';
 import { InputGroupInlineStartDemo } from './inline-start-demo';
 import { InputGroupKbdDemo } from './kbd-demo';
+import { InputGroupPhoneDemo } from './phone-demo';
 import { InputGroupRtlDemo } from './rtl-demo';
+import { InputGroupSearchDemo } from './search-demo';
 import { InputGroupSpinnerDemo } from './spinner-demo';
 import { InputGroupTextDemo } from './text-demo';
 import { InputGroupTextareaDemo } from './textarea-demo';
@@ -41,6 +43,8 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, fields: reado
   ['input-group-textarea', InputGroupTextareaDemo, ['Code'], ['Run', 'Refresh', 'Copy']],
   ['input-group-custom', InputGroupCustomDemo, ['Message'], ['Submit']],
   ['input-group-rtl', InputGroupRtlDemo, ['استعلام', 'جاري البحث...', 'جاري حفظ التغييرات...', 'منطقة النص'], ['نشر']],
+  ['input-group-phone', InputGroupPhoneDemo, ['Phone number'], ['Country']],
+  ['input-group-search', InputGroupSearchDemo, ['Search components'], []],
 ];
 
 const nameOf = (element: HTMLElement): string =>
@@ -52,11 +56,13 @@ const addonAligns = (container: Element): (string | null)[] =>
 describe('input group variant demos', () => {
   it.each(DEMOS)('%s draws its fields and buttons by name', async (_key, demo, fields, buttons) => {
     const { container } = await render(demo);
-    const found = [...container.querySelectorAll<HTMLElement>('input, textarea')];
+    // A select has a hidden field of its own, which carries its value in a form.
+    const found = [...container.querySelectorAll<HTMLElement>('input, textarea:not([aria-hidden="true"])')];
     expect(found.map(nameOf)).toEqual(fields);
     for (const field of fields) expect(screen.getByLabelText(field)).toBeTruthy();
     expect([...container.querySelectorAll<HTMLElement>('button')].map((button) => button.getAttribute('aria-label') ?? button.textContent!.trim())).toEqual(buttons);
-    for (const button of buttons) expect(screen.getByRole('button', { name: button })).toBeTruthy();
+    // The trigger of a select is a button with the role of a combobox.
+    for (const button of buttons) expect(screen.queryByRole('button', { name: button }) ?? screen.getByRole('combobox', { name: button })).toBeTruthy();
     for (const field of found) expect(field.parentElement!.classList.contains('group/input-group')).toBe(true);
   });
 
@@ -181,5 +187,122 @@ describe('input group variant demos', () => {
     expect(root.getAttribute('dir')).toBe('ltr');
     expect(screen.getByRole('textbox', { name: 'Textarea' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Post' })).toBeTruthy();
+  });
+
+  describe('the phone demo', () => {
+    const field = () => screen.getByRole('textbox', { name: 'Phone number' }) as HTMLInputElement;
+    const country = () => screen.getByRole('combobox', { name: 'Country' });
+    const saved = () => screen.getByText(/^(Saved as|We only call)/).textContent!;
+    const setup = async () => {
+      const user = userEvent.setup();
+      const { fixture } = await render(InputGroupPhoneDemo);
+      return { user, rest: () => fixture.whenStable() };
+    };
+
+    it('writes the number in the format of the country, and keeps the digits', async () => {
+      const { user, rest } = await setup();
+      await user.type(field(), '20');
+      expect(field().value).toBe('(20');
+      await user.type(field(), '1x5550123999');
+      await rest();
+      expect(field().value).toBe('(201) 555-0123');
+      expect(saved()).toBe('Saved as +12015550123');
+    });
+
+    it('writes the same digits in the format of another country', async () => {
+      const { user, rest } = await setup();
+      await user.type(field(), '612345678');
+      await user.click(country());
+      await settle();
+      await user.click(screen.getByRole('option', { name: /France/ }));
+      await settle();
+      await rest();
+      expect(country().textContent!.replace(/\s+/g, ' ').trim()).toBe('FR +33');
+      expect(field().value).toBe('6 12 34 56 78');
+      expect(saved()).toBe('Saved as +33612345678');
+    });
+
+    it('takes the country of a pasted number, and leaves out a 0 in front of it', async () => {
+      const { user, rest } = await setup();
+      await user.click(field());
+      await user.paste('+44 (0)7400 123456');
+      await rest();
+      expect(country().textContent!.replace(/\s+/g, ' ').trim()).toBe('GB +44');
+      expect(field().value).toBe('7400 123456');
+      expect(saved()).toBe('Saved as +447400123456');
+    });
+
+    it('keeps the caret behind the digit it was behind', async () => {
+      const { user, rest } = await setup();
+      await user.type(field(), '2015550123');
+      await rest();
+      // Between the two digits 0 and 1 of the area code.
+      field().setSelectionRange(3, 3);
+      await user.keyboard('{Backspace}');
+      await rest();
+      expect([field().value, field().selectionStart]).toEqual(['(215) 550-123', 2]);
+      await user.keyboard('0');
+      await rest();
+      expect([field().value, field().selectionStart]).toEqual(['(201) 555-0123', 3]);
+    });
+
+    it('puts a deleted separator back and moves the caret past it, so the next press takes the digit', async () => {
+      const { user, rest } = await setup();
+      await user.type(field(), '2015550123');
+      await rest();
+      field().setSelectionRange(6, 6);
+      await user.keyboard('{Backspace}');
+      await rest();
+      expect([field().value, field().selectionStart]).toEqual(['(201) 555-0123', 4]);
+      await user.keyboard('{Delete}');
+      await rest();
+      expect([field().value, field().selectionStart]).toEqual(['(201) 555-0123', 6]);
+      await user.keyboard('{Delete}');
+      await rest();
+      expect([field().value, field().selectionStart]).toEqual(['(201) 550-123', 6]);
+    });
+
+    it('is emptied with Backspace, one press after the other, past the separators', async () => {
+      const { user, rest } = await setup();
+      await user.type(field(), '2015550123');
+      for (let press = 0; press < 14 && field().value; press++) {
+        await user.keyboard('{Backspace}');
+        await rest();
+      }
+      expect(field().value).toBe('');
+      expect(saved()).toBe('We only call about your order.');
+    });
+
+    it('is emptied with Delete from its start, past the separators', async () => {
+      const { user, rest } = await setup();
+      await user.type(field(), '2015550123');
+      await rest();
+      field().setSelectionRange(0, 0);
+      for (let press = 0; press < 20 && field().value; press++) {
+        await user.keyboard('{Delete}');
+        await rest();
+      }
+      expect(field().value).toBe('');
+    });
+  });
+
+  it('filters and counts in the search demo, and clears with the button and with Escape', async () => {
+    const user = userEvent.setup();
+    const { container } = await render(InputGroupSearchDemo);
+    const field = screen.getByRole('textbox', { name: 'Search components' }) as HTMLInputElement;
+    const rows = () => [...container.querySelectorAll('li')].map((row) => row.textContent);
+    expect(screen.getByRole('status').textContent).toBe('4 of 4');
+    await user.type(field, 'group');
+    expect(rows()).toEqual(['Button Group', 'Input Group']);
+    expect(screen.getByRole('status').textContent).toBe('2 of 4');
+    const clear = screen.getByRole('button', { name: 'Clear search' });
+    expect(clear.classList.contains('size-6')).toBe(true);
+    await user.click(clear);
+    await settle();
+    expect([field.value, document.activeElement, screen.queryByRole('button', { name: 'Clear search' })]).toEqual(['', field, null]);
+    await user.type(field, 'input');
+    await user.keyboard('{Escape}');
+    await settle();
+    expect([field.value, rows().length]).toEqual(['', 4]);
   });
 });

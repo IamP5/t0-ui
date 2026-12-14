@@ -3,16 +3,21 @@ import { LucideChevronLeft, LucideChevronRight, LucideEllipsis } from '@lucide/a
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import type { ClassValue } from 'clsx';
 import { buttonVariants, type ButtonSize } from '@/components/ui/button/button';
+import { Highlight, HighlightIndicator, HighlightItem, provideHighlight } from '@/lib/highlight';
 import { cn, override } from '@/lib/utils';
 
 @Directive({
   selector: 'nav[t0Pagination]',
+  hostDirectives: [Highlight],
+  providers: [provideHighlight({ stateSelector: '[aria-current=page]' })],
   host: { 'data-slot': 'pagination', 'aria-label': 'pagination', '[class]': 'classes()' },
 })
 export class Pagination {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('mx-auto flex w-full justify-center', this.userClass()));
+  protected readonly classes = computed(() =>
+    override('mx-auto flex w-full justify-center data-highlight:relative data-highlight:isolate', this.userClass()),
+  );
 }
 
 @Directive({
@@ -35,6 +40,12 @@ export class PaginationItem {
   protected readonly classes = computed(() => cn(this.userClass()));
 }
 
+// With a PaginationIndicator behind it, the current link leaves the border, the background and the shadow
+// to the indicator. It keeps its background under the mouse and its border under the keyboard focus. No
+// link shrinks under a press, because the indicator is measured at that moment.
+const indicatedClasses =
+  'data-highlight-target:data-active:not-focus-visible:border-transparent data-highlight-target:data-active:not-hover:bg-transparent data-highlight-target:data-active:shadow-none in-[[data-slot=pagination][data-highlight]]:[--motion-press-scale:1]';
+
 // A page link is a ui-sdk Button, so an agent can find and press it. ui-sdk sets
 // `data-slot="button"` on its element, and that wins over a slot written here.
 @Directive({
@@ -52,6 +63,7 @@ export class PaginationItem {
       inputs: ['disabled', 'focusableWhenDisabled', 'type', 'pendingAnnouncement', 'debug'],
       outputs: ['action'],
     },
+    HighlightItem,
   ],
 })
 export class PaginationLink {
@@ -61,9 +73,12 @@ export class PaginationLink {
 
   protected readonly classes = computed(() =>
     override(
-      this.isActive()
-        ? buttonVariants({ variant: 'outline', size: this.size() })
-        : buttonVariants({ variant: 'ghost', size: this.size() }),
+      cn(
+        this.isActive()
+          ? buttonVariants({ variant: 'outline', size: this.size() })
+          : buttonVariants({ variant: 'ghost', size: this.size() }),
+        indicatedClasses,
+      ),
       this.userClass(),
     ),
   );
@@ -164,5 +179,23 @@ export class PaginationEllipsis {
 
   protected readonly classes = computed(() =>
     override("cn-pagination-ellipsis flex items-center justify-center", this.userClass()),
+  );
+}
+
+// A child of the nav and not of the list, because a `ul` holds only `li` elements.
+@Directive({
+  selector: '[t0PaginationIndicator]',
+  exportAs: 't0PaginationIndicator',
+  hostDirectives: [{ directive: HighlightIndicator, inputs: ['class'] }],
+  host: { 'data-slot': 'pagination-indicator', '[class]': 'classes()' },
+})
+export class PaginationIndicator {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() =>
+    override(
+      'cn-pagination-indicator -z-10 border bg-clip-padding in-[[data-slot=pagination]:has([data-highlight-target][data-disabled])]:opacity-50',
+      this.userClass(),
+    ),
   );
 }

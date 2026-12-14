@@ -1,8 +1,11 @@
 // K3 for button-group. Property: for every combination of orientation, host element and user class,
 // each part has its data-slot, the attributes its children are styled from, its role or none, the
-// classes of that combination, and the user class on top.
+// classes of that combination, and the user class on top. The indicator is hidden from assistive
+// technology, has no `data-slot`, and is hidden until the mouse or the focus reaches a ghost button.
 // Harm when it breaks: a column of buttons that joins its corners as a row, a child the group's
-// selectors no longer reach, or a separator a screen reader announces the wrong way round.
+// selectors no longer reach, a separator a screen reader announces the wrong way round, or a button
+// beside an indicator that loses its outer corners.
+// Not covered: where the indicator is on the page. verification/motion/button-group.test.ts measures it.
 import { Separator as SeparatorPrimitive, type SeparatorOrientation } from '@ui-sdk/angular/separator';
 import { override } from '@/lib/utils';
 import { attrs, forkPart, withHost, withoutInput } from '../../../testing/mount';
@@ -10,6 +13,7 @@ import { catches, holds } from '../../../testing/rule';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import {
   ButtonGroup,
+  ButtonGroupIndicator,
   ButtonGroupSeparator,
   ButtonGroupText,
   buttonGroupVariants,
@@ -31,6 +35,13 @@ const JOINS = {
   vertical: ['flex-col', '[&>[data-slot]:not([popover]):not([hidden])]:rounded-b-none', '[&>[data-slot]~[data-slot]:not([popover]):not([hidden])]:border-t-0'],
 } as const;
 
+const INDICATED = [
+  'data-highlight:relative',
+  'data-highlight:isolate',
+  'data-highlight:[&>[data-highlight-target]]:bg-transparent!',
+  'data-highlight:*:[--motion-press-scale:1]',
+];
+
 const groupParts = ({ orientation = 'horizontal', userClass }: GroupInputs): PartContract[] => [
   {
     part: 'ButtonGroup',
@@ -39,7 +50,7 @@ const groupParts = ({ orientation = 'horizontal', userClass }: GroupInputs): Par
     // shadcn's button-group.tsx writes `role="group"`, so a screen reader says where the group starts.
     role: 'group',
     attributes: { 'data-orientation': orientation, role: 'group' },
-    classes: [...override(buttonGroupVariants({ orientation }), userClass).split(' '), ...JOINS[orientation], userClass ?? 'w-fit'],
+    classes: [...override(buttonGroupVariants({ orientation }), userClass).split(' '), ...JOINS[orientation], ...INDICATED, userClass ?? 'w-fit'],
     absent: [...JOINS[orientation === 'horizontal' ? 'vertical' : 'horizontal'], ...(userClass ? ['w-fit'] : [])],
   },
 ];
@@ -131,6 +142,32 @@ const checkSeparator = (imports: readonly unknown[]) =>
     parts: separatorParts,
   });
 
+const indicatorAxes = {
+  orientation: allOf<ButtonGroupOrientation>()(['horizontal', 'vertical']),
+  userClass: [undefined, 'rounded-full bg-primary'],
+} as const;
+type IndicatorInputs = Combination<typeof indicatorAxes>;
+
+const indicatorTemplate = ({ orientation, userClass }: IndicatorInputs) =>
+  `<div t0ButtonGroup ${attrs({ orientation })}><span t0ButtonGroupIndicator ${attrs({ class: userClass })}></span><button data-variant="ghost">One</button></div>`;
+
+const indicatorParts = ({ userClass }: IndicatorInputs): PartContract[] => [
+  { part: 'ButtonGroup', selector: '[data-slot="button-group"]', attributes: { 'data-highlight': '' } },
+  {
+    part: 'ButtonGroupIndicator',
+    selector: '[t0ButtonGroupIndicator]',
+    attributes: { 'aria-hidden': 'true', 'data-slot': null, role: null, tabindex: null, 'data-visible': null, 'data-hidden': '' },
+    classes: [
+      ...['-z-10', 'motion-indicator', 'pointer-events-none', 'data-hidden:opacity-0', '[&~[data-variant=ghost]]:rounded-lg!'],
+      ...(userClass?.split(' ') ?? ['bg-muted', 'dark:bg-muted/50', 'rounded-(--motion-indicator-radius)']),
+    ],
+    absent: userClass ? ['bg-muted', 'rounded-(--motion-indicator-radius)'] : [],
+  },
+];
+
+const checkIndicator = (imports: readonly unknown[]) =>
+  checkVariants({ component: 'button-group', axes: indicatorAxes, imports, template: indicatorTemplate, parts: indicatorParts });
+
 describe('ButtonGroup rules', () => {
   it('K3: the group holds its contract for every combination of inputs', async ({ task }) => {
     holds(task, await checkGroup([ButtonGroup]));
@@ -142,6 +179,15 @@ describe('ButtonGroup rules', () => {
 
   it('K3: the separator holds its contract for every combination of inputs', async ({ task }) => {
     holds(task, await checkSeparator([ButtonGroupSeparator]));
+  });
+
+  it('K3: the indicator holds its contract for every combination of inputs', async ({ task }) => {
+    holds(task, await checkIndicator([ButtonGroup, ButtonGroupIndicator]));
+  });
+
+  it('catches a broken slot: a ButtonGroupIndicator the group counts as one of its controls', async ({ task }) => {
+    const Broken = forkPart(ButtonGroupIndicator, withHost('data-slot', 'button-group-indicator'));
+    catches(task, await checkIndicator([ButtonGroup, Broken]), /ButtonGroupIndicator \[.*data-slot is "button-group-indicator", expected null/);
   });
 
   it('catches a broken orientation attribute: a ButtonGroup that does not write `data-orientation`', async ({ task }) => {

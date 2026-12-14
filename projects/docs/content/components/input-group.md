@@ -159,6 +159,20 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="input-group-rtl" direction="rtl" previewClass="h-[30rem]"
 
+## Phone Number
+
+A select in an addon chooses the country, and the field writes the number in the format of that country while you type. A number pasted with its country code, such as `+44 7400 123456`, also chooses the country.
+
+::preview name="input-group-phone" previewClass="h-80"
+
+The example holds five countries, and formats the text without checking that the number exists. To accept numbers from everywhere, use a phone number library for the format and the check.
+
+## Search
+
+A search field with a result count, and a button that clears it. The button shows while the field has text. <kbd>Escape</kbd> clears the field too.
+
+::preview name="input-group-search" previewClass="h-80"
+
 ## API Reference
 
 ### InputGroup

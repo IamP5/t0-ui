@@ -1,0 +1,52 @@
+{
+  "cn-button-group-indicator": {
+    "why": "The indicator draws the background a ghost button has under the mouse in place of the button. The ghost button of all eight styles has the same one. It takes its corners from the button. A ghost button has no border to join, so the buttons after the indicator get the corners of the style back on all sides: else a square would glide between the pills of maia, luma and rhea.",
+    "like": null,
+    "add": [
+      "bg-muted",
+      "dark:bg-muted/50"
+    ],
+    "styles": {
+      "vega": {
+        "add": [
+          "[&~[data-variant=ghost]]:rounded-md!"
+        ]
+      },
+      "nova": {
+        "add": [
+          "[&~[data-variant=ghost]]:rounded-lg!"
+        ]
+      },
+      "maia": {
+        "add": [
+          "[&~[data-variant=ghost]]:rounded-4xl!"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "[&~[data-variant=ghost]]:rounded-none!"
+        ]
+      },
+      "mira": {
+        "add": [
+          "[&~[data-variant=ghost]]:rounded-md!"
+        ]
+      },
+      "luma": {
+        "add": [
+          "[&~[data-variant=ghost]]:rounded-4xl!"
+        ]
+      },
+      "sera": {
+        "add": [
+          "[&~[data-variant=ghost]]:rounded-none!"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "[&~[data-variant=ghost]]:rounded-2xl!"
+        ]
+      }
+    }
+  }
+}

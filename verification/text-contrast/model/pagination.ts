@@ -2,6 +2,7 @@ import { ANYWHERE, part, type Confirmed, type Mutation, type Root } from '../mod
 
 const FILE = 'pagination/pagination.ts';
 
+// With an indicator the current link drops its own background and sits on the indicator.
 export const roots: readonly Root[] = [
   {
     ...part(FILE, 'Pagination', {
@@ -10,7 +11,9 @@ export const roots: readonly Root[] = [
           children: [
             part(FILE, 'PaginationItem', {
               children: [
-                part(FILE, 'PaginationLink'),
+                part(FILE, 'PaginationLink', {
+                  under: [{ when: 'data-highlight-target', cls: 'PaginationIndicator', member: 'classes' }],
+                }),
                 part(FILE, 'PaginationPrevious'),
                 part(FILE, 'PaginationNext'),
                 part(FILE, 'PaginationEllipsis'),
@@ -28,8 +31,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'a PaginationLink that is not the current page draws as the default button',
     file: FILE,
-    find: ": buttonVariants({ variant: 'ghost', size: this.size() }),\n      this.userClass(),",
-    replace: ": buttonVariants({ variant: 'default', size: this.size() }),\n      this.userClass(),",
+    find: ": buttonVariants({ variant: 'ghost', size: this.size() }),\n        indicatedClasses,",
+    replace: ": buttonVariants({ variant: 'default', size: this.size() }),\n        indicatedClasses,",
     expect: 'NEW',
   },
   {
@@ -46,6 +49,13 @@ export const mutations: readonly Mutation[] = [
     replace: 'text-brand items-center justify-center',
     expect: 'OUT OF STEP',
   },
+  {
+    name: 'the PaginationIndicator is drawn in the color of the label on it',
+    file: FILE,
+    find: '-z-10 border',
+    replace: 'bg-foreground dark:bg-foreground -z-10 border',
+    expect: 'NEW',
+  },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '7a41d4f2a888', commit: '55511186' };
+export const confirmed: Confirmed = { fingerprint: '670089c662ac', commit: 'e8ada096' };

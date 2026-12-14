@@ -2,6 +2,7 @@ import { Directive, computed, input } from '@angular/core';
 import { Separator as SeparatorPrimitive } from '@ui-sdk/angular/separator';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
+import { Highlight, HighlightIndicator, provideHighlight } from '@/lib/highlight';
 import { cn, override } from '@/lib/utils';
 
 // The class list of `t0Separator`, which keeps its own inside the part. The spec fails when this
@@ -29,8 +30,17 @@ export const buttonGroupVariants = cva(
 export type ButtonGroupVariants = VariantProps<typeof buttonGroupVariants>;
 export type ButtonGroupOrientation = NonNullable<ButtonGroupVariants['orientation']>;
 
+// With a ButtonGroupIndicator the button under the mouse leaves its background to the indicator, and no
+// button shrinks under a press, because the indicator behind it would not shrink with it.
+const indicatedClasses =
+  'data-highlight:relative data-highlight:isolate data-highlight:[&>[data-highlight-target]]:bg-transparent! data-highlight:*:[--motion-press-scale:1]';
+
 @Directive({
   selector: '[t0ButtonGroup]',
+  hostDirectives: [Highlight],
+  // The buttons and the triggers that look like one are parts of other components. The indicator draws
+  // what a ghost button draws under the mouse, so it goes to no button of another variant.
+  providers: [provideHighlight({ mode: 'hover', itemSelector: ':scope > [data-variant=ghost]' })],
   host: {
     role: 'group',
     'data-slot': 'button-group',
@@ -43,7 +53,7 @@ export class ButtonGroup {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   protected readonly classes = computed(() =>
-    override(buttonGroupVariants({ orientation: this.orientation() }), this.userClass()),
+    override(cn(buttonGroupVariants({ orientation: this.orientation() }), indicatedClasses), this.userClass()),
   );
 }
 
@@ -82,4 +92,19 @@ export class ButtonGroupSeparator {
       this.userClass(),
     ),
   );
+}
+
+// It has no `data-slot`. The group joins its children by that attribute, so with one the button beside
+// the indicator would lose its border and its outer corners. Write it before the buttons: the style file
+// gives those after it their corners back, because a ghost button has no border to join.
+@Directive({
+  selector: '[t0ButtonGroupIndicator]',
+  exportAs: 't0ButtonGroupIndicator',
+  hostDirectives: [{ directive: HighlightIndicator, inputs: ['class'] }],
+  host: { '[class]': 'classes()' },
+})
+export class ButtonGroupIndicator {
+  readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  protected readonly classes = computed(() => override('cn-button-group-indicator -z-10', this.userClass()));
 }

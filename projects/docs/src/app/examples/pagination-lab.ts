@@ -3,6 +3,7 @@ import {
   Pagination,
   PaginationContent,
   PaginationEllipsis,
+  PaginationIndicator,
   PaginationItem,
   PaginationLink,
   PaginationNext,
@@ -15,6 +16,7 @@ import {
     Pagination,
     PaginationContent,
     PaginationEllipsis,
+    PaginationIndicator,
     PaginationItem,
     PaginationLink,
     PaginationNext,
@@ -94,6 +96,22 @@ import {
           <li t0PaginationItem>
             <a t0PaginationNext href="#" size="lg" text="Forward" aria-label="Forward one volume"></a>
           </li>
+        </ul>
+      </nav>
+
+      <nav t0Pagination aria-label="With an indicator">
+        <span t0PaginationIndicator></span>
+        <ul t0PaginationContent>
+          <li t0PaginationItem><a t0PaginationLink href="#">41</a></li>
+          <li t0PaginationItem><a t0PaginationLink href="#" isActive>42</a></li>
+        </ul>
+      </nav>
+
+      <nav t0Pagination aria-label="With an indicator behind a disabled page">
+        <span t0PaginationIndicator></span>
+        <ul t0PaginationContent>
+          <li t0PaginationItem><a t0PaginationLink href="#" isActive disabled>51</a></li>
+          <li t0PaginationItem><a t0PaginationLink href="#">52</a></li>
         </ul>
       </nav>
     </div>

@@ -30,7 +30,7 @@ npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 @lucide/ang
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/button
+npx shadcn@4.24.1 add @t0/button @t0/highlight
 ```
 
 ::step Copy and paste the following code into your project.
@@ -52,6 +52,7 @@ import {
   Pagination,
   PaginationContent,
   PaginationEllipsis,
+  PaginationIndicator,
   PaginationItem,
   PaginationLink,
   PaginationNext,
@@ -90,6 +91,7 @@ Use the following composition to build a pagination:
 
 ```text
 t0Pagination
+├── t0PaginationIndicator
 └── t0PaginationContent
     ├── t0PaginationItem
     │   └── t0PaginationPrevious
@@ -101,7 +103,7 @@ t0Pagination
         └── t0PaginationNext
 ```
 
-Each part is a directive on an element you write: `nav`, `ul`, `li`, `a` and `span`. The parts keep no page state, so render the links from your own page number or from the router.
+Each part is a directive on an element you write: `nav`, `ul`, `li`, `a` and `span`. The parts keep no page state, so render the links from your own page number or from the router. The indicator is optional. See [Indicator](#indicator).
 
 ## Simple
 
@@ -141,6 +143,14 @@ Import `RouterLink` and `RouterLinkActive` from `@angular/router` in the compone
 To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="pagination-rtl" direction="rtl"
+
+## Indicator
+
+Add a `t0PaginationIndicator` as a child of the `nav`, before the list. It draws the border and the background of the current page, and glides when another page becomes the current one. With reduced motion, or with the motion level at `none`, it does not glide.
+
+::preview name="pagination-indicator"
+
+The links have to stay on the page while the page number changes, as they do with a signal or with the router. After a full page load there is nothing to glide from.
 
 ## API Reference
 
@@ -197,6 +207,21 @@ The `t0PaginationEllipsis` component goes on a `span` element. It draws three do
 | Input   | Type         | Default |
 | ------- | ------------ | ------- |
 | `class` | `ClassValue` | -       |
+
+### PaginationIndicator
+
+The `t0PaginationIndicator` directive goes on an empty `span`, a child of the `nav`. It is behind the `t0PaginationLink` with `isActive`, and never behind a step. It takes its size and its corners from the link, and is hidden from assistive technology. shadcn/ui has no such part.
+
+| Input   | Type         | Default |
+| ------- | ------------ | ------- |
+| `class` | `ClassValue` | -       |
+
+```angular-html
+<nav t0Pagination>
+  <span t0PaginationIndicator></span>
+  <ul t0PaginationContent></ul>
+</nav>
+```
 
 ## Changelog
 

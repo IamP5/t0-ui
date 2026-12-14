@@ -3,12 +3,16 @@
 // style-nova rules, the nav is a landmark named "pagination", a page and a step stay links with
 // their names and are ui-sdk button parts that draw as outline when active and ghost otherwise,
 // only an active link carries aria-current="page", and the ellipsis is hidden from assistive
-// technology.
+// technology. With a PaginationIndicator, for every combination of a current page, a disabled current
+// page and a user class on the indicator, the indicator is hidden from assistive technology and shown
+// exactly while a page is the current one, which is then the one marked `data-highlight-target`.
 // Harm when it breaks: pages a screen reader cannot tell from other navigation, a current page
-// announced as one more link, a step with no name, three dots read aloud, or a link no agent can
-// follow.
+// announced as one more link, a step with no name, three dots read aloud, a link no agent can
+// follow, or a current page that drops its border with no indicator behind it.
+// Not covered: where the indicator is on the page. verification/motion/pagination.test.ts measures it.
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { buttonVariants, type ButtonSize } from '@/components/ui/button/button';
+import { HighlightItem } from '@/lib/highlight';
 import { cn, override } from '@/lib/utils';
 import { attrs, forkPart, swap, withHost, withTemplate, withoutHostDirective, withoutInput } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
@@ -17,6 +21,7 @@ import {
   Pagination,
   PaginationContent,
   PaginationEllipsis,
+  PaginationIndicator,
   PaginationItem,
   PaginationLink,
   PaginationNext,
@@ -31,6 +36,7 @@ const imports = [
   PaginationPrevious,
   PaginationNext,
   PaginationEllipsis,
+  PaginationIndicator,
 ];
 
 // The plain parts take one input, the user class. It goes on every part at once: each part merges
@@ -51,7 +57,7 @@ const frameTemplate = ({ userClass }: FrameInputs) => {
 
 // The classes of shadcn's pagination.tsx with the .cn-pagination* rules of style-nova.css written inline.
 const BASE = {
-  pagination: 'mx-auto flex w-full justify-center',
+  pagination: 'mx-auto flex w-full justify-center data-highlight:relative data-highlight:isolate',
   content: 'flex items-center gap-0.5',
   item: '',
   ellipsis: "flex size-8 items-center justify-center [&_svg:not([class*='size-'])]:size-4",
@@ -126,6 +132,11 @@ const linkAxes = {
 } as const;
 type LinkInputs = Combination<typeof linkAxes>;
 
+// What a page link drops while an indicator is behind it. A step is never behind one.
+const INDICATED =
+  'data-highlight-target:data-active:not-focus-visible:border-transparent data-highlight-target:data-active:not-hover:bg-transparent ' +
+  'data-highlight-target:data-active:shadow-none in-[[data-slot=pagination][data-highlight]]:[--motion-press-scale:1]';
+
 const linkTemplate = ({ isActive, size, disabled, userClass }: LinkInputs) => {
   const inputs = attrs({ isActive, size, disabled, class: userClass });
   return `
@@ -169,7 +180,7 @@ const linkParts = ({ isActive, size, disabled, userClass }: LinkInputs): PartCon
       attributes: { 'data-icon': 'inline-start', 'aria-hidden': 'true' },
     },
     { part: 'PaginationPrevious text', selector: '[t0PaginationPrevious] > span.hidden.sm\\:block:last-child' },
-    link('PaginationLink', '2', '/page/2', 'icon', ''),
+    link('PaginationLink', '2', '/page/2', 'icon', INDICATED),
     link('PaginationNext', 'Go to next page', '/page/3', 'default', 'pe-1.5!'),
     { part: 'PaginationNext text', selector: '[t0PaginationNext] > span.hidden.sm\\:block:first-child' },
     {
@@ -183,6 +194,57 @@ const linkParts = ({ isActive, size, disabled, userClass }: LinkInputs): PartCon
 const checkLinks = (list: readonly unknown[]) =>
   checkVariants({ component: 'pagination', axes: linkAxes, imports: list, template: linkTemplate, parts: linkParts });
 
+const indicatorAxes = {
+  current: [null, 1, 3],
+  disabled: [false, true],
+  userClass: [undefined, 'rounded-full bg-primary'],
+} as const;
+type IndicatorInputs = Combination<typeof indicatorAxes>;
+
+const indicatorTemplate = ({ current, disabled, userClass }: IndicatorInputs) => `
+  <nav t0Pagination>
+    <span t0PaginationIndicator ${attrs({ class: userClass })}></span>
+    <ul t0PaginationContent>
+      ${[1, 2, 3].map((page) => `<li t0PaginationItem><a t0PaginationLink href="/${page}" ${attrs({ isActive: page === current || undefined, disabled: (page === current && disabled) || undefined })}>${page}</a></li>`).join('')}
+    </ul>
+  </nav>`;
+
+// The indicator draws nova's outline button at rest.
+const FILL = ['bg-background', 'dark:bg-input/30'];
+const INDICATOR = [
+  ...['border-border', 'dark:border-input', 'border', 'bg-clip-padding', '-z-10', 'motion-indicator', 'pointer-events-none', 'data-hidden:opacity-0'],
+  'in-[[data-slot=pagination]:has([data-highlight-target][data-disabled])]:opacity-50',
+];
+const CORNERS = 'rounded-(--motion-indicator-radius)';
+
+const indicatorParts = ({ current, userClass }: IndicatorInputs): PartContract[] => [
+  { part: 'Pagination', selector: '[data-slot="pagination"]', attributes: { 'data-highlight': '' } },
+  {
+    part: 'PaginationIndicator',
+    selector: 'nav > [data-slot="pagination-indicator"]',
+    slot: 'pagination-indicator',
+    attributes: {
+      'aria-hidden': 'true',
+      role: null,
+      tabindex: null,
+      'data-visible': current === null ? null : '',
+      'data-hidden': current === null ? '' : null,
+    },
+    classes: userClass ? [...INDICATOR, ...userClass.split(' ')] : [...INDICATOR, ...FILL, CORNERS],
+    absent: userClass ? [...FILL, CORNERS] : [],
+  },
+  ...[1, 2, 3].map(
+    (page): PartContract => ({
+      part: `PaginationLink ${page}`,
+      selector: `[t0PaginationLink][href="/${page}"]`,
+      attributes: { 'data-highlight-target': page === current ? '' : null },
+    }),
+  ),
+];
+
+const checkIndicator = (list: readonly unknown[]) =>
+  checkVariants({ component: 'pagination', axes: indicatorAxes, imports: list, template: indicatorTemplate, parts: indicatorParts });
+
 describe('Pagination rules', () => {
   it('K3: holds the contract of the nav, the list, the item and the ellipsis for every combination of inputs', async ({ task }) => {
     holds(task, await checkFrame(imports));
@@ -190,6 +252,15 @@ describe('Pagination rules', () => {
 
   it('K3: holds the contract of the page link and the two steps for every combination of inputs', async ({ task }) => {
     holds(task, await checkLinks(imports));
+  });
+
+  it('K3: the indicator holds its contract for every current page, a disabled one and a user class', async ({ task }) => {
+    holds(task, await checkIndicator(imports));
+  });
+
+  it('catches a broken item: a PaginationLink that does not host HighlightItem', async ({ task }) => {
+    const Broken = forkPart(PaginationLink, withoutHostDirective(HighlightItem));
+    catches(task, await checkIndicator(swap(imports, PaginationLink, Broken)), /PaginationIndicator \[current=1, .*data-visible is null, expected ""/);
   });
 
   it('catches a broken landmark: a Pagination that does not name its nav', async ({ task }) => {

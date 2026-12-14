@@ -1,9 +1,11 @@
+import { signal } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
 import { createAgent } from '@ui-sdk/angular/agent';
 import {
   Pagination,
   PaginationContent,
   PaginationEllipsis,
+  PaginationIndicator,
   PaginationItem,
   PaginationLink,
   PaginationNext,
@@ -18,6 +20,7 @@ const imports = [
   PaginationPrevious,
   PaginationNext,
   PaginationEllipsis,
+  PaginationIndicator,
 ];
 const summaries = ['more', 'closed'];
 const agent = createAgent();
@@ -130,5 +133,46 @@ describe('Pagination', () => {
     const result = await agent.act({ steps: [{ ref: 'Later results', action: 'press' }] });
     expect(result.ok).toBe(false);
     expect(location.hash).toBe('');
+  });
+
+  describe('with an indicator', () => {
+    const indicated = `
+      <nav t0Pagination>
+        <span t0PaginationIndicator></span>
+        <ul t0PaginationContent>
+          <li t0PaginationItem><a t0PaginationPrevious href="#a" isActive></a></li>
+          @for (number of [1, 2, 3]; track number) {
+            <li t0PaginationItem><a t0PaginationLink href="#b" [isActive]="number === page()">{{ number }}</a></li>
+          }
+        </ul>
+      </nav>`;
+    const targets = () => [...document.querySelectorAll('[data-highlight-target]')].map((link) => link.textContent!.trim());
+    const indicator = () => document.querySelector<HTMLElement>('[data-slot="pagination-indicator"]')!;
+
+    it('is behind the current page, and follows it', async () => {
+      const page = signal(2);
+      const { fixture } = await render(indicated, { imports, componentProperties: { page } });
+      expect(screen.getByRole('navigation')).toHaveAttribute('data-highlight');
+      expect(indicator()).toHaveAttribute('aria-hidden', 'true');
+      expect(targets()).toEqual(['2']);
+      page.set(3);
+      await fixture.whenStable();
+      expect(targets()).toEqual(['3']);
+    });
+
+    it('is hidden when no page link is the current one, also while a step is active', async () => {
+      const page = signal(2);
+      const { fixture } = await render(indicated, { imports, componentProperties: { page } });
+      page.set(9);
+      await fixture.whenStable();
+      expect(targets()).toEqual([]);
+      expect(indicator()).toHaveAttribute('data-hidden');
+    });
+
+    it('writes nothing on a pagination without one', async () => {
+      await mount();
+      expect(screen.getByRole('navigation')).not.toHaveAttribute('data-highlight');
+      expect(targets()).toEqual([]);
+    });
   });
 });

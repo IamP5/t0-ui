@@ -6,5 +6,39 @@
       "shadcn": "`<PaginationLink href>`, `<PaginationPrevious href>` and `<PaginationNext href>`",
       "t0": "`<a t0PaginationLink href>`, `<a t0PaginationPrevious href>` and `<a t0PaginationNext href>`. Each is a ui-sdk `Button`, so an agent can press it, and it carries `data-slot=\"button\"` where shadcn's has `data-slot=\"pagination-link\"`"
     }
+  ],
+  "classDifferences": [
+    {
+      "part": "Pagination",
+      "shadcn": [],
+      "t0": [
+        "data-highlight:relative",
+        "data-highlight:isolate"
+      ],
+      "reason": "House motion convention: an element that glides from page to page draws the look of the current link. shadcn has no such part, and a pagination without it draws what shadcn's draws. The nav has `data-highlight` only while its indicator works. The indicator is placed in the nav, and `isolate` keeps its `-z-10` above the page's own background."
+    },
+    {
+      "part": "PaginationLink",
+      "shadcn": [],
+      "t0": [
+        "data-highlight-target:data-active:not-focus-visible:border-transparent",
+        "data-highlight-target:data-active:not-hover:bg-transparent",
+        "data-highlight-target:data-active:shadow-none",
+        "in-[[data-slot=pagination][data-highlight]]:[--motion-press-scale:1]"
+      ],
+      "reason": "House motion convention: an element that glides from page to page draws the look of the current link. shadcn has no such part, and a pagination without it draws what shadcn's draws. The link it is behind drops its own border, background and shadow. It keeps its border under the keyboard focus, and its background under the mouse, so a press does not empty it before the indicator arrives. The links do not shrink while they are pressed, because the indicator is measured at that moment."
+    },
+    {
+      "part": "PaginationIndicator",
+      "shadcn": [],
+      "t0": [
+        "cn-pagination-indicator",
+        "-z-10",
+        "border",
+        "bg-clip-padding",
+        "in-[[data-slot=pagination]:has([data-highlight-target][data-disabled])]:opacity-50"
+      ],
+      "reason": "House motion convention: an element that glides from page to page draws the look of the current link. shadcn has no such part, and a pagination without it draws what shadcn's draws. `cn-pagination-indicator` is what the outline button of each style draws at rest, and `border bg-clip-padding` is how `cn-button` draws a border. Behind a disabled link it is as faint as the link."
+    }
   ]
 }

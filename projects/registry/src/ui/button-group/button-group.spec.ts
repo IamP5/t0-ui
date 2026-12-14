@@ -6,7 +6,7 @@ import { Separator as SeparatorPrimitive } from '@ui-sdk/angular/separator';
 import { Button } from '@/components/ui/button/button';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
 import { Separator } from '@/components/ui/separator/separator';
-import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from './button-group';
+import { ButtonGroup, ButtonGroupIndicator, ButtonGroupSeparator, ButtonGroupText } from './button-group';
 
 // `more` and `closed` summarize components the snapshot left out; they are not controls.
 const summaries = ['more', 'closed'];
@@ -197,5 +197,61 @@ describe('ButtonGroup and an agent', () => {
     });
     expect(result.ok, result.error?.message).toBe(true);
     await waitFor(() => expect(log).toHaveTextContent('archive, then report'));
+  });
+
+  describe('with an indicator', () => {
+    const toolbar = `
+      <div t0ButtonGroup data-testid="group">
+        <span t0ButtonGroupIndicator data-testid="indicator"></span>
+        <button t0Button variant="ghost">Reply</button>
+        <button t0Button variant="ghost">Archive</button>
+        <button t0Button variant="ghost" disabled>Snooze</button>
+        <button t0Button variant="outline">Delete</button>
+        <ng-container t0Menu>
+          <button t0MenuTrigger variant="ghost">More</button>
+          <div t0MenuContent><div t0MenuItem value="read">Mark as read</div></div>
+        </ng-container>
+      </div>`;
+    const mount = () =>
+      render(toolbar, { imports: [Button, ButtonGroup, ButtonGroupIndicator, Menu, MenuContent, MenuItem, MenuTrigger] });
+    const targets = () => [...document.querySelectorAll('[data-highlight-target]')].map((button) => button.textContent!.trim());
+
+    it('goes to the ghost button and the ghost trigger under the mouse, and to no other', async () => {
+      const user = userEvent.setup();
+      await mount();
+      expect(screen.getByTestId('group')).toHaveAttribute('data-highlight');
+      expect(targets()).toEqual([]);
+      await user.hover(screen.getByRole('button', { name: 'Reply' }));
+      expect(targets()).toEqual(['Reply']);
+      await user.hover(screen.getByRole('button', { name: 'More' }));
+      expect(targets()).toEqual(['More']);
+      await user.hover(screen.getByRole('button', { name: 'Archive' }));
+      await user.hover(screen.getByRole('button', { name: 'Delete' }));
+      expect(targets()).toEqual(['Archive']);
+      await user.hover(screen.getByRole('button', { name: 'Snooze' }));
+      expect(targets()).toEqual(['Archive']);
+    });
+
+    it('follows the focus, and hides when it leaves the group', async () => {
+      const user = userEvent.setup();
+      await mount();
+      await user.tab();
+      await user.tab();
+      expect(targets()).toEqual(['Archive']);
+      await user.tab({ shift: true });
+      expect(targets()).toEqual(['Reply']);
+      await user.tab({ shift: true });
+      expect(targets()).toEqual([]);
+      expect(screen.getByTestId('indicator')).toHaveAttribute('data-hidden');
+    });
+
+    it('stays on the trigger while its menu is open', async () => {
+      const user = userEvent.setup();
+      await mount();
+      await user.click(screen.getByRole('button', { name: 'More' }));
+      await user.hover(screen.getByRole('menuitem', { name: 'Mark as read' }));
+      const group = screen.getByTestId('group');
+      expect([...group.querySelectorAll(':scope > [data-highlight-target]')]).toEqual([screen.getByRole('button', { name: 'More' })]);
+    });
   });
 });
