@@ -1,0 +1,4 @@
+{
+  "title": "Animated Counter",
+  "description": "A number whose digits roll to the new value, with any format of Intl.NumberFormat."
+}
