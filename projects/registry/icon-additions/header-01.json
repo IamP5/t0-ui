@@ -1,0 +1,26 @@
+{
+  "blocks/header-01/components/mobile-nav.ts": {
+    "LucideMenu": {
+      "tabler": "IconMenu2",
+      "hugeicons": "Menu01Icon",
+      "phosphor": "ListIcon",
+      "remixicon": "RiMenuLine"
+    }
+  },
+  "blocks/header-01/components/site-header.ts": {
+    "LucideChartLine": "same",
+    "LucideInbox": {
+      "tabler": "IconInbox",
+      "hugeicons": "InboxIcon",
+      "phosphor": "TrayIcon",
+      "remixicon": "RiInboxLine"
+    },
+    "LucidePlug": {
+      "tabler": "IconPlug",
+      "hugeicons": "Plug01Icon",
+      "phosphor": "PlugIcon",
+      "remixicon": "RiPlugLine"
+    },
+    "LucideZap": "same"
+  }
+}

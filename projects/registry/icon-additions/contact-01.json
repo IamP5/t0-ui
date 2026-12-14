@@ -1,0 +1,20 @@
+{
+  "blocks/contact-01/index.ts": {
+    "LucideMail": "same",
+    "LucideMapPin": {
+      "tabler": "IconMapPin",
+      "hugeicons": "Location01Icon",
+      "phosphor": "MapPinIcon",
+      "remixicon": "RiMapPinLine"
+    },
+    "LucidePhone": {
+      "tabler": "IconPhone",
+      "hugeicons": "CallIcon",
+      "phosphor": "PhoneIcon",
+      "remixicon": "RiPhoneLine"
+    }
+  },
+  "blocks/contact-01/components/contact-form.ts": {
+    "LucideCheck": "same"
+  }
+}
