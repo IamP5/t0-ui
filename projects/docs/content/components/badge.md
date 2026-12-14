@@ -85,6 +85,20 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="badge-rtl" direction="rtl"
 
+## Count
+
+Put [Animated Counter](/docs/components/animated-counter) in a badge to roll the digits of a count that changes. `motion-pop` makes the badge larger for a moment, so a change is seen at the edge of the eye too.
+
+::preview name="badge-count"
+
+```bash
+npx shadcn@4.24.1 add @t0/animated-counter
+```
+
+- `motion-pop` plays when its class comes on. Take the class off on `(animationend)`, and the next change plays it again.
+- `--motion-pop-from` is the size the badge starts at. `1.25` is a quarter larger than it is at rest. Under reduced motion it keeps its size.
+- `aria-live="polite"` on the element around the badge lets a screen reader read the new count. Leave it out for a count that changes by itself every few seconds.
+
 ## API Reference
 
 ### Badge

@@ -111,6 +111,41 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ::preview name="card-rtl" direction="rtl" previewClass="h-[30rem]"
 
+## Metric
+
+Put a number in `t0CardTitle` and its trend in `t0CardContent`. Here [Animated Counter](/docs/components/animated-counter) rolls the number up from 0 when the cards scroll into view, and [Sparkline](/docs/components/sparkline) draws its line at its own first view.
+
+::preview name="card-metric" previewClass="h-[34rem] sm:h-80"
+
+```bash
+npx shadcn@4.24.1 add @t0/animated-counter @t0/sparkline @t0/in-view
+```
+
+`start` takes `view.entered()` of `t0InView`. Cards that are on the screen when the page loads keep their value and do not roll. Set `maximumFractionDigits` or another option of `Intl.NumberFormat` in `format`, and pass the number itself to `value`.
+
+## Motion
+
+A card that is one link moves up under the pointer, and its shadow grows. `motion-morph` on the card gives both their timing.
+
+::preview name="card-hover" previewClass="h-[26rem] sm:h-72"
+
+- The hover is on the link, which does not move. On the card itself the bottom edge would leave the pointer, and the card would go up and down.
+- The link is a ui-sdk button, so an agent finds it. `aria-labelledby` names it by the title, so a screen reader does not read the whole card as its name.
+- The focus of the link is an outline on the card. A ring would not show in every style, because some set the ring of a card in dark mode themselves.
+- A link holds no other control. For a card with buttons, put the link on the title alone.
+- Multiply the distance by `--motion-intensity`, and it follows the motion level. At the level `none` the card stays in its place and only its shadow changes. Under reduced motion it is in its new place at once.
+
+To open and close a card, put the details in a `t0CollapsiblePanel` of [Collapsible](/docs/components/collapsible). `motion-collapse` moves the height of the panel.
+
+::preview name="card-expandable" previewClass="h-96"
+
+```bash
+npx shadcn@4.24.1 add @t0/collapsible
+```
+
+- On the card, `gap-0` takes off the space above the closed panel. The content has `pt-(--card-spacing)` in its place, so that space opens and closes with the panel.
+- The delay under `data-ending-style` is for the height alone. The details fade first, and then the card closes. Without it both happen together.
+
 ## API Reference
 
 Every part is a directive that adds classes and a `data-slot`. Put it on any element, and pass `class` to merge your own classes over the part's.

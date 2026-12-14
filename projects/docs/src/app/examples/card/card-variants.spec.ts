@@ -3,12 +3,15 @@
 import '../../../testing/jsdom';
 import { type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { render, screen } from '@testing-library/angular';
+import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { PreviewLanguage } from '../../docs/preview/language';
 import { CardEdgeToEdgeDemo } from './edge-to-edge-demo';
+import { CardExpandableDemo } from './expandable-demo';
+import { CardHoverDemo } from './hover-demo';
 import { CardImageDemo } from './image-demo';
+import { CardMetricDemo } from './metric-demo';
 import { CardRtlDemo } from './rtl-demo';
 import { CardSmallDemo } from './small-demo';
 import { CardSpacingDemo } from './spacing-demo';
@@ -44,6 +47,12 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, slots: readon
     CardRtlDemo,
     ['card', 'card-header', 'card-title', 'card-description', 'card-action', 'card-content', 'card-footer'],
     ['إنشاء حساب', 'إرسال تسجيل الدخول', 'تسجيل الدخول باستخدام Google'],
+  ],
+  [
+    'card-expandable',
+    CardExpandableDemo,
+    ['card', 'card-header', 'card-title', 'card-description', 'card-action', 'card-content'],
+    ['Order details', 'Track the parcel'],
   ],
 ];
 
@@ -136,5 +145,49 @@ describe('card variant demos', () => {
     expect(card.getAttribute('dir')).toBe('ltr');
     expect(screen.getByRole('button', { name: 'Login with Google' })).toBeTruthy();
     expect(screen.getByLabelText('Password')).toBeTruthy();
+  });
+
+  it.each([
+    ['card-metric', CardMetricDemo, 0],
+    ['card-hover', CardHoverDemo, 2],
+  ] as const)('%s is agent-ready', async (key, demo, entries) => {
+    TestBed.resetTestingModule();
+    const fixture = TestBed.createComponent<unknown>(demo);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    try {
+      const result = await checkAgentReady(bridge, fixture, key);
+      expect(result.failures.join('\n')).toBe('');
+      expect(result.entries).toBe(entries);
+    } finally {
+      fixture.destroy();
+    }
+  });
+
+  it('writes the number of each metric as text in the title, with its change beside it', async () => {
+    const { container } = await render(CardMetricDemo);
+    const cards = [...container.querySelectorAll('[data-slot="card"]')];
+    expect(cards.map((card) => card.querySelector('[data-slot="card-title"] .sr-only')!.textContent)).toEqual(['$48,290', '1,284']);
+    expect(cards.map((card) => card.querySelector('[data-slot="card-action"]')!.textContent!.trim())).toEqual(['+12.5%', '-4.2%']);
+    expect(container.querySelectorAll('[data-slot="sparkline"][aria-hidden="true"]')).toHaveLength(2);
+  });
+
+  it('names each card of the hover demo by its title alone, and its links go to their page', async () => {
+    const { container } = await render(CardHoverDemo);
+    const href = (name: string) => within(container).getByRole('link', { name }).getAttribute('href');
+    expect([href('Invite your team'), href('Import your data')]).toEqual(['#invite', '#import']);
+  });
+
+  it('opens and closes the details of the expandable card from the keyboard', async () => {
+    const { container } = await render(CardExpandableDemo);
+    const trigger = within(container).getByRole('button', { name: 'Order details' });
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(within(container).queryByRole('button', { name: 'Track the parcel' })).toBeNull();
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(within(container).getByRole('button', { name: 'Track the parcel' })).toBeTruthy();
+    await userEvent.keyboard('{Enter}');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
   });
 });

@@ -4,9 +4,11 @@ import '../../../testing/jsdom';
 import { type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { render, screen, within } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { PreviewLanguage } from '../../docs/preview/language';
 import { BadgeColorsDemo } from './colors-demo';
+import { BadgeCountDemo } from './count-demo';
 import { BadgeIconDemo } from './icon-demo';
 import { BadgeLinkDemo } from './link-demo';
 import { BadgeRtlDemo } from './rtl-demo';
@@ -147,5 +149,38 @@ describe('badge variant demos', () => {
     fixture.detectChanges();
     expect(row.getAttribute('dir')).toBe('ltr');
     expect(badgesOf(container).map((badge) => drawn(badge).text)).toEqual(['Badge', 'Secondary', 'Destructive', 'Outline', 'Verified', 'Bookmark']);
+  });
+
+  it('counts in the count demo, stops at 0, and pops once for each change', async () => {
+    const { container } = await render(BadgeCountDemo);
+    const [badge] = badgesOf(container);
+    const text = () => badge.querySelector('.sr-only')!.textContent;
+    const button = (name: string) => within(container).getByRole('button', { name });
+    expect([text(), badge.classList.contains('motion-pop')]).toEqual(['8', false]);
+    expect(badge.closest('[aria-live="polite"]')).toBeTruthy();
+
+    await userEvent.click(button('Add one'));
+    expect([text(), badge.classList.contains('motion-pop')]).toEqual(['9', true]);
+    badge.dispatchEvent(new Event('animationend'));
+    await userEvent.click(button('Add one'));
+    expect([text(), badge.classList.contains('motion-pop')]).toEqual(['10', true]);
+
+    button('Remove one').focus();
+    await userEvent.keyboard('{Enter}'.repeat(12));
+    expect(text()).toBe('0');
+    expect(button('Remove one').getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('is agent-ready in the count demo', async () => {
+    const fixture = TestBed.createComponent(BadgeCountDemo);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    try {
+      const result = await checkAgentReady(bridge, fixture, 'badge-count');
+      expect(result.failures.join('\n')).toBe('');
+      expect(result.entries).toBe(2);
+    } finally {
+      fixture.destroy();
+    }
   });
 });
