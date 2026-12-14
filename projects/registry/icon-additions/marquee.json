@@ -1,0 +1,16 @@
+{
+  "ui/marquee/marquee.ts": {
+    "LucidePause": {
+      "tabler": "IconPlayerPause",
+      "hugeicons": "PauseIcon",
+      "phosphor": "PauseIcon",
+      "remixicon": "RiPauseLine"
+    },
+    "LucidePlay": {
+      "tabler": "IconPlayerPlay",
+      "hugeicons": "PlayIcon",
+      "phosphor": "PlayIcon",
+      "remixicon": "RiPlayLine"
+    }
+  }
+}
