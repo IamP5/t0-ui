@@ -89,7 +89,7 @@ import {
 </div>
 ```
 
-The first step shows at first. Set `defaultValue` to start on another one, or bind `[(value)]` to own the step. A step is complete once the flow is past it. Its number gives way to a check, and its separator fills.
+The first step that is not disabled shows at first. Set `defaultValue` to start on another one, or bind `[(value)]` to own the step. A step is complete once the flow is past it. Its number gives way to a check, and its separator fills.
 
 Every content stays on the page while another one shows, so what a person typed is still there when they go back.
 
@@ -118,13 +118,13 @@ Write a separator in every item. The one of the last item does not show. Without
 
 Set `linear` to keep a person from choosing a step before the ones in front of it are complete. They can always go back. `linear` does not hold back your own buttons, so check the step first and then set `value`.
 
-When the flow is past the last step, set `value` to one that no step has. Every step is then complete, and the content with that value shows. Give that content an `aria-label`, because it has no title to take its name from.
+When the flow is past the last step, set `value` to one that no step has. Every step is then complete, and the content with that value shows. Give that content an `aria-label`, because it has no title to take its name from. A screen reader hears it when the flow ends.
 
 ::preview name="stepper-linear" previewClass="h-auto"
 
 ## Vertical
 
-Set `orientation="vertical"` to put the steps in a column beside the content. The up and down arrow keys move between them. Give the list a width, and stack the two on a small screen with `class="flex-col sm:flex-row"`.
+Set `orientation="vertical"` to put the steps in a column beside the content. The up and down arrow keys move between them. Use it for more than five steps and for titles longer than two words, which break inside a word when a row has no room. Give the list a width, and stack the two on a small screen with `class="flex-col sm:flex-row"`.
 
 ::preview name="stepper-vertical" previewClass="h-auto"
 
@@ -156,7 +156,7 @@ The markers and the separators read the size of a marker from `--stepper-marker`
 - The steps are one tab stop. The arrow keys, Home and End move focus between them, and Enter or Space shows the step in focus.
 - The current step has `aria-current="step"`. A step out of reach has `aria-disabled`, and a person can still reach it with the arrow keys and read it.
 - When the button that was pressed is inside the content that goes away, focus moves to the new content. In every other case focus stays, and a screen reader hears which step shows. Change or translate that text with `announcement`, `completeLabel` and `invalidLabel`.
-- In a narrow list, the descriptions of a horizontal stepper are hidden from the eye and are still read.
+- In a narrow list, the descriptions of a horizontal stepper are hidden from the eye and are still read. The description of an invalid step stays, because it says what is wrong.
 
 ## API Reference
 
@@ -175,7 +175,7 @@ The `t0Stepper` directive goes on any element.
 | `announcement`    | `(progress: StepperProgress, title: string) => string` | `Step 2 of 4: Payment` |
 | `class`           | `string`                                              | -                      |
 
-An `announcement` that returns an empty text says nothing.
+An `announcement` that returns an empty text says nothing. When the flow has ended, `progress.ended` is true and `title` is the `aria-label` of the content that shows, which is what is said without an `announcement`.
 
 | Output                | Type                          |
 | --------------------- | ----------------------------- |

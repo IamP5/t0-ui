@@ -221,6 +221,115 @@ describeMotion('reorderable list', source, ({ open }) => {
     expect([await shown(page), await focused(page)]).toEqual(['abcd', 'c-handle']);
   });
 
+  it('puts an item that moves with the keys back on a press, so the first drag after it works', async () => {
+    const page = await open();
+    const walk = async () => {
+      await page.focus('#a-handle');
+      for (const key of ['Space', 'ArrowDown']) await page.keyboard.press(key);
+      await settled(page);
+      expect(await shown(page)).toBe('bacd');
+    };
+    await walk();
+    await page.mouse.click(600, 600);
+    expect([await shown(page), await page.locator('[data-lifted]').count()]).toEqual(['abcd', 0]);
+    await walk();
+    const { x, y } = await middle(page, 'after');
+    await page.mouse.click(x, y);
+    expect([await shown(page), await page.locator('[data-lifted]').count()]).toEqual(['abcd', 0]);
+    await walk();
+    const hand = await grab(page, 'c-handle');
+    await hand.move(0, STEP + 6);
+    await settled(page);
+    expect(await shown(page)).toBe('abdc');
+    await hand.release();
+    expect([await own(page), await changes(page)]).toEqual(['abdc', ['abdc:drag:mouse']]);
+  });
+
+  it('keeps the handle lit as the item takes over from its copy under the pointer', async () => {
+    const page = await open({ speed: 6 });
+    const hand = await grab(page, 'a-handle');
+    await hand.move(10, STEP + 6);
+    await settled(page);
+    const seen = await watch(
+      page,
+      () => {
+        const held = document.querySelector('[data-drag-preview]');
+        const color = getComputedStyle((held ?? probe.at('a')).querySelector('button')!).backgroundColor;
+        // The last number of a color that is not opaque: `oklab(0.97 0 0 / 0.5)` or `rgba(0, 0, 0, 0)`.
+        return { held: !!held, lit: Number(/(?:\/|rgba\(.*,) ([\d.e-]+)\)/.exec(color)?.[1] ?? 1) };
+      },
+      () => hand.release(),
+    );
+    expect(seen[0]).toEqual({ held: true, lit: 1 });
+    expect(seen.find(({ held }) => !held)!.lit).toBeGreaterThan(0.8);
+  });
+
+  it('picks up and drops once for a key that stays down', async () => {
+    const page = await open();
+    await page.focus('#a-handle');
+    for (let times = 0; times < 4; times++) await page.keyboard.down('Space');
+    await page.keyboard.up('Space');
+    expect(await page.locator('#a[data-lifted]').count()).toBe(1);
+    await page.keyboard.press('ArrowDown');
+    for (let times = 0; times < 4; times++) await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    expect([await page.locator('[data-lifted]').count(), await changes(page)]).toEqual([0, ['bacd:move-key:keyboard']]);
+  });
+
+  it('puts a dragged item back when the list is disabled under it', async () => {
+    const page = await open();
+    const start = await middle(page, 'a');
+    const hand = await grab(page, 'a-handle');
+    await hand.move(10, STEP + 6);
+    expect(await shown(page)).toBe('bacd');
+    await page.evaluate(() => app.saving.set(true));
+    await settled(page);
+    expect([await shown(page), await copy(page), await middle(page, 'a')]).toEqual(['abcd', null, start]);
+    await hand.move(0, STEP);
+    await hand.release();
+    expect([await shown(page), await changes(page)]).toEqual(['abcd', []]);
+    expect(await page.evaluate(() => app.list().move('a', 2))).toBe(false);
+    await page.evaluate(() => app.saving.set(false));
+    const again = await grab(page, 'a-handle');
+    await again.move(0, STEP + 6);
+    await again.release();
+    expect(await own(page)).toBe('bacd');
+  });
+
+  it('glides an item that a button moves in front of the others', async () => {
+    const page = await open({ speed: 6 });
+    const seen = await watch(
+      page,
+      () => [probe.box('d').y, getComputedStyle(probe.at('d')).zIndex] as const,
+      () => page.evaluate(() => void app.list().move('d', 0)),
+    );
+    const moving = seen.filter(([y]) => y !== seen[0]![0] && y !== seen.at(-1)![0]);
+    expect(moving.length).toBeGreaterThan(4);
+    expect(new Set(moving.map(([, zIndex]) => zIndex))).toEqual(new Set(['10']));
+    await page.waitForFunction(() => getComputedStyle(probe.at('d')).zIndex === 'auto');
+  });
+
+  it('keeps an item that moves with the keys clear of the edge, where a scroll fade is', async () => {
+    const page = await open({ motion: 'none' });
+    await page.evaluate(() => app.overflow());
+    await page.waitForFunction(() => probe.at('box').scrollHeight > 800);
+    await page.focus('#a-handle');
+    await page.keyboard.press('Space');
+    const room = async (key: string, times: number) => {
+      // A key that is held down comes every second frame. These would come faster.
+      for (let time = 0; time < times; time++) {
+        await page.keyboard.press(key);
+        await page.evaluate(() => probe.drawn());
+      }
+      return page.evaluate(() => {
+        const [box, item] = [probe.at('box').getBoundingClientRect(), probe.at('a').getBoundingClientRect()];
+        return [item.top - box.top, box.bottom - item.bottom];
+      });
+    };
+    expect((await room('ArrowDown', 8))[1]).toBeGreaterThanOrEqual(39);
+    expect((await room('ArrowUp', 5))[0]).toBeGreaterThanOrEqual(39);
+  });
+
   it('scrolls a list that is dragged to its edge, shows the copy past it, and lets a key keep the item in view', async () => {
     const page = await open();
     await page.evaluate(() => app.overflow());
@@ -262,9 +371,18 @@ describeMotion('reorderable list', source, ({ open }) => {
     const hand = await grab(page, 'a-handle');
     await hand.move(0, 20);
     const held = (await copy(page))!;
-    expect(held.backgroundColor).toBe(
-      await page.evaluate(() => getComputedStyle(probe.at('b')).backgroundColor),
-    );
+    // No shadow shows on a dark page, so the lighter surface of a popover is what lifts it.
+    const surfaces = await page.evaluate(() => {
+      const probed = probe.at('box').appendChild(document.createElement('i'));
+      const draw = (name: string) => {
+        probed.style.backgroundColor = `var(${name})`;
+        return getComputedStyle(probed).backgroundColor;
+      };
+      return [draw('--popover'), draw('--background')];
+    });
+    expect(held.backgroundColor).toBe(surfaces[0]);
+    expect(await page.evaluate(() => getComputedStyle(probe.at('b')).backgroundColor)).toBe(surfaces[1]);
+    expect(surfaces[0]).not.toBe(surfaces[1]);
     const color = (selector: string) =>
       page.evaluate(
         (selector) => getComputedStyle(document.querySelector(selector)!).color,

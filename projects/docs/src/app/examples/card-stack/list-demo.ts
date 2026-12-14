@@ -10,7 +10,7 @@ const TIPS = ['Press ? to see every shortcut', 'Drag a file onto a chat to send 
   imports: [Button, Card, CardDescription, CardHeader, CardStack, CardStackItem, CardTitle],
   template: `
     <div class="flex w-full max-w-xs flex-col gap-4">
-      <div t0CardStack #stack="t0CardStack" aria-label="Tips" (dismiss)="next(stack)">
+      <div t0CardStack #stack="t0CardStack" aria-label="Tips" class="sm:[--card-stack-bleed:--spacing(32)] lg:[--card-stack-bleed:--spacing(39)]" (dismiss)="next(stack)">
         @for (tip of tips(); track tip.id) {
           <div t0CardStackItem [value]="'' + tip.id" [attr.aria-label]="tip.text">
             <div t0Card size="sm">

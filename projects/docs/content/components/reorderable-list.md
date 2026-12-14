@@ -101,9 +101,9 @@ t0ReorderableList
     └── t0ReorderableHandle
 ```
 
-An item has the look of an outlined [Item](/docs/components/item), so `t0ItemContent`, `t0ItemTitle` and `t0ItemDescription` work in it. It draws the page background. On another surface, such as a card, give it the color of that surface, for example `class="bg-card"`.
+An item has the look of an outlined [Item](/docs/components/item), so `t0ItemContent`, `t0ItemTitle` and `t0ItemDescription` work in it. It draws the page background. On another surface, such as a card, give it the color of that surface, for example `class="bg-card"`. While it is picked up it has the surface of a popover.
 
-A drag moves a copy of the item above the page. The item itself stays in the list as an empty place. To show it faintly in that place, set `class="data-dragging:opacity-40"` on the item.
+A drag moves a copy of the item above the page. The copy keeps the text the item had at the start, so hide a text that follows the order, such as a number, with `in-data-drag-preview:opacity-0`. The item itself stays in the list as an empty place. To show it faintly in that place, set `class="data-dragging:opacity-40"` on the item.
 
 The copy is outside the list, so a class that needs a parent around the list does not reach it. Put the classes on the item and on what is inside it. The parts are made for lists and not for the rows of a table.
 
@@ -121,7 +121,7 @@ Set `orientation="horizontal"` for items side by side.
 
 ## Scrolling
 
-A drag near the edge of a scrolling element, or of the window, scrolls it. A move with the keys keeps the item in view.
+A drag near the edge of a scrolling element, or of the window, scrolls it. A move with the keys keeps the item in view, and clear of the edge by its `scroll-m-10`.
 
 ::preview name="reorderable-list-scroll" previewClass="h-96"
 
@@ -135,7 +135,7 @@ Not everyone can drag, and some screen readers keep the arrow keys for reading. 
 
 ## Disabled
 
-Set `disabled` on an item that nobody may pick up. The other items still move past it. Set `disabled` on the list to lock all of them, for example while you save.
+Set `disabled` on an item that nobody may pick up. The other items still move past it. Set `disabled` on the list to lock all of them, for example while you save. An item that is picked up then goes back to its place.
 
 ::preview name="reorderable-list-disabled"
 
@@ -153,7 +153,7 @@ keepFirst(change: ReorderableListOrderChange<Task>) {
 <ul t0ReorderableList #list="t0ReorderableList" [(order)]="tasks" (beforeOrderChange)="keepFirst($event)">…</ul>
 ```
 
-When you save the order on a server and set it when the answer comes, the list shows the dropped order for up to a second while it waits.
+Set the new order at once, also when you save it on a server, and set the old one again when that fails. A list that does not get the order shows it for a second and then goes back.
 
 ## Adding and Removing
 
@@ -186,10 +186,10 @@ Each handle also has an `aria-description` that says which keys to press. Write 
 
 | Key                    | Action                                                                                                       |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `Space`, `Enter`       | On a handle, picks up the item. Pressed again, drops it.                                                     |
+| `Space`, `Enter`       | On a handle, picks up the item. Pressed again, drops it. A key that stays down does one of them.             |
 | Arrow keys             | Move the item that is picked up: up and down in a list, left and right in a row, and all four in a grid.     |
 | `Home`, `End`          | Move it to the start or the end.                                                                             |
-| `Escape`               | Puts it back where it was. It also ends a drag.                                                              |
+| `Escape`               | Puts it back where it was. It also ends a drag. A press of the pointer anywhere does the same for an item that moves with the keys. |
 | `Tab`                  | Moves to the next handle or control. While an item is picked up, puts it back first.                         |
 
 With reduced motion, or with the motion level at `none`, an item still follows the pointer. All items go to their new places at once.
@@ -221,7 +221,7 @@ The directive is exported as `t0ReorderableList`:
 | Member               | What it gives                                                                             |
 | -------------------- | ----------------------------------------------------------------------------------------- |
 | `items()`            | A signal with the items in the order to show.                                             |
-| `move(value, index)` | Moves an item to a place, counted from 0. Returns whether the order changed. It also moves a disabled item. |
+| `move(value, index)` | Moves an item to a place, counted from 0. Returns whether the order changed. It also moves a disabled item, and nothing while the list is disabled. |
 
 ### ReorderableItem
 

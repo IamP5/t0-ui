@@ -58,6 +58,8 @@ interface ItemProps {
 const INSTRUCTIONS =
   'Press Space to pick up the item, move it with the arrow keys, and press Space to drop it. Escape puts it back.';
 
+const HANDLE = '[data-slot="reorderable-list-handle"]';
+
 const copyOf = (item: HTMLElement) =>
   item.ownerDocument.querySelector<HTMLElement>(
     '[data-drag-preview][data-slot="reorderable-list-item"]',
@@ -99,8 +101,10 @@ export const reorderableList = definePrimitive({
     const itemOf = (key: string) => context.element('item', key) as HTMLElement | undefined;
     const isUp = (draft: ReorderDraft | null): draft is ReorderDraft => !!draft?.keys.length;
 
-    /** The events of the drag that runs. */
-    let drag: AbortController | undefined;
+    /** The events that matter while an item is up. */
+    let watching: AbortController | undefined;
+    /** The pointer that a drag follows. */
+    let pointerId = 0;
     /** The item that was let go and is not drawn in its place yet. */
     let dropped: string | undefined;
     /** The item that moves with the keys, and the place the page last showed it in. */
@@ -119,6 +123,9 @@ export const reorderableList = definePrimitive({
         copy.setAttribute('data-motion', level.getAttribute('data-motion')!);
       const dark = item.closest('.dark');
       if (dark && dark !== root) copy.classList.add('dark');
+      // ui-sdk writes the colors the item had on the copy. Its surface changes as it lifts.
+      copy.style.backgroundColor = '';
+      copy.style.setProperty('--popover', getComputedStyle(item).getPropertyValue('--popover'));
       void copy.offsetWidth;
       copy.setAttribute('data-lifted', '');
     };
@@ -128,8 +135,7 @@ export const reorderableList = definePrimitive({
      * last drawn in, and it glides to its own from there. This listens before `t0Flip` does.
      */
     const follow = (item: HTMLElement): void => {
-      drag?.abort();
-      drag = new AbortController();
+      const { signal } = (watching = new AbortController());
       const aim = (event: Event) => {
         const copy = copyOf(item);
         if (!copy || (event.type === 'keydown' && (event as KeyboardEvent).key !== 'Escape'))
@@ -141,11 +147,42 @@ export const reorderableList = definePrimitive({
       for (const type of ['pointerup', 'pointercancel', 'keydown']) {
         item.ownerDocument.defaultView?.addEventListener(type, aim, {
           capture: true,
-          signal: drag.signal,
+          signal,
         });
       }
     };
-    context.onDestroy(() => drag?.abort());
+
+    /**
+     * ui-sdk puts an item that moves with the keys back when another control gets focus. A press on the
+     * page or, in Safari, on a button gives focus to nothing, and no key would reach the item then. So
+     * any press puts it back, as Tab does. The page shows that before the press goes on.
+     */
+    const putBackOnPress = (item: HTMLElement, key: string): void => {
+      const { signal } = (watching = new AbortController());
+      item.ownerDocument.addEventListener(
+        'pointerdown',
+        () => {
+          reorder.keydown(new KeyboardEvent('keydown', { key: 'Tab' }), key);
+          context.options().render?.();
+        },
+        { capture: true, signal },
+      );
+    };
+    context.onDestroy(() => watching?.abort());
+
+    // A list that is disabled while an item is up puts it back. The app is drawing now, so it waits.
+    context.onOptions(({ disabled }) => {
+      if (!disabled || !isUp(store.get().moving)) return;
+      queueMicrotask(() => {
+        const { moving } = store.get();
+        if (!isUp(moving)) return;
+        if (moving.pointer)
+          itemOf(moving.key)?.dispatchEvent(
+            new PointerEvent('pointercancel', { pointerId, bubbles: true }),
+          );
+        else reorder.cancel();
+      });
+    });
 
     const reorder = createReorder<ReorderableListStore, ItemProps>(context, {
       slot: 'item',
@@ -163,22 +200,40 @@ export const reorderableList = definePrimitive({
         const { moving } = store.get();
         if (isUp(moving) && !isUp(before)) {
           dropped = undefined;
+          watching?.abort();
           const item = itemOf(moving.key);
-          if (!moving.pointer || !item) return;
+          if (!item) return;
+          if (!moving.pointer) return putBackOnPress(item, moving.key);
           follow(item);
           // ui-sdk makes the copy right after this.
           queueMicrotask(() => lift(item));
         } else if (isUp(before) && !isUp(moving)) {
-          drag?.abort();
+          watching?.abort();
           dropped = before.key;
         }
       },
     });
 
+    /** The item that goes to a place rides in front of the ones that make room. */
+    const moveTo = (key: string, index: number): boolean => {
+      if (store.get().disabled || !reorder.move(key, index)) return false;
+      dropped = key;
+      return true;
+    };
+
     return {
       reorder,
 
+      grab(event: PointerEvent, key: string): void {
+        // A second finger on another handle starts nothing while an item is up.
+        if (!isUp(store.get().moving)) pointerId = event.pointerId;
+        reorder.pointerdown(event, key);
+      },
+
       keydown(event: KeyboardEvent, key: string): void {
+        // A key that stays down picks up or drops once. The arrow keys go on.
+        if (event.repeat && (event.key === ' ' || event.key === 'Enter'))
+          return event.preventDefault();
         const up = isUp(store.get().moving);
         const handle = event.currentTarget as HTMLElement;
         reorder.keydown(event, key);
@@ -194,11 +249,12 @@ export const reorderableList = definePrimitive({
           value: key,
           label: props.label ?? el.textContent!.trim(),
         })),
+      moveTo,
       /** For an agent, which may move what a person may move. The bridge itself leaves a disabled list alone. */
-      move(key: string, index: number) {
+      move(key: string, index: number): boolean {
         if (context.props<ItemProps>('item', key)?.disabled)
           throw new Error('This item is disabled, so it stays in its place.');
-        return reorder.move(key, index);
+        return moveTo(key, index);
       },
 
       /** Runs after each render, before `t0Flip` looks where the items are now. */
@@ -217,10 +273,11 @@ export const reorderableList = definePrimitive({
         if (!item.style.translate) return;
         // The copy is gone, and the item takes over its look at once. From there it comes to rest.
         item.style.translate = '';
-        item.setAttribute('data-instant', '');
         item.setAttribute('data-lifted', '');
+        const drawnAtOnce = [item, ...item.querySelectorAll(HANDLE)];
+        for (const element of drawnAtOnce) element.setAttribute('data-instant', '');
         void item.offsetWidth;
-        item.removeAttribute('data-instant');
+        for (const element of drawnAtOnce) element.removeAttribute('data-instant');
         item.removeAttribute('data-lifted');
       },
 
@@ -372,9 +429,12 @@ export class ReorderableList<T> {
     });
   }
 
-  /** Moves an item to a place, counted from 0, as a menu item such as "Move to top" does. Returns whether it moved. */
+  /**
+   * Moves an item to a place, counted from 0, as a menu item such as "Move to top" does. Returns whether
+   * it moved. Nothing moves while the list is disabled.
+   */
   move(value: string | number, index: number): boolean {
-    return this.handle.api.reorder.move(String(value), index);
+    return this.handle.api.moveTo(String(value), index);
   }
 
   #pick(keys: readonly string[]): T[] {
@@ -384,7 +444,7 @@ export class ReorderableList<T> {
 }
 
 export const reorderableItemVariants = cva(
-  'cn-reorderable-item cn-item group/item relative flex items-center bg-background motion-presence motion-fade data-dragging:opacity-0 data-dropping:z-10 data-lifted:z-10 data-lifted:scale-[calc(1+0.02*var(--motion-intensity)*var(--motion-movement))]',
+  'cn-reorderable-item cn-item group/item relative flex scroll-m-10 items-center bg-background motion-presence motion-fade data-dragging:opacity-0 data-dropping:z-10 data-lifted:z-10 data-lifted:scale-[calc(1+0.02*var(--motion-intensity)*var(--motion-movement))]',
   {
     variants: {
       variant: { outline: 'cn-item-variant-outline', default: 'cn-item-variant-default' },
@@ -439,7 +499,7 @@ export class ReorderableHandle {
   readonly handle = usePrimitive(reorderableHandle, () => ({
     disabled: this.#list.disabled() || this.#item.disabled(),
     onKey: (event) => this.#list.handle.api.keydown(event, this.#item.value()),
-    onGrab: (event) => this.#list.handle.api.reorder.pointerdown(event, this.#item.value()),
+    onGrab: (event) => this.#list.handle.api.grab(event, this.#item.value()),
   }));
   readonly state = usePart(this.handle, 'root').state;
 

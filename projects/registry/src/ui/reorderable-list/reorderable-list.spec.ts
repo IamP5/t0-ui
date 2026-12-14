@@ -142,6 +142,43 @@ describe('ReorderableList', () => {
     expect(host.changes).toEqual([]);
   });
 
+  it.each([
+    ['the page', () => document.body],
+    ['a button', () => screen.getByRole('button', { name: 'After' })],
+    ['another handle', () => handle('Bus')],
+    ['its own handle', () => handle('Tide')],
+  ])('puts an item that moves with the keys back on a press on %s', async (_on, target) => {
+    const { user, host } = await list();
+    await user.tab();
+    await user.keyboard(' {ArrowDown}');
+    expect(shown()).toEqual(['Maps', 'Tide', 'Bus']);
+    // Safari gives focus to nothing here, and then no `focusin` tells of it.
+    target().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
+    expect([shown(), item('Tide').hasAttribute('data-lifted'), host.changes]).toEqual([
+      ['Tide', 'Maps', 'Bus'],
+      false,
+      [],
+    ]);
+    document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    handle('Tide').focus();
+    await user.keyboard(' {ArrowDown} ');
+    expect(host.changes).toEqual(['Maps,Tide,Bus:move-key']);
+  });
+
+  it.each([' ', '{Enter}'])('takes a key that stays down for one press: "%s"', async (key) => {
+    const { user, host } = await list();
+    const held = key === ' ' ? '{ >4/}' : '{Enter>4/}';
+    await user.tab();
+    await user.keyboard(held);
+    expect(item('Tide')).toHaveAttribute('data-lifted');
+    await user.keyboard('{ArrowDown}' + held);
+    expect(item('Tide')).not.toHaveAttribute('data-lifted');
+    expect([shown(), host.changes]).toEqual([
+      ['Maps', 'Tide', 'Bus'],
+      ['Maps,Tide,Bus:move-key'],
+    ]);
+  });
+
   it('moves with the arrow keys of its orientation only', async () => {
     const { user, host, fixture } = await list();
     await user.tab();
@@ -216,6 +253,55 @@ describe('ReorderableList', () => {
     handle('Tide').focus();
     await user.keyboard(' {ArrowDown} ');
     expect([shown(), host.changes]).toEqual([['Tide', 'Maps', 'Bus'], []]);
+  });
+
+  it('puts an item back when the list is disabled while it is up, and lets no call move one', async () => {
+    const { user, host, fixture } = await list();
+    await user.tab();
+    await user.keyboard(' {ArrowDown}');
+    host.disabled.set(true);
+    fixture.detectChanges();
+    await waitFor(() => expect(shown()).toEqual(['Tide', 'Maps', 'Bus']));
+    expect(item('Tide')).not.toHaveAttribute('data-lifted');
+    await user.keyboard(' ');
+    await user.click(screen.getByRole('button', { name: 'Bus to top' }));
+    expect([shown(), host.changes]).toEqual([['Tide', 'Maps', 'Bus'], []]);
+  });
+
+  it('shows the dropped order for a second while the app waits to set it', async () => {
+    // ui-sdk tells a developer that the app has not answered yet.
+    const told = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.stubGlobal('__UI_SDK_STRICT__', false);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const orders: string[][] = [];
+      const order = signal(['a', 'b']);
+      const { fixture } = await render(
+        `<ol t0ReorderableList #list="t0ReorderableList" [order]="order()" (orderChange)="orders.push($event)">
+          @for (key of list.items(); track key) {
+            <li t0ReorderableItem [value]="key"><button t0ReorderableHandle [attr.aria-label]="'Reorder ' + key">=</button></li>
+          }
+        </ol>`,
+        { imports, componentProperties: { order, orders } },
+      );
+      const press = (key: string) => {
+        handle('a').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+        fixture.detectChanges();
+      };
+      handle('a').focus();
+      [' ', 'ArrowDown', ' '].forEach(press);
+      expect([shown(), orders]).toEqual([['b', 'a'], [['b', 'a']]]);
+      vi.advanceTimersByTime(900);
+      fixture.detectChanges();
+      expect(shown()).toEqual(['b', 'a']);
+      vi.advanceTimersByTime(200);
+      fixture.detectChanges();
+      expect(shown()).toEqual(['a', 'b']);
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+      told.mockRestore();
+    }
   });
 
   it('takes items the app adds and removes, with one picked up too', async () => {

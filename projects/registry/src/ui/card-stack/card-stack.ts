@@ -1,4 +1,5 @@
 import {
+  DestroyRef,
   Directive,
   ElementRef,
   Injector,
@@ -68,6 +69,9 @@ const AWAY = 1.6;
 const sideOf = (x: number): CardStackDirection => (x < 0 ? 'left' : 'right');
 const remainingOf = (items: readonly string[], dismissed: readonly CardStackDismissal[]) =>
   items.filter((item) => !dismissed.some(({ value }) => value === item));
+/** The ones whose card is in the list. An app that owns the list may keep the others, as its record. */
+const presentOf = (items: readonly string[], dismissed: readonly CardStackDismissal[]) =>
+  dismissed.every(({ value }) => items.includes(value)) ? dismissed : dismissed.filter(({ value }) => items.includes(value));
 const isEmpty = ({ items, dismissed }: { items: readonly string[]; dismissed: readonly CardStackDismissal[] }) =>
   items.length > 0 && !remainingOf(items, dismissed).length;
 
@@ -106,8 +110,11 @@ export const cardStack = definePrimitive({
       if (value === undefined) return false;
       return change('dismissed', [...store.get().dismissed, { value, direction }], { reason, event } as never);
     };
-    const undo = (reason: 'undo' | 'imperative', event?: Event): boolean =>
-      store.get().dismissed.length > 0 && change('dismissed', store.get().dismissed.slice(0, -1), { reason, event } as never);
+    const last = () => presentOf(store.get().items, store.get().dismissed).at(-1);
+    const undo = (reason: 'undo' | 'imperative', event?: Event): boolean => {
+      const back = last();
+      return !!back && change('dismissed', store.get().dismissed.filter((one) => one !== back), { reason, event } as never);
+    };
 
     return {
       release: (direction: CardStackDirection) => dismiss(direction, 'swipe', press),
@@ -117,7 +124,7 @@ export const cardStack = definePrimitive({
         return dismiss(direction, 'imperative');
       },
       undo: () => undo('imperative'),
-      reset: (): boolean => store.get().dismissed.length > 0 && change('dismissed', NONE, { reason: 'imperative' }),
+      reset: (): boolean => !!last() && change('dismissed', NONE, { reason: 'imperative' }),
       pull: (pull: number | null) => store.set({ pull }),
       keydown(event: KeyboardEvent, el: HTMLElement): void {
         const on = event.target as HTMLElement;
@@ -125,7 +132,7 @@ export const cardStack = definePrimitive({
         if (on !== el && !(card && on.getAttribute('data-value') === top())) return;
         if (event.ctrlKey || event.metaKey || event.altKey || isComposing(event)) return;
         const direction = event.key === 'ArrowLeft' ? 'left' : event.key === 'ArrowRight' ? 'right' : undefined;
-        if (direction ? top() === undefined : event.key !== 'Backspace' || !store.get().dismissed.length) return;
+        if (direction ? top() === undefined : event.key !== 'Backspace' || !last()) return;
         event.preventDefault();
         event.stopPropagation();
         // A key that stays down takes one card, and not the whole stack.
@@ -138,7 +145,7 @@ export const cardStack = definePrimitive({
   slots: (slot) => ({
     root: slot<object, { dismissed: readonly CardStackDismissal[]; empty: boolean }>({
       role: 'group',
-      state: (state) => ({ dismissed: state.dismissed, empty: isEmpty(state) }),
+      state: (state) => ({ dismissed: presentOf(state.items, state.dismissed), empty: isEmpty(state) }),
       attrs: (state) => ({
         // It takes the focus of the last card.
         tabindex: '-1',
@@ -193,7 +200,7 @@ export class CardStack {
     onDismissedChange: (dismissed, details) => {
       const focused = this.#host.contains(this.#host.ownerDocument.activeElement);
       const last = dismissed.at(-1);
-      if (last && dismissed.length > this.history().length) {
+      if (last && this.remaining().includes(last.value)) {
         this.dismiss.emit({ ...(details as ChangeDetails<CardStackDismissReason>), ...last });
       }
       if (details.canceled) return;
@@ -278,6 +285,10 @@ export class CardStack {
 // and in the scale, so a card that goes and the ones that rise share no property. The angle is the
 // one of a line from the card to a point 900px away, which CSS reads from the distance on each frame.
 // The time is times `--motion-movement`, so that the scale jumps too under reduced motion.
+//
+// A card on its way out or back covers the next one, so it stays opaque until it is half off and is
+// gone at its whole width. The distance says how much of it shows, and not the time. `data-settling`
+// is there while the spring of `Drag` runs. Under reduced motion it never is, and the card fades by time.
 @Directive({
   selector: '[t0CardStackItem]',
   exportAs: 't0CardStackItem',
@@ -319,15 +330,17 @@ export class CardStackItem implements OnInit {
   /** Where the card was last sent. */
   #sent: CardStackDirection | null | undefined;
   #placing = false;
+  #pulling = false;
 
   protected readonly classes = computed(() =>
     override(
-      'motion-presence motion-fade motion-follow relative z-[calc(var(--card-stack-index)*-1)] grid w-full origin-bottom scale-[calc(1-var(--card-stack-depth)*var(--card-stack-shrink))] cursor-grab opacity-[calc(3-var(--card-stack-depth))] outline-none focus-visible:*:ring-2 focus-visible:*:ring-ring data-dismissed:opacity-0 data-dragging:cursor-grabbing [--card-stack-depth:max(0,min(var(--card-stack-index),3)-var(--card-stack-pull,0)*var(--motion-movement)*0.4)] [--motion-duration:calc(var(--card-stack-duration)*var(--motion-movement))] data-dismissed:[--motion-duration:var(--motion-duration-moderate)] [--motion-ease:var(--card-stack-ease)] [--motion-rotate:atan2(var(--motion-x,0px)*var(--motion-movement),900px)] [--motion-y:calc(var(--card-stack-depth)*var(--card-stack-peek))]',
+      'motion-presence motion-fade motion-follow relative z-[calc(var(--card-stack-index)*-1)] grid w-full origin-bottom scale-[calc(1-var(--card-stack-depth)*var(--card-stack-shrink))] cursor-grab opacity-[min(3-var(--card-stack-depth),var(--card-stack-fade))] outline-none focus-visible:*:ring-2 focus-visible:*:ring-ring dark:focus-visible:*:ring-ring data-dismissed:not-data-settling:opacity-0 data-dragging:cursor-grabbing [--card-stack-depth:max(0,min(var(--card-stack-index),3)-var(--card-stack-pull,0)*var(--motion-movement)*0.4)] [--motion-duration:calc(var(--card-stack-duration)*var(--motion-movement))] data-dismissed:[--motion-duration:var(--motion-duration-moderate)] data-settling:[--motion-duration:0s] [--card-stack-fade:calc(2-tan(atan2(max(var(--motion-x,0px),var(--motion-x,0px)*-1),var(--card-stack-width,100vw)))*2)] [--motion-ease:var(--card-stack-ease)] [--motion-rotate:atan2(var(--motion-x,0px)*var(--motion-movement),900px)] [--motion-y:calc(var(--card-stack-depth)*var(--card-stack-peek))]',
       this.userClass(),
     ),
   );
 
   constructor() {
+    this.#drag.dragStart.subscribe(() => this.#measure());
     this.#drag.dragMove.subscribe((state) => this.#pull(state));
     this.#drag.dragEnd.subscribe((end) => this.#release(end));
     this.#drag.settle.subscribe((point) => this.#rest(point));
@@ -337,10 +350,17 @@ export class CardStackItem implements OnInit {
     });
     // The app put this card on a stack that is on the page already.
     if (this.#stack.ready) afterNextRender(() => motionOf(this.element).mode !== 'instant' && animateIn(this.element));
+    // The app may take the card out while a pointer holds it, and then the drag never ends.
+    inject(DestroyRef).onDestroy(() => this.#pulling && this.#stack.handle.api.pull(null));
   }
 
   ngOnInit(): void {
     this.named.set(true);
+  }
+
+  /** The width that the opacity of the card is measured against. */
+  #measure(): void {
+    this.element.style.setProperty('--card-stack-width', `${this.element.offsetWidth}px`);
   }
 
   #away(to: CardStackDirection): number {
@@ -353,11 +373,13 @@ export class CardStackItem implements OnInit {
 
   #pull({ x }: DragState): void {
     const part = Math.min(Math.abs(x) / (this.#threshold() || 1), 1);
+    this.#pulling = true;
     this.#stack.handle.api.pull(part);
     this.pulled.set(part === 1 ? sideOf(x) : null);
   }
 
   #release({ canceled, x, projected }: DragEnd): void {
+    this.#pulling = false;
     this.#stack.handle.api.pull(null);
     this.pulled.set(null);
     if (canceled || this.index() !== 0) return;
@@ -375,6 +397,7 @@ export class CardStackItem implements OnInit {
     if (to === before) return;
     this.#sent = to;
     if (before === undefined) return;
+    this.#measure();
     const full = motionOf(this.element).mode === 'full';
     const { x } = this.#drag.state();
     // Under reduced motion the card fades where it is.

@@ -66,7 +66,11 @@ import { CardStack, CardStackItem } from '@/components/ui/card-stack/card-stack'
 
 The first card of the list is on top. Drag it to a side and let go, or flick it, and the next card rises. Only the top card takes the pointer and the keyboard. The cards under it are `inert`, and a screen reader does not read them.
 
-Give the stack and each card an `aria-label`. When a card leaves, the next one takes the focus the first one had. From a button outside, the focus stays on the button, and a screen reader says the name of the next card.
+Give the stack and each card an `aria-label`. When a card leaves, the next one takes the focus the first one had. From a button outside, the focus stays on the button, and a screen reader says the name of the next card. After the last card there is none to name, so say it yourself:
+
+```angular-html
+<p role="status" class="sr-only">{{ stack.empty() ? 'No more places' : '' }}</p>
+```
 
 A swipe has no sign on the page, and not everyone can make one. Put a button for each direction next to the stack, and call `swipe()` from it.
 
@@ -121,7 +125,7 @@ Add cards to the end of the list while the stack is in use. They come in at the 
 
 ::preview name="card-stack-list"
 
-The stack forgets a card that is no longer in the list. To show the same content again, give it a new `value`.
+The stack forgets a card that is no longer in the list, and `undo()` brings back the last one that is. With `[(dismissed)]`, the entries of such cards stay in your list as a record. To show the same content again, give it a new `value`.
 
 ## Space
 
@@ -133,7 +137,7 @@ Set these variables on the stack with a class, for example `class="[--card-stack
 | `--card-stack-shrink` | How much smaller each card is than the one above it                    | `0.05`         |
 | `--card-stack-bleed`  | How far past its place a card shows on its way out before it is cut off | `--spacing(4)` |
 
-The stack cuts a card off so that it does not make the page wider. Where there is more room at its sides, set a larger `--card-stack-bleed`, as the first demo does.
+The stack cuts a card off so that it does not make the page wider. A card fades once it is half off the stack. Where there is more room at its sides, set a `--card-stack-bleed` of about half the width of a card, as the demos on this page do.
 
 The stack takes the width of its parent. Set a maximum width on the parent.
 
@@ -178,10 +182,10 @@ The directive is exported as `t0CardStack`:
 | Member             | Returns                                                                  |
 | ------------------ | ------------------------------------------------------------------------ |
 | `swipe(direction)` | Sends the top card to a side. Returns whether it left.                   |
-| `undo()`           | Brings the last card back. Returns whether there was one.                |
+| `undo()`           | Brings back the last card that left and is still in the list. Returns whether there was one. |
 | `reset()`          | Brings every card back. Returns whether there was one.                   |
 | `remaining()`      | The values of the cards on the stack, the top one first.                 |
-| `history()`        | The cards that left, the first one first.                                |
+| `history()`        | The cards of the list that left, the first one first.                    |
 | `empty()`          | Whether the stack has cards and all of them left.                        |
 
 It has `data-empty` when every card has left, and `data-dragging` while a pointer holds the top card.

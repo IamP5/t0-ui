@@ -42,8 +42,8 @@ export const mutations: readonly Mutation[] = [
   {
     name: 'the title of an upcoming step at 50% opacity',
     file: FILE,
-    find: 'wrap-anywhere data-upcoming:text-muted-foreground',
-    replace: 'wrap-anywhere data-upcoming:text-muted-foreground/50',
+    find: 'wrap-anywhere hyphens-auto data-upcoming:text-muted-foreground',
+    replace: 'wrap-anywhere hyphens-auto data-upcoming:text-muted-foreground/50',
     expect: 'NEW',
   },
   {
@@ -62,4 +62,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '135b8990dbf2', commit: 'e8ada09' };
+export const confirmed: Confirmed = { fingerprint: '7e073e373799', commit: '826afec' };

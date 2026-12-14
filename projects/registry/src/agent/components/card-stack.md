@@ -2,7 +2,7 @@ Use it for a short pile of things a person decides on one at a time, with one of
 
 Put one `t0CardStackItem` for each thing in `t0CardStack`, with a `t0Card` in it. The first one is on top. Give the stack an `aria-label`, and each item a `[value]` of its own and an `[attr.aria-label]` with its name.
 
-A swipe cannot be seen and not everyone can make one. Always put a button for each direction next to the stack, and call `swipe('left')` and `swipe('right')` on `#stack="t0CardStack"` from it. Set `focusableWhenDisabled` on them with `[disabled]="stack.empty()"`, so that the focus does not get lost with the last card. Offer `undo()` too.
+A swipe cannot be seen and not everyone can make one. Always put a button for each direction next to the stack, and call `swipe('left')` and `swipe('right')` on `#stack="t0CardStack"` from it. Set `focusableWhenDisabled` on them with `[disabled]="stack.empty()"`, so that the focus does not get lost with the last card. Offer `undo()` too. Add `<p role="status" class="sr-only">` with a text while `stack.empty()` is true, because nothing else says that the last card left.
 
 `(dismiss)` emits `{ value, direction, reason }` before a card leaves, and `cancel()` keeps it. Save the answer there or in `(dismissedChange)`, which emits the list of all cards that left, also after an undo. Bind `[(dismissed)]` only when the app has to own that list. `left` and `right` are sides of the screen in both text directions.
 

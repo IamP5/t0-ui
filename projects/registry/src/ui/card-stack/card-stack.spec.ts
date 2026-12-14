@@ -180,6 +180,26 @@ describe('CardStack', () => {
     expect(index('Cusco')).toBe('4');
   });
 
+  it('brings back the last card that is still in the list, when the app owns the dismissals and took one out', async () => {
+    const { user, host, fixture } = await show();
+    host.owned.set(true);
+    fixture.detectChanges();
+    await user.tab();
+    await user.keyboard('{ArrowLeft}{ArrowRight}');
+    host.names.update((names) => names.filter((name) => name !== 'Kyoto'));
+    fixture.detectChanges();
+    await user.click(button('Undo'));
+    expect([top(), left(), host.returned]).toEqual(['Lisbon', [], true]);
+    // The entry of the card that is gone stays in the list of the app.
+    expect(host.changes.at(-1)).toBe('Kyoto');
+    await user.click(button('Undo'));
+    expect(host.returned).toBe(false);
+    await user.click(button('Reset'));
+    expect(host.returned).toBe(false);
+    await user.click(button('Save'));
+    expect([top(), host.log.at(-1), host.changes.at(-1)]).toEqual(['Oaxaca', 'Lisbon right imperative', 'Kyoto Lisbon']);
+  });
+
   it('lets an agent see the stack, swipe, undo and reset it', async () => {
     const { host, fixture } = await show();
     const entry = () => agent.snapshot().find(({ component }) => component === 'card-stack')!;

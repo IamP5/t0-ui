@@ -13,7 +13,7 @@ import { ReorderableHandle, ReorderableItem, ReorderableList } from '@/component
           <li t0ReorderableItem size="xs" [value]="chapter">
             <button t0ReorderableHandle size="icon-xs" [attr.aria-label]="'Reorder ' + chapter"><svg lucideGripVertical /></button>
             <div t0ItemContent><div t0ItemTitle>{{ chapter }}</div></div>
-            <span class="text-muted-foreground tabular-nums">{{ $index + 1 }}</span>
+            <span class="text-muted-foreground tabular-nums in-data-drag-preview:opacity-0">{{ $index + 1 }}</span>
           </li>
         }
       </ol>

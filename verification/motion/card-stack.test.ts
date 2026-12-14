@@ -1,5 +1,6 @@
 // A stack of cards with a real mouse and a real keyboard. jsdom has no layout, so in the specs of the
 // component every card is as wide as the stub says and nothing moves.
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
@@ -10,6 +11,8 @@ import type { App } from './pages/card-stack';
 declare const app: App;
 
 const ui = (path: string) => `projects/registry/styles/ui-sdk-nova/ui/${path}.ts`;
+/** The card of each style. A dark card of luma and of rhea has a ring of its own. */
+const CARDS = ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'].map((style) => `projects/registry/styles/ui-sdk-${style}/ui/card/card.ts`);
 const source = () =>
   buildPage('card-stack', [
     ui('card-stack/card-stack'),
@@ -17,6 +20,7 @@ const source = () =>
     ui('button/button'),
     ui('badge/badge'),
     'projects/docs/src/app/examples/card-stack/choice-demo.ts',
+    ...CARDS,
   ]);
 
 /** What a card draws: how far it is from its place, its angle in degrees, its scale and its opacity. */
@@ -181,6 +185,54 @@ describeMotion('card stack', source, ({ open }) => {
     for (let times = 0; times < 5; times++) await page.keyboard.down('ArrowRight');
     await page.keyboard.up('ArrowRight');
     expect([await top(page), await left(page)]).toEqual(['b', ['a right']]);
+  });
+
+  it('draws the focus ring in its color on the card of every style, light and dark', async () => {
+    const page = await open();
+    await page.locator('#before').focus();
+    await page.keyboard.press('Tab');
+    expect(await focused(page)).toBe('a');
+    const classes = CARDS.map((file) => /override\(\s*'([^']+)'/.exec(readFileSync(file, 'utf8'))![1]!);
+    const rings = await page.evaluate((classes) => {
+      const ring = (element: Element, name: string) => getComputedStyle(element).getPropertyValue(name);
+      return ['', 'dark'].map((theme) => {
+        document.documentElement.className = theme;
+        return classes.map((value) => {
+          probe.at('a-card').className = value;
+          return [ring(probe.at('a-card'), '--tw-ring-color') === ring(document.body, '--ring'), /0px 0px 0px 2px/.test(getComputedStyle(probe.at('a-card')).boxShadow)];
+        });
+      });
+    }, classes);
+    expect(rings).toEqual(['', 'dark'].map(() => CARDS.map(() => [true, true])));
+  });
+
+  it.each(['right', 'left'] as const)('covers the next card until it is half off it, on the way out to the %s and back', async (side) => {
+    const page = await open({ speed: 6 });
+    for (const act of [() => page.locator(`#${side}`).click(), () => page.locator('#undo').click()]) {
+      const frames = await way(page, 'a', act);
+      // The card is 320px wide.
+      const over = frames.filter(({ x }) => Math.abs(x) < 160);
+      expect(over.length).toBeGreaterThan(1);
+      expect(new Set(over.map(({ opacity }) => opacity))).toEqual(new Set([1]));
+      const off = frames.filter(({ x }) => Math.abs(x) > 320);
+      expect(new Set(off.map(({ opacity }) => opacity))).toEqual(new Set([0]));
+      expect(frames.some(({ opacity }) => opacity > 0 && opacity < 1)).toBe(true);
+    }
+  });
+
+  it('lets go of a card that the app takes out while a pointer holds it', async () => {
+    const page = await open();
+    const hand = await grab(page, 'a');
+    await hand.move(80);
+    expect(await page.evaluate(() => probe.at('stack').hasAttribute('data-dragging'))).toBe(true);
+    await page.evaluate(() => app.names.update((names) => names.slice(1)));
+    await page.evaluate(() => probe.drawn());
+    await hand.release();
+    expect(await page.evaluate(() => probe.at('stack').hasAttribute('data-dragging'))).toBe(false);
+    expect([await rest(page, 'b'), await rest(page, 'c')]).toMatchObject([
+      { x: 0, y: 0, scale: 1 },
+      { y: PEEK, scale: 0.95 },
+    ]);
   });
 
   it('does not start a drag from a press on a control, and the control still works', async () => {

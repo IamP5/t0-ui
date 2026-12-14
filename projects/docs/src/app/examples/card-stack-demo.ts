@@ -53,6 +53,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '
           </div>
         }
       </div>
+      <p role="status" class="sr-only">{{ stack.empty() ? 'No more places' : '' }}</p>
       <div class="flex justify-center gap-2">
         <button t0Button variant="outline" focusableWhenDisabled [disabled]="stack.empty()" (action)="stack.swipe('left')"><svg lucideX data-icon="inline-start" /> Skip</button>
         <button t0Button variant="ghost" size="icon" aria-label="Undo" focusableWhenDisabled [disabled]="!stack.history().length" (action)="stack.undo()"><svg lucideUndo2 /></button>

@@ -14,7 +14,7 @@
 import { Directive, signal } from '@angular/core';
 import { buttonVariants, type ButtonSize } from '@/components/ui/button/button';
 import { cn, override } from '@/lib/utils';
-import { explore, press, type Model } from '../../../testing/explore';
+import { ariaSnapshot, explore, press, type Model } from '../../../testing/explore';
 import { COMMON, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
@@ -40,7 +40,7 @@ const flag = (on: boolean) => (on ? '' : null);
 const LIST =
   'flex flex-col gap-2 data-[orientation=grid]:grid data-[orientation=horizontal]:flex-row';
 const ITEM =
-  'group/item relative flex items-center bg-background motion-presence motion-fade data-dragging:opacity-0 data-dropping:z-10 data-lifted:z-10 data-lifted:shadow-md data-lifted:scale-[calc(1+0.02*var(--motion-intensity)*var(--motion-movement))]';
+  'group/item relative flex scroll-m-10 items-center bg-background motion-presence motion-fade data-dragging:opacity-0 data-dropping:z-10 data-lifted:z-10 data-lifted:bg-popover data-lifted:shadow-md data-lifted:scale-[calc(1+0.02*var(--motion-intensity)*var(--motion-movement))]';
 const HANDLE =
   'cursor-grab touch-none text-muted-foreground active:cursor-grabbing in-data-lifted:bg-muted in-data-lifted:text-foreground';
 
@@ -318,10 +318,13 @@ const steps = [
   'End',
   'Escape',
 ].map(press);
+// What a live region said last changes nothing that a step does, and it makes many states of each one.
+const withoutSpeech = (body: HTMLElement) => ariaSnapshot(body).split('\n').filter((line) => !/^(status|alert)\b/.test(line)).join('\n');
 const exploration = (parts: readonly unknown[]) => ({
   component: 'reorderable-list',
   mount: () => mount(fixture, [...parts, Songs]),
   steps,
+  observe: withoutSpeech,
   invariants: [...COMMON, focusOnTheLiftedItem],
   model,
   // Two items give six orders, and each is reached by a pick up, a move and a drop, with Tab between.

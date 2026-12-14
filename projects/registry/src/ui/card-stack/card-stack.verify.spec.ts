@@ -13,7 +13,7 @@
 // the pointer, right to left and motion, which verification/motion/card-stack.test.ts covers in a
 // browser, a key that repeats, and a stack the app owns, which card-stack.spec.ts covers.
 import { override } from '@/lib/utils';
-import { click, explore, press, type Model, type Step } from '../../../testing/explore';
+import { ariaSnapshot, click, explore, press, type Model, type Step } from '../../../testing/explore';
 import { COMMON, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
@@ -35,7 +35,7 @@ const flag = (on: boolean) => (on ? '' : null);
 const ROOT =
   'group/card-stack relative isolate mx-[calc(var(--card-stack-bleed)*-1)] grid w-[calc(100%+var(--card-stack-bleed)*2)] grid-cols-1 justify-items-center overflow-x-clip px-(--card-stack-bleed) pb-[calc(var(--card-stack-peek)*2)] *:col-start-1 *:row-start-1 [--card-stack-bleed:--spacing(4)] [--card-stack-duration:var(--motion-duration-spatial)] [--card-stack-ease:var(--motion-ease-spatial)] [--card-stack-peek:--spacing(3)] [--card-stack-shrink:0.05] data-dragging:[--card-stack-duration:var(--motion-duration-effects)] data-dragging:[--card-stack-ease:var(--motion-ease-effects)]';
 const ITEM =
-  'motion-presence motion-fade motion-follow relative z-[calc(var(--card-stack-index)*-1)] grid w-full origin-bottom scale-[calc(1-var(--card-stack-depth)*var(--card-stack-shrink))] cursor-grab opacity-[calc(3-var(--card-stack-depth))] outline-none focus-visible:*:ring-2 focus-visible:*:ring-ring data-dismissed:opacity-0 data-dragging:cursor-grabbing [--card-stack-depth:max(0,min(var(--card-stack-index),3)-var(--card-stack-pull,0)*var(--motion-movement)*0.4)] [--motion-duration:calc(var(--card-stack-duration)*var(--motion-movement))] data-dismissed:[--motion-duration:var(--motion-duration-moderate)] [--motion-ease:var(--card-stack-ease)] [--motion-rotate:atan2(var(--motion-x,0px)*var(--motion-movement),900px)] [--motion-y:calc(var(--card-stack-depth)*var(--card-stack-peek))]';
+  'motion-presence motion-fade motion-follow relative z-[calc(var(--card-stack-index)*-1)] grid w-full origin-bottom scale-[calc(1-var(--card-stack-depth)*var(--card-stack-shrink))] cursor-grab opacity-[min(3-var(--card-stack-depth),var(--card-stack-fade))] outline-none focus-visible:*:ring-2 focus-visible:*:ring-ring dark:focus-visible:*:ring-ring data-dismissed:not-data-settling:opacity-0 data-dragging:cursor-grabbing [--card-stack-depth:max(0,min(var(--card-stack-index),3)-var(--card-stack-pull,0)*var(--motion-movement)*0.4)] [--motion-duration:calc(var(--card-stack-duration)*var(--motion-movement))] data-dismissed:[--motion-duration:var(--motion-duration-moderate)] data-settling:[--motion-duration:0s] [--card-stack-fade:calc(2-tan(atan2(max(var(--motion-x,0px),var(--motion-x,0px)*-1),var(--card-stack-width,100vw)))*2)] [--motion-ease:var(--card-stack-ease)] [--motion-rotate:atan2(var(--motion-x,0px)*var(--motion-movement),900px)] [--motion-y:calc(var(--card-stack-depth)*var(--card-stack-peek))]';
 
 const axes = {
   count: [1, 3],
@@ -194,10 +194,13 @@ const steps: Step[] = [
   ...['Tab', 'Shift+Tab', 'ArrowLeft', 'ArrowRight', 'Backspace', 'Enter'].map(press),
   ...['Skip', 'Inside', 'Restart', 'Undo'].map((name) => click(name, button(name))),
 ];
+// What a live region said last changes nothing that a step does, and it makes three states of each one.
+const withoutSpeech = (body: HTMLElement) => ariaSnapshot(body).split('\n').filter((line) => !/^(status|alert)\b/.test(line)).join('\n');
 const exploration = (used: readonly unknown[]) => ({
   component: 'card-stack',
   mount: () => mount(fixture, used),
   steps,
+  observe: withoutSpeech,
   invariants: [...COMMON, oneCard],
   model,
   bound: { depth: 24, states: 1000 },

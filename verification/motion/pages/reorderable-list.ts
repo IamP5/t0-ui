@@ -1,4 +1,4 @@
-import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
+import { Component, provideZonelessChangeDetection, signal, viewChild } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
   ReorderableHandle,
@@ -24,6 +24,7 @@ const LETTERS = 'abcdefghijklmnopqrst';
           aria-label="Songs"
           [(order)]="order"
           [orientation]="orientation()"
+          [disabled]="saving()"
           [class]="orientation() === 'grid' ? 'grid-cols-3' : ''"
           (beforeOrderChange)="changed($event)"
         >
@@ -57,6 +58,8 @@ export class App {
   readonly box = signal('');
   readonly level = signal<string | null>(null);
   readonly locked = signal('');
+  readonly saving = signal(false);
+  readonly list = viewChild.required<ReorderableList<string>>('list');
   readonly changes: string[] = [];
   refuse = false;
 

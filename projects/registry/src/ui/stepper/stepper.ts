@@ -3,6 +3,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  afterEveryRender,
   booleanAttribute,
   computed,
   inject,
@@ -78,6 +79,8 @@ interface StepperOptions {
 
 interface StepperStore {
   value: string | null;
+  /** The step that shows while there is no `value`, so that a step the app adds in front of it does not take its place. */
+  start: string | null;
   steps: readonly StepperStep[];
   orientation: StepperOrientation;
   linear: boolean;
@@ -92,8 +95,9 @@ interface OfStep {
 
 const placeOf = (state: StepperStore, value: string | null) => state.steps.findIndex((step) => step.value === value);
 
-/** The step on show. Without a value it is the first one that is not disabled. */
-const currentOf = (state: StepperStore) => state.value ?? state.steps.find((step) => !step.disabled)?.value ?? null;
+/** The step on show. Without a value it is the one that was the first with nothing to disable it. */
+const currentOf = (state: StepperStore) =>
+  state.value ?? (placeOf(state, state.start) >= 0 ? state.start : (state.steps.find((step) => !step.disabled)?.value ?? null));
 
 const progressOf = (state: StepperStore): StepperProgress => {
   const value = currentOf(state);
@@ -167,6 +171,7 @@ export const stepper = definePrimitive({
   controlled: ['value'],
   state: (options: StepperOptions): StepperStore => ({
     value: options.value ?? options.defaultValue ?? null,
+    start: null,
     steps: options.steps ?? [],
     orientation: options.orientation ?? 'horizontal',
     linear: options.linear ?? false,
@@ -194,8 +199,18 @@ export const stepper = definePrimitive({
       },
     });
 
+    const keepStart = () => {
+      const start = currentOf(store.get());
+      if (store.get().value === null && start !== store.get().start) store.set({ start });
+    };
+    keepStart();
+    context.onOptions(keepStart);
+
     const titleOf = (value: string) =>
-      (context.element('title', value) ?? context.element('trigger', value))?.textContent?.trim().replace(/\s+/g, ' ') ?? '';
+      (context.element('title', value) ?? context.element('trigger', value))?.textContent?.trim().replace(/\s+/g, ' ') ??
+      // The content that shows when the flow has ended has no step to name it.
+      context.element('content', value)?.getAttribute('aria-label') ??
+      '';
 
     let frame = 0;
     context.onDestroy(() => cancelAnimationFrame(frame));
@@ -224,10 +239,14 @@ export const stepper = definePrimitive({
         const ahead = state.orientation === 'vertical' ? 'down' : root && isRTL(root) ? 'left' : 'right';
         const opposite = { down: 'up', left: 'right', right: 'left' } as const;
         store.set({ direction: back || placeOf(state, from) === -1 ? opposite[ahead] : ahead });
-        if (!root || moveFocus(from, shown) || progress.ended) return;
-        const title = titleOf(shown);
-        const text = (context.options().announcement ?? announceStep)(progress, title);
-        if (text) announce(text, { doc: root.ownerDocument });
+        if (!root || moveFocus(from, shown)) return;
+        cancelAnimationFrame(frame);
+        // The app may have added the step with the same change, so its title is read once it is drawn.
+        frame = requestAnimationFrame(() => {
+          if (shown === null) return;
+          const text = (context.options().announcement ?? announceStep)(progressOf(store.get()), titleOf(shown));
+          if (text) announce(text, { doc: root.ownerDocument });
+        });
       }),
     );
 
@@ -337,7 +356,8 @@ export const stepper = definePrimitive({
   agent: { actions: ['setValue'], items: (api) => api.steps(), reveals: true },
 });
 
-const announceStep = ({ current, total }: StepperProgress, title: string): string => `Step ${current} of ${total}${title && `: ${title}`}`;
+const announceStep = ({ current, total, ended }: StepperProgress, title: string): string =>
+  ended ? title : `Step ${current} of ${total}${title && `: ${title}`}`;
 
 @Directive({
   selector: '[t0Stepper]',
@@ -356,7 +376,10 @@ export class Stepper {
   readonly completeLabel = input('Completed');
   /** Read after the name of an invalid step. */
   readonly invalidLabel = input('Needs attention');
-  /** What a screen reader hears when another step shows and focus stays where it is. An empty text says nothing. */
+  /**
+   * What a screen reader hears when another step shows and focus stays where it is. An empty text says
+   * nothing. When the flow has ended, the title is the `aria-label` of the content that shows.
+   */
   readonly announcement = input<(progress: StepperProgress, title: string) => string>(announceStep);
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
@@ -400,6 +423,17 @@ export class Stepper {
   /** Shows a step, also one that `linear` keeps from a person, or ends the flow with a value no step has. */
   goTo(value: string, event?: Event): void {
     this.handle.api.goTo(value, event);
+  }
+
+  constructor() {
+    // A `@for` that moves its items tells nobody, so the page is asked for their order.
+    afterEveryRender({
+      read: () => {
+        const items = this.#items();
+        const placed = [...items].sort(byPlace);
+        if (placed.some((item, index) => item !== items[index])) this.#items.set(placed);
+      },
+    });
   }
 
   /** Called by each item, so that an item may sit in a component of the app. Returns how to leave. */
@@ -601,7 +635,7 @@ export class StepperTitle {
   protected readonly classes = computed(() =>
     override(
       cn(
-        'cn-item-title motion-effects min-w-0 wrap-anywhere data-upcoming:text-muted-foreground group-hover/stepper-trigger:text-foreground',
+        'cn-item-title motion-effects min-w-0 wrap-anywhere hyphens-auto data-upcoming:text-muted-foreground group-hover/stepper-trigger:text-foreground',
         this.item.root.vertical() ? 'pt-[calc((max(var(--stepper-marker),1lh)-1lh)/2)]' : 'mt-2',
       ),
       this.userClass(),
@@ -629,7 +663,7 @@ export class StepperDescription {
     override(
       cn(
         'cn-item-description motion-effects min-w-0 text-pretty wrap-anywhere data-invalid:text-destructive',
-        !this.item.root.vertical() && 'text-center @max-md/stepper-list:sr-only',
+        !this.item.root.vertical() && 'text-center @max-md/stepper-list:not-data-invalid:sr-only',
       ),
       this.userClass(),
     ),

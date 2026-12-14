@@ -1,5 +1,6 @@
 import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
@@ -276,7 +277,27 @@ describe('Stepper', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await vi.waitFor(() => expect(document.body.textContent).toContain('Schritt 2: address'));
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(announcement).toHaveBeenLastCalledWith(expect.objectContaining({ current: 3, total: 4, value: 'payment' }), 'The payment');
+    await vi.waitFor(() => expect(announcement).toHaveBeenLastCalledWith(expect.objectContaining({ current: 3, total: 4, value: 'payment' }), 'The payment'));
+  });
+
+  it('says the name of the last content when a button outside ends the flow', async () => {
+    const user = userEvent.setup();
+    const { fixture } = await render(flow('defaultValue="review"') + `<button t0Button (click)="end()">Finish</button>`, {
+      imports,
+      componentProperties: { end: () => fixture.debugElement.query(By.directive(Stepper)).injector.get(Stepper).goTo('done') },
+    });
+    await user.click(screen.getByRole('button', { name: 'Finish' }));
+    expect(shown()).toEqual(['Done']);
+    await vi.waitFor(() => expect(said()).toBe('Thanks'));
+  });
+
+  it('asks the app what to say at the end too', async () => {
+    const announcement = vi.fn(() => '');
+    const value = signal('review');
+    const { fixture } = await render(flow('[value]="value()" [announcement]="announcement"'), { imports, componentProperties: { value, announcement } });
+    value.set('done');
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(announcement).toHaveBeenCalledWith(expect.objectContaining({ ended: true, current: 4, total: 4, value: 'done' }), 'Thanks'));
   });
 
   it('gives a step that is added later its place', async () => {
@@ -303,6 +324,66 @@ describe('Stepper', () => {
     fixture.componentInstance.steps.set(['b', 'c']);
     await fixture.whenStable();
     expect(where('data-current')).toEqual([1]);
+  });
+
+  it('follows the steps when the app puts them in another order', async () => {
+    @Component({
+      imports,
+      template: `<div t0Stepper #s="t0Stepper" defaultValue="b" aria-label="Checkout">
+        <ol t0StepperList>
+          @for (step of steps(); track step) {
+            <li t0StepperItem [value]="step"><button t0StepperTrigger><span t0StepperIndicator></span><span t0StepperTitle>{{ step }}</span></button></li>
+          }
+        </ol>
+        <button (click)="s.next()">Next</button>
+      </div>`,
+    })
+    class Host {
+      readonly steps = signal(['a', 'b', 'c']);
+    }
+    const user = userEvent.setup();
+    const { fixture } = await render(Host);
+    const numbers = () => triggers().map((element) => element.querySelector('[data-slot="stepper-indicator"]')!.textContent!.trim()[0]);
+    for (const order of [['c', 'b', 'a'], ['a', 'b', 'c'], ['c', 'b', 'a']]) {
+      fixture.componentInstance.steps.set(order);
+      await fixture.whenStable();
+      expect(numbers()).toEqual(['1', '2', '3']);
+      expect([where('data-complete'), where('data-current')]).toEqual([[1], [2]]);
+    }
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(where('data-current')).toEqual([3]);
+  });
+
+  it('stays on the step it started on when the app adds or disables one, and names the next from the page', async () => {
+    const announcement = vi.fn(() => '');
+    @Component({
+      imports,
+      template: `<div t0Stepper aria-label="Checkout" [announcement]="announcement">
+        <ol t0StepperList>
+          @for (step of steps(); track step) {
+            <li t0StepperItem [value]="step" [disabled]="step === off()"><button t0StepperTrigger><span t0StepperTitle>The {{ step }}</span></button></li>
+          }
+        </ol>
+      </div>`,
+    })
+    class Host {
+      readonly announcement = announcement;
+      readonly steps = signal<string[]>([]);
+      readonly off = signal('');
+    }
+    const { fixture } = await render(Host);
+    const set = async (steps: string[], off = '') => {
+      fixture.componentInstance.steps.set(steps);
+      fixture.componentInstance.off.set(off);
+      await fixture.whenStable();
+      return where('data-current');
+    };
+    expect(await set(['one', 'two'])).toEqual([1]);
+    expect(await set(['zero', 'one', 'two'])).toEqual([2]);
+    expect(await set(['zero', 'one', 'two'], 'one')).toEqual([2]);
+    expect(announcement).not.toHaveBeenCalled();
+    expect(await set(['two', 'three'])).toEqual([1]);
+    await vi.waitFor(() => expect(announcement).toHaveBeenLastCalledWith(expect.objectContaining({ value: 'two', current: 1 }), 'The two'));
   });
 
   it('draws the whole flow on the server', async () => {

@@ -13,7 +13,7 @@
 // stepper.spec.ts), and the transitions (see verification/motion/stepper.test.ts).
 import { Button } from '@/components/ui/button/button';
 import { override } from '@/lib/utils';
-import { click, explore, press, type Model, type Step } from '../../../testing/explore';
+import { ariaSnapshot, click, explore, press, type Model, type Step } from '../../../testing/explore';
 import { COMMON, isHidden, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withTemplate } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
@@ -129,8 +129,8 @@ const stateParts = ({ defaultValue, orientation = undefined, linear, complete, i
     { part: 'StepperIndicator number', selector: '#item-two .motion-swap > :nth-child(1)', attributes: { 'data-swap': done || invalid ? 'out' : null } },
     { part: 'StepperIndicator mark', selector: '#item-two .motion-swap > :nth-child(2)', attributes: { 'data-swap': invalid ? null : 'out' } },
     { part: 'StepperIndicator check', selector: '#item-two .motion-swap > :nth-child(3)', attributes: { 'data-swap': done ? null : 'out' } },
-    inItem('StepperTitle', 'stepper-title', 'text-sm font-medium data-upcoming:text-muted-foreground'),
-    inItem('StepperDescription', 'stepper-description', 'text-sm text-muted-foreground data-invalid:text-destructive'),
+    inItem('StepperTitle', 'stepper-title', 'text-sm font-medium hyphens-auto data-upcoming:text-muted-foreground'),
+    inItem('StepperDescription', 'stepper-description', `text-sm text-muted-foreground data-invalid:text-destructive${orientation ? '' : ' @max-md/stepper-list:not-data-invalid:sr-only'}`),
     inItem('StepperSeparator', 'stepper-separator', `absolute bg-border ${orientation ? 'w-px' : 'h-px'}`, { 'aria-hidden': 'true' }),
     { part: 'StepperContents', selector: '[t0StepperContents]', slot: 'stepper-contents', classes: ['motion-morph', 'flow-root', '-my-1'] },
     {
@@ -286,11 +286,14 @@ const oneStepShows: Invariant = {
   },
 };
 
+// What a live region said last changes nothing that a step does, and it makes more states of each one.
+const withoutSpeech = (body: HTMLElement) => ariaSnapshot(body).split('\n').filter((line) => !/^(status|alert)\b/.test(line)).join('\n');
 const exploration = (parts: readonly unknown[]) => ({
   component: 'stepper',
   mount: () => mount(fixture, parts),
   start: [press('Tab')],
   steps,
+  observe: withoutSpeech,
   model,
   invariants: [...COMMON, oneStepShows],
 });

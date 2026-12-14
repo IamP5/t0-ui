@@ -8,7 +8,7 @@ import { CardStack, CardStackItem, type CardStackDismissal } from '@/components/
   imports: [Button, Card, CardDescription, CardHeader, CardStack, CardStackItem, CardTitle],
   template: `
     <div class="flex w-full max-w-xs flex-col gap-4">
-      <div t0CardStack #stack="t0CardStack" aria-label="Candidates" [(dismissed)]="dismissed">
+      <div t0CardStack #stack="t0CardStack" aria-label="Candidates" class="sm:[--card-stack-bleed:--spacing(32)] lg:[--card-stack-bleed:--spacing(39)]" [(dismissed)]="dismissed">
         @for (person of people; track person.name) {
           <div t0CardStackItem [value]="person.name" [attr.aria-label]="person.name">
             <div t0Card size="sm">

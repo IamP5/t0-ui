@@ -196,11 +196,17 @@ describeMotion('stepper', source, ({ open }) => {
       const wide = probe.box('about-a').width;
       probe.at('contents').parentElement!.style.width = '20rem';
       await probe.drawn();
-      return { wide, narrow: probe.box('about-a').width, text: probe.at('about-a').textContent };
+      const narrow = probe.box('about-a').width;
+      app.wrong.set('b');
+      await probe.drawn();
+      return { wide, narrow, text: probe.at('about-a').textContent, others: ['a', 'c'].map((step) => probe.box(`about-${step}`).width), wrong: probe.box('about-b').width };
     });
     expect(seen.wide).toBeGreaterThan(20);
     expect(seen.narrow).toBeLessThanOrEqual(1);
     expect(seen.text).toBe('About a');
+    // What is wrong with a step shows at every width.
+    expect(seen.wrong).toBeGreaterThan(20);
+    expect(Math.max(...seen.others)).toBeLessThanOrEqual(1);
   });
 
   it.each(['reduced', 'system'] as const)('takes the new height, line and place at once and still fades: %s', async (motion) => {

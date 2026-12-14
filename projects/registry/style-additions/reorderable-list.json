@@ -1,7 +1,10 @@
 {
   "cn-reorderable-item": {
-    "why": "An item that is picked up floats, so it takes the shadow of a popover of its style. The rest of its look is that of cn-item.",
+    "why": "An item that is picked up floats, so it takes the surface and the shadow of a popover of its style. In dark, where no shadow shows, the surface is what lifts it. The rest of its look is that of cn-item.",
     "like": null,
+    "add": [
+      "data-lifted:bg-popover"
+    ],
     "styles": {
       "vega": {
         "add": [
