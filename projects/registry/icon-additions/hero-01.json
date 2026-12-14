@@ -1,0 +1,25 @@
+{
+  "blocks/hero-01/index.ts": {
+    "LucideArrowRight": {
+      "tabler": "IconArrowRight",
+      "hugeicons": "ArrowRight02Icon",
+      "phosphor": "ArrowRightIcon",
+      "remixicon": "RiArrowRightLine"
+    }
+  },
+  "blocks/hero-01/components/inbox-preview.ts": {
+    "LucideMail": "same",
+    "LucideMessageCircle": {
+      "tabler": "IconMessageCircle",
+      "hugeicons": "BubbleChatIcon",
+      "phosphor": "ChatCircleIcon",
+      "remixicon": "RiChat3Line"
+    },
+    "LucidePhone": {
+      "tabler": "IconPhone",
+      "hugeicons": "CallIcon",
+      "phosphor": "PhoneIcon",
+      "remixicon": "RiPhoneLine"
+    }
+  }
+}
