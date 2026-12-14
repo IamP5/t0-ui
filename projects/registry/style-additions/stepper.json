@@ -1,0 +1,151 @@
+{
+  "cn-stepper": {
+    "why": "The size of a marker follows the height of a button in the style. The separators read it too, so it is a variable of the stepper and not a size of the marker.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "[--stepper-marker:--spacing(8)]"
+        ]
+      },
+      "nova": {
+        "add": [
+          "[--stepper-marker:--spacing(7)]"
+        ]
+      },
+      "maia": {
+        "add": [
+          "[--stepper-marker:--spacing(8)]"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "[--stepper-marker:--spacing(7)]"
+        ]
+      },
+      "mira": {
+        "add": [
+          "[--stepper-marker:--spacing(6)]"
+        ]
+      },
+      "luma": {
+        "add": [
+          "[--stepper-marker:--spacing(8)]"
+        ]
+      },
+      "sera": {
+        "add": [
+          "[--stepper-marker:--spacing(8)]"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "[--stepper-marker:--spacing(7)]"
+        ]
+      }
+    }
+  },
+  "cn-stepper-indicator": {
+    "why": "The border, the background and the focus ring an empty checkbox has in the style. It is round, and square in the two styles whose checkbox and badge have square corners.",
+    "like": null,
+    "styles": {
+      "vega": {
+        "add": [
+          "rounded-full",
+          "border-input",
+          "dark:bg-input/30",
+          "shadow-xs",
+          "text-sm",
+          "[&_svg:not([class*='size-'])]:size-4",
+          "group-focus-visible/stepper-trigger:border-ring",
+          "group-focus-visible/stepper-trigger:ring-3",
+          "group-focus-visible/stepper-trigger:ring-ring/50"
+        ]
+      },
+      "nova": {
+        "add": [
+          "rounded-full",
+          "border-input",
+          "dark:bg-input/30",
+          "text-xs",
+          "[&_svg:not([class*='size-'])]:size-3.5",
+          "group-focus-visible/stepper-trigger:border-ring",
+          "group-focus-visible/stepper-trigger:ring-3",
+          "group-focus-visible/stepper-trigger:ring-ring/50"
+        ]
+      },
+      "maia": {
+        "add": [
+          "rounded-full",
+          "border-input",
+          "dark:bg-input/30",
+          "text-sm",
+          "[&_svg:not([class*='size-'])]:size-4",
+          "group-focus-visible/stepper-trigger:border-ring",
+          "group-focus-visible/stepper-trigger:ring-[3px]",
+          "group-focus-visible/stepper-trigger:ring-ring/50"
+        ]
+      },
+      "lyra": {
+        "add": [
+          "rounded-none",
+          "border-input",
+          "dark:bg-input/30",
+          "text-xs",
+          "[&_svg:not([class*='size-'])]:size-3.5",
+          "group-focus-visible/stepper-trigger:border-ring",
+          "group-focus-visible/stepper-trigger:ring-1",
+          "group-focus-visible/stepper-trigger:ring-ring/50"
+        ]
+      },
+      "mira": {
+        "add": [
+          "rounded-full",
+          "border-input",
+          "dark:bg-input/30",
+          "text-xs",
+          "[&_svg:not([class*='size-'])]:size-3.5",
+          "group-focus-visible/stepper-trigger:border-ring",
+          "group-focus-visible/stepper-trigger:ring-2",
+          "group-focus-visible/stepper-trigger:ring-ring/30"
+        ]
+      },
+      "luma": {
+        "add": [
+          "rounded-full",
+          "border-transparent",
+          "bg-input/90",
+          "text-sm",
+          "[&_svg:not([class*='size-'])]:size-4",
+          "group-focus-visible/stepper-trigger:border-ring",
+          "group-focus-visible/stepper-trigger:ring-3",
+          "group-focus-visible/stepper-trigger:ring-ring/30"
+        ]
+      },
+      "sera": {
+        "add": [
+          "rounded-none",
+          "border-input",
+          "bg-transparent",
+          "text-xs",
+          "[&_svg:not([class*='size-'])]:size-3.5",
+          "group-focus-visible/stepper-trigger:border-ring",
+          "group-focus-visible/stepper-trigger:ring-2",
+          "group-focus-visible/stepper-trigger:ring-ring/30"
+        ]
+      },
+      "rhea": {
+        "add": [
+          "rounded-full",
+          "border-transparent",
+          "bg-input/90",
+          "text-xs",
+          "[&_svg:not([class*='size-'])]:size-3.5",
+          "group-focus-visible/stepper-trigger:border-ring",
+          "group-focus-visible/stepper-trigger:ring-3",
+          "group-focus-visible/stepper-trigger:ring-ring/30"
+        ]
+      }
+    }
+  }
+}
