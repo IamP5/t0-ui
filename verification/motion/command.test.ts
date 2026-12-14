@@ -124,14 +124,25 @@ describeMotion('command', source, ({ open }) => {
     ['default', true],
     ['reduced', true],
     ['none', false],
-  ] as const)('fades in the empty text at level %s: %s', async (motion, fades) => {
+  ] as const)('fades in the empty text of the palette at level %s: %s', async (motion, fades) => {
     // The speed of a test takes the place of the 0 of level `none`.
     const page = await open(fades ? { motion, speed: 6 } : { motion });
-    await focusField(page);
-    const read = () => (probe.at('empty').textContent!.trim() ? Number(getComputedStyle(probe.at('empty')).opacity) : -1);
+    await openPalette(page);
+    const read = () => {
+      const empty = document.querySelector('#palette [data-slot="command-empty"]')!;
+      return empty.textContent!.trim() ? Number(getComputedStyle(empty).opacity) : -1;
+    };
     const seen = await watch(page, read, () => page.keyboard.type('zzz'));
     expect(seen.some((opacity) => opacity > 0.05 && opacity < 0.95)).toBe(fades);
     expect(seen.at(-1)).toBe(1);
+  });
+
+  // The list has shrunk to the height of the text in that frame. A text that fades in leaves an empty box.
+  it('shows the empty text with the frame the commands go, in a box that does not move its height', async () => {
+    const page = await open({ speed: 6 });
+    await focusField(page);
+    const read = () => (probe.at('empty').textContent!.trim() ? Number(getComputedStyle(probe.at('empty')).opacity) : -1);
+    expect(await watch(page, read, () => page.keyboard.type('zzz'))).toEqual([-1, 1]);
   });
 
   it('moves the height of the palette with its results', async () => {

@@ -8,7 +8,14 @@ import { Tree, TreeHighlight, TreeItems } from '@/components/ui/tree-view/tree-v
   template: `
     <div t0Tree aria-label="Tables" class="w-full max-w-64" [items]="tables()" [loadChildren]="load">
       <span t0TreeHighlight></span>
-      <div t0TreeItems></div>
+      <div t0TreeItems>
+        <ng-template let-item let-state="state">
+          <span class="truncate">{{ item.label }}</span>
+          @if (state.failed) {
+            <span class="ms-auto shrink-0 text-xs">Could not load. Try again</span>
+          }
+        </ng-template>
+      </div>
     </div>
   `,
 })
@@ -16,7 +23,7 @@ export class TreeViewLoadingDemo {
   protected readonly tables = signal<TreeItemData[]>([
     { value: 'users', label: 'users', children: [] },
     { value: 'orders', label: 'orders', children: [] },
-    { value: 'archive', label: 'archive (fails once)', children: [] },
+    { value: 'archive', label: 'archive', children: [] },
   ]);
 
   #failed = false;

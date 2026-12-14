@@ -44,7 +44,7 @@ function timeSlots(step: number, clock: Clock) {
             <svg lucideClock class="text-muted-foreground" />
             <span t0SelectValue></span>
           </button>
-          <div t0SelectContent class="max-h-64 tabular-nums">
+          <div t0SelectContent class="max-h-64 scroll-py-24 hover:scroll-py-0 tabular-nums">
             <ng-container *t0PopupLazy>
               <span t0SelectHighlight></span>
               <div t0SelectGroup>

@@ -77,8 +77,13 @@ interface Place {
 interface Reading {
   readonly items: readonly HTMLElement[];
   readonly place: Place | 'none' | 'not displayed';
-  readonly still: boolean;
+  readonly way: Way;
 }
+/**
+ * How the indicator gets from one item to another: a glide that starts at a box, a fade at its new
+ * place, or at once.
+ */
+type Way = Box | 'fade' | 'jump';
 
 /**
  * The container of a highlight. It needs a position, such as `relative`, and `isolate` when the
@@ -94,6 +99,10 @@ interface Reading {
  * It does nothing until it has an indicator, so a part can host it for an indicator the user may
  * add. While it works the container has `data-highlight`, and the item under the indicator has
  * `data-highlight-target`, for the item to drop the background the indicator now draws.
+ *
+ * The indicator glides from item to item, and stays on its item while something else moves that. It
+ * goes to the next item at once when the last move is hardly started, as with an arrow key that is
+ * held, and when the list has other items, as after a filter.
  *
  * It reads the items after each render of Angular. ui-sdk can change an attribute without one: then
  * call `refresh()`, for instance in the highlight output of a list.
@@ -129,6 +138,11 @@ export class Highlight {
   /** The item the mouse or the focus reached last. */
   #reached: HTMLElement | null = null;
   #shown: Place | undefined;
+  /** When the indicator last went to another item, and when its glide there is over. */
+  #movedAt = -Infinity;
+  #glidesUntil = -Infinity;
+  /** How far the container was scrolled when the indicator was last put in place. */
+  #scroll = { left: 0, top: 0 };
   #frame: number | undefined;
   #observer: ResizeObserver | undefined;
   readonly #observed = new Set<HTMLElement>();
@@ -187,9 +201,17 @@ export class Highlight {
 
     this.#zone.runOutsideAngular(() => {
       if (typeof ResizeObserver === 'function') this.#observer = new ResizeObserver(update);
-      if (mode === 'state') return;
       const listen = <K extends keyof HTMLElementEventMap>(type: K, listener: (event: HTMLElementEventMap[K]) => void) =>
         container.addEventListener(type, listener, { signal: listeners.signal });
+
+      // A scroll that a person saw takes the indicator with it. One that a list makes to show its next
+      // item is written in the same frame, so wait until the render of that frame has read the items.
+      listen('scroll', () => {
+        const view = this.#document.defaultView;
+        if (typeof view?.requestAnimationFrame === 'function') view.requestAnimationFrame(() => this.#keepScroll());
+        else this.#keepScroll();
+      });
+      if (mode === 'state') return;
 
       listen('focusin', (event) => {
         if (!this.#inNested(event.target)) reach(this.#itemOf(event.target));
@@ -256,17 +278,35 @@ export class Highlight {
   #read(indicator: HTMLElement, mode: HighlightMode): Reading {
     const items = untracked(() => this.#allItems());
     const target = mode === 'state' ? this.#chosen(items) : items.find((item) => item === this.#reached);
-    if (!target) return { items, place: 'none', still: false };
-    if (!isDisplayed(target)) return { items, place: 'not displayed', still: false };
+    if (!target) return { items, place: 'none', way: 'jump' };
+    if (!isDisplayed(target)) return { items, place: 'not displayed', way: 'jump' };
+    const origin = (indicator.offsetParent as HTMLElement | null) ?? this.#container;
     return {
       items,
-      place: {
-        target,
-        box: boxOf(target, (indicator.offsetParent as HTMLElement | null) ?? this.#container),
-        radius: getComputedStyle(target).borderRadius,
-      },
-      still: this.#shown !== undefined && this.#shown.target !== target && motionOf(indicator).mode === 'still',
+      place: { target, box: boxOf(target, origin), radius: getComputedStyle(target).borderRadius },
+      way: this.#shown && this.#shown.target !== target ? this.#wayFrom(this.#shown, indicator, origin) : 'jump',
     };
+  }
+
+  #wayFrom({ target, box }: Place, indicator: HTMLElement, origin: HTMLElement): Way {
+    // A held arrow key comes every 33 ms. A glide that starts again with each press hardly moves, and
+    // leaves the item that Enter would choose without a background. A third of the glide lets two
+    // quick presses glide.
+    if (performance.now() - this.#movedAt < durationOf(indicator) / 3) return 'jump';
+    if (motionOf(indicator).mode === 'still') return 'fade';
+    // The list has other items now, as after a filter: what is at the old place is not the old item.
+    if (!isDisplayed(target) || !overlap(boxOf(target, origin), box)) return 'jump';
+    if (origin !== this.#container) return box;
+    // A list that scrolled to show the item took the indicator with it. It starts where it was on the screen.
+    return {
+      ...box,
+      left: box.left + origin.scrollLeft - this.#scroll.left,
+      top: box.top + origin.scrollTop - this.#scroll.top,
+    };
+  }
+
+  #keepScroll(): void {
+    this.#scroll = { left: this.#container.scrollLeft, top: this.#container.scrollTop };
   }
 
   #chosen(items: readonly HTMLElement[]): HTMLElement | undefined {
@@ -278,7 +318,7 @@ export class Highlight {
     return undefined;
   }
 
-  #write(indicator: HTMLElement, { place, still }: Reading): void {
+  #write(indicator: HTMLElement, { place, way }: Reading): void {
     const shown = this.#shown;
     if (typeof place === 'string') {
       shown?.target.removeAttribute('data-highlight-target');
@@ -295,6 +335,16 @@ export class Highlight {
     const { target, box, radius } = place;
     const sameTarget = shown?.target === target;
     const change = Math.max(...EDGES.map((edge) => Math.abs(box[edge] - (shown?.box[edge] ?? Infinity))));
+    const put = (to: Box) => {
+      for (const edge of EDGES) indicator.style.setProperty(`--motion-indicator-${edge}`, `${to[edge]}px`);
+    };
+    if (shown && !sameTarget && typeof way === 'object' && (way.left !== shown.box.left || way.top !== shown.box.top)) {
+      indicator.setAttribute('data-instant', '');
+      put(way);
+      settle(indicator);
+      this.#cancelFrame();
+      indicator.removeAttribute('data-instant');
+    }
     const variant = target.getAttribute('data-variant');
     if (variant !== indicator.getAttribute('data-variant')) {
       if (variant === null) indicator.removeAttribute('data-variant');
@@ -307,13 +357,19 @@ export class Highlight {
       target.setAttribute('data-highlight-target', '');
     }
     this.#shown = place;
+    this.#keepScroll();
+    const now = performance.now();
+    if (shown && !sameTarget) {
+      this.#movedAt = now;
+      this.#glidesUntil = now + (way === 'jump' ? 0 : durationOf(indicator));
+    }
     const move = () => {
-      for (const edge of EDGES) indicator.style.setProperty(`--motion-indicator-${edge}`, `${box[edge]}px`);
+      put(box);
       indicator.style.setProperty('--motion-indicator-radius', radius);
       indicator.setAttribute('data-visible', '');
     };
 
-    if (indicator.hasAttribute('data-hidden') || still) {
+    if (indicator.hasAttribute('data-hidden') || (shown && !sameTarget && way === 'fade')) {
       // Put it in place while it cannot be seen, and fade it in there. Under reduced motion that is
       // also how it gets from one item to the next.
       indicator.setAttribute('data-instant', '');
@@ -325,9 +381,10 @@ export class Highlight {
       indicator.removeAttribute('data-hidden');
       return;
     }
-    // The first place and a new size of the same item are no move from one item to another. Less
-    // than a pixel is how a box read in a popup that still grows differs from the one at rest.
-    if (!shown || (sameTarget && change >= 1)) this.#holdStill(indicator);
+    // The first place and a new place or size of the same item are no move from one item to another.
+    // But a glide goes on when its end is less than a pixel off, as a box is that was read in a popup
+    // that still grew.
+    if (!shown || (sameTarget ? change >= 1 || now >= this.#glidesUntil : way === 'jump')) this.#holdStill(indicator);
     move();
   }
 
@@ -432,6 +489,14 @@ export class HighlightIndicator {
 function settle(element: HTMLElement): void {
   void element.offsetWidth;
 }
+
+/** How long the indicator takes to another item, in milliseconds. Under reduced motion that is its fade. */
+function durationOf(indicator: HTMLElement): number {
+  return Math.max(...getComputedStyle(indicator).transitionDuration.split(',').map((time) => parseFloat(time) * 1000 || 0));
+}
+
+const overlap = (a: Box, b: Box) =>
+  a.left < b.left + b.width && b.left < a.left + a.width && a.top < b.top + b.height && b.top < a.top + a.height;
 
 /** False in a closed popup. A document with no layout, as in a unit test, has no `checkVisibility`. */
 function isDisplayed(element: HTMLElement): boolean {

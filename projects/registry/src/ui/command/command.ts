@@ -227,7 +227,7 @@ export class CommandEmpty {
 
   readonly state = inject(CommandEmptyPrimitive).state;
 
-  protected readonly classes = computed(() => override('cn-command-empty motion-fade not-data-empty:py-0 data-empty:motion-enter', this.userClass()));
+  protected readonly classes = computed(() => override('cn-command-empty not-data-empty:py-0', this.userClass()));
 }
 
 @Component({
@@ -331,5 +331,10 @@ export class CommandShortcut {
 export class CommandHighlight {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('cn-command-highlight -z-10', this.userClass()));
+  protected readonly classes = computed(() =>
+    override(
+      'cn-command-highlight -z-10 [--motion-duration:var(--motion-duration-effects)] [--motion-ease:var(--motion-ease-effects)]',
+      this.userClass(),
+    ),
+  );
 }

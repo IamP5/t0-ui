@@ -179,6 +179,8 @@ In right-to-left text Left and Right swap.
 
 Set `checkable` to give each item a checkbox. A branch checks everything in it, and shows a dash while some of it is checked. `[(checked)]` holds the values of the checked leaves, and `checkStrategy` changes which values it lists. The checked items are apart from the selected one, so set `mode="none"` when the tree only needs checkboxes.
 
+The box and Space check an item. With `mode="none"` a press on the rest of the row of a leaf does nothing by itself. Let `(action)` check it, as the demo does. It also runs for a branch, which the same press opens.
+
 ::preview name="tree-view-checkboxes"
 
 In rows you write yourself, add a `t0TreeItemCheckbox` after the indicator.
@@ -195,6 +197,34 @@ Give an item an `href` and its row is a link. Set `mode="none"`, and `current` t
 
 ::preview name="tree-view-links"
 
+A link the browser follows loads a new page. With the Angular router, write the rows yourself and put `routerLink` on the label. Import `RouterLink` from `@angular/router`.
+
+```angular-html
+<div t0Tree aria-label="Guide" mode="none" [current]="page()">
+  <span t0TreeHighlight></span>
+  @for (item of pages; track item.value) {
+    <div t0TreeItem [value]="item.value" [disabled]="item.disabled">
+      <a t0TreeItemLabel [routerLink]="item.disabled ? null : item.href">
+        <span t0TreeItemIndicator></span>
+        <span>{{ item.label }}</span>
+      </a>
+    </div>
+  }
+</div>
+```
+
+`page()` is the value of the open page, which you read from the router. To keep `t0TreeItems`, follow the link in `(action)`. Leave a press with a modifier key to the browser, which then opens a new tab.
+
+```ts
+protected follow({ value, event }: TreeAction) {
+  const press = event as MouseEvent | undefined;
+  const href = (press?.target as Element | null)?.closest('a')?.getAttribute('href');
+  if (!href || press?.metaKey || press?.ctrlKey || press?.shiftKey || press?.altKey) return;
+  press?.preventDefault();
+  this.router.navigateByUrl(href);
+}
+```
+
 ## Lines
 
 Add `lines` to draw a line down the children of each open branch.
@@ -203,13 +233,13 @@ Add `lines` to draw a line down the children of each open branch.
 
 ## Disabled
 
-Set `disabled` on an item or on the tree. A disabled item keeps its place in the arrow keys, so a screen reader still finds it, but it cannot be selected, checked or opened. Add `[focusableWhenDisabled]="false"` to the tree to skip it.
+Set `disabled` on an item or on the tree. A disabled item keeps its place in the arrow keys, so a screen reader still finds it, but it cannot be selected, checked, opened or followed. Add `[focusableWhenDisabled]="false"` to the tree to skip it.
 
 ::preview name="tree-view-disabled"
 
 ## Loading Children
 
-Give a branch an empty `children` list and set `loadChildren`. It runs when the branch first opens. Add the children to your items and let the promise resolve, and the branch opens. The chevron is a spinner while it waits. After a failure it is a retry icon, and the next press tries again.
+Give a branch an empty `children` list and set `loadChildren`. It runs when the branch first opens. Add the children to your items and let the promise resolve, and the branch opens. The chevron is a spinner while it waits. After a failure it is a retry icon, and the next press tries again. Say so in the row too, with the `failed` of its `state`. Here the first load of `archive` fails.
 
 ::preview name="tree-view-loading" previewClass="h-120"
 
@@ -301,11 +331,11 @@ Its `ng-template` gets the `TreeItemData` as `let-item`, and the state of the ro
 | `label`    | `string`  | -        |
 | `class`    | `string`  | -        |
 
-Set `branch` on an item whose children load later. `label` is the text that typing matches, for a label that is not plain text.
+Set `branch` on an item whose children load later. Typing matches the text of the row from its start, so write a badge or a count after the name. `label` stands in only while the `t0TreeItemLabel` is not in the page.
 
 ### TreeItemLabel
 
-The row. It goes on a `span`, or on an `a` for a link. It takes a `class`.
+The row. It goes on a `span`, or on an `a` for a link. While the item is disabled, a link is not followed. A `routerLink` there has to be `null`. It takes a `class`.
 
 ### TreeItemIndicator
 

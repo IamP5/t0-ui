@@ -26,12 +26,28 @@ import { Highlight, HighlightIndicator, HighlightItem } from '@/lib/highlight';
         <button id="first" t0HighlightItem class="block w-full outline-none">First</button>
         <button id="second" t0HighlightItem class="block w-full outline-none">Second</button>
       </div>
+
+      <div id="list" t0Highlight itemSelector="p" stateSelector="[data-on]" class="relative isolate mt-8 h-40 w-40 overflow-auto">
+        <span id="listed" t0HighlightIndicator class="-z-10 bg-accent"></span>
+        @for (row of rows(); track row) {
+          <p class="h-8" [id]="row" [attr.data-on]="on() === row ? '' : null">{{ row }}</p>
+        }
+      </div>
+
+      <div id="grown" t0Highlight itemSelector="p" stateSelector="p" class="relative isolate mt-8 w-40">
+        <span id="pushed" t0HighlightIndicator class="-z-10 bg-accent"></span>
+        <div class="transition-[height] ease-out [transition-duration:calc(400ms*var(--motion-speed))]" [style.height.px]="above()"></div>
+        <p id="below">Below</p>
+      </div>
     </div>
   `,
 })
 export class App {
   readonly pad = signal(12.3);
   readonly scaled = signal(true);
+  readonly above = signal(0);
+  readonly on = signal('r1');
+  readonly rows = signal(Array.from({ length: 12 }, (_, index) => `r${index}`));
 
   constructor() {
     Object.assign(globalThis, { app: this });

@@ -1,11 +1,11 @@
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { createTreeController } from '@ui-sdk/angular/tree';
-import { Tree, TreeGroup, TreeHighlight, TreeItem, TreeItemIndicator, TreeItemLabel, TreeItems } from '@/components/ui/tree-view/tree-view';
+import { Tree, TreeGroup, TreeHighlight, TreeItem, TreeItemCheckbox, TreeItemIndicator, TreeItemLabel, TreeItems } from '@/components/ui/tree-view/tree-view';
 
 @Component({
   selector: 'app-root',
-  imports: [Tree, TreeGroup, TreeHighlight, TreeItem, TreeItemIndicator, TreeItemLabel, TreeItems],
+  imports: [Tree, TreeGroup, TreeHighlight, TreeItem, TreeItemCheckbox, TreeItemIndicator, TreeItemLabel, TreeItems],
   template: `
     <div class="flex flex-col items-start gap-8 p-10">
       <button id="before">Before</button>
@@ -32,6 +32,15 @@ import { Tree, TreeGroup, TreeHighlight, TreeItem, TreeItemIndicator, TreeItemLa
         <div t0TreeItem value="readme" id="readme"><span t0TreeItemLabel id="readme-row"><span t0TreeItemIndicator></span><span>README.md</span></span></div>
       </div>
       <div t0Tree id="data" class="w-64" aria-label="Data" [paths]="['a/b.ts', 'a/c.ts', 'd.ts']"><div t0TreeItems></div></div>
+      <div t0Tree class="w-64" aria-label="Rights" checkable mode="none" [defaultChecked]="['a']" [defaultExpanded]="['all']">
+        <div t0TreeItem value="all" id="all">
+          <span t0TreeItemLabel><span t0TreeItemIndicator></span><span t0TreeItemCheckbox></span><span>all</span></span>
+          <div t0TreeGroup>
+            <div t0TreeItem value="a"><span t0TreeItemLabel><span t0TreeItemIndicator></span><span t0TreeItemCheckbox></span><span>a</span></span></div>
+            <div t0TreeItem value="b" id="part-b"><span t0TreeItemLabel><span t0TreeItemIndicator></span><span t0TreeItemCheckbox></span><span>b</span></span></div>
+          </div>
+        </div>
+      </div>
     </div>
   `,
 })

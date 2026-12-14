@@ -150,7 +150,7 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ## Highlight
 
-Add a `t0SelectHighlight` as the first child of the content. It draws the background of the highlighted option, and glides when you move to another one with the mouse or the keyboard. With reduced motion, or with the motion level at `none`, it does not glide.
+Add a `t0SelectHighlight` as the first child of the content. It draws the background of the highlighted option, and glides when you move to another one with the mouse or the keyboard. It keeps up with an arrow key that you hold. With reduced motion, or with the motion level at `none`, it does not glide.
 
 ::preview name="select-highlight"
 
@@ -158,7 +158,7 @@ With `*t0PopupLazy`, write the highlight inside the lazy block, before the optio
 
 ## Time Slots
 
-A list of times is a select with generated options. Pass them to `[items]` as well, so the trigger shows the label of the value before the list has opened, and shows the new label when the clock changes. The value stays the same on both clocks. The list opens with the chosen time in view.
+A list of times is a select with generated options. Pass them to `[items]` as well, so the trigger shows the label of the value before the list has opened, and shows the new label when the clock changes. The value stays the same on both clocks. The list opens with the chosen time in view and later ones under it. `scroll-py-24` on the content keeps that distance from its edges, and `hover:scroll-py-0` keeps the list still under the mouse.
 
 ::preview name="select-time-slots"
 
@@ -231,7 +231,7 @@ The `t0SelectContent` directive goes on the element that holds the list.
 
 ### SelectItem
 
-The `t0SelectItem` component goes on each option and draws a check while it is selected. A check that is set while the list is open is drawn in from its start edge.
+The `t0SelectItem` component goes on each option and draws a check while it is selected. With `multiple`, where the list stays open, a check that is set is drawn in from its start edge.
 
 | Input      | Type      | Default |
 | ---------- | --------- | ------- |

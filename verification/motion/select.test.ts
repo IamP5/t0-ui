@@ -190,7 +190,7 @@ describeMotion('select', source, ({ open }) => {
   it('changes no timing in a list without a highlight', async () => {
     const page = await open();
     const timing = (id: string) => page.evaluate((id) => getComputedStyle(probe.at(id)).transitionDuration, id);
-    expect([await timing('plain-apple'), await timing('apple')]).toEqual(['0s', '0.2s']);
+    expect([await timing('plain-apple'), await timing('apple')]).toEqual(['0s', '0.15s']);
   });
 
   it('draws in the check of a row that is chosen', async () => {
@@ -201,6 +201,36 @@ describeMotion('select', source, ({ open }) => {
     expect(hidden.filter((part) => part > 5 && part < 95).length).toBeGreaterThan(2);
     expect([...hidden].sort((a, b) => b - a)).toEqual(hidden);
     expect(hidden.at(-1)).toBe(0);
+  });
+
+  // A list that takes one value closes as a row is chosen. A check that is drawn in is never seen whole then.
+  it('has the whole check at once in a list that takes one value', async () => {
+    const page = await open({ speed: 6 });
+    await openList(page);
+    const hidden = await drawn(page, 'apple');
+    expect(hidden.filter((part) => part > 0 && part < 100)).toEqual([]);
+    expect(hidden.at(-1)).toBe(0);
+  });
+
+  it('is at most one row behind a held arrow key, also where the list scrolls, and does not go back', async () => {
+    const page = await open();
+    await page.click('#slots [data-slot="select-trigger"]');
+    const seen = await page.evaluate(async () => {
+      const list = document.querySelector('#slots [data-slot="select-content"]')!;
+      await probe.rest(() => [list.getBoundingClientRect().height, list.scrollTop]);
+      const fill = list.querySelector('[data-slot="select-highlight-item"]')!;
+      const height = document.activeElement!.getBoundingClientRect().height;
+      const reading = probe.roll(() => (document.activeElement!.getBoundingClientRect().top - fill.getBoundingClientRect().top) / height);
+      for (let press = 0; press < 12; press++) {
+        document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+        await probe.wait(33);
+      }
+      return { row: document.activeElement!.textContent!.trim(), behind: await reading.stop() };
+    });
+    expect(seen.row).toBe('8:30 PM');
+    expect(Math.max(...seen.behind)).toBeLessThan(1.05);
+    expect(Math.min(...seen.behind)).toBeGreaterThan(-0.05);
+    expect(Math.abs(seen.behind.at(-1)!)).toBeLessThan(0.05);
   });
 
   it.each(['none', 'reduced'] as const)('draws no wipe at level %s', async (motion) => {
@@ -237,7 +267,7 @@ describeMotion('select', source, ({ open }) => {
     expect(await turn('trigger')).toEqual(['none']);
   });
 
-  it('opens the list of times on the chosen one, in view and highlighted, on both clocks', async () => {
+  it('opens the list of times on the chosen one, highlighted and with later times under it, on both clocks', async () => {
     const page = await open();
     for (const [clock, name] of [
       ['12 hours', '2:30 PM'],
@@ -254,12 +284,20 @@ describeMotion('select', source, ({ open }) => {
           rows: list.querySelectorAll('[data-slot="select-item"]').length,
           row: row.textContent!.trim(),
           chosen: row.getAttribute('aria-selected'),
-          // WebKit scrolls to a whole pixel, which can be 1 away.
-          inView: inside.top >= outside.top - 1 && inside.bottom <= outside.bottom + 1,
+          inView: inside.top >= outside.top + 2 * inside.height && inside.bottom <= outside.bottom - 2 * inside.height,
           scrolled: list.scrollTop > 100,
         };
       });
       expect(seen).toEqual({ rows: 48, row: name, chosen: 'true', inView: true, scrolled: true });
+      // A row near the edge that takes the highlight from the mouse does not scroll the list away from it.
+      const { x, bottom, top } = await page.evaluate(() => {
+        const list = document.querySelector('#slots [data-slot="select-content"]')!;
+        const { x, bottom } = list.getBoundingClientRect();
+        return { x, bottom, top: list.scrollTop };
+      });
+      await page.mouse.move(x + 40, bottom - 60, { steps: 3 });
+      await page.waitForFunction((name) => document.activeElement?.textContent?.trim() !== name, name);
+      expect(Math.abs((await page.evaluate(() => document.querySelector('#slots [data-slot="select-content"]')!.scrollTop)) - top)).toBeLessThan(1);
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !document.querySelector('#slots [data-slot="select-content"]')!.checkVisibility());
     }

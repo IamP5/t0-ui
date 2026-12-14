@@ -143,6 +143,17 @@ describe('Select', () => {
     }
   });
 
+  it('has the whole check at once in a list that takes one value, which closes as a row is chosen', async () => {
+    const user = userEvent.setup();
+    await render(fruitSelect(), { imports });
+    await user.click(screen.getByRole('combobox', { name: 'Fruit' }));
+    await user.click(screen.getByRole('option', { name: 'Cherry' }));
+    await user.click(screen.getByRole('combobox', { name: 'Fruit' }));
+    await settle();
+    const check = screen.getByRole('option', { name: 'Cherry' }).querySelector('[data-slot="select-item-indicator"]');
+    expect(check).toHaveClass('data-starting-style:opacity-100!');
+  });
+
   it('opens a list of options in named groups', async () => {
     const { user, trigger } = await setup();
     await user.click(trigger);

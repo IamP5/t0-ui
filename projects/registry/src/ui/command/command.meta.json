@@ -42,22 +42,15 @@
       "reason": "The list is the box the gliding highlight is placed in. `isolate` keeps the highlight, which is at `-z-10`, above the background of the parts around the list. `data-highlight` is there only with the highlight, so a list without it draws what shadcn's draws."
     },
     {
-      "part": "CommandEmpty",
-      "shadcn": [],
-      "t0": [
-        "motion-fade",
-        "data-empty:motion-enter"
-      ],
-      "reason": "House motion convention: the text fades in when a search finds nothing. ui-sdk sets `data-empty` when it fills the part. At rest it is shadcn's."
-    },
-    {
       "part": "CommandHighlight",
       "shadcn": [],
       "t0": [
         "-z-10",
-        "cn-command-highlight"
+        "cn-command-highlight",
+        "[--motion-duration:var(--motion-duration-effects)]",
+        "[--motion-ease:var(--motion-ease-effects)]"
       ],
-      "reason": "House motion convention: an element that glides from row to row draws the background of the highlighted one. shadcn has no such part, and a list without it draws what shadcn's draws. It is `-z-10` in a list that is isolated."
+      "reason": "House motion convention: an element that glides from row to row draws the background of the highlighted one. shadcn has no such part, and a list without it draws what shadcn's draws. It is `-z-10` in a list that is isolated. It moves on the effects role, so a person who looks for the next row does not wait for it."
     }
   ],
   "defaultDifferences": [

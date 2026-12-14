@@ -1,4 +1,4 @@
-import { ANYWHERE, part, type Confirmed, type Mutation, type NoText, type Root } from '../model';
+import { ANYWHERE, part, type Confirmed, type Mutation, type NoText, type Root, type TemplateNoText } from '../model';
 
 const FILE = 'tree-view/tree-view.ts';
 
@@ -22,6 +22,10 @@ export const roots: readonly Root[] = [
 export const noText: readonly NoText[] = [
   { file: FILE, cls: 'TreeGroup', member: 'classes', why: 'its color is the one pixel line beside the rows of an open branch' },
   { file: FILE, cls: 'TreeItems', member: 'groupClasses', why: 'the same line, on the groups it draws from data' },
+];
+
+export const templateNoText: readonly TemplateNoText[] = [
+  { file: FILE, cls: 'TreeItemIndicator', raw: 'text-destructive', why: 'the retry icon of a branch whose children failed to load' },
 ];
 
 export const mutations: readonly Mutation[] = [
@@ -48,4 +52,4 @@ export const mutations: readonly Mutation[] = [
   },
 ];
 
-export const confirmed: Confirmed = { fingerprint: '5858273dd505', commit: 'e8ada09' };
+export const confirmed: Confirmed = { fingerprint: 'bc7d650b8503', commit: '826afece' };

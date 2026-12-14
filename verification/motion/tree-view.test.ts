@@ -108,9 +108,8 @@ describeMotion('tree view', source, ({ open }) => {
     expect(await apart(page, 'readme-row')).toBeLessThan(0.1);
   });
 
-  // `Highlight` glides a step of less than a pixel, so the end of a slow curve leaves it a little behind.
-  it('keeps the highlight on its row while a branch above opens and closes', async () => {
-    const page = await open();
+  it.each([1, 6])('keeps the highlight on its row while a branch above opens and closes, at speed %s', async (speed) => {
+    const page = await open({ speed });
     for (const [expanded, top] of [[['src', 'docs'], 64], [['src'], 0]] as const) {
       const start = await page.evaluate(() => probe.box('app-row').y);
       const seen = await page.evaluate((expanded) => {
@@ -119,7 +118,7 @@ describeMotion('tree view', source, ({ open }) => {
       }, expanded);
       expect(seen.at(-1)![0]! - start).toBe(top || -64);
       expect(seen.length).toBeGreaterThan(3);
-      expect(Math.max(...seen.map(([, off]) => off!))).toBeLessThan(2);
+      expect(Math.max(...seen.map(([, off]) => off!))).toBeLessThan(0.2);
       expect(seen.at(-1)![1]).toBeLessThan(0.1);
     }
   });
@@ -163,6 +162,33 @@ describeMotion('tree view', source, ({ open }) => {
     await page.waitForFunction(() => probe.at('main-row').hasAttribute('data-highlight-target'));
     expect(await apart(page, 'main-row')).toBeLessThan(0.1);
     expect([await focused(page), await page.evaluate(() => app.expanded())]).toEqual(['main', ['src', 'src/app']]);
+  });
+
+  it('draws the dash of a branch out while its check is drawn in, with the check of the child', async () => {
+    const page = await open({ speed: 6 });
+    const hidden = () =>
+      ['all', 'part-b'].map((id) =>
+        [...probe.at(id).querySelectorAll('[data-slot="tree-checkbox"] svg')].slice(0, 2).map((mark) => Number(/ ([\d.]+)%/.exec(getComputedStyle(mark).clipPath)?.[1] ?? 0)),
+      );
+    const seen = await watch(page, hidden, () => page.click('#part-b [data-slot="tree-checkbox"]'));
+    expect([seen[0], seen.at(-1)]).toEqual([
+      [[0, 100], [100, 100]],
+      [[100, 0], [100, 0]],
+    ]);
+    const between = (part: number) => part > 5 && part < 95;
+    expect(seen.filter(([all]) => between(all![0]!)).length).toBeGreaterThan(2);
+    expect(seen.filter(([all]) => between(all![1]!)).length).toBeGreaterThan(2);
+    // Both checks start in the same frame and take the same time.
+    for (const [all, child] of seen) expect(Math.abs(all![1]! - child![1]!)).toBeLessThan(1);
+  });
+
+  it('draws a row under the mouse lighter than the selected one', async () => {
+    const page = await open();
+    const fill = (id: string) => page.evaluate((id) => getComputedStyle(probe.at(id)).backgroundColor, id);
+    await page.hover('#readme-row');
+    const [hovered, selected] = [await fill('readme-row'), await fill('pill')];
+    expect(hovered).not.toBe('rgba(0, 0, 0, 0)');
+    expect(hovered).not.toBe(selected);
   });
 
   it.each(['reduced', 'none', 'system'] as const)('opens a group and moves the highlight at once: %s', async (motion) => {

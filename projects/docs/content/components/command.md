@@ -205,7 +205,7 @@ The `t0CommandList` directive goes on the `div` that holds the commands, with th
 
 ### CommandEmpty
 
-The `t0CommandEmpty` directive goes on a `div` beside the list. It holds its text only while no command matches, and screen readers read it when it appears. The text fades in. It takes a `class`.
+The `t0CommandEmpty` directive goes on a `div` beside the list. It holds its text only while no command matches, and screen readers read it when it appears. It takes a `class`. In a palette whose height follows its results, `class="motion-fade data-empty:motion-enter"` fades the text in while the box shrinks.
 
 ### CommandGroup
 

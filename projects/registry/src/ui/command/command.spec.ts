@@ -102,7 +102,6 @@ describe('Command', () => {
     await user.keyboard('zzz');
     await settle();
     expect(targets()).toEqual([]);
-    expect(empty()).toHaveClass('data-empty:motion-enter');
   });
 
   it('moves the highlight with the arrow keys, past a disabled command, while focus stays in the field', async () => {

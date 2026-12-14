@@ -95,4 +95,86 @@ describeMotion('highlight', 'highlight', ({ open }) => {
     // Under reduced motion it fades in at its new place. At level none it is there.
     expect(Math.min(...lefts.opacities) < 1).toBe(motion === 'reduced');
   });
+
+  // A row under a branch that opens moves by less than a pixel in a frame.
+  it.each([1, 6])('stays on an item that something else moves, at speed %s', async (speed) => {
+    const page = await open({ speed });
+    await page.evaluate(() => probe.wait(100));
+    for (const above of [33, 0]) {
+      const seen = await page.evaluate((above) => {
+        app.above.set(above);
+        const top = (id: string) => probe.at(id).getBoundingClientRect().top;
+        return probe.rest(() => [top('below'), Math.abs(top('below') - top('pushed'))] as const);
+      }, above);
+      expect(seen.length).toBeGreaterThan(5);
+      expect(Math.max(...seen.map(([, off]) => off))).toBeLessThan(0.1);
+    }
+  });
+
+  it('is never more than one item behind a held arrow key, and glides again after it', async () => {
+    const page = await open();
+    const behind = await page.evaluate(async () => {
+      const read = () => Math.abs(probe.box('listed').y - probe.box(app.on()).y);
+      const reading = probe.roll(read);
+      for (let row = 2; row < 12; row++) {
+        app.on.set(`r${row}`);
+        await probe.wait(33);
+      }
+      return reading.stop();
+    });
+    expect(Math.max(...behind)).toBeLessThanOrEqual(32);
+    expect(behind.at(-1)).toBe(0);
+    const tops = await page.evaluate(() => {
+      app.on.set('r8');
+      return probe.rest(() => probe.box('listed').y);
+    });
+    expect(tops.length).toBeGreaterThan(4);
+  });
+
+  it('does not go back by a row when the list scrolls to the next item', async () => {
+    const page = await open({ speed: 6 });
+    const { tops, from, to } = await page.evaluate(async () => {
+      app.on.set('r4');
+      await probe.rest(() => probe.box('listed').y);
+      const reading = probe.roll(() => probe.box('listed').y);
+      const from = probe.box('listed').y;
+      app.on.set('r5');
+      probe.at('list').scrollTop = 32;
+      await probe.drawn();
+      return { tops: await reading.stop(), from, to: probe.box('r5').y };
+    });
+    // The fifth and the sixth item are both the last one in view.
+    expect(to).toBe(from);
+    for (const top of tops) expect(Math.abs(top - from)).toBeLessThan(1);
+  });
+
+  it('glides from where the last scroll of a person left it', async () => {
+    const page = await open({ speed: 6 });
+    const tops = await page.evaluate(async () => {
+      await probe.wait(100);
+      probe.at('list').scrollTop = 20;
+      await probe.wait(100);
+      app.on.set('r3');
+      return probe.rest(() => probe.box('listed').y - probe.box('r1').y);
+    });
+    expect([tops[0], tops.at(-1)]).toEqual([0, 64]);
+    expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+    expect(tops.length).toBeGreaterThan(4);
+  });
+
+  it('jumps when the list has other items, as after a filter', async () => {
+    const page = await open({ speed: 6 });
+    const seen = await page.evaluate(async () => {
+      await probe.wait(100);
+      // The item it was on is now at another place, and then not in the list.
+      const read = () => (document.getElementById(app.on()) ? probe.box('listed').y - probe.box(app.on()).y : undefined);
+      app.rows.set(['r5', 'r6', 'r7', 'r1']);
+      app.on.set('r6');
+      const moved = await probe.rest(read);
+      app.rows.set(['r8', 'r9', 'r10']);
+      app.on.set('r10');
+      return [moved, await probe.rest(read)];
+    });
+    for (const places of seen) expect(places.slice(1)).toEqual([0]);
+  });
 });

@@ -312,7 +312,7 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ## Highlight
 
-Add a `t0ComboboxHighlight` as the first child of the list. It draws the background of the highlighted item, and glides when you move to another one with the mouse or the keyboard. Focus stays in the input. With reduced motion, or with the motion level at `none`, it does not glide.
+Add a `t0ComboboxHighlight` as the first child of the list. It draws the background of the highlighted item, and glides when you move to another one with the mouse or the keyboard. It keeps up with an arrow key that you hold. Focus stays in the input. With reduced motion, or with the motion level at `none`, it does not glide.
 
 ::preview name="combobox-highlight"
 
@@ -325,7 +325,7 @@ t0ComboboxList
 
 ## Animated Chips
 
-Chips that grow in when you choose an item and shrink away when you take one out. `presenceList` from `@/lib/presence` keeps a chip in the template until `t0Presence` has played its exit. Install it with `npx shadcn@4.24.1 add @t0/presence`.
+Chips that grow in when you choose an item and shrink away when you take one out, while the others glide to their new places. `t0Flip` moves those. `presenceList` from `@/lib/presence` keeps a chip in the template until `t0Presence` has played its exit. Install both with `npx shadcn@4.24.1 add @t0/presence @t0/flip`.
 
 ::preview name="combobox-animated-chips"
 
@@ -385,7 +385,7 @@ The `t0ComboboxContent` directive goes on the element that holds the list.
 
 ### ComboboxItem
 
-The `t0ComboboxItem` component goes on each option and draws a check while it is selected. A check that is set while the list is open is drawn in from its start edge.
+The `t0ComboboxItem` component goes on each option and draws a check while it is selected. With `multiple`, where the list stays open, a check that is set is drawn in from its start edge.
 
 | Input      | Type       | Default |
 | ---------- | ---------- | ------- |
@@ -421,4 +421,4 @@ It takes its place, its size and its corners from the highlighted item, and its 
 
 ### ComboboxGroup, ComboboxGroupLabel, ComboboxSeparator and ComboboxEmpty
 
-`t0ComboboxGroup` groups items, and `t0ComboboxGroupLabel` names the group it sits in. It is shadcn/ui's `ComboboxLabel`. `t0ComboboxSeparator` draws a line between groups. `t0ComboboxEmpty` shows while no item matches the query, and fades in.
+`t0ComboboxGroup` groups items, and `t0ComboboxGroupLabel` names the group it sits in. It is shadcn/ui's `ComboboxLabel`. `t0ComboboxSeparator` draws a line between groups. `t0ComboboxEmpty` shows while no item matches the query.

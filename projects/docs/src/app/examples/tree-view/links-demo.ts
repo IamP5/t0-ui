@@ -34,7 +34,10 @@ export class TreeViewLinksDemo {
   // A branch has no page of its own. Pressing it opens it.
   protected follow(action: TreeAction) {
     if (['start', 'guides'].includes(action.value)) return;
-    action.event?.preventDefault();
+    // With one of these keys the browser opens the link in a new tab or window.
+    const press = action.event as MouseEvent | undefined;
+    if (press?.metaKey || press?.ctrlKey || press?.shiftKey || press?.altKey) return;
+    press?.preventDefault();
     this.current.set(action.value);
   }
 }

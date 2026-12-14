@@ -38,7 +38,7 @@ import { PopupLazy } from '@/lib/popup';
           <div t0CommandInput placeholder="Type a command or search..."></div>
           <div t0AutoSize class="motion-morph flow-root overflow-clip">
             <div>
-              <div t0CommandEmpty>No results found.</div>
+              <div t0CommandEmpty class="motion-fade data-empty:motion-enter">No results found.</div>
               <div t0CommandList>
                 <span t0CommandHighlight></span>
                 @for (group of groups; track group.heading) {

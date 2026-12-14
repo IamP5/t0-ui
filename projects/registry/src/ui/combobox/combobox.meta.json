@@ -144,8 +144,8 @@
       "t0": [
         "data-highlight-target:bg-transparent!",
         "data-highlight-target:not-data-[variant=destructive]:[&_*]:text-inherit",
-        "in-[[data-slot=combobox-list][data-highlight]]:duration-motion-moderate",
-        "in-[[data-slot=combobox-list][data-highlight]]:ease-motion-in-out",
+        "in-[[data-slot=combobox-list][data-highlight]]:duration-motion-effects",
+        "in-[[data-slot=combobox-list][data-highlight]]:ease-motion-effects",
         "in-[[data-slot=combobox-list][data-highlight]]:transition-[color]"
       ],
       "reason": "House motion convention: an element that glides from row to row draws the background of the highlighted one. shadcn has no such part, and a list without it draws what shadcn's draws, because each of these tokens waits for an attribute that only the highlight sets. The row it is behind drops its own background. `!` does that in a translucent menu too, whose rule is in no cascade layer. The text takes its new color while the highlight is on its way, because with a bold menu accent it is white and cannot be read on the popup before the highlight is there. The parts inside the row take the color of its text, so they change with it."
@@ -158,7 +158,7 @@
         "data-starting-style:[clip-path:none]!",
         "data-starting-style:opacity-100!"
       ],
-      "reason": "House motion convention: a check that is set draws in from its start edge. ui-sdk gives the indicator `data-starting-style` for that moment, and also when it makes the rows of a lazy list as the list opens. Those checks were set before, so the other two tokens draw them at once. The part writes those two only for a check that was set when its row was made. At rest it is shadcn's."
+      "reason": "House motion convention: a check that is set draws in from its start edge. ui-sdk gives the indicator `data-starting-style` for that moment, and also when it makes the rows of a lazy list as the list opens. Those checks were set before, so the other two tokens draw them at once. The part writes those two for a check that was set when its row was made, and in a list that takes one value, which closes faster than a check is drawn. At rest it is shadcn's."
     },
     {
       "part": "ComboboxList",
@@ -170,22 +170,15 @@
       "reason": "The list is the box the gliding highlight is placed in. `isolate` keeps the highlight, which is at `-z-10`, above the background of the parts around the list. `data-highlight` is there only with the highlight, so a list without it draws what shadcn's draws."
     },
     {
-      "part": "ComboboxEmpty",
-      "shadcn": [],
-      "t0": [
-        "motion-fade",
-        "data-empty:motion-enter"
-      ],
-      "reason": "House motion convention: the text fades in when a search finds nothing. It plays when the part is shown, because a hidden element has no animation. At rest it is shadcn's."
-    },
-    {
       "part": "ComboboxHighlight",
       "shadcn": [],
       "t0": [
         "-z-10",
-        "cn-combobox-highlight"
+        "cn-combobox-highlight",
+        "[--motion-duration:var(--motion-duration-effects)]",
+        "[--motion-ease:var(--motion-ease-effects)]"
       ],
-      "reason": "House motion convention: an element that glides from row to row draws the background of the highlighted one. shadcn has no such part, and a list without it draws what shadcn's draws. It is `-z-10` in a list that is isolated."
+      "reason": "House motion convention: an element that glides from row to row draws the background of the highlighted one. shadcn has no such part, and a list without it draws what shadcn's draws. It is `-z-10` in a list that is isolated. It moves on the effects role, so a person who looks for the next row does not wait for it."
     }
   ],
   "defaultDifferences": [

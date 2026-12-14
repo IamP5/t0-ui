@@ -145,8 +145,8 @@
       "t0": [
         "data-highlight-target:bg-transparent!",
         "data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit",
-        "duration-motion-moderate",
-        "ease-motion-in-out",
+        "duration-motion-effects",
+        "ease-motion-effects",
         "transition-[color]"
       ],
       "reason": "House motion convention: the items and the submenu triggers host this directive for a highlight that glides from row to row. The row it is behind drops its own background. `!` does that in a translucent menu too, whose rule is in no cascade layer. Only in a menu with a highlight, the text takes its new color while the highlight is on its way, because with a bold menu accent it is white and cannot be read on the popup before the highlight is there. What the row holds takes the color of its text, so it changes with it."
@@ -155,8 +155,8 @@
       "part": "MenubarShortcutFade",
       "shadcn": [],
       "t0": [
-        "duration-motion-moderate",
-        "ease-motion-in-out",
+        "duration-motion-effects",
+        "ease-motion-effects",
         "transition-[color]"
       ],
       "reason": "House motion convention: in a menu with the gliding highlight the shortcut, which hosts this directive, changes color with the text of its row. A menu without the highlight draws what shadcn's draws."
@@ -168,10 +168,10 @@
         "-z-1",
         "cn-dropdown-menu-highlight",
         "has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50",
-        "[--motion-duration-effects:var(--motion-duration-moderate)]",
-        "[--motion-ease-effects:var(--motion-ease-in-out)]"
+        "[--motion-duration:var(--motion-duration-effects)]",
+        "[--motion-ease:var(--motion-ease-effects)]"
       ],
-      "reason": "House motion convention: an element that glides from row to row draws the background of the focused one. shadcn has no such part, and a menu without it draws what shadcn's draws. It has the look of the highlight of dropdown-menu, whose parts the menubar draws. It is `-z-1` because a translucent menu has its blur at that level, and it fades with a disabled row. Its color changes at the pace of the text of the rows, so the tint of a destructive row does not come while the highlight is still behind the rows before."
+      "reason": "House motion convention: an element that glides from row to row draws the background of the focused one. shadcn has no such part, and a menu without it draws what shadcn's draws. It has the look of the highlight of dropdown-menu, whose parts the menubar draws. It is `-z-1` because a translucent menu has its blur at that level, and it fades with a disabled row. It moves on the effects role, the pace at which the text of the rows and the tint of a destructive row change, so a person who looks for the next row does not wait for it."
     }
   ],
   "defaultDifferences": [

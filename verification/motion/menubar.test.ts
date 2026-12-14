@@ -139,7 +139,8 @@ describeMotion('menubar', source, ({ open }) => {
       () => probe.box('fill').x,
       async () => {
         await page.keyboard.press('ArrowRight');
-        await page.evaluate(() => probe.wait(100));
+        // 150 ms at the speed of a user. A key that comes sooner than a third of the glide is held, and the fill jumps.
+        await page.evaluate(() => probe.wait(900));
         await page.keyboard.press('ArrowRight');
       },
     );
@@ -267,7 +268,7 @@ describeMotion('menubar', source, ({ open }) => {
     const page = await open();
     const timing = (selector: string) => page.evaluate((selector) => getComputedStyle(document.querySelector(selector)!).transitionDuration, selector);
     expect([await timing('#all'), await timing('#all > span'), await timing('#plain-undo'), await timing('#plain-undo > span')]).toEqual(['0s', '0s', '0s', '0s']);
-    expect([await timing('#undo'), await timing('#undo > span'), await timing('#file')]).toEqual(['0.2s', '0.2s', '0s']);
+    expect([await timing('#undo'), await timing('#undo > span'), await timing('#file')]).toEqual(['0.15s', '0.15s', '0s']);
   });
 
   it.each(['mouse', 'keys'] as const)('glides to the next row through the places in between: %s', async (by) => {

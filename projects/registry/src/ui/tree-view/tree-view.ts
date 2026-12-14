@@ -13,7 +13,6 @@ import {
   forwardRef,
   inject,
   input,
-  linkedSignal,
   type Signal,
 } from '@angular/core';
 import { LucideCheck, LucideChevronRight, LucideLoaderCircle, LucideMinus, LucideRotateCw } from '@lucide/angular';
@@ -133,20 +132,26 @@ export class TreeItem {
 
 // Focus is on the item, which holds the rows of its children too. So the label draws the ring of the
 // item it is a direct child of. The ring is inside the row, because the group around it clips.
+// Enter on a link clicks it, also in a disabled row, which the mouse cannot press.
 @Directive({
   selector: '[t0TreeItemLabel]',
   exportAs: 't0TreeItemLabel',
   hostDirectives: [TreeItemLabelPrimitive],
-  host: { '[class]': 'classes()' },
+  host: { '[class]': 'classes()', '(click)': 'stay($event)' },
 })
 export class TreeItemLabel {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   readonly state = inject(TreeItemLabelPrimitive).state;
 
+  // Not an expression in `host`: Angular prevents an event whose listener gives `false`.
+  protected stay(event: Event): void {
+    if (this.state().disabled) event.preventDefault();
+  }
+
   protected readonly classes = computed(() =>
     override(
-      "cn-tree-item-label flex min-w-0 cursor-default items-center py-1 ps-[calc(var(--tree-padding)+(var(--tree-level,1)-1)*var(--tree-indent))] pe-(--tree-padding) select-none hover:bg-accent hover:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-selected:bg-accent data-selected:font-medium data-selected:text-accent-foreground data-current:bg-accent data-current:font-medium data-current:text-accent-foreground data-highlight-target:not-hover:bg-transparent group-data-highlight/tree:transition-[color] group-data-highlight/tree:duration-motion-effects group-data-highlight/tree:ease-motion-effects [:focus-visible>&]:ring-2 [:focus-visible>&]:ring-ring [:focus-visible>&]:ring-inset [a]:cursor-pointer [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&>span:last-child]:truncate",
+      "cn-tree-item-label flex min-w-0 cursor-default items-center py-1 ps-[calc(var(--tree-padding)+(var(--tree-level,1)-1)*var(--tree-indent))] pe-(--tree-padding) select-none hover:bg-accent/50 hover:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-selected:bg-accent data-selected:font-medium data-selected:text-accent-foreground data-current:bg-accent data-current:font-medium data-current:text-accent-foreground data-highlight-target:not-hover:bg-transparent group-data-highlight/tree:transition-[color] group-data-highlight/tree:duration-motion-effects group-data-highlight/tree:ease-motion-effects [:focus-visible>&]:ring-2 [:focus-visible>&]:ring-ring [:focus-visible>&]:ring-inset [a]:cursor-pointer [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&>span:last-child]:truncate",
       this.userClass(),
     ),
   );
@@ -165,7 +170,7 @@ export class TreeItemLabel {
       @if (state().loading || state().pending) {
         <svg lucideLoaderCircle class="motion-spin" />
       } @else if (state().failed) {
-        <svg lucideRotateCw />
+        <svg lucideRotateCw class="text-destructive" />
       } @else {
         <svg lucideChevronRight />
       }
@@ -185,6 +190,7 @@ export class TreeItemIndicator {
   );
 }
 
+// Both marks are always there, so one is drawn out while the other is drawn in.
 @Component({
   selector: '[t0TreeItemCheckbox]',
   exportAs: 't0TreeItemCheckbox',
@@ -192,11 +198,8 @@ export class TreeItemIndicator {
   hostDirectives: [TreeItemCheckboxPrimitive],
   host: { '[class]': 'classes()' },
   template: `
-    @if (dash()) {
-      <svg lucideMinus class="motion-wipe size-3.5" [attr.data-unchecked]="state().checked ? null : ''" />
-    } @else {
-      <svg lucideCheck class="motion-wipe size-3.5" [attr.data-unchecked]="state().checked ? null : ''" />
-    }
+    <svg lucideMinus class="motion-wipe size-3.5" [attr.data-unchecked]="state().checked === 'indeterminate' ? null : ''" />
+    <svg lucideCheck class="absolute motion-wipe size-3.5" [attr.data-unchecked]="state().checked === true ? null : ''" />
   `,
 })
 export class TreeItemCheckbox {
@@ -204,15 +207,9 @@ export class TreeItemCheckbox {
 
   readonly state = inject(TreeItemCheckboxPrimitive).state;
 
-  // The mark that leaves is the one that was there, so an unchecked box keeps its last one.
-  protected readonly dash = linkedSignal<ReturnType<typeof this.state>, boolean>({
-    source: this.state,
-    computation: ({ checked }, last) => checked === 'indeterminate' || (!checked && (last?.value ?? false)),
-  });
-
   protected readonly classes = computed(() =>
     override(
-      'cn-checkbox shrink-0 duration-motion-effects ease-motion-effects data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground dark:data-indeterminate:bg-primary',
+      'cn-checkbox relative shrink-0 duration-motion-effects ease-motion-effects data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground dark:data-indeterminate:bg-primary',
       this.userClass(),
     ),
   );
@@ -302,7 +299,7 @@ export interface TreeItemContext {
     @for (item of shown(); track item.value) {
       <div t0TreeItem [value]="item.value" [disabled]="item.disabled">
         @if (item.href) {
-          <a t0TreeItemLabel #label="t0TreeItemLabel" [href]="item.href">
+          <a t0TreeItemLabel #label="t0TreeItemLabel" [attr.href]="label.state().disabled ? null : item.href">
             <span t0TreeItemIndicator></span>
             @if (tree.state().checkable) {
               <span t0TreeItemCheckbox></span>

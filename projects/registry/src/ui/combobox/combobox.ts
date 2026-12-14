@@ -44,19 +44,26 @@ import { cn, override } from '@/lib/utils';
 // in a highlighted row, so those parts take the color of the row.
 const highlightClasses = cn(
   'data-highlight-target:bg-transparent! data-highlight-target:not-data-[variant=destructive]:[&_*]:text-inherit',
-  'in-[[data-slot=combobox-list][data-highlight]]:transition-[color] in-[[data-slot=combobox-list][data-highlight]]:duration-motion-moderate in-[[data-slot=combobox-list][data-highlight]]:ease-motion-in-out',
+  'in-[[data-slot=combobox-list][data-highlight]]:transition-[color] in-[[data-slot=combobox-list][data-highlight]]:duration-motion-effects in-[[data-slot=combobox-list][data-highlight]]:ease-motion-effects',
 );
 
 /**
- * Whether a row has been selected since it was made. ui-sdk gives a check that appears `data-starting-style`,
- * also the checks of a lazy list that opens for the first time. Those were set before, so they are drawn
- * at once, as in any list that opens.
+ * Whether the check of a row is there at once, and is not drawn in. ui-sdk gives a check that appears
+ * `data-starting-style`, also the checks of a lazy list that opens for the first time, which were set
+ * before. And a list that takes one value closes as a row is chosen, faster than a check is drawn.
  */
-const selectedFromTheStart = (selected: () => boolean) =>
-  linkedSignal<boolean, boolean>({
+const checkAtOnce = (selected: () => boolean) => {
+  const root = inject(ComboboxPrimitive);
+  const fromTheStart = linkedSignal<boolean, boolean>({
     source: selected,
     computation: (selected, previous) => selected && (previous?.value ?? true),
   });
+  return computed(() => {
+    // Read first in any case: it has to see the row as it was made.
+    const before = fromTheStart();
+    return before || !root.multiple();
+  });
+};
 
 @Directive({
   selector: '[t0Combobox]',
@@ -317,7 +324,7 @@ export class ComboboxList {
   host: { '[class]': 'classes()' },
   // `@let` reads the signal as the row is made. Inside the check it would be read when the check appears.
   template: `
-    @let atOnce = selectedBefore();
+    @let atOnce = checkAtOnce();
     <ng-content />
     <span
       *uiComboboxItemIndicator
@@ -332,7 +339,7 @@ export class ComboboxItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   readonly state = inject(ComboboxItemPrimitive).state;
-  protected readonly selectedBefore = selectedFromTheStart(() => this.state().selected);
+  protected readonly checkAtOnce = checkAtOnce(() => this.state().selected);
 
   protected readonly classes = computed(() =>
     override(
@@ -381,10 +388,7 @@ export class ComboboxEmpty {
   readonly state = inject(ComboboxEmptyPrimitive).state;
 
   protected readonly classes = computed(() =>
-    override(
-      'cn-combobox-empty motion-fade data-empty:motion-enter',
-      this.userClass(),
-    ),
+    override('cn-combobox-empty', this.userClass()),
   );
 }
 
@@ -481,5 +485,10 @@ export class ComboboxChipsInput {
 export class ComboboxHighlight {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('cn-combobox-highlight -z-10', this.userClass()));
+  protected readonly classes = computed(() =>
+    override(
+      'cn-combobox-highlight -z-10 [--motion-duration:var(--motion-duration-effects)] [--motion-ease:var(--motion-ease-effects)]',
+      this.userClass(),
+    ),
+  );
 }

@@ -10,6 +10,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from '@/components/ui/combobox/combobox';
+import { Flip, FlipItem } from '@/lib/flip';
 import { Presence, presenceList } from '@/lib/presence';
 
 @Component({
@@ -24,22 +25,25 @@ import { Presence, presenceList } from '@/lib/presence';
     ComboboxHighlight,
     ComboboxItem,
     ComboboxList,
+    Flip,
+    FlipItem,
     Presence,
   ],
   template: `
     <ng-container t0Combobox multiple [autoHighlight]="true" [items]="labels" [(value)]="values">
-      <div t0ComboboxChips #chips class="w-full max-w-xs">
+      <div t0ComboboxChips t0Flip #chips class="w-full max-w-xs">
         @for (chip of chipRows(); track chip.item) {
           <span
             t0ComboboxChip
             class="motion-presence motion-fade motion-zoom"
             [value]="chip.item"
+            [t0FlipItem]="chip.item"
             [t0Presence]="chip.present"
             [presenceEnter]="chip.added"
             (exited)="chip.done()"
           >{{ chip.item }}</span>
         }
-        <input t0ComboboxChipsInput aria-label="Labels" />
+        <input t0ComboboxChipsInput t0FlipItem="input" aria-label="Labels" />
       </div>
       <div t0ComboboxContent [anchor]="chips">
         <div t0ComboboxEmpty>No labels found.</div>

@@ -94,7 +94,7 @@ const SUB_CONTENT = `${SUB_TRIGGER} + [data-slot="menu-content"]`;
 const present = (on: boolean | undefined) => (on ? '' : null);
 /** What each row writes for a MenubarContentHighlight behind it, and what it writes only in a menu that has one. */
 const HIGHLIGHTED = ['data-highlight-target:bg-transparent!'];
-const FADE = ['transition-[color]', 'duration-motion-moderate', 'ease-motion-in-out'];
+const FADE = ['transition-[color]', 'duration-motion-effects', 'ease-motion-effects'];
 const FADE_ROW = [...FADE, 'data-highlight-target:not-data-[variant=destructive]:[&_*:not([data-slot=menu-shortcut])]:text-inherit'];
 
 // The bar and its trigger. A disabled bar disables every trigger, and both stay in the tab order.
@@ -395,8 +395,8 @@ const highlightParts = ({ highlight, row, variant, userClass }: HighlightInputs)
     classes: [
       '-z-1',
       'has-[~[data-highlight-target][data-disabled],~*_[data-highlight-target][data-disabled]]:opacity-50',
-      '[--motion-duration-effects:var(--motion-duration-moderate)]',
-      '[--motion-ease-effects:var(--motion-ease-in-out)]',
+      '[--motion-duration:var(--motion-duration-effects)]',
+      '[--motion-ease:var(--motion-ease-effects)]',
       ...(userClass ? [userClass] : FILL),
     ],
     absent: userClass ? FILL : [],

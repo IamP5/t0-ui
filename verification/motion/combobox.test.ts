@@ -204,18 +204,19 @@ describeMotion('combobox', source, ({ open }) => {
     expect(hidden.at(-1)).toBe(0);
   });
 
-  it.each([
-    ['default', true],
-    ['reduced', true],
-    ['none', false],
-  ] as const)('fades in the empty text at level %s: %s', async (motion, fades) => {
-    // The speed of a test takes the place of the 0 of level `none`.
-    const page = await open(fades ? { motion, speed: 6 } : { motion });
+  it('has the whole check at once in a list that takes one value', async () => {
+    const page = await open({ speed: 6 });
+    await openList(page);
+    const hidden = await drawn(page, 'apple');
+    expect(hidden.filter((part) => part > 0 && part < 100)).toEqual([]);
+  });
+
+  // The list has shrunk to the height of the text in that frame. A text that fades in leaves an empty box.
+  it('shows the empty text with the frame the rows go', async () => {
+    const page = await open({ speed: 6 });
     await openList(page);
     const read = () => (probe.at('empty').checkVisibility() ? Number(getComputedStyle(probe.at('empty')).opacity) : -1);
-    const seen = await watch(page, read, () => page.keyboard.type('zzz'));
-    expect(seen.some((opacity) => opacity > 0.05 && opacity < 0.95)).toBe(fades);
-    expect(seen.at(-1)).toBe(1);
+    expect(await watch(page, read, () => page.keyboard.type('zzz'))).toEqual([-1, 1]);
   });
 
   it('draws the chips a page opens with at once, and grows a new one in', async () => {
@@ -242,6 +243,18 @@ describeMotion('combobox', source, ({ open }) => {
       expect(row.find(({ leaving }) => leaving)!.text).toBe(gone);
     }
     expect(seen.at(-1)!.map(({ text }) => text)).toEqual([gone === 'Bug' ? 'Docs' : 'Bug']);
+    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('INPUT');
+  });
+
+  it('glides the chip and the field after one that left into its place', async () => {
+    const page = await open({ speed: 6 });
+    const read = () => [...document.querySelectorAll('#chips [data-slot="combobox-chip"]:last-of-type, #chips input[role="combobox"]')].map((element) => Math.round(element.getBoundingClientRect().x));
+    const seen = await watch(page, read, () => page.click('#chips [data-slot="combobox-chip"] button'));
+    for (const at of [0, 1]) {
+      const [low, high] = [seen[0]![at]!, seen.at(-1)![at]!].sort((a, b) => a - b) as [number, number];
+      expect(high - low).toBeGreaterThan(30);
+      expect(seen.filter((places) => places[at]! > low + 5 && places[at]! < high - 5).length).toBeGreaterThan(2);
+    }
     expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('INPUT');
   });
 });

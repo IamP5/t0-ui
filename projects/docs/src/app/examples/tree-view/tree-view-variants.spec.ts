@@ -28,7 +28,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, rows: readonl
   ['tree-view-links', TreeViewLinksDemo, ['Getting started', '-Installation', '-Theming*', '-Icons', 'Guides+', 'Changelog']],
   ['tree-view-lines', TreeViewLinesDemo, ['Handbook', '-Working here', '--Hours', '--Time off*', '--Travel', '-Security', '-Glossary', 'Archive+']],
   ['tree-view-disabled', TreeViewDisabledDemo, ['Europe', '-Frankfurt*', '-Dublin', '-Milan (full)', 'Asia (coming soon)+', 'America+']],
-  ['tree-view-loading', TreeViewLoadingDemo, ['users+', 'orders+', 'archive (fails once)+']],
+  ['tree-view-loading', TreeViewLoadingDemo, ['users+', 'orders+', 'archive+']],
   ['tree-view-controller', TreeViewControllerDemo, ['Account+', 'Team+']],
 ];
 
@@ -85,6 +85,18 @@ describe('tree view demos', () => {
     expect(rows().slice(0, 4)).toEqual(['Content*', '-Read*', '-Comment*', '-Publish*']);
   });
 
+  it('checks a leaf with a press on its row, and opens a branch with one', async () => {
+    const user = userEvent.setup();
+    await render(TreeViewCheckboxesDemo);
+    await user.click(label('Publish'));
+    expect(rows().slice(0, 4)).toEqual(['Content*', '-Read*', '-Comment*', '-Publish*']);
+    await user.click(label('Read'));
+    await user.click(item('Read').querySelector('[data-slot="tree-checkbox"]')!);
+    expect(rows().slice(0, 2)).toEqual(['Content*', '-Read*']);
+    await user.click(label('Content'));
+    expect(rows()[0]).toBe('Content*+');
+  });
+
   it('counts the selected rows, and a press on a branch does not close it', async () => {
     const user = userEvent.setup();
     await render(TreeViewMultipleDemo);
@@ -104,13 +116,30 @@ describe('tree view demos', () => {
     expect(rows()).toEqual(['Getting started', '-Installation', '-Theming', '-Icons', 'Guides', '-Forms*', 'Changelog']);
   });
 
+  it.each(['metaKey', 'ctrlKey', 'shiftKey', 'altKey'])('leaves a press with %s on a link to the browser', async (key) => {
+    await render(TreeViewLinksDemo);
+    // A listener around the page sees what the demo left of the event, and keeps jsdom from a navigation.
+    let left: boolean | undefined;
+    const last = (event: Event) => {
+      left = !event.defaultPrevented;
+      event.preventDefault();
+    };
+    document.addEventListener('click', last, { once: true });
+    label('Icons').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, [key]: true }));
+    expect(left).toBe(true);
+    document.addEventListener('click', last, { once: true });
+    label('Icons').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(left).toBe(false);
+  });
+
   it('loads the children of a table, and the one that fails opens on the second press', async () => {
     const user = userEvent.setup();
     await render(TreeViewLoadingDemo);
-    const branch = label('archive (fails once)');
+    const branch = label('archive');
     await user.click(branch);
     expect(branch.hasAttribute('data-loading')).toBe(true);
     await vi.waitFor(() => expect(branch.hasAttribute('data-failed')).toBe(true), { timeout: 3000 });
+    await vi.waitFor(() => expect(branch.textContent).toContain('Could not load. Try again'));
     await user.click(branch);
     await vi.waitFor(() => expect(rows()).toContain('-created_at'), { timeout: 3000 });
   });

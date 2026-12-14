@@ -34,19 +34,26 @@ import { cn, override } from '@/lib/utils';
 const highlightClasses = cn(
   'data-highlight-target:bg-transparent! data-highlight-target:text-accent-foreground',
   'data-highlight-target:not-data-[variant=destructive]:[&_*]:text-inherit',
-  'in-[[data-slot=select-content][data-highlight]]:transition-[color] in-[[data-slot=select-content][data-highlight]]:duration-motion-moderate in-[[data-slot=select-content][data-highlight]]:ease-motion-in-out',
+  'in-[[data-slot=select-content][data-highlight]]:transition-[color] in-[[data-slot=select-content][data-highlight]]:duration-motion-effects in-[[data-slot=select-content][data-highlight]]:ease-motion-effects',
 );
 
 /**
- * Whether a row has been selected since it was made. ui-sdk gives a check that appears `data-starting-style`,
- * also the checks of a lazy list that opens for the first time. Those were set before, so they are drawn
- * at once, as in any list that opens.
+ * Whether the check of a row is there at once, and is not drawn in. ui-sdk gives a check that appears
+ * `data-starting-style`, also the checks of a lazy list that opens for the first time, which were set
+ * before. And a list that takes one value closes as a row is chosen, faster than a check is drawn.
  */
-const selectedFromTheStart = (selected: () => boolean) =>
-  linkedSignal<boolean, boolean>({
+const checkAtOnce = (selected: () => boolean) => {
+  const root = inject(SelectPrimitive);
+  const fromTheStart = linkedSignal<boolean, boolean>({
     source: selected,
     computation: (selected, previous) => selected && (previous?.value ?? true),
   });
+  return computed(() => {
+    // Read first in any case: it has to see the row as it was made.
+    const before = fromTheStart();
+    return before || !root.multiple();
+  });
+};
 
 export type SelectTriggerSize = 'default' | 'sm';
 
@@ -244,7 +251,7 @@ export class SelectGroupLabel {
   host: { '[class]': 'classes()' },
   // `@let` reads the signal as the row is made. Inside the check it would be read when the check appears.
   template: `
-    @let atOnce = selectedBefore();
+    @let atOnce = checkAtOnce();
     <span uiSelectItemText class="cn-select-item-text shrink-0 whitespace-nowrap"><ng-content /></span>
     <span
       *uiSelectItemIndicator
@@ -259,7 +266,7 @@ export class SelectItem {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   readonly state = inject(SelectItemPrimitive).state;
-  protected readonly selectedBefore = selectedFromTheStart(() => this.state().selected);
+  protected readonly checkAtOnce = checkAtOnce(() => this.state().selected);
 
   protected readonly classes = computed(() =>
     override(
@@ -301,5 +308,10 @@ export class SelectSeparator {
 export class SelectHighlight {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  protected readonly classes = computed(() => override('cn-select-highlight -z-1', this.userClass()));
+  protected readonly classes = computed(() =>
+    override(
+      'cn-select-highlight -z-1 [--motion-duration:var(--motion-duration-effects)] [--motion-ease:var(--motion-ease-effects)]',
+      this.userClass(),
+    ),
+  );
 }

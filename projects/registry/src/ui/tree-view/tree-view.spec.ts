@@ -1,4 +1,5 @@
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
+import { Router, RouterLink, provideRouter } from '@angular/router';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
@@ -141,6 +142,9 @@ describe('Tree', () => {
 
 describe('TreeItemCheckbox', () => {
   const tree = `<div t0Tree aria-label="Rights" checkable mode="none" [items]="items" [(checked)]="checked" [defaultExpanded]="['content', 'write']"><div t0TreeItems></div></div>`;
+  /** The marks that are drawn. The others are wiped out. */
+  const marks = (name: string) =>
+    [...part(name, 'tree-checkbox').querySelectorAll('svg:not([data-unchecked])')].map((icon) => /lucide-(minus|check)/.exec(icon.getAttribute('class')!)![1]);
 
   it('checks a branch with everything in it, and shows a dash while some of it is checked', async () => {
     const user = userEvent.setup();
@@ -150,33 +154,31 @@ describe('TreeItemCheckbox', () => {
     expect(checked()).toEqual(['draft', 'publish']);
     expect(item('Content')).toHaveAttribute('aria-checked', 'mixed');
     expect(part('Content', 'tree-checkbox')).toHaveAttribute('data-indeterminate');
-    expect(part('Content', 'tree-checkbox').querySelector('svg')).toHaveClass('lucide-minus');
-    expect(part('Draft', 'tree-checkbox').querySelector('svg')).toHaveClass('lucide-check');
+    expect(marks('Content')).toEqual(['minus']);
+    expect(marks('Draft')).toEqual(['check']);
     item('Read').focus();
     await user.keyboard(' ');
     expect(item('Content')).toHaveAttribute('aria-checked', 'true');
-    expect(part('Content', 'tree-checkbox').querySelector('svg')).toHaveClass('lucide-check');
+    expect(marks('Content')).toEqual(['check']);
   });
 
-  it('keeps the mark that was there while the box empties', async () => {
+  // ui-sdk gives no mark a state to start from, so a mark that is new in the page would be there at once.
+  it('keeps both marks in the page, so one is drawn out while the other is drawn in', async () => {
     const checked = signal<string[]>(['draft']);
     const { fixture } = await render(tree, { imports, componentProperties: { items: ITEMS, checked } });
-    const mark = () => {
-      const icon = part('Write', 'tree-checkbox').querySelector('svg')!;
-      return [icon.classList.contains('lucide-minus') ? 'dash' : 'check', icon.hasAttribute('data-unchecked') ? 'leaves' : 'shown'];
-    };
-    const seen = [mark()];
-    for (const next of [[], ['draft', 'publish'], []]) {
-      checked.set(next);
+    const icons = () => [...part('Write', 'tree-checkbox').querySelectorAll('svg')];
+    const first = icons();
+    expect(marks('Write')).toEqual(['minus']);
+    for (const [next, mark] of [
+      [['draft', 'publish'], ['check']],
+      [[], []],
+      [['publish'], ['minus']],
+    ] as const) {
+      checked.set([...next]);
       await fixture.whenStable();
-      seen.push(mark());
+      expect(marks('Write')).toEqual(mark);
+      expect(icons()).toEqual(first);
     }
-    expect(seen).toEqual([
-      ['dash', 'shown'],
-      ['dash', 'leaves'],
-      ['check', 'shown'],
-      ['check', 'leaves'],
-    ]);
   });
 });
 
@@ -226,6 +228,59 @@ describe('TreeItems', () => {
     expect(targets()).toEqual(['Forms']);
     await user.click(label('Forms'));
     expect(actions).toEqual(['forms']);
+  });
+
+  // Enter clicks the link of a row, and the browser opens the page of a click nobody prevented.
+  it.each([
+    ['an item', { disabled: true }, ''],
+    ['the tree', {}, 'disabled'],
+  ])('opens no page on Enter in a disabled row: %s', async (_what, own, attributes) => {
+    const user = userEvent.setup();
+    const opened: string[] = [];
+    const items: TreeItemData[] = [{ value: 'forms', label: 'Forms', href: '#forms', ...own }];
+    const { container } = await render(
+      `<div t0Tree aria-label="Data" mode="none" ${attributes} [items]="items"><div t0TreeItems></div></div>
+       <div t0Tree aria-label="Hand" mode="none" ${attributes}>
+         <div t0TreeItem value="own" ${'disabled' in own ? 'disabled' : ''}><a t0TreeItemLabel href="#own">Own</a></div>
+         ${attributes ? '' : '<div t0TreeItem value="on"><a t0TreeItemLabel href="#on">On</a></div>'}
+       </div>`,
+      { imports, componentProperties: { items } },
+    );
+    container.addEventListener('click', (event) => {
+      const link = (event.target as Element).closest('a[href]');
+      if (link && !event.defaultPrevented) opened.push(link.getAttribute('href')!);
+      event.preventDefault();
+    });
+    expect(label('Forms')).not.toHaveAttribute('href');
+    for (const name of ['Forms', 'Own', ...(attributes ? [] : ['On'])]) {
+      item(name).focus();
+      await user.keyboard('{Enter}');
+    }
+    expect(opened).toEqual(attributes ? [] : ['#on']);
+  });
+
+  it('follows a `routerLink` on a label written by hand with the router, and not in a disabled row', async () => {
+    @Component({ template: '' })
+    class Empty {}
+    const user = userEvent.setup();
+    const { fixture } = await render(
+      `<div t0Tree aria-label="Guide" mode="none">
+        @for (page of ['one', 'two', 'off']; track page) {
+          <div t0TreeItem [value]="page" [disabled]="page === 'off'"><a t0TreeItemLabel [routerLink]="page === 'off' ? null : '/' + page">{{ page }}</a></div>
+        }
+      </div>`,
+      { imports: [...imports, RouterLink], providers: [provideRouter([{ path: '**', component: Empty }])] },
+    );
+    const router = fixture.debugElement.injector.get(Router);
+    await user.click(label('one'));
+    await vi.waitFor(() => expect(router.url).toBe('/one'));
+    item('two').focus();
+    await user.keyboard('{Enter}');
+    await vi.waitFor(() => expect(router.url).toBe('/two'));
+    item('off').focus();
+    await user.keyboard('{Enter}');
+    await fixture.whenStable();
+    expect(router.url).toBe('/two');
   });
 
   it('loads the children of an empty branch when it opens, and tries again after a failure', async () => {
