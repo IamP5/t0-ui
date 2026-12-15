@@ -17,6 +17,9 @@ import { AutoSize } from '@/lib/auto-size';
       }
     </div>
     <div id="wide" t0AutoSize axis="inline" class="motion-morph flow-root w-fit overflow-clip"><div class="h-4 w-max" [style.width.px]="size()"></div></div>
+    <div id="held" t0AutoSize axis="inline" class="motion-morph inline-grid grid-cols-1 overflow-clip">
+      <div class="h-4"><span class="inline-block" [style.width.px]="held()"></span></div>
+    </div>
     <div id="outer" t0AutoSize class="motion-morph flow-root overflow-clip">
       <div><div id="inner" class="motion-morph" [style.height.px]="inner()"></div></div>
     </div>
@@ -25,6 +28,8 @@ import { AutoSize } from '@/lib/auto-size';
 export class App {
   readonly size = signal(100);
   readonly inner = signal(100);
+  /** The width of what is in #held. Nothing else changes with it: a size another observer reports in the same frame hides a loop. */
+  readonly held = signal(100);
 
   constructor() {
     Object.assign(globalThis, { app: this });

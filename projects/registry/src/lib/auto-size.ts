@@ -58,6 +58,8 @@ export class AutoSize {
   /** The size last drawn or, while an animation runs, the size it ends at. */
   #size: Size | undefined;
   #running: Animation | undefined;
+  /** The content, while it is not watched: see `#resize`. */
+  #unwatched: Element | undefined;
 
   constructor() {
     if (this.#server || typeof ResizeObserver === 'undefined') return;
@@ -81,6 +83,7 @@ export class AutoSize {
 
     inject(DestroyRef).onDestroy(() => {
       observer.disconnect();
+      this.#observer = undefined;
       if (this.#running) this.#running.onfinish = this.#running.oncancel = null;
     });
   }
@@ -112,10 +115,15 @@ export class AutoSize {
       this.#running = running;
       return;
     }
-    if (same(from, to) || typeof this.#host.animate !== 'function') return;
-    if (motionOf(this.#host).mode !== 'full' || this.#moves(sides)) return;
-    const timing = this.#timing(sides);
-    if (!timing.duration) return;
+    const timing = !same(from, to) && typeof this.#host.animate === 'function' && motionOf(this.#host).mode === 'full' && !this.#moves(sides) && this.#timing(sides);
+    if (!timing || !timing.duration) {
+      // The animation that was given up held the wrapper at another size than it has now, if only by a
+      // part of a pixel. Content that is as wide or as high as the wrapper changed with it, after its
+      // size was reported, and that too would be a "ResizeObserver loop" error. So the content is not
+      // watched until the cancel event, which comes with the next frame.
+      if (running && this.#child) this.#observer?.unobserve((this.#unwatched = this.#child));
+      return;
+    }
 
     const frame = (size: Size): Keyframe => Object.fromEntries(sides.map((side) => [side, `${size[side]}px`]));
     const animation = this.#host.animate([frame(from), frame(to)], { ...timing, id: ANIMATION_ID });
@@ -127,12 +135,17 @@ export class AutoSize {
       this.#running = undefined;
       this.#observer?.observe(this.#host, { box: 'border-box' });
     };
-    // A cancel event comes with the next frame, when another animation may have taken over.
-    animation.oncancel = () => {
-      if (!this.#running) this.#observer?.observe(this.#host, { box: 'border-box' });
-    };
+    animation.oncancel = () => this.#watch();
     this.#observer?.unobserve(this.#host);
     this.#running = animation;
+  }
+
+  /** A cancel event comes with the next frame, when another animation may have taken over. */
+  #watch(): void {
+    if (!this.#running) this.#observer?.observe(this.#host, { box: 'border-box' });
+    // Other content may have taken its place, and that is watched already.
+    if (this.#unwatched && this.#unwatched === this.#child) this.#observer?.observe(this.#unwatched, { box: 'border-box' });
+    this.#unwatched = undefined;
   }
 
   /** Whether the wrapper or a part inside it is already animating one of the sides. */

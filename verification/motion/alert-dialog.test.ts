@@ -110,4 +110,38 @@ describeMotion('alert dialog with a button that is held', source, ({ open }) => 
     await said(page, 'The workspace is deleted.');
     await dialog(page).waitFor({ state: 'hidden' });
   });
+
+  // `t0AutoSize` moves the width of the button to that of the two answers, and the answers are as wide
+  // as the button on the way. A press that is taken back in the first half pixel gives that motion up,
+  // which once wrote a size the browser could not report any more: a "ResizeObserver loop" error. The
+  // page takes it back itself, in the frame that first shows another width.
+  it('takes a short press back in the first half pixel, and writes no size the browser cannot report', async () => {
+    const before = () => addEventListener('error', ({ message }) => message.includes('ResizeObserver loop') && document.documentElement.setAttribute('data-loop', ''));
+    const page = await open({ speed: 100, before });
+    await trigger(page).click();
+    await focused(page, 'Keep it');
+    const { rest, reached, end } = await page.evaluate(async () => {
+      const button = (text: string) => [...document.querySelectorAll('button')].find((button) => button.textContent?.trim() === text)!;
+      const wrapper = document.querySelector('[data-slot="hold-to-confirm"] > span')!;
+      // The used width, because the dialog still comes in at this speed and its box is scaled.
+      const width = () => parseFloat(getComputedStyle(wrapper).width);
+      const moving = () => wrapper.getAnimations().some(({ id }) => id === 't0-auto-size');
+      const frame = () => new Promise(requestAnimationFrame);
+      // The wrapper knows its size from the first frame it is in.
+      await frame();
+      await frame();
+      const rest = width();
+      button('Hold to delete').click();
+      // Before the motion starts a script reads the whole new width, which is never drawn.
+      while (!moving() || width() === rest) await frame();
+      const reached = width();
+      button('Hold').click();
+      while (moving()) await frame();
+      return { rest, reached, end: width() };
+    });
+    await page.waitForTimeout(100);
+    expect(Math.abs(reached - rest)).toBeLessThan(0.5);
+    expect(end).toBe(rest);
+    expect(await page.evaluate(() => document.documentElement.hasAttribute('data-loop'))).toBe(false);
+  });
 });

@@ -282,6 +282,31 @@ describe('AutoSize', () => {
     expect(observer.targets.has(host)).toBe(true);
   });
 
+  it('does not watch the content between a motion it gives up and the next frame, which would be a ResizeObserver loop', async () => {
+    const { fixture, host, observer, grow, advance } = await render();
+    const content = host.firstElementChild!;
+    grow(240);
+    // Less than half a pixel from where it started, and the content is as it was again.
+    advance('block-size: 100.25px;');
+    grow(100);
+    expect(page.animations).toHaveLength(1);
+    expect(observer.targets.has(content)).toBe(false);
+    page.animations[0]!.oncancel!();
+    expect([host, content].map((target) => observer.targets.has(target))).toEqual([true, true]);
+    grow(240);
+    expect(page.animations[1]!.frames).toEqual(px(100, 240));
+
+    // Content that took its place before the next frame is watched, and the old one is not watched again.
+    advance('block-size: 239.75px;');
+    fixture.nativeElement.setAttribute('data-motion', 'none');
+    grow(300);
+    fixture.componentInstance.swapped.set(true);
+    await fixture.whenStable();
+    page.animations[1]!.oncancel!();
+    expect(observer.targets.has(content)).toBe(false);
+    expect(observer.targets.has(host.firstElementChild!)).toBe(true);
+  });
+
   it('follows a part inside that animates its own size, and lets a wrapper in CSS run', async () => {
     const { host, grow, advance, observer } = await render();
     grow(150);

@@ -65,6 +65,55 @@ describeMotion('auto-size', 'auto-size', ({ open }) => {
     expect(heights.at(-1)).toBe(142);
   });
 
+  // The content of #held is as wide as the wrapper, so each frame of the motion is a new size of the
+  // content. A browser reports a size that is written while it is reported and cannot be reported any
+  // more as an error. A script reads it only as the event. `probe.frame` and `probe.rest` watch the size
+  // of the root in each frame, and a size reported above the content hides the error, so these wait on
+  // a timer once the content has changed.
+  const loops = () => addEventListener('error', ({ message }) => message.includes('ResizeObserver loop') && document.body.setAttribute('data-loop', ''));
+
+  it('gives up a motion that is less than half a pixel from its new end, and writes no size the browser cannot report', async () => {
+    // At this speed the wrapper takes many frames for its first half pixel.
+    const page = await open({ speed: 400, before: loops });
+    const { reached, end, loop } = await page.evaluate(async () => {
+      const read = () => probe.at('held').getBoundingClientRect().width;
+      await probe.wait(100);
+      app.held.set(200);
+      let reached = read();
+      while (reached === 100) {
+        await probe.frame();
+        reached = read();
+      }
+      app.held.set(100);
+      await probe.wait(200);
+      return { reached, end: read(), loop: document.body.hasAttribute('data-loop') };
+    });
+    expect(reached).toBeLessThan(100.5);
+    expect(end).toBe(100);
+    expect(loop).toBe(false);
+  });
+
+  it('gives up a motion when the speed goes to 0 on the way, and writes no size the browser cannot report', async () => {
+    const page = await open({ speed: 4, before: loops });
+    const { reached, end, loop } = await page.evaluate(async () => {
+      const read = () => probe.at('held').getBoundingClientRect().width;
+      await probe.wait(100);
+      app.held.set(200);
+      let reached = read();
+      while (reached < 120) {
+        await probe.frame();
+        reached = read();
+      }
+      document.documentElement.style.setProperty('--motion-speed', '0');
+      app.held.set(100);
+      await probe.wait(200);
+      return { reached, end: read(), loop: document.body.hasAttribute('data-loop') };
+    });
+    expect(reached).toBeLessThan(200);
+    expect(end).toBe(100);
+    expect(loop).toBe(false);
+  });
+
   it('follows a part inside that moves by itself', async () => {
     const page = await open({ speed: 6 });
     const pairs = await page.evaluate(async () => {
