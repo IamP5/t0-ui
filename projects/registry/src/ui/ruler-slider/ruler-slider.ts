@@ -197,7 +197,7 @@ export class RulerSliderTrack {
   protected readonly ticksClasses =
     'absolute inset-x-[-0.5px] top-0 h-6 bg-repeat-x rtl:-scale-x-100 [--ruler-slider-tick:color-mix(in_oklab,var(--muted-foreground)_45%,transparent)] [background-image:linear-gradient(to_right,var(--muted-foreground)_1px,transparent_1px),linear-gradient(to_right,var(--ruler-slider-tick)_1px,transparent_1px),linear-gradient(to_right,var(--ruler-slider-tick)_1px,transparent_1px)] [background-size:var(--ruler-slider-major)_100%,var(--ruler-slider-half)_--spacing(1.5),var(--ruler-slider-minor)_--spacing(2.5)] [background-position:var(--ruler-slider-start)_0,var(--ruler-slider-start)_--spacing(2.5),0_0]';
   protected readonly labelClasses =
-    'absolute top-8 -translate-x-1/2 text-xs leading-4 whitespace-nowrap text-muted-foreground tabular-nums rtl:translate-x-1/2';
+    'absolute top-8 -translate-x-1/2 text-xs leading-4 whitespace-nowrap text-muted-foreground tabular-nums [unicode-bidi:plaintext] rtl:translate-x-1/2';
 
   /** Whether the ruler moves. */
   protected readonly scrolling = signal(false);

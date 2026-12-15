@@ -360,6 +360,25 @@ describeMotion('t0RulerSlider', source, ({ engine, open: openPage }) => {
     expect([await value(page), await under(page)]).toEqual([50, 50]);
   });
 
+  // A number with a sign has no letter that sets a direction, so a right-to-left line draws "-3" as "3-".
+  it('writes the sign of a tick label in front of the number in a right-to-left page', async () => {
+    const page = await open({ dir: 'rtl' });
+    const places = await page.evaluate(() => {
+      const label = [...probe.at('signed').querySelectorAll('[data-slot=ruler-slider-label]')].find((el) => el.textContent!.includes('-'))!;
+      const text = label.firstChild as Text;
+      const left = (index: number) => {
+        const range = document.createRange();
+        range.setStart(text, index);
+        range.setEnd(text, index + 1);
+        return range.getBoundingClientRect().left;
+      };
+      const sign = text.data.indexOf('-');
+      return { text: text.data, sign: left(sign), digit: left(sign + 1) };
+    });
+    expect(places.text).toMatch(/^-\d$/);
+    expect(places.sign).toBeLessThan(places.digit);
+  });
+
   // A ruler is as long as its ticks, and a column of a grid is as wide as what is in it asks for.
   it('is as wide as the column of a form, and not as long as its ruler', async () => {
     const page = await open();

@@ -40,6 +40,10 @@ import { RulerSlider, RulerSliderIndicator, RulerSliderTrack } from '@/component
         </div>
       </div>
     </div>
+    <!-- A range below zero, in the language of the page, which is English. -->
+    <div id="signed" t0RulerSlider [defaultValue]="0" [min]="-3" [max]="3" [step]="0.1">
+      <div t0RulerSliderTrack><div t0RulerSliderIndicator aria-label="Below zero"></div></div>
+    </div>
     <div class="h-400"></div>
   `,
 })

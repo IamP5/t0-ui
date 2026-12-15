@@ -123,11 +123,7 @@ import { SAVED, SUGGESTIONS, answer, partsOf, type ChatMessage } from './replies
                 }
               </div>
             </section>
-            <!--
-              The view is not at its end while it takes a sent message up, and it is on its way there. The button is
-              for a reader who scrolled away, which is when the view no longer follows the end.
-            -->
-            <button t0MessageScrollerButton class="group-data-sticking/message-scroller:pointer-events-none group-data-sticking/message-scroller:opacity-0!"></button>
+            <button t0MessageScrollerButton></button>
           </div>
         } @else {
           <div t0Empty t0Presence [presenceEnter]="cleared()" class="h-full motion-presence motion-fade">

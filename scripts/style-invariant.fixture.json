@@ -392,6 +392,10 @@
   {
    "part": "drawer DrawerContent",
    "why": "shadcn-ui/ui at c666d3c caps the height with `max-h-(--drawer-content-max-height,none)` and sets the variable on `data-[swipe-axis=y]`, in place of `data-[swipe-axis=y]:max-h-[calc(100dvh-6rem)]`. The element inside the popup no longer writes `overscroll-contain`, which kept a touch scroll from reaching the viewport that ui-sdk moves the sheet with, so a finger could not move or close the drawer."
+  },
+  {
+   "part": "message-scroller ScrollAreaViewport",
+   "why": "The viewport fades each end only while messages are scrolled under it, one scroll-fade utility per value of data-scrollable, where shadcn fades the end alone and the start edge cut a line of text in two. A view at its start still draws scroll-fade-b."
   }
  ],
  "components": {
@@ -4644,12 +4648,14 @@
      "size-full",
      "min-h-0",
      "min-w-0",
-     "scroll-fade-b",
      "scrollbar-thin",
      "scrollbar-gutter-stable",
      "overflow-y-auto",
      "overscroll-contain",
      "contain-content",
+     "data-[scrollable=end]:scroll-fade-b",
+     "data-[scrollable=start]:scroll-fade-t",
+     "data-[scrollable=start_end]:scroll-fade-y",
      "data-autoscrolling:scrollbar-thumb-transparent",
      "data-autoscrolling:scrollbar-track-transparent",
      "data-pending-scroll:invisible",
