@@ -94,6 +94,18 @@ function focusText(el: HTMLElement | null | undefined): void {
   el.addEventListener('blur', () => el.removeAttribute('tabindex'), { once: true });
 }
 
+/**
+ * A message that comes in is hidden until the first frame of its transition, and a hidden element
+ * refuses focus. It is the one that is not inert by then, so Tab would pass its links and a script
+ * that focuses one would lose the focus, and the messages would go on. The end of that transition is
+ * `visible`, as every moment of it after the first is, so nothing that is drawn changes.
+ */
+function showAtOnce(el: HTMLElement | null | undefined): void {
+  for (const animation of el?.getAnimations?.() ?? []) {
+    if ((animation as Partial<CSSTransition>).transitionProperty === 'visibility') animation.finish();
+  }
+}
+
 export const announcementBar = definePrimitive({
   name: 'announcement-bar',
   options: {
@@ -203,6 +215,8 @@ export const announcementBar = definePrimitive({
             } else if (moves && from !== null && !stacked(state) && context.element('item', from)?.contains(focused())) {
               focusText(context.element('content'));
             }
+            // After this task, when the page has the new state and before anything else can ask for focus.
+            if (moves && to !== null) queueMicrotask(() => showAtOnce(context.element('item', to)));
             if (moves && from !== null) {
               const byHand = to !== timed;
               timed = null;

@@ -192,6 +192,30 @@ describeMotion('announcement bar', source, ({ engine, open }) => {
     expect(await turns(page)).toBeGreaterThan(1);
   });
 
+  // A message that comes in is hidden until the first frame of its transition, and a hidden element
+  // refuses focus. `turns` takes four turns to the frame, so the focus after it came at that moment.
+  it('lets focus into a message as soon as it is the one on show, and waits', async () => {
+    const page = await open();
+    const seen = await page.evaluate(async () => {
+      // As a slow machine: the first frame of the transition is far away.
+      probe.late(100);
+      const link = await new Promise<string>((done) => {
+        const drawn = new MutationObserver((records) => {
+          const shown = records.map(({ target }) => target as HTMLElement).find((item) => !item.hasAttribute('inert'));
+          if (!shown) return;
+          drawn.disconnect();
+          shown.querySelector('a')!.focus();
+          done(shown.querySelector('a')!.id);
+        });
+        for (const id of ['a', 'b']) drawn.observe(probe.at(id), { attributes: true, attributeFilter: ['inert'] });
+      });
+      const at = document.activeElement?.id;
+      const items = await probe.record(() => app.item(), 2400);
+      return { link, at, turns: items.filter((item, i) => i > 0 && item !== items[i - 1]).length, end: document.activeElement?.id };
+    });
+    expect([seen.at, seen.turns, seen.end]).toEqual([seen.link, 0, seen.link]);
+  });
+
   it('keeps focus in the bar when the message that has it goes out', async () => {
     const page = await open();
     await hold(page);
