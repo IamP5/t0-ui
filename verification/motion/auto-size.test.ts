@@ -15,7 +15,7 @@ function withoutInterpolateSize() {
 
 const sorted = (values: readonly number[]) => [...values].sort((a, b) => a - b);
 
-describeMotion('auto-size', 'auto-size', ({ open }) => {
+describeMotion('auto-size', 'auto-size', ({ open, engine }) => {
   it.each([
     ['as the engine is', undefined],
     ['without interpolate-size', withoutInterpolateSize],
@@ -111,6 +111,62 @@ describeMotion('auto-size', 'auto-size', ({ open }) => {
     });
     expect(reached).toBeLessThan(200);
     expect(end).toBe(100);
+    expect(loop).toBe(false);
+  });
+
+  // ui-sdk waits for the animations that start in the frame in which a layer closes, and hides the layer
+  // when the last of them ends. Here a script waits for the one of the wrapper and hides the wrapper.
+  // An animation that ends inside the callback of the observer takes the size of the content away right
+  // after it was reported.
+  it('ends a motion it gives up with the next frame, when what waits for it can change the page', async () => {
+    const page = await open({ speed: 4, before: loops });
+    const { reached, hidden, loop } = await page.evaluate(async () => {
+      const held = probe.at('held');
+      const read = () => held.getBoundingClientRect().width;
+      await probe.wait(100);
+      app.held.set(200);
+      let reached = read();
+      while (reached < 120) {
+        await probe.frame();
+        reached = read();
+      }
+      const hide = () => held.style.setProperty('display', 'none');
+      void held.getAnimations().find(({ id }) => id === 't0-auto-size')!.finished.then(hide, hide);
+      app.held.set(150);
+      await probe.wait(200);
+      return { reached, hidden: getComputedStyle(held).display, loop: document.body.hasAttribute('data-loop') };
+    });
+    expect(reached).toBeLessThan(200);
+    expect(hidden).toBe('none');
+    expect(loop).toBe(false);
+  });
+
+  // Chromium lays out in units of 1/64px and gives the used width to three places. A motion that takes
+  // over starts at the width the wrapper has, and one unit less is a width the content was not reported at.
+  it('takes over at the width the wrapper has, to the unit of the layout', async () => {
+    const page = await open({ speed: 4, before: loops });
+    const { from, end, loop } = await page.evaluate(async () => {
+      const held = probe.at('held');
+      const used = () => getComputedStyle(held).width;
+      await probe.wait(100);
+      app.held.set(200);
+      while (!held.getAnimations().some(({ id }) => id === 't0-auto-size')) await probe.frame();
+      const motion = held.getAnimations().find(({ id }) => id === 't0-auto-size')!;
+      // Holds the wrapper where three places are less than the width that was laid out, if the engine rounds.
+      motion.pause();
+      const whole = Number(motion.effect!.getComputedTiming().duration);
+      const lost = (width: number) => Math.round(width * 64) / 64 - width > 0.0001;
+      for (let share = 0.2; share < 0.8 && !lost(parseFloat(used())); share += 0.003) motion.currentTime = whole * share;
+      const from = parseFloat(used());
+      app.held.set(150);
+      await probe.wait(200);
+      while (held.getAnimations().length) await probe.frame();
+      return { from, end: used(), loop: document.body.hasAttribute('data-loop') };
+    });
+    expect(from).toBeGreaterThan(100);
+    expect(from).toBeLessThan(200);
+    if (engine === 'chromium') expect(Math.round(from * 64) / 64).toBeGreaterThan(from);
+    expect(end).toBe('150px');
     expect(loop).toBe(false);
   });
 

@@ -144,4 +144,42 @@ describeMotion('alert dialog with a button that is held', source, ({ open }) => 
     expect(end).toBe(rest);
     expect(await page.evaluate(() => document.documentElement.hasAttribute('data-loop'))).toBe(false);
   });
+
+  // On its way back to the one button the wrapper is narrower than the two answers, and their texts
+  // are cut. A question that is asked again then once took that for texts that do not fit, and put the
+  // answers under each other for good.
+  it('keeps the two answers beside each other when it is asked again while the width still moves', async () => {
+    const page = await open({ speed: 6 });
+    await trigger(page).click();
+    await focused(page, 'Keep it');
+    const { alone, again, narrow } = await page.evaluate(async () => {
+      const button = (text: string) => [...document.querySelectorAll('button')].find((button) => button.textContent?.trim() === text)!;
+      const wrapper = document.querySelector('[data-slot="hold-to-confirm"] > span')!;
+      const answers = document.querySelector<HTMLElement>('[data-slot="hold-to-confirm"] fieldset')!;
+      // The used sizes, because the dialog still comes in at this speed and its box is scaled.
+      const width = () => parseFloat(getComputedStyle(wrapper).width);
+      const read = () => ({ stacked: answers.hasAttribute('data-stacked'), height: answers.offsetHeight, width: width() });
+      const moving = () => wrapper.getAnimations().some(({ id }) => id === 't0-auto-size');
+      const frame = () => new Promise(requestAnimationFrame);
+      const rest = async () => {
+        while (!moving()) await frame();
+        while (moving()) await frame();
+      };
+      // The wrapper knows its size from the first frame it is in.
+      await frame();
+      await frame();
+      button('Hold to delete').click();
+      await rest();
+      const alone = read();
+      button('Hold').click();
+      while (!moving() || width() > alone.width - 8) await frame();
+      const narrow = width();
+      button('Hold to delete').click();
+      await rest();
+      return { alone, again: read(), narrow };
+    });
+    expect(narrow).toBeLessThan(alone.width - 8);
+    expect(alone.stacked).toBe(false);
+    expect(again).toEqual(alone);
+  });
 });

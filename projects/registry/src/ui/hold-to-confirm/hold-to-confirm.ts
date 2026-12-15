@@ -104,6 +104,7 @@ export class HoldToConfirm {
   protected readonly swapping = linkedSignal<boolean, boolean>({ source: this.armed, computation: (_, before) => before !== undefined });
 
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly wrapper = viewChild.required(AutoSize);
   private readonly rest = viewChild.required<ElementRef<HTMLElement>>('rest');
   private readonly trigger = viewChild.required<ElementRef<HTMLElement>>('trigger');
   private readonly choice = viewChild.required<ElementRef<HTMLElement>>('choice');
@@ -181,11 +182,16 @@ export class HoldToConfirm {
     });
   }
 
-  /** Two texts that do not fit beside each other go under each other. The layout is the final one here, and nothing of it is drawn. */
+  /**
+   * Two texts that do not fit beside each other go under each other. Nothing of this is drawn.
+   *
+   * The question may be asked again while `t0AutoSize` still moves the wrapper, which is narrower than
+   * the two buttons on the way and cuts their texts. So the texts are read with the wrapper at rest.
+   */
   #stack(): void {
     const choice = this.choice().nativeElement;
     choice.removeAttribute('data-stacked');
-    const cut = [...choice.querySelectorAll('span')].some((text) => text.scrollWidth > text.clientWidth);
+    const cut = this.wrapper().atRest(() => [...choice.querySelectorAll('span')].some((text) => text.scrollWidth > text.clientWidth));
     choice.toggleAttribute('data-stacked', cut);
   }
 

@@ -47,10 +47,14 @@ class FakeObserver {
 interface FakeAnimation {
   frames: Keyframe[];
   options: KeyframeAnimationOptions;
+  id: string;
   startTime: number | null;
   onfinish: (() => void) | null;
   oncancel: (() => void) | null;
+  cancelled: boolean;
   cancel(): void;
+  /** As a browser has it. Without it the animation can only be cancelled, as in a browser that lacks `setKeyframes`. */
+  effect?: { now: Keyframe[]; setKeyframes(frames: Keyframe[]): void };
 }
 
 const TRANSITION = `
@@ -66,6 +70,10 @@ let page: {
   hidden: boolean;
   sheet: HTMLStyleElement;
   animations: FakeAnimation[];
+  /** Whether an animation has an effect whose keyframes can be changed. */
+  effects: boolean;
+  /** What waits for the next frame. */
+  frames: (() => void)[];
 };
 
 const draw = () => {
@@ -82,15 +90,32 @@ function stubAnimate(host: HTMLElement) {
     const animation: FakeAnimation = {
       frames,
       options,
+      id: String(options.id),
       startTime: null,
       onfinish: null,
       oncancel: null,
+      cancelled: false,
       cancel() {
+        this.cancelled = true;
         this.startTime = null;
+        if (this.effect && !this.effect.now.length) return;
         page.animated = '';
         draw();
       },
     };
+    if (page.effects) {
+      // Without its keyframes it leaves the wrapper alone, and with them it holds it where it was.
+      let held = '';
+      animation.effect = {
+        now: frames,
+        setKeyframes(next) {
+          if (this.now.length && !next.length) [held, page.animated] = [page.animated, ''];
+          if (!this.now.length && next.length) page.animated = held;
+          this.now = next;
+          draw();
+        },
+      };
+    }
     page.animations.push(animation);
     return animation as unknown as Animation;
   }) as typeof host.animate;
@@ -138,7 +163,7 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', FakeObserver);
   Object.defineProperty(document, 'timeline', { configurable: true, value: { currentTime: 500 } });
   const sheet = document.head.appendChild(document.createElement('style'));
-  page = { content: { height: 100, width: 80 }, animated: '', transition: TRANSITION, hidden: false, sheet, animations: [] };
+  page = { content: { height: 100, width: 80 }, animated: '', transition: TRANSITION, hidden: false, sheet, animations: [], effects: false, frames: [] };
   draw();
 });
 afterEach(() => {
@@ -305,6 +330,82 @@ describe('AutoSize', () => {
     page.animations[1]!.oncancel!();
     expect(observer.targets.has(content)).toBe(false);
     expect(observer.targets.has(host.firstElementChild!)).toBe(true);
+  });
+
+  describe('in a browser that can take the keyframes of an animation away', () => {
+    const nextFrame = () => page.frames.splice(0).forEach((run) => run());
+    beforeEach(() => {
+      page.effects = true;
+      vi.stubGlobal('requestAnimationFrame', (run: () => void) => page.frames.push(run));
+    });
+
+    // What waits for an animation goes on when it is cancelled, and inside the callback of the observer
+    // that is after the size of the content was reported.
+    it('cancels an animation it takes over with the next frame, and not while the observer reports', async () => {
+      const { host, observer, grow, advance } = await render();
+      grow(300);
+      advance('block-size: 180px;');
+      grow(50);
+      const [first, second] = page.animations;
+      expect(second!.frames).toEqual(px(180, 50));
+      expect(second!.startTime).toBe(500);
+      expect([first!.cancelled, first!.effect!.now, first!.id, first!.onfinish]).toEqual([false, [], '', null]);
+      nextFrame();
+      expect(first!.cancelled).toBe(true);
+      expect(observer.targets.has(host)).toBe(false);
+      expect(second!.cancelled).toBe(false);
+    });
+
+    it('cancels an animation it gives up with the next frame, and watches the content again then', async () => {
+      const { host, observer, grow, advance } = await render();
+      const content = host.firstElementChild!;
+      grow(240);
+      advance('block-size: 100.25px;');
+      grow(100);
+      expect(page.animations).toHaveLength(1);
+      expect([page.animations[0]!.cancelled, page.animations[0]!.effect!.now]).toEqual([false, []]);
+      expect(getComputedStyle(host).blockSize).toBe('100px');
+      expect(observer.targets.has(content)).toBe(false);
+      nextFrame();
+      expect(page.animations[0]!.cancelled).toBe(true);
+      expect([host, content].map((target) => observer.targets.has(target))).toEqual([true, true]);
+      grow(240);
+      expect(page.animations[1]!.frames).toEqual(px(100, 240));
+    });
+
+    it('goes on with its animation when the end stays the same', async () => {
+      const { host, grow, advance } = await render();
+      grow(240);
+      page.animations[0]!.startTime = 500;
+      advance('block-size: 150px;');
+      grow(240, 90);
+      expect(page.animations).toHaveLength(1);
+      expect([page.animations[0]!.cancelled, page.animations[0]!.effect!.now, page.animations[0]!.id]).toEqual([false, px(100, 240), 't0-auto-size']);
+      expect(getComputedStyle(host).blockSize).toBe('150px');
+      nextFrame();
+      expect(page.animations[0]!.cancelled).toBe(false);
+    });
+
+    it('reads with the wrapper at the size of its content while it moves, and moves on', async () => {
+      const { fixture, host, grow, advance } = await render();
+      const size = fixture.debugElement.children[0]!.injector.get(AutoSize);
+      const read = () => getComputedStyle(host).blockSize;
+      expect(size.atRest(read)).toBe('100px');
+      grow(240);
+      advance('block-size: 150px;');
+      expect(read()).toBe('150px');
+      expect(size.atRest(read)).toBe('240px');
+      expect(read()).toBe('150px');
+      expect([page.animations[0]!.cancelled, page.animations[0]!.effect!.now]).toEqual([false, px(100, 240)]);
+    });
+  });
+
+  it('reads the size of its content as it is while an animation cannot be taken off', async () => {
+    const { fixture, host, grow, advance } = await render();
+    grow(240);
+    advance('block-size: 150px;');
+    expect(fixture.debugElement.children[0]!.injector.get(AutoSize).atRest(() => getComputedStyle(host).blockSize)).toBe('150px');
+    expect(page.animations[0]!.cancelled).toBe(false);
   });
 
   it('follows a part inside that animates its own size, and lets a wrapper in CSS run', async () => {
