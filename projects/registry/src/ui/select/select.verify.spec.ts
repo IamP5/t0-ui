@@ -25,6 +25,7 @@ import { click, clickOutside, explore, press, type Model } from '../../../testin
 import { COMMON, isHidden, type Invariant } from '../../../testing/invariants';
 import { attrs, forkPart, mount, swap, withHost, withoutHostDirective, withoutInput, type Mounted } from '../../../testing/mount';
 import { catches, holds } from '../../../testing/rule';
+import { scaled } from '../../../testing/timeouts';
 import { allOf, checkVariants, type Combination, type PartContract } from '../../../testing/variants';
 import {
   Select,
@@ -61,7 +62,7 @@ const options = `
 
 // The K4 search replays every path from a fresh mount, so those tests get more than the default
 // five seconds.
-const SLOW = 30_000;
+const SLOW = scaled(30_000);
 
 // ---- K3 ----------------------------------------------------------------------------------
 

@@ -13,6 +13,8 @@ const bridge = probeBridge();
 const labelOf = (button: HTMLElement) => (button.querySelector('[data-slot="action-swap-item"]:not([inert])') ?? button).textContent!.trim();
 const submit = () => screen.getByRole('button', { name: /Create Account/ });
 const fieldOf = (label: string) => screen.getByLabelText(label).closest<HTMLElement>('[data-slot="field"]')!;
+/** The text of the page: ui-sdk's live region keeps what it announced for 7 s, as a screen reader hears it. */
+const VISIBLE_ONLY = '[data-ui-sdk-announcer], script, style';
 /** Stands in for the server. */
 const answer = (refusal?: string) => vi.spyOn(SignupForm.prototype as unknown as { request(values: FormData): Promise<string | void> }, 'request').mockResolvedValue(refusal);
 
@@ -53,7 +55,7 @@ describe('Signup04', () => {
 
     await userEvent.type(screen.getByLabelText('Email'), 'x');
     await fixture.whenStable();
-    expect(screen.queryByText('That email has an account.')).toBeNull();
+    expect(screen.queryByText('That email has an account.', { ignore: VISIBLE_ONLY })).toBeNull();
   });
 
   it('refuses a password that is repeated wrong, and takes the person there', async () => {
@@ -84,7 +86,7 @@ describe('Signup04', () => {
     await userEvent.click(submit());
     await fixture.whenStable();
     expect(request).toHaveBeenCalledTimes(2);
-    expect(screen.queryByText('We could not create your account. Try again.')).toBeNull();
+    expect(screen.queryByText('We could not create your account. Try again.', { ignore: VISIBLE_ONLY })).toBeNull();
   });
 
   it('takes a message away with the first change, and checks again with the next submit', async () => {
