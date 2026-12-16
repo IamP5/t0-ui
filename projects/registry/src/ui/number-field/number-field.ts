@@ -1,4 +1,4 @@
-import { Component, Directive, ElementRef, computed, inject, input } from '@angular/core';
+import { Component, DestroyRef, Directive, ElementRef, computed, inject, input } from '@angular/core';
 import { LucideMinus, LucideMoveHorizontal, LucidePlus } from '@lucide/angular';
 import {
   NumberInput as NumberInputPrimitive,
@@ -14,6 +14,7 @@ import { buttonVariants } from '@/components/ui/button/button';
 import { inputClasses } from '@/components/ui/input/input';
 import { inputGroupButtonVariants } from '@/components/ui/input-group/input-group';
 import { FormTouch } from '@/lib/form-touch';
+import { keepLockedDrag } from '@/lib/pointer-lock';
 import { cn, override } from '@/lib/utils';
 
 @Directive({
@@ -148,7 +149,8 @@ export class NumberInputIncrement {
 
 // Chromium gives the press of a finger to the nearest element that takes a click, when the element
 // under the finger takes none. For a letter in the group that is the control, so the page scrolls and
-// the drag never starts. The click listener makes the area an element that takes a click.
+// the drag never starts. The click listener makes the area an element that takes a click. A drag that
+// locks the mouse keeps going where the browser moves the locked mouse itself (`keepLockedDrag`).
 @Directive({
   selector: '[t0NumberInputScrubArea]',
   exportAs: 't0NumberInputScrubArea',
@@ -161,6 +163,10 @@ export class NumberInputScrubArea {
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   readonly state = inject(NumberInputScrubAreaPrimitive).state;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(keepLockedDrag(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement));
+  }
 
   protected keepTouch(): void {}
 

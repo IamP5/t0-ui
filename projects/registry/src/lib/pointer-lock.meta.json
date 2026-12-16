@@ -1,0 +1,4 @@
+{
+  "title": "Pointer lock",
+  "description": "Keeps the drag of a locked mouse going when the browser moves the mouse itself, as headless Chromium on Linux does."
+}

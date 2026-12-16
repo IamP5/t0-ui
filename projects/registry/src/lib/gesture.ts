@@ -28,6 +28,7 @@ import {
 } from '@ui-sdk/core';
 
 import { motionOf } from '@/lib/motion-policy';
+import { keepLockedDrag } from '@/lib/pointer-lock';
 import { animateSpring, springOf, type Spring, type SpringAnimation, type SpringRole } from '@/lib/spring';
 
 // Drag, hold and scrub for an element that has no ui-sdk part. ui-sdk already has the gesture of a
@@ -876,7 +877,10 @@ export const scrub = definePrimitive({
     const follows = (down: PointerEvent) => down.button === 0 && !store.get().disabled && !store.get().scrubbing && !followed.has(down);
 
     return {
-      bind: (el: HTMLElement) => freeTouch(el, follows),
+      bind(el: HTMLElement) {
+        const unbind = [freeTouch(el, follows), keepLockedDrag(el)];
+        return () => unbind.forEach((off) => off());
+      },
 
       setValue(value: number) {
         if (!Number.isFinite(value)) throw new Error(`setValue takes a number, not ${JSON.stringify(value)}.`);
