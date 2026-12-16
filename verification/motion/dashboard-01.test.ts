@@ -27,7 +27,7 @@ const gliding = () => document.getAnimations().filter(({ id }) => id === 't0-fli
 const heightOf = (page: Page) => page.evaluate(() => probe.at('row-2').offsetTop - probe.at('row-1').offsetTop);
 const near = (value: number, other: number) => expect(Math.abs(value - other)).toBeLessThan(1);
 
-describeMotion('dashboard-01', source, ({ open }) => {
+describeMotion('dashboard-01', source, ({ engine, open }) => {
   it('glides the rows a drag passes, and keeps the dragged row under the pointer', async () => {
     const page = await open({ speed: 6 });
     await name(page);
@@ -43,6 +43,50 @@ describeMotion('dashboard-01', source, ({ open }) => {
     near(seen[0]! - seen.at(-1)!, height);
     expect(new Set(seen).size).toBeGreaterThan(4);
     near(await page.evaluate(() => probe.box('row-1').y), start + height + 6);
+    await hand.release();
+  });
+
+  // A slow processor gives the frame between the new order and the new place: CI's runner showed it. The
+  // throttle is a call of Chromium's protocol.
+  it.skipIf(engine !== 'chromium')('draws the dragged row under the pointer in every frame, also in the frame the rows change order', async () => {
+    const page = await open({ speed: 6 });
+    await name(page);
+    const height = await heightOf(page);
+    const hand = await grab(page, 'handle-1');
+    // Records, at the end of each frame, how far the row is from where the pointer has it: a
+    // ResizeObserver runs after every frame callback and layout, just before the paint. A frame in
+    // which the rows had their new order but the row its old offset showed it a row away.
+    await page.evaluate(() => {
+      const row = probe.at('row-1');
+      const from = { top: row.getBoundingClientRect().top, y: 0 };
+      let y: number | null = null;
+      addEventListener('pointermove', (event) => (y = event.clientY), true);
+      const off: number[] = [];
+      Object.assign(window, { off, from });
+      const beat = document.body.appendChild(document.createElement('div'));
+      beat.style.cssText = 'position:fixed;top:0;left:0;height:1px;width:1px';
+      new ResizeObserver(() => {
+        if (y !== null) off.push(Math.abs(row.getBoundingClientRect().top - from.top - (y - from.y)));
+      }).observe(beat);
+      const tick = () => {
+        beat.style.width = beat.style.width === '1px' ? '2px' : '1px';
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setCPUThrottlingRate', { rate: 8 });
+    const at = await page.evaluate(() => probe.at('handle-1').getBoundingClientRect());
+    await page.evaluate((y) => ((window as unknown as { from: { y: number } }).from.y = y), at.y + at.height / 2);
+    for (const step of [height / 2, height + 6, height / 2, 2 * height + 6, height + 6]) {
+      await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2 + step);
+      await page.evaluate(() => probe.frame());
+      await page.evaluate(() => probe.frame());
+    }
+    await session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    const off = await page.evaluate(() => (window as unknown as { off: number[] }).off);
+    expect(off.length).toBeGreaterThan(5);
+    expect(Math.max(...off)).toBeLessThan(1);
     await hand.release();
   });
 

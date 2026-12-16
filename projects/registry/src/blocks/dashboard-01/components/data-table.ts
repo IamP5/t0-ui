@@ -1,4 +1,5 @@
 import {
+  ChangeDetectorRef,
   Component,
   Directive,
   computed,
@@ -334,6 +335,8 @@ interface SortableRowsOptions {
   value?: string[];
   label?: (key: string) => string | undefined;
   onValueChange?: (value: string[], details: ChangeDetails) => void;
+  /** Draws the rows in the order of the draft. Called in the change itself, so a moving row is placed against rows that are where the page shows them. */
+  onOrderChange?: (order: string[] | null) => void;
 }
 
 // shadcn drags the rows with dnd-kit: a vertical sortable list, moved by the handle with a pointer, a
@@ -341,7 +344,7 @@ interface SortableRowsOptions {
 // writes it back into the data, so the order holds when the page turns.
 const sortableRows = definePrimitive({
   name: 'sortable-rows',
-  options: { value: 'list', label: 'callback', onValueChange: 'callback' },
+  options: { value: 'list', label: 'callback', onValueChange: 'callback', onOrderChange: 'callback' },
   controlled: ['value'],
   state: (options: SortableRowsOptions) => ({ value: options.value ?? [], moving: null as ReorderDraft | null }),
   sync: (options) => ({ value: options.value ?? [] }),
@@ -365,6 +368,19 @@ const sortableRows = definePrimitive({
         return `Dragging was cancelled. Draggable item ${key} was dropped.`;
       },
     });
+    // ui-sdk places the row under the pointer from the offsetTop of its element as soon as the order
+    // changes, and again in the next frame. The rows must be in their new order by then, or a frame
+    // shows the moving row one row away from the pointer. So the table draws the order here, at once,
+    // before the place is read; it subscribes before any drag does.
+    let order = reorder.order(context.store.get());
+    context.onDestroy(
+      context.store.subscribe(() => {
+        const next = reorder.order(context.store.get());
+        if (next === order || (next && order && next.length === order.length && next.every((key, index) => key === order![index]))) return;
+        order = next;
+        context.options().onOrderChange?.(next ?? null);
+      }),
+    );
     return {
       reorder,
       move: (key: string, index: number) => {
@@ -393,6 +409,8 @@ let nextInstructions = 0;
 // that a render moves glides there from where it was.
 @Directive({ selector: '[t0SortableRows]', exportAs: 't0SortableRows', hostDirectives: [Flip] })
 export class SortableRows {
+  /** The view of the table, whose template draws the rows. */
+  private readonly view = inject(ChangeDetectorRef);
   readonly value = input.required<string[]>();
   readonly label = input<(key: string) => string | undefined>();
   readonly valueChange = output<string[]>();
@@ -404,8 +422,14 @@ export class SortableRows {
     onValueChange: (value, details) => {
       if (!details.canceled) this.valueChange.emit(value);
     },
+    onOrderChange: (order) => {
+      this.order.set(order);
+      this.view.detectChanges();
+    },
   }));
   readonly state = usePart(this.handle, 'root').state;
+  /** The order of the draft, set in the change itself: the part's state comes a moment later. */
+  private readonly order = linkedSignal<string[] | null | undefined>(() => this.state().order);
 
   /** Whether the pointer has the row. A row that moves with the keys glides from place to place, as the others do. */
   held(key: string): boolean {
@@ -414,7 +438,7 @@ export class SortableRows {
 
   /** The rows in the order the list shows: the draft's while a row moves. */
   arrange<Row extends { id: string }>(rows: Row[]): Row[] {
-    const order = this.state().order;
+    const order = this.order();
     if (!order) return rows;
     const at = new Map(order.map((key, index) => [key, index]));
     return [...rows].sort((a, b) => (at.get(a.id) ?? 0) - (at.get(b.id) ?? 0));
