@@ -10,6 +10,7 @@ import { CardStackDemo } from '../card-stack-demo';
 import { CardStackChoiceDemo } from './choice-demo';
 import { CardStackControlledDemo } from './controlled-demo';
 import { CardStackListDemo } from './list-demo';
+import { PAGE_TEXT } from '../../../../../registry/testing/announcers';
 
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, stack: string, top: string])[] = [
   ['card-stack', CardStackDemo, 'Places to visit', 'Lisbon'],
@@ -59,7 +60,7 @@ describe('card stack demos', () => {
     expect([top(), button('Save').getAttribute('aria-disabled'), document.activeElement]).toEqual(['', 'true', button('Save')]);
     await user.click(button('Start over'));
     expect([top(), document.activeElement?.getAttribute('aria-label')]).toEqual(['Lisbon', 'Lisbon']);
-    expect(screen.queryByText('That was the last place')).toBeNull();
+    expect(screen.queryByText('That was the last place', PAGE_TEXT)).toBeNull();
   });
 
   it('writes the shortlist from the cards that went right', async () => {

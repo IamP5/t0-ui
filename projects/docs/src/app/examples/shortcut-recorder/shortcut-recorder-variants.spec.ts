@@ -13,6 +13,7 @@ import { ShortcutRecorderConflictDemo } from './conflict-demo';
 import { ShortcutRecorderDisabledDemo } from './disabled-demo';
 import { ShortcutRecorderRunDemo } from './run-demo';
 import { ShortcutRecorderSingleKeyDemo } from './single-key-demo';
+import { PAGE_TEXT } from '../../../../../registry/testing/announcers';
 
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>])[] = [
   ['shortcut-recorder', ShortcutRecorderDemo],
@@ -50,7 +51,7 @@ describe('shortcut recorder demos', () => {
     await user.keyboard('{Control>}b{/Control}');
     expect(screen.getByText('Bold has these keys. Press others.')).toBeTruthy();
     await user.keyboard('{Control>}l{/Control}');
-    expect(screen.queryByText(/has these keys/)).toBeNull();
+    expect(screen.queryByText(/has these keys/, PAGE_TEXT)).toBeNull();
     expect(screen.getByRole('button', { name: 'Insert a link Control L' })).toBeTruthy();
   });
 

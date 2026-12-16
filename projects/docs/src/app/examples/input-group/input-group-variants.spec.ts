@@ -24,6 +24,7 @@ import { InputGroupSearchDemo } from './search-demo';
 import { InputGroupSpinnerDemo } from './spinner-demo';
 import { InputGroupTextDemo } from './text-demo';
 import { InputGroupTextareaDemo } from './textarea-demo';
+import { PAGE_TEXT } from '../../../../../registry/testing/announcers';
 
 // jsdom has no top layer, so an open popover counts as hidden unless a rule shows it.
 document.head.append(Object.assign(document.createElement('style'), { textContent: '[popover] { display: block !important }' }));
@@ -256,7 +257,7 @@ describe('input group variant demos', () => {
       await user.type(field(), '{Backspace}');
       await rest();
       expect(field().getAttribute('aria-invalid')).not.toBe('true');
-      expect(screen.queryByText('That number is from a country we do not call.')).toBeNull();
+      expect(screen.queryByText('That number is from a country we do not call.', PAGE_TEXT)).toBeNull();
     });
 
     it('keeps the other digits when the first one is deleted', async () => {

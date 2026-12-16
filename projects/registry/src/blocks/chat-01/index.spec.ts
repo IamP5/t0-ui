@@ -9,6 +9,7 @@ import { checkAgentReady, probeBridge } from '../../../testing/agent';
 import { Chat } from './components/chat';
 import { PEOPLE, answer, answerTo, partsOf } from './components/replies';
 import { Chat01 } from './index';
+import { PAGE_TEXT } from '../../../testing/announcers';
 
 const bridge = probeBridge();
 
@@ -228,7 +229,7 @@ describe('Chat01', () => {
     fireEvent.click(button, { detail: 2 });
     await fixture.whenStable();
     expect(log().getAttribute('aria-busy')).toBe('true');
-    expect(within(log()).queryByText('Stopped')).toBeNull();
+    expect(within(log()).queryByText('Stopped', PAGE_TEXT)).toBeNull();
     // After that time it is a click of its own, whatever its count.
     now += 200;
     fireEvent.click(button, { detail: 2 });

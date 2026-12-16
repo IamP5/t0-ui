@@ -5,6 +5,7 @@ import { render, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../testing/agent';
 import { Onboarding01 } from './index';
+import { PAGE_TEXT } from '../../../testing/announcers';
 
 // One bridge for the file: it has no `destroy` and remembers what earlier tests removed.
 const bridge = probeBridge();
@@ -113,10 +114,10 @@ describe('Onboarding01', () => {
 
     // The error is for the text, so it goes with the first change of it.
     await type('Email addresses', '@');
-    expect(page.queryByText('Enter a full email address.')).toBeNull();
+    expect(page.queryByText('Enter a full email address.', PAGE_TEXT)).toBeNull();
     await user.clear(field('Email addresses'));
     await type('Email addresses', 'grace@example.com, Grace@example.com');
-    expect(page.queryByText('Enter a full email address.')).toBeNull();
+    expect(page.queryByText('Enter a full email address.', PAGE_TEXT)).toBeNull();
     await next('Finish setup');
     expect(summary()['Invited']).toBe('grace@example.com');
   });
@@ -133,7 +134,7 @@ describe('Onboarding01', () => {
     expect((await bridge.agent.act({ steps: [{ ref: 'Email addresses', action: 'setValue', args: [['grace@example.com']] }] })).ok).toBe(true);
     await fixture.whenStable();
     expect(field('Email addresses').getAttribute('aria-invalid')).not.toBe('true');
-    expect(page.queryByText('Enter a full email address.')).toBeNull();
+    expect(page.queryByText('Enter a full email address.', PAGE_TEXT)).toBeNull();
   });
 
   it('says what the name is for until the error takes its place', async () => {

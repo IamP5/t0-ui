@@ -5,6 +5,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/angular';
 import { checkAgentReady, probeBridge } from '../../../testing/agent';
 import { ContactForm } from './components/contact-form';
 import { Contact01 } from './index';
+import { PAGE_TEXT } from '../../../testing/announcers';
 
 const bridge = probeBridge();
 const VALUES = { Name: 'Ada Lovelace', Email: 'ada@example.com', Message: 'Hello' };
@@ -39,7 +40,7 @@ describe('contact-01', () => {
 
     fireEvent.input(field('Name'), { target: { value: 'G' } });
     await waitFor(() => expect(submit().getAttribute('aria-disabled')).not.toBe('true'));
-    expect(screen.queryByText(/We reply to ada/)).toBeNull();
+    expect(screen.queryByText(/We reply to ada/, PAGE_TEXT)).toBeNull();
   });
 
   it('keeps a message that did not arrive, and says so until it changes', async () => {
@@ -48,6 +49,6 @@ describe('contact-01', () => {
     expect(error.closest('[data-slot="field"]')!.contains(submit())).toBe(true);
     for (const [label, value] of Object.entries(VALUES)) expect(field(label).value).toBe(value);
     fireEvent.input(field('Message'), { target: { value: 'Hello again' } });
-    await waitFor(() => expect(screen.queryByText(/could not send your message/)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/could not send your message/, PAGE_TEXT)).toBeNull());
   });
 });

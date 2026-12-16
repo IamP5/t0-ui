@@ -5,6 +5,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/angular';
 import { checkAgentReady, probeBridge } from '../../../testing/agent';
 import { NewsletterForm } from './components/newsletter-form';
 import { Newsletter01 } from './index';
+import { PAGE_TEXT } from '../../../testing/announcers';
 
 const bridge = probeBridge();
 const email = () => screen.getByLabelText<HTMLInputElement>('Email address');
@@ -54,6 +55,6 @@ describe('newsletter-01', () => {
     await screen.findByText(/could not add your address/);
     expect(email().value).toBe('ada@example.com');
     fireEvent.input(email(), { target: { value: 'grace@example.com' } });
-    await waitFor(() => expect(screen.queryByText(/could not add your address/)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/could not add your address/, PAGE_TEXT)).toBeNull());
   });
 });

@@ -11,6 +11,7 @@ import { InlineEditDisabledDemo } from './disabled-demo';
 import { InlineEditEmptyDemo } from './empty-demo';
 import { InlineEditHeadingDemo } from './heading-demo';
 import { InlineEditValidationDemo } from './validation-demo';
+import { PAGE_TEXT } from '../../../../../registry/testing/announcers';
 
 // Every demo with the name of its text, which is the name of the group and the value.
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, name: string])[] = [
@@ -75,7 +76,7 @@ describe('inline edit demos', () => {
     expect([field()!.getAttribute('aria-invalid'), document.activeElement === field()]).toEqual(['true', true]);
     await user.clear(field()!);
     await user.keyboard('platform{Enter}');
-    expect(screen.queryByText('Choose a name that nobody uses yet.')).toBeNull();
+    expect(screen.queryByText('Choose a name that nobody uses yet.', PAGE_TEXT)).toBeNull();
     expect(text().textContent).toBe('platform');
   });
 

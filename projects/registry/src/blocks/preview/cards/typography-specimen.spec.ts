@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/angular';
 import { DEFAULT_PREVIEW_CONTEXT, PREVIEW_CONTEXT } from '@/blocks/preview-context';
 import { agentEntries, checkAgentReady, probeBridge } from '../../../../testing/agent';
 import { TypographySpecimen } from './typography-specimen';
+import { PAGE_TEXT } from '../../../../testing/announcers';
 
 // jsdom has no top layer and no layout, so where the dialog and the list are placed is not covered.
 const bridge = probeBridge();
@@ -51,7 +52,7 @@ describe('TypographySpecimen', () => {
       ],
     });
     expect(screen.getByText('Playfair Display - Inter')).toBeVisible();
-    expect(screen.queryByText('Inherit - Geist')).toBeNull();
+    expect(screen.queryByText('Inherit - Geist', PAGE_TEXT)).toBeNull();
   });
 
   it('shows Inherit when the heading font is the body font, as shadcn does', async () => {

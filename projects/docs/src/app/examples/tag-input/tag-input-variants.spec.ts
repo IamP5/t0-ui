@@ -10,6 +10,7 @@ import { TagInputDemo } from '../tag-input-demo';
 import { TagInputDisabledDemo } from './disabled-demo';
 import { TagInputEmailsDemo } from './emails-demo';
 import { TagInputRtlDemo } from './rtl-demo';
+import { PAGE_TEXT } from '../../../../../registry/testing/announcers';
 
 // Every demo with the name of each field and its tags.
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, fields: Readonly<Record<string, readonly string[]>>])[] = [
@@ -69,7 +70,7 @@ describe('tag input demos', () => {
     expect(screen.getByText('Enter a full email address.')).toBeTruthy();
     await user.keyboard('@example.com');
     await fixture.whenStable();
-    expect(screen.queryByText('Enter a full email address.')).toBeNull();
+    expect(screen.queryByText('Enter a full email address.', PAGE_TEXT)).toBeNull();
     await user.keyboard(';');
     expect(tagsOf('Invite people')).toContain('bob@example.com');
   });

@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../testing/agent';
 import { LoginForm } from './components/login-form';
 import { Login05 } from './index';
+import { PAGE_TEXT } from '../../../testing/announcers';
 
 const bridge = probeBridge();
 
@@ -13,8 +14,6 @@ const bridge = probeBridge();
 const labelOf = (button: HTMLElement) => (button.querySelector('[data-slot="action-swap-item"]:not([inert])') ?? button).textContent!.trim();
 const submit = () => screen.getByRole('button', { name: /Login/ });
 const fieldOf = (label: string) => screen.getByLabelText(label).closest<HTMLElement>('[data-slot="field"]')!;
-/** The text of the page: ui-sdk's live region keeps what it announced for 7 s, as a screen reader hears it. */
-const VISIBLE_ONLY = '[data-ui-sdk-announcer], script, style';
 /** Stands in for the server. */
 const answer = (refusal?: string) => vi.spyOn(LoginForm.prototype as unknown as { request(values: FormData): Promise<string | void> }, 'request').mockResolvedValue(refusal);
 
@@ -53,7 +52,7 @@ describe('Login05', () => {
 
     await userEvent.type(screen.getByLabelText('Email'), 'x');
     await fixture.whenStable();
-    expect(screen.queryByText('There is no account with that email.', { ignore: VISIBLE_ONLY })).toBeNull();
+    expect(screen.queryByText('There is no account with that email.', PAGE_TEXT)).toBeNull();
   });
 
   it('says so when the request fails, and can be sent again', async () => {
@@ -68,7 +67,7 @@ describe('Login05', () => {
     await userEvent.click(submit());
     await fixture.whenStable();
     expect(request).toHaveBeenCalledTimes(2);
-    expect(screen.queryByText('We could not log you in. Try again.', { ignore: VISIBLE_ONLY })).toBeNull();
+    expect(screen.queryByText('We could not log you in. Try again.', PAGE_TEXT)).toBeNull();
   });
 
   it('takes a message away with the first change, and checks again with the next submit', async () => {

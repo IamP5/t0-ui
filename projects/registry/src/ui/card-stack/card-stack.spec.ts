@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
 import { CardStack, CardStackItem, type CardStackDismiss, type CardStackDismissal } from './card-stack';
+import { PAGE_TEXT } from '../../../testing/announcers';
 
 // The pointer and the motion are in verification/motion/card-stack.test.ts, in a real browser. jsdom
 // has no layout, so here a card is 400px wide, and a swipe goes past 160px of that.
@@ -79,7 +80,7 @@ describe('CardStack', () => {
     expect(['Lisbon', 'Kyoto', 'Oaxaca', 'Tbilisi'].map(index)).toEqual(['0', '1', '2', '3']);
     expect(screen.getAllByRole('group').map((group) => group.getAttribute('aria-label'))).toEqual(['Places', 'Lisbon']);
     expect(screen.getAllByRole('button', { name: /^In/ })).toEqual([button('In Lisbon')]);
-    expect(screen.queryByText('Nothing left')).toBeNull();
+    expect(screen.queryByText('Nothing left', PAGE_TEXT)).toBeNull();
   });
 
   it('sends the top card left or right with the arrow keys, says so before and after, and focus follows', async () => {

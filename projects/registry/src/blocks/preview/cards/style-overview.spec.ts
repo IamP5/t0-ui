@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/angular';
 import { DEFAULT_PREVIEW_CONTEXT, PREVIEW_CONTEXT, type PreviewContext } from '@/blocks/preview-context';
 import { checkAgentReady, probeBridge } from '../../../../testing/agent';
 import { StyleOverview } from './style-overview';
+import { PAGE_TEXT } from '../../../../testing/announcers';
 
 const bridge = probeBridge();
 
@@ -46,7 +47,7 @@ describe('StyleOverview', () => {
   it('shows the style title and the body font of the page that hosts it', async () => {
     await renderWith({ styleTitle: 'Nova', font: 'Inter' });
     expect(screen.getByText('Nova - Inter')).toBeVisible();
-    expect(screen.queryByText('Default - Geist')).toBeNull();
+    expect(screen.queryByText('Default - Geist', PAGE_TEXT)).toBeNull();
   });
 
   it('shows the heading font in place of the body font when the page sets one', async () => {

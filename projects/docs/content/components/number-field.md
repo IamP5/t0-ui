@@ -30,7 +30,7 @@ npm install @lucide/angular @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-bet
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/button @t0/input @t0/input-group @t0/form-touch
+npx shadcn@4.24.1 add @t0/button @t0/input @t0/input-group @t0/form-touch @t0/pointer-lock
 ```
 
 ::step Copy and paste the following code into your project.

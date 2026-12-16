@@ -11,6 +11,7 @@ import { ConfirmMorphIconDemo } from './icon-demo';
 import { ConfirmMorphPendingDemo } from './pending-demo';
 import { ConfirmMorphSizesDemo } from './sizes-demo';
 import { ConfirmMorphTimeoutDemo } from './timeout-demo';
+import { PAGE_TEXT } from '../../../../../registry/testing/announcers';
 
 // Every demo with the name of each of its buttons at rest.
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, names: readonly string[]])[] = [
@@ -71,7 +72,7 @@ describe('confirm-morph demos', () => {
     await fixture.whenStable();
     press('Yes');
     await fixture.whenStable();
-    expect(screen.queryByText('Build server')).toBeNull();
+    expect(screen.queryByText('Build server', PAGE_TEXT)).toBeNull();
     expect(screen.getByText('Old phone')).toBeTruthy();
     // The button that had focus is gone with its row.
     expect(document.activeElement?.getAttribute('aria-label')).toBe('Access keys');

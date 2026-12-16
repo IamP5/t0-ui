@@ -10,3 +10,11 @@
 export function removeAnnouncers(doc: Document = document): void {
   for (const announcer of doc.querySelectorAll('body > [data-ui-sdk-announcer]')) announcer.remove();
 }
+
+/**
+ * Options for a Testing Library query that reads what the page shows. ui-sdk writes an announcement
+ * into its live region 100 ms after `announce()` and keeps it there for 7 s, so a message that left
+ * the page can still be found in the region by a slower run. Pass it where a spec asks that a text be
+ * gone: `screen.queryByText('Saved.', PAGE_TEXT)`.
+ */
+export const PAGE_TEXT = { ignore: 'script, style, [data-ui-sdk-announcer]' } as const;

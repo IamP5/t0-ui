@@ -25,6 +25,7 @@ import {
   TriggerMenuSeparator,
   TriggerMenuStatus,
 } from './mention-input';
+import { PAGE_TEXT } from '../../../testing/announcers';
 
 // `more` and `closed` summarize components the snapshot left out; they are not controls.
 const summaries = ['more', 'closed'];
@@ -329,7 +330,7 @@ describe('TriggerMenuEmpty', () => {
     expect(isOpen()).toBe(true);
     expect(screen.getByText('No one found')).toHaveAttribute('data-empty');
     await type('{Backspace}', '{Backspace}');
-    expect(screen.queryByText('No one found')).toBeNull();
+    expect(screen.queryByText('No one found', PAGE_TEXT)).toBeNull();
   });
 
   // The demo of the docs page changes its text by this state.
@@ -355,7 +356,7 @@ describe('TriggerMenuLoading', () => {
     await type('#');
     expect(isOpen()).toBe(true);
     expect(loading).toHaveAttribute('data-empty');
-    expect(screen.queryByText('Nothing')).toBeNull();
+    expect(screen.queryByText('Nothing', PAGE_TEXT)).toBeNull();
     // ui-sdk asks for the items once typing pauses.
     await vi.waitFor(() => {
       finish([]);
