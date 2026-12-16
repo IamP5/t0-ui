@@ -13,7 +13,7 @@ import { MENU_TRANSLUCENT_CLASS, compileTheme, themeToCss } from '../../packages
 import { DEFAULT_PRESET } from '../../packages/theme/src/theme/preset';
 import { STYLES, createStyleMap, styleCssPath } from '../../scripts/styles';
 import { watch } from './hand';
-import { buildPage, describeMotion } from './harness';
+import { buildPage, describeMotion, rowsOf } from './harness';
 import type { App } from './pages/context-menu';
 
 declare const app: App;
@@ -165,7 +165,7 @@ describeMotion('context menu', source, ({ open }) => {
           expect(await style(page, row, 'backgroundColor')).toBe(CLEAR);
           expect(await style(page, 'fill', 'backgroundColor')).not.toBe(CLEAR);
         }
-        looks[prefix]!.push(await page.locator(`#${prefix}menu`).screenshot());
+        looks[prefix]!.push(await rowsOf(page, `${prefix}menu`));
       }
       await page.keyboard.press('Escape');
       await page.waitForFunction((id) => !document.getElementById(id)?.checkVisibility(), `${prefix}menu`);

@@ -161,6 +161,23 @@ export async function buildPage(name: string, sources: readonly string[] = []): 
   return { js: await bundle(entry), css: compileCss([entry, `${LIB}/highlight.ts`, `${LIB}/text.ts`, ...sources.map((source) => join(ROOT, source))]) };
 }
 
+/**
+ * A picture of the rows of the popup `id`: its box inside the border and the padding. The edge of the
+ * popup is not a row. In Chromium on Linux a pixel of the round corner of its ring, in the dark theme, is
+ * one level of 255 apart in a popup with a highlight, depending on the row the highlight is on.
+ */
+export async function rowsOf(page: Page, id: string): Promise<Buffer> {
+  const clip = await page.evaluate((id) => {
+    const popup = document.getElementById(id)!;
+    const box = popup.getBoundingClientRect();
+    const style = getComputedStyle(popup);
+    const side = (edge: string) => parseFloat(style.getPropertyValue(`border-${edge}-width`)) + parseFloat(style.getPropertyValue(`padding-${edge}`));
+    const [top, right, bottom, left] = ['top', 'right', 'bottom', 'left'].map(side) as [number, number, number, number];
+    return { x: box.x + left, y: box.y + top, width: box.width - left - right, height: box.height - top - bottom };
+  }, id);
+  return page.screenshot({ clip });
+}
+
 // Pages ---------------------------------------------------------------------------------------------
 
 export type MotionValue = 'none' | 'subtle' | 'default' | 'expressive' | 'reduced';
@@ -208,7 +225,11 @@ export function describeMotion(title: string, source: Source, tests: (scope: Sco
 
       beforeAll(async () => {
         page = await (built ??= Promise.resolve(typeof source === 'string' ? buildPage(source) : source()));
-        browser = await TYPES[engine].launch();
+        // Chromium on Linux draws text with subpixel colors only where it knows the background under it is
+        // opaque, so the text of a row on a highlight that is a layer of its own is gray where the same row
+        // with its own background is in color. A test that compares the two in pixels would see the platform,
+        // not the component. Chromium on macOS, and WebKit, never draw subpixel text.
+        browser = await TYPES[engine].launch(engine === 'chromium' ? { args: ['--disable-lcd-text'] } : {});
       }, scaled(180_000));
       // Both take a moment alone. Vitest gives them 10s, which closing a browser passes on a busy machine.
       afterAll(() => browser?.close(), scaled(60_000));
