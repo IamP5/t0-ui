@@ -16,7 +16,8 @@ const TEXTS: readonly (readonly [locale: string, format: Intl.NumberFormatOption
       <div><span id="counter" t0AnimatedCounter [value]="value()" [format]="format()" [start]="start()"></span></div>
       <div><span id="slow" t0AnimatedCounter [value]="value()" class="[&_.motion-roll]:[--motion-duration:var(--motion-duration-slower)]"></span></div>
       <p id="line" class="text-base">Total <span id="inline" t0AnimatedCounter [value]="1999"></span> <span id="word">1999</span></p>
-      <div id="italic" style="font-family: sans-serif; font-kerning: none">
+      <!-- The mask draws both lines with grey edges, as the mask of a wheel draws its digits. -->
+      <div id="italic" class="[mask-image:linear-gradient(#000,#000)]" style="font-family: sans-serif; font-kerning: none">
         <p class="w-100 ps-10 italic"><span t0AnimatedCounter [value]="7777" [format]="{ style: 'percent' }"></span></p>
         <p class="w-100 ps-10 tabular-nums italic">{{ written(['en-US', { style: 'percent' }], 7777) }}</p>
       </div>

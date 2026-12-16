@@ -246,24 +246,50 @@ describeMotion('text-morph', source, ({ engine, open: start }) => {
     }
   });
 
+  // A letter that moves is drawn at its box plus a `translate` that goes to 0. The spring of the morph is
+  // at 0.9949 at 99.67% of its time and at 1 only at the end, so in the last frame a letter that moves
+  // 46px is still 0.23 to 0.26px short. That is the timing of the motion, and rounding it to 0.1px with
+  // the place took it past 0.3px on Linux. So the place a letter ends at is its box without the
+  // `translate`, which is the place of the plain text to the 1/64px of a layout unit, and what is left of
+  // the `translate` in the last frame is the step, less than half a pixel.
   it('ends each letter where the text has it, with no step at the end', async () => {
     const page = await open({ speed: 3 });
     for (const [from, to] of [['Unpaid', 'Paid today'], ['AVATAR', 'To AVA'], ['Draft', 'Drafted']] as const) {
-      const seen = await page.evaluate(
+      const { seen, native } = await page.evaluate(
         async ({ from, to }) => {
+          const host = probe.at('label');
           app.text.set(from);
           await probe.rest(() => read.width());
-          const frames = probe.rest(() => read.letters().filter(({ opacity }) => opacity === 1));
+          const frames = probe.rest(() =>
+            [...host.querySelectorAll<HTMLElement>('[aria-hidden] > span')]
+              // As `read` has them: a letter that fades in is there at 0.95.
+              .filter((letter) => Math.round(Number(getComputedStyle(letter).opacity) * 10) === 10)
+              .map((letter) => {
+                const left = letter.getBoundingClientRect().left - host.getBoundingClientRect().left;
+                const translate = parseFloat(getComputedStyle(letter).translate) || 0;
+                return { at: left - translate, translate };
+              }),
+          );
           app.text.set(to);
-          return (await frames).filter((letters) => letters.length).at(-1)!;
+          const seen = (await frames).filter((letters) => letters.length).at(-1)!;
+          const node = host.querySelector('[aria-hidden]')!.previousElementSibling!.firstChild as Text;
+          const range = document.createRange();
+          const native = [...node.data].map((_, index) => {
+            range.setStart(node, index);
+            range.setEnd(node, index + 1);
+            return range.getBoundingClientRect().left - host.getBoundingClientRect().left;
+          });
+          return { seen, native };
         },
         { from, to },
       );
-      const native = await page.evaluate(NATIVE, 'label');
       const places = [...to].flatMap((letter, index) => (letter === ' ' ? [] : [native[index]!]));
-      const drawn = sorted(seen.map(({ x }) => x));
+      const drawn = [...seen].sort((a, b) => a.at - b.at);
       expect(drawn).toHaveLength(places.length);
-      drawn.forEach((x, index) => expect(Math.abs(x - places[index]!), `${to}, letter ${index}`).toBeLessThan(0.3));
+      drawn.forEach(({ at, translate }, index) => {
+        expect(Math.abs(at - places[index]!), `${to}, letter ${index}`).toBeLessThan(0.02);
+        expect(Math.abs(translate), `${to}, letter ${index}, last frame`).toBeLessThan(0.5);
+      });
     }
   });
 

@@ -350,6 +350,9 @@ describeMotion('animated counter', source, ({ open: start }) => {
   });
 
   // An italic digit leans out of its own width. The picture says what is drawn of it, and no box does.
+  // The mask of a wheel draws its digits with grey edges, where Linux gives text colored ones, and so 2%
+  // more ink. The page draws both lines under a mask, so they are drawn alike. Without the room for the
+  // lean, Liberation Sans Italic of Linux loses 1% of its ink and Helvetica Oblique of a Mac 9%.
   it('draws an italic number whole, as wide as its text', async () => {
     const page = await open();
     const lines = page.locator('#italic p');
@@ -370,7 +373,7 @@ describeMotion('animated counter', source, ({ open: start }) => {
     expect(text.all).toBeGreaterThan(300);
     expect(Math.abs(counter.from - text.from)).toBeLessThanOrEqual(1);
     expect(Math.abs(counter.to - text.to)).toBeLessThanOrEqual(1);
-    expect(counter.all / text.all).toBeGreaterThan(0.98);
+    expect(counter.all / text.all).toBeGreaterThan(0.995);
   });
 
   it('takes another duration for the wheels from a class on the component', async () => {
