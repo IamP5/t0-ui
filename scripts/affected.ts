@@ -14,6 +14,7 @@
 // The `scripts` job of CI runs whole on every change: its tests read the repo from disk, so no import
 // graph describes them. That is why a script no browser or Angular test imports selects nothing here.
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { dirname, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,7 +34,7 @@ export interface Plan {
     readonly agent: readonly string[];
   };
   /** The registry specs to run, as repo paths `ng test registry --include` takes once made absolute. */
-  readonly registrySpecs: 'all' | readonly string[];
+  readonly registrySpecs: readonly string[];
   readonly docs: boolean;
   readonly layout: boolean;
   readonly build: boolean;
@@ -313,7 +314,7 @@ function everythingPlan(reason: string, repo: Repo, components: readonly string[
   return {
     everything: reason,
     motion: { ci: [...repo.motion.keys()], agent: [] },
-    registrySpecs: 'all',
+    registrySpecs: repo.registrySpecs.map(registryRunPath),
     docs: true,
     layout: true,
     build: true,
@@ -465,12 +466,23 @@ export function planSince(base: string, workingTree: boolean, root = ROOT): Chan
 // ---- Command line --------------------------------------------------------------------------------
 
 export const DEFAULT_BASE = 'origin/main';
-const SHARD_SIZE = 30;
+const MOTION_SHARD_SIZE = 30;
+const REGISTRY_SHARD_SIZE = 100;
 const MAX_SHARDS = 4;
 
-/** One shard per SHARD_SIZE motion files, at least one and at most MAX_SHARDS, and none when there is no file. */
-export const shards = (count: number): number[] =>
-  count === 0 ? [] : Array.from({ length: Math.min(MAX_SHARDS, Math.ceil(count / SHARD_SIZE)) }, (_, index) => index + 1);
+/** One shard per `size` files, at least one and at most MAX_SHARDS, and none when there is no file. */
+export const shards = (count: number, size: number): number[] =>
+  count === 0 ? [] : Array.from({ length: Math.min(MAX_SHARDS, Math.ceil(count / size)) }, (_, index) => index + 1);
+
+/**
+ * The files in an order that has nothing to do with their names. CI gives shard k of n every nth
+ * file, and in name order each slow `<name>.verify.spec.ts` follows its quick `<name>.spec.ts`, so
+ * two of four shards would get all the slow ones.
+ */
+const mixed = (files: readonly string[]): string[] => {
+  const hash = (file: string) => createHash('sha1').update(file).digest('hex');
+  return [...files].sort((a, b) => hash(a).localeCompare(hash(b)));
+};
 
 /** The command an agent runs for the motion tests CI leaves to it. */
 export const agentCommand = (base: string) => `pnpm verify --changed${base === DEFAULT_BASE ? '' : ` --base ${base}`}`;
@@ -486,7 +498,7 @@ export function summary(result: Plan, changed: number, base: string, markdown = 
     ...(result.everything ? ['', `Everything runs: ${result.everything}.`] : []),
     '',
     `Components: ${list(result.components)}`,
-    `Registry specs: ${result.registrySpecs === 'all' ? 'all' : result.registrySpecs.length}`,
+    `Registry specs: ${result.registrySpecs.length}`,
     `Docs tests: ${yes(result.docs)}. Layout tests: ${yes(result.layout)}. Build: ${yes(result.build)}.`,
     `Preview pages: ${list(result.previews)}`,
     '',
@@ -502,12 +514,13 @@ export function summary(result: Plan, changed: number, base: string, markdown = 
 
 /** The `key=value` lines of $GITHUB_OUTPUT. Throws on a selected path with a space, which a space-separated list cannot carry. */
 export function githubOutput(result: Plan): string {
-  const spaced = [...result.motion.ci, ...(result.registrySpecs === 'all' ? [] : result.registrySpecs)].filter((path) => /\s/.test(path));
+  const spaced = [...result.motion.ci, ...result.registrySpecs].filter((path) => /\s/.test(path));
   if (spaced.length) throw new Error(`these selected paths hold a space, which the outputs cannot carry: ${spaced.join(', ')}`);
   return [
     `motion=${result.motion.ci.join(' ')}`,
-    `motion-shards=${JSON.stringify(shards(result.motion.ci.length))}`,
-    `registry=${result.registrySpecs === 'all' ? 'all' : result.registrySpecs.join(' ')}`,
+    `motion-shards=${JSON.stringify(shards(result.motion.ci.length, MOTION_SHARD_SIZE))}`,
+    `registry=${mixed(result.registrySpecs).join(' ')}`,
+    `registry-shards=${JSON.stringify(shards(result.registrySpecs.length, REGISTRY_SHARD_SIZE))}`,
     `docs=${result.docs}`,
     `layout=${result.layout}`,
     `build=${result.build}`,

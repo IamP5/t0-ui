@@ -30,6 +30,7 @@ jobs:
       motion: ${{ steps.affected.outputs.motion }}
       motion-shards: ${{ steps.affected.outputs.motion-shards }}
       registry: ${{ steps.affected.outputs.registry }}
+      registry-shards: ${{ steps.affected.outputs.registry-shards }}
       docs: ${{ steps.affected.outputs.docs }}
       layout: ${{ steps.affected.outputs.layout }}
       build: ${{ steps.affected.outputs.build }}
@@ -90,14 +91,24 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           chromium: true
+      - run: pnpm test:packages verification/layout/ --exclude '**/component-preview.test.ts'
+
+  # Four pages at once take all four cores, so it shares its machine with no other browser test.
+  previews:
+    needs: plan
+    if: needs.plan.outputs.previews != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          chromium: true
       - env:
           PREVIEWS: ${{ needs.plan.outputs.previews }}
         run: |
-          case "$PREVIEWS" in
-            '') pnpm test:packages verification/layout/ --exclude '**/component-preview.test.ts' ;;
-            all) pnpm test:packages verification/layout/ ;;
-            *) T0_PREVIEW_NAMES="$PREVIEWS" pnpm test:packages verification/layout/ ;;
-          esac
+          if [ "$PREVIEWS" != all ]; then export T0_PREVIEW_NAMES="$PREVIEWS"; fi
+          pnpm test:packages verification/layout/component-preview.test.ts
 
   # These read the whole repo from disk, so no import says what reaches them. They always run.
   scripts:
@@ -108,6 +119,8 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           chromium: true
+      # Some of them compare the generated files with their sources.
+      - run: pnpm gen
       - run: pnpm test:packages --exclude 'verification/motion/**' --exclude 'verification/layout/**'
 
   registry:
@@ -115,16 +128,22 @@ jobs:
     if: needs.plan.outputs.registry != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.registry-shards) }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
+      # `ng test` has no --shard, so each shard names every nth spec.
       - env:
           SPECS: ${{ needs.plan.outputs.registry }}
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ strategy.job-total }}
         run: |
+          read -ra specs <<< "$SPECS"
           include=()
-          if [ "$SPECS" != all ]; then
-            for spec in $SPECS; do include+=(--include "$PWD/$spec"); done
-          fi
+          for ((i = SHARD - 1; i < ${#specs[@]}; i += SHARDS)); do include+=(--include "$PWD/${specs[i]}"); done
           pnpm test:registry "${include[@]}"
 
   docs:

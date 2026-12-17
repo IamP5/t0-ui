@@ -96,7 +96,7 @@ CI answers one question: does a change break what it touches? An agent answers a
 | Docs specs, K5 among them | When the app or the registry changed | Of the component | Of each changed component |
 | K1, K2 and K6 | Every component, when the app or the registry changed | Of the component | Of each changed component |
 | Fail proofs, `--prove` | `dialog` alone, to check the gate itself | With `--prove` | Of each changed component |
-| `verification/layout` | When the app or the registry changed, with the preview pages that draw the change | | The preview pages that draw the change |
+| `verification/layout` | When the app or the registry changed, and the preview pages that draw the change | | The preview pages that draw the change |
 | `verification/motion`, tests that draw the changed part themselves | Yes, up to four machines | | Yes |
 | `verification/motion`, tests that reach it only through another part | No. The summary of the run lists them | | Yes |
 

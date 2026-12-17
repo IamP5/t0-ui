@@ -4,7 +4,7 @@ import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { githubOutput, loadRepo, narrow, plan, shards, type Plan, type Repo } from './affected';
+import { githubOutput, loadRepo, narrow, plan, planAll, shards, type Plan, type Repo } from './affected';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MOTION = 'verification/motion';
@@ -32,7 +32,7 @@ describe('a path that every test may read', () => {
       expect(result.everything).toContain(path);
       expect(result.motion.ci).toEqual([...repo.motion.keys()]);
       expect(result.motion.agent).toEqual([]);
-      expect(result.registrySpecs).toBe('all');
+      expect(result.registrySpecs).toHaveLength(repo.registrySpecs.length);
       expect(result.previews).toBe('all');
       expect([result.docs, result.layout, result.build]).toEqual([true, true, true]);
       expect(result.components).toEqual(['gauge']);
@@ -174,7 +174,7 @@ describe('registry specs', () => {
 
     const result = plan(['projects/registry/src/lib/popup.ts'], repo);
     expect(result.registrySpecs).toContain('projects/registry/styles/ui-sdk-nova/ui/popover/popover.verify.spec.ts');
-    for (const spec of result.registrySpecs as string[]) expect(runs.has(spec), spec).toBe(true);
+    expect(planAll(repo).registrySpecs.toSorted()).toEqual([...runs].sort());
     expect(plan([`${UI}/countdown/countdown.ts`], repo).registrySpecs).not.toContain('projects/registry/styles/ui-sdk-nova/ui/popover/popover.verify.spec.ts');
   });
 });
@@ -199,22 +199,23 @@ describe('the docs app and its preview pages', () => {
 });
 
 describe('the outputs of GitHub', () => {
-  it('shards the motion tests 30 to a shard, one to four', () => {
-    expect([0, 1, 30, 31, 117, 500].map((count) => shards(count))).toEqual([[], [1], [1], [1, 2], [1, 2, 3, 4], [1, 2, 3, 4]]);
+  it('makes one shard per so many files, one to four', () => {
+    expect([0, 1, 30, 31, 117, 500].map((count) => shards(count, 30))).toEqual([[], [1], [1], [1, 2], [1, 2, 3, 4], [1, 2, 3, 4]]);
   });
 
   it('writes every key, and refuses a path with a space', () => {
     const result = plan([`${UI}/countdown/countdown.ts`], repo);
-    expect(githubOutput(result)).toBe(
+    expect(githubOutput(result).split('\n')).toEqual(
       [
         `motion=${MOTION}/countdown.test.ts`,
         'motion-shards=[1]',
-        `registry=${(result.registrySpecs as string[]).join(' ')}`,
+        expect.stringMatching(/^registry=\S+countdown\S* \S+countdown/),
+        'registry-shards=[1]',
         'docs=true',
         'layout=true',
         'build=true',
         'previews=countdown',
-      ].join('\n'),
+      ],
     );
     expect(() => githubOutput({ ...result, motion: { ci: ['a b.test.ts'], agent: [] } })).toThrow();
   });
