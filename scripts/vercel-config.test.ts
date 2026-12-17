@@ -51,7 +51,9 @@ describe('vercel.json', () => {
     expect(config.outputDirectory).toBe('dist/docs/browser');
     expect(config.framework).toBeNull();
     expect(config.installCommand).toBe('');
-    for (const step of config.buildCommand.split('&&')) expect(step.trim()).toMatch(/^test -f dist\/docs\/browser\/\S+$/);
+    for (const step of config.buildCommand.split('&&')) expect(step.trim()).toMatch(/^test -f (dist\/docs\/browser\/\S+|api\/init\.mjs)$/);
+    // Without the function, every setup command of /create would answer 404.
+    expect(config.buildCommand).toContain('test -f api/init.mjs');
   });
 
   it('uses routes alone, since Vercel refuses the newer keys beside it', () => {
@@ -85,6 +87,13 @@ describe('vercel.json', () => {
     expect(docs.length).toBeGreaterThan(50);
     for (const path of APP) expect(mustMatch(fallback!, path), path).toBe(true);
     for (const path of FILES) expect(mayMatch(fallback!, path), path).toBe(false);
+  });
+
+  it('sends /r/init, and nothing else, to the function of scripts/build-init-function.ts', () => {
+    const functions = routes.filter((route) => route.dest?.startsWith('/api/'));
+    expect(functions).toEqual([{ src: '/r/init', dest: '/api/init' }]);
+    expect(routes.indexOf(functions[0]!)).toBeLessThan(FILESYSTEM);
+    for (const path of [...APP, ...FILES, '/r/init.json']) expect(mayMatch(functions[0]!, path), path).toBe(false);
   });
 
   it('redirects a path with a trailing slash to the path without one, once, and never off the site', () => {

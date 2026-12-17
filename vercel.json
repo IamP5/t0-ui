@@ -2,11 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "test -f dist/docs/browser/index.html && test -f dist/docs/browser/llms.txt && test -f dist/docs/browser/r/registry.json",
+  "buildCommand": "test -f dist/docs/browser/index.html && test -f dist/docs/browser/llms.txt && test -f dist/docs/browser/r/registry.json && test -f api/init.mjs",
   "outputDirectory": "dist/docs/browser",
   "routes": [
     { "src": "/(.*)", "headers": { "X-Robots-Tag": "noindex" }, "continue": true },
     { "src": "/((?:[^/]+/)*[^/]+)/", "status": 308, "headers": { "Location": "/$1" } },
+    { "src": "/r/init", "dest": "/api/init" },
     { "handle": "filesystem" },
     { "src": "/((?!r/)(?![^?]*\\.[A-Za-z0-9]+$).*)", "dest": "/index.html" },
     { "handle": "hit" },

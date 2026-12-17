@@ -4,7 +4,7 @@ description: Using CSS variables and theme tokens.
 ---
 
 :::callout
-Want to build your theme visually? Use [Create](/create) to preview colors, radius, fonts, shadows and motion, then copy the CSS for your project.
+Want to build your theme visually? Use [Create](/create) to preview colors, radius, fonts, shadows and motion, then run its command in a new app, or copy the CSS for your project.
 :::
 
 We use and recommend CSS variables for theming.

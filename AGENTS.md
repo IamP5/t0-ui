@@ -9,7 +9,7 @@ An Angular design system in the shadcn style, built on ui-sdk (`@ui-sdk/angular`
 | `pnpm tokens` | Regenerate `projects/registry/src/styles/*.css` |
 | `pnpm registry:build` | Build the registry: one per style in `r/styles/ui-sdk-<style>/`, each style again per icon library in `r/styles/ui-sdk-<style>/<library>/`, and the default style, rhea, in `r/` |
 | `pnpm registry:dry <name>` | Build one registry item in memory, in every style and icon library, and write nothing |
-| `pnpm registry:check` | Install the registry into a new Angular app as a user does, and build the app. It builds and serves the registry itself, or installs from a deployed one with `--url <address>`. It sets the app up from `r/init.json`, or from the folder of a style with `--style <name>`, then changes the app to a second style and builds again. Needs the network |
+| `pnpm registry:check` | Install the registry into a new Angular app as a user does, and build the app. It builds and serves the registry itself, or installs from a deployed one with `--url <address>`. It sets the app up from `r/init.json`, from the folder of a style with `--style <name>`, or from `r/init?preset=<code>` with `--preset <code>`, then changes the app to a second style and builds again. Needs the network |
 | `pnpm typecheck` | Type-check without emitting. Never run `tsc -b` |
 | `pnpm gen` | Write the generated files a build needs. `start`, `build`, `test:docs` and `typecheck` run it first |
 | `pnpm verify <name>` | Run every rule of one registry component. The rules that read utilities, K1 and K2, run in each of the eight styles. Add `--prove` to check that each rule kind catches a break, in each style it runs in |
@@ -140,10 +140,14 @@ A deploy builds for the public address, checks the build, and stages it:
 T0_REGISTRY_URL=https://t0-ui.dev pnpm registry:build
 pnpm build
 pnpm exec tsx scripts/check-public-build.ts --url https://t0-ui.dev
-pnpm exec tsx scripts/stage-public-build.ts --new dist/docs/browser --earlier <staging folder of an earlier deploy>... --out <empty folder>
+pnpm exec tsx scripts/stage-public-build.ts --new dist/docs/browser --earlier <staging folder of an earlier deploy>... --out <deploy folder>/dist/docs/browser
+pnpm exec tsx scripts/build-init-function.ts --out <deploy folder>/api
+cp vercel.json <deploy folder>
 ```
 
-`check-public-build.ts` fails when the registry or `llms.txt` names a local server, when `r/registry.json` names another address, or when a page or a script says the registry is not deployed. `stage-public-build.ts` copies the new build and adds every content-hashed script, style and font of the earlier deploys that it lacks. It never overwrites a file and copies no file whose name has no hash. Deploy the folder it writes.
+`check-public-build.ts` fails when the registry or `llms.txt` names a local server, when `r/registry.json` names another address, or when a page or a script says the registry is not deployed. `stage-public-build.ts` copies the new build and adds every content-hashed script, style and font of the earlier deploys that it lacks. It never overwrites a file and copies no file whose name has no hash. `<deploy folder>` starts empty, and is what you deploy.
+
+`build-init-function.ts` writes `api/init.mjs`, the one function of the site. `vercel.json` sends `/r/init?preset=<code>[&primary=<L C H>]` to it, and it answers the `init` item of that preset: its style, icon library, theme and fonts. That is the setup command of `/create`. `scripts/init-preset.ts` is its source and `scripts/init-files.ts` writes the two files a preset changes, for it and for the static `init` items, so neither may read a file. The bundle holds the `init.json` and the address of the build in `dist/docs/browser`. The `buildCommand` of `vercel.json` fails a deploy without it. `pnpm start` does not answer `/r/init`; `pnpm registry:check --preset <code>` does, with the same bundle.
 
 The build writes `content.css` with no hash in its name. The staging folder holds it as `content-<hash>.css`, and its `index.html` links that name. So each `--earlier` is the staging folder of a deploy, not the build it was made from, and the script refuses a folder whose `index.html` links a stylesheet with no hash.
 

@@ -2,25 +2,34 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { STYLE_PRESETS, encodePreset } from '../packages/theme/src';
 import { USAGE, parseOptions } from './check-install-options';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('the options of the install check', () => {
   it('builds and serves the registry itself when given none', () => {
-    expect(parseOptions([])).toEqual({ registryUrl: null, style: null });
+    expect(parseOptions([])).toEqual({ registryUrl: null, style: null, preset: null });
   });
 
   it('installs from the origin --url names, without a trailing slash', () => {
-    expect(parseOptions(['--url', 'https://t0.example'])).toEqual({ registryUrl: 'https://t0.example', style: null });
-    expect(parseOptions(['--url', 'https://t0.example/'])).toEqual({ registryUrl: 'https://t0.example', style: null });
-    expect(parseOptions(['--url', 'http://127.0.0.1:6260'])).toEqual({ registryUrl: 'http://127.0.0.1:6260', style: null });
+    expect(parseOptions(['--url', 'https://t0.example'])).toEqual({ registryUrl: 'https://t0.example', style: null, preset: null });
+    expect(parseOptions(['--url', 'https://t0.example/'])).toEqual({ registryUrl: 'https://t0.example', style: null, preset: null });
+    expect(parseOptions(['--url', 'http://127.0.0.1:6260'])).toEqual({ registryUrl: 'http://127.0.0.1:6260', style: null, preset: null });
   });
 
   it('sets the app up from the folder of the style --style names, with --url or without', () => {
-    expect(parseOptions(['--style', 'nova'])).toEqual({ registryUrl: null, style: 'nova' });
-    expect(parseOptions(['--style', 'sera', '--url', 'https://t0.example'])).toEqual({ registryUrl: 'https://t0.example', style: 'sera' });
-    expect(parseOptions(['--url', 'https://t0.example', '--style', 'rhea'])).toEqual({ registryUrl: 'https://t0.example', style: 'rhea' });
+    expect(parseOptions(['--style', 'nova'])).toEqual({ registryUrl: null, style: 'nova', preset: null });
+    expect(parseOptions(['--style', 'sera', '--url', 'https://t0.example'])).toEqual({ registryUrl: 'https://t0.example', style: 'sera', preset: null });
+    expect(parseOptions(['--url', 'https://t0.example', '--style', 'rhea'])).toEqual({ registryUrl: 'https://t0.example', style: 'rhea', preset: null });
+  });
+
+  it('sets the app up from the code --preset names, which holds its style', () => {
+    const value = { ...STYLE_PRESETS.lyra, shadow: 'hard' } as const;
+    const code = encodePreset(value);
+    expect(parseOptions(['--preset', code])).toEqual({ registryUrl: null, style: null, preset: { code, value } });
+    expect(() => parseOptions(['--preset', 'zz!'])).toThrow('--preset needs a preset code of /create, not "zz!"');
+    expect(() => parseOptions(['--preset', code, '--style', 'lyra'])).toThrow(USAGE);
   });
 
   it('refuses a style the registry does not serve, and an option given twice', () => {

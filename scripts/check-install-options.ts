@@ -2,7 +2,9 @@
 // serves it itself, and sets the app up from the flat `r/init.json`, which is the default style.
 // `--url <origin>` installs from a registry a site already serves under <origin>/r/, such as a
 // deploy, and builds and serves nothing. `--style <name>` sets the app up from the folder of that
-// style, `r/styles/ui-sdk-<name>/init.json`.
+// style, `r/styles/ui-sdk-<name>/init.json`. `--preset <code>` sets it up from `r/init?preset=<code>`,
+// as the create page does, so the code names the style and --style cannot stand beside it.
+import { decodePreset, settlePreset, type ThemePreset } from '../packages/theme/src';
 import { STYLE_NAMES } from './style-patches';
 
 type StyleName = (typeof STYLE_NAMES)[number];
@@ -12,9 +14,11 @@ export interface CheckOptions {
   readonly registryUrl: string | null;
   /** The style whose folder the app is set up from, or null to set it up from the flat registry. */
   readonly style: StyleName | null;
+  /** The preset code the app is set up from, and what it holds, or null to set it up from a static `init`. */
+  readonly preset: { readonly code: string; readonly value: ThemePreset } | null;
 }
 
-export const USAGE = `Usage: pnpm registry:check [--url https://<host>] [--style ${STYLE_NAMES.join('|')}]`;
+export const USAGE = `Usage: pnpm registry:check [--url https://<host>] [--style ${STYLE_NAMES.join('|')} | --preset <code>]`;
 
 function origin(value: string): string {
   let url: URL;
@@ -32,15 +36,21 @@ function origin(value: string): string {
 export function parseOptions(args: readonly string[]): CheckOptions {
   let registryUrl: string | null = null;
   let style: StyleName | null = null;
+  let preset: CheckOptions['preset'] = null;
   const seen = new Set<string>();
   for (let at = 0; at < args.length; at += 2) {
     const flag = args[at]!;
     const value = args[at + 1];
-    if ((flag !== '--url' && flag !== '--style') || value === undefined || seen.has(flag)) throw new Error(USAGE);
+    if (!['--url', '--style', '--preset'].includes(flag) || value === undefined || seen.has(flag)) throw new Error(USAGE);
     seen.add(flag);
     if (flag === '--url') registryUrl = origin(value);
-    else if ((STYLE_NAMES as readonly string[]).includes(value)) style = value as StyleName;
+    else if (flag === '--preset') {
+      const decoded = decodePreset(value);
+      if (!decoded.ok) throw new Error(`--preset needs a preset code of /create, not "${value}". ${USAGE}`);
+      preset = { code: value, value: settlePreset(decoded.preset) };
+    } else if ((STYLE_NAMES as readonly string[]).includes(value)) style = value as StyleName;
     else throw new Error(`--style needs one of ${STYLE_NAMES.join(', ')}, not "${value}". ${USAGE}`);
   }
-  return { registryUrl, style };
+  if (style && preset) throw new Error(USAGE);
+  return { registryUrl, style, preset };
 }

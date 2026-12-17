@@ -35,6 +35,7 @@ import {
 import { componentParts, demoTemplate, renderAgentGuide, renderSkill } from './agent-guide';
 import { ICON_PACKAGES, isDataLibrary, packageVersion, type IconLibrary } from './icon-libraries';
 import { transformIcons, type IconMap } from './icon-transform';
+import { APP_LAYOUT, DEFAULT_ICON_LIBRARY, STYLESHEETS, fontPackages, namespaceUrl, presetComponentsJson, presetStylesheet, styleId, stylesheetImport } from './init-files';
 import { styledSource } from './style-trees';
 import { STYLES, type StyleName } from './styles';
 
@@ -139,20 +140,16 @@ export interface SourceTree {
 
 /** The style of the flat `r/<name>.json` items, and of an app that runs init: shadcn's `DEFAULT_CONFIG.style`. */
 export const DEFAULT_STYLE: StyleName = 'rhea';
-/** A style as components.json and the registry folders name it, such as `ui-sdk-rhea`. shadcn's `<base>-<style>`. */
-export const styleId = (style: StyleName) => `${BASE}-${style}`;
 /** The folder of a style's items under `r/`. */
 export const styleFolder = (style: StyleName) => `styles/${styleId(style)}`;
 export const styleOf = (tree: Pick<SourceTree, 'style'>): StyleName => tree.style ?? DEFAULT_STYLE;
-/** The library of the flat items and of each style's own folder: shadcn's `DEFAULT_CONFIG.iconLibrary`, and what the sources draw. */
-export const DEFAULT_ICON_LIBRARY: IconLibrary = 'lucide';
 export const iconLibraryOf = (tree: Pick<SourceTree, 'iconLibrary'>): IconLibrary => tree.iconLibrary ?? DEFAULT_ICON_LIBRARY;
 /** The folder under `r/` of a style's items in an icon library. Lucide's is the folder of the style. */
 export const libraryFolder = (style: StyleName, library: IconLibrary = DEFAULT_ICON_LIBRARY) =>
   library === DEFAULT_ICON_LIBRARY ? styleFolder(style) : `${styleFolder(style)}/${library}`;
 /** A style as a person reads it, such as `Rhea`. */
 export const styleLabel = (style: StyleName) => `${style[0]!.toUpperCase()}${style.slice(1)}`;
-export { STYLES, type StyleName };
+export { APP_LAYOUT, DEFAULT_ICON_LIBRARY, STYLES, namespaceUrl, styleId, type StyleName };
 
 /**
  * Where a component is written, and the path its registry item names for each of its files. The
@@ -171,20 +168,6 @@ export const AGENT_GUIDE = 'projects/registry/src/agent/guide.md';
 export const DEMOS_DIR = 'projects/docs/src/app/examples';
 /** The CLI version every printed command pins. `scripts/check-install.ts` installs with it. */
 export const SHADCN_VERSION = '4.24.1';
-
-/** Where init puts things in the user's app. components.json's aliases must agree. */
-export const APP_LAYOUT = {
-  css: 'src/styles.css',
-  stylesDir: 'src/styles',
-  aliases: {
-    components: '@/app/components',
-    ui: '@/app/components/ui',
-    lib: '@/app/lib',
-    hooks: '@/app/hooks',
-    utils: '@/app/lib/utils',
-  },
-  libDir: 'src/app/lib',
-} as const;
 
 /** Every Angular app already has these. Listing them would make the CLI reinstall them. */
 const PROVIDED = /^(@angular\/|rxjs$|tslib$)/;
@@ -610,19 +593,11 @@ export function fontItems(): RegistryItem[] {
   return [...fonts.map((font) => item(font, 'body')), ...fonts.map((font) => item(font, 'heading'))];
 }
 
-const STYLESHEETS = ['motion', 'typeset'] as const;
-
 const stylesheetFile = (name: string): RegistryFile => ({
   path: `${STYLES_DIR}/${name}.css`,
   type: 'registry:file',
   target: `~/${APP_LAYOUT.stylesDir}/${name}.css`,
 });
-
-/**
- * The CLI dedupes an `@import` only when its text matches exactly, so init writes the same string.
- * It appends imports after the existing ones, so it cannot put layer.css first. Init does that.
- */
-const stylesheetImport = (name: string) => `@import "./styles/${name}.css"`;
 
 /**
  * Universal items: every file is `registry:file` with a `~/` target, so `shadcn add` copies them
@@ -644,40 +619,9 @@ export function stylesheetItems(): RegistryItem[] {
   ];
 }
 
-/**
- * The `@t0` namespace of an app. The CLI writes the app's `style` for `{style}`, so `@t0/button`
- * is the button of the style components.json names, and changing that one value changes the style
- * of everything installed afterwards.
- */
-export const namespaceUrl = (url: string, library: IconLibrary = DEFAULT_ICON_LIBRARY) =>
-  library === DEFAULT_ICON_LIBRARY ? `${url}/r/styles/{style}/{name}.json` : `${url}/r/styles/{style}/${library}/{name}.json`;
-
-/**
- * `style` is shadcn's name of the base and the style, such as `ui-sdk-rhea`, as in a shadcn project.
- * `iconLibrary` is shadcn's key too. The CLI reads it to rewrite the icons of a React file and
- * leaves an Angular file as it is, so the `@t0` namespace names the folder of the library as well.
- */
-export function componentsJson(url: string, style: StyleName = DEFAULT_STYLE, library: IconLibrary = DEFAULT_ICON_LIBRARY): string {
-  // shadcn's `registry:base` item gives components.json the menu color and the menu accent of its
-  // preset (buildRegistryBase of apps/v4/registry/config.ts), and so does the init here.
-  const { menuColor, menuAccent } = presetOf(style);
-  return `${JSON.stringify(
-    {
-      $schema: 'https://ui.shadcn.com/schema.json',
-      style: styleId(style),
-      rsc: false,
-      tsx: true,
-      tailwind: { config: '', css: APP_LAYOUT.css, baseColor: 'neutral', cssVariables: true },
-      aliases: APP_LAYOUT.aliases,
-      iconLibrary: library,
-      menuColor,
-      menuAccent,
-      registries: { '@t0': namespaceUrl(url, library) },
-    },
-    null,
-    2,
-  )}\n`;
-}
+/** components.json of an app that runs the init of `style` in `library`. */
+export const componentsJson = (url: string, style: StyleName = DEFAULT_STYLE, library: IconLibrary = DEFAULT_ICON_LIBRARY): string =>
+  presetComponentsJson(url, { ...presetOf(style), style, iconLibrary: library });
 
 /**
  * HOOK (styles, phase 2): the theme an app gets when it runs the init of `style`. shadcn gives
@@ -690,30 +634,8 @@ export function presetOf(_style: StyleName): ThemePreset {
   return DEFAULT_PRESET;
 }
 
-/**
- * The fontsource packages of a preset's fonts: what shadcn's `registry:base` item installs through
- * its `font-<name>` and `font-heading-<name>` dependencies. A heading font that is the body font
- * is the body font's, as `buildRegistryBase` of apps/v4/registry/config.ts reads it.
- */
-export function fontPackages(preset: ThemePreset): string[] {
-  const heading = preset.fontHeading === 'inherit' ? [] : [FONT_DEFINITIONS[preset.fontHeading].package];
-  return [...new Set([FONT_DEFINITIONS[preset.font].package, ...heading])];
-}
-
-/**
- * `@ui-sdk/core/layer.css` declares the layer order, so it must come before Tailwind. The fonts are
- * imported after the other imports, where the CLI puts the `@import` of a font item.
- */
-export function initStylesheet(style: StyleName = DEFAULT_STYLE): string {
-  return [
-    `@import "@ui-sdk/core/layer.css";`,
-    `@import "tailwindcss";`,
-    ...STYLESHEETS.map((s) => `${stylesheetImport(s)};`),
-    ...fontPackages(presetOf(style)).map((name) => `@import "${name}";`),
-    '',
-    themeToCss(compileTheme(presetOf(style))),
-  ].join('\n');
-}
+/** src/styles.css of an app that runs the init of `style`. */
+export const initStylesheet = (style: StyleName = DEFAULT_STYLE): string => presetStylesheet(presetOf(style));
 
 const SKILL_FILE = `${GENERATED_DIR}/skill/SKILL.md`;
 
