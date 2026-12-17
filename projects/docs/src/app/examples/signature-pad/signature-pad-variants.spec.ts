@@ -56,7 +56,8 @@ describe('signature pad demos', () => {
     expect(said()).toBe('Signed by hand.');
     await user.click(screen.getByRole('button', { name: 'Clear' }));
     await user.click(screen.getByRole('button', { name: 'Accept the agreement' }));
-    expect(screen.getByText('Sign, or type your name.')).toBeTruthy();
+    // ui-sdk's announcer says the same words to a screen reader, so the error is asked for by its part.
+    expect(screen.getByText('Sign, or type your name.', { selector: '[data-slot=field-error]' })).toBeTruthy();
   });
 
   it('undoes a stroke, and keeps the focus on the button when the pad is empty', async () => {

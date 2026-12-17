@@ -6,7 +6,7 @@ links:
   api: https://ui-sdk.dev/docs/components/tabs#api-reference
 ---
 
-::preview name="tabs-lead" previewClass="h-96"
+::preview name="tabs-lead" previewClass="h-96 p-4 sm:p-10"
 
 ## Installation
 

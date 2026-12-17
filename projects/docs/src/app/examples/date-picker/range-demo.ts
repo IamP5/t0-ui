@@ -15,7 +15,7 @@ const short = (date: string) => formatDate(date, 'en-US', { month: 'short', day:
   selector: 'docs-date-picker-range-demo',
   imports: [Calendar, Field, FieldControl, FieldLabel, LucideCalendar, Popover, PopoverContent, PopoverTrigger, PopupLazy],
   template: `
-    <div t0Field class="mx-auto w-60">
+    <div t0Field class="mx-auto w-64">
       <label t0FieldLabel>Date Picker Range</label>
       <ng-container t0Popover>
         <button t0PopoverTrigger t0FieldControl variant="outline" class="justify-start font-normal">
