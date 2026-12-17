@@ -7,7 +7,7 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/ui/tabs/tabs';
   selector: 'docs-tabs-lead-demo',
   imports: [Card, CardContent, CardDescription, CardHeader, CardTitle, Tabs, TabsList, TabsPanel, TabsTab],
   template: `
-    <div t0Tabs defaultValue="overview" class="w-[400px]">
+    <div t0Tabs defaultValue="overview" class="w-full max-w-[400px]">
       <div t0TabsList aria-label="Project sections">
         @for (tab of tabs; track tab.value) {
           <button t0TabsTab [value]="tab.value">{{ tab.title }}</button>

@@ -197,14 +197,30 @@ describe('ActionButton', () => {
     expect(await screen.findByRole('button', { name: 'Gespeichert' })).toBeVisible();
   });
 
-  it('emits nothing and keeps no timer after it left the page', async () => {
+  it('emits nothing after it left the page', async () => {
     const { user, page, wait } = await open();
     page.outcome = 'reject';
     await user.click(button());
     page.shown.set(false);
     await wait(5000);
     expect(page.log).toEqual([]);
-    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  // The count of every timer of the page says nothing here: ui-sdk and the test tools keep their own.
+  it('clears the timer that would put its label back when it leaves the page', async () => {
+    const { user, page, wait } = await open();
+    const set = vi.spyOn(globalThis, 'setTimeout');
+    const cleared = vi.spyOn(globalThis, 'clearTimeout');
+    await user.click(button());
+    await wait(1000);
+    expect(face()).toBe('Saved');
+    const at = set.mock.calls.findIndex(([, delay]) => delay === page.resetAfter());
+    expect(at).toBeGreaterThan(-1);
+    const timer = set.mock.results[at]!.value as unknown;
+    expect(cleared).not.toHaveBeenCalledWith(timer);
+    page.shown.set(false);
+    await wait(0);
+    expect(cleared).toHaveBeenCalledWith(timer);
   });
 
   it('draws the idle state on the server', async () => {
