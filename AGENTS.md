@@ -14,6 +14,7 @@ An Angular design system in the shadcn style, built on ui-sdk (`@ui-sdk/angular`
 | `pnpm gen` | Write the generated files a build needs. `start`, `build`, `test:docs` and `typecheck` run it first |
 | `pnpm verify <name>` | Run every rule of one registry component. The rules that read utilities, K1 and K2, run in each of the eight styles. Add `--prove` to check that each rule kind catches a break, in each style it runs in |
 | `pnpm verify --paths <globs>` | Run the class-token rule and the specs under those paths, for code outside `src/ui` |
+| `pnpm verify --changed` | Run before you hand work off: what the branch and the working tree reach, the browser tests CI leaves to you among it. `--base <ref>` compares with another commit than `origin/main` |
 | `pnpm verify` | Verify everything, K1 and K2 in every style. A shadcn name with no folder yet does not fail it. Add `--expect-all` to exit 1 until every name of the shadcn map is ported |
 | `pnpm parity <route>` | Compare a docs route with its ui.shadcn.com baseline. `--all` runs every route, and `--no-build` serves `dist/docs/browser` as it is. The baseline is sealed: `pnpm parity:baseline --check` checks it, and `--add <route>` adds a route |
 
@@ -82,6 +83,27 @@ A file under `projects/registry/src` draws Lucide, with `@lucide/angular`. shadc
 - ui.shadcn.com draws the demos of eight component pages (`::preview ... style="rhea"`) and the card grid of the home page in rhea, in the page. Those draw from the same tree: the script copies each such demo of `projects/docs/src/app/examples` into `generated/docs-examples`, with its imports pointed into the tree, the landing cards import `generated/ui/...`, and `pages/style-rhea.ts` loads `generated/styles/page/style-rhea.css`, rhea compiled with the breakpoints of the window, through `styleLayer()`. The preview keeps the names of a part, so where a part writes two names, as `FieldLabel` writes `cn-label` and `cn-field-label`, the later rule of the style file decides, as in ui.shadcn.com's preview. A page of ui.shadcn.com draws built files, where the later name won, so the stylesheet for a page writes the rules of `MERGED` in `scripts/create-preview.ts` again after the style file.
 - The preview draws the icon library of the preset. `scripts/gen-create-preview.ts` writes each icon of the copy as a pair, `<svg *previewLucide lucideX …/>` and `<svg *previewIcon="'<the four names>'; let icon" [t0Icon]="icon" …/>`, and the data of each library into `generated/icons/<library>.ts`. `create/preview-icons.ts` shows one of the pair, and loads the data of a library through `lazy()` when that library is chosen. It shows Lucide wherever the create page is not open, so the rhea demos and the landing cards, which draw from the same tree, stay in Lucide.
 - The default preset is upstream's: the rhea style in Inter. The docs site itself stays in Geist, which `projects/docs/src/site-tokens.css` sets, and the create page declares the latin faces of the fonts of its pickers in `create/preview-fonts.css`, which the browser fetches only for the fonts the preview draws.
+
+## CI and agent verification
+
+CI answers one question: does a change break what it touches? An agent answers a second one before it hands work off: does anything far from the change move differently? `scripts/affected.ts` reads the diff and the imports, and gives each test to one of the two.
+
+| Checks | CI | `pnpm verify <name>` | `pnpm verify --changed` |
+| --- | --- | --- | --- |
+| Type check, docs build | When the app or the registry changed | | |
+| Tests of `scripts`, `packages`, `verification/parity` and the rest that read the repo from disk | Always, whole | | |
+| Registry specs, K3 and K4 among them | The ones whose imports reach the change | Of the component | Of each changed component |
+| Docs specs, K5 among them | When the app or the registry changed | Of the component | Of each changed component |
+| K1, K2 and K6 | Every component, when the app or the registry changed | Of the component | Of each changed component |
+| Fail proofs, `--prove` | `dialog` alone, to check the gate itself | With `--prove` | Of each changed component |
+| `verification/layout` | When the app or the registry changed, and the preview pages that draw the change | | The preview pages that draw the change |
+| `verification/motion`, tests that draw the changed part themselves | Yes, up to four machines | | Yes |
+| `verification/motion`, tests that reach it only through another part | No. The summary of the run lists them | | Yes |
+
+- So a change of `button` runs its own motion test and those of the pages that draw a button in CI, and the rest of the pages that hold a button somewhere are yours. Nothing but `pnpm verify --changed` runs those, so say in your hand-off that it passed.
+- A change the script cannot place, such as a stylesheet, the lockfile, the config or a generator, runs everything in CI. A new kind of file does too, until `scripts/affected.ts` has a rule for it.
+- On a pull request CI compares with its base. On `main` it compares with the last commit whose run passed, so a test that failed runs again with each push until it passes.
+- `pnpm exec tsx scripts/affected.ts --base origin/main --working-tree` prints the choice and runs nothing. Starting the CI workflow by hand runs everything CI can run, every motion test among it.
 
 ## Worktrees
 

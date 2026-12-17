@@ -7,6 +7,12 @@
 //                                                     K2 and the specs under those paths, for code outside src/ui
 //   pnpm exec tsx scripts/verify.ts                   everything, and which shadcn names are still missing
 //   pnpm exec tsx scripts/verify.ts --expect-all      the same, and fail while one of the names is missing
+//   pnpm exec tsx scripts/verify.ts --changed [--base <ref>]
+//                                                     what a change reaches, since its merge base with <ref> (origin/main),
+//                                                     uncommitted and untracked files included: `<name> --prove` of each
+//                                                     changed component, every motion test it reaches, CI's and the ones CI
+//                                                     leaves to the agent, and its pages of verification/layout/component-preview.test.ts.
+//                                                     scripts/affected.ts says what a change reaches.
 //
 // K6, class fidelity, runs for every folder that ports a shadcn name: verification/class-fidelity/check.ts.
 //
@@ -32,6 +38,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { pathFiles } from '../verification/class-tokens/check';
+import { DEFAULT_BASE, planSince, summary } from './affected';
 import { checkRepo, componentTraits } from './conventions';
 import { MAP_PATH, readModule, type Kind, type ShadcnComponent, type ShadcnMap } from './gen-shadcn-map';
 import { dryBuild, dryShip } from './registry-dry';
@@ -789,6 +796,49 @@ async function verifyAll(prove: boolean, expectAll: boolean): Promise<number> {
   return conclude('everything', results, start);
 }
 
+// ---- verify --changed -------------------------------------------------------------------------
+
+const PREVIEW_TEST = 'verification/layout/component-preview.test.ts';
+const OUTCOME_OF: Readonly<Record<number, Outcome>> = { 0: 'PASS', 1: 'FAIL' };
+
+async function verifyChanged(base: string): Promise<number> {
+  const start = performance.now();
+  const { files: changed, plan: affected } = planSince(base, true, ROOT);
+  console.log(`verify --changed --base ${base}, uncommitted and untracked files included\n\n${summary(affected, changed.length, base)}\n`);
+  const motion = [...affected.motion.ci, ...affected.motion.agent];
+  const { components, previews } = affected;
+  if (components.length === 0 && motion.length === 0 && previews !== 'all' && previews.length === 0) {
+    console.log('Nothing to verify: the change reaches no component, no motion test and no preview page.');
+    return 0;
+  }
+  const results: StepResult[] = [];
+  for (const name of components) {
+    if (!existsSync(join(ROOT, UI_DIR, name))) results.push(await skip(`verify ${name} --prove`, `${UI_DIR}/${name}/ is gone, so there is no component to verify.`));
+    else results.push(await step(`verify ${name} --prove`, async () => ({ outcome: OUTCOME_OF[await verifyOne(name, true)] ?? 'OUT OF STEP', lines: [] })));
+  }
+  if (motion.length === 0) results.push(await skip('motion tests', 'no motion test reaches a changed file.'));
+  else
+    results.push(
+      await step(`motion tests, ${affected.motion.ci.length} that CI runs and ${affected.motion.agent.length} it leaves to the agent`, () => {
+        const run = runTests('packages', motion);
+        const verdict = testVerdict(run, 'the motion tests');
+        if (verdict) return verdict;
+        const left = notRun(motion, run.tests!, ROOT);
+        if (left.length) return { outcome: 'OUT OF STEP', lines: [`${left.length} of ${motion.length} files did not run: ${left.join(', ')}.`] };
+        return { outcome: 'PASS', lines: [`${count(run.tests!)} in ${motion.length} files.`] };
+      }),
+    );
+  if (previews !== 'all' && previews.length === 0) results.push(await skip('preview pages', 'no preview page draws a changed file.'));
+  else
+    results.push(
+      await step(`preview pages: ${previews === 'all' ? 'all' : previews.join(', ')}`, () => {
+        const run = runTests('packages', [PREVIEW_TEST], previews === 'all' ? {} : { T0_PREVIEW_NAMES: previews.join(',') });
+        return testVerdict(run, PREVIEW_TEST) ?? { outcome: 'PASS', lines: [`${count(run.tests!)}.`] };
+      }),
+    );
+  return conclude(`--changed --base ${base}`, results, start);
+}
+
 // ---- Command line -----------------------------------------------------------------------------
 
 function usage(wrong: string): number {
@@ -801,9 +851,14 @@ async function main(): Promise<number> {
   const flags = new Set<string>();
   const names: string[] = [];
   let paths: string[] | undefined;
+  let base: string | undefined;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
-    if (arg === '--paths') {
+    if (arg === '--base') {
+      base = args[++i];
+      if (base === undefined || base.startsWith('--')) return usage('--base needs a git ref');
+    } else if (arg === '--changed') flags.add(arg);
+    else if (arg === '--paths') {
       paths = [];
       while (args[i + 1] !== undefined && !args[i + 1]!.startsWith('--')) paths.push(args[++i]!);
     } else if (arg === '--prove' || arg === '--expect-all') flags.add(arg);
@@ -811,6 +866,11 @@ async function main(): Promise<number> {
     else names.push(arg);
   }
   const prove = flags.has('--prove');
+  if (flags.has('--changed')) {
+    if (paths !== undefined || names.length > 0 || flags.size > 1) return usage('--changed takes only --base: it proves each changed component already');
+    return verifyChanged(base ?? DEFAULT_BASE);
+  }
+  if (base !== undefined) return usage('--base goes with --changed');
   if (paths !== undefined) {
     if (paths.length === 0) return usage('--paths needs one or more files, folders or globs');
     if (names.length > 0 || flags.has('--expect-all')) return usage('--paths takes no component name and no --expect-all');

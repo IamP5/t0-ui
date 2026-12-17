@@ -1,6 +1,6 @@
 ---
 name: verify-component
-description: Verifies one t0-ui registry component with one command, `pnpm exec tsx scripts/verify.ts <name>`, and explains how to write the rules it runs. Covers six rule kinds - text contrast (K1), class tokens that compile (K2), the contract of every part under every combination of inputs (K3), every reachable keyboard and pointer state of the composed component (K4), a demo and a lab that an agent can use through ui-sdk's bridge (K5), and class tokens that match shadcn's own source (K6) - plus part coverage against shadcn. Use when adding or changing anything under projects/registry/src/ui, when porting a shadcn component, when a `*.verify.spec.ts` fails, and before handing off a component.
+description: Verifies one t0-ui registry component with one command, `pnpm exec tsx scripts/verify.ts <name>`, or a whole change with `--changed`, and explains how to write the rules it runs. Covers six rule kinds - text contrast (K1), class tokens that compile (K2), the contract of every part under every combination of inputs (K3), every reachable keyboard and pointer state of the composed component (K4), a demo and a lab that an agent can use through ui-sdk's bridge (K5), and class tokens that match shadcn's own source (K6) - plus part coverage against shadcn. Use when adding or changing anything under projects/registry/src/ui, when porting a shadcn component, when a `*.verify.spec.ts` fails, and before handing off a component.
 ---
 
 # Verify a component
@@ -11,6 +11,14 @@ One command checks one component. It passes only when every rule kind the compon
 pnpm exec tsx scripts/verify.ts <name>            # every rule of one component, 10 to 20 seconds
 pnpm exec tsx scripts/verify.ts <name> --prove    # also break it on purpose, about a second more
 ```
+
+Before you hand off, run the command for the whole change:
+
+```bash
+pnpm verify --changed    # verify <name> --prove for each changed component, then the browser tests the change reaches
+```
+
+CI does not run all of those browser tests. It leaves the motion tests that reach the change only through another part to this command, and nothing else runs them. AGENTS.md, "CI and agent verification", says which check runs where. Report the last line of this command in your hand-off.
 
 `<name>` is the folder under `projects/registry/src/ui/`. The folder takes the shadcn name, and its parts keep the ui-sdk names: `dropdown-menu` exports `Menu` and `MenuItem`, and the `shadcnNames` row in `dropdown-menu.meta.json` maps shadcn's `DropdownMenu*` exports to them.
 
@@ -288,6 +296,7 @@ These rows also become the "names that differ from shadcn/ui" table in the agent
 
 ```bash
 pnpm exec tsx scripts/verify.ts --paths <files, folders or globs>   # K2 and the specs there, for code outside src/ui. K2 is skipped when the paths name specs only
+pnpm exec tsx scripts/verify.ts --changed --base <ref>              # what changed since another commit than origin/main
 pnpm exec tsx scripts/verify.ts                                     # every component, every test, coverage
 pnpm exec tsx scripts/verify.ts --expect-all                        # the same, and fail while a shadcn name has no folder
 T0_SHARED=1 pnpm exec tsx scripts/verify.ts <name>                  # skip the demo render, K5 and the registry dry build
@@ -299,10 +308,11 @@ pnpm exec tsx verification/class-fidelity/check.ts --only <name>          # K6 a
 
 Use `T0_SHARED=1` when another worker's half-done component breaks the docs build or the registry build: those three steps compile every component. Run without it before you hand off.
 
-Tool versions come from `pnpm-lock.yaml`. Nothing here needs a browser or the network.
+Tool versions come from `pnpm-lock.yaml`. Nothing here needs the network, and only `--changed` needs a browser: Playwright's Chromium.
 
 ## What a pass does not cover
 
+- `verify <name>` opens no browser. `verify --changed` does, for motion and for the preview frames.
 - Painted style, layout, positioning, collision, the top layer, scroll lock, real focus rings, CSS that hides, and frames inside an animation. jsdom has none of these. "Hidden" means the `hidden` attribute, `inert` or `aria-hidden="true"`.
 - K3: the first render only, and only the axes and attributes the contract lists.
 - K4: only states reachable with the listed steps from the one fixture. Pointer steps are clicks and hovers on listed elements, not drags or touch. Screen reader announcements are not read, only roles, names and states.

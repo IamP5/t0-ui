@@ -246,7 +246,10 @@ describeMotion('touch', source, ({ engine, open }) => {
     await page.evaluate(() => probe.drawn());
     finger = await press(page, engine, 'touch', at);
     await finger.move(0, 120);
-    expect([await scrolled(page), (await sheet(page)) > home + 60]).toEqual([0, true]);
+    // The browser scrolls the sheet itself, and a slow machine may draw that some frames after the finger.
+    const held = await page.evaluate(() => probe.rest(() => probe.box('sheet').y));
+    expect(await scrolled(page)).toBe(0);
+    expect(held.at(-1), `the sheet from ${home}, with the finger held: ${held}`).toBeGreaterThan(home + 60);
     await finger.release();
   });
 
