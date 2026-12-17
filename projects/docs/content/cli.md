@@ -66,7 +66,7 @@ Use the `add` command to add components and dependencies to your project.
 npx shadcn@4.24.1 add @t0/button
 ```
 
-The `@t0` namespace comes from the `registries` field that the `init` item writes to `components.json`. Add `--dry-run` to list the files and dependencies an item would add without writing them.
+The `@t0` namespace comes from the `registries` field that the `init` item writes to `components.json`. Without that field, the CLI finds `@t0` in shadcn's [registry directory](https://ui.shadcn.com/docs/directory), which lists the public registry at `https://t0-ui.dev`. Add `--dry-run` to list the files and dependencies an item would add without writing them.
 
 **Options**
 
@@ -97,13 +97,17 @@ Every command on this page pins version 4.24.1, the version the registry is test
 
 ## apply
 
-The `apply` command applies a shadcn preset code to an existing project. The [Create](/create) page shows shadcn's code of a preset that shadcn's format holds, such as `b27GcrRo` for the default. For a preset that sets a shadow, a tracking or a motion level it shows a code that starts with `t`, which only the Create page reads and the shadcn CLI rejects. t0-ui's themes are registry items, one for each base color, accent and motion level:
+The `apply` command applies a shadcn preset code to an existing project. The [Create](/create) page shows shadcn's code of a preset that shadcn's format holds, such as `b27GcrRo` for the default. For a preset that sets a shadow, a tracking or a motion level it shows a code that starts with `t`, which only t0-ui reads and the shadcn CLI rejects. t0-ui's themes are registry items, one for each base color, accent and motion level:
 
 ```bash
 npx shadcn@4.24.1 add @t0/theme-blue
 ```
 
-[Create](/create) builds a theme and gives you its command or its CSS.
+[Create](/create) also gives you one command that sets a new app up from a preset, with its style, icon library, theme and fonts. It is what `shadcn init --preset` does in a React app, and it reads both kinds of code:
+
+```bash
+npx shadcn@4.24.1 add "<registry-url>/r/init?preset=b27GcrRo" --overwrite
+```
 
 **Options**
 

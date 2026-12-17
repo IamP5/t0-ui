@@ -6,7 +6,6 @@ import {
   FONT_DEFINITIONS,
   ICON_LIBRARY_DEFINITIONS,
   ICON_LIBRARY_ORDER,
-  MIN_TEXT_CONTRAST,
   MOTION_LEVELS,
   PRESET_AXES,
   RADII,
@@ -15,14 +14,13 @@ import {
   STYLE_PRESETS,
   TRACKINGS,
   compileTheme,
-  contrastRatio,
   decodePreset,
   encodePreset,
-  ensureContrast,
   isInvertedMenu,
   isTranslucentMenu,
   menuColorOf,
-  parseOklch,
+  parsePrimary,
+  primaryOverrides,
   radiusAllowed,
   settlePreset,
   type CompiledTheme,
@@ -32,7 +30,6 @@ import {
   type PresetCodeError,
   type Style,
   type ThemeMode,
-  type ThemeOverrides,
   type ThemePreset,
 } from '@t0/theme';
 import type { PreviewContext } from '@/blocks/preview-context';
@@ -111,39 +108,8 @@ export const isLockable = (key: string): key is LockKey => (LOCKABLE as readonly
 /** Upstream's hooks/use-reset.tsx: the preset of the style that is chosen, which stays chosen. Locks do not hold here, as upstream's do not. */
 export const resetState = (state: BuilderState): BuilderState => ({ preset: STYLE_PRESETS[state.preset.style], primary: null });
 
-const LIGHT_TEXT = 'oklch(0.985 0 0)';
-const DARK_TEXT = 'oklch(0.145 0 0)';
-
-/** Reads any picker output as an opaque `oklch(L C H)`. Null for anything that is not OKLCH. */
-export function parsePrimary(value: string): string | null {
-  const color = parseOklch(value.startsWith('oklch(') ? value : `oklch(${value})`);
-  if (!color) return null;
-  const r = (n: number, d: number) => +n.toFixed(d);
-  return `oklch(${r(color.l, 4)} ${r(color.c, 4)} ${r(color.h, 2)})`;
-}
-
-/** The light or dark text with more contrast on `surface`, moved until it reaches AA. */
-export function readableOn(surface: string): string {
-  const light = contrastRatio(LIGHT_TEXT, surface);
-  const dark = contrastRatio(DARK_TEXT, surface);
-  return ensureContrast(light >= dark ? LIGHT_TEXT : DARK_TEXT, surface, MIN_TEXT_CONTRAST);
-}
-
-export function overridesFor(state: BuilderState): ThemeOverrides {
-  if (state.primary === null) return {};
-  const foreground = readableOn(state.primary);
-  const colors = {
-    primary: state.primary,
-    'primary-foreground': foreground,
-    ring: state.primary,
-    'sidebar-primary': state.primary,
-    'sidebar-primary-foreground': foreground,
-  };
-  return { light: colors, dark: colors };
-}
-
 export function compileState(state: BuilderState): CompiledTheme {
-  return compileTheme(state.preset, overridesFor(state));
+  return compileTheme(state.preset, primaryOverrides(state.primary));
 }
 
 /** Inline custom properties that restyle a container to `compiled` in one mode. */
@@ -512,14 +478,14 @@ export function shadcnAddCommand(state: BuilderState, origin: string): string | 
 }
 
 /**
- * The command that sets a new app up with the components of the state's style, drawn in its icon
- * library. The registry serves a style in `r/styles/ui-sdk-<style>/`, where it draws Lucide, and
- * in a folder of that one for each other library: scripts/registry-manifest.ts.
+ * The command that sets a new app up as the state is drawn: its style, icon library, theme and
+ * fonts. `/r/init` answers it as shadcn's `/init` answers `shadcn init --preset`, from the two
+ * parameters of this page's own address: scripts/init-preset.ts. Quoted, for a shell that reads `?`.
  */
 export function initCommand(state: BuilderState, origin: string): string {
-  const { style, iconLibrary } = state.preset;
-  const folder = iconLibrary === 'lucide' ? `ui-sdk-${style}` : `ui-sdk-${style}/${iconLibrary}`;
-  return `npx shadcn@4.24.1 add ${origin}/r/styles/${folder}/init.json --overwrite`;
+  const { preset, primary } = toUrl(state);
+  const query = new URLSearchParams({ preset, ...(primary ? { primary } : {}) });
+  return `npx shadcn@4.24.1 add "${origin}/r/init?${query}" --overwrite`;
 }
 
 /** The link that opens a published theme item in v0, else null. v0 fetches the item from `origin`. */

@@ -23,7 +23,7 @@ Browse them on the [Components](/docs/components) page.
 
 ### Themes
 
-Every theme is a registry item: the default, one for each base color, one for each accent and one for each motion level. [Create](/create) builds a theme from your choices and gives you its command or its CSS.
+Every theme is a registry item: the default, one for each base color, one for each accent and one for each motion level. [Create](/create) builds a theme from your choices and gives you one command that sets an app up with them, and the CSS.
 
 ```bash
 npx shadcn@4.24.1 add @t0/theme-blue

@@ -31,7 +31,7 @@ Your app needs Angular 21 or 22 and Tailwind CSS 4. To start a new app, run `npx
 	npx shadcn@4.24.1 add https://t0-ui.dev/r/init.json --overwrite
 	```
 
-3. Add components by name. The `@t0` namespace comes from the `components.json` that step 2 writes.
+3. Add components by name. The `@t0` namespace comes from the `components.json` that step 2 writes. `@t0` is also listed in shadcn's [registry directory](https://ui.shadcn.com/docs/directory), so the CLI resolves it in a project without that entry, in the default style.
 
 	```bash
 	npx shadcn@4.24.1 add @t0/button @t0/dialog
@@ -53,7 +53,7 @@ Your app needs Angular 21 or 22 and Tailwind CSS 4. To start a new app, run `npx
 
 ## Customize
 
-- **Theme.** Open [Create](https://t0-ui.dev/create). Pick a base color, accent, radius, fonts, shadow, tracking, and motion level, or set your own primary color. The page shows the result on live components and gives you the CSS to paste into `src/styles.css`. The link in the address bar restores the same theme. A theme made for shadcn also works, because the variable names are the same.
+- **Theme.** Open [Create](https://t0-ui.dev/create). Pick a base color, accent, radius, fonts, shadow, tracking, and motion level, or set your own primary color. The page shows the result on live components and gives you one command that sets a new app up with it, in place of step 2, and the CSS to paste into `src/styles.css` of an app you have. The link in the address bar restores the same theme. A theme made for shadcn also works, because the variable names are the same.
 - **Ready themes.** Run `npx shadcn@4.24.1 add @t0/theme-blue`. Every base color and accent has an item.
 - **Motion.** Set `data-motion` to `none`, `subtle`, `default`, or `expressive` on any element to change the motion inside it. For finer control, set `--motion-speed` or `--motion-intensity`. Open [Motion](https://t0-ui.dev/motion) to try every setting.
 - **Typeset.** Add `class="typeset typeset-docs"` to a container of rendered markdown. Open [Typeset](https://t0-ui.dev/typeset) to compare the presets.
@@ -80,7 +80,7 @@ You need pnpm and a Node.js that Angular CLI 22 supports: 22.22.3 or a later 22,
 | `pnpm typecheck` | Type-check the docs app and the specs |
 | `pnpm tokens` | Regenerate the stylesheets in `projects/registry/src/styles/` |
 | `pnpm registry:build` | Build the registry into `projects/docs/public/r/` and write `llms.txt` |
-| `pnpm registry:check` | Install the registry into a new Angular app and build that app. With `--url <address>`, install from a deployed registry |
+| `pnpm registry:check` | Install the registry into a new Angular app and build that app. With `--url <address>`, install from a deployed registry. With `--preset <code>`, set the app up from a code of the create page |
 
 The components are in `projects/registry/src/ui/`, one folder for each.
 

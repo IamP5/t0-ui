@@ -34,6 +34,7 @@ import {
   themeToCss,
   type MenuAccent,
   type PresetCodeError,
+  parsePrimary,
 } from '@t0/theme';
 import { PREVIEW_CONTEXT } from '@/blocks/preview-context';
 import {
@@ -77,7 +78,6 @@ import {
   isLockable,
   describeCodeError,
   parsePresetInput,
-  parsePrimary,
   parseUrl,
   pickerRows,
   presetCommand,

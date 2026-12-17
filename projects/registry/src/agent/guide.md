@@ -92,7 +92,7 @@ Colors are CSS variables with the shadcn names, such as `--background`, `--prima
 
 - To switch to dark mode, add the `dark` class to `<html>`.
 - To install a ready theme, run `npx shadcn@{{shadcn}} add @t0/theme-<name>`. The names are in the item list below.
-- To build a theme, open {{url}}/create. Pick the values, then copy the CSS into `src/styles.css`.
+- To build a theme, open {{url}}/create. Pick the values and click Get Code. In a new app, run the command it shows in place of step 2. In an app that is set up, copy the CSS into `src/styles.css`.
 - A theme made for shadcn works here, because the variable names are the same.
 
 ## Motion

@@ -37,7 +37,7 @@ Registry namespaces are prefixed with `@` and provide a way to organize and refe
 
 ## Decentralized Namespace System
 
-The namespace system is decentralized. shadcn keeps an open source registry index for public namespaces, but you are free to create and use any namespace you want. `@t0` is not in that index: the `init` item writes its URL template into `components.json` instead.
+The namespace system is decentralized. shadcn keeps an open source registry index for public namespaces, but you are free to create and use any namespace you want. `@t0` is in that index, for the public registry at `https://t0-ui.dev`. The `init` item still writes the URL template of your style into `components.json`, and an entry there takes precedence over the index.
 
 This decentralized approach gives you complete flexibility to organize your resources however makes sense for your organization.
 

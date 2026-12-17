@@ -70,6 +70,7 @@ export {
   type ContrastIssue,
   type ThemeMode,
 } from './contrast';
+export { parsePrimary, primaryOverrides, readableOn } from './primary';
 export {
   LEGACY_PRESET_CODE_VERSION,
   PRESET_CODE_VERSION,

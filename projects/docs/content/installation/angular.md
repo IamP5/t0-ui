@@ -23,13 +23,21 @@ Open [Create](/create) and build your theme visually. Choose a style, a base col
 Open Create
 </a>
 
-### Set Up the App
+### Create the App
 
-Create the app and add the `init` item, as [Use the CLI](#use-the-cli) or [Existing Project](#existing-project) shows.
+Create the app and add the path alias to `tsconfig.json`, as the first two steps of [Use the CLI](#use-the-cli) show. In an app you already have, follow the first two steps of [Existing Project](#existing-project).
 
-### Install the Theme
+### Run the Command
 
-When your theme changes one of the base color, the accent or the motion level from the default, Create gives you a command that installs it, such as:
+Click **Get Code** in Create and run the command it shows in your app. It takes the place of the `init` item, and sets the app up with the style, the icon library, the theme and the fonts you chose. It replaces `src/styles.css`, so move any styles you need to keep into another file first.
+
+```bash
+npx shadcn@4.24.1 add "<registry-url>/r/init?preset=b27GcrRo" --overwrite
+```
+
+### Change the Theme Later
+
+When your theme changes one of the base color, the accent or the motion level from the default, Create also gives you a command that installs the theme alone, such as:
 
 ```bash
 npx shadcn@4.24.1 add <registry-url>/r/theme-blue.json
@@ -96,6 +104,8 @@ import { Button } from '@/app/components/ui/button/button';
 })
 export class App {}
 ```
+
+The public registry at `https://t0-ui.dev` is listed in shadcn's [registry directory](https://ui.shadcn.com/docs/directory), so the CLI also resolves `@t0` in a project whose `components.json` has no `@t0` entry. It then installs the default style, rhea, with Lucide icons. Run the `init` item first all the same: the components need the theme, the styles and the `cn` helper it writes.
 
 :::
 

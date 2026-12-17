@@ -305,7 +305,7 @@ To test the install flow, run `add` from a project where you want to install the
 npx shadcn@4.24.1 add @t0/button
 ```
 
-`pnpm registry:check` runs the whole flow: it creates a fresh Angular app, serves a fresh build of the registry, installs `init`, a theme, four components and the agent skill into the app, and builds it. It needs network access.
+`pnpm registry:check` runs the whole flow: it creates a fresh Angular app, serves a fresh build of the registry, installs `init`, a theme, four components and the agent skill into the app, and builds it. With `--preset <code>` it sets the app up from a code of [Create](/create) instead. It needs network access.
 
 See the [Namespaced Registries](/docs/registry/namespace) docs for more information.
 
@@ -352,7 +352,7 @@ npx shadcn@4.24.1 add @t0/button
 
 If your registry is open source and publicly available, you can submit your namespace to shadcn's official registry index, so that users can add your namespace by name instead of pasting the full URL template. See upstream's [Registry Directory](https://ui.shadcn.com/docs/registry/registry-index) docs for the requirements.
 
-`@t0` is not in the index, so users add it with its URL template as shown above.
+The public t0 registry, `https://t0-ui.dev`, is in the index as `@t0`. In a project with no `@t0` entry, the CLI looks the namespace up there and writes `https://t0-ui.dev/r/{name}.json`, the default style, into `components.json`. The `init` item writes the address of the chosen style instead, and an entry in `components.json` takes precedence over the index. A registry you build for another address is not in the index, so its users add it with the URL template as shown above.
 
 ## Guidelines
 

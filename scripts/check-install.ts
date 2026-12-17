@@ -1,28 +1,34 @@
 // Installs t0 into a fresh Angular app the way a user would, then builds it.
-// Usage: pnpm registry:check [--url https://<host>] [--style <name>]. Needs network access for
+// Usage: pnpm registry:check [--url https://<host>] [--style <name> | --preset <code>]. Needs network access for
 // `ng new`, npm packages and `npx shadcn`. With no option it builds the registry and serves it from
 // this process. With --url it installs from the registry that host serves under /r/, and builds and
 // serves nothing.
 //
 // The app is set up from the flat `r/init.json`, which is the default style, or with --style from
-// the folder of that style, `r/styles/ui-sdk-<name>/init.json`. Every run then changes `style` in
+// the folder of that style, `r/styles/ui-sdk-<name>/init.json`, or with --preset from
+// `r/init?preset=<code>`, the address the create page gives, which the bundled function answers.
+// Such an app has its theme already, so no theme item is installed over it. Every run then changes `style` in
 // components.json to a second style, adds the components again and builds again, as the agent
 // guide tells a person to. So one run installs and builds two styles.
 import { spawn } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
+import type { IconLibrary } from './icon-libraries';
 import { createServer as createNetServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, normalize, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import postcss, { type AtRule, type Root, type Rule } from 'postcss';
 
-import { COLOR_TOKENS } from '../packages/theme/src';
+import { COLOR_TOKENS, compileTheme, type ThemePreset } from '../packages/theme/src';
+import { buildInitFunction, initSource } from './build-init-function';
 import { registryBuilds, writeRegistries } from './build-registry';
 import { parseOptions, type CheckOptions } from './check-install-options';
+import { fontPackages } from './init-files';
 import { dryBuild } from './registry-dry';
 import {
   APP_LAYOUT,
+  DEFAULT_ICON_LIBRARY,
   DEFAULT_STYLE,
   SHADCN_VERSION,
   UI_DIR,
@@ -95,8 +101,16 @@ async function freePort(): Promise<number> {
   return address.port;
 }
 
-function serve(dir: string, port: number): Promise<Server> {
+type Answer = (request: Request) => Response;
+
+/** Serves the files of `dir` under /r/, and /r/init by the function, as vercel.json does. */
+function serve(dir: string, port: number, init: Answer): Promise<Server> {
   const server = createServer((req, res) => {
+    if (/^\/r\/init(\?|$)/.test(req.url ?? '')) {
+      const answer = init(new Request(`http://127.0.0.1:${port}${req.url}`));
+      void answer.text().then((text) => res.writeHead(answer.status, { 'content-type': 'application/json' }).end(text));
+      return;
+    }
     const path = normalize(decodeURIComponent((req.url ?? '/').split('?')[0]));
     const file = join(dir, path.replace(/^\/r\//, ''));
     if (!path.startsWith('/r/') || !file.startsWith(dir) || !existsSync(file)) {
@@ -110,7 +124,10 @@ function serve(dir: string, port: number): Promise<Server> {
 
 function declsOf(sheet: Root, selector: string): Map<string, string> {
   const out = new Map<string, string>();
-  sheet.walkRules(selector, (rule) => rule.walkDecls((d) => void out.set(d.prop, d.value)));
+  // An inverted menu shares the dark tokens: `.dark, .cn-menu-target`.
+  sheet.walkRules((rule) => {
+    if (rule.selectors.includes(selector)) rule.walkDecls((d) => void out.set(d.prop, d.value));
+  });
   return out;
 }
 
@@ -155,7 +172,7 @@ function installedTheme(style: StyleName): ReturnType<typeof themeCss> {
   return { cssVars: item.cssVars, css: item.css };
 }
 
-function checkStylesheet(app: string, style: StyleName): void {
+function checkStylesheet(app: string, style: StyleName, preset?: ThemePreset): void {
   const text = readFileSync(join(app, APP_LAYOUT.css), 'utf8');
   const sheet = postcss.parse(text);
   const imports = sheet.nodes.filter((n) => n.type === 'atrule' && n.name === 'import').map((n) => (n as AtRule).params);
@@ -165,7 +182,10 @@ function checkStylesheet(app: string, style: StyleName): void {
     check(imports.includes(`"./styles/${name}.css"`), `${name}.css is imported`);
     check(existsSync(join(app, APP_LAYOUT.stylesDir, `${name}.css`)), `${name}.css is installed`);
   }
-  const expected = installedTheme(style);
+  if (preset) for (const font of fontPackages(preset)) check(imports.includes(`"${font}"`), `${font} is imported`);
+  // `compileTheme` is what /r/init writes for a preset. Without one, the app has the theme item installed over the default.
+  const compiled = preset && compileTheme(preset);
+  const expected = compiled ? { cssVars: compiled, css: {} } : installedTheme(style);
   compareVars(':root', declsOf(sheet, ':root'), expected.cssVars.light);
   compareVars('.dark', declsOf(sheet, '.dark'), expected.cssVars.dark);
   compareVars('@theme inline', themeDecls(sheet), expected.cssVars.theme);
@@ -191,15 +211,15 @@ function shippedFiles(registry: Registry, name: string): string[] {
 }
 
 /** components.json names the style, and `@t0` follows it into the folder of that style. */
-function checkConfig(app: string, url: string, style: StyleName): void {
+function checkConfig(app: string, url: string, style: StyleName, library: IconLibrary): void {
   const config = JSON.parse(readFileSync(join(app, 'components.json'), 'utf8')) as { style?: string; registries?: Record<string, unknown> };
   check(config.style === styleId(style), `components.json has style ${styleId(style)}: ${config.style}`);
-  check(config.registries?.['@t0'] === namespaceUrl(url), `components.json sends @t0 to ${namespaceUrl(url)}: ${String(config.registries?.['@t0'])}`);
+  check(config.registries?.['@t0'] === namespaceUrl(url, library), `components.json sends @t0 to ${namespaceUrl(url, library)}: ${String(config.registries?.['@t0'])}`);
 }
 
-async function checkComponentFiles(app: string, style: StyleName): Promise<void> {
+async function checkComponentFiles(app: string, style: StyleName, iconLibrary: IconLibrary): Promise<void> {
   const registry = dryBuild(ROOT);
-  const tree = { root: ROOT, url: '', versions: {}, style };
+  const tree = { root: ROOT, url: '', versions: {}, style, iconLibrary };
   for (const name of COMPONENTS) {
     const shipped = shippedFiles(registry, name);
     const installedDir = join(app, 'src/app/components/ui', name);
@@ -250,18 +270,21 @@ async function registry(options: CheckOptions, work: string, init: string): Prom
   const registryDir = join(work, 'r');
   // Staged in the work folder too, so the check writes nothing in the repo and can run beside `pnpm registry:build`.
   await writeRegistries(registryBuilds(url), registryDir, join(work, 'stages'));
+  const { GET } = (await import(pathToFileURL(await buildInitFunction(initSource(work), join(work, 'api'))).href)) as { GET: Answer };
   console.log(`built the registry of every style for ${url} into ${registryDir}`);
-  return { url, server: await serve(registryDir, port) };
+  return { url, server: await serve(registryDir, port, GET) };
 }
 
 async function main(options: CheckOptions): Promise<void> {
   mkdirSync(WORK, { recursive: true });
   for (const old of readdirSync(WORK).filter((d) => d.startsWith('run-'))) rmSync(join(WORK, old), { recursive: true, force: true });
   const work = mkdtempSync(join(WORK, 'run-'));
-  const style = options.style ?? DEFAULT_STYLE;
+  const preset = options.preset?.value;
+  const style = preset?.style ?? options.style ?? DEFAULT_STYLE;
+  const library = preset?.iconLibrary ?? DEFAULT_ICON_LIBRARY;
   const second = secondStyle(style);
   // The flat registry is the default style. A style named on the command line is set up from its own folder.
-  const init = `${options.style ? `${styleFolder(style)}/` : ''}init.json`;
+  const init = options.preset ? `init?preset=${options.preset.code}` : `${options.style ? `${styleFolder(style)}/` : ''}init.json`;
   const { url, server } = await registry(options, work, init);
   try {
     await run('create the app', 'npx', ['-y', ANGULAR_CLI, 'new', 'consumer', '--style=tailwind', '--ssr=false', '--ai-config=none', '--package-manager=pnpm', '--skip-git', '--defaults'], work, true);
@@ -272,7 +295,7 @@ async function main(options: CheckOptions): Promise<void> {
     );
     // --overwrite replaces the stylesheet ng new wrote. Run by hand, the CLI asks instead.
     await run('install init', 'npx', ['-y', SHADCN, 'add', `${url}/r/${init}`, '--yes', '--overwrite'], app, true);
-    await run('install a theme', 'npx', ['-y', SHADCN, 'add', `@t0/${THEME}`, '--yes'], app, true);
+    if (!preset) await run('install a theme', 'npx', ['-y', SHADCN, 'add', `@t0/${THEME}`, '--yes'], app, true);
     await run('install components', 'npx', ['-y', SHADCN, 'add', ...COMPONENTS.map((c) => `@t0/${c}`), '--yes'], app, true);
     await run('re-add motion (idempotence)', 'npx', ['-y', SHADCN, 'add', '@t0/motion', '--yes', '--overwrite'], app);
     await run('install the agent skill', 'npx', ['-y', SHADCN, 'add', '@t0/skill', '--yes'], app, true);
@@ -286,9 +309,9 @@ async function main(options: CheckOptions): Promise<void> {
     await run('build the app', 'pnpm', ['exec', 'ng', 'build'], app);
 
     console.log(`\nChecks, ${style}`);
-    checkConfig(app, url, style);
-    checkStylesheet(app, style);
-    await checkComponentFiles(app, style);
+    checkConfig(app, url, style, library);
+    checkStylesheet(app, style, preset);
+    await checkComponentFiles(app, style, library);
     checkBuiltCss(app);
 
     edit(`change style in components.json to ${styleId(second)}`, join(app, 'components.json'), (text) => text.replace(`"style": "${styleId(style)}"`, `"style": "${styleId(second)}"`));
@@ -296,8 +319,8 @@ async function main(options: CheckOptions): Promise<void> {
     await run(`build the app in ${second}`, 'pnpm', ['exec', 'ng', 'build'], app);
 
     console.log(`\nChecks, ${second}`);
-    checkConfig(app, url, second);
-    await checkComponentFiles(app, second);
+    checkConfig(app, url, second, library);
+    await checkComponentFiles(app, second, library);
     checkBuiltCss(app);
   } finally {
     server?.close();

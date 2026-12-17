@@ -109,15 +109,19 @@ describe('theme builder state', () => {
     expect(add(setPrimary('oklch(0.6 0.2 30)'))).toBeNull();
   });
 
-  it('gives the command that sets an app up in the style and the icon library of the state', () => {
-    const init = (state: BuilderState) => initCommand(state, 'https://t0.dev');
-    expect(init(DEFAULT_STATE)).toBe('npx shadcn@4.24.1 add https://t0.dev/r/styles/ui-sdk-rhea/init.json --overwrite');
-    expect(init(setAxis(DEFAULT_STATE, 'iconLibrary', 'phosphor'))).toBe(
-      'npx shadcn@4.24.1 add https://t0.dev/r/styles/ui-sdk-rhea/phosphor/init.json --overwrite',
+  it('gives one command that sets an app up with everything the state holds', () => {
+    const address = (state: BuilderState) => {
+      const [, url] = /^npx shadcn@4\.24\.1 add "([^"]+)" --overwrite$/.exec(initCommand(state, 'https://t0.dev')) ?? [];
+      return new URL(url!);
+    };
+    expect(initCommand(DEFAULT_STATE, 'https://t0.dev')).toBe(
+      `npx shadcn@4.24.1 add "https://t0.dev/r/init?preset=${encodePreset(DEFAULT_PRESET)}" --overwrite`,
     );
-    const maia = setAxis(DEFAULT_STATE, 'style', 'maia');
-    expect(init(maia)).toContain('/r/styles/ui-sdk-maia/init.json');
-    expect(init(setAxis(maia, 'iconLibrary', 'hugeicons'))).toContain('/r/styles/ui-sdk-maia/hugeicons/init.json');
+    const state: BuilderState = { ...setAxis(setAxis(setPrimary('oklch(0.6 0.2 30)'), 'style', 'maia'), 'shadow', 'hard') };
+    // The address takes the parameters of the page, so reading it back gives the state.
+    const { searchParams } = address(state);
+    expect(parseUrl({ preset: searchParams.get('preset'), primary: searchParams.get('primary') })).toEqual({ ok: true, state });
+    expect(address(DEFAULT_STATE).searchParams.has('primary')).toBe(false);
   });
 
   it('opens in v0 only a preset the registry publishes', () => {
