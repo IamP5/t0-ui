@@ -12,9 +12,10 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium, type Browser } from '@playwright/test';
+import { chromium, type Browser, type Page } from '@playwright/test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { scaled } from '../../projects/registry/testing/timeouts';
 import { docsBuild, type DocsBuild } from '../../scripts/docs-build';
 import { serve, type Served } from '../../parity/lib/serve';
 
@@ -23,6 +24,10 @@ const content = join(repo, 'projects/docs/content/components');
 const WIDTHS = [1440, 390] as const;
 // A carousel slide narrower than this shows only the edge of its card.
 const MIN_SLIDE_PX = 48;
+// Pages visited at once at each width. A visit mostly waits, on the network going idle, the
+// examples loading and 300ms of motion: on a 12-core Mac, 4 pages made a width 3.9 times faster
+// and 8 pages 7.4 times. 4 is one per core of GitHub's runner, where layout and the checks need CPU.
+const PAGES = 4;
 
 /** `demo` and `lab` on a page ExamplePage draws, and `preview <n>` on a docs page, the label gen-docs gives its nth `::preview`. */
 type Frame = 'demo' | 'lab' | `preview ${number}`;
@@ -171,7 +176,7 @@ describe('the preview frames of /docs/components/<name> in Chromium', () => {
     if (only && names.length !== only.length) throw new Error(`T0_PREVIEW_NAMES: no page for ${only.filter((name) => !names.includes(name)).join(', ')}`);
     served = await serve(resolve(dist));
     browser = await chromium.launch();
-  }, 600_000);
+  }, scaled(600_000));
 
   afterAll(async () => {
     await browser?.close();
@@ -180,10 +185,10 @@ describe('the preview frames of /docs/components/<name> in Chromium', () => {
   });
 
   it.each(WIDTHS)('show every preview frame whole at %ipx wide', async (width) => {
-    const page = await browser.newPage({ viewport: { width, height: 900 } });
-    const failures: string[] = [];
+    const failures = new Map<string, string[]>();
     const known = new Set<string>();
-    for (const name of names) {
+    const queue = [...names];
+    const visit = async (page: Page, name: string): Promise<string[]> => {
       await page.goto(`${served.url}/docs/components/${name}`, { waitUntil: 'networkidle' });
       // A docs page draws one frame per `::preview` of its file, each once its example loads. ExamplePage draws a demo and a lab.
       const file = join(content, `${name}.md`);
@@ -195,14 +200,14 @@ describe('the preview frames of /docs/components/<name> in Chromium', () => {
             return all.length >= want && all.every((frame) => frame.querySelector('[data-slot="preview"] > div > * > *'));
           },
           { selector: FRAME, want },
-          { timeout: 15_000 },
+          { timeout: scaled(15_000) },
         );
       } catch {
-        failures.push(`${name}: HARNESS: ${await page.locator(FRAME).count()} of ${want} frames drew their example`);
-        continue;
+        return [`${name}: HARNESS: ${await page.locator(FRAME).count()} of ${want} frames drew their example`];
       }
       // Let entry motion settle before measuring.
       await page.waitForTimeout(300);
+      const found: string[] = [];
       const named = await page.evaluate(frames, FRAME);
       for (const [index, frame] of named.entries()) {
         const problems = await page.evaluate(check, { selector: FRAME, index, frame, minSlide: MIN_SLIDE_PX });
@@ -211,15 +216,25 @@ describe('the preview frames of /docs/components/<name> in Chromium', () => {
           if (problems.length) known.add(key);
           continue;
         }
-        for (const problem of problems) failures.push(`${name} ${problem.frame}: ${problem.rule}: ${problem.detail}`);
+        for (const problem of problems) found.push(`${name} ${problem.frame}: ${problem.rule}: ${problem.detail}`);
       }
-    }
-    await page.close();
+      return found;
+    };
+    // Each page has a context of its own, so no page shares storage or a cache with another.
+    await Promise.all(
+      Array.from({ length: Math.min(PAGES, names.length) }, async () => {
+        const context = await browser.newContext({ viewport: { width, height: 900 } });
+        const page = await context.newPage();
+        for (let name = queue.shift(); name !== undefined; name = queue.shift()) failures.set(name, await visit(page, name));
+        await context.close();
+      }),
+    );
+    const all = names.flatMap((name) => failures.get(name) ?? []);
     for (const key of Object.keys(KNOWN)) {
-      if (key.endsWith(` ${width}`) && names.includes(key.split(' ')[0]!) && !known.has(key)) failures.push(`${key}: shows whole now, so take it out of KNOWN`);
+      if (key.endsWith(` ${width}`) && names.includes(key.split(' ')[0]!) && !known.has(key)) all.push(`${key}: shows whole now, so take it out of KNOWN`);
     }
-    expect(failures, failures.join('\n')).toEqual([]);
-  }, 600_000);
+    expect(all, all.join('\n')).toEqual([]);
+  }, scaled(600_000));
 
   // A table is never narrower than its content, so `sr-only` on the table itself leaves a box as
   // wide as its caption on one line. That box reached 4px short of the frame's edge in the text
@@ -227,11 +242,11 @@ describe('the preview frames of /docs/components/<name> in Chromium', () => {
   it('keeps the data table of every chart on /docs/components/chart inside its chart at 390px wide', async () => {
     const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
     await page.goto(`${served.url}/docs/components/chart`, { waitUntil: 'networkidle' });
-    await page.waitForFunction((selector) => document.querySelectorAll(`${selector} [data-slot="chart"] table`).length >= 7, FRAME, { timeout: 15_000 });
+    await page.waitForFunction((selector) => document.querySelectorAll(`${selector} [data-slot="chart"] table`).length >= 7, FRAME, { timeout: scaled(15_000) });
     const outside = await page.evaluate(tablesOutsideTheirChart, FRAME);
     await page.close();
     expect(outside, outside.join('\n')).toEqual([]);
-  }, 60_000);
+  }, scaled(60_000));
 });
 
 /**
