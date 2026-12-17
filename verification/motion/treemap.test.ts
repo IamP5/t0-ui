@@ -108,7 +108,8 @@ describeMotion('treemap', source, ({ open, engine }) => {
   it('glides and grows its tiles from where they are when new data changes their order, also halfway', async () => {
     const page = await open({ speed: 6, before: readers });
     const read = () => ['Rent', 'Food', 'Travel', 'Health', 'Books'].map((name) => [probe.box(name).x, probe.box(name).y, probe.box(name).width, probe.box(name).height]);
-    const before = await page.evaluate(read);
+    // The treemap is under the window, where its tiles first shrink to the size they enter from.
+    const before = (await watch(page, read, async () => {})).at(-1);
     const seen = await watch(page, read, () =>
       page.evaluate(async () => {
         app.period.set('summer');

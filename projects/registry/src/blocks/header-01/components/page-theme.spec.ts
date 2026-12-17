@@ -1,16 +1,12 @@
 // injectPageTheme: the signal that follows the `dark` class of `<html>`, whoever sets it. user-menu-01
 // ships its own copy of the file. It cannot be one file of `@/lib`, because it needs a MutationObserver
-// and the conventions allow none there. So both copies run every test, and one test holds them equal.
+// and the conventions allow none there. So both copies run every test, and
+// `scripts/page-theme.test.ts` holds the two files equal.
 import { Component, DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { injectPageTheme as ofUserMenu } from '@/blocks/user-menu-01/components/page-theme';
 import { injectPageTheme as ofHeader } from './page-theme';
-
-it('is the same code in header-01 and in user-menu-01', () => {
-  expect(ofHeader).not.toBe(ofUserMenu);
-  expect(ofHeader.toString()).toBe(ofUserMenu.toString());
-});
 
 describe.each([
   ['header-01', ofHeader],
