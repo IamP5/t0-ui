@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
-import { Badge } from '../../../create/generated/ui/badge/badge';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../../create/generated/ui/card/card';
-import { Item, ItemContent } from '../../../create/generated/ui/item/item';
-import { Separator } from '../../../create/generated/ui/separator/separator';
+import { Badge } from '@/components/ui/badge/badge';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card/card';
+import { Item, ItemContent } from '@/components/ui/item/item';
+import { Separator } from '@/components/ui/separator/separator';
 
 const NET_ROYALTIES = 1248.75;
 const PROCESSING_FEE = 37.46;

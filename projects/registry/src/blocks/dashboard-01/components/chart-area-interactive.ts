@@ -11,7 +11,14 @@ import {
   type ChartConfig,
   type ChartFactory,
 } from '@/components/ui/chart/chart';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select/select';
+import {
+  Select,
+  SelectContent,
+  SelectHighlight,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select/select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group/toggle-group';
 import { PopupLazy } from '@/lib/popup';
 import { injectIsMobile } from '@/lib/use-mobile';
@@ -200,6 +207,7 @@ function tickIndexes(labels: readonly string[], element: HTMLElement): number[] 
     PopupLazy,
     Select,
     SelectContent,
+    SelectHighlight,
     SelectItem,
     SelectTrigger,
     SelectValue,
@@ -229,7 +237,7 @@ function tickIndexes(labels: readonly string[], element: HTMLElement): number[] 
               <button t0ToggleGroupItem [value]="range.value" class="px-4!">{{ range.label }}</button>
             }
           </div>
-          <ng-container t0Select [items]="ranges" [value]="timeRange()" (valueChange)="choose($event)">
+          <ng-container t0Select presentation="auto" [items]="ranges" [value]="timeRange()" (valueChange)="choose($event)">
             <button
               t0SelectTrigger
               size="sm"
@@ -240,6 +248,7 @@ function tickIndexes(labels: readonly string[], element: HTMLElement): number[] 
             </button>
             <div t0SelectContent class="rounded-xl">
               <ng-container *t0PopupLazy>
+                <span t0SelectHighlight></span>
                 @for (range of ranges; track range.value) {
                   <div t0SelectItem [value]="range.value" class="rounded-lg">{{ range.label }}</div>
                 }

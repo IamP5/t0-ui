@@ -103,7 +103,7 @@ Add a spinner to a badge to indicate a loading state. Place the spinner before t
 
 ## Empty
 
-::preview name="spinner-empty"
+::preview name="spinner-empty" previewClass="h-[430px]"
 
 ## RTL
 

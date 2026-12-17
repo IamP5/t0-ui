@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../../create/generated/ui/card/card';
-import { Item, ItemContent, ItemDescription, ItemFooter, ItemGroup } from '../../../create/generated/ui/item/item';
-import { Progress } from '../../../create/generated/ui/progress/progress';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card/card';
+import { Item, ItemContent, ItemDescription, ItemFooter, ItemGroup } from '@/components/ui/item/item';
+import { Progress } from '@/components/ui/progress/progress';
 
 const TARGETS = [
   { name: 'Retirement', label: 'Retirement savings progress', goal: '$420,000', value: 65, saved: '$273,000' },

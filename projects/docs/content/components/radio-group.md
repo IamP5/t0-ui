@@ -91,7 +91,7 @@ Radio group items with a description using the `t0Field` component. Each `t0Fiel
 
 Use `t0FieldLabel` to wrap the entire `t0Field` for a clickable card-style selection.
 
-::preview name="radio-group-choice-card"
+::preview name="radio-group-choice-card" previewClass="h-96"
 
 ## Fieldset
 

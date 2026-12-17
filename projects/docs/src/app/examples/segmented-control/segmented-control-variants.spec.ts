@@ -11,6 +11,7 @@ import { SegmentedControlDemo } from '../segmented-control-demo';
 import { SegmentedControlDisabledDemo } from './disabled-demo';
 import { SegmentedControlFullWidthDemo } from './full-width-demo';
 import { SegmentedControlIconsDemo } from './icons-demo';
+import { SegmentedControlOverflowDemo } from './overflow-demo';
 import { SegmentedControlSizesDemo } from './sizes-demo';
 
 // Every demo with the name of each of its items, `*` after the name of one checked at first.
@@ -24,6 +25,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, items: readon
   ['segmented-control-icons', SegmentedControlIconsDemo, ['Light*', 'Dark', 'System', 'Use light*', 'Use dark', 'Use system']],
   ['segmented-control-disabled', SegmentedControlDisabledDemo, ['Public', 'Private*', 'Monthly*', 'Yearly', 'Lifetime']],
   ['segmented-control-full-width', SegmentedControlFullWidthDemo, ['Standard*', 'Express', 'Pickup']],
+  ['segmented-control-overflow', SegmentedControlOverflowDemo, ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday*', 'Saturday']],
 ];
 
 const itemsOf = (container: Element): HTMLElement[] => [...container.querySelectorAll<HTMLElement>('button[t0SegmentedControlItem]')];

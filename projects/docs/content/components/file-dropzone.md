@@ -3,7 +3,7 @@ title: File Dropzone
 description: A place to drop, paste or choose files, with the list of the files it holds.
 ---
 
-::preview name="file-dropzone"
+::preview name="file-dropzone" previewClass="h-[450px]"
 
 ## Installation
 
@@ -112,7 +112,7 @@ While files are over the zone its border and background change and the icon rise
 
 Use `accept`, `maxFiles` and `maxSize` to say what the field takes. A file that fails a check never joins the value. `(reject)` gives each one with its `reasons`, so you can say why.
 
-::preview name="file-dropzone-limits"
+::preview name="file-dropzone-limits" previewClass="h-96"
 
 ## Upload State
 
@@ -130,7 +130,7 @@ Leave the zone out for a button that opens the picker. Without `multiple`, a new
 
 A disabled field takes no drops and no pastes, and its trigger cannot be focused.
 
-::preview name="file-dropzone-disabled"
+::preview name="file-dropzone-disabled" previewClass="h-96"
 
 ## API Reference
 

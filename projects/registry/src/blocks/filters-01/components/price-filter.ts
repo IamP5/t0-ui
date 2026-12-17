@@ -15,7 +15,7 @@ export const ANY_PRICE: PriceRange = [0, MAX_PRICE];
   imports: [Button, LucideChevronDown, Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger, PopupLazy, Slider, SliderHistogram],
   host: { class: 'contents' },
   template: `
-    <ng-container t0Popover>
+    <ng-container t0Popover presentation="auto">
       <!-- A chip has a shape of its own in each style, which a button cannot take. So this one stands at the end of the row, as a button of the style, and is filled while a range is set. -->
       <button t0PopoverTrigger [variant]="active() ? 'secondary' : 'outline'" size="sm" class="ms-auto tabular-nums">
         {{ active() ? 'Price: ' + text() : 'Price' }}

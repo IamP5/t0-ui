@@ -1,5 +1,5 @@
 // The demos of the hold-to-confirm page, as a reader sees them: each button with its name, a short
-// press that asks and a second one that confirms, and each demo clean through ui-sdk's bridge (K5).
+// press that does nothing and a hold that confirms, and each demo clean through ui-sdk's bridge (K5).
 import '../../../testing/jsdom';
 import { type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -8,6 +8,7 @@ import userEvent from '@testing-library/user-event';
 import { checkAgentReady, probeBridge } from '../../../../../registry/testing/agent';
 import { HoldToConfirmDemo } from '../hold-to-confirm-demo';
 import { HoldToConfirmDisabledDemo } from './disabled-demo';
+import { HoldToConfirmDoneDemo } from './done-demo';
 import { HoldToConfirmDurationDemo } from './duration-demo';
 import { HoldToConfirmFullWidthDemo } from './full-width-demo';
 import { HoldToConfirmRingDemo } from './ring-demo';
@@ -18,6 +19,7 @@ import { HoldToConfirmVariantsDemo } from './variants-demo';
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, names: readonly string[]])[] = [
   ['hold-to-confirm', HoldToConfirmDemo, ['Hold to empty', 'Put the files back']],
   ['hold-to-confirm-ring', HoldToConfirmRingDemo, ['Hold to sign out everywhere']],
+  ['hold-to-confirm-done', HoldToConfirmDoneDemo, ['Hold to publish the page', 'Take it back']],
   ['hold-to-confirm-variants', HoldToConfirmVariantsDemo, ['Hold to delete', 'Hold to archive', 'Hold to publish']],
   [
     'hold-to-confirm-sizes',
@@ -32,7 +34,7 @@ const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, names: readon
 const shown = (container: Element): string[] => within(container as HTMLElement).getAllByRole('button').map((button) => button.textContent!.trim());
 
 describe('hold-to-confirm demos', () => {
-  it.each(DEMOS)('%s draws its buttons with their names, and asks nothing yet', async (_key, demo, names) => {
+  it.each(DEMOS)('%s draws its buttons with their names', async (_key, demo, names) => {
     const { container } = await render(demo);
     expect(shown(container)).toEqual(names);
   });
@@ -54,28 +56,29 @@ describe('hold-to-confirm demos', () => {
     }
   });
 
-  it('empties the trash after a second press, and then has nothing more to delete', async () => {
+  /** Holds the button down until the page says so. */
+  const hold = async (name: string, until: () => unknown) => {
     const user = userEvent.setup();
-    const { fixture } = await render(HoldToConfirmDemo);
-    await user.click(screen.getByRole('button', { name: 'Hold to empty' }));
+    await user.pointer({ target: screen.getByRole('button', { name }), keys: '[MouseLeft>]' });
+    await vi.waitFor(until, { timeout: 3000 });
+    await user.pointer({ keys: '[/MouseLeft]' });
+  };
+
+  it('empties the trash after a hold and not after a click, and then has nothing more to delete', async () => {
+    const { container, fixture } = await render(HoldToConfirmDemo);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Hold to empty' }));
     await fixture.whenStable();
-    expect(screen.getByRole('group', { name: 'Delete all files for good?' })).toBeTruthy();
     expect(screen.getByText('12 files in the trash')).toBeTruthy();
-    // A click with no pointer, as a key or switch control sends it.
-    screen.getByRole('button', { name: 'Delete all' }).click();
-    await fixture.whenStable();
-    expect(screen.getByText('The trash is empty')).toBeTruthy();
+    expect(shown(container)).toEqual(['Hold to empty', 'Put the files back']);
+    await hold('Hold to empty', () => screen.getByText('The trash is empty'));
     expect(screen.getByRole('button', { name: 'Hold to empty' }).getAttribute('aria-disabled')).toBe('true');
   });
 
-  it('keeps the devices signed in after Cancel', async () => {
-    const user = userEvent.setup();
-    const { container, fixture } = await render(HoldToConfirmRingDemo);
-    await user.click(screen.getByRole('button', { name: 'Hold to sign out everywhere' }));
+  it('says that the page is published, and takes it back', async () => {
+    const { container, fixture } = await render(HoldToConfirmDoneDemo);
+    await hold('Hold to publish the page', () => expect(shown(container)).toEqual(['Published', 'Take it back']));
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Take it back' }));
     await fixture.whenStable();
-    screen.getByRole('button', { name: 'Cancel' }).click();
-    await fixture.whenStable();
-    expect(shown(container)).toEqual(['Hold to sign out everywhere']);
-    expect(screen.getByText('Signed in on 4 devices')).toBeTruthy();
+    expect(shown(container)).toEqual(['Hold to publish the page', 'Take it back']);
   });
 });

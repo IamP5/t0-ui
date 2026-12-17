@@ -3,7 +3,7 @@ title: Message Scroller
 description: A chat scroll container that anchors turns, opens saved transcripts, follows streamed responses, loads history without jumping, and jumps to any message.
 ---
 
-::preview name="message-scroller" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+::preview name="message-scroller" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
 
 ## What Makes a Great Streaming Chat Experience
 
@@ -159,7 +159,7 @@ Scroll anchors are not tied to message role. You can turn any row into an anchor
 
 In the following example, the user's message is anchored. When you send a new message, the viewport anchors it near the top and adds the assistant reply below it. Toggle the anchor to the assistant's message to see the difference.
 
-::preview name="message-scroller-anchoring" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+::preview name="message-scroller-anchoring" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
 
 ### Group Chat
 
@@ -175,7 +175,7 @@ Because anchoring is role-independent, you can anchor a marker just as easily as
 </div>
 ```
 
-::preview name="message-scroller-group-chat" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+::preview name="message-scroller-group-chat" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
 
 ### Keeping Context Visible
 
@@ -190,7 +190,7 @@ When a new turn starts, it should still feel like part of the same continuous th
 
 The peek is 64 pixels by default. `scrollMargin` on the provider adds space above the anchored row as well. Adjust the peek amount in the example below to see how it affects the conversation.
 
-::preview name="message-scroller-previous-context" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+::preview name="message-scroller-previous-context" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
 
 ### Following the Live Edge
 
@@ -204,7 +204,7 @@ When the reader is at the live edge, either because they stayed there or returne
 </div>
 ```
 
-::preview name="message-scroller-streaming" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+::preview name="message-scroller-streaming" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
 
 Calling `scrollToEnd()` on the provider, or pressing `t0MessageScrollerButton`, follows the end again when `stickToEnd` is set, so a reader who scrolled away can return to the live edge and keep following. The root and the viewport have `data-autoscrolling` while that scroll to the latest message runs, so you can style the transition. The viewport hides its scrollbar during it, and the button to the end stays away until the scroll ends or the reader stops it.
 
@@ -220,7 +220,7 @@ That gives the reader an immediate place in the thread. They can see what they a
 </div>
 ```
 
-::preview name="message-scroller-opening-position" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16" hideCode
+::preview name="message-scroller-opening-position" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16" hideCode
 
 `"last-anchor"` is keyed on `scrollAnchor`, not message role. It scrolls the last row with `scrollAnchor` to the top of the viewport, as far as the transcript lets it scroll. If no row has `scrollAnchor`, it opens at the end. The default is `"end"`.
 
@@ -240,7 +240,7 @@ Loading earlier messages should not move the conversation the reader is already 
 
 This is on by default through the `preserveScrollOnPrepend` input of the viewport.
 
-::preview name="message-scroller-load-history" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+::preview name="message-scroller-load-history" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
 
 Track rows by a stable id in `@for`, such as `track message.id`. Angular then keeps each row's element when history is added, and the scroller keeps that element in place instead of guessing from whichever pixel happens to sit at the viewport edge.
 
@@ -259,7 +259,7 @@ A common chat pattern is to animate the user's message when it is sent, then let
 ></div>
 ```
 
-::preview name="message-scroller-animation" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+::preview name="message-scroller-animation" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
 
 Avoid animating height, margin, or padding for row entrances; those changes can fight the scroller's positioning work. The motion utilities animate only transform, opacity and filter, and they hold still when the reader prefers reduced motion, while the scroll behavior stays the same.
 
@@ -293,7 +293,7 @@ readonly chat = inject(MessageScrollerProvider);
 // this.chat.scrollToMessage(id), this.chat.scrollToEnd(), this.chat.scrollToStart()
 ```
 
-::preview name="message-scroller-commands" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16" hideCode
+::preview name="message-scroller-commands" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16" hideCode
 
 `scrollToMessage` targets the `messageId` on `t0MessageScrollerItem`, so rows that need to be addressable should have stable ids. It takes `align` (`"start"`, `"center"`, `"end"` or `"nearest"`), `behavior` and `scrollMargin`.
 
@@ -307,7 +307,7 @@ Use the `visibility()` signal of the provider to track the reader's position in 
 const { currentAnchorId, visibleMessageIds } = this.chat.visibility();
 ```
 
-::preview name="message-scroller-visibility" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16" hideCode
+::preview name="message-scroller-visibility" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16" hideCode
 
 `currentAnchorId` answers "where am I" by reporting the anchored turn at or above the first visible row, and it stays set after that anchor scrolls above the viewport. `visibleMessageIds` answers "what is on screen", in document order.
 
@@ -321,7 +321,7 @@ Use the `scrollable()` signal of the provider when you need scroll state in code
 const { start, end } = this.chat.scrollable();
 ```
 
-::preview name="message-scroller-scrollable" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
+::preview name="message-scroller-scrollable" previewClass="h-auto theme-blue bg-surface dark:bg-background p-4 min-[480px]:p-8 min-[560px]:p-10 sm:px-10 sm:py-16"
 
 ## Performance
 

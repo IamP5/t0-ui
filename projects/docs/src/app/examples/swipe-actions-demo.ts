@@ -37,7 +37,7 @@ import { Presence, presenceList } from '@/lib/presence';
         @for (row of rows(); track row.item.id) {
           @let mail = row.item;
           <li
-            class="motion-presence motion-fade motion-morph grid grid-rows-[1fr] data-starting-style:grid-rows-[0fr] data-ending-style:grid-rows-[0fr]"
+            class="motion-presence motion-fade motion-morph grid grid-rows-[1fr] data-starting-style:grid-rows-[0fr] data-ending-style:grid-rows-[0fr] data-ending-style:has-data-running:delay-[calc(var(--motion-duration-moderate)*var(--motion-speed)*var(--motion-movement))]"
             [t0Presence]="row.present"
             [presenceEnter]="row.added"
             (exited)="row.done()"
@@ -45,7 +45,7 @@ import { Presence, presenceList } from '@/lib/presence';
             <div class="-mx-1 min-h-0 overflow-clip">
               <!-- The space between two rows, and the room for a focus ring. It closes with the row. -->
               <div class="p-1">
-                <div t0SwipeActions [attr.aria-label]="'Message from ' + mail.from" [defaultOpen]="$first && hint() ? 'end' : null">
+                <div t0SwipeActions haptics [attr.aria-label]="'Message from ' + mail.from" [defaultOpen]="$first && hint() ? 'end' : null">
                   <div t0SwipeActionsGroup side="start">
                     <button t0SwipeAction variant="default" fullSwipe [attr.aria-label]="'Mark ' + mail.from + ' as ' + next(mail)" (action)="toggle(mail.id)">
                       <svg lucideMailOpen />

@@ -27,9 +27,9 @@ Everything is under `verification/text-contrast/`.
 
 A finding belongs to the fragment whose root reaches it, not to the file the class is written in. A Button inside `CardFooter` is measured by `model/card.ts`, so its finding is in `findings/<style>/card.json`.
 
-## The eight styles
+## The nine styles
 
-A component ships in eight styles: vega, nova, maia, lyra, mira, luma, sera and rhea, which is the one an app gets by default. Each gives a `cn-*` name its own utilities, so a pair that passes in nova can fail in rhea. `pnpm gen` writes one copy of the components per style, and the check measures the copy of one style against `findings/<style>/`.
+A component ships in nine styles: t0, which t0 designs itself in `style-t0.css`, vega, nova, maia, lyra, mira, luma, sera and rhea, which is the one an app gets by default. Each gives a `cn-*` name its own utilities, so a pair that passes in nova can fail in rhea. `pnpm gen` writes one copy of the components per style, and the check measures the copy of one style against `findings/<style>/`.
 
 ```bash
 pnpm exec tsx verification/text-contrast/check.ts --style rhea     # one style
@@ -64,7 +64,7 @@ pnpm exec tsx verification/text-contrast/check.ts --only <name>    # one compone
 pnpm exec tsx verification/text-contrast/check.ts --prove          # show that the check can fail
 ```
 
-On the maintainer's Mac under load the check took 6 seconds for nova and 12 to 16 for all eight styles, and `--prove` about two and a half minutes. With `--only <name>` each takes a few seconds. Tool versions come from `pnpm-lock.yaml` (`tsx`, `typescript`), so `pnpm install --frozen-lockfile` reproduces them.
+On the maintainer's Mac under load the check took 6 seconds for nova and 12 to 16 for shadcn's eight styles, and `--prove` about two and a half minutes. With `--only <name>` each takes a few seconds. Tool versions come from `pnpm-lock.yaml` (`tsx`, `typescript`), so `pnpm install --frozen-lockfile` reproduces them.
 
 `--only <name>` walks the roots in `model/<name>.ts`, checks that every color class in `projects/registry/src/ui/<name>/` is modeled, and compares with `findings/<style>/<name>.json`. Use it while you work on one component. Run the plain check before you hand off, because a part of yours can also sit inside another component's fragment.
 

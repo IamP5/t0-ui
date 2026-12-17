@@ -9,7 +9,7 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 import { scaled } from '../projects/registry/testing/timeouts';
-import { DOCS_STYLE, SOURCE_UI_DIR, STYLES, createStyleMap, treeUiDir, type StyleName } from './styles';
+import { SPEC_STYLE, SOURCE_UI_DIR, STYLES, createStyleMap, treeUiDir, type StyleName } from './styles';
 import { KEPT, inline, transformStyle } from './style-transform';
 import { moved, syncTrees, writeTree } from './style-trees';
 
@@ -26,6 +26,7 @@ const components = readdirSync(join(ROOT, SOURCE_UI_DIR), { withFileTypes: true 
  * `duration-200` alone.
  */
 const NO_RULE: Readonly<Record<StyleName, readonly string[]>> = {
+  t0: ['cn-alert-dialog-footer', 'cn-calendar-caption', 'cn-input-group-button-size-sm', 'cn-tabs-trigger-ui-sdk', 'cn-trace-collapsible-content'],
   vega: [
     'cn-accordion',
     'cn-alert-dialog-footer',
@@ -76,7 +77,7 @@ const NO_RULE: Readonly<Record<StyleName, readonly string[]>> = {
   ],
 };
 
-describe('the trees of the eight styles', () => {
+describe('the trees of the styles', () => {
   const results = syncTrees();
 
   it('lists, for each style, the names of the source that the style has no rule for', () => {
@@ -105,7 +106,7 @@ describe('the trees of the eight styles', () => {
     }
     expect(left).toEqual([]);
     // The hooks are in the five components shadcn writes them in and in mention-input, which draws the same popup, in every style, and both in each.
-    const marked = STYLES.flatMap((style) => ['combobox', 'context-menu', 'dropdown-menu', 'mention-input', 'menubar', 'select'].map((name) => `${style}/${name}`)).sort();
+    const marked = STYLES.flatMap((style) => ['combobox', 'context-menu', 'dropdown-menu', 'mention-input', 'menubar', 'morph-select', 'select'].map((name) => `${style}/${name}`)).sort();
     expect([...KEPT].sort()).toEqual(['cn-menu-target', 'cn-menu-translucent']);
     for (const hook of KEPT) expect([...(hooks.get(hook) ?? [])].sort(), hook).toEqual(marked);
   });
@@ -113,7 +114,7 @@ describe('the trees of the eight styles', () => {
   it('holds the specs and the meta.json files in the tree the tests and the registry read, and in no other', () => {
     for (const style of STYLES) {
       const specs = readdirSync(join(ROOT, treeUiDir(style), 'button')).filter((file) => file !== 'button.ts');
-      expect(specs, style).toEqual(style === DOCS_STYLE ? ['button.meta.json', 'button.spec.ts', 'button.verify.spec.ts'] : []);
+      expect(specs, style).toEqual(style === SPEC_STYLE ? ['button.meta.json', 'button.spec.ts', 'button.verify.spec.ts'] : []);
     }
   });
 
@@ -171,7 +172,7 @@ describe('the trees of the eight styles', () => {
 
   it('imports another component of its own tree, and the alias only in the tree the alias names', () => {
     const dialog = (style: StyleName) => readFileSync(join(ROOT, treeUiDir(style), 'alert-dialog/alert-dialog.ts'), 'utf8');
-    expect(dialog(DOCS_STYLE)).toContain(`from '@/components/ui/button/button'`);
+    expect(dialog(SPEC_STYLE)).toContain(`from '@/components/ui/button/button'`);
     expect(dialog('rhea')).toContain(`from '../button/button'`);
     expect(dialog('rhea')).not.toContain('@/components/ui/');
   });

@@ -1,15 +1,16 @@
 import { Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { FormField, disabled, form } from '@angular/forms/signals';
-import { render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
-import type { SwitchCheckedChange } from '@ui-sdk/angular/switch';
+import { createSwitchController, type SwitchCheckedChange } from '@ui-sdk/angular/switch';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field/field';
 import { Switch } from './switch';
 
 // `more` and `closed` summarize components the snapshot left out; they are not controls.
 const summaries = ['more', 'closed'];
+const PRESS = { button: 0, buttons: 1, isPrimary: true, pointerId: 1, pointerType: 'mouse' };
 const agent = createAgent();
 
 @Component({
@@ -65,12 +66,108 @@ describe('Switch', () => {
     expect(control).toHaveAttribute('aria-checked', 'false');
   });
 
-  it('moves its thumb with the spatial role, not a fixed duration', async () => {
+  it('moves its thumb with the morph role, which never passes its end, and not a fixed duration', async () => {
     await render(`<label>Sync <button t0Switch></button></label>`, { imports: [Switch] });
     const thumb = screen.getByRole('switch').querySelector('[data-slot="switch-thumb"]');
-    expect(thumb).toHaveClass('transition-[translate,padding,margin]', 'ease-motion-spatial');
-    expect(thumb?.className).toContain('[transition-duration:calc(var(--motion-duration-spatial)*var(--motion-speed)*var(--motion-movement))]');
+    expect(thumb).toHaveClass('transition-[translate,padding,margin]', 'ease-motion-morph');
+    expect(thumb?.className).toContain('[transition-duration:calc(var(--motion-duration-morph)*var(--motion-speed)*var(--motion-movement))]');
     expect(thumb?.className).not.toMatch(/duration-\d/);
+  });
+
+  it('is pressed while a pointer holds it, and the stretch reads that and not :active', async () => {
+    const { fixture } = await render(`<label>Sync <button t0Switch></button></label>`, { imports: [Switch] });
+    const control = screen.getByRole('switch');
+    expect(control.querySelector('[data-slot="switch-thumb"]')?.className).toContain('group-data-pressed/switch:pe-');
+    expect(control.querySelector('[data-slot="switch-thumb"]')?.className).not.toContain('group-active');
+    for (const end of ['pointerUp', 'pointerCancel'] as const) {
+      fireEvent.pointerDown(control, PRESS);
+      await fixture.whenStable();
+      expect(control).toHaveAttribute('data-pressed');
+      fireEvent[end](control, PRESS);
+      await fixture.whenStable();
+      expect(control).not.toHaveAttribute('data-pressed');
+    }
+    for (const other of [{ button: 2 }, { isPrimary: false }]) {
+      fireEvent.pointerDown(control, { ...PRESS, ...other });
+      await fixture.whenStable();
+      expect(control).not.toHaveAttribute('data-pressed');
+    }
+  });
+
+  it('is pressed while Space holds it, turns on when Space goes up, and lets go on blur', async () => {
+    const user = userEvent.setup();
+    const { fixture } = await render(`<label>Sync <button t0Switch></button></label>`, { imports: [Switch] });
+    const control = screen.getByRole('switch');
+    control.focus();
+    await user.keyboard('[Space>]');
+    await fixture.whenStable();
+    expect(control).toHaveAttribute('data-pressed');
+    expect(control).toHaveAttribute('aria-checked', 'false');
+    await user.keyboard('[/Space]');
+    await fixture.whenStable();
+    expect(control).not.toHaveAttribute('data-pressed');
+    expect(control).toHaveAttribute('aria-checked', 'true');
+    await user.keyboard('[Space>]');
+    control.blur();
+    await fixture.whenStable();
+    expect(control).not.toHaveAttribute('data-pressed');
+  });
+
+  it.each(['readOnly', 'disabled'])('is never pressed when %s', async (attribute) => {
+    const { fixture } = await render(`<label>Sync <button t0Switch ${attribute}></button></label>`, { imports: [Switch] });
+    const control = screen.getByRole('switch');
+    fireEvent.pointerDown(control, PRESS);
+    fireEvent.keyDown(control, { key: ' ' });
+    await fixture.whenStable();
+    expect(control).not.toHaveAttribute('data-pressed');
+  });
+
+  it('keeps the page scrolling up and down across a drag of its thumb', async () => {
+    await render(`<label>Sync <button t0Switch></button></label>`, { imports: [Switch] });
+    expect(screen.getByRole('switch')).toHaveClass('touch-pan-y', 'touch-pinch-zoom');
+  });
+
+  describe('the stretch of a flip that no press made', () => {
+    const TOKENS = '--motion-duration-morph: 400ms; --motion-ease-decelerate: ease-out; --motion-ease-in-out: ease-in-out;';
+    let animate: ReturnType<typeof vi.fn>;
+    beforeEach(() => {
+      animate = vi.fn(() => ({ cancel: vi.fn() }));
+      Object.assign(HTMLElement.prototype, { animate });
+      document.documentElement.setAttribute('style', TOKENS);
+    });
+    afterEach(() => {
+      delete (HTMLElement.prototype as Partial<HTMLElement>).animate;
+      document.documentElement.removeAttribute('style');
+    });
+
+    const widths = () => animate.mock.calls.map(([frames]) => (frames as Keyframe[]).map((frame) => frame['scale']));
+
+    it('runs for a controller and a label, on the morph duration, and not for a press', async () => {
+      const user = userEvent.setup();
+      const wifi = createSwitchController();
+      await render(`<label>Wi-Fi <button t0Switch [controller]="wifi"></button></label>`, { imports: [Switch], componentProperties: { wifi } });
+      const control = screen.getByRole('switch');
+      wifi.toggle();
+      await new Promise((done) => setTimeout(done));
+      expect(widths()).toEqual([['1 1', '1.16 1', '1 1']]);
+      expect(animate.mock.calls[0]![1]).toEqual({ duration: 400 });
+      await user.click(screen.getByText('Wi-Fi'));
+      expect(control).toHaveAttribute('aria-checked', 'false');
+      expect(animate).toHaveBeenCalledTimes(2);
+      await user.click(control);
+      expect(control).toHaveAttribute('aria-checked', 'true');
+      expect(animate).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not run under reduced motion', async () => {
+      document.documentElement.setAttribute('style', `${TOKENS} --motion-movement: 0;`);
+      const wifi = createSwitchController();
+      await render(`<label>Wi-Fi <button t0Switch [controller]="wifi"></button></label>`, { imports: [Switch], componentProperties: { wifi } });
+      wifi.toggle();
+      await new Promise((done) => setTimeout(done));
+      expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
+      expect(animate).not.toHaveBeenCalled();
+    });
   });
 
   it('stays off and out of the tab order when disabled', async () => {

@@ -28,9 +28,24 @@
     },
     {
       "part": "PopoverContent",
-      "shadcn": ["data-closed:fill-mode-forwards", "data-starting-style:opacity-0"],
+      "shadcn": [
+        "data-closed:fill-mode-forwards",
+        "data-starting-style:opacity-0"
+      ],
       "t0": [],
       "reason": "Both are for the keyframes of tw-animate-css, which is not installed: the first hides the frame before the enter animation starts, the second holds the last frame of the exit animation. The motion foundation draws enter and exit as one transition between the `data-starting-style` and `data-ending-style` states ui-sdk sets, and `motion-fade` already puts opacity 0 on both, so there is no frame to hide and no keyframe to hold. `fill-mode-forwards` would compile to nothing."
+    },
+    {
+      "part": "PopoverContent",
+      "shadcn": [],
+      "t0": [
+        "data-[presentation=sheet]:w-auto!",
+        "data-[presentation=sheet]:rounded-b-none!",
+        "data-[presentation=sheet]:[--motion-slide-distance:0px]",
+        "data-[presentation=sheet]:[--motion-zoom-from:1]",
+        "data-[presentation=sheet]:pb-[max(--spacing(4),env(safe-area-inset-bottom))]!"
+      ],
+      "reason": "ui-sdk shows the part as a sheet on a small touch screen with `presentation=\"auto\"`, which shadcn has no counterpart of. The sheet lies against three edges of the window, so the width that the popup takes from its anchor, or from a class of the app, must not hold there. The two corners at the bottom edge are square, the content ends above the home indicator, and the popup neither zooms nor slides a second time, because ui-sdk slides the sheet in itself."
     }
   ]
 }

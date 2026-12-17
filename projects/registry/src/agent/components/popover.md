@@ -5,3 +5,5 @@ Give every popover a `t0PopoverTitle`, which names it: the content is a dialog. 
 `t0PopoverHeader` stacks the title and the description. `t0PopoverArrow` has no shadcn counterpart: put it inside the content, and it points at the trigger from the side the popover landed on. `t0PopoverClose` closes the popover and takes `variant` and `size` as the trigger does.
 
 `modal` on `t0Popover` is `false` unless you set it, so the page stays usable and focus leaving the popover closes it. Add `openOnHover` to open it under the pointer as well, with `delay` and `closeDelay` on the same root.
+
+Set `presentation="auto"` on `t0Popover` to open it as a sheet from the bottom edge on small touch screens, with rows 44px tall. ui-sdk keeps the popup by its trigger unless you ask. The sheet takes its width from the window, so a width class on the content holds only for the popup.

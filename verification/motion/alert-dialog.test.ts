@@ -91,95 +91,16 @@ describeMotion('alert dialog with a button that is held', source, ({ open }) => 
     await page.keyboard.up('Enter');
   });
 
-  it('asks in place after a short press, and Escape goes back before it closes the dialog', async () => {
+  it('does nothing after a short press, and Escape closes the dialog', async () => {
     const page = await open();
     await trigger(page).click();
-    await page.getByRole('button', { name: 'Hold to delete' }).focus();
+    const hold = page.getByRole('button', { name: 'Hold to delete' });
+    await hold.click();
+    await hold.focus();
     await page.keyboard.press('Enter');
-    await focused(page, 'Hold');
+    expect(await dialog(page).getByRole('button').allInnerTexts()).toEqual(['Keep it', 'Hold to delete']);
     await page.keyboard.press('Escape');
-    await focused(page, 'Hold to delete');
-    expect(await dialog(page).isVisible()).toBe(true);
-    await page.keyboard.press('Enter');
-    await focused(page, 'Hold');
-    // Both answers stay inside the dialog, beside Keep it.
-    const [box, last] = [(await dialog(page).boundingBox())!, (await page.getByRole('button', { name: 'Delete now' }).boundingBox())!];
-    expect(last.x + last.width).toBeLessThan(box.x + box.width);
-    await page.getByRole('button', { name: 'Delete now' }).focus();
-    await page.keyboard.press('Enter');
-    await said(page, 'The workspace is deleted.');
     await dialog(page).waitFor({ state: 'hidden' });
-  });
-
-  // `t0AutoSize` moves the width of the button to that of the two answers, and the answers are as wide
-  // as the button on the way. A press that is taken back in the first half pixel gives that motion up,
-  // which once wrote a size the browser could not report any more: a "ResizeObserver loop" error. The
-  // page takes it back itself, in the frame that first shows another width.
-  it('takes a short press back in the first half pixel, and writes no size the browser cannot report', async () => {
-    const before = () => addEventListener('error', ({ message }) => message.includes('ResizeObserver loop') && document.documentElement.setAttribute('data-loop', ''));
-    const page = await open({ speed: 100, before });
-    await trigger(page).click();
-    await focused(page, 'Keep it');
-    const { rest, reached, end } = await page.evaluate(async () => {
-      const button = (text: string) => [...document.querySelectorAll('button')].find((button) => button.textContent?.trim() === text)!;
-      const wrapper = document.querySelector('[data-slot="hold-to-confirm"] > span')!;
-      // The used width, because the dialog still comes in at this speed and its box is scaled.
-      const width = () => parseFloat(getComputedStyle(wrapper).width);
-      const moving = () => wrapper.getAnimations().some(({ id }) => id === 't0-auto-size');
-      const frame = () => new Promise(requestAnimationFrame);
-      // The wrapper knows its size from the first frame it is in.
-      await frame();
-      await frame();
-      const rest = width();
-      button('Hold to delete').click();
-      // Before the motion starts a script reads the whole new width, which is never drawn.
-      while (!moving() || width() === rest) await frame();
-      const reached = width();
-      button('Hold').click();
-      while (moving()) await frame();
-      return { rest, reached, end: width() };
-    });
-    await page.waitForTimeout(100);
-    expect(Math.abs(reached - rest)).toBeLessThan(0.5);
-    expect(end).toBe(rest);
-    expect(await page.evaluate(() => document.documentElement.hasAttribute('data-loop'))).toBe(false);
-  });
-
-  // On its way back to the one button the wrapper is narrower than the two answers, and their texts
-  // are cut. A question that is asked again then once took that for texts that do not fit, and put the
-  // answers under each other for good.
-  it('keeps the two answers beside each other when it is asked again while the width still moves', async () => {
-    const page = await open({ speed: 6 });
-    await trigger(page).click();
-    await focused(page, 'Keep it');
-    const { alone, again, narrow } = await page.evaluate(async () => {
-      const button = (text: string) => [...document.querySelectorAll('button')].find((button) => button.textContent?.trim() === text)!;
-      const wrapper = document.querySelector('[data-slot="hold-to-confirm"] > span')!;
-      const answers = document.querySelector<HTMLElement>('[data-slot="hold-to-confirm"] fieldset')!;
-      // The used sizes, because the dialog still comes in at this speed and its box is scaled.
-      const width = () => parseFloat(getComputedStyle(wrapper).width);
-      const read = () => ({ stacked: answers.hasAttribute('data-stacked'), height: answers.offsetHeight, width: width() });
-      const moving = () => wrapper.getAnimations().some(({ id }) => id === 't0-auto-size');
-      const frame = () => new Promise(requestAnimationFrame);
-      const rest = async () => {
-        while (!moving()) await frame();
-        while (moving()) await frame();
-      };
-      // The wrapper knows its size from the first frame it is in.
-      await frame();
-      await frame();
-      button('Hold to delete').click();
-      await rest();
-      const alone = read();
-      button('Hold').click();
-      while (!moving() || width() > alone.width - 8) await frame();
-      const narrow = width();
-      button('Hold to delete').click();
-      await rest();
-      return { alone, again: read(), narrow };
-    });
-    expect(narrow).toBeLessThan(alone.width - 8);
-    expect(alone.stacked).toBe(false);
-    expect(again).toEqual(alone);
+    await said(page, '14 projects');
   });
 });

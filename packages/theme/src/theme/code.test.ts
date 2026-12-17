@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { decodePreset, encodePreset } from './code';
 import {
   CODE_ZERO_PRESET,
-  DEFAULT_PRESET,
+  DEFAULT_PRESET, SHADCN_PRESET,
   FONTS,
   FONT_HEADINGS,
   ICON_LIBRARIES,
@@ -25,7 +25,7 @@ import {
 const everyAxisValue = PRESET_AXES.flatMap((axis) =>
   axis.values.map(
     (value) =>
-      [`${axis.key}=${value}`, { ...DEFAULT_PRESET, [axis.key]: value } as ThemePreset] as const,
+      [`${axis.key}=${value}`, { ...SHADCN_PRESET, [axis.key]: value } as ThemePreset] as const,
   ),
 );
 
@@ -59,13 +59,13 @@ describe('preset codes', () => {
   });
 
   it("encodes the default preset as shadcn's default code, and still reads the codes it had before", () => {
-    expect(encodePreset(DEFAULT_PRESET)).toBe('b27GcrRo');
+    expect(encodePreset(SHADCN_PRESET)).toBe('b27GcrRo');
     expect(decodePreset('a')).toEqual({ ok: true, preset: CODE_ZERO_PRESET });
-    expect(decodePreset('a0001')).toEqual({ ok: true, preset: DEFAULT_PRESET });
+    expect(decodePreset('a0001')).toEqual({ ok: true, preset: SHADCN_PRESET });
   });
 
   it('decodes a code written before the style axis as it was drawn then: Geist, in rhea', () => {
-    expect(decodePreset('a')).toEqual({ ok: true, preset: { ...DEFAULT_PRESET, font: 'geist', style: 'rhea' } });
+    expect(decodePreset('a')).toEqual({ ok: true, preset: { ...SHADCN_PRESET, font: 'geist', style: 'rhea' } });
     // The charts were those of the accent before the chart color had an axis.
     expect(decodePreset('a02')).toEqual({
       ok: true,
@@ -100,7 +100,7 @@ describe('preset codes', () => {
   });
 
   it('reads a `t` code with no chart color digit as the charts of its accent, and writes the digit for any other chart color', () => {
-    const hard = { ...DEFAULT_PRESET, shadow: 'hard' } as const;
+    const hard = { ...SHADCN_PRESET, shadow: 'hard' } as const;
     // Written before the chart color had an axis: an accent, and the charts it drew.
     expect(decodePreset('t020103')).toEqual({ ok: true, preset: { ...hard, accent: 'blue', chartColor: 'blue' } });
     expect(decodePreset('t000103')).toEqual({ ok: true, preset: hard });
@@ -130,13 +130,20 @@ describe('preset codes', () => {
     expect(decodePreset(code)).toEqual({ ok: false, error });
   });
 
+  it("has t0 with translucent menus as the default, and shadcn's default on every other axis", () => {
+    expect(DEFAULT_PRESET).toEqual({ ...SHADCN_PRESET, style: 't0', menuColor: 'default-translucent' });
+    expect(STYLE_PRESETS.t0).toBe(DEFAULT_PRESET);
+    expect(encodePreset(DEFAULT_PRESET)).toBe('t0001000082');
+    expect(decodePreset('t0001000082')).toEqual({ ok: true, preset: DEFAULT_PRESET });
+  });
+
   it('names the default of shadcn: rhea, neutral, Inter, a heading that inherits, the default radius', () => {
-    expect(DEFAULT_PRESET).toMatchObject({ style: 'rhea', baseColor: 'neutral', accent: 'base', font: 'inter', fontHeading: 'inherit', radius: 'default' });
+    expect(SHADCN_PRESET).toMatchObject({ style: 'rhea', baseColor: 'neutral', accent: 'base', font: 'inter', fontHeading: 'inherit', radius: 'default' });
   });
 
   it('has a preset for each style, which is the default preset for rhea and is settled', () => {
     expect([...STYLE_ORDER].sort()).toEqual([...STYLES].sort());
-    expect(STYLE_PRESETS.rhea).toEqual(DEFAULT_PRESET);
+    expect(STYLE_PRESETS.rhea).toEqual(SHADCN_PRESET);
     for (const style of STYLES) {
       expect(STYLE_PRESETS[style].style).toBe(style);
       expect(settlePreset(STYLE_PRESETS[style])).toBe(STYLE_PRESETS[style]);
@@ -146,14 +153,14 @@ describe('preset codes', () => {
   });
 
   it('gives lyra and sera no radius and rhea no large one, as shadcn does, and changes nothing else', () => {
-    const large = { ...DEFAULT_PRESET, radius: 'large' } as const;
+    const large = { ...SHADCN_PRESET, radius: 'large' } as const;
     expect(settlePreset({ ...large, style: 'lyra' })).toEqual({ ...large, style: 'lyra', radius: 'none' });
     expect(settlePreset({ ...large, style: 'sera' })).toEqual({ ...large, style: 'sera', radius: 'none' });
-    expect(settlePreset({ ...DEFAULT_PRESET, style: 'sera' }).radius).toBe('none');
+    expect(settlePreset({ ...SHADCN_PRESET, style: 'sera' }).radius).toBe('none');
     expect(settlePreset(large)).toEqual({ ...large, radius: 'default' });
     // Both rules at once.
     expect(settlePreset({ ...large, menuColor: 'inverted-translucent', menuAccent: 'bold' })).toEqual({ ...large, radius: 'default', menuColor: 'inverted-translucent', menuAccent: 'subtle' });
-    expect(settlePreset({ ...DEFAULT_PRESET, radius: 'small' }).radius).toBe('small');
+    expect(settlePreset({ ...SHADCN_PRESET, radius: 'small' }).radius).toBe('small');
     for (const style of ['vega', 'nova', 'maia', 'mira', 'luma'] as const) {
       const preset = { ...large, style };
       expect(settlePreset(preset)).toBe(preset);
@@ -164,11 +171,11 @@ describe('preset codes', () => {
   });
 
   it('gives a translucent menu the subtle accent, as shadcn does, and leaves a solid one its accent', () => {
-    const bold = { ...DEFAULT_PRESET, menuAccent: 'bold' } as const;
+    const bold = { ...SHADCN_PRESET, menuAccent: 'bold' } as const;
     expect(settlePreset(bold)).toBe(bold);
     expect(settlePreset({ ...bold, menuColor: 'inverted' }).menuAccent).toBe('bold');
-    expect(settlePreset({ ...bold, menuColor: 'default-translucent' })).toEqual({ ...DEFAULT_PRESET, menuColor: 'default-translucent' });
-    expect(settlePreset({ ...bold, menuColor: 'inverted-translucent' })).toEqual({ ...DEFAULT_PRESET, menuColor: 'inverted-translucent' });
+    expect(settlePreset({ ...bold, menuColor: 'default-translucent' })).toEqual({ ...SHADCN_PRESET, menuColor: 'default-translucent' });
+    expect(settlePreset({ ...bold, menuColor: 'inverted-translucent' })).toEqual({ ...SHADCN_PRESET, menuColor: 'inverted-translucent' });
     for (const menuColor of MENU_COLORS) {
       expect(menuAccentAllowed(menuColor, 'subtle')).toBe(true);
       expect(menuAccentAllowed(menuColor, 'bold')).toBe(!isTranslucentMenu(menuColor));
@@ -197,7 +204,7 @@ describe('preset codes', () => {
       ['b1au7YYAi', { accent: 'blue', chartColor: 'blue' }],
       ['b2DcW8Pcn', { menuColor: 'inverted', menuAccent: 'bold', accent: 'violet', chartColor: 'emerald' }],
     ] as const)("writes %s, shadcn's code of the default with %j", (code, changed) => {
-      const preset = { ...DEFAULT_PRESET, ...changed };
+      const preset = { ...SHADCN_PRESET, ...changed };
       expect(encodePreset(preset)).toBe(code);
       expect(decodePreset(code)).toEqual({ ok: true, preset });
     });
@@ -206,7 +213,7 @@ describe('preset codes', () => {
       // menuColor inverted-translucent, menuAccent subtle, radius large, font dm-sans, iconLibrary
       // lucide, theme lime, baseColor olive, style maia, chartColor rose, fontHeading lora.
       const preset: ThemePreset = {
-        ...DEFAULT_PRESET, style: 'maia', baseColor: 'olive', accent: 'lime', radius: 'large', font: 'dm-sans', fontHeading: 'lora',
+        ...SHADCN_PRESET, style: 'maia', baseColor: 'olive', accent: 'lime', radius: 'large', font: 'dm-sans', fontHeading: 'lora',
         menuColor: 'inverted-translucent', chartColor: 'rose',
       };
       expect(encodePreset(preset)).toBe('b4GlnvZqCp');
@@ -219,13 +226,13 @@ describe('preset codes', () => {
       ['b6sUj34d9', { style: 'maia', baseColor: 'olive', font: 'geist', menuColor: 'inverted-translucent' }],
       ['b1Q5GC', { style: 'nova', accent: 'blue', radius: 'none', font: 'ibm-plex-sans' }],
     ] as const)('reads %s of the Shuffle list in full', (code, changed) => {
-      const preset = { ...DEFAULT_PRESET, ...changed };
+      const preset = { ...SHADCN_PRESET, ...changed };
       expect(decodePreset(code)).toEqual({ ok: true, preset });
       expect(encodePreset(preset)).toBe(code);
     });
 
     const withoutExtras = (preset: ThemePreset) =>
-      preset.shadow === DEFAULT_PRESET.shadow && preset.tracking === DEFAULT_PRESET.tracking && preset.motion === DEFAULT_PRESET.motion;
+      preset.shadow === SHADCN_PRESET.shadow && preset.tracking === SHADCN_PRESET.tracking && preset.motion === SHADCN_PRESET.motion;
 
     // PRESETS of registry/config.ts that t0 holds in full: its icon library, a font t0 lists.
     it.each([
@@ -252,9 +259,9 @@ describe('preset codes', () => {
 
     // shadcn's code of the same preset. The menu is the default and the charts are in the base color.
     it.each([
-      ['b27I2r68', { ...DEFAULT_PRESET, accent: 'blue' }],
-      ['b4wbiC4vNg', { ...DEFAULT_PRESET, style: 'maia', baseColor: 'olive', accent: 'lime', radius: 'large', font: 'ibm-plex-sans', fontHeading: 'playfair-display' }],
-      ['b3LKKjVudM', { ...DEFAULT_PRESET, style: 'lyra', baseColor: 'taupe', accent: 'yellow', radius: 'none', font: 'jetbrains-mono', fontHeading: 'jetbrains-mono' }],
+      ['b27I2r68', { ...SHADCN_PRESET, accent: 'blue' }],
+      ['b4wbiC4vNg', { ...SHADCN_PRESET, style: 'maia', baseColor: 'olive', accent: 'lime', radius: 'large', font: 'ibm-plex-sans', fontHeading: 'playfair-display' }],
+      ['b3LKKjVudM', { ...SHADCN_PRESET, style: 'lyra', baseColor: 'taupe', accent: 'yellow', radius: 'none', font: 'jetbrains-mono', fontHeading: 'jetbrains-mono' }],
       ['b4xFeBLg5Q', STYLE_PRESETS.sera],
       ['buFyykS', { ...STYLE_PRESETS.lyra, iconLibrary: 'lucide' }],
       ['buFzntY', STYLE_PRESETS.lyra],
@@ -268,19 +275,19 @@ describe('preset codes', () => {
       // theme gray, baseColor gray, style maia, chartColor blue, fontHeading merriweather. The menu,
       // the chart color and the fonts are read as they are: `settlePreset` gives the translucent menu its accent.
       const menu = { menuColor: 'inverted-translucent', menuAccent: 'bold', chartColor: 'blue', iconLibrary: 'tabler' } as const;
-      expect(decodePreset('b4XJk706FX')).toEqual({ ok: true, preset: { ...DEFAULT_PRESET, style: 'maia', font: 'roboto', fontHeading: 'merriweather', ...menu } });
-      expect(settlePreset({ ...DEFAULT_PRESET, style: 'maia', ...menu }).menuAccent).toBe('subtle');
+      expect(decodePreset('b4XJk706FX')).toEqual({ ok: true, preset: { ...SHADCN_PRESET, style: 'maia', font: 'roboto', fontHeading: 'merriweather', ...menu } });
+      expect(settlePreset({ ...SHADCN_PRESET, style: 'maia', ...menu }).menuAccent).toBe('subtle');
       // The same with theme stone on baseColor zinc, radius small, font lora and fontHeading geist.
       expect(decodePreset('b3ZN5uEjLH')).toEqual({
         ok: true,
-        preset: { ...DEFAULT_PRESET, style: 'maia', baseColor: 'zinc', accent: 'base', radius: 'small', font: 'lora', fontHeading: 'geist', ...menu },
+        preset: { ...SHADCN_PRESET, style: 'maia', baseColor: 'zinc', accent: 'base', radius: 'small', font: 'lora', fontHeading: 'geist', ...menu },
       });
       // A chart color that is another base color than the preset's is the preset's own, as the theme is:
       // theme blue, baseColor stone, chartColor neutral, of the Shuffle list.
-      expect(decodePreset('b1W4tDrk')).toEqual({ ok: true, preset: { ...DEFAULT_PRESET, style: 'luma', baseColor: 'stone', accent: 'blue', chartColor: 'base' } });
+      expect(decodePreset('b1W4tDrk')).toEqual({ ok: true, preset: { ...SHADCN_PRESET, style: 'luma', baseColor: 'stone', accent: 'blue', chartColor: 'base' } });
       // Every field past the end of its list, which shadcn reads as the first value of each but
       // the font, noto-serif, and the theme, lime.
-      expect(decodePreset('bzzzzzzzzz')).toEqual({ ok: true, preset: { ...DEFAULT_PRESET, style: 'nova', accent: 'lime', font: 'noto-serif' } });
+      expect(decodePreset('bzzzzzzzzz')).toEqual({ ok: true, preset: { ...SHADCN_PRESET, style: 'nova', accent: 'lime', font: 'noto-serif' } });
     });
 
     // shadcn's encoder on DEFAULT_CONFIG with each of its fonts as the font, and as the heading font.
@@ -314,10 +321,10 @@ describe('preset codes', () => {
     ] as const;
 
     it.each(FONT_CODES)("writes shadcn's codes for %s as the font and as the heading font", (font, code, headingCode) => {
-      expect(encodePreset({ ...DEFAULT_PRESET, font })).toBe(code);
-      expect(decodePreset(code)).toEqual({ ok: true, preset: { ...DEFAULT_PRESET, font } });
-      expect(encodePreset({ ...DEFAULT_PRESET, fontHeading: font })).toBe(headingCode);
-      expect(decodePreset(headingCode)).toEqual({ ok: true, preset: { ...DEFAULT_PRESET, fontHeading: font } });
+      expect(encodePreset({ ...SHADCN_PRESET, font })).toBe(code);
+      expect(decodePreset(code)).toEqual({ ok: true, preset: { ...SHADCN_PRESET, font } });
+      expect(encodePreset({ ...SHADCN_PRESET, fontHeading: font })).toBe(headingCode);
+      expect(decodePreset(headingCode)).toEqual({ ok: true, preset: { ...SHADCN_PRESET, fontHeading: font } });
     });
 
     it("lists every font of shadcn's code, so no font or heading font of a shadcn code falls back", () => {
@@ -339,9 +346,10 @@ describe('preset codes', () => {
       expect(encodePreset({ ...STYLE_PRESETS[style], radius: 'default' })).toBe(code);
     });
 
-    it("writes shadcn's code for exactly the presets that leave shadow, tracking and motion alone", () => {
-      for (const [, preset] of everyAxisValue) expect(encodePreset(preset)[0]).toBe(withoutExtras(preset) ? 'b' : 't');
-      expect(encodePreset({ ...DEFAULT_PRESET, shadow: 'hard' })).toBe('t000103');
+    it("writes shadcn's code for exactly the presets of shadcn's styles that leave shadow, tracking and motion alone", () => {
+      expect(encodePreset(STYLE_PRESETS.t0)[0]).toBe('t');
+      for (const [, preset] of everyAxisValue) expect(encodePreset(preset)[0]).toBe(withoutExtras(preset) && preset.style !== 't0' ? 'b' : 't');
+      expect(encodePreset({ ...SHADCN_PRESET, shadow: 'hard' })).toBe('t000103');
     });
 
     it('writes no code shadcn reads as another preset: a `b` code has at most ten characters, and no code starts with `a`', () => {
@@ -378,7 +386,7 @@ describe('preset codes', () => {
     it("has shadcn's five libraries in the order of its code, and Lucide first", () => {
       expect(ICON_LIBRARIES).toEqual(['lucide', 'hugeicons', 'tabler', 'phosphor', 'remixicon']);
       expect([...ICON_LIBRARY_ORDER].sort()).toEqual([...ICON_LIBRARIES].sort());
-      expect(DEFAULT_PRESET.iconLibrary).toBe('lucide');
+      expect(SHADCN_PRESET.iconLibrary).toBe('lucide');
     });
 
     it.each([
@@ -388,25 +396,25 @@ describe('preset codes', () => {
       ['b27Gdgau', 'phosphor'],
       ['b27Gdxdw', 'remixicon'],
     ] as const)("writes %s, shadcn's code of the default drawn in %s, and reads it back", (code, iconLibrary) => {
-      const preset = { ...DEFAULT_PRESET, iconLibrary };
+      const preset = { ...SHADCN_PRESET, iconLibrary };
       expect(encodePreset(preset)).toBe(code);
       expect(decodePreset(code)).toEqual({ ok: true, preset });
     });
 
     it("gives each style the library of shadcn's preset of it: Hugeicons for maia and mira, Phosphor for lyra", () => {
       expect(Object.fromEntries(STYLES.map((style) => [style, STYLE_PRESETS[style].iconLibrary]))).toEqual({
-        rhea: 'lucide', vega: 'lucide', nova: 'lucide', maia: 'hugeicons', lyra: 'phosphor', mira: 'hugeicons', luma: 'lucide', sera: 'lucide',
+        t0: 'lucide', rhea: 'lucide', vega: 'lucide', nova: 'lucide', maia: 'hugeicons', lyra: 'phosphor', mira: 'hugeicons', luma: 'lucide', sera: 'lucide',
       });
     });
 
     it('reads a code written before the axis as Lucide, and writes no digit for Lucide', () => {
       // `t` and `a` codes of a preset with a hard shadow: the digits end where they ended before.
-      expect(decodePreset('t000103')).toEqual({ ok: true, preset: { ...DEFAULT_PRESET, shadow: 'hard' } });
-      expect(decodePreset('a0001')).toEqual({ ok: true, preset: DEFAULT_PRESET });
-      expect(encodePreset({ ...DEFAULT_PRESET, shadow: 'hard' })).toBe('t000103');
+      expect(decodePreset('t000103')).toEqual({ ok: true, preset: { ...SHADCN_PRESET, shadow: 'hard' } });
+      expect(decodePreset('a0001')).toEqual({ ok: true, preset: SHADCN_PRESET });
+      expect(encodePreset({ ...SHADCN_PRESET, shadow: 'hard' })).toBe('t000103');
       // Another library is the thirteenth digit, after the chart color's.
-      expect(encodePreset({ ...DEFAULT_PRESET, shadow: 'hard', iconLibrary: 'tabler' })).toBe('t0001030000002');
-      expect(decodePreset('t0001030000002')).toEqual({ ok: true, preset: { ...DEFAULT_PRESET, shadow: 'hard', iconLibrary: 'tabler' } });
+      expect(encodePreset({ ...SHADCN_PRESET, shadow: 'hard', iconLibrary: 'tabler' })).toBe('t0001030000002');
+      expect(decodePreset('t0001030000002')).toEqual({ ok: true, preset: { ...SHADCN_PRESET, shadow: 'hard', iconLibrary: 'tabler' } });
       expect(decodePreset('t0001030000005')).toEqual({ ok: false, error: { kind: 'unknown-value', axis: 'iconLibrary', index: 5 } });
     });
   });

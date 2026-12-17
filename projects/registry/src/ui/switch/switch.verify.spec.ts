@@ -36,7 +36,7 @@ const RULE_TIMEOUT_MS = scaled(60_000);
 const SHADCN_SWITCH =
   'peer group/switch relative inline-flex items-center outline-none after:absolute after:-inset-x-3 after:-inset-y-2 data-disabled:cursor-not-allowed data-disabled:opacity-50 ' +
   'data-checked:bg-primary data-unchecked:bg-input focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 dark:data-unchecked:bg-input/80 shrink-0 rounded-full border border-transparent focus-visible:ring-3 aria-invalid:ring-3 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:border-transparent';
-const HOUSE_SWITCH = 'transition-colors duration-motion-effects ease-motion-effects';
+const HOUSE_SWITCH = 'touch-pan-y touch-pinch-zoom transition-colors duration-motion-effects ease-motion-effects';
 // The lengths of both sizes, which `.cn-switch` writes behind `data-[size=…]:`. A width passed with
 // `class` replaces both widths: `override` drops a class that sets the property in a state the
 // consumer's class covers.
@@ -49,9 +49,9 @@ const SHADCN_THUMB =
   'bg-background dark:data-unchecked:bg-foreground dark:data-checked:bg-primary-foreground rounded-full group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 ' +
   'group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] rtl:group-data-[size=default]/switch:data-checked:-translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] rtl:group-data-[size=sm]/switch:data-checked:-translate-x-[calc(100%-2px)] group-data-[size=default]/switch:data-unchecked:translate-x-0 rtl:group-data-[size=default]/switch:data-unchecked:-translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 rtl:group-data-[size=sm]/switch:data-unchecked:-translate-x-0';
 const HOUSE_THUMB =
-  'transition-[translate,padding,margin] [transition-duration:calc(var(--motion-duration-spatial)*var(--motion-speed)*var(--motion-movement))] ease-motion-spatial box-content ' +
-  'not-data-disabled:not-data-readonly:group-active/switch:pe-[calc(12.5%*var(--motion-intensity)*var(--motion-movement))] ' +
-  'not-data-disabled:not-data-readonly:group-active/switch:data-checked:-ms-[calc(25%*var(--motion-intensity)*var(--motion-movement))]';
+  'transition-[translate,padding,margin] [transition-duration:calc(var(--motion-duration-morph)*var(--motion-speed)*var(--motion-movement))] ease-motion-morph box-content ' +
+  'not-data-disabled:not-data-readonly:group-data-pressed/switch:pe-[calc(12.5%*var(--motion-intensity)*var(--motion-movement))] ' +
+  'not-data-disabled:not-data-readonly:group-data-pressed/switch:data-checked:-ms-[calc(25%*var(--motion-intensity)*var(--motion-movement))]';
 
 const flag = (on: boolean | undefined) => (on ? '' : null);
 

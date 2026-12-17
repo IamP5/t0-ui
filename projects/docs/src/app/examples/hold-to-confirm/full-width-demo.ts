@@ -12,7 +12,7 @@ import { HoldToConfirm, HoldToConfirmProgress } from '@/components/ui/hold-to-co
         <div t0CardDescription>Ada Lovelace becomes the owner of this workspace, and you become a member.</div>
       </div>
       <div t0CardFooter>
-        <div t0HoldToConfirm variant="secondary" class="w-full" confirmLabel="Transfer" question="Transfer the workspace to Ada Lovelace?">
+        <div t0HoldToConfirm variant="secondary" class="w-full">
           <span t0HoldToConfirmProgress></span>
           Hold to transfer
         </div>

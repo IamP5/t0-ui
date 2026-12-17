@@ -7,7 +7,7 @@
 //
 // The test reads every tracked source file, so files that git ignores follow their sources.
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -22,7 +22,8 @@ const TABLE_TAG = /<table\b[^>]*>/g;
 function hiddenTables(): string[] {
   const files = execFileSync('git', ['ls-files', '-z', ...ROOTS], { cwd: repo, encoding: 'utf8' })
     .split('\0')
-    .filter((path) => SOURCE.test(path));
+    // Git still lists a file that the working tree deleted and nobody committed.
+    .filter((path) => SOURCE.test(path) && existsSync(join(repo, path)));
   if (files.length < 500) throw new Error(`git ls-files found ${files.length} source files, and the repo has over 500.`);
   return files.flatMap((path) => {
     const text = readFileSync(join(repo, path), 'utf8');

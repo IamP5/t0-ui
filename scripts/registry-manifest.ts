@@ -23,7 +23,7 @@ import ts from 'typescript';
 import {
   ACCENTS,
   BASE_COLORS,
-  DEFAULT_PRESET,
+  basePresetOf,
   FONT_DEFINITIONS,
   MOTION_LEVELS,
   MOTION_LEVEL_SELECTOR,
@@ -139,7 +139,7 @@ export interface SourceTree {
 }
 
 /** The style of the flat `r/<name>.json` items, and of an app that runs init: shadcn's `DEFAULT_CONFIG.style`. */
-export const DEFAULT_STYLE: StyleName = 'rhea';
+export const DEFAULT_STYLE: StyleName = 't0';
 /** The folder of a style's items under `r/`. */
 export const styleFolder = (style: StyleName) => `styles/${styleId(style)}`;
 export const styleOf = (tree: Pick<SourceTree, 'style'>): StyleName => tree.style ?? DEFAULT_STYLE;
@@ -148,7 +148,8 @@ export const iconLibraryOf = (tree: Pick<SourceTree, 'iconLibrary'>): IconLibrar
 export const libraryFolder = (style: StyleName, library: IconLibrary = DEFAULT_ICON_LIBRARY) =>
   library === DEFAULT_ICON_LIBRARY ? styleFolder(style) : `${styleFolder(style)}/${library}`;
 /** A style as a person reads it, such as `Rhea`. */
-export const styleLabel = (style: StyleName) => `${style[0]!.toUpperCase()}${style.slice(1)}`;
+/** The name of a style as a page writes it. t0 is written small, as the project is. */
+export const styleLabel = (style: StyleName) => (style === 't0' ? style : `${style[0]!.toUpperCase()}${style.slice(1)}`);
 export { APP_LAYOUT, DEFAULT_ICON_LIBRARY, STYLES, namespaceUrl, styleId, type StyleName };
 
 /**
@@ -626,12 +627,13 @@ export const componentsJson = (url: string, style: StyleName = DEFAULT_STYLE, li
 /**
  * HOOK (styles, phase 2): the theme an app gets when it runs the init of `style`. shadcn gives
  * each style a preset in `PRESETS` of apps/v4/registry/config.ts: nova's font is Geist, lyra and
- * sera have no radius, sera's base color is taupe. Here every style still gets DEFAULT_PRESET, as
- * before the styles. When packages/theme has a preset per style, return it here: `init`, the
- * `theme` item and the `theme-*` items of that style's folder all read this one function.
+ * sera have no radius, sera's base color is taupe. Here each of shadcn's styles still gets shadcn's
+ * default, as before the styles, and t0 gets its own preset. When these are to get shadcn's preset of
+ * each style, return STYLE_PRESETS of packages/theme here: `init`, the `theme` item and the `theme-*`
+ * items of that style's folder all read this one function.
  */
-export function presetOf(_style: StyleName): ThemePreset {
-  return DEFAULT_PRESET;
+export function presetOf(style: StyleName): ThemePreset {
+  return basePresetOf(style);
 }
 
 /** src/styles.css of an app that runs the init of `style`. */

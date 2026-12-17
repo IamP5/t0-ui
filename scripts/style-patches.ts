@@ -20,9 +20,9 @@
 // tokens, so that a later measurement knows where to look.
 import { variantsOf } from '../verification/class-fidelity/house';
 
-/** In the order of shadcn's style picker, which `STYLE_ORDER` of packages/theme/src/theme/preset.ts also has. scripts/gen-styles.test.ts holds the two together. */
-export const STYLE_NAMES = ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'] as const;
-type Style = (typeof STYLE_NAMES)[number];
+/** shadcn's styles, in the order of its style picker, which `STYLE_ORDER` of packages/theme/src/theme/preset.ts also has. scripts/gen-styles.test.ts holds the two together. */
+export const SHADCN_STYLES = ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'] as const;
+type Style = (typeof SHADCN_STYLES)[number];
 
 interface PatchBase {
   /** The `cn-*` name whose rule the patch changes, or several that take the same change. */
@@ -152,7 +152,7 @@ export function invalid(patch: unknown, where: string): string | undefined {
       if (!isTokens(entry['remove']) || !isTokens(entry['add']) || entry['remove'].length + entry['add'].length === 0) return `${where}: "remove" and "add" must be lists of tokens, and one must hold a token.`;
       if (entry['kind'] === 'tokens') return 'styles' in entry ? `${where}: a patch of kind "tokens" is for every style. Give it the kind "look" to name styles.` : undefined;
       const styles = entry['styles'];
-      if (!Array.isArray(styles) || styles.length === 0 || !styles.every((style) => (STYLE_NAMES as readonly unknown[]).includes(style))) return `${where}: "styles" must name the styles the look was judged for, of ${STYLE_NAMES.join(', ')}.`;
+      if (!Array.isArray(styles) || styles.length === 0 || !styles.every((style) => (SHADCN_STYLES as readonly unknown[]).includes(style))) return `${where}: "styles" must name the styles the look was judged for, of ${SHADCN_STYLES.join(', ')}.`;
       if ('beside' in entry && !isTokens(entry['beside'])) return `${where}: "beside" must be a list of tokens.`;
       return undefined;
     }

@@ -7,9 +7,9 @@
     "uiAndBlocks": 72,
     "ui": 17,
     "uses": {
-      "files": 100,
-      "icons": 283,
-      "sites": 259
+      "files": 103,
+      "icons": 286,
+      "sites": 262
     },
     "lucideOnly": {
       "files": 49,
@@ -6668,6 +6668,18 @@
         }
       }
     },
+    "ui/action-button/action-button.ts": {
+      "from": "projects/registry/icon-additions/action-button.json",
+      "icons": {
+        "LucideArrowRight": {
+          "lucide": "ArrowRightIcon",
+          "tabler": "IconArrowRight",
+          "hugeicons": "ArrowRight02Icon",
+          "phosphor": "ArrowRightIcon",
+          "remixicon": "RiArrowRightLine"
+        }
+      }
+    },
     "ui/announcement-bar/announcement-bar.ts": {
       "from": "projects/registry/icon-additions/announcement-bar.json",
       "icons": {
@@ -6834,6 +6846,18 @@
         }
       }
     },
+    "ui/quick-look/quick-look.ts": {
+      "from": "projects/registry/icon-additions/quick-look.json",
+      "icons": {
+        "LucideX": {
+          "lucide": "XIcon",
+          "tabler": "IconX",
+          "hugeicons": "Cancel01Icon",
+          "phosphor": "XIcon",
+          "remixicon": "RiCloseLine"
+        }
+      }
+    },
     "ui/rating/rating.ts": {
       "from": "projects/registry/icon-additions/rating.json",
       "icons": {
@@ -6843,6 +6867,18 @@
           "hugeicons": "StarIcon",
           "phosphor": "StarFillIcon",
           "remixicon": "RiStarFill"
+        }
+      }
+    },
+    "ui/split-button/split-button.ts": {
+      "from": "projects/registry/icon-additions/split-button.json",
+      "icons": {
+        "LucideChevronDown": {
+          "lucide": "ChevronDownIcon",
+          "tabler": "IconChevronDown",
+          "hugeicons": "ArrowDown01Icon",
+          "phosphor": "CaretDownIcon",
+          "remixicon": "RiArrowDownSLine"
         }
       }
     },

@@ -108,27 +108,22 @@ describe('alert dialog variant demos', () => {
     expect(answer.getAttribute('data-variant')).toBe('destructive');
   });
 
-  it('deletes from the hold demo with short presses alone, and gives focus back to the trigger', async () => {
+  it('deletes from the hold demo after a hold alone, and gives focus back to the trigger', async () => {
     const user = userEvent.setup();
     const { container } = await render(AlertDialogHoldDemo);
     const trigger = await open(user, 'Delete Workspace');
     const dialog = screen.getByRole('alertdialog', { name: 'Delete this workspace?' });
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep it' }));
-    await user.click(screen.getByRole('button', { name: 'Hold to delete' }));
-    await settle();
-    expect(screen.queryByRole('alertdialog')).toBe(dialog);
-    await user.keyboard('{Escape}');
+    const hold = screen.getByRole('button', { name: 'Hold to delete' });
+    await user.click(hold);
     await settle();
     expect(screen.queryByRole('alertdialog')).toBe(dialog);
     expect(container.textContent).not.toContain('The workspace is deleted.');
-    await user.click(screen.getByRole('button', { name: 'Hold to delete' }));
-    await settle();
-    await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Delete now' }));
-    await user.keyboard('{Enter}');
+    await user.pointer({ target: hold, keys: '[MouseLeft>]' });
+    await vi.waitFor(() => expect(container.textContent).toContain('The workspace is deleted.'), { timeout: 3000 });
+    await user.pointer({ keys: '[/MouseLeft]' });
     await settle();
     expect(screen.queryByRole('alertdialog')).toBeNull();
-    expect(container.textContent).toContain('The workspace is deleted.');
     expect(document.activeElement).toBe(trigger);
   });
 

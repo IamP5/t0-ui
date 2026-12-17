@@ -17,7 +17,14 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card/card';
-import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
+import {
+  Menu,
+  MenuContent,
+  MenuHighlight,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '@/components/ui/dropdown-menu/dropdown-menu';
 import { Table, TableBody, TableCell, TableContainer, TableRow } from '@/components/ui/table/table';
 import { PopupLazy } from '@/lib/popup';
 
@@ -43,6 +50,7 @@ const TRANSACTIONS = [
     LucideEllipsis,
     Menu,
     MenuContent,
+    MenuHighlight,
     MenuItem,
     MenuSeparator,
     MenuTrigger,
@@ -87,7 +95,7 @@ const TRANSACTIONS = [
                     >{{ row.amount }}</span>
                   </td>
                   <td t0TableCell class="w-8">
-                    <ng-container t0Menu>
+                    <ng-container t0Menu presentation="auto">
                       <button
                         t0MenuTrigger
                         variant="ghost"
@@ -98,6 +106,7 @@ const TRANSACTIONS = [
                       </button>
                       <div t0MenuContent align="end">
                         <ng-container *t0PopupLazy>
+                          <span t0MenuHighlight></span>
                           <div t0MenuItem value="view-details">View details</div>
                           <div t0MenuItem value="add-note">Add note</div>
                           <div t0MenuItem value="categorize">Categorize</div>

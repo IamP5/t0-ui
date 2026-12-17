@@ -7,14 +7,14 @@ import { Router, RouterOutlet, provideRouter, type Routes } from '@angular/route
 import { RouterTestingHarness } from '@angular/router/testing';
 import { fireEvent, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { DEFAULT_PRESET, STYLE_PRESETS, encodePreset } from '@t0/theme';
+import { DEFAULT_PRESET, SHADCN_PRESET, STYLE_PRESETS, encodePreset } from '@t0/theme';
 import { viewNames } from '../pages/preview/views';
 import { removeAnnouncers } from '../../../../registry/testing/announcers';
 import { HeaderActions } from '../site/header-actions';
 import { BLOCKS } from '../pages/blocks/blocks';
 import { DEFAULT_STATE, parseUrl, shuffle, type LockKey } from './builder';
 import { CreatePage } from './create-page';
-import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, PREVIEW_SWITCH, SAMPLE, parseItem } from './items';
+import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, PREVIEW_SWITCH, SAMPLE, TOUCH, parseItem } from './items';
 import { PreviewIcons } from './preview-icons';
 import { scaled } from '../../../../registry/testing/timeouts';
 
@@ -107,15 +107,15 @@ describe('/create', () => {
     expect(row('Radius').textContent).toContain('Small');
   });
 
-  it("opens on upstream's default: the rhea style in Inter, drawn with the stylesheet of rhea", async () => {
+  it("opens on the default: the t0 style in Inter with translucent menus, drawn with the stylesheet of t0", async () => {
     await open('/create');
-    expect(row('Style').textContent).toContain('Rhea');
+    expect(row('Style').textContent).toContain('t0');
     expect(row('Font').textContent).toContain('Inter');
     expect(previewVar('--font-sans')).toContain('Inter Variable');
     // Nothing shows in a preview that has no style yet.
-    await vi.waitFor(() => expect(surface().classList.contains('style-rhea')).toBe(true), LOAD_TIMEOUT_MS);
+    await vi.waitFor(() => expect(surface().classList.contains('style-t0')).toBe(true), LOAD_TIMEOUT_MS);
     expect(surface().style.visibility).toBe('');
-    expect(styleSheets()).toEqual(['rhea']);
+    expect(styleSheets()).toEqual(['t0']);
   }, LOAD_TIMEOUT_MS);
 
   it('draws the style that is picked and changes nothing else of the preset', async () => {
@@ -124,7 +124,7 @@ describe('/create', () => {
     expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, font: 'lora', style: 'nova' }));
     expect(row('Style').textContent).toContain('Nova');
     await vi.waitFor(() => expect(surface().classList.contains('style-nova')).toBe(true), LOAD_TIMEOUT_MS);
-    expect(surface().classList.contains('style-rhea')).toBe(false);
+    expect(surface().classList.contains('style-t0')).toBe(false);
     expect(styleSheets()).toContain('nova');
 
     await harness.navigateByUrl('/other');
@@ -139,7 +139,7 @@ describe('/create', () => {
     expect(row('Radius').hasAttribute('disabled') || row('Radius').getAttribute('aria-disabled') === 'true').toBe(true);
   });
 
-  it("resets to the preset of the chosen style, which for rhea is the default, once it is confirmed", async () => {
+  it("resets to the preset of the chosen style, which for t0 is the default, once it is confirmed", async () => {
     const reset = async (changed: typeof DEFAULT_PRESET) => {
       const harness = await open(`/create?preset=${encodePreset(changed)}`);
       await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
@@ -327,23 +327,23 @@ describe('/create', () => {
   });
 
   it("asks the menu's color and its surface apart, and tells the preview the menu color", async () => {
-    const harness = await open('/create');
+    const harness = await open(`/create?preset=${encodePreset(SHADCN_PRESET)}`);
     expect(row(MENU).textContent).toContain('Default / Solid');
     expect(surface().getAttribute('data-menu-color')).toBe('default');
 
     await pick(harness, MENU, 'Inverted');
-    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, menuColor: 'inverted' }));
+    expect(code()).toBe(encodePreset({ ...SHADCN_PRESET, menuColor: 'inverted' }));
     expect(row(MENU).textContent).toContain('Inverted / Solid');
     expect(surface().getAttribute('data-menu-color')).toBe('inverted');
 
     await pick(harness, MENU, 'Translucent');
-    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, menuColor: 'inverted-translucent' }));
+    expect(code()).toBe(encodePreset({ ...SHADCN_PRESET, menuColor: 'inverted-translucent' }));
     expect(row(MENU).textContent).toContain('Inverted / Translucent');
     // The stylesheets of the preview hold the translucent rule under this attribute.
     expect(surface().getAttribute('data-menu-color')).toBe('inverted-translucent');
 
     await pick(harness, MENU, 'Default');
-    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, menuColor: 'default-translucent' }));
+    expect(code()).toBe(encodePreset({ ...SHADCN_PRESET, menuColor: 'default-translucent' }));
     // Each group of the list is a choice of its own, with its label.
     const list = screen.getByRole('menuitemradio', { name: 'Translucent', hidden: true }).closest('[role="menu"]') as HTMLElement;
     expect([...list.querySelectorAll('[role="group"] > :not([role]):first-child, [role="menuitemradio"]')].map((item) => `${item.textContent?.trim()}${item.getAttribute('aria-checked') === 'true' ? '*' : ''}`)).toEqual([
@@ -357,16 +357,16 @@ describe('/create', () => {
   });
 
   it('gives a translucent menu the subtle accent and a menu made solid again the accent it had', async () => {
-    const harness = await open('/create');
+    const harness = await open(`/create?preset=${encodePreset(SHADCN_PRESET)}`);
     await pick(harness, 'Menu Accent', 'Bold');
-    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, menuAccent: 'bold' }));
+    expect(code()).toBe(encodePreset({ ...SHADCN_PRESET, menuAccent: 'bold' }));
     expect(row('Menu Accent').textContent).toContain('Bold');
     expect(previewVar('--accent')).toBe(previewVar('--primary'));
     expect(row('Menu Accent').querySelector('svg')?.getAttribute('data-fill')).toBe('full');
 
     await closeList(harness);
     await pick(harness, MENU, 'Translucent');
-    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, menuColor: 'default-translucent' }));
+    expect(code()).toBe(encodePreset({ ...SHADCN_PRESET, menuColor: 'default-translucent' }));
     expect(row('Menu Accent').textContent).toContain('Subtle');
     expect(previewVar('--accent')).not.toBe(previewVar('--primary'));
     await closeList(harness);
@@ -376,7 +376,7 @@ describe('/create', () => {
 
     await closeList(harness);
     await pick(harness, MENU, 'Solid');
-    expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, menuAccent: 'bold' }));
+    expect(code()).toBe(encodePreset({ ...SHADCN_PRESET, menuAccent: 'bold' }));
     expect(row('Menu Accent').textContent).toContain('Bold');
   });
 
@@ -538,12 +538,12 @@ describe('/create', () => {
     });
 
     it('previews a half of the menu color as a click would set it, accent included', async () => {
-      const harness = await open(`/create?preset=${encodePreset({ ...DEFAULT_PRESET, menuAccent: 'bold' })}`);
+      const harness = await open(`/create?preset=${encodePreset({ ...SHADCN_PRESET, menuAccent: 'bold' })}`);
       await userEvent.click(row(MENU));
       const translucent = await screen.findByRole('menuitemradio', { name: 'Translucent', hidden: true });
       fireEvent.mouseMove(translucent);
       await settle(harness, () => expect(surface().getAttribute('data-menu-color')).toBe('default-translucent'));
-      expect(code()).toBe(encodePreset({ ...DEFAULT_PRESET, menuAccent: 'bold' }));
+      expect(code()).toBe(encodePreset({ ...SHADCN_PRESET, menuAccent: 'bold' }));
       expect(row('Menu Accent').textContent).toContain('Bold');
       fireEvent.mouseLeave(listOf(translucent));
       await harness.fixture.whenStable();
@@ -617,14 +617,14 @@ describe('/create', () => {
       const expected = shuffle(from, () => draw!, locks).preset;
       expect(expected).toMatchObject({ style: start.style, baseColor: 'olive' });
       expect(code()).toBe(encodePreset(expected));
-      expect(row('Style').textContent).toContain('Rhea');
+      expect(row('Style').textContent).toContain('t0');
       expect(row('Base Color').textContent).toContain('Olive');
 
       // use-reset.tsx reads no locks: the base color goes back to the style's.
       fireEvent.keyDown(document.body, { key: 'R', shiftKey: true });
       fireEvent.keyDown(document.body, { key: 'R', shiftKey: true });
       await harness.fixture.whenStable();
-      expect(code()).toBe(encodePreset(STYLE_PRESETS.rhea));
+      expect(code()).toBe(DEFAULT_CODE);
 
       // Nor does Open Preset: the code is applied as it is.
       const opened = encodePreset({ ...DEFAULT_PRESET, style: 'nova', baseColor: 'stone' });
@@ -726,7 +726,7 @@ describe('/create', () => {
       // The list of a row stays in the page once it was opened, so the item is asked for by its name.
       const checks = async () => {
         await userEvent.click(row('Style'));
-        const checked = await screen.findByRole('menuitemradio', { name: 'Rhea', hidden: true });
+        const checked = await screen.findByRole('menuitemradio', { name: 't0', hidden: true });
         expect(checked.getAttribute('aria-checked')).toBe('true');
         return { checked };
       };
@@ -799,7 +799,7 @@ describe('/create', () => {
   it('hands a previewed block the fonts of the preset', async () => {
     const preset = encodePreset({ ...DEFAULT_PRESET, font: 'inter', fontHeading: 'lora' });
     await open(`/create?item=preview&preset=${preset}`);
-    expect(await within(surface()).findByText('Rhea - Lora', undefined, { timeout: LOAD_TIMEOUT_MS })).toBeTruthy();
+    expect(await within(surface()).findByText('t0 - Lora', undefined, { timeout: LOAD_TIMEOUT_MS })).toBeTruthy();
   }, LOAD_TIMEOUT_MS);
 
   it('keeps its own page of components as an item', async () => {
@@ -807,6 +807,12 @@ describe('/create', () => {
     expect(within(surface()).getByRole('heading', { name: 'Create an account' })).toBeTruthy();
     // Its cards lie on the muted surface behind the preview.
     expect(surface().classList.contains('bg-background')).toBe(false);
+  });
+
+  it('draws the components that answer a finger as an item', async () => {
+    await open(`/create?item=${TOUCH}`);
+    expect(within(surface()).getByRole('button', { name: 'Send invite' })).toBeTruthy();
+    expect(within(surface()).getByRole('slider', { name: 'Closing price' })).toBeTruthy();
   });
 
   it('draws its actions in the site header and takes them away when it leaves', async () => {
@@ -823,9 +829,9 @@ describe('/create', () => {
 });
 
 describe('the item explorer', () => {
-  it('lists every block and example of the registry, then the sample', () => {
+  it('lists every block and example of the registry, then the two pages of the builder', () => {
     expect(EXPLORER_GROUPS.map((group) => group.label)).toEqual(['Blocks', 'Examples', 'Theme']);
-    expect(EXPLORER_ITEMS.map((item) => item.value).sort()).toEqual([...viewNames, SAMPLE].sort());
+    expect(EXPLORER_ITEMS.map((item) => item.value).sort()).toEqual([...viewNames, SAMPLE, TOUCH].sort());
     expect(EXPLORER_ITEMS.map((item) => item.label)).toEqual([
       'Preview 01',
       'Preview 02',
@@ -850,6 +856,7 @@ describe('the item explorer', () => {
       'Tabs',
       'Tooltip',
       'Components',
+      'Touch',
     ]);
   });
 

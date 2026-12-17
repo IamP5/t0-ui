@@ -126,7 +126,7 @@ npx shadcn@4.24.1 add @t0/in-view
 
 To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
-::preview name="empty-rtl" direction="rtl"
+::preview name="empty-rtl" direction="rtl" previewClass="h-[430px]"
 
 ## API Reference
 

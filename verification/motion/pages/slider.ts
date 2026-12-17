@@ -23,6 +23,8 @@ import { Slider, SliderHistogram, SliderTooltip } from '@/components/ui/slider/s
         </div>
       </div>
     </div>
+    <!-- So a finger that goes up or down on a slider has a page to scroll. -->
+    <div style="height: 1200px"></div>
   `,
 })
 export class App {

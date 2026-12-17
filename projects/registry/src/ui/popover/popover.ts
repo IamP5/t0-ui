@@ -97,7 +97,7 @@ export class PopoverContent {
 
   protected readonly classes = computed(() =>
     override(
-      'cn-popover-content w-72 origin-(--transform-origin) outline-hidden',
+      'cn-popover-content w-72 data-[presentation=sheet]:w-auto! data-[presentation=sheet]:rounded-b-none! data-[presentation=sheet]:[--motion-slide-distance:0px] data-[presentation=sheet]:[--motion-zoom-from:1] data-[presentation=sheet]:pb-[max(--spacing(4),env(safe-area-inset-bottom))]! origin-(--transform-origin) outline-hidden',
       this.userClass(),
     ),
   );

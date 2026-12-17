@@ -8,11 +8,13 @@
         "transition-all"
       ],
       "t0": [
+        "touch-pan-y",
+        "touch-pinch-zoom",
         "transition-colors",
         "duration-motion-effects",
         "ease-motion-effects"
       ],
-      "reason": "House motion convention: durations and easings come from the motion tokens, and only the colors of the track change."
+      "reason": "House motion convention: durations and easings come from the motion tokens, and only the colors of the track change. A finger drags the thumb across, so the switch keeps only the vertical pan and the pinch of the page for the browser: a swipe up or down still scrolls."
     },
     {
       "part": "Switch",
@@ -21,20 +23,20 @@
       ],
       "t0": [
         "transition-[translate,padding,margin]",
-        "[transition-duration:calc(var(--motion-duration-spatial)*var(--motion-speed)*var(--motion-movement))]",
-        "ease-motion-spatial"
+        "[transition-duration:calc(var(--motion-duration-morph)*var(--motion-speed)*var(--motion-movement))]",
+        "ease-motion-morph"
       ],
-      "reason": "House motion convention: the thumb moves, so it takes the timing of the spatial role, and under reduced motion it is at the other end at once."
+      "reason": "House motion convention: the thumb glides on the morph role, which never passes its end, and under reduced motion it is at the other end at once."
     },
     {
       "part": "Switch",
       "shadcn": [],
       "t0": [
         "box-content",
-        "not-data-disabled:not-data-readonly:group-active/switch:pe-[calc(12.5%*var(--motion-intensity)*var(--motion-movement))]",
-        "not-data-disabled:not-data-readonly:group-active/switch:data-checked:-ms-[calc(25%*var(--motion-intensity)*var(--motion-movement))]"
+        "not-data-disabled:not-data-readonly:group-data-pressed/switch:pe-[calc(12.5%*var(--motion-intensity)*var(--motion-movement))]",
+        "not-data-disabled:not-data-readonly:group-data-pressed/switch:data-checked:-ms-[calc(25%*var(--motion-intensity)*var(--motion-movement))]"
       ],
-      "reason": "House motion convention: a press stretches the thumb toward the other end. The stretch is padding outside a `box-content` thumb, as a share of the track, so it fits the thumb of each style. The margin keeps the edge of a thumb that is on in place, because its `translate` is a share of its own width."
+      "reason": "House motion convention: a press stretches the thumb toward the other end. The switch sets `data-pressed` from the pointer and Space, because iOS Safari gives `:active` to a finger only when a touch listener is on the page. The stretch is padding outside a `box-content` thumb, as a share of the track, so it fits the thumb of each style. The margin keeps the edge of a thumb that is on in place, because its `translate` is a share of its own width."
     }
   ],
   "defaultDifferences": [

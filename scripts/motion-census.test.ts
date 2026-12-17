@@ -1,5 +1,5 @@
 // Holds verification/motion/census.json to what scripts/motion-census.ts writes, and the trees of
-// the eight styles to one rule: no element has a transition utility beside a utility that writes
+// the nine styles to one rule: no element has a transition utility beside a utility that writes
 // its own transition. The conventions hold the source to that rule, class list by class list. Here
 // it is the tree, where the rule of a `cn-*` name and the cva functions a part calls have joined
 // the class list, in every folder under src/ui and in every style.

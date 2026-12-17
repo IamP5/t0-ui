@@ -3,7 +3,7 @@ title: Marker
 description: Displays an inline status, system note, bordered row, or labeled separator in a conversation.
 ---
 
-::preview name="marker" style="rhea" previewClass="h-auto theme-blue"
+::preview name="marker" previewClass="h-auto theme-blue"
 
 The `Marker` directive displays inline conversation markers such as status updates, system notes, bordered rows, and labeled separators. Compose it with [`Message`](/docs/components/message) in a conversation thread.
 
@@ -76,7 +76,7 @@ t0Marker
 
 Use the `variant` input to switch between an inline marker, bordered row, and labeled separator.
 
-::preview name="marker-variants" style="rhea" previewClass="h-auto theme-blue"
+::preview name="marker-variants" previewClass="h-auto theme-blue"
 
 | Variant     | Description                                          |
 | ----------- | ---------------------------------------------------- |
@@ -88,37 +88,37 @@ Use the `variant` input to switch between an inline marker, bordered row, and la
 
 Write `role="status"` on the `t0Marker` element and put an `<svg t0Spinner />` in it for streaming or in-progress markers, so updates are announced.
 
-::preview name="marker-status" style="rhea" previewClass="h-auto theme-blue"
+::preview name="marker-status" previewClass="h-auto theme-blue"
 
 ## Shimmer
 
 Add the [`shimmer`](/docs/utils/shimmer) utility class to the `t0MarkerContent` element for an animated streaming-text effect. The utility ships in t0-ui's `motion.css`. See the shimmer docs for installation.
 
-::preview name="marker-shimmer" style="rhea" previewClass="h-auto theme-blue"
+::preview name="marker-shimmer" previewClass="h-auto theme-blue"
 
 ## Separator
 
 Use the `separator` variant for labeled dividers, such as dates or section breaks, in a conversation. A checkpoint is a separator with a button that restores the thread to that point. t0-ui has no Checkpoint component yet.
 
-::preview name="marker-separator" style="rhea" previewClass="h-auto theme-blue"
+::preview name="marker-separator" previewClass="h-auto theme-blue"
 
 ## Border
 
 Use the `border` variant for status rows that should keep the default marker alignment while separating the next row.
 
-::preview name="marker-border" style="rhea" previewClass="h-auto theme-blue"
+::preview name="marker-border" previewClass="h-auto theme-blue"
 
 ## With Icon
 
 Use `t0MarkerIcon` to render an icon alongside the content. Add `class="flex-col"` to the `t0Marker` element to stack the icon above the content.
 
-::preview name="marker-icon" style="rhea" previewClass="h-auto theme-blue"
+::preview name="marker-icon" previewClass="h-auto theme-blue"
 
 ## Links and Buttons
 
 Put `t0Marker` on an `<a>` or a `<button>` element to turn a marker into a link or button. Add `uiButton` from `@ui-sdk/angular/button` so an agent can press it. The element then carries `data-slot="button"`, where shadcn's carries `data-slot="marker"`.
 
-::preview name="marker-link-button" style="rhea" previewClass="h-auto theme-blue"
+::preview name="marker-link-button" previewClass="h-auto theme-blue"
 
 ```ts showLineNumbers
 import { Component } from '@angular/core';

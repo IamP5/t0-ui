@@ -1,4 +1,4 @@
-import { DEFAULT_PRESET, MENU_COLORS, STYLE_ORDER, STYLE_PRESETS, contrastIssues, encodePreset, isTranslucentMenu } from '@t0/theme';
+import { DEFAULT_PRESET, MENU_COLORS, SHADCN_PRESET, STYLE_ORDER, STYLE_PRESETS, contrastIssues, encodePreset, isTranslucentMenu } from '@t0/theme';
 import {
   DEFAULT_STATE,
   LOCKABLE,
@@ -23,6 +23,9 @@ import {
   type LockKey,
 } from './builder';
 import { SHUFFLE_PRESETS } from './shuffle-presets';
+
+/** shadcn's default, rhea with a solid menu, which its own pickers start from. */
+const SOLID: BuilderState = { preset: SHADCN_PRESET, primary: null };
 
 describe('theme builder state', () => {
   it('changes the applied variables and the code when an axis changes', () => {
@@ -135,7 +138,7 @@ describe('theme builder state', () => {
 
   it('tells a previewed block the fonts and the corners of the preset', () => {
     expect(previewContext(DEFAULT_STATE)).toEqual({
-      styleTitle: 'Rhea',
+      styleTitle: 't0',
       font: 'Inter',
       fontHeading: null,
       rounded: true,
@@ -238,7 +241,7 @@ describe('theme builder state', () => {
     const row = (state: BuilderState, dark = false) => pickerRows(state, dark).find((row) => row.key === 'menuColor')!;
     const menu = (menuColor: BuilderState['preset']['menuColor']): BuilderState => ({ preset: presetWith({ menuColor }), primary: null });
     expect(MENU_COLORS.map((menuColor) => row(menu(menuColor)).valueLabel)).toEqual(['Default / Solid', 'Inverted / Solid', 'Default / Translucent', 'Inverted / Translucent']);
-    expect(row(DEFAULT_STATE).groups).toEqual([
+    expect(row(SOLID).groups).toEqual([
       {
         label: 'Color',
         choice: { name: 'color', value: 'default' },
@@ -258,23 +261,23 @@ describe('theme builder state', () => {
     ]);
     expect(row(menu('inverted-translucent')).groups.map((group) => group.choice?.value)).toEqual(['inverted', 'translucent']);
     // Every menu of a dark page is dark, so upstream offers no inverted one there.
-    expect(row(DEFAULT_STATE, true).groups[0]!.options[1]).toEqual({ value: 'inverted', label: 'Inverted', disabled: true });
+    expect(row(SOLID, true).groups[0]!.options[1]).toEqual({ value: 'inverted', label: 'Inverted', disabled: true });
   });
 
   it('sets one half of the menu color and keeps the other', () => {
-    const inverted = setMenuChoice(DEFAULT_STATE, 'color', 'inverted', 'subtle');
+    const inverted = setMenuChoice(SOLID, 'color', 'inverted', 'subtle');
     expect(inverted.preset.menuColor).toBe('inverted');
     const both = setMenuChoice(inverted, 'surface', 'translucent', 'subtle');
     expect(both.preset.menuColor).toBe('inverted-translucent');
     expect(setMenuChoice(both, 'color', 'default', 'subtle').preset.menuColor).toBe('default-translucent');
     expect(setMenuChoice(both, 'surface', 'solid', 'subtle').preset.menuColor).toBe('inverted');
-    expect(setMenuChoice(DEFAULT_STATE, 'surface', 'frosted', 'subtle')).toBe(DEFAULT_STATE);
-    expect(setMenuChoice(DEFAULT_STATE, 'color', 'solid', 'subtle')).toBe(DEFAULT_STATE);
-    expect({ ...both.preset, menuColor: 'default' }).toEqual(DEFAULT_STATE.preset);
+    expect(setMenuChoice(SOLID, 'surface', 'frosted', 'subtle')).toBe(SOLID);
+    expect(setMenuChoice(SOLID, 'color', 'solid', 'subtle')).toBe(SOLID);
+    expect({ ...both.preset, menuColor: 'default' }).toEqual(SOLID.preset);
   });
 
   it('gives a translucent menu the subtle accent, and a menu made solid again the accent it had', () => {
-    const bold = setAxis(DEFAULT_STATE, 'menuAccent', 'bold');
+    const bold = setAxis(SOLID, 'menuAccent', 'bold');
     expect(bold.preset.menuAccent).toBe('bold');
     // The page hands in the accent the solid menu had last.
     const translucent = setMenuChoice(bold, 'surface', 'translucent', 'bold');
@@ -285,17 +288,17 @@ describe('theme builder state', () => {
     expect(setMenuChoice(bold, 'color', 'inverted', 'subtle').preset).toMatchObject({ menuColor: 'inverted', menuAccent: 'bold' });
     // accent-picker.tsx: Bold is not offered for a translucent menu, and is not taken for one.
     const accent = (state: BuilderState) => pickerRows(state).find((row) => row.key === 'menuAccent')!;
-    expect(accent(DEFAULT_STATE).groups).toEqual([{ options: [{ value: 'subtle', label: 'Subtle' }, { value: 'bold', label: 'Bold', disabled: false }] }]);
+    expect(accent(SOLID).groups).toEqual([{ options: [{ value: 'subtle', label: 'Subtle' }, { value: 'bold', label: 'Bold', disabled: false }] }]);
     expect(accent(translucent).groups[0]!.options[1]!.disabled).toBe(true);
     expect(setAxis(translucent, 'menuAccent', 'bold').preset.menuAccent).toBe('subtle');
     // Its mark is filled for the bold accent.
-    expect(accent(DEFAULT_STATE).glyph).toEqual({ kind: 'icon', name: 'menu-accent', fill: 'faint' });
+    expect(accent(SOLID).glyph).toEqual({ kind: 'icon', name: 'menu-accent', fill: 'faint' });
     expect(accent(bold).glyph).toEqual({ kind: 'icon', name: 'menu-accent', fill: 'full' });
     expect(accent(bold).valueLabel).toBe('Bold');
   });
 
   it('draws the bold accent as the primary, and carries the three options in the code and the link', () => {
-    const state: BuilderState = { preset: presetWith({ accent: 'violet', menuColor: 'inverted', menuAccent: 'bold', chartColor: 'emerald' }), primary: null };
+    const state: BuilderState = { preset: presetWith({ style: 'rhea', accent: 'violet', menuColor: 'inverted', menuAccent: 'bold', chartColor: 'emerald' }), primary: null };
     const compiled = compileState(state);
     expect(compiled.light.accent).toBe(compiled.light.primary);
     expect(compiled.dark['accent-foreground']).toBe(compiled.dark['primary-foreground']);
@@ -353,8 +356,9 @@ describe('theme builder state', () => {
     expect(fonts).toEqual(upstream);
   });
 
-  it("gives each style preset upstream's fonts: sera is in Noto Sans with Playfair Display headings", () => {
+  it("gives t0 the fonts of the default, and each other style preset upstream's: sera is in Noto Sans with Playfair Display headings", () => {
     expect(Object.fromEntries(Object.entries(STYLE_PRESETS).map(([style, preset]) => [style, [preset.font, preset.fontHeading]]))).toEqual({
+      t0: ['inter', 'inherit'],
       vega: ['inter', 'inherit'],
       nova: ['geist', 'inherit'],
       maia: ['figtree', 'inherit'],
@@ -369,17 +373,17 @@ describe('theme builder state', () => {
   it('names the value of a row as its menu does', () => {
     const rows = pickerRows(setAxis(setAxis(DEFAULT_STATE, 'radius', 'small'), 'accent', 'blue'));
     const shown = (label: string) => rows.find((row) => row.label === label)?.valueLabel;
-    expect(shown('Style')).toBe('Rhea');
+    expect(shown('Style')).toBe('t0');
     expect(shown('Radius')).toBe('Small');
     expect(shown('Theme')).toBe('Blue');
     // The heading inherits the body font until it is given one.
     expect(shown('Heading')).toBe(shown('Font'));
   });
 
-  it("offers the eight styles in upstream's order, and a style changes only the style and the radius upstream takes from it", () => {
+  it("offers t0 and then the eight styles of upstream in its order, and a style changes only the style and the radius upstream takes from it", () => {
     const row = (state: BuilderState, label: string) => pickerRows(state).find((found) => found.label === label)!;
     const options = (state: BuilderState, label: string) => row(state, label).groups.flatMap((group) => group.options);
-    expect(options(DEFAULT_STATE, 'Style').map((option) => option.value)).toEqual(['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea']);
+    expect(options(DEFAULT_STATE, 'Style').map((option) => option.value)).toEqual(['t0', 'vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea']);
 
     const chosen: BuilderState = { preset: presetWith({ accent: 'teal', font: 'lora', radius: 'small', shadow: 'hard' }), primary: 'oklch(0.6 0.2 30)' };
     expect(setAxis(chosen, 'style', 'vega')).toEqual({ ...chosen, preset: { ...chosen.preset, style: 'vega' } });
@@ -394,16 +398,16 @@ describe('theme builder state', () => {
     expect(setAxis(setAxis(chosen, 'style', 'lyra'), 'style', 'vega').preset.radius).toBe('none');
 
     // radius-picker.tsx: rhea has no large radius.
-    expect(row(DEFAULT_STATE, 'Radius').disabled).toBe(false);
-    expect(options(DEFAULT_STATE, 'Radius').filter((option) => option.disabled).map((option) => option.value)).toEqual(['large']);
-    expect(setAxis(DEFAULT_STATE, 'radius', 'large').preset.radius).toBe('default');
-    const large = setAxis(setAxis(DEFAULT_STATE, 'style', 'nova'), 'radius', 'large');
+    expect(row(SOLID, 'Radius').disabled).toBe(false);
+    expect(options(SOLID, 'Radius').filter((option) => option.disabled).map((option) => option.value)).toEqual(['large']);
+    expect(setAxis(SOLID, 'radius', 'large').preset.radius).toBe('default');
+    const large = setAxis(setAxis(SOLID, 'style', 'nova'), 'radius', 'large');
     expect(large.preset.radius).toBe('large');
     expect(options(large, 'Radius').some((option) => option.disabled)).toBe(false);
     expect(setAxis(large, 'style', 'rhea').preset.radius).toBe('default');
   });
 
-  it("resets to the preset of the chosen style, which for rhea is the default preset", () => {
+  it("resets to the preset of the chosen style, which for t0 is the default preset", () => {
     const changed = setAxis(setAxis({ ...DEFAULT_STATE, primary: 'oklch(0.6 0.2 30)' }, 'font', 'lora'), 'shadow', 'hard');
     expect(resetState(changed)).toEqual(DEFAULT_STATE);
     expect(DEFAULT_STATE.preset).toEqual(DEFAULT_PRESET);

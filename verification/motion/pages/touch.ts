@@ -60,7 +60,7 @@ import { Drag, Scrub } from '@/lib/gesture';
         <div id="panel-core" class="h-10 bg-muted" (pointerdown)="follow($event)">{{ followed() }}</div>
       </div>
       <span id="scrub" t0Scrub [(value)]="opacity" aria-label="Opacity" class="border p-3"><b id="scrub-text">Opacity</b> {{ opacity() }}</span>
-      <div id="hold" t0HoldToConfirm (confirm)="holds.push('confirm')" (cancel)="holds.push('cancel')"><span id="hold-text">Hold to delete</span></div>
+      <div id="hold" t0HoldToConfirm (confirm)="holds.push('confirm')"><span id="hold-text">Hold to delete</span></div>
       <ng-container t0Drawer driver="scroll-snap" [(open)]="open">
         <button id="open" t0DrawerTrigger>Open</button>
         <div t0DrawerBackdrop></div>

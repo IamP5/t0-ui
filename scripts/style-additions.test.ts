@@ -9,9 +9,9 @@ import postcss from 'postcss';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { scaled } from '../projects/registry/testing/timeouts';
-import { PAGE_STYLES, pageSheetPath, previewStyleSheets, styleSheetPath } from './create-preview';
+import { previewStyleSheets, styleSheetPath } from './create-preview';
 import { ADDITIONS_DIR, MARKER, additionsPart, appendAdditions, buildAdditions, shadcnPart, type Addition, type Fragment } from './style-additions';
-import { REPORT_PATH, SOURCE_UI_DIR, STYLES, createStyleMap, styleCssPath, type StyleName } from './styles';
+import { REPORT_PATH, SOURCE_UI_DIR, SHADCN_STYLES, STYLES, createStyleMap, styleCssPath, type ShadcnStyle, type StyleName } from './styles';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path: string, root = ROOT) => readFileSync(join(root, path), 'utf8');
@@ -33,11 +33,11 @@ describe('the committed additions', () => {
   it('are what the fragments say. If not, run: pnpm exec tsx scripts/gen-style-additions.ts', () => {
     const built = buildAdditions(ROOT);
     expect(built.problems).toEqual([]);
-    expect([...built.files.keys()]).toEqual([...STYLES.map(styleCssPath), REPORT_PATH]);
+    expect([...built.files.keys()]).toEqual([...SHADCN_STYLES.map(styleCssPath), REPORT_PATH]);
     for (const [path, text] of built.files) expect(read(path) === text, `${path} is current`).toBe(true);
   });
 
-  it('give every name of every fragment a rule in all eight styles, and the report its fragment', () => {
+  it('give every name of every fragment a rule in every style, that of t0 too, and the report its fragment', () => {
     const named = committed.flatMap((file) => Object.keys(JSON.parse(read(`${ADDITIONS_DIR}/${file}`)) as Fragment).map((name) => [name, `${ADDITIONS_DIR}/${file}`] as const));
     const report = JSON.parse(read(REPORT_PATH)) as { ruled: string[]; additions: Record<string, string> };
     expect(report.additions).toEqual(Object.fromEntries(named));
@@ -60,14 +60,14 @@ describe('the committed additions', () => {
     }
   });
 
-  // /create keeps the stylesheet of every style it has shown in the document, and a page draws with
-  // rhea's beside the docs app's own, so a rule with no style in its selector would reach both.
+  // /create keeps the stylesheet of every style it has shown in the document, beside the docs app's
+  // own, so a rule with no style in its selector would reach every page drawn after it.
   // Compiling also stops at a breakpoint that FRAMED does not hold.
   it(
-    'compile to no rule outside the class of the style, in the preview of the create page and in a page',
+    'compile to no rule outside the class of the style, in the preview of the create page',
     async () => {
       const sheets = await previewStyleSheets(ROOT);
-      const all = [...STYLES.map((style) => [style, styleSheetPath(style)] as const), ...PAGE_STYLES.map((style) => [style, pageSheetPath(style)] as const)];
+      const all = STYLES.map((style) => [style, styleSheetPath(style)] as const);
       expect(sheets.size).toBe(all.length);
       for (const [style, path] of all) {
         const css = sheets.get(path)!;
@@ -96,7 +96,7 @@ describe('a fragment', () => {
       mkdirSync(dirname(join(root, path)), { recursive: true });
       writeFileSync(join(root, path), text);
     };
-    for (const style of STYLES) write(styleCssPath(style), shadcnPart(read(styleCssPath(style))));
+    for (const style of SHADCN_STYLES) write(styleCssPath(style), shadcnPart(read(styleCssPath(style))));
     const report = JSON.parse(read(REPORT_PATH)) as { ruled: string[]; additions: Record<string, string> };
     write(REPORT_PATH, `${JSON.stringify({ ...report, ruled: report.ruled.filter((name) => !(name in report.additions)), additions: {} }, null, 2)}\n`);
     for (const folder of ['one', 'two']) write(`${SOURCE_UI_DIR}/${folder}/${folder}.ts`, '');
@@ -105,14 +105,14 @@ describe('a fragment', () => {
   }
   const addition = (rest: Partial<Addition>): Addition => ({ why: 'A reason.', like: null, ...rest });
   const problems = (rest: Partial<Addition>, name = 'cn-one') => buildAdditions(repo({ one: { [name]: addition(rest) } })).problems.map((problem) => problem.replace(`${ADDITIONS_DIR}/one.json: ${name}: `, ''));
-  const ruleOf = (rest: Partial<Addition>, style: StyleName) => {
+  const ruleOf = (rest: Partial<Addition>, style: ShadcnStyle) => {
     const built = buildAdditions(repo({ one: { 'cn-one': addition(rest) } }));
     expect(built.problems).toEqual([]);
     return createStyleMap(built.files.get(styleCssPath(style))!).get('cn-one');
   };
 
   it('starts in each style from the rule that style has for `like`', () => {
-    for (const style of STYLES) {
+    for (const style of SHADCN_STYLES) {
       const badge = createStyleMap(shadcnPart(read(styleCssPath(style)))).get('cn-badge');
       expect(ruleOf({ like: 'cn-badge' }, style), style).toEqual(badge);
     }
@@ -131,11 +131,11 @@ describe('a fragment', () => {
 
   it('writes one block below the marker, sorted by name, changes nothing above it, and is undone by taking the fragment away', () => {
     const root = repo({ two: { 'cn-two-b': addition({ add: ['flex'] }), 'cn-two-a': addition({ add: ['grid'] }) }, one: { 'cn-one': addition({ add: ['p-2'] }) } });
-    const before = new Map([...STYLES.map(styleCssPath), REPORT_PATH].map((path) => [path, read(path, root)]));
+    const before = new Map([...SHADCN_STYLES.map(styleCssPath), REPORT_PATH].map((path) => [path, read(path, root)]));
     const first = appendAdditions(root);
     expect(first.problems).toEqual([]);
-    expect(first.written).toHaveLength(STYLES.length + 1);
-    for (const style of STYLES) {
+    expect(first.written).toHaveLength(SHADCN_STYLES.length + 1);
+    for (const style of SHADCN_STYLES) {
       const css = read(styleCssPath(style), root);
       expect(css.startsWith(before.get(styleCssPath(style))!), style).toBe(true);
       expect(css.slice(before.get(styleCssPath(style))!.length), style).toBe(

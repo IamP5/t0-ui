@@ -21,9 +21,9 @@ const titled = <M, K extends keyof M>(path: string, name: string, load: () => Pr
 const redirect = (path: string, redirectTo: string, pathMatch?: 'full'): Routes[number] => ({ path, redirectTo, pathMatch });
 
 // Bare: an iframe or a screenshot shows one block or example with no chrome around it.
-const bare = (path: string, style?: 'new-york-v4'): Routes[number] => ({
+const bare = (path: string, framed = false): Routes[number] => ({
   path,
-  data: { style },
+  data: { framed },
   title: (route) => title(route.paramMap.get('name')!),
   loadComponent: page(() => import('./pages/preview/preview-page'), 'PreviewPage'),
 });
@@ -49,7 +49,7 @@ const drawnByExamplePage: CanMatchFn = async (_route, segments) => {
 
 export const routes: Routes = [
   bare('preview/:name'),
-  bare('view/:name', 'new-york-v4'),
+  bare('view/:name', true),
   {
     path: '',
     component: SiteLayout,

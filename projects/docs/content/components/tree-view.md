@@ -181,7 +181,7 @@ Set `checkable` to give each item a checkbox. A branch checks everything in it, 
 
 The box and Space check an item. With `mode="none"` a press on the rest of the row of a leaf does nothing by itself. Let `(action)` check it, as the demo does. It also runs for a branch, which the same press opens.
 
-::preview name="tree-view-checkboxes"
+::preview name="tree-view-checkboxes" previewClass="h-96"
 
 In rows you write yourself, add a `t0TreeItemCheckbox` after the indicator.
 
@@ -189,7 +189,7 @@ In rows you write yourself, add a `t0TreeItemCheckbox` after the indicator.
 
 Set `mode="multiple"` to select several items. The value is then a list. A press adds a row or takes it out, and a press with Shift selects a range. Here `[expandOnPress]="false"` leaves opening a branch to its chevron.
 
-::preview name="tree-view-multiple"
+::preview name="tree-view-multiple" previewClass="h-96"
 
 ## Links
 

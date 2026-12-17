@@ -145,6 +145,10 @@ Copy `motion.css` and `typeset.css` from `projects/registry/src/styles/` in the 
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+.cn-menu-translucent {
+  @apply transition-none! relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-item]:focus:bg-foreground/10 **:data-[slot$=-item]:data-highlighted:bg-foreground/10 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:focus:bg-foreground/10 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:focus:bg-foreground/10! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground!;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -249,7 +253,7 @@ Create a `components.json` file in the root of your project. The `@t0` entry poi
 ```json title="components.json" showLineNumbers
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "ui-sdk-rhea",
+  "style": "ui-sdk-t0",
   "rsc": false,
   "tsx": true,
   "tailwind": {

@@ -17,11 +17,11 @@
 //
 // A component names its look with `cn-*` names, and each style gives a name its own utilities:
 // see scripts/style-trees.ts. So a token is checked in the tree of a style. With no `--style` that
-// is the tree of the style the docs app draws, with the demos, the labs and lib. Another style is
+// is the tree of nova, which the specs read, with the demos, the labs and lib. Another style is
 // its tree alone: the files outside the trees are the same for every style. An entry of allow/
-// that names a file of the docs style's tree excuses the same token in the same file of another
+// that names a file of the nova tree excuses the same token in the same file of another
 // tree, and is not asked to be needed there, because a style may not write that token. The
-// mutations of allow/ are text of the docs style's tree, so `--prove` applies them there only.
+// mutations of allow/ are text of the nova tree, so `--prove` applies them there only.
 // In every style it breaks each token in turn. With `--style all`, the exit is the worst.
 import { ensureTrees } from '../../scripts/style-trees';
 import { existsSync, globSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -33,7 +33,7 @@ import type { Allow, AllowFile, Mutation, NotClasses, Unfollowed } from './model
 import { styledByTheme, themeRuled } from './preview-themes';
 import { docsSheet, registrySheet, sheetFor, type Sheet } from './stylesheet';
 import { UI_DIR } from '../ui-dir';
-import { DOCS_STYLE, STYLES, isStyle, treeUiDir, type StyleName } from '../../scripts/styles';
+import { SPEC_STYLE, STYLES, isStyle, treeUiDir, type StyleName } from '../../scripts/styles';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -128,17 +128,17 @@ const componentNames = (uiDir: string) =>
 
 /** One component: its folder in the tree of `style`, and for the docs style the demo and lab the same unit writes. */
 function componentFiles(name: string, style: StyleName): string[] {
-  const docs = style === DOCS_STYLE ? [`${EXAMPLES_DIR}/${name}-demo.ts`, `${EXAMPLES_DIR}/${name}-lab.ts`] : [];
+  const docs = style === SPEC_STYLE ? [`${EXAMPLES_DIR}/${name}-demo.ts`, `${EXAMPLES_DIR}/${name}-lab.ts`] : [];
   return [...walk(`${treeUiDir(style)}/${name}`), ...docs.filter((path) => existsSync(join(ROOT, path)))].filter(isSource);
 }
 
 /**
  * The allow files as the tree of `style` needs them. An entry that names a file of the docs
- * style's tree names the same file of that tree. The mutations are text of the docs style's tree
+ * style's tree names the same file of that tree. The mutations are text of the nova tree
  * and stay behind.
  */
 export function allowFor(style: StyleName, allowFiles: readonly AllowFile[]): AllowFile[] {
-  if (style === DOCS_STYLE) return [...allowFiles];
+  if (style === SPEC_STYLE) return [...allowFiles];
   const there = <T extends { file: string }>(entry: T): T =>
     entry.file.startsWith(`${UI_DIR}/`) ? { ...entry, file: `${treeUiDir(style)}${entry.file.slice(UI_DIR.length)}` } : entry;
   return allowFiles.map((file) => ({
@@ -433,7 +433,7 @@ async function main(): Promise<number> {
   const flags = new Set<string>();
   let only: string | undefined;
   let paths: string[] | undefined;
-  let style: string = DOCS_STYLE;
+  let style: string = SPEC_STYLE;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
     if (arg === '--only') only = args[++i];
@@ -471,7 +471,7 @@ async function main(): Promise<number> {
   for (const name of styles) {
     if (styles.length > 1) console.log(`\n---- style ${name} ----`);
     const uiDir = treeUiDir(name);
-    const docs = name === DOCS_STYLE;
+    const docs = name === SPEC_STYLE;
     let files: string[];
     let label: string;
     if (only !== undefined) {

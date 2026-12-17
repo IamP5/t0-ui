@@ -7,7 +7,7 @@ description: Beautiful charts. Built using Unovis. Copy and paste into your apps
 **Unovis:** The `chart` component uses Unovis, not Recharts. If you're porting shadcn chart code, see [Coming from Recharts](#coming-from-recharts).
 :::
 
-::preview name="chart" style="new-york-v4" previewClass="theme-blue h-auto p-0 lg:min-h-[404px] *:*:w-full *:*:border-none *:*:shadow-none" hideCode
+::preview name="chart" previewClass="theme-blue h-auto p-0 lg:min-h-[404px] *:*:w-full *:*:border-none *:*:shadow-none" hideCode
 
 Introducing **Charts**. A collection of chart components that you can copy and paste into your apps.
 

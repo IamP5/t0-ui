@@ -190,10 +190,8 @@ describe('routes.json validation', () => {
 
 describe('the committed routes.json', () => {
   const config = loadConfig();
-  // Upstream draws eight demo pages in rhea. The docs app draws them in the registry's rhea style and claims them in
-  // full.
-  // blocks, charts-area and examples-dashboard claim their pages in full. Below lg the blocks page shows upstream's
-  // stored picture of each block, as upstream does.
+  // blocks, charts-area and examples-dashboard claim their pages in full. Below lg the blocks page shows a stored
+  // picture of each block, as upstream does.
 
   const partialAt = (viewport: number) =>
     config.routes

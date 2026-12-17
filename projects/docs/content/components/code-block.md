@@ -3,7 +3,7 @@ title: Code Block
 description: Displays code, terminal output and diffs with an optional header, line numbers and a copy button.
 ---
 
-::preview name="code-block" style="rhea" previewClass="h-auto"
+::preview name="code-block" previewClass="h-auto"
 
 `t0CodeBlock` displays code, terminal output, logs and diffs. It has a header with a title and actions, line numbers, wrapping, diff and highlighted lines, and a small size for tool output in a [Trace](/docs/components/trace).
 
@@ -113,13 +113,13 @@ Angular keeps the whitespace inside a `<pre>`. Write the `@for` blocks and the s
 
 Pass the code to the `code` input of `t0CodeBlockContent`. It renders as one text node, so it stays cheap while output streams.
 
-::preview name="code-block-basic" style="rhea" previewClass="h-auto"
+::preview name="code-block-basic" previewClass="h-auto"
 
 ## Header
 
 `t0CodeBlockHeader` holds a `t0CodeBlockTitle` and `t0CodeBlockActions`. `t0CodeBlockCopyButton` copies its `value`.
 
-::preview name="code-block-header" style="rhea" previewClass="h-auto"
+::preview name="code-block-header" previewClass="h-auto"
 
 A long title truncates. To link the title to a file, wrap `t0CodeBlockTitle` in an anchor.
 
@@ -135,7 +135,7 @@ A long title truncates. To link the title to a file, wrap `t0CodeBlockTitle` in 
 
 `t0CodeBlockActions` holds any number of buttons. For a wrap toggle, keep the state in a signal and pass it to `wrap`.
 
-::preview name="code-block-actions" style="rhea" previewClass="h-auto"
+::preview name="code-block-actions" previewClass="h-auto"
 
 ```angular-html showLineNumbers
 <div t0CodeBlockActions>
@@ -158,43 +158,43 @@ A long title truncates. To link the title to a file, wrap `t0CodeBlockTitle` in 
 
 Without a header, put `t0CodeBlockActions` directly inside `t0CodeBlock`. The actions float at the top end and stay hidden until the block is hovered or focused. They always show on touch screens.
 
-::preview name="code-block-floating-actions" style="rhea" previewClass="h-auto"
+::preview name="code-block-floating-actions" previewClass="h-auto"
 
 ## Line Numbers
 
 Add `lineNumbers` to `t0CodeBlockContent`. Code passed to `code` is split into lines, and the numbers are not copied with a selection.
 
-::preview name="code-block-line-numbers" style="rhea" previewClass="h-auto"
+::preview name="code-block-line-numbers" previewClass="h-auto"
 
 ## Start Line
 
 Set `startLine` to number lines from a given line, for a snippet from the middle of a file. The gutter grows to fit the widest number.
 
-::preview name="code-block-start-line" style="rhea" previewClass="h-auto"
+::preview name="code-block-start-line" previewClass="h-auto"
 
 ## Wrap
 
 Long lines scroll by default. Add `wrap` to wrap them, which suits tool output and error messages. To let the reader toggle it, see [Actions](#actions).
 
-::preview name="code-block-wrap" style="rhea" previewClass="h-auto"
+::preview name="code-block-wrap" previewClass="h-auto"
 
 ## Highlighted Lines
 
 Render each line as a `t0CodeBlockLine` and set `variant="highlighted"` on the lines to call out.
 
-::preview name="code-block-highlighted-lines" style="rhea" previewClass="h-auto"
+::preview name="code-block-highlighted-lines" previewClass="h-auto"
 
 ## Diff
 
 Set `variant="added"` or `variant="removed"` on a `t0CodeBlockLine`. Each one adds a `+` or `−` marker.
 
-::preview name="code-block-diff" style="rhea" previewClass="h-auto"
+::preview name="code-block-diff" previewClass="h-auto"
 
 ## Height
 
 Cap the height with a `max-h-*` class on `t0CodeBlockContent`. The content scrolls inside the block.
 
-::preview name="code-block-height" style="rhea" previewClass="h-auto"
+::preview name="code-block-height" previewClass="h-auto"
 
 `t0CodeBlockContent` fades its edges with [`scroll-fade`](/docs/utils/scroll-fade) as it scrolls: left and right by default, top and bottom when it wraps. Add `scroll-fade-y` to a capped block that does not wrap.
 
@@ -202,7 +202,7 @@ Cap the height with a `max-h-*` class on `t0CodeBlockContent`. The content scrol
 
 `t0CodeBlockFooter` is a slot below the content. For Show More, cap the content while it is collapsed and put a ghost `xs` `t0Button` in the footer.
 
-::preview name="code-block-show-more" style="rhea" previewClass="h-auto"
+::preview name="code-block-show-more" previewClass="h-auto"
 
 ```angular-html showLineNumbers
 <pre
@@ -229,55 +229,55 @@ Cap the height with a `max-h-*` class on `t0CodeBlockContent`. The content scrol
 
 To keep a long block from taking over the page, raise the cap instead of removing it. The expanded content scrolls, and the edges fade as you scroll.
 
-::preview name="code-block-show-more-scroll" style="rhea" previewClass="h-auto"
+::preview name="code-block-show-more-scroll" previewClass="h-auto"
 
 ## Size
 
 Use `size="sm"` for tool and [Trace](#trace) output. It has tighter padding and `text-xs` text.
 
-::preview name="code-block-size" style="rhea" previewClass="h-auto"
+::preview name="code-block-size" previewClass="h-auto"
 
 ## Destructive
 
 Use `variant="destructive"` for errors and failed output.
 
-::preview name="code-block-destructive" style="rhea" previewClass="h-auto"
+::preview name="code-block-destructive" previewClass="h-auto"
 
 ## Trace
 
 Put a `t0CodeBlock` with `size="sm"` in `t0TraceCollapsiblePanel` for tool and terminal output. Add `wrap` and a `max-h-64` class to `t0CodeBlockContent` so long output wraps and scrolls inside the trace. The block sets its own text color, so `t0TraceCollapsiblePanel` does not mute it.
 
-::preview name="code-block-trace" style="rhea" previewClass="h-auto"
+::preview name="code-block-trace" previewClass="h-auto"
 
 ## Tabs
 
 Show several files with [Tabs](/docs/components/tabs), one `t0CodeBlock` in each `t0TabsPanel`.
 
-::preview name="code-block-tabs" style="rhea" previewClass="h-auto"
+::preview name="code-block-tabs" previewClass="h-auto"
 
 ## Message
 
 Put a `t0CodeBlock` between paragraphs inside a [Message](/docs/components/message).
 
-::preview name="code-block-chat" style="rhea" previewClass="h-auto"
+::preview name="code-block-chat" previewClass="h-auto"
 
 ## Typeset
 
 A `t0CodeBlock` inside a [`typeset`](/docs/typeset) container keeps its own styles and gets the same space above as a paragraph.
 
-::preview name="code-block-typeset" style="rhea" previewClass="h-auto"
+::preview name="code-block-typeset" previewClass="h-auto"
 
 ## RTL
 
 To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl). Code always reads left to right. The header follows the page direction.
 
-::preview name="code-block-rtl" style="rhea" direction="rtl"
+::preview name="code-block-rtl" direction="rtl"
 
 ## Syntax Highlighting
 
 `highlightedCode` from `@/lib/use-highlighted-code` highlights with [Shiki](https://shiki.style) and returns a signal with one entry per line. Each line is a list of tokens. Draw each token as a span with `HIGHLIGHT_TOKEN_CLASS` from `@/lib/highlighter` and the token's `style`, which carries the colors of the light and the dark theme.
 
-::preview name="code-block-highlighting" style="rhea" previewClass="h-auto"
+::preview name="code-block-highlighting" previewClass="h-auto"
 
 ```ts showLineNumbers
 import { HIGHLIGHT_TOKEN_CLASS } from '@/lib/highlighter';
@@ -304,7 +304,7 @@ Shiki uses its JavaScript regex engine, so there is no WASM to load. Call `highl
 
 Each language loads the first time it is used. Edit the list in `lib/highlighter.ts`. A language that is not in the list renders as plain text.
 
-::preview name="code-block-languages" style="rhea" previewClass="h-auto"
+::preview name="code-block-languages" previewClass="h-auto"
 
 The list ships with `bash`, `css`, `diff`, `html`, `javascript`, `json`, `jsx`, `markdown`, `python`, `sql`, `tsx`, `typescript` and `yaml`, plus aliases such as `ts`, `js`, `sh` and `yml`.
 
@@ -312,7 +312,7 @@ The list ships with `bash`, `css`, `diff`, `html`, `javascript`, `json`, `jsx`, 
 
 Pass `'ansi'` as the language to render the colors in terminal output. Without it, escape codes show as text.
 
-::preview name="code-block-ansi" style="rhea" previewClass="h-auto"
+::preview name="code-block-ansi" previewClass="h-auto"
 
 ANSI colors do not carry from one line to the next.
 
@@ -320,7 +320,7 @@ ANSI colors do not carry from one line to the next.
 
 While the code streams, `highlightedCode` tokenizes only the new lines, starting where the last line left off. Each complete line is tokenized once, and only the last line, which is still being written, is tokenized again.
 
-::preview name="code-block-streaming" style="rhea" previewClass="h-auto"
+::preview name="code-block-streaming" previewClass="h-auto"
 
 ## Accessibility
 

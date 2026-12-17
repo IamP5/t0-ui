@@ -29,7 +29,8 @@ describeMotion('a chevron that a state turns', source, ({ open }) => {
         if (!chevron) throw new Error(`No chevron: ${selector}`);
         const values = [getComputedStyle(chevron).rotate];
         chevron.closest('button')!.click();
-        for (let frame = 0; frame < 40; frame++) {
+        // By the clock: a screen of 165 Hz draws 40 frames before the turn is over.
+        for (const end = performance.now() + 700; performance.now() < end; ) {
           await new Promise(requestAnimationFrame);
           const value = getComputedStyle(chevron).rotate;
           if (value !== values.at(-1)) values.push(value);

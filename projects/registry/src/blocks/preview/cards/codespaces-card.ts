@@ -19,6 +19,7 @@ import {
   Menu,
   MenuContent,
   MenuGroup,
+  MenuHighlight,
   MenuItem,
   MenuSeparator,
   MenuTrigger,
@@ -86,6 +87,7 @@ const CREATING_MS = 2000;
     Menu,
     MenuContent,
     MenuGroup,
+    MenuHighlight,
     MenuItem,
     MenuSeparator,
     MenuTrigger,
@@ -119,12 +121,13 @@ const CREATING_MS = 2000;
                   <button t0Button t0TooltipTrigger variant="ghost" size="icon-sm"><svg lucidePlus /></button>
                   <div t0TooltipContent side="bottom">Create a codespace on main</div>
                 </ng-container>
-                <ng-container t0Menu>
+                <ng-container t0Menu presentation="auto">
                   <button t0MenuTrigger variant="ghost" size="icon-sm" aria-label="Codespace options">
                     <svg lucideEllipsis />
                   </button>
                   <div t0MenuContent align="end" class="w-56">
                     <ng-container *t0PopupLazy>
+                      <span t0MenuHighlight></span>
                       <div t0MenuGroup>
                         <div t0MenuItem value="new-with-options"><svg lucidePlus />New with options...</div>
                         <div t0MenuItem value="configure-container"><svg lucideContainer />Configure container</div>

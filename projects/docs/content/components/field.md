@@ -194,7 +194,7 @@ See the [Forms](/docs/forms) documentation for building forms with the `Field` p
 
 Wrap `t0Field` inside `label[t0FieldLabel]` to create selectable field groups. A click anywhere on the card selects its control. This works with `t0Radio`, `t0Checkbox` and `t0Switch`.
 
-::preview name="field-choice-card"
+::preview name="field-choice-card" previewClass="h-96"
 
 ## Field Group
 

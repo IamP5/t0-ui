@@ -1,0 +1,7 @@
+{
+  "cn-morph-select-surface": {
+    "why": "The surface that grows out of the trigger looks like the list of a select. A script gives it its size on the way, so it has no entrance of its own, and no least width, which a trigger may be under.",
+    "like": "cn-select-content",
+    "remove": ["motion-presence", "motion-fade", "motion-zoom", "motion-slide", "min-w-32", "min-w-36"]
+  }
+}

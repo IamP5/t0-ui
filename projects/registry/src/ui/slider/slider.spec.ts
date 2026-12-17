@@ -75,6 +75,53 @@ describe('Slider', () => {
     expect(commits).toEqual([51, 50, 49, 59, 100, 0]);
   });
 
+  it('nudges a thumb that a key pushes against its end, and springs it back, with the value where it was', async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    const { container } = await render(`<div t0Slider aria-label="Volume" [defaultValue]="100" (valueChange)="change($event)"></div>`, {
+      imports: [Slider],
+      componentProperties: { change },
+    });
+    const host = container.querySelector<HTMLElement>('[data-slot="slider"]')!;
+    const drawn = container.querySelector<HTMLElement>('[data-slot="slider-thumb"]')!;
+    await user.click(thumb('Volume'));
+    change.mockClear();
+    await user.keyboard('{End}');
+    expect(host).toHaveAttribute('data-settling');
+    await vi.waitFor(() => expect(drawn.style.transform).toMatch(/^translateX\(\d/));
+    await vi.waitFor(() => expect(host).not.toHaveAttribute('data-settling'), { timeout: 3000 });
+    expect(drawn.style.transform).toBe('');
+    expect(host.style.getPropertyValue('--slider-shift-end')).toBe('');
+    expect(thumb('Volume')).toHaveValue('100');
+    expect(change).not.toHaveBeenCalled();
+    // A key that moves the thumb does not nudge it.
+    await user.keyboard('{ArrowLeft}');
+    expect(thumb('Volume')).toHaveValue('99');
+    expect(host).not.toHaveAttribute('data-settling');
+  });
+
+  it('does not nudge without motion', async () => {
+    const user = userEvent.setup();
+    const { container } = await render(`<div style="--motion-movement: 0"><div t0Slider aria-label="Volume" [defaultValue]="0"></div></div>`, { imports: [Slider] });
+    const host = container.querySelector<HTMLElement>('[data-slot="slider"]')!;
+    await user.click(thumb('Volume'));
+    await user.keyboard('{Home}{ArrowLeft}');
+    expect(host).not.toHaveAttribute('data-settling');
+    expect(container.querySelector<HTMLElement>('[data-slot="slider-thumb"]')!.style.transform).toBe('');
+    expect(thumb('Volume')).toHaveValue('0');
+  });
+
+  it('lets a finger that goes up or down scroll the page from a horizontal slider, and not from a vertical one', async () => {
+    const { container } = await render(
+      `<div t0Slider aria-label="Volume"></div><div t0Slider aria-label="Bass" orientation="vertical"></div>`,
+      { imports: [Slider] },
+    );
+    const [across, up] = [...container.querySelectorAll('[data-slot="slider-control"]')];
+    expect(across!.className).toContain('data-[orientation=horizontal]:touch-pan-y!');
+    expect(across).toHaveAttribute('data-orientation', 'horizontal');
+    expect(up).toHaveAttribute('data-orientation', 'vertical');
+  });
+
   it('draws a thumb per value of a range, names each from thumbLabels and the group from aria-label', async () => {
     const user = userEvent.setup();
     await render(

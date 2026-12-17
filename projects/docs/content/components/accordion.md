@@ -3,7 +3,7 @@ title: Accordion
 description: A vertically stacked set of interactive headings that each reveal a section of content.
 ---
 
-::preview name="accordion" align="start" previewClass="*:*:data-[slot=accordion]:max-w-sm h-[300px]"
+::preview name="accordion" align="start" previewClass="*:*:data-[slot=accordion]:max-w-sm h-[400px]"
 
 ## Installation
 
@@ -84,7 +84,7 @@ Each part is a directive on an element you write. Put the trigger button inside 
 
 A basic accordion that shows one item at a time. The first item is open by default.
 
-::preview name="accordion-basic" align="start" previewClass="*:*:data-[slot=accordion]:max-w-sm h-[300px]"
+::preview name="accordion-basic" align="start" previewClass="*:*:data-[slot=accordion]:max-w-sm h-[440px]"
 
 ## Multiple
 
@@ -114,7 +114,7 @@ Wrap the `t0Accordion` in a `t0Card`.
 
 To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
-::preview name="accordion-rtl" align="start" direction="rtl"
+::preview name="accordion-rtl" align="start" direction="rtl" previewClass="h-[440px]"
 
 ## API Reference
 

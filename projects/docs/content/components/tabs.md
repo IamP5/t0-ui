@@ -107,7 +107,7 @@ A `disabled` tab stays focusable, as the tabs pattern asks, and cannot be select
 
 To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
-::preview name="tabs-rtl" direction="rtl"
+::preview name="tabs-rtl" direction="rtl" previewClass="p-4 sm:p-10"
 
 ## Animation
 

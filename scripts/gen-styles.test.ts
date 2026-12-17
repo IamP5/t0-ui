@@ -9,7 +9,7 @@ import { CLASSES_PATH, type ShadcnClasses } from './gen-shadcn-classes';
 import { readPatches, styleEntry, t0Style, type StyleReport } from './gen-styles';
 import { LITERAL_TIMING, UNSET_STATE, shadcnPart } from './style-additions';
 import { appliesIn, applyPatch, invalid, isStructural, namesOf, patched, utilityWrites, type Patch, type Unapplied } from './style-patches';
-import { REPORT_PATH, STYLES, createStyleMap, housedRule, styleCssPath } from './styles';
+import { REPORT_PATH, SHADCN_STYLES, STYLES, createStyleMap, housedRule, styleCssPath } from './styles';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const text = (path: string) => readFileSync(join(ROOT, path), 'utf8');
@@ -265,9 +265,9 @@ describe('the committed style files', () => {
   const report = JSON.parse(text(REPORT_PATH)) as StyleReport;
   const maps = Object.fromEntries(STYLES.map((style) => [style, createStyleMap(text(styleCssPath(style)))]));
 
-  it("are in the order of shadcn's style picker", () => {
+  it("are t0's own and then shadcn's, in the order of shadcn's style picker, and the report has shadcn's alone", () => {
     expect([...STYLES]).toEqual([...STYLE_ORDER]);
-    expect(Object.keys(report.styles)).toEqual([...STYLE_ORDER]);
+    expect(Object.keys(report.styles)).toEqual([...SHADCN_STYLES]);
   });
 
   it('have no -aria name', () => {
@@ -284,7 +284,7 @@ describe('the committed style files', () => {
 
   // The point of a structural patch: it says how a ui-sdk part differs from shadcn's, so it
   // holds in every style, whatever value the style carries.
-  it.each(STYLES)('have every structural patch applied in %s', (style) => {
+  it.each(SHADCN_STYLES)('have every structural patch applied in %s', (style) => {
     expect(report.styles[style].notApplied).toEqual([]);
     for (const patch of patches.filter(isStructural))
       for (const name of namesOf(patch)) {
@@ -296,7 +296,7 @@ describe('the committed style files', () => {
   });
 
   it('have every look patch in the styles it names, and list it for every other style with what that style has', () => {
-    for (const style of STYLES) {
+    for (const style of SHADCN_STYLES) {
       const entry = report.styles[style];
       const listed = new Set(entry.lookNotApplied.map((skipped) => `${skipped.patch} ${skipped.name}`));
       patches.forEach((patch, index) => {
@@ -325,7 +325,7 @@ describe('the committed style files', () => {
 
   it('have no structural patch that changes no style', () => {
     expect(report.patches).toEqual({ structural: patches.filter(isStructural).length, look: patches.filter((patch) => !isStructural(patch)).length });
-    for (const style of STYLES) expect(report.styles[style].patches.applied, style).toBeGreaterThan(0);
+    for (const style of SHADCN_STYLES) expect(report.styles[style].patches.applied, style).toBeGreaterThan(0);
   });
 
   // nova is the style every rule was checked in: K1, K6 and the parity shots read its tree. So a
@@ -346,7 +346,7 @@ describe('the committed style files', () => {
   });
 
   it('say why each name another style draws has no rule', () => {
-    for (const style of STYLES) {
+    for (const style of SHADCN_STYLES) {
       const missing = report.ruled.filter((name) => !maps[style]!.has(name));
       expect(report.styles[style].noRule.map((entry) => entry.name)).toEqual(missing);
       for (const entry of report.styles[style].noRule) expect(entry.because, `${style} ${entry.name}`).toMatch(/^(shadcn's style-[a-z]+\.css has (no rule of this name|the rule with no class in it)\.|The patches take out every class of the rule shadcn has\.)$/);
@@ -358,8 +358,10 @@ describe('the committed style files', () => {
   it('list in `ruled` every name a file has a rule for, and in `additions` the names that shadcn has none for', () => {
     const ruled = new Set(report.ruled);
     for (const style of STYLES) {
-      const shadcn = createStyleMap(shadcnPart(text(styleCssPath(style))));
       expect([...maps[style]!.keys()].filter((name) => !ruled.has(name)), style).toEqual([]);
+    }
+    for (const style of SHADCN_STYLES) {
+      const shadcn = createStyleMap(shadcnPart(text(styleCssPath(style))));
       expect([...maps[style]!.keys()].filter((name) => !shadcn.has(name)).sort(), style).toEqual(Object.keys(report.additions));
     }
     expect([...ruled]).toEqual([...ruled].sort());

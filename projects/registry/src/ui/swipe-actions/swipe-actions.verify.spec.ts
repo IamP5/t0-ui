@@ -31,6 +31,9 @@ beforeEach(() => {
   });
 });
 afterEach(() => vi.restoreAllMocks());
+// The rules read a row at rest, so it goes to its place at once.
+beforeAll(() => document.documentElement.style.setProperty('--motion-speed', '0'));
+afterAll(() => document.documentElement.style.removeProperty('--motion-speed'));
 
 // jsdom does not know `inert`. The Tab of user-event skips what is not displayed.
 const skipInert = document.createElement('style');
@@ -46,9 +49,9 @@ const flag = (on: boolean | undefined) => (on ? '' : null);
 const ROOT =
   'rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 relative isolate w-full touch-pan-y touch-pinch-zoom overflow-clip outline-none focus-visible:z-10';
 const CONTENT =
-  'motion-follow relative z-10 rounded-[inherit] bg-background select-none [--motion-duration:var(--motion-duration-morph)] [--motion-ease:var(--motion-ease-morph)] [--motion-x:var(--swipe-x)] data-through:[--motion-duration:var(--motion-duration-exit)] data-through:[--motion-ease:var(--motion-ease-exit)]';
+  'relative z-10 rounded-[inherit] bg-background select-none [translate:var(--swipe-x)]';
 const GROUP =
-  'group/swipe-actions-group absolute inset-y-0 flex items-stretch gap-1 p-1 data-away:invisible data-[side=end]:end-0 data-[side=start]:start-0';
+  'group/swipe-actions-group absolute inset-y-0 flex items-stretch gap-1 p-1 data-away:invisible data-[side=end]:end-0 data-[side=start]:start-0 data-[side=end]:justify-end data-sharing:*:min-w-0 data-sharing:*:shrink data-sharing:*:grow data-sharing:*:justify-center-safe data-sharing:*:basis-(--swipe-basis)';
 const SIDES = ['start', 'end'] as const;
 
 const rowAxes = { defaultOpen: [undefined, ...SIDES], disabled: [false, true], userClass: [undefined, 'rounded-none'], contentClass: [undefined, 'bg-card'] } as const;
@@ -75,7 +78,7 @@ const rowParts = ({ defaultOpen: asked, disabled, userClass, contentClass }: Row
     part: 'SwipeActionsContent',
     selector: '[data-slot="swipe-actions-content"]',
     slot: 'swipe-actions-content',
-    attributes: { 'data-swiping': null, 'data-dragging': null, 'data-full': null, 'data-swipe': defaultOpen ?? null },
+    attributes: { 'data-swiping': null, 'data-dragging': null, 'data-settling': null, 'data-full': null, 'data-swipe': defaultOpen ?? null },
     classes: override(CONTENT, contentClass).split(' '),
     absent: contentClass ? ['bg-background'] : [],
   },
@@ -84,7 +87,7 @@ const rowParts = ({ defaultOpen: asked, disabled, userClass, contentClass }: Row
       part: `SwipeActionsGroup ${side}`,
       selector: `[data-slot="swipe-actions-group"][data-side="${side}"]`,
       slot: 'swipe-actions-group',
-      attributes: { inert: flag(defaultOpen !== side), 'data-full': null, 'data-away': flag(!!defaultOpen && defaultOpen !== side) },
+      attributes: { inert: flag(defaultOpen !== side), 'data-full': null, 'data-sharing': null, 'data-away': flag(!!defaultOpen && defaultOpen !== side) },
       classes: GROUP.split(' '),
     }),
   ),
@@ -166,7 +169,7 @@ describe('SwipeActions rules: K3', () => {
 
   it('catches a broken class binding: a SwipeActionsContent that does not bind its classes to the host', async ({ task }) => {
     const Broken = forkPart(SwipeActionsContent, withHost('[class]', undefined));
-    catches(task, await checkVariants({ ...rowRule, imports: swap(imports, SwipeActionsContent, Broken) }), /SwipeActionsContent \[.*lacks the class motion-follow/);
+    catches(task, await checkVariants({ ...rowRule, imports: swap(imports, SwipeActionsContent, Broken) }), /SwipeActionsContent \[.*lacks the class select-none/);
   });
 });
 

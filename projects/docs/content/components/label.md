@@ -66,7 +66,7 @@ For form fields, use the [Field](/docs/components/field) component which include
 </div>
 ```
 
-::preview name="field" previewClass="h-[44rem]"
+::preview name="field" previewClass="h-[52rem]"
 
 ## RTL
 

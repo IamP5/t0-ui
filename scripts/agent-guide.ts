@@ -57,7 +57,7 @@ export interface GuideInput {
   /** The styles the registry serves, and the one an app gets from the plain init. Left out, the guide has no style to name. */
   readonly styles?: readonly string[];
   readonly defaultStyle?: string;
-  /** The first half of a style's name in components.json, such as `ui-sdk` in `ui-sdk-rhea`. */
+  /** The first half of a style's name in components.json, such as `ui-sdk` in `ui-sdk-t0`. */
   readonly base?: string;
   readonly components: readonly GuideComponent[];
   readonly items: readonly GuideItem[];

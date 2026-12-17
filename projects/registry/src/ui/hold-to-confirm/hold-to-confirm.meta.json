@@ -1,4 +1,4 @@
 {
   "title": "Hold to Confirm",
-  "description": "A button that acts once it is held down, and asks for a second press when it is not."
+  "description": "A button that acts only once it is held down."
 }

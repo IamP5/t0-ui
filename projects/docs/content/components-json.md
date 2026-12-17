@@ -22,7 +22,7 @@ This is the file it writes:
 ```json title="components.json"
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "ui-sdk-rhea",
+  "style": "ui-sdk-t0",
   "rsc": false,
   "tsx": true,
   "tailwind": {
@@ -39,7 +39,7 @@ This is the file it writes:
     "utils": "@/app/lib/utils"
   },
   "iconLibrary": "lucide",
-  "menuColor": "default",
+  "menuColor": "default-translucent",
   "menuAccent": "subtle",
   "registries": {
     "@t0": "<registry-url>/r/styles/{style}/{name}.json"
@@ -61,15 +61,15 @@ You can see the JSON Schema for `components.json` [here](https://ui.shadcn.com/s
 
 ## style
 
-The style for your components. The `init` item sets it to `ui-sdk-rhea`, and the CLI installs each component in this style.
+The style for your components. The `init` item sets it to `ui-sdk-t0`, and the CLI installs each component in this style.
 
 ```json title="components.json"
 {
-  "style": "ui-sdk-rhea"
+  "style": "ui-sdk-t0"
 }
 ```
 
-There are eight styles: `vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `rhea` and `sera`. A style changes the shapes and spacing of the components, not the colors or the font. To start in another style, add the `init` item of its folder, such as `<registry-url>/r/styles/ui-sdk-nova/init.json`.
+There are nine styles: `t0`, which t0 designs itself, and shadcn's eight, `vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `rhea` and `sera`. A style changes the shapes and spacing of the components, not the colors or the font. To start in another style, add the `init` item of its folder, such as `<registry-url>/r/styles/ui-sdk-nova/init.json`.
 
 ## tailwind
 
@@ -173,7 +173,7 @@ The icon library of your components: `lucide`, `tabler`, `hugeicons`, `phosphor`
 }
 ```
 
-The shadcn CLI rewrites the icons of a React component for this library when it adds one. It does not rewrite an Angular component, so the registry serves every style in each library, in a folder of the style. To start with another library, add the `init` item of that folder, such as `<registry-url>/r/styles/ui-sdk-rhea/phosphor/init.json`. It writes the library here and in the address of the `@t0` registry:
+The shadcn CLI rewrites the icons of a React component for this library when it adds one. It does not rewrite an Angular component, so the registry serves every style in each library, in a folder of the style. To start with another library, add the `init` item of that folder, such as `<registry-url>/r/styles/ui-sdk-t0/phosphor/init.json`. It writes the library here and in the address of the `@t0` registry:
 
 ```json title="components.json"
 {
@@ -188,11 +188,11 @@ A component of such a folder imports each icon from the package of its library, 
 
 ## menuColor
 
-The color of a menu: `default`, `inverted`, `default-translucent` or `inverted-translucent`. An inverted menu is drawn in the dark tokens on a light page, and a translucent one lets the page show through.
+The color of a menu: `default`, `inverted`, `default-translucent` or `inverted-translucent`. An inverted menu is drawn in the dark tokens on a light page, and a translucent one lets the page show through. The `init` item of `t0` sets it to `default-translucent`, and those of shadcn's eight styles to `default`.
 
 ```json title="components.json"
 {
-  "menuColor": "default"
+  "menuColor": "default-translucent"
 }
 ```
 

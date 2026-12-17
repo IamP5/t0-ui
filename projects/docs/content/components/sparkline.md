@@ -63,9 +63,26 @@ A sparkline shows a shape and no values, so write the number beside it. It has n
 
 A sparkline is hidden from screen readers, because the number beside it says what matters. Where it says something the text does not, set `label`. The sparkline is then an image with that name, such as "Revenue in the last 12 weeks, going up".
 
+An `interactive` sparkline is a slider instead, in the tab order, with `label` as its name. It reads the point under the cursor, or the latest one, as its label from `labels` and its value in `format`, such as "Jun 12: $193.10".
+
 ## Motion
 
 A sparkline below the screen draws itself from left to right when it scrolls into view. One that is on the screen when the page loads is drawn from the start, and so is every sparkline with reduced motion, at motion level `none`, on the server and in print. New data shows at once.
+
+The cursor of an interactive sparkline glides from point to point, and turns from where it is when the pointer does. With reduced motion and at motion level `none` it moves at once.
+
+## Interactive
+
+Set `interactive` to read the values of a sparkline, as a stock app does. A cursor and a dot follow the pointer, the part after the cursor dims, and `activeIndex` says which point is under it, or `null` when nothing is. Read `activeValue` through `#spark="t0Sparkline"` for the number of a headline, which here rolls with [Animated Counter](/docs/components/animated-counter).
+
+::preview name="sparkline-scrub"
+
+```angular-html
+<span t0AnimatedCounter [value]="spark.activeValue() ?? 0" [format]="usd"></span>
+<span t0Sparkline #spark="t0Sparkline" interactive label="Closing price" [data]="prices" [labels]="days" [format]="usd" [(activeIndex)]="index"></span>
+```
+
+A mouse scrubs on hover and lets go when it leaves. A finger holds the cursor from where it goes down until it lifts, also off the line, and a finger that goes up or down scrolls the page. The arrow keys step one point, Page Up and Page Down a sixth of the line, Home and End go to the ends, and Escape lets go. Without `interactive` a sparkline is the picture it was.
 
 ## Variants
 
@@ -98,6 +115,17 @@ The `t0Sparkline` component goes on an empty `span` or `div`.
 | `min`     | `number`                      | The lowest value  |
 | `max`     | `number`                      | The highest value |
 | `label`   | `string`                      | -                 |
+| `interactive` | `boolean`                 | `false`           |
+| `activeIndex` | `number \| null`          | -                 |
+| `labels`  | `readonly string[]`           | `[]`              |
+| `format`  | `Intl.NumberFormatOptions`    | `{}`              |
+| `locale`  | `string`                      | The app's locale  |
 | `class`   | `string`                      | -                 |
+
+| Output              | Type             |
+| ------------------- | ---------------- |
+| `activeIndexChange` | `number \| null` |
+
+`activeValue()` is the value at the cursor, or the latest value while nothing is under it, and `null` without data. `labels` and `format` are what a screen reader says for each point.
 
 For bars the default `min` is at most 0 and the default `max` at least 0. A value outside `min` and `max` is drawn at the edge, and a series of equal values in the middle. A value that is not a finite number, such as `NaN`, is left out and keeps its place.

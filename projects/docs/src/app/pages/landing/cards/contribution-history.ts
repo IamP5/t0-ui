@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
-import { Button } from '../../../create/generated/ui/button/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../../../create/generated/ui/card/card';
-import { Item, ItemContent, ItemDescription } from '../../../create/generated/ui/item/item';
+import { Button } from '@/components/ui/button/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card/card';
+import { Item, ItemContent, ItemDescription } from '@/components/ui/item/item';
 
 const DATA = [
   { month: 'Dec', amount: 800 },

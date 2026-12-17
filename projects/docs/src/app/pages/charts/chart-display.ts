@@ -32,13 +32,6 @@ import type { ChartCard, ChartGroup } from './charts';
 const VIEW_CODE =
   'h-6 rounded-[6px] border bg-transparent px-2 text-xs text-foreground shadow-none hover:bg-muted dark:text-foreground';
 
-// Upstream draws each chart in an iframe of its new-york-v4 style, and the registry card is nova. Inside the box
-// of a chart the card takes new-york-v4's measures: 24px of spacing where nova has 16px, a header gap of 8px,
-// a semibold title one line high, and a footer with no rule, no fill and the card's padding under it.
-const NEW_YORK_V4_CARD = cn(
-  '**:data-[slot=card]:[--card-spacing:--spacing(6)] **:data-[slot=card]:pb-(--card-spacing)! **:data-[slot=card-header]:gap-2 **:data-[slot=card-title]:leading-none **:data-[slot=card-title]:font-semibold **:data-[slot=card-footer]:border-t-0 **:data-[slot=card-footer]:bg-transparent **:data-[slot=card-footer]:py-0',
-);
-
 // Upstream's ChartDisplay with its ChartToolbar: the type of the chart, a copy button and the code view over the card.
 // Upstream draws the card in an iframe 460px tall, which scrolls a taller card and keeps its row at that height:
 // at 1024 a radar card is 465px, or 481px when its title wraps. Here the card draws in the page, in a box of the
@@ -144,7 +137,6 @@ export class ChartDisplay {
   protected readonly viewCode = VIEW_CODE;
   protected readonly frame = cn(
     'relative z-10 h-[460px] overflow-x-hidden overflow-y-auto rounded-xl bg-background **:data-[slot=card]:has-[[data-slot=chart]]:border **:data-[slot=card]:has-[[data-slot=chart]]:shadow-none **:data-[slot=card]:has-[[data-slot=chart]]:ring-0',
-    NEW_YORK_V4_CARD,
   );
   protected readonly isMobile = injectIsMobile();
   protected readonly component = resource({ params: () => this.card(), loader: ({ params }) => lazy(() => params.load()) });

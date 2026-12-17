@@ -35,7 +35,7 @@ const FILES = ['Budget.xlsx', 'Contract.pdf', 'Logo.svg'];
       <ul class="flex flex-col">
         @for (row of rows(); track row.item) {
           <li
-            class="motion-presence motion-fade motion-morph grid grid-rows-[1fr] data-starting-style:grid-rows-[0fr] data-ending-style:grid-rows-[0fr]"
+            class="motion-presence motion-fade motion-morph grid grid-rows-[1fr] data-starting-style:grid-rows-[0fr] data-ending-style:grid-rows-[0fr] data-ending-style:has-data-running:delay-[calc(var(--motion-duration-moderate)*var(--motion-speed)*var(--motion-movement))]"
             [t0Presence]="row.present"
             [presenceEnter]="row.added"
             (exited)="row.done()"

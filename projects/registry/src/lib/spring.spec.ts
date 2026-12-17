@@ -8,7 +8,7 @@ import {
   type SpringName,
 } from '@t0/theme';
 
-import { animateSpring, springOf, type Spring, type SpringOptions } from './spring';
+import { animateSpring, sampleSpring, springOf, type Spring, type SpringOptions } from './spring';
 
 const root = document.documentElement;
 const SNAPPY: Spring = { response: 0.3, damping: 0.85 };
@@ -301,5 +301,42 @@ describe('animateSpring', () => {
     expect(seen).toEqual([100, 30]);
     expect(spring.value()).toBe(30);
     expect(spring.velocity()).toBe(0);
+  });
+});
+
+describe('sampleSpring', () => {
+  it('starts at from, ends at to and at rest, and has the same time between its values', () => {
+    const { values, duration, at: when } = sampleSpring({ from: 0, to: 100, spring: SMOOTH });
+    expect(values[0]).toBe(0);
+    expect(values.at(-1)).toBe(100);
+    expect(duration / (values.length - 1)).toBeCloseTo(1000 / 60);
+    expect(when(duration)).toEqual({ value: 100, velocity: 0 });
+    // The spring that changes a shape never passes its target.
+    expect(Math.max(...values)).toBe(100);
+  });
+
+  it('lands without a jump on the last frame, however long the way is', () => {
+    const { values } = sampleSpring({ from: 0, to: 1000, spring: SMOOTH });
+    expect(1000 - values.at(-2)!).toBeLessThan(2);
+  });
+
+  it('turns around halfway with the value and the speed it had', () => {
+    const there = sampleSpring({ from: 0, to: 1, spring: SMOOTH }).at(80);
+    expect(there.velocity).toBeGreaterThan(0);
+    const back = sampleSpring({ from: there.value, to: 0, velocity: there.velocity, spring: SMOOTH });
+    expect(back.at(0).value).toBeCloseTo(there.value);
+    expect(back.at(0).velocity).toBeCloseTo(there.velocity);
+    // It still carries on for a moment before it turns.
+    expect(back.values[1]).toBeGreaterThan(there.value);
+  });
+
+  it('moves away from the target itself at speed, and comes back', () => {
+    const { values } = sampleSpring({ from: 0, to: 0, velocity: 1, spring: SMOOTH });
+    expect(Math.max(...values)).toBeGreaterThan(5);
+    expect(values.at(-1)).toBe(0);
+  });
+
+  it('is at the target at once for a spring that jumps', () => {
+    expect(sampleSpring({ from: 0, to: 1, spring: { response: 0, damping: 1 } })).toMatchObject({ values: [0, 1], duration: 0 });
   });
 });

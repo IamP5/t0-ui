@@ -61,7 +61,7 @@ describe('the bare routes', () => {
 
   it('/preview/preview names the stock style in the heading of the style overview card', async () => {
     await open('/preview/preview');
-    expect(await screen.findByText('Nova - Geist', undefined, { timeout: LOAD_TIMEOUT_MS })).toBeTruthy();
+    expect(await screen.findByText('t0 - Geist', undefined, { timeout: LOAD_TIMEOUT_MS })).toBeTruthy();
   }, LOAD_TIMEOUT_MS);
 });
 
@@ -107,47 +107,30 @@ describe('the stock preset scope of a bare route', () => {
 
 describe('a block of shadcn\'s on /view/:name', () => {
   const root = document.documentElement;
-  const sheets = () => document.querySelectorAll('style[data-style="style-new-york-v4"]');
 
-  it('draws in the new-york-v4 style and the site\'s colors, as ui.shadcn.com draws it', async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter([...routes, { path: 'site', component: SitePage }], withComponentInputBinding())] });
-    const harness = await RouterTestingHarness.create('/view/login-01');
-    const page: HTMLElement = harness.fixture.nativeElement;
+  it('draws in the site\'s colors, because the blocks page frames it', async () => {
+    await open('/view/login-01');
     expect(await screen.findByText('Login to your account', undefined, { timeout: LOAD_TIMEOUT_MS })).toBeTruthy();
-    expect(page.querySelector('.style-new-york-v4 [data-slot="card"]')).not.toBeNull();
     expect(root.hasAttribute(STOCK_PRESET_ATTRIBUTE)).toBe(false);
-    // The rules come after the app's stylesheet, and every one is under the class. The block is hidden until they are in.
-    expect(page.querySelector<HTMLElement>('.style-new-york-v4')!.style.visibility).toBe(sheets().length ? '' : 'hidden');
-    await vi.waitFor(() => expect(sheets()).toHaveLength(1), { timeout: LOAD_TIMEOUT_MS });
-    expect(sheets()[0]!.parentElement).toBe(document.body);
-    expect(sheets()[0]!.textContent).toContain('.style-new-york-v4 [data-slot=card]');
-    await vi.waitFor(() => expect(page.querySelector<HTMLElement>('.style-new-york-v4')!.style.visibility).toBe(''));
-
-    await harness.navigateByUrl('/site');
-    expect(sheets()).toHaveLength(0);
   }, LOAD_TIMEOUT_MS);
 
-  it.each(['/preview/login-01', '/view/preview', '/view/button-example'])('%s stays in nova and the stock preset', async (url) => {
+  it.each(['/preview/login-01', '/view/preview', '/view/button-example'])('%s stays in the stock preset', async (url) => {
     const page = await open(url);
     await vi.waitFor(() => expect(page.querySelector('docs-view')?.childElementCount).toBeGreaterThan(0), { timeout: LOAD_TIMEOUT_MS });
-    expect(page.querySelector('.style-new-york-v4')).toBeNull();
-    expect(sheets()).toHaveLength(0);
     expect(root.hasAttribute(STOCK_PRESET_ATTRIBUTE)).toBe(true);
   }, LOAD_TIMEOUT_MS);
 });
 
 describe('a block of the registry\'s own on /view/:name', () => {
-  it('stays in nova and the stock preset, though the route is the one of the new-york-v4 style', async () => {
+  it('stays in the stock preset, though the blocks page frames it', async () => {
     // A block of shadcn's stands in, so the mark in `BLOCKS` is the only difference from the tests above.
     const blocks = BLOCKS as Block[];
     const index = blocks.findIndex((block) => block.name === 'login-01');
     const entry = blocks[index]!;
     blocks[index] = { ...entry, upstream: false };
     try {
-      const page = await open('/view/login-01');
+      await open('/view/login-01');
       expect(await screen.findByText('Login to your account', undefined, { timeout: LOAD_TIMEOUT_MS })).toBeTruthy();
-      expect(page.querySelector('.style-new-york-v4')).toBeNull();
-      expect(document.querySelectorAll('style[data-style="style-new-york-v4"]')).toHaveLength(0);
       expect(document.documentElement.hasAttribute(STOCK_PRESET_ATTRIBUTE)).toBe(true);
     } finally {
       blocks[index] = entry;

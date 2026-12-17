@@ -3,6 +3,8 @@
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
+import { press, real, type Pointer } from './finger';
+import { grab, watch } from './hand';
 import { buildPage, describeMotion } from './harness';
 import type { App } from './pages/segmented-control';
 
@@ -20,7 +22,139 @@ const apart = (page: Page, one: string, other: string) =>
 const MOVES = ['transform', 'width', 'height'];
 const source = () => buildPage('segmented-control', ['projects/registry/styles/ui-sdk-nova/ui/segmented-control/segmented-control.ts']);
 
-describeMotion('segmented control', source, ({ open }) => {
+/** Whether the element lies inside the box of the scroller, at least this far from each end. */
+const shown = (page: Page, id: string, scroller: string) =>
+  page.evaluate(
+    ([id, scroller]) => {
+      const [item, view] = [probe.at(id!).getBoundingClientRect(), probe.at(scroller!).getBoundingClientRect()];
+      return Math.min(item.left - view.left, view.right - item.right);
+    },
+    [id, scroller],
+  );
+
+describeMotion('segmented control', source, ({ engine, open }) => {
+  const POINTERS: readonly Pointer[] = ['mouse', 'touch'];
+  for (const pointer of POINTERS) {
+    const sent = real(engine, pointer) ? pointer : `model of a ${pointer}`;
+    it.each(['ltr', 'rtl'] as const)(`slides the indicator under a ${sent} from item to item, and chooses where it lets go, once: %s`, async (dir) => {
+      const page = await open({ dir });
+      const sign = dir === 'ltr' ? 1 : -1;
+      const step = await page.evaluate(() => Math.abs(probe.box('week').x - probe.box('day').x));
+      const finger = await press(page, engine, pointer, 'day');
+      await finger.move(sign * step, 0, 6);
+      await page.evaluate(() => probe.rest(() => probe.box('pill').x));
+      // The indicator is behind the item under the finger, a little smaller, and nothing is chosen yet.
+      const held = await page.evaluate(() => [probe.box('pill'), probe.box('week')]);
+      expect(Math.abs(held[0]!.x + held[0]!.width / 2 - (held[1]!.x + held[1]!.width / 2))).toBeLessThan(1);
+      expect(held[0]!.width).toBeLessThan(held[1]!.width);
+      expect(await page.evaluate(() => [app.range(), app.changes()])).toEqual(['day', 0]);
+      await finger.move(sign * step * 3, 0, 6);
+      // From the release on, it only grows to its size: it does not head back to the item it came from.
+      const lefts = await watch(page, () => probe.box('pill').x, () => finger.release());
+      expect(Math.min(...lefts.map((left) => sign * (left - lefts[0]!)))).toBeGreaterThan(-1);
+      expect(await page.evaluate(() => [app.range(), app.changes()])).toEqual(['month', 1]);
+      expect(await apart(page, 'pill', 'month')).toBeLessThan(0.1);
+    });
+
+    it(`puts the indicator back when the parent keeps its value after a drag of a ${sent}`, async () => {
+      const page = await open();
+      const finger = await press(page, engine, pointer, 'one');
+      await finger.move(80, 0, 6);
+      await finger.release();
+      await page.evaluate(() => probe.rest(() => probe.box('kept-pill').x));
+      expect(await apart(page, 'kept-pill', 'one')).toBeLessThan(0.1);
+      expect(await page.evaluate(() => [probe.at('one').getAttribute('aria-checked'), app.asked()])).toEqual(['true', 1]);
+    });
+  }
+
+  it('shrinks the indicator while the chosen item is pressed, and not for another item', async () => {
+    const page = await open({ speed: 3 });
+    const width = () => page.evaluate(() => probe.rest(() => probe.box('pill').width).then((all) => all.at(-1)!));
+    const rest = await width();
+    await page.hover('#day');
+    await page.mouse.down();
+    expect(await width()).toBeLessThan(rest - 1);
+    await page.mouse.up();
+    expect(await width()).toBe(rest);
+    // Space presses the chosen item too.
+    await page.focus('#day');
+    await page.keyboard.down(' ');
+    expect(await width()).toBeLessThan(rest - 1);
+    await page.keyboard.up(' ');
+    expect(await width()).toBe(rest);
+    await page.hover('#month');
+    await page.mouse.down();
+    const seen = await watch(page, () => probe.box('pill').width, () => page.evaluate(() => probe.wait(200)));
+    expect(Math.min(...seen)).toBe(rest);
+    await page.mouse.up();
+  });
+
+  it.each(['reduced', 'none'] as const)('does not shrink the indicator under a press: %s', async (motion) => {
+    const page = await open({ motion });
+    const width = () => page.evaluate(() => probe.rest(() => probe.box('pill').width).then((all) => all.at(-1)!));
+    const rest = await width();
+    await page.hover('#day');
+    await page.mouse.down();
+    expect(await width()).toBe(rest);
+    await page.mouse.up();
+  });
+
+  it('turns a gliding indicator around when a drag catches it halfway, and chooses once', async () => {
+    const page = await open({ speed: 6 });
+    await page.click('#month');
+    const { from, to } = await page.evaluate(() => ({ from: probe.box('day').x, to: probe.box('month').x }));
+    await page.waitForFunction((at) => probe.box('pill').x > at, from + (to - from) / 3);
+    const hand = await grab(page, 'month');
+    await hand.move(-(to - from), 0);
+    await hand.release();
+    await page.evaluate(() => probe.rest(() => probe.box('pill').x));
+    expect(await page.evaluate(() => [app.range(), app.changes()])).toEqual(['day', 2]);
+    expect(await apart(page, 'pill', 'day')).toBeLessThan(0.1);
+  });
+
+  it('goes back with Escape in the middle of a drag, and chooses nothing', async () => {
+    const page = await open();
+    const hand = await grab(page, 'day');
+    await hand.move(200, 0);
+    await page.keyboard.press('Escape');
+    await hand.release();
+    await page.evaluate(() => probe.rest(() => probe.box('pill').x));
+    expect(await page.evaluate(() => [app.range(), app.changes()])).toEqual(['day', 0]);
+    expect(await apart(page, 'pill', 'day')).toBeLessThan(0.1);
+  });
+
+  // A finger that moves up and down scrolls the page, which takes the pointer from the control.
+  it.skipIf(engine !== 'chromium')('lets a finger on the chosen item scroll the page, and puts the indicator back', async () => {
+    const page = await open({ viewport: { width: 400, height: 500 } });
+    const finger = await press(page, engine, 'touch', 'day');
+    await finger.move(4, -120, 8);
+    await finger.release();
+    await page.evaluate(() => probe.rest(() => probe.box('pill').x));
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(20);
+    expect(await page.evaluate(() => [app.range(), app.changes()])).toEqual(['day', 0]);
+    expect(await apart(page, 'pill', 'day')).toBeLessThan(0.1);
+  });
+
+  it.each(['ltr', 'rtl'] as const)('scrolls a control too long for its place, with the chosen item in view from the start: %s', async (dir) => {
+    const page = await open({ dir });
+    // At first it is at the chosen item at once: nothing between where it starts and where it rests.
+    const scrolls = await page.evaluate(() => probe.rest(() => probe.at('long').scrollLeft));
+    expect(scrolls.filter((at) => at !== 0 && at !== scrolls.at(-1))).toEqual([]);
+    expect(await page.evaluate(() => probe.at('long').hasAttribute('data-overflowing'))).toBe(true);
+    expect(await shown(page, 'sat', 'long')).toBeGreaterThan(0);
+    expect(await apart(page, 'long-pill', 'sat')).toBeLessThan(0.1);
+    // The edges fade: the mask is drawn while it scrolls.
+    expect(await page.evaluate(() => getComputedStyle(probe.at('long')).maskImage)).toContain('gradient');
+    await page.focus('#sat');
+    for (let i = 0; i < 5; i++) await page.keyboard.press(dir === 'ltr' ? 'ArrowLeft' : 'ArrowRight');
+    await page.evaluate(() => probe.rest(() => [probe.at('long').scrollLeft, probe.box('long-pill').x]));
+    expect(await page.evaluate(() => probe.at('mon').getAttribute('aria-checked'))).toBe('true');
+    expect(await shown(page, 'mon', 'long')).toBeGreaterThan(0);
+    expect(await apart(page, 'long-pill', 'mon')).toBeLessThan(0.1);
+    // A control that fits draws no mask.
+    expect(await page.evaluate(() => [probe.at('range').hasAttribute('data-overflowing'), getComputedStyle(probe.at('range')).maskImage])).toEqual([false, 'none']);
+  });
+
   it('is behind the chosen item at load, and did not glide there', async () => {
     const page = await open();
     await page.evaluate(() => probe.wait(300));

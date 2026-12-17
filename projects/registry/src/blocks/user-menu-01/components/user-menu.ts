@@ -76,7 +76,7 @@ const STATUSES: readonly { value: UserStatus; label: string }[] = [
   ],
   host: { class: 'inline-flex' },
   template: `
-    <ng-container t0Menu>
+    <ng-container t0Menu presentation="auto">
       <button t0MenuTrigger variant="ghost" size="icon" [class]="trigger" [attr.aria-label]="'Account of ' + user().name + ', ' + current().label">
         <span t0Avatar>
           @if (user().avatar; as src) {

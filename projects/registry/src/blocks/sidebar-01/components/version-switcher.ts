@@ -3,6 +3,7 @@ import { LucideCheck, LucideChevronsUpDown, LucideGalleryVerticalEnd } from '@lu
 import {
   Menu,
   MenuContent,
+  MenuHighlight,
   MenuItem,
   MenuTrigger,
 } from '@/components/ui/dropdown-menu/dropdown-menu';
@@ -23,6 +24,7 @@ import { PopupLazy } from '@/lib/popup';
     LucideGalleryVerticalEnd,
     Menu,
     MenuContent,
+    MenuHighlight,
     MenuItem,
     MenuTrigger,
     PopupLazy,
@@ -33,7 +35,7 @@ import { PopupLazy } from '@/lib/popup';
   template: `
     <ul t0SidebarMenu>
       <li t0SidebarMenuItem>
-        <ng-container t0Menu>
+        <ng-container t0Menu presentation="auto">
           <button
             t0MenuTrigger
             data-sidebar="menu-button"
@@ -56,6 +58,7 @@ import { PopupLazy } from '@/lib/popup';
           </button>
           <div t0MenuContent align="start">
             <ng-container *t0PopupLazy>
+              <span t0MenuHighlight></span>
               @for (version of versions(); track version) {
                 <div t0MenuItem [value]="version" (select)="selectedVersion.set(version)">
                   v{{ version }}

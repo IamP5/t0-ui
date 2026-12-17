@@ -1,5 +1,4 @@
-// The pictures a screen under `lg` shows in place of a block's frame are upstream's own files, copied from
-// `apps/v4/public/r/styles/new-york/` of shadcn-ui/ui. A block marked as pictured with a file missing would draw a
+// The pictures a screen under `lg` shows in place of a block's frame, which block-pictures.ts takes. A block marked as pictured with a file missing would draw a
 // broken image, and a file of an unmarked block would ship unused.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';

@@ -1,7 +1,7 @@
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DEFAULT_PRESET, compileTheme, encodePreset, themeToCss } from '../src/theme';
+import { SHADCN_PRESET, compileTheme, encodePreset, themeToCss } from '../src/theme';
 import { TYPESET_PRESETS, typesetToCss } from '../src/typeset';
 
 const STYLES_DIR = resolve(
@@ -18,7 +18,9 @@ export function renderThemeFiles(): { path: string; content: string }[] {
     {
       path: join(STYLES_DIR, 'theme.css'),
       content:
-        header(`preset ${encodePreset(DEFAULT_PRESET)}`) + themeToCss(compileTheme(DEFAULT_PRESET)),
+        // The tokens of the default preset, with solid menus: the docs app loads this file, and the rule of
+        // a translucent menu would reach the previews of every other menu color on the create page.
+        header(`preset ${encodePreset(SHADCN_PRESET)}`) + themeToCss(compileTheme(SHADCN_PRESET)),
     },
     {
       path: join(STYLES_DIR, 'typeset.css'),

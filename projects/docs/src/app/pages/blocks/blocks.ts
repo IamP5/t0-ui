@@ -7,16 +7,16 @@ export interface Block {
   readonly categories: readonly string[];
   /** The height of its preview frame in px, upstream's `meta.iframeHeight`. 930 when absent. */
   readonly height?: number;
-  /** True when `public/images/blocks` holds upstream's picture of it, which a screen under `lg` shows in place of a frame. */
+  /** True when `public/images/blocks` holds a picture of it, which a screen under `lg` shows in place of a frame. */
   readonly picture?: boolean;
   /**
    * False for a block that is the registry's own. ui.shadcn.com has no picture to match, so `/view/<name>` draws it in
-   * the stock preset and not in new-york-v4, and `scripts/gen-style-new-york-v4.ts` does not read its classes.
+   * the stock preset and not in the site's colors.
    */
   readonly upstream?: false;
 }
 
-/** Upstream's stored picture of a block: 2880 by 1800, from `public/r/styles/new-york/` of shadcn-ui/ui. */
+/** The stored picture of a block: 2880 by 1800, taken from `/view/<name>` by `scripts/block-pictures.ts`. */
 export const picturePath = (name: string, scheme: 'light' | 'dark') => `/images/blocks/${name}-${scheme}.png`;
 
 /** The blocks the page shows, in order. */

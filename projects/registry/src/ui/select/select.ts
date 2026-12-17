@@ -211,7 +211,7 @@ export class SelectContent {
   // popups, so `border-0 p-0` remove them. A list that opens over its trigger does not animate.
   protected readonly classes = computed(() =>
     override(
-      'cn-select-content cn-menu-target cn-menu-translucent relative max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto border-0 p-0 data-[align-trigger=true]:[--motion-duration:0s] data-[align-trigger=true]:[--motion-exit-duration:0s]',
+      'cn-select-content cn-menu-target cn-menu-translucent relative max-h-(--available-height) w-(--anchor-width) data-[presentation=sheet]:w-auto! data-[presentation=sheet]:rounded-b-none! data-[presentation=sheet]:[--motion-slide-distance:0px] data-[presentation=sheet]:[--motion-zoom-from:1] data-[presentation=sheet]:pb-[max(--spacing(2),env(safe-area-inset-bottom))]! origin-(--transform-origin) overflow-x-hidden overflow-y-auto border-0 p-0 data-[align-trigger=true]:[--motion-duration:0s] data-[align-trigger=true]:[--motion-exit-duration:0s]',
       this.userClass(),
     ),
   );
@@ -271,7 +271,7 @@ export class SelectItem {
   protected readonly classes = computed(() =>
     override(
       cn(
-        'cn-select-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+        'cn-select-item in-data-[presentation=sheet]:min-h-11 relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
         highlightClasses,
       ),
       this.userClass(),

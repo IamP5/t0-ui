@@ -11,17 +11,19 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { bindLayer } from '@ui-sdk/core';
+import { announce } from '@ui-sdk/core';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
 import { Button, buttonVariants } from '@/components/ui/button/button';
 import { AutoSize } from '@/lib/auto-size';
 import { Hold } from '@/lib/gesture';
-import { afterPress, isSecondClick, pressOnce } from '@/lib/press';
+import { pressOnce } from '@/lib/press';
 import { cn, override } from '@/lib/utils';
 
 export type HoldToConfirmVariant = 'destructive' | 'secondary' | 'outline';
 export type HoldToConfirmSize = 'xs' | 'sm' | 'default' | 'lg';
+
+type HoldToConfirmView = 'rest' | 'done';
 
 // Both states lie in one grid cell. The one that is out leaves the flow, so the width is that of the
 // state on show, and `t0AutoSize` moves it from one to the other on the timing of the fade. Any other
@@ -36,7 +38,7 @@ export type HoldToConfirmSize = 'xs' | 'sm' | 'default' | 'lg';
     'data-slot': 'hold-to-confirm',
     '[attr.data-variant]': 'variant()',
     '[attr.data-size]': 'size()',
-    '[attr.data-armed]': "armed() ? '' : null",
+    '[attr.data-confirmed]': "done() ? '' : null",
     '[class]': 'classes()',
   },
   template: `
@@ -48,34 +50,33 @@ export type HoldToConfirmSize = 'xs' | 'sm' | 'default' | 'lg';
       (transitionend)="$event.propertyName === 'opacity' && swapping.set(false)"
     >
       <span class="motion-swap relative grid-cols-1 [&>[inert]]:absolute [&>[inert]]:inset-x-0">
-        <span #rest class="flex w-full" [attr.inert]="armed() ? '' : null" [attr.aria-hidden]="armed() ? 'true' : null">
+        <span #rest class="flex w-full" [attr.inert]="view() === 'rest' ? null : ''" [attr.aria-hidden]="view() === 'rest' ? null : 'true'">
           <button
             #trigger
             t0Hold
             [duration]="duration()"
             [holdDisabled]="disabled()"
+            [haptics]="haptics()"
             [class]="triggerClasses()"
             [attr.data-variant]="variant()"
             [attr.data-size]="size()"
-            [attr.data-agent-hidden]="disabled() ? '' : null"
+            [attr.data-agent-hidden]="disabled() || done() ? '' : null"
             (holdComplete)="accept()"
             (mousedown)="keepPress($event)"
-            (click)="ask()"
           >
             <ng-content />
           </button>
         </span>
-        <fieldset
-          #choice
-          class="flex w-full min-w-0 gap-2 data-stacked:flex-col"
-          [attr.aria-label]="question()"
-          [attr.inert]="armed() ? null : ''"
-          [attr.aria-hidden]="armed() ? null : 'true'"
-          (focusout)="leave($event)"
-        >
-          <button #safe t0Button variant="outline" class="min-w-0 shrink grow overflow-hidden" [size]="size()" (click)="isSecondClick($event) || back()"><span class="min-w-0 truncate">{{ cancelLabel() }}</span></button>
-          <button t0Button class="min-w-0 shrink grow overflow-hidden" [variant]="variant()" [size]="size()" (click)="isSecondClick($event) || accept()"><span class="min-w-0 truncate">{{ confirmLabel() }}</span></button>
-        </fieldset>
+        @if (confirmedLabel()) {
+          <span #finished class="flex w-full" [attr.inert]="done() ? null : ''" [attr.aria-hidden]="done() ? null : 'true'">
+            <button #told t0Button disabled focusableWhenDisabled class="min-w-0 shrink grow overflow-hidden data-disabled:opacity-100" [variant]="variant()" [size]="size()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="inline-start">
+                <path d="M20 6 9 17l-5-5" pathLength="1" class="motion-draw [--motion-delay:var(--motion-duration-instant)]" [attr.data-unchecked]="done() ? null : ''" />
+              </svg>
+              <span class="min-w-0 truncate">{{ confirmedLabel() }}</span>
+            </button>
+          </span>
+        }
       </span>
     </span>
   `,
@@ -86,32 +87,32 @@ export class HoldToConfirm {
   /** How long the hold takes, in milliseconds at speed 1. It never takes less than 400ms. `null` takes `--motion-hold-duration`. */
   readonly duration = input<number | null>(null);
   readonly disabled = input(false, { transform: booleanAttribute });
-  readonly confirmLabel = input('Confirm');
-  readonly cancelLabel = input('Cancel');
-  /** Names the two buttons for a screen reader, which reads it when they take the place of the first one. */
-  readonly question = input('Are you sure?');
+  /** What the button says once it is confirmed, beside a check. It stays so until `confirmed` is false. Without it the button goes back to rest. */
+  readonly confirmedLabel = input<string>();
+  /** Whether it shows that it is confirmed, which takes a `confirmedLabel`. Bind `[(confirmed)]`, and set it to false to use the button again. Without it the button stays confirmed. */
+  readonly confirmed = input<boolean>();
+  /** A short vibration when a hold by touch is complete, on a device that can. */
+  readonly haptics = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
 
-  /** The button was held to the end, or a person chose to confirm after a short press. */
+  /** The button was held to the end. A press that is let go early does nothing. */
   readonly confirm = output<void>();
-  /** A person backed out after a short press: with the cancel button, Escape, a press elsewhere, or by moving focus on. */
-  readonly cancel = output<void>();
 
-  readonly #armed = linkedSignal<boolean, boolean>({ source: this.disabled, computation: () => false });
-  /** Whether the two buttons are on show. */
-  readonly armed = this.#armed.asReadonly();
+  /** It was confirmed and has a `confirmedLabel` to show. It comes before `(confirm)`. */
+  readonly confirmedChange = output<boolean>();
 
-  protected readonly swapping = linkedSignal<boolean, boolean>({ source: this.armed, computation: (_, before) => before !== undefined });
+  readonly #confirmed = linkedSignal(() => this.confirmed() ?? false);
+  /** Whether the `confirmedLabel` is on show. */
+  readonly done = computed(() => this.#confirmed() && !!this.confirmedLabel());
+
+  protected readonly view = computed<HoldToConfirmView>(() => (this.done() ? 'done' : 'rest'));
+  protected readonly swapping = linkedSignal<HoldToConfirmView, boolean>({ source: this.view, computation: (_, before) => before !== undefined });
 
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly wrapper = viewChild.required(AutoSize);
   private readonly rest = viewChild.required<ElementRef<HTMLElement>>('rest');
   private readonly trigger = viewChild.required<ElementRef<HTMLElement>>('trigger');
-  private readonly choice = viewChild.required<ElementRef<HTMLElement>>('choice');
-  private readonly safe = viewChild.required<string, ElementRef<HTMLElement>>('safe', { read: ElementRef });
-  #askedAt = -Infinity;
-  /** A press elsewhere is not over yet. The question goes away after it. */
-  #leaving = false;
+  private readonly finished = viewChild<ElementRef<HTMLElement>>('finished');
+  private readonly told = viewChild<string, ElementRef<HTMLElement>>('told', { read: ElementRef });
 
   protected readonly classes = computed(() => override('inline-grid max-w-full shrink-0 grid-cols-1', this.userClass()));
   protected readonly triggerClasses = computed(() =>
@@ -123,18 +124,23 @@ export class HoldToConfirm {
           : buttonVariants({ variant: 'outline', size: this.size() }),
       // A text that is too long loses its end, and not both ends.
       'relative isolate shrink grow justify-center-safe overflow-hidden data-holding:text-foreground',
+      // `motion-press` draws a press of the pointer. A key that is held down looks the same.
+      'data-holding:[scale:calc(1-(1-var(--motion-scale-press))*var(--motion-intensity)*var(--motion-movement))]',
     ),
   );
 
   constructor() {
     this.#host.addEventListener('keydown', pressOnce);
-    afterRenderEffect((onCleanup) => {
-      // As a layer, the question takes Escape before a dialog around the button does.
-      if (this.armed()) {
-        this.#stack();
-        onCleanup(bindLayer(this.choice().nativeElement, { onDismiss: (_, event) => this.#backAfter(event) }));
-      }
+    afterRenderEffect(() => {
+      this.view();
       untracked(() => this.#keepFocus());
+    });
+    let before: boolean | undefined;
+    afterRenderEffect(() => {
+      const done = this.done();
+      // A page that opens with it confirmed has nothing to say.
+      if (done && before === false) announce(untracked(this.confirmedLabel)!);
+      before = done;
     });
   }
 
@@ -143,82 +149,43 @@ export class HoldToConfirm {
     if (this.#hasFocus(this.trigger().nativeElement)) event.preventDefault();
   }
 
-  /** A short press, and every press of a person who cannot hold a button down. */
-  protected ask(): void {
-    if (this.disabled()) return;
-    // Safari gives a button no focus when it is clicked, and the focus here goes on to the new buttons.
-    this.trigger().nativeElement.focus({ preventScroll: true });
-    this.#askedAt = performance.now();
-    this.#leaving = false;
-    this.#armed.set(true);
-  }
-
   protected accept(): void {
-    this.#armed.set(false);
+    if (this.confirmedLabel()) {
+      // An app that owns the state answers with it.
+      if (this.confirmed() === undefined) this.#confirmed.set(true);
+      this.confirmedChange.emit(true);
+    }
     this.confirm.emit();
-  }
-
-  protected back(): void {
-    this.#armed.set(false);
-    this.cancel.emit();
-  }
-
-  protected isSecondClick(event: MouseEvent): boolean {
-    return isSecondClick(event, this.#askedAt);
-  }
-
-  /** Safari names no element when a press on a button takes focus away, so only a known one counts. */
-  protected leave({ relatedTarget }: FocusEvent): void {
-    if (this.armed() && !this.#leaving && relatedTarget instanceof Node && !this.#host.contains(relatedTarget)) this.back();
-  }
-
-  #backAfter(event: Event): void {
-    if (event.type !== 'pointerdown') return this.back();
-    if (this.#leaving) return;
-    this.#leaving = true;
-    afterPress(this.#host.ownerDocument, () => {
-      if (this.#leaving && this.armed() && this.#host.isConnected) this.back();
-      this.#leaving = false;
-    });
-  }
-
-  /**
-   * Two texts that do not fit beside each other go under each other. Nothing of this is drawn.
-   *
-   * The question may be asked again while `t0AutoSize` still moves the wrapper, which is narrower than
-   * the two buttons on the way and cuts their texts. So the texts are read with the wrapper at rest.
-   */
-  #stack(): void {
-    const choice = this.choice().nativeElement;
-    choice.removeAttribute('data-stacked');
-    const cut = this.wrapper().atRest(() => [...choice.querySelectorAll('span')].some((text) => text.scrollWidth > text.clientWidth));
-    choice.toggleAttribute('data-stacked', cut);
   }
 
   #hasFocus(element: HTMLElement): boolean {
     return element.contains((element.getRootNode() as Document | ShadowRoot).activeElement);
   }
 
-  /** The state that goes out is `inert`, and the browser drops the focus it holds. The safe choice gets it. */
+  /** The state that goes out is `inert`, and the browser drops the focus it holds. The one that comes in gets it. */
   #keepFocus(): void {
-    const [rest, choice] = [this.rest().nativeElement, this.choice().nativeElement];
-    const [out, shown, next] = this.armed() ? [rest, choice, this.safe()] : [choice, rest, this.trigger()];
-    if (!this.#hasFocus(out)) return;
+    const views: readonly (readonly [HoldToConfirmView, HTMLElement | undefined, HTMLElement | undefined])[] = [
+      ['rest', this.rest().nativeElement, this.trigger().nativeElement],
+      ['done', this.finished()?.nativeElement, this.told()?.nativeElement],
+    ];
+    const [, shown, next] = views.find(([view]) => view === this.view())!;
+    if (!shown || !next || !views.some(([, out]) => out && out !== shown && this.#hasFocus(out))) return;
     // It cannot take focus while it is hidden, which it still is on the first frame of its transition.
     for (const animation of shown.getAnimations?.() ?? []) {
       if ((animation as Partial<CSSTransition>).transitionProperty === 'visibility') animation.finish();
     }
-    next.nativeElement.focus({ preventScroll: true });
+    next.focus({ preventScroll: true });
   }
 }
 
 // The fill has its color only while the button is held, which is when the label on it is in the
 // foreground color: the red label of a destructive button cannot be read on a stronger red. It grows
 // by its end edge and not by a scale, so `motion-effects` fades the color and leaves the size alone.
+// The color goes as slowly as the fill runs back, so both are seen.
 export const holdToConfirmProgressVariants = cva('', {
   variants: {
     variant: {
-      fill: 'absolute inset-y-0 start-0 end-[calc((1-var(--motion-progress,0))*100%)] -z-10 motion-effects',
+      fill: 'absolute inset-y-0 start-0 end-[calc((1-var(--motion-progress,0))*100%)] -z-10 motion-effects [--motion-duration:var(--motion-duration-morph)] group-data-holding/button:[--motion-duration:var(--motion-duration-effects)]',
       ring: 'inline-grid shrink-0',
     },
   },

@@ -1,13 +1,14 @@
-import { ACCENTS, BASE_COLORS, CHART_COLORS, DEFAULT_PRESET, FONTS, FONT_HEADINGS, ICON_LIBRARIES, MENU_ACCENTS, MENU_COLORS, PRESET_AXES, RADII, STYLES, type ThemePreset } from './preset';
+import { ACCENTS, BASE_COLORS, CHART_COLORS, FONTS, FONT_HEADINGS, ICON_LIBRARIES, MENU_ACCENTS, MENU_COLORS, PRESET_AXES, RADII, SHADCN_PRESET, STYLES, type ThemePreset } from './preset';
 
 // A preset has one of two codes.
 //
 // `b…` is shadcn's own code, bit for bit, so the shadcn CLI and ui.shadcn.com read it as the same
 // preset. `encodePreset` writes it for every preset shadcn's format can hold: one whose shadow,
-// tracking and motion are the defaults, which shadcn has no axis for. DEFAULT_PRESET is
+// tracking and motion are the defaults, which shadcn has no axis for, and whose style is one of
+// shadcn's. SHADCN_PRESET is
 // `b27GcrRo`, shadcn's default.
 //
-// `t…` is t0's own code, for a preset that sets shadow, tracking or motion. It is a version
+// `t…` is t0's own code, for a preset that sets shadow, tracking or motion, or a style of t0's own. It is a version
 // letter, then one base62 digit per axis in PRESET_AXES order, holding the value's index. Trailing
 // zeros are dropped. Codes stay valid when values or axes are appended: a missing digit decodes to
 // index 0. shadcn's decoder reads the letters `a` and `b` only, so it rejects a `t` code instead of
@@ -20,7 +21,7 @@ import { ACCENTS, BASE_COLORS, CHART_COLORS, DEFAULT_PRESET, FONTS, FONT_HEADING
 // preset whose chart color is not its accent.
 //
 // `a…` is what t0 wrote before 2026-12, in the layout of `t`. `decodePreset` still reads it with
-// the meaning it had: `a` is CODE_ZERO_PRESET and `a0001` is DEFAULT_PRESET. shadcn's legacy codes
+// the meaning it had: `a` is CODE_ZERO_PRESET and `a0001` is SHADCN_PRESET. shadcn's legacy codes
 // start with `a` too, and mean something else there. t0 never reads an `a` code as shadcn's.
 
 export const PRESET_CODE_VERSION = 't';
@@ -59,6 +60,8 @@ const SHADCN_AXES = [
   { key: 'fontHeading', values: ['inherit', ...SHADCN_FONTS], bits: 5 },
 ] as const satisfies readonly { key: string; values: readonly string[]; bits: number }[];
 
+const SHADCN_STYLES: readonly string[] = SHADCN_AXES.find((axis) => axis.key === 'style')!.values;
+
 type ShadcnKey = (typeof SHADCN_AXES)[number]['key'];
 type ShadcnConfig = Record<ShadcnKey, string>;
 
@@ -79,7 +82,8 @@ export type DecodePresetResult =
 
 /** The preset as shadcn's config when shadcn's format holds all of it, else null. */
 function toShadcn(preset: ThemePreset): ShadcnConfig | null {
-  if (preset.shadow !== DEFAULT_PRESET.shadow || preset.tracking !== DEFAULT_PRESET.tracking || preset.motion !== DEFAULT_PRESET.motion) return null;
+  if (!SHADCN_STYLES.includes(preset.style)) return null;
+  if (preset.shadow !== SHADCN_PRESET.shadow || preset.tracking !== SHADCN_PRESET.tracking || preset.motion !== SHADCN_PRESET.motion) return null;
   return {
     menuColor: preset.menuColor,
     menuAccent: preset.menuAccent,
@@ -109,13 +113,13 @@ const oneOf = <T extends string>(values: readonly T[], value: string, fallback: 
  */
 function fromShadcn(config: ShadcnConfig): ThemePreset {
   return {
-    ...DEFAULT_PRESET,
-    baseColor: oneOf(BASE_COLORS, config.baseColor, DEFAULT_PRESET.baseColor),
+    ...SHADCN_PRESET,
+    baseColor: oneOf(BASE_COLORS, config.baseColor, SHADCN_PRESET.baseColor),
     accent: oneOf(ACCENTS, config.theme, 'base'),
     radius: oneOf(RADII, config.radius, 'default'),
-    font: oneOf(FONTS, config.font, DEFAULT_PRESET.font),
+    font: oneOf(FONTS, config.font, SHADCN_PRESET.font),
     fontHeading: oneOf(FONT_HEADINGS, config.fontHeading, 'inherit'),
-    style: oneOf(STYLES, config.style, DEFAULT_PRESET.style),
+    style: oneOf(STYLES, config.style, SHADCN_PRESET.style),
     menuColor: oneOf(MENU_COLORS, config.menuColor, 'default'),
     menuAccent: oneOf(MENU_ACCENTS, config.menuAccent, 'subtle'),
     chartColor: oneOf(CHART_COLORS, config.chartColor, 'base'),

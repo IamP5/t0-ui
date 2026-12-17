@@ -189,7 +189,7 @@ The simplest way to configure a registry is with a URL template string:
 }
 ```
 
-> **Note:** The `{name}` placeholder in the URL is replaced with the resource name when you run `npx shadcn@4.24.1 add @namespace/resource-name`. For example, `@t0/button` becomes `<registry-url>/r/styles/ui-sdk-rhea/button.json`. See [URL Pattern System](#url-pattern-system) for more details.
+> **Note:** The `{name}` placeholder in the URL is replaced with the resource name when you run `npx shadcn@4.24.1 add @namespace/resource-name`. For example, `@t0/button` becomes `<registry-url>/r/styles/ui-sdk-t0/button.json`. See [URL Pattern System](#url-pattern-system) for more details.
 
 ### Advanced Configuration
 
@@ -235,8 +235,8 @@ The `{name}` placeholder is replaced with the resource name:
 }
 ```
 
-When installing `@t0/button`, the URL becomes: `<registry-url>/r/styles/ui-sdk-rhea/button.json`
-When installing `@t0/theme-blue`, the URL becomes: `<registry-url>/r/styles/ui-sdk-rhea/theme-blue.json`
+When installing `@t0/button`, the URL becomes: `<registry-url>/r/styles/ui-sdk-t0/button.json`
+When installing `@t0/theme-blue`, the URL becomes: `<registry-url>/r/styles/ui-sdk-t0/theme-blue.json`
 
 ### `{style}` Placeholder (optional)
 
@@ -250,7 +250,7 @@ The `{style}` placeholder is replaced with the `style` from `components.json`:
 }
 ```
 
-The `init` item sets `style` to `ui-sdk-rhea`, so installing `@themes/card` resolves to: `https://registry.example.com/ui-sdk-rhea/card.json`
+The `init` item sets `style` to `ui-sdk-t0`, so installing `@themes/card` resolves to: `https://registry.example.com/ui-sdk-t0/card.json`
 
 The style placeholder is optional. Use it to serve a different version of a resource for each style. t0 does: `@t0` is `<registry-url>/r/styles/{style}/{name}.json`.
 

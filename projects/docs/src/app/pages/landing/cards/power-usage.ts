@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../../create/generated/ui/card/card';
-import { Separator } from '../../../create/generated/ui/separator/separator';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card/card';
+import { Separator } from '@/components/ui/separator/separator';
 
 const DATA = [
   { hour: '6a', usage: 1.2 },

@@ -21,13 +21,15 @@
           [docsMenuColor]="shownCompiled()"
           [attr.data-menu-color]="shown().preset.menuColor"
           class="relative z-10 size-full flex-1 overflow-auto text-foreground [font-family:var(--font-sans)] tracking-[var(--tracking-normal)]"
-          [class.bg-background]="item() !== sample"
+          [class.bg-background]="item() !== sample && item() !== touch"
           [class]="style.scope()"
           [style]="previewVars()"
           [style.visibility]="style.scope() ? null : 'hidden'"
         >
           @if (item() === sample) {
             <docs-theme-preview />
+          } @else if (item() === touch) {
+            <docs-touch-preview />
           } @else {
             <docs-view [name]="item()" [find]="findView" />
           }

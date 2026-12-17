@@ -282,7 +282,7 @@ export class ComboboxContent {
     override(
       cn(
         'cn-combobox-content cn-menu-target cn-menu-translucent',
-        'group/combobox-content fixed max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) border-0 p-0 [--list-height:var(--available-height)] data-[chips=true]:min-w-(--anchor-width)',
+        'group/combobox-content fixed max-h-(--available-height) w-(--anchor-width) data-[presentation=sheet]:w-auto! data-[presentation=sheet]:rounded-b-none! data-[presentation=sheet]:[--motion-slide-distance:0px] data-[presentation=sheet]:[--motion-zoom-from:1] data-[presentation=sheet]:pb-[max(--spacing(2),env(safe-area-inset-bottom))]! max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) border-0 p-0 [--list-height:var(--available-height)] data-[chips=true]:min-w-(--anchor-width)',
       ),
       this.userClass(),
     ),
@@ -345,7 +345,7 @@ export class ComboboxItem {
     override(
       cn(
         'cn-combobox-item',
-        'relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+        'in-data-[presentation=sheet]:min-h-11 relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
         highlightClasses,
       ),
       this.userClass(),

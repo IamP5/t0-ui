@@ -2,19 +2,18 @@
 //
 // K3 property: for every combination of variant, size, disabled and user class on the button, and of
 // variant and user class on the progress, at rest: the button that is held is a real button with its
-// name, its state attributes and every class of a Button of that variant and size, the two buttons
-// that replace it are `inert` and hidden in a named group, and the progress is hidden from a screen
-// reader. Harm: a screen reader that reads "Confirm" beside a button nobody pressed, a disabled
-// button that still takes a hold, or a fill that covers the label.
+// name, its state attributes and every class of a Button of that variant and size, and the progress
+// is hidden from a screen reader. Harm: a disabled button that still takes a hold, or a fill that
+// covers the label.
 //
 // K4 property: from the first render, every state the steps below can reach agrees with the
 // reference model, and the invariants hold in each. Harm: a press too short to mean it that deletes,
-// a person who cannot hold a key and has no way to confirm, or focus lost to the page when the two
-// buttons come or go.
+// or one that puts other buttons in the place of this one. hold-to-confirm.spec.ts covers the state
+// after a confirm.
 // K4 scope: one button of the default duration between two others, in jsdom. Not covered: the width
 // and the fill as they are drawn, a key that repeats, and right to left, which
-// verification/motion/hold-to-confirm.test.ts measures; a button that is disabled while it asks, a
-// dialog around it, and the floor of 400ms, which hold-to-confirm.spec.ts covers.
+// verification/motion/hold-to-confirm.test.ts measures; and the floor of 400ms, which
+// hold-to-confirm.spec.ts covers.
 import { Button, buttonVariants } from '@/components/ui/button/button';
 import { cn, override } from '@/lib/utils';
 import { COMMON } from '../../../testing/invariants';
@@ -43,7 +42,7 @@ const parts = ({ variant = 'destructive', size = 'default', disabled, userClass 
     part: 'HoldToConfirm',
     selector: '[t0HoldToConfirm]',
     slot: 'hold-to-confirm',
-    attributes: { 'data-variant': variant, 'data-size': size, 'data-armed': null },
+    attributes: { 'data-variant': variant, 'data-size': size },
     classes: override('inline-grid max-w-full shrink-0 grid-cols-1', userClass).split(' '),
   },
   {
@@ -78,29 +77,9 @@ const parts = ({ variant = 'destructive', size = 'default', disabled, userClass 
       // `t0Hold` offers an agent nothing while it is disabled, so the button says it is left out.
       'data-agent-hidden': flag(disabled),
     },
-    classes: cn(buttonVariants({ variant, size }), 'relative isolate shrink grow justify-center-safe overflow-hidden data-holding:text-foreground').split(' '),
+    classes: cn(buttonVariants({ variant, size }), 'relative isolate shrink grow justify-center-safe overflow-hidden data-holding:text-foreground data-holding:[scale:calc(1-(1-var(--motion-scale-press))*var(--motion-intensity)*var(--motion-movement))]').split(' '),
     absent: ['shrink-0', 'justify-center'],
   },
-  {
-    part: 'HoldToConfirm, the state that asks',
-    selector: '.motion-swap > fieldset',
-    attributes: { 'aria-label': 'Are you sure?', inert: '', 'aria-hidden': 'true' },
-    classes: ['flex', 'w-full', 'min-w-0', 'gap-2', 'data-stacked:flex-col'],
-  },
-  ...[
-    ['Cancel', 'outline'] as const,
-    ['Confirm', variant] as const,
-  ].map(([text, look], at): PartContract => ({
-    part: `HoldToConfirm, ${text}`,
-    selector: `fieldset > button:nth-child(${at + 1})`,
-    attributes: { 'data-variant': look, 'data-size': size },
-    classes: override(buttonVariants({ variant: look, size }), 'min-w-0 shrink grow overflow-hidden').split(' '),
-  })),
-  ...['Cancel', 'Confirm'].map((text, at): PartContract => ({
-    part: `HoldToConfirm, the text of ${text}`,
-    selector: `fieldset > button:nth-child(${at + 1}) > span`,
-    classes: ['min-w-0', 'truncate'],
-  })),
 ];
 const rule = { component: 'hold-to-confirm', axes, template, parts };
 
@@ -110,7 +89,7 @@ const progressAxes = {
   userClass: [undefined, 'group-data-holding/button:bg-primary/25'],
 } as const;
 type ProgressInputs = Combination<typeof progressAxes>;
-const FILL = 'absolute inset-y-0 start-0 end-[calc((1-var(--motion-progress,0))*100%)] -z-10 motion-effects';
+const FILL = 'absolute inset-y-0 start-0 end-[calc((1-var(--motion-progress,0))*100%)] -z-10 motion-effects [--motion-duration:var(--motion-duration-morph)] group-data-holding/button:[--motion-duration:var(--motion-duration-effects)]';
 const fillColor = (button: string) =>
   button === 'destructive' ? 'group-data-holding/button:bg-destructive/35' : 'group-data-holding/button:bg-foreground/15';
 const progressTemplate = ({ button, variant, userClass }: ProgressInputs) =>
@@ -145,17 +124,12 @@ const progressParts = ({ button, variant = 'fill', userClass }: ProgressInputs):
 const progressRule = { component: 'hold-to-confirm', axes: progressAxes, template: progressTemplate, parts: progressParts };
 
 describe('HoldToConfirm rules: K3', () => {
-  it('K3: the button and the two that replace it hold their contract for every combination of inputs', async ({ task }) => {
+  it('K3: the button holds its contract for every combination of inputs', async ({ task }) => {
     holds(task, await checkVariants({ ...rule, imports }));
   });
 
   it('K3: the progress holds its contract in every button', async ({ task }) => {
     holds(task, await checkVariants({ ...progressRule, imports }));
-  });
-
-  it('catches a broken button: one whose two other buttons take focus at rest', async ({ task }) => {
-    const Broken = forkPart(HoldToConfirm, withTemplate((text) => text.replace(`[attr.inert]="armed() ? null : ''"`, '')));
-    catches(task, await checkVariants({ ...rule, imports: swap(imports, HoldToConfirm, Broken) }), /the state that asks \[.*inert is null, expected ""/);
   });
 
   it('catches a broken button: one that is held although it is disabled', async ({ task }) => {
@@ -177,60 +151,45 @@ describe('HoldToConfirm rules: K3', () => {
 
 const fixture = `
   <button>Before</button>
-  <div t0HoldToConfirm (confirm)="last = 'confirm'" (cancel)="last = 'cancel'">Hold</div>
+  <div t0HoldToConfirm (confirm)="last = 'confirm'">Hold</div>
   <button>After</button>
   <output>{{ last }}</output>`;
 
-type Focus = 'page' | 'Before' | 'Hold' | 'Cancel' | 'Confirm' | 'After';
+type Focus = 'page' | 'Before' | 'Hold' | 'After';
 interface State {
-  readonly armed: boolean;
-  readonly last: 'nothing' | 'confirm' | 'cancel';
+  readonly buttons: string;
+  readonly last: 'nothing' | 'confirm';
   readonly focus: Focus;
 }
 
-const named = (name: string) => (body: HTMLElement) => [...body.querySelectorAll('button')].find((element) => element.textContent?.trim() === name);
-/** A press that comes later than a double click could. */
-const answer = (name: string): Step => {
-  const step = click(name, named(name));
-  return {
-    ...step,
-    run: async (user, body) => {
-      await wait(500).run(user, body);
-      await step.run(user, body);
-    },
-  };
-};
-const atRest = (body: HTMLElement) => !named('Hold')(body)?.closest('[inert]');
+const hold = (body: HTMLElement) => [...body.querySelectorAll('button')].find((element) => element.textContent?.trim() === 'Hold');
 const steps: readonly Step[] = [
   press('Tab'),
   press('Shift+Tab'),
   press('Enter'),
   press('Space'),
   press('Escape'),
-  click('Hold', named('Hold')),
-  answer('Cancel'),
-  answer('Confirm'),
+  click('Hold', hold),
   {
-    name: 'double click Hold',
-    enabled: atRest,
+    name: 'let go of Hold halfway',
     run: async (user, body) => {
-      await click('Hold', named('Hold')).run(user, body);
-      await wait(100).run(user, body);
-      await click('Confirm', named('Confirm')).run(user, body);
+      await user.pointer({ target: hold(body)!, keys: '[MouseLeft>]' });
+      await wait(400).run(user, body);
+      await user.pointer({ keys: '[/MouseLeft]' });
+      await wait(1000).run(user, body);
     },
   },
   {
     name: 'hold the pointer down on Hold',
-    enabled: atRest,
     run: async (user, body) => {
-      await user.pointer({ target: named('Hold')(body)!, keys: '[MouseLeft>]' });
+      await user.pointer({ target: hold(body)!, keys: '[MouseLeft>]' });
       await wait(1000).run(user, body);
       await user.pointer({ keys: '[/MouseLeft]' });
     },
   },
   {
     name: 'hold Enter down on Hold',
-    enabled: (body) => body.ownerDocument.activeElement === named('Hold')(body),
+    enabled: (body) => body.ownerDocument.activeElement === hold(body),
     run: async (user, body) => {
       await user.keyboard('{Enter>}');
       await wait(1000).run(user, body);
@@ -240,41 +199,27 @@ const steps: readonly Step[] = [
   clickOutside(),
 ];
 
-// The reference model. At rest there is one tab stop between the two other buttons. Any press of it
-// that is not held to the end asks, and puts focus on Cancel. While it asks there are two tab stops.
-// Each answer, and Escape, goes back to rest with focus on the one button. Focus that moves to
-// another control and a press on the page go back to rest too, and focus stays where it went. A
-// press held to the end confirms and asks nothing.
-const order = ({ armed }: State): Focus[] => ['Before', ...(armed ? (['Cancel', 'Confirm'] as const) : (['Hold'] as const)), 'After'];
-const inside = (focus: Focus) => focus === 'Cancel' || focus === 'Confirm';
-const tab = (state: State, by: 1 | -1): State => {
-  const stops = order(state);
-  const focus = state.focus === 'page' ? (by === 1 ? stops[0]! : stops.at(-1)!) : (stops[stops.indexOf(state.focus) + by] ?? 'page');
-  return state.armed && !inside(focus) ? { armed: false, last: 'cancel', focus } : { ...state, focus };
-};
-const ask = (state: State, focus: Focus = 'Cancel'): State => ({ ...state, armed: true, focus });
-const settle = (last: 'confirm' | 'cancel'): State => ({ armed: false, last, focus: 'Hold' });
+// The reference model. There is one tab stop between the two other buttons, whatever is pressed. Only
+// a press held to the end confirms. Every other press of it moves the focus at most.
+const ORDER: readonly Focus[] = ['Before', 'Hold', 'After'];
+const tab = (state: State, by: 1 | -1): State => ({
+  ...state,
+  focus: state.focus === 'page' ? (by === 1 ? ORDER[0]! : ORDER.at(-1)!) : (ORDER[ORDER.indexOf(state.focus) + by] ?? 'page'),
+});
 
 const model: Model<State> = {
-  initial: { armed: false, last: 'nothing', focus: 'Before' },
+  initial: { buttons: 'Before Hold After', last: 'nothing', focus: 'Before' },
   next(state, step) {
     if (step === 'press Tab') return tab(state, 1);
     if (step === 'press Shift+Tab') return tab(state, -1);
-    if (step === 'press Enter' || step === 'press Space') {
-      if (state.focus === 'Hold') return ask(state);
-      return inside(state.focus) ? settle(state.focus === 'Confirm' ? 'confirm' : 'cancel') : state;
-    }
-    if (step === 'press Escape') return state.armed ? settle('cancel') : state;
-    if (step === 'click Hold') return ask(state);
-    if (step === 'double click Hold') return ask(state, 'Confirm');
-    if (step === 'click Cancel') return settle('cancel');
-    if (step === 'click outside') return state.armed ? { armed: false, last: 'cancel', focus: 'page' } : { ...state, focus: 'page' };
-    return settle('confirm');
+    if (step.startsWith('press ')) return state;
+    if (step === 'click outside') return { ...state, focus: 'page' };
+    return { ...state, focus: 'Hold', last: step.startsWith('hold ') ? 'confirm' : state.last };
   },
   view: (body) => {
     const active = body.ownerDocument.activeElement;
     return {
-      armed: body.querySelector('[t0HoldToConfirm]')!.hasAttribute('data-armed'),
+      buttons: [...body.querySelectorAll('button')].filter((element) => !element.closest('[inert]')).map((element) => element.textContent?.trim()).join(' '),
       last: body.querySelector('output')!.textContent as State['last'],
       focus: (!active || active === body ? 'page' : active.textContent?.trim()) as Focus,
     };
@@ -292,12 +237,6 @@ const search = (list: readonly unknown[]) =>
   });
 
 describe('HoldToConfirm rules: K4', () => {
-  // jsdom lets focus into an `inert` element. The stylesheet hides the state that is out, so this does too.
-  const style = document.createElement('style');
-  style.textContent = '[inert] { visibility: hidden }';
-  beforeAll(() => document.head.append(style));
-  afterAll(() => style.remove());
-
   it('K4: every state a key, a press and a hold can reach agrees with the model', async ({ task }) => {
     const result = await search(imports);
     holds(task, result);
@@ -305,9 +244,7 @@ describe('HoldToConfirm rules: K4', () => {
   });
 
   const breaks: readonly (readonly [what: string, from: string, to: string, message: RegExp])[] = [
-    ['one that a short press confirms', '(click)="ask()"', '(click)="accept()"', /reference model: .*"last":"confirm"/],
-    ['one that a double click confirms', 'isSecondClick($event) || accept()', 'accept()', /reference model[^]*double click Hold/],
-    ['one that goes on asking after focus has left it', '(focusout)="leave($event)"', '', /reference model[^]*press (Shift\+)?Tab/],
+    ['one that a click confirms', '(holdComplete)="accept()"', '(holdComplete)="accept()" (click)="accept()"', /reference model: .*"last":"confirm"/],
     ['one that does nothing when it is held', '(holdComplete)="accept()"', '', /reference model[^]*hold /],
   ];
   it.for(breaks)('catches a broken button: %s', async ([, from, to, message], { task }) => {

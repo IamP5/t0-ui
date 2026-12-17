@@ -30,7 +30,7 @@ npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 class-varia
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/form-touch
+npx shadcn@4.24.1 add @t0/form-touch @t0/motion-policy @t0/press
 ```
 
 ::step Copy and paste the following code into your project.
@@ -81,6 +81,18 @@ t0SegmentedControl
 ```
 
 The indicator draws the background of the chosen item. It stays still when the page first draws, and glides when the choice moves. With reduced motion, or with the motion level at `none`, it moves at once.
+
+## Press and Drag
+
+The indicator gets a little smaller while the chosen item is pressed, by a pointer or by Space. Press the chosen item and slide along the control: the indicator follows the item under the pointer, and the item under it is chosen when the pointer lets go, as on iOS. That is one change, with the reason `item-press`. Escape, or a pointer the browser takes to scroll the page, puts the indicator back and chooses nothing. A parent that keeps its value, or a `(beforeValueChange)` that calls `cancel()`, sends the indicator back too.
+
+A press on another item is a click. A finger that moves up and down on the chosen item scrolls the page, and the drag works in right to left. A disabled or read-only control takes no drag.
+
+## Overflow
+
+A control longer than its place scrolls along its line, and fades the edge on each side that has more items. The chosen item stays in view: at first the control scrolls to it at once, and after that it scrolls smoothly, or at once with reduced motion. A finger on any item but the chosen one scrolls the control.
+
+::preview name="segmented-control-overflow"
 
 ## Size
 

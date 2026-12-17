@@ -638,6 +638,7 @@ export class Drag {
 interface HoldOptions {
   duration?: number | null;
   disabled?: boolean;
+  haptics?: boolean;
   onHoldProgress?: (progress: number) => void;
   onHoldComplete?: () => void;
   onHoldCancel?: () => void;
@@ -647,7 +648,10 @@ interface HoldOptions {
 const HOLD = 800;
 /** The least a hold takes, in ms. A hold is there to prevent a mistake, so the speed cannot take it away. */
 const LEAST_HOLD = 400;
-const EXIT = 150;
+/** How far off the button, in px, a pointer that slides away cancels the hold. A thumb rolls, and may leave the edge a little. */
+const OFF = 24;
+/** How long the phone shakes when a hold is complete, in ms. */
+const BUZZ = 12;
 
 /** A CSS time in milliseconds, or `fallback` for anything else. */
 function timeOf(el: Element, name: string, fallback: number): number {
@@ -655,11 +659,30 @@ function timeOf(el: Element, name: string, fallback: number): number {
   return value ? Number(value) * (unit === 's' ? 1000 : 1) : fallback;
 }
 
+/** Keeps the click of a pointer that is still down from `el`, where it was canceled and may yet be let go. */
+function dropClick(el: HTMLElement, pointerId: number): void {
+  const over = new AbortController();
+  const options = { capture: true, signal: over.signal };
+  const doc = el.ownerDocument;
+  el.addEventListener(
+    'click',
+    (event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    },
+    options,
+  );
+  // The click comes after `pointerup`, and before the next press.
+  const up = (event: PointerEvent) => event.pointerId === pointerId && setTimeout(() => over.abort());
+  for (const type of ['pointerup', 'pointercancel'] as const) doc.addEventListener(type, up, options);
+}
+
 export const hold = definePrimitive({
   name: 'hold',
   options: {
     duration: 'number',
     disabled: 'boolean',
+    haptics: 'boolean',
     onHoldProgress: 'callback',
     onHoldComplete: 'callback',
     onHoldCancel: 'callback',
@@ -670,14 +693,21 @@ export const hold = definePrimitive({
   api: (context) => {
     const { store } = context;
     let frame = 0;
+    let rewind: SpringAnimation | undefined;
 
     const show = (progress: number) => {
       if (progress === store.get().progress) return;
       store.set({ progress });
       context.options().onHoldProgress?.(progress);
     };
-    /** Moves the progress over `ms`. Without frames it stays where it is until the caller sets it. */
-    const run = (to: 0 | 1, ms: number, ease: (t: number) => number) => {
+    const halt = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      rewind?.stop();
+      rewind = undefined;
+    };
+    /** Fills what is left over `ms`. Without frames it stays where it is until the hold is complete. */
+    const fill = (ms: number) => {
       halt();
       if (typeof requestAnimationFrame !== 'function') return;
       const from = store.get().progress;
@@ -685,13 +715,14 @@ export const hold = definePrimitive({
       const tick = (now: number) => {
         const t = clamp((now - began) / ms, 0, 1);
         if (t < 1) frame = requestAnimationFrame(tick);
-        show(from + (to - from) * ease(t));
+        show(from + (1 - from) * t);
       };
       frame = requestAnimationFrame(tick);
     };
-    const halt = () => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
+    /** Lets the fill go back. The next press goes on from where it is by then. */
+    const empty = (el: HTMLElement) => {
+      halt();
+      rewind = animateSpring({ from: store.get().progress, to: 0, spring: springOf(el, 'morph'), onUpdate: (value) => show(Math.max(0, value)) });
     };
     context.onDestroy(halt);
 
@@ -709,39 +740,66 @@ export const hold = definePrimitive({
 
       bind(el: HTMLElement) {
         let pressing = false;
-        let duration = 0;
+        let delay = 0;
         let unbind = () => {};
         const listeners = new AbortController();
+        /** What ends with the press. */
+        let press = new AbortController();
 
-        // The level may have changed since the last press, and `bindHold` takes its delay up front.
-        const follow = () => {
-          if (pressing || duration === durationOf(el)) return;
-          unbind();
-          duration = durationOf(el);
-          unbind = bindHold(el, {
-            delay: duration,
-            disabled: () => off(el),
-            onPress: () => {
-              pressing = true;
-              run(1, duration, (t) => t);
+        // A press goes on from the fill that is left, so it takes a part of the time. No press takes
+        // less than `LEAST_HOLD`, or a click on an almost full button would be a hold. The level may
+        // have changed since the last press too, and `bindHold` takes its delay up front.
+        const wanted = () => Math.max(LEAST_HOLD, durationOf(el) * (1 - store.get().progress));
+
+        const end = (held: boolean) => {
+          pressing = false;
+          press.abort();
+          empty(el);
+          if (!held) context.options().onHoldCancel?.();
+        };
+
+        /** Cancels a press that slides well off the button. `bindHold` measures from the point of the press, which says little on a wide button. */
+        const watch = (down: PointerEvent) => {
+          const { signal } = press;
+          el.ownerDocument.addEventListener(
+            'pointermove',
+            (move) => {
+              if (move.pointerId !== down.pointerId || el.hasAttribute('data-held')) return;
+              const box = el.getBoundingClientRect();
+              const away = Math.max(box.left - move.clientX, move.clientX - box.right, box.top - move.clientY, move.clientY - box.bottom);
+              if (away <= OFF) return;
+              unbind();
+              delay = 0;
+              dropClick(el, down.pointerId);
+              end(false);
+              follow();
             },
-            onHold: () => {
+            { signal },
+          );
+        };
+
+        const follow = () => {
+          if (pressing || delay === wanted()) return;
+          unbind();
+          delay = wanted();
+          unbind = bindHold(el, {
+            delay,
+            tolerance: Infinity,
+            disabled: () => off(el),
+            onPress: ({ event }) => {
+              pressing = true;
+              press = new AbortController();
+              fill(delay);
+              if (event.type === 'pointerdown') watch(event as PointerEvent);
+            },
+            onHold: ({ input }) => {
               halt();
               show(1);
+              // Safari has no vibration, and a mouse has nothing that shakes.
+              if (input === 'touch' && context.options().haptics) navigator.vibrate?.(BUZZ);
               context.options().onHoldComplete?.();
             },
-            onEnd: ({ held }) => {
-              pressing = false;
-              const { mode, speed } = motionOf(el);
-              const back = mode === 'full' ? timeOf(el, '--motion-duration-exit', EXIT) * speed : 0;
-              if (back > 0 && typeof requestAnimationFrame === 'function') {
-                run(0, back, (t) => t * t);
-              } else {
-                halt();
-                show(0);
-              }
-              if (!held) context.options().onHoldCancel?.();
-            },
+            onEnd: ({ held }) => end(held),
           });
         };
         follow();
@@ -750,6 +808,7 @@ export const hold = definePrimitive({
         }
         return () => {
           listeners.abort();
+          press.abort();
           unbind();
           halt();
         };
@@ -782,9 +841,11 @@ export const hold = definePrimitive({
  * ```
  *
  * The hold takes `duration`, or `--motion-hold-duration`, times the motion speed, and never less
- * than 400ms. Letting go early, moving away, Escape and losing focus cancel it.
+ * than 400ms. Letting go early, sliding well off the button, Escape and losing focus cancel it. The
+ * fill then goes back on a spring, and a new press goes on from what is left of it. That press takes
+ * the rest of the time, and 400ms at least too.
  *
- * - `--motion-progress`: 0 to 1. It fills while the button is held and runs back after.
+ * - `--motion-progress`: 0 to 1. It fills while the button is held and goes back after.
  * - `data-holding` while it is pressed, and `data-held` once the hold is complete.
  *
  * A short press is a plain click, and so is every press of a person who cannot hold a button down,
@@ -797,6 +858,8 @@ export class Hold {
   /** In milliseconds, at speed 1. `null` takes `--motion-hold-duration`. */
   readonly duration = input<number | null>(null);
   readonly holdDisabled = input(false, { transform: booleanAttribute });
+  /** A short vibration when a hold by touch is complete, on a device that can. */
+  readonly haptics = input(false, { transform: booleanAttribute });
 
   /** From 0 to 1, on each frame of the hold and of its way back. */
   readonly holdProgress = output<number>();
@@ -807,6 +870,7 @@ export class Hold {
   readonly handle = usePrimitive(hold, () => ({
     duration: this.duration(),
     disabled: this.holdDisabled(),
+    haptics: this.haptics(),
     onHoldProgress: (progress) => this.holdProgress.emit(progress),
     onHoldComplete: () => this.holdComplete.emit(),
     onHoldCancel: () => this.holdCancel.emit(),

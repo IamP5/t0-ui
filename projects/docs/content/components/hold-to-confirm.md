@@ -1,6 +1,6 @@
 ---
 title: Hold to Confirm
-description: A button that acts once it is held down, and asks for a second press when it is not.
+description: A button that acts only once it is held down.
 ---
 
 ::preview name="hold-to-confirm"
@@ -52,15 +52,15 @@ import { HoldToConfirm, HoldToConfirmProgress } from '@/components/ui/hold-to-co
 ```
 
 ```angular-html
-<div t0HoldToConfirm question="Delete the project?" (confirm)="remove()">
+<div t0HoldToConfirm (confirm)="remove()">
   <span t0HoldToConfirmProgress></span>
   Hold to delete
 </div>
 ```
 
-Hold the button with a pointer, or with Enter or Space, until it is full. Letting go early, moving the pointer away and Escape stop it.
+Hold the button with a pointer, or with Enter or Space, until it is full. Letting go early, sliding more than 24px off the button and Escape stop it. The fill then runs back, and a new press goes on from what is left of it. A press that confirms takes 400ms at least.
 
-A click, a tap or one press of a key is too short for a hold. The button then shows Cancel and Confirm in its place, and `(confirm)` comes from the second press. So there is a way for a person who uses a switch, voice control or a screen reader, and for one who cannot keep a key down.
+A click, a tap or one press of a key is too short for a hold, and does nothing.
 
 ## Composition
 
@@ -71,7 +71,7 @@ t0HoldToConfirm
 └── t0HoldToConfirmProgress
 ```
 
-`t0HoldToConfirm` goes on a `div` or a `span` and not on a `button`, because it draws the buttons itself. What you put in it is the content of the button that is held.
+`t0HoldToConfirm` goes on a `div` or a `span` and not on a `button`, because it draws the button itself. What you put in it is the content of the button that is held.
 
 ## Ring
 
@@ -79,9 +79,17 @@ Set `variant="ring"` on the progress to draw it as an icon beside the text.
 
 ::preview name="hold-to-confirm-ring"
 
+## Done
+
+Set `confirmedLabel` to show that it was confirmed, with a check that is drawn beside the text. The button cannot be pressed then, and a screen reader says the label. It stays so until you set `confirmed` to `false`. Without a `confirmedLabel` the button goes back to rest.
+
+::preview name="hold-to-confirm-done"
+
+Set `haptics` for a short vibration when a hold by touch is complete. Safari has no vibration.
+
 ## Variants
 
-The button that is held and the one that confirms have the look of a Button of the same `variant`.
+The button has the look of a Button of the same `variant`.
 
 ::preview name="hold-to-confirm-variants"
 
@@ -103,18 +111,18 @@ Set `duration` in milliseconds. Without it the hold takes `--motion-hold-duratio
 
 ## Full Width
 
-The button is as wide as its text, and the width moves when Cancel and Confirm take its place. With `class="w-full"` it keeps the width of the element around it, and nothing beside it moves.
+The button is as wide as its text, and the width moves when the `confirmedLabel` takes its place. With `class="w-full"` it keeps the width of the element around it, and nothing beside it moves.
 
-A text stays on one line. Where it does not fit, Cancel and Confirm end it with an ellipsis. For the same on the button that is held, write its text in a `<span class="truncate">`. Without one the end of the text is cut off.
+A text stays on one line. Where it may not fit, write it in a `<span class="truncate">`, which ends it with an ellipsis. Without one the end of the text is cut off.
 
 ::preview name="hold-to-confirm-full-width"
 
 ## Accessibility
 
 - Write in the text that the button is held, such as "Hold to delete". The text is the name of the button.
-- Set `question` to what is asked, such as "Delete the project?". It is not drawn. A screen reader reads it as the name of the group when focus comes to Cancel.
-- Focus goes to Cancel after a short press, and back to the button after an answer. Escape, a press outside and the Tab key out of the two buttons cancel. In a dialog, Escape cancels first and leaves the dialog open.
-- The second click of a double click does not confirm. A key that is still down after the answer presses nothing more, such as a button of a dialog you open in `(confirm)`.
+- Enter and Space can be held as the pointer can.
+- A person who uses a switch, voice control or a screen reader may not be able to hold a button. Give them another way to the same action, such as an item of a menu that opens an [Alert Dialog](/docs/components/alert-dialog).
+- A key that is still down after the hold presses nothing more, such as a button of a dialog you open in `(confirm)`.
 - Where the action cannot be undone, add `data-agent-confirm="Deletes the project"`. An agent then asks the person before it presses anything in here.
 
 ## API Reference
@@ -127,19 +135,17 @@ A text stays on one line. Where it does not fit, Cancel and Confirm end it with 
 | `size`         | `'default' \| 'xs' \| 'sm' \| 'lg'`        | `'default'`       |
 | `duration`     | `number \| null`                           | `null`            |
 | `disabled`     | `boolean`                                  | `false`           |
-| `confirmLabel` | `string`                                   | `'Confirm'`       |
-| `cancelLabel`  | `string`                                   | `'Cancel'`        |
-| `question`     | `string`                                   | `'Are you sure?'` |
+| `confirmedLabel` | `string`                                 | -                 |
+| `confirmed`    | `boolean`                                  | `false`           |
+| `haptics`      | `boolean`                                  | `false`           |
 | `class`        | `string`                                   | -                 |
 
 | Output    | Emits  | When                                                             |
 | --------- | ------ | ---------------------------------------------------------------- |
-| `confirm` | `void` | The button was held to the end, or Confirm was pressed           |
-| `cancel`  | `void` | A person left the question with Cancel, Escape, or focus elsewhere |
+| `confirm` | `void` | The button was held to the end                                   |
+| `confirmedChange` | `boolean` | It was confirmed, and there is a `confirmedLabel` |
 
-Letting go early does not emit `cancel`. It shows the question.
-
-`exportAs` is `t0HoldToConfirm`, and `armed()` tells whether Cancel and Confirm are on show. The element has `data-armed` then.
+`exportAs` is `t0HoldToConfirm`. `done()` tells whether the `confirmedLabel` is on show, and the element has `data-confirmed` then.
 
 ### HoldToConfirmProgress
 

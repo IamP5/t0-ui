@@ -16,11 +16,11 @@
 //
 // K6, class fidelity, runs for every folder that ports a shadcn name: verification/class-fidelity/check.ts.
 //
-// A component is written once, with `cn-*` names for its look, and ships in eight styles, each with
+// A component is written once, with `cn-*` names for its look, and ships in nine styles, each with
 // its own utilities for a name. K1 and K2 read utilities, so they run in every style, on the tree
 // `pnpm gen` writes for it, and each prints one line per style. K6, the conventions, K5 and the
 // registry build read the source, which is the same for every style. The specs run in the tree of
-// nova, the style the docs app draws: a tree differs from another in the class strings alone, which
+// nova: a tree differs from another in the class strings alone, which
 // scripts/style-trees.test.ts pins, and the class tokens a spec expects are nova's.
 //
 // T0_SHARED=1 skips the steps that compile other components' files (the demo render, K5 and the
@@ -30,7 +30,7 @@
 // longer describes the code (OUT OF STEP), which is not a defect of the component.
 import { SOURCE_UI_DIR, UI_DIR as TREE_UI_DIR } from '../verification/ui-dir';
 import { ensureTrees } from './style-trees';
-import { DOCS_STYLE, STYLES } from './styles';
+import { SPEC_STYLE, STYLES } from './styles';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -46,7 +46,7 @@ import { withTestLock } from './test-lock';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // The parts, their exports and their meta.json are read where they are written. The specs run
-// from the tree of the style the docs app draws, where the `cn-*` names are utilities.
+// from the nova tree, where the `cn-*` names are utilities.
 const UI_DIR = SOURCE_UI_DIR;
 const EXAMPLES_DIR = 'projects/docs/src/app/examples';
 const K1_CHECK = 'verification/text-contrast/check.ts';
@@ -433,7 +433,7 @@ export function checkVerdict(
 }
 
 /** Which styles a run checks, for the first lines of its output. */
-const IN_STYLES = `K1 and K2 run in every style: ${STYLES.join(', ')}. The specs run in ${DOCS_STYLE}, and the other rules read the source, which is one for every style.`;
+const IN_STYLES = `K1 and K2 run in every style: ${STYLES.join(', ')}. The specs run in ${SPEC_STYLE}, and the other rules read the source, which is one for every style.`;
 
 const check = (script: string, args: readonly string[], keep: RegExp, needsProof: boolean, block?: Block) =>
   checkVerdict(exec('tsx', [script, ...args]), keep, needsProof, block);

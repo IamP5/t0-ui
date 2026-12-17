@@ -7,6 +7,7 @@ import {
   Select,
   SelectContent,
   SelectGroup,
+  SelectHighlight,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -32,6 +33,7 @@ import { PopupLazy } from '@/lib/popup';
     Select,
     SelectContent,
     SelectGroup,
+    SelectHighlight,
     SelectItem,
     SelectTrigger,
     SelectValue,
@@ -52,10 +54,11 @@ import { PopupLazy } from '@/lib/popup';
           <div class="grid grid-cols-2 gap-3">
             <div t0Field>
               <label t0FieldLabel>Severity</label>
-              <ng-container t0Select [items]="severities" defaultValue="medium">
+              <ng-container t0Select presentation="auto" [items]="severities" defaultValue="medium">
                 <button t0SelectTrigger class="w-full"><span t0SelectValue></span></button>
                 <div t0SelectContent>
                   <ng-container *t0PopupLazy>
+                    <span t0SelectHighlight></span>
                     <div t0SelectGroup>
                       @for (severity of severities; track severity.value) {
                         <div t0SelectItem [value]="severity.value">{{ severity.label }}</div>
@@ -67,10 +70,11 @@ import { PopupLazy } from '@/lib/popup';
             </div>
             <div t0Field>
               <label t0FieldLabel>Component</label>
-              <ng-container t0Select [items]="components" defaultValue="dashboard">
+              <ng-container t0Select presentation="auto" [items]="components" defaultValue="dashboard">
                 <button t0SelectTrigger class="w-full"><span t0SelectValue></span></button>
                 <div t0SelectContent>
                   <ng-container *t0PopupLazy>
+                    <span t0SelectHighlight></span>
                     <div t0SelectGroup>
                       @for (component of components; track component.value) {
                         <div t0SelectItem [value]="component.value">{{ component.label }}</div>

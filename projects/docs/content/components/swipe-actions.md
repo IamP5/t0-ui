@@ -27,6 +27,12 @@ npx shadcn@4.24.1 add @t0/swipe-actions
 npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 class-variance-authority clsx tailwind-merge
 ```
 
+::step Install the required t0-ui dependencies:
+
+```bash
+npx shadcn@4.24.1 add @t0/motion-policy @t0/spring
+```
+
 ::step Copy and paste the following code into your project.
 
 ::source name="swipe-actions" title="components/ui/swipe-actions/swipe-actions.ts"
@@ -88,9 +94,17 @@ The row takes its corners from the style, so an [Item](/docs/components/item) fi
 
 ## Full Swipe
 
-Set `fullSwipe` on one action of a group. A swipe across most of the row presses it, as a click does. Until you let go, the action fills the space behind the row, and you can still swipe back. When you let go, the content goes on to the edge, and comes back once the action is done, unless the action removed the row.
+Set `fullSwipe` on one action of a group. A swipe across most of the row presses it, as a click does. So does a fast flick that has passed the actions. Until you let go, the action fills the space behind the row, and you can still swipe back or flick the row home.
+
+Once the swipe is far enough, it has to come back 20px before it no longer presses the action, so a finger that trembles changes nothing. Set `haptics` for a short vibration when a swipe by touch gets there. Safari has no vibration. When you let go, the content goes on to the edge, and comes back once the action is done, unless the action removed the row.
 
 For an action that deletes something, offer a way back, such as an undo button in a [toast](/docs/components/toast). The first demo of this page has a restore button.
+
+## Revealing
+
+The actions share the width that the row uncovers: each grows from nothing to its size as the row moves. Its icon comes in first, and its text when there is room for it. When you let go, the row goes on at the speed of the finger and settles on a spring. Press it while it settles and it stays under the finger.
+
+::preview name="swipe-actions-reveal"
 
 ## Text
 
@@ -100,7 +114,7 @@ An action is a button. It takes text or an icon, and most of the variants and si
 
 ## Removing a Row
 
-Hold the rows with `presenceList` and put `t0Presence` on the list item. After a full swipe the content goes on to the edge, so only the action is left to see while the row fades. Its height closes, so the rows below move up with it.
+Hold the rows with `presenceList` and put `t0Presence` on the list item. The content leaves first, after a press on the action as after a full swipe, and then the height closes, so the rows below move up with it. The row has `data-running` while its action runs, which is what the `delay` of the class below waits on.
 
 ::preview name="swipe-actions-exit"
 
@@ -108,7 +122,7 @@ Hold the rows with `presenceList` and put `t0Presence` on the list item. After a
 <ul class="flex flex-col">
   @for (row of rows(); track row.item.id) {
     <li
-      class="motion-presence motion-fade motion-morph grid grid-rows-[1fr] data-starting-style:grid-rows-[0fr] data-ending-style:grid-rows-[0fr]"
+      class="motion-presence motion-fade motion-morph grid grid-rows-[1fr] data-starting-style:grid-rows-[0fr] data-ending-style:grid-rows-[0fr] data-ending-style:has-data-running:delay-[calc(var(--motion-duration-moderate)*var(--motion-speed)*var(--motion-movement))]"
       [t0Presence]="row.present"
       [presenceEnter]="row.added"
       (exited)="row.done()"
@@ -177,6 +191,7 @@ The `t0SwipeActions` directive goes on any element.
 | `open`        | `"start" \| "end" \| null` | -       |
 | `defaultOpen` | `"start" \| "end" \| null` | `null`  |
 | `disabled`    | `boolean`                  | `false` |
+| `haptics`     | `boolean`                  | `false` |
 | `class`       | `string`                   | -       |
 
 | Output               | Type                                 |
@@ -201,7 +216,7 @@ The `t0SwipeActionsContent` directive goes on the element that moves.
 | ------- | -------- | ------- |
 | `class` | `string` | -       |
 
-It has `data-dragging` while a pointer moves it, and `data-swipe` with the side that shows.
+It has `data-dragging` while a pointer moves it, `data-settling` while it goes to its place, and `data-swipe` with the side that shows. `--swipe-x` is how far it is from its place.
 
 ### SwipeActionsGroup
 
@@ -212,7 +227,7 @@ The `t0SwipeActionsGroup` directive goes on the element that holds the actions o
 | `side`  | `"start" \| "end"` | required |
 | `class` | `string`           | -        |
 
-It has `data-full` while letting go would press the action with `fullSwipe`, and `data-through` from then until the row closes.
+It has `data-full` while letting go would press the action with `fullSwipe`, and `data-through` from then until the row closes. `data-sharing` is there while the row moves, with `--swipe-icon` and `--swipe-label`, from 0 to 1, for how far the icons and the texts are in.
 
 ### SwipeAction
 

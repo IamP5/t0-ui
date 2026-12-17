@@ -1,7 +1,5 @@
 import { Component, ViewEncapsulation } from '@angular/core';
-import { MessageScrollerDemo } from '../../create/generated/docs-examples/message-scroller-demo';
-import { styleLayer } from '../style-layer';
-import { STYLE_RHEA, readStyleRhea } from '../style-rhea';
+import { MessageScrollerDemo } from '../../examples/message-scroller-demo';
 import { LandingAccountAccess } from './cards/account-access';
 import { LandingAnalyticsCard } from './cards/analytics-card';
 import { LandingClaimableBalance } from './cards/claimable-balance';
@@ -21,9 +19,8 @@ import { LandingUiElements } from './cards/ui-elements';
 // Upstream's CardsDemo, app/(app)/(root)/cards/index.tsx: the same wrapper, grid, columns and fades,
 // class for class. Upstream draws its own copies of the cards in the rhea style, and ./cards holds
 // each of them under its name there: they are not the preview and preview-02 cards of the registry,
-// which differ in content. The cards and the message-scroller demo draw the components with their
-// `cn-*` names, so the wrapper takes the class of rhea's stylesheet, which style-rhea.ts loads, and
-// is hidden until its rules are in.
+// which differ in content. Here the cards and the message-scroller demo draw in the site's own style,
+// with the components every other page draws.
 // The skeleton rails upstream adds from 2200px are not drawn: the registry has no skeleton cards.
 //
 // Upstream's wrapper takes theme-neutral from app/legacy-themes.css. Here that file is theme-classes.css,
@@ -84,8 +81,6 @@ export const NEUTRAL_THEME = `
   styles: NEUTRAL_THEME,
   host: {
     'data-slot': 'demo',
-    '[class]': 'rhea',
-    '[style.visibility]': 'loading() ? "hidden" : null',
     class:
       'theme-neutral relative flex w-full max-w-none flex-col gap-(--gap) overflow-hidden bg-muted p-12 pb-0! [--gap:--spacing(8)] 3xl:[--gap:--spacing(8)] min-[1900px]:p-12 min-[1900px]:[--gap:--spacing(10)]! lg:p-6 lg:[--gap:--spacing(6)] dark:bg-background',
   },
@@ -130,7 +125,4 @@ export const NEUTRAL_THEME = `
     ></div>
   `,
 })
-export class CardsDemo {
-  protected readonly rhea = STYLE_RHEA;
-  protected readonly loading = styleLayer(STYLE_RHEA, readStyleRhea);
-}
+export class CardsDemo {}

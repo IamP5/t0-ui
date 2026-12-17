@@ -17,7 +17,7 @@
 //   pnpm exec tsx verification/text-contrast/check.ts --prove          apply every recorded mutation
 //                                                                      in memory; each must be caught
 //
-// A component is written once and drawn in eight styles (scripts/styles.ts), and each style gives
+// A component is written once and drawn in nine styles (scripts/styles.ts), and each style gives
 // its `cn-*` names other colors. The check reads one tree of projects/registry/styles at a time.
 // The models, their mutations and their `confirmed` fingerprints are written against the nova
 // tree, the one the docs draw. Another style is held to the same models, and `--prove` breaks its
@@ -25,10 +25,10 @@
 //
 // Exit 0: the pairs below 4.5:1 are exactly the recorded ones. Exit 1: they differ, or `--prove`
 // met a mutation the check did not catch. Exit 2: the check no longer describes the sources.
-// With `--style all`, the worst of the eight.
+// With `--style all`, the worst of the nine.
 import { ensureTrees, moved, readStyleMap, styledSource } from '../../scripts/style-trees';
 import {
-  DOCS_STYLE,
+  SPEC_STYLE,
   STYLES,
   isStyle,
   styleCssPath,
@@ -93,7 +93,7 @@ import {
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../..');
 /** The style whose tree the check reads. One process reads one style at a time: `useStyle` moves it. */
-let STYLE: StyleName = DOCS_STYLE;
+let STYLE: StyleName = SPEC_STYLE;
 /**
  * What every measured palette has beside its base color and its accent. The charts are the
  * accent's, as they were before a preset had a chart color. `--menu-accent bold` measures the
@@ -107,7 +107,7 @@ export function useStyle(style: StyleName): void {
   UI_DIR = join(REPO, treeUiDir(style));
 }
 /** The models are written against this style's tree: their mutations and fingerprints are its text. */
-const isReference = () => STYLE === DOCS_STYLE;
+const isReference = () => STYLE === SPEC_STYLE;
 const THEME_DIR = join(REPO, 'packages/theme/src');
 const MODES: readonly ThemeMode[] = ['light', 'dark'];
 /** WCAG AA for text. The check's own number: the engine's MIN_TEXT_CONTRAST is code under test. */
@@ -1898,7 +1898,7 @@ function prove(fragments: readonly Fragment[], only: string | undefined): number
   );
   if (!isReference())
     console.log(
-      `  The mutations of the models are text of the ${DOCS_STYLE} tree, and \`--prove\` with no --style applies them. Here each model is proved on a break of ${styleCssPath(STYLE)}.`,
+      `  The mutations of the models are text of the ${SPEC_STYLE} tree, and \`--prove\` with no --style applies them. Here each model is proved on a break of ${styleCssPath(STYLE)}.`,
     );
   for (const fragment of scope) {
     const named = new Set<string>();
@@ -2016,7 +2016,7 @@ async function main(): Promise<number> {
   const args = process.argv.slice(2);
   const flags = new Set<string>();
   let only: string | undefined;
-  let style: string = DOCS_STYLE;
+  let style: string = SPEC_STYLE;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
     if (arg === '--only') only = args[++i];

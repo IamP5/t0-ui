@@ -143,7 +143,7 @@ For an answer that deletes a lot, put a [Hold to Confirm](/docs/components/hold-
 
 ::preview name="alert-dialog-hold" previewClass="h-56"
 
-A click or one press of Enter is too short for a hold. It shows two buttons in place of the one that is held, and Escape goes back to it before it closes the dialog. One of the two goes back to the hold, and the button beside them closes the dialog. So name each by what it does, such as "Hold" in `cancelLabel` and "Keep it", and not "Back" and "Cancel".
+A click or one press of Enter is too short for a hold, and does nothing.
 
 Add it with `npx shadcn@4.24.1 add @t0/hold-to-confirm`.
 
@@ -166,13 +166,7 @@ protected remove(): void {
     </div>
     <div t0AlertDialogFooter>
       <button t0AlertDialogClose>Keep it</button>
-      <div
-        t0HoldToConfirm
-        cancelLabel="Hold"
-        confirmLabel="Delete now"
-        question="Delete the workspace for good?"
-        (confirm)="remove()"
-      >
+      <div t0HoldToConfirm (confirm)="remove()">
         <span t0HoldToConfirmProgress></span>
         Hold to delete
       </div>

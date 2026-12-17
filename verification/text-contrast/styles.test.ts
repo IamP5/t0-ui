@@ -1,4 +1,4 @@
-// The contrast rule in the eight styles. A component ships in each, with the utilities that style
+// The contrast rule in the nine styles. A component ships in each, with the utilities that style
 // gives its `cn-*` names, so `check.ts --style <style>` measures the tree of that style against
 // findings/<style>/. These tests pin what a style may record, and that a look that fails in one
 // style is found there.
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 
 import { scaled } from '../../projects/registry/testing/timeouts';
-import { DOCS_STYLE, STYLES, treeUiDir, type StyleName } from '../../scripts/styles';
+import { SPEC_STYLE, STYLES, treeUiDir, type StyleName } from '../../scripts/styles';
 import { load, run, useStyle } from './check';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -36,7 +36,7 @@ describe('the recorded findings of a style', () => {
   // fixed". Another style draws the same parts, so it may keep the same defects and no other. A pair
   // that fails in one style alone is fixed with a look patch in projects/registry/style-patches.json.
   it('are, in every style but nova, of a part, a text color and a surface that nova records too', () => {
-    const known = new Set(recorded(DOCS_STYLE).map(kind));
+    const known = new Set(recorded(SPEC_STYLE).map(kind));
     expect(known.size).toBeGreaterThan(20);
     for (const style of STYLES) {
       const own = [...new Set(recorded(style).map(kind))].filter((entry) => !known.has(entry));
@@ -53,7 +53,7 @@ describe('the recorded findings of a style', () => {
 });
 
 describe('a look that fails in one style', () => {
-  afterAll(() => useStyle(DOCS_STYLE));
+  afterAll(() => useStyle(SPEC_STYLE));
 
   // rhea fills its fields. shadcn's fill, `bg-input/50`, leaves the placeholder at 4.39:1, and a
   // look patch of rhea writes `bg-input/30`. nova has no fill in light mode, so only the run in

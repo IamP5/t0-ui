@@ -13,6 +13,7 @@ import {
   MenuContent,
   MenuGroup,
   MenuGroupLabel,
+  MenuHighlight,
   MenuItem,
   MenuSeparator,
   MenuTrigger,
@@ -49,6 +50,7 @@ export interface User {
     MenuContent,
     MenuGroup,
     MenuGroupLabel,
+    MenuHighlight,
     MenuItem,
     MenuSeparator,
     MenuTrigger,
@@ -60,7 +62,7 @@ export interface User {
   template: `
     <ul t0SidebarMenu>
       <li t0SidebarMenuItem>
-        <ng-container t0Menu>
+        <ng-container t0Menu presentation="auto">
           <button
             t0MenuTrigger
             data-sidebar="menu-button"
@@ -85,6 +87,7 @@ export interface User {
             [sideOffset]="4"
           >
             <ng-container *t0PopupLazy>
+              <span t0MenuHighlight></span>
               <div t0MenuGroup>
                 <div t0MenuGroupLabel class="p-0 font-normal">
                   <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">

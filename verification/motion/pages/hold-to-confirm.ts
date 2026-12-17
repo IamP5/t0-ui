@@ -8,7 +8,7 @@ import { HoldToConfirm, HoldToConfirmProgress } from '@/components/ui/hold-to-co
   imports: [AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogTitle, HoldToConfirm, HoldToConfirmProgress],
   template: `
     <div class="flex flex-col items-start gap-6 p-10">
-      <div id="remove" t0HoldToConfirm [duration]="duration()" (confirm)="add('confirm')" (cancel)="add('cancel')">
+      <div id="remove" t0HoldToConfirm [duration]="duration()" (confirm)="add('confirm')">
         <span id="fill" t0HoldToConfirmProgress></span>
         Hold to delete this project for good
       </div>
@@ -27,16 +27,13 @@ import { HoldToConfirm, HoldToConfirmProgress } from '@/components/ui/hold-to-co
         </div>
       </ng-container>
       <div class="w-40">
-        <div id="long" t0HoldToConfirm class="w-full" confirmLabel="Delete all of it for everyone" cancelLabel="Keep everything here as it is"><span id="long-text">Hold to delete this project for good</span></div>
+        <div id="long" t0HoldToConfirm class="w-full"><span id="long-text">Hold to delete this project for good</span></div>
       </div>
-      <div class="w-40">
-        <div id="two" t0HoldToConfirm class="w-full" confirmLabel="Delete all of it" cancelLabel="Keep it here">Hold to delete</div>
+      <div id="publish" t0HoldToConfirm haptics variant="secondary" confirmedLabel="Published" [(confirmed)]="published" (confirm)="add('publish')">
+        <span t0HoldToConfirmProgress></span>
+        Hold to publish the page to everyone
       </div>
       <button id="after">After</button>
-      <div class="flex gap-2">
-        <div id="row" t0HoldToConfirm confirmLabel="Delete for good" cancelLabel="Keep everything here" (cancel)="add('cancel')">Delete</div>
-        <button id="beside" (click)="add('beside')">Beside</button>
-      </div>
     </div>
   `,
 })
@@ -44,6 +41,7 @@ export class App {
   readonly duration = signal<number | null>(null);
   readonly width = signal(300);
   readonly asking = signal(false);
+  readonly published = signal(false);
   readonly log: string[] = [];
   /** When each of `log` came. */
   readonly times: number[] = [];

@@ -30,6 +30,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Arc UI
+
+Source: https://uiarc.dev, the items its registry offers free under the MIT License, Copyright (c) 2026 Elia Kuratli.
+
+The t0 style and some components of t0's own take their measures and the behavior of their motion from those items: the sizes, the corner radii, and how a control answers a finger. The code is written for Angular on ui-sdk, and none of Arc UI's is copied here.
+
 ## Angular logo
 
 The Angular logo on the installation, dark mode and RTL pages is the mark drawn on https://angular.dev/press-kit, filled with the page's text color. The press kit provides its logo graphics under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Angular is a trademark of Google LLC. t0-ui is not affiliated with or endorsed by Google or the Angular team.
