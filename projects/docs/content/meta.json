@@ -118,6 +118,34 @@
       ]
     },
     {
+      "id": "ai-elements",
+      "title": "AI Elements",
+      "pages": [
+        "ai-elements",
+        "ai-elements/chain-of-thought",
+        "ai-elements/chat",
+        "ai-elements/checkpoint",
+        "ai-elements/confirmation",
+        "ai-elements/context",
+        "ai-elements/file-tree",
+        "ai-elements/inline-citation",
+        "ai-elements/message",
+        "ai-elements/model-selector",
+        "ai-elements/plan",
+        "ai-elements/prompt-input",
+        "ai-elements/queue",
+        "ai-elements/reasoning",
+        "ai-elements/sources",
+        "ai-elements/stack-trace",
+        "ai-elements/subagent",
+        "ai-elements/suggestion",
+        "ai-elements/task",
+        "ai-elements/terminal",
+        "ai-elements/test-results",
+        "ai-elements/tool"
+      ]
+    },
+    {
       "id": "get-started",
       "title": "Get Started",
       "pages": [

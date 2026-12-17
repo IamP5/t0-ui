@@ -29,11 +29,14 @@ const SECTIONS: readonly { readonly name: string; readonly slug: string }[] = [
   { name: 'Registry', slug: 'registry' },
   { name: 'Changelog', slug: 'changelog' },
 ];
-// Upstream's EXCLUDED_SECTIONS and EXCLUDED_PAGES. It also drops the components index from its group.
+// Upstream's EXCLUDED_SECTIONS and EXCLUDED_PAGES. It also drops the components index and the AI Elements index from their groups.
 const EXCLUDED_SECTIONS: readonly string[] = ['installation', 'dark-mode', 'changelog', 'rtl'];
-const EXCLUDED_PAGES: readonly string[] = ['index', 'changelog', 'rtl', 'new', 'components'];
+const EXCLUDED_PAGES: readonly string[] = ['index', 'changelog', 'rtl', 'new', 'components', 'ai-elements'];
 /** Upstream's PAGES_NEW, for the one base this site has. */
 export const NEW_PAGES: readonly string[] = ['components/trace', 'components/code-block'];
+
+// A pattern can share its title with a component, as Message does, so its name says which of the two it opens.
+const pageLabel = (section: string, title: string) => (section === 'ai-elements' ? `Open the ${title} pattern page` : `Open the ${title} page`);
 
 /** The Sections group, then one group for each section of the tree that upstream shows. */
 export function sidebarGroups(tree: readonly DocSection[]): SidebarGroup[] {
@@ -55,7 +58,7 @@ export function sidebarGroups(tree: readonly DocSection[]): SidebarGroup[] {
         title: section.title,
         items: section.pages
           .filter((page) => !EXCLUDED_PAGES.includes(page.slug))
-          .map((page) => ({ url: page.url, title: page.title, label: `Open the ${page.title} page`, isNew: NEW_PAGES.includes(page.slug), matches: 'exact' })),
+          .map((page) => ({ url: page.url, title: page.title, label: pageLabel(section.id, page.title), isNew: NEW_PAGES.includes(page.slug), matches: 'exact' })),
       }),
     )
     .filter((group) => group.items.length);

@@ -13,21 +13,21 @@ Use `Trace` for the steps an agent takes, like calling a tool, running a subagen
 
 ## Built with Trace
 
-Every pattern below is a composition of `Trace` parts. t0-ui does not port AI Elements yet.
+Every [AI Elements](/docs/ai-elements) pattern below is a composition of `Trace` parts.
 
-| Pattern          | Shows                                                            |
-| ---------------- | ---------------------------------------------------------------- |
-| Chain of Thought | A summary that expands into the steps behind it.                 |
-| Plan             | The steps the agent plans to take, and how far it has got.       |
-| Queue            | The agent's todo list, split into what is left and what is done. |
-| Reasoning        | The agent's thinking as it streams.                              |
-| Sources          | The links the agent used for a reply.                            |
-| Stack Trace      | A failed tool call and its stack frames.                         |
-| Subagent         | A subagent run, with its tool calls and result.                  |
-| Task             | The steps the agent takes, as it takes them.                     |
-| Terminal         | A command the agent runs, with its output as it streams.         |
-| Test Results     | A test run by the agent, with its suites and failures.           |
-| Tool             | A tool call the agent makes, from input to output.               |
+| Pattern                                               | Shows                                                            |
+| ----------------------------------------------------- | ---------------------------------------------------------------- |
+| [Chain of Thought](/docs/ai-elements/chain-of-thought) | A summary that expands into the steps behind it.                 |
+| [Plan](/docs/ai-elements/plan)                        | The steps the agent plans to take, and how far it has got.       |
+| [Queue](/docs/ai-elements/queue)                      | The agent's todo list, split into what is left and what is done. |
+| [Reasoning](/docs/ai-elements/reasoning)              | The agent's thinking as it streams.                              |
+| [Sources](/docs/ai-elements/sources)                  | The links the agent used for a reply.                            |
+| [Stack Trace](/docs/ai-elements/stack-trace)          | A failed tool call and its stack frames.                         |
+| [Subagent](/docs/ai-elements/subagent)                | A subagent run, with its tool calls and result.                  |
+| [Task](/docs/ai-elements/task)                        | The steps the agent takes, as it takes them.                     |
+| [Terminal](/docs/ai-elements/terminal)                | A command the agent runs, with its output as it streams.         |
+| [Test Results](/docs/ai-elements/test-results)        | A test run by the agent, with its suites and failures.           |
+| [Tool](/docs/ai-elements/tool)                        | A tool call the agent makes, from input to output.               |
 
 ## Installation
 

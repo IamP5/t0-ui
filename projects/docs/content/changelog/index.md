@@ -3,6 +3,16 @@ title: Changelog
 description: Latest updates and announcements.
 ---
 
+## December 2026 - AI Elements
+
+[AI Elements](/docs/ai-elements) are 21 patterns for agentic interfaces, from Chat and Message to Reasoning, Tool, Plan and Terminal. Each one is a composition of components the registry already has, so there is nothing new to install: copy the pattern's code into your project.
+
+Every pattern page shows how to render the parts of a `Chat` from the AI SDK's [`@ai-sdk/angular`](https://ai-sdk.dev/docs/getting-started/angular), and its demo streams a scripted conversation through that same `Chat`, with no model or API key.
+
+```bash
+npx shadcn@4.24.1 add @t0/trace @t0/message @t0/message-scroller
+```
+
 ## December 2026 - t0-ui for Angular
 
 Today, we are releasing t0-ui: shadcn/ui's components for Angular, built on ui-sdk and served as a registry in shadcn's format. You install them with the shadcn CLI, and the code is yours to change.

@@ -24,8 +24,8 @@
 //                              upstream's `###` in its Steps: a heading with an id, in the table of contents.
 //                              `::step Title` is upstream's `<Step>`: a plain h3, as on the component pages
 //   ::image src="/images/theme.png" alt="..." width="1432" height="960"
-//   :::linked-cards, holding one `::linked-card href="/docs/installation" title="Installation" [icon="angular"]` line for each
-//                              card. `icon` names a logo in CARD_ICONS of docs/prose/html.ts
+//   :::linked-cards, holding one `::linked-card href="/docs/installation" title="Installation" [icon="angular"] [description="..."]` line for each
+//                              card. `icon` names a logo in CARD_ICONS of docs/prose/html.ts. `description` is a line under the title
 //   ::components-list [variant="all|new"]                 a link to every page of the Components section
 //
 // `<registry-url>` anywhere in a page is replaced with the address the registry was built for: the
@@ -648,13 +648,14 @@ function compileBody(path: string, url: string, body: string, firstLine: number,
         if (child.kind !== 'leaf' || child.name !== 'linked-card') {
           return fail(path, ':::linked-cards holds only ::linked-card lines.', child.kind === 'markdown' ? line : child.line);
         }
-        const given = parseAttributes(path, child.line, '::linked-card', child.rest, ['href', 'title', 'icon'], []);
+        const given = parseAttributes(path, child.line, '::linked-card', child.rest, ['href', 'title', 'icon', 'description'], []);
         const icon = given.has('icon') ? required(given, 'icon', '::linked-card', child.line) : null;
         if (icon !== null && !Object.hasOwn(CARD_ICONS, icon)) fail(path, `::linked-card has no icon "${icon}". The icons: ${Object.keys(CARD_ICONS).join(', ')}.`, child.line);
         return {
           href: required(given, 'href', '::linked-card', child.line),
           title: required(given, 'title', '::linked-card', child.line),
           icon: icon === null ? null : CARD_ICONS[icon]!,
+          ...(given.has('description') ? { description: required(given, 'description', '::linked-card', child.line) } : {}),
         };
       });
       return [{ type: 'linked-cards', cards: nonEmpty(cards, path, line, ':::linked-cards needs at least one ::linked-card.') }];

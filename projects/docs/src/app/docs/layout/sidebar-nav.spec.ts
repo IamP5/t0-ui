@@ -11,10 +11,11 @@ describe('the docs sidebar groups', () => {
   const items = groups.flatMap((group) => group.items);
 
   it('lists the Sections group first, then upstream groups in the order of meta.json', () => {
-    expect(groups.map((group) => group.title)).toEqual(['Sections', 'Components', 'Get Started', 'Forms', 'Utilities', 'Registry']);
+    expect(groups.map((group) => group.title)).toEqual(['Sections', 'Components', 'AI Elements', 'Get Started', 'Forms', 'Utilities', 'Registry']);
     expect(groups[0].items.map((item) => [item.title, item.url])).toEqual([
       ['Introduction', '/docs'],
       ['Components', '/docs/components'],
+      ['AI Elements', '/docs/ai-elements'],
       ['Installation', '/docs/installation'],
       ['Theming', '/docs/theming'],
       ['CLI', '/docs/cli'],
@@ -33,7 +34,7 @@ describe('the docs sidebar groups', () => {
 
   it('leaves out what upstream leaves out of a group', () => {
     const urls = groups.slice(1).flatMap((group) => group.items.map((item) => item.url));
-    for (const url of ['/docs', '/docs/components', '/docs/changelog', '/docs/rtl', '/docs/installation/angular', '/docs/dark-mode/angular']) {
+    for (const url of ['/docs', '/docs/components', '/docs/ai-elements', '/docs/changelog', '/docs/rtl', '/docs/installation/angular', '/docs/dark-mode/angular']) {
       expect(urls).not.toContain(url);
     }
     expect(urls).toContain('/docs/installation');
@@ -48,7 +49,7 @@ describe('the docs sidebar groups', () => {
     ];
     expect(sidebarGroups(tree).map((group) => [group.title, group.items.map((item) => item.title)])).toEqual([
       ['Sections', ['Introduction', 'AI Elements', 'Theming', 'Changelog']],
-      ['Get Started', ['AI Elements', 'Theming']],
+      ['Get Started', ['Theming']],
     ]);
   });
 
