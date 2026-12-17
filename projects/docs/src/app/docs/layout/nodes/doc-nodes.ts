@@ -183,11 +183,10 @@ export class NodeList {
                     <p class="leading-relaxed text-muted-foreground">{{ description }}</p>
                   }
                 </ng-template>
-                @let cardClass = card.description === undefined ? '' : 'items-start gap-1 p-6 text-sm md:p-6';
                 @if (card.href.startsWith('/')) {
-                  <a docsLinkedCard [class]="cardClass" [routerLink]="card.href"><ng-container [ngTemplateOutlet]="content" /></a>
+                  <a docsLinkedCard [class]="card.description === undefined ? '' : 'items-start gap-1 p-6 text-sm md:p-6'" [routerLink]="card.href"><ng-container [ngTemplateOutlet]="content" /></a>
                 } @else {
-                  <a docsLinkedCard [class]="cardClass" [href]="card.href"><ng-container [ngTemplateOutlet]="content" /></a>
+                  <a docsLinkedCard [class]="card.description === undefined ? '' : 'items-start gap-1 p-6 text-sm md:p-6'" [href]="card.href"><ng-container [ngTemplateOutlet]="content" /></a>
                 }
               }
             </div>
