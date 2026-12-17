@@ -7,7 +7,7 @@ pnpm exec vitest run -c vitest.packages.config.ts verification/motion/          
 pnpm exec vitest run -c vitest.packages.config.ts verification/motion/flip.test.ts
 ```
 
-`pnpm test:packages` runs them too.
+`pnpm test:packages` runs them too. CI runs the tests that draw a changed part themselves. `pnpm verify --changed` also runs the ones that reach it through another part: see "CI and agent verification" in `AGENTS.md`.
 
 | Test | What it holds |
 | --- | --- |

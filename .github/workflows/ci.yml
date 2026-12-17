@@ -1,27 +1,163 @@
+# What runs here and what an agent runs before it hands work off: AGENTS.md, "CI and agent verification".
 name: CI
 on:
   push:
     branches: [main]
   pull_request:
+  # Runs everything, whatever changed.
+  workflow_dispatch:
+
+# A push to a pull request cancels the run of the push before it. A run on main is never cancelled.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  # The runner is 2.4 to 2.8 times slower per core than the Mac that set the test timeouts.
+  # projects/registry/testing/timeouts.ts scales every one of them by this factor.
+  T0_TEST_TIMEOUT_SCALE: 3
+
 jobs:
-  check:
+  # Reads the diff and says which tests the other jobs run.
+  plan:
     runs-on: ubuntu-latest
-    env:
-      # The runner is 2.4 to 2.8 times slower per core than the Mac that set the test timeouts.
-      # projects/registry/testing/timeouts.ts scales every one of them by this factor.
-      T0_TEST_TIMEOUT_SCALE: 3
+    timeout-minutes: 10
+    outputs:
+      motion: ${{ steps.affected.outputs.motion }}
+      motion-shards: ${{ steps.affected.outputs.motion-shards }}
+      registry: ${{ steps.affected.outputs.registry }}
+      docs: ${{ steps.affected.outputs.docs }}
+      layout: ${{ steps.affected.outputs.layout }}
+      build: ${{ steps.affected.outputs.build }}
+      previews: ${{ steps.affected.outputs.previews }}
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
         with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Install Chromium
-        run: pnpm exec playwright install --with-deps chromium
+          fetch-depth: 0
+          filter: blob:none
+      - uses: ./.github/actions/setup
+      - name: Choose the tests
+        id: affected
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          base="$PR_BASE"
+          # On main, compare with the last commit whose run passed and not with the push before this
+          # one, so a test that failed runs again until it passes.
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            base=$(gh run list --workflow ci.yml --branch main --event push --status success --limit 1 --json headSha --jq '.[0].headSha // ""')
+            git merge-base --is-ancestor "${base:-none}" HEAD 2>/dev/null || base=''
+          fi
+          if [ -n "$base" ]; then
+            pnpm exec tsx scripts/affected.ts --base "$base" --github
+          else
+            pnpm exec tsx scripts/affected.ts --all --github
+          fi
+
+  motion:
+    needs: plan
+    if: needs.plan.outputs.motion != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.motion-shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          chromium: true
+      - env:
+          FILES: ${{ needs.plan.outputs.motion }}
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+        run: |
+          read -ra files <<< "$FILES"
+          pnpm test:packages "${files[@]}" --shard "$SHARD"
+
+  layout:
+    needs: plan
+    if: needs.plan.outputs.layout == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          chromium: true
+      - env:
+          PREVIEWS: ${{ needs.plan.outputs.previews }}
+        run: |
+          case "$PREVIEWS" in
+            '') pnpm test:packages verification/layout/ --exclude '**/component-preview.test.ts' ;;
+            all) pnpm test:packages verification/layout/ ;;
+            *) T0_PREVIEW_NAMES="$PREVIEWS" pnpm test:packages verification/layout/ ;;
+          esac
+
+  # These read the whole repo from disk, so no import says what reaches them. They always run.
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          chromium: true
+      - run: pnpm test:packages --exclude 'verification/motion/**' --exclude 'verification/layout/**'
+
+  registry:
+    needs: plan
+    if: needs.plan.outputs.registry != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - env:
+          SPECS: ${{ needs.plan.outputs.registry }}
+        run: |
+          include=()
+          if [ "$SPECS" != all ]; then
+            for spec in $SPECS; do include+=(--include "$PWD/$spec"); done
+          fi
+          pnpm test:registry "${include[@]}"
+
+  docs:
+    needs: plan
+    if: needs.plan.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: pnpm test:docs
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      # Each step runs whether or not the one before it passed, so one run shows every failure.
       - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
-      - run: pnpm verify button
-      - run: pnpm verify dialog --prove
+      - if: ${{ !cancelled() }}
+        run: pnpm build
+      - name: K1 text contrast, every component in every style
+        if: ${{ !cancelled() }}
+        run: pnpm exec tsx verification/text-contrast/check.ts --style all
+      - name: K2 class tokens, every component in every style
+        if: ${{ !cancelled() }}
+        run: pnpm exec tsx verification/class-tokens/check.ts --style all
+      - name: K6 class fidelity, every component
+        if: ${{ !cancelled() }}
+        run: pnpm exec tsx verification/class-fidelity/check.ts
+      - name: The gate itself, with its fail proofs
+        if: ${{ !cancelled() }}
+        run: pnpm verify dialog --prove
