@@ -57,8 +57,16 @@ describe('the menu color', () => {
       'default-translucent': ['cn-menu-translucent'],
       'inverted-translucent': ['cn-menu-target', 'cn-menu-translucent'],
     });
-    // The theme the registry ships and the docs app draws is the default one.
     expect(read('projects/registry/src/styles/theme.css')).not.toContain('cn-menu');
+  });
+
+  it('draws the menus of the docs app as the default preset does, and leaves the preview of the create page its own', () => {
+    expect(DEFAULT_PRESET.menuColor).toBe('default-translucent');
+    const rules: string[] = [];
+    postcss.parse(read('projects/docs/src/content.css')).walkRules((rule) => {
+      if (rule.selector.includes('cn-menu')) rules.push(`${rule.selector} { ${rule.nodes.join(';')} }`);
+    });
+    expect(rules).toEqual([`.${MENU_TRANSLUCENT_CLASS}:where(:not([data-menu-color] *)) { @apply ${MENU_TRANSLUCENT_TOKENS.join(' ')} }`]);
   });
 });
 
@@ -73,18 +81,16 @@ describe('the menu color in the preview of the create page', () => {
   });
 
   it(
-    'compiles no rule of a translucent menu that holds outside the gate, for the preview and for a page',
+    'compiles no rule of a translucent menu that holds outside the gate',
     async () => {
-      for (const page of [false, true]) {
-        const css = await compileStyle('rhea', ROOT, page);
-        const selectors: string[] = [];
-        postcss.parse(css).walkRules((rule) => {
-          if (rule.selector.includes(MENU_TRANSLUCENT_CLASS)) selectors.push(rule.selector);
-        });
-        expect(selectors.length, String(page)).toBeGreaterThan(8);
-        expect(selectors.filter((selector) => !selector.includes(`.${MENU_TRANSLUCENT_CLASS}${TRANSLUCENT_GATE}`))).toEqual([]);
-        expect(css).toContain('backdrop-filter');
-      }
+      const css = await compileStyle('rhea', ROOT);
+      const selectors: string[] = [];
+      postcss.parse(css).walkRules((rule) => {
+        if (rule.selector.includes(MENU_TRANSLUCENT_CLASS)) selectors.push(rule.selector);
+      });
+      expect(selectors.length).toBeGreaterThan(8);
+      expect(selectors.filter((selector) => !selector.includes(`.${MENU_TRANSLUCENT_CLASS}${TRANSLUCENT_GATE}`))).toEqual([]);
+      expect(css).toContain('backdrop-filter');
     },
     scaled(60_000),
   );

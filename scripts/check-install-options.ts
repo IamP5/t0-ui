@@ -5,9 +5,7 @@
 // style, `r/styles/ui-sdk-<name>/init.json`. `--preset <code>` sets it up from `r/init?preset=<code>`,
 // as the create page does, so the code names the style and --style cannot stand beside it.
 import { decodePreset, settlePreset, type ThemePreset } from '../packages/theme/src';
-import { STYLE_NAMES } from './style-patches';
-
-type StyleName = (typeof STYLE_NAMES)[number];
+import { STYLES, isStyle, type StyleName } from './styles';
 
 export interface CheckOptions {
   /** The origin that serves /r/, with no trailing slash, or null to build and serve the registry locally. */
@@ -18,7 +16,7 @@ export interface CheckOptions {
   readonly preset: { readonly code: string; readonly value: ThemePreset } | null;
 }
 
-export const USAGE = `Usage: pnpm registry:check [--url https://<host>] [--style ${STYLE_NAMES.join('|')} | --preset <code>]`;
+export const USAGE = `Usage: pnpm registry:check [--url https://<host>] [--style ${STYLES.join('|')} | --preset <code>]`;
 
 function origin(value: string): string {
   let url: URL;
@@ -48,8 +46,8 @@ export function parseOptions(args: readonly string[]): CheckOptions {
       const decoded = decodePreset(value);
       if (!decoded.ok) throw new Error(`--preset needs a preset code of /create, not "${value}". ${USAGE}`);
       preset = { code: value, value: settlePreset(decoded.preset) };
-    } else if ((STYLE_NAMES as readonly string[]).includes(value)) style = value as StyleName;
-    else throw new Error(`--style needs one of ${STYLE_NAMES.join(', ')}, not "${value}". ${USAGE}`);
+    } else if (isStyle(value)) style = value;
+    else throw new Error(`--style needs one of ${STYLES.join(', ')}, not "${value}". ${USAGE}`);
   }
   if (style && preset) throw new Error(USAGE);
   return { registryUrl, style, preset };

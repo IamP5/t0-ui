@@ -34,6 +34,7 @@ describe('Spinner', () => {
     });
     expect(within(container).queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getByTestId('spinner')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByTestId('spinner')).toHaveAttribute('aria-live', 'off');
   });
 
   it('lets a user class win and keeps turning', async () => {

@@ -3,8 +3,9 @@
 // replaced by the tokens of that style (style-transform.ts). Git ignores the trees. They are the
 // Angular twin of shadcn's apps/v4/styles/<base>-<style>/ui.
 //
-// `@/components/ui/*` names the tree of DOCS_STYLE, so the docs app, the blocks, the examples, the
-// registry tests and every rule that reads utilities see finished components and never the source.
+// `@/components/ui/*` names the tree of SPEC_STYLE in the specs, the registry tests and every rule that
+// reads utilities, and the tree of SITE_STYLE in the docs app, so all of them see finished components
+// and never the source.
 // Specs and meta.json files go with their component, because those consumers read them there.
 //
 // `syncTrees()` writes only the files that changed and deletes what the source no longer has, so
@@ -13,7 +14,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { dirname, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { DOCS_STYLE, SOURCE_UI_DIR, STYLES, TREES_DIR, createStyleMap, styleCssPath, treeUiDir, type StyleName } from './styles';
+import { SPEC_STYLE, SOURCE_UI_DIR, STYLES, TREES_DIR, createStyleMap, styleCssPath, treeUiDir, type StyleName } from './styles';
 import { KEPT, transformStyle } from './style-transform';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -39,7 +40,7 @@ export function readStyleMap(style: StyleName, root: string = ROOT): Map<string,
  */
 export function moved(text: string, from: string, to: string, style: StyleName, source: string = SOURCE_UI_DIR): string {
   return text.replace(/(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])([^'"\n]+)\2/g, (whole, head: string, quote: string, spec: string) => {
-    if (spec.startsWith(ALIAS) && style !== DOCS_STYLE) return `${head}${quote}../${spec.slice(ALIAS.length)}${quote}`;
+    if (spec.startsWith(ALIAS) && style !== SPEC_STYLE) return `${head}${quote}../${spec.slice(ALIAS.length)}${quote}`;
     if (!spec.startsWith('../')) return whole;
     const target = posix.join(posix.dirname(from), spec);
     if (target.startsWith(`${source}/`)) return whole;
@@ -86,7 +87,7 @@ export function writeTree(style: StyleName, root: string = ROOT, source: string 
   // The specs, the meta.json files and the prose for agents go to the tree that is tested and
   // shipped today. Another tree holds the components alone.
   const files = walk(join(root, source))
-    .filter((file) => style === DOCS_STYLE || isShipped(file))
+    .filter((file) => style === SPEC_STYLE || isShipped(file))
     .sort();
   const noRule: Record<string, string[]> = {};
   let written = 0;

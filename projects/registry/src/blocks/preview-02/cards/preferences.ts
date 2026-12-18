@@ -22,6 +22,7 @@ import {
   Select,
   SelectContent,
   SelectGroup,
+  SelectHighlight,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -58,6 +59,7 @@ const CURRENCIES = [
     Select,
     SelectContent,
     SelectGroup,
+    SelectHighlight,
     SelectItem,
     SelectTrigger,
     SelectValue,
@@ -78,10 +80,11 @@ const CURRENCIES = [
         <div t0FieldGroup>
           <div t0Field>
             <label t0FieldLabel for="default-currency">Default Currency</label>
-            <ng-container t0Select [items]="currencies" defaultValue="usd">
+            <ng-container t0Select presentation="auto" [items]="currencies" defaultValue="usd">
               <button t0SelectTrigger id="default-currency" class="w-full"><span t0SelectValue></span></button>
               <div t0SelectContent>
                 <ng-container *t0PopupLazy>
+                  <span t0SelectHighlight></span>
                   <div t0SelectGroup>
                     @for (item of currencies; track item.value) {
                       <div t0SelectItem [value]="item.value">{{ item.label }}</div>

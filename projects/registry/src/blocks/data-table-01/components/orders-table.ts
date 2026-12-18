@@ -17,7 +17,7 @@ import { Badge } from '@/components/ui/badge/badge';
 import { Button } from '@/components/ui/button/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card/card';
 import { Checkbox } from '@/components/ui/checkbox/checkbox';
-import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
+import { Menu, MenuContent, MenuHighlight, MenuItem, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
 import {
   FloatingButtonGroup,
   FloatingButtonGroupItem,
@@ -76,6 +76,7 @@ const count = (orders: number) => `${orders} ${orders === 1 ? 'order' : 'orders'
     LucideX,
     Menu,
     MenuContent,
+    MenuHighlight,
     MenuItem,
     MenuTrigger,
     Pagination,
@@ -273,13 +274,14 @@ const count = (orders: number) => `${orders} ${orders === 1 ? 'order' : 'orders'
         >
           <span class="px-2 tabular-nums">{{ shownCount() }} selected</span>
           <div t0FloatingButtonGroupSeparator></div>
-          <ng-container t0Menu [(open)]="menuOpen">
+          <ng-container t0Menu presentation="auto" [(open)]="menuOpen">
             <button t0MenuTrigger t0ToolbarItem variant="ghost" size="sm">
               Set status
               <svg lucideChevronDown data-icon="inline-end" />
             </button>
             <div t0MenuContent side="top" align="center" class="w-36">
               <ng-container *t0PopupLazy>
+                <span t0MenuHighlight></span>
                 @for (status of statuses; track status) {
                   <div t0MenuItem [value]="status" (select)="setStatus(status)">{{ status }}</div>
                 }

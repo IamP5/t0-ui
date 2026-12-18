@@ -14,6 +14,7 @@ import {
   Select,
   SelectContent,
   SelectGroup,
+  SelectHighlight,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -44,6 +45,7 @@ import { PopupLazy } from '@/lib/popup';
     Select,
     SelectContent,
     SelectGroup,
+    SelectHighlight,
     SelectItem,
     SelectTrigger,
     SelectValue,
@@ -65,12 +67,13 @@ import { PopupLazy } from '@/lib/popup';
                 class="flex-1"
                 [attr.aria-label]="'Email of member ' + (index + 1)"
               />
-              <ng-container t0Select [items]="roles" [defaultValue]="invite.role.toLowerCase()">
+              <ng-container t0Select presentation="auto" [items]="roles" [defaultValue]="invite.role.toLowerCase()">
                 <button t0SelectTrigger class="w-24" [attr.aria-label]="'Role of member ' + (index + 1)">
                   <span t0SelectValue></span>
                 </button>
                 <div t0SelectContent [alignItemWithTrigger]="false" align="end">
                   <ng-container *t0PopupLazy>
+                    <span t0SelectHighlight></span>
                     <div t0SelectGroup>
                       @for (role of roles; track role.value) {
                         <div t0SelectItem [value]="role.value">{{ role.label }}</div>

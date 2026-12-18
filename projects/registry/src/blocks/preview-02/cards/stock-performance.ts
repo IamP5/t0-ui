@@ -21,6 +21,7 @@ import {
   Combobox,
   ComboboxContent,
   ComboboxEmpty,
+  ComboboxHighlight,
   ComboboxInput,
   ComboboxInputGroup,
   ComboboxItem,
@@ -93,6 +94,7 @@ const svgDefs = `
     Combobox,
     ComboboxContent,
     ComboboxEmpty,
+    ComboboxHighlight,
     ComboboxInput,
     ComboboxInputGroup,
     ComboboxItem,
@@ -121,6 +123,7 @@ const svgDefs = `
                 <ng-container *t0PopupLazy>
                   <div t0ComboboxEmpty>No tickers found.</div>
                   <div t0ComboboxList>
+                    <span t0ComboboxHighlight></span>
                     @for (item of tickers; track item) {
                       <div t0ComboboxItem [value]="item">{{ item }}</div>
                     }

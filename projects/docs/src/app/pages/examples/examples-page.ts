@@ -5,7 +5,6 @@ import { lazy } from '../../shell/lazy';
 import { PageNav } from '../../site/page-nav';
 import { PageFrame } from '../page-frame';
 import { ViewOutlet } from '../preview/view';
-import { StyleNewYorkV4 } from '../style-new-york-v4';
 import { exampleNames } from '../preview/views';
 import { findExampleApp } from './apps';
 import { COMPONENT_EXAMPLES, ExamplesNav } from './examples-nav';
@@ -22,12 +21,10 @@ const COMPONENT_LINKS = exampleNames.map((name) => ({ name, label: label(name) }
 
 // Upstream's app/(app)/examples/layout.tsx. A name in EXAMPLE_APPS draws that app in the frame. Any
 // other name draws one of the six component examples, the first of them for a name nobody ships,
-// under a row of links that upstream does not have. An app is a port of a new-york-v4 app of
-// upstream's and is drawn in that style, except one marked `nova`, and a component example stays
-// in the registry's own.
+// under a row of links that upstream does not have.
 @Component({
   selector: 'docs-examples-page',
-  imports: [ExamplesNav, NgComponentOutlet, PageFrame, PageNav, RouterLink, StyleNewYorkV4, ThemeSelector, ViewOutlet],
+  imports: [ExamplesNav, NgComponentOutlet, PageFrame, PageNav, RouterLink, ThemeSelector, ViewOutlet],
   host: { class: 'flex flex-1 flex-col' },
   template: `
     <docs-page-frame
@@ -50,11 +47,7 @@ const COMPONENT_LINKS = exampleNames.map((name) => ({ name, label: label(name) }
                 "{{ name() }}" did not load. Reload the page to try again.
               </p>
             } @else if (component.value(); as type) {
-              @if (app()?.nova) {
-                <ng-container *ngComponentOutlet="type" />
-              } @else {
-                <div docsStyleNewYorkV4 class="contents"><ng-container *ngComponentOutlet="type" /></div>
-              }
+              <ng-container *ngComponentOutlet="type" />
             }
           } @else {
             <nav aria-label="Component examples" class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b px-4 py-2">

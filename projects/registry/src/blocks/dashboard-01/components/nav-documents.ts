@@ -1,5 +1,12 @@
 import { Component, inject, input } from '@angular/core';
-import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
+import {
+  Menu,
+  MenuContent,
+  MenuHighlight,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '@/components/ui/dropdown-menu/dropdown-menu';
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -25,6 +32,7 @@ export interface NavDocument {
   imports: [
     Menu,
     MenuContent,
+    MenuHighlight,
     MenuItem,
     MenuSeparator,
     MenuTrigger,
@@ -46,7 +54,7 @@ export interface NavDocument {
             <svg [tablerIcon]="item.icon" />
             <span>{{ item.name }}</span>
           </a>
-          <ng-container t0Menu>
+          <ng-container t0Menu presentation="auto">
             <!-- A menu trigger cannot also be a menu action, so it takes the look as classes. -->
             <button t0MenuTrigger data-sidebar="menu-action" [attr.aria-label]="'Actions for ' + item.name" [class]="menuAction">
               <svg tablerIcon="dots" />
@@ -58,6 +66,7 @@ export interface NavDocument {
               [align]="sidebar.state().isMobile ? 'end' : 'start'"
             >
               <ng-container *t0PopupLazy>
+                <span t0MenuHighlight></span>
                 <div t0MenuItem value="open">
                   <svg tablerIcon="folder" />
                   <span>Open</span>

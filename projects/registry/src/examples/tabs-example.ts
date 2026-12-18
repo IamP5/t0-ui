@@ -1,7 +1,14 @@
 import { Component } from '@angular/core';
 import { LucideAppWindow, LucideCode, LucideEllipsis, LucideHouse, LucideSearch, LucideSettings } from '@lucide/angular';
 import { Example, ExampleWrapper } from '@/components/example';
-import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
+import {
+  Menu,
+  MenuContent,
+  MenuHighlight,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '@/components/ui/dropdown-menu/dropdown-menu';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/ui/tabs/tabs';
 import { PopupLazy } from '@/lib/popup';
 
@@ -20,6 +27,7 @@ import { PopupLazy } from '@/lib/popup';
     LucideSettings,
     Menu,
     MenuContent,
+    MenuHighlight,
     MenuItem,
     MenuSeparator,
     MenuTrigger,
@@ -154,13 +162,14 @@ import { PopupLazy } from '@/lib/popup';
               <button t0TabsTab value="analytics">Analytics</button>
               <button t0TabsTab value="reports">Reports</button>
             </div>
-            <ng-container t0Menu>
+            <ng-container t0Menu presentation="auto">
               <button t0MenuTrigger variant="ghost" size="icon" class="size-8">
                 <svg lucideEllipsis />
                 <span class="sr-only">More options</span>
               </button>
               <div t0MenuContent align="end">
                 <ng-container *t0PopupLazy>
+                  <span t0MenuHighlight></span>
                   <div t0MenuItem>Settings</div>
                   <div t0MenuItem>Export</div>
                   <div t0MenuSeparator></div>

@@ -758,6 +758,7 @@ describe('Drag without a pointer', () => {
       t0Hold
       [duration]="duration()"
       [holdDisabled]="disabled()"
+      [haptics]="haptics()"
       (holdProgress)="progress.push($event)"
       (holdComplete)="log.push('complete')"
       (holdCancel)="log.push('cancel')"
@@ -770,6 +771,7 @@ describe('Drag without a pointer', () => {
 class Remove {
   readonly duration = signal<number | null>(null);
   readonly disabled = signal(false);
+  readonly haptics = signal(false);
   readonly progress: number[] = [];
   readonly log: string[] = [];
 }
@@ -809,7 +811,7 @@ describe('Hold', () => {
     expect(filled()).toBe(1);
     pointer(el, 'pointerup');
     el.click();
-    wait(400);
+    wait(1000);
     expect(filled()).toBe(0);
     expect(component.log).toEqual(['complete']);
     expect(component.progress.at(0)).toBeGreaterThan(0);
@@ -817,8 +819,7 @@ describe('Hold', () => {
     expect(Math.max(...component.progress)).toBe(1);
   });
 
-  it('cancels an early release, clicks, and runs back over the exit duration', async () => {
-    root.style.setProperty('--motion-duration-exit', '0.2s');
+  it('cancels an early release, clicks, and springs back', async () => {
     const { el, filled, component } = await remove();
     pointer(el, 'pointerdown');
     wait(600);
@@ -827,13 +828,85 @@ describe('Hold', () => {
     el.click();
     expect(component.log).toEqual(['cancel', 'click']);
     expect(filled()).toBe(before);
-    wait(100);
-    expect(filled()).toBeLessThan(before);
-    expect(filled()).toBeGreaterThan(0);
-    wait(120);
-    expect(filled()).toBe(0);
+    const way = Array.from({ length: 10 }, () => (wait(20), filled()));
+    // It starts at no speed, gets faster, and slows down.
+    expect(way[0]).toBeGreaterThan(0.95 * before);
+    expect(way).toEqual([...way].sort((a, b) => b - a));
+    expect(way.at(-1)).toBeGreaterThan(0);
     wait(2000);
+    expect(filled()).toBe(0);
     expect(component.log).toEqual(['cancel', 'click']);
+  });
+
+  it('goes on from the fill that is left, and takes the rest of the time', async () => {
+    const { el, filled, component } = await remove((remove) => remove.duration.set(2000));
+    pointer(el, 'pointerdown');
+    wait(1200);
+    pointer(el, 'pointerup');
+    wait(60);
+    const left = filled();
+    expect(left).toBeGreaterThan(0.3);
+    expect(left).toBeLessThan(0.6);
+    component.log.length = 0;
+    pointer(el, 'pointerdown');
+    wait(20);
+    expect(filled()).toBeGreaterThanOrEqual(left);
+    const rest = 2000 * (1 - left) - 20;
+    wait(rest - 40);
+    expect(component.log).toEqual([]);
+    wait(60);
+    expect(component.log).toEqual(['complete']);
+    pointer(el, 'pointerup');
+  });
+
+  it('takes 400ms at least, however much is left', async () => {
+    const { el, filled, component } = await remove();
+    pointer(el, 'pointerdown');
+    wait(760);
+    pointer(el, 'pointerup');
+    expect(filled()).toBeGreaterThan(0.9);
+    component.log.length = 0;
+    pointer(el, 'pointerdown');
+    wait(380);
+    expect(component.log).toEqual([]);
+    wait(40);
+    expect(component.log).toEqual(['complete']);
+    pointer(el, 'pointerup');
+  });
+
+  it('is canceled by a pointer that slides well off it, which clicks nothing', async () => {
+    const { el, component } = await remove();
+    vi.spyOn(el, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 40));
+    pointer(el, 'pointerdown', { clientX: 190, clientY: 20 });
+    // A long way inside the button, and a little outside of it.
+    pointer(el, 'pointermove', { clientX: 5, clientY: 20 });
+    pointer(el, 'pointermove', { clientX: 222, clientY: 20 });
+    wait(100);
+    expect(component.log).toEqual([]);
+    expect(el).toHaveAttribute('data-holding');
+    pointer(el, 'pointermove', { clientX: 226, clientY: 20 });
+    expect(component.log).toEqual(['cancel']);
+    expect(el).not.toHaveAttribute('data-holding');
+    pointer(el, 'pointerup', { clientX: 190, clientY: 20 });
+    el.click();
+    wait(1000);
+    expect(component.log).toEqual(['cancel']);
+    expect(timeToHold({ el, component })).toBe(800);
+  });
+
+  it.each([
+    ['touch', true, [[12]]],
+    ['touch', false, []],
+    ['mouse', true, []],
+  ] as const)('shakes a phone once when it is complete, if asked: %s, %s', async (pointerType, haptics, calls) => {
+    const vibrate = vi.fn();
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true });
+    const { el } = await remove((remove) => remove.haptics.set(haptics));
+    pointer(el, 'pointerdown', { pointerType });
+    wait(1000);
+    pointer(el, 'pointerup', { pointerType });
+    expect(vibrate.mock.calls).toEqual(calls);
+    Reflect.deleteProperty(navigator, 'vibrate');
   });
 
   it.each([' ', 'Enter'])('is held with the key %j, and a short press only clicks', async (key) => {
@@ -883,7 +956,7 @@ describe('Hold', () => {
   it('takes the speed of the moment it is pressed', async () => {
     const view = await remove();
     expect(timeToHold(view)).toBe(800);
-    wait(400);
+    wait(1000);
     view.component.log.length = 0;
     root.style.setProperty('--motion-speed', '2');
     expect(timeToHold(view)).toBe(1600);

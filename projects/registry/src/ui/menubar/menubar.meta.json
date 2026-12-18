@@ -10,6 +10,19 @@
   "classDifferences": [
     {
       "part": [
+        "MenubarItem",
+        "MenubarCheckboxItem",
+        "MenubarRadioItem",
+        "MenubarSubTrigger"
+      ],
+      "shadcn": [],
+      "t0": [
+        "in-data-[presentation=sheet]:min-h-11"
+      ],
+      "reason": "A row of a sheet is 44px tall, the smallest target Apple names for a finger. ui-sdk shows the popup as a sheet on a small touch screen with `presentation=\"auto\"`, which shadcn has no counterpart of. A row anywhere else keeps the height of its style."
+    },
+    {
+      "part": [
         "MenubarContent",
         "MenubarSubContent"
       ],
@@ -172,6 +185,21 @@
         "[--motion-ease:var(--motion-ease-effects)]"
       ],
       "reason": "House motion convention: an element that glides from row to row draws the background of the focused one. shadcn has no such part, and a menu without it draws what shadcn's draws. It has the look of the highlight of dropdown-menu, whose parts the menubar draws. It is `-z-1` because a translucent menu has its blur at that level, and it fades with a disabled row. It moves on the effects role, the pace at which the text of the rows and the tint of a destructive row change, so a person who looks for the next row does not wait for it."
+    },
+    {
+      "part": [
+        "MenubarContent",
+        "MenubarSubContent"
+      ],
+      "shadcn": [],
+      "t0": [
+        "data-[presentation=sheet]:w-auto!",
+        "data-[presentation=sheet]:rounded-b-none!",
+        "data-[presentation=sheet]:[--motion-slide-distance:0px]",
+        "data-[presentation=sheet]:[--motion-zoom-from:1]",
+        "data-[presentation=sheet]:pb-[max(--spacing(2),env(safe-area-inset-bottom))]!"
+      ],
+      "reason": "ui-sdk shows the part as a sheet on a small touch screen with `presentation=\"auto\"`, which shadcn has no counterpart of. The sheet lies against three edges of the window, so the width that the popup takes from its anchor, or from a class of the app, must not hold there. The two corners at the bottom edge are square, the content ends above the home indicator, and the popup neither zooms nor slides a second time, because ui-sdk slides the sheet in itself."
     }
   ],
   "defaultDifferences": [

@@ -2,7 +2,6 @@ import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog/dialog';
 import { onTestFinished } from 'vitest';
 import { HoldToConfirm, HoldToConfirmProgress } from './hold-to-confirm';
 
@@ -11,19 +10,14 @@ import { HoldToConfirm, HoldToConfirmProgress } from './hold-to-confirm';
   template: `
     <div
       t0HoldToConfirm
-      #button="t0HoldToConfirm"
       [variant]="variant()"
       [duration]="duration()"
       [disabled]="disabled()"
-      confirmLabel="Delete it"
-      question="Delete the project?"
       (confirm)="log.push('confirm')"
-      (cancel)="log.push('cancel')"
     >
       <span t0HoldToConfirmProgress></span>
       Hold to delete
     </div>
-    <p>{{ button.armed() ? 'armed' : 'at rest' }}</p>
     <button>Elsewhere</button>
   `,
 })
@@ -36,7 +30,8 @@ class Page {
 
 const trigger = () => document.querySelector<HTMLElement>('[t0Hold]')!;
 const button = (name: string) => screen.getByRole('button', { name });
-const state = () => document.querySelector('p')!.textContent;
+/** The names of the buttons on show, beside the one of the page. */
+const shown = () => screen.getAllByRole('button').map((element) => element.textContent!.trim()).filter((name) => name !== 'Elsewhere');
 
 /** A page on a fake clock, with a person whose keys and presses take no time. */
 async function open() {
@@ -67,21 +62,39 @@ describe('HoldToConfirm', () => {
     vi.useRealTimers();
   });
 
-  it('confirms once when it is held to the end, and asks nothing', async () => {
+  it('confirms once when it is held to the end', async () => {
     const { page, press } = await open();
     await press(trigger(), 1000);
     expect(page.log).toEqual(['confirm']);
-    expect(state()).toBe('at rest');
+    expect(shown()).toEqual(['Hold to delete']);
   });
 
-  it('does not confirm a short press: it asks, and gives focus to the safe choice', async () => {
-    const { page, press } = await open();
+  it('does nothing after a press that is let go early, a click, a double click and one press of a key', async () => {
+    const { user, page, press, wait } = await open();
     await press(trigger(), 100);
+    await press(trigger(), 600);
+    await wait(2000);
+    await user.click(trigger());
+    await user.dblClick(trigger());
+    trigger().focus();
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+    // A click with no pointer, as a script sends it.
+    trigger().click();
+    await wait(2000);
     expect(page.log).toEqual([]);
-    expect(state()).toBe('armed');
-    expect(button('Cancel')).toHaveFocus();
-    expect(screen.getByRole('group', { name: 'Delete the project?' })).toContainElement(button('Delete it'));
-    expect(screen.queryByRole('button', { name: 'Hold to delete' })).toBeNull();
+    expect(shown()).toEqual(['Hold to delete']);
+    expect(trigger()).toHaveFocus();
+  });
+
+  it.each(['Enter', ' '])('confirms once when the key %j is held, and keeps focus', async (key) => {
+    const { user, page, wait } = await open();
+    trigger().focus();
+    await user.keyboard(`{${key}>}`);
+    await wait(1000);
+    await user.keyboard(`{/${key}}`);
+    expect(page.log).toEqual(['confirm']);
+    expect(trigger()).toHaveFocus();
   });
 
   it('never takes a press shorter than 400ms for a hold', async () => {
@@ -91,7 +104,6 @@ describe('HoldToConfirm', () => {
     try {
       await press(trigger(), 380);
       expect(page.log).toEqual([]);
-      expect(state()).toBe('armed');
     } finally {
       delete document.documentElement.dataset['motion'];
     }
@@ -106,102 +118,97 @@ describe('HoldToConfirm', () => {
     await user.pointer({ keys: '[/MouseLeft]' });
   });
 
-  it('confirms with two presses of a key, and gives focus back', async () => {
-    const { user, page, wait } = await open();
-    trigger().focus();
-    await user.keyboard('{Enter}');
-    await wait(50);
-    expect(button('Cancel')).toHaveFocus();
-    await user.tab();
-    expect(button('Delete it')).toHaveFocus();
-    await user.keyboard('{Enter}');
-    await wait(50);
-    expect(page.log).toEqual(['confirm']);
-    expect(state()).toBe('at rest');
-    expect(trigger()).toHaveFocus();
-  });
-
-  it('confirms with two clicks that carry no pointer, as switch and voice control send', async () => {
-    const { page, wait } = await open();
-    trigger().click();
-    await wait(50);
-    button('Delete it').click();
-    expect(page.log).toEqual(['confirm']);
-  });
-
-  it('does not take the second click of a double click for an answer', async () => {
-    const { user, page, wait } = await open();
-    await user.click(trigger());
-    await wait(120);
-    await user.click(button('Delete it'));
-    await wait(50);
-    expect(page.log).toEqual([]);
-    expect(state()).toBe('armed');
-    await wait(400);
-    await user.click(button('Delete it'));
-    expect(page.log).toEqual(['confirm']);
-  });
-
-  it.each([
-    ['the cancel button', (user: ReturnType<typeof userEvent.setup>) => user.keyboard('{Enter}'), 'Hold to delete'],
-    ['Escape', (user: ReturnType<typeof userEvent.setup>) => user.keyboard('{Escape}'), 'Hold to delete'],
-    ['Tab', (user: ReturnType<typeof userEvent.setup>) => user.keyboard('{Tab}{Tab}'), 'Elsewhere'],
-    ['a press on another control', (user: ReturnType<typeof userEvent.setup>) => user.click(button('Elsewhere')), 'Elsewhere'],
-  ])('goes back with %s, and says so once', async (_how, back, focus) => {
-    const { user, page, press, wait } = await open();
-    await press(trigger(), 100);
-    await back(user);
-    await wait(50);
-    expect(page.log).toEqual(['cancel']);
-    expect(state()).toBe('at rest');
-    expect(button(focus)).toHaveFocus();
-  });
-
-  it('leaves a dialog around it open when Escape takes the question back', async () => {
-    const user = userEvent.setup();
-    await render(
-      `<div t0Dialog>
-        <button t0DialogTrigger>Settings</button>
-        <div t0DialogContent>
-          <h2 t0DialogTitle>Settings</h2>
-          <div t0HoldToConfirm>Hold to delete</div>
-        </div>
-      </div>`,
-      { imports: [Dialog, DialogContent, DialogTitle, DialogTrigger, HoldToConfirm] },
-    );
-    await user.click(button('Settings'));
-    await user.click(await screen.findByRole('button', { name: 'Hold to delete' }));
-    await vi.waitFor(() => expect(button('Cancel')).toHaveFocus());
-    await user.keyboard('{Escape}');
-    await vi.waitFor(() => expect(button('Hold to delete')).toHaveFocus());
-    expect(screen.getByRole('dialog')).toBeVisible();
-  });
-
-  it('does nothing while it is disabled, and takes the question back when it becomes so', async () => {
+  it('does nothing while it is disabled', async () => {
     const { page, press, wait } = await open();
-    await press(trigger(), 100);
     page.disabled.set(true);
     await wait(50);
-    expect(state()).toBe('at rest');
     expect(trigger()).toHaveAttribute('aria-disabled', 'true');
     await press(trigger(), 1000);
-    await press(trigger(), 100);
-    expect(state()).toBe('at rest');
     expect(page.log).toEqual([]);
   });
 
-  it('gives its variant to the button that confirms', async () => {
-    const { page, press } = await open();
-    page.variant.set('secondary');
-    await press(trigger(), 100);
-    expect(button('Delete it')).toHaveAttribute('data-variant', 'secondary');
-    expect(button('Cancel')).toHaveAttribute('data-variant', 'outline');
+  it('runs back when it is let go early, and a new press goes on from what is left', async () => {
+    const { user, page, wait } = await open();
+    page.duration.set(2000);
+    await wait(0);
+    await user.pointer({ target: trigger(), keys: '[MouseLeft>]' });
+    await wait(1200);
+    await user.pointer({ target: trigger(), keys: '[/MouseLeft]' });
+    await wait(60);
+    const left = Number(trigger().style.getPropertyValue('--motion-progress'));
+    expect(left).toBeGreaterThan(0.3);
+    await user.pointer({ target: trigger(), keys: '[MouseLeft>]' });
+    await wait(2000 * (1 - left) + 50);
+    expect(page.log).toEqual(['confirm']);
+    await user.pointer({ target: trigger(), keys: '[/MouseLeft]' });
   });
 
   it('draws the button at rest on the server', async () => {
     await render(Page, { providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
     expect(button('Hold to delete')).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Delete it' })).toBeNull();
+  });
+});
+
+describe('HoldToConfirm with a confirmedLabel', () => {
+  beforeEach(() => {
+    const style = document.head.appendChild(document.createElement('style'));
+    style.textContent = '[inert] { visibility: hidden }';
+    onTestFinished(() => style.remove());
+  });
+  const show = async (inputs: string, properties: object = {}) => {
+    const user = userEvent.setup();
+    const { fixture } = await render(
+      `<div t0HoldToConfirm confirmedLabel="Deleted" ${inputs} (confirm)="log.push('confirm')">Hold to delete</div>`,
+      { imports: [HoldToConfirm], componentProperties: { log: [] as string[], ...properties } },
+    );
+    const page = fixture.componentInstance as unknown as { log: string[]; confirmed: unknown };
+    const confirm = async () => {
+      trigger().focus();
+      await user.pointer({ target: trigger(), keys: '[MouseLeft>]' });
+      await vi.waitFor(() => expect(page.log).toHaveLength(1), { timeout: 3000 });
+      await user.pointer({ target: trigger(), keys: '[/MouseLeft]' });
+      await fixture.whenStable();
+    };
+    return { user, fixture, confirm, page };
+  };
+  const host = () => document.querySelector('[t0HoldToConfirm]')!;
+  const said = () => [...document.querySelectorAll('[aria-live]')].map((region) => region.textContent).join('');
+
+  it('shows it, keeps focus, says it and takes no press', async () => {
+    const { user, page, confirm } = await show('');
+    await confirm();
+    expect(host()).toHaveAttribute('data-confirmed');
+    expect(button('Deleted')).toHaveFocus();
+    expect(button('Deleted')).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByRole('button', { name: 'Hold to delete' })).toBeNull();
+    await vi.waitFor(() => expect(said()).toContain('Deleted'));
+    await user.click(button('Deleted'));
+    await user.keyboard('{Enter}');
+    expect(page.log).toEqual(['confirm']);
+  });
+
+  it('goes back to rest when the app says so, with focus', async () => {
+    const confirmed = signal(false);
+    const { fixture, confirm } = await show('[confirmed]="confirmed()" (confirmedChange)="confirmed.set($event)"', { confirmed });
+    await confirm();
+    expect(confirmed()).toBe(true);
+    confirmed.set(false);
+    await fixture.whenStable();
+    expect(host()).not.toHaveAttribute('data-confirmed');
+    expect(button('Hold to delete')).toHaveFocus();
+  });
+
+  it('follows an app that owns the state and keeps it false', async () => {
+    const { page, confirm } = await show('[confirmed]="false"');
+    await confirm();
+    expect(page.log).toEqual(['confirm']);
+    expect(button('Hold to delete')).toBeVisible();
+  });
+
+  it('can open confirmed, and then takes no focus', async () => {
+    await show('[confirmed]="true"');
+    expect(button('Deleted')).toBeVisible();
+    expect(document.body).toHaveFocus();
   });
 });
 

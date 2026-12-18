@@ -10,6 +10,7 @@ import {
   ComboboxChipsInput,
   ComboboxContent,
   ComboboxEmpty,
+  ComboboxHighlight,
   ComboboxItem,
   ComboboxList,
 } from '@/components/ui/combobox/combobox';
@@ -36,6 +37,7 @@ const USERS = ['shadcn', 'maxleiter', 'evilrabbit', 'pranathip', 'jorgezreik', '
     ComboboxChipsInput,
     ComboboxContent,
     ComboboxEmpty,
+    ComboboxHighlight,
     ComboboxItem,
     ComboboxList,
     LucidePlus,
@@ -76,6 +78,7 @@ const USERS = ['shadcn', 'maxleiter', 'evilrabbit', 'pranathip', 'jorgezreik', '
           <div t0ComboboxContent [anchor]="chips">
             <div t0ComboboxEmpty>No users found.</div>
             <div t0ComboboxList>
+              <span t0ComboboxHighlight></span>
               @for (username of users; track username) {
                 <div t0ComboboxItem [value]="username">
                   <span t0Avatar class="size-5">

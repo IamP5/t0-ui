@@ -2,6 +2,7 @@ import { Component, provideZonelessChangeDetection, signal } from '@angular/core
 import { bootstrapApplication } from '@angular/platform-browser';
 import { AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogTitle } from '@/components/ui/alert-dialog/alert-dialog';
 import { SwipeActionsExitDemo } from '../../../projects/docs/src/app/examples/swipe-actions/exit-demo';
+import { SwipeActionsRevealDemo } from '../../../projects/docs/src/app/examples/swipe-actions/reveal-demo';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
 import {
   SwipeAction,
@@ -28,6 +29,7 @@ import {
     SwipeActionsContent,
     SwipeActionsExitDemo,
     SwipeActionsGroup,
+    SwipeActionsRevealDemo,
   ],
   template: `
     <div class="flex w-100 flex-col gap-6 p-10">
@@ -35,7 +37,7 @@ import {
       <ul class="flex flex-col gap-6">
         @for (name of names(); track name) {
           <li [inert]="leaving() === name">
-            <div t0SwipeActions #row="t0SwipeActions" [id]="name" [attr.aria-label]="name" (beforeOpenChange)="changed($event)">
+            <div t0SwipeActions haptics #row="t0SwipeActions" [id]="name" [attr.aria-label]="name" (beforeOpenChange)="changed($event)">
               <div t0SwipeActionsGroup side="start" [id]="name + '-start'">
                 <button t0SwipeAction [id]="name + '-pin'" (action)="log('pin ' + name)">Pin</button>
               </div>
@@ -82,6 +84,7 @@ import {
         </div>
       </ng-container>
       <docs-swipe-actions-exit-demo id="exit" />
+      <docs-swipe-actions-reveal-demo id="reveal" />
     </div>
   `,
 })

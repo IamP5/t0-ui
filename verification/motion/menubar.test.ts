@@ -146,7 +146,8 @@ describeMotion('menubar', source, ({ open }) => {
     );
     expect(places.filter((x) => x > from + 2 && x < to - 2).length).toBeGreaterThan(3);
     // It turns from the second trigger to the third on the way, and never goes back.
-    expect([...places].sort((a, b) => a - b)).toEqual(places);
+    // WebKit rounds a frame by a tenth of a pixel, which is no step back.
+    expect(places.filter((x, at) => at > 0 && x < places[at - 1]! - 0.25)).toEqual([]);
     await behind(page, 'view');
   });
 

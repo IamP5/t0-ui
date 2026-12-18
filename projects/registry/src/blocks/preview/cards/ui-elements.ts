@@ -21,6 +21,7 @@ import {
   MenuContent,
   MenuGroup,
   MenuGroupLabel,
+  MenuHighlight,
   MenuItem,
   MenuSeparator,
   MenuTrigger,
@@ -74,6 +75,7 @@ import { PopupLazy } from '@/lib/popup';
     MenuContent,
     MenuGroup,
     MenuGroupLabel,
+    MenuHighlight,
     MenuItem,
     MenuSeparator,
     MenuTrigger,
@@ -168,12 +170,13 @@ import { PopupLazy } from '@/lib/popup';
           </ng-container>
           <div t0ButtonGroup aria-label="Conversation actions">
             <button t0Button variant="outline">Button Group</button>
-            <ng-container t0Menu>
+            <ng-container t0Menu presentation="auto">
               <button t0MenuTrigger variant="outline" size="icon" aria-label="More actions">
                 <svg lucideChevronUp />
               </button>
               <div t0MenuContent align="end" side="top" class="w-fit">
                 <ng-container *t0PopupLazy>
+                  <span t0MenuHighlight></span>
                   <div t0MenuGroup>
                     <div t0MenuGroupLabel>Quick Actions</div>
                     <div t0MenuItem value="mute">Mute Conversation</div>

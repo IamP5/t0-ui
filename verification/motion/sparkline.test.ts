@@ -4,6 +4,8 @@
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
+import { press, real } from './finger';
+import { watch } from './hand';
 import { buildPage, describeMotion } from './harness';
 import type { App } from './pages/sparkline';
 
@@ -42,7 +44,7 @@ const scrollTo = (page: Page, id: string) =>
     return clips;
   }, id);
 
-describeMotion('sparkline', source, ({ open }) => {
+describeMotion('sparkline', source, ({ engine, open }) => {
   it('is drawn from the first frame when it is on the screen at load', async () => {
     const page = await open({ before: watchFirstPaint });
     const clips = await page.evaluate(async () => (await probe.wait(400), seen));
@@ -119,5 +121,151 @@ describeMotion('sparkline', source, ({ open }) => {
     await expect.poll(async () => sides(await clip()).right).toBeGreaterThanOrEqual(100);
     await page.emulateMedia({ media: 'print' });
     expect(sides(await clip())).toEqual({ right: 0, left: 0, others: [0, 0] });
+  });
+  /** Where the cursor, the dot and the cut of the scrub are, as shares of its box, and what it says. */
+  const scrubbed = (id = 'scrub') => {
+    const host = probe.at(id);
+    const box = host.getBoundingClientRect();
+    const share = (x: number) => Math.round(((x - box.left - 1) / (box.width - 2)) * 1000) / 1000;
+    const line = host.querySelector('[data-slot="sparkline-cursor"] > span')!.getBoundingClientRect();
+    const dot = host.querySelector('[data-slot="sparkline-dot"]')?.getBoundingClientRect();
+    const trail = host.querySelector<SVGElement>('[data-slot="sparkline-trail"]')!;
+    return {
+      x: share(line.left),
+      dot: dot ? [share(dot.left + dot.width / 2), Math.round(((dot.top + dot.height / 2 - box.top - 1) / (box.height - 2)) * 1000) / 1000] : null,
+      cursor: Number(getComputedStyle(host.querySelector('[data-slot="sparkline-cursor"]')!).opacity),
+      trail: Number(getComputedStyle(trail).opacity),
+      scrubbing: host.hasAttribute('data-scrubbing'),
+      now: host.getAttribute('aria-valuenow'),
+      text: host.getAttribute('aria-valuetext'),
+    };
+  };
+  type Scrubbed = ReturnType<typeof scrubbed>;
+  const setup = (page: Page) => page.evaluate(`globalThis.scrubbed = ${scrubbed.toString()}`);
+  const read = (id?: string) => (globalThis as unknown as { scrubbed: (id?: string) => Scrubbed }).scrubbed(id);
+  /** A point of the scrub at this share of its width, halfway down. */
+  const point = (page: Page, share: number, id = 'scrub') =>
+    page.evaluate(
+      ([share, id]) => {
+        const box = probe.box(id);
+        return { x: box.x + 1 + (box.width - 2) * share, y: box.y + box.height / 2 };
+      },
+      [share, id] as const,
+    );
+
+  it('follows a mouse over the line with the cursor and the dot, dims the part after it, and tells the app the point', async () => {
+    const page = await open({ speed: 3 });
+    await setup(page);
+    expect(await page.evaluate(() => [probe.at('scrub').getAttribute('role'), probe.at('scrub').getAttribute('aria-label'), probe.at('top').getAttribute('role')])).toEqual(['slider', 'Visits', 'img']);
+    expect(await page.evaluate(read)).toMatchObject({ x: 1, cursor: 0, trail: 0, scrubbing: false, now: '5', text: 'Fri: 1' });
+    const at = await point(page, 0.52);
+    await page.mouse.move(at.x, at.y);
+    const seen = await page.evaluate(async () => (await probe.rest(() => (globalThis as unknown as { scrubbed: () => Scrubbed }).scrubbed())).at(-1)!);
+    expect(seen).toMatchObject({ x: 0.5, cursor: 1, trail: 1, scrubbing: true, now: '3', text: 'Wed: 4' });
+    // The value 4 is halfway between 1 and 9 of the data, at 5/8 from the top.
+    expect(seen.dot![0]).toBeCloseTo(0.5, 1);
+    expect(seen.dot![1]).toBeCloseTo(5 / 8, 1);
+    expect(await page.evaluate(() => [app.index(), getComputedStyle(probe.at('scrub').querySelector('[data-slot="sparkline-trail"]')!).clipPath])).toEqual([2, expect.stringMatching(/^inset\(/)]);
+    await page.mouse.move(at.x, at.y + 200);
+    await page.evaluate(() => probe.rest(() => (globalThis as unknown as { scrubbed: () => Scrubbed }).scrubbed().cursor));
+    expect(await page.evaluate(read)).toMatchObject({ x: 1, cursor: 0, trail: 0, scrubbing: false });
+    expect(await page.evaluate(() => app.index())).toBe(null);
+  });
+
+  it('glides from point to point, and turns to a new point halfway, from where it is', async () => {
+    const page = await open({ speed: 6 });
+    await setup(page);
+    const [middle, end, start] = await Promise.all([point(page, 0.5), point(page, 1), point(page, 0)]);
+    await page.mouse.move(middle.x, middle.y);
+    await page.evaluate(() => probe.rest(() => (globalThis as unknown as { scrubbed: () => Scrubbed }).scrubbed().x));
+    const seen = await watch(page, () => (globalThis as unknown as { scrubbed: () => Scrubbed }).scrubbed().x, async () => {
+      await page.mouse.move(end.x, end.y);
+      await page.waitForFunction(() => (globalThis as unknown as { scrubbed: () => Scrubbed }).scrubbed().x > 0.65);
+      await page.mouse.move(start.x, start.y);
+    });
+    const turn = seen.indexOf(Math.max(...seen));
+    expect(seen[0]).toBe(0.5);
+    expect(seen[turn]).toBeGreaterThan(0.65);
+    expect(seen[turn]).toBeLessThan(1);
+    expect(seen.slice(1).every((x, at) => Math.abs(x - seen[at]!) < 0.25)).toBe(true);
+    expect(seen.at(-1)).toBe(0);
+    expect(await page.evaluate(() => app.index())).toBe(0);
+  });
+
+  it('cuts bars between two bars, and has no dot', async () => {
+    const page = await open();
+    await setup(page);
+    const at = await point(page, 0.3, 'bars-scrub');
+    await page.mouse.move(at.x, at.y);
+    await page.evaluate(() => probe.rest(() => (globalThis as unknown as { scrubbed: (id: string) => Scrubbed }).scrubbed('bars-scrub').x));
+    const seen = await page.evaluate(() => (globalThis as unknown as { scrubbed: (id: string) => Scrubbed }).scrubbed('bars-scrub'));
+    // Five bars in 4.75 slots: the second bar is from 0.21 to 0.37, with its middle at 0.29.
+    expect(seen).toMatchObject({ now: '2', dot: null, scrubbing: true });
+    expect(seen.x).toBeCloseTo(0.29, 1);
+  });
+
+  it('steps with the arrow keys, Page Up and Down, Home and End, and Escape ends the scrub', async () => {
+    const page = await open();
+    await setup(page);
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('scrub');
+    const steps: [string, number | null][] = [
+      ['ArrowLeft', 3],
+      ['ArrowDown', 2],
+      ['ArrowRight', 3],
+      ['ArrowUp', 4],
+      ['ArrowUp', 4],
+      ['Home', 0],
+      ['PageUp', 1],
+      ['End', 4],
+      ['PageDown', 3],
+      ['Escape', null],
+    ];
+    for (const [key, index] of steps) {
+      await page.keyboard.press(key);
+      await page.evaluate(() => probe.drawn());
+      expect([key, await page.evaluate(() => app.index())]).toEqual([key, index]);
+    }
+    expect(await page.evaluate(read)).toMatchObject({ scrubbing: false, now: '5' });
+    await page.keyboard.press('ArrowLeft');
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+    await page.evaluate(() => probe.drawn());
+    expect(await page.evaluate(() => app.index())).toBe(null);
+  });
+
+  it('puts the cursor where the app says', async () => {
+    const page = await open();
+    await setup(page);
+    await page.evaluate(() => app.index.set(1));
+    await page.evaluate(() => probe.rest(() => (globalThis as unknown as { scrubbed: () => Scrubbed }).scrubbed().x));
+    expect(await page.evaluate(read)).toMatchObject({ x: 0.25, scrubbing: true, now: '2', text: 'Tue: 6' });
+  });
+
+  it('holds a finger that leaves the line, ends on release, and lets one that goes up scroll the page', async () => {
+    const page = await open({ viewport: { width: 500, height: 500 } });
+    if (!real(engine, 'touch')) return;
+    await setup(page);
+    const at = await point(page, 0.25);
+    const finger = await press(page, engine, 'touch', at);
+    expect(await page.evaluate(() => app.index())).toBe(1);
+    await finger.move(400, 30, 6);
+    expect(await page.evaluate(() => app.index())).toBe(4);
+    await finger.release();
+    expect(await page.evaluate(() => app.index())).toBe(null);
+
+    const swipe = await press(page, engine, 'touch', await point(page, 0.5));
+    await swipe.move(0, -200, 8);
+    await swipe.release();
+    expect(await page.evaluate(() => [scrollY > 40, app.index()])).toEqual([true, null]);
+  });
+
+  it.each([{ motion: 'reduced' }, { motion: 'none' }] as const)('puts the cursor on a point at once without motion: %o', async (options) => {
+    const page = await open(options);
+    await setup(page);
+    const [first, last] = await Promise.all([point(page, 0.25), point(page, 0.75)]);
+    await page.mouse.move(first.x, first.y);
+    await page.evaluate(() => probe.rest(() => (globalThis as unknown as { scrubbed: () => Scrubbed }).scrubbed().x));
+    const seen = await watch(page, () => (globalThis as unknown as { scrubbed: () => Scrubbed }).scrubbed().x, () => page.mouse.move(last.x, last.y));
+    expect(seen).toEqual([0.25, 0.75]);
   });
 });

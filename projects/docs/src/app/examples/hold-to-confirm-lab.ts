@@ -11,7 +11,7 @@ import { HoldToConfirm, HoldToConfirmProgress } from '@/components/ui/hold-to-co
 
       <div class="flex flex-wrap items-center gap-4">
         @for (variant of variants; track variant) {
-          <div t0HoldToConfirm [variant]="variant" (confirm)="last.set(variant + ' confirmed')" (cancel)="last.set(variant + ' canceled')">
+          <div t0HoldToConfirm [variant]="variant" (confirm)="last.set(variant + ' confirmed')">
             <span t0HoldToConfirmProgress></span>
             Hold to run {{ variant }}
           </div>
@@ -48,14 +48,23 @@ import { HoldToConfirm, HoldToConfirmProgress } from '@/components/ui/hold-to-co
           <span t0HoldToConfirmProgress class="group-data-holding/button:bg-primary/25"></span>
           Color of its own
         </div>
-        <div t0HoldToConfirm dir="rtl" lang="ar" confirmLabel="تأكيد" cancelLabel="إلغاء" question="هل أنت متأكد؟" (confirm)="last.set('rtl confirmed')">
+        <div t0HoldToConfirm dir="rtl" lang="ar" (confirm)="last.set('rtl confirmed')">
           <span t0HoldToConfirmProgress></span>
           اضغط مطولا للحذف
         </div>
       </div>
 
+      <div class="flex flex-wrap items-center gap-4">
+        @for (variant of variants; track variant) {
+          <div t0HoldToConfirm [variant]="variant" haptics [confirmedLabel]="'Done: ' + variant" (confirm)="last.set(variant + ' done')">
+            <span t0HoldToConfirmProgress></span>
+            Hold to finish {{ variant }}
+          </div>
+        }
+      </div>
+
       <div class="w-72 rounded-lg border p-3">
-        <div t0HoldToConfirm class="w-full" confirmLabel="Yes, reset it" (confirm)="last.set('wide confirmed')">
+        <div t0HoldToConfirm class="w-full" (confirm)="last.set('wide confirmed')">
           <span t0HoldToConfirmProgress></span>
           Hold to reset
         </div>

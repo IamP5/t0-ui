@@ -1,7 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { PageNav } from '../../site/page-nav';
 import { PageFrame } from '../page-frame';
-import { StyleNewYorkV4 } from '../style-new-york-v4';
 import { ChartDisplay } from './chart-display';
 import { ChartsNav } from './charts-nav';
 import { findChartGroup } from './charts';
@@ -10,10 +9,9 @@ import { findChartGroup } from './charts';
 const SLOTS = 12;
 
 // Upstream's charts layout and page: the hero, the nav of chart types, then a grid of the type's charts.
-// Upstream's chart cards are new-york-v4 components, so the grid is drawn in that style.
 @Component({
   selector: 'docs-charts-page',
-  imports: [ChartDisplay, ChartsNav, PageFrame, PageNav, StyleNewYorkV4],
+  imports: [ChartDisplay, ChartsNav, PageFrame, PageNav],
   host: { class: 'contents' },
   template: `
     <docs-page-frame
@@ -26,7 +24,7 @@ const SLOTS = 12;
     </div>
     <div class="container-wrapper flex-1">
       <div class="container pb-6">
-        <section docsStyleNewYorkV4 class="theme-container">
+        <section class="theme-container">
           <div class="grid flex-1 gap-12 lg:gap-24">
             <h2 class="sr-only">{{ heading() }}</h2>
             @if (!group()?.cards?.length) {

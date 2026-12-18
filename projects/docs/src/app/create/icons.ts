@@ -46,6 +46,8 @@ const stroked = (...paths: string[]): SiteIconData => ({ viewBox: '0 0 24 24', s
 
 /** One mark per row that ends in an icon. The last three are lucide's layers, a-large-small and wind, for rows upstream does not have. */
 export const PICKER_ICONS: Readonly<Record<PickerIcon, SiteIconData>> = {
+  // t0's own: the zero of its name, which is also the squircle its controls have.
+  'style-t0': stroked('M12 3C17 3 19 5.5 19 12C19 18.5 17 21 12 21C7 21 5 18.5 5 12C5 5.5 7 3 12 3Z', 'M9 15L15 9'),
   // registry/styles.tsx. Maia's is a circle there and sera's a rect.
   'style-vega': stroked(
     'M2.5 12C2.5 7.52166 2.5 5.28249 3.89124 3.89124C5.28249 2.5 7.52166 2.5 12 2.5C16.4783 2.5 18.7175 2.5 20.1088 3.89124C21.5 5.28249 21.5 7.52166 21.5 12C21.5 16.4783 21.5 18.7175 20.1088 20.1088C18.7175 21.5 16.4783 21.5 12 21.5C7.52166 21.5 5.28249 21.5 3.89124 20.1088C2.5 18.7175 2.5 16.4783 2.5 12Z',

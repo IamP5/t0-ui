@@ -2,8 +2,10 @@ import { VIEWS, viewNames, type ViewName } from '../pages/preview/views';
 
 /** The builder's own page of components, which it drew before it listed the registry's items. */
 export const SAMPLE = 'components';
+/** The builder's own page of the components that answer a finger. */
+export const TOUCH = 'touch';
 
-export type ItemName = ViewName | typeof SAMPLE;
+export type ItemName = ViewName | typeof SAMPLE | typeof TOUCH;
 
 /** Upstream opens on preview-02 and labels it 01. */
 export const DEFAULT_ITEM: ItemName = 'preview-02';
@@ -49,11 +51,11 @@ const ofKind = (kind: 'block' | 'example'): ExplorerItem[] =>
     .sort((a, b) => switchOrder(a) - switchOrder(b))
     .map((value) => ({ value, label: label(value) }));
 
-/** Every block and example the registry ships, then the builder's own sample. */
+/** Every block and example the registry ships, then the builder's own two pages. */
 export const EXPLORER_GROUPS: readonly ExplorerGroup[] = [
   { label: 'Blocks', items: ofKind('block') },
   { label: 'Examples', items: ofKind('example') },
-  { label: 'Theme', items: [{ value: SAMPLE, label: 'Components' }] },
+  { label: 'Theme', items: [{ value: SAMPLE, label: 'Components' }, { value: TOUCH, label: 'Touch' }] },
 ];
 
 export const EXPLORER_ITEMS: ExplorerItem[] = EXPLORER_GROUPS.flatMap((group) => group.items);

@@ -340,6 +340,7 @@ describe('errors name the file', () => {
     [':::callout iconClass="size-5"\nA note.\n:::\n', ':5: :::callout has iconClass="..." but no icon="...".'],
     ['::preview name="a" type="iframe"\n', ':5: ::preview takes type="component" or "block", got "iframe".'],
     ['::preview name="a" previewClass\n', ':5: ::preview does not take "previewClass"'],
+    ['::preview name="a" style="rhea"\n', ':5: ::preview does not take "style=\\"rhea\\""'],
     ['::step Alone\n', ':5: ::step belongs inside :::steps'],
     [':::code-tabs\ntext\n:::\n', ':5: :::code-tabs holds only :::tab blocks'],
     [':::steps\n:::\n', ':5: :::steps needs at least one ::step'],
@@ -655,7 +656,7 @@ describe('code', () => {
     [fence('rust', 'fn main() {}'), ': the fence ```rust: no highlighter is loaded for the language "rust"'],
     [fence('ts {0}', 'a;'), ' marks lines with numbers and ranges, such as {2,4-6}, got {0}'],
     [fence('ts {3}', 'a;\nb;'), ' marks line 3, and the code has 2 lines'],
-    ['::source name="no-such-item"\n', ':5: ::source names "no-such-item", and projects/registry/styles/ui-sdk-nova/ui/no-such-item/no-such-item.ts does not exist'],
+    ['::source name="no-such-item"\n', ':5: ::source names "no-such-item", and projects/registry/styles/ui-sdk-t0/ui/no-such-item/no-such-item.ts does not exist'],
     ['::source name="button" maxLines="0"\n', ':5: ::source takes maxLines as a whole number above 0, got "0"'],
     ['::source title="a.ts"\n', ':5: ::source needs name="..."'],
   ])('fails on %j', (text, message) => {

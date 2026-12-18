@@ -73,7 +73,7 @@ export class NotificationList {
   readonly placeChange = output<{ id: string; place: NotificationPlace }>();
 
   protected readonly opening =
-    'motion-presence motion-fade motion-morph grid grid-cols-1 grid-rows-[1fr] data-starting-style:grid-rows-[0fr] data-ending-style:grid-rows-[0fr]';
+    'motion-presence motion-fade motion-morph grid grid-cols-1 grid-rows-[1fr] data-starting-style:grid-rows-[0fr] data-ending-style:grid-rows-[0fr] data-ending-style:has-data-running:delay-[calc(var(--motion-duration-moderate)*var(--motion-speed)*var(--motion-movement))]';
   protected readonly texts = EMPTY;
   protected readonly rows = presenceList(this.notifications, (row) => row.id);
   /** One row while there is no notification, so it comes and goes as they do. */

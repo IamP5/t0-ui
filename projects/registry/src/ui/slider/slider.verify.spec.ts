@@ -43,14 +43,16 @@ const RULE_TIMEOUT_MS = scaled(120_000);
 // part, with `data-horizontal:` and `data-vertical:` written as the `data-[orientation=…]:`
 // variants that slider.meta.json records. The other recorded differences are listed apart.
 const ROOT =
-  'data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full [--slider-glide:calc(var(--motion-duration-morph)*var(--motion-speed)*var(--motion-movement))] data-dragging:[--slider-glide:0s]';
+  'data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full [--slider-glide:calc(var(--motion-duration-morph)*var(--motion-speed)*var(--motion-movement))] data-dragging:[--slider-glide:0s] data-settling:[--slider-glide:0s]';
 const CONTROL =
-  'relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col ' +
+  'relative flex w-full touch-none data-[orientation=horizontal]:touch-pan-y! items-center select-none data-disabled:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col ' +
   'data-[orientation=vertical]:min-h-40';
 const TRACK =
   'relative grow overflow-hidden select-none ' +
   'bg-muted rounded-full data-[orientation=horizontal]:h-1 data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1';
-const INDICATOR = 'select-none data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full bg-primary transition-[inset,width,height] [transition-duration:var(--slider-glide)] ease-motion-morph';
+const INDICATOR =
+  'select-none data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full bg-primary transition-[inset,width,height] [transition-duration:var(--slider-glide)] ease-motion-morph ' +
+  'data-[orientation=horizontal]:[inset-inline-start:calc(var(--slider-indicator-start)+var(--slider-shift-start,0px))]! data-[orientation=horizontal]:[width:calc(var(--slider-indicator-size)+var(--slider-shift-end,0px)-var(--slider-shift-start,0px))]! data-[orientation=vertical]:[bottom:calc(var(--slider-indicator-start)+var(--slider-shift-start,0px))]! data-[orientation=vertical]:[height:calc(var(--slider-indicator-size)+var(--slider-shift-end,0px)-var(--slider-shift-start,0px))]!';
 const SHADCN_THUMB =
   'block shrink-0 select-none ' +
   'border-ring ring-ring/50 relative size-3 rounded-full border bg-white after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3';
@@ -213,11 +215,11 @@ const extraTemplate = ({ tooltip, histogram, orientation, defaultValue, disabled
   </div>`;
 const BUBBLE_PLACE =
   'pointer-events-none absolute bottom-full start-1/2 mb-2 flex w-max [--slider-tooltip-x:clamp(calc(var(--slider-tooltip-at)*-100cqw-(--spacing(1))),-50%,calc((1-var(--slider-tooltip-at))*100cqw-100%+(--spacing(1))))] [translate:var(--slider-tooltip-x)] rtl:[translate:calc(-1*var(--slider-tooltip-x))] origin-[calc(-1*var(--slider-tooltip-x))_100%] rtl:origin-[calc(100%+var(--slider-tooltip-x))_100%] transition-[translate,scale] [transition-duration:var(--slider-glide),calc(var(--motion-duration-effects)*var(--motion-speed))] [transition-timing-function:var(--motion-ease-morph),var(--motion-ease-effects)] group-data-dragging/slider-thumb:scale-[calc(1/(1+0.1*var(--motion-intensity)*var(--motion-movement)))] group-data-[orientation=vertical]/slider-thumb:start-full group-data-[orientation=vertical]/slider-thumb:bottom-1/2 group-data-[orientation=vertical]/slider-thumb:ms-2 group-data-[orientation=vertical]/slider-thumb:mb-0 group-data-[orientation=vertical]/slider-thumb:[translate:0_50%] group-data-[orientation=vertical]/slider-thumb:origin-[0_50%] rtl:group-data-[orientation=vertical]/slider-thumb:origin-[100%_50%]';
-const BUBBLE = 'motion-effects inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs bg-foreground text-background tabular-nums opacity-0 group-hover/slider-thumb:opacity-100 group-has-[:focus-visible]/slider-thumb:opacity-100 group-data-dragging/slider-thumb:opacity-100';
+const BUBBLE = 'motion-effects inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs bg-foreground text-background tabular-nums opacity-0 group-has-[:focus-visible]/slider-thumb:opacity-100 group-data-dragging/slider-thumb:opacity-100 group-data-linger/slider-thumb:opacity-100';
 const BARS = 'flex items-end gap-px';
 const BAR = 'rounded-t-[2px] min-w-0 flex-1';
 const LIT =
-  'inset-0! w-auto! transition-[clip-path] [transition-duration:var(--slider-glide)] ease-motion-morph [clip-path:inset(0_calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size))_0_var(--slider-indicator-start))] rtl:[clip-path:inset(0_var(--slider-indicator-start)_0_calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size)))]';
+  'inset-0! w-auto! transition-[clip-path] [transition-duration:var(--slider-glide)] ease-motion-morph [clip-path:inset(0_calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size)-var(--slider-shift-end,0px))_0_calc(var(--slider-indicator-start)+var(--slider-shift-start,0px)))] rtl:[clip-path:inset(0_calc(var(--slider-indicator-start)+var(--slider-shift-start,0px))_0_calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size)-var(--slider-shift-end,0px)))]';
 const extraParts = ({ tooltip, histogram, orientation, defaultValue, disabled, bins, userClass }: ExtraInputs): PartContract[] => {
   const values = [defaultValue].flat();
   const chart = '[data-slot="slider-histogram"] > [data-slot="slider-control"]';
@@ -234,7 +236,7 @@ const extraParts = ({ tooltip, histogram, orientation, defaultValue, disabled, b
     ...(histogram
       ? [
           { part: 'SliderHistogram', selector: '[data-slot="slider-histogram"]', attributes: { 'aria-hidden': 'true' }, classes: ['w-full', userClass ?? 'h-16'], absent: userClass ? ['h-16'] : [] },
-          { part: 'the control of the bars', selector: chart, attributes: state, classes: classes('relative size-full select-none data-disabled:opacity-50') },
+          { part: 'the control of the bars', selector: chart, attributes: state, classes: classes('relative size-full touch-pan-y! select-none data-disabled:opacity-50') },
           { part: 'the bars', selector: `${chart} > div:first-child`, classes: classes(`${BARS} size-full`) },
           { part: 'every bar', selector: `${chart} > div:first-child > span`, count: bins ?? 24 },
           { part: 'a bar', selector: `${chart} > div:first-child > span:first-child`, classes: classes(`${BAR} bg-muted-foreground/20`) },

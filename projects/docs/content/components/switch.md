@@ -33,7 +33,7 @@ npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 clsx tailwi
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/form-touch
+npx shadcn@4.24.1 add @t0/form-touch @t0/motion-policy
 ```
 
 ::step Copy and paste the following code into your project.
@@ -57,6 +57,14 @@ import { Switch } from '@/components/ui/switch/switch';
 ```angular-html
 <button t0Switch></button>
 ```
+
+## Drag
+
+Drag the thumb across the track with a finger or the mouse. It follows the pointer and turns on or off by where it is let go, or by which way a flick throws it. A plain tap still toggles it once, and a drag makes one change at most, with the reason `press`. Escape, or a finger that moves up and down to scroll the page, puts the thumb back. A parent that keeps the value, or a `(beforeCheckedChange)` that calls `cancel()`, sends the thumb back too. The drag works in right to left.
+
+The thumb stretches toward the far side while a pointer or Space holds the switch. When something else flips it, such as a click on its label, a controller or a new `[checked]`, the thumb stretches for a moment instead. Neither happens with reduced motion or at the motion level `none`.
+
+::preview name="switch-drag"
 
 ## Description
 
@@ -98,7 +106,7 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ### Switch
 
-The `t0Switch` component goes on a `button` element and draws its thumb inside it. It renders a hidden native input that takes part in the form. A click or Space turns it on and off. Enter does not: it submits the switch's form, as ui-sdk's Switch does. The thumb stretches while the switch is pressed, and not with reduced motion or at the motion level `none`.
+The `t0Switch` component goes on a `button` element and draws its thumb inside it. It renders a hidden native input that takes part in the form. A click or Space turns it on and off. Enter does not: it submits the switch's form, as ui-sdk's Switch does. The thumb glides without passing its end, stretches while the switch is pressed, and can be dragged, as [Drag](#drag) describes.
 
 | Input            | Type                   | Default     |
 | ---------------- | ---------------------- | ----------- |

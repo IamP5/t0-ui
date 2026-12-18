@@ -52,13 +52,21 @@ import {
   Menu,
   MenuCheckboxItem,
   MenuContent,
+  MenuHighlight,
   MenuItem,
   MenuSeparator,
   MenuTrigger,
 } from '@/components/ui/dropdown-menu/dropdown-menu';
 import { Input } from '@/components/ui/input/input';
 import { Label } from '@/components/ui/label/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select/select';
+import {
+  Select,
+  SelectContent,
+  SelectHighlight,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select/select';
 import { Separator } from '@/components/ui/separator/separator';
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow } from '@/components/ui/table/table';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/ui/tabs/tabs';
@@ -210,6 +218,7 @@ const REVIEWERS = ['Eddie Lake', 'Jamik Tashpulatov', 'Emily Whalen'];
     PopupLazy,
     Select,
     SelectContent,
+    SelectHighlight,
     SelectItem,
     SelectTrigger,
     SelectValue,
@@ -256,10 +265,11 @@ const REVIEWERS = ['Eddie Lake', 'Jamik Tashpulatov', 'Emily Whalen'];
               <div class="grid grid-cols-2 gap-4">
                 <div class="flex flex-col gap-3">
                   <label t0Label [for]="id('type')">Type</label>
-                  <ng-container t0Select [items]="types" [defaultValue]="item().type" placeholder="Select a type">
+                  <ng-container t0Select presentation="auto" [items]="types" [defaultValue]="item().type" placeholder="Select a type">
                     <button t0SelectTrigger [id]="id('type')" class="w-full"><span t0SelectValue></span></button>
                     <div t0SelectContent>
                       <ng-container *t0PopupLazy>
+                        <span t0SelectHighlight></span>
                         @for (type of types; track type) {
                           <div t0SelectItem [value]="type">{{ type }}</div>
                         }
@@ -269,10 +279,11 @@ const REVIEWERS = ['Eddie Lake', 'Jamik Tashpulatov', 'Emily Whalen'];
                 </div>
                 <div class="flex flex-col gap-3">
                   <label t0Label [for]="id('status')">Status</label>
-                  <ng-container t0Select [items]="statuses" [defaultValue]="item().status" placeholder="Select a status">
+                  <ng-container t0Select presentation="auto" [items]="statuses" [defaultValue]="item().status" placeholder="Select a status">
                     <button t0SelectTrigger [id]="id('status')" class="w-full"><span t0SelectValue></span></button>
                     <div t0SelectContent>
                       <ng-container *t0PopupLazy>
+                        <span t0SelectHighlight></span>
                         @for (status of statuses; track status) {
                           <div t0SelectItem [value]="status">{{ status }}</div>
                         }
@@ -293,10 +304,11 @@ const REVIEWERS = ['Eddie Lake', 'Jamik Tashpulatov', 'Emily Whalen'];
               </div>
               <div class="flex flex-col gap-3">
                 <label t0Label [for]="id('reviewer')">Reviewer</label>
-                <ng-container t0Select [items]="reviewers" [defaultValue]="item().reviewer" placeholder="Select a reviewer">
+                <ng-container t0Select presentation="auto" [items]="reviewers" [defaultValue]="item().reviewer" placeholder="Select a reviewer">
                   <button t0SelectTrigger [id]="id('reviewer')" class="w-full"><span t0SelectValue></span></button>
                   <div t0SelectContent>
                     <ng-container *t0PopupLazy>
+                      <span t0SelectHighlight></span>
                       @for (reviewer of reviewers; track reviewer) {
                         <div t0SelectItem [value]="reviewer">{{ reviewer }}</div>
                       }
@@ -497,12 +509,14 @@ const CELL_INPUT =
     MenuItem,
     MenuSeparator,
     MenuTrigger,
+    MenuHighlight,
     PopupLazy,
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
+    SelectHighlight,
     SortableRow,
     SortableRowHandle,
     SortableRows,
@@ -525,10 +539,11 @@ const CELL_INPUT =
     <div t0Tabs defaultValue="outline" class="w-full flex-col justify-start gap-6">
       <div class="flex items-center justify-between px-4 lg:px-6">
         <label t0Label for="view-selector" class="sr-only">View</label>
-        <ng-container t0Select [items]="views" defaultValue="outline" placeholder="Select a view">
+        <ng-container t0Select presentation="auto" [items]="views" defaultValue="outline" placeholder="Select a view">
           <button t0SelectTrigger size="sm" id="view-selector" class="flex w-fit @4xl/main:hidden"><span t0SelectValue></span></button>
           <div t0SelectContent>
             <ng-container *t0PopupLazy>
+              <span t0SelectHighlight></span>
               @for (view of views; track view.value) {
                 <div t0SelectItem [value]="view.value">{{ view.label }}</div>
               }
@@ -546,7 +561,7 @@ const CELL_INPUT =
           <button t0TabsTab value="focus-documents">Focus Documents</button>
         </div>
         <div class="flex items-center gap-2">
-          <ng-container t0Menu>
+          <ng-container t0Menu presentation="auto">
             <button t0MenuTrigger variant="outline" size="sm">
               <svg tablerIcon="layout-columns" />
               <span class="hidden lg:inline">Customize Columns</span>
@@ -555,6 +570,7 @@ const CELL_INPUT =
             </button>
             <div t0MenuContent align="end" class="w-56">
               <ng-container *t0PopupLazy>
+                <span t0MenuHighlight></span>
                 @for (column of table.getAllColumns(); track column.id) {
                   @if (column.accessorFn !== undefined && column.getCanHide()) {
                     <div
@@ -697,7 +713,7 @@ const CELL_INPUT =
                               {{ row.original.reviewer }}
                             } @else {
                               <label t0Label [for]="row.original.id + '-reviewer'" class="sr-only">Reviewer of {{ row.original.header }}</label>
-                              <ng-container t0Select [items]="assignable" placeholder="Assign reviewer">
+                              <ng-container t0Select presentation="auto" [items]="assignable" placeholder="Assign reviewer">
                                 <button
                                   t0SelectTrigger
                                   size="sm"
@@ -708,6 +724,7 @@ const CELL_INPUT =
                                 </button>
                                 <div t0SelectContent align="end">
                                   <ng-container *t0PopupLazy>
+                                    <span t0SelectHighlight></span>
                                     @for (reviewer of assignable; track reviewer) {
                                       <div t0SelectItem [value]="reviewer">{{ reviewer }}</div>
                                     }
@@ -717,7 +734,7 @@ const CELL_INPUT =
                             }
                           }
                           @case ('actions') {
-                            <ng-container t0Menu>
+                            <ng-container t0Menu presentation="auto">
                               <button
                                 t0MenuTrigger
                                 variant="ghost"
@@ -729,6 +746,7 @@ const CELL_INPUT =
                               </button>
                               <div t0MenuContent align="end" class="w-32">
                                 <ng-container *t0PopupLazy>
+                                  <span t0MenuHighlight></span>
                                   <div t0MenuItem value="edit">Edit</div>
                                   <div t0MenuItem value="copy">Make a copy</div>
                                   <div t0MenuItem value="favorite">Favorite</div>
@@ -758,10 +776,11 @@ const CELL_INPUT =
           <div class="flex w-full items-center gap-8 lg:w-fit">
             <div class="hidden items-center gap-2 lg:flex">
               <label t0Label for="rows-per-page" class="text-sm font-medium">Rows per page</label>
-              <ng-container t0Select [value]="pageSize()" (valueChange)="table.setPageSize(+$any($event))">
+              <ng-container t0Select presentation="auto" [value]="pageSize()" (valueChange)="table.setPageSize(+$any($event))">
                 <button t0SelectTrigger size="sm" id="rows-per-page" class="w-20"><span t0SelectValue></span></button>
                 <div t0SelectContent side="top">
                   <ng-container *t0PopupLazy>
+                    <span t0SelectHighlight></span>
                     @for (size of pageSizes; track size) {
                       <div t0SelectItem [value]="size">{{ size }}</div>
                     }

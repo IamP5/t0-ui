@@ -10,7 +10,14 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb/breadcrumb';
 import { Button } from '@/components/ui/button/button';
-import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
+import {
+  Menu,
+  MenuContent,
+  MenuHighlight,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '@/components/ui/dropdown-menu/dropdown-menu';
 import { PopupLazy } from '@/lib/popup';
 
 @Component({
@@ -31,6 +38,7 @@ import { PopupLazy } from '@/lib/popup';
     LucidePlus,
     Menu,
     MenuContent,
+    MenuHighlight,
     MenuItem,
     MenuSeparator,
     MenuTrigger,
@@ -58,10 +66,11 @@ import { PopupLazy } from '@/lib/popup';
       <div class="flex shrink-0 items-center gap-2">
         <button t0Button><svg lucidePlus data-icon="inline-start" /> New issue</button>
         <button t0Button variant="outline">Share</button>
-        <ng-container t0Menu>
+        <ng-container t0Menu presentation="auto">
           <button t0MenuTrigger variant="outline" size="icon" aria-label="More actions"><svg lucideEllipsis /></button>
           <div t0MenuContent align="end" class="w-44">
             <ng-container *t0PopupLazy>
+              <span t0MenuHighlight></span>
               <div t0MenuItem value="copy"><svg lucideLink /> Copy link</div>
               <div t0MenuItem value="edit"><svg lucidePencil /> Edit details</div>
               <div t0MenuSeparator></div>

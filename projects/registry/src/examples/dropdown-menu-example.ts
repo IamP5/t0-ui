@@ -42,6 +42,7 @@ import {
   MenuContent,
   MenuGroup,
   MenuGroupLabel,
+  MenuHighlight,
   MenuItem,
   MenuRadioGroup,
   MenuRadioItem,
@@ -107,15 +108,17 @@ type Notification = 'email' | 'sms' | 'push';
     MenuSubContent,
     MenuSubTrigger,
     MenuTrigger,
+    MenuHighlight,
     PopupLazy,
   ],
   template: `
     <div t0ExampleWrapper>
       <div t0Example title="Basic">
-        <ng-container t0Menu>
+        <ng-container t0Menu presentation="auto">
           <button t0MenuTrigger variant="outline" class="w-fit" aria-label="Open Basic">Open</button>
           <div t0MenuContent>
             <ng-container *t0PopupLazy>
+              <span t0MenuHighlight></span>
               <div t0MenuGroup>
                 <div t0MenuGroupLabel>My Account</div>
                 <div t0MenuItem>Profile</div>
@@ -132,10 +135,11 @@ type Notification = 'email' | 'sms' | 'push';
       </div>
 
       <div t0Example title="Complex">
-        <ng-container t0Menu>
+        <ng-container t0Menu presentation="auto">
           <button t0MenuTrigger variant="outline" class="w-fit">Complex Menu</button>
           <div t0MenuContent class="w-56">
             <ng-container *t0PopupLazy>
+              <span t0MenuHighlight></span>
               <div t0MenuGroup>
                 <div t0MenuGroupLabel>My Account</div>
                 <div t0MenuItem shortcut="mod+shift+p">
@@ -174,6 +178,7 @@ type Notification = 'email' | 'sms' | 'push';
                     Invite Users
                   </div>
                   <div t0MenuSubContent>
+                    <span t0MenuHighlight></span>
                     <div t0MenuGroup>
                       <div t0MenuItem>
                         <svg lucideMail />
@@ -214,10 +219,11 @@ type Notification = 'email' | 'sms' | 'push';
       <div t0Example title="Sides" class="col-span-2">
         <div class="flex flex-wrap justify-center gap-2">
           @for (side of sides; track side) {
-            <ng-container t0Menu>
+            <ng-container t0Menu presentation="auto">
               <button t0MenuTrigger variant="outline" class="w-fit capitalize">{{ side }}</button>
               <div t0MenuContent [side]="side">
                 <ng-container *t0PopupLazy>
+                  <span t0MenuHighlight></span>
                   <div t0MenuGroup>
                     <div t0MenuItem>Profile</div>
                     <div t0MenuItem>Billing</div>
@@ -231,10 +237,11 @@ type Notification = 'email' | 'sms' | 'push';
       </div>
 
       <div t0Example title="With Icons">
-        <ng-container t0Menu>
+        <ng-container t0Menu presentation="auto">
           <button t0MenuTrigger variant="outline" class="w-fit" aria-label="Open With Icons">Open</button>
           <div t0MenuContent>
             <ng-container *t0PopupLazy>
+              <span t0MenuHighlight></span>
               <div t0MenuItem>
                 <svg lucideUser />
                 Profile
@@ -258,10 +265,11 @@ type Notification = 'email' | 'sms' | 'push';
       </div>
 
       <div t0Example title="With Shortcuts">
-        <ng-container t0Menu>
+        <ng-container t0Menu presentation="auto">
           <button t0MenuTrigger variant="outline" class="w-fit" aria-label="Open With Shortcuts">Open</button>
           <div t0MenuContent>
             <ng-container *t0PopupLazy>
+              <span t0MenuHighlight></span>
               <div t0MenuGroup>
                 <div t0MenuGroupLabel>My Account</div>
                 <div t0MenuItem shortcut="mod+shift+p">Profile <span t0MenuShortcut></span></div>
@@ -277,15 +285,17 @@ type Notification = 'email' | 'sms' | 'push';
       </div>
 
       <div t0Example title="With Submenu">
-        <ng-container t0Menu>
+        <ng-container t0Menu presentation="auto">
           <button t0MenuTrigger variant="outline" class="w-fit" aria-label="Open With Submenu">Open</button>
           <div t0MenuContent>
             <ng-container *t0PopupLazy>
+              <span t0MenuHighlight></span>
               <div t0MenuGroup>
                 <div t0MenuItem>Team</div>
                 <ng-container t0MenuSub>
                   <div t0MenuSubTrigger>Invite users</div>
                   <div t0MenuSubContent>
+                    <span t0MenuHighlight></span>
                     <div t0MenuItem>Email</div>
                     <div t0MenuItem>Message</div>
                     <div t0MenuSeparator></div>
@@ -300,10 +310,11 @@ type Notification = 'email' | 'sms' | 'push';
       </div>
 
       <div t0Example title="With Checkboxes">
-        <ng-container t0Menu>
+        <ng-container t0Menu presentation="auto">
           <button t0MenuTrigger variant="outline" class="w-fit">Checkboxes</button>
           <div t0MenuContent class="min-w-40">
             <ng-container *t0PopupLazy>
+              <span t0MenuHighlight></span>
               <div t0MenuGroup>
                 <div t0MenuGroupLabel>Appearance</div>
                 <div t0MenuCheckboxItem value="status-bar" [(checked)]="showStatusBar">
@@ -325,10 +336,11 @@ type Notification = 'email' | 'sms' | 'push';
       </div>
 
       <div t0Example title="Checkboxes with Icons">
-        <ng-container t0Menu>
+        <ng-container t0Menu presentation="auto">
           <button t0MenuTrigger variant="outline" class="w-fit">Notifications</button>
           <div t0MenuContent class="min-w-56">
             <ng-container *t0PopupLazy>
+              <span t0MenuHighlight></span>
               <div t0MenuGroup>
                 <div t0MenuGroupLabel>Notification Preferences</div>
                 <div t0MenuCheckboxItem value="email" [checked]="notifications().email" (checkedChange)="notify('email', $event)">
@@ -350,10 +362,11 @@ type Notification = 'email' | 'sms' | 'push';
       </div>
 
       <div t0Example title="With Radio Group">
-        <ng-container t0Menu>
+        <ng-container t0Menu presentation="auto">
           <button t0MenuTrigger variant="outline" class="w-fit">Radio Group</button>
           <div t0MenuContent>
             <ng-container *t0PopupLazy>
+              <span t0MenuHighlight></span>
               <div t0MenuGroup>
                 <div t0MenuGroupLabel>Panel Position</div>
                 <div t0MenuRadioGroup [(value)]="position">
@@ -377,10 +390,11 @@ type Notification = 'email' | 'sms' | 'push';
       </div>
 
       <div t0Example title="Radio with Icons">
-        <ng-container t0Menu>
+        <ng-container t0Menu presentation="auto">
           <button t0MenuTrigger variant="outline" class="w-fit">Payment Method</button>
           <div t0MenuContent class="min-w-56">
             <ng-container *t0PopupLazy>
+              <span t0MenuHighlight></span>
               <div t0MenuGroup>
                 <div t0MenuGroupLabel>Select Payment Method</div>
                 <div t0MenuRadioGroup [(value)]="paymentMethod">
@@ -404,10 +418,11 @@ type Notification = 'email' | 'sms' | 'push';
       </div>
 
       <div t0Example title="With Destructive Items">
-        <ng-container t0Menu>
+        <ng-container t0Menu presentation="auto">
           <button t0MenuTrigger variant="outline" class="w-fit">Actions</button>
           <div t0MenuContent>
             <ng-container *t0PopupLazy>
+              <span t0MenuHighlight></span>
               <div t0MenuItem>
                 <svg lucidePencil />
                 Edit
@@ -440,10 +455,11 @@ type Notification = 'email' | 'sms' | 'push';
                 <h2 t0DialogTitle>Dropdown Menu Example</h2>
                 <p t0DialogDescription>Click the button below to see the dropdown menu.</p>
               </div>
-              <ng-container t0Menu>
+              <ng-container t0Menu presentation="auto">
                 <button t0MenuTrigger variant="outline" class="w-fit">Open Menu</button>
                 <div t0MenuContent>
                   <ng-container *t0PopupLazy>
+                    <span t0MenuHighlight></span>
                     <div t0MenuItem>
                       <svg lucideCopy />
                       Copy
@@ -460,6 +476,7 @@ type Notification = 'email' | 'sms' | 'push';
                     <ng-container t0MenuSub>
                       <div t0MenuSubTrigger>More Options</div>
                       <div t0MenuSubContent>
+                        <span t0MenuHighlight></span>
                         <div t0MenuItem>Save Page...</div>
                         <div t0MenuItem>Create Shortcut...</div>
                         <div t0MenuItem>Name Window...</div>
@@ -481,10 +498,11 @@ type Notification = 'email' | 'sms' | 'push';
       </div>
 
       <div t0Example title="With Inset">
-        <ng-container t0Menu>
+        <ng-container t0Menu presentation="auto">
           <button t0MenuTrigger variant="outline" class="w-fit" aria-label="Open With Inset">Open</button>
           <div t0MenuContent class="w-44">
             <ng-container *t0PopupLazy>
+              <span t0MenuHighlight></span>
               <div t0MenuGroup>
                 <div t0MenuGroupLabel>Actions</div>
                 <div t0MenuItem>
@@ -516,6 +534,7 @@ type Notification = 'email' | 'sms' | 'push';
               <ng-container t0MenuSub>
                 <div t0MenuSubTrigger inset>More Options</div>
                 <div t0MenuSubContent>
+                  <span t0MenuHighlight></span>
                   <div t0MenuGroup>
                     <div t0MenuItem>Save Page...</div>
                     <div t0MenuItem>Create Shortcut...</div>

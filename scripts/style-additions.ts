@@ -1,4 +1,4 @@
-// Rules for `cn-*` names that shadcn does not have, in all eight styles, without a clone of
+// Rules for `cn-*` names that shadcn does not have, in shadcn's eight styles, without a clone of
 // shadcn-ui/ui. A component of t0's own, or a part t0 adds to a component of shadcn's, names its
 // look like any other part, and its rule is written from a fragment:
 // projects/registry/style-additions/<folder>.json, described in the README.md of that folder.
@@ -17,7 +17,7 @@ import { twMerge } from 'tailwind-merge';
 
 import { variantsOf } from '../verification/class-fidelity/house';
 import { LIST_OWNERS, SELF_TRANSITIONING, takesDriver, TRANSITION_UTILITY } from './conventions';
-import { NAME, REPORT_PATH, SOURCE_UI_DIR, STYLES, createStyleMap, housedRule, isStyle, styleCssPath, type StyleName } from './styles';
+import { NAME, REPORT_PATH, SOURCE_UI_DIR, SHADCN_STYLES, createStyleMap, housedRule, styleCssPath, type ShadcnStyle } from './styles';
 
 export const ADDITIONS_DIR = 'projects/registry/style-additions';
 export const MARKER = `/* t0 additions: written by scripts/gen-style-additions.ts from ${ADDITIONS_DIR}. Do not edit. */`;
@@ -33,7 +33,7 @@ export interface Addition {
   /** Tokens written after them, in every style. */
   readonly add?: readonly string[];
   /** Where one style differs: what it takes off the result, then what it writes after it. */
-  readonly styles?: Readonly<Partial<Record<StyleName, { readonly remove?: readonly string[]; readonly add?: readonly string[] }>>>;
+  readonly styles?: Readonly<Partial<Record<ShadcnStyle, { readonly remove?: readonly string[]; readonly add?: readonly string[] }>>>;
 }
 /** A file of ADDITIONS_DIR: its additions by `cn-*` name. */
 export type Fragment = Readonly<Record<string, Addition>>;
@@ -59,7 +59,7 @@ export function shadcnPart(css: string): string {
 }
 
 /** The second block of a style file, with the newline that parts it from the first. Empty when there is nothing to add. */
-export function additionsPart(style: StyleName, rules: ReadonlyMap<string, readonly string[]>): string {
+export function additionsPart(style: ShadcnStyle, rules: ReadonlyMap<string, readonly string[]>): string {
   if (rules.size === 0) return '';
   const blocks = [...rules].sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, tokens]) => `  .${name} {\n    @apply ${tokens.join(' ')};\n  }`);
   return `\n${MARKER}\n.style-${style} {\n${blocks.join('\n\n')}\n}\n`;
@@ -89,7 +89,7 @@ function misshapen(addition: unknown): string[] {
   if (styles === undefined) return found;
   if (!isObject(styles)) return [...found, 'styles must be an object with a style name for each key'];
   for (const [style, entry] of Object.entries(styles)) {
-    if (!isStyle(style)) found.push(`styles names ${style}, which is none of ${STYLES.join(', ')}`);
+    if (!(SHADCN_STYLES as readonly string[]).includes(style)) found.push(`styles names ${style}, which is none of ${SHADCN_STYLES.join(', ')}`);
     else if (!isObject(entry)) found.push(`styles.${style} must be an object with remove and add`);
     else {
       keys(entry, ['remove', 'add'], `styles.${style} `);
@@ -100,7 +100,7 @@ function misshapen(addition: unknown): string[] {
 }
 
 /** The tokens of an addition in one style, those of them it has from `like`, and the tokens `styles` takes off that the style does not have. */
-function resolve(addition: Addition, style: StyleName, rules: ReadonlyMap<string, readonly string[]>): { inherited: string[]; tokens: string[]; absent: string[] } {
+function resolve(addition: Addition, style: ShadcnStyle, rules: ReadonlyMap<string, readonly string[]>): { inherited: string[]; tokens: string[]; absent: string[] } {
   const own = addition.styles?.[style];
   const without = (tokens: readonly string[], removed: readonly string[] = []) => tokens.filter((token) => !removed.includes(token));
   const start = without(unique(addition.like === null ? [] : (rules.get(addition.like) ?? [])), addition.remove);
@@ -161,14 +161,14 @@ interface Report {
 export function buildAdditions(root: string): Built {
   const problems: string[] = [];
   const read = (path: string) => readFileSync(join(root, path), 'utf8');
-  const parts = new Map(STYLES.map((style) => [style, shadcnPart(read(styleCssPath(style)))] as const));
-  const rules = new Map(STYLES.map((style) => [style, createStyleMap(parts.get(style)!)] as const));
+  const parts = new Map(SHADCN_STYLES.map((style) => [style, shadcnPart(read(styleCssPath(style)))] as const));
+  const rules = new Map(SHADCN_STYLES.map((style) => [style, createStyleMap(parts.get(style)!)] as const));
   const report = JSON.parse(read(REPORT_PATH)) as Report;
   // `ruled` without what an earlier run added: the names shadcn has a rule for.
   const shadcn = report.ruled.filter((name) => !(name in (report.additions ?? {})));
 
   const names = new Map<string, string>();
-  const added = new Map(STYLES.map((style) => [style, new Map<string, string[]>()] as const));
+  const added = new Map(SHADCN_STYLES.map((style) => [style, new Map<string, string[]>()] as const));
   const dir = join(root, ADDITIONS_DIR);
   const files = existsSync(dir) ? readdirSync(dir).filter((file) => file.endsWith('.json')).sort() : [];
   for (const file of files) {
@@ -199,7 +199,7 @@ export function buildAdditions(root: string): Built {
         continue;
       }
       names.set(name, path);
-      const ruledIn = STYLES.filter((style) => rules.get(style)!.has(name));
+      const ruledIn = SHADCN_STYLES.filter((style) => rules.get(style)!.has(name));
       if (ruledIn.length || shadcn.includes(name)) {
         problem(`shadcn has a rule of this name${ruledIn.length ? `, which is above the marker in ${ruledIn.join(', ')}` : ''}. Change what it draws with a patch of projects/registry/style-patches.json, or take another name`);
         continue;
@@ -209,29 +209,29 @@ export function buildAdditions(root: string): Built {
         shape.forEach(problem);
         continue;
       }
-      const unruled = addition.like === null ? [] : STYLES.filter((style) => !rules.get(style)!.has(addition.like!));
+      const unruled = addition.like === null ? [] : SHADCN_STYLES.filter((style) => !rules.get(style)!.has(addition.like!));
       if (unruled.length) {
         problem(`like is ${addition.like}, which shadcn has no rule for in ${unruled.join(', ')}. Start from a name every style draws, or from null`);
         continue;
       }
       for (const token of addition.remove ?? [])
-        if (addition.like === null || !STYLES.some((style) => rules.get(style)!.get(addition.like!)!.includes(token))) problem(`it removes ${token}, which ${addition.like === null ? 'an empty rule does not have' : `${addition.like} has in no style`}`);
+        if (addition.like === null || !SHADCN_STYLES.some((style) => rules.get(style)!.get(addition.like!)!.includes(token))) problem(`it removes ${token}, which ${addition.like === null ? 'an empty rule does not have' : `${addition.like} has in no style`}`);
       /** One line per finding, with the styles it holds in: a fragment is fixed once for all of them. */
-      const findings = new Map<string, StyleName[]>();
-      const inStyle = (style: StyleName, text: string) => findings.set(text, [...(findings.get(text) ?? []), style]);
-      for (const style of STYLES) {
+      const findings = new Map<string, ShadcnStyle[]>();
+      const inStyle = (style: ShadcnStyle, text: string) => findings.set(text, [...(findings.get(text) ?? []), style]);
+      for (const style of SHADCN_STYLES) {
         const { inherited, tokens, absent } = resolve(addition, style, rules.get(style)!);
         for (const token of absent) inStyle(style, `styles removes ${token}, which the rule does not have`);
         if (tokens.length === 0) inStyle(style, 'the rule is empty');
         for (const text of refused(tokens, inherited)) inStyle(style, `the rule ${text}`);
         added.get(style)!.set(name, tokens);
       }
-      for (const [text, styles] of findings) problem(`in ${styles.length === STYLES.length ? 'every style' : styles.join(', ')}, ${text}`);
+      for (const [text, styles] of findings) problem(`in ${styles.length === SHADCN_STYLES.length ? 'every style' : styles.join(', ')}, ${text}`);
     }
   }
   if (problems.length) return { files: new Map(), names, problems };
 
-  const out = new Map<string, string>(STYLES.map((style) => [styleCssPath(style), parts.get(style)! + additionsPart(style, added.get(style)!)] as const));
+  const out = new Map<string, string>(SHADCN_STYLES.map((style) => [styleCssPath(style), parts.get(style)! + additionsPart(style, added.get(style)!)] as const));
   // `additions` follows `ruled`, and the rest of the report is as gen-styles.ts wrote it.
   const next = Object.fromEntries(
     Object.entries(report)
@@ -242,7 +242,7 @@ export function buildAdditions(root: string): Built {
   return { files: out, names, problems };
 }
 
-/** Writes the rules of every fragment into the eight style files and the report. Writes nothing when there is a problem. */
+/** Writes the rules of every fragment into shadcn's eight style files and the report. Writes nothing when there is a problem. */
 export function appendAdditions(root: string): Built & { readonly written: readonly string[] } {
   const built = buildAdditions(root);
   const written: string[] = [];
@@ -262,6 +262,6 @@ export function runAdditions(root: string): number {
     console.log(`FAIL: ${problems.length} ${problems.length === 1 ? 'problem' : 'problems'} in the fragments of ${ADDITIONS_DIR}. No rule of theirs was written. ${ADDITIONS_DIR}/README.md describes a fragment.`);
     return 1;
   }
-  console.log(`${names.size} added ${names.size === 1 ? 'name' : 'names'} in each of the ${STYLES.length} styles. ${written.length ? `Wrote ${written.join(', ')}.` : 'Every file was current.'}`);
+  console.log(`${names.size} added ${names.size === 1 ? 'name' : 'names'} in each of the ${SHADCN_STYLES.length} styles. ${written.length ? `Wrote ${written.join(', ')}.` : 'Every file was current.'}`);
   return 0;
 }

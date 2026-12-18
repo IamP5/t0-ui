@@ -110,7 +110,7 @@ A basic calendar component. We used `class="rounded-lg border"` to style the cal
 
 Use `mode="range"` to enable range selection. The value is `[start, end]`, and `[months]="2"` shows two months side by side.
 
-::preview name="calendar-range" previewClass="h-[36rem] md:h-96"
+::preview name="calendar-range" previewClass="h-[42rem] md:h-96"
 
 ## Month and Year Selector
 

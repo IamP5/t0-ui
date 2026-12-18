@@ -74,11 +74,12 @@ export const MOTION_LEVELS = [
 ] as const satisfies readonly MotionLevel[];
 
 /**
- * shadcn's styles: what each `cn-*` name of a component draws. Rhea is first, and not in shadcn's
- * order, because a code written before this axis was made on a page that drew rhea. STYLE_ORDER
- * is the order to list them in.
+ * What each `cn-*` name of a component draws: shadcn's eight styles, and t0, the one t0 designs
+ * itself. Rhea is first, and not in shadcn's order, because a code written before this axis was made
+ * on a page that drew rhea. A new style goes last, so no code changes its meaning. STYLE_ORDER is
+ * the order to list them in.
  */
-export const STYLES = ['rhea', 'vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera'] as const;
+export const STYLES = ['rhea', 'vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 't0'] as const;
 
 /**
  * shadcn's MENU_COLORS of apps/v4/registry/config.ts, in the order of its preset code. `inverted`
@@ -151,8 +152,8 @@ export const ICON_LIBRARY_DEFINITIONS: Readonly<Record<IconLibrary, { readonly t
   remixicon: { title: 'Remix Icon', package: 'remixicon' },
 };
 
-/** The styles in the order of shadcn's registry/styles.tsx, which its style picker lists them in. */
-export const STYLE_ORDER = ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'] as const satisfies readonly Style[];
+/** The style t0 designs itself, then shadcn's in the order of its registry/styles.tsx, which its style picker lists them in. */
+export const STYLE_ORDER = ['t0', 'vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'] as const satisfies readonly Style[];
 
 /** What a preset code that names no value for an axis decodes to: index 0 of every axis. */
 export const CODE_ZERO_PRESET = Object.fromEntries(
@@ -160,27 +161,39 @@ export const CODE_ZERO_PRESET = Object.fromEntries(
 ) as ThemePreset;
 
 /**
- * The default preset: shadcn's DEFAULT_CONFIG of apps/v4/registry/config.ts on every axis t0 has.
- * It differs from CODE_ZERO_PRESET in the font, which was Geist until the default became Inter.
- * The menu is shadcn's `default` with the accent `subtle`, and the charts are in the base color.
+ * shadcn's default: DEFAULT_CONFIG of apps/v4/registry/config.ts on every axis t0 has. It was t0's
+ * default too until t0 had a style of its own, and a code or a config of shadcn that leaves a value
+ * out still means this one. It differs from CODE_ZERO_PRESET in the font, which was Geist until the
+ * default became Inter. The menu is shadcn's `default` with the accent `subtle`, and the charts are
+ * in the base color.
  */
-export const DEFAULT_PRESET: ThemePreset = { ...CODE_ZERO_PRESET, style: 'rhea', font: 'inter' };
+export const SHADCN_PRESET: ThemePreset = { ...CODE_ZERO_PRESET, style: 'rhea', font: 'inter' };
+
+/** The default preset: the style t0 designs itself, which draws its menus translucent. Every other axis is shadcn's default. */
+export const DEFAULT_PRESET: ThemePreset = { ...SHADCN_PRESET, style: 't0', menuColor: 'default-translucent' };
 
 /**
  * shadcn's preset of each style on the ui-sdk base, PRESETS of apps/v4/registry/config.ts, on the
  * axes t0 has: maia and mira draw Hugeicons, lyra Phosphor. The radius is what `settlePreset` leaves of
- * shadcn's `default`.
+ * shadcn's `default`. t0 is not one of shadcn's: its preset is the default one.
  */
 export const STYLE_PRESETS: Readonly<Record<Style, ThemePreset>> = {
-  vega: { ...DEFAULT_PRESET, style: 'vega', font: 'inter' },
-  nova: { ...DEFAULT_PRESET, style: 'nova', font: 'geist' },
-  maia: { ...DEFAULT_PRESET, style: 'maia', font: 'figtree', iconLibrary: 'hugeicons' },
-  lyra: { ...DEFAULT_PRESET, style: 'lyra', font: 'jetbrains-mono', radius: 'none', iconLibrary: 'phosphor' },
-  mira: { ...DEFAULT_PRESET, style: 'mira', font: 'inter', iconLibrary: 'hugeicons' },
-  luma: { ...DEFAULT_PRESET, style: 'luma', font: 'inter' },
-  rhea: DEFAULT_PRESET,
-  sera: { ...DEFAULT_PRESET, style: 'sera', baseColor: 'taupe', font: 'noto-sans', fontHeading: 'playfair-display', radius: 'none' },
+  t0: DEFAULT_PRESET,
+  vega: { ...SHADCN_PRESET, style: 'vega', font: 'inter' },
+  nova: { ...SHADCN_PRESET, style: 'nova', font: 'geist' },
+  maia: { ...SHADCN_PRESET, style: 'maia', font: 'figtree', iconLibrary: 'hugeicons' },
+  lyra: { ...SHADCN_PRESET, style: 'lyra', font: 'jetbrains-mono', radius: 'none', iconLibrary: 'phosphor' },
+  mira: { ...SHADCN_PRESET, style: 'mira', font: 'inter', iconLibrary: 'hugeicons' },
+  luma: { ...SHADCN_PRESET, style: 'luma', font: 'inter' },
+  rhea: SHADCN_PRESET,
+  sera: { ...SHADCN_PRESET, style: 'sera', baseColor: 'taupe', font: 'noto-sans', fontHeading: 'playfair-display', radius: 'none' },
 };
+
+/**
+ * The preset the registry's own `init` and theme items of a style start from: t0's for t0, and
+ * shadcn's default for each of shadcn's styles, whose menus are solid.
+ */
+export const basePresetOf = (style: Style): ThemePreset => (style === 't0' ? DEFAULT_PRESET : SHADCN_PRESET);
 
 /** The styles with square corners only. shadcn's radius picker is disabled in them. */
 export const SQUARE_STYLES: readonly Style[] = ['lyra', 'sera'];

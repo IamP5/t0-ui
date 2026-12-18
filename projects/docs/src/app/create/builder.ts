@@ -341,6 +341,9 @@ const fontGroups = (): PickerGroup[] => {
 
 const plain = (values: readonly string[]): PickerOption[] => values.map((value) => ({ value, label: valueLabel(value) }));
 
+/** The styles, with t0 written small, as the project is. */
+const STYLE_OPTIONS: readonly PickerOption[] = plain(STYLE_ORDER).map((option) => (option.value === 't0' ? { ...option, label: 't0' } : option));
+
 /** menu-picker.tsx's MENU_OPTIONS. */
 const MENU_LABELS: Readonly<Record<MenuColor, string>> = {
   default: 'Default / Solid',
@@ -368,7 +371,7 @@ export function pickerRows({ preset }: BuilderState, darkPage = false): PickerRo
   // radius-picker.tsx: a style with square corners only has the picker disabled, and rhea has no large radius.
   const radius = (value: ThemePreset['radius']): PickerOption => ({ value, label: valueLabel(value), disabled: !radiusAllowed(preset.style, value) });
   return [
-    axis('style', 'Style', [{ options: plain(STYLE_ORDER) }], icon(`style-${preset.style}`)),
+    axis('style', 'Style', [{ options: STYLE_OPTIONS }], icon(`style-${preset.style}`)),
     axis('baseColor', 'Base Color', [{ options: plain(BASE_COLORS) }], { kind: 'swatch', color: baseSwatch }, true),
     // Upstream's first theme is the base color itself, which is t0's accent `base`.
     axis(
@@ -450,9 +453,9 @@ const THEME_ITEM_PREFIX: Partial<Record<keyof ThemePreset, string>> = {
 };
 
 /**
- * The registry's theme item for a state it publishes, else null. A theme item holds tokens, which
- * neither a style nor an icon library changes, so neither is asked: the item of a state is the item
- * of the same state in another style, with other icons.
+ * The registry's theme item for a state it publishes, else null. The items at the top of the registry
+ * start from the default preset. A theme item holds tokens, which neither a style nor an icon library
+ * changes by itself, so neither is asked.
  */
 export function themeItemName(state: BuilderState): string | null {
   if (state.primary) return null;
@@ -497,7 +500,7 @@ export function v0Url(state: BuilderState, origin: string): string | null {
 /** What a previewed block reads from the builder. */
 export function previewContext({ preset }: BuilderState): PreviewContext {
   return {
-    styleTitle: valueLabel(preset.style),
+    styleTitle: STYLE_OPTIONS.find((option) => option.value === preset.style)!.label,
     font: FONT_DEFINITIONS[preset.font].title,
     fontHeading: preset.fontHeading === 'inherit' ? null : FONT_DEFINITIONS[preset.fontHeading].title,
     rounded: preset.radius !== 'none',

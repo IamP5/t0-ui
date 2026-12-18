@@ -2,7 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { LucideArrowDown, LucideArrowUp, LucideEllipsis, LucideGripVertical, LucideSettings2 } from '@lucide/angular';
 import type { Table } from '@tanstack/angular-table';
 import { Checkbox } from '@/components/ui/checkbox/checkbox';
-import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
+import { Menu, MenuContent, MenuHighlight, MenuItem, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
 import { Label } from '@/components/ui/label/label';
 import {
   Popover,
@@ -32,6 +32,7 @@ let tables = 0;
     LucideSettings2,
     Menu,
     MenuContent,
+    MenuHighlight,
     MenuItem,
     MenuTrigger,
     Popover,
@@ -46,7 +47,7 @@ let tables = 0;
     ReorderableList,
   ],
   template: `
-    <ng-container t0Popover>
+    <ng-container t0Popover presentation="auto">
       <button t0PopoverTrigger variant="outline">
         <svg lucideSettings2 data-icon="inline-start" />
         View
@@ -77,12 +78,13 @@ let tables = 0;
                   (checkedChange)="column.toggleVisibility($event === true)"
                 ></button>
                 <label t0Label class="flex-1 ps-2 font-normal" [for]="id + column.id">{{ name }}</label>
-                <ng-container t0Menu>
+                <ng-container t0Menu presentation="auto">
                   <button t0MenuTrigger variant="ghost" size="icon-sm" [attr.aria-label]="'Move ' + name">
                     <svg lucideEllipsis />
                   </button>
                   <div t0MenuContent align="end" class="w-36">
                     <ng-container *t0PopupLazy>
+                      <span t0MenuHighlight></span>
                       <div t0MenuItem value="up" [disabled]="$first" (select)="list.move(column.id, $index - 1)">
                         <svg lucideArrowUp /> Move up
                       </div>

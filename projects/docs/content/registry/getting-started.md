@@ -271,7 +271,7 @@ You can also test your registry with a namespace. From a project with a `compone
 npx shadcn@4.24.1 registry add @t0=http://localhost:4200/r/styles/{style}/{name}.json
 ```
 
-The `{name}` placeholder must resolve to an item JSON file. For example, `@t0/button` resolves to `http://localhost:4200/r/styles/ui-sdk-rhea/button.json`. The catalog is still served separately at `http://localhost:4200/r/registry.json`.
+The `{name}` placeholder must resolve to an item JSON file. For example, `@t0/button` resolves to `http://localhost:4200/r/styles/ui-sdk-t0/button.json`. The catalog is still served separately at `http://localhost:4200/r/registry.json`.
 
 #### List items
 
@@ -324,7 +324,7 @@ pnpm build
 
 If you want users to install items with a namespace like `@t0/button`, tell them to add your registry URL template to their project. The CLI replaces `{name}` with the item name and `{style}` with the style of `components.json`.
 
-The template must resolve to item JSON files. For example, `@t0/button` resolves to `<registry-url>/r/styles/ui-sdk-rhea/button.json`. The registry catalog is still served separately at `<registry-url>/r/registry.json`.
+The template must resolve to item JSON files. For example, `@t0/button` resolves to `<registry-url>/r/styles/ui-sdk-t0/button.json`. The registry catalog is still served separately at `<registry-url>/r/registry.json`.
 
 They can add the namespace with the CLI.
 

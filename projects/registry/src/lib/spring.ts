@@ -150,3 +150,44 @@ export function animateSpring({ from, to, velocity = 0, spring, onUpdate, onRest
     velocity: () => speed,
   };
 }
+
+export interface SampledSpring {
+  /** The value at each step, `from` first and exactly `to` last, with the same time between them. */
+  readonly values: readonly number[];
+  /** In milliseconds. 0 for a spring that jumps. */
+  readonly duration: number;
+  /** The value `t` milliseconds in, and its speed in units per millisecond. Past the end, `to` at rest. */
+  at(t: number): { readonly value: number; readonly velocity: number };
+}
+
+/** The milliseconds between two values of a sampled spring. */
+const STEP = 1000 / 60;
+/** Ends a spring that a custom damping near 0 would keep swinging. */
+const MAX_STEPS = 600;
+
+/**
+ * A spring as keyframes for a Web Animation, where `animateSpring` will not do: ui-sdk keeps a popup
+ * that closes in the page until its animations end, and knows of no script that writes a style on
+ * each frame. To turn a motion around halfway, read `at(animation.currentTime)` and sample the way
+ * back from that value at that speed.
+ */
+export function sampleSpring({ from, to, velocity = 0, spring }: Pick<SpringOptions, 'from' | 'to' | 'velocity' | 'spring'>): SampledSpring {
+  const period = spring.response * 1000;
+  if (!(period > 0)) return { values: [from, to], duration: 0, at: () => ({ value: to, velocity: 0 }) };
+  const solver = solveSpring(spring.response, spring.damping, from - to, velocity);
+  const rest = REST * Math.max(Math.abs(from - to), (Math.abs(velocity) * period) / (2 * Math.PI));
+  let moving = 0;
+  // It may pass the target at speed, so it rests only when the next swing stays within reach too.
+  for (let i = 0; i <= moving + period / STEP && i < MAX_STEPS; i++) {
+    if (Math.abs(solver.position(i * STEP)) > rest) moving = i;
+  }
+  const duration = (moving + 1) * STEP;
+  // What is left of the way at the end is a few pixels of a long one, so it is spread over the whole
+  // motion and not jumped on the last frame.
+  const left = solver.position(duration);
+  const at = (t: number) =>
+    t >= duration
+      ? { value: to, velocity: 0 }
+      : { value: to + solver.position(t) - (left * t) / duration, velocity: solver.velocity(t) - left / duration };
+  return { values: [...Array.from({ length: moving + 1 }, (_, i) => at(i * STEP).value), to], duration, at };
+}

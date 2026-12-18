@@ -1,4 +1,4 @@
-// Writes the rules of the `cn-*` names t0 adds to shadcn's into the eight files of
+// Writes the rules of the `cn-*` names t0 adds to shadcn's into shadcn's eight files of
 // projects/registry/src/styles and into projects/registry/style-report.json, from the fragments of
 // projects/registry/style-additions. See scripts/style-additions.ts, and the README.md of that
 // folder for the form of a fragment.

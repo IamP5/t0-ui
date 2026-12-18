@@ -76,7 +76,7 @@ const esbuild = createRequire(createRequire(import.meta.url).resolve('@angular/b
 
 /** The script of the page at `entry`, type-checked with strict templates. */
 async function bundle(entry: string): Promise<string> {
-  const { options } = readConfiguration(join(ROOT, 'projects/docs/tsconfig.app.json'));
+  const { options } = readConfiguration(join(ROOT, 'projects/docs/tsconfig.spec.json'));
   Object.assign(options, { noEmit: false, strictTemplates: true, incremental: false, composite: false, declaration: false, sourceMap: false });
   const host = ts.createCompilerHost(options);
   const program = new NgtscProgram([entry], options, host);

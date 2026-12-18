@@ -10,6 +10,7 @@ import {
 import {
   Menu,
   MenuContent,
+  MenuHighlight,
   MenuItem,
   MenuSeparator,
   MenuTrigger,
@@ -44,6 +45,7 @@ export interface Project {
     LucideTrash,
     Menu,
     MenuContent,
+    MenuHighlight,
     MenuItem,
     MenuSeparator,
     MenuTrigger,
@@ -65,7 +67,7 @@ export interface Project {
               <svg [lucideIcon]="item.icon" />
               <span>{{ item.name }}</span>
             </a>
-            <ng-container t0Menu>
+            <ng-container t0Menu presentation="auto">
               <button t0MenuTrigger data-sidebar="menu-action" [class]="menuAction">
                 <svg lucideEllipsis />
                 <span class="sr-only">{{ optionsOf(item) }}</span>
@@ -77,6 +79,7 @@ export interface Project {
                 [align]="sidebar.state().isMobile ? 'end' : 'start'"
               >
                 <ng-container *t0PopupLazy>
+                  <span t0MenuHighlight></span>
                   <div t0MenuItem value="view">
                     <svg lucideFolder class="text-muted-foreground" />
                     <span>View Project</span>

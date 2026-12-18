@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SOURCE_UI_DIR, UI_DIR } from '../verification/ui-dir';
+import { SITE_UI_DIR, SOURCE_UI_DIR, UI_DIR } from '../verification/ui-dir';
 import { docsBuild } from './docs-build';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,15 +30,15 @@ export const MOTION_LIB: readonly string[] = ['motion-policy', 'spring', 'gestur
 );
 
 /** A folder ends in `/`, and every file under it is guarded. Any other entry is one file. */
-export const GUARDED: readonly string[] = [`${UI_DIR}/`, `${SOURCE_UI_DIR}/`, 'projects/docs/src/app/examples/', ...MOTION_LIB];
+export const GUARDED: readonly string[] = [`${UI_DIR}/`, `${SITE_UI_DIR}/`, `${SOURCE_UI_DIR}/`, 'projects/docs/src/app/examples/', ...MOTION_LIB];
 
 const guarded = (file: string) => GUARDED.some((entry) => (entry.endsWith('/') ? file.startsWith(entry) : file === entry));
 
 /** Guarded files the shell may load eagerly, each with why it cannot wait for a route. */
 export const ALLOWED: Readonly<Record<string, string>> = {
-  [`${UI_DIR}/button/button.ts`]:
+  [`${SITE_UI_DIR}/button/button.ts`]:
     'The header draws its nav links, the search trigger, the GitHub link, the mode switcher and New on first paint, and the footer its links.',
-  [`${UI_DIR}/separator/separator.ts`]: 'The header draws three separators on first paint.',
+  [`${SITE_UI_DIR}/separator/separator.ts`]: 'The header draws three separators on first paint.',
 };
 
 interface Import {

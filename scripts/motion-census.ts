@@ -1,5 +1,5 @@
 // The census of motion: for every part of every folder that ports a shadcn name, the transition
-// and motion tokens the part has in each of the eight styles, and whether each is written in the
+// and motion tokens the part has in each of the nine styles, and whether each is written in the
 // source or comes from the rule of a `cn-*` name. verification/motion/census.json holds it, and
 // scripts/motion-census.test.ts fails when the file is not what this script writes.
 //
@@ -298,7 +298,7 @@ export interface Census {
 }
 
 const ABOUT: readonly string[] = [
-  'The transition and motion tokens of every part of every folder that ports a shadcn name, in each of the eight styles. scripts/motion-census.ts writes this file, and scripts/motion-census.test.ts fails when it is not current. Do not edit it.',
+  'The transition and motion tokens of every part of every folder that ports a shadcn name, in each of the nine styles. scripts/motion-census.ts writes this file, and scripts/motion-census.test.ts fails when it is not current. Do not edit it.',
   'Read the rows of a part before you add a motion utility to it. `from` says where a token is written: `source` is the string of the part in projects/registry/src/ui, and `rule` is the rule of the `cn-*` names in `names`, in projects/registry/src/styles/style-<style>.css, for the styles in `styles`.',
   'A part whose rows hold a `transition` from a rule, on its own element, must not get a driver or a list owner there in the source: the two would both set `transition`. To change what such a part transitions, write an explicit transition-[...] with duration-motion-* and ease-motion-* in the source, which replaces the token of the rule in the tree, and record it in `classDifferences` of the meta.json.',
   'A row with `dropped` is a token a rule has and the tree does not, because the source set the same property. A part with no row has no such token in any style.',
@@ -332,7 +332,7 @@ export interface Readings {
   readonly rules: Readonly<Record<StyleName, ReadonlyMap<string, readonly string[]>>>;
 }
 
-/** Reads the source, the eight trees and the eight style files. The trees must be in step: `ensureTrees()`. */
+/** Reads the source, the nine trees and the nine style files. The trees must be in step: `ensureTrees()`. */
 export function readAll(root: string = ROOT): Readings {
   const each = <T>(read: (style: StyleName) => T) => Object.fromEntries(STYLES.map((style) => [style, read(style)])) as Record<StyleName, T>;
   const source = readUnits(SOURCE_UI_DIR, readingSource(fromDisk), root);

@@ -267,7 +267,8 @@ function generatorsOf(root: string, files: ReadonlySet<string>, edges: (file: st
 /** Reads the repo at `root`: the files git knows, their imports, and the tests each kind of run holds. */
 export function loadRepo(root = ROOT): Repo {
   const listed = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  const files = new Set(listed.split('\0').filter((file) => file !== ''));
+  // Git still lists a file that the working tree deleted and nobody committed.
+  const files = new Set(listed.split('\0').filter((file) => file !== '' && existsSync(resolve(root, file))));
   const resolveFrom = resolver(files);
   const memo = new Map<string, Edge[]>();
   const edges = (file: string): readonly Edge[] => {
@@ -373,7 +374,7 @@ export function plan(changed: readonly string[], repo: Repo): Plan {
 
 const REGISTRY_SRC = 'projects/registry/src';
 const ICON_MAP = 'projects/registry/icon-map.json';
-const STYLE_FILE = new RegExp(`^${REGISTRY_SRC}/styles/style-[a-z]+\\.css$`);
+const STYLE_FILE = new RegExp(`^${REGISTRY_SRC}/styles/style-[a-z0-9]+\\.css$`);
 /** The fields of icon-map.json that follow from `uses`, the rows of each file. */
 const DERIVED = new Set(['counts', 'icons', 'lucideOnly']);
 

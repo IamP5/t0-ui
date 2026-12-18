@@ -1,10 +1,11 @@
 // The hold-to-confirm button with the real stylesheet and real input: the fill and the ring follow
-// the hold, a press that is too short asks in place, a double click and a key that is still down
-// confirm nothing, focus goes where the buttons go, and only the change of state moves the width.
+// the hold, a press that is let go early, a click, a double click and a key that is still down confirm
+// nothing and leave the button as it is, and only the change of state moves the width.
 // jsdom has no layout, no transition and no key that repeats.
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
+import { press } from './finger';
 import { watch } from './hand';
 import { buildPage, describeMotion } from './harness';
 import type { App } from './pages/hold-to-confirm';
@@ -14,11 +15,10 @@ declare const app: App;
 const source = () => buildPage('hold-to-confirm', ['hold-to-confirm', 'button'].map((name) => `projects/registry/styles/ui-sdk-nova/ui/${name}/${name}.ts`));
 const sorted = (values: readonly number[]) => [...values].sort((a, b) => a - b);
 const held = (id: string) => `#${id} [t0Hold]`;
-const choice = (id: string, at: number) => `#${id} fieldset button:nth-child(${at})`;
 const log = (page: Page) => page.evaluate(() => app.log);
 const focuses = (page: Page, selector: string) => page.waitForFunction((selector) => document.activeElement?.matches(selector), selector);
 const rests = (page: Page, id: string) =>
-  page.evaluate((id) => probe.rest(() => [probe.box(id).width, getComputedStyle(document.querySelector(`#${id} fieldset`)!).opacity]), id);
+  page.evaluate((id) => probe.rest(() => probe.box(id).width), id);
 /** Puts the pointer down on the middle of the button and leaves it there. */
 const pressDown = async (page: Page, id: string) => {
   const { x, y, width, height } = (await page.locator(held(id)).boundingBox())!;
@@ -26,7 +26,16 @@ const pressDown = async (page: Page, id: string) => {
   await page.mouse.down();
 };
 
-describeMotion('hold to confirm', source, ({ open }) => {
+/** How full the button is, after each frame until it rests. */
+const fills = (page: Page, id: string, act: () => Promise<unknown>) =>
+  watch(page, (id: string) => Number(document.querySelector<HTMLElement>(`#${id} [t0Hold]`)!.style.getPropertyValue('--motion-progress')), act, id);
+const filled = (page: Page, id: string, most: number) =>
+  page.waitForFunction(
+    ([id, most]) => Number(document.querySelector<HTMLElement>(`#${id} [t0Hold]`)!.style.getPropertyValue('--motion-progress')) > Number(most),
+    [id, most] as const,
+  );
+
+describeMotion('hold to confirm', source, ({ engine, open }) => {
   it.each(['ltr', 'rtl'] as const)('fills from the start edge as far as the hold is: %s', async (dir) => {
     const page = await open({ dir, speed: 4 });
     await pressDown(page, 'remove');
@@ -58,21 +67,6 @@ describeMotion('hold to confirm', source, ({ open }) => {
     expect(seen.at(-1)!.color).not.toMatch(/^rgba\(0, 0, 0, 0\)$|\/ 0\)$/);
   });
 
-  it('a press on a button beside the question reaches the button, and then the question goes away', async () => {
-    const page = await open();
-    await page.click(held('row'));
-    await focuses(page, choice('row', 1));
-    await rests(page, 'row');
-    const { x, y } = await page.evaluate(() => probe.box('beside'));
-    await page.mouse.move(x + 10, y + 10);
-    await page.mouse.down();
-    await page.evaluate(() => probe.wait(400));
-    expect(Math.abs((await page.evaluate(() => probe.box('beside').x)) - x)).toBeLessThan(2);
-    await page.mouse.up();
-    await page.waitForFunction(() => document.querySelector('#row fieldset')!.hasAttribute('inert'));
-    expect(await log(page)).toEqual(['beside', 'cancel']);
-  });
-
   it('draws the ring as far as the hold is', async () => {
     const page = await open({ speed: 4 });
     await pressDown(page, 'sign-out');
@@ -92,14 +86,13 @@ describeMotion('hold to confirm', source, ({ open }) => {
     expect(seen.size).toBe('16px');
   });
 
-  it('confirms once when it is held to the end, and stays as it is', async () => {
+  it('confirms once when it is held to the end', async () => {
     const page = await open();
     await pressDown(page, 'remove');
     await page.waitForFunction(() => app.log.length > 0);
     await page.mouse.up();
     await rests(page, 'remove');
     expect(await log(page)).toEqual(['confirm']);
-    expect(await page.locator('#remove').getAttribute('data-armed')).toBeNull();
   });
 
   it('takes 400ms at least, at level none and with a shorter duration', async () => {
@@ -115,72 +108,36 @@ describeMotion('hold to confirm', source, ({ open }) => {
     expect(await page.evaluate(() => app.times[1]! - app.times[0]!)).toBeGreaterThanOrEqual(395);
   });
 
-  it('asks in place after a click: the width moves to the two buttons, and focus is on the safe one', async () => {
-    const page = await open({ speed: 6 });
-    const seen = await page.evaluate(async () => {
-      await probe.wait(100);
-      const widths = probe.rest(() => probe.box('remove').width);
-      document.querySelector<HTMLElement>('#remove [t0Hold]')!.click();
-      return widths;
-    });
-    expect(seen.length).toBeGreaterThan(4);
-    expect(seen).toEqual(sorted(seen).reverse());
-    await focuses(page, choice('remove', 1));
-    const end = await page.evaluate(() => {
-      const group = document.querySelector('#remove fieldset')!;
-      const box = (element: Element) => element.getBoundingClientRect();
-      const clip = document.querySelector('#remove [t0AutoSize]')!;
-      return {
-        group: Math.round(box(group).width * 10) / 10,
-        host: probe.box('remove').width,
-        // How much room the wrapper leaves around the buttons, for their focus ring.
-        room: [box(group).left - box(clip).left, box(clip).right - box(group).right, box(group).top - box(clip).top, box(clip).bottom - box(group).bottom],
-        hidden: getComputedStyle(document.querySelector('#remove [t0Hold]')!).visibility,
-      };
-    });
-    expect(end.host).toBeCloseTo(end.group, 0);
-    for (const side of end.room) expect(side).toBeCloseTo(4, 0);
-    expect(end.hidden).toBe('hidden');
-    expect(await log(page)).toEqual([]);
-  });
-
-  it('does not confirm a double click', async () => {
+  it('stays one button of the same width after a click, a double click, a key and a press let go early', async () => {
     const page = await open();
-    const { width, height } = (await page.locator(held('remove')).boundingBox())!;
-    await page.locator(held('remove')).dblclick({ position: { x: width / 3, y: height / 2 } });
-    await page.waitForFunction(() => probe.at('remove').hasAttribute('data-armed'));
-    await rests(page, 'remove');
+    const look = () => [probe.box('remove').width, [...document.querySelectorAll('#remove button')].filter((button) => button.checkVisibility()).length] as const;
+    const before = await page.evaluate(look);
+    const seen = await watch(page, look, async () => {
+      await page.locator(held('remove')).click();
+      await page.locator(held('remove')).dblclick();
+      await page.locator(held('remove')).focus();
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Space');
+      await pressDown(page, 'remove');
+      await filled(page, 'remove', 0.5);
+      await page.mouse.up();
+      await page.evaluate(() => probe.wait(800));
+    });
+    // The press draws the button a little smaller, and nothing else moves.
+    expect(seen.every(([width, buttons]) => Math.abs(width - before[0]) < 0.5 && buttons === 1)).toBe(true);
     expect(await log(page)).toEqual([]);
-    expect(await page.locator('#remove').getAttribute('data-armed')).toBe('');
+    expect(await page.evaluate(() => document.querySelector<HTMLElement>('#remove [t0Hold]')!.style.getPropertyValue('--motion-progress'))).toBe('0');
   });
 
-  it('confirms with Enter, Tab and Enter, and gives focus back to the button', async () => {
+  it('confirms once while the key that confirmed is still down', async () => {
     const page = await open();
     await page.locator(held('remove')).focus();
-    await page.keyboard.press('Enter');
-    await focuses(page, choice('remove', 1));
-    await page.locator(choice('remove', 2)).focus();
-    await page.keyboard.press('Enter');
-    await focuses(page, held('remove'));
-    await rests(page, 'remove');
-    expect(await log(page)).toEqual(['confirm']);
-  });
-
-  it('confirms nothing more while the key that confirmed is still down', async () => {
-    const page = await open();
-    await page.locator(held('remove')).focus();
-    await page.keyboard.press('Enter');
-    await focuses(page, choice('remove', 1));
-    await page.locator(choice('remove', 2)).focus();
-    await page.keyboard.down('Enter');
-    await focuses(page, held('remove'));
-    // A second `down` is a key that repeats. It comes to the button that now has focus.
+    // A second `down` is a key that repeats.
     const start = Date.now();
-    while (Date.now() - start < 1200) await page.keyboard.down('Enter');
+    while (Date.now() - start < 2400) await page.keyboard.down('Enter');
     await page.keyboard.up('Enter');
-    await rests(page, 'remove');
     expect(await log(page)).toEqual(['confirm']);
-    expect(await page.locator('#remove').getAttribute('data-armed')).toBeNull();
+    await focuses(page, held('remove'));
   });
 
   it('presses nothing in a dialog that opens while the key is still down, and hears the next press', async () => {
@@ -194,35 +151,10 @@ describeMotion('hold to confirm', source, ({ open }) => {
     await page.waitForFunction(() => !app.asking());
   });
 
-  it('shows the start of a text that is too long, and keeps the sides of the two buttons free', async () => {
+  it('shows the start of a text that is too long', async () => {
     const page = await open();
     const [button, text] = await page.evaluate(() => [document.querySelector('#long [t0Hold]')!, probe.at('long-text')].map((element) => element.getBoundingClientRect().x));
     expect(text! - button!).toBeGreaterThan(4);
-    await page.locator(held('long')).click();
-    await rests(page, 'long');
-    const sides = await page.evaluate(() =>
-      [...document.querySelectorAll('#long fieldset button')].flatMap((button) => {
-        const [box, text] = [button, button.firstElementChild!].map((element) => element.getBoundingClientRect());
-        return [text!.left - box!.left, box!.right - text!.right];
-      }),
-    );
-    const cut = await page.evaluate(() => [...document.querySelectorAll('#long fieldset span')].map((text) => [getComputedStyle(text).textOverflow, text.scrollWidth > text.clientWidth]));
-    expect(cut).toEqual([['ellipsis', true], ['ellipsis', true]]);
-    expect(sides).toHaveLength(4);
-    expect(Math.min(...sides)).toBeGreaterThan(4);
-  });
-
-  it('puts the two buttons under each other at once when their texts do not fit beside each other', async () => {
-    const page = await open({ speed: 3 });
-    const read = () => {
-      const [cancel, confirm] = [...document.querySelectorAll<HTMLElement>('#two fieldset button')].map((button) => button.offsetTop);
-      const cut = [...document.querySelectorAll('#two fieldset span')].some((text) => text.scrollWidth > text.clientWidth);
-      return `${confirm! - cancel!} ${cut}`;
-    };
-    expect(await watch(page, read, () => page.locator(held('two')).click())).toEqual(['0 true', '40 false']);
-    // One that has room for both keeps them in a row.
-    await page.locator(held('wide')).click();
-    expect(await page.locator('#wide fieldset').getAttribute('data-stacked')).toBeNull();
   });
 
   // Safari takes focus off a button that is pressed with the pointer, which would end the hold.
@@ -235,20 +167,7 @@ describeMotion('hold to confirm', source, ({ open }) => {
     expect(await log(page)).toEqual(['confirm']);
   });
 
-  it('goes back with Escape and with a press elsewhere', async () => {
-    const page = await open();
-    await page.locator(held('remove')).click();
-    await focuses(page, choice('remove', 1));
-    await page.keyboard.press('Escape');
-    await focuses(page, held('remove'));
-    await page.locator(held('remove')).click();
-    await focuses(page, choice('remove', 1));
-    await page.mouse.click(700, 500);
-    await page.waitForFunction(() => !probe.at('remove').hasAttribute('data-armed'));
-    expect(await log(page)).toEqual(['cancel', 'cancel']);
-  });
-
-  it('follows the width of what it is in at once, and shares it between the two buttons', async () => {
+  it('follows the width of what it is in at once', async () => {
     const page = await open({ speed: 4 });
     const seen = await page.evaluate(async () => {
       const button = document.querySelector('#wide [t0Hold]')!;
@@ -258,21 +177,130 @@ describeMotion('hold to confirm', source, ({ open }) => {
       return widths;
     });
     expect(seen).toEqual([300, 200]);
-    await page.locator(held('wide')).click();
-    await rests(page, 'wide');
-    const boxes = await page.evaluate(() => [...document.querySelectorAll('#wide fieldset button')].map((button) => button.getBoundingClientRect()));
-    expect(boxes[1]!.right - boxes[0]!.left).toBeCloseTo(200, 0);
+  });
+
+  it('runs back when it is let go early, and a new press goes on from what is left', async () => {
+    const page = await open({ speed: 5 });
+    await pressDown(page, 'remove');
+    await filled(page, 'remove', 0.6);
+    await page.mouse.up();
+    await page.waitForFunction(() => Number(document.querySelector<HTMLElement>('#remove [t0Hold]')!.style.getPropertyValue('--motion-progress')) < 0.5);
+    const seen = await fills(page, 'remove', async () => {
+      await page.mouse.down();
+      await page.waitForFunction(() => app.log.length > 0);
+    });
+    await page.mouse.up();
+    // It turns around where it was caught.
+    const least = Math.min(...seen);
+    expect(least).toBeGreaterThan(0.05);
+    const turn = seen.indexOf(least);
+    expect(seen.slice(turn)).toEqual(sorted(seen.slice(turn)));
+    expect(seen.at(-1)).toBe(1);
+    expect(await log(page)).toEqual(['confirm']);
+  });
+
+  it('springs back to empty, and jumps there with reduced motion', async () => {
+    const page = await open({ speed: 3 });
+    await pressDown(page, 'remove');
+    await filled(page, 'remove', 0.5);
+    const seen = await fills(page, 'remove', () => page.mouse.up());
+    const top = Math.max(...seen);
+    const back = seen.slice(seen.indexOf(top));
+    expect(back.length).toBeGreaterThan(5);
+    expect(back).toEqual(sorted(back).reverse());
+    expect(back.at(-1)).toBe(0);
+
+    const still = await open({ system: 'reduce' });
+    await pressDown(still, 'remove');
+    await filled(still, 'remove', 0.5);
+    const jump = await fills(still, 'remove', () => still.mouse.up());
+    expect(jump.slice(jump.indexOf(Math.max(...jump)) + 1)).toEqual([0]);
+  });
+
+  it('is canceled by a pointer that slides well off the button, and not by one inside it or at its edge', async () => {
+    const page = await open({ speed: 3 });
+    const { x, y, width, height } = (await page.locator(held('remove')).boundingBox())!;
+    await page.mouse.move(x + 10, y + height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x + width - 10, y + height / 2);
+    await page.mouse.move(x + width + 20, y + height / 2);
+    await filled(page, 'remove', 0.2);
+    expect(await page.locator(held('remove')).getAttribute('data-holding')).toBe('');
+    await page.mouse.move(x + width + 30, y + height / 2);
+    expect(await page.locator(held('remove')).getAttribute('data-holding')).toBeNull();
+    await page.mouse.move(x + width / 2, y + height / 2);
+    await page.mouse.up();
+    expect((await fills(page, 'remove', async () => {})).at(-1)).toBe(0);
+    await rests(page, 'remove');
+    expect(await log(page)).toEqual([]);
+  });
+
+  it('looks pressed while a key holds it, as with the pointer', async () => {
+    const page = await open();
+    const scale = () => page.evaluate(() => probe.rest(() => getComputedStyle(document.querySelector('#remove [t0Hold]')!).scale)).then((seen) => Number(seen.at(-1)));
+    await page.evaluate(() => app.duration.set(60_000));
+    await pressDown(page, 'remove');
+    const pointer = await scale();
+    await page.mouse.move(700, 500);
+    await page.mouse.up();
+    await page.locator(held('remove')).focus();
+    await page.keyboard.down('Enter');
+    const key = await scale();
+    await page.keyboard.press('Escape');
+    expect(pointer).toBeLessThan(1);
+    expect(key).toBe(pointer);
+  });
+
+  it('says that it is done in place: the width moves to the label and a check is drawn', async () => {
+    const page = await open({ speed: 4 });
+    const read = () =>
+      page.evaluate(() => [...document.querySelectorAll('#publish [t0Hold], #publish .motion-swap > :last-child')].map((part) => getComputedStyle(part).visibility));
+    expect(await read()).toEqual(['visible', 'hidden']);
+    const before = (await page.evaluate(() => probe.box('publish'))).width;
+    await page.locator(held('publish')).focus();
+    const seen = await watch(
+      page,
+      () => [probe.box('publish').width, parseFloat(getComputedStyle(document.querySelector('#publish path')!).strokeDashoffset)] as const,
+      async () => {
+        await page.keyboard.down('Enter');
+        await page.waitForFunction(() => app.log.length > 0);
+      },
+    );
+    await page.keyboard.up('Enter');
+    const widths = seen.map(([width]) => width);
+    expect(widths).toEqual(sorted(widths).reverse());
+    expect(new Set(widths).size).toBeGreaterThan(4);
+    expect(widths.at(-1)).toBeLessThan(before - 20);
+    const check = seen.map(([, hidden]) => hidden);
+    expect(check[0]).toBeGreaterThan(0.9);
+    expect(check.filter((hidden) => hidden > 0.1 && hidden < 0.9).length).toBeGreaterThan(1);
+    expect(check.at(-1)).toBeCloseTo(0, 2);
+    expect(await read()).toEqual(['hidden', 'visible']);
+    expect(await page.evaluate(() => document.activeElement?.textContent?.trim())).toBe('Published');
+    await page.evaluate(() => app.published.set(false));
+    await focuses(page, held('publish'));
+    expect(await log(page)).toEqual(['publish']);
+  });
+
+  it('shakes the phone once when a finger has held it', async () => {
+    const page = await open({
+      before: () => {
+        const shakes: unknown[] = [];
+        Object.assign(globalThis, { shakes });
+        Object.defineProperty(navigator, 'vibrate', { value: (ms: unknown) => shakes.push(ms), configurable: true });
+      },
+    });
+    const { x, y, width, height } = (await page.locator(held('publish')).boundingBox())!;
+    const finger = await press(page, engine, 'touch', { x: x + width / 2, y: y + height / 2 });
+    await page.waitForFunction(() => app.log.length > 0);
+    await finger.release();
+    expect(await page.evaluate(() => [app.log, (globalThis as unknown as { shakes: unknown[] }).shakes])).toEqual([['publish'], [12]]);
   });
 
   it('changes at once at level none', async () => {
     const page = await open({ motion: 'none' });
-    const seen = await page.evaluate(async () => {
-      await probe.wait(100);
-      const read = () => [probe.box('remove').width, Number(getComputedStyle(document.querySelector('#remove fieldset')!).opacity)];
-      const seen = probe.rest(read);
-      document.querySelector<HTMLElement>('#remove [t0Hold]')!.click();
-      return seen;
-    });
+    const read = () => [probe.box('publish').width, Number(getComputedStyle(document.querySelector('#publish .motion-swap > :last-child')!).opacity)];
+    const seen = await watch(page, read, () => page.evaluate(() => app.published.set(true)));
     expect(seen).toHaveLength(2);
     expect(seen.at(-1)![1]).toBe(1);
   });

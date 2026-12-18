@@ -173,7 +173,7 @@ Use `t0QuestionnaireChoicesMultiple` in place of `t0QuestionnaireChoices` for an
 
 Compose `t0QuestionnaireInput` with fixed choices when the user can provide another answer. In an item of one answer, typing clears the chosen answer and choosing clears the text.
 
-::preview name="questionnaire-freeform" align="end" previewClass="min-h-[420px] p-4 sm:p-8"
+::preview name="questionnaire-freeform" align="end" previewClass="min-h-[480px] p-4 sm:p-8"
 
 ## Explicit Skip
 

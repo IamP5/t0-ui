@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CHART_TOKENS, COLOR_TOKENS, MENU_TRANSLUCENT_TOKENS, THEME_VARS, compileTheme, themeToCss } from './compile';
 import { CONTRAST_PAIRS, contrastIssues, contrastRatio } from './contrast';
 import { PALETTES } from './palette-data';
-import { ACCENTS, BASE_COLORS, CHART_COLORS, DEFAULT_PRESET, FONT_DEFINITIONS, MENU_COLORS, type Font, type ThemePreset } from './preset';
+import { ACCENTS, BASE_COLORS, CHART_COLORS, DEFAULT_PRESET, SHADCN_PRESET, FONT_DEFINITIONS, MENU_COLORS, type Font, type ThemePreset } from './preset';
 
 const presets: ThemePreset[] = BASE_COLORS.flatMap((baseColor) =>
   ACCENTS.map((accent) => ({ ...DEFAULT_PRESET, baseColor, accent })),
@@ -168,7 +168,7 @@ describe('themeToCss, the menu color', () => {
   const plain = of('default');
 
   it('writes nothing for the default menu', () => {
-    expect(plain).toBe(themeToCss(compileTheme(DEFAULT_PRESET)));
+    expect(plain).toBe(themeToCss(compileTheme(SHADCN_PRESET)));
     expect(plain).not.toContain('cn-menu');
   });
 

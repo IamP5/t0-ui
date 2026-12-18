@@ -104,11 +104,12 @@ import { LIBRARY_LOGOS, PICKER_ICONS, menuColorIcon, menuIcon, v0Icon } from './
 import { PreviewIcons } from './preview-icons';
 import { ActionMenu } from './action-menu';
 import { MenuColorSurface } from './menu-color';
-import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, PREVIEW_SWITCH, SAMPLE, parseItem, type ItemName } from './items';
+import { DEFAULT_ITEM, EXPLORER_GROUPS, EXPLORER_ITEMS, PREVIEW_SWITCH, SAMPLE, TOUCH, parseItem, type ItemName } from './items';
 import { CreatePicker, PICKER_CONTENT, PICKER_ITEM, PICKER_SEPARATOR, PICKER_TRIGGER, type PickerPlacement } from './picker';
 import { PreviewOverride } from './preview-override';
 import { previewStyle } from './preview-style';
 import { ThemePreview } from './theme-preview';
+import { TouchPreview } from './touch-preview';
 
 const PICKER_START = 'oklch(0.55 0.2 260)';
 
@@ -183,6 +184,7 @@ const BUILDER_STATE = new InjectionToken<WritableSignal<BuilderState>>('BUILDER_
     TabsPanel,
     TabsTab,
     ThemePreview,
+    TouchPreview,
     ViewOutlet,
   ],
   providers: [
@@ -292,6 +294,7 @@ export class CreatePage {
   protected readonly itemGroups = EXPLORER_GROUPS.map((group) => ({ label: group.label, options: group.items }));
   protected readonly itemLabel = computed(() => EXPLORER_ITEMS.find((item) => item.value === this.item())?.label ?? '');
   protected readonly sample = SAMPLE;
+  protected readonly touch = TOUCH;
   protected readonly switcher = PREVIEW_SWITCH;
   protected readonly switched = computed(() => PREVIEW_SWITCH.some((item) => item.value === this.item()));
   protected readonly v0 = v0Icon;

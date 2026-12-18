@@ -2,15 +2,16 @@ import { Component } from '@angular/core';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card/card';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/ui/tabs/tabs';
 
-// Upstream's tabs-demo, with its four tabs. The component's own tabs-demo.ts keeps three.
+// Upstream's tabs-demo, with its four tabs. The component's own tabs-demo.ts keeps three. Four tabs at the
+// padding of a style are wider than a phone, so a tab takes less below sm.
 @Component({
   selector: 'docs-tabs-lead-demo',
   imports: [Card, CardContent, CardDescription, CardHeader, CardTitle, Tabs, TabsList, TabsPanel, TabsTab],
   template: `
-    <div t0Tabs defaultValue="overview" class="w-[400px]">
+    <div t0Tabs defaultValue="overview" class="w-full max-w-[400px]">
       <div t0TabsList aria-label="Project sections">
         @for (tab of tabs; track tab.value) {
-          <button t0TabsTab [value]="tab.value">{{ tab.title }}</button>
+          <button t0TabsTab [value]="tab.value" class="max-sm:px-1.5">{{ tab.title }}</button>
         }
       </div>
       @for (tab of tabs; track tab.value) {

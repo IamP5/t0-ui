@@ -6,4 +6,4 @@ To show the value over a thumb, write `<span *t0SliderTooltip="let value">{{ val
 
 To show how items are spread over the scale, put `<div t0SliderHistogram [values]="prices" [bins]="30"></div>` inside a horizontal slider and import `SliderHistogram`. Pass the raw numbers, not counts. The bars are hidden from screen readers.
 
-The thumb glides to a value that a key or your code sets. Write `class="[--slider-glide:0s]"` on a slider that your code moves many times per second.
+The thumb glides to a value that a key or your code sets, and to a press on the track. It stretches past an end during a drag and springs back, and a finger that goes up or down on it scrolls the page. Add no motion or `touch-action` of your own. Write `class="[--slider-glide:0s]"` on a slider that your code moves many times per second.

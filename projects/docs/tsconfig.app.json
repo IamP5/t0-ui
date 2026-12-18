@@ -1,9 +1,19 @@
 /* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
 /* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
+/* The app draws the t0 style: `@/components/ui/*` names its tree here, and the nova tree in tsconfig.json, which the specs read. `paths` replaces the whole list of tsconfig.json, so every alias is written again. */
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "types": []
+    "types": [],
+    "paths": {
+      "@/lib/*": ["../registry/src/lib/*"],
+      "@/components/ui/*": ["../registry/styles/ui-sdk-t0/ui/*"],
+      "@/components/example": ["../registry/src/components/example"],
+      "@/blocks/*": ["../registry/src/blocks/*"],
+      "@/examples/*": ["../registry/src/examples/*"],
+      "@t0/theme": ["../../packages/theme/src/index.ts"],
+      "@t0/theme/*": ["../../packages/theme/src/*"]
+    }
   },
   "include": ["src/**/*.ts"],
   "exclude": ["src/**/*.spec.ts"]

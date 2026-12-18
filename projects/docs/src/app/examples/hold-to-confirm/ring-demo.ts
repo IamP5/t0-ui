@@ -6,7 +6,7 @@ import { HoldToConfirm, HoldToConfirmProgress } from '@/components/ui/hold-to-co
   imports: [HoldToConfirm, HoldToConfirmProgress],
   template: `
     <div class="flex flex-col items-center gap-3 text-sm">
-      <div t0HoldToConfirm variant="outline" confirmLabel="Sign out" question="Sign out on every device?" (confirm)="devices.set(1)">
+      <div t0HoldToConfirm variant="outline" (confirm)="devices.set(1)">
         <span t0HoldToConfirmProgress variant="ring" data-icon="inline-start"></span>
         Hold to sign out everywhere
       </div>

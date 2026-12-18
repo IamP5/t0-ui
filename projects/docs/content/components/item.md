@@ -125,7 +125,7 @@ Use `t0ItemMedia` with `variant="image"` to display an image. It sizes and crops
 
 Use `t0ItemGroup` to group related items together. The group has `role="list"`, so write `role="listitem"` on each item in it.
 
-::preview name="item-group" previewClass="h-96"
+::preview name="item-group" previewClass="h-[500px]"
 
 ## Header
 

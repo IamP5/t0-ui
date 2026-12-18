@@ -11,7 +11,14 @@ import {
 } from '@lucide/angular';
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar/avatar';
-import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
+import {
+  Menu,
+  MenuContent,
+  MenuHighlight,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '@/components/ui/dropdown-menu/dropdown-menu';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item/item';
 import { SwipeAction, SwipeActions, SwipeActionsContent, SwipeActionsGroup } from '@/components/ui/swipe-actions/swipe-actions';
 import { PopupLazy } from '@/lib/popup';
@@ -40,6 +47,7 @@ import type { NotificationItem, NotificationPlace } from './data';
     LucideTriangleExclamationPoint,
     Menu,
     MenuContent,
+    MenuHighlight,
     MenuItem,
     MenuSeparator,
     MenuTrigger,
@@ -94,10 +102,11 @@ import type { NotificationItem, NotificationPlace } from './data';
             </p>
           </div>
           <div t0ItemActions>
-            <ng-container t0Menu>
+            <ng-container t0Menu presentation="auto">
               <button #trigger t0MenuTrigger variant="ghost" size="icon-sm" [attr.aria-label]="'Actions for ' + name()"><svg lucideEllipsis /></button>
               <div t0MenuContent align="end" class="w-44">
                 <ng-container *t0PopupLazy>
+                  <span t0MenuHighlight></span>
                   <div t0MenuItem value="read" (select)="fromMenu(trigger); unreadChange.emit(!row.unread)">
                     @if (row.unread) {
                       <svg lucideMailOpen />

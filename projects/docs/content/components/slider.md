@@ -33,7 +33,7 @@ npm install @ui-sdk/angular@0.1.0-beta.25 @ui-sdk/core@0.1.0-beta.25 clsx tailwi
 ::step Install the required t0-ui dependencies:
 
 ```bash
-npx shadcn@4.24.1 add @t0/form-touch
+npx shadcn@4.24.1 add @t0/form-touch @t0/motion-policy @t0/spring
 ```
 
 ::step Copy and paste the following code into your project.
@@ -94,7 +94,7 @@ To enable RTL support in t0-ui, see the [RTL configuration guide](/docs/rtl).
 
 ## Tooltip
 
-Write a template with `*t0SliderTooltip` in the slider to show the value over each thumb. The bubble shows on hover, on keyboard focus and during a drag, and it follows the thumb. At an end of a horizontal track it moves aside and stays over the track. `let value` is the number of the thumb, and `let index = index` says which thumb it is.
+Write a template with `*t0SliderTooltip` in the slider to show the value over each thumb. The bubble shows on keyboard focus, during a drag and for a moment after one, and it follows the thumb. A pointer that only passes over shows nothing. At an end of a horizontal track it moves aside and stays over the track. `let value` is the number of the thumb, and `let index = index` says which thumb it is.
 
 ::preview name="slider-tooltip"
 
@@ -122,13 +122,19 @@ Screen readers skip the bars. If the number of results matters, write it as text
 
 ## Motion
 
-A thumb is under the pointer during a drag, and grows a little. When a key, a form or your code changes the value, the thumb and the range glide to it. Set the time of that glide to 0 on a slider that you move many times per second, such as the position in a playing track:
+A thumb is under the pointer during a drag, and grows a little. A press on the track glides the thumb to the pointer, which it then follows with no lag. A drag past an end stretches the thumb and the range a few pixels further, less the further it goes, and they spring back on release. A key that pushes a thumb against its end nudges it a little. The value stays where it is in each case, and at rest the thumb is always at its value.
+
+::preview name="slider-ends"
+
+A finger that goes up or down on a horizontal slider scrolls the page and leaves the value alone. One that goes sideways drags the thumb.
+
+When a key, a form or your code changes the value, the thumb and the range glide to it. Set the time of that glide to 0 on a slider that you move many times per second, such as the position in a playing track:
 
 ```angular-html
 <div t0Slider aria-label="Position" [value]="position()" class="[--slider-glide:0s]"></div>
 ```
 
-Nothing glides or grows at motion level `none` or under reduced motion.
+Nothing glides, grows, stretches or nudges at motion level `none` or under reduced motion.
 
 ## API Reference
 

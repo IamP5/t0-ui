@@ -5,6 +5,7 @@ import {
   MenuContent,
   MenuGroup,
   MenuGroupLabel,
+  MenuHighlight,
   MenuItem,
   MenuSeparator,
   MenuTrigger,
@@ -30,6 +31,7 @@ export interface NavUserData {
     MenuContent,
     MenuGroup,
     MenuGroupLabel,
+    MenuHighlight,
     MenuItem,
     MenuSeparator,
     MenuTrigger,
@@ -42,7 +44,7 @@ export interface NavUserData {
   template: `
     <ul t0SidebarMenu>
       <li t0SidebarMenuItem>
-        <ng-container t0Menu>
+        <ng-container t0Menu presentation="auto">
           <!-- A menu trigger cannot also be a menu button, so it takes the look as classes. -->
           <button t0MenuTrigger data-sidebar="menu-button" data-size="lg" [class]="menuButton">
             <span t0Avatar class="h-8 w-8 rounded-lg grayscale">
@@ -63,6 +65,7 @@ export interface NavUserData {
             [sideOffset]="4"
           >
             <ng-container *t0PopupLazy>
+              <span t0MenuHighlight></span>
               <div t0MenuGroup>
                 <div t0MenuGroupLabel class="p-0 font-normal">
                   <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">

@@ -3,6 +3,7 @@
 import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
+import { press } from './finger';
 import { grab, watch, type Hand } from './hand';
 import { buildPage, describeMotion } from './harness';
 import type { App } from './pages/swipe-actions';
@@ -13,6 +14,7 @@ const source = () =>
   buildPage('swipe-actions', [
     'projects/registry/styles/ui-sdk-nova/ui/swipe-actions/swipe-actions.ts',
     'projects/docs/src/app/examples/swipe-actions/exit-demo.ts',
+    'projects/docs/src/app/examples/swipe-actions/reveal-demo.ts',
   ]);
 
 /** What holds the mouse in the test that runs. */
@@ -35,7 +37,7 @@ const width = (page: Page, id: string) => page.evaluate((id) => probe.box(id).wi
 const focused = (page: Page) => page.evaluate(() => document.activeElement?.id);
 const near = (value: number, other: number) => expect(Math.abs(value - other)).toBeLessThan(0.6);
 
-describeMotion('swipe actions', source, ({ open }) => {
+describeMotion('swipe actions', source, ({ engine, open }) => {
   it.each(['ltr', 'rtl'] as const)('opens to the width of the actions on the side they sit on: %s', async (dir) => {
     const page = await open({ dir });
     const sign = dir === 'ltr' ? 1 : -1;
@@ -321,6 +323,201 @@ describeMotion('swipe actions', source, ({ open }) => {
     // The app says it is open, so a press elsewhere only asks to close it.
     await page.click('#after');
     near(await offset(page, 'bound'), -(await width(page, 'bound-end')));
+  });
+
+  it('goes on at the speed of the finger, and at none after a stop', async () => {
+    const page = await open({ speed: 6 });
+    const room = await width(page, 'one-end');
+    const farthest = async (letGo: () => Promise<void>) => {
+      hand = await grab(page, 'one-content');
+      await hand.move(-80, 0, { ms: 80 });
+      const seen = await way(page, 'one', letGo);
+      near(seen.at(-1)!, -room);
+      await page.focus('#one');
+      await page.keyboard.press('Escape');
+      await way(page, 'one');
+      return -Math.min(...seen);
+    };
+    near(await farthest(release), room);
+    expect(await farthest(() => hand.release())).toBeGreaterThan(room + 20);
+  });
+
+  it('runs the action for a fast flick past the actions, and not for a slow one', async () => {
+    const page = await open();
+    await page.evaluate(() => app.stays.set(true));
+    await drag(page, 'one-content', -150);
+    await hand.wait(200);
+    await hand.move(-20, 0, { ms: 400 });
+    expect(await page.evaluate(() => probe.at('one-end').hasAttribute('data-full'))).toBe(false);
+    await hand.release();
+    near(await offset(page, 'one'), -(await width(page, 'one-end')));
+    await page.focus('#one');
+    await page.keyboard.press('Escape');
+    await way(page, 'one');
+    expect(await page.evaluate(() => app.logged)).toEqual([]);
+
+    await drag(page, 'one-content', -150);
+    await hand.wait(200);
+    await hand.move(-24, 0, { ms: 16 });
+    await hand.release();
+    await way(page, 'one');
+    expect(await page.evaluate(() => app.logged)).toEqual(['delete one']);
+  });
+
+  it('cancels a full swipe that is flicked home, although it is still far enough', async () => {
+    const page = await open();
+    await drag(page, 'one-content', -240);
+    await hand.wait(200);
+    await hand.move(24, 0, { ms: 16 });
+    expect(await page.evaluate(() => probe.at('one-end').hasAttribute('data-full'))).toBe(true);
+    await hand.release();
+    expect(await offset(page, 'one')).toBe(0);
+    expect(await page.evaluate(() => app.logged)).toEqual([]);
+  });
+
+  it('keeps a full swipe armed until it has come back 20px', async () => {
+    const page = await open();
+    const line = 0.6 * (await width(page, 'one'));
+    let at = 0;
+    const armed = async (to: number) => {
+      if (at) await hand.move(at - to);
+      else await drag(page, 'one-content', -to);
+      at = to;
+      return page.evaluate(() => probe.at('one-end').hasAttribute('data-full'));
+    };
+    const seen = [];
+    for (const to of [line - 4, line + 2, line - 16, line - 24, line - 4, line + 2]) seen.push(await armed(to));
+    expect(seen).toEqual([false, true, true, false, false, true]);
+    await hand.move(line);
+    await release();
+  });
+
+  it.each(['ltr', 'rtl'] as const)('shares the width it uncovers between the actions, and gives them their own back: %s', async (dir) => {
+    const page = await open({ dir });
+    const sign = dir === 'ltr' ? 1 : -1;
+    const boxes = () =>
+      page.evaluate(() => {
+        const row = probe.at('one').getBoundingClientRect();
+        const ltr = document.documentElement.dir !== 'rtl';
+        const all = ['one-keep', 'one-delete'].map((id) => probe.at(id).getBoundingClientRect());
+        // From the edge of the row to the far side of the outer and the inner action.
+        return { room: all.map((box) => (ltr ? row.right - box.left : box.right - row.left)), widths: all.map(({ width }) => width) };
+      });
+    const rest = await (async () => {
+      await drag(page, 'one-content', -sign * 80);
+      await release();
+      await way(page, 'one');
+      return (await boxes()).widths;
+    })();
+    await page.focus('#one');
+    await page.keyboard.press('Escape');
+    await way(page, 'one');
+
+    await drag(page, 'one-content', -sign * 60);
+    const some = await boxes();
+    expect(some.room[0]).toBeCloseTo(60 - 4, 0);
+    expect(some.widths.every((width, at) => width > 0 && width < rest[at]!)).toBe(true);
+    await hand.move(-sign * 110);
+    const more = await boxes();
+    expect(more.room[0]).toBeCloseTo(170 - 4, 0);
+    expect(more.widths.every((width, at) => width > rest[at]!)).toBe(true);
+    await release();
+    await way(page, 'one');
+    expect((await boxes()).widths).toEqual(rest);
+  });
+
+  it('brings the icon of an action in before its text', async () => {
+    const page = await open({ viewport: { width: 900, height: 1200 } });
+    const row = await page.evaluate(() => {
+      const { x, y, width } = document.querySelector('#reveal [data-slot="swipe-actions"]')!.getBoundingClientRect();
+      return { x: x + width / 2, y: y + 10 };
+    });
+    const look = () =>
+      page.evaluate(() => {
+        const action = document.querySelector('#reveal [data-side="end"] button')!;
+        const alpha = /\/ ([\d.]+)\)$/.exec(getComputedStyle(action).webkitTextFillColor)?.[1];
+        return { icon: Number(getComputedStyle(action.querySelector('svg')!).opacity), text: alpha === undefined ? 1 : Number(alpha) };
+      });
+    const room = await page.evaluate(() => document.querySelector('#reveal [data-side="end"]')!.getBoundingClientRect().width);
+    hand = await grab(page, row);
+    const seen = [];
+    let at = 0;
+    for (const part of [0.2, 0.6, 0.92, 1]) {
+      await hand.move(at - part * room);
+      at = part * room;
+      seen.push(await look());
+    }
+    expect(seen[0]).toEqual({ icon: 0, text: 0 });
+    expect(seen[1]!.icon).toBeGreaterThan(0.4);
+    expect(seen[1]!.text).toBe(0);
+    expect(seen[2]!.icon).toBe(1);
+    expect(seen[2]!.text).toBeGreaterThan(0.4);
+    expect(seen[2]!.text).toBeLessThan(1);
+    expect(seen[3]).toEqual({ icon: 1, text: 1 });
+    await release();
+  });
+
+  it('catches a row that still settles where it is, and lets it go on', async () => {
+    const page = await open({ speed: 12 });
+    const room = await width(page, 'one-end');
+    await drag(page, 'one-content', -70);
+    await release();
+    // Halfway to its place.
+    await page.waitForFunction((to) => probe.box('one-content').x - probe.box('one').x < to, -80);
+    hand = await grab(page, 'one-content');
+    const caught = await page.evaluate(() => probe.record(() => probe.box('one-content').x - probe.box('one').x, 150));
+    expect(new Set(caught).size).toBe(1);
+    expect(caught[0]).toBeLessThan(-79);
+    expect(caught[0]).toBeGreaterThan(-room + 1);
+    await hand.move(-12);
+    near(await offset(page, 'one'), caught[0]! - 12);
+    const seen = await way(page, 'one', release);
+    expect(seen.length).toBeGreaterThan(3);
+    near(seen.at(-1)!, -room);
+  });
+
+  it('takes the content of a removed row away before its height closes: the demo of the docs', async () => {
+    const page = await open({ speed: 4 });
+    await page.locator('#exit [aria-label="Contract.pdf"]').focus();
+    await page.keyboard.press('ArrowLeft');
+    await page.evaluate(() => probe.rest(() => document.querySelector('#exit [aria-label="Contract.pdf"] [data-slot="swipe-actions-content"]')!.getBoundingClientRect().x));
+    const seen = await page.evaluate(() => {
+      const row = probe.at('exit').querySelector<HTMLElement>('[aria-label="Contract.pdf"]')!;
+      const [item, content] = [row.closest('li')!, row.querySelector('[data-slot="swipe-actions-content"]')!];
+      const places = probe.rest(() => [item.getBoundingClientRect().height, (row.getBoundingClientRect().x - content.getBoundingClientRect().x) / (row.offsetWidth || 1)] as const);
+      row.querySelector<HTMLElement>('[aria-label^="Delete"]')!.click();
+      return places;
+    });
+    const full = seen[0]![0];
+    const still = seen.filter(([height]) => height > full - 1);
+    expect(still.length).toBeGreaterThan(3);
+    expect(Math.max(...still.map(([, out]) => out))).toBeGreaterThan(0.6);
+    expect(seen.at(-1)![0]).toBeLessThan(1);
+  });
+
+  it('shakes the phone once as a swipe by touch arms, and for no mouse', async () => {
+    const page = await open({
+      before: () => {
+        const shakes: unknown[] = [];
+        Object.assign(globalThis, { shakes });
+        Object.defineProperty(navigator, 'vibrate', { value: (ms: unknown) => shakes.push(ms), configurable: true });
+      },
+    });
+    const shakes = () => page.evaluate(() => (globalThis as unknown as { shakes: unknown[] }).shakes);
+    await page.evaluate(() => app.stays.set(true));
+    await drag(page, 'one-content', -230);
+    await hand.move(200);
+    await release();
+    expect(await shakes()).toEqual([]);
+    const finger = await press(page, engine, 'touch', 'two-content');
+    await finger.move(-150);
+    expect(await shakes()).toEqual([]);
+    await finger.move(-80);
+    expect(await shakes()).toEqual([8]);
+    await finger.release();
+    await way(page, 'two');
+    expect(await shakes()).toEqual([8]);
+    expect(await page.evaluate(() => app.logged)).toEqual(['delete two']);
   });
 
   it.each(['reduced', 'none', 'system'] as const)('follows the pointer and then jumps: %s', async (motion) => {

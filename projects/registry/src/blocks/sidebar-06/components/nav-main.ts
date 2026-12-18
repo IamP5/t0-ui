@@ -3,6 +3,7 @@ import { LucideEllipsis } from '@lucide/angular';
 import {
   Menu,
   MenuContent,
+  MenuHighlight,
   MenuItem,
   MenuTrigger,
 } from '@/components/ui/dropdown-menu/dropdown-menu';
@@ -29,6 +30,7 @@ export interface NavMainItem {
     LucideEllipsis,
     Menu,
     MenuContent,
+    MenuHighlight,
     MenuItem,
     MenuTrigger,
     PopupLazy,
@@ -42,7 +44,7 @@ export interface NavMainItem {
       <ul t0SidebarMenu>
         @for (item of items(); track item.title) {
           <li t0SidebarMenuItem>
-            <ng-container t0Menu>
+            <ng-container t0Menu presentation="auto">
               <button
                 t0MenuTrigger
                 data-sidebar="menu-button"
@@ -62,6 +64,7 @@ export interface NavMainItem {
                   class="min-w-56 rounded-lg"
                 >
                   <ng-container *t0PopupLazy>
+                    <span t0MenuHighlight></span>
                     @for (subItem of item.items; track subItem.title) {
                       <div t0MenuItem [value]="subItem.title">{{ subItem.title }}</div>
                     }

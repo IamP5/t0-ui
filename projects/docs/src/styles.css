@@ -8,8 +8,8 @@
 @source './app/app.html';
 @source './app/site';
 @source './app/shell';
-@source '../../registry/styles/ui-sdk-nova/ui/button/button.ts';
-@source '../../registry/styles/ui-sdk-nova/ui/separator/separator.ts';
+@source '../../registry/styles/ui-sdk-t0/ui/button/button.ts';
+@source '../../registry/styles/ui-sdk-t0/ui/separator/separator.ts';
 @source '../../registry/src/lib';
 @source not './**/*.spec.ts';
 @source not '../../registry/src/**/*.spec.ts';

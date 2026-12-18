@@ -32,7 +32,7 @@ Create the app and add the path alias to `tsconfig.json`, as the first two steps
 Click **Get Code** in Create and run the command it shows in your app. It takes the place of the `init` item, and sets the app up with the style, the icon library, the theme and the fonts you chose. It replaces `src/styles.css`, so move any styles you need to keep into another file first.
 
 ```bash
-npx shadcn@4.24.1 add "<registry-url>/r/init?preset=b27GcrRo" --overwrite
+npx shadcn@4.24.1 add "<registry-url>/r/init?preset=t0001000082" --overwrite
 ```
 
 ### Change the Theme Later

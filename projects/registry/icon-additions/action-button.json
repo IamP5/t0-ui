@@ -1,0 +1,10 @@
+{
+  "ui/action-button/action-button.ts": {
+    "LucideArrowRight": {
+      "tabler": "IconArrowRight",
+      "hugeicons": "ArrowRight02Icon",
+      "phosphor": "ArrowRightIcon",
+      "remixicon": "RiArrowRightLine"
+    }
+  }
+}

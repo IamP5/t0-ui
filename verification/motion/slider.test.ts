@@ -6,7 +6,8 @@ import type { Page } from '@playwright/test';
 import { expect, it } from 'vitest';
 
 import { STYLES } from '../../scripts/styles';
-import { watch } from './hand';
+import { press, real } from './finger';
+import { grab, watch } from './hand';
 import { buildPage, describeMotion } from './harness';
 import type { App } from './pages/slider';
 
@@ -54,7 +55,7 @@ const at = (page: Page, id: string) =>
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   }, id);
 
-describeMotion('slider', () => buildPage('slider', [file('nova')]), ({ open }) => {
+describeMotion('slider', () => buildPage('slider', [file('nova')]), ({ engine, open }) => {
   it.each(['ltr', 'rtl'] as const)('draws the range and the lit bars between the thumbs, and nothing glides there at load: %s', async (dir) => {
     const page = await open({ dir });
     await setup(page);
@@ -174,7 +175,7 @@ describeMotion('slider', () => buildPage('slider', [file('nova')]), ({ open }) =
     expect(Math.max(...gaps.map(({ gap }) => Math.abs(gap)))).toBeLessThan(1);
   });
 
-  it('shows the bubble on keyboard focus, on hover and during a drag, over the thumb, with its value', async () => {
+  it('shows the bubble on keyboard focus and during a drag, over the thumb, with its value, and not on hover', async () => {
     const page = await open({ speed: 3 });
     const opacity = (id = 'volume-tooltip') => page.evaluate(async (id) => Number((await probe.rest(() => getComputedStyle(probe.at(id)).opacity)).at(-1)), id);
     const apart = (id: string) => page.evaluate((id) => {
@@ -193,13 +194,17 @@ describeMotion('slider', () => buildPage('slider', [file('nova')]), ({ open }) =
     expect(await opacity()).toBe(0);
     const { x, y } = await at(page, 'volume-thumb-0');
     await page.mouse.move(x, y);
-    expect(await opacity()).toBe(1);
+    expect(await opacity()).toBe(0);
     await page.mouse.down();
     // Away from the thumb, so only the drag keeps the bubble.
     await page.mouse.move(x + 60, y + 200);
     expect(await opacity()).toBe(1);
     expect(Math.abs((await apart('volume')).x)).toBeLessThan(0.6);
+    // It stays a moment after the release, so the last value can be read, and then goes.
     await page.mouse.up();
+    await page.waitForFunction(() => probe.at('volume-thumb-0').hasAttribute('data-linger'));
+    expect(await page.evaluate(() => getComputedStyle(probe.at('volume-tooltip')).opacity)).toBe('1');
+    await page.waitForFunction(() => getComputedStyle(probe.at('volume-tooltip')).opacity === '0' && !probe.at('volume-thumb-0').hasAttribute('data-linger'));
 
     await page.focus('#bass-thumb-0 input');
     await page.keyboard.press('ArrowUp');
@@ -230,6 +235,197 @@ describeMotion('slider', () => buildPage('slider', [file('nova')]), ({ open }) =
       expect(Math.max(held.before, held.after)).toBeCloseTo(4, 0);
       await page.mouse.up();
     }
+  });
+
+  /** How far the center of a thumb is from where its value is on the track, toward `max`, and where the range ends. */
+  const off = (id: string) => {
+    const track = probe.at(`${id}-track`).getBoundingClientRect();
+    const rtl = document.documentElement.dir === 'rtl';
+    const along = (x: number) => (rtl ? track.right - x : x - track.left);
+    const thumb = probe.at(`${id}-thumb-0`).getBoundingClientRect();
+    const range = probe.at(`${id}-range`).getBoundingClientRect();
+    const center = along(thumb.left + thumb.width / 2);
+    const value = Number(probe.at(`${id}-thumb-0`).querySelector('input')!.value);
+    return { over: center - (value / 100) * track.width, center, end: Math.max(along(range.left), along(range.right)), width: track.width, value };
+  };
+  type Off = ReturnType<typeof off>;
+  const offOf = (page: Page) => page.evaluate(`globalThis.off = ${off.toString()}`);
+  const volume = () => (globalThis as unknown as { off: (id: string) => Off }).off('volume');
+
+  it.each(['ltr', 'rtl'] as const)('stretches past an end under the pointer, never more than 9px, with the range, and springs back on release: %s', async (dir) => {
+    const page = await open({ dir, speed: 3 });
+    await offOf(page);
+    await page.evaluate(async () => {
+      app.volume.set(100);
+      await probe.rest(() => probe.box('volume-thumb-0').x);
+    });
+    const hand = await grab(page, 'volume-thumb-0');
+    await hand.move(dir === 'rtl' ? -90 : 90, 0, { ms: 400 });
+    const held = await page.evaluate(volume);
+    expect(held.value).toBe(100);
+    expect(held.over).toBeGreaterThan(4);
+    expect(held.over).toBeLessThan(9.01);
+    expect(Math.abs(held.end - held.center)).toBeLessThan(1);
+    // Further out it stretches less for each pixel.
+    await hand.move(dir === 'rtl' ? -200 : 200, 0, { ms: 800 });
+    const further = await page.evaluate(volume);
+    expect(further.over - held.over).toBeGreaterThan(0);
+    expect(further.over - held.over).toBeLessThan(held.over);
+    await hand.wait(200);
+    const back = await watch(page, volume, () => hand.release());
+    expect(back.length).toBeGreaterThan(3);
+    expect(Math.max(...back.map(({ over }) => over))).toBeLessThan(9.01);
+    expect(Math.max(...back.map(({ end, center }) => Math.abs(end - center)))).toBeLessThan(1);
+    expect(back.at(-1)!.over).toBeCloseTo(0, 1);
+    expect(await page.evaluate(() => [app.volume(), probe.at('volume').hasAttribute('data-settling'), probe.at('volume-thumb-0').style.transform])).toEqual([100, false, '']);
+  });
+
+  it('stretches a vertical thumb up past its top, and springs back', async () => {
+    const page = await open({ speed: 3 });
+    await page.evaluate(async () => {
+      app.bass.set(100);
+      await probe.rest(() => probe.box('bass-thumb-0').y);
+    });
+    const top = () => {
+      const [thumb, track] = [probe.box('bass-thumb-0'), probe.box('bass-track')];
+      return track.y - (thumb.y + thumb.height / 2);
+    };
+    const hand = await grab(page, 'bass-thumb-0');
+    await hand.move(0, -80, { ms: 400 });
+    const held = await page.evaluate(`(${top.toString()})()`);
+    expect(held).toBeGreaterThan(4);
+    expect(held).toBeLessThan(9.01);
+    await hand.wait(200);
+    const back = await watch(page, top, () => hand.release());
+    expect(back.at(-1)).toBeCloseTo(0, 0);
+  });
+
+  it.each(['ltr', 'rtl'] as const)('glides to a press on the track with the range, then follows the pointer with no lag: %s', async (dir) => {
+    const page = await open({ dir, speed: 6 });
+    await offOf(page);
+    const track = await page.evaluate(() => probe.box('volume-track'));
+    const y = track.y + track.height / 2;
+    const x = (share: number) => track.x + track.width * (dir === 'rtl' ? 1 - share : share);
+    const seen = await watch(page, volume, async () => {
+      await page.mouse.move(x(0.8), y);
+      await page.mouse.down();
+    });
+    const places = seen.map(({ center, width }) => center / width);
+    expect(places[0]).toBeCloseTo(0.2, 2);
+    // The value is there at once, and the thumb is on its way.
+    expect(seen.at(1)!.value).toBe(80);
+    expect(places.filter((place) => place > 0.3 && place < 0.7).length).toBeGreaterThan(2);
+    expect(places.at(-1)).toBeCloseTo(0.8, 2);
+    expect(Math.max(...seen.map(({ end, center }) => Math.abs(end - center)))).toBeLessThan(1);
+    // Once there, it is under the pointer at once.
+    for (const share of [0.6, 0.9]) {
+      await page.mouse.move(x(share), y);
+      const now = await page.evaluate(async () => {
+        await probe.drawn();
+        return (globalThis as unknown as { off: (id: string) => Off }).off('volume');
+      });
+      expect(Math.abs(now.center - share * now.width)).toBeLessThan(now.width / 200 + 0.6);
+    }
+    await page.mouse.up();
+    expect(await page.evaluate(() => app.volume())).toBe(90);
+  });
+
+  it('turns to a second press halfway to the first, from where it is', async () => {
+    const page = await open({ speed: 6 });
+    await offOf(page);
+    const track = await page.evaluate(() => probe.box('volume-track'));
+    const y = track.y + track.height / 2;
+    const seen = await watch(page, volume, async () => {
+      await page.mouse.click(track.x + track.width * 0.8, y);
+      await page.waitForFunction(() => {
+        const thumb = probe.box('volume-thumb-0');
+        const track = probe.box('volume-track');
+        return (thumb.x + thumb.width / 2 - track.x) / track.width > 0.45;
+      });
+      await page.mouse.click(track.x + track.width * 0.1, y);
+    });
+    const places = seen.map(({ center, width }) => center / width);
+    const turn = places.indexOf(Math.max(...places));
+    expect(places[turn]).toBeGreaterThan(0.45);
+    expect(places[turn]).toBeLessThan(0.8);
+    // No jump to either press: each frame is close to the one before.
+    expect(Math.max(...places.slice(1).map((place, at) => Math.abs(place - places[at]!)))).toBeLessThan(0.2);
+    expect(places.at(-1)).toBeCloseTo(0.1, 2);
+    expect(await page.evaluate(() => app.volume())).toBe(10);
+  });
+
+  it.each([
+    ['End', 100],
+    ['ArrowRight', 100],
+    ['ArrowLeft', 0],
+    ['Home', 0],
+  ] as const)('nudges a thumb toward %s at its end, a few pixels, and back, with the value where it is', async (key, value) => {
+    const page = await open({ speed: 3 });
+    await offOf(page);
+    await page.evaluate(async (value) => {
+      app.volume.set(value);
+      await probe.rest(() => probe.box('volume-thumb-0').x);
+    }, value);
+    await page.focus('#volume-thumb-0 input');
+    const seen = await watch(page, volume, () => page.keyboard.press(key));
+    const sign = value === 100 ? 1 : -1;
+    const most = Math.max(...seen.map(({ over }) => sign * over));
+    expect(most).toBeGreaterThan(2);
+    expect(most).toBeLessThan(3.6);
+    expect(Math.max(...seen.map(({ end, center }) => (value === 100 ? Math.abs(end - center) : 0)))).toBeLessThan(1);
+    expect(seen.at(-1)!.over).toBeCloseTo(0, 1);
+    expect(await page.evaluate(() => app.volume())).toBe(value);
+  });
+
+  it('does not nudge a thumb that a key moves', async () => {
+    const page = await open({ speed: 3 });
+    await offOf(page);
+    await page.focus('#volume-thumb-0 input');
+    const seen = await watch(page, () => probe.at('volume-thumb-0').style.transform, () => page.keyboard.press('ArrowRight'));
+    expect(seen).toEqual(['']);
+    expect(await page.evaluate(() => app.volume())).toBe(21);
+  });
+
+  it(`a finger that goes up on the track scrolls the page and leaves the value, and one that goes sideways moves it`, async () => {
+    const page = await open({ viewport: { width: 400, height: 500 } });
+    if (!real(engine, 'touch')) return;
+    const finger = await press(page, engine, 'touch', 'volume-track');
+    await finger.move(0, -160, 8);
+    await finger.release();
+    expect(await page.evaluate(() => [app.volume(), scrollY > 40])).toEqual([20, true]);
+    expect(await page.evaluate(() => probe.at('volume').hasAttribute('data-dragging'))).toBe(false);
+
+    const sideways = await press(page, engine, 'touch', 'volume-thumb-0');
+    await sideways.move(60, 6, 6);
+    expect(await page.evaluate(() => probe.at('volume').hasAttribute('data-dragging'))).toBe(true);
+    await sideways.release();
+    const scrolled = await page.evaluate(() => scrollY);
+    expect(await page.evaluate(() => app.volume())).toBeGreaterThan(30);
+    expect(await page.evaluate(() => scrollY)).toBe(scrolled);
+
+    // A tap moves the thumb there.
+    const track = await page.evaluate(() => probe.box('volume-track'));
+    const tap = await press(page, engine, 'touch', { x: track.x + track.width * 0.9, y: track.y + track.height / 2 });
+    await tap.release();
+    expect(await page.evaluate(() => app.volume())).toBe(90);
+  });
+
+  it.each(['reduced', 'none'] as const)('neither stretches, glides to a press nor nudges: %s', async (motion) => {
+    const page = await open({ motion });
+    await offOf(page);
+    const track = await page.evaluate(() => probe.box('volume-track'));
+    const y = track.y + track.height / 2;
+    const glide = await watch(page, volume, async () => {
+      await page.mouse.move(track.x + track.width * 0.9, y);
+      await page.mouse.down();
+    });
+    expect(glide.length).toBe(2);
+    await page.mouse.move(track.x + track.width + 120, y);
+    expect(await page.evaluate(async () => (await probe.drawn(), (globalThis as unknown as { off: (id: string) => Off }).off('volume').over))).toBeCloseTo(0, 1);
+    await page.mouse.up();
+    await page.focus('#volume-thumb-0 input');
+    const nudge = await watch(page, volume, () => page.keyboard.press('End'));
+    expect(Math.max(...nudge.map(({ over }) => Math.abs(over)))).toBeLessThan(0.1);
   });
 
   it.each(['reduced', 'none', 'system'] as const)('jumps to the value, and the thumb does not grow: %s', async (motion) => {

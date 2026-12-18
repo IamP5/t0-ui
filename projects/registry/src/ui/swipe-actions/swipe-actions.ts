@@ -1,11 +1,12 @@
-import { Component, Directive, booleanAttribute, computed, inject, input, output } from '@angular/core';
+import { Component, Directive, NgZone, booleanAttribute, computed, inject, input, output } from '@angular/core';
 import { Button as ButtonPrimitive } from '@ui-sdk/angular/button';
-import { rubberBand } from '@ui-sdk/angular/gesture';
+import { createVelocityTracker, rubberBand } from '@ui-sdk/angular/gesture';
 import { usePart, usePrimitive } from '@ui-sdk/angular/primitive';
 import {
   createChange,
   createFocusRecovery,
   createSwipeActions,
+  css,
   definePrimitive,
   isRTL,
   live,
@@ -15,6 +16,8 @@ import {
 } from '@ui-sdk/core';
 import { cva, type VariantProps } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
+import { motionOf } from '@/lib/motion-policy';
+import { animateSpring, springOf, type SpringAnimation } from '@/lib/spring';
 import { cn, override } from '@/lib/utils';
 
 /** The edge of the row the actions sit at. In left to right text `start` is the left one, and shows when the row slides right. */
@@ -36,17 +39,23 @@ interface SwipeActionsOptions {
   open?: SwipeActionsSide | null;
   defaultOpen?: SwipeActionsSide | null;
   disabled?: boolean;
+  haptics?: boolean;
   onOpenChange?: (open: SwipeActionsSide | null, details: ChangeDetails<SwipeActionsOpenChangeReason>) => void;
 }
 
 interface SwipeActionsStore {
   open: SwipeActionsSide | null;
+  /** Where the pointer has the content, and whether letting go would run the action of a full swipe. */
   swiping: SwipeDraft | null;
+  /** Where the content is while no pointer moves it and it is not at rest, in px. */
+  glide: number | null;
   /** The side the row moved to last. The actions of the other one are hidden, as a long swipe would uncover them too. */
   facing: SwipeActionsSide | null;
   disabled: boolean;
-  /** The row goes to its place at once: when it starts open, and when its actions change size. */
-  placing: boolean;
+  /** Counts the times the actions were measured at rest, so the content is drawn again in its place. */
+  placed: number;
+  /** The side whose action was pressed. The row stays as it is until the page has drawn what that did. */
+  running: SwipeActionsSide | null;
   /** A full swipe ran its action. The content goes on to the edge it was on its way to, and waits there for the row to close or to leave. */
   through: boolean;
 }
@@ -70,6 +79,14 @@ const SIDES = ['start', 'end'] as const;
 const FULL = 0.6;
 /** The least it goes past the actions, in px, so a swipe that shows wide actions does not run one. */
 const PAST = 48;
+/** How far a swipe comes back from there, in px, before it no longer runs the action. A finger that trembles on the line changes nothing. */
+const SLACK = 20;
+/** The speed of a flick, in px per millisecond. */
+const FLICK = 0.9;
+/** How far ahead a release looks, in ms: the row goes to the place that is nearest to where it would be by then. */
+const AHEAD = 100;
+/** How long the phone shakes when the action is armed, in ms. */
+const BUZZ = 8;
 const FULL_ACTION = '[data-full-swipe]:not(:disabled, [data-disabled])';
 /** A press on one of these inside the row edits text, opens a list or is in a popup, so it starts no swipe. */
 const NO_SWIPE = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [popover]';
@@ -79,13 +96,13 @@ const openRows = new WeakMap<Document, () => void>();
 
 export const swipeActions = definePrimitive({
   name: 'swipe-actions',
-  options: { open: 'string', defaultOpen: 'string', disabled: 'boolean', onOpenChange: 'callback' },
+  options: { open: 'string', defaultOpen: 'string', disabled: 'boolean', haptics: 'boolean', onOpenChange: 'callback' },
   controlled: ['open'],
   state: (options: SwipeActionsOptions): SwipeActionsStore => {
     const open = options.open ?? (options.disabled ? null : options.defaultOpen) ?? null;
-    return { open, swiping: null, facing: open, disabled: options.disabled ?? false, placing: !!open, through: false };
+    return { open, swiping: null, glide: null, facing: open, disabled: options.disabled ?? false, placed: 0, running: null, through: false };
   },
-  live: ['swiping', 'facing', 'placing', 'through'],
+  live: ['swiping', 'glide', 'facing', 'placed', 'running', 'through'],
   sync: (options) => ({
     ...(options.open === undefined ? {} : { open: options.open }),
     disabled: options.disabled ?? false,
@@ -97,7 +114,98 @@ export const swipeActions = definePrimitive({
     const group = (side: SwipeActionsSide) => context.element('group', side) as HTMLElement | undefined;
     const widthOf = (el: HTMLElement | undefined) => el?.getBoundingClientRect().width ?? 0;
     const fullAction = (side: SwipeActionsSide) => group(side)?.querySelector<HTMLElement>(FULL_ACTION) ?? null;
-    const rowState = ({ open, swiping }: SwipeActionsStore): RowState => ({ open: open && { key: ROW, side: open }, swiping });
+    const rowState = ({ open, swiping, glide }: SwipeActionsStore): RowState => ({
+      open: open && { key: ROW, side: open },
+      swiping: swiping ?? (glide === null ? null : { key: ROW, x: glide, full: false }),
+    });
+    const sideOf = (x: number): SwipeActionsSide => (x > 0 !== isRTL(root()!) ? 'start' : 'end');
+    /** Where the content rests while this side is open. */
+    const restOf = (side: SwipeActionsSide | null): number => {
+      const width = side ? widthOf(group(side)) : 0;
+      return width && side !== sideOf(1) ? -width : width;
+    };
+    /** Where the content is drawn. */
+    const here = (): number => {
+      const { open, swiping, glide } = store.get();
+      return swiping?.x ?? glide ?? restOf(open);
+    };
+
+    // The actions share what the content has uncovered. Their group keeps the width it has at rest,
+    // because ui-sdk opens the row as far as that, and a margin on the inner edge, below 0 past that
+    // width, gives them the rest of the room or takes it away. The width of each at rest is where its
+    // share starts from.
+    let shared: { readonly widths: Partial<Record<SwipeActionsSide, number>>; readonly items: readonly HTMLElement[] } | undefined;
+    const share = (): void => {
+      if (shared) return;
+      const groups = SIDES.map((side) => [side, group(side)] as const);
+      const items = groups.flatMap(([, el]) => [...(el?.children ?? [])] as HTMLElement[]);
+      const basis = items.map(widthOf);
+      shared = { widths: Object.fromEntries(groups.map(([side, el]) => [side, widthOf(el)])), items };
+      items.forEach((item, at) => item.style.setProperty('--swipe-basis', `${basis[at]}px`));
+    };
+    const unshare = (): void => {
+      shared?.items.forEach((item) => item.style.removeProperty('--swipe-basis'));
+      shared = undefined;
+    };
+    /** What the actions of a side are drawn with while the content moves. An icon comes in before a text, which needs the room. */
+    const shareOf = ({ swiping, glide, facing }: SwipeActionsStore, side: SwipeActionsSide): string | undefined => {
+      const x = swiping?.x ?? glide;
+      const width = shared?.widths[side];
+      if (x === null || !width || facing !== side) return undefined;
+      const part = Math.abs(x) / width;
+      const ramp = (from: number, to: number) => String(Math.round(Math.min(1, Math.max(0, (part - from) / (to - from))) * 1000) / 1000);
+      return css({ width: `${width}px`, '--swipe-inset': `${width - Math.abs(x)}px`, '--swipe-icon': ramp(0.25, 0.8), '--swipe-label': ramp(0.8, 1) });
+    };
+
+    let spring: SpringAnimation | undefined;
+    let target = 0;
+    /** The speed the next move starts with, in px per millisecond. */
+    let speed = 0;
+    /** A press caught the content on its way. It stays there until the press turns into a swipe, or is over. */
+    let held = false;
+
+    /** Takes the content to its place, or to `to`, where it stays. It goes on from where it is at the speed it has. */
+    const move = (to?: number): void => {
+      const stays = to !== undefined;
+      const end = to ?? restOf(store.get().open);
+      if (spring && target === end) return;
+      const from = here();
+      let velocity = spring?.velocity() ?? speed;
+      spring?.stop();
+      spring = undefined;
+      speed = 0;
+      held = false;
+      const arrive = () => {
+        spring = undefined;
+        store.set({ swiping: null, glide: stays ? end : null });
+        if (stays) return;
+        unshare();
+      };
+      const el = root();
+      if (from === end || !el) return arrive();
+
+      share();
+      store.set({ swiping: null, glide: from });
+      const role = springOf(el, 'morph');
+      // Faster than this the spring would pass the closed place, and show the actions of the other side for a moment.
+      const most = (Math.abs(from) * 2 * Math.PI) / (role.response * 1000);
+      if (!end && velocity * from < 0) velocity = -Math.sign(from) * Math.min(Math.abs(velocity), most);
+      target = end;
+      let over = false;
+      const started = animateSpring({
+        from,
+        to: end,
+        velocity,
+        spring: role,
+        onUpdate: (x) => store.set(x ? { glide: x, facing: sideOf(x) } : { glide: x }),
+        onRest: () => {
+          over = true;
+          arrive();
+        },
+      });
+      // A spring that jumps is over before there is a handle to it.
+      if (!over) spring = started;
+    };
 
     /** Why `createSwipeActions` is about to open or close the row, where it was not a pointer. */
     let cause: { reason: SwipeActionsOpenChangeReason; event?: Event } | undefined;
@@ -110,8 +218,6 @@ export const swipeActions = definePrimitive({
       }
     };
 
-    /** The side whose action was pressed. The row stays as it is until the page has drawn what that did. */
-    let running: SwipeActionsSide | undefined;
     /** Drops what the row waits for after a press. */
     let stop: (() => void) | undefined;
     const wait = (ms: number, run: () => void): void => {
@@ -134,6 +240,34 @@ export const swipeActions = definePrimitive({
     let down: PointerEvent | undefined;
     /** The control under that press, if it opens a popup. */
     let opener: Element | null = null;
+    /** The last move of that pointer, where the content was as it went down, and how fast it goes since. */
+    let moved: PointerEvent | undefined;
+    let start = 0;
+    const tracker = createVelocityTracker();
+    let pressing: AbortController | undefined;
+    const follow = (event: PointerEvent, el: HTMLElement): void => {
+      pressing?.abort();
+      pressing = new AbortController();
+      const { signal } = pressing;
+      const doc = el.ownerDocument;
+      const ours = (run: (event: PointerEvent) => void) => (event: PointerEvent) => event.pointerId === down?.pointerId && run(event);
+      const over = () => {
+        pressing?.abort();
+        // After ui-sdk has heard of it. A press that turned into nothing lets the content go on.
+        setTimeout(() => held && move());
+      };
+      moved = event;
+      start = here();
+      tracker.reset();
+      tracker.add(event.timeStamp, start);
+      doc.addEventListener('pointermove', ours((event) => (moved = event)), { signal });
+      for (const type of ['pointerup', 'pointercancel'] as const) doc.addEventListener(type, ours(over), { signal });
+      doc.defaultView?.addEventListener('blur', over, { signal });
+      if (!spring || event.button !== 0 || !event.isPrimary) return;
+      spring.stop();
+      spring = undefined;
+      held = true;
+    };
     /** A mouse opens a menu or a select as it goes down. A swipe closes it again, as Escape does. */
     const dismissPopup = (): void => {
       if (opener?.getAttribute('aria-expanded') !== 'true') return;
@@ -170,18 +304,51 @@ export const swipeActions = definePrimitive({
      */
     const listenAgain = (): void => {
       const { open, swiping } = store.get();
-      if (open && !swiping && !running) swipe.show(ROW, open);
+      if (open && !swiping && !store.get().running) swipe.show(ROW, open);
     };
 
     const closeThis = () => void because('imperative', undefined, () => swipe.close());
+    /** How far across the row a swipe to this side runs its action. */
+    const lineOf = (side: SwipeActionsSide) => Math.max(FULL * widthOf(root()), widthOf(group(side)) + PAST);
+
+    /** Runs the action of a full swipe. The content goes on as it was going and leaves the row, so a strip of it does not stay until the row is gone. */
+    const commit = (action: HTMLElement, side: SwipeActionsSide, x: number): void => {
+      store.set({ running: side, through: true });
+      move(Math.sign(x) * widthOf(root()));
+      // ui-sdk swallows the click that follows a drag, until the next task. This click is meant.
+      wait(0, () => {
+        action.click();
+        // No click arrives from an action that was disabled or left the page since.
+        if (!stop) drawn(finish);
+      });
+    };
+
     const settle = (side: SwipeActionsSide | null): void => {
+      const { open, swiping, running, disabled } = store.get();
       if (running) return;
-      const { open, swiping } = store.get();
+      const now = root()?.ownerDocument.defaultView?.event;
+      if (swiping && !cause && !disabled) {
+        // ui-sdk decides from where its own swipe began and knows no speed above a slow one, so the row
+        // decides here. A swipe that was canceled, as by Escape, has no speed and runs nothing.
+        const released = now?.type === 'pointerup' || now?.type === 'pointermove';
+        speed = released ? tracker.velocity(now.timeStamp) : 0;
+        const { x, full } = swiping;
+        const facing = sideOf(x);
+        const out = speed * Math.sign(x);
+        const ahead = Math.abs(x) + out * AHEAD;
+        const room = widthOf(group(facing));
+        const action = fullAction(facing);
+        const thrown = out > FLICK && Math.abs(x) > room && ahead >= lineOf(facing);
+        if (released && action && (full ? out > -FLICK : thrown)) return commit(action, facing, x);
+        const opens = Math.abs(out) >= FLICK ? out > 0 : ahead > room / 2;
+        side = x && room && opens ? facing : null;
+      }
+      // Nothing holds the content any more. What opens or closes the row below takes it on from here.
+      if (swiping) store.set({ swiping: null, glide: swiping.x });
       if (side !== open) {
         // Without a cause it is the pointer: one that was let go on this row, or one that went down
         // elsewhere. ui-sdk does not hand its event on, and an app reads the kind of pointer from it.
-        const now = root()?.ownerDocument.defaultView?.event;
-        const event = now?.type === 'pointerdown' ? now : down;
+        const event = now?.type === 'pointerdown' ? (now as PointerEvent) : down;
         // A tap on a button of the content closes the row after the click, so a button that shows or
         // hides the actions finds the row as it was.
         if (!cause && !swiping && event === down && (down?.target as Element | undefined)?.closest('button, a[href]')) {
@@ -191,16 +358,30 @@ export const swipeActions = definePrimitive({
         const details = cause ?? { reason: swiping ? ('swipe' as const) : ('outside-press' as const), event };
         refused = !change('open', side, details);
       }
-      // Last, so the content goes straight from where it was let go to where it belongs now.
-      store.set({ swiping: null });
+      if (swiping) move();
     };
 
-    /** A side with no action for a full swipe resists past its actions. `createSwipeActions` knows one answer for both sides. */
-    const limit = (draft: SwipeDraft, el: HTMLElement, side: SwipeActionsSide): SwipeDraft => {
-      const past = Math.abs(draft.x) - widthOf(group(side));
-      if (fullAction(side) || past <= 0) return draft;
-      const pulled = widthOf(group(side)) + rubberBand(past, widthOf(el) || 1);
-      return { ...draft, x: Math.sign(draft.x) * pulled, full: false };
+    /** Draws the content under the pointer. ui-sdk counts from the place of the open side, and a row that was caught on its way began elsewhere. */
+    const pull = (): void => {
+      if (!moved || !down) return;
+      held = false;
+      const x = start + moved.clientX - down.clientX;
+      const side = sideOf(x);
+      const room = widthOf(group(side));
+      const row = widthOf(root());
+      const action = room ? fullAction(side) : null;
+      // A side with no action for a full swipe resists past its actions, and one with such an action past the row.
+      const most = action ? row : room;
+      const past = Math.abs(x) - most;
+      const { swiping, facing } = store.get();
+      const armed = !!swiping?.full && facing === side;
+      const full = !!action && Math.abs(x) >= lineOf(side) - (armed ? SLACK : 0);
+      share();
+      const at = past > 0 ? Math.sign(x) * (most + rubberBand(past, row || 1)) : x;
+      tracker.add(moved.timeStamp, at);
+      store.set({ swiping: { key: ROW, x: at, full }, glide: null, facing: side });
+      // Safari has no vibration, and a mouse has nothing that shakes.
+      if (full && !armed && moved.pointerType === 'touch' && context.options().haptics) navigator.vibrate?.(BUZZ);
     };
 
     const rows = {
@@ -212,39 +393,13 @@ export const swipeActions = definePrimitive({
           if (!patch.open && store.get().open) setTimeout(listenAgain);
         } else if (patch.swiping) {
           dismissPopup();
-          const el = root()!;
-          const facing = patch.swiping.x > 0 !== isRTL(el) ? 'start' : 'end';
-          store.set({ swiping: limit(patch.swiping, el, facing), facing });
+          pull();
         }
       },
     };
     const swipe = createSwipeActions<RowState>(
       { store: rows as never, onDestroy: context.onDestroy },
-      {
-        key: 'open',
-        draft: 'swiping',
-        disabled: () => store.get().disabled,
-        fullSwipe: () => {
-          const widest = Math.max(...SIDES.map((side) => (fullAction(side) ? widthOf(group(side)) : 0)));
-          return Math.max(FULL, (widest + PAST) / (widthOf(root()) || 1));
-        },
-        onFullSwipe: (_key, side) => {
-          const action = fullAction(side);
-          if (!action) return false;
-          running = side;
-          // The swipe ends as it was going: the content leaves the row, and only the action and its band
-          // are left to see. Where it was let go, a strip of it would stay until the row is gone.
-          const { swiping } = store.get();
-          if (swiping) store.set({ swiping: { ...swiping, x: Math.sign(swiping.x) * widthOf(root()) }, through: true });
-          // ui-sdk swallows the click that follows a drag, until the next task. This click is meant.
-          wait(0, () => {
-            action.click();
-            // No click arrives from an action that was disabled or left the page since.
-            if (!stop) drawn(finish);
-          });
-          return true;
-        },
-      },
+      { key: 'open', draft: 'swiping', disabled: () => store.get().disabled },
     );
 
     /** Closes the row. Where an action has focus the row takes it, before the next render makes the side `inert`. */
@@ -256,37 +411,41 @@ export const swipeActions = definePrimitive({
     };
 
     const finish = (event?: Event): void => {
+      const el = root();
       // The action took the row off the list and it is on its way out, or opened a modal dialog.
       // The row stays swiped as long as that takes.
-      if (root()?.closest('[inert]')) {
+      if (el?.closest('[inert]')) {
+        // A row that leaves the list takes its content away first, and the list closes the space after it.
+        const x = here();
+        if (x && !store.get().through && el.closest('[data-ending-style]') && motionOf(el).mode === 'full') move(Math.sign(x) * widthOf(el));
         wait(100, () => finish(event));
         return;
       }
-      running = undefined;
+      store.set({ running: null, through: false });
       leave('item-press', event);
-      store.set({ swiping: null, through: false });
+      move();
     };
 
-    /** Closes the row after one of its actions, once the page has drawn what the action did. */
-    const press = (side: SwipeActionsSide, event: Event): void => {
+    /** Whether this is a click of an action that runs. */
+    const runs = (event: Event): boolean => {
       const action = (event.target as Element).closest('button, a[href]');
-      if (!action || action.matches('[data-disabled]')) return;
-      running = side;
-      drawn(() => finish(event));
+      return !!action && !action.matches('[data-disabled]');
     };
 
-    context.onDestroy(() => stop?.());
+    context.onDestroy(() => {
+      stop?.();
+      spring?.stop();
+      pressing?.abort();
+    });
 
-    /** Puts an open row in place at once, and has ui-sdk listen for a press elsewhere. */
+    /** Puts an open row in its place, and has ui-sdk listen for a press elsewhere. */
     const place = (): void => {
-      const { open, swiping } = store.get();
+      const { open, swiping, glide, running, placed } = store.get();
       // With no content or no actions yet there is nothing to measure. The part that comes last places it.
-      if (!open || swiping || running || !context.element('content') || !widthOf(group(open))) return;
+      if (!open || swiping || held || running || !context.element('content') || !widthOf(group(open))) return;
       swipe.show(ROW, open);
-      store.set({ placing: true });
-      // The place has to be in the computed style before the transition is back, or it would run one.
-      void root()?.offsetWidth;
-      store.set({ placing: false });
+      if (glide === null) store.set({ placed: placed + 1 });
+      else move();
     };
 
     /** The rows around this one, the next ones first, as they were when focus last came in. */
@@ -296,6 +455,7 @@ export const swipeActions = definePrimitive({
     return {
       swipe,
       place,
+      shareOf,
       contentAttrs: (state: SwipeActionsStore) => swipe.contentAttrs(rowState(state), ROW),
       groupAttrs: (state: SwipeActionsStore, side: SwipeActionsSide) => swipe.actionsAttrs(rowState(state), ROW, side),
       show: (side: SwipeActionsSide, options?: { focus?: boolean }) =>
@@ -305,9 +465,12 @@ export const swipeActions = definePrimitive({
       openEnd: () => openFor('end'),
 
       pointerdown(event: PointerEvent, el: HTMLElement) {
-        if (running || (event.target as Element).closest(NO_SWIPE)) return;
+        const { open, running, disabled } = store.get();
+        const target = event.target as Element;
+        if (running || target.closest(NO_SWIPE)) return;
         down = event;
-        opener = (event.target as Element).closest('[aria-haspopup]');
+        opener = target.closest('[aria-haspopup]');
+        if (!disabled && !(open && group(open)?.contains(target))) follow(event, el);
         swipe.pointerdown(event, ROW, el);
       },
       keydown(event: KeyboardEvent, el: HTMLElement) {
@@ -327,20 +490,23 @@ export const swipeActions = definePrimitive({
             if (off) leave('imperative');
             else listenAgain();
           }
-          const { open } = store.get();
+          const { open, glide, swiping } = store.get();
           if (open === shown) return;
+          // The store has the new side already, and the content is still where the old one had it.
+          if (glide === null && !swiping) store.set({ glide: restOf(shown) });
           shown = open;
           const other = openRows.get(doc);
           if (!open) {
             if (other === closeThis) openRows.delete(doc);
-            store.set({ placing: false });
+            if (!swiping) move();
             return;
           }
           if (other !== closeThis) other?.();
           openRows.set(doc, closeThis);
-          store.set({ facing: open });
+          if (!here()) store.set({ facing: open });
           // Where the app opened the row through its input, ui-sdk has not heard of it yet.
           swipe.show(ROW, open);
+          if (!swiping) move();
         };
         const offs = [swipe.bindRow(el, ROW), recovery.bind(el, part), store.subscribe(follow)];
         const focusin = () => {
@@ -361,10 +527,15 @@ export const swipeActions = definePrimitive({
         const sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : undefined;
         sizes?.observe(el);
         // Not `on`, which skips a click whose default is prevented. A router link prevents it on each one.
-        const pressed = (event: Event) => press(side, event);
+        // Closes the row after one of its actions, once the page has drawn what the action did.
+        const pressed = (event: Event) => runs(event) && drawn(() => finish(event));
+        // Before the action hears it: the list item it removes reads `data-running` as it starts to leave.
+        const pressing = (event: Event) => runs(event) && store.set({ running: side });
+        el.addEventListener('click', pressing, true);
         el.addEventListener('click', pressed);
         place();
         return () => {
+          el.removeEventListener('click', pressing, true);
           el.removeEventListener('click', pressed);
           sizes?.disconnect();
           unbind();
@@ -386,6 +557,7 @@ export const swipeActions = definePrimitive({
         'data-open': state.open ? '' : undefined,
         'data-disabled': state.disabled ? '' : undefined,
       }),
+      live: live((state) => ({ 'data-running': state.running ? '' : undefined })),
       on: {
         pointerdown: (event, { el, api }) => api.pointerdown(event, el!),
         keydown: (event, { el, api }) => api.keydown(event, el!),
@@ -399,15 +571,8 @@ export const swipeActions = definePrimitive({
     content: slot({
       live: live((state, { api }) => {
         const attrs = api.contentAttrs(state);
-        // No pointer holds the content on its way to the edge, so it glides there.
-        const held = state.through ? undefined : attrs['data-swiping'];
-        return {
-          ...attrs,
-          'data-swiping': held,
-          'data-dragging': held,
-          'data-through': state.through ? '' : undefined,
-          'data-instant': state.placing ? '' : undefined,
-        };
+        const held = state.swiping ? '' : undefined;
+        return { ...attrs, 'data-swiping': held, 'data-dragging': held, 'data-settling': state.glide === null ? undefined : '' };
       }),
       bind: (_el, { api }) => api.place(),
     }),
@@ -415,10 +580,13 @@ export const swipeActions = definePrimitive({
       props: { value: 'string' },
       state: (state, { props }) => ({ open: state.open === props.value }),
       attrs: (state, { props, api }) => ({ ...api.groupAttrs(state, props.value), ...(state.disabled && { inert: '' }) }),
-      live: live((state, { props }) => {
+      live: live((state, { props, api }) => {
+        const style = api.shareOf(state, props.value);
         const here = !state.facing || state.facing === props.value;
         return {
-          'data-full': here && state.swiping?.full ? '' : undefined,
+          style,
+          'data-sharing': style ? '' : undefined,
+          'data-full': here && (state.swiping?.full || state.through) ? '' : undefined,
           'data-through': here && state.through ? '' : undefined,
           'data-away': here ? undefined : '',
         };
@@ -438,7 +606,11 @@ export class SwipeActions {
   readonly open = input<SwipeActionsSide | null>();
   readonly defaultOpen = input<SwipeActionsSide | null>();
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** A short vibration when a swipe by touch comes far enough to run its action, on a device that can. */
+  readonly haptics = input(false, { transform: booleanAttribute });
   readonly userClass = input<ClassValue>('', { alias: 'class' });
+
+  readonly #zone = inject(NgZone);
 
   readonly openChange = output<SwipeActionsSide | null>();
   readonly beforeOpenChange = output<SwipeActionsOpenChange>();
@@ -447,6 +619,7 @@ export class SwipeActions {
     open: this.open(),
     defaultOpen: this.defaultOpen(),
     disabled: this.disabled(),
+    haptics: this.haptics(),
     onOpenChange: (open, details) => {
       this.beforeOpenChange.emit({ ...details, open });
       if (!details.canceled) this.openChange.emit(open);
@@ -463,18 +636,18 @@ export class SwipeActions {
 
   /** Shows the actions of a side and closes any other open row. Returns whether the side has actions to show. */
   show(side: SwipeActionsSide, options?: { focus?: boolean }): boolean {
-    return this.handle.api.show(side, options);
+    return this.#zone.runOutsideAngular(() => this.handle.api.show(side, options));
   }
 
   /** Returns whether the row was open. With `focus`, the row takes focus, as after Escape. */
   close(options?: { focus?: boolean }): boolean {
-    return this.handle.api.close(options);
+    return this.#zone.runOutsideAngular(() => this.handle.api.close(options));
   }
 }
 
-// `motion-follow` draws the offset ui-sdk writes. It takes the morph timing, which never passes its
-// target: a spring that did would show the actions of the other side for a moment. After a full swipe
-// the content leaves the row with the timing of an exit, which a row that closes has too.
+// The row writes `--swipe-x` on each frame, under the pointer and on the spring after it, so there is
+// no transition here. The spring is the morph one, which never passes the closed place: one that did
+// would show the actions of the other side for a moment.
 @Directive({
   selector: '[t0SwipeActionsContent]',
   host: { '[class]': 'classes()' },
@@ -486,11 +659,22 @@ export class SwipeActionsContent {
 
   protected readonly classes = computed(() =>
     override(
-      'motion-follow relative z-10 rounded-[inherit] bg-background select-none [--motion-duration:var(--motion-duration-morph)] [--motion-ease:var(--motion-ease-morph)] [--motion-x:var(--swipe-x)] data-through:[--motion-duration:var(--motion-duration-exit)] data-through:[--motion-ease:var(--motion-ease-exit)]',
+      'relative z-10 rounded-[inherit] bg-background select-none [translate:var(--swipe-x)]',
       this.userClass(),
     ),
   );
 }
+
+// While the content moves, the actions share the width it uncovers. A `--swipe-basis` is the width of
+// an action at rest, and the margin is what the group is wider than its share. An icon grows in and a
+// text fades in as its action gets room for it. Until then the icon keeps to the start, or a text that
+// nobody sees yet would push it over the edge.
+const SHARE = cn(
+  'data-[side=end]:justify-end data-sharing:*:min-w-0 data-sharing:*:shrink data-sharing:*:grow data-sharing:*:justify-center-safe data-sharing:*:basis-(--swipe-basis)',
+  'data-sharing:data-[side=end]:*:first:ms-(--swipe-inset) data-sharing:data-[side=start]:*:last:me-(--swipe-inset)',
+  'data-sharing:*:[-webkit-text-fill-color:color-mix(in_oklab,currentcolor_calc(var(--swipe-label)*100%),transparent)]',
+  'data-sharing:[&_svg]:opacity-(--swipe-icon) data-sharing:[&_svg]:[scale:calc(1-0.4*(1-var(--swipe-icon))*var(--motion-intensity)*var(--motion-movement))]',
+);
 
 @Directive({
   selector: '[t0SwipeActionsGroup]',
@@ -504,7 +688,7 @@ export class SwipeActionsGroup {
 
   protected readonly classes = computed(() =>
     override(
-      'group/swipe-actions-group absolute inset-y-0 flex items-stretch gap-1 p-1 data-away:invisible data-[side=end]:end-0 data-[side=start]:start-0',
+      cn('group/swipe-actions-group absolute inset-y-0 flex items-stretch gap-1 p-1 data-away:invisible data-[side=end]:end-0 data-[side=start]:start-0', SHARE),
       this.userClass(),
     ),
   );

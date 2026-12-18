@@ -1,6 +1,13 @@
 import { Component, inject, input } from '@angular/core';
 import { LucideArrowUpRight, LucideEllipsis, LucideLink, LucideStarOff, LucideTrash2 } from '@lucide/angular';
-import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
+import {
+  Menu,
+  MenuContent,
+  MenuHighlight,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '@/components/ui/dropdown-menu/dropdown-menu';
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -31,6 +38,7 @@ export interface Favorite {
     LucideTrash2,
     Menu,
     MenuContent,
+    MenuHighlight,
     MenuItem,
     MenuSeparator,
     MenuTrigger,
@@ -52,7 +60,7 @@ export interface Favorite {
               <span>{{ item.emoji }}</span>
               <span>{{ item.name }}</span>
             </a>
-            <ng-container t0Menu>
+            <ng-container t0Menu presentation="auto">
               <button
                 t0MenuTrigger
                 data-sidebar="menu-action"
@@ -69,6 +77,7 @@ export interface Favorite {
                 [align]="sidebar.state().isMobile ? 'end' : 'start'"
               >
                 <ng-container *t0PopupLazy>
+                  <span t0MenuHighlight></span>
                   <div t0MenuItem value="remove">
                     <svg lucideStarOff class="text-muted-foreground" />
                     <span>Remove from Favorites</span>

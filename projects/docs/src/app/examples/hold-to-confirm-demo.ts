@@ -11,8 +11,6 @@ import { HoldToConfirm, HoldToConfirmProgress } from '@/components/ui/hold-to-co
       <p aria-live="polite">{{ files() ? files() + ' files in the trash' : 'The trash is empty' }}</p>
       <div
         t0HoldToConfirm
-        confirmLabel="Delete all"
-        question="Delete all files for good?"
         data-agent-confirm="Deletes every file in the trash for good"
         [disabled]="!files()"
         (confirm)="files.set(0)"

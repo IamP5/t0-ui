@@ -1,6 +1,6 @@
 # Style additions
 
-A fragment in this folder gives a `cn-*` name that shadcn does not have a rule in all eight styles. It needs no clone of shadcn-ui/ui, and nobody edits a style file.
+A fragment in this folder gives a `cn-*` name that shadcn does not have a rule in each of shadcn's eight styles. It needs no clone of shadcn-ui/ui, and nobody edits one of those files. The ninth style, t0, is written by hand: add the rule of the name to `projects/registry/src/styles/style-t0.css` yourself. A test fails until it is there.
 
 Add a name only for a look of its own. First try to compose a part that has a rule already, such as `buttonVariants`, `cn-input-group` or `cn-badge`. Then write layout, behaviour and motion as utilities in the component. A component needs one to three names here, and many need none.
 
@@ -39,7 +39,7 @@ Add a name only for a look of its own. First try to compose a part that has a ru
 | `add` | Tokens to write after those, in every style. |
 | `styles` | Where one style differs. Its `remove` applies after the shared `add` and may take off any token the style has by then. Its `add` comes last. |
 
-Use `null` for `like` only when no rule is close. Then read the closest rule in all eight files and give each style its radius, border, shadow and padding under `styles`.
+Use `null` for `like` only when no rule is close. Then read the closest rule in all nine files and give each style its radius, border, shadow and padding under `styles`.
 
 A list has one token per entry. Tokens are in the form the rest of the repo uses:
 

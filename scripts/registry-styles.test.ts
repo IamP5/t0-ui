@@ -12,7 +12,8 @@ import { check, format, resolveConfig } from 'prettier';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { scaled } from '../projects/registry/testing/timeouts';
-import { BASE, SOURCE_UI_DIR, TREES_DIR } from '../verification/ui-dir';
+import { DEFAULT_PRESET, SHADCN_PRESET } from '../packages/theme/src';
+import { BASE, SITE_STYLE, SOURCE_UI_DIR, TREES_DIR } from '../verification/ui-dir';
 import { registryBuilds, shippedFiles, styleIndex, writeRegistries, type RegistryBuild } from './build-registry';
 import {
   DEFAULT_STYLE,
@@ -48,19 +49,21 @@ beforeAll(async () => {
 }, scaled(60_000));
 
 describe('the names of a style', () => {
-  it("are shadcn's: the base, a dash and the style, with rhea as the default", () => {
+  it("are shadcn's: the base, a dash and the style, with t0 as the default", () => {
     expect(BASE).toBe('ui-sdk');
-    expect(DEFAULT_STYLE).toBe('rhea');
+    expect(DEFAULT_STYLE).toBe('t0');
+    // The docs app draws what a setup with no style asked for installs.
+    expect(SITE_STYLE).toBe(DEFAULT_STYLE);
     expect(styleId('rhea')).toBe('ui-sdk-rhea');
     expect(styleFolder('nova')).toBe('styles/ui-sdk-nova');
-    expect(styleIndex()).toEqual(STYLES.map((style) => ({ name: `ui-sdk-${style}`, label: `${style[0]!.toUpperCase()}${style.slice(1)}` })));
+    expect(styleIndex()).toEqual(STYLES.map((style) => ({ name: `ui-sdk-${style}`, label: style === 't0' ? 't0' : `${style[0]!.toUpperCase()}${style.slice(1)}` })));
   });
 
   it('address an item in the flat registry or in the folder of the style', () => {
     expect(itemUrl({ url: URL }, 'button')).toBe(`${URL}/r/button.json`);
     expect(itemUrl({ url: URL, style: 'nova' }, 'button')).toBe(`${URL}/r/button.json`);
     expect(itemUrl({ url: URL, style: 'nova', folder: 'style' }, 'button')).toBe(`${URL}/r/styles/ui-sdk-nova/button.json`);
-    expect(itemUrl({ url: URL, folder: 'style' }, 'button')).toBe(`${URL}/r/styles/ui-sdk-rhea/button.json`);
+    expect(itemUrl({ url: URL, folder: 'style' }, 'button')).toBe(`${URL}/r/styles/ui-sdk-t0/button.json`);
   });
 
   it('are what components.json holds, and the @t0 namespace follows the style of the app', () => {
@@ -68,15 +71,16 @@ describe('the names of a style', () => {
     expect(config.style).toBe('ui-sdk-nova');
     expect(config.registries).toEqual({ '@t0': `${URL}/r/styles/{style}/{name}.json` });
     expect(namespaceUrl(URL).replace('{style}', config.style).replace('{name}', 'button')).toBe(itemUrl({ url: URL, style: 'nova', folder: 'style' }, 'button'));
-    expect(JSON.parse(componentsJson(URL)).style).toBe('ui-sdk-rhea');
+    expect(JSON.parse(componentsJson(URL)).style).toBe('ui-sdk-t0');
     // The menu options of the preset the init writes, as shadcn's base item names them.
-    expect(JSON.parse(componentsJson(URL))).toMatchObject({ menuColor: 'default', menuAccent: 'subtle' });
+    expect(JSON.parse(componentsJson(URL))).toMatchObject({ menuColor: 'default-translucent', menuAccent: 'subtle' });
+    expect(JSON.parse(componentsJson(URL, 'rhea'))).toMatchObject({ menuColor: 'default', menuAccent: 'subtle' });
   });
 });
 
 describe('the registries of this repo', () => {
   it('are the flat one and one per style', () => {
-    expect(builds.map((build) => [build.style, build.folder])).toEqual([['rhea', ''], ...STYLES.map((style) => [style, `styles/ui-sdk-${style}`])]);
+    expect(builds.map((build) => [build.style, build.folder])).toEqual([['t0', ''], ...STYLES.map((style) => [style, `styles/ui-sdk-${style}`])]);
   });
 
   it('hold the same items under the same names, with the same files at the same targets', () => {
@@ -85,10 +89,10 @@ describe('the registries of this repo', () => {
   });
 
   it('have a flat registry that is the folder of the default style, item for item, but for the address of a dependency', () => {
-    const rhea = of(DEFAULT_STYLE);
-    expect(JSON.stringify(rhea.registry)).not.toBe(JSON.stringify(flat.registry));
-    expect(flattened(JSON.stringify(rhea.registry))).toBe(JSON.stringify(flat.registry));
-    expect([...shipped.get(rhea)!].map(([path, text]) => [path, flattened(text)])).toEqual([...shipped.get(flat)!]);
+    const own = of(DEFAULT_STYLE);
+    expect(JSON.stringify(own.registry)).not.toBe(JSON.stringify(flat.registry));
+    expect(flattened(JSON.stringify(own.registry))).toBe(JSON.stringify(flat.registry));
+    expect([...shipped.get(own)!].map(([path, text]) => [path, flattened(text)])).toEqual([...shipped.get(flat)!]);
   });
 
   it('name every dependency inside their own folder, at an item the folder has', () => {
@@ -133,8 +137,8 @@ describe('the registries of this repo', () => {
       expect(config.registries['@t0']).toBe(namespaceUrl(URL));
       expect(build.registry.items.find((item) => item.name === 'init')!.files!.map((file) => file.target)).toContain('~/components.json');
     }
-    // HOOK (styles, phase 2): every style has the default preset until packages/theme has one per style.
-    for (const style of STYLES) expect(presetOf(style)).toBe(presetOf(DEFAULT_STYLE));
+    // HOOK (styles, phase 2): each of shadcn's styles has shadcn's default preset, and t0 its own.
+    for (const style of STYLES) expect(presetOf(style)).toBe(style === 't0' ? DEFAULT_PRESET : SHADCN_PRESET);
   });
 
   it("carry shadcn's index item of the style, which installs what every component needs and extends nothing of shadcn's", () => {
@@ -151,7 +155,7 @@ describe('what a style ships', () => {
   const uiFiles = (build: RegistryBuild) => [...shipped.get(build)!].filter(([path]) => path.startsWith(`${UI_DIR}/`) && path.endsWith('.ts'));
 
   // shadcn's registry ships the two hooks of the menu color too, for its CLI to rewrite. Here they stay classes: scripts/style-transform.ts.
-  const MENUS = ['combobox', 'context-menu', 'dropdown-menu', 'mention-input', 'menubar', 'select'].map((name) => `${UI_DIR}/${name}/${name}.ts`);
+  const MENUS = ['combobox', 'context-menu', 'dropdown-menu', 'mention-input', 'menubar', 'morph-select', 'select'].map((name) => `${UI_DIR}/${name}/${name}.ts`);
 
   it('has no cn-* name left in any component but the hooks of the menu color, and keeps the imports the CLI rewrites', () => {
     for (const build of styled) {

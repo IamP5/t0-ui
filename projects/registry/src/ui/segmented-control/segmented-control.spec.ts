@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { FormField, disabled, form } from '@angular/forms/signals';
-import { render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/angular/agent';
 import { createSegmentedControlController, type SegmentedControlValueChange } from '@ui-sdk/angular/segmented-control';
@@ -27,7 +27,9 @@ const checked = () =>
     .getAllByRole('radio')
     .filter((element) => element.getAttribute('aria-checked') === 'true')
     .map((element) => element.getAttribute('value'));
-const indicator = () => document.querySelector('[data-slot="segmented-control-indicator"]')!;
+const indicator = () => document.querySelector<HTMLElement>('[data-slot="segmented-control-indicator"]')!;
+const PRESS = { button: 0, buttons: 1, isPrimary: true, pointerId: 1, pointerType: 'mouse' };
+const pressedItems = () => [...document.querySelectorAll('[data-pressed]')].map((element) => element.getAttribute('value'));
 
 @Component({
   imports: [...imports, FormField],
@@ -88,6 +90,63 @@ describe('SegmentedControl', () => {
     expect(checked()).toEqual(['month']);
     await user.click(item('Day'));
     expect(checked()).toEqual(['day']);
+  });
+
+  it('marks the item a pointer holds as pressed, until it lets go, and draws the indicator itself only for the chosen one', async () => {
+    document.documentElement.style.setProperty('--motion-scale-press', '0.9');
+    onTestFinished(() => void document.documentElement.style.removeProperty('--motion-scale-press'));
+    const { fixture } = await render(range('defaultValue="day"'), { imports });
+    for (const [name, value, drawn] of [['Day', 'day', true], ['Week', 'week', false]] as const) {
+      fireEvent.pointerDown(item(name), PRESS);
+      await fixture.whenStable();
+      expect(pressedItems()).toEqual([value]);
+      expect(indicator().style.getPropertyValue('--motion-indicator-width') !== '').toBe(drawn);
+      fireEvent.pointerUp(item(name), PRESS);
+      fireEvent.click(item(name));
+      await vi.waitFor(() => expect(pressedItems()).toEqual([]));
+      expect(indicator().style.getPropertyValue('--motion-indicator-width')).toBe('');
+    }
+    expect(checked()).toEqual(['week']);
+  });
+
+  it('marks the item Space holds as pressed, and checks it when Space goes up, as ui-sdk does', async () => {
+    const user = userEvent.setup();
+    const { fixture } = await render(range('defaultValue="day"'), { imports });
+    item('Day').focus();
+    await user.keyboard('{ArrowRight}');
+    await user.keyboard('[Space>]');
+    await fixture.whenStable();
+    expect(pressedItems()).toEqual(['week']);
+    await user.keyboard('[/Space]');
+    await fixture.whenStable();
+    expect(pressedItems()).toEqual([]);
+    expect(checked()).toEqual(['week']);
+  });
+
+  it('leaves the indicator to ui-sdk under a press with reduced motion', async () => {
+    document.documentElement.setAttribute('style', '--motion-scale-press: 0.9; --motion-movement: 0;');
+    onTestFinished(() => document.documentElement.removeAttribute('style'));
+    const { fixture } = await render(range('defaultValue="day"'), { imports });
+    fireEvent.pointerDown(item('Day'), PRESS);
+    await fixture.whenStable();
+    expect(pressedItems()).toEqual(['day']);
+    expect(indicator().style.getPropertyValue('--motion-indicator-width')).toBe('');
+  });
+
+  it.each(['readOnly', 'disabled'])('is never pressed when %s', async (lock) => {
+    const { fixture } = await render(range(`defaultValue="day" ${lock}`), { imports });
+    fireEvent.pointerDown(item('Day'), PRESS);
+    fireEvent.keyDown(item('Day'), { key: ' ' });
+    await fixture.whenStable();
+    expect(pressedItems()).toEqual([]);
+  });
+
+  it('keeps the page scrolling across a drag of the chosen item, and lets a long control scroll along its line', async () => {
+    await render(range('defaultValue="day"'), { imports });
+    expect(item('Day').className).toContain('data-checked:not-data-disabled:not-data-readonly:[touch-action:pan-y_pinch-zoom]');
+    expect(control()).toHaveClass('overflow-x-auto', 'max-w-full', 'no-scrollbar', 'data-overflowing:data-[orientation=horizontal]:scroll-fade-x');
+    // jsdom has no layout, so nothing overflows.
+    expect(control()).not.toHaveAttribute('data-overflowing');
   });
 
   it('stops at the ends with loop off', async () => {

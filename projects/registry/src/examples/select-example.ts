@@ -16,6 +16,7 @@ import {
   SelectContent,
   SelectGroup,
   SelectGroupLabel,
+  SelectHighlight,
   SelectItem,
   SelectSeparator,
   SelectTrigger,
@@ -61,14 +62,16 @@ const FRUITS: Item[] = [
     SelectSeparator,
     SelectTrigger,
     SelectValue,
+    SelectHighlight,
   ],
   template: `
     <div t0ExampleWrapper>
       <div t0Example title="Basic">
-        <ng-container t0Select [items]="fruits" placeholder="Select a fruit">
+        <ng-container t0Select presentation="auto" [items]="fruits" placeholder="Select a fruit">
           <button t0SelectTrigger aria-label="Basic"><span t0SelectValue></span></button>
           <div t0SelectContent>
             <ng-container *t0PopupLazy>
+              <span t0SelectHighlight></span>
               <div t0SelectGroup>
                 @for (item of fruits; track item.value) {
                   <div t0SelectItem [value]="item.value">{{ item.label }}</div>
@@ -81,12 +84,13 @@ const FRUITS: Item[] = [
       <div t0Example title="Sides" class="col-span-2">
         <div class="flex flex-wrap justify-center gap-2">
           @for (side of sides; track side) {
-            <ng-container t0Select [items]="sideItems">
+            <ng-container t0Select presentation="auto" [items]="sideItems">
               <button t0SelectTrigger class="w-28 capitalize" [attr.aria-label]="'Side ' + side">
                 <span t0SelectValue [placeholder]="side"></span>
               </button>
               <div t0SelectContent [side]="side" [alignItemWithTrigger]="false">
                 <ng-container *t0PopupLazy>
+                  <span t0SelectHighlight></span>
                   <div t0SelectGroup>
                     @for (item of sideItems; track item.value) {
                       <div t0SelectItem [value]="item.value">{{ item.label }}</div>
@@ -101,7 +105,7 @@ const FRUITS: Item[] = [
       <div t0Example title="With Icons">
         <div class="flex flex-col gap-4">
           @for (size of sizes; track size) {
-            <ng-container t0Select [items]="charts" placeholder="Chart Type">
+            <ng-container t0Select presentation="auto" [items]="charts" placeholder="Chart Type">
               <button t0SelectTrigger [size]="size" [attr.aria-label]="'Chart type, ' + size">
                 <span t0SelectValue #chart="uiSelectValue">
                   @if (chart.state().placeholder) {
@@ -114,6 +118,7 @@ const FRUITS: Item[] = [
               </button>
               <div t0SelectContent>
                 <ng-container *t0PopupLazy>
+                  <span t0SelectHighlight></span>
                   <div t0SelectGroup>
                     @for (item of charts; track item.value) {
                       <div t0SelectItem [value]="item.value">
@@ -129,10 +134,11 @@ const FRUITS: Item[] = [
         </div>
       </div>
       <div t0Example title="With Groups &amp; Labels">
-        <ng-container t0Select [items]="produce" placeholder="Select a fruit">
+        <ng-container t0Select presentation="auto" [items]="produce" placeholder="Select a fruit">
           <button t0SelectTrigger aria-label="Groups and labels"><span t0SelectValue></span></button>
           <div t0SelectContent>
             <ng-container *t0PopupLazy>
+              <span t0SelectHighlight></span>
               <div t0SelectGroup>
                 <div t0SelectGroupLabel>Fruits</div>
                 @for (item of groupFruits; track item.value) {
@@ -151,10 +157,11 @@ const FRUITS: Item[] = [
         </ng-container>
       </div>
       <div t0Example title="Large List">
-        <ng-container t0Select [items]="large" placeholder="Select an item">
+        <ng-container t0Select presentation="auto" [items]="large" placeholder="Select an item">
           <button t0SelectTrigger aria-label="Large list"><span t0SelectValue></span></button>
           <div t0SelectContent>
             <ng-container *t0PopupLazy>
+              <span t0SelectHighlight></span>
               <div t0SelectGroup>
                 @for (item of large; track item.value) {
                   <div t0SelectItem [value]="item.value">{{ item.label }}</div>
@@ -165,7 +172,7 @@ const FRUITS: Item[] = [
         </ng-container>
       </div>
       <div t0Example title="Multiple Selection">
-        <ng-container t0Select [items]="manyFruits" multiple [defaultValue]="[]">
+        <ng-container t0Select presentation="auto" [items]="manyFruits" multiple [defaultValue]="[]">
           <button t0SelectTrigger class="w-72" aria-label="Multiple selection">
             <span t0SelectValue #many="uiSelectValue">
               @switch (many.state().labels.length) {
@@ -183,6 +190,7 @@ const FRUITS: Item[] = [
           </button>
           <div t0SelectContent>
             <ng-container *t0PopupLazy>
+              <span t0SelectHighlight></span>
               <div t0SelectGroup>
                 @for (item of manyFruits; track item.value) {
                   <div t0SelectItem [value]="item.value">{{ item.label }}</div>
@@ -195,10 +203,11 @@ const FRUITS: Item[] = [
       <div t0Example title="Sizes">
         <div class="flex flex-col gap-4">
           @for (size of sizes; track size) {
-            <ng-container t0Select [items]="someFruits" placeholder="Select a fruit">
+            <ng-container t0Select presentation="auto" [items]="someFruits" placeholder="Select a fruit">
               <button t0SelectTrigger [size]="size" [attr.aria-label]="'Size ' + size"><span t0SelectValue></span></button>
               <div t0SelectContent>
                 <ng-container *t0PopupLazy>
+                  <span t0SelectHighlight></span>
                   <div t0SelectGroup>
                     @for (item of someFruits; track item.value) {
                       <div t0SelectItem [value]="item.value">{{ item.label }}</div>
@@ -214,12 +223,13 @@ const FRUITS: Item[] = [
         <div class="flex flex-col gap-4">
           @for (size of sizes; track size) {
             <div class="flex items-center gap-2">
-              <ng-container t0Select [items]="someFruits" placeholder="Select a fruit">
+              <ng-container t0Select presentation="auto" [items]="someFruits" placeholder="Select a fruit">
                 <button t0SelectTrigger [size]="size" [attr.aria-label]="'With button, ' + size">
                   <span t0SelectValue></span>
                 </button>
                 <div t0SelectContent>
                   <ng-container *t0PopupLazy>
+                    <span t0SelectHighlight></span>
                     <div t0SelectGroup>
                       @for (item of someFruits; track item.value) {
                         <div t0SelectItem [value]="item.value">{{ item.label }}</div>
@@ -234,10 +244,11 @@ const FRUITS: Item[] = [
         </div>
       </div>
       <div t0Example title="Item Aligned">
-        <ng-container t0Select [items]="fruitsWithGrapesDisabled" placeholder="Select a fruit">
+        <ng-container t0Select presentation="auto" [items]="fruitsWithGrapesDisabled" placeholder="Select a fruit">
           <button t0SelectTrigger aria-label="Item aligned"><span t0SelectValue></span></button>
           <div t0SelectContent [alignItemWithTrigger]="true">
             <ng-container *t0PopupLazy>
+              <span t0SelectHighlight></span>
               <div t0SelectGroup>
                 @for (item of fruitsWithGrapesDisabled; track item.value) {
                   <div t0SelectItem [value]="item.value" [disabled]="item.disabled">{{ item.label }}</div>
@@ -248,10 +259,11 @@ const FRUITS: Item[] = [
         </ng-container>
       </div>
       <div t0Example title="Disabled">
-        <ng-container t0Select [items]="fruitsWithGrapesDisabled" placeholder="Select a fruit" disabled>
+        <ng-container t0Select presentation="auto" [items]="fruitsWithGrapesDisabled" placeholder="Select a fruit" disabled>
           <button t0SelectTrigger aria-label="Disabled"><span t0SelectValue></span></button>
           <div t0SelectContent>
             <ng-container *t0PopupLazy>
+              <span t0SelectHighlight></span>
               <div t0SelectGroup>
                 @for (item of fruitsWithGrapesDisabled; track item.value) {
                   <div t0SelectItem [value]="item.value" [disabled]="item.disabled">{{ item.label }}</div>
@@ -271,10 +283,11 @@ const FRUITS: Item[] = [
                 <h2 t0DialogTitle>Select Example</h2>
                 <p t0DialogDescription>Use the select below to choose a fruit.</p>
               </div>
-              <ng-container t0Select [items]="fruits" placeholder="Select a fruit">
+              <ng-container t0Select presentation="auto" [items]="fruits" placeholder="Select a fruit">
                 <button t0SelectTrigger aria-label="Fruit in the dialog"><span t0SelectValue></span></button>
                 <div t0SelectContent>
                   <ng-container *t0PopupLazy>
+                    <span t0SelectHighlight></span>
                     <div t0SelectGroup>
                       @for (item of fruits; track item.value) {
                         <div t0SelectItem [value]="item.value">{{ item.label }}</div>

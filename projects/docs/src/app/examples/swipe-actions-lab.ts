@@ -83,6 +83,24 @@ import {
         </div>
       </div>
 
+      <div t0SwipeActions aria-label="Row with icons and texts" haptics>
+        <div t0SwipeActionsGroup side="start">
+          <button t0SwipeAction><svg lucideArchive data-icon="inline-start" /> Store</button>
+        </div>
+        <div t0SwipeActionsContent>
+          <div t0Item variant="outline">
+            <div t0ItemContent>
+              <div t0ItemTitle>Icon and text</div>
+              <p t0ItemDescription>They come in with the distance</p>
+            </div>
+          </div>
+        </div>
+        <div t0SwipeActionsGroup side="end">
+          <button t0SwipeAction><svg lucideArchive data-icon="inline-start" /> Keep</button>
+          <button t0SwipeAction variant="destructive" fullSwipe><svg lucideTrash2 data-icon="inline-start" /> Drop</button>
+        </div>
+      </div>
+
       <div t0SwipeActions aria-label="Disabled row" disabled>
         <div t0SwipeActionsContent>
           <div t0Item variant="outline">

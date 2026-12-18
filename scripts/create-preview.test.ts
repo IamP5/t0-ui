@@ -6,23 +6,15 @@ import { describe, expect, it } from 'vitest';
 
 import {
   COPIED,
-  DOCS_EXAMPLES,
   FRAMED,
-  LANDING_EXAMPLES,
-  MERGED,
-  PAGE_STYLES,
   PREVIEW_DIR,
   SHARED,
   compileStyle,
-  docsExamples,
   framed,
-  pageSheetPath,
   pointed,
-  pointedExample,
   previewIconSets,
   previewSources,
   previewStyleSheets,
-  rheaPreviews,
   styleSheetPath,
   styleSource,
 } from './create-preview';
@@ -70,7 +62,7 @@ describe('the files the preview of the create page draws with', () => {
     expect(files.get('ui/button/button.ts')).toContain('cn-button');
     expect([...files.keys()].filter((path) => path.endsWith('.spec.ts'))).toEqual([]);
     for (const shared of Object.keys(SHARED)) expect(files.has(`${shared}.ts`), shared).toBe(false);
-    // No copy reaches the nova tree, where `@/components/ui/*` points.
+    // No copy reaches the docs app's tree, where `@/components/ui/*` points.
     for (const [path, text] of files) expect(/from '@\/(components|blocks|examples)\//.test(text.replace(/'@\/blocks\/preview-context'/g, `''`)), path).toBe(false);
     expect(files.get('views.ts')).toContain(`import('./blocks/preview-02/index')`);
   });
@@ -101,30 +93,11 @@ describe('the files the preview of the create page draws with', () => {
     const steps = /var\(--((?:radius|shadow|tracking)-[\w-]+)/g;
     expect([...read(styleCssPath('rhea')).matchAll(steps)].map(([, name]) => name)).toContain('radius-4xl');
     for (const style of STYLES) {
-      for (const page of [false, true]) {
-        const source = styleSource(style, ROOT, page);
-        const scales = source.slice(source.indexOf(`.style-${style} {`));
-        for (const [, name] of read(styleCssPath(style)).matchAll(steps)) expect(scales, `${style} ${name}`).toContain(` --${name}: `);
-      }
+      const source = styleSource(style, ROOT);
+      const scales = source.slice(source.indexOf(`.style-${style} {`));
+      for (const [, name] of read(styleCssPath(style)).matchAll(steps)) expect(scales, `${style} ${name}`).toContain(` --${name}: `);
     }
     expect(styleSource('rhea', ROOT)).toContain('--radius-4xl: calc(var(--radius) * 2.6);');
-  });
-
-  // A page of ui.shadcn.com draws the built files, where cn() merged both names and the field
-  // label keeps its own line. The later rule of the style file is Label's, so the page writes the
-  // field label's again after it.
-  it("writes the rule of a name that the part writes last, after the style file, for a page", () => {
-    for (const style of STYLES) {
-      const rules = createStyleMap(read(styleCssPath(style)));
-      const source = styleSource(style, ROOT, true);
-      for (const name of MERGED) {
-        expect(rules.get(name), `${style} ${name}`).toBeDefined();
-        const rule = `.style-${style} .${name} {\n    @apply ${rules.get(name)!.join(' ')};`;
-        expect(source, `${style} ${name}`).toContain(rule);
-        expect(source.indexOf(rule)).toBeGreaterThan(source.indexOf('layer(base);'));
-        expect(styleSource(style, ROOT), `${style} ${name} in the preview`).not.toContain(rule);
-      }
-    }
   });
 
   it('measures every breakpoint of a style against the preview, and stops at one it does not know', () => {
@@ -137,18 +110,11 @@ describe('the files the preview of the create page draws with', () => {
   });
 
   it('has written what the sources compile to. If not, run: pnpm gen', async () => {
-    for (const [path, text] of [...previewSources(ROOT), ...docsExamples(ROOT), ...previewIconSets(ROOT)]) expect(read(`${PREVIEW_DIR}/${path}`), path).toBe(text);
+    for (const [path, text] of [...previewSources(ROOT), ...previewIconSets(ROOT)]) expect(read(`${PREVIEW_DIR}/${path}`), path).toBe(text);
     const compiled = await compileStyle('rhea', ROOT);
     expect(read(`${PREVIEW_DIR}/${styleSheetPath('rhea')}`)).toBe(compiled);
     expect(compiled).toContain('@layer base{.style-rhea ');
     expect(compiled).not.toMatch(/@media \((min|max)-width:\d+rem\)/);
-    for (const style of PAGE_STYLES) {
-      const page = await compileStyle(style, ROOT, true);
-      expect(read(`${PREVIEW_DIR}/${pageSheetPath(style)}`)).toBe(page);
-      // A page measures a breakpoint against the window, as the style file writes it.
-      expect(page).toContain('@media (min-width:40rem)');
-      expect(page).not.toContain(FRAMED['(min-width:40rem)']);
-    }
   });
 
   it('replaces a stylesheet with old rules, also one that was written while its style file changed', async () => {
@@ -197,42 +163,5 @@ describe('the icons the preview of the create page draws', () => {
     expect(set).toContain(`  ${first}: ${JSON.stringify(readIconData(iconSource(ROOT, library, first)!))},`);
     // One file per library, and no file of the tree imports one: create/preview-icons.ts loads the chosen one.
     for (const [path, text] of files) expect(/icons\/(tabler|hugeicons|phosphor|remixicon)'/.test(text), path).toBe(false);
-  });
-});
-
-describe('the demos a page of the docs app draws in rhea', () => {
-  it("are the ones a `::preview` of the content draws with `style=\"rhea\"`", () => {
-    const names = rheaPreviews(ROOT);
-    expect(names).toContain('bubble-variants');
-    expect(names).toContain('drawer');
-    expect(names).not.toContain('button');
-  });
-
-  it('points an import of the registry into the tree with the names, and any other relative import back at its file', () => {
-    const text = [
-      `import { Bubble } from '@/components/ui/bubble/bubble';`,
-      `import { cn } from '@/lib/utils';`,
-      `import { GroupDemo } from './group-demo';`,
-      `import { chat } from '../chat';`,
-      `import { injectTranslation } from '../../docs/preview/language';`,
-      `import { Component } from '@angular/core';`,
-    ].join('\n');
-    const copied = (path: string) => path === 'bubble/group-demo';
-    expect(pointedExample(text, 'bubble/tooltip-demo.ts', copied).split('\n')).toEqual([
-      `import { Bubble } from '../../ui/bubble/bubble';`,
-      `import { cn } from '@/lib/utils';`,
-      `import { GroupDemo } from './group-demo';`,
-      `import { chat } from '../../../../examples/chat';`,
-      `import { injectTranslation } from '../../../../docs/preview/language';`,
-      `import { Component } from '@angular/core';`,
-    ]);
-  });
-
-  it('copies each of them and the landing\'s, none reaching the nova tree, and indexes them by key', () => {
-    const files = docsExamples(ROOT);
-    const index = files.get(`${DOCS_EXAMPLES}/index.ts`)!;
-    for (const name of [...rheaPreviews(ROOT), ...LANDING_EXAMPLES]) expect(index, name).toMatch(new RegExp(`^  '?${name}'?: \\(\\) => import\\('\\./`, 'm'));
-    expect(files.get(`${DOCS_EXAMPLES}/bubble/variants-demo.ts`)).toContain(`from '../../ui/bubble/bubble'`);
-    for (const [path, text] of files) expect(/from '@\/(components|blocks|examples)\//.test(text), path).toBe(false);
   });
 });

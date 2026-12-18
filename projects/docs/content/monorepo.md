@@ -85,7 +85,7 @@ pnpm-workspace.yaml
 ```json showLineNumbers title="apps/web/components.json"
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "ui-sdk-rhea",
+  "style": "ui-sdk-t0",
   "rsc": false,
   "tsx": true,
   "tailwind": {
@@ -111,7 +111,7 @@ pnpm-workspace.yaml
 ```json showLineNumbers title="packages/ui/components.json"
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "ui-sdk-rhea",
+  "style": "ui-sdk-t0",
   "rsc": false,
   "tsx": true,
   "tailwind": {

@@ -35,6 +35,10 @@ import { Slider, SliderHistogram, SliderTooltip } from '@/components/ui/slider/s
       <div t0Slider aria-label="Opacity" [defaultValue]="0.5" [max]="1" [step]="0.05" [format]="{ style: 'percent' }"></div>
       <div t0Slider aria-label="Zoom" [defaultValue]="100" [min]="25" [max]="400" [largeStep]="25"></div>
       <div t0Slider aria-label="Edge aligned contrast" [defaultValue]="0" thumbAlignment="edge"></div>
+      <div t0Slider aria-label="Full volume" [defaultValue]="100">
+        <span *t0SliderTooltip="let value">{{ value }}</span>
+      </div>
+      <div dir="rtl" t0Slider aria-label="Range at both ends in RTL" [thumbLabels]="['RTL start', 'RTL end']" [defaultValue]="[0, 100]"></div>
       <div t0Slider aria-label="Managed quota" [defaultValue]="50" disabled></div>
       <div t0Slider aria-label="Locked storage" [defaultValue]="50" readOnly></div>
       <div t0Slider aria-label="Temperature" [(value)]="temperature" [max]="30"></div>

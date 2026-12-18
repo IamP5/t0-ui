@@ -4,6 +4,7 @@ import {
   Menu,
   MenuContent,
   MenuGroupLabel,
+  MenuHighlight,
   MenuItem,
   MenuSeparator,
   MenuShortcut,
@@ -27,6 +28,7 @@ export interface Team {
     Menu,
     MenuContent,
     MenuGroupLabel,
+    MenuHighlight,
     MenuItem,
     MenuSeparator,
     MenuShortcut,
@@ -40,7 +42,7 @@ export interface Team {
     @if (activeTeam(); as active) {
       <ul t0SidebarMenu>
         <li t0SidebarMenuItem>
-          <ng-container t0Menu>
+          <ng-container t0Menu presentation="auto">
             <button t0MenuTrigger data-sidebar="menu-button" data-size="default" [class]="trigger">
               <div
                 class="flex aspect-square size-5 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground"
@@ -52,6 +54,7 @@ export interface Team {
             </button>
             <div t0MenuContent class="w-64 rounded-lg" align="start" side="bottom" [sideOffset]="4">
               <ng-container *t0PopupLazy>
+                <span t0MenuHighlight></span>
                 <div t0MenuGroupLabel class="text-xs text-muted-foreground">Teams</div>
                 @for (team of teams(); track team.name; let index = $index) {
                   <div

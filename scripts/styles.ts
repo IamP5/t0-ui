@@ -1,17 +1,23 @@
-// The eight styles of the registry, as shadcn has them: where their files are, how a style file
+// The styles of the registry, t0's own and shadcn's eight: where their files are, how a style file
 // is read, and how shadcn's file becomes t0's. scripts/gen-styles.ts writes the files,
 // scripts/style-transform.ts inlines them into the components, scripts/gen-style-trees.ts writes
 // one tree of components per style.
 import postcss from 'postcss';
 
 import { housed } from '../verification/class-fidelity/compare';
-import { BASE, DOCS_STYLE as DOCS_STYLE_NAME, SOURCE_UI_DIR, TREES_DIR, UI_DIR } from '../verification/ui-dir';
-import { STYLE_NAMES } from './style-patches';
+import { BASE, SPEC_STYLE as SPEC_STYLE_NAME, SOURCE_UI_DIR, TREES_DIR, UI_DIR } from '../verification/ui-dir';
+import { SHADCN_STYLES } from './style-patches';
 
-export { BASE, SOURCE_UI_DIR, TREES_DIR, UI_DIR };
+export { BASE, SHADCN_STYLES, SOURCE_UI_DIR, TREES_DIR, UI_DIR };
 
-/** shadcn's styles, in the order of its registry/styles.tsx. */
-export const STYLES = STYLE_NAMES;
+/** A style shadcn has. scripts/gen-styles.ts and scripts/style-additions.ts write its file. */
+export type ShadcnStyle = (typeof SHADCN_STYLES)[number];
+
+/** A style t0 designs itself. A person writes its file, and no script changes it. */
+export const OWN_STYLES = ['t0'] as const;
+
+/** Every style the registry ships: t0's own, then shadcn's in the order of its registry/styles.tsx. */
+export const STYLES = [...OWN_STYLES, ...SHADCN_STYLES] as const;
 export type StyleName = (typeof STYLES)[number];
 export const isStyle = (name: string): name is StyleName => (STYLES as readonly string[]).includes(name);
 
@@ -21,10 +27,10 @@ export const styleCssPath = (style: StyleName) => `${STYLE_CSS_DIR}/style-${styl
 export const treeUiDir = (style: StyleName) => `${TREES_DIR}/${BASE}-${style}/ui`;
 
 /**
- * The style whose tree `@/components/ui/*` names in tsconfig.json: what the docs app, the blocks,
- * the examples, the registry tests and the rules that read utilities see.
+ * The style whose tree `@/components/ui/*` names in tsconfig.json: what the specs, the registry
+ * tests and the rules that read utilities see. The docs app draws SITE_STYLE of verification/ui-dir.ts.
  */
-export const DOCS_STYLE: StyleName = DOCS_STYLE_NAME;
+export const SPEC_STYLE: StyleName = SPEC_STYLE_NAME;
 
 export const PATCHES_PATH = 'projects/registry/style-patches.json';
 export const REPORT_PATH = 'projects/registry/style-report.json';

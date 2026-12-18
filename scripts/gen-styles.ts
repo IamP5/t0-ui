@@ -29,10 +29,10 @@ import postcss from 'postcss';
 
 import { appliesIn, applyPatch, invalid, isStructural, namesOf, sameTokens, type LookPatch, type Patch, type PatchFile, type Unapplied } from './style-patches';
 import { runAdditions } from './style-additions';
-import { PATCHES_PATH, REPORT_PATH, STYLES, housedRule, styleCssPath, type StyleName } from './styles';
+import { PATCHES_PATH, REPORT_PATH, SHADCN_STYLES, housedRule, styleCssPath, type ShadcnStyle } from './styles';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const UPSTREAM = (style: StyleName) => `registry/styles/style-${style}.css`;
+const UPSTREAM = (style: ShadcnStyle) => `registry/styles/style-${style}.css`;
 const split = (text: string) => text.split(/\s+/).filter(Boolean);
 
 /** A look patch that a style is left without, because the patch names other styles. */
@@ -44,7 +44,7 @@ export interface LookSkipped {
   readonly add: readonly string[];
   readonly why: string;
   /** The styles the patch is for. */
-  readonly styles: readonly StyleName[];
+  readonly styles: readonly ShadcnStyle[];
   /** Whether this style's rule has the tokens the patch was judged on, so that it draws the same thing. */
   readonly sameTokens: boolean;
   readonly because: string;
@@ -93,7 +93,7 @@ export interface StyleReport {
   readonly additions: Readonly<Record<string, string>>;
   /** How many patches the file holds of each kind. */
   readonly patches: { readonly structural: number; readonly look: number };
-  readonly styles: Readonly<Record<StyleName, StyleEntry>>;
+  readonly styles: Readonly<Record<ShadcnStyle, StyleEntry>>;
 }
 
 /** What one patch did in one style, name by name. */
@@ -123,7 +123,7 @@ export interface Written {
 }
 
 /** shadcn's style file in t0's form. `source` names where shadcn's file came from, for the first line. */
-export function t0Style(css: string, patches: readonly Patch[], source: string, style: StyleName): Written {
+export function t0Style(css: string, patches: readonly Patch[], source: string, style: ShadcnStyle): Written {
   const root = postcss.parse(css);
   const names = new Set<string>();
   const ruled = new Set<string>();
@@ -200,7 +200,7 @@ export function t0Style(css: string, patches: readonly Patch[], source: string, 
 }
 
 /** The entry of one style in the report. `ruled` holds every name some style has a rule for. */
-export function styleEntry(style: StyleName, written: Written, patches: readonly Patch[], ruled: ReadonlySet<string>): StyleEntry {
+export function styleEntry(style: ShadcnStyle, written: Written, patches: readonly Patch[], ruled: ReadonlySet<string>): StyleEntry {
   const counts = { applied: 0, nothingToRewrite: 0, noRule: 0, otherStyle: 0 };
   const notApplied: Unapplied[] = [];
   const unchanged: StyleEntry['unchanged'][number][] = [];
@@ -265,7 +265,7 @@ function main(): number {
     console.log(`Give --clone <path to shadcn-ui/ui apps/v4>. The style files are committed, and this script writes them again from shadcn's.`);
     return 2;
   }
-  const missing = STYLES.filter((style) => !existsSync(join(clone, UPSTREAM(style))));
+  const missing = SHADCN_STYLES.filter((style) => !existsSync(join(clone, UPSTREAM(style))));
   if (missing.length) {
     console.log(`${clone} does not hold ${missing.map(UPSTREAM).join(', ')}.`);
     return 2;
@@ -277,16 +277,16 @@ function main(): number {
     // Not a git checkout. The files still record where they came from.
   }
   const patches = readPatches();
-  const written = new Map<StyleName, Written>();
+  const written = new Map<ShadcnStyle, Written>();
   const ruled = new Set<string>();
-  for (const style of STYLES) {
+  for (const style of SHADCN_STYLES) {
     const result = t0Style(readFileSync(join(clone, UPSTREAM(style)), 'utf8'), patches, `apps/v4/${UPSTREAM(style)} at ${commit}`, style);
     written.set(style, result);
     for (const name of result.ruled) ruled.add(name);
   }
-  const styles = {} as Record<StyleName, StyleEntry>;
+  const styles = {} as Record<ShadcnStyle, StyleEntry>;
   let failed = false;
-  for (const style of STYLES) {
+  for (const style of SHADCN_STYLES) {
     const result = written.get(style)!;
     writeFileSync(join(ROOT, styleCssPath(style)), result.css);
     const entry = styleEntry(style, result, patches, ruled);
@@ -300,7 +300,7 @@ function main(): number {
   }
   // A rewrite that changes no style is a patch for a difference shadcn no longer has.
   patches.forEach((patch, index) => {
-    if (!isStructural(patch) || STYLES.some((style) => (written.get(style)!.taken.get(index)?.applied.length ?? 0) > 0)) return;
+    if (!isStructural(patch) || SHADCN_STYLES.some((style) => (written.get(style)!.taken.get(index)?.applied.length ?? 0) > 0)) return;
     failed = true;
     console.log(`  STALE ${label(patch, index)} changes no style.`);
   });

@@ -17,6 +17,7 @@ import {
   Select,
   SelectContent,
   SelectGroup,
+  SelectHighlight,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -62,6 +63,7 @@ const accountName = (accounts: typeof FROM_ACCOUNTS, value: string | null) =>
     Select,
     SelectContent,
     SelectGroup,
+    SelectHighlight,
     SelectItem,
     SelectTrigger,
     SelectValue,
@@ -91,10 +93,11 @@ const accountName = (accounts: typeof FROM_ACCOUNTS, value: string | null) =>
           </div>
           <div t0Field>
             <label t0FieldLabel>From Account</label>
-            <ng-container t0Select [items]="fromAccounts" [(value)]="from">
+            <ng-container t0Select presentation="auto" [items]="fromAccounts" [(value)]="from">
               <button t0SelectTrigger class="w-full"><span t0SelectValue></span></button>
               <div t0SelectContent>
                 <ng-container *t0PopupLazy>
+                  <span t0SelectHighlight></span>
                   <div t0SelectGroup>
                     @for (item of fromAccounts; track item.value) {
                       <div t0SelectItem [value]="item.value">{{ item.label }}</div>
@@ -106,10 +109,11 @@ const accountName = (accounts: typeof FROM_ACCOUNTS, value: string | null) =>
           </div>
           <div t0Field>
             <label t0FieldLabel>To Account</label>
-            <ng-container t0Select [items]="toAccounts" [(value)]="to">
+            <ng-container t0Select presentation="auto" [items]="toAccounts" [(value)]="to">
               <button t0SelectTrigger class="w-full"><span t0SelectValue></span></button>
               <div t0SelectContent>
                 <ng-container *t0PopupLazy>
+                  <span t0SelectHighlight></span>
                   <div t0SelectGroup>
                     @for (item of toAccounts; track item.value) {
                       <div t0SelectItem [value]="item.value">{{ item.label }}</div>

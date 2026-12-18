@@ -3,7 +3,7 @@ title: Message
 description: Displays a message in a conversation, with optional avatar, header, footer, and alignment.
 ---
 
-::preview name="message" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="message" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 The `t0Message` directive lays out a single message in a conversation. It handles the avatar, alignment, header, and footer around the message surface.
 
@@ -103,7 +103,7 @@ t0MessageGroup
 
 Use `t0MessageAvatar` to render an avatar next to the message. Set `align="end"` on the message to align the avatar to the end of the message. Write the avatar first in the template either way: `align="end"` reverses the row.
 
-::preview name="message-avatar" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="message-avatar" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 | align   | Description                                         |
 | ------- | --------------------------------------------------- |
@@ -114,23 +114,23 @@ Use `t0MessageAvatar` to render an avatar next to the message. Set `align="end"`
 
 Use `t0MessageGroup` to stack consecutive messages from the same sender. Render an empty `t0MessageAvatar` on the earlier messages to keep them aligned with the avatar on the last one.
 
-::preview name="message-group" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="message-group" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 ## Header and Footer
 
 Use `t0MessageHeader` for a sender name and `t0MessageFooter` for metadata such as a delivery or read status.
 
-::preview name="message-header-footer" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="message-header-footer" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 ## Actions
 
 Place message-level actions in `t0MessageFooter`, such as copy, retry, or feedback buttons.
 
-::preview name="message-actions" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="message-actions" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 ## Attachment
 
-::preview name="message-attachment" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="message-attachment" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 ## Accessibility
 
@@ -169,7 +169,7 @@ For in-progress messages, use a [`t0Marker`](/docs/components/marker) with `role
 
 A new message can rise into its place while it fades in. Add `t0Presence` and four motion classes to the `t0Message`. `presenceList` says which messages came after its first reading of the list, so the messages that are there then stay still. `t0Flip` moves the older messages up to make room.
 
-::preview name="message-new-messages" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="message-new-messages" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 Install them with `npx shadcn@4.24.1 add @t0/presence @t0/flip`.
 
@@ -212,7 +212,7 @@ Do not animate the words of a reply that streams. The text already moves as it a
 
 Show three dots in a bubble while the other side writes. `motion-pulse` fades each dot, and `--motion-index` sets its turn. Put the reply in the same bubble, so the row keeps its place when the text arrives. `t0AutoSize` of `@t0/auto-size` with `motion-morph` grows the bubble to the width of the text.
 
-::preview name="message-typing" style="rhea" previewClass="h-auto theme-blue bg-surface dark:bg-background"
+::preview name="message-typing" previewClass="h-auto theme-blue bg-surface dark:bg-background"
 
 The dots are hidden from screen readers. The bubble has `role="status"`, which announces the hidden text "Olivia is typing" and then the reply. Leave the role out when the messages are in a `t0MessageScrollerContent`, which is a live region itself. With reduced motion the dots stand still.
 

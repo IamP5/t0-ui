@@ -36,13 +36,13 @@ import type { ShadcnPart } from './gen-shadcn-classes';
 import { standIn } from './verify';
 import { SOURCE_UI_DIR, TREES_DIR, UI_DIR } from '../verification/ui-dir';
 import { readStyleMap } from './style-trees';
-import { DOCS_STYLE, STYLES, isStyle, treeUiDir, type StyleName } from './styles';
+import { SPEC_STYLE, STYLES, isStyle, treeUiDir, type StyleName } from './styles';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // The components as an app gets them, with each `cn-*` name written out: a conflict is between utilities.
 const UI = UI_DIR;
 /** The folders whose templates may pass a class to a part, with the components as `style` writes them. */
-export const consumers = (style: StyleName = DOCS_STYLE) => [treeUiDir(style), 'projects/registry/src/blocks', 'projects/registry/src/examples', 'projects/registry/src/components', 'projects/docs/src/app/examples'];
+export const consumers = (style: StyleName = SPEC_STYLE) => [treeUiDir(style), 'projects/registry/src/blocks', 'projects/registry/src/examples', 'projects/registry/src/components', 'projects/docs/src/app/examples'];
 export const CONSUMERS = consumers();
 
 export const disk: Read = (path) => (existsSync(join(ROOT, path)) && statSync(join(ROOT, path)).isFile() ? readFileSync(join(ROOT, path), 'utf8') : undefined);
@@ -66,12 +66,12 @@ const key = (token: Pick<Token, 'file' | 'start' | 'line' | 'token'>) => `${toke
  * build writes into the list. React merges both with the consumer's class. `undefined` for a
  * token that only t0 writes, and for every token of a part that shadcn has no part for.
  */
-export function originOracle(style: StyleName = DOCS_STYLE): (token: Token) => Origin | undefined {
+export function originOracle(style: StyleName = SPEC_STYLE): (token: Token) => Origin | undefined {
   const context = loadContext(ROOT);
   const UI = treeUiDir(style);
   // shadcn's rules are checked in for the docs style alone. In another style a name is the rule of
   // t0's style file, which is shadcn's rule after the house table and the patches.
-  const rules: Readonly<Record<string, readonly string[]>> = style === DOCS_STYLE ? context.classes.rules : Object.fromEntries(readStyleMap(style, ROOT));
+  const rules: Readonly<Record<string, readonly string[]>> = style === SPEC_STYLE ? context.classes.rules : Object.fromEntries(readStyleMap(style, ROOT));
   const origins = new Map<string, Origin>();
   const written = (part: ShadcnPart) => [...(part.elements ?? []).flatMap((element) => element.tokens), ...(part.base ?? []), ...Object.values(part.variants ?? {}).flatMap((axis) => Object.values(axis).flat()), ...(part.compound ?? [])];
   for (const entry of readdirSync(join(ROOT, UI), { withFileTypes: true })) {
@@ -158,7 +158,7 @@ export function reviewOrder(read: Read = disk): OrderRow[] {
 /** Every part whose own class list resolves to another token than shadcn's built class list. */
 export const searchOrder = (read: Read = disk): Misordered[] => reviewOrder(read).flatMap((row) => row.found);
 
-export function search(sheet: Sheet, read: Read = disk, merge = MERGE, origin = originOracle(), style: StyleName = DOCS_STYLE): Found {
+export function search(sheet: Sheet, read: Read = disk, merge = MERGE, origin = originOracle(), style: StyleName = SPEC_STYLE): Found {
   return find({ parts: walk(treeUiDir(style)).filter(isSource), consumers: consumers(style).flatMap(walk).filter(isSource), read, sheet, merge, origin, react: MERGE.cn });
 }
 
@@ -169,7 +169,7 @@ export function search(sheet: Sheet, read: Read = disk, merge = MERGE, origin = 
  */
 export function settled(style: StyleName, sheet: Sheet, read: Read = disk) {
   const found = search(sheet, read, MERGE, originOracle(style), style);
-  const own = (row: { file: string }) => (row.file.startsWith(`${TREES_DIR}/`) ? row.file.startsWith(`${treeUiDir(style)}/`) : style === DOCS_STYLE);
+  const own = (row: { file: string }) => (row.file.startsWith(`${TREES_DIR}/`) ? row.file.startsWith(`${treeUiDir(style)}/`) : style === SPEC_STYLE);
   const conflicts = settle(found.conflicts, ACCEPTED);
   const react = settle(found.overReact, OVER_REACT, KINDS);
   return { found, open: conflicts.open, stale: conflicts.stale.filter(own), react: { open: react.open, stale: react.stale.filter(own) } };
@@ -177,7 +177,7 @@ export function settled(style: StyleName, sheet: Sheet, read: Read = disk) {
 
 async function main(): Promise<number> {
   const at = process.argv.indexOf('--style');
-  const asked = at < 0 ? DOCS_STYLE : (process.argv[at + 1] ?? '');
+  const asked = at < 0 ? SPEC_STYLE : (process.argv[at + 1] ?? '');
   if (asked !== 'all' && !isStyle(asked)) {
     console.log(`--style needs one of ${STYLES.join(', ')}, or all, not "${asked}"`);
     return 2;
@@ -195,7 +195,7 @@ async function main(): Promise<number> {
 
 /** The conflicts in the tree of one style, and in the docs style the merge order of each part. 1 when something was found. */
 function one(style: StyleName, sheet: Sheet): number {
-  const docs = style === DOCS_STYLE;
+  const docs = style === SPEC_STYLE;
   const { found, open, stale, react } = settled(style, sheet);
   for (const conflict of open) console.log(line(conflict));
   for (const row of stale) console.log(`verification/class-override/accepted.ts accepts ${row.token} of ${row.part} in ${row.file}, which is not a conflict now. Delete the row.`);
@@ -236,7 +236,7 @@ function one(style: StyleName, sheet: Sheet): number {
       (docs
         ? `${count(order.length, 'place', 'places')} where a part's own class list resolves to another token than shadcn's built class list, in ${rows.length} parts` +
           (unseen.length > 0 ? `; ${count(unseen.length, 'part has', 'parts have')} an element that loses a token and that no merge call of the t0 part stands in for, which --order lists.` : '.')
-        : `The merge order of a part is compared with shadcn's built class lists in ${DOCS_STYLE}, whose rules are checked in.`),
+        : `The merge order of a part is compared with shadcn's built class lists in ${SPEC_STYLE}, whose rules are checked in.`),
   );
   return open.length + stale.length + react.open.length + react.stale.length + order.length > 0 ? 1 : 0;
 }

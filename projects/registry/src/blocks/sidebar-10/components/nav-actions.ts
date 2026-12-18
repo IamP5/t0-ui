@@ -81,7 +81,7 @@ const data = [
       <button t0Button variant="ghost" size="icon" class="h-7 w-7" aria-label="Star">
         <svg lucideStar />
       </button>
-      <ng-container t0Popover [defaultOpen]="true">
+      <ng-container t0Popover presentation="auto" [defaultOpen]="true">
         <button
           t0PopoverTrigger
           variant="ghost"

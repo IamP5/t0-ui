@@ -102,14 +102,6 @@
    "why": "A new optional part, the ring that glides to the chosen choice card."
   },
   {
-   "part": "switch Switch",
-   "why": "The thumb takes the timing of the spatial role and stretches while the switch is pressed."
-  },
-  {
-   "part": "slider SliderHistogram",
-   "why": "A new part of t0: bars over the slider that count its values."
-  },
-  {
    "part": "resizable ResizableHandle",
    "why": "The grip grows and takes the ring color while the handle can be grabbed and during a drag."
   },
@@ -204,10 +196,6 @@
   {
    "part": "collapsible CollapsiblePanel",
    "why": "The panel fades its content with motion-fade, which motion-collapse reads, in place of two opacity classes"
-  },
-  {
-   "part": "slider Slider",
-   "why": "The thumb and the range glide to a value that a key or the app sets, the thumb grows while it is dragged, and a t0SliderTooltip template draws a bubble over it, which stays over the track at both ends and keeps its size during a drag. The transition of the thumb replaces the color and shadow transition of shadcn."
   },
   {
    "part": "calendar CalendarGrid",
@@ -396,6 +384,110 @@
   {
    "part": "message-scroller ScrollAreaViewport",
    "why": "The viewport fades each end only while messages are scrolled under it, one scroll-fade utility per value of data-scrollable, where shadcn fades the end alone and the start edge cut a line of text in two. A view at its start still draws scroll-fade-b."
+  },
+  {
+   "part": "switch Switch",
+   "why": "The press that stretches the thumb reads data-pressed, which the switch sets from the pointer and Space, in place of :active, which iOS Safari gives a finger only when a touch listener is on the page. The thumb glides on the morph role, which never passes its end. The track keeps only the vertical pan and the pinch for the browser, so a finger drags the thumb across and a swipe up or down still scrolls."
+  },
+  {
+   "part": "slider Slider",
+   "why": "The thumb glides to a press on the track, stretches past an end and nudges at one, and the range follows it through --slider-shift-start and --slider-shift-end; a finger that goes up or down scrolls the page; the bubble shows during a drag and a moment after, not on hover."
+  },
+  {
+   "part": "slider SliderHistogram",
+   "why": "The lit bars take the shift of the thumbs as the range does, and a finger that goes up or down on the bars scrolls the page."
+  },
+  {
+   "part": "combobox ComboboxContent",
+   "why": "ui-sdk shows the popup as a sheet on a small touch screen. The popup gained `data-[presentation=sheet]:` with `w-auto!`, `rounded-b-none!`, a padding that clears the home indicator, and no slide or zoom of its own. Only these tokens were moved."
+  },
+  {
+   "part": "context-menu ContextMenuContent",
+   "why": "ui-sdk shows the popup as a sheet on a small touch screen. The popup gained `data-[presentation=sheet]:` with `w-auto!`, `rounded-b-none!`, a padding that clears the home indicator, and no slide or zoom of its own. Only these tokens were moved."
+  },
+  {
+   "part": "context-menu ContextMenuSubContent",
+   "why": "ui-sdk shows the popup as a sheet on a small touch screen. The popup gained `data-[presentation=sheet]:` with `w-auto!`, `rounded-b-none!`, a padding that clears the home indicator, and no slide or zoom of its own. Only these tokens were moved."
+  },
+  {
+   "part": "dropdown-menu MenuContent",
+   "why": "ui-sdk shows the popup as a sheet on a small touch screen. The popup gained `data-[presentation=sheet]:` with `w-auto!`, `rounded-b-none!`, a padding that clears the home indicator, and no slide or zoom of its own. Only these tokens were moved."
+  },
+  {
+   "part": "dropdown-menu MenuSubContent",
+   "why": "ui-sdk shows the popup as a sheet on a small touch screen. The popup gained `data-[presentation=sheet]:` with `w-auto!`, `rounded-b-none!`, a padding that clears the home indicator, and no slide or zoom of its own. Only these tokens were moved."
+  },
+  {
+   "part": "menubar MenubarContent",
+   "why": "ui-sdk shows the popup as a sheet on a small touch screen. The popup gained `data-[presentation=sheet]:` with `w-auto!`, `rounded-b-none!`, a padding that clears the home indicator, and no slide or zoom of its own. Only these tokens were moved."
+  },
+  {
+   "part": "menubar MenubarSubContent",
+   "why": "ui-sdk shows the popup as a sheet on a small touch screen. The popup gained `data-[presentation=sheet]:` with `w-auto!`, `rounded-b-none!`, a padding that clears the home indicator, and no slide or zoom of its own. Only these tokens were moved."
+  },
+  {
+   "part": "popover PopoverContent",
+   "why": "ui-sdk shows the popup as a sheet on a small touch screen. The popup gained `data-[presentation=sheet]:` with `w-auto!`, `rounded-b-none!`, a padding that clears the home indicator, and no slide or zoom of its own. Only these tokens were moved."
+  },
+  {
+   "part": "select SelectContent",
+   "why": "ui-sdk shows the popup as a sheet on a small touch screen. The popup gained `data-[presentation=sheet]:` with `w-auto!`, `rounded-b-none!`, a padding that clears the home indicator, and no slide or zoom of its own. Only these tokens were moved."
+  },
+  {
+   "part": "dropdown-menu MenuItem",
+   "why": "A row of a sheet is 44px tall: `in-data-[presentation=sheet]:min-h-11`. Only this token was moved."
+  },
+  {
+   "part": "dropdown-menu MenuCheckboxItem",
+   "why": "A row of a sheet is 44px tall: `in-data-[presentation=sheet]:min-h-11`. Only this token was moved."
+  },
+  {
+   "part": "dropdown-menu MenuRadioItem",
+   "why": "A row of a sheet is 44px tall: `in-data-[presentation=sheet]:min-h-11`. Only this token was moved."
+  },
+  {
+   "part": "dropdown-menu MenuSubTrigger",
+   "why": "A row of a sheet is 44px tall: `in-data-[presentation=sheet]:min-h-11`. Only this token was moved."
+  },
+  {
+   "part": "context-menu ContextMenuItem",
+   "why": "A row of a sheet is 44px tall: `in-data-[presentation=sheet]:min-h-11`. Only this token was moved."
+  },
+  {
+   "part": "context-menu ContextMenuCheckboxItem",
+   "why": "A row of a sheet is 44px tall: `in-data-[presentation=sheet]:min-h-11`. Only this token was moved."
+  },
+  {
+   "part": "context-menu ContextMenuRadioItem",
+   "why": "A row of a sheet is 44px tall: `in-data-[presentation=sheet]:min-h-11`. Only this token was moved."
+  },
+  {
+   "part": "context-menu ContextMenuSubTrigger",
+   "why": "A row of a sheet is 44px tall: `in-data-[presentation=sheet]:min-h-11`. Only this token was moved."
+  },
+  {
+   "part": "menubar MenubarItem",
+   "why": "A row of a sheet is 44px tall: `in-data-[presentation=sheet]:min-h-11`. Only this token was moved."
+  },
+  {
+   "part": "menubar MenubarCheckboxItem",
+   "why": "A row of a sheet is 44px tall: `in-data-[presentation=sheet]:min-h-11`. Only this token was moved."
+  },
+  {
+   "part": "menubar MenubarRadioItem",
+   "why": "A row of a sheet is 44px tall: `in-data-[presentation=sheet]:min-h-11`. Only this token was moved."
+  },
+  {
+   "part": "menubar MenubarSubTrigger",
+   "why": "A row of a sheet is 44px tall: `in-data-[presentation=sheet]:min-h-11`. Only this token was moved."
+  },
+  {
+   "part": "select SelectItem",
+   "why": "A row of a sheet is 44px tall: `in-data-[presentation=sheet]:min-h-11`. Only this token was moved."
+  },
+  {
+   "part": "combobox ComboboxItem",
+   "why": "A row of a sheet is 44px tall: `in-data-[presentation=sheet]:min-h-11`. Only this token was moved."
   }
  ],
  "components": {
@@ -2345,7 +2437,12 @@
      "border-0",
      "p-0",
      "[--list-height:var(--available-height)]",
-     "data-[chips=true]:min-w-(--anchor-width)"
+     "data-[chips=true]:min-w-(--anchor-width)",
+     "data-[presentation=sheet]:w-auto!",
+     "data-[presentation=sheet]:rounded-b-none!",
+     "data-[presentation=sheet]:[--motion-slide-distance:0px]",
+     "data-[presentation=sheet]:[--motion-zoom-from:1]",
+     "data-[presentation=sheet]:pb-[max(--spacing(2),env(safe-area-inset-bottom))]!"
     ]
    },
    "ComboboxList": {
@@ -2363,6 +2460,7 @@
    },
    "ComboboxItem": {
     "": [
+     "in-data-[presentation=sheet]:min-h-11",
      "data-highlighted:bg-accent",
      "data-highlighted:text-accent-foreground",
      "not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground",
@@ -2670,11 +2768,17 @@
      "overflow-x-hidden",
      "overflow-y-auto",
      "border-0",
-     "outline-none"
+     "outline-none",
+     "data-[presentation=sheet]:w-auto!",
+     "data-[presentation=sheet]:rounded-b-none!",
+     "data-[presentation=sheet]:[--motion-slide-distance:0px]",
+     "data-[presentation=sheet]:[--motion-zoom-from:1]",
+     "data-[presentation=sheet]:pb-[max(--spacing(2),env(safe-area-inset-bottom))]!"
     ]
    },
    "ContextMenuItem": {
     "": [
+     "in-data-[presentation=sheet]:min-h-11",
      "flex",
      "cursor-default",
      "items-center",
@@ -2710,6 +2814,7 @@
    },
    "ContextMenuCheckboxItem": {
     "": [
+     "in-data-[presentation=sheet]:min-h-11",
      "flex",
      "cursor-default",
      "items-center",
@@ -2745,6 +2850,7 @@
    },
    "ContextMenuRadioItem": {
     "": [
+     "in-data-[presentation=sheet]:min-h-11",
      "flex",
      "cursor-default",
      "items-center",
@@ -2814,6 +2920,7 @@
    },
    "ContextMenuSubTrigger": {
     "": [
+     "in-data-[presentation=sheet]:min-h-11",
      "flex",
      "cursor-default",
      "items-center",
@@ -2863,7 +2970,12 @@
      "overflow-y-auto",
      "border-0",
      "outline-none",
-     "shadow-lg"
+     "shadow-lg",
+     "data-[presentation=sheet]:w-auto!",
+     "data-[presentation=sheet]:rounded-b-none!",
+     "data-[presentation=sheet]:[--motion-slide-distance:0px]",
+     "data-[presentation=sheet]:[--motion-zoom-from:1]",
+     "data-[presentation=sheet]:pb-[max(--spacing(2),env(safe-area-inset-bottom))]!"
     ]
    },
    "ContextMenuHighlight": {
@@ -3131,11 +3243,17 @@
      "border-0",
      "outline-none",
      "data-closed:overflow-hidden",
-     "w-(--anchor-width)"
+     "w-(--anchor-width)",
+     "data-[presentation=sheet]:w-auto!",
+     "data-[presentation=sheet]:rounded-b-none!",
+     "data-[presentation=sheet]:[--motion-slide-distance:0px]",
+     "data-[presentation=sheet]:[--motion-zoom-from:1]",
+     "data-[presentation=sheet]:pb-[max(--spacing(2),env(safe-area-inset-bottom))]!"
     ]
    },
    "MenuItem": {
     "": [
+     "in-data-[presentation=sheet]:min-h-11",
      "flex",
      "cursor-default",
      "items-center",
@@ -3171,6 +3289,7 @@
    },
    "MenuCheckboxItem": {
     "": [
+     "in-data-[presentation=sheet]:min-h-11",
      "flex",
      "cursor-default",
      "items-center",
@@ -3213,6 +3332,7 @@
    },
    "MenuRadioItem": {
     "": [
+     "in-data-[presentation=sheet]:min-h-11",
      "flex",
      "cursor-default",
      "items-center",
@@ -3289,6 +3409,7 @@
    },
    "MenuSubTrigger": {
     "": [
+     "in-data-[presentation=sheet]:min-h-11",
      "flex",
      "cursor-default",
      "items-center",
@@ -3340,7 +3461,12 @@
      "data-closed:overflow-hidden",
      "w-auto",
      "min-w-[96px]",
-     "shadow-lg"
+     "shadow-lg",
+     "data-[presentation=sheet]:w-auto!",
+     "data-[presentation=sheet]:rounded-b-none!",
+     "data-[presentation=sheet]:[--motion-slide-distance:0px]",
+     "data-[presentation=sheet]:[--motion-zoom-from:1]",
+     "data-[presentation=sheet]:pb-[max(--spacing(2),env(safe-area-inset-bottom))]!"
     ]
    },
    "MenuHighlight": {
@@ -4332,11 +4458,17 @@
      "data-closed:overflow-hidden",
      "w-(--anchor-width)",
      "min-w-36",
-     "shadow-md"
+     "shadow-md",
+     "data-[presentation=sheet]:w-auto!",
+     "data-[presentation=sheet]:rounded-b-none!",
+     "data-[presentation=sheet]:[--motion-slide-distance:0px]",
+     "data-[presentation=sheet]:[--motion-zoom-from:1]",
+     "data-[presentation=sheet]:pb-[max(--spacing(2),env(safe-area-inset-bottom))]!"
     ]
    },
    "MenubarItem": {
     "": [
+     "in-data-[presentation=sheet]:min-h-11",
      "flex",
      "cursor-default",
      "items-center",
@@ -4368,6 +4500,7 @@
    },
    "MenubarCheckboxItem": {
     "": [
+     "in-data-[presentation=sheet]:min-h-11",
      "flex",
      "cursor-default",
      "items-center",
@@ -4403,6 +4536,7 @@
    },
    "MenubarRadioItem": {
     "": [
+     "in-data-[presentation=sheet]:min-h-11",
      "flex",
      "cursor-default",
      "items-center",
@@ -4470,6 +4604,7 @@
    },
    "MenubarSubTrigger": {
     "": [
+     "in-data-[presentation=sheet]:min-h-11",
      "flex",
      "cursor-default",
      "items-center",
@@ -4513,7 +4648,12 @@
      "data-closed:overflow-hidden",
      "w-auto",
      "min-w-32",
-     "shadow-lg"
+     "shadow-lg",
+     "data-[presentation=sheet]:w-auto!",
+     "data-[presentation=sheet]:rounded-b-none!",
+     "data-[presentation=sheet]:[--motion-slide-distance:0px]",
+     "data-[presentation=sheet]:[--motion-zoom-from:1]",
+     "data-[presentation=sheet]:pb-[max(--spacing(2),env(safe-area-inset-bottom))]!"
     ]
    },
    "MenubarHighlight": {
@@ -5049,7 +5189,12 @@
      "shadow-md",
      "ring-1",
      "ring-foreground/10",
-     "outline-hidden"
+     "outline-hidden",
+     "data-[presentation=sheet]:w-auto!",
+     "data-[presentation=sheet]:rounded-b-none!",
+     "data-[presentation=sheet]:[--motion-slide-distance:0px]",
+     "data-[presentation=sheet]:[--motion-zoom-from:1]",
+     "data-[presentation=sheet]:pb-[max(--spacing(4),env(safe-area-inset-bottom))]!"
     ]
    },
    "PopoverArrow": {
@@ -5683,7 +5828,12 @@
      "border-0",
      "p-0",
      "data-[align-trigger=true]:[--motion-duration:0s]",
-     "data-[align-trigger=true]:[--motion-exit-duration:0s]"
+     "data-[align-trigger=true]:[--motion-exit-duration:0s]",
+     "data-[presentation=sheet]:w-auto!",
+     "data-[presentation=sheet]:rounded-b-none!",
+     "data-[presentation=sheet]:[--motion-slide-distance:0px]",
+     "data-[presentation=sheet]:[--motion-zoom-from:1]",
+     "data-[presentation=sheet]:pb-[max(--spacing(2),env(safe-area-inset-bottom))]!"
     ]
    },
    "SelectGroup": {
@@ -5702,6 +5852,7 @@
    },
    "SelectItem": {
     "": [
+     "in-data-[presentation=sheet]:min-h-11",
      "focus:bg-accent",
      "focus:text-accent-foreground",
      "not-data-[variant=destructive]:focus:**:text-accent-foreground",
@@ -6417,11 +6568,13 @@
      "data-[orientation=vertical]:h-full",
      "[--slider-glide:calc(var(--motion-duration-morph)*var(--motion-speed)*var(--motion-movement))]",
      "data-dragging:[--slider-glide:0s]",
+     "data-settling:[--slider-glide:0s]",
      "data-[orientation=vertical]:min-h-40",
      "relative",
      "flex",
      "w-full",
      "touch-none",
+     "data-[orientation=horizontal]:touch-pan-y!",
      "items-center",
      "select-none",
      "data-disabled:opacity-50",
@@ -6445,6 +6598,10 @@
      "transition-[inset,width,height]",
      "[transition-duration:var(--slider-glide)]",
      "ease-motion-morph",
+     "data-[orientation=horizontal]:[inset-inline-start:calc(var(--slider-indicator-start)+var(--slider-shift-start,0px))]!",
+     "data-[orientation=horizontal]:[width:calc(var(--slider-indicator-size)+var(--slider-shift-end,0px)-var(--slider-shift-start,0px))]!",
+     "data-[orientation=vertical]:[bottom:calc(var(--slider-indicator-start)+var(--slider-shift-start,0px))]!",
+     "data-[orientation=vertical]:[height:calc(var(--slider-indicator-size)+var(--slider-shift-end,0px)-var(--slider-shift-start,0px))]!",
      "border-ring",
      "ring-ring/50",
      "relative",
@@ -6510,9 +6667,9 @@
      "text-background",
      "tabular-nums",
      "opacity-0",
-     "group-hover/slider-thumb:opacity-100",
      "group-has-[:focus-visible]/slider-thumb:opacity-100",
-     "group-data-dragging/slider-thumb:opacity-100"
+     "group-data-dragging/slider-thumb:opacity-100",
+     "group-data-linger/slider-thumb:opacity-100"
     ]
    },
    "SliderHistogram": {
@@ -6521,6 +6678,7 @@
      "w-full",
      "relative",
      "size-full",
+     "touch-pan-y!",
      "select-none",
      "data-disabled:opacity-50",
      "flex",
@@ -6539,8 +6697,8 @@
      "transition-[clip-path]",
      "[transition-duration:var(--slider-glide)]",
      "ease-motion-morph",
-     "[clip-path:inset(0_calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size))_0_var(--slider-indicator-start))]",
-     "rtl:[clip-path:inset(0_var(--slider-indicator-start)_0_calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size)))]",
+     "[clip-path:inset(0_calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size)-var(--slider-shift-end,0px))_0_calc(var(--slider-indicator-start)+var(--slider-shift-start,0px)))]",
+     "rtl:[clip-path:inset(0_calc(var(--slider-indicator-start)+var(--slider-shift-start,0px))_0_calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size)-var(--slider-shift-end,0px)))]",
      "rounded-t-[2px]",
      "bg-primary",
      "min-w-0",
@@ -6584,6 +6742,8 @@
      "group/switch",
      "relative",
      "inline-flex",
+     "touch-pan-y",
+     "touch-pinch-zoom",
      "items-center",
      "transition-colors",
      "duration-motion-effects",
@@ -6613,10 +6773,10 @@
      "box-content",
      "ring-0",
      "transition-[translate,padding,margin]",
-     "[transition-duration:calc(var(--motion-duration-spatial)*var(--motion-speed)*var(--motion-movement))]",
-     "ease-motion-spatial",
-     "not-data-disabled:not-data-readonly:group-active/switch:pe-[calc(12.5%*var(--motion-intensity)*var(--motion-movement))]",
-     "not-data-disabled:not-data-readonly:group-active/switch:data-checked:-ms-[calc(25%*var(--motion-intensity)*var(--motion-movement))]"
+     "[transition-duration:calc(var(--motion-duration-morph)*var(--motion-speed)*var(--motion-movement))]",
+     "ease-motion-morph",
+     "not-data-disabled:not-data-readonly:group-data-pressed/switch:pe-[calc(12.5%*var(--motion-intensity)*var(--motion-movement))]",
+     "not-data-disabled:not-data-readonly:group-data-pressed/switch:data-checked:-ms-[calc(25%*var(--motion-intensity)*var(--motion-movement))]"
     ]
    }
   },

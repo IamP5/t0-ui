@@ -43,7 +43,7 @@ import { loadContext } from '../verification/class-fidelity/check';
 import { readRows, type Row } from '../verification/class-fidelity/compare';
 import { HOUSE, type HouseRow } from '../verification/class-fidelity/house';
 import { extractUnits, type Token, type Unit } from '../verification/class-tokens/extract';
-import { STYLES, createStyleMap, housedRule } from './styles';
+import { SHADCN_STYLES, createStyleMap, housedRule } from './styles';
 import { standIn } from './verify';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -236,7 +236,7 @@ function main(): number {
     console.log('Give --clone <path to shadcn-ui/ui apps/v4>: the patches are written against its style-nova.css.');
     return 2;
   }
-  const styleMaps = new Map(STYLES.map((style) => [style, createStyleMap(readFileSync(join(clone, `registry/styles/style-${style}.css`), 'utf8'))]));
+  const styleMaps = new Map(SHADCN_STYLES.map((style) => [style, createStyleMap(readFileSync(join(clone, `registry/styles/style-${style}.css`), 'utf8'))]));
   const nova = styleMaps.get('nova')!;
   /** A name no style has a rule for draws nothing in any of them, so no part writes it. */
   const drawn = (name: string) => [...styleMaps.values()].some((map) => map.has(name));

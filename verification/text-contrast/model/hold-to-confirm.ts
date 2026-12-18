@@ -6,7 +6,8 @@ const FILE = 'hold-to-confirm/hold-to-confirm.ts';
 // percent the label is on the background alone, at 100 percent all of it is on the fill, and at 50
 // percent each half is on one of the two. So the fill is written as a part inside the button: it has
 // no text of its own, and the label it takes from the button is the one the browser draws over it.
-// The two buttons that take the place of this one are Buttons, which model/button.ts covers.
+// The one that says it was confirmed is a Button, which model/button.ts covers: it is disabled, and
+// keeps its full opacity.
 export const roots: readonly Root[] = [
   {
     ...part(FILE, 'HoldToConfirm', { member: 'triggerClasses', children: [part(FILE, 'HoldToConfirmProgress')] }),

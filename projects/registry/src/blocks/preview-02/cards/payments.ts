@@ -17,7 +17,14 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb/breadcrumb';
 import { Card, CardContent, CardHeader } from '@/components/ui/card/card';
-import { Menu, MenuContent, MenuGroup, MenuItem, MenuTrigger } from '@/components/ui/dropdown-menu/dropdown-menu';
+import {
+  Menu,
+  MenuContent,
+  MenuGroup,
+  MenuHighlight,
+  MenuItem,
+  MenuTrigger,
+} from '@/components/ui/dropdown-menu/dropdown-menu';
 import { ItemContent, ItemDescription, ItemGroup, ItemLink, ItemMedia, ItemTitle } from '@/components/ui/item/item';
 import { PopupLazy } from '@/lib/popup';
 
@@ -56,6 +63,7 @@ const PAYMENT_LINKS = [
     Menu,
     MenuContent,
     MenuGroup,
+    MenuHighlight,
     MenuItem,
     MenuTrigger,
     PopupLazy,
@@ -70,13 +78,14 @@ const PAYMENT_LINKS = [
             </li>
             <li t0BreadcrumbSeparator></li>
             <li t0BreadcrumbItem>
-              <ng-container t0Menu>
+              <ng-container t0Menu presentation="auto">
                 <button t0MenuTrigger size="icon-sm" variant="ghost">
                   <svg lucideEllipsis />
                   <span class="sr-only">Account options</span>
                 </button>
                 <div t0MenuContent align="start">
                   <ng-container *t0PopupLazy>
+                    <span t0MenuHighlight></span>
                     <div t0MenuGroup>
                       <div t0MenuItem value="profile">Profile</div>
                       <div t0MenuItem value="statements">Statements</div>

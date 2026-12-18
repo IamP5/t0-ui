@@ -5,7 +5,7 @@
 //
 //   ui, blocks, examples, components   The authored files of projects/registry/src, names kept, each import
 //                                      of another of them pointing into this tree. The docs app's
-//                                      `@/components/ui/*` is the nova tree, where the names are gone.
+//                                      `@/components/ui/*` is the t0 tree, where the names are gone.
 //   views.ts                           pages/preview/views.ts over this tree.
 //   styles/style-<name>.css            projects/registry/src/styles/style-<name>.css compiled by Tailwind
 //                                      into `@layer base`, as apps/v4/app/style-registry.css imports it:
@@ -17,27 +17,18 @@
 // The docs app loads one stylesheet as text when its style is chosen: create/preview-style.ts.
 // An icon of the tree is written as a pair, lucide's and the chosen library's, as
 // scripts/icon-transform.ts says, and create/preview-icons.ts loads the data of the chosen library.
-//
-// ui.shadcn.com also draws the demos of some component pages and the card grid of its home page in
-// rhea, in the page and not in a frame. Those draw with the same tree and two more things:
-//
-//   docs-examples                      The demos of projects/docs/src/app/examples that a page draws in
-//                                      rhea, with what they import from that folder, each import of
-//                                      the registry pointing into this tree, and an index of them.
-//   styles/page/style-<name>.css       The stylesheet of a style of PAGE_STYLES, with the window's
-//                                      breakpoints. pages/style-rhea.ts loads it.
+// Nothing outside the create page draws from this folder: the rest of the docs app draws in its own
+// style, the demos ui.shadcn.com draws in rhea in the page and the card grid of its home page included.
 // scripts/gen-create-preview.ts writes the folder, and `pnpm gen` runs it.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { MENU_TRANSLUCENT_CLASS, THEME_VARS } from '../packages/theme/src/theme/compile';
-import { CONTENT_DIR } from './gen-docs';
-import { EXAMPLES_DIR, entries, exampleFiles } from './gen-examples';
 import { DATA_LIBRARIES, iconSource, readIconData, type DataLibrary } from './icon-libraries';
 import { transformIcons, type IconMap } from './icon-transform';
-import { STYLES, STYLE_CSS_DIR, createStyleMap, styleCssPath, type StyleName } from './styles';
+import { STYLES, STYLE_CSS_DIR, styleCssPath, type StyleName } from './styles';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -125,30 +116,15 @@ interface Tailwind {
 const tailwind = (root: string) => createRequire(join(root, 'node_modules/@tailwindcss/postcss/package.json'))('@tailwindcss/node') as Tailwind;
 
 /**
- * A name that a part writes after another name, because shadcn's part renders another of its
- * components there: its FieldLabel renders its Label, so the `<label>` has `cn-label` and
- * `cn-field-label`, and FieldLabel here writes both. Where the two rules disagree, ui.shadcn.com
- * draws two things. Its preview of the create page keeps the names, so the later rule of the style
- * file decides, Label's `leading-none`: a 14px line. The preview here draws that with the style
- * file alone. A page of ui.shadcn.com draws the built files, where cn() merged the utilities of
- * both names and the later name won: `leading-snug`, 19.25px (field.meta.json). So the stylesheet
- * for a page (PAGE_STYLES) writes the rule of the later name again, after the style file.
- */
-export const MERGED: readonly string[] = ['cn-field-label'];
-
-/**
  * What Tailwind compiles for one style. shared.css is what both stylesheets of the docs app start
  * with, and it is only read for its theme here. The builder sets the fonts, the shadows and the
  * letter spacing of a preset as variables on the preview, and the registry theme holds them as
  * literal values, so each is named as its own variable for these rules to follow the preset.
- * `page` is for the stylesheet of a page, which writes the rules of MERGED after the style file.
+ * The preview keeps the names of a part, so where a part writes two, as FieldLabel writes
+ * `cn-label` and `cn-field-label`, the later rule of the style file decides, as in ui.shadcn.com's
+ * preview.
  */
-export function styleSource(style: StyleName, root: string = ROOT, page = false): string {
-  const rules = createStyleMap(readFileSync(join(root, styleCssPath(style)), 'utf8'));
-  const composed = (page ? MERGED : []).flatMap((name) => {
-    const tokens = rules.get(name) ?? [];
-    return tokens.length === 0 ? [] : [`  .style-${style} .${name} {`, `    @apply ${tokens.join(' ')};`, `  }`];
-  });
+export function styleSource(style: StyleName, root: string = ROOT): string {
   return [
     `@reference './shared.css';`,
     `@theme inline {`,
@@ -158,7 +134,6 @@ export function styleSource(style: StyleName, root: string = ROOT, page = false)
     `@import '${posix.relative(DOCS_SRC, styleCssPath(style))}' layer(base);`,
     // `@reference` writes no variable of the theme, and a rule of a style computes with some, such as the radius of rhea's card.
     `@layer base { .style-${style} { ${themeScales(root)} } }`,
-    ...(composed.length === 0 ? [] : [`@layer base {`, ...composed, `}`]),
     '',
   ].join('\n');
 }
@@ -203,19 +178,15 @@ export function framed(css: string, style: string): string {
 export const TRANSLUCENT_GATE = `:where([data-menu-color$=translucent] *)`;
 export const gated = (css: string): string => css.replace(new RegExp(`\\.${MENU_TRANSLUCENT_CLASS}(?![\\w-])`, 'g'), (name) => `${name}${TRANSLUCENT_GATE}`);
 
-const header = (style: StyleName, page: boolean) => `/* ${styleCssPath(style)} compiled by scripts/create-preview.ts${page ? ' for a page, with the breakpoints of the window' : ''}. */\n`;
+const header = (style: StyleName) => `/* ${styleCssPath(style)} compiled by scripts/create-preview.ts. */\n`;
 
-/** A style compiled for the preview of the create page, or with `page` for a page of the docs app, where the window is what a breakpoint measures. */
-export async function compileStyle(style: StyleName, root: string = ROOT, page = false): Promise<string> {
+/** A style compiled for the preview of the create page. */
+export async function compileStyle(style: StyleName, root: string = ROOT): Promise<string> {
   const { compile, optimize } = tailwind(root);
-  const compiler = await compile(styleSource(style, root, page), { base: join(root, DOCS_SRC), onDependency: () => undefined });
+  const compiler = await compile(styleSource(style, root), { base: join(root, DOCS_SRC), onDependency: () => undefined });
   const css = gated(optimize(compiler.build([]), { minify: true }).code);
-  return `${header(style, page)}${page ? css : framed(css, style)}\n`;
+  return `${header(style)}${framed(css, style)}\n`;
 }
-
-/** The styles a page of the docs app draws in, outside the create page: the rhea demos of eight component pages and the cards of the home page. */
-export const PAGE_STYLES = ['rhea'] as const satisfies readonly StyleName[];
-export const pageSheetPath = (style: StyleName) => `styles/page/style-${style}.css`;
 
 /**
  * The stylesheet of each style by its path under the preview folder. Each is compiled on every run,
@@ -226,7 +197,6 @@ export const pageSheetPath = (style: StyleName) => `styles/page/style-${style}.c
 export async function previewStyleSheets(root: string = ROOT): Promise<Map<string, string>> {
   const files = new Map<string, string>();
   for (const style of STYLES) files.set(styleSheetPath(style), await compileStyle(style, root));
-  for (const style of PAGE_STYLES) files.set(pageSheetPath(style), await compileStyle(style, root, true));
   return files;
 }
 
@@ -262,89 +232,6 @@ export function previewIconSets(root: string = ROOT): Map<string, string> {
   return files;
 }
 
-/** Where the copies of the docs app's demos are, under the preview folder. */
-export const DOCS_EXAMPLES = 'docs-examples';
-/** Demos that a page draws in rhea without a `::preview` that says so: the landing's card grid draws the demo of message-scroller. */
-export const LANDING_EXAMPLES = ['message-scroller'] as const;
-const APP_DIR = 'projects/docs/src/app';
-
-/** The name of every demo that a `::preview` of the content draws in rhea, upstream's `styleName="base-rhea"`. */
-export function rheaPreviews(root: string = ROOT): string[] {
-  const names = new Set<string>();
-  const dir = join(root, CONTENT_DIR);
-  for (const file of walk(dir).filter((path) => path.endsWith('.md'))) {
-    for (const line of readFileSync(join(dir, file), 'utf8').split('\n')) {
-      if (!line.startsWith('::preview ') || !/\bstyle="rhea"/.test(line)) continue;
-      const name = /\bname="([^"]+)"/.exec(line)?.[1];
-      if (name) names.add(name);
-    }
-  }
-  return [...names].sort();
-}
-
-/**
- * The text of a demo copied from projects/docs/src/app/examples/`from` to docs-examples/`from`. An
- * import of the registry points into this tree, an import of another file of the examples folder
- * stays, as `copied` holds that file too, and any other relative import points back at its file.
- */
-export function pointedExample(text: string, from: string, copied: (path: string) => boolean): string {
-  const to = `${DOCS_EXAMPLES}/${from}`;
-  return text.replace(IMPORT, (whole, head: string, quote: string, spec: string) => {
-    const alias = ALIASES.find(([prefix]) => spec.startsWith(prefix));
-    if (alias) {
-      const target = alias[1] + spec.slice(alias[0].length);
-      return target in SHARED ? whole : `${head}${quote}${relativeTo(to, target)}${quote}`;
-    }
-    if (!spec.startsWith('.')) return whole;
-    const target = posix.join(posix.dirname(from), spec);
-    if (!target.startsWith('../') && copied(target)) return whole;
-    const original = posix.join(posix.relative(APP_DIR, EXAMPLES_DIR), target);
-    return `${head}${quote}${relativeTo(posix.join(posix.relative(APP_DIR, PREVIEW_DIR), to), original)}${quote}`;
-  });
-}
-
-/** The copies of the demos a page draws in rhea and of what they import from the examples folder, and their index, by path under the preview folder. */
-export function docsExamples(root: string = ROOT): Map<string, string> {
-  const dir = join(root, EXAMPLES_DIR);
-  const wanted = new Set<string>([...rheaPreviews(root), ...LANDING_EXAMPLES]);
-  const demos = entries(exampleFiles(root)).filter((entry) => wanted.has(entry.key));
-  const missing = [...wanted].filter((key) => !demos.some((entry) => entry.key === key));
-  if (missing.length) throw new Error(`${EXAMPLES_DIR} has no demo for ${missing.join(', ')}, which a page draws in rhea.`);
-
-  // Each demo and every file of the examples folder it imports, by path under that folder without `.ts`.
-  const inFolder = (path: string) => !path.startsWith('../') && existsSync(join(dir, `${path}.ts`));
-  const closure = new Set<string>();
-  const visit = (path: string) => {
-    if (closure.has(path)) return;
-    closure.add(path);
-    for (const [, , , spec] of readFileSync(join(dir, `${path}.ts`), 'utf8').matchAll(IMPORT)) {
-      if (!spec!.startsWith('.')) continue;
-      const target = posix.join(posix.dirname(path), spec!);
-      if (inFolder(target)) visit(target);
-    }
-  };
-  for (const demo of demos) visit(demo.module.slice(2));
-
-  const files = new Map<string, string>();
-  for (const path of [...closure].sort()) {
-    files.set(`${DOCS_EXAMPLES}/${path}.ts`, pointedExample(readFileSync(join(dir, `${path}.ts`), 'utf8'), `${path}.ts`, (target) => closure.has(target)));
-  }
-  const property = (key: string) => (/^[a-z_$][\w$]*$/i.test(key) ? key : `'${key}'`);
-  files.set(
-    `${DOCS_EXAMPLES}/index.ts`,
-    [
-      `// The demos a page draws in rhea, by their key in ${EXAMPLES_DIR}/index.ts. Written by scripts/create-preview.ts.`,
-      `import type { Type } from '@angular/core';`,
-      ``,
-      `export const rheaExamples: Readonly<Record<string, () => Promise<Type<unknown>>>> = {`,
-      ...demos.map(({ key, module, className }) => `  ${property(key)}: () => import('${module}').then((m) => m.${className}),`),
-      `};`,
-      ``,
-    ].join('\n'),
-  );
-  return files;
-}
-
 export async function previewFiles(root: string = ROOT): Promise<Map<string, string>> {
-  return new Map([...previewSources(root), ...docsExamples(root), ...previewIconSets(root), ...(await previewStyleSheets(root))]);
+  return new Map([...previewSources(root), ...previewIconSets(root), ...(await previewStyleSheets(root))]);
 }

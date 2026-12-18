@@ -97,7 +97,7 @@ Every command on this page pins version 4.24.1, the version the registry is test
 
 ## apply
 
-The `apply` command applies a shadcn preset code to an existing project. The [Create](/create) page shows shadcn's code of a preset that shadcn's format holds, such as `b27GcrRo` for the default. For a preset that sets a shadow, a tracking or a motion level it shows a code that starts with `t`, which only t0-ui reads and the shadcn CLI rejects. t0-ui's themes are registry items, one for each base color, accent and motion level:
+The `apply` command applies a shadcn preset code to an existing project. The [Create](/create) page shows shadcn's code of a preset that shadcn's format holds, such as `b27GcrRo` for shadcn's default. For a preset in the `t0` style, such as the default, `t0001000082`, or one that sets a shadow, a tracking or a motion level it shows a code that starts with `t`, which only t0-ui reads and the shadcn CLI rejects. t0-ui's themes are registry items, one for each base color, accent and motion level:
 
 ```bash
 npx shadcn@4.24.1 add @t0/theme-blue
@@ -106,7 +106,7 @@ npx shadcn@4.24.1 add @t0/theme-blue
 [Create](/create) also gives you one command that sets a new app up from a preset, with its style, icon library, theme and fonts. It is what `shadcn init --preset` does in a React app, and it reads both kinds of code:
 
 ```bash
-npx shadcn@4.24.1 add "<registry-url>/r/init?preset=b27GcrRo" --overwrite
+npx shadcn@4.24.1 add "<registry-url>/r/init?preset=t0001000082" --overwrite
 ```
 
 **Options**

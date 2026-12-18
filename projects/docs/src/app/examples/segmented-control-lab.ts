@@ -105,7 +105,21 @@ import {
         <p t0FieldError>Choose a plan.</p>
       </div>
 
+      <div class="w-56">
+        <div t0SegmentedControl defaultValue="Saturday" aria-label="Day in a narrow place">
+          <span t0SegmentedControlIndicator></span>
+          @for (day of days; track day) {
+            <button t0SegmentedControlItem [value]="day">{{ day }}</button>
+          }
+        </div>
+      </div>
+
       <div class="flex flex-wrap items-center gap-4">
+        <div t0SegmentedControl [value]="'kept'" aria-label="Kept by its parent">
+          <span t0SegmentedControlIndicator></span>
+          <button t0SegmentedControlItem value="kept">Kept</button>
+          <button t0SegmentedControlItem value="refused">Refused</button>
+        </div>
         <div t0SegmentedControl [(value)]="unit" aria-label="Controlled unit">
           <span t0SegmentedControlIndicator></span>
           <button t0SegmentedControlItem value="metric">Metric</button>
@@ -119,4 +133,5 @@ import {
 export class SegmentedControlLab {
   protected readonly sizes = ['sm', 'default', 'lg'] as const;
   protected readonly unit = signal<string | null>('metric');
+  protected readonly days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 }

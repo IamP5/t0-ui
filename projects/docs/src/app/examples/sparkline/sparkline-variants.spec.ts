@@ -1,10 +1,11 @@
 // The demos of the sparkline page, as a reader sees them: which sparklines a screen reader reads, and
 // that each one draws its data.
 import '../../../testing/jsdom';
-import { render, within } from '@testing-library/angular';
+import { fireEvent, render, within } from '@testing-library/angular';
 import { SparklineDemo } from '../sparkline-demo';
 import { SparklineLab } from '../sparkline-lab';
 import { SparklineColorDemo } from './color-demo';
+import { SparklineScrubDemo } from './scrub-demo';
 import { SparklineTableDemo } from './table-demo';
 import { SparklineVariantsDemo } from './variants-demo';
 
@@ -21,6 +22,18 @@ describe('sparkline demos', () => {
     const { container } = await render<unknown>(demo);
     expect(names(container)).toEqual(expected);
     expect(drawn(container)).toEqual(Array.from({ length: count }, () => true));
+  });
+
+  it('shows the value of the last day until a key moves the cursor', async () => {
+    const { container, fixture } = await render(SparklineScrubDemo);
+    const scrub = within(container as HTMLElement).getByRole('slider', { name: 'Closing price' });
+    const headline = () => container.querySelector('[data-slot=animated-counter]')!.textContent;
+    expect(headline()).toContain('$199.70');
+    expect(container.textContent).toContain('Today');
+    fireEvent.keyDown(scrub, { key: 'Home' });
+    fixture.detectChanges();
+    expect(headline()).toContain('$182.40');
+    expect(container.textContent).toContain('Jun 2');
   });
 
   it('draws the rows of the table on one scale', async () => {

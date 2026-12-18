@@ -8,6 +8,7 @@ import {
   Select,
   SelectContent,
   SelectGroup,
+  SelectHighlight,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -33,6 +34,7 @@ import { PopupLazy } from '@/lib/popup';
     Select,
     SelectContent,
     SelectGroup,
+    SelectHighlight,
     SelectItem,
     SelectTrigger,
     SelectValue,
@@ -60,10 +62,11 @@ import { PopupLazy } from '@/lib/popup';
             </div>
             <div t0Field>
               <label t0FieldLabel>State</label>
-              <ng-container t0Select [items]="states" defaultValue="CA">
+              <ng-container t0Select presentation="auto" [items]="states" defaultValue="CA">
                 <button t0SelectTrigger class="w-full"><span t0SelectValue></span></button>
                 <div t0SelectContent>
                   <ng-container *t0PopupLazy>
+                    <span t0SelectHighlight></span>
                     <div t0SelectGroup>
                       @for (state of states; track state.value) {
                         <div t0SelectItem [value]="state.value">{{ state.label }}</div>
@@ -81,10 +84,11 @@ import { PopupLazy } from '@/lib/popup';
             </div>
             <div t0Field>
               <label t0FieldLabel>Country</label>
-              <ng-container t0Select [items]="countries" defaultValue="US">
+              <ng-container t0Select presentation="auto" [items]="countries" defaultValue="US">
                 <button t0SelectTrigger class="w-full"><span t0SelectValue></span></button>
                 <div t0SelectContent>
                   <ng-container *t0PopupLazy>
+                    <span t0SelectHighlight></span>
                     <div t0SelectGroup>
                       @for (country of countries; track country.value) {
                         <div t0SelectItem [value]="country.value">{{ country.label }}</div>

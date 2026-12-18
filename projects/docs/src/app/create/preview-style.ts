@@ -10,6 +10,8 @@ type Sheet = Promise<{ default: string }>;
 // from projects/registry/src/styles: see scripts/create-preview.ts.
 export const SHEETS: Readonly<Record<Style, () => Sheet>> = {
   // @ts-expect-error TypeScript has no type for a stylesheet. The text loader makes its default export a string.
+  t0: () => import('./generated/styles/style-t0.css', { with: { loader: 'text' } }) as Sheet,
+  // @ts-expect-error As above.
   vega: () => import('./generated/styles/style-vega.css', { with: { loader: 'text' } }) as Sheet,
   // @ts-expect-error As above.
   nova: () => import('./generated/styles/style-nova.css', { with: { loader: 'text' } }) as Sheet,

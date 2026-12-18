@@ -15,6 +15,9 @@ beforeEach(() => {
   });
 });
 afterEach(() => vi.restoreAllMocks());
+// What a key or the app does is in place at once. One test takes the spring.
+beforeEach(() => document.documentElement.style.setProperty('--motion-speed', '0'));
+afterEach(() => document.documentElement.style.removeProperty('--motion-speed'));
 
 const agent = createAgent();
 const imports = [SwipeAction, SwipeActions, SwipeActionsContent, SwipeActionsGroup];
@@ -111,6 +114,32 @@ describe('SwipeActions', () => {
     expect(new Set(host.reasons)).toEqual(
       new Set(['end:list-navigation', 'null:list-navigation', 'null:escape-key', 'start:list-navigation']),
     );
+  });
+
+  it('goes to its place on a spring after a key, and tells the app and the actions at once', async () => {
+    document.documentElement.style.removeProperty('--motion-speed');
+    const { user, host } = await list();
+    await user.tab();
+    await user.keyboard('{ArrowLeft}');
+    const x = () => parseFloat(content().style.getPropertyValue('--swipe-x'));
+    expect([host.opened, group('end').hasAttribute('inert')]).toEqual([['end'], false]);
+    expect(x()).toBeGreaterThan(-100);
+    expect(content()).toHaveAttribute('data-settling');
+    expect(group('end')).toHaveAttribute('data-sharing');
+    await vi.waitFor(() => expect(content()).not.toHaveAttribute('data-settling'), 3000);
+    expect(x()).toBe(-100);
+    expect(group('end')).not.toHaveAttribute('data-sharing');
+    expect(group('end').getAttribute('style') ?? '').toBe('');
+    expect(button('Mute Invoice').style.getPropertyValue('--swipe-basis')).toBe('');
+  });
+
+  it('says that an action runs until the row closes', async () => {
+    const { user } = await list();
+    await user.tab();
+    await user.keyboard('{ArrowLeft}{Enter}');
+    expect(row()).toHaveAttribute('data-running');
+    await later();
+    expect(row()).not.toHaveAttribute('data-running');
   });
 
   it('leaves the arrow keys of a control in the content alone, and closes on Escape from there', async () => {

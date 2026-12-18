@@ -30,6 +30,26 @@
       "part": "Slider",
       "shadcn": [],
       "t0": [
+        "data-settling:[--slider-glide:0s]",
+        "data-[orientation=horizontal]:[inset-inline-start:calc(var(--slider-indicator-start)+var(--slider-shift-start,0px))]!",
+        "data-[orientation=horizontal]:[width:calc(var(--slider-indicator-size)+var(--slider-shift-end,0px)-var(--slider-shift-start,0px))]!",
+        "data-[orientation=vertical]:[bottom:calc(var(--slider-indicator-start)+var(--slider-shift-start,0px))]!",
+        "data-[orientation=vertical]:[height:calc(var(--slider-indicator-size)+var(--slider-shift-end,0px)-var(--slider-shift-start,0px))]!"
+      ],
+      "reason": "House motion convention: a thumb that glides to a press on the track, stretches past an end or nudges at one is drawn away from its value by a shift that springs back to 0. The slider writes the shift of the first and the last thumb as `--slider-shift-start` and `--slider-shift-end`, and the range adds them to the place ui-sdk gives it, so its ends stay at the thumbs. While a shift springs back the range follows it on each frame, so it does not glide as well. At rest both are 0 and the range is where ui-sdk puts it."
+    },
+    {
+      "part": "Slider",
+      "shadcn": [],
+      "t0": [
+        "data-[orientation=horizontal]:touch-pan-y!"
+      ],
+      "reason": "A finger that goes up or down on a horizontal slider scrolls the page, as on iOS. ui-sdk writes `touch-action: none` on the control as an inline style, so the class needs `!`. The slider sends a press of a finger on to ui-sdk only once it goes sideways, or lifts where it went down, so a scroll never moves the thumb."
+    },
+    {
+      "part": "Slider",
+      "shadcn": [],
+      "t0": [
         "has-[:focus-visible]:ring-3"
       ],
       "reason": "Focus goes to the range input inside the thumb, never to the thumb itself, so shadcn's class alone draws no focus ring. The ui-sdk Slider page asks for `:has(:focus-visible)`. shadcn's class is kept beside it."
@@ -74,11 +94,11 @@
         "text-background",
         "tabular-nums",
         "opacity-0",
-        "group-hover/slider-thumb:opacity-100",
         "group-has-[:focus-visible]/slider-thumb:opacity-100",
-        "group-data-dragging/slider-thumb:opacity-100"
+        "group-data-dragging/slider-thumb:opacity-100",
+        "group-data-linger/slider-thumb:opacity-100"
       ],
-      "reason": "The bubble over a thumb, which a slider draws only for a `t0SliderTooltip` template. shadcn has no such part. It has the look of the tooltip. The element around it keeps it over the track at both ends, where it would make the page scroll sideways, and takes back the growth of a dragged thumb."
+      "reason": "The bubble over a thumb, which a slider draws only for a `t0SliderTooltip` template. shadcn has no such part. It has the look of the tooltip. The element around it keeps it over the track at both ends, where it would make the page scroll sideways, and takes back the growth of a dragged thumb. It shows on keyboard focus, during a drag and for a moment after one, as iOS shows the value, and not on hover, where a pointer only passes."
     },
     {
       "part": "SliderHistogram",
@@ -89,6 +109,7 @@
         "relative",
         "size-full",
         "select-none",
+        "touch-pan-y!",
         "data-disabled:opacity-50",
         "flex",
         "items-end",
@@ -103,8 +124,8 @@
         "transition-[clip-path]",
         "[transition-duration:var(--slider-glide)]",
         "ease-motion-morph",
-        "[clip-path:inset(0_calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size))_0_var(--slider-indicator-start))]",
-        "rtl:[clip-path:inset(0_var(--slider-indicator-start)_0_calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size)))]",
+        "[clip-path:inset(0_calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size)-var(--slider-shift-end,0px))_0_calc(var(--slider-indicator-start)+var(--slider-shift-start,0px)))]",
+        "rtl:[clip-path:inset(0_calc(var(--slider-indicator-start)+var(--slider-shift-start,0px))_0_calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size)-var(--slider-shift-end,0px)))]",
         "cn-slider-histogram-bar",
         "flex",
         "flex-1",
@@ -113,7 +134,7 @@
         "min-w-0",
         "size-full"
       ],
-      "reason": "The bars over a slider. shadcn has no such part."
+      "reason": "The bars over a slider. shadcn has no such part. A finger that goes up or down on them scrolls the page, and the lit bars take the shift of the thumbs, as the range does."
     }
   ],
   "defaultDifferences": [

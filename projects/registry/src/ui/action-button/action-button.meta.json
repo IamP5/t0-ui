@@ -1,0 +1,4 @@
+{
+  "title": "Action Button",
+  "description": "A button that shows its own work: a spinner while the action runs, a drawn check when it is done, then its label again."
+}

@@ -9,10 +9,12 @@ import { checkAgentReady, probeBridge } from '../../../../../registry/testing/ag
 import { SwipeActionsDemo } from '../swipe-actions-demo';
 import { SwipeActionsControlledDemo } from './controlled-demo';
 import { SwipeActionsExitDemo } from './exit-demo';
+import { SwipeActionsRevealDemo } from './reveal-demo';
 import { SwipeActionsTextDemo } from './text-demo';
 
 const DEMOS: readonly (readonly [key: string, demo: Type<unknown>, rows: readonly string[]])[] = [
   ['swipe-actions', SwipeActionsDemo, ['Message from Olivia Martin', 'Message from Jackson Lee', 'Message from Sofia Davis']],
+  ['swipe-actions-reveal', SwipeActionsRevealDemo, ['Release notes']],
   ['swipe-actions-text', SwipeActionsTextDemo, ['Design system call']],
   ['swipe-actions-exit', SwipeActionsExitDemo, ['Budget.xlsx', 'Contract.pdf', 'Logo.svg']],
   ['swipe-actions-controlled', SwipeActionsControlledDemo, ['Wi-Fi Office']],

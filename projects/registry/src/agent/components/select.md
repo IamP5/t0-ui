@@ -3,3 +3,5 @@ Name the trigger with a `t0FieldLabel` in the same `t0Field`, or with `aria-labe
 For a background that glides from option to option, write one `<span t0SelectHighlight></span>` as the first child of `t0SelectContent`. With `*t0PopupLazy` it goes inside the lazy block, before the options. It draws the background of the highlighted option, so do not give the options a `focus:bg-*` class of your own. For another color set both variables on the content: `class="[--accent:var(--primary)] [--accent-foreground:var(--primary-foreground)]"`.
 
 For a list of times, generate the options from a step in minutes, with one value such as `"14:30"` for both clocks and a label for the clock that is shown, and pass them to `[items]` too. The list opens with the chosen option in view, so do not scroll it yourself.
+
+Set `presentation="auto"` on `t0Select` to open it as a sheet from the bottom edge on small touch screens, with rows 44px tall. ui-sdk keeps the popup by its trigger unless you ask. The sheet takes its width from the window, so a width class on the content holds only for the popup.
